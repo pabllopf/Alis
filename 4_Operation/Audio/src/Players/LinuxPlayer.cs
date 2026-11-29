@@ -43,21 +43,20 @@ namespace Alis.Core.Audio.Players
     internal class LinuxPlayer : UnixPlayerBase, IPlayer
     {
         /// <summary>
-        ///     Sets the volume using the specified percent
+        ///     Sets the volume of this player's playback using the specified percent.
+        ///     The system output volume is never modified.
         /// </summary>
         /// <param name="percent">The percent</param>
         /// <exception cref="ArgumentOutOfRangeException">Percent can't exceed 100</exception>
-        public override Task SetVolume(byte percent)
+        public override async Task SetVolume(byte percent)
         {
             if (percent > 100)
             {
                 throw new ArgumentOutOfRangeException(nameof(percent), "Percent can't exceed 100");
             }
 
-            Process tempProcess = StartBashProcess($"amixer -M set 'Master' {percent}%");
-            tempProcess.WaitForExit();
-
-            return Task.CompletedTask;
+            VolumeScale = percent / 100f;
+            await RestartCurrentPlayback();
         }
 
         /// <summary>
@@ -65,14 +64,44 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         /// <param name="fileName">The file name</param>
         /// <returns>The string</returns>
-        internal override string GetBashCommand(string fileName)
+        internal override string GetBashCommand(string fileName) => "ffplay -nodisp -autoexit";
+
+        /// <summary>
+        ///     Gets the ffplay startup volume argument for this player's playback
+        /// </summary>
+        /// <returns>The volume argument</returns>
+        internal override string GetVolumeArguments() => $"-volume {(int) Math.Round(VolumeScale * 100f)}";
+
+        /// <summary>
+        ///     Gets the audio duration using ffprobe so looping works on Linux
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The duration in seconds</returns>
+        internal override double GetAudioDuration(string fileName)
         {
-            if (Path.GetExtension(fileName).ToLower().Equals(".wav"))
+            if (!File.Exists(fileName))
             {
-                return "mpg123 -q";
+                throw new FileNotFoundException($"El archivo '{fileName}' no existe.");
             }
 
-            return "aplay -q";
+            Process process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "ffprobe",
+                    Arguments = $"-v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \"{fileName.Replace("\"", "\\\"")}\"",
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                }
+            };
+            process.Start();
+            string output = process.StandardOutput.ReadToEnd().Trim();
+            process.WaitForExit();
+
+            return double.TryParse(output, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double seconds)
+                ? seconds
+                : 1.0;
         }
     }
 }

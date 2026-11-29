@@ -93,15 +93,15 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        ///     Verifies that disposing a player with a set file name stops playback at the
-        ///     winmm boundary.
+        ///     Verifies that disposing a player with a set file name does not touch winmm on Unix.
         /// </summary>
         [UnixOnly]
-        public void Dispose_WithFileName_ThrowsDllNotFoundException()
+        public void Dispose_WithFileName_DoesNotThrowOnUnix()
         {
             WindowsPlayer player = new WindowsPlayer();
             player._fileName = "track.wav";
-            Assert.Throws<DllNotFoundException>(() => { player.Dispose(); });
+            player.Dispose();
+            Assert.False(player.IsMciDeviceOpen);
         }
 
         /// <summary>

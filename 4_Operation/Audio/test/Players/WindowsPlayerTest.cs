@@ -147,15 +147,9 @@ namespace Alis.Core.Audio.Test.Players
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(50);
-                Assert.NotNull(player);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(50));
-            }
+            await player.SetVolume(50);
+
+            Assert.Equal(50, player.VolumePercent);
         }
 
         /// <summary>
@@ -166,15 +160,9 @@ namespace Alis.Core.Audio.Test.Players
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(0);
-                Assert.NotNull(player);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(0));
-            }
+            await player.SetVolume(0);
+
+            Assert.Equal(0, player.VolumePercent);
         }
 
         /// <summary>
@@ -185,15 +173,9 @@ namespace Alis.Core.Audio.Test.Players
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(100);
-                Assert.NotNull(player);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(100));
-            }
+            await player.SetVolume(100);
+
+            Assert.Equal(100, player.VolumePercent);
         }
 
         /// <summary>
@@ -277,18 +259,11 @@ namespace Alis.Core.Audio.Test.Players
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(25);
-                await player.SetVolume(50);
-                await player.SetVolume(75);
+            await player.SetVolume(25);
+            await player.SetVolume(50);
+            await player.SetVolume(75);
 
-                Assert.NotNull(player);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(25));
-            }
+            Assert.Equal(75, player.VolumePercent);
         }
 
         /// <summary>
@@ -328,22 +303,16 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        ///     Tests that set volume over 100 should still work
+        ///     Tests that set volume over 100 should be rejected
         /// </summary>
         [WindowsOnly]
-        public async Task SetVolume_Over100_ShouldStillWork()
+        public async Task SetVolume_Over100_ShouldThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(255); // Max byte value
-                Assert.NotNull(player);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(255));
-            }
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => player.SetVolume(255));
+
+            Assert.Equal(100, player.VolumePercent);
         }
 
         /// <summary>
@@ -416,15 +385,9 @@ namespace Alis.Core.Audio.Test.Players
             WindowsPlayer player = new WindowsPlayer();
             player.Dispose();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(50);
-                Assert.NotNull(player);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(50));
-            }
+            await player.SetVolume(50);
+
+            Assert.Equal(50, player.VolumePercent);
         }
 
         /// <summary>
@@ -509,19 +472,12 @@ namespace Alis.Core.Audio.Test.Players
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
+            for (byte i = 0; i <= 100; i += 10)
             {
-                for (byte i = 0; i <= 100; i += 10)
-                {
-                    await player.SetVolume(i);
-                }
+                await player.SetVolume(i);
+            }
 
-                Assert.NotNull(player);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(0));
-            }
+            Assert.Equal(100, player.VolumePercent);
         }
 
         /// <summary>

@@ -47,6 +47,11 @@ namespace Alis.Core.Audio.Players
     internal class WindowsPlayer : IPlayer, IDisposable
     {
         /// <summary>
+        ///     The MCI alias used by this player's playback device
+        /// </summary>
+        internal const string MciAlias = "AlisAudioPlayer";
+
+        /// <summary>
         ///     The file name
         /// </summary>
         internal string _fileName;
@@ -60,6 +65,21 @@ namespace Alis.Core.Audio.Players
         ///     The play stopwatch
         /// </summary>
         private Clock _playStopwatch;
+
+        /// <summary>
+        ///     The playback volume as a percentage. It is applied to the current process audio session only.
+        /// </summary>
+        internal byte VolumePercent { get; private set; } = 100;
+
+        /// <summary>
+        ///     Gets the playback volume as a 0.0 - 1.0 scale
+        /// </summary>
+        internal float VolumeScale => VolumePercent / 100f;
+
+        /// <summary>
+        ///     Gets a value indicating whether this player has an open MCI device
+        /// </summary>
+        internal bool IsMciDeviceOpen { get; private set; }
 
         /// <summary>
         ///     Disposes this instance
@@ -81,10 +101,7 @@ namespace Alis.Core.Audio.Players
             {
                 try
                 {
-                    if (_fileName != null)
-                    {
-                        ExecuteMsiCommand($"Stop {_fileName}");
-                    }
+                    CloseMciDevice();
                 }
                 finally
                 {
@@ -116,26 +133,8 @@ namespace Alis.Core.Audio.Players
         [ExcludeFromCodeCoverage]
         public Task Play(string fileName)
         {
-            if (!File.Exists(fileName))
-            {
-                try
-                {
-                    fileName = ExtractWavFromResourcesAsync(fileName);
-                }
-                catch (Exception ex)
-                {
-                    throw new FileNotFoundException($"File '{fileName}' not found.", ex);
-                }
-            }
-
-            _fileName = fileName;
-            _playbackTimer = new Timer
-            {
-                AutoReset = false
-            };
-            _playStopwatch = new Clock();
-            ExecuteMsiCommand($"Status {_fileName} Length");
-            ExecuteMsiCommand($"Play {_fileName}");
+            OpenPlayback(ResolveAudioFile(fileName));
+            ExecuteMsiCommand(BuildPlayCommand(false));
             Paused = false;
             Playing = true;
             _playbackTimer.Elapsed += HandlePlaybackFinished;
@@ -155,37 +154,22 @@ namespace Alis.Core.Audio.Players
         [ExcludeFromCodeCoverage]
         public Task PlayLoop(string fileName, bool loop)
         {
-            if (!File.Exists(fileName))
-            {
-                try
-                {
-                    fileName = ExtractWavFromResourcesAsync(fileName);
-                }
-                catch (Exception ex)
-                {
-                    throw new FileNotFoundException($"File '{fileName}' not found.", ex);
-                }
-            }
+            OpenPlayback(ResolveAudioFile(fileName));
 
-            _fileName = fileName;
-            _playbackTimer = new Timer {AutoReset = false};
-            _playStopwatch = new Clock();
-
-            ExecuteMsiCommand($"Status {_fileName} Length");
             if (loop)
             {
                 try
                 {
-                    ExecuteMsiCommand($"Play {_fileName} Repeat");
+                    ExecuteMsiCommand(BuildPlayCommand(true));
                 }
                 catch (InvalidOperationException ex) when (ex.Message.Contains("Error code: 259"))
                 {
-                    ExecuteMsiCommand($"Play {_fileName}");
+                    ExecuteMsiCommand(BuildPlayCommand(false));
                 }
             }
             else
             {
-                ExecuteMsiCommand($"Play {_fileName}");
+                ExecuteMsiCommand(BuildPlayCommand(false));
             }
 
             Paused = false;
@@ -205,7 +189,7 @@ namespace Alis.Core.Audio.Players
         {
             if (Playing && !Paused)
             {
-                ExecuteMsiCommand($"Pause {_fileName}");
+                ExecuteMsiCommand(BuildPauseCommand());
                 Paused = true;
                 _playbackTimer?.Stop();
                 _playStopwatch.Stop();
@@ -226,7 +210,7 @@ namespace Alis.Core.Audio.Players
         {
             if (Playing && Paused)
             {
-                ExecuteMsiCommand($"Resume {_fileName}");
+                ExecuteMsiCommand(BuildResumeCommand());
                 Paused = false;
                 _playbackTimer.Start();
                 _playStopwatch.Reset();
@@ -244,29 +228,37 @@ namespace Alis.Core.Audio.Players
         {
             if (Playing)
             {
-                ExecuteMsiCommand($"Stop {_fileName}");
+                ExecuteMsiCommand(BuildStopCommand());
                 Playing = false;
                 Paused = false;
                 _playbackTimer?.Stop();
                 _playStopwatch.Stop();
             }
 
+            CloseMciDevice();
+
             return Task.CompletedTask;
         }
 
         /// <summary>
-        ///     Sets the volume using the specified percent
+        ///     Sets the volume of the current process audio session using the specified percent.
+        ///     The system output volume is never modified.
         /// </summary>
         /// <param name="percent">The percent</param>
-        [ExcludeFromCodeCoverage]
+        /// <exception cref="ArgumentOutOfRangeException">Percent can't exceed 100</exception>
         public Task SetVolume(byte percent)
         {
-            // Calculate the volume that's being set
-            int newVolume = ushort.MaxValue / 100 * percent;
-            // Set the same volume for both the left and the right channels
-            uint newVolumeAllChannels = ((uint) newVolume & 0x0000ffff) | ((uint) newVolume << 16);
-            // Set the volume
-            waveOutSetVolume(IntPtr.Zero, newVolumeAllChannels);
+            if (percent > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(percent), "Percent can't exceed 100");
+            }
+
+            VolumePercent = percent;
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                SetProcessSessionVolume(VolumeScale);
+            }
 
             return Task.CompletedTask;
         }
@@ -281,6 +273,292 @@ namespace Alis.Core.Audio.Players
         /// <returns>A task containing the string</returns>
         private static string ExtractWavFromResourcesAsync(string wavFileName) => AssetRegistry.GetResourcePathByName(wavFileName);
 
+        /// <summary>
+        ///     Resolves a file name to an existing audio file, extracting it from resources when needed
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The resolved file path</returns>
+        private static string ResolveAudioFile(string fileName)
+        {
+            if (File.Exists(fileName))
+            {
+                return fileName;
+            }
+
+            try
+            {
+                return ExtractWavFromResourcesAsync(fileName);
+            }
+            catch (Exception ex)
+            {
+                throw new FileNotFoundException($"File '{fileName}' not found.", ex);
+            }
+        }
+
+        /// <summary>
+        ///     Opens this player's own MCI device and prepares its playback state
+        /// </summary>
+        /// <param name="fileName">The resolved audio file</param>
+        private void OpenPlayback(string fileName)
+        {
+            CloseMciDevice();
+
+            _fileName = fileName;
+            _playbackTimer = new Timer
+            {
+                AutoReset = false
+            };
+            _playStopwatch = new Clock();
+
+            ExecuteMsiCommand(BuildOpenCommand(fileName));
+            IsMciDeviceOpen = true;
+            ExecuteMsiCommand(BuildStatusCommand());
+        }
+
+        /// <summary>
+        ///     Closes this player's MCI device without touching any other playback or system volume
+        /// </summary>
+        private void CloseMciDevice()
+        {
+            if (!IsMciDeviceOpen)
+            {
+                return;
+            }
+
+            IsMciDeviceOpen = false;
+
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                return;
+            }
+
+            try
+            {
+                ExecuteMsiCommand(BuildCloseCommand());
+            }
+            catch (DllNotFoundException)
+            {
+                // winmm.dll is unavailable outside Windows.
+            }
+            catch (InvalidOperationException)
+            {
+                // The device may already be closed.
+            }
+        }
+
+        /// <summary>
+        ///     Builds the MCI command that opens this player's audio device
+        /// </summary>
+        /// <param name="fileName">The audio file</param>
+        /// <returns>The MCI command</returns>
+        internal string BuildOpenCommand(string fileName) => $"open \"{fileName?.Replace("\"", "\\\"")}\" type waveaudio alias {MciAlias}";
+
+        /// <summary>
+        ///     Builds the MCI command that reads this player's audio length
+        /// </summary>
+        /// <returns>The MCI command</returns>
+        internal string BuildStatusCommand() => $"Status {MciAlias} Length";
+
+        /// <summary>
+        ///     Builds the MCI command that starts this player's playback
+        /// </summary>
+        /// <param name="loop">Whether playback should repeat</param>
+        /// <returns>The MCI command</returns>
+        internal string BuildPlayCommand(bool loop) => $"Play {MciAlias}{(loop ? " Repeat" : "")}";
+
+        /// <summary>
+        ///     Builds the MCI command that pauses this player's playback
+        /// </summary>
+        /// <returns>The MCI command</returns>
+        internal string BuildPauseCommand() => $"Pause {MciAlias}";
+
+        /// <summary>
+        ///     Builds the MCI command that resumes this player's playback
+        /// </summary>
+        /// <returns>The MCI command</returns>
+        internal string BuildResumeCommand() => $"Resume {MciAlias}";
+
+        /// <summary>
+        ///     Builds the MCI command that stops this player's playback
+        /// </summary>
+        /// <returns>The MCI command</returns>
+        internal string BuildStopCommand() => $"Stop {MciAlias}";
+
+        /// <summary>
+        ///     Builds the MCI command that closes this player's audio device
+        /// </summary>
+        /// <returns>The MCI command</returns>
+        internal string BuildCloseCommand() => $"close {MciAlias}";
+
+        /// <summary>
+        ///     Sets the volume of the current process audio session through WASAPI.
+        ///     This changes only the application mixer level, never the system output volume.
+        /// </summary>
+        /// <param name="scale">The volume scale between 0.0 and 1.0</param>
+        [ExcludeFromCodeCoverage]
+        private static void SetProcessSessionVolume(float scale)
+        {
+            object deviceObject = null;
+            object managerObject = null;
+            ISimpleAudioVolume volume = null;
+
+            try
+            {
+                Type enumeratorType = Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), true);
+                IMMDeviceEnumerator enumerator = (IMMDeviceEnumerator) Activator.CreateInstance(enumeratorType);
+
+                try
+                {
+                    if (enumerator.GetDefaultAudioEndpoint(0, 0, out deviceObject) != 0)
+                    {
+                        return;
+                    }
+
+                    Guid managerId = new Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F");
+                    if (((IMMDevice) deviceObject).Activate(ref managerId, 1, IntPtr.Zero, out managerObject) != 0)
+                    {
+                        return;
+                    }
+
+                    Guid sessionId = Guid.Empty;
+                    if (((IAudioSessionManager) managerObject).GetSimpleAudioVolume(ref sessionId, 0, out volume) != 0)
+                    {
+                        return;
+                    }
+
+                    volume.SetMasterVolume(scale, ref sessionId);
+                }
+                finally
+                {
+                    ReleaseComObject(enumerator);
+                }
+            }
+            catch (COMException)
+            {
+                // No audio endpoint or no active session; the stored volume is still kept.
+            }
+            catch (InvalidCastException)
+            {
+                // The audio endpoint does not expose the expected WASAPI interfaces.
+            }
+            finally
+            {
+                ReleaseComObject(volume);
+                ReleaseComObject(managerObject);
+                ReleaseComObject(deviceObject);
+            }
+        }
+
+        /// <summary>
+        ///     Releases a COM object when present
+        /// </summary>
+        /// <param name="comObject">The COM object</param>
+        private static void ReleaseComObject(object comObject)
+        {
+            if (comObject == null)
+            {
+                return;
+            }
+
+            try
+            {
+                Marshal.ReleaseComObject(comObject);
+            }
+            catch (InvalidComObjectException)
+            {
+                // The object was already released.
+            }
+        }
+
+        [ComImport]
+        [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IMMDeviceEnumerator
+        {
+            [PreserveSig]
+            int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
+
+            [PreserveSig]
+            int GetDefaultAudioEndpoint(int dataFlow, int role, out object device);
+
+            [PreserveSig]
+            int GetDevice(string id, out object device);
+
+            [PreserveSig]
+            int RegisterEndpointNotificationCallback(IntPtr client);
+
+            [PreserveSig]
+            int UnregisterEndpointNotificationCallback(IntPtr client);
+        }
+
+        [ComImport]
+        [Guid("D666063F-1587-4E43-81F1-B948E807363F")]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IMMDevice
+        {
+            [PreserveSig]
+            int Activate(ref Guid interfaceId, int context, IntPtr activationParams, out object interfaceObject);
+
+            [PreserveSig]
+            int OpenPropertyStore(int access, out IntPtr properties);
+
+            [PreserveSig]
+            int GetId(out IntPtr id);
+
+            [PreserveSig]
+            int GetState(out int state);
+        }
+
+        [ComImport]
+        [Guid("BFA971F1-4D5E-40BB-935E-967039BFBEE4")]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IAudioSessionManager
+        {
+            [PreserveSig]
+            int GetAudioSessionControl(ref Guid sessionId, int flags, out IntPtr control);
+
+            [PreserveSig]
+            int GetSimpleAudioVolume(ref Guid sessionId, int flags, out ISimpleAudioVolume volume);
+        }
+
+        [ComImport]
+        [Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IAudioSessionManager2 : IAudioSessionManager
+        {
+            [PreserveSig]
+            int GetSessionEnumerator(out IntPtr sessions);
+
+            [PreserveSig]
+            int RegisterSessionNotification(IntPtr client);
+
+            [PreserveSig]
+            int UnregisterSessionNotification(IntPtr client);
+
+            [PreserveSig]
+            int RegisterDuckNotification(string sessionId, IntPtr client);
+
+            [PreserveSig]
+            int UnregisterDuckNotification(IntPtr client);
+        }
+
+        [ComImport]
+        [Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface ISimpleAudioVolume
+        {
+            [PreserveSig]
+            int SetMasterVolume(float level, ref Guid eventContext);
+
+            [PreserveSig]
+            int GetMasterVolume(out float level);
+
+            [PreserveSig]
+            int SetMute(int mute, ref Guid eventContext);
+
+            [PreserveSig]
+            int GetMute(out int mute);
+        }
 
         /// <summary>
         ///     Mcis the send string using the specified command
@@ -306,16 +584,6 @@ namespace Alis.Core.Audio.Players
         private static extern int mciGetErrorString(int errorCode, StringBuilder errorText, int errorTextSize);
 
         /// <summary>
-        ///     Waves the out set volume using the specified hwo
-        /// </summary>
-        /// <param name="hwo">The handle to the waveform-audio output device.</param>
-        /// <param name="dwVolume">The new volume setting (low word = left channel, high word = right channel).</param>
-        /// <returns>MMSYSERR_NOERROR (0) if successful, or an error code otherwise.</returns>
-        [ExcludeFromCodeCoverage]
-        [DllImport("winmm.dll")]
-        public static extern int waveOutSetVolume(IntPtr hwo, uint dwVolume);
-
-        /// <summary>
         ///     Handles the playback finished using the specified sender
         /// </summary>
         /// <param name="sender">The sender</param>
@@ -324,8 +592,9 @@ namespace Alis.Core.Audio.Players
         {
             Playing = false;
             PlaybackFinished?.Invoke(this, e);
-            _playbackTimer.Dispose();
+            _playbackTimer?.Dispose();
             _playbackTimer = null;
+            CloseMciDevice();
         }
 
         /// <summary>

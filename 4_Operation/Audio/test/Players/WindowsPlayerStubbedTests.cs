@@ -286,23 +286,21 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        /// Sets the volume should not throw
+        /// Sets the volume should not throw and should only affect the process audio session
         /// </summary>
         [WindowsOnly]
         public async Task SetVolume_ShouldNotThrow()
         {
             _player = CreatePlayer();
 
-            if (IsWindows)
-            {
-                await _player.SetVolume(0);
-                await _player.SetVolume(50);
-                await _player.SetVolume(100);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => _player.SetVolume(0));
-            }
+            await _player.SetVolume(0);
+            Assert.Equal(0f, _player.VolumeScale, 5);
+
+            await _player.SetVolume(50);
+            Assert.Equal(0.5f, _player.VolumeScale, 5);
+
+            await _player.SetVolume(100);
+            Assert.Equal(1f, _player.VolumeScale, 5);
         }
 
         /// <summary>
