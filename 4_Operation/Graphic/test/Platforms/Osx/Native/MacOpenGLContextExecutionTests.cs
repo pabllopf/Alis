@@ -40,6 +40,15 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx.Native
     public class MacOpenGlContextExecutionTests
     {
         /// <summary>
+        ///     Verifies that the process startup hook created the OpenGL context on the main thread.
+        /// </summary>
+        [MacOsOnly]
+        public void Bootstrap_InitializesContextOnMainThread()
+        {
+            Assert.True(MacOpenGlContextBootstrap.Ready);
+        }
+
+        /// <summary>
         ///     Constructor_OnMainThread_CreatesViewContextAndPixelFormat
         /// </summary>
         [MacOsOnly]
