@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <DOTNET_STARTUP_HOOKS>Alis.Core.Graphic.Test</DOTNET_STARTUP_HOOKS>
+      <ALIS_MACWINDOW_HOOK>1</ALIS_MACWINDOW_HOOK>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

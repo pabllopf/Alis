@@ -9,6 +9,7 @@
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
         <SonarQubeExclude>true</SonarQubeExclude>
         <WarningLevel>0</WarningLevel>
+        <RunSettingsFilePath Condition="$([MSBuild]::IsOSPlatform('osx'))">$(MSBuildThisFileDirectory)macgl.startup.runsettings</RunSettingsFilePath>
     </PropertyGroup>
 
 
