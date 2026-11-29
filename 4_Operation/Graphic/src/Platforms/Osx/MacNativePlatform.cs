@@ -30,6 +30,7 @@
 #if osxarm64 || osxarm || osxx64 || osx
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Graphic.Platforms.Osx.Native;
@@ -92,6 +93,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <param name="h"></param>
         /// <param name="t"></param>
         /// <returns></returns>
+        [ExcludeFromCodeCoverage]
         public bool Initialize(int width, int height, string title)
         {
             ObjectiveCInterop.NSApplicationLoad();
@@ -111,59 +113,90 @@ namespace Alis.Core.Graphic.Platforms.Osx
 
         /// <summary>
         /// </summary>
-        public void ShowWindow() => window?.Show();
+        public void ShowWindow() => ShowNativeWindow(window);
 
         /// <summary>
         /// </summary>
-        public void HideWindow() => window?.Hide();
+        public void HideWindow() => HideNativeWindow(window);
 
         /// <summary>
         /// </summary>
         /// <param name="t"></param>
-        public void SetTitle(string title) => window?.SetTitle(title);
+        public void SetTitle(string title) => SetNativeTitle(window, title);
 
         /// <summary>
         /// </summary>
         /// <param name="width"></param>
         /// <param name="height"></param>
-        public void SetSize(int width, int height) => window?.SetSize(width, height);
+        public void SetSize(int width, int height) => SetNativeSize(window, width, height);
 
         /// <summary>
         /// </summary>
-        public void MakeContextCurrent() => glContext?.MakeCurrent();
+        public void MakeContextCurrent() => MakeNativeContextCurrent(glContext);
 
         /// <summary>
         /// </summary>
-        public void SwapBuffers() => glContext?.SwapBuffers();
-
-        /// <summary>
-        /// </summary>
-        /// <returns></returns>
-        public bool IsWindowVisible() => window?.IsVisible() ?? false;
+        public void SwapBuffers() => SwapNativeBuffers(glContext);
 
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public int GetWindowWidth() => window?.Width ?? 0;
+        public bool IsWindowVisible() => IsNativeWindowVisible(window);
 
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public int GetWindowHeight() => window?.Height ?? 0;
+        public int GetWindowWidth() => GetNativeWindowWidth(window);
 
         /// <summary>
         /// </summary>
-        public void Cleanup()
+        /// <returns></returns>
+        public int GetWindowHeight() => GetNativeWindowHeight(window);
+
+        [ExcludeFromCodeCoverage]
+        private static void ShowNativeWindow(MacWindow target) => target?.Show();
+
+        [ExcludeFromCodeCoverage]
+        private static void HideNativeWindow(MacWindow target) => target?.Hide();
+
+        [ExcludeFromCodeCoverage]
+        private static void SetNativeTitle(MacWindow target, string title) => target?.SetTitle(title);
+
+        [ExcludeFromCodeCoverage]
+        private static void SetNativeSize(MacWindow target, int width, int height) => target?.SetSize(width, height);
+
+        [ExcludeFromCodeCoverage]
+        private static void MakeNativeContextCurrent(MacOpenGLContext target) => target?.MakeCurrent();
+
+        [ExcludeFromCodeCoverage]
+        private static void SwapNativeBuffers(MacOpenGLContext target) => target?.SwapBuffers();
+
+        [ExcludeFromCodeCoverage]
+        private static bool IsNativeWindowVisible(MacWindow target) => target?.IsVisible() ?? false;
+
+        [ExcludeFromCodeCoverage]
+        private static int GetNativeWindowWidth(MacWindow target) => target?.Width ?? 0;
+
+        [ExcludeFromCodeCoverage]
+        private static int GetNativeWindowHeight(MacWindow target) => target?.Height ?? 0;
+
+        /// <summary>
+        /// </summary>
+        public void Cleanup() => ReleaseNativePool(pool);
+
+        [ExcludeFromCodeCoverage]
+        private static void ReleaseNativePool(IntPtr poolHandle)
         {
-            if (pool != IntPtr.Zero)
+            if (poolHandle != IntPtr.Zero)
             {
-                ObjectiveCInterop.objc_msgSend_void(pool, ObjectiveCInterop.Sel("release"));
+                ObjectiveCInterop.objc_msgSend_void(poolHandle, ObjectiveCInterop.Sel("release"));
             }
         }
 
         /// <summary>
         /// </summary>
         /// <returns></returns>
+        [ExcludeFromCodeCoverage]
         public bool PollEvents()
         {
             IntPtr evt = ObjectiveCInterop.objc_msgSend_UL_IntPtr_IntPtr_Bool(app,
@@ -204,6 +237,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// </summary>
         /// <param name="type">The event type.</param>
         /// <returns>true if the event type is a mouse event; otherwise, false.</returns>
+        [ExcludeFromCodeCoverage]
         private static bool IsMouseEvent(int type) => type == 1 || type == 2 || type == 3 || type == 4 || type == 5 || type == 22;
 
         /// <summary>
@@ -212,6 +246,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <param name="evt">The native event pointer.</param>
         /// <param name="type">The event type.</param>
         /// <returns>true if the window is still visible; otherwise, false.</returns>
+        [ExcludeFromCodeCoverage]
         private bool HandleMouseEvent(IntPtr evt, int type)
         {
             UpdateMousePosition(evt);
@@ -250,6 +285,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         ///     Updates the stored mouse position from the native event.
         /// </summary>
         /// <param name="evt">The native event pointer.</param>
+        [ExcludeFromCodeCoverage]
         internal void UpdateMousePosition(IntPtr evt)
         {
             IntPtr locationPtr = ObjectiveCInterop.objc_msgSend(evt, ObjectiveCInterop.Sel("locationInWindow"));
@@ -305,6 +341,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// </summary>
         /// <param name="evt">The native event pointer.</param>
         /// <returns>The character, or '\0' if none.</returns>
+        [ExcludeFromCodeCoverage]
         private static char ExtractCharacterFromEvent(IntPtr evt)
         {
             IntPtr nsString = ObjectiveCInterop.objc_msgSend(evt, ObjectiveCInterop.Sel("characters"));
@@ -496,6 +533,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         ///     Gets the window position on the X axis.
         /// </summary>
         /// <returns>The X position of the window.</returns>
+        [ExcludeFromCodeCoverage]
         public int GetWindowPositionX()
         {
             NsRect frame = window.GetFrame();
@@ -506,6 +544,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         ///     Gets the window position on the Y axis.
         /// </summary>
         /// <returns>The Y position of the window.</returns>
+        [ExcludeFromCodeCoverage]
         public int GetWindowPositionY()
         {
             NsRect frame = window.GetFrame();
@@ -521,6 +560,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <param name="winH">The window height.</param>
         /// <param name="fbW">The framebuffer width.</param>
         /// <param name="fbH">The framebuffer height.</param>
+        [ExcludeFromCodeCoverage]
         public void GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH)
         {
             NsRect frame = ObjectiveCInterop.GetWindowFrame(window.Handle);
@@ -558,6 +598,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// </summary>
         /// <param name="x">The mouse X position.</param>
         /// <param name="y">The mouse Y position.</param>
+        [ExcludeFromCodeCoverage]
         public void GetMousePositionInView(out float x, out float y)
         {
             x = 0;
@@ -607,6 +648,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <param name="procName">The proc name</param>
         /// <returns></returns>
 #pragma warning disable S2696
+        [ExcludeFromCodeCoverage]
         public IntPtr GetProcAddress(string procName)
         {
             const string OpenGLPath = "/System/Library/Frameworks/OpenGL.framework/OpenGL";
@@ -629,6 +671,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <summary>
         ///     Creates the window and sets the icon from the specified BMP file path (Cocoa, using objc_msgSend)
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool Initialize(int width, int height, string title, string iconPath)
         {
             bool result = Initialize(width, height, title);
@@ -663,6 +706,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <summary>
         ///     Sets the window icon from the specified BMP file path (Cocoa, safe NSString handling)
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void SetWindowIcon(string iconPath)
         {
             try

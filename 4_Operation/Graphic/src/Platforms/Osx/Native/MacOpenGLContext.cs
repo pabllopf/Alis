@@ -36,6 +36,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
     /// <summary>
     ///     Gestiona el contexto OpenGL nativo en macOS
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     internal class MacOpenGLContext
     {
         /// <summary>

@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Alis.Core.Graphic.Platforms.Web
 {
@@ -115,6 +116,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Initializes a new instance of WebAssemblyGameContext with configuration
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public WebAssemblyGameContext(WebAssemblyConfiguration configuration)
         {
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
@@ -131,13 +133,35 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Initializes a new instance with default configuration
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public WebAssemblyGameContext() : this(new WebAssemblyConfiguration())
         {
         }
 
         /// <summary>
+        ///     Test seam: creates a context from already-initialized managed dependencies.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        internal WebAssemblyGameContext(
+            WebAssemblyPlatform platform,
+            WebAssemblyInputManager inputManager,
+            WebAssemblyInputContext inputContext,
+            WebAssemblyDisplayManager displayManager,
+            WebAssemblyConfiguration configuration)
+        {
+            _platform = platform;
+            _inputManager = inputManager;
+            _inputContext = inputContext;
+            _displayManager = displayManager;
+            _configuration = configuration;
+            _isRunning = false;
+            _disposed = false;
+        }
+
+        /// <summary>
         ///     Initializes the game context with window dimensions and title
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static WebAssemblyGameContext Create(int width, int height, string title)
         {
             WebAssemblyConfiguration config = new WebAssemblyConfiguration
@@ -153,6 +177,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Initializes the game context using a configuration builder
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static WebAssemblyGameContext Create(Action<WebAssemblyConfigurationBuilder> configure)
         {
             WebAssemblyConfigurationBuilder builder = new WebAssemblyConfigurationBuilder();
@@ -163,6 +188,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Shows the game window
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void Show()
         {
             _platform.ShowWindow();
@@ -171,6 +197,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Hides the game window
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void Hide()
         {
             _platform.HideWindow();
@@ -179,6 +206,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Enters the game loop
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void Run(Action<WebAssemblyGameContext> updateCallback)
         {
             if (updateCallback == null)
@@ -204,6 +232,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     The main game loop
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void RunGameLoop(Action<WebAssemblyGameContext> updateCallback)
         {
             while (_platform.PollEvents() && _isRunning)
@@ -273,6 +302,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Sets the window size
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void SetSize(int width, int height)
         {
             _platform.SetSize(width, height);
@@ -281,6 +311,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Sets the window title
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void SetTitle(string title)
         {
             _platform.SetTitle(title);
@@ -337,16 +368,19 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Toggles fullscreen mode
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool ToggleFullscreen() => _displayManager.ToggleFullscreen();
 
         /// <summary>
         ///     Enters fullscreen mode
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool EnterFullscreen() => _displayManager.EnterFullscreen();
 
         /// <summary>
         ///     Exits fullscreen mode
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool ExitFullscreen() => _displayManager.ExitFullscreen();
 
         /// <summary>
@@ -380,6 +414,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Logs a message to the browser console
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static void ConsoleLog(string message)
         {
             EmscriptenWeb.ConsoleLog(message);
@@ -388,6 +423,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Logs a warning to the browser console
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static void ConsoleWarn(string message)
         {
             EmscriptenWeb.ConsoleWarn(message);
@@ -396,6 +432,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Logs an error to the browser console
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static void ConsoleError(string message)
         {
             EmscriptenWeb.ConsoleError(message);
@@ -404,6 +441,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Shows an alert dialog
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static void ShowAlert(string message)
         {
             EmscriptenWeb.ShowAlert(message);

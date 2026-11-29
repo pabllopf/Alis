@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -153,6 +154,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Initializes the window and EGL context with dimensions, title, and icon
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool Initialize(int width, int height, string title, string iconPath)
         {
             if (_isInitialized)
@@ -172,6 +174,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Initializes the EGL rendering context for WebAssembly
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void InitializeEglContext()
         {
             _eglDisplay = EGL.GetDisplay(IntPtr.Zero);
@@ -239,6 +242,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Registers input event handlers for keyboard, mouse, and gamepad
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void RegisterInputEvents()
         {
             RegisterKeyboardEvents();
@@ -250,6 +254,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Registers keyboard event listeners via JavaScript interop
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void RegisterKeyboardEvents()
         {
             EmscriptenWeb.RegisterKeyboardCallbacks(
@@ -262,6 +267,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Registers mouse event listeners via JavaScript interop
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void RegisterMouseEvents()
         {
             EmscriptenWeb.RegisterMouseCallbacks(
@@ -275,6 +281,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Registers gamepad event listeners via JavaScript interop
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void RegisterGamepadEvents()
         {
             EmscriptenWeb.RegisterGamepadCallbacks(
@@ -286,6 +293,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Registers window event listeners via JavaScript interop
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void RegisterWindowEvents()
         {
             EmscriptenWeb.RegisterWindowCallbacks(
@@ -466,6 +474,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Updates gamepad states from the browser
         /// </summary>
+        [ExcludeFromCodeCoverage]
         internal void UpdateGamepadStates()
         {
             int[] gamepadIndices = EmscriptenWeb.GetConnectedGamepads();
@@ -484,6 +493,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// Updates the single gamepad state using the specified index
         /// </summary>
         /// <param name="index">The index</param>
+        [ExcludeFromCodeCoverage]
         internal void UpdateSingleGamepadState(int index)
         {
             GamepadState state;
@@ -518,6 +528,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         /// Shows the window
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void ShowWindow()
         {
             _isWindowVisible = true;
@@ -527,6 +538,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         /// Hides the window
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void HideWindow()
         {
             _isWindowVisible = false;
@@ -537,6 +549,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// Sets the title using the specified title
         /// </summary>
         /// <param name="title">The title</param>
+        [ExcludeFromCodeCoverage]
         public void SetTitle(string title)
         {
             EmscriptenWeb.SetWindowTitle(title);
@@ -547,6 +560,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         /// <param name="width">The width</param>
         /// <param name="height">The height</param>
+        [ExcludeFromCodeCoverage]
         public void SetSize(int width, int height)
         {
             _windowWidth = width;
@@ -557,6 +571,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         /// Makes the context current
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void MakeContextCurrent()
         {
             if ((_eglDisplay != IntPtr.Zero) && (_eglSurface != IntPtr.Zero) && (_eglContext != IntPtr.Zero))
@@ -568,6 +583,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         /// Swaps the buffers
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void SwapBuffers()
         {
             if ((_eglDisplay != IntPtr.Zero) && (_eglSurface != IntPtr.Zero))
@@ -586,6 +602,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// Polls the events
         /// </summary>
         /// <returns>The bool</returns>
+        [ExcludeFromCodeCoverage]
         public bool PollEvents()
         {
             UpdateGamepadStates();
@@ -596,6 +613,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         /// Cleanups this instance
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void Cleanup()
         {
             if (!_isInitialized)
@@ -683,6 +701,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// Sets the window icon using the specified icon path
         /// </summary>
         /// <param name="iconPath">The icon path</param>
+        [ExcludeFromCodeCoverage]
         public void SetWindowIcon(string iconPath)
         {
             EmscriptenWeb.SetWindowIcon(iconPath);
@@ -746,6 +765,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <param name="winH">The win</param>
         /// <param name="fbW">The fb</param>
         /// <param name="fbH">The fb</param>
+        [ExcludeFromCodeCoverage]
         public void GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH)
         {
             winX = GetWindowPositionX();

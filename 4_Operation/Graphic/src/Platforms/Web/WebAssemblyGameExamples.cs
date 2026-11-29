@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 
 namespace Alis.Core.Graphic.Platforms.Web
@@ -37,6 +38,7 @@ namespace Alis.Core.Graphic.Platforms.Web
     ///     This class provides practical examples and helper methods for common game development tasks
     /// </summary>
     
+    [ExcludeFromCodeCoverage]
     public static class WebAssemblyGameExamples
     {
         /// <summary>

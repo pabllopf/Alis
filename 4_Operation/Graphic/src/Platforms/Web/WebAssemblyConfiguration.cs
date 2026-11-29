@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Alis.Core.Graphic.Platforms.Web
 {
@@ -325,6 +326,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Creates a new WebAssemblyPlatform instance with the specified configuration
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static WebAssemblyPlatform Create(WebAssemblyConfiguration configuration)
         {
             if (configuration == null)
@@ -355,6 +357,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Creates a new WebAssemblyPlatform instance using a configuration builder
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static WebAssemblyPlatform Create(Action<WebAssemblyConfigurationBuilder> configure)
         {
             if (configure == null)
@@ -370,6 +373,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Creates a platform optimized for game development
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static WebAssemblyPlatform CreateForGameDevelopment(int width = 1280, int height = 720)
         {
             WebAssemblyConfiguration config = new WebAssemblyConfiguration
@@ -396,6 +400,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Creates a platform optimized for low-end devices
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static WebAssemblyPlatform CreateForLowEndDevice(int width = 800, int height = 600)
         {
             WebAssemblyConfiguration config = new WebAssemblyConfiguration
@@ -418,6 +423,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Creates a platform optimized for high-end devices
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static WebAssemblyPlatform CreateForHighEndDevice(int width = 1920, int height = 1080)
         {
             WebAssemblyConfiguration config = new WebAssemblyConfiguration

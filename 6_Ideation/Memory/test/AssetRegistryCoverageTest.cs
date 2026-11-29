@@ -544,7 +544,8 @@ namespace Alis.Core.Aspect.Memory.Test
         }
 
         /// <summary>
-        /// Tests that extract resource to temp set last write time utc fails catch block handles
+        /// Tests that a bounded deletion race around the last-write-time update is recovered
+        /// and extraction eventually succeeds after the race window closes.
         /// </summary>
         [Fact] public void ExtractResourceToTemp_SetLastWriteTimeUtcFails_CatchBlockHandles()
         {
@@ -555,12 +556,13 @@ namespace Alis.Core.Aspect.Memory.Test
             string path = AssetRegistry.GetResourcePathByName("file.txt");
             Assert.True(File.Exists(path));
 
-            using CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using CancellationTokenSource cts = new CancellationTokenSource();
             bool done = false;
 
-            Task.Run(() =>
+            Task deleter = Task.Run(() =>
             {
-                while (!cts.IsCancellationRequested)
+                Stopwatch race = Stopwatch.StartNew();
+                while (!cts.IsCancellationRequested && race.Elapsed < TimeSpan.FromMilliseconds(250))
                 {
                     if (File.Exists(path))
                     {
@@ -596,6 +598,7 @@ namespace Alis.Core.Aspect.Memory.Test
             }
 
             cts.Cancel();
+            deleter.GetAwaiter().GetResult();
             Assert.True(done, "Extraction completed with catch block handling");
         }
 

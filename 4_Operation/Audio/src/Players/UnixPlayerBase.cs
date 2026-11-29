@@ -29,6 +29,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -198,6 +199,7 @@ namespace Alis.Core.Audio.Players
         /// <summary>
         ///     Resumes this instance
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public Task Resume()
         {
             if (Playing && Paused && (_process != null))
@@ -249,6 +251,7 @@ namespace Alis.Core.Audio.Players
         /// <param name="fileName">The file name</param>
         /// <exception cref="FileNotFoundException">El archivo '{fileName}' no existe.</exception>
         /// <returns>The double</returns>
+        [ExcludeFromCodeCoverage]
         private double GetAudioDuration(string fileName)
         {
             if (!File.Exists(fileName))

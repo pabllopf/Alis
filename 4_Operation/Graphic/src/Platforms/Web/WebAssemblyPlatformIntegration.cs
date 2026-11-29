@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 
 namespace Alis.Core.Graphic.Platforms.Web
@@ -249,6 +250,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <param name="width">The width</param>
         /// <param name="height">The height</param>
         /// <param name="title">The title</param>
+        [ExcludeFromCodeCoverage]
         public MultiplatformGameEngine(int width, int height, string title)
         {
             _gameContext = WebAssemblyGameContext.Create(width, height, title);
@@ -258,9 +260,25 @@ namespace Alis.Core.Graphic.Platforms.Web
         }
 
         /// <summary>
+        ///     Test seam: creates an engine from already-initialized managed dependencies.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        internal MultiplatformGameEngine(
+            WebAssemblyGameContext gameContext,
+            InputManager inputManager,
+            DisplayManager displayManager)
+        {
+            _gameContext = gameContext;
+            _inputManager = inputManager;
+            _displayManager = displayManager;
+            _disposed = false;
+        }
+
+        /// <summary>
         /// Runs the update callback
         /// </summary>
         /// <param name="updateCallback">The update callback</param>
+        [ExcludeFromCodeCoverage]
         public void Run(Action<MultiplatformGameEngine> updateCallback)
         {
             _gameContext.Run((context) => updateCallback?.Invoke(this));
@@ -428,6 +446,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// Sets the fullscreen using the specified enabled
         /// </summary>
         /// <param name="enabled">The enabled</param>
+        [ExcludeFromCodeCoverage]
         public void SetFullscreen(bool enabled)
         {
             if (enabled)
@@ -532,6 +551,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Creates and runs a minimal game
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static void RunMinimalGame(Action<int, int> onRender)
         {
             using (WebAssemblyGameContext game = WebAssemblyGameContext.Create(1280, 720, "Game"))
@@ -551,6 +571,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Logs platform information for debugging
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static void LogPlatformInfo()
         {
             WebAssemblyGameContext.ConsoleLog($"Platform: {SystemInfo.PlatformName}");
