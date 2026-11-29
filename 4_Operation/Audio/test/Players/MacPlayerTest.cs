@@ -754,5 +754,21 @@ namespace Alis.Core.Audio.Test.Players
             Assert.Equal(0.75f, player.VolumeScale, 5);
             Assert.Equal("-v 0.75", player.GetVolumeArguments());
         }
+
+        /// <summary>
+        ///     Tests that the generated playback command never uses the macOS system volume command
+        /// </summary>
+        [MacOsOnly]
+        public async Task SetVolume_ShouldNotUseSystemVolumeCommand()
+        {
+            MacPlayer player = new MacPlayer();
+
+            await player.SetVolume(50);
+
+            string command = player.BuildPlayCommand("song.wav");
+            Assert.DoesNotContain("osascript", command);
+            Assert.DoesNotContain("set volume", command);
+            Assert.Contains("-v 0.5", command);
+        }
     }
 }

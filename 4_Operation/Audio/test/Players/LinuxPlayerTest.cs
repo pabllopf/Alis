@@ -136,87 +136,87 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        ///     Tests that get bash command with wav file should return mpg123
+        ///     Tests that get bash command with wav file should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithWavFile_ShouldReturnMpg123()
+        public void GetBashCommand_WithWavFile_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "test.wav";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        ///     Tests that get bash command with non wav file should return aplay
+        ///     Tests that get bash command with non wav file should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithNonWavFile_ShouldReturnAplay()
+        public void GetBashCommand_WithNonWavFile_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "test.mp3";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        ///     Tests that get bash command with uppercase wav extension should return mpg123
+        ///     Tests that get bash command with uppercase wav extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithUppercaseWavExtension_ShouldReturnMpg123()
+        public void GetBashCommand_WithUppercaseWavExtension_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "test.WAV";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        ///     Tests that get bash command with mixed case wav extension should return mpg123
+        ///     Tests that get bash command with mixed case wav extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithMixedCaseWavExtension_ShouldReturnMpg123()
+        public void GetBashCommand_WithMixedCaseWavExtension_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "test.WaV";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        ///     Tests that get bash command with ogg file should return aplay
+        ///     Tests that get bash command with ogg file should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithOggFile_ShouldReturnAplay()
+        public void GetBashCommand_WithOggFile_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "test.ogg";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        ///     Tests that get bash command with flac file should return aplay
+        ///     Tests that get bash command with flac file should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithFlacFile_ShouldReturnAplay()
+        public void GetBashCommand_WithFlacFile_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "test.flac";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -284,31 +284,31 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        ///     Tests that get bash command with no extension should return aplay
+        ///     Tests that get bash command with no extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithNoExtension_ShouldReturnAplay()
+        public void GetBashCommand_WithNoExtension_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "testfile";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        ///     Tests that get bash command with empty string should return aplay
+        ///     Tests that get bash command with empty string should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithEmptyString_ShouldReturnAplay()
+        public void GetBashCommand_WithEmptyString_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = string.Empty;
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -336,7 +336,7 @@ namespace Alis.Core.Audio.Test.Players
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -350,7 +350,7 @@ namespace Alis.Core.Audio.Test.Players
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -364,7 +364,7 @@ namespace Alis.Core.Audio.Test.Players
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -459,10 +459,10 @@ namespace Alis.Core.Audio.Test.Players
             string command3 = player.GetBashCommand("test.WaV");
             string command4 = player.GetBashCommand("test.wAv");
 
-            Assert.Equal("mpg123 -q", command1);
-            Assert.Equal("mpg123 -q", command2);
-            Assert.Equal("mpg123 -q", command3);
-            Assert.Equal("mpg123 -q", command4);
+            Assert.Equal("ffplay -nodisp -autoexit", command1);
+            Assert.Equal("ffplay -nodisp -autoexit", command2);
+            Assert.Equal("ffplay -nodisp -autoexit", command3);
+            Assert.Equal("ffplay -nodisp -autoexit", command4);
         }
 
         /// <summary>
@@ -555,17 +555,17 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        ///     Tests that get bash command with mp3 extension should return aplay
+        ///     Tests that get bash command with mp3 extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithMp3Extension_ShouldReturnAplay()
+        public void GetBashCommand_WithMp3Extension_ShouldReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
             string fileName = "audio.mp3";
 
             string command = player.GetBashCommand(fileName);
 
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -622,6 +622,78 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("test.wav");
 
             Assert.NotEmpty(command);
+        }
+
+        /// <summary>
+        ///     Tests that set volume is applied to the playback command instead of the system output volume
+        /// </summary>
+        [LinuxOnly]
+        public async Task SetVolume_ShouldApplyVolumeToPlaybackCommand_Only()
+        {
+            LinuxPlayer player = new LinuxPlayer();
+
+            await player.SetVolume(50);
+
+            Assert.Equal(0.5f, player.VolumeScale, 5);
+            Assert.Equal("-volume 50", player.GetVolumeArguments());
+            Assert.Equal("ffplay -nodisp -autoexit -volume 50 'song.wav'", player.BuildPlayCommand("song.wav"));
+        }
+
+        /// <summary>
+        ///     Tests that zero percent produces a silent playback command
+        /// </summary>
+        [LinuxOnly]
+        public async Task SetVolume_WithZero_ShouldProduceSilentPlaybackCommand()
+        {
+            LinuxPlayer player = new LinuxPlayer();
+
+            await player.SetVolume(0);
+
+            Assert.Equal("-volume 0", player.GetVolumeArguments());
+            Assert.Equal("ffplay -nodisp -autoexit -volume 0 'song.wav'", player.BuildPlayCommand("song.wav"));
+        }
+
+        /// <summary>
+        ///     Tests that one hundred percent produces a full volume playback command
+        /// </summary>
+        [LinuxOnly]
+        public async Task SetVolume_WithOneHundred_ShouldProduceFullVolumePlaybackCommand()
+        {
+            LinuxPlayer player = new LinuxPlayer();
+
+            await player.SetVolume(100);
+
+            Assert.Equal("-volume 100", player.GetVolumeArguments());
+            Assert.Equal("ffplay -nodisp -autoexit -volume 100 'song.wav'", player.BuildPlayCommand("song.wav"));
+        }
+
+        /// <summary>
+        ///     Tests that an invalid percent leaves the playback volume unchanged
+        /// </summary>
+        [LinuxOnly]
+        public async Task SetVolume_WithInvalidPercent_ShouldNotChangePlaybackVolume()
+        {
+            LinuxPlayer player = new LinuxPlayer();
+
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => player.SetVolume(150));
+
+            Assert.Equal(1f, player.VolumeScale, 5);
+            Assert.Equal("-volume 100", player.GetVolumeArguments());
+        }
+
+        /// <summary>
+        ///     Tests that successive volume changes keep the last value
+        /// </summary>
+        [LinuxOnly]
+        public async Task SetVolume_MultipleTimes_ShouldKeepLastValue()
+        {
+            LinuxPlayer player = new LinuxPlayer();
+
+            await player.SetVolume(25);
+            await player.SetVolume(75);
+
+            Assert.Equal(0.75f, player.VolumeScale, 5);
+            Assert.Equal("-volume 75", player.GetVolumeArguments());
         }
     }
 }

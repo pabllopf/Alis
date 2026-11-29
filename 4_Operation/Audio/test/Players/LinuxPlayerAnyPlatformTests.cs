@@ -9,166 +9,166 @@ namespace Alis.Core.Audio.Test.Players
     public class LinuxPlayerAnyPlatformTests
     {
         /// <summary>
-        /// Tests that get bash command with wav returns mpg 123
+        /// Tests that get bash command with wav returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithWav_ReturnsMpg123()
+        public void GetBashCommand_WithWav_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test.wav"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.wav"));
         }
 
         /// <summary>
-        /// Tests that get bash command with upper case wav returns mpg 123
+        /// Tests that get bash command with upper case wav returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithUpperCaseWav_ReturnsMpg123()
+        public void GetBashCommand_WithUpperCaseWav_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test.WAV"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.WAV"));
         }
 
         /// <summary>
-        /// Tests that get bash command with mixed case wav returns mpg 123
+        /// Tests that get bash command with mixed case wav returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithMixedCaseWav_ReturnsMpg123()
+        public void GetBashCommand_WithMixedCaseWav_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test.WaV"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.WaV"));
         }
 
         /// <summary>
-        /// Tests that get bash command with mp 3 returns aplay
+        /// Tests that get bash command with mp 3 returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithMp3_ReturnsAplay()
+        public void GetBashCommand_WithMp3_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("aplay -q", player.GetBashCommand("test.mp3"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.mp3"));
         }
 
         /// <summary>
-        /// Tests that get bash command with ogg returns aplay
+        /// Tests that get bash command with ogg returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithOgg_ReturnsAplay()
+        public void GetBashCommand_WithOgg_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("aplay -q", player.GetBashCommand("test.ogg"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.ogg"));
         }
 
         /// <summary>
-        /// Tests that get bash command with flac returns aplay
+        /// Tests that get bash command with flac returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithFlac_ReturnsAplay()
+        public void GetBashCommand_WithFlac_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("aplay -q", player.GetBashCommand("test.flac"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.flac"));
         }
 
         /// <summary>
-        /// Tests that get bash command with no extension returns aplay
+        /// Tests that get bash command with no extension returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithNoExtension_ReturnsAplay()
+        public void GetBashCommand_WithNoExtension_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("aplay -q", player.GetBashCommand("testfile"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("testfile"));
         }
 
         /// <summary>
-        /// Tests that get bash command with empty string returns aplay
+        /// Tests that get bash command with empty string returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithEmptyString_ReturnsAplay()
+        public void GetBashCommand_WithEmptyString_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("aplay -q", player.GetBashCommand(string.Empty));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand(string.Empty));
         }
 
         /// <summary>
-        /// Tests that get bash command with dot wav in middle returns aplay
+        /// Tests that get bash command with dot wav in middle returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithDotWavInMiddle_ReturnsAplay()
+        public void GetBashCommand_WithDotWavInMiddle_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("aplay -q", player.GetBashCommand("test.wav.mp3"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.wav.mp3"));
         }
 
         /// <summary>
-        /// Tests that get bash command with spaces in path returns mpg 123
+        /// Tests that get bash command with spaces in path returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithSpacesInPath_ReturnsMpg123()
+        public void GetBashCommand_WithSpacesInPath_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("/path/to/my file.wav"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("/path/to/my file.wav"));
         }
 
         /// <summary>
-        /// Tests that get bash command with long path returns mpg 123
+        /// Tests that get bash command with long path returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithLongPath_ReturnsMpg123()
+        public void GetBashCommand_WithLongPath_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("/very/long/path/to/file.wav"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("/very/long/path/to/file.wav"));
         }
 
         /// <summary>
-        /// Tests that get bash command with relative path returns mpg 123
+        /// Tests that get bash command with relative path returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithRelativePath_ReturnsMpg123()
+        public void GetBashCommand_WithRelativePath_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("./relative/path/file.wav"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("./relative/path/file.wav"));
         }
 
         /// <summary>
-        /// Tests that get bash command with special characters returns mpg 123
+        /// Tests that get bash command with special characters returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithSpecialCharacters_ReturnsMpg123()
+        public void GetBashCommand_WithSpecialCharacters_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test@#$.wav"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test@#$.wav"));
         }
 
         /// <summary>
-        /// Tests that get bash command with multiple dots returns mpg 123
+        /// Tests that get bash command with multiple dots returns ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithMultipleDots_ReturnsMpg123()
+        public void GetBashCommand_WithMultipleDots_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("file.name.with.dots.wav"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("file.name.with.dots.wav"));
         }
 
         /// <summary>
-        /// Tests that get bash command with null throws exception
+        /// Tests that get bash command with null still returns the playback tool
         /// </summary>
         [Fact]
-        public void GetBashCommand_WithNull_ThrowsException()
+        public void GetBashCommand_WithNull_ReturnsFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.ThrowsAny<System.Exception>(() => player.GetBashCommand(null));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand(null));
         }
 
         /// <summary>
-        /// Tests that get bash command case insensitive check all return mpg 123
+        /// Tests that get bash command case insensitive check all return ffplay
         /// </summary>
         [Fact]
-        public void GetBashCommand_CaseInsensitiveCheck_AllReturnMpg123()
+        public void GetBashCommand_CaseInsensitiveCheck_AllReturnFfplay()
         {
             LinuxPlayer player = new LinuxPlayer();
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test.wav"));
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test.WAV"));
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test.WaV"));
-            Assert.Equal("mpg123 -q", player.GetBashCommand("test.wAv"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.wav"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.WAV"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.WaV"));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand("test.wAv"));
         }
 
         /// <summary>

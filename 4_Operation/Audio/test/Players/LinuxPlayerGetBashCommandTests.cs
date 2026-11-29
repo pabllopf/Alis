@@ -40,10 +40,10 @@ namespace Alis.Core.Audio.Test.Players
     public class LinuxPlayerGetBashCommandTests
     {
         /// <summary>
-        /// Gets the bash command with wav extension should return mpg 123
+        /// Gets the bash command with wav extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithWavExtension_ShouldReturnMpg123()
+        public void GetBashCommand_WithWavExtension_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -52,14 +52,14 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/file.wav");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with ogg extension should return aplay
+        /// Gets the bash command with ogg extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithOggExtension_ShouldReturnAplay()
+        public void GetBashCommand_WithOggExtension_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -68,14 +68,14 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/file.ogg");
 
             // Assert
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with flac extension should return aplay
+        /// Gets the bash command with flac extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithFlacExtension_ShouldReturnAplay()
+        public void GetBashCommand_WithFlacExtension_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -84,14 +84,14 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/file.flac");
 
             // Assert
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with mp 3 extension should return aplay
+        /// Gets the bash command with mp 3 extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithMp3Extension_ShouldReturnAplay()
+        public void GetBashCommand_WithMp3Extension_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -100,27 +100,25 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/file.mp3");
 
             // Assert
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with null file name should throw null reference exception
+        /// Gets the bash command with null file name should still return the playback tool
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithNullFileName_ShouldThrowNullReferenceException()
+        public void GetBashCommand_WithNullFileName_ShouldReturnFfplay()
         {
-            // Arrange
             LinuxPlayer player = new LinuxPlayer();
 
-            // Act & Assert
-            Assert.Throws<NullReferenceException>(() => player.GetBashCommand(null));
+            Assert.Equal("ffplay -nodisp -autoexit", player.GetBashCommand(null));
         }
 
         /// <summary>
-        /// Gets the bash command with empty file name should return aplay
+        /// Gets the bash command with empty file name should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithEmptyFileName_ShouldReturnAplay()
+        public void GetBashCommand_WithEmptyFileName_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -129,14 +127,14 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("");
 
             // Assert
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with no extension should return aplay
+        /// Gets the bash command with no extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithNoExtension_ShouldReturnAplay()
+        public void GetBashCommand_WithNoExtension_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -145,14 +143,14 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("file");
 
             // Assert
-            Assert.Equal("aplay -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with spaces in path should return aplay
+        /// Gets the bash command with spaces in path should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithSpacesInPath_ShouldReturnAplay()
+        public void GetBashCommand_WithSpacesInPath_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -161,14 +159,14 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/my file.wav");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with uppercase wav extension should return mpg 123
+        /// Gets the bash command with uppercase wav extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithUppercaseWavExtension_ShouldReturnMpg123()
+        public void GetBashCommand_WithUppercaseWavExtension_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -177,14 +175,14 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/file.WAV");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
-        /// Gets the bash command with mixed case wav extension should return mpg 123
+        /// Gets the bash command with mixed case wav extension should return ffplay
         /// </summary>
         [LinuxOnly]
-        public void GetBashCommand_WithMixedCaseWavExtension_ShouldReturnMpg123()
+        public void GetBashCommand_WithMixedCaseWavExtension_ShouldReturnFfplay()
         {
             // Arrange
             LinuxPlayer player = new LinuxPlayer();
@@ -193,7 +191,7 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/file.WaV");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -210,7 +208,7 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand(longPath);
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -226,7 +224,7 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("./relative/path/file.wav");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -242,7 +240,7 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("~/music/file.wav");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -258,7 +256,7 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("/path/to/file-with_special.chars.wav");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
 
         /// <summary>
@@ -274,7 +272,7 @@ namespace Alis.Core.Audio.Test.Players
             string command = player.GetBashCommand("file.name.with.dots.wav");
 
             // Assert
-            Assert.Equal("mpg123 -q", command);
+            Assert.Equal("ffplay -nodisp -autoexit", command);
         }
     }
 }

@@ -367,7 +367,7 @@ namespace Alis.Core.Audio.Players
         /// <exception cref="FileNotFoundException">El archivo '{fileName}' no existe.</exception>
         /// <returns>The double</returns>
         [ExcludeFromCodeCoverage]
-        private double GetAudioDuration(string fileName)
+        internal virtual double GetAudioDuration(string fileName)
         {
             if (!File.Exists(fileName))
             {

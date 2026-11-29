@@ -292,13 +292,18 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        ///     Tests that SetVolume on non-Windows throws DllNotFoundException.
+        ///     Tests that SetVolume only stores the playback volume and never uses the system volume API.
         /// </summary>
-        [UnixOnly]
-        public async Task SetVolume_OnNonWindows_ThrowsDllNotFoundException()
+        [Fact]
+        public async Task SetVolume_ShouldStoreProcessVolumeOnAnyPlatform()
         {
             WindowsPlayer player = new WindowsPlayer();
-            await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(50));
+
+            await player.SetVolume(50);
+
+            Assert.Equal(50, player.VolumePercent);
+            Assert.Equal(0.5f, player.VolumeScale, 5);
+            Assert.Null(typeof(WindowsPlayer).GetMethod("waveOutSetVolume", BindingFlags.Public | BindingFlags.Static));
         }
 
         /// <summary>
@@ -353,42 +358,35 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        ///     Tests that SetVolume on Windows works (Windows only).
+        ///     Tests that SetVolume maps percentages to the process audio session scale.
         /// </summary>
         [WindowsOnly]
-        public async Task SetVolume_OnWindows_ShouldNotThrow()
+        public async Task SetVolume_ShouldMapPercentToProcessScale()
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(50);
-                await player.SetVolume(0);
-                await player.SetVolume(100);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(50));
-            }
+            await player.SetVolume(50);
+            Assert.Equal(0.5f, player.VolumeScale, 5);
+
+            await player.SetVolume(0);
+            Assert.Equal(0f, player.VolumeScale, 5);
+
+            await player.SetVolume(100);
+            Assert.Equal(1f, player.VolumeScale, 5);
         }
 
         /// <summary>
-        ///     Tests that SetVolume with edge values on Windows works (Windows only).
+        ///     Tests that SetVolume rejects values above 100 on every platform.
         /// </summary>
         [WindowsOnly]
-        public async Task SetVolume_EdgeValues_OnWindows()
+        public async Task SetVolume_WithInvalidPercent_ShouldThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            if (IsWindows)
-            {
-                await player.SetVolume(byte.MinValue);
-                await player.SetVolume(byte.MaxValue);
-            }
-            else
-            {
-                await Assert.ThrowsAsync<DllNotFoundException>(() => player.SetVolume(byte.MinValue));
-            }
+            ArgumentOutOfRangeException exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => player.SetVolume(byte.MaxValue));
+
+            Assert.Equal("percent", exception.ParamName);
+            Assert.Equal(100, player.VolumePercent);
         }
 
         /// <summary>
@@ -513,6 +511,25 @@ namespace Alis.Core.Audio.Test.Players
             {
                 DeleteWithRetry(tempFile);
             }
+        }
+
+        /// <summary>
+        ///     Tests that every MCI command targets this player's alias instead of the system mixer
+        /// </summary>
+        [Fact]
+        public async Task BuildCommands_ShouldUsePlayerAlias()
+        {
+            WindowsPlayer player = new WindowsPlayer();
+            await player.SetVolume(50);
+
+            Assert.Equal("open \"song.wav\" type waveaudio alias AlisAudioPlayer", player.BuildOpenCommand("song.wav"));
+            Assert.Equal("Status AlisAudioPlayer Length", player.BuildStatusCommand());
+            Assert.Equal("Play AlisAudioPlayer", player.BuildPlayCommand(false));
+            Assert.Equal("Play AlisAudioPlayer Repeat", player.BuildPlayCommand(true));
+            Assert.Equal("Pause AlisAudioPlayer", player.BuildPauseCommand());
+            Assert.Equal("Resume AlisAudioPlayer", player.BuildResumeCommand());
+            Assert.Equal("Stop AlisAudioPlayer", player.BuildStopCommand());
+            Assert.Equal("close AlisAudioPlayer", player.BuildCloseCommand());
         }
     }
 }
