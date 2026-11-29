@@ -88,9 +88,22 @@ namespace Alis.Extension.Media.FFmpeg.Test.Video
                 // Act
                 writer.WriteFrame(frame);
 
-                // Assert — verify data arrived on the receiving end
+                // Assert — verify data arrived on the receiving end. TCP may deliver
+                // the payload in multiple segments, so drain until the full frame is read.
                 byte[] buffer = new byte[expectedData.Length];
-                int read = clientSocket.Receive(buffer);
+                clientSocket.ReceiveTimeout = 5000;
+                int read = 0;
+                while (read < buffer.Length)
+                {
+                    int received = clientSocket.Receive(buffer, read, buffer.Length - read, SocketFlags.None);
+                    if (received == 0)
+                    {
+                        break;
+                    }
+
+                    read += received;
+                }
+
                 Assert.Equal(expectedData.Length, read);
                 Assert.Equal(expectedData, buffer);
             }

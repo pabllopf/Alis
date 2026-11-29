@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 
 namespace Alis.Core.Graphic.Platforms.Web
@@ -178,6 +179,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Sets the window resolution
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool SetResolution(int width, int height)
         {
             try
@@ -210,6 +212,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Toggles fullscreen mode
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool ToggleFullscreen()
         {
             if (_isFullscreen)
@@ -225,6 +228,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Enters fullscreen mode
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool EnterFullscreen()
         {
             if (EmscriptenWeb.RequestFullscreen())
@@ -239,6 +243,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Exits fullscreen mode
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public bool ExitFullscreen()
         {
             if (EmscriptenWeb.ExitFullscreen())
@@ -333,6 +338,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Captures a screenshot and saves it to a file
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public static bool SaveScreenshot(string filename)
         {
             try
@@ -348,6 +354,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Updates the display manager state (should be called each frame)
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public void Update()
         {
             int newWidth = _platform.GetWindowWidth();

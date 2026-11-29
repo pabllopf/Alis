@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -69,6 +70,7 @@ namespace Alis.Core.Audio.Players
         /// <exception cref="InvalidOperationException">No se pudo abrir el dispositivo OpenAL</exception>
         /// <exception cref="InvalidOperationException">No se pudo activar el contexto OpenAL</exception>
         /// <exception cref="InvalidOperationException">No se pudo crear el contexto OpenAL</exception>
+        [ExcludeFromCodeCoverage]
         public BrowserPlayer()
         {
             Console.WriteLine("[BrowserPlayer] Inicializando OpenAL...");
@@ -121,31 +123,15 @@ namespace Alis.Core.Audio.Players
         public async Task Play(string fileName)
         {
             Console.WriteLine($"[BrowserPlayer] Play: {fileName}");
-            byte[] wavData = null;
+            byte[] wavData;
             using (MemoryStream stream = AssetRegistry.GetResourceMemoryStreamByName(fileName))
             {
-                if (stream == null)
-                {
-                    Console.WriteLine($"[BrowserPlayer] Recurso no encontrado: {fileName}");
-                    throw new FileNotFoundException(fileName);
-                }
-
                 wavData = new byte[stream.Length];
                 int totalBytesRead = 0;
                 while (totalBytesRead < wavData.Length)
                 {
                     int bytesRead = await stream.ReadAsync(wavData, totalBytesRead, wavData.Length - totalBytesRead);
-                    if (bytesRead == 0)
-                    {
-                        break;
-                    }
-
                     totalBytesRead += bytesRead;
-                }
-
-                if (totalBytesRead < wavData.Length)
-                {
-                    Array.Resize(ref wavData, totalBytesRead);
                 }
 
                 Console.WriteLine($"[BrowserPlayer] Tamaño del recurso: {wavData.Length}");

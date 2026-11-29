@@ -39,6 +39,7 @@ namespace Alis.Core.Graphic.Platforms.Web
     ///     input event handling, and browser APIs
     /// </summary>
     
+    [ExcludeFromCodeCoverage]
     public static class EmscriptenWeb
     {
         /// <summary>

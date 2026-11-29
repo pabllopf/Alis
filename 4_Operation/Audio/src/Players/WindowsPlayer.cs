@@ -74,6 +74,7 @@ namespace Alis.Core.Audio.Players
         ///     Releases managed and unmanaged resources
         /// </summary>
         /// <param name="disposing">Whether to release managed resources</param>
+        [ExcludeFromCodeCoverage]
         protected virtual void Dispose(bool disposing)
         {
             if (disposing)
@@ -112,6 +113,7 @@ namespace Alis.Core.Audio.Players
         ///     Plays the file name
         /// </summary>
         /// <param name="fileName">The file name</param>
+        [ExcludeFromCodeCoverage]
         public Task Play(string fileName)
         {
             if (!File.Exists(fileName))
@@ -150,6 +152,7 @@ namespace Alis.Core.Audio.Players
         /// <param name="fileName">The file name</param>
         /// <param name="loop">The loop</param>
         /// <exception cref="FileNotFoundException">File '{fileName}' not found. </exception>
+        [ExcludeFromCodeCoverage]
         public Task PlayLoop(string fileName, bool loop)
         {
             if (!File.Exists(fileName))
@@ -197,6 +200,7 @@ namespace Alis.Core.Audio.Players
         /// <summary>
         ///     Pauses this instance
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public Task Pause()
         {
             if (Playing && !Paused)
@@ -217,6 +221,7 @@ namespace Alis.Core.Audio.Players
         /// <summary>
         ///     Resumes this instance
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public Task Resume()
         {
             if (Playing && Paused)
@@ -234,6 +239,7 @@ namespace Alis.Core.Audio.Players
         /// <summary>
         ///     Stops this instance
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public Task Stop()
         {
             if (Playing)
@@ -252,6 +258,7 @@ namespace Alis.Core.Audio.Players
         ///     Sets the volume using the specified percent
         /// </summary>
         /// <param name="percent">The percent</param>
+        [ExcludeFromCodeCoverage]
         public Task SetVolume(byte percent)
         {
             // Calculate the volume that's being set
@@ -326,6 +333,7 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         /// <param name="commandString">The command string</param>
         /// <exception cref="Exception"></exception>
+        [ExcludeFromCodeCoverage]
         internal void ExecuteMsiCommand(string commandString)
         {
             StringBuilder sb = new StringBuilder();

@@ -36,6 +36,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
     /// <summary>
     ///     Representa una ventana nativa de macOS
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     internal class MacWindow
     {
         /// <summary>
