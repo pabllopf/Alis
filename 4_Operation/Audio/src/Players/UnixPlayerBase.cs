@@ -70,6 +70,22 @@ namespace Alis.Core.Audio.Players
         private Process _process;
 
         /// <summary>
+        ///     The playback volume expressed as a 0.0 - 1.0 scale.
+        ///     It is applied to the audio process, not to the operating system output volume.
+        /// </summary>
+        internal float VolumeScale { get; set; } = 1f;
+
+        /// <summary>
+        ///     Gets a value indicating whether the current playback is looping
+        /// </summary>
+        internal bool IsLooping { get; private set; }
+
+        /// <summary>
+        ///     Identifies the loop task that owns the current playback
+        /// </summary>
+        internal object LoopToken { get; private set; }
+
+        /// <summary>
         ///     Event
         /// </summary>
         public event EventHandler PlaybackFinished;
@@ -122,8 +138,9 @@ namespace Alis.Core.Audio.Players
                 _lastPlayedFile = fileName;
             }
 
-            string bashToolName = GetBashCommand(fileName);
-            _process = StartBashProcess($"{bashToolName} '{fileName}'");
+            IsLooping = false;
+            LoopToken = null;
+            _process = StartBashProcess(BuildPlayCommand(fileName));
             _process.EnableRaisingEvents = true;
             _process.Exited += HandlePlaybackFinished;
             _process.ErrorDataReceived += HandlePlaybackFinished;
@@ -161,22 +178,37 @@ namespace Alis.Core.Audio.Players
 
             if (!loop)
             {
-                _process = StartBashProcess($"afplay '{fileName}'");
+                IsLooping = false;
+                LoopToken = null;
+                _process = StartBashProcess(BuildPlayCommand(fileName));
                 _process.EnableRaisingEvents = true;
                 _process.Exited += HandlePlaybackFinished;
                 Playing = true;
                 return;
             }
 
+            IsLooping = true;
             Playing = true;
-            double duration = GetAudioDuration(fileName);
+            double duration = Math.Max(0.1, GetAudioDuration(fileName) - 0.1);
+            object loopToken = new object();
+            LoopToken = loopToken;
+
+            _process = StartBashProcess(BuildPlayCommand(fileName));
+            _process.EnableRaisingEvents = true;
+
             _ = Task.Run(async () =>
             {
-                while (Playing)
+                while (Playing && ReferenceEquals(LoopToken, loopToken))
                 {
-                    _process = StartBashProcess($"afplay '{fileName}'");
+                    await Task.Delay(TimeSpan.FromSeconds(duration));
+
+                    if (!Playing || !ReferenceEquals(LoopToken, loopToken))
+                    {
+                        break;
+                    }
+
+                    _process = StartBashProcess(BuildPlayCommand(fileName));
                     _process.EnableRaisingEvents = true;
-                    await Task.Delay(TimeSpan.FromSeconds(duration - 0.1));
                 }
             });
         }
@@ -219,11 +251,23 @@ namespace Alis.Core.Audio.Players
         {
             if (_process != null)
             {
-                _process.Kill();
+                DetachPlaybackEvents(_process);
+
+                try
+                {
+                    _process.Kill();
+                }
+                catch (Exception)
+                {
+                    // The playback process may have already exited.
+                }
+
                 _process.Dispose();
                 _process = null;
             }
 
+            LoopToken = null;
+            IsLooping = false;
             Playing = false;
             Paused = false;
 
@@ -235,6 +279,77 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         /// <param name="percent">The percent</param>
         public abstract Task SetVolume(byte percent);
+
+        /// <summary>
+        ///     Builds the playback command including the volume of this player
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The command used to play the file</returns>
+        internal string BuildPlayCommand(string fileName)
+        {
+            string bashToolName = GetBashCommand(fileName);
+            string volumeArguments = GetVolumeArguments();
+
+            return string.IsNullOrEmpty(volumeArguments)
+                ? $"{bashToolName} '{fileName}'"
+                : $"{bashToolName} {volumeArguments} '{fileName}'";
+        }
+
+        /// <summary>
+        ///     Gets the tool specific arguments used to apply the playback volume.
+        ///     Players whose tool cannot change its own volume keep the default empty value.
+        /// </summary>
+        /// <returns>The volume arguments</returns>
+        internal virtual string GetVolumeArguments() => string.Empty;
+
+        /// <summary>
+        ///     Restarts the current playback so the new volume is applied to it
+        /// </summary>
+        /// <returns>A task that represents the asynchronous restart operation.</returns>
+        internal async Task RestartCurrentPlayback()
+        {
+            if (!Playing)
+            {
+                return;
+            }
+
+            string fileName = File.Exists(_lastExtractedFile) ? _lastExtractedFile : _lastPlayedFile;
+            if (string.IsNullOrEmpty(fileName))
+            {
+                return;
+            }
+
+            bool wasPaused = Paused;
+            bool wasLooping = IsLooping;
+
+            await Stop();
+
+            if (wasLooping)
+            {
+                await PlayLoop(fileName, true);
+            }
+            else
+            {
+                await Play(fileName);
+            }
+
+            if (wasPaused)
+            {
+                await Pause();
+            }
+        }
+
+        /// <summary>
+        ///     Detaches the playback events before stopping a process
+        /// </summary>
+        /// <param name="process">The process</param>
+        private void DetachPlaybackEvents(Process process)
+        {
+            process.EnableRaisingEvents = false;
+            process.Exited -= HandlePlaybackFinished;
+            process.ErrorDataReceived -= HandlePlaybackFinished;
+            process.Disposed -= HandlePlaybackFinished;
+        }
 
         /// <summary>
         ///     Extracts the wav from resources using the specified wav file name
