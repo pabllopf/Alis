@@ -683,5 +683,76 @@ namespace Alis.Core.Audio.Test.Players
                 Assert.Equal("afplay", command);
             }
         }
+
+        /// <summary>
+        ///     Tests that set volume is applied to the playback command instead of the system output volume
+        /// </summary>
+        [MacOsOnly]
+        public async Task SetVolume_ShouldApplyVolumeToPlaybackCommand_Only()
+        {
+            MacPlayer player = new MacPlayer();
+
+            await player.SetVolume(50);
+
+            Assert.Equal(0.5f, player.VolumeScale, 5);
+            Assert.Equal("-v 0.5", player.GetVolumeArguments());
+            Assert.Equal("afplay -v 0.5 'song.wav'", player.BuildPlayCommand("song.wav"));
+        }
+
+        /// <summary>
+        ///     Tests that zero percent produces a silent playback command
+        /// </summary>
+        [MacOsOnly]
+        public async Task SetVolume_WithZero_ShouldProduceSilentPlaybackCommand()
+        {
+            MacPlayer player = new MacPlayer();
+
+            await player.SetVolume(0);
+
+            Assert.Equal("-v 0", player.GetVolumeArguments());
+            Assert.Equal("afplay -v 0 'song.wav'", player.BuildPlayCommand("song.wav"));
+        }
+
+        /// <summary>
+        ///     Tests that one hundred percent produces a full volume playback command
+        /// </summary>
+        [MacOsOnly]
+        public async Task SetVolume_WithOneHundred_ShouldProduceFullVolumePlaybackCommand()
+        {
+            MacPlayer player = new MacPlayer();
+
+            await player.SetVolume(100);
+
+            Assert.Equal("-v 1", player.GetVolumeArguments());
+            Assert.Equal("afplay -v 1 'song.wav'", player.BuildPlayCommand("song.wav"));
+        }
+
+        /// <summary>
+        ///     Tests that an invalid percent leaves the playback volume unchanged
+        /// </summary>
+        [MacOsOnly]
+        public async Task SetVolume_WithInvalidPercent_ShouldNotChangePlaybackVolume()
+        {
+            MacPlayer player = new MacPlayer();
+
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => player.SetVolume(150));
+
+            Assert.Equal(1f, player.VolumeScale, 5);
+        }
+
+        /// <summary>
+        ///     Tests that successive volume changes keep the last value
+        /// </summary>
+        [MacOsOnly]
+        public async Task SetVolume_MultipleTimes_ShouldKeepLastValue()
+        {
+            MacPlayer player = new MacPlayer();
+
+            await player.SetVolume(25);
+            await player.SetVolume(75);
+
+            Assert.Equal(0.75f, player.VolumeScale, 5);
+            Assert.Equal("-v 0.75", player.GetVolumeArguments());
+        }
     }
 }

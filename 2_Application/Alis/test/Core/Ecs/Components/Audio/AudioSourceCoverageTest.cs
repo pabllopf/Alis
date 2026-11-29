@@ -148,5 +148,45 @@ namespace Alis.Test.Core.Ecs.Components.Audio
 
             mock.Verify(p => p.PlayLoop("/full/path/loop.wav", true), Times.Once);
         }
+
+        /// <summary>
+        ///     Tests that Play applies the source volume to its own player
+        /// </summary>
+        [Fact]
+        public void Play_WithMockPlayer_ShouldApplySourceVolume()
+        {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.Setup(p => p.Play(It.IsAny<string>())).Returns(Task.CompletedTask);
+
+            Context context = new Context();
+            AudioSource source = new AudioSource(context);
+            source.PlayerForTest = mock.Object;
+            source.NameFile = "test.wav";
+            source.Volume = 35f;
+
+            source.Play();
+
+            mock.Verify(p => p.SetVolume(35), Times.Once);
+        }
+
+        /// <summary>
+        ///     Tests that Play applies zero volume when the source is muted
+        /// </summary>
+        [Fact]
+        public void Play_WithMutedSource_ShouldApplyZeroVolume()
+        {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.Setup(p => p.Play(It.IsAny<string>())).Returns(Task.CompletedTask);
+
+            Context context = new Context();
+            AudioSource source = new AudioSource(context);
+            source.PlayerForTest = mock.Object;
+            source.NameFile = "test.wav";
+            source.IsMute = true;
+
+            source.Play();
+
+            mock.Verify(p => p.SetVolume(0), Times.Once);
+        }
     }
 }

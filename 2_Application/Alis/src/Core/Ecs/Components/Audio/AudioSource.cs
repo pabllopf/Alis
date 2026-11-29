@@ -89,10 +89,12 @@ namespace Alis.Core.Ecs.Components.Audio
         internal string FullPathAudioFile { get; set; } = "";
 
         /// <summary>
-        ///     Plays this instance
+        ///     Plays this instance using this source's own volume
         /// </summary>
         public void Play()
         {
+            _ = PlayerForTest.SetVolume(GetEffectiveVolume());
+
             if (string.IsNullOrEmpty(FullPathAudioFile) && !string.IsNullOrEmpty(NameFile))
             {
                 FullPathAudioFile = "";
@@ -106,6 +108,20 @@ namespace Alis.Core.Ecs.Components.Audio
             {
                 _ = PlayerForTest.PlayLoop(string.IsNullOrEmpty(FullPathAudioFile) ? NameFile : FullPathAudioFile, true);
             }
+        }
+
+        /// <summary>
+        ///     Gets the volume of this source as a percentage
+        /// </summary>
+        /// <returns>The volume between 0 and 100</returns>
+        private byte GetEffectiveVolume()
+        {
+            if (IsMute || (Volume <= 0f))
+            {
+                return 0;
+            }
+
+            return Volume >= 100f ? (byte)100 : (byte)Volume;
         }
 
         /// <summary>
