@@ -54,7 +54,7 @@ namespace Alis.Core.Audio.Players
         /// <summary>
         ///     The file name
         /// </summary>
-        internal string _fileName;
+        internal string FileName;
 
         /// <summary>
         ///     The playback timer
@@ -303,7 +303,7 @@ namespace Alis.Core.Audio.Players
         {
             CloseMciDevice();
 
-            _fileName = fileName;
+            FileName = fileName;
             _playbackTimer = new Timer
             {
                 AutoReset = false
@@ -398,6 +398,11 @@ namespace Alis.Core.Audio.Players
         [ExcludeFromCodeCoverage]
         private static void SetProcessSessionVolume(float scale)
         {
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                return;
+            }
+
             object deviceObject = null;
             object managerObject = null;
             ISimpleAudioVolume volume = null;
@@ -405,7 +410,8 @@ namespace Alis.Core.Audio.Players
             try
             {
                 Type enumeratorType = Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), true);
-                IMMDeviceEnumerator enumerator = (IMMDeviceEnumerator) Activator.CreateInstance(enumeratorType);
+                object enumeratorObject = Activator.CreateInstance(enumeratorType);
+                IMMDeviceEnumerator enumerator = (IMMDeviceEnumerator) enumeratorObject;
 
                 try
                 {
@@ -456,6 +462,11 @@ namespace Alis.Core.Audio.Players
         private static void ReleaseComObject(object comObject)
         {
             if (comObject == null)
+            {
+                return;
+            }
+
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 return;
             }
@@ -519,27 +530,6 @@ namespace Alis.Core.Audio.Players
 
             [PreserveSig]
             int GetSimpleAudioVolume(ref Guid sessionId, int flags, out ISimpleAudioVolume volume);
-        }
-
-        [ComImport]
-        [Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")]
-        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IAudioSessionManager2 : IAudioSessionManager
-        {
-            [PreserveSig]
-            int GetSessionEnumerator(out IntPtr sessions);
-
-            [PreserveSig]
-            int RegisterSessionNotification(IntPtr client);
-
-            [PreserveSig]
-            int UnregisterSessionNotification(IntPtr client);
-
-            [PreserveSig]
-            int RegisterDuckNotification(string sessionId, IntPtr client);
-
-            [PreserveSig]
-            int UnregisterDuckNotification(IntPtr client);
         }
 
         [ComImport]
@@ -620,7 +610,7 @@ namespace Alis.Core.Audio.Players
                 throw new InvalidOperationException(errorSb.ToString());
             }
 
-            if (commandString.ToLower().StartsWith("status") && int.TryParse(sb.ToString(), out int length))
+            if (commandString.StartsWith("status", StringComparison.OrdinalIgnoreCase) && int.TryParse(sb.ToString(), out int length))
             {
                 _playbackTimer.Interval = Math.Max(length, 1);
             }
