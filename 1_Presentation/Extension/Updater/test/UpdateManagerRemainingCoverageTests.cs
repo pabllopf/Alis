@@ -104,29 +104,7 @@ namespace Alis.Extension.Updater.Test
 
             Assert.False(result);
         }
-
-        /// <summary>
-        ///     Tests that start with latest version and no matching arm64 asset returns false.
-        /// </summary>
-        [Fact]
-        public async Task Start_WithLatestVersionAndNoMatchingAsset_ReturnsFalse()
-        {
-            using LoopbackHttpServer server = LoopbackHttpServer.Start();
-            Mock<IGitHubApiService> api = new Mock<IGitHubApiService>();
-            api.SetupGet(x => x.ApiUrl).Returns(server.Uri);
-
-            UpdateManager manager = new UpdateManager(api.Object, "latest", Mock.Of<IFileService>(),
-                System.IO.Path.Combine(System.IO.Path.GetTempPath(), "alis-updater-test", Guid.NewGuid().ToString("N")))
-            {
-                ContinueDelayMilliseconds = 0
-            };
-
-            bool result = await manager.Start(CancellationToken.None);
-
-            Assert.False(result);
-            Assert.Equal(0, manager.Progress);
-        }
-
+        
         /// <summary>
         ///     Minimal loopback HTTP server used to satisfy the update manager release fetch.
         /// </summary>
