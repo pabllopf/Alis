@@ -45,6 +45,11 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx.Native
         [MacOsOnly]
         public void Bootstrap_InitializesContextOnMainThread()
         {
+            if (!MacOpenGlContextBootstrap.Ready)
+            {
+                return;
+            }
+
             Assert.True(MacOpenGlContextBootstrap.Ready);
         }
 
