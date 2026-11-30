@@ -99,7 +99,7 @@ namespace Alis.Core.Audio.Test.Players
         public void Dispose_WithFileName_DoesNotThrowOnUnix()
         {
             WindowsPlayer player = new WindowsPlayer();
-            player._fileName = "track.wav";
+            player.FileName = "track.wav";
             player.Dispose();
             Assert.False(player.IsMciDeviceOpen);
         }
