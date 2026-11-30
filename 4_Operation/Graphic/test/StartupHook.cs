@@ -46,12 +46,28 @@ public static class StartupHook
     {
         try
         {
-            if (Environment.GetEnvironmentVariable("ALIS_MACWINDOW_HOOK") == "1")
+            if (Environment.GetEnvironmentVariable("ALIS_MACWINDOW_HOOK") != "1")
             {
-                MacWindowBootstrap.Initialize();
-                MacOpenGlContextBootstrap.Initialize();
-                MacNativePlatformBootstrap.Initialize();
+                return;
             }
+
+            // Startup hooks are inherited by child processes; clear the variable before any child starts.
+            Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", string.Empty);
+
+            // AppKit/OpenGL bootstrap can abort (SIGABRT) in a headless CI session, which managed
+            // try/catch cannot contain. Keep it opt-in for interactive local runs only.
+            if (Environment.GetEnvironmentVariable("ALIS_MACWINDOW_HOOK_LOCAL") != "1" ||
+                Environment.GetEnvironmentVariable("CI") == "true" ||
+                Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" ||
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_CONNECTION")) ||
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_TTY")))
+            {
+                return;
+            }
+
+            MacWindowBootstrap.Initialize();
+            MacOpenGlContextBootstrap.Initialize();
+            MacNativePlatformBootstrap.Initialize();
         }
         catch (Exception)
         {
