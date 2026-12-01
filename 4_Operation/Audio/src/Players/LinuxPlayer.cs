@@ -43,6 +43,11 @@ namespace Alis.Core.Audio.Players
     internal class LinuxPlayer : UnixPlayerBase, IPlayer
     {
         /// <summary>
+        ///     The ffprobe executable used to read audio durations. Tests can replace it with a stub.
+        /// </summary>
+        internal static string FfprobeExecutable = "ffprobe";
+
+        /// <summary>
         ///     Sets the volume of this player's playback using the specified percent.
         ///     The system output volume is never modified.
         /// </summary>
@@ -88,7 +93,7 @@ namespace Alis.Core.Audio.Players
             {
                 StartInfo = new ProcessStartInfo
                 {
-                    FileName = "ffprobe",
+                    FileName = FfprobeExecutable,
                     Arguments = $"-v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \"{fileName.Replace("\"", "\\\"")}\"",
                     RedirectStandardOutput = true,
                     UseShellExecute = false,
