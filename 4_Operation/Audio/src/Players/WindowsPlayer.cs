@@ -52,6 +52,18 @@ namespace Alis.Core.Audio.Players
         internal const string MciAlias = "AlisAudioPlayer";
 
         /// <summary>
+        ///     Platform check used by the managed MCI and WASAPI guards. Tests can replace it
+        ///     to exercise the Windows code paths on non-Windows hosts.
+        /// </summary>
+        internal static Func<bool> IsWindowsPlatform = () => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
+        /// <summary>
+        ///     COM release operation used by <see cref="ReleaseComObject"/>. Tests can replace it
+        ///     because real COM objects are unavailable outside Windows.
+        /// </summary>
+        internal static Action<object> ReleaseComObjectAction = comObject => Marshal.ReleaseComObject(comObject);
+
+        /// <summary>
         ///     The file name
         /// </summary>
         internal string FileName;
@@ -255,7 +267,7 @@ namespace Alis.Core.Audio.Players
 
             VolumePercent = percent;
 
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            if (IsWindowsPlatform())
             {
                 SetProcessSessionVolume(VolumeScale);
             }
@@ -327,7 +339,7 @@ namespace Alis.Core.Audio.Players
 
             IsMciDeviceOpen = false;
 
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            if (!IsWindowsPlatform())
             {
                 return;
             }
@@ -459,21 +471,21 @@ namespace Alis.Core.Audio.Players
         ///     Releases a COM object when present
         /// </summary>
         /// <param name="comObject">The COM object</param>
-        private static void ReleaseComObject(object comObject)
+        internal static void ReleaseComObject(object comObject)
         {
             if (comObject == null)
             {
                 return;
             }
 
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            if (!IsWindowsPlatform())
             {
                 return;
             }
 
             try
             {
-                Marshal.ReleaseComObject(comObject);
+                ReleaseComObjectAction(comObject);
             }
             catch (InvalidComObjectException)
             {
@@ -593,7 +605,7 @@ namespace Alis.Core.Audio.Players
         /// <param name="commandString">The command string</param>
         /// <exception cref="Exception"></exception>
         [ExcludeFromCodeCoverage]
-        internal void ExecuteMsiCommand(string commandString)
+        internal virtual void ExecuteMsiCommand(string commandString)
         {
             StringBuilder sb = new StringBuilder();
 
