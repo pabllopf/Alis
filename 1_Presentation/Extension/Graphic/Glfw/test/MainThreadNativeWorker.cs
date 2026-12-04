@@ -464,7 +464,15 @@ namespace Alis.Extension.Graphic.Glfw.Test
                     IconsThrowsInteropException = true;
                 }
             });
-            Execute("CenterOnScreen", () => window.CenterOnScreen());
+            Execute("CenterOnScreen", () =>
+            {
+                if (!GlfwTestBootstrap.HasMonitor)
+                {
+                    return;
+                }
+
+                window.CenterOnScreen();
+            });
             Execute("CenterOnScreenMaximized", () =>
             {
                 window.Maximized = true;
@@ -531,6 +539,11 @@ namespace Alis.Extension.Graphic.Glfw.Test
             Execute("FullscreenWindowed", () => window.Fullscreen(Monitor.None));
             Execute("FullscreenPrimary", () =>
             {
+                if (!GlfwTestBootstrap.HasMonitor)
+                {
+                    return;
+                }
+
                 window.Fullscreen();
                 window.Fullscreen(Monitor.None);
             });
@@ -559,6 +572,11 @@ namespace Alis.Extension.Graphic.Glfw.Test
             Execute("Handle", () => HandleResult = window.Handle);
             Execute("VideoMode", () =>
             {
+                if (!GlfwTestBootstrap.HasMonitor)
+                {
+                    return;
+                }
+
                 VideoMode mode = window.VideoMode;
                 VideoModeWidthResult = mode.Width;
                 VideoModeHeightResult = mode.Height;
@@ -585,7 +603,11 @@ namespace Alis.Extension.Graphic.Glfw.Test
             });
             Execute("Externs", () =>
             {
-                CocoaMonitorResult = NativeWindow.GetCocoaMonitor(GlfwTestBootstrap.PrimaryMonitor);
+                if (GlfwTestBootstrap.HasMonitor)
+                {
+                    CocoaMonitorResult = NativeWindow.GetCocoaMonitor(GlfwTestBootstrap.PrimaryMonitor);
+                }
+
                 CocoaWindowResult = NativeWindow.GetCocoaWindow(testable.UnderlyingWindow);
                 NsglContextResult = NativeWindow.GetNSGLContext(testable.UnderlyingWindow);
                 NativeWindow.GetOSMesaContext(testable.UnderlyingWindow);
@@ -651,6 +673,11 @@ namespace Alis.Extension.Graphic.Glfw.Test
             });
             Execute("VideoModeFullscreen", () =>
             {
+                if (!GlfwTestBootstrap.HasMonitor)
+                {
+                    return;
+                }
+
                 window.Fullscreen(GlfwNative.PrimaryMonitor);
                 try
                 {

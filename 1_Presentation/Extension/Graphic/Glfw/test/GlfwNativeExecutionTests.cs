@@ -182,7 +182,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void Monitors_Get_IsNotEmpty()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -197,7 +197,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void PrimaryMonitor_Get_IsNotNull()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -694,7 +694,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void GetMonitorName_PrimaryMonitor_IsNotEmpty()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -709,7 +709,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void GetVideoMode_PrimaryMonitor_WidthIsPositive()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -724,7 +724,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void GetVideoModes_PrimaryMonitor_IsNotEmpty()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -739,7 +739,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void GetGammaRamp_PrimaryMonitor_DoesNotThrow()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -754,7 +754,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void GetGammaRampInternal_PrimaryMonitor_IsNotNull()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }

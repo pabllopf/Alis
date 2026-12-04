@@ -100,6 +100,12 @@ namespace Alis.Extension.Graphic.Glfw.Test
         internal static Monitor PrimaryMonitor;
 
         /// <summary>
+        ///     Indicates whether the bootstrap found at least one monitor. Monitor-only native queries are
+        ///     unsafe when this is false because GLFW dereferences the null primary handle.
+        /// </summary>
+        internal static bool HasMonitor;
+
+        /// <summary>
         ///     Indicates whether the bootstrap completed successfully on the main thread.
         /// </summary>
         internal static bool Ready;
@@ -124,6 +130,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
             GameWindowSizedInstance = new GameWindow(320, 200, "alis-sized");
             GameWindowFullInstance = new GameWindow(320, 200, "alis-full", Alis.Extension.Graphic.Glfw.Structs.Monitor.None, Alis.Extension.Graphic.Glfw.Structs.Window.None);
             PrimaryMonitor = GlfwNative.PrimaryMonitor;
+            HasMonitor = PrimaryMonitor != Monitor.None;
             GlfwNative.SetErrorCallback(SilentErrorCallback);
             Ready = true;
         }

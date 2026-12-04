@@ -88,7 +88,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void VideoMode_WhenFullscreen_ReturnsValidMode()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }

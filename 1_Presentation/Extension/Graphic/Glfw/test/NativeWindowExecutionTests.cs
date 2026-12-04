@@ -380,7 +380,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void VideoMode_Get_ReturnsPrimaryMode()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -751,7 +751,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void GetCocoaMonitor_OnMacOS_ReturnsNonZero()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
