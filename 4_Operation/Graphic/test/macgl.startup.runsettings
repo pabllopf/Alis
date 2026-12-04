@@ -3,7 +3,7 @@
   <RunConfiguration>
     <EnvironmentVariables>
       <DOTNET_STARTUP_HOOKS>Alis.Core.Graphic.Test</DOTNET_STARTUP_HOOKS>
-      <ALIS_MACWINDOW_HOOK>0</ALIS_MACWINDOW_HOOK>
+      <ALIS_MACWINDOW_HOOK>1</ALIS_MACWINDOW_HOOK>
       <ALIS_MACWINDOW_HOOK_LOCAL>1</ALIS_MACWINDOW_HOOK_LOCAL>
     </EnvironmentVariables>
   </RunConfiguration>

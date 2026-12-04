@@ -51,7 +51,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void WorkArea_Get_ReturnsValidRectangle()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -68,7 +68,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void ContentScale_Get_IsPositive()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -85,7 +85,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void UserPointer_SetThenGet_RoundTrips()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }
@@ -104,7 +104,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         [RequireGlfwFact]
         public void UserPointer_SetZero_IsSafe()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }

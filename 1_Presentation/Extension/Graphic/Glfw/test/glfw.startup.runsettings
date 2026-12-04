@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <DOTNET_STARTUP_HOOKS>Alis.Extension.Graphic.Glfw.Test</DOTNET_STARTUP_HOOKS>
+      <ALIS_GLFW_HOOK>1</ALIS_GLFW_HOOK>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

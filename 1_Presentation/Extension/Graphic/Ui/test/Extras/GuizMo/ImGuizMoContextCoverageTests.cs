@@ -225,6 +225,40 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.GuizMo
         }
 
         /// <summary>
+        ///     Verifies disabling axis flipping executes the false branch.
+        /// </summary>
+        [RequireImGuizmoSystemFact]
+        public void AllowAxisFlip_False_Executes()
+        {
+            IntPtr imgui = CreateContext();
+            try
+            {
+                ImGuizMo.AllowAxisFlip(false);
+            }
+            finally
+            {
+                ImGuiNative.igDestroyContext(imgui);
+            }
+        }
+
+        /// <summary>
+        ///     Verifies disabling the gizmo executes the false branch.
+        /// </summary>
+        [RequireImGuizmoSystemFact]
+        public void Enable_False_Executes()
+        {
+            IntPtr imgui = CreateContext();
+            try
+            {
+                ImGuizMo.Enable(false);
+            }
+            finally
+            {
+                ImGuiNative.igDestroyContext(imgui);
+            }
+        }
+
+        /// <summary>
         ///     Verifies BeginFrame, SetId, SetDrawList and SetGizmoSizeClipSpace execute against
         ///     the native library inside a live frame without throwing.
         /// </summary>
