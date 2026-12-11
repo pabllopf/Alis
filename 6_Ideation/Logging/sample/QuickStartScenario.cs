@@ -30,6 +30,7 @@
 using Alis.Core.Aspect.Logging.Abstractions;
 using Alis.Core.Aspect.Logging.Filters;
 
+
 namespace Alis.Core.Aspect.Logging.Sample
 {
     /// <summary>
