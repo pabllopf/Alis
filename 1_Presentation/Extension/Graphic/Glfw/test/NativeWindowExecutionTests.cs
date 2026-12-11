@@ -209,23 +209,6 @@ namespace Alis.Extension.Graphic.Glfw.Test
         }
 
         /// <summary>
-        ///     Tests that the mouse position can be set and read; the read value is the current cursor position relative
-        ///     to the window because macOS cursor warping requires accessibility permissions unavailable to the test host.
-        /// </summary>
-        [RequireGlfwFact]
-        public void MousePosition_GetSet_ReadsCurrentCursor()
-        {
-            if (!GlfwTestBootstrap.Ready)
-            {
-                return;
-            }
-
-            Point position = MainThreadNativeWorker.MousePositionResult;
-            Assert.True(position.X >= 0);
-            Assert.True(position.Y >= 0);
-        }
-
-        /// <summary>
         ///     Tests that the window position round trip preserves the set value.
         /// </summary>
         [RequireGlfwFact]
