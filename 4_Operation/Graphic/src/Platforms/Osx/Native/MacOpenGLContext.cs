@@ -39,6 +39,48 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
     internal class MacOpenGLContext
     {
         /// <summary>
+        ///     The Objective-C class lookup used to create the native OpenGL objects. Tests can replace
+        ///     it because AppKit is unavailable in headless CI sessions.
+        /// </summary>
+        internal static Func<string, IntPtr> ClassLookup = ObjectiveCInterop.Class;
+
+        /// <summary>
+        ///     The Objective-C selector lookup used to create the native OpenGL objects. Tests can replace
+        ///     it because AppKit is unavailable in headless CI sessions.
+        /// </summary>
+        internal static Func<string, IntPtr> SelectorLookup = ObjectiveCInterop.Sel;
+
+        /// <summary>
+        ///     The message send used to allocate the native OpenGL objects. Tests can replace it.
+        /// </summary>
+        internal static Func<IntPtr, IntPtr, IntPtr> SendMessage = ObjectiveCInterop.objc_msgSend;
+
+        /// <summary>
+        ///     The message send used for calls with one pointer argument. Tests can replace it.
+        /// </summary>
+        internal static Func<IntPtr, IntPtr, IntPtr, IntPtr> SendMessageWithPointer = ObjectiveCInterop.objc_msgSend_IntPtr;
+
+        /// <summary>
+        ///     The message send used for initWithFrame:pixelFormat:. Tests can replace it.
+        /// </summary>
+        internal static Func<IntPtr, IntPtr, double, double, double, double, IntPtr, IntPtr> SendMessageWithRectAndPointer = ObjectiveCInterop.objc_msgSend_NSRect_IntPtr;
+
+        /// <summary>
+        ///     The message send used for calls with a Boolean argument. Tests can replace it.
+        /// </summary>
+        internal static Action<IntPtr, IntPtr, bool> SendMessageWithBoolean = ObjectiveCInterop.objc_msgSend_void_Bool;
+
+        /// <summary>
+        ///     The message send used for calls with one pointer argument and no return value. Tests can replace it.
+        /// </summary>
+        internal static Action<IntPtr, IntPtr, IntPtr> SendMessageWithPointerNoReturn = ObjectiveCInterop.objc_msgSend_void_IntPtr;
+
+        /// <summary>
+        ///     The message send used for calls with no arguments and no return value. Tests can replace it.
+        /// </summary>
+        internal static Action<IntPtr, IntPtr> SendMessageNoReturn = ObjectiveCInterop.objc_msgSend_void;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="MacOpenGLContext" /> class
         /// </summary>
         /// <param name="window">The window</param>
@@ -76,37 +118,37 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
                 MacConstants.NsOpenGlpfaDepthSize, 24,
                 0
             };
-            PixelFormat = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSOpenGLPixelFormat"), ObjectiveCInterop.Sel("alloc"));
+            PixelFormat = SendMessage(ClassLookup("NSOpenGLPixelFormat"), SelectorLookup("alloc"));
             GCHandle pin = GCHandle.Alloc(attrs, GCHandleType.Pinned);
             try
             {
-                PixelFormat = ObjectiveCInterop.objc_msgSend_IntPtr(PixelFormat, ObjectiveCInterop.Sel("initWithAttributes:"), pin.AddrOfPinnedObject());
+                PixelFormat = SendMessageWithPointer(PixelFormat, SelectorLookup("initWithAttributes:"), pin.AddrOfPinnedObject());
             }
             finally
             {
                 pin.Free();
             }
 
-            View = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSOpenGLView"), ObjectiveCInterop.Sel("alloc"));
-            View = ObjectiveCInterop.objc_msgSend_NSRect_IntPtr(View, ObjectiveCInterop.Sel("initWithFrame:pixelFormat:"),
+            View = SendMessage(ClassLookup("NSOpenGLView"), SelectorLookup("alloc"));
+            View = SendMessageWithRectAndPointer(View, SelectorLookup("initWithFrame:pixelFormat:"),
                 0.0, 0.0, window.Width, window.Height, PixelFormat);
-            ObjectiveCInterop.objc_msgSend_void_Bool(
+            SendMessageWithBoolean(
                 View,
-                ObjectiveCInterop.Sel("setWantsBestResolutionOpenGLSurface:"),
+                SelectorLookup("setWantsBestResolutionOpenGLSurface:"),
                 true);
-            ObjectiveCInterop.objc_msgSend_void_IntPtr(window.Handle, ObjectiveCInterop.Sel("setContentView:"), View);
-            Context = ObjectiveCInterop.objc_msgSend(View, ObjectiveCInterop.Sel("openGLContext"));
+            SendMessageWithPointerNoReturn(window.Handle, SelectorLookup("setContentView:"), View);
+            Context = SendMessage(View, SelectorLookup("openGLContext"));
         }
 
         /// <summary>
         ///     Makes the current
         /// </summary>
-        public void MakeCurrent() => ObjectiveCInterop.objc_msgSend_void(Context, ObjectiveCInterop.Sel("makeCurrentContext"));
+        public void MakeCurrent() => SendMessageNoReturn(Context, SelectorLookup("makeCurrentContext"));
 
         /// <summary>
         ///     Swaps the buffers
         /// </summary>
-        public void SwapBuffers() => ObjectiveCInterop.objc_msgSend_void(Context, ObjectiveCInterop.Sel("flushBuffer"));
+        public void SwapBuffers() => SendMessageNoReturn(Context, SelectorLookup("flushBuffer"));
     }
 }
 
