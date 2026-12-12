@@ -95,6 +95,28 @@ namespace Alis.Core.Ecs.Test.Kernel.Archetypes
         }
 
         /// <summary>
+        ///     When an existing archetype shares the same hash key and has the same number of
+        ///     components but a different component layout, the value-comparison guard must reject
+        ///     it and a new archetype must be created instead of returning the mismatching one.
+        /// </summary>
+        [Fact]
+        public void GetArchetypeId_WhenStoredAndRequestedComponentsDiffer_ReturnsDistinctArchetype()
+        {
+            // Arrange: build two equal-length colliding component layouts.
+            bool found = TryFindSameLengthCollision(out ComponentId[] first, out ComponentId[] second);
+            Assert.True(found, "Expected to discover an equal-length archetype hash collision in the search domain.");
+            Assert.Equal(first.Length, second.Length);
+
+            // Act
+            GameObjectType firstId = Archetype.GetArchetypeId(first.AsSpan());
+            GameObjectType secondId = Archetype.GetArchetypeId(second.AsSpan());
+
+            // Assert: the guard rejects the collided entry, so the two layouts map to different
+            // archetypes even though their hash keys are identical.
+            Assert.NotEqual(firstId.RawIndex, secondId.RawIndex);
+        }
+
+        /// <summary>
         ///     Searches for two distinct component sequences with different total lengths that
         ///     produce the same 64-bit archetype hash key. The first halves are identical, so the
         ///     key can only differ through the second half, where a length-4 hash must equal a
