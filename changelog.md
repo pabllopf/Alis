@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.5.6] - 2026-12-16
+### :bug: Bug Fixes
+- [`613c9ab`](https://github.com/pabllopf/Alis/commit/613c9ab7ae17b7155905cf57301c772cdcc0192a) - all sln *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`9c32d53`](https://github.com/pabllopf/Alis/commit/9c32d5300a419800e23492af4c67a3abc4961409) - implementaion audio *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`c074f03`](https://github.com/pabllopf/Alis/commit/c074f03fc3591cd0761b484457519ab0bd7594fd) - audio windows linux *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`ec1ec5e`](https://github.com/pabllopf/Alis/commit/ec1ec5ea4cf348b872eb32e46e07592238de5675) - code compilation *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`5f6d7ee`](https://github.com/pabllopf/Alis/commit/5f6d7eeeb70a14681b677820ed42b4dbdbb4fdbb) - Start_WithLatestVersionAndNoMatchingAsset_ReturnsFalse *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`df3eed3`](https://github.com/pabllopf/Alis/commit/df3eed3014582f588185cd9915d7bd363626d5a4) - macos tests *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`8a2d838`](https://github.com/pabllopf/Alis/commit/8a2d83860af7bf3b9174ae6e08c780601e17951a) - upgrade unit test of audio *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`e45f9b4`](https://github.com/pabllopf/Alis/commit/e45f9b44d0b825478ddc0df27616546352df555e) - uni tetss *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`5ae08a2`](https://github.com/pabllopf/Alis/commit/5ae08a2427d2bd3cf999ce099b09330ef4e79cf8) - unit tests of macos context *(commit by [@pabllopf](https://github.com/pabllopf))*
+
+### :white_check_mark: Tests
+- [`e7a820f`](https://github.com/pabllopf/Alis/commit/e7a820f3c797ee323f5d96f1d9dd1c02c9c7c300) - cover FileDialog, Ecs and Graphic with safe seams *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`688c1b3`](https://github.com/pabllopf/Alis/commit/688c1b32722a572afb9c29fe93614ba870056263) - cover cloud, ffmpeg and updater via injected seams *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`f754869`](https://github.com/pabllopf/Alis/commit/f7548693477357f7c22436ddc4bc6dfd64e3f7f0) - MacOpenGLContext.cs *(commit by [@pabllopf](https://github.com/pabllopf))*
+- [`c0d7726`](https://github.com/pabllopf/Alis/commit/c0d7726a453865df7bf055a34e927321f8feafb6) - enable native coverage hooks and guard monitor queries *(commit by [@pabllopf](https://github.com/pabllopf))*
+
+
 ## [v1.5.5] - 2026-11-24
 ### :bug: Bug Fixes
 - [`6c68cc1`](https://github.com/pabllopf/Alis/commit/6c68cc1572680a3be266c72f2165a86d3961a69e) - change to internal *(commit by [@pabllopf](https://github.com/pabllopf))*
@@ -11505,3 +11524,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [v1.5.3]: https://github.com/pabllopf/Alis/compare/v1.5.2...v1.5.3
 [v1.5.4]: https://github.com/pabllopf/Alis/compare/v1.5.3...v1.5.4
 [v1.5.5]: https://github.com/pabllopf/Alis/compare/v1.5.4...v1.5.5
+[v1.5.6]: https://github.com/pabllopf/Alis/compare/v1.5.5...v1.5.6
