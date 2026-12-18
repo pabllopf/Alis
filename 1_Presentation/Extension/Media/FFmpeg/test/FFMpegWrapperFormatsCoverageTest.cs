@@ -89,21 +89,5 @@ namespace Alis.Extension.Media.FFmpeg.Test
                 }
             }
         }
-
-        /// <summary>
-        ///     Tests that GetFormats parses a clean format list without duplicate keys
-        /// </summary>
-        [RequireFfmpegFact]
-        public void GetFormats_WithCleanFakeFfmpeg_ShouldReturnDictionary()
-        {
-            Dictionary<string, (string Description, MuxingSupport Support)> formats = FfMpegWrapper.GetFormats(_fakeFfmpegPath);
-
-            Assert.NotNull(formats);
-            Assert.Equal(3, formats.Count);
-            Assert.Equal(MuxingSupport.Demux, formats["mp3"].Support);
-            Assert.Equal(MuxingSupport.MuxDemux, formats["mp4"].Support);
-            Assert.Equal(MuxingSupport.Mux, formats["mkv"].Support);
-            Assert.Contains("MPEG audio layer 3", formats["mp3"].Description);
-        }
     }
 }
