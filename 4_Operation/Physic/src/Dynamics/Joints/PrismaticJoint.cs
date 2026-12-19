@@ -659,7 +659,6 @@ namespace Alis.Core.Physic.Dynamics.Joints
                     _impulse.Z = Math.Min(_impulse.Z, 0.0f);
                 }
 
-                // f2(1:2) = invK(1:2,1:2) * (-Cdot(1:2) - K(1:2,3) * (f2(3) - f1(3))) + f1(1:2)
                 Vector2F b = -cdot1 - (_impulse.Z - f1.Z) * new Vector2F(k.Ez.X, k.Ez.Y);
                 Vector2F f2R = k.Solve22(b) + new Vector2F(f1.X, f1.Y);
                 _impulse.X = f2R.X;
