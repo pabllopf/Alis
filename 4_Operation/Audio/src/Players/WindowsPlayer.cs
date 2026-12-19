@@ -392,7 +392,7 @@ namespace Alis.Core.Audio.Players
         ///     Builds the MCI command that resumes this player's playback
         /// </summary>
         /// <returns>The MCI command</returns>
-        internal string BuildResumeCommand() => $"Resume {MciAlias}";
+        internal static string BuildResumeCommand() => $"Resume {MciAlias}";
 
         /// <summary>
         ///     Builds the MCI command that stops this player's playback
