@@ -46,20 +46,138 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         private const string GraphicsLibrary = "csfml-graphics";
 
         /// <summary>
+        ///     Guards the one-time execution of the missing-native scenarios.
+        /// </summary>
+        private static readonly object ExecutionGate = new object();
+
+        /// <summary>
+        ///     Indicates whether the missing-native scenarios have already executed.
+        /// </summary>
+        private static bool myExecuted;
+
+        /// <summary>Exception raised by the default constructor.</summary>
+        private static Exception myDefaultConstructorException;
+
+        /// <summary>Exception raised by the texture constructor.</summary>
+        private static Exception myTextureConstructorException;
+
+        /// <summary>Exception raised by the texture and rectangle constructor.</summary>
+        private static Exception myTextureRectConstructorException;
+
+        /// <summary>Exception raised by the copy constructor.</summary>
+        private static Exception myCopyConstructorException;
+
+        /// <summary>Texture returned by the getter before any assignment.</summary>
+        private static Texture myInitialTexture;
+
+        /// <summary>Exception raised by assigning a null texture.</summary>
+        private static Exception myNullTextureSetException;
+
+        /// <summary>Exception raised by assigning a non-null texture.</summary>
+        private static Exception myNonNullTextureSetException;
+
+        /// <summary>Exception raised by reading the color.</summary>
+        private static Exception myColorGetException;
+
+        /// <summary>Exception raised by writing the color.</summary>
+        private static Exception myColorSetException;
+
+        /// <summary>Exception raised by reading the texture rectangle.</summary>
+        private static Exception myTextureRectGetException;
+
+        /// <summary>Exception raised by writing the texture rectangle.</summary>
+        private static Exception myTextureRectSetException;
+
+        /// <summary>Exception raised by reading the local bounds.</summary>
+        private static Exception myLocalBoundsException;
+
+        /// <summary>Exception raised by reading the global bounds.</summary>
+        private static Exception myGlobalBoundsException;
+
+        /// <summary>Exception raised by formatting the sprite.</summary>
+        private static Exception myToStringException;
+
+        /// <summary>Exception raised by destroying the sprite.</summary>
+        private static Exception myDestroyException;
+
+        /// <summary>Exception raised by drawing to a render texture.</summary>
+        private static Exception myRenderTextureDrawException;
+
+        /// <summary>Exception raised by drawing to a render window.</summary>
+        private static Exception myRenderWindowDrawException;
+
+        /// <summary>
+        ///     Executes the missing-native scenarios once so that every test can assert its
+        ///     recorded outcome regardless of test ordering, before any real native call is bound
+        ///     for the same wrapper entry points.
+        /// </summary>
+        internal static void EnsureExecuted()
+        {
+            lock (ExecutionGate)
+            {
+                if (myExecuted)
+                {
+                    return;
+                }
+
+                RunScenarios();
+                myExecuted = true;
+            }
+        }
+
+        /// <summary>
+        ///     Runs all missing-native scenarios while the graphics library is blocked.
+        /// </summary>
+        private static void RunScenarios()
+        {
+            // Draw combines transforms through a separate P/Invoke before dispatching to the
+            // render target; bind it normally so the blocked library exercises the draw switch.
+            Transform transform = Transform.Identity;
+            transform.Combine(Transform.Identity);
+
+            using (NativeUnavailableScope.Block(GraphicsLibrary))
+            {
+                myDefaultConstructorException = Record.Exception(() => new Sprite());
+                myTextureConstructorException = Record.Exception(() => new Sprite((Texture) null));
+                myTextureRectConstructorException = Record.Exception(() => new Sprite((Texture) null, default));
+
+                Sprite copySource = NativeUnavailableScope.CreateWithoutConstructor<Sprite>();
+                myCopyConstructorException = Record.Exception(() => new Sprite(copySource));
+
+                Sprite sprite = NativeUnavailableScope.CreateWithoutConstructor<Sprite>();
+                myInitialTexture = sprite.Texture;
+                myNullTextureSetException = Record.Exception(() => sprite.Texture = null);
+                Texture texture = NativeUnavailableScope.CreateWithoutConstructor<Texture>();
+                myNonNullTextureSetException = Record.Exception(() => sprite.Texture = texture);
+                myColorGetException = Record.Exception(() => _ = sprite.Color);
+                myColorSetException = Record.Exception(() => sprite.Color = new Color(1, 2, 3, 4));
+                myTextureRectGetException = Record.Exception(() => _ = sprite.TextureRect);
+                myTextureRectSetException = Record.Exception(() => sprite.TextureRect = new IntRect(0, 0, 1, 1));
+                myLocalBoundsException = Record.Exception(() => _ = sprite.GetLocalBounds());
+                myGlobalBoundsException = Record.Exception(() => _ = sprite.GetGlobalBounds());
+                myToStringException = Record.Exception(() => _ = sprite.ToString());
+                myDestroyException = Record.Exception(() => sprite.Destroy(false));
+
+                RenderTexture renderTexture = NativeUnavailableScope.CreateWithoutConstructor<RenderTexture>();
+                myRenderTextureDrawException = Record.Exception(() => sprite.Draw(renderTexture, new RenderStates()));
+
+                RenderWindow renderWindow = NativeUnavailableScope.CreateWithoutConstructor<RenderWindow>();
+                myRenderWindowDrawException = Record.Exception(() => sprite.Draw(renderWindow, new RenderStates()));
+            }
+        }
+
+        /// <summary>
         ///     Tests that the Sprite constructors surface the missing native graphics library.
         /// </summary>
         [Fact]
         public void Constructors_WhenNativeGraphicsUnavailable_ThrowDllNotFoundException()
         {
-            using (NativeUnavailableScope.Block(GraphicsLibrary))
-            {
-                Assert.Throws<DllNotFoundException>(() => new Sprite());
-                Assert.Throws<DllNotFoundException>(() => new Sprite((Texture) null));
-                Assert.Throws<DllNotFoundException>(() => new Sprite((Texture) null, default));
+            EnsureExecuted();
 
-                Sprite source = NativeUnavailableScope.CreateWithoutConstructor<Sprite>();
-                Assert.Throws<DllNotFoundException>(() => new Sprite(source));
-            }
+            Assert.IsType<DllNotFoundException>(myDefaultConstructorException);
+            Assert.IsType<DllNotFoundException>(myTextureConstructorException);
+            Assert.IsType<DllNotFoundException>(myTextureRectConstructorException);
+            Assert.IsType<DllNotFoundException>(myCopyConstructorException);
         }
 
         /// <summary>
@@ -69,21 +187,19 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         [Fact]
         public void PropertiesAndBounds_WhenNativeGraphicsUnavailable_ThrowDllNotFoundException()
         {
-            Sprite sprite = NativeUnavailableScope.CreateWithoutConstructor<Sprite>();
+            EnsureExecuted();
 
-            using (NativeUnavailableScope.Block(GraphicsLibrary))
-            {
-                Assert.Null(sprite.Texture);
-                Assert.Throws<DllNotFoundException>(() => sprite.Texture = null);
-                Assert.Throws<DllNotFoundException>(() => _ = sprite.Color);
-                Assert.Throws<DllNotFoundException>(() => sprite.Color = new Color(1, 2, 3, 4));
-                Assert.Throws<DllNotFoundException>(() => _ = sprite.TextureRect);
-                Assert.Throws<DllNotFoundException>(() => sprite.TextureRect = new IntRect(0, 0, 1, 1));
-                Assert.Throws<DllNotFoundException>(() => _ = sprite.GetLocalBounds());
-                Assert.Throws<DllNotFoundException>(() => _ = sprite.GetGlobalBounds());
-                Assert.Throws<DllNotFoundException>(() => _ = sprite.ToString());
-                Assert.Throws<DllNotFoundException>(() => sprite.Destroy(false));
-            }
+            Assert.Null(myInitialTexture);
+            Assert.IsType<DllNotFoundException>(myNullTextureSetException);
+            Assert.IsType<DllNotFoundException>(myNonNullTextureSetException);
+            Assert.IsType<DllNotFoundException>(myColorGetException);
+            Assert.IsType<DllNotFoundException>(myColorSetException);
+            Assert.IsType<DllNotFoundException>(myTextureRectGetException);
+            Assert.IsType<DllNotFoundException>(myTextureRectSetException);
+            Assert.IsType<DllNotFoundException>(myLocalBoundsException);
+            Assert.IsType<DllNotFoundException>(myGlobalBoundsException);
+            Assert.IsType<DllNotFoundException>(myToStringException);
+            Assert.IsType<DllNotFoundException>(myDestroyException);
         }
 
         /// <summary>
@@ -93,13 +209,33 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         [Fact]
         public void Draw_WhenNativeGraphicsUnavailable_ExecutesManagedPipeline()
         {
-            Sprite sprite = NativeUnavailableScope.CreateWithoutConstructor<Sprite>();
-            RenderTexture target = NativeUnavailableScope.CreateWithoutConstructor<RenderTexture>();
+            EnsureExecuted();
 
-            using (NativeUnavailableScope.Block(GraphicsLibrary))
-            {
-                Assert.Throws<DllNotFoundException>(() => sprite.Draw(target, new RenderStates()));
-            }
+            Assert.IsType<DllNotFoundException>(myRenderTextureDrawException);
+        }
+
+        /// <summary>
+        ///     Tests that drawing a Sprite to a render window dispatches through the window
+        ///     branch and surfaces the missing native graphics library.
+        /// </summary>
+        [Fact]
+        public void Draw_WhenTargetIsRenderWindowAndNativeGraphicsUnavailable_ThrowsDllNotFoundException()
+        {
+            EnsureExecuted();
+
+            Assert.IsType<DllNotFoundException>(myRenderWindowDrawException);
+        }
+
+        /// <summary>
+        ///     Tests that assigning a non-null texture evaluates the native pointer branch before
+        ///     surfacing the missing native graphics library.
+        /// </summary>
+        [Fact]
+        public void TextureSet_WhenTextureIsNonNullAndNativeGraphicsUnavailable_ThrowsDllNotFoundException()
+        {
+            EnsureExecuted();
+
+            Assert.IsType<DllNotFoundException>(myNonNullTextureSetException);
         }
     }
 }
