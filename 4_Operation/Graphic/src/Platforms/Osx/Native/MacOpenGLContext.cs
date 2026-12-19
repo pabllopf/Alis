@@ -58,7 +58,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         /// <summary>
         ///     The message send used for calls with one pointer argument. Tests can replace it.
         /// </summary>
-        internal static Func<IntPtr, IntPtr, IntPtr, IntPtr> SendMessageWithPointer = ObjectiveCInterop.objc_msgSend_IntPtr;
+        internal static Func<IntPtr, IntPtr, IntPtr, IntPtr> SendMessageWithPointer { get; set; } = ObjectiveCInterop.objc_msgSend_IntPtr;
 
         /// <summary>
         ///     The message send used for initWithFrame:pixelFormat:. Tests can replace it.
