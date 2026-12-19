@@ -48,6 +48,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/VertexBuffer.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Windows/VideoMode.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/View.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Windows/Window.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Windows/Window.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiIOPtr.cs"
   ]
 }

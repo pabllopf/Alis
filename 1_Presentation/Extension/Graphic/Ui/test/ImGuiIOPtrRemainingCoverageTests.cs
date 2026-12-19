@@ -933,5 +933,40 @@ namespace Alis.Extension.Graphic.Ui.Test
         {
             Assert.Throws<ArgumentException>(() => _ioPtr.MouseDragMaxDistanceAbs);
         }
+
+        /// <summary>
+        /// Tests that every input event helper reaches the native IO functions with a real
+        /// context-owned IO structure.
+        /// </summary>
+         [RequireCImguiSystemFact]
+        public void InputEventHelpers_ExecuteAgainstNativeIo()
+        {
+            IntPtr ctx = ImGuiNative.igCreateContext(IntPtr.Zero);
+            try
+            {
+                ImGuiNative.igSetCurrentContext(ctx);
+                ImGuiIoPtr io = new ImGuiIoPtr(ImGuiNative.igGetIO());
+                io.AddFocusEvent(true);
+                io.AddFocusEvent(false);
+                io.AddInputCharacter(65u);
+                io.AddInputCharactersUtf8("ab");
+                io.AddInputCharacterUtf16(0x41);
+                io.AddKeyAnalogEvent(ImGuiKey.Tab, true, 0.5f);
+                io.AddKeyEvent(ImGuiKey.Tab, false);
+                io.AddMouseButtonEvent(0, true);
+                io.AddMousePosEvent(10.0f, 20.0f);
+                io.AddMouseWheelEvent(0.1f, 0.2f);
+                io.ClearInputCharacters();
+                io.ClearInputKeys();
+                io.SetAppAcceptingEvents(true);
+                io.SetAppAcceptingEvents(false);
+                io.SetKeyEventNativeData(ImGuiKey.Tab, 65, 30);
+                io.SetKeyEventNativeData(ImGuiKey.Tab, 65, 30, 0);
+            }
+            finally
+            {
+                ImGuiNative.igDestroyContext(ctx);
+            }
+        }
     }
 }
