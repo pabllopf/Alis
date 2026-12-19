@@ -527,6 +527,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfRenderTexture_setActive(IntPtr cPointer, bool active);
 
         /// <summary>
@@ -536,6 +537,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfRenderTexture_saveGLStates(IntPtr cPointer);
 
         /// <summary>
@@ -545,6 +547,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfRenderTexture_restoreGLStates(IntPtr cPointer);
 
         /// <summary>
@@ -554,6 +557,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfRenderTexture_display(IntPtr cPointer);
 
         /// <summary>
@@ -648,6 +652,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfRenderTexture_isSmooth(IntPtr cPointer);
 
         /// <summary>
@@ -666,6 +671,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfRenderTexture_isRepeated(IntPtr cPointer);
 
         /// <summary>
@@ -675,6 +681,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfRenderTexture_generateMipmap(IntPtr cPointer);
 
         /// <summary>

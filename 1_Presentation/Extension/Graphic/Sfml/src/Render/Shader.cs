@@ -1165,6 +1165,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfShader_isAvailable();
 
         /// <summary>
@@ -1173,6 +1174,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfShader_isGeometryAvailable();
 
         /// <summary>

@@ -42,7 +42,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponentsMultipleCo
         /// <summary>
         ///     The context
         /// </summary>
-        [Context] private readonly MorpehContext _context;
+        [Context] private readonly MorpehContext _context = null!;
 
         /// <summary>
         ///     Morpehs the direct
@@ -77,25 +77,25 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponentsMultipleCo
                 for (int i = 0; i < entityCount; ++i)
                 {
                     Entity entity = World.CreateEntity();
-                    entity.AddComponent<Component1>();
-                    entity.SetComponent(new Component2 {Value = 1});
+                    World.GetStash<Component1>().Add(entity);
+                    World.GetStash<Component2>().Set(entity, new Component2 {Value = 1});
 
                     switch (i % 4)
                     {
                         case 0:
-                            entity.AddComponent<Padding1>();
+                            World.GetStash<Padding1>().Add(entity);
                             break;
 
                         case 1:
-                            entity.AddComponent<Padding2>();
+                            World.GetStash<Padding2>().Add(entity);
                             break;
 
                         case 2:
-                            entity.AddComponent<Padding3>();
+                            World.GetStash<Padding3>().Add(entity);
                             break;
 
                         case 3:
-                            entity.AddComponent<Padding4>();
+                            World.GetStash<Padding4>().Add(entity);
                             break;
                     }
                 }
@@ -165,7 +165,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponentsMultipleCo
                 {
                     foreach (Entity entity in _filter)
                     {
-                        entity.GetComponent<Component1>().Value += entity.GetComponent<Component2>().Value;
+                        World.GetStash<Component1>().Get(entity).Value += World.GetStash<Component2>().Get(entity).Value;
                     }
                 }
 

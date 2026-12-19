@@ -48,7 +48,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
         /// <summary>
         ///     The myriad
         /// </summary>
-        [Context] private readonly MyriadContext _myriad;
+        [Context] private readonly MyriadContext _myriad = null!;
 
         /// <summary>
         ///     Myriads the single thread

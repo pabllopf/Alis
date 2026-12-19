@@ -40,7 +40,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithTwoComponents
         /// <summary>
         ///     The rel ecs
         /// </summary>
-        [Context] private readonly RelEcsBaseContext _relEcs;
+        [Context] private readonly RelEcsBaseContext _relEcs = null!;
 
         /// <summary>
         ///     Rels the ecs

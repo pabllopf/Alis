@@ -57,7 +57,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponentsMultipleCo
         /// <summary>
         ///     The arch
         /// </summary>
-        [Context] private readonly ArchContext _arch;
+        [Context] private readonly ArchContext _arch = null!;
 
         /// <summary>
         ///     The for each

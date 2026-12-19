@@ -44,7 +44,7 @@ namespace Alis.Benchmark.EntityComponentSystem.Contexts
         /// </summary>
         public SveltoECSBaseContext()
         {
-            Scheduler = new SimpleEntitiesSubmissionScheduler();
+            Scheduler = new EntitiesSubmissionScheduler();
             Root = new EnginesRoot(Scheduler);
             Factory = Root.GenerateEntityFactory();
         }
@@ -57,7 +57,7 @@ namespace Alis.Benchmark.EntityComponentSystem.Contexts
         /// <summary>
         ///     Gets the value of the scheduler
         /// </summary>
-        public SimpleEntitiesSubmissionScheduler Scheduler { get; }
+        public EntitiesSubmissionScheduler Scheduler { get; }
 
         /// <summary>
         ///     Gets the value of the root

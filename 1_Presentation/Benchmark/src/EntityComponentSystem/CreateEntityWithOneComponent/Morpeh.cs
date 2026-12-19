@@ -41,7 +41,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithOneComponent
         /// <summary>
         ///     The context
         /// </summary>
-        [Context] private readonly MorpehBaseContext _context;
+        [Context] private readonly MorpehBaseContext _context = null!;
 
         /// <summary>
         ///     Morpehs the direct
@@ -52,7 +52,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithOneComponent
             World world = _context.World;
             for (int i = 0; i < EntityCount; ++i)
             {
-                world.CreateEntity().AddComponent<MorpehBaseContext.Component1>();
+                world.GetStash<MorpehBaseContext.Component1>().Add(world.CreateEntity());
             }
 
             world.Commit();

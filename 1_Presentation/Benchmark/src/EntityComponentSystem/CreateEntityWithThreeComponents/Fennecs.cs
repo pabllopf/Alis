@@ -42,7 +42,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithThreeComponents
         /// <summary>
         ///     The fennecs
         /// </summary>
-        [Context] private readonly FennecsBaseContext _fennecs;
+        [Context] private readonly FennecsBaseContext _fennecs = null!;
 
         /// <summary>
         ///     Fennecses this instance

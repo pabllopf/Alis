@@ -43,7 +43,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
         /// <summary>
         ///     The fennecs
         /// </summary>
-        [Context] private readonly FennecsContext _fennecs;
+        [Context] private readonly FennecsContext _fennecs = null!;
 
         /// <summary>
         ///     Fennecses the for each

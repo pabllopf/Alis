@@ -41,7 +41,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithTwoComponents
         /// <summary>
         ///     The svelto ecs
         /// </summary>
-        [Context] private readonly SveltoECSBaseContext _sveltoECS;
+        [Context] private readonly SveltoECSBaseContext _sveltoECS = null!;
 
         /// <summary>
         ///     Sveltoes the ecs

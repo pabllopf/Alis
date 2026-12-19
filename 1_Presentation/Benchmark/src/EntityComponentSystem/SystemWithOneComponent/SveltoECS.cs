@@ -43,7 +43,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
         /// <summary>
         ///     The svelto ecs
         /// </summary>
-        [Context] private readonly SveltoECSContext _sveltoECS;
+        [Context] private readonly SveltoECSContext _sveltoECS = null!;
 
         /// <summary>
         ///     Sveltoes the ecs

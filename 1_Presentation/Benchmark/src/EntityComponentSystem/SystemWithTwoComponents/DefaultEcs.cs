@@ -44,7 +44,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
         /// <summary>
         ///     The default ecs
         /// </summary>
-        [Context] private readonly DefaultEcsContext _defaultEcs;
+        [Context] private readonly DefaultEcsContext _defaultEcs = null!;
 
         /// <summary>
         ///     Defaults the ecs mono thread

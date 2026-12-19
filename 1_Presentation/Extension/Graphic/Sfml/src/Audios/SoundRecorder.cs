@@ -293,6 +293,7 @@ namespace Alis.Extension.Graphic.Sfml.Audios
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Audio, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfSoundRecorder_start(IntPtr soundRecorder, uint sampleRate);
 
         /// <summary>
@@ -318,6 +319,7 @@ namespace Alis.Extension.Graphic.Sfml.Audios
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Audio, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfSoundRecorder_isAvailable();
 
         /// <summary>
@@ -354,6 +356,7 @@ namespace Alis.Extension.Graphic.Sfml.Audios
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Audio, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfSoundRecorder_setDevice(IntPtr soundRecorder, string name);
 
         /// <summary>

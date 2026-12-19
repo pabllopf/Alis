@@ -44,7 +44,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
         /// <summary>
         ///     The friflo engine ecs
         /// </summary>
-        [Context] private readonly FrifloEngineEcsContext _frifloEngineEcs;
+        [Context] private readonly FrifloEngineEcsContext _frifloEngineEcs = null!;
 
         /// <summary>
         ///     Frifloes the engine ecs mono thread

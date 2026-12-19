@@ -42,7 +42,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithTwoComponents
         /// <summary>
         ///     The flecs
         /// </summary>
-        [Context] private readonly FlecsNetBaseContext _flecs;
+        [Context] private readonly FlecsNetBaseContext _flecs = null!;
 
         /// <summary>
         ///     Flecses the net

@@ -42,7 +42,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
         /// <summary>
         ///     The context
         /// </summary>
-        [Context] private readonly MorpehContext _context;
+        [Context] private readonly MorpehContext _context = null!;
 
         /// <summary>
         ///     Morpehs the direct
@@ -83,18 +83,18 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
                         switch (j % 2)
                         {
                             case 0:
-                                padding.AddComponent<Component1>();
+                                World.GetStash<Component1>().Add(padding);
                                 break;
 
                             case 1:
-                                padding.AddComponent<Component2>();
+                                World.GetStash<Component2>().Add(padding);
                                 break;
                         }
                     }
 
                     Entity entity = World.CreateEntity();
-                    entity.AddComponent<Component1>();
-                    entity.SetComponent(new Component2 {Value = 1});
+                    World.GetStash<Component1>().Add(entity);
+                    World.GetStash<Component2>().Set(entity, new Component2 {Value = 1});
                 }
 
                 World.Commit();
@@ -142,7 +142,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
                 {
                     foreach (Entity entity in _filter)
                     {
-                        entity.GetComponent<Component1>().Value += entity.GetComponent<Component2>().Value;
+                        World.GetStash<Component1>().Get(entity).Value += World.GetStash<Component2>().Get(entity).Value;
                     }
                 }
 

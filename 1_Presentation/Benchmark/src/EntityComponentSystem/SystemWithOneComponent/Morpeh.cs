@@ -42,7 +42,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
         /// <summary>
         ///     The context
         /// </summary>
-        [Context] private readonly MorpehContext _context;
+        [Context] private readonly MorpehContext _context = null!;
 
         /// <summary>
         ///     Morpehs the direct
@@ -82,7 +82,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
                         World.CreateEntity();
                     }
 
-                    World.CreateEntity().AddComponent<Component1>();
+                    World.GetStash<Component1>().Add(World.CreateEntity());
                 }
 
                 World.Commit();
@@ -130,7 +130,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
                 {
                     foreach (Entity entity in _filter)
                     {
-                        ++entity.GetComponent<Component1>().Value;
+                        ++World.GetStash<Component1>().Get(entity).Value;
                     }
                 }
 

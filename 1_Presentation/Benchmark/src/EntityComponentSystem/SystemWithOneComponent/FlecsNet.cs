@@ -42,7 +42,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
         /// <summary>
         ///     The flecs
         /// </summary>
-        [Context] private readonly FlecsContext _flecs;
+        [Context] private readonly FlecsContext _flecs = null!;
 
         /// <summary>
         ///     Flecses the net each

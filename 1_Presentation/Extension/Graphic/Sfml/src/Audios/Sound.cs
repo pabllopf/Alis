@@ -376,6 +376,7 @@ namespace Alis.Extension.Graphic.Sfml.Audios
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Audio, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfSound_getLoop(IntPtr sound);
 
         /// <summary>
@@ -484,6 +485,7 @@ namespace Alis.Extension.Graphic.Sfml.Audios
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Audio, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfSound_isRelativeToListener(IntPtr sound);
 
         /// <summary>
