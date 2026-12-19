@@ -63,7 +63,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         /// <summary>
         ///     The message send used for initWithFrame:pixelFormat:. Tests can replace it.
         /// </summary>
-        internal static Func<IntPtr, IntPtr, double, double, double, double, IntPtr, IntPtr> SendMessageWithRectAndPointer = ObjectiveCInterop.objc_msgSend_NSRect_IntPtr;
+        internal static Func<IntPtr, IntPtr, double, double, double, double, IntPtr, IntPtr> SendMessageWithRectAndPointer { get; set; } = ObjectiveCInterop.objc_msgSend_NSRect_IntPtr;
 
         /// <summary>
         ///     The message send used for calls with a Boolean argument. Tests can replace it.
