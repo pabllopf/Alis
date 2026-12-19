@@ -108,6 +108,8 @@ namespace Alis.Extension.Graphic.Ui.Test
             {
                 _ = font.FindGlyph('A');
                 _ = font.FindGlyphNoFallback('A');
+                _ = font.FindGlyph('\uFFFF');
+                _ = font.FindGlyphNoFallback('\uFFFF');
             }
             finally
             {
