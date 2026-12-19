@@ -64,7 +64,7 @@ namespace Alis.Core.Audio.Players
         ///     because real COM objects are unavailable outside Windows.
         /// </summary>
 #pragma warning disable CA1416
-        internal static Action<object> ReleaseComObjectAction = comObject => Marshal.ReleaseComObject(comObject);
+        internal static Action<object> ReleaseComObjectAction { get; set; } = comObject => Marshal.ReleaseComObject(comObject);
 #pragma warning restore CA1416
         
         /// <summary>
