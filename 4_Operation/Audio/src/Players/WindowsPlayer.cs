@@ -398,7 +398,7 @@ namespace Alis.Core.Audio.Players
         ///     Builds the MCI command that stops this player's playback
         /// </summary>
         /// <returns>The MCI command</returns>
-        internal string BuildStopCommand() => $"Stop {MciAlias}";
+        internal static string BuildStopCommand() => $"Stop {MciAlias}";
 
         /// <summary>
         ///     Builds the MCI command that closes this player's audio device

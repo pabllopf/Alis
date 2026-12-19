@@ -528,7 +528,7 @@ namespace Alis.Core.Audio.Test.Players
             Assert.Equal("Play AlisAudioPlayer Repeat", WindowsPlayer.BuildPlayCommand(true));
             Assert.Equal("Pause AlisAudioPlayer", WindowsPlayer.BuildPauseCommand());
             Assert.Equal("Resume AlisAudioPlayer", WindowsPlayer.BuildResumeCommand());
-            Assert.Equal("Stop AlisAudioPlayer", player.BuildStopCommand());
+            Assert.Equal("Stop AlisAudioPlayer", WindowsPlayer.BuildStopCommand());
             Assert.Equal("close AlisAudioPlayer", player.BuildCloseCommand());
         }
     }
