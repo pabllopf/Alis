@@ -45,7 +45,7 @@ namespace Alis.Core.Audio.Players
         /// <summary>
         ///     The ffprobe executable used to read audio durations. Tests can replace it with a stub.
         /// </summary>
-        internal static string FfprobeExecutable = "ffprobe";
+        internal static string FfprobeExecutable { get; set; } = "ffprobe";
 
         /// <summary>
         ///     Sets the volume of this player's playback using the specified percent.
