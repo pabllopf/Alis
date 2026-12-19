@@ -372,5 +372,51 @@ namespace Alis.Extension.Network.Test
 
             Assert.NotNull(ws);
         }
+
+        /// <summary>
+        /// Tests that get stream with secure true and no-op tls returns ssl stream
+        /// </summary>
+        [Fact]
+        public async Task GetStream_WithSecureTrueAndNoOpTls_ReturnsSslStream()
+        {
+            System.Net.Sockets.TcpListener listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            listener.Start();
+            int port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            Task<System.Net.Sockets.TcpClient> acceptTask = listener.AcceptTcpClientAsync();
+            NoOpTlsFactory factory = new NoOpTlsFactory();
+
+            using Stream stream = await factory.GetStream(Guid.NewGuid(), true, true, "127.0.0.1", port, CancellationToken.None);
+
+            Assert.NotNull(stream);
+            Assert.IsType<SslStream>(stream);
+            Assert.True(factory.TlsAuthenticateWasCalled);
+
+            System.Net.Sockets.TcpClient accepted = await acceptTask;
+            accepted.Dispose();
+            factory.Dispose();
+            listener.Stop();
+        }
+
+        /// <summary>
+        /// The no op tls factory class
+        /// </summary>
+        /// <seealso cref="WebSocketClientFactory"/>
+        private sealed class NoOpTlsFactory : WebSocketClientFactory
+        {
+            /// <summary>
+            /// Gets or sets the value of the tls authenticate was called
+            /// </summary>
+            public bool TlsAuthenticateWasCalled { get; private set; }
+
+            /// <summary>
+            /// Tlses the authenticate as client using the specified ssl stream
+            /// </summary>
+            /// <param name="sslStream">The ssl stream</param>
+            /// <param name="host">The host</param>
+            internal override void TlsAuthenticateAsClient(SslStream sslStream, string host)
+            {
+                TlsAuthenticateWasCalled = true;
+            }
+        }
     }
 }
