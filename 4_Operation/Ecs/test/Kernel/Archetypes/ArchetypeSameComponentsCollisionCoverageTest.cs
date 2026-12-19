@@ -170,7 +170,10 @@ namespace Alis.Core.Ecs.Test.Kernel.Archetypes
         /// <summary>
         ///     Searches for two distinct component sequences of equal total length that produce the
         ///     same 64-bit archetype hash key. Both use the same first half, so the second halves
-        ///     only need to be two distinct length-4 sequences that share a hash.
+        ///     only need to be two distinct length-5 sequences that share a hash.
+        ///     A 5-element suffix is used (rather than 4) because the search space of 32^5 tuples
+        ///     makes a 32-bit hash collision overwhelmingly likely, whereas 32^4 only has a ~12%
+        ///     chance and makes the test dependent on the process-wide hash seed.
         /// </summary>
         private static bool TryFindSameLengthCollision(out ComponentId[] first, out ComponentId[] second)
         {
@@ -182,21 +185,23 @@ namespace Alis.Core.Ecs.Test.Kernel.Archetypes
             for (int b = 0; b < DomainSize; b++)
             for (int c = 0; c < DomainSize; c++)
             for (int d = 0; d < DomainSize; d++)
+            for (int e = 0; e < DomainSize; e++)
             {
-                int h = HashElements(Domain[a], Domain[b], Domain[c], Domain[d]);
+                int h = HashElements(Domain[a], Domain[b], Domain[c], Domain[d], Domain[e]);
                 if (seen.TryGetValue(h, out int previousPacked))
                 {
-                    int pa = previousPacked / (DomainSize * DomainSize * DomainSize);
-                    int pb = previousPacked / (DomainSize * DomainSize) % DomainSize;
-                    int pc = previousPacked / DomainSize % DomainSize;
-                    int pd = previousPacked % DomainSize;
+                    int pa = previousPacked / (DomainSize * DomainSize * DomainSize * DomainSize);
+                    int pb = previousPacked / (DomainSize * DomainSize * DomainSize) % DomainSize;
+                    int pc = previousPacked / (DomainSize * DomainSize) % DomainSize;
+                    int pd = previousPacked / DomainSize % DomainSize;
+                    int pe = previousPacked % DomainSize;
 
-                    first = Concat(firstHalf, Domain[pa], Domain[pb], Domain[pc], Domain[pd]);
-                    second = Concat(firstHalf, Domain[a], Domain[b], Domain[c], Domain[d]);
+                    first = Concat(firstHalf, Domain[pa], Domain[pb], Domain[pc], Domain[pd], Domain[pe]);
+                    second = Concat(firstHalf, Domain[a], Domain[b], Domain[c], Domain[d], Domain[e]);
                     return true;
                 }
 
-                seen[h] = ((a * DomainSize + b) * DomainSize + c) * DomainSize + d;
+                seen[h] = ((((a * DomainSize + b) * DomainSize + c) * DomainSize + d) * DomainSize) + e;
             }
 
             first = null;
