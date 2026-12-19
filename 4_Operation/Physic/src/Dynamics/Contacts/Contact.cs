@@ -45,7 +45,7 @@ namespace Alis.Core.Physic.Dynamics.Contacts
         /// <summary>
         ///     Test hook: when set to true, Create returns null.
         /// </summary>
-        internal static bool ReturnNullOverride = false;
+        internal static bool ReturnNullOverride { get; set; } = false;
 
         /// <summary>
         ///     The edge shape

@@ -27,7 +27,6 @@
 // 
 //  --------------------------------------------------------------------------
 
-using System.Reflection;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Physic.Collisions;
 using Alis.Core.Physic.Collisions.Shapes;
@@ -81,9 +80,7 @@ namespace Alis.Core.Physic.Test.Dynamics.Contacts
             Fixture circleA = bodyA.CreateFixture(new CircleShape(0.5f, 1.0f));
             Fixture circleB = bodyB.CreateFixture(new CircleShape(0.5f, 1.0f));
 
-            FieldInfo field = typeof(Contact).GetField("ReturnNullOverride",
-                BindingFlags.NonPublic | BindingFlags.Static);
-            field.SetValue(null, true);
+            Contact.ReturnNullOverride = true;
             try
             {
                 Contact result = Contact.Create(world.ContactManager, circleA, 0, circleB, 0);
@@ -92,7 +89,7 @@ namespace Alis.Core.Physic.Test.Dynamics.Contacts
             }
             finally
             {
-                field.SetValue(null, false);
+                Contact.ReturnNullOverride = false;
             }
         }
 
