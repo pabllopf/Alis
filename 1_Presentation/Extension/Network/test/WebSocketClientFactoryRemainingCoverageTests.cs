@@ -30,6 +30,8 @@
 using System;
 using System.IO;
 using System.Net.Security;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -395,6 +397,102 @@ namespace Alis.Extension.Network.Test
             accepted.Dispose();
             factory.Dispose();
             listener.Stop();
+        }
+
+        /// <summary>
+        /// Tests that the default TLS client authentication uses the supplied host, TLS 1.2, client certificates
+        /// and certificate revocation checking.
+        /// </summary>
+        [Fact]
+        public void TlsAuthenticateAsClient_WhenCalledThroughBaseImplementation_UsesExpectedTlsOptions()
+        {
+            // Arrange
+            BaseTlsFactory factory = new BaseTlsFactory();
+            RecordingSslStream sslStream = new RecordingSslStream();
+
+            // Act
+            factory.AuthenticateUsingBase(sslStream, "localhost");
+
+            // Assert
+            Assert.Equal(1, sslStream.AuthenticateCallCount);
+            Assert.Equal("localhost", sslStream.TargetHost);
+            Assert.Null(sslStream.ClientCertificates);
+            Assert.Equal(SslProtocols.Tls12, sslStream.EnabledSslProtocols);
+            Assert.True(sslStream.CheckCertificateRevocation);
+        }
+
+        /// <summary>
+        /// The base TLS factory class
+        /// </summary>
+        /// <seealso cref="WebSocketClientFactory"/>
+        private sealed class BaseTlsFactory : WebSocketClientFactory
+        {
+            /// <summary>
+            /// Authenticates using the base factory implementation
+            /// </summary>
+            /// <param name="sslStream">The ssl stream</param>
+            /// <param name="host">The host</param>
+            public void AuthenticateUsingBase(SslStream sslStream, string host)
+            {
+                base.TlsAuthenticateAsClient(sslStream, host);
+            }
+        }
+
+        /// <summary>
+        /// The recording ssl stream class
+        /// </summary>
+        /// <seealso cref="SslStream"/>
+        private sealed class RecordingSslStream : SslStream
+        {
+            /// <summary>
+            /// Initializes a new instance of the recording ssl stream class
+            /// </summary>
+            public RecordingSslStream() : base(new MemoryStream())
+            {
+            }
+
+            /// <summary>
+            /// Gets the authenticate call count
+            /// </summary>
+            public int AuthenticateCallCount { get; private set; }
+
+            /// <summary>
+            /// Gets the target host
+            /// </summary>
+            public string TargetHost { get; private set; }
+
+            /// <summary>
+            /// Gets the client certificates
+            /// </summary>
+            public X509CertificateCollection ClientCertificates { get; private set; }
+
+            /// <summary>
+            /// Gets the enabled ssl protocols
+            /// </summary>
+            public SslProtocols EnabledSslProtocols { get; private set; }
+
+            /// <summary>
+            /// Gets a value indicating whether certificate revocation is checked
+            /// </summary>
+            public bool CheckCertificateRevocation { get; private set; }
+
+            /// <summary>
+            /// Authenticates as a client while recording the requested options
+            /// </summary>
+            /// <param name="targetHost">The target host</param>
+            /// <param name="clientCertificates">The client certificates</param>
+            /// <param name="enabledSslProtocols">The enabled ssl protocols</param>
+            /// <param name="checkCertificateRevocation">Whether to check certificate revocation</param>
+            public override void AuthenticateAsClient(string targetHost,
+                X509CertificateCollection clientCertificates, SslProtocols enabledSslProtocols,
+                bool checkCertificateRevocation)
+            {
+                AuthenticateCallCount++;
+                TargetHost = targetHost;
+                ClientCertificates = clientCertificates;
+                EnabledSslProtocols = enabledSslProtocols;
+                CheckCertificateRevocation = checkCertificateRevocation;
+            }
         }
 
         /// <summary>
