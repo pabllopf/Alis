@@ -30,7 +30,6 @@
 using System;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Sfml.Render;
-using Alis.Extension.Graphic.Sfml.Test.Attributes;
 using Xunit;
 
 namespace Alis.Extension.Graphic.Sfml.Test.Render
@@ -43,7 +42,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the default constructor creates a valid instance.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void DefaultConstructor_ShouldCreateValidInstance()
         {
             using CircleShape circle = new CircleShape();
@@ -53,7 +52,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the default point count is 30.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void DefaultConstructor_DefaultPointCount_ShouldBe30()
         {
             using CircleShape circle = new CircleShape();
@@ -64,7 +63,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the default radius is 0.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void DefaultConstructor_DefaultRadius_ShouldBe0()
         {
             using CircleShape circle = new CircleShape();
@@ -75,7 +74,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the constructor with radius sets the correct radius.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Constructor_WithRadius_ShouldSetRadius()
         {
             // Arrange & Act
@@ -91,7 +90,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the constructor with radius uses default point count of 30.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Constructor_WithRadius_ShouldUseDefaultPointCount()
         {
             // Arrange & Act
@@ -107,7 +106,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the constructor with radius and point count sets both values.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Constructor_WithRadiusAndPointCount_ShouldSetBothValues()
         {
             // Arrange & Act
@@ -124,7 +123,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the constructor with custom point count returns correct count.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Constructor_WithCustomPointCount_ShouldReturnCorrectCount()
         {
             // Arrange & Act
@@ -140,7 +139,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the copy constructor creates an independent copy with same values.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void CopyConstructor_ShouldCopyRadiusAndPointCount()
         {
             // Arrange
@@ -159,7 +158,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that modifying the original does not affect the copy.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void CopyConstructor_ModifyOriginal_ShouldNotAffectCopy()
         {
             // Arrange
@@ -182,7 +181,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that SetPointCount updates the point count correctly.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void SetPointCount_NewValue_ShouldUpdateCount()
         {
             // Arrange
@@ -201,7 +200,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that SetPointCount with a smaller value works correctly.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void SetPointCount_SmallerValue_ShouldUpdateCount()
         {
             // Arrange
@@ -222,7 +221,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         ///     The circle is centered at (radius, radius) in local coordinates,
         ///     and index 0 corresponds to angle -π/2 (rightmost point).
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_Index0_WithRadius50_ShouldBeApproximatelyRadiusZero()
         {
             // Arrange
@@ -245,7 +244,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         ///     Tests that GetPoint at the top of the circle (index = pointCount/4)
         ///     returns approximately (radius, 2*radius).
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_IndexAtTop_ShouldBeApproximatelyRadiusDoubleY()
         {
             // Arrange - pointCount=30, index=15 is at angle π/2 (top)
@@ -267,7 +266,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that GetPoint returns correct coordinates for a custom radius and point count.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_CustomRadiusAndPoints_Index0_ShouldMatchMath()
         {
             // Arrange
@@ -292,7 +291,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         ///     Tests that GetPoint at the bottom of the circle (index = 3*pointCount/4)
         ///     returns approximately (0, 2*radius).
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_IndexAtBottom_ShouldBeApproximatelyZeroXDoubleY()
         {
             // Arrange - pointCount=30, index=22 is near angle 29π/30 ≈ bottom-left area
@@ -317,7 +316,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         ///     Tests that GetPoint returns correct coordinates for index 7
         ///     which is near angle -π/30 (close to rightmost point).
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_Index7_WithRadius50_ShouldBeNearRightSide()
         {
             // Arrange
@@ -339,7 +338,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the Radius property setter updates the radius correctly.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Radius_SetNewValue_ShouldUpdateRadius()
         {
             // Arrange
@@ -358,7 +357,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the Radius property getter returns the current value.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Radius_Getter_ShouldReturnCurrentRadius()
         {
             // Arrange
@@ -378,7 +377,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that multiple CircleShape instances can coexist independently.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void MultipleInstances_ShouldWorkIndependently()
         {
             // Arrange & Act
@@ -403,7 +402,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Destroy can be called with disposing=true without throwing.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Destroy_WithDisposingTrue_ShouldNotThrow()
         {
             // Arrange
@@ -419,7 +418,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Destroy can be called with disposing=false without throwing.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Destroy_WithDisposingFalse_ShouldNotThrow()
         {
             // Arrange
@@ -435,7 +434,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the complete lifecycle: create, modify, read points, destroy.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void FullLifecycle_ShouldWorkCorrectly()
         {
             // Arrange & Act - Create with initial values
@@ -473,7 +472,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that GetPoint with zero radius returns (0, 0) for all indices.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_ZeroRadius_ShouldReturnZeroVector()
         {
             // Arrange
@@ -493,7 +492,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that GetPoint returns consistent results for the same input.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_Deterministic_ShouldReturnSameResult()
         {
             // Arrange
@@ -514,7 +513,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the last valid index returns a valid point without exception.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_LastValidIndex_ShouldReturnPoint()
         {
             // Arrange
@@ -535,7 +534,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that GetPoint returns valid coordinates for a triangle (minimum point count of 3).
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_Triangle_AllIndices_ShouldReturnValidPoints()
         {
             // Arrange
@@ -560,7 +559,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that SetPointCount with the minimum valid value (3) works.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void SetPointCount_MinimumValue_ShouldWork()
         {
             // Arrange
@@ -579,7 +578,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that setting point count to a very large value works.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void SetPointCount_LargeValue_ShouldWork()
         {
             // Arrange
@@ -598,7 +597,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that GetPoint works for a specific intermediate index.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_Index1_ShouldReturnCorrectCoordinates()
         {
             // Arrange
@@ -620,7 +619,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that setting radius to a negative value is handled.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Radius_SetNegativeValue_ShouldAccept()
         {
             // Arrange
@@ -639,7 +638,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that setting radius multiple times accumulates the last value.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Radius_SetMultipleTimes_ShouldReturnLastValue()
         {
             // Arrange
@@ -660,7 +659,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that setting radius to a very large value does not throw.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Radius_VeryLargeValue_ShouldNotThrow()
         {
             // Arrange
@@ -679,7 +678,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         ///     Points at index i and index i + count/2 should be opposite each other
         ///     when count is even.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_OppositeIndices_ShouldBeMirrored()
         {
             // Arrange
@@ -707,7 +706,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that setting point count to the same value does not cause issues.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void SetPointCount_SameValueTwice_ShouldBeConsistent()
         {
             // Arrange
@@ -727,7 +726,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         ///     Tests that the copy constructor creates a deep copy where changes to
         ///     the copy's point count do not affect the original.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void CopyConstructor_ModifyCopy_ShouldNotAffectOriginal()
         {
             // Arrange
@@ -750,7 +749,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that CircleShape can be created with default radius and then updated.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void Constructor_Default_ThenUpdateRadiusAndPointCount_ShouldWork()
         {
             // Arrange
@@ -771,7 +770,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that GetPointCount returns the same value as SetPointCount was called with.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPointCount_AfterMultipleSets_ShouldMatchLastSet()
         {
             // Arrange
@@ -792,7 +791,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that increasing radius changes GetPoint output accordingly.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_DifferentRadii_ShouldScaleLinearly()
         {
             // Arrange
@@ -819,7 +818,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         ///     Tests that GetPoint with index equal to half the point count
         ///     (when count is even) gives a point roughly opposite to index 0.
         /// </summary>
-        [RequireCSfmlSystemFact]
+        [Fact]
         public void GetPoint_IndexHalfCount_ShouldBeOppositeOfIndex0()
         {
             // Arrange

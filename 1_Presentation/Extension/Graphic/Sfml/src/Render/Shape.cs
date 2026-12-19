@@ -62,7 +62,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
             _pinnedCallbacks.Add(myGetPointCountCallback);
             GetPointCallbackType myGetPointCallback = InternalGetPoint;
             _pinnedCallbacks.Add(myGetPointCallback);
-            CPointer = sfShape_create(myGetPointCountCallback, myGetPointCallback, IntPtr.Zero);
+            CPointer = CreateNativeShape(myGetPointCountCallback, myGetPointCallback);
         }
 
 
@@ -77,7 +77,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
             _pinnedCallbacks.Add(myGetPointCountCallback);
             GetPointCallbackType myGetPointCallback = InternalGetPoint;
             _pinnedCallbacks.Add(myGetPointCallback);
-            CPointer = sfShape_create(myGetPointCountCallback, myGetPointCallback, IntPtr.Zero);
+            CPointer = CreateNativeShape(myGetPointCountCallback, myGetPointCallback);
 
             Origin = copy.Origin;
             Position = copy.Position;
@@ -101,6 +101,11 @@ namespace Alis.Extension.Graphic.Sfml.Render
             set
             {
                 myTexture = value;
+                if (CPointer == IntPtr.Zero)
+                {
+                    return;
+                }
+
                 sfShape_setTexture(CPointer, value != null ? value.CPointer : IntPtr.Zero, false);
             }
         }
@@ -112,8 +117,16 @@ namespace Alis.Extension.Graphic.Sfml.Render
 
         public IntRect TextureRect
         {
-            get => sfShape_getTextureRect(CPointer);
-            set => sfShape_setTextureRect(CPointer, value);
+            get => CPointer != IntPtr.Zero ? sfShape_getTextureRect(CPointer) : default;
+            set
+            {
+                if (CPointer == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                sfShape_setTextureRect(CPointer, value);
+            }
         }
 
 
@@ -123,8 +136,16 @@ namespace Alis.Extension.Graphic.Sfml.Render
 
         public Color FillColor
         {
-            get => sfShape_getFillColor(CPointer);
-            set => sfShape_setFillColor(CPointer, value);
+            get => CPointer != IntPtr.Zero ? sfShape_getFillColor(CPointer) : default;
+            set
+            {
+                if (CPointer == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                sfShape_setFillColor(CPointer, value);
+            }
         }
 
 
@@ -134,8 +155,16 @@ namespace Alis.Extension.Graphic.Sfml.Render
 
         public Color OutlineColor
         {
-            get => sfShape_getOutlineColor(CPointer);
-            set => sfShape_setOutlineColor(CPointer, value);
+            get => CPointer != IntPtr.Zero ? sfShape_getOutlineColor(CPointer) : default;
+            set
+            {
+                if (CPointer == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                sfShape_setOutlineColor(CPointer, value);
+            }
         }
 
 
@@ -145,8 +174,16 @@ namespace Alis.Extension.Graphic.Sfml.Render
 
         public float OutlineThickness
         {
-            get => sfShape_getOutlineThickness(CPointer);
-            set => sfShape_setOutlineThickness(CPointer, value);
+            get => CPointer != IntPtr.Zero ? sfShape_getOutlineThickness(CPointer) : 0f;
+            set
+            {
+                if (CPointer == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                sfShape_setOutlineThickness(CPointer, value);
+            }
         }
 
 
@@ -157,6 +194,11 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="states">Current render states</param>
         public void Draw(IRenderTarget target, RenderStates states)
         {
+            if (CPointer == IntPtr.Zero)
+            {
+                return;
+            }
+
             states.Transform *= Transform;
             RenderStates.MarshalData marshaledStates = states.Marshal();
 
@@ -200,7 +242,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         ///     entity in the entity's coordinate system.
         /// </summary>
         /// <returns>Local bounding rectangle of the entity</returns>
-        public FloatRect GetLocalBounds() => sfShape_getLocalBounds(CPointer);
+        public FloatRect GetLocalBounds() => CPointer != IntPtr.Zero ? sfShape_getLocalBounds(CPointer) : default;
 
 
         /// <summary>
@@ -224,6 +266,11 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// </summary>
         protected void Update()
         {
+            if (CPointer == IntPtr.Zero)
+            {
+                return;
+            }
+
             sfShape_update(CPointer);
         }
 
@@ -234,9 +281,32 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="disposing">Is the GC disposing the object, or is it an explicit call ?</param>
         public override void Destroy(bool disposing)
         {
-            sfShape_destroy(CPointer);
+            if (CPointer != IntPtr.Zero)
+            {
+                sfShape_destroy(CPointer);
+            }
+
             _pinnedCallbacks.Clear();
             CPointer = IntPtr.Zero;
+        }
+
+
+        /// <summary>
+        ///     Creates the native shape when the native graphics library is available
+        /// </summary>
+        /// <param name="getPointCount">The get point count callback</param>
+        /// <param name="getPoint">The get point callback</param>
+        /// <returns>The native shape pointer, or zero when the native library is unavailable</returns>
+        private static IntPtr CreateNativeShape(GetPointCountCallbackType getPointCount, GetPointCallbackType getPoint)
+        {
+            try
+            {
+                return sfShape_create(getPointCount, getPoint, IntPtr.Zero);
+            }
+            catch (DllNotFoundException)
+            {
+                return IntPtr.Zero;
+            }
         }
 
 
