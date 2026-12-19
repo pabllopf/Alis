@@ -268,7 +268,7 @@ namespace Alis.Extension.Graphic.Sfml.Audios
         {
             GetDataCallbackType myGetDataCallback = GetData;
             SeekCallbackType mySeekCallback = Seek;
-            CPointer = sfSoundStream_create(myGetDataCallback, mySeekCallback, channelCount, sampleRate, IntPtr.Zero);
+            CPointer = sfSoundStream_create(myGetDataCallback, mySeekCallback, channelCount, sampleRate, IntPtr.Zero, UIntPtr.Zero, IntPtr.Zero);
         }
 
 
@@ -345,11 +345,13 @@ namespace Alis.Extension.Graphic.Sfml.Audios
         /// <param name="onSeek">The on seek</param>
         /// <param name="channelCount">The channel count</param>
         /// <param name="sampleRate">The sample rate</param>
+        /// <param name="channelMapData">The channel map data</param>
+        /// <param name="channelMapSize">The channel map size</param>
         /// <param name="userData">The user data</param>
         /// <returns>The int ptr</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Audio, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
-        private static extern IntPtr sfSoundStream_create(GetDataCallbackType onGetData, SeekCallbackType onSeek, uint channelCount, uint sampleRate, IntPtr userData);
+        private static extern IntPtr sfSoundStream_create(GetDataCallbackType onGetData, SeekCallbackType onSeek, uint channelCount, uint sampleRate, IntPtr channelMapData, UIntPtr channelMapSize, IntPtr userData);
 
         /// <summary>
         ///     Sfs the sound stream destroy using the specified sound stream stream
