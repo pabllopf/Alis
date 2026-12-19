@@ -361,3 +361,381 @@ TestsAdded: 1 (extended ClipStack_ExecuteInsideWindow with PushClipRect intersec
 Commit: test: ImDrawListPtr.cs
 Status: COMPLETED
 
+File: 1_Presentation/Extension/Graphic/Glfw/src/GlfwNative.cs
+CoverageBefore: 1.9% (Sonar, 137 lines / 18 conditions)
+CoverageAfter: not measured in Sonar; joystick hat/axes/button loops require connected controller hardware; GlfwError callback is private and overridden by test bootstrap
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Glfw/src/NativeWindow.cs
+CoverageBefore: 3.5% (Sonar, 351 lines / 85 conditions)
+CoverageAfter: not measured in Sonar; X11 selection entry points are absent on macOS and ReleaseHandle catch is unreachable under the silent error callback
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Node/ImNodes.cs
+CoverageBefore: 8.4% (Sonar, 365 lines / 18 conditions)
+CoverageAfter: not measured in Sonar; ImNodesEditorContext is an empty struct that cannot carry the native editor pointer; editor save/free calls assert natively
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlot.cs
+CoverageBefore: 16.3% (Sonar, 381 lines / 8 conditions)
+CoverageAfter: not measured in Sonar; PlotStems S32/U32 and SetupAxisLinks P/Invoke signatures pass pointers by value and crash the native host when invoked
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/GuizMo/ImGuizmo.cs
+CoverageBefore: 19.0% (Sonar, 118 lines / 14 conditions)
+CoverageAfter: not measured in Sonar; DrawCubes scalar overload passes float values where native expects matrix pointers and crashes the host
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Shader.cs
+CoverageBefore: 25.4% (Sonar, 135 lines / 24 conditions)
+CoverageAfter: not measured in Sonar; bundled CSFML lacks the SetParameter native exports; every call throws EntryPointNotFoundException before normal completion
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP1.cs
+CoverageBefore: 26.0% (Sonar, 175 lines / 13 conditions)
+CoverageAfter: not measured in Sonar; generated P/Invoke bindings pass struct/pointer parameters by value; invoking missing overloads crashes the native host
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP2.cs
+CoverageBefore: 45.1% (Sonar, 246 lines / 32 conditions)
+CoverageAfter: not measured in Sonar; PlotBarGroups jagged byte arrays always raise MarshalDirectiveException; GetPlot* wrappers assert on invalid native axes
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP12.cs
+CoverageBefore: 50.0% (Sonar, 100 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP15.cs
+CoverageBefore: 50.9% (Sonar, 83 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Systems/StreamAdaptor.cs
+CoverageBefore: 51.0% (Sonar, 22 lines / 2 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and both conditions
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Glfw/src/Structs/Monitor.cs
+CoverageBefore: 60.0% (Sonar, 10 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and all branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioWriter.cs
+CoverageBefore: 63.8% (Sonar, 38 lines / 21 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and 58/58 branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP10.cs
+CoverageBefore: 66.7% (Sonar, 105 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP13.cs
+CoverageBefore: 66.7% (Sonar, 53 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP14.cs
+CoverageBefore: 66.7% (Sonar, 70 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP16.cs
+CoverageBefore: 66.7% (Sonar, 52 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP17.cs
+CoverageBefore: 66.7% (Sonar, 53 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP19.cs
+CoverageBefore: 66.7% (Sonar, 54 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP21.cs
+CoverageBefore: 66.7% (Sonar, 50 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP22.cs
+CoverageBefore: 66.7% (Sonar, 55 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP3.cs
+CoverageBefore: 66.7% (Sonar, 47 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP5.cs
+CoverageBefore: 66.7% (Sonar, 42 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP6.cs
+CoverageBefore: 66.7% (Sonar, 54 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP7.cs
+CoverageBefore: 66.7% (Sonar, 54 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP8.cs
+CoverageBefore: 66.7% (Sonar, 53 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; short/ushort/int/uint/long/ulong PlotShaded native bindings declare value parameters where native expects pointers
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP11.cs
+CoverageBefore: 69.1% (Sonar, 61 lines / 19 conditions)
+CoverageAfter: not measured in Sonar; PlotPieChart jagged byte[][] label binding always throws MarshalDirectiveException before normal return
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP9.cs
+CoverageBefore: 69.3% (Sonar, 60 lines / 21 conditions)
+CoverageAfter: not measured in Sonar; PlotPieChart jagged byte[][] label binding always throws MarshalDirectiveException before normal return
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Media/FFmpeg/src/FFMpegWrapper.cs
+CoverageBefore: 72.2% (Sonar, 42 lines / 16 conditions)
+CoverageAfter: not measured in Sonar; GetFormats ToDictionary throws on duplicate format keys emitted by real ffmpeg, making normal method exit unreachable without process seam
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Systems/ObjectBase.cs
+CoverageBefore: 88.0% (Sonar, 3 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and both branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP5.cs
+CoverageBefore: 88.3% (Sonar, 36 lines / 10 conditions)
+CoverageAfter: not measured in Sonar; CheckboxFlags/Color*/CollapsingHeader/BeginTabItem ref parameters are marshaled by value, AcceptDragDropPayload asserts outside active drag, and Combo jagged arrays throw MarshalDirectiveException
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Media/FFmpeg/src/Video/VideoReader.cs
+CoverageBefore: 88.8% (Sonar, 11 lines / 5 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and 38/38 branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Network/src/Internal/Events.cs
+CoverageBefore: 89.1% (Sonar, 39 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; all WriteEvent statements are covered; remaining uncovered entries are compiler-emitted closing-brace sequence points
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Glfw/src/Structs/Window.cs
+CoverageBefore: 90.0% (Sonar, 2 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and all branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP8.cs
+CoverageBefore: 90.1% (Sonar, 8 lines / 5 conditions)
+CoverageAfter: not measured in Sonar; SliderFloat4 native binding declares Vector4F by value where native expects a pointer; invoking crashes the host
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP7.cs
+CoverageBefore: 91.6% (Sonar, 32 lines / 11 conditions)
+CoverageAfter: not measured in Sonar; Selectable ref-bool overloads pass the bool by value as a native pointer; allocator and drag-drop helpers require global/active-drag state
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioPlayer.cs
+CoverageBefore: 92.4% (Sonar, 6 lines / 4 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and 48/48 branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Media/FFmpeg/src/Video/VideoPlayer.cs
+CoverageBefore: 93.1% (Sonar, 5 lines / 3 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and 36/36 branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP1.cs
+CoverageBefore: 93.9% (Sonar, 12 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; DragFloat4 native binding declares Vector4F by value where native expects a pointer; invoking crashes the host
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImFontAtlasPtr.cs
+CoverageBefore: 94.7% (Sonar, 9 lines / 1 condition)
+CoverageAfter: not measured in Sonar; byte[] out texture data overloads abort the native host; IntPtr overloads are covered by existing execution tests
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioReader.cs
+CoverageBefore: 95.9% (Sonar, 6 lines / 1 condition)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and 48/48 branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Network/src/Internal/BinaryReaderWriter.cs
+CoverageBefore: 96.6% (Sonar, 0 lines / 4 conditions)
+CoverageAfter: not measured in Sonar; remaining 4 conditions are the BitConverter.IsLittleEndian==false short-circuit path, impossible on little-endian hosts
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP6.cs
+CoverageBefore: 96.6% (Sonar, 8 lines / 5 conditions)
+CoverageAfter: not measured in Sonar; InputInt3 export resolves to a missing entry point and ListBox jagged byte arrays throw MarshalDirectiveException
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGui.cs
+CoverageBefore: 97.5% (Sonar, 4 lines / 1 condition)
+CoverageAfter: not measured in Sonar; SliderFloat4 passes Vector4F by value to a pointer parameter, and TableGetColumnName/DockBuilder exports are missing from the native build
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP3.cs
+CoverageBefore: 97.6% (Sonar, 9 lines / 2 conditions)
+CoverageAfter: not measured in Sonar; EndTabItem, EndDragDropSource and EndDragDropTarget abort the native host when invoked without their paired native scope
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Sdl2/src/Sdl2Ttf/SdlTtf.cs
+CoverageBefore: 97.8% (Sonar, 4 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local execution tests cover 100% of lines
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP4.cs
+CoverageBefore: 98.1% (Sonar, 4 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; string/byte[] InputText overloads ignore the provided buffer and pass IntPtr.Zero, triggering a native assertion
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Media/FFmpeg/src/Video/VideoWriter.cs
+CoverageBefore: 98.1% (Sonar, 0 lines / 3 conditions)
+CoverageAfter: not measured in Sonar; remaining condition is the null OutputDataStream dispose branch, reachable only with an ffmpeg process/stream seam
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Color.cs
+CoverageBefore: 98.2% (Sonar, 0 lines / 1 condition)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and 8/8 branches
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED
+
+File: 1_Presentation/Extension/Network/src/Core/WebSocketNetworkTransport.cs
+CoverageBefore: 98.6% (Sonar, 0 lines / 3 conditions)
+CoverageAfter: not measured in Sonar; remaining conditions require null listener, cancellation during receive, or null socket via network seam
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiStyle.cs
+CoverageBefore: 98.8% (Sonar, 2 lines / 2 conditions)
+CoverageAfter: not measured in Sonar; switch default cases are unreachable because the indexer guards index 0..54 before the switch
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Network/src/Internal/WebSocketImplementation.cs
+CoverageBefore: 98.8% (Sonar, 4 lines / 1 condition)
+CoverageAfter: not measured in Sonar; OperationCanceledException catch in Dispose is unreachable because Task.Wait wraps cancellations in AggregateException
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Network/src/Client/NetworkClientManager.cs
+CoverageBefore: 98.9% (Sonar, 0 lines / 3 conditions)
+CoverageAfter: not measured in Sonar; remaining conditions require live socket/event/null-player seams; all lines are covered
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+
+File: 1_Presentation/Extension/Graphic/Sdl2/src/Sdl.cs
+CoverageBefore: 99.5% (Sonar, 0 lines / 4 conditions)
+CoverageAfter: not measured in Sonar; remaining 4 conditions are the BitConverter.IsLittleEndian==false endianness constant branch, impossible on little-endian hosts
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE
+

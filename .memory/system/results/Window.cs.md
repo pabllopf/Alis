@@ -1,6 +1,7 @@
-File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Window.cs
-CoverageBefore: 0.0% (Sonar; 169 lines, 32 conditions)
-CoverageAfter: not measured in Sonar; existing tests cover 54/169 lines; remaining native window operations require main-thread startup hook and compatible ABI
+File: 1_Presentation/Extension/Graphic/Glfw/src/Structs/Window.cs
+CoverageBefore: 90.0% (Sonar, 2 lines / 0 conditions)
+CoverageAfter: not measured in Sonar; existing local tests cover 100% of lines and all branches
 TestsAdded: 0
 Commit: NONE
-Status: BLOCKED_BY_PRODUCTION_CODE (native main-thread window/GL state required)
+Status: COMPLETED
+
