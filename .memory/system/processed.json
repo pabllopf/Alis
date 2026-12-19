@@ -106,6 +106,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Network/src/Internal/WebSocketImplementation.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Network/src/Client/NetworkClientManager.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Sdl.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/GuizMo/ImGuizMo.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/GuizMo/ImGuizMo.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP20.cs"
   ]
 }
