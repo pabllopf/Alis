@@ -1903,7 +1903,7 @@ namespace Alis.Core.Ecs
         /// <param name="componentHandles">The component handles</param>
         private static void FireComponentRemovedEvent(
             Event<ComponentId> componentRemovedEvent, GameObject gameObject,
-            Span<ComponentHandle> componentHandles)
+            ReadOnlySpan<ComponentHandle> componentHandles)
         {
             if (!componentRemovedEvent.HasListeners)
             {
@@ -1923,7 +1923,7 @@ namespace Alis.Core.Ecs
         /// <param name="componentHandles">The component handles</param>
         /// <param name="hasGenericRemoveEvent">The has generic remove event</param>
         internal void FireComponentRemovedGenericEvent(
-            GameObject gameObject, Span<ComponentHandle> componentHandles,
+            GameObject gameObject, ReadOnlySpan<ComponentHandle> componentHandles,
             bool hasGenericRemoveEvent)
         {
             EventRecord lookup = EventLookup[gameObject.EntityIdOnly];
