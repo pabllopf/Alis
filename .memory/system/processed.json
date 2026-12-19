@@ -11,6 +11,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Sdl2Image/SdlImage.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Updater/src/UpdateManager.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Network/src/WebSocketClientFactory.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Glfw/src/GameWindow.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Glfw/src/GameWindow.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Mapping/SdlInputConst.cs"
   ]
 }
