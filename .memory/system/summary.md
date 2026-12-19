@@ -102,3 +102,10 @@ CoverageAfter: not measured in Sonar; new focused test passes locally
 TestsAdded: 1 (SfmlTextFontBindingCoverageTests.cs)
 Commit: test: SfmlText.cs
 Status: PARTIAL (native Draw dispatch requires main-thread/native hook)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Shape.cs
+CoverageBefore: 0.0% (Sonar; 60 uncovered lines, 6 uncovered conditions)
+CoverageAfter: not measured in Sonar; new focused test passes locally
+TestsAdded: 1 (ShapeTextureBindingCoverageTests.cs)
+Commit: test: Shape.cs
+Status: PARTIAL (native Draw dispatch requires main-thread/native hook)
