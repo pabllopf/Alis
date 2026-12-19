@@ -68,7 +68,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         /// <summary>
         ///     The message send used for calls with a Boolean argument. Tests can replace it.
         /// </summary>
-        internal static Action<IntPtr, IntPtr, bool> SendMessageWithBoolean = ObjectiveCInterop.objc_msgSend_void_Bool;
+        internal static Action<IntPtr, IntPtr, bool> SendMessageWithBoolean { get; set; } = ObjectiveCInterop.objc_msgSend_void_Bool;
 
         /// <summary>
         ///     The message send used for calls with one pointer argument and no return value. Tests can replace it.
