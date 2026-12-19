@@ -88,3 +88,10 @@ CoverageAfter: 0% (no executable statements)
 TestsAdded: 0
 Commit: NONE
 Status: BLOCKED_BY_PRODUCTION_CODE (declaration-only)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/RenderStates.cs
+CoverageBefore: 0.0% (Sonar; 37 uncovered lines, 4 uncovered conditions)
+CoverageAfter: not measured in Sonar; new focused test passes locally
+TestsAdded: 1 (RenderStatesPointerMarshalCoverageTests.cs)
+Commit: test: RenderStates.cs
+Status: COMPLETED
