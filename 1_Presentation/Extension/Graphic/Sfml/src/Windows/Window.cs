@@ -797,6 +797,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfWindow_isOpen(IntPtr cPointer);
 
         /// <summary>
@@ -815,6 +816,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfWindow_pollEvent(IntPtr cPointer, out Event evt);
 
         /// <summary>
@@ -825,6 +827,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfWindow_waitEvent(IntPtr cPointer, out Event evt);
 
         /// <summary>
@@ -971,6 +974,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfWindow_setActive(IntPtr cPointer, bool active);
 
         /// <summary>
@@ -1024,6 +1028,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfWindow_hasFocus(IntPtr cPointer);
 
         /// <summary>

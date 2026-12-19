@@ -43,7 +43,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponentsMultipleCo
         /// <summary>
         ///     The mono game extended
         /// </summary>
-        [Context] private readonly MonoGameExtendedContext _monoGameExtended;
+        [Context] private readonly MonoGameExtendedContext _monoGameExtended = null!;
 
         /// <summary>
         ///     Monoes the game extended

@@ -41,7 +41,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithTwoComponents
         /// <summary>
         ///     The leopotam ecs
         /// </summary>
-        [Context] private readonly LeopotamEcsBaseContext _leopotamEcs;
+        [Context] private readonly LeopotamEcsBaseContext _leopotamEcs = null!;
 
         /// <summary>
         ///     Leopotams the ecs

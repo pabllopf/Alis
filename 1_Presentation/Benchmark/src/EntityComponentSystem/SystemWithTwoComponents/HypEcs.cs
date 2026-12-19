@@ -41,7 +41,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
         /// <summary>
         ///     The hyp ecs
         /// </summary>
-        [Context] private readonly HypEcsContext _hypEcs;
+        [Context] private readonly HypEcsContext _hypEcs = null!;
 
         /// <summary>
         ///     Hyps the ecs mono thread

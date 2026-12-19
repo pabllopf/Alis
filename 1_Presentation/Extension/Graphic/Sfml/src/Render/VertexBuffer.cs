@@ -320,6 +320,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfVertexBuffer_update(IntPtr cPointer, Vertex[] vertices, uint vertexCount, uint offset);
 
         /// <summary>
@@ -332,6 +333,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfVertexBuffer_update(IntPtr cPointer, IntPtr vertices, uint vertexCount, uint offset);
 
         /// <summary>
@@ -342,6 +344,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfVertexBuffer_updateFromVertexBuffer(IntPtr cPointer, IntPtr other);
 
         /// <summary>
@@ -404,6 +407,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfVertexBuffer_isAvailable();
 
         /// <summary>

@@ -102,6 +102,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfSensor_isAvailable(Type sensor);
 
         /// <summary>

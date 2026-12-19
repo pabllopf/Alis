@@ -48,7 +48,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithTwoComponents
         /// <summary>
         ///     The arch
         /// </summary>
-        [Context] private readonly ArchBaseContext _arch;
+        [Context] private readonly ArchBaseContext _arch = null!;
 
         /// <summary>
         ///     Arches this instance

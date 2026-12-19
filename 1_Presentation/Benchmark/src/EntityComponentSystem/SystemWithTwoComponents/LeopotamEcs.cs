@@ -41,7 +41,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
         /// <summary>
         ///     The leopotam ecs
         /// </summary>
-        [Context] private readonly LeopotamEcsContext _leopotamEcs;
+        [Context] private readonly LeopotamEcsContext _leopotamEcs = null!;
 
         /// <summary>
         ///     Leopotams the ecs
@@ -103,7 +103,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
                 /// <summary>
                 ///     The filter
                 /// </summary>
-                private readonly EcsFilter<Component1, Component2> _filter;
+                private readonly EcsFilter<Component1, Component2> _filter = default;
 
                 /// <summary>
                 ///     Runs this instance

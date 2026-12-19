@@ -49,7 +49,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithThreeComponents
         /// <summary>
         ///     The alis
         /// </summary>
-        [Context] private readonly AlisBaseContext _alis;
+        [Context] private readonly AlisBaseContext _alis = null!;
 
         /// <summary>
         ///     Frents this instance

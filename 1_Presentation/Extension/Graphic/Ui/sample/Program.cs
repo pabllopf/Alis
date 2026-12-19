@@ -187,7 +187,6 @@ namespace Alis.Extension.Graphic.Ui.Sample
             style.Colors2 = new Vector4F(0.00f, 0.00f, 0.00f, 1.00f);
 
             bool[] prevMouseButtons = new bool[3];
-            float prevMouseWheel = 0.0f;
             Dictionary<ConsoleKey, bool> prevKeyState = new Dictionary<ConsoleKey, bool>();
             ConsoleKey[] trackedKeys = new[]
             {

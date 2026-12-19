@@ -46,7 +46,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithTwoComponents
         /// <summary>
         ///     The alis
         /// </summary>
-        [Context] private readonly FrentContext _frent;
+        [Context] private readonly FrentContext _frent = null!;
 
         /// <summary>
         ///     Frents the query inline

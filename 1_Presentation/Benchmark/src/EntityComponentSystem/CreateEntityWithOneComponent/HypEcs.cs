@@ -40,7 +40,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithOneComponent
         /// <summary>
         ///     The hyp ecs
         /// </summary>
-        [Context] private readonly HypEcsBaseContext _hypEcs;
+        [Context] private readonly HypEcsBaseContext _hypEcs = null!;
 
         /// <summary>
         ///     Hyps the ecs

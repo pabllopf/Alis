@@ -666,6 +666,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfTexture_isSmooth(IntPtr texture);
 
         /// <summary>
@@ -684,6 +685,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfTexture_isSrgb(IntPtr texture);
 
         /// <summary>
@@ -702,6 +704,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfTexture_isRepeated(IntPtr texture);
 
         /// <summary>
@@ -711,6 +714,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfTexture_generateMipmap(IntPtr texture);
 
         /// <summary>

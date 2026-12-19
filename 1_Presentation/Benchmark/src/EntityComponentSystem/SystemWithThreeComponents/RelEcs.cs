@@ -41,7 +41,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithThreeComponents
         /// <summary>
         ///     The rel ecs
         /// </summary>
-        [Context] private readonly RelEcsContext _relEcs;
+        [Context] private readonly RelEcsContext _relEcs = null!;
 
         /// <summary>
         ///     Rels the ecs

@@ -46,7 +46,7 @@ namespace Alis.Benchmark.EntityComponentSystem.SystemWithOneComponent
         /// <summary>
         ///     The alis
         /// </summary>
-        [Context] private readonly AlisContext _alis;
+        [Context] private readonly AlisContext _alis = null!;
 
 
         /// <summary>

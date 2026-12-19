@@ -41,7 +41,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithThreeComponents
         /// <summary>
         ///     The default ecs
         /// </summary>
-        [Context] private readonly DefaultEcsBaseContext _defaultEcs;
+        [Context] private readonly DefaultEcsBaseContext _defaultEcs = null!;
 
         /// <summary>
         ///     Defaults the ecs

@@ -106,13 +106,13 @@ namespace Alis.Extension.Updater
         ///     Resolves the platform token used by the update workflow.
         ///     Tests can replace it to exercise workflow behavior deterministically.
         /// </summary>
-        internal static Func<string> PlatformResolver = GetPlatform;
+        internal static Func<string> PlatformResolver { get; set; } = GetPlatform;
 
         /// <summary>
         ///     Resolves the architecture token used by the update workflow.
         ///     Tests can replace it to exercise workflow behavior deterministically.
         /// </summary>
-        internal static Func<string> ArchitectureResolver = GetArchitecture;
+        internal static Func<string> ArchitectureResolver { get; set; } = GetArchitecture;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="UpdateManager" /> class

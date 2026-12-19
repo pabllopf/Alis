@@ -43,7 +43,7 @@ namespace Alis.Benchmark.CustomNeighborCache
         ///     The id
         /// </summary>
         private static readonly EntityType _frentBaseType =
-            Entity.EntityTypeOf([Component<Component16>.ID], []);
+            EntityType.EntityTypeOf([Component<Component16>.ID], []);
 
         /// <summary>
         ///     The frent entities

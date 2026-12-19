@@ -44,12 +44,12 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithThreeComponents
         /// <summary>
         ///     The id
         /// </summary>
-        private static readonly EntityType _entityType = Entity.EntityTypeOf([Component<Component1>.ID, Component<Component2>.ID, Component<Component3>.ID], []);
+        private static readonly EntityType _entityType = EntityType.EntityTypeOf([Component<Component1>.ID, Component<Component2>.ID, Component<Component3>.ID], []);
 
         /// <summary>
         ///     The alis
         /// </summary>
-        [Context] private readonly FrentBaseContext _frent;
+        [Context] private readonly FrentBaseContext _frent = null!;
 
         /// <summary>
         ///     Frents this instance

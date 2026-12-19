@@ -43,7 +43,7 @@ namespace Alis.Benchmark.EntityComponentSystem.CreateEntityWithThreeComponents
         /// <summary>
         ///     The myriad
         /// </summary>
-        [Context] private readonly MyriadBaseContext _myriad;
+        [Context] private readonly MyriadBaseContext _myriad = null!;
 
         /// <summary>
         ///     Myriads this instance

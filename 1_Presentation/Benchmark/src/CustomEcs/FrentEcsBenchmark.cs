@@ -46,7 +46,7 @@ namespace Alis.Benchmark.CustomEcs
         /// <summary>
         ///     The id
         /// </summary>
-        private static readonly EntityType _entityFrentType = Entity.EntityTypeOf([Component<Component1>.ID], []);
+        private static readonly EntityType _entityFrentType = EntityType.EntityTypeOf([Component<Component1>.ID], []);
 
         /// <summary>
         ///     The query

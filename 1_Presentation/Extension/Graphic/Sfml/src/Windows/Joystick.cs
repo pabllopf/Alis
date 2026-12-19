@@ -165,6 +165,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfJoystick_isConnected(uint joystick);
 
         /// <summary>
@@ -184,6 +185,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfJoystick_hasAxis(uint joystick, Axis axis);
 
         /// <summary>
@@ -194,6 +196,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// <returns>The bool</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Window, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool sfJoystick_isButtonPressed(uint joystick, uint button);
 
         /// <summary>
