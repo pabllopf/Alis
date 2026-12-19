@@ -111,6 +111,12 @@ namespace Alis.Extension.Graphic.Glfw.Test
         internal static bool Ready;
 
         /// <summary>
+        ///     The error callback registered by the GLFW static constructor before the bootstrap replaces it with the
+        ///     non-throwing callback.
+        /// </summary>
+        internal static ErrorCallback PreviousErrorCallback;
+
+        /// <summary>
         ///     Initializes GLFW and creates the persistent hidden window.
         /// </summary>
         internal static void Initialize()
@@ -131,7 +137,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
             GameWindowFullInstance = new GameWindow(320, 200, "alis-full", Alis.Extension.Graphic.Glfw.Structs.Monitor.None, Alis.Extension.Graphic.Glfw.Structs.Window.None);
             PrimaryMonitor = GlfwNative.PrimaryMonitor;
             HasMonitor = PrimaryMonitor != Monitor.None;
-            GlfwNative.SetErrorCallback(SilentErrorCallback);
+            PreviousErrorCallback = GlfwNative.SetErrorCallback(SilentErrorCallback);
             Ready = true;
         }
 
