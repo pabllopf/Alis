@@ -81,3 +81,10 @@ CoverageAfter: 40% (unchanged); 5 passed, 3 skipped filtered
 TestsAdded: 0
 Commit: NONE
 Status: BLOCKED_BY_PRODUCTION_CODE (native GLFW window/context on main thread)
+
+File: 1_Presentation/Extension/Graphic/Sdl2/src/Mapping/SdlInputConst.cs
+CoverageBefore: 0% (1 line reported uncovered; const declarations only)
+CoverageAfter: 0% (no executable statements)
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (declaration-only)
