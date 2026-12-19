@@ -57,7 +57,7 @@ namespace Alis.Core.Audio.Players
         ///     Platform check used by the managed MCI and WASAPI guards. Tests can replace it
         ///     to exercise the Windows code paths on non-Windows hosts.
         /// </summary>
-        internal static Func<bool> IsWindowsPlatform = () => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+        internal static Func<bool> IsWindowsPlatform { get; set; } = () => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
             
         /// <summary>
         ///     COM release operation used by <see cref="ReleaseComObject"/>. Tests can replace it
