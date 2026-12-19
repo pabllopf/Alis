@@ -109,3 +109,234 @@ CoverageAfter: not measured in Sonar; new focused test passes locally
 TestsAdded: 1 (ShapeTextureBindingCoverageTests.cs)
 Commit: test: Shape.cs
 Status: PARTIAL (native Draw dispatch requires main-thread/native hook)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Clipboard.cs
+CoverageBefore: 0.0% (Sonar; 21 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing ClipboardTest/Execution tests pass locally (21/21 lines)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Systems/Clock.cs
+CoverageBefore: 0.0% (Sonar; 9 lines)
+CoverageAfter: not measured in Sonar; existing ClockTest/ClockTests pass locally (9/9 lines)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Context.cs
+CoverageBefore: 0.0% (Sonar; 20 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing Context tests pass locally (17/20 lines); remaining finalizer catch requires native destroy failure
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (finalizer catch requires native destroy failure seam)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/ConvexShape.cs
+CoverageBefore: 0.0% (Sonar; 26 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing ConvexShapeTests pass locally (26/26 lines, 2/2 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Cursor.cs
+CoverageBefore: 0.0% (Sonar; 18 lines)
+CoverageAfter: not measured in Sonar; existing Cursor tests pass locally (18/18 lines)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Font.cs
+CoverageBefore: 0.0% (Sonar; 59 lines, 10 conditions)
+CoverageAfter: not measured in Sonar; existing FontTest/Font tests pass locally (59/59 lines, 10/10 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Image.cs
+CoverageBefore: 0.0% (Sonar; 91 lines, 10 conditions)
+CoverageAfter: not measured in Sonar; existing Image tests cover 87/91 lines; remaining color/pixels constructor failure branches require native null return (zero dimensions are accepted natively)
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native null-pointer failure branches unreachable with installed CSFML)
+
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP4.cs
+CoverageBefore: 0.0% (Sonar; 108 lines)
+CoverageAfter: not measured in Sonar; existing ImPlotP4Tests/Execution/RemainingCoverage tests cover the file locally
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Joystick.cs
+CoverageBefore: 0.0% (Sonar; 22 lines)
+CoverageAfter: not measured in Sonar; existing Joystick tests pass locally (22/22 lines)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Keyboard.cs
+CoverageBefore: 0.0% (Sonar; 4 lines)
+CoverageAfter: not measured in Sonar; existing Keyboard tests pass locally (4/4 lines)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/Listener.cs
+CoverageBefore: 0.0% (Sonar; 8 lines)
+CoverageAfter: not measured in Sonar; existing Listener tests pass locally (8/8 lines)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Mouse.cs
+CoverageBefore: 0.0% (Sonar; 20 lines, 4 conditions)
+CoverageAfter: not measured in Sonar; existing Mouse tests cover 14/20 lines; remaining SetPosition desktop branch requires moving the real OS cursor
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (real OS cursor side effect required)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/Music.cs
+CoverageBefore: 0.0% (Sonar; 82 lines, 8 conditions)
+CoverageAfter: not measured in Sonar; existing Music tests pass locally (82/82 lines, 8/8 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/RectangleShape.cs
+CoverageBefore: 0.0% (Sonar; 19 lines, 5 conditions)
+CoverageAfter: not measured in Sonar; existing RectangleShape tests pass locally (19/19 lines, 5/5 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/RenderTexture.cs
+CoverageBefore: 0.0% (Sonar; 93 lines, 14 conditions)
+CoverageAfter: not measured in Sonar; CSFML 3.0 creation ABI mismatch prevents constructing a RenderTexture; existing entry-point tests pass
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (CSFML 3.0 ABI mismatch / native creation crash)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/RenderWindow.cs
+CoverageBefore: 0.0% (Sonar; 161 lines, 8 conditions)
+CoverageAfter: not measured in Sonar; native window operations require main-thread startup hook and CSFML 3.0 ABI-compatible calls
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native main-thread window/GL state required)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Sensor.cs
+CoverageBefore: 0.0% (Sonar; 5 lines)
+CoverageAfter: not measured in Sonar; existing Sensor tests pass locally (5/5 lines)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Systems/SfmlTime.cs
+CoverageBefore: 0.0% (Sonar; 26 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing SfmlTime tests pass locally (26/26 lines, 2/2 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/Sound.cs
+CoverageBefore: 0.0% (Sonar; 53 lines, 4 conditions)
+CoverageAfter: not measured in Sonar; native sfSound_create crashes the test host under the installed CSFML ABI
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native sound creation incompatible with installed ABI)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundBuffer.cs
+CoverageBefore: 0.0% (Sonar; 63 lines, 8 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover file/stream/bytes constructors (49/63 lines); samples constructor crashes test host under installed CSFML ABI
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native samples-constructor ABI crash)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundBufferRecorder.cs
+CoverageBefore: 0.0% (Sonar; 16 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover 13/16 lines; OnStop depends on crashing native SoundBuffer samples constructor
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (OnStop depends on native SoundBuffer samples constructor)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundRecorder.cs
+CoverageBefore: 0.0% (Sonar; 51 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover 50/51 lines; SetProcessingInterval symbol missing in installed CSFML
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native entry point missing)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundStream.cs
+CoverageBefore: 0.0% (Sonar; 69 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing managed callback tests pass (20/69 lines); remaining native stream open/seek/playback requires live audio stream
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native audio stream callbacks required)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Sprite.cs
+CoverageBefore: 0.0% (Sonar; 43 lines, 6 conditions)
+CoverageAfter: not measured in Sonar; existing SpriteCoverageTests/SpriteTests pass locally with native libraries (managed paths covered)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Texture.cs
+CoverageBefore: 0.0% (Sonar; 127 lines, 18 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover 114/127 lines; remaining Update(Window/RenderWindow) overloads require live native window
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (live native window required)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Touch.cs
+CoverageBefore: 0.0% (Sonar; 8 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing Touch tests pass locally (8/8 lines, 2/2 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Transform.cs
+CoverageBefore: 0.0% (Sonar; 76 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing Transform tests pass locally (76/76 lines, 2/2 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Transformable.cs
+CoverageBefore: 0.0% (Sonar; 72 lines, 4 conditions)
+CoverageAfter: not measured in Sonar; existing Transformable tests pass locally (72/72 lines, 4/4 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/VertexArray.cs
+CoverageBefore: 0.0% (Sonar; 46 lines, 4 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover 42/46 lines; remaining Draw native dispatch requires RenderWindow/RenderTexture
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native draw dispatch requires live render target)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/VertexBuffer.cs
+CoverageBefore: 0.0% (Sonar; 40 lines, 4 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover 36/40 lines; remaining Draw native dispatch requires RenderWindow/RenderTexture
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native draw dispatch requires live render target)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/VideoMode.cs
+CoverageBefore: 0.0% (Sonar; 25 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing VideoMode tests pass locally (25/25 lines, 2/2 conditions)
+TestsAdded: 0
+Commit: NONE
+Status: COMPLETED (existing tests already cover managed paths)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Render/View.cs
+CoverageBefore: 0.0% (Sonar; 48 lines, 2 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover 47/48 lines; Reset calls a symbol missing in installed CSFML (entry-point exception already tested)
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native entry point missing)
+
+File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Window.cs
+CoverageBefore: 0.0% (Sonar; 169 lines, 32 conditions)
+CoverageAfter: not measured in Sonar; existing tests cover 54/169 lines; remaining native window operations require main-thread startup hook and compatible ABI
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native main-thread window/GL state required)
