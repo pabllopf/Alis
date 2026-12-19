@@ -42,13 +42,23 @@ namespace Alis.Extension.Graphic.Sfml.Windows
     public static class Clipboard
     {
         /// <summary>
+        ///     The delegate used to get the clipboard unicode string
+        /// </summary>
+        private static Func<IntPtr> getUnicodeString = sfClipboard_getUnicodeString;
+
+        /// <summary>
+        ///     The delegate used to set the clipboard unicode string
+        /// </summary>
+        private static Action<IntPtr> setUnicodeString = sfClipboard_setUnicodeString;
+
+        /// <summary>
         ///     The contents of the Clipboard as a UTF-32 string
         /// </summary>
         public static string Contents
         {
             get
             {
-                IntPtr source = sfClipboard_getUnicodeString();
+                IntPtr source = getUnicodeString();
 
                 uint length = 0;
                 while (Marshal.ReadInt32(source, (int) (length * 4)) != 0)
@@ -68,7 +78,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
                 GCHandle handle = GCHandle.Alloc(utf32, GCHandleType.Pinned);
                 try
                 {
-                    sfClipboard_setUnicodeString(handle.AddrOfPinnedObject());
+                    setUnicodeString(handle.AddrOfPinnedObject());
                 }
                 finally
                 {

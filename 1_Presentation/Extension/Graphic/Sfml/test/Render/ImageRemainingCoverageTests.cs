@@ -29,6 +29,7 @@
 
 using System;
 using System.IO;
+using System.Reflection;
 using Alis.Extension.Graphic.Sfml.Render;
 using Alis.Extension.Graphic.Sfml.Test.Attributes;
 using Alis.Extension.Graphic.Sfml.Windows;
@@ -88,6 +89,42 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         {
             using Image image = new Image(8, 8, new byte[8 * 8 * 4]);
             Assert.NotEqual(IntPtr.Zero, image.CPointer);
+        }
+
+        /// <summary>
+        /// Tests the width height constructor throws when native creation fails
+        /// </summary>
+        [Fact]
+        public void WidthHeight_Constructor_ThrowsWhenNativeCreationFails()
+        {
+            using (InstallStaticDelegate("createFromColor", new Func<uint, uint, Color, IntPtr>((_, _, _) => IntPtr.Zero)))
+            {
+                Assert.Throws<LoadingFailedException>(() => new Image(8, 8));
+            }
+        }
+
+        /// <summary>
+        /// Tests the width height color constructor throws when native creation fails
+        /// </summary>
+        [Fact]
+        public void WidthHeightColor_Constructor_ThrowsWhenNativeCreationFails()
+        {
+            using (InstallStaticDelegate("createFromColor", new Func<uint, uint, Color, IntPtr>((_, _, _) => IntPtr.Zero)))
+            {
+                Assert.Throws<LoadingFailedException>(() => new Image(8, 8, Color.Red));
+            }
+        }
+
+        /// <summary>
+        /// Tests the pixels constructor throws when native creation fails
+        /// </summary>
+        [Fact]
+        public void Pixels_Constructor_ThrowsWhenNativeCreationFails()
+        {
+            using (InstallStaticDelegate("createFromPixels", new Func<uint, uint, IntPtr, IntPtr>((_, _, _) => IntPtr.Zero)))
+            {
+                Assert.Throws<LoadingFailedException>(() => new Image(8, 8, new byte[8 * 8 * 4]));
+            }
         }
 
         /// <summary>
@@ -317,6 +354,56 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
             Assert.NotEqual(IntPtr.Zero, image.CPointer);
             image.Dispose();
             Assert.Equal(IntPtr.Zero, image.CPointer);
+        }
+
+        /// <summary>
+        ///     Replaces a private static delegate field with a test stub and restores it on dispose
+        /// </summary>
+        /// <param name="fieldName">Name of the static delegate field</param>
+        /// <param name="replacement">Replacement delegate</param>
+        /// <returns>A scope that restores the original delegate</returns>
+        private static IDisposable InstallStaticDelegate(string fieldName, Delegate replacement)
+        {
+            FieldInfo field = typeof(Image).GetField(fieldName, BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(field);
+            object original = field.GetValue(null);
+            field.SetValue(null, replacement);
+            return new StaticDelegateScope(field, original);
+        }
+
+        /// <summary>
+        ///     Restores the original value of a private static delegate field
+        /// </summary>
+        private sealed class StaticDelegateScope : IDisposable
+        {
+            /// <summary>
+            ///     The field to restore
+            /// </summary>
+            private readonly FieldInfo field;
+
+            /// <summary>
+            ///     The original field value
+            /// </summary>
+            private readonly object original;
+
+            /// <summary>
+            ///     Initializes a new instance of the <see cref="StaticDelegateScope" /> class
+            /// </summary>
+            /// <param name="field">The field to restore</param>
+            /// <param name="original">The original field value</param>
+            public StaticDelegateScope(FieldInfo field, object original)
+            {
+                this.field = field;
+                this.original = original;
+            }
+
+            /// <summary>
+            ///     Restores the original field value
+            /// </summary>
+            public void Dispose()
+            {
+                field.SetValue(null, original);
+            }
         }
     }
 }

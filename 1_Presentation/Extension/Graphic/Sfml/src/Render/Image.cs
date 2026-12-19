@@ -50,6 +50,16 @@ namespace Alis.Extension.Graphic.Sfml.Render
         private const string _resourceName = "image";
 
         /// <summary>
+        ///     The delegate used to create an image filled with a single color
+        /// </summary>
+        private static Func<uint, uint, Color, IntPtr> createFromColor = sfImage_createFromColor;
+
+        /// <summary>
+        ///     The delegate used to create an image from raw pixel data
+        /// </summary>
+        private static Func<uint, uint, IntPtr, IntPtr> createFromPixels = sfImage_createFromPixels;
+
+        /// <summary>
         ///     Construct the image with black color
         /// </summary>
         /// <param name="width">Image width</param>
@@ -67,7 +77,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="height">Image height</param>
         /// <param name="color">Color to fill the image with</param>
         /// <exception cref="LoadingFailedException" />
-        public Image(uint width, uint height, Color color) : base(sfImage_createFromColor(width, height, color))
+        public Image(uint width, uint height, Color color) : base(createFromColor(width, height, color))
         {
             if (CPointer == IntPtr.Zero)
             {
@@ -147,7 +157,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         {
             IntPtr pixelsPtr = Marshal.AllocHGlobal(pixels.Length);
             Marshal.Copy(pixels, 0, pixelsPtr, pixels.Length);
-            CPointer = sfImage_createFromPixels(width, height, pixelsPtr);
+            CPointer = createFromPixels(width, height, pixelsPtr);
 
             if (CPointer == IntPtr.Zero)
             {
