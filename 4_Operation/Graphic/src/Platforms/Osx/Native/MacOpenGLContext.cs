@@ -73,7 +73,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         /// <summary>
         ///     The message send used for calls with one pointer argument and no return value. Tests can replace it.
         /// </summary>
-        internal static Action<IntPtr, IntPtr, IntPtr> SendMessageWithPointerNoReturn = ObjectiveCInterop.objc_msgSend_void_IntPtr;
+        internal static Action<IntPtr, IntPtr, IntPtr> SendMessageWithPointerNoReturn { get; set; } = ObjectiveCInterop.objc_msgSend_void_IntPtr;
 
         /// <summary>
         ///     The message send used for calls with no arguments and no return value. Tests can replace it.
