@@ -166,7 +166,7 @@ namespace Alis.Core.Audio.Test.Players
         {
             WindowsPlayer player = new WindowsPlayer();
 
-            string command = player.BuildOpenCommand(null);
+            string command = WindowsPlayer.BuildOpenCommand(null);
 
             Assert.Equal("open \"\" type waveaudio alias AlisAudioPlayer", command);
         }
