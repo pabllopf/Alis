@@ -367,7 +367,7 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         /// <param name="fileName">The audio file</param>
         /// <returns>The MCI command</returns>
-        internal string BuildOpenCommand(string fileName) => $"open \"{fileName?.Replace("\"", "\\\"")}\" type waveaudio alias {MciAlias}";
+        internal static string BuildOpenCommand(string fileName) => $"open \"{fileName?.Replace("\"", "\\\"")}\" type waveaudio alias {MciAlias}";
 
         /// <summary>
         ///     Builds the MCI command that reads this player's audio length
