@@ -373,7 +373,7 @@ namespace Alis.Core.Audio.Players
         ///     Builds the MCI command that reads this player's audio length
         /// </summary>
         /// <returns>The MCI command</returns>
-        internal string BuildStatusCommand() => $"Status {MciAlias} Length";
+        internal static string BuildStatusCommand() => $"Status {MciAlias} Length";
 
         /// <summary>
         ///     Builds the MCI command that starts this player's playback
