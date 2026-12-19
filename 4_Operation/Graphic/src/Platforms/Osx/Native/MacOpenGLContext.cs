@@ -78,7 +78,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         /// <summary>
         ///     The message send used for calls with no arguments and no return value. Tests can replace it.
         /// </summary>
-        internal static Action<IntPtr, IntPtr> SendMessageNoReturn = ObjectiveCInterop.objc_msgSend_void;
+        internal static Action<IntPtr, IntPtr> SendMessageNoReturn { get; set; } = ObjectiveCInterop.objc_msgSend_void;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="MacOpenGLContext" /> class
