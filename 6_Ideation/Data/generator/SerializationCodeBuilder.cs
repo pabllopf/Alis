@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -147,7 +148,7 @@ namespace Alis.Core.Aspect.Data.Generator
             _stringBuilder.AppendLine("        IEnumerable<(string PropertyName, string Value)> IJsonSerializable.GetSerializableProperties()");
             _stringBuilder.AppendLine("        {");
 
-            foreach (ISymbol member in _typeSymbol.GetMembers())
+            foreach (ISymbol member in GetSerializableProperties(_typeSymbol))
             {
                 if (member is not IPropertySymbol property || property.DeclaredAccessibility != Accessibility.Public || property.IsIndexer)
                 {
@@ -187,7 +188,7 @@ namespace Alis.Core.Aspect.Data.Generator
             _stringBuilder.AppendLine($"            return new {_typeSymbol.Name}");
             _stringBuilder.AppendLine("            {");
 
-            foreach (ISymbol member in _typeSymbol.GetMembers())
+            foreach (ISymbol member in GetSerializableProperties(_typeSymbol))
             {
                 if (member is not IPropertySymbol property || property.DeclaredAccessibility != Accessibility.Public ||
                     property.IsIndexer || property.SetMethod == null)
@@ -267,6 +268,34 @@ namespace Alis.Core.Aspect.Data.Generator
             _stringBuilder.AppendLine("#pragma warning restore CS8604");
             _stringBuilder.AppendLine("#pragma warning restore CS8603");
             _stringBuilder.AppendLine("#pragma warning restore CS1591");
+        }
+
+        /// <summary>
+        ///     Enumerates public properties declared on the type and on same-assembly base types.
+        /// </summary>
+        private static IEnumerable<ISymbol> GetSerializableProperties(INamedTypeSymbol typeSymbol)
+        {
+            Stack<INamedTypeSymbol> hierarchy = new Stack<INamedTypeSymbol>();
+            for (INamedTypeSymbol current = typeSymbol;
+                 current != null && current.SpecialType != SpecialType.System_Object;
+                 current = current.BaseType)
+            {
+                if (!SymbolEqualityComparer.Default.Equals(current.ContainingAssembly, typeSymbol.ContainingAssembly))
+                {
+                    break;
+                }
+
+                hierarchy.Push(current);
+            }
+
+            while (hierarchy.Count > 0)
+            {
+                INamedTypeSymbol current = hierarchy.Pop();
+                foreach (ISymbol member in current.GetMembers())
+                {
+                    yield return member;
+                }
+            }
         }
 
         /// <summary>
