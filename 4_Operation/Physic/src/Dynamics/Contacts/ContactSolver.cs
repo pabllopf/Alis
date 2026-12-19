@@ -927,33 +927,9 @@ namespace Alis.Core.Physic.Dynamics.Contacts
 
             for (int j = 0; j < pointCount; ++j)
             {
-                ControllerTransform xfA = new ControllerTransform(Vector2F.Zero, aA);
-                ControllerTransform xfB = new ControllerTransform(Vector2F.Zero, aB);
-                xfA.Position = cA - Complex.Multiply(ref localCenterA, ref xfA.Rotation);
-                xfB.Position = cB - Complex.Multiply(ref localCenterB, ref xfB.Rotation);
-
-                PositionSolverManifold.Initialize(pc, ref xfA, ref xfB, j, out Vector2F normal, out Vector2F point, out float separation);
-
-                Vector2F rA = point - cA;
-                Vector2F rB = point - cB;
-
+                float separation = SolvePositionPoint(pc, j, localCenterA, localCenterB, mA, mB, iA, iB,
+                    ref cA, ref aA, ref cB, ref aB);
                 minSeparation = Math.Min(minSeparation, separation);
-
-                float c = MathUtils.Clamp(SettingEnv.Baumgarte * (separation + SettingEnv.LinearSlop), -SettingEnv.MaxLinearCorrection, 0.0f);
-
-                float rnA = MathUtils.Cross(ref rA, ref normal);
-                float rnB = MathUtils.Cross(ref rB, ref normal);
-                float k = mA + mB + iA * rnA * rnA + iB * rnB * rnB;
-
-                float impulse = k > 0.0f ? -c / k : 0.0f;
-
-                Vector2F p = impulse * normal;
-
-                cA -= mA * p;
-                aA -= iA * MathUtils.Cross(ref rA, ref p);
-
-                cB += mB * p;
-                aB += iB * MathUtils.Cross(ref rB, ref p);
             }
 
             Positions[indexA].C = cA;
@@ -962,6 +938,44 @@ namespace Alis.Core.Physic.Dynamics.Contacts
             Positions[indexB].A = aB;
 
             return minSeparation;
+        }
+
+        /// <summary>
+        ///     Solves a single position constraint point and updates the body positions.
+        /// </summary>
+        private static float SolvePositionPoint(ContactPositionConstraint pc, int j, Vector2F localCenterA,
+            Vector2F localCenterB, float mA, float mB, float iA, float iB, ref Vector2F cA, ref float aA,
+            ref Vector2F cB, ref float aB)
+        {
+            ControllerTransform xfA = new ControllerTransform(Vector2F.Zero, aA);
+            ControllerTransform xfB = new ControllerTransform(Vector2F.Zero, aB);
+            xfA.Position = cA - Complex.Multiply(ref localCenterA, ref xfA.Rotation);
+            xfB.Position = cB - Complex.Multiply(ref localCenterB, ref xfB.Rotation);
+
+            PositionSolverManifold.Initialize(pc, ref xfA, ref xfB, j, out Vector2F normal, out Vector2F point,
+                out float separation);
+
+            Vector2F rA = point - cA;
+            Vector2F rB = point - cB;
+
+            float c = MathUtils.Clamp(SettingEnv.Baumgarte * (separation + SettingEnv.LinearSlop),
+                -SettingEnv.MaxLinearCorrection, 0.0f);
+
+            float rnA = MathUtils.Cross(ref rA, ref normal);
+            float rnB = MathUtils.Cross(ref rB, ref normal);
+            float k = mA + mB + iA * rnA * rnA + iB * rnB * rnB;
+
+            float impulse = k > 0.0f ? -c / k : 0.0f;
+
+            Vector2F p = impulse * normal;
+
+            cA -= mA * p;
+            aA -= iA * MathUtils.Cross(ref rA, ref p);
+
+            cB += mB * p;
+            aB += iB * MathUtils.Cross(ref rB, ref p);
+
+            return separation;
         }
 
         /// <summary>
@@ -1009,37 +1023,8 @@ namespace Alis.Core.Physic.Dynamics.Contacts
                 // Solve normal constraints
                 for (int j = 0; j < pointCount; ++j)
                 {
-                    ControllerTransform xfA = new ControllerTransform(Vector2F.Zero, aA);
-                    ControllerTransform xfB = new ControllerTransform(Vector2F.Zero, aB);
-                    xfA.Position = cA - Complex.Multiply(ref localCenterA, ref xfA.Rotation);
-                    xfB.Position = cB - Complex.Multiply(ref localCenterB, ref xfB.Rotation);
-
-                    PositionSolverManifold.Initialize(pc, ref xfA, ref xfB, j, out Vector2F normal, out Vector2F point, out float separation);
-
-                    Vector2F rA = point - cA;
-                    Vector2F rB = point - cB;
-
-                    // Track max constraint error.
-                    minSeparation = Math.Min(minSeparation, separation);
-
-                    // Prevent large corrections and allow slop.
-                    float c = MathUtils.Clamp(SettingEnv.Baumgarte * (separation + SettingEnv.LinearSlop), -SettingEnv.MaxLinearCorrection, 0.0f);
-
-                    // Compute the effective mass.
-                    float rnA = MathUtils.Cross(ref rA, ref normal);
-                    float rnB = MathUtils.Cross(ref rB, ref normal);
-                    float k = mA + mB + iA * rnA * rnA + iB * rnB * rnB;
-
-                    // Compute normal impulse
-                    float impulse = k > 0.0f ? -c / k : 0.0f;
-
-                    Vector2F p = impulse * normal;
-
-                    cA -= mA * p;
-                    aA -= iA * MathUtils.Cross(ref rA, ref p);
-
-                    cB += mB * p;
-                    aB += iB * MathUtils.Cross(ref rB, ref p);
+                    minSeparation = Math.Min(minSeparation, SolvePositionPoint(pc, j, localCenterA, localCenterB,
+                        mA, mB, iA, iB, ref cA, ref aA, ref cB, ref aB));
                 }
 
                 Positions[indexA].C = cA;

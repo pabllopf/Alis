@@ -45,7 +45,7 @@ namespace Alis.Extension.Network.Server
     /// The network server manager class
     /// </summary>
     /// <seealso cref="INetworkServerManager"/>
-    public sealed class NetworkServerManager : INetworkServerManager
+    public sealed class NetworkServerManager : NetworkManagerBase, INetworkServerManager
     {
 
 
@@ -61,7 +61,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The id
         /// </summary>
-        internal readonly string _id;
 
 
 
@@ -69,7 +68,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The lock object
         /// </summary>
-        internal readonly object _lockObject = new object();
 
 
 
@@ -77,7 +75,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The message handlers
         /// </summary>
-        internal readonly ConcurrentDictionary<string, Func<string, string, Task>> _messageHandlers;
 
 
 
@@ -93,7 +90,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The cancellation token source
         /// </summary>
-        private CancellationTokenSource _cancellationTokenSource;
 
 
 
@@ -101,7 +97,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The config
         /// </summary>
-        private NetworkConfig _config;
 
 
 
@@ -109,7 +104,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The current session
         /// </summary>
-        private NetworkSession _currentSession;
 
 
 
@@ -117,7 +111,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The is disposed
         /// </summary>
-        private bool _isDisposed;
 
 
 
@@ -133,7 +126,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The local player
         /// </summary>
-        private NetworkPlayer _localPlayer;
 
 
 
@@ -141,7 +133,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The serializer
         /// </summary>
-        private INetworkSerializer _serializer;
 
 
 
@@ -149,7 +140,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// The uninitialized
         /// </summary>
-        private NetworkManagerState _state = NetworkManagerState.Uninitialized;
 
 
 
@@ -167,8 +157,6 @@ namespace Alis.Extension.Network.Server
         /// </summary>
         public NetworkServerManager()
         {
-            _id = Guid.NewGuid().ToString();
-            _messageHandlers = new ConcurrentDictionary<string, Func<string, string, Task>>();
             _sessions = new ConcurrentDictionary<string, NetworkSession>();
             _clientToSessionMap = new ConcurrentDictionary<string, string>();
         }
@@ -179,7 +167,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// Gets the value of the id
         /// </summary>
-        public string Id => _id;
 
 
 
@@ -187,7 +174,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// Gets the value of the state
         /// </summary>
-        public NetworkManagerState State => _state;
 
 
 
@@ -195,7 +181,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// Gets the value of the current session
         /// </summary>
-        public NetworkSession CurrentSession => _currentSession;
 
 
 
@@ -203,7 +188,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// Gets the value of the local player
         /// </summary>
-        public NetworkPlayer LocalPlayer => _localPlayer;
 
 
 
@@ -211,7 +195,6 @@ namespace Alis.Extension.Network.Server
         /// <summary>
         /// Gets the value of the config
         /// </summary>
-        public NetworkConfig Config => _config;
 
 
 
@@ -589,76 +572,6 @@ namespace Alis.Extension.Network.Server
 
 
 
-        /// <summary>
-        /// Registers the message handler using the specified channel
-        /// </summary>
-        /// <param name="channel">The channel</param>
-        /// <param name="handler">The handler</param>
-        public void RegisterMessageHandler(string channel, Func<string, string, Task> handler)
-        {
-            _messageHandlers.AddOrUpdate(channel, handler, (key, old) => handler);
-        }
-
-
-
-
-        /// <summary>
-        /// Unregisters the message handler using the specified channel
-        /// </summary>
-        /// <param name="channel">The channel</param>
-        public void UnregisterMessageHandler(string channel)
-        {
-            _messageHandlers.TryRemove(channel, out _);
-        }
-
-
-
-
-        /// <summary>
-        /// Gets the connected players
-        /// </summary>
-        /// <returns>A read only list of network player</returns>
-        public IReadOnlyList<NetworkPlayer> GetConnectedPlayers() => _currentSession?.Players ?? new List<NetworkPlayer>();
-
-
-
-
-        /// <summary>
-        /// Gets the player using the specified player id
-        /// </summary>
-        /// <param name="playerId">The player id</param>
-        /// <returns>The network player</returns>
-        public NetworkPlayer GetPlayer(string playerId)
-        {
-            return _currentSession?.Players.Find(p => p.PlayerId == playerId);
-        }
-
-
-
-
-        /// <summary>
-        /// Disposes this instance
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-            {
-                return;
-            }
-
-            _isDisposed = true;
-
-            try
-            {
-                StopListeningAsync().Wait(TimeSpan.FromSeconds(5));
-            }
-            finally
-            {
-                _cancellationTokenSource?.Dispose();
-                _transport?.Dispose();
-                GC.SuppressFinalize(this);
-            }
-        }
 
 
 
@@ -715,6 +628,16 @@ namespace Alis.Extension.Network.Server
             {
                 Error?.Invoke(this, new NetworkErrorEventArgs("Error processing messages", ex));
             }
+        }
+
+        /// <inheritdoc />
+        protected override void StopOnDispose() => StopListeningAsync().Wait(TimeSpan.FromSeconds(5));
+
+        /// <inheritdoc />
+        protected override void CleanupOnDispose()
+        {
+            _cancellationTokenSource?.Dispose();
+            _transport?.Dispose();
         }
     }
 }

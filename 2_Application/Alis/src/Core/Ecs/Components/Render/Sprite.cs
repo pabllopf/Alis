@@ -324,19 +324,7 @@ namespace Alis.Core.Ecs.Components.Render
 
 
             Size = new Vector2F(image.Width, image.Height);
-            Texture = Gl.GenTexture();
-            Gl.GlBindTexture(TextureTarget.Texture2D, Texture);
-
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, TextureParameter.ClampToEdge);
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, TextureParameter.ClampToEdge);
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, TextureParameter.Nearest);
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, TextureParameter.Nearest);
-
-            GCHandle localImageHandle = GCHandle.Alloc(image.Data, GCHandleType.Pinned);
-            Gl.GlTexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, image.Width, image.Height, 0, PixelFormat.Rgba, PixelType.UnsignedByte, localImageHandle.AddrOfPinnedObject());
-            localImageHandle.Free();
-
-            Gl.GenerateMipmap(TextureTarget.Texture2D);
+            Texture = TextureUploader.CreateTexture(image);
         }
 
 

@@ -233,24 +233,10 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            _indexA = BodyA.GetIslandIndex;
-            _indexB = BodyB.GetIslandIndex;
-            Vector2F localCenterA = BodyA.Sweep.LocalCenter;
-            Vector2F localCenterB = BodyB.Sweep.LocalCenter;
-            _invMassA = BodyA.InvMass;
-            _invMassB = BodyB.InvMass;
-            invIa = BodyA.InvI;
-            invIb = BodyB.InvI;
-
-            Vector2F cA = data.Positions[_indexA].C;
-            float aA = data.Positions[_indexA].A;
-            Vector2F vA = data.Velocities[_indexA].V;
-            float wA = data.Velocities[_indexA].W;
-
-            Vector2F cB = data.Positions[_indexB].C;
-            float aB = data.Positions[_indexB].A;
-            Vector2F vB = data.Velocities[_indexB].V;
-            float wB = data.Velocities[_indexB].W;
+            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out Vector2F localCenterA,
+                out Vector2F localCenterB, out _invMassA, out _invMassB, out invIa, out invIb);
+            LoadSolverState(ref data, _indexA, _indexB, out Vector2F cA, out float aA, out Vector2F vA,
+                out float wA, out Vector2F cB, out float aB, out Vector2F vB, out float wB);
 
             Complex qA = Complex.FromAngle(aA);
             Complex qB = Complex.FromAngle(aB);
@@ -300,10 +286,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
                 _angularImpulse = 0.0f;
             }
 
-            data.Velocities[_indexA].V = vA;
-            data.Velocities[_indexA].W = wA;
-            data.Velocities[_indexB].V = vB;
-            data.Velocities[_indexB].W = wB;
+            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
         }
 
         /// <summary>
@@ -312,10 +295,8 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void SolveVelocityConstraints(ref SolverData data)
         {
-            Vector2F vA = data.Velocities[_indexA].V;
-            float wA = data.Velocities[_indexA].W;
-            Vector2F vB = data.Velocities[_indexB].V;
-            float wB = data.Velocities[_indexB].W;
+            LoadSolverVelocities(ref data, _indexA, _indexB, out Vector2F vA, out float wA, out Vector2F vB,
+                out float wB);
 
             float mA = _invMassA, mB = _invMassB;
             float iA = invIa, iB = invIb;
@@ -326,10 +307,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
             SolveAngularFriction(ref wA, ref wB, iA, iB, h, invH);
             SolveLinearFriction(ref vA, ref wA, ref vB, ref wB, mA, mB, iA, iB, h, invH);
 
-            data.Velocities[_indexA].V = vA;
-            data.Velocities[_indexA].W = wA;
-            data.Velocities[_indexB].V = vB;
-            data.Velocities[_indexB].W = wB;
+            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
         }
 
         /// <summary>

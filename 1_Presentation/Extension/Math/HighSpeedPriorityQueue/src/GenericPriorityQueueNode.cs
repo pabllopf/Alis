@@ -32,7 +32,7 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue
     /// <summary>
     ///     The generic priority queue node class
     /// </summary>
-    public class GenericPriorityQueueNode<TPriority>
+    public class GenericPriorityQueueNode<TPriority> : IPriorityQueueNode<TPriority>
     {
         /// <summary>
         ///     The Priority to insert this node at.
@@ -49,5 +49,23 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue
         ///     Represents the order the node was inserted in
         /// </summary>
         public long InsertionIndex { get; internal set; }
+
+        /// <summary>
+        ///     Explicit interface implementation used by the shared heap base class.
+        /// </summary>
+        TPriority IPriorityQueueNode<TPriority>.Priority
+        {
+            get => Priority;
+            set => Priority = value;
+        }
+
+        /// <summary>
+        ///     Explicit interface implementation used by the shared heap base class.
+        /// </summary>
+        int IPriorityQueueNode<TPriority>.QueueIndex
+        {
+            get => QueueIndex;
+            set => QueueIndex = value;
+        }
     }
 }

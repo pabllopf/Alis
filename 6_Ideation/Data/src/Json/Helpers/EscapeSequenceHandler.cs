@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
@@ -49,6 +50,21 @@ namespace Alis.Core.Aspect.Data.Json.Helpers
     /// </remarks>
     public sealed class EscapeSequenceHandler : IEscapeSequenceHandler
     {
+        /// <summary>
+        ///     Mapping of JSON escape characters to their literal replacements.
+        /// </summary>
+        private static readonly Dictionary<char, char> EscapeCharacters = new Dictionary<char, char>
+        {
+            ['"'] = '"',
+            ['\\'] = '\\',
+            ['/'] = '/',
+            ['b'] = '\b',
+            ['f'] = '\f',
+            ['n'] = '\n',
+            ['r'] = '\r',
+            ['t'] = '\t'
+        };
+
         /// <summary>
         ///     Determines whether the character at the specified position within the text is escaped
         ///     by an odd number of preceding backslash characters.
@@ -118,46 +134,18 @@ namespace Alis.Core.Aspect.Data.Json.Helpers
                 {
                     char nextChar = escapedString[i + 1];
 
-                    switch (nextChar)
+                    if (nextChar == 'u')
                     {
-                        case '"':
-                            result.Append('"');
-                            i++;
-                            break;
-                        case '\\':
-                            result.Append('\\');
-                            i++;
-                            break;
-                        case '/':
-                            result.Append('/');
-                            i++;
-                            break;
-                        case 'b':
-                            result.Append('\b');
-                            i++;
-                            break;
-                        case 'f':
-                            result.Append('\f');
-                            i++;
-                            break;
-                        case 'n':
-                            result.Append('\n');
-                            i++;
-                            break;
-                        case 'r':
-                            result.Append('\r');
-                            i++;
-                            break;
-                        case 't':
-                            result.Append('\t');
-                            i++;
-                            break;
-                        case 'u':
-                            i = AppendUnicodeEscape(escapedString, i, result);
-                            break;
-                        default:
-                            result.Append(escapedString[i]);
-                            break;
+                        i = AppendUnicodeEscape(escapedString, i, result);
+                    }
+                    else if (EscapeCharacters.TryGetValue(nextChar, out char unescaped))
+                    {
+                        result.Append(unescaped);
+                        i++;
+                    }
+                    else
+                    {
+                        result.Append(escapedString[i]);
                     }
                 }
                 else

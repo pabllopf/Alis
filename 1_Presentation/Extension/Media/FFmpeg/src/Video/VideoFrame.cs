@@ -37,36 +37,30 @@ namespace Alis.Extension.Media.FFmpeg.Video
     /// <summary>
     ///     Video frame containing pixel data in RGB24 format.
     /// </summary>
-    public class VideoFrame : IDisposable, IMediaFrame
+    public class VideoFrame : MediaFrame
     {
-        /// <summary>
-        ///     The offset
-        /// </summary>
-        internal readonly int size;
-
-        /// <summary>
-        ///     The frame buffer
-        /// </summary>
-        private byte[] frameBuffer;
-
         /// <summary>
         ///     Creates an empty video frame with given dimensions using the RGB24 pixel format.
         /// </summary>
         /// <param name="w">Width in pixels</param>
         /// <param name="h">Height in pixels</param>
-        public VideoFrame(int w, int h)
+        public VideoFrame(int w, int h) : base(GetFrameSize(w, h))
+        {
+            Width = w;
+            Height = h;
+        }
+
+        /// <summary>
+        ///     Computes and validates the video frame size in bytes.
+        /// </summary>
+        private static int GetFrameSize(int w, int h)
         {
             if (w <= 0 || h <= 0)
             {
                 throw new InvalidDataException("Video frame dimensions have to be bigger than 0 pixels!");
             }
 
-            Width = w;
-            Height = h;
-
-            size = Width * Height * 3;
-            frameBuffer = new byte[size];
-            RawData = frameBuffer;
+            return w * h * 3;
         }
 
         /// <summary>
@@ -78,66 +72,6 @@ namespace Alis.Extension.Media.FFmpeg.Video
         ///     Video height in pixels
         /// </summary>
         public int Height { get; }
-
-        /// <summary>
-        ///     Clears the frame buffer
-        /// </summary>
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        /// <summary>
-        ///     Releases managed and unmanaged resources
-        /// </summary>
-        /// <param name="disposing">Whether to release managed resources</param>
-        protected virtual void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                frameBuffer = null;
-            }
-        }
-
-        /// <summary>
-        ///     Raw video data in RGB24 pixel format
-        /// </summary>
-        public byte[] RawData { get; private set; }
-
-        /// <summary>
-        ///     Loads frame data from stream.
-        /// </summary>
-        /// <param name="str">Stream containing raw frame data in RGB24 format</param>
-        public bool Load(Stream stream)
-        {
-            int totalRead = 0;
-
-            while (totalRead < size)
-            {
-                int r = stream.Read(frameBuffer, totalRead, size - totalRead);
-                if (r <= 0)
-                {
-                    if (totalRead == 0)
-                    {
-                        return false;
-                    }
-
-                    break;
-                }
-
-                totalRead += r;
-            }
-
-            if (RawData.Length != totalRead)
-            {
-                byte[] newRawData = new byte[totalRead];
-                Array.Copy(frameBuffer, 0, newRawData, 0, totalRead);
-                RawData = newRawData;
-            }
-
-            return true;
-        }
 
         /// <summary>
         ///     Saves the output

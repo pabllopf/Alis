@@ -178,123 +178,16 @@ namespace Alis.Core.Physic.Dynamics
         /// <summary>
         ///     The body enumerator
         /// </summary>
-        public struct BodyEnumerator : IEnumerator<Body>
+        public sealed class BodyEnumerator : CollectionEnumerator<Body, BodyCollection>
         {
-            /// <summary>
-            ///     The collection
-            /// </summary>
-            private BodyCollection _collection;
-
-            /// <summary>
-            ///     The list
-            /// </summary>
-            private List<Body> _list;
-
-            /// <summary>
-            ///     The generation stamp
-            /// </summary>
-            internal readonly int _generationStamp;
-
-            /// <summary>
-            ///     The
-            /// </summary>
-            internal int i;
-
             /// <summary>
             ///     Initializes a new instance of the <see cref="BodyEnumerator" /> class
             /// </summary>
             /// <param name="collection">The collection</param>
             /// <param name="list">The list</param>
             public BodyEnumerator(BodyCollection collection, List<Body> list)
+                : base(collection, list, static c => c.GenerationStamp)
             {
-                _collection = collection;
-                _list = list;
-                _generationStamp = collection.GenerationStamp;
-                i = -1;
-            }
-
-            /// <summary>
-            ///     Gets the value of the current
-            /// </summary>
-            public Body Current
-            {
-                get
-                {
-                    if (_generationStamp == _collection.GenerationStamp)
-                    {
-                        return _list[i];
-                    }
-
-                    throw new InvalidOperationException("Collection was modified.");
-                }
-            }
-
-
-            /// <summary>
-            ///     Gets the value of the current
-            /// </summary>
-            Body IEnumerator<Body>.Current
-            {
-                get
-                {
-                    if (_generationStamp == _collection.GenerationStamp)
-                    {
-                        return _list[i];
-                    }
-
-                    throw new InvalidOperationException("Collection was modified.");
-                }
-            }
-
-
-            /// <summary>
-            ///     Describes whether this instance move next
-            /// </summary>
-            /// <exception cref="InvalidOperationException">Collection was modified.</exception>
-            /// <returns>The bool</returns>
-            public bool MoveNext()
-            {
-                if (_generationStamp != _collection.GenerationStamp)
-                {
-                    throw new InvalidOperationException("Collection was modified.");
-                }
-
-                return ++i < _list.Count;
-            }
-
-
-            /// <summary>
-            ///     Gets the value of the current
-            /// </summary>
-            object IEnumerator.Current
-            {
-                get
-                {
-                    if (_generationStamp == _collection.GenerationStamp)
-                    {
-                        return _list[i];
-                    }
-
-                    throw new InvalidOperationException();
-                }
-            }
-
-            /// <summary>
-            ///     Disposes this instance
-            /// </summary>
-            void IDisposable.Dispose()
-            {
-                _collection = null;
-                _list = null;
-                i = -1;
-            }
-
-            /// <summary>
-            ///     Resets this instance
-            /// </summary>
-            void IEnumerator.Reset()
-            {
-                i = -1;
             }
         }
     }

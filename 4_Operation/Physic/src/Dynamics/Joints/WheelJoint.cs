@@ -371,34 +371,17 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            _indexA = BodyA.GetIslandIndex;
-            _indexB = BodyB.GetIslandIndex;
-            _localCenterA = BodyA.Sweep.LocalCenter;
-            _localCenterB = BodyB.Sweep.LocalCenter;
-            _invMassA = BodyA.InvMass;
-            _invMassB = BodyB.InvMass;
-            invIa = BodyA.InvI;
-            invIb = BodyB.InvI;
+            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out _localCenterA, out _localCenterB,
+                out _invMassA, out _invMassB, out invIa, out invIb);
 
             float mA = _invMassA, mB = _invMassB;
             float iA = invIa, iB = invIb;
 
-            Vector2F cA = data.Positions[_indexA].C;
-            float aA = data.Positions[_indexA].A;
-            Vector2F vA = data.Velocities[_indexA].V;
-            float wA = data.Velocities[_indexA].W;
-
-            Vector2F cB = data.Positions[_indexB].C;
-            float aB = data.Positions[_indexB].A;
-            Vector2F vB = data.Velocities[_indexB].V;
-            float wB = data.Velocities[_indexB].W;
-
+            LoadSolverState(ref data, _indexA, _indexB, out Vector2F cA, out float aA, out Vector2F vA,
+                out float wA, out Vector2F cB, out float aB, out Vector2F vB, out float wB);
+            ComputeAnchorOffsets(LocalAnchorA, _localCenterA, LocalAnchorB, _localCenterB, aA, aB, out Vector2F rA,
+                out Vector2F rB);
             Complex qA = Complex.FromAngle(aA);
-            Complex qB = Complex.FromAngle(aB);
-
-            // Compute the effective masses.
-            Vector2F rA = Complex.Multiply(LocalAnchorA - _localCenterA, ref qA);
-            Vector2F rB = Complex.Multiply(LocalAnchorB - _localCenterB, ref qB);
             Vector2F d1 = cB + rB - cA - rA;
 
             // Point to line constraint
@@ -440,10 +423,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
                 _motorImpulse = 0.0f;
             }
 
-            data.Velocities[_indexA].V = vA;
-            data.Velocities[_indexA].W = wA;
-            data.Velocities[_indexB].V = vB;
-            data.Velocities[_indexB].W = wB;
+            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
         }
 
         /// <summary>
@@ -532,19 +512,14 @@ namespace Alis.Core.Physic.Dynamics.Joints
             float mA = _invMassA, mB = _invMassB;
             float iA = invIa, iB = invIb;
 
-            Vector2F vA = data.Velocities[_indexA].V;
-            float wA = data.Velocities[_indexA].W;
-            Vector2F vB = data.Velocities[_indexB].V;
-            float wB = data.Velocities[_indexB].W;
+            LoadSolverVelocities(ref data, _indexA, _indexB, out Vector2F vA, out float wA, out Vector2F vB,
+                out float wB);
 
             SolveSpringConstraint(ref vA, ref wA, ref vB, ref wB, mA, mB, iA, iB);
             SolveRotationalMotorConstraint(ref wA, ref wB, iA, iB, data);
             SolvePointToLineConstraint(ref vA, ref wA, ref vB, ref wB, mA, mB, iA, iB);
 
-            data.Velocities[_indexA].V = vA;
-            data.Velocities[_indexA].W = wA;
-            data.Velocities[_indexB].V = vB;
-            data.Velocities[_indexB].W = wB;
+            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
         }
 
         /// <summary>
@@ -554,16 +529,11 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <returns>The bool</returns>
         internal override bool SolvePositionConstraints(ref SolverData data)
         {
-            Vector2F cA = data.Positions[_indexA].C;
-            float aA = data.Positions[_indexA].A;
-            Vector2F cB = data.Positions[_indexB].C;
-            float aB = data.Positions[_indexB].A;
-
+            LoadSolverPositions(ref data, _indexA, _indexB, out Vector2F cA, out float aA, out Vector2F cB,
+                out float aB);
+            ComputeAnchorOffsets(LocalAnchorA, _localCenterA, LocalAnchorB, _localCenterB, aA, aB, out Vector2F rA,
+                out Vector2F rB);
             Complex qA = Complex.FromAngle(aA);
-            Complex qB = Complex.FromAngle(aB);
-
-            Vector2F rA = Complex.Multiply(LocalAnchorA - _localCenterA, ref qA);
-            Vector2F rB = Complex.Multiply(LocalAnchorB - _localCenterB, ref qB);
             Vector2F d = cB - cA + rB - rA;
 
             Vector2F ay = Complex.Multiply(ref _localYAxis, ref qA);
@@ -594,10 +564,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
             cB += _invMassB * p;
             aB += invIb * lb;
 
-            data.Positions[_indexA].C = cA;
-            data.Positions[_indexA].A = aA;
-            data.Positions[_indexB].C = cB;
-            data.Positions[_indexB].A = aB;
+            SaveSolverPositions(ref data, _indexA, _indexB, cA, aA, cB, aB);
 
             return Math.Abs(c) <= SettingEnv.LinearSlop;
         }

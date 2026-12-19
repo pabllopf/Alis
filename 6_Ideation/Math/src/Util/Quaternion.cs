@@ -124,6 +124,16 @@ namespace Alis.Core.Aspect.Math.Util
             float q2W = value2.W * invNorm;
 
             // Multiply part.
+            return MultiplyRaw(q1X, q1Y, q1Z, q1W, q2X, q2Y, q2Z, q2W);
+        }
+
+        /// <summary>
+        ///     Multiplies two raw quaternion component sets.
+        /// </summary>
+        private static Quaternion MultiplyRaw(float q1X, float q1Y, float q1Z, float q1W, float q2X, float q2Y,
+            float q2Z, float q2W)
+        {
+            Quaternion ans = Zero;
 
             float cx = q1Y * q2Z - q1Z * q2Y;
             float cy = q1Z * q2X - q1X * q2Z;
@@ -160,30 +170,8 @@ namespace Alis.Core.Aspect.Math.Util
         /// <returns>The product quaternion.</returns>
         public static Quaternion operator *(Quaternion value1, Quaternion value2)
         {
-            Quaternion ans = Zero;
-
-            float q1X = value1.X;
-            float q1Y = value1.Y;
-            float q1Z = value1.Z;
-            float q1W = value1.W;
-
-            float q2X = value2.X;
-            float q2Y = value2.Y;
-            float q2Z = value2.Z;
-            float q2W = value2.W;
-
-            float cx = q1Y * q2Z - q1Z * q2Y;
-            float cy = q1Z * q2X - q1X * q2Z;
-            float cz = q1X * q2Y - q1Y * q2X;
-
-            float dot = q1X * q2X + q1Y * q2Y + q1Z * q2Z;
-
-            ans.X = q1X * q2W + q2X * q1W + cx;
-            ans.Y = q1Y * q2W + q2Y * q1W + cy;
-            ans.Z = q1Z * q2W + q2Z * q1W + cz;
-            ans.W = q1W * q2W - dot;
-
-            return ans;
+            return MultiplyRaw(value1.X, value1.Y, value1.Z, value1.W,
+                value2.X, value2.Y, value2.Z, value2.W);
         }
 
         /// <summary>

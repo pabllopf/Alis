@@ -32,7 +32,7 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue
     /// <summary>
     ///     The fast priority queue node class
     /// </summary>
-    public class FastPriorityQueueNode
+    public class FastPriorityQueueNode : IPriorityQueueNode<float>
     {
         /// <summary>
         ///     The Priority to insert this node at.
@@ -44,5 +44,23 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue
         ///     Represents the current position in the queue
         /// </summary>
         public int QueueIndex { get; internal set; }
+
+        /// <summary>
+        ///     Explicit interface implementation used by the shared heap base class.
+        /// </summary>
+        float IPriorityQueueNode<float>.Priority
+        {
+            get => Priority;
+            set => Priority = value;
+        }
+
+        /// <summary>
+        ///     Explicit interface implementation used by the shared heap base class.
+        /// </summary>
+        int IPriorityQueueNode<float>.QueueIndex
+        {
+            get => QueueIndex;
+            set => QueueIndex = value;
+        }
     }
 }

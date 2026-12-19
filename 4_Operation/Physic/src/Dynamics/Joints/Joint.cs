@@ -245,5 +245,112 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data"></param>
         /// <returns>returns true if the position errors are within tolerance.</returns>
         internal abstract bool SolvePositionConstraints(ref SolverData data);
+
+        /// <summary>
+        ///     Initializes the solver indexes and body data common to all joints.
+        /// </summary>
+        protected static void InitSolverBodyData(Body bodyA, Body bodyB, out int indexA, out int indexB,
+            out Vector2F localCenterA, out Vector2F localCenterB, out float invMassA, out float invMassB,
+            out float invIA, out float invIB)
+        {
+            indexA = bodyA.GetIslandIndex;
+            indexB = bodyB.GetIslandIndex;
+            localCenterA = bodyA.Sweep.LocalCenter;
+            localCenterB = bodyB.Sweep.LocalCenter;
+            invMassA = bodyA.InvMass;
+            invMassB = bodyB.InvMass;
+            invIA = bodyA.InvI;
+            invIB = bodyB.InvI;
+        }
+
+        /// <summary>
+        ///     Loads position and velocity state for two bodies from the solver data.
+        /// </summary>
+        internal static void LoadSolverState(ref SolverData data, int indexA, int indexB, out Vector2F cA,
+            out float aA, out Vector2F vA, out float wA, out Vector2F cB, out float aB, out Vector2F vB, out float wB)
+        {
+            cA = data.Positions[indexA].C;
+            aA = data.Positions[indexA].A;
+            vA = data.Velocities[indexA].V;
+            wA = data.Velocities[indexA].W;
+            cB = data.Positions[indexB].C;
+            aB = data.Positions[indexB].A;
+            vB = data.Velocities[indexB].V;
+            wB = data.Velocities[indexB].W;
+        }
+
+        /// <summary>
+        ///     Loads angles and velocities for two bodies from the solver data.
+        /// </summary>
+        internal static void LoadSolverAnglesAndVelocities(ref SolverData data, int indexA, int indexB,
+            out float aA, out Vector2F vA, out float wA, out float aB, out Vector2F vB, out float wB)
+        {
+            aA = data.Positions[indexA].A;
+            vA = data.Velocities[indexA].V;
+            wA = data.Velocities[indexA].W;
+            aB = data.Positions[indexB].A;
+            vB = data.Velocities[indexB].V;
+            wB = data.Velocities[indexB].W;
+        }
+
+        /// <summary>
+        ///     Loads velocity state for two bodies from the solver data.
+        /// </summary>
+        internal static void LoadSolverVelocities(ref SolverData data, int indexA, int indexB, out Vector2F vA,
+            out float wA, out Vector2F vB, out float wB)
+        {
+            vA = data.Velocities[indexA].V;
+            wA = data.Velocities[indexA].W;
+            vB = data.Velocities[indexB].V;
+            wB = data.Velocities[indexB].W;
+        }
+
+        /// <summary>
+        ///     Stores velocity state for two bodies into the solver data.
+        /// </summary>
+        internal static void SaveSolverVelocities(ref SolverData data, int indexA, int indexB, Vector2F vA, float wA,
+            Vector2F vB, float wB)
+        {
+            data.Velocities[indexA].V = vA;
+            data.Velocities[indexA].W = wA;
+            data.Velocities[indexB].V = vB;
+            data.Velocities[indexB].W = wB;
+        }
+
+        /// <summary>
+        ///     Loads position state for two bodies from the solver data.
+        /// </summary>
+        internal static void LoadSolverPositions(ref SolverData data, int indexA, int indexB, out Vector2F cA,
+            out float aA, out Vector2F cB, out float aB)
+        {
+            cA = data.Positions[indexA].C;
+            aA = data.Positions[indexA].A;
+            cB = data.Positions[indexB].C;
+            aB = data.Positions[indexB].A;
+        }
+
+        /// <summary>
+        ///     Stores position state for two bodies into the solver data.
+        /// </summary>
+        internal static void SaveSolverPositions(ref SolverData data, int indexA, int indexB, Vector2F cA, float aA,
+            Vector2F cB, float aB)
+        {
+            data.Positions[indexA].C = cA;
+            data.Positions[indexA].A = aA;
+            data.Positions[indexB].C = cB;
+            data.Positions[indexB].A = aB;
+        }
+
+        /// <summary>
+        ///     Computes rotated anchor offsets for two bodies.
+        /// </summary>
+        protected static void ComputeAnchorOffsets(Vector2F localAnchorA, Vector2F localCenterA,
+            Vector2F localAnchorB, Vector2F localCenterB, float aA, float aB, out Vector2F rA, out Vector2F rB)
+        {
+            Complex qA = Complex.FromAngle(aA);
+            Complex qB = Complex.FromAngle(aB);
+            rA = Complex.Multiply(localAnchorA - localCenterA, ref qA);
+            rB = Complex.Multiply(localAnchorB - localCenterB, ref qB);
+        }
     }
 }

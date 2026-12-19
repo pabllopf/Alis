@@ -58,27 +58,11 @@ namespace Alis.Extension.Io.FileDialog
         /// <returns>The result containing selected file path or error information</returns>
         public FilePickerResult PickFile(FilePickerOptions options)
         {
-            Logger.Trace($"PickFile() called with options - Title: {options?.Title}");
-
-            if (options == null)
+            return FilePickerOperations.Run(options, "PickFile", "file", false, () =>
             {
-                return FilePickerResult.CreateError("Options cannot be null.");
-            }
-
-            try
-            {
-                FilePickerValidator.ValidateOptions(options);
-
-                options!.AllowMultiple = false;
-
                 string result = ExecuteFileDialog(options, false);
                 return ParseResult(result, false);
-            }
-            catch (Exception ex)
-            {
-                Logger.Error($"Error in PickFile(): {ex.Message}");
-                return FilePickerResult.CreateError($"Error picking file: {ex.Message}");
-            }
+            });
         }
 
         /// <summary>
@@ -88,27 +72,11 @@ namespace Alis.Extension.Io.FileDialog
         /// <returns>The result containing selected file paths or error information</returns>
         public FilePickerResult PickFiles(FilePickerOptions options)
         {
-            Logger.Trace($"PickFiles() called with options - Title: {options?.Title}");
-
-            if (options == null)
+            return FilePickerOperations.Run(options, "PickFiles", "files", true, () =>
             {
-                return FilePickerResult.CreateError("Options cannot be null.");
-            }
-
-            try
-            {
-                FilePickerValidator.ValidateOptions(options);
-
-                options!.AllowMultiple = true;
-
                 string result = ExecuteFileDialog(options, true);
                 return ParseResult(result, true);
-            }
-            catch (Exception ex)
-            {
-                Logger.Error($"Error in PickFiles(): {ex.Message}");
-                return FilePickerResult.CreateError($"Error picking files: {ex.Message}");
-            }
+            });
         }
 
         /// <summary>
@@ -118,25 +86,11 @@ namespace Alis.Extension.Io.FileDialog
         /// <returns>The result containing the selected folder path or error information</returns>
         public FilePickerResult PickFolder(FilePickerOptions options)
         {
-            Logger.Trace($"PickFolder() called with options - Title: {options?.Title}");
-
-            if (options == null)
+            return FilePickerOperations.Run(options, "PickFolder", "folder", null, () =>
             {
-                return FilePickerResult.CreateError("Options cannot be null.");
-            }
-
-            try
-            {
-                FilePickerValidator.ValidateOptions(options);
-
                 string result = ExecuteFolderDialog(options);
                 return ParseResult(result, false);
-            }
-            catch (Exception ex)
-            {
-                Logger.Error($"Error in PickFolder(): {ex.Message}");
-                return FilePickerResult.CreateError($"Error picking folder: {ex.Message}");
-            }
+            });
         }
 
         /// <summary>

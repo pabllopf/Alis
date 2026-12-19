@@ -100,48 +100,56 @@ namespace Alis.Core.Ecs.Systems.Manager.Physic
         /// </summary>
         public override void OnAwake()
         {
-            timeStepPhysics = 1f / 20f;
-            if (Context.Setting.Graphic.TargetFrames <= 240)
-            {
-                timeStepPhysics = 1f / 80f;
-            }
-
-            if (Context.Setting.Graphic.TargetFrames <= 200)
-            {
-                timeStepPhysics = 1f / 60f;
-            }
-
-            if (Context.Setting.Graphic.TargetFrames <= 120)
-            {
-                timeStepPhysics = 1f / 40f;
-            }
-
-            if (Context.Setting.Graphic.TargetFrames <= 60)
-            {
-                timeStepPhysics = 1f / 30f;
-            }
-
-            if (Context.Setting.Graphic.TargetFrames <= 30)
-            {
-                timeStepPhysics = 1f / 15f;
-            }
-
-            if (Context.Setting.Graphic.TargetFrames <= 15)
-            {
-                timeStepPhysics = 1f / 10f;
-            }
-
-            if (Context.Setting.Graphic.TargetFrames <= 5)
-            {
-                timeStepPhysics = 1f / 5f;
-            }
-
+            timeStepPhysics = ResolveTimeStepPhysics(Context.Setting.Graphic.TargetFrames);
 
             iterations = new SolverIterations();
             iterations.PositionIterations = SettingEnv.PositionIterations;
             iterations.VelocityIterations = SettingEnv.VelocityIterations;
             iterations.ToiPositionIterations = SettingEnv.ToiPositionIterations;
             iterations.ToiVelocityIterations = SettingEnv.ToiVelocityIterations;
+        }
+
+        /// <summary>
+        ///     Resolves the physics time step for the configured target frame rate.
+        /// </summary>
+        private static float ResolveTimeStepPhysics(int targetFrames)
+        {
+            if (targetFrames <= 5)
+            {
+                return 1f / 5f;
+            }
+
+            if (targetFrames <= 15)
+            {
+                return 1f / 10f;
+            }
+
+            if (targetFrames <= 30)
+            {
+                return 1f / 15f;
+            }
+
+            if (targetFrames <= 60)
+            {
+                return 1f / 30f;
+            }
+
+            if (targetFrames <= 120)
+            {
+                return 1f / 40f;
+            }
+
+            if (targetFrames <= 200)
+            {
+                return 1f / 60f;
+            }
+
+            if (targetFrames <= 240)
+            {
+                return 1f / 80f;
+            }
+
+            return 1f / 20f;
         }
 
         /// <summary>

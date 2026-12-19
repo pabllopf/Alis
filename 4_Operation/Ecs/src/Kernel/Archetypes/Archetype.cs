@@ -744,6 +744,47 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
 
             return true;
         }
+
+        /// <summary>
+        ///     Creates the new or get existing archetypes for a static archetype type.
+        /// </summary>
+        /// <param name="scene">The scene.</param>
+        /// <param name="id">The archetype type id.</param>
+        /// <param name="componentIds">The component ids in the archetype.</param>
+        /// <returns>The archetype table item.</returns>
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene, GameObjectType id,
+            FastImmutableArray<ComponentId> componentIds)
+        {
+            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], id.RawIndex);
+            if (archetypes.Archetype is null)
+            {
+                archetypes = CreateArchetypes(scene, id, componentIds);
+            }
+
+            return archetypes;
+
+            static WorldArchetypeTableItem CreateArchetypes(Scene scene, GameObjectType id,
+                FastImmutableArray<ComponentId> componentIds)
+            {
+                ComponentStorageBase[] runners = new ComponentStorageBase[componentIds.Length + 1];
+                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
+                byte[] map = GlobalWorldTables.ComponentTagLocationTable[id.RawIndex];
+
+                for (int i = 0; i < componentIds.Length; i++)
+                {
+                    int targetIndex = Unsafe.Add(ref map[0], componentIds[i].RawIndex) & GlobalWorldTables.IndexBits;
+                    IComponentStorageBaseFactory factory = Component.GetComponentFactoryFromType(componentIds[i].Type);
+                    runners[targetIndex] = factory.Create(1);
+                    tmpStorages[targetIndex] = factory.Create(0);
+                }
+
+                Archetype archetype = new Archetype(id, runners, false);
+                Archetype tempCreateArchetype = new Archetype(id, tmpStorages, true);
+
+                scene.ArchetypeAdded(archetype, tempCreateArchetype);
+                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
+            }
+        }
     }
 
     /// <summary>
@@ -776,38 +817,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T>.CreateInstance(1);
-                tmpStorages[i] = Component<T>.CreateInstance(0);
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
 
         /// <summary>
         ///     Creates the or get existing archetype using the specified types
@@ -816,11 +827,9 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// <param name="scene">The scene</param>
         /// <param name="typeArray">The type array</param>
         /// <returns>The archetype</returns>
-        internal static Archetype CreateOrGetExistingArchetype(ReadOnlySpan<ComponentId> types, Scene scene, FastImmutableArray<ComponentId>? typeArray = null)
-        {
-            GameObjectType id = Archetype.GetArchetypeId(types, typeArray);
-            return CreateOrGetExistingArchetype(id, scene);
-        }
+        internal static Archetype CreateOrGetExistingArchetype(ReadOnlySpan<ComponentId> types, Scene scene,
+            FastImmutableArray<ComponentId>? typeArray = null) =>
+            Archetype.CreateOrGetExistingArchetype(types, scene, typeArray);
 
         /// <summary>
         ///     Creates the or get existing archetype using the specified id
@@ -828,32 +837,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// <param name="id">The id</param>
         /// <param name="scene">The scene</param>
         /// <returns>The archetype</returns>
-        internal static Archetype CreateOrGetExistingArchetype(GameObjectType id, Scene scene)
-        {
-            ref WorldArchetypeTableItem archetype = ref scene.WorldArchetypeTable[id.RawIndex];
-            if (archetype.Archetype is not null)
-            {
-                return archetype.Archetype;
-            }
-
-            FastImmutableArray<ComponentId> types = id.Types;
-            ComponentStorageBase[] componentRunners = new ComponentStorageBase[types.Length + 1];
-            ComponentStorageBase[] tmpRunners = new ComponentStorageBase[types.Length + 1];
-            for (int i = 1; i < componentRunners.Length; i++)
-            {
-                IComponentStorageBaseFactory fact = Component.GetComponentFactoryFromType(types[i - 1].Type);
-                componentRunners[i] = fact.Create(1);
-                tmpRunners[i] = fact.Create(0);
-            }
-
-            Archetype normal = new Archetype(id, componentRunners, false);
-            Archetype tmpCreateArchetype = new Archetype(id, tmpRunners, true);
-
-            archetype = new WorldArchetypeTableItem(normal, tmpCreateArchetype);
-            scene.ArchetypeAdded(normal, tmpCreateArchetype);
-
-            return archetype.Archetype;
-        }
+        internal static Archetype CreateOrGetExistingArchetype(GameObjectType id, Scene scene) =>
+            Archetype.CreateOrGetExistingArchetype(id, scene);
 
         /// <summary>
         ///     Gets the adjacent archetype lookup using the specified scene
@@ -861,15 +846,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// <param name="scene">The scene</param>
         /// <param name="edge">The edge</param>
         /// <returns>The archetype</returns>
-        internal static Archetype GetAdjacentArchetypeLookup(Scene scene, ArchetypeEdgeKey edge)
-        {
-            if (scene.ArchetypeGraphEdges.TryGetValue(edge, out Archetype archetype))
-            {
-                return archetype;
-            }
-
-            return GetAdjacentArchetypeCold(scene, edge);
-        }
+        internal static Archetype GetAdjacentArchetypeLookup(Scene scene, ArchetypeEdgeKey edge) =>
+            Archetype.GetAdjacentArchetypeLookup(scene, edge);
 
         /// <summary>
         ///     Gets the adjacent archetype cold using the specified scene
@@ -877,27 +855,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// <param name="scene">The scene</param>
         /// <param name="edge">The edge</param>
         /// <returns>The archetype</returns>
-        internal static Archetype GetAdjacentArchetypeCold(Scene scene, ArchetypeEdgeKey edge)
-        {
-            //this scene doesn't have the archetype, or it doesnt even exist
-
-            FastImmutableArray<ComponentId> fromComponents = edge.ArchetypeFrom.Types;
-
-            switch (edge.EdgeType)
-            {
-                case ArchetypeEdgeType.AddComponent:
-                    fromComponents = MemoryHelpers.Concat(fromComponents, edge.ComponentID);
-                    break;
-                case ArchetypeEdgeType.RemoveComponent:
-                    fromComponents = MemoryHelpers.Remove(fromComponents, edge.ComponentID);
-                    break;
-            }
-
-            Archetype archetype = CreateOrGetExistingArchetype(fromComponents.AsSpan(), scene, fromComponents);
-
-            return archetype;
-        }
-
+        internal static Archetype GetAdjacentArchetypeCold(Scene scene, ArchetypeEdgeKey edge) =>
+            Archetype.GetAdjacentArchetypeCold(scene, edge);
 
         /// <summary>
         ///     The of component class
@@ -934,42 +893,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T1>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T1>.CreateInstance(1);
-                tmpStorages[i] = Component<T1>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T2>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T2>.CreateInstance(1);
-                tmpStorages[i] = Component<T2>.CreateInstance(0);
-
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
     }
 
     /// <summary>
@@ -994,45 +919,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T1>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T1>.CreateInstance(1);
-                tmpStorages[i] = Component<T1>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T2>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T2>.CreateInstance(1);
-                tmpStorages[i] = Component<T2>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T3>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T3>.CreateInstance(1);
-                tmpStorages[i] = Component<T3>.CreateInstance(0);
-
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
     }
 
     /// <summary>
@@ -1058,48 +946,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T1>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T1>.CreateInstance(1);
-                tmpStorages[i] = Component<T1>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T2>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T2>.CreateInstance(1);
-                tmpStorages[i] = Component<T2>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T3>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T3>.CreateInstance(1);
-                tmpStorages[i] = Component<T3>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T4>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T4>.CreateInstance(1);
-                tmpStorages[i] = Component<T4>.CreateInstance(0);
-
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
     }
 
     /// <summary>
@@ -1125,51 +973,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T1>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T1>.CreateInstance(1);
-                tmpStorages[i] = Component<T1>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T2>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T2>.CreateInstance(1);
-                tmpStorages[i] = Component<T2>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T3>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T3>.CreateInstance(1);
-                tmpStorages[i] = Component<T3>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T4>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T4>.CreateInstance(1);
-                tmpStorages[i] = Component<T4>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T5>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T5>.CreateInstance(1);
-                tmpStorages[i] = Component<T5>.CreateInstance(0);
-
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
     }
 
     /// <summary>
@@ -1197,54 +1002,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T1>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T1>.CreateInstance(1);
-                tmpStorages[i] = Component<T1>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T2>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T2>.CreateInstance(1);
-                tmpStorages[i] = Component<T2>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T3>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T3>.CreateInstance(1);
-                tmpStorages[i] = Component<T3>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T4>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T4>.CreateInstance(1);
-                tmpStorages[i] = Component<T4>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T5>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T5>.CreateInstance(1);
-                tmpStorages[i] = Component<T5>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T6>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T6>.CreateInstance(1);
-                tmpStorages[i] = Component<T6>.CreateInstance(0);
-
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
     }
 
     /// <summary>
@@ -1273,57 +1032,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T1>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T1>.CreateInstance(1);
-                tmpStorages[i] = Component<T1>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T2>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T2>.CreateInstance(1);
-                tmpStorages[i] = Component<T2>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T3>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T3>.CreateInstance(1);
-                tmpStorages[i] = Component<T3>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T4>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T4>.CreateInstance(1);
-                tmpStorages[i] = Component<T4>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T5>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T5>.CreateInstance(1);
-                tmpStorages[i] = Component<T5>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T6>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T6>.CreateInstance(1);
-                tmpStorages[i] = Component<T6>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T7>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T7>.CreateInstance(1);
-                tmpStorages[i] = Component<T7>.CreateInstance(0);
-
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
     }
 
     /// <summary>
@@ -1352,59 +1062,7 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
         /// </summary>
         /// <param name="scene">The scene</param>
         /// <returns>The archetypes</returns>
-        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene)
-        {
-            ushort index = Id.RawIndex;
-            ref WorldArchetypeTableItem archetypes = ref Unsafe.Add(ref scene.WorldArchetypeTable[0], index);
-            if (archetypes.Archetype is null)
-            {
-                archetypes = CreateArchetypes(scene);
-            }
-
-            return archetypes;
-
-            //this method is literally only called once per scene
-            [MethodImpl(MethodImplOptions.NoInlining)]
-            static WorldArchetypeTableItem CreateArchetypes(Scene scene)
-            {
-                ComponentStorageBase[] runners = new ComponentStorageBase[ArchetypeComponentIDs.Length + 1];
-                ComponentStorageBase[] tmpStorages = new ComponentStorageBase[runners.Length];
-                byte[] map = GlobalWorldTables.ComponentTagLocationTable[Id.RawIndex];
-
-                int i;
-
-                i = Unsafe.Add(ref map[0], Component<T1>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T1>.CreateInstance(1);
-                tmpStorages[i] = Component<T1>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T2>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T2>.CreateInstance(1);
-                tmpStorages[i] = Component<T2>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T3>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T3>.CreateInstance(1);
-                tmpStorages[i] = Component<T3>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T4>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T4>.CreateInstance(1);
-                tmpStorages[i] = Component<T4>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T5>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T5>.CreateInstance(1);
-                tmpStorages[i] = Component<T5>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T6>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T6>.CreateInstance(1);
-                tmpStorages[i] = Component<T6>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T7>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T7>.CreateInstance(1);
-                tmpStorages[i] = Component<T7>.CreateInstance(0);
-                i = Unsafe.Add(ref map[0], Component<T8>.Id.RawIndex) & GlobalWorldTables.IndexBits;
-                runners[i] = Component<T8>.CreateInstance(1);
-                tmpStorages[i] = Component<T8>.CreateInstance(0);
-
-
-                Archetype archetype = new Archetype(Id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(Id, tmpStorages, true);
-
-                scene.ArchetypeAdded(archetype, tempCreateArchetype);
-                return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
-            }
-        }
+        internal static WorldArchetypeTableItem CreateNewOrGetExistingArchetypes(Scene scene) =>
+            Archetype.CreateNewOrGetExistingArchetypes(scene, Id, ArchetypeComponentIDs);
     }
 }
