@@ -75,6 +75,11 @@ namespace Alis.Extension.Updater
         private const string JsonBrowserDownloadUrl = "browser_download_url";
 
         /// <summary>
+        ///     The prefix used for backup folders and archives
+        /// </summary>
+        private const string BackupPrefix = "Backup_";
+
+        /// <summary>
         ///     The file service
         /// </summary>
         public readonly IFileService FileService;
@@ -438,7 +443,7 @@ namespace Alis.Extension.Updater
             Logger.Info("Doing backup...");
             OnUpdateProgressChanged(0.7f, "Doing backup...");
 
-            string backupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Backup_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
+            string backupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, BackupPrefix + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
             Directory.Move(ProgramFolder, backupPath);
             WaitForContinue();
 
@@ -455,7 +460,7 @@ namespace Alis.Extension.Updater
         /// <param name="backupPath">The backup path</param>
         internal void CompressBackupFolder(string backupPath)
         {
-            string zipBackupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Backup_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss") + ".zip");
+            string zipBackupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, BackupPrefix + DateTime.UtcNow.ToString("yyyyMMddHHmmss") + ".zip");
             ZipFile.CreateFromDirectory(backupPath, zipBackupPath);
             Directory.Delete(backupPath, true);
 
@@ -498,8 +503,8 @@ namespace Alis.Extension.Updater
         private static DateTime GetBackupTimestamp(FileInfo file)
         {
             string name = Path.GetFileNameWithoutExtension(file.Name);
-            string suffix = name.StartsWith("Backup_", StringComparison.Ordinal)
-                ? name.Substring("Backup_".Length)
+            string suffix = name.StartsWith(BackupPrefix, StringComparison.Ordinal)
+                ? name.Substring(BackupPrefix.Length)
                 : string.Empty;
 
             if (suffix.Length == 14 && DateTime.TryParseExact(
