@@ -94,10 +94,11 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         public void Draw_WhenNativeGraphicsUnavailable_ExecutesManagedPipeline()
         {
             Sprite sprite = NativeUnavailableScope.CreateWithoutConstructor<Sprite>();
+            RenderTexture target = NativeUnavailableScope.CreateWithoutConstructor<RenderTexture>();
 
             using (NativeUnavailableScope.Block(GraphicsLibrary))
             {
-                Assert.Throws<DllNotFoundException>(() => sprite.Draw(null, new RenderStates()));
+                Assert.Throws<DllNotFoundException>(() => sprite.Draw(target, new RenderStates()));
             }
         }
     }
