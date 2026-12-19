@@ -479,99 +479,188 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         ////////////////////////////////////////////////////////////
         internal void CallEventHandler(Event e)
         {
+            if (TryDispatchWindowEvent(e))
+            {
+                return;
+            }
+
+            if (TryDispatchKeyboardEvent(e))
+            {
+                return;
+            }
+
+            if (TryDispatchMouseEvent(e))
+            {
+                return;
+            }
+
+            if (TryDispatchJoystickEvent(e))
+            {
+                return;
+            }
+
+            TryDispatchTouchOrSensorEvent(e);
+        }
+
+        /// <summary>
+        ///     Dispatches window lifecycle and focus events.
+        /// </summary>
+        /// <param name="e">Event to dispatch</param>
+        /// <returns>True when the event was handled</returns>
+        private bool TryDispatchWindowEvent(Event e)
+        {
             switch (e.Type)
             {
                 case EventType.Closed:
                     InvokeEventHandler(Closed);
-                    break;
-
-                case EventType.GainedFocus:
-                    InvokeEventHandler(GainedFocus);
-                    break;
-
-                case EventType.JoystickButtonPressed:
-                    InvokeEventHandler(JoystickButtonPressed, new JoystickButtonEventArgs(e.JoystickButton));
-                    break;
-
-                case EventType.JoystickButtonReleased:
-                    InvokeEventHandler(JoystickButtonReleased, new JoystickButtonEventArgs(e.JoystickButton));
-                    break;
-
-                case EventType.JoystickMoved:
-                    InvokeEventHandler(JoystickMoved, new JoystickMoveEventArgs(e.JoystickMove));
-                    break;
-
-                case EventType.JoystickConnected:
-                    InvokeEventHandler(JoystickConnected, new JoystickConnectEventArgs(e.JoystickConnect));
-                    break;
-
-                case EventType.JoystickDisconnected:
-                    InvokeEventHandler(JoystickDisconnected, new JoystickConnectEventArgs(e.JoystickConnect));
-                    break;
-
-                case EventType.KeyPressed:
-                    InvokeEventHandler(KeyPressed, new KeyEventArgs(e.Key));
-                    break;
-
-                case EventType.KeyReleased:
-                    InvokeEventHandler(KeyReleased, new KeyEventArgs(e.Key));
-                    break;
-
-                case EventType.LostFocus:
-                    InvokeEventHandler(LostFocus);
-                    break;
-
-                case EventType.MouseButtonPressed:
-                    InvokeEventHandler(MouseButtonPressed, new MouseButtonEventArgs(e.MouseButton));
-                    break;
-
-                case EventType.MouseButtonReleased:
-                    InvokeEventHandler(MouseButtonReleased, new MouseButtonEventArgs(e.MouseButton));
-                    break;
-
-                case EventType.MouseEntered:
-                    InvokeEventHandler(MouseEntered);
-                    break;
-
-                case EventType.MouseLeft:
-                    InvokeEventHandler(MouseLeft);
-                    break;
-
-                case EventType.MouseMoved:
-                    InvokeEventHandler(MouseMoved, new MouseMoveEventArgs(e.MouseMove));
-                    break;
-
-                case EventType.MouseWheelMoved:
-                    InvokeEventHandler(MouseWheelMoved, new MouseWheelEventArgs(e.MouseWheel));
-                    break;
-
-                case EventType.MouseWheelScrolled:
-                    InvokeEventHandler(MouseWheelScrolled, new MouseWheelScrollEventArgs(e.MouseWheelScroll));
-                    break;
+                    return true;
 
                 case EventType.Resized:
                     InvokeEventHandler(Resized, new SizeEventArgs(e.Size));
-                    break;
+                    return true;
 
+                case EventType.LostFocus:
+                    InvokeEventHandler(LostFocus);
+                    return true;
+
+                case EventType.GainedFocus:
+                    InvokeEventHandler(GainedFocus);
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     Dispatches keyboard and text input events.
+        /// </summary>
+        /// <param name="e">Event to dispatch</param>
+        /// <returns>True when the event was handled</returns>
+        private bool TryDispatchKeyboardEvent(Event e)
+        {
+            switch (e.Type)
+            {
                 case EventType.TextEntered:
                     InvokeEventHandler(TextEntered, new TextEventArgs(e.Text));
-                    break;
+                    return true;
 
+                case EventType.KeyPressed:
+                    InvokeEventHandler(KeyPressed, new KeyEventArgs(e.Key));
+                    return true;
+
+                case EventType.KeyReleased:
+                    InvokeEventHandler(KeyReleased, new KeyEventArgs(e.Key));
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     Dispatches mouse events.
+        /// </summary>
+        /// <param name="e">Event to dispatch</param>
+        /// <returns>True when the event was handled</returns>
+        private bool TryDispatchMouseEvent(Event e)
+        {
+            switch (e.Type)
+            {
+                case EventType.MouseWheelMoved:
+                    InvokeEventHandler(MouseWheelMoved, new MouseWheelEventArgs(e.MouseWheel));
+                    return true;
+
+                case EventType.MouseWheelScrolled:
+                    InvokeEventHandler(MouseWheelScrolled, new MouseWheelScrollEventArgs(e.MouseWheelScroll));
+                    return true;
+
+                case EventType.MouseButtonPressed:
+                    InvokeEventHandler(MouseButtonPressed, new MouseButtonEventArgs(e.MouseButton));
+                    return true;
+
+                case EventType.MouseButtonReleased:
+                    InvokeEventHandler(MouseButtonReleased, new MouseButtonEventArgs(e.MouseButton));
+                    return true;
+
+                case EventType.MouseMoved:
+                    InvokeEventHandler(MouseMoved, new MouseMoveEventArgs(e.MouseMove));
+                    return true;
+
+                case EventType.MouseEntered:
+                    InvokeEventHandler(MouseEntered);
+                    return true;
+
+                case EventType.MouseLeft:
+                    InvokeEventHandler(MouseLeft);
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     Dispatches joystick events.
+        /// </summary>
+        /// <param name="e">Event to dispatch</param>
+        /// <returns>True when the event was handled</returns>
+        private bool TryDispatchJoystickEvent(Event e)
+        {
+            switch (e.Type)
+            {
+                case EventType.JoystickButtonPressed:
+                    InvokeEventHandler(JoystickButtonPressed, new JoystickButtonEventArgs(e.JoystickButton));
+                    return true;
+
+                case EventType.JoystickButtonReleased:
+                    InvokeEventHandler(JoystickButtonReleased, new JoystickButtonEventArgs(e.JoystickButton));
+                    return true;
+
+                case EventType.JoystickMoved:
+                    InvokeEventHandler(JoystickMoved, new JoystickMoveEventArgs(e.JoystickMove));
+                    return true;
+
+                case EventType.JoystickConnected:
+                    InvokeEventHandler(JoystickConnected, new JoystickConnectEventArgs(e.JoystickConnect));
+                    return true;
+
+                case EventType.JoystickDisconnected:
+                    InvokeEventHandler(JoystickDisconnected, new JoystickConnectEventArgs(e.JoystickConnect));
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     Dispatches touch and sensor events.
+        /// </summary>
+        /// <param name="e">Event to dispatch</param>
+        /// <returns>True when the event was handled</returns>
+        private bool TryDispatchTouchOrSensorEvent(Event e)
+        {
+            switch (e.Type)
+            {
                 case EventType.TouchBegan:
                     InvokeEventHandler(TouchBegan, new TouchEventArgs(e.Touch));
-                    break;
+                    return true;
 
                 case EventType.TouchMoved:
                     InvokeEventHandler(TouchMoved, new TouchEventArgs(e.Touch));
-                    break;
+                    return true;
 
                 case EventType.TouchEnded:
                     InvokeEventHandler(TouchEnded, new TouchEventArgs(e.Touch));
-                    break;
+                    return true;
 
                 case EventType.SensorChanged:
                     InvokeEventHandler(SensorChanged, new SensorEventArgs(e.Sensor));
-                    break;
+                    return true;
+
+                default:
+                    return false;
             }
         }
 
