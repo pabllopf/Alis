@@ -33,6 +33,7 @@ using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui.Extras.Plot;
 using Alis.Extension.Graphic.Ui.Test.Attributes;
+using Xunit;
 
 namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
 {
@@ -261,6 +262,108 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
         
         
         
+        /// <summary>
+        ///     Executes the remaining PlotShaded ref overloads (short, ushort, int, uint, long and
+        ///     ulong) for hidden items with a zero count inside an active plot so every wrapper
+        ///     returns normally without rendering.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotShaded_IntegralRef_Overloads_WhenItemHidden_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                Assert.True(ImPlot.BeginPlot("P8ShadedIntegralRef", new Vector2F(400, 300), ImPlotFlags.None));
+                ImPlot.SetupAxes("x", "y");
+                ImPlot.SetupFinish();
+                Vector2F plotSizeBefore = ImPlot.GetPlotSize();
+
+                short s16x = 1;
+                short s16y1 = 2;
+                short s16y2 = 3;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s16 a", ref s16x, ref s16y1, ref s16y2, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s16 b", ref s16x, ref s16y1, ref s16y2, 0, ImPlotShadedFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s16 c", ref s16x, ref s16y1, ref s16y2, 0, ImPlotShadedFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s16 d", ref s16x, ref s16y1, ref s16y2, 0, ImPlotShadedFlags.None, 0, sizeof(short));
+
+                ushort u16x = 1;
+                ushort u16y1 = 2;
+                ushort u16y2 = 3;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u16 a", ref u16x, ref u16y1, ref u16y2, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u16 b", ref u16x, ref u16y1, ref u16y2, 0, ImPlotShadedFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u16 c", ref u16x, ref u16y1, ref u16y2, 0, ImPlotShadedFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u16 d", ref u16x, ref u16y1, ref u16y2, 0, ImPlotShadedFlags.None, 0, sizeof(ushort));
+
+                int s32x = 1;
+                int s32y1 = 2;
+                int s32y2 = 3;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s32 a", ref s32x, ref s32y1, ref s32y2, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s32 b", ref s32x, ref s32y1, ref s32y2, 0, ImPlotShadedFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s32 c", ref s32x, ref s32y1, ref s32y2, 0, ImPlotShadedFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s32 d", ref s32x, ref s32y1, ref s32y2, 0, ImPlotShadedFlags.None, 0, sizeof(int));
+
+                uint u32x = 1;
+                uint u32y1 = 2;
+                uint u32y2 = 3;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u32 a", ref u32x, ref u32y1, ref u32y2, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u32 b", ref u32x, ref u32y1, ref u32y2, 0, ImPlotShadedFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u32 c", ref u32x, ref u32y1, ref u32y2, 0, ImPlotShadedFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u32 d", ref u32x, ref u32y1, ref u32y2, 0, ImPlotShadedFlags.None, 0, sizeof(uint));
+
+                long s64x = 1;
+                long s64y1 = 2;
+                long s64y2 = 3;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s64 a", ref s64x, ref s64y1, ref s64y2, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s64 b", ref s64x, ref s64y1, ref s64y2, 0, ImPlotShadedFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s64 c", ref s64x, ref s64y1, ref s64y2, 0, ImPlotShadedFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("s64 d", ref s64x, ref s64y1, ref s64y2, 0, ImPlotShadedFlags.None, 0, sizeof(long));
+
+                ulong u64x = 1;
+                ulong u64y1 = 2;
+                ulong u64y2 = 3;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u64 a", ref u64x, ref u64y1, ref u64y2, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u64 b", ref u64x, ref u64y1, ref u64y2, 0, ImPlotShadedFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u64 c", ref u64x, ref u64y1, ref u64y2, 0, ImPlotShadedFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotShaded("u64 d", ref u64x, ref u64y1, ref u64y2, 0, ImPlotShadedFlags.None, 0, sizeof(ulong));
+
+                Vector2F plotSizeAfter = ImPlot.GetPlotSize();
+                bool selected = ImPlot.IsPlotSelected();
+                ImPlot.EndPlot();
+                Assert.True(plotSizeAfter.X > 0 && plotSizeAfter.Y > 0);
+                Assert.Equal(plotSizeBefore.X, plotSizeAfter.X);
+                Assert.Equal(plotSizeBefore.Y, plotSizeAfter.Y);
+                Assert.False(selected);
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
+
         /// <summary>
         ///     Executes the PlotShadedG getter overloads inside an active plot.
         /// </summary>
