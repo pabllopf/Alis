@@ -523,6 +523,8 @@ namespace Alis.Extension.Graphic.Ui.Test
                 drawList.PopClipRect();
                 drawList.PushClipRect(min, max, true);
                 drawList.PopClipRect();
+                drawList.PushClipRect(min, max, false);
+                drawList.PopClipRect();
                 drawList.PushClipRectFullScreen();
                 drawList.PopClipRect();
                 drawList.PushTextureId(new IntPtr(0x1234));
