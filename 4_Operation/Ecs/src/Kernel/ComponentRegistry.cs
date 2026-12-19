@@ -58,20 +58,11 @@ namespace Alis.Core.Ecs.Kernel
         private static readonly Dictionary<Type, ComponentId> _existingComponentIDs = [];
 
         /// <summary>
-        ///     The next component id
-        /// </summary>
-        private static int _nextComponentId = -1;
-
-        /// <summary>
         ///     Gets or sets the next component id. Test-only seam for the 65535-id
         ///     exhaustion guard: allocating that many distinct component types in a
         ///     unit test is not feasible.
         /// </summary>
-        internal static int NextComponentIdForTests
-        {
-            get => _nextComponentId;
-            set => _nextComponentId = value;
-        }
+        internal static int NextComponentIdForTests { get; set; } = -1;
 
         //initalize default(ComponentID) to point to void
         /// <summary>
@@ -143,7 +134,7 @@ namespace Alis.Core.Ecs.Kernel
                         (ComponentDelegates<T>.DestroyDelegate) ComponentTable[value.RawIndex].Destroyer);
                 }
 
-                int nextIdInt = ++_nextComponentId;
+                int nextIdInt = ++NextComponentIdForTests;
 
                 if (nextIdInt == ushort.MaxValue)
                 {
@@ -188,14 +179,14 @@ namespace Alis.Core.Ecs.Kernel
                     return value;
                 }
 
-                if (_nextComponentId + 1 == ushort.MaxValue)
+                if (NextComponentIdForTests + 1 == ushort.MaxValue)
                 {
                     throw new InvalidOperationException("Exceeded maximum unique component type count of 65535");
                 }
 
                 IdTable stack = GetComponentTable(t);
 
-                int nextIdInt = ++_nextComponentId;
+                int nextIdInt = ++NextComponentIdForTests;
 
                 ComponentId id = new ComponentId((ushort) nextIdInt);
                 _existingComponentIDs[t] = id;
