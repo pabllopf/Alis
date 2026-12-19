@@ -48,7 +48,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         ///     The Objective-C selector lookup used to create the native OpenGL objects. Tests can replace
         ///     it because AppKit is unavailable in headless CI sessions.
         /// </summary>
-        internal static Func<string, IntPtr> SelectorLookup = ObjectiveCInterop.Sel;
+        internal static Func<string, IntPtr> SelectorLookup { get; set; } = ObjectiveCInterop.Sel;
 
         /// <summary>
         ///     The message send used to allocate the native OpenGL objects. Tests can replace it.
