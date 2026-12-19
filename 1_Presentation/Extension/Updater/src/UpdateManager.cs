@@ -98,6 +98,18 @@ namespace Alis.Extension.Updater
         private readonly Action<string> _shellCommandExecutor;
 
         /// <summary>
+        ///     Resolves the platform token used by the update workflow.
+        ///     Tests can replace it to exercise workflow behavior deterministically.
+        /// </summary>
+        internal static Func<string> PlatformResolver = GetPlatform;
+
+        /// <summary>
+        ///     Resolves the architecture token used by the update workflow.
+        ///     Tests can replace it to exercise workflow behavior deterministically.
+        /// </summary>
+        internal static Func<string> ArchitectureResolver = GetArchitecture;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="UpdateManager" /> class
         /// </summary>
         /// <param name="gitHubApiService">The git hub api service</param>
@@ -205,8 +217,8 @@ namespace Alis.Extension.Updater
                 return false;
             }
 
-            string platform = GetPlatform();
-            string architecture = GetArchitecture();
+            string platform = PlatformResolver();
+            string architecture = ArchitectureResolver();
             ReportPlatformDetection(platform, architecture);
 
             Dictionary<string, object> selectedAsset = GetSelectedAsset(latestRelease, platform, architecture);
