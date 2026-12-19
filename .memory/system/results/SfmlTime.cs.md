@@ -1,6 +1,0 @@
-File: 1_Presentation/Extension/Graphic/Sfml/src/Systems/SfmlTime.cs
-CoverageBefore: 0.0% (Sonar; 26 lines, 2 conditions)
-CoverageAfter: not measured in Sonar; existing SfmlTime tests pass locally (26/26 lines, 2/2 conditions)
-TestsAdded: 0
-Commit: NONE
-Status: COMPLETED (existing tests already cover managed paths)
