@@ -1076,58 +1076,137 @@ namespace Alis.Core.Graphic.Platforms.Linux
             {
                 XEvent xev = new XEvent();
                 XNextEvent(display, ref xev);
-
-                switch (xev.type)
-                {
-                    case KeyPress:
-                        HandleKeyEvent(ref xev.xkey, true);
-                        break;
-                    case KeyRelease:
-                        HandleKeyEvent(ref xev.xkey, false);
-                        break;
-                    case ButtonPress:
-                        HandleButtonEvent(ref xev.xbutton, true);
-                        break;
-                    case ButtonRelease:
-                        HandleButtonEvent(ref xev.xbutton, false);
-                        break;
-                    case MotionNotify:
-                        break;
-                    case EnterNotify:
-                    case FocusIn:
-                    case MapNotify:
-                    case Expose:
-                        windowVisible = true;
-                        break;
-                    case LeaveNotify:
-                    case FocusOut:
-                        break;
-                    case UnmapNotify:
-                        windowVisible = false;
-                        break;
-                    case VisibilityNotify:
-                        windowVisible = xev.xvisibility.state != 2;
-                        break;
-                    case ConfigureNotify:
-                        width = xev.xconfigure.width;
-                        height = xev.xconfigure.height;
-                        break;
-                    case ClientMessage:
-                        if (wmDeleteWindowAtom != IntPtr.Zero && wmProtocolsAtom != IntPtr.Zero && xev.xclient.message_type == (UIntPtr) wmProtocolsAtom.ToInt64() && xev.xclient.data0 == wmDeleteWindowAtom)
-                        {
-                            running = false;
-                            windowVisible = false;
-                        }
-
-                        break;
-                    case DestroyNotify:
-                        running = false;
-                        windowVisible = false;
-                        break;
-                }
+                HandleXEvent(ref xev);
             }
 
             return running && windowVisible;
+        }
+
+        /// <summary>
+        /// Dispatches a single X11 event to the appropriate handler.
+        /// </summary>
+        /// <param name="xev">The X11 event to handle.</param>
+        private void HandleXEvent(ref XEvent xev)
+        {
+            if (TryHandleKeyboardEvent(ref xev))
+                return;
+
+            if (TryHandleMouseEvent(ref xev))
+                return;
+
+            if (TryHandleVisibilityEvent(ref xev))
+                return;
+
+            HandleWindowStateEvent(ref xev);
+        }
+
+        /// <summary>
+        /// Handles X11 keyboard events.
+        /// </summary>
+        /// <param name="xev">The X11 event to handle.</param>
+        /// <returns>True if the event was a keyboard event.</returns>
+        private bool TryHandleKeyboardEvent(ref XEvent xev)
+        {
+            switch (xev.type)
+            {
+                case KeyPress:
+                    HandleKeyEvent(ref xev.xkey, true);
+                    return true;
+
+                case KeyRelease:
+                    HandleKeyEvent(ref xev.xkey, false);
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Handles X11 mouse button events.
+        /// </summary>
+        /// <param name="xev">The X11 event to handle.</param>
+        /// <returns>True if the event was a mouse event.</returns>
+        private bool TryHandleMouseEvent(ref XEvent xev)
+        {
+            switch (xev.type)
+            {
+                case ButtonPress:
+                    HandleButtonEvent(ref xev.xbutton, true);
+                    return true;
+
+                case ButtonRelease:
+                    HandleButtonEvent(ref xev.xbutton, false);
+                    return true;
+
+                case MotionNotify:
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Handles X11 window visibility and focus events.
+        /// </summary>
+        /// <param name="xev">The X11 event to handle.</param>
+        /// <returns>True if the event was a visibility event.</returns>
+        private bool TryHandleVisibilityEvent(ref XEvent xev)
+        {
+            switch (xev.type)
+            {
+                case EnterNotify:
+                case FocusIn:
+                case MapNotify:
+                case Expose:
+                    windowVisible = true;
+                    return true;
+
+                case LeaveNotify:
+                case FocusOut:
+                    return true;
+
+                case UnmapNotify:
+                    windowVisible = false;
+                    return true;
+
+                case VisibilityNotify:
+                    windowVisible = xev.xvisibility.state != 2;
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Handles X11 window state, client message, and destroy events.
+        /// </summary>
+        /// <param name="xev">The X11 event to handle.</param>
+        private void HandleWindowStateEvent(ref XEvent xev)
+        {
+            switch (xev.type)
+            {
+                case ConfigureNotify:
+                    width = xev.xconfigure.width;
+                    height = xev.xconfigure.height;
+                    break;
+
+                case ClientMessage:
+                    if (wmDeleteWindowAtom != IntPtr.Zero && wmProtocolsAtom != IntPtr.Zero && xev.xclient.message_type == (UIntPtr) wmProtocolsAtom.ToInt64() && xev.xclient.data0 == wmDeleteWindowAtom)
+                    {
+                        running = false;
+                        windowVisible = false;
+                    }
+
+                    break;
+
+                case DestroyNotify:
+                    running = false;
+                    windowVisible = false;
+                    break;
+            }
         }
 
         /// <summary>
