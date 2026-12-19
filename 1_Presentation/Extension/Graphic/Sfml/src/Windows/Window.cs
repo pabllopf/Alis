@@ -638,29 +638,25 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         ///     Dispatches touch and sensor events.
         /// </summary>
         /// <param name="e">Event to dispatch</param>
-        /// <returns>True when the event was handled</returns>
-        private bool TryDispatchTouchOrSensorEvent(Event e)
+        private void TryDispatchTouchOrSensorEvent(Event e)
         {
             switch (e.Type)
             {
                 case EventType.TouchBegan:
                     InvokeEventHandler(TouchBegan, new TouchEventArgs(e.Touch));
-                    return true;
+                    return;
 
                 case EventType.TouchMoved:
                     InvokeEventHandler(TouchMoved, new TouchEventArgs(e.Touch));
-                    return true;
+                    return;
 
                 case EventType.TouchEnded:
                     InvokeEventHandler(TouchEnded, new TouchEventArgs(e.Touch));
-                    return true;
+                    return;
 
                 case EventType.SensorChanged:
                     InvokeEventHandler(SensorChanged, new SensorEventArgs(e.Sensor));
-                    return true;
-
-                default:
-                    return false;
+                    return;
             }
         }
 

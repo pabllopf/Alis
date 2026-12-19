@@ -134,7 +134,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         ////////////////////////////////////////////////////////////
         public void Translate(float x, float y)
         {
-            sfTransform_translate(ref this, x, y);
+            sfTransform_translate(ref this, new Vector2F(x, y));
         }
 
         ////////////////////////////////////////////////////////////
@@ -173,7 +173,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         ////////////////////////////////////////////////////////////
         public void Rotate(float angle, float centerX, float centerY)
         {
-            sfTransform_rotateWithCenter(ref this, angle, centerX, centerY);
+            sfTransform_rotateWithCenter(ref this, angle, new Vector2F(centerX, centerY));
         }
 
         ////////////////////////////////////////////////////////////
@@ -201,7 +201,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         ////////////////////////////////////////////////////////////
         public void Scale(float scaleX, float scaleY)
         {
-            sfTransform_scale(ref this, scaleX, scaleY);
+            sfTransform_scale(ref this, new Vector2F(scaleX, scaleY));
         }
 
         ////////////////////////////////////////////////////////////
@@ -219,7 +219,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         ////////////////////////////////////////////////////////////
         public void Scale(float scaleX, float scaleY, float centerX, float centerY)
         {
-            sfTransform_scaleWithCenter(ref this, scaleX, scaleY, centerX, centerY);
+            sfTransform_scaleWithCenter(ref this, new Vector2F(scaleX, scaleY), new Vector2F(centerX, centerY));
         }
 
         ////////////////////////////////////////////////////////////
@@ -400,7 +400,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="y">The </param>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
-        private static extern void sfTransform_translate(ref Transform transform, float x, float y);
+        private static extern void sfTransform_translate(ref Transform transform, Vector2F offset);
 
         /// <summary>
         ///     Sfs the transform rotate using the specified transform
@@ -420,7 +420,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="centerY">The center</param>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
-        private static extern void sfTransform_rotateWithCenter(ref Transform transform, float angle, float centerX, float centerY);
+        private static extern void sfTransform_rotateWithCenter(ref Transform transform, float angle, Vector2F center);
 
         /// <summary>
         ///     Sfs the transform scale using the specified transform
@@ -430,7 +430,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="scaleY">The scale</param>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
-        private static extern void sfTransform_scale(ref Transform transform, float scaleX, float scaleY);
+        private static extern void sfTransform_scale(ref Transform transform, Vector2F scale);
 
         /// <summary>
         ///     Sfs the transform scale with center using the specified transform
@@ -442,7 +442,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="centerY">The center</param>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
-        private static extern void sfTransform_scaleWithCenter(ref Transform transform, float scaleX, float scaleY, float centerX, float centerY);
+        private static extern void sfTransform_scaleWithCenter(ref Transform transform, Vector2F scale, Vector2F center);
 
         /// <summary>
         ///     Sfs the transform equal using the specified left
