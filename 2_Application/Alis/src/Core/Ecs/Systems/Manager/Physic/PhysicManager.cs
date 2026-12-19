@@ -112,7 +112,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Physic
         /// <summary>
         ///     Resolves the physics time step for the configured target frame rate.
         /// </summary>
-        private static float ResolveTimeStepPhysics(int targetFrames)
+        private static float ResolveTimeStepPhysics(double targetFrames)
         {
             if (targetFrames <= 5)
             {
