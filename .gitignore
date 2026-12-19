@@ -98,3 +98,4 @@ Debug/
 /coverlet-results
 *.trx
 /.memory
+/.opencode
