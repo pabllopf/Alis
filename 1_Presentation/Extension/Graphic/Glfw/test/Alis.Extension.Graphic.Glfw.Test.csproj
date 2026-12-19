@@ -12,6 +12,20 @@
         <RunSettingsFilePath Condition="$([MSBuild]::IsOSPlatform('osx'))">$(MSBuildThisFileDirectory)glfw.startup.runsettings</RunSettingsFilePath>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <GlfwNativeSourceDirectory>$(MSBuildThisFileDirectory)../src/runtimes/$(NETCoreSdkRuntimeIdentifier)/native/</GlfwNativeSourceDirectory>
+        <GlfwJoystickShimSource>$(MSBuildThisFileDirectory)Native/glfw_joystick_shim.c</GlfwJoystickShimSource>
+    </PropertyGroup>
+
+    <Target Name="BuildGlfwJoystickShim"
+            AfterTargets="Build"
+            Condition="$([MSBuild]::IsOSPlatform('osx')) AND Exists('$(GlfwNativeSourceDirectory)glfw.dylib') AND Exists('$(GlfwJoystickShimSource)') AND Exists('/usr/bin/clang')">
+        <Copy SourceFiles="$(GlfwNativeSourceDirectory)glfw.dylib"
+              DestinationFiles="$(TargetDir)libglfw.3.dylib" />
+        <Exec Command="/usr/bin/clang -dynamiclib -o &quot;$(TargetDir)glfw.dylib&quot; &quot;$(GlfwJoystickShimSource)&quot; &quot;$(GlfwNativeSourceDirectory)glfw.dylib&quot; -Wl,-rpath,@loader_path" />
+        <Touch Files="$(TargetDir)glfw-joystick-shim.enabled" AlwaysCreate="true" />
+    </Target>
+
 
        <ItemGroup Condition="$(AssemblyName.Contains('Test')) == true">
          <!-- Test packs -->
