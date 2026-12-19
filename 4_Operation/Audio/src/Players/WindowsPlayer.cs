@@ -33,6 +33,9 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
+#if NET8_0_OR_GREATER
+using System.Runtime.InteropServices.Marshalling;
+#endif
 using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
@@ -46,7 +49,7 @@ namespace Alis.Core.Audio.Players
     ///     The windows player class
     /// </summary>
     /// <seealso cref="IPlayer" />
-    internal class WindowsPlayer : IPlayer, IDisposable
+    internal partial class WindowsPlayer : IPlayer, IDisposable
     {
         /// <summary>
         ///     The MCI alias used by this player's playback device
@@ -536,10 +539,14 @@ namespace Alis.Core.Audio.Players
             int GetState(out int state);
         }
 
+#if NET8_0_OR_GREATER
+        [GeneratedComInterface]
+#else
         [ComImport]
+#endif
         [Guid("BFA971F1-4D5E-40BB-935E-967039BFBEE4")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IAudioSessionManager
+        internal partial interface IAudioSessionManager
         {
             [PreserveSig]
             int GetAudioSessionControl(ref Guid sessionId, int flags, out IntPtr control);
@@ -548,10 +555,14 @@ namespace Alis.Core.Audio.Players
             int GetSimpleAudioVolume(ref Guid sessionId, int flags, out ISimpleAudioVolume volume);
         }
 
+#if NET8_0_OR_GREATER
+        [GeneratedComInterface]
+#else
         [ComImport]
+#endif
         [Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface ISimpleAudioVolume
+        internal partial interface ISimpleAudioVolume
         {
             [PreserveSig]
             int SetMasterVolume(float level, ref Guid eventContext);
