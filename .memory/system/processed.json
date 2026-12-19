@@ -8,6 +8,9 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP18.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Video/AudioVideoWriter.cs",
     "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Manager/Graphic/GraphicManager.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Sdl2Image/SdlImage.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Sdl2Image/SdlImage.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Updater/src/UpdateManager.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Network/src/WebSocketClientFactory.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Glfw/src/GameWindow.cs"
   ]
 }

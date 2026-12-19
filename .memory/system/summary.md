@@ -60,3 +60,24 @@ CoverageAfter: 0% in environments without SDL2_image; 22 filtered tests pass wit
 TestsAdded: 0
 Commit: NONE
 Status: BLOCKED_BY_PRODUCTION_CODE (all methods delegate to native P/Invoke; tests gated)
+
+File: 1_Presentation/Extension/Updater/src/UpdateManager.cs
+CoverageBefore: 91.4% (Sonar, 29 lines / 22 conditions uncovered)
+CoverageAfter: not measured locally; 1 new path-traversal test passes
+TestsAdded: 1 (UpdateManagerZipGuardCoverageTest)
+Commit: test: UpdateManager.cs
+Status: BLOCKED_BY_PRODUCTION_CODE (shell execution, real HTTP, workflow seams)
+
+File: 1_Presentation/Extension/Network/src/WebSocketClientFactory.cs
+CoverageBefore: 98.4% (Sonar, 3 uncovered lines)
+CoverageAfter: not measured locally; 79 filtered tests pass
+TestsAdded: 1 (secure GetStream branch via no-op TLS factory)
+Commit: test: WebSocketClientFactory.cs
+Status: IMPROVED_BUT_NOT_100 (real TLS handshake needs native integration/seam)
+
+File: 1_Presentation/Extension/Graphic/Glfw/src/GameWindow.cs
+CoverageBefore: 40% (Sonar, 6 uncovered lines)
+CoverageAfter: 40% (unchanged); 5 passed, 3 skipped filtered
+TestsAdded: 0
+Commit: NONE
+Status: BLOCKED_BY_PRODUCTION_CODE (native GLFW window/context on main thread)
