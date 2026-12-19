@@ -194,7 +194,6 @@ namespace Alis.Core.Physic.Collisions.Shapes
             // the (u,v) coordinates of the triangle:
             // x = x0 + e1x * u + e2x * v
             // y = y0 + e1y * u + e2y * v
-            // where 0 <= u && 0 <= v && u + v <= 1.
             //
             // We integrate u from [0,1-v] and then v from [0,1].
             // We also need to use the Jacobian of the transformation:
