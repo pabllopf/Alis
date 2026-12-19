@@ -118,6 +118,20 @@ namespace Alis.Core.Ecs.Systems.Scope
 
             while (_context.IsRunning)
             {
+                RunFrame(internalRuntime, timeManager);
+            }
+
+            internalRuntime.OnStop();
+            internalRuntime.OnExit();
+        }
+
+        /// <summary>
+        ///     Runs a single frame of the context loop.
+        /// </summary>
+        /// <param name="internalRuntime">The internal runtime.</param>
+        /// <param name="timeManager">The time manager.</param>
+        private void RunFrame(InternalRuntime<AManager> internalRuntime, TimeManager timeManager)
+        {
                 double frameStartTime = timeManager.Clock.Elapsed.TotalSeconds;
                 double newTime = frameStartTime;
 
@@ -185,10 +199,6 @@ namespace Alis.Core.Ecs.Systems.Scope
                 {
                     Thread.Sleep((int) ((targetFrameDuration - frameDuration) * timeManager.MillisecondsInSecond));
                 }
-            }
-
-            internalRuntime.OnStop();
-            internalRuntime.OnExit();
         }
 
 
@@ -254,73 +264,7 @@ namespace Alis.Core.Ecs.Systems.Scope
             InternalRuntime<AManager> internalRuntime = _context.InternalRuntime;
             TimeManager timeManager = _context.TimeManager;
 
-            double frameStartTime = timeManager.Clock.Elapsed.TotalSeconds;
-            double newTime = frameStartTime;
-
-            timeManager.DeltaTime = (float) (newTime - currentTime);
-            timeManager.UnscaledDeltaTime = (float) (newTime - currentTime);
-            timeManager.UnscaledTime += timeManager.UnscaledDeltaTime;
-            timeManager.UnscaledTimeAsDouble += timeManager.UnscaledDeltaTime;
-            timeManager.Time = timeManager.UnscaledTime * timeManager.TimeScale;
-            timeManager.TimeAsDouble = timeManager.UnscaledTimeAsDouble * timeManager.TimeScale;
-            timeManager.MaximumDeltaTime = Math.Max(timeManager.MaximumDeltaTime, timeManager.DeltaTime);
-            currentTime = newTime;
-            accumulator += timeManager.DeltaTime;
-            timeManager.FrameCount++;
-            timeManager.TotalFrames++;
-
-            if (newTime - lastTime >= timeManager.OneSecond)
-            {
-                totalTime += newTime - lastTime;
-                timeManager.AverageFrames = (int) (timeManager.TotalFrames / totalTime);
-                timeManager.FrameCount = 0;
-                lastTime = newTime;
-            }
-
-            internalRuntime.OnDispatchEvents();
-            internalRuntime.OnProcessPendingChanges();
-
-            internalRuntime.OnPhysicUpdate();
-            internalRuntime.OnBeforeUpdate();
-            internalRuntime.OnUpdate();
-            internalRuntime.OnAfterUpdate();
-
-            while (accumulator >= timeManager.Setting.FixedTimeStep)
-            {
-                timeManager.InFixedTimeStep = true;
-                timeManager.FixedTime += timeManager.Setting.FixedTimeStep;
-                timeManager.FixedTimeAsDouble += timeManager.Setting.FixedTimeStep;
-                timeManager.FixedDeltaTime = timeManager.Setting.FixedTimeStep;
-                timeManager.FixedUnscaledDeltaTime = timeManager.Setting.FixedTimeStep / timeManager.TimeScale;
-                timeManager.FixedUnscaledTime += timeManager.FixedUnscaledDeltaTime;
-                timeManager.FixedUnscaledTimeAsDouble += timeManager.FixedUnscaledDeltaTime;
-                internalRuntime.OnBeforeFixedUpdate();
-                internalRuntime.OnFixedUpdate();
-                internalRuntime.OnAfterFixedUpdate();
-                accumulator %= timeManager.Setting.FixedTimeStep;
-                timeManager.InFixedTimeStep = false;
-            }
-
-            internalRuntime.OnCalculate();
-
-            internalRuntime.OnBeforeDraw();
-            internalRuntime.OnDraw();
-            internalRuntime.OnAfterDraw();
-            internalRuntime.OnGui();
-            internalRuntime.OnRenderPresent();
-
-
-            smoothDeltaTimeSum += timeManager.DeltaTime - lastDeltaTime;
-            smoothDeltaTimeCount++;
-            timeManager.SmoothDeltaTime = smoothDeltaTimeSum / smoothDeltaTimeCount;
-            lastDeltaTime = timeManager.DeltaTime;
-
-            double frameEndTime = timeManager.Clock.Elapsed.TotalSeconds;
-            double frameDuration = frameEndTime - frameStartTime;
-            if (frameDuration < targetFrameDuration)
-            {
-                Thread.Sleep((int) ((targetFrameDuration - frameDuration) * timeManager.MillisecondsInSecond));
-            }
+            RunFrame(internalRuntime, timeManager);
         }
 
         /// <summary>

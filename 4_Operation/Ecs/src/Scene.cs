@@ -795,13 +795,11 @@ namespace Alis.Core.Ecs
 
 
         /// <summary>
-        ///     Creates an <see cref="GameObject" /> with the given component(s)
+        ///     Allocates an entity slot in the archetype and registers its location.
         /// </summary>
-        /// <returns>An <see cref="GameObject" /> that can be used to acsess the component data</returns>
-        public GameObject Create<T1, T2>(in T1 comp1, in T2 comp2)
+        private (int Id, ushort Version, GameObjectLocation Location, ComponentStorageBase[] Components)
+            AllocateEntityLocation(WorldArchetypeTableItem archetypes)
         {
-            WorldArchetypeTableItem archetypes = Archetype<T1, T2>.CreateNewOrGetExistingArchetypes(this);
-
             ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
             GameObjectLocation eloc = default(GameObjectLocation);
 
@@ -826,6 +824,20 @@ namespace Alis.Core.Ecs
                 entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
             eloc.Version = version;
             EntityTable[id] = eloc;
+
+            return (id, version, eloc, components);
+        }
+
+        /// <summary>
+        ///     Creates an <see cref="GameObject" /> with the given component(s)
+        /// </summary>
+        /// <returns>An <see cref="GameObject" /> that can be used to acsess the component data</returns>
+        public GameObject Create<T1, T2>(in T1 comp1, in T2 comp2)
+        {
+            WorldArchetypeTableItem archetypes = Archetype<T1, T2>.CreateNewOrGetExistingArchetypes(this);
+
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T1 ref1 =
@@ -899,30 +911,8 @@ namespace Alis.Core.Ecs
         {
             WorldArchetypeTableItem archetypes = Archetype<T1, T2, T3>.CreateNewOrGetExistingArchetypes(this);
 
-            ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
-            GameObjectLocation eloc = default(GameObjectLocation);
-
-            ComponentStorageBase[] components;
-
-            if (AllowStructualChanges)
-            {
-                components = archetypes.Archetype.Components;
-                entity = ref archetypes.Archetype.CreateEntityLocation(GameObjectFlags.None, out eloc);
-            }
-            else
-            {
-                // we don't need to manually set flags, they are already zeroed
-                entity = ref archetypes.Archetype.CreateDeferredEntityLocation(this, archetypes.DeferredCreationArchetype,
-                    ref eloc, out components);
-            }
-
-            //manually inlined from Scene.CreateEntityFromLocation
-            //The jit likes to inline the outer create function and not inline
-            //the inner functions - benchmarked to improve perf by 10-20%
-            (int id, ushort version) =
-                entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
-            eloc.Version = version;
-            EntityTable[id] = eloc;
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T1 ref1 =
@@ -997,30 +987,8 @@ namespace Alis.Core.Ecs
         {
             WorldArchetypeTableItem archetypes = Archetype<T1, T2, T3, T4>.CreateNewOrGetExistingArchetypes(this);
 
-            ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
-            GameObjectLocation eloc = default(GameObjectLocation);
-
-            ComponentStorageBase[] components;
-
-            if (AllowStructualChanges)
-            {
-                components = archetypes.Archetype.Components;
-                entity = ref archetypes.Archetype.CreateEntityLocation(GameObjectFlags.None, out eloc);
-            }
-            else
-            {
-                // we don't need to manually set flags, they are already zeroed
-                entity = ref archetypes.Archetype.CreateDeferredEntityLocation(this, archetypes.DeferredCreationArchetype,
-                    ref eloc, out components);
-            }
-
-            //manually inlined from Scene.CreateEntityFromLocation
-            //The jit likes to inline the outer create function and not inline
-            //the inner functions - benchmarked to improve perf by 10-20%
-            (int id, ushort version) =
-                entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
-            eloc.Version = version;
-            EntityTable[id] = eloc;
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T1 ref1 =
@@ -1102,30 +1070,8 @@ namespace Alis.Core.Ecs
         {
             WorldArchetypeTableItem archetypes = Archetype<T1, T2, T3, T4, T5>.CreateNewOrGetExistingArchetypes(this);
 
-            ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
-            GameObjectLocation eloc = default(GameObjectLocation);
-
-            ComponentStorageBase[] components;
-
-            if (AllowStructualChanges)
-            {
-                components = archetypes.Archetype.Components;
-                entity = ref archetypes.Archetype.CreateEntityLocation(GameObjectFlags.None, out eloc);
-            }
-            else
-            {
-                // we don't need to manually set flags, they are already zeroed
-                entity = ref archetypes.Archetype.CreateDeferredEntityLocation(this, archetypes.DeferredCreationArchetype,
-                    ref eloc, out components);
-            }
-
-            //manually inlined from Scene.CreateEntityFromLocation
-            //The jit likes to inline the outer create function and not inline
-            //the inner functions - benchmarked to improve perf by 10-20%
-            (int id, ushort version) =
-                entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
-            eloc.Version = version;
-            EntityTable[id] = eloc;
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T1 ref1 =
@@ -1220,30 +1166,8 @@ namespace Alis.Core.Ecs
         {
             WorldArchetypeTableItem archetypes = Archetype<T1, T2, T3, T4, T5, T6>.CreateNewOrGetExistingArchetypes(this);
 
-            ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
-            GameObjectLocation eloc = default(GameObjectLocation);
-
-            ComponentStorageBase[] components;
-
-            if (AllowStructualChanges)
-            {
-                components = archetypes.Archetype.Components;
-                entity = ref archetypes.Archetype.CreateEntityLocation(GameObjectFlags.None, out eloc);
-            }
-            else
-            {
-                // we don't need to manually set flags, they are already zeroed
-                entity = ref archetypes.Archetype.CreateDeferredEntityLocation(this, archetypes.DeferredCreationArchetype,
-                    ref eloc, out components);
-            }
-
-            //manually inlined from Scene.CreateEntityFromLocation
-            //The jit likes to inline the outer create function and not inline
-            //the inner functions - benchmarked to improve perf by 10-20%
-            (int id, ushort version) =
-                entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
-            eloc.Version = version;
-            EntityTable[id] = eloc;
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T1 ref1 =
@@ -1346,30 +1270,8 @@ namespace Alis.Core.Ecs
             WorldArchetypeTableItem archetypes =
                 Archetype<T1, T2, T3, T4, T5, T6, T7>.CreateNewOrGetExistingArchetypes(this);
 
-            ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
-            GameObjectLocation eloc = default(GameObjectLocation);
-
-            ComponentStorageBase[] components;
-
-            if (AllowStructualChanges)
-            {
-                components = archetypes.Archetype.Components;
-                entity = ref archetypes.Archetype.CreateEntityLocation(GameObjectFlags.None, out eloc);
-            }
-            else
-            {
-                // we don't need to manually set flags, they are already zeroed
-                entity = ref archetypes.Archetype.CreateDeferredEntityLocation(this, archetypes.DeferredCreationArchetype,
-                    ref eloc, out components);
-            }
-
-            //manually inlined from Scene.CreateEntityFromLocation
-            //The jit likes to inline the outer create function and not inline
-            //the inner functions - benchmarked to improve perf by 10-20%
-            (int id, ushort version) =
-                entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
-            eloc.Version = version;
-            EntityTable[id] = eloc;
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T1 ref1 =
@@ -1480,30 +1382,8 @@ namespace Alis.Core.Ecs
             WorldArchetypeTableItem archetypes =
                 Archetype<T1, T2, T3, T4, T5, T6, T7, T8>.CreateNewOrGetExistingArchetypes(this);
 
-            ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
-            GameObjectLocation eloc = default(GameObjectLocation);
-
-            ComponentStorageBase[] components;
-
-            if (AllowStructualChanges)
-            {
-                components = archetypes.Archetype.Components;
-                entity = ref archetypes.Archetype.CreateEntityLocation(GameObjectFlags.None, out eloc);
-            }
-            else
-            {
-                // we don't need to manually set flags, they are already zeroed
-                entity = ref archetypes.Archetype.CreateDeferredEntityLocation(this, archetypes.DeferredCreationArchetype,
-                    ref eloc, out components);
-            }
-
-            //manually inlined from Scene.CreateEntityFromLocation
-            //The jit likes to inline the outer create function and not inline
-            //the inner functions - benchmarked to improve perf by 10-20%
-            (int id, ushort version) =
-                entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
-            eloc.Version = version;
-            EntityTable[id] = eloc;
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T1 ref1 =
@@ -1627,30 +1507,8 @@ namespace Alis.Core.Ecs
         {
             WorldArchetypeTableItem archetypes = Archetype<T>.CreateNewOrGetExistingArchetypes(this);
 
-            ref GameObjectIdOnly entity = ref Unsafe.NullRef<GameObjectIdOnly>();
-            GameObjectLocation eloc = default(GameObjectLocation);
-
-            ComponentStorageBase[] components;
-
-            if (AllowStructualChanges)
-            {
-                components = archetypes.Archetype.Components;
-                entity = ref archetypes.Archetype.CreateEntityLocation(GameObjectFlags.None, out eloc);
-            }
-            else
-            {
-                // we don't need to manually set flags, they are already zeroed
-                entity = ref archetypes.Archetype.CreateDeferredEntityLocation(this, archetypes.DeferredCreationArchetype,
-                    ref eloc, out components);
-            }
-
-            //manually inlined from Scene.CreateEntityFromLocation
-            //The jit likes to inline the outer create function and not inline
-            //the inner functions - benchmarked to improve perf by 10-20%
-            (int id, ushort version) =
-                entity = RecycledEntityIds.CanPop() ? RecycledEntityIds.Pop() : new GameObjectIdOnly(NextEntityId++, 0);
-            eloc.Version = version;
-            EntityTable[id] = eloc;
+            (int id, ushort version, GameObjectLocation eloc, ComponentStorageBase[] components) =
+                AllocateEntityLocation(archetypes);
 
             //1x array lookup per component
             ref T ref1 = ref Unsafe.As<ComponentStorage<T>>(Unsafe.Add(ref components[0], Archetype<T>.OfComponent<T>.Index))[eloc.Index];

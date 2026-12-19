@@ -78,20 +78,7 @@ namespace Alis.Extension.Media.FFmpeg.Audio
         /// <param name="disposing">Whether to release managed resources</param>
         protected virtual void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                if (OpenedForWriting)
-                {
-                    CloseWrite();
-                }
-                else
-                {
-                    if ((ffplayp != null) && !ffplayp.HasExited)
-                    {
-                        ffplayp.Kill();
-                    }
-                }
-            }
+            MediaProcessOperations.DisposePlayer(disposing, OpenedForWriting, CloseWrite, ref ffplayp);
         }
 
         /// <summary>
@@ -122,23 +109,9 @@ namespace Alis.Extension.Media.FFmpeg.Audio
         /// <param name="runPureBackground">Detach the player from this AudioPlayer control. Player won't be killed on disposing.</param>
         public Process PlayInBackground(string extraInputParameters = "", bool showWindow = false, bool runPureBackground = false)
         {
-            if (!runPureBackground && OpenedForWriting)
-            {
-                throw new InvalidOperationException("Player is already opened for writing samples!");
-            }
-
-            if (string.IsNullOrEmpty(Filename))
-            {
-                throw new InvalidOperationException("No filename was specified!");
-            }
-
-            FfMpegWrapper.OpenOutput(ffplay, $"{extraInputParameters} -i \"{Filename}\"" + (showWindow ? "" : " -nodisp"), out Process p);
-            if (!runPureBackground)
-            {
-                ffplayp = p;
-            }
-
-            return ffplayp;
+            return MediaProcessOperations.PlayInBackground(OpenedForWriting, Filename, ffplay, extraInputParameters,
+                showWindow, runPureBackground, ffplayp, process => ffplayp = process,
+                "Player is already opened for writing samples!");
         }
 
         /// <summary>
@@ -187,13 +160,7 @@ namespace Alis.Extension.Media.FFmpeg.Audio
 
             try
             {
-                if (ffplayp != null && !ffplayp.HasExited)
-                {
-                    ffplayp.Kill();
-                }
-
-                ffplayp?.WaitForExit();
-                InputDataStream?.Dispose();
+                MediaProcessOperations.ClosePlayer(ffplayp, InputDataStream);
             }
             finally
             {

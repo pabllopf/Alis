@@ -224,14 +224,7 @@ namespace Alis.Core.Physic.Collisions
                     indexA = _proxyA.GetSupport(axisA);
                     indexB = _proxyB.GetSupport(axisB);
 
-                    Vector2F localPointA = _proxyA.Vertices[indexA];
-                    Vector2F localPointB = _proxyB.Vertices[indexB];
-
-                    Vector2F pointA = ControllerTransform.Multiply(ref localPointA, ref xfA);
-                    Vector2F pointB = ControllerTransform.Multiply(ref localPointB, ref xfB);
-
-                    float separation = Vector2F.Dot(pointB - pointA, _axis);
-                    return separation;
+                    return ComputePointSeparation(indexA, indexB, ref xfA, ref xfB);
                 }
 
                 case SeparationFunctionType.FaceA:
@@ -244,11 +237,7 @@ namespace Alis.Core.Physic.Collisions
                     indexA = -1;
                     indexB = _proxyB.GetSupport(axisB);
 
-                    Vector2F localPointB = _proxyB.Vertices[indexB];
-                    Vector2F pointB = ControllerTransform.Multiply(ref localPointB, ref xfB);
-
-                    float separation = Vector2F.Dot(pointB - pointA, normal);
-                    return separation;
+                    return ComputeFaceASeparation(indexB, pointA, normal, ref xfB);
                 }
 
                 case SeparationFunctionType.FaceB:
@@ -261,11 +250,7 @@ namespace Alis.Core.Physic.Collisions
                     indexB = -1;
                     indexA = _proxyA.GetSupport(axisA);
 
-                    Vector2F localPointA = _proxyA.Vertices[indexA];
-                    Vector2F pointA = ControllerTransform.Multiply(ref localPointA, ref xfA);
-
-                    float separation = Vector2F.Dot(pointA - pointB, normal);
-                    return separation;
+                    return ComputeFaceBSeparation(indexA, pointB, normal, ref xfA);
                 }
 
                 default:
@@ -293,40 +278,62 @@ namespace Alis.Core.Physic.Collisions
             {
                 case SeparationFunctionType.Points:
                 {
-                    Vector2F localPointA = _proxyA.Vertices[indexA];
-                    Vector2F localPointB = _proxyB.Vertices[indexB];
-
-                    Vector2F pointA = ControllerTransform.Multiply(ref localPointA, ref xfA);
-                    Vector2F pointB = ControllerTransform.Multiply(ref localPointB, ref xfB);
-                    float separation = Vector2F.Dot(pointB - pointA, _axis);
-
-                    return separation;
+                    return ComputePointSeparation(indexA, indexB, ref xfA, ref xfB);
                 }
                 case SeparationFunctionType.FaceA:
                 {
                     Vector2F normal = Complex.Multiply(ref _axis, ref xfA.Rotation);
                     Vector2F pointA = ControllerTransform.Multiply(ref _localPoint, ref xfA);
 
-                    Vector2F localPointB = _proxyB.Vertices[indexB];
-                    Vector2F pointB = ControllerTransform.Multiply(ref localPointB, ref xfB);
-
-                    float separation = Vector2F.Dot(pointB - pointA, normal);
-                    return separation;
+                    return ComputeFaceASeparation(indexB, pointA, normal, ref xfB);
                 }
                 case SeparationFunctionType.FaceB:
                 {
                     Vector2F normal = Complex.Multiply(ref _axis, ref xfB.Rotation);
                     Vector2F pointB = ControllerTransform.Multiply(ref _localPoint, ref xfB);
 
-                    Vector2F localPointA = _proxyA.Vertices[indexA];
-                    Vector2F pointA = ControllerTransform.Multiply(ref localPointA, ref xfA);
-
-                    float separation = Vector2F.Dot(pointA - pointB, normal);
-                    return separation;
+                    return ComputeFaceBSeparation(indexA, pointB, normal, ref xfA);
                 }
                 default:
                     return 0.0f;
             }
+        }
+
+        /// <summary>
+        ///     Computes separation between two support points.
+        /// </summary>
+        private static float ComputePointSeparation(int indexA, int indexB, ref ControllerTransform xfA,
+            ref ControllerTransform xfB)
+        {
+            Vector2F localPointA = _proxyA.Vertices[indexA];
+            Vector2F localPointB = _proxyB.Vertices[indexB];
+
+            Vector2F pointA = ControllerTransform.Multiply(ref localPointA, ref xfA);
+            Vector2F pointB = ControllerTransform.Multiply(ref localPointB, ref xfB);
+
+            return Vector2F.Dot(pointB - pointA, _axis);
+        }
+
+        /// <summary>
+        ///     Computes separation between a face on shape A and a support point on shape B.
+        /// </summary>
+        private static float ComputeFaceASeparation(int indexB, Vector2F pointA, Vector2F normal,
+            ref ControllerTransform xfB)
+        {
+            Vector2F localPointB = _proxyB.Vertices[indexB];
+            Vector2F pointB = ControllerTransform.Multiply(ref localPointB, ref xfB);
+            return Vector2F.Dot(pointB - pointA, normal);
+        }
+
+        /// <summary>
+        ///     Computes separation between a support point on shape A and a face on shape B.
+        /// </summary>
+        private static float ComputeFaceBSeparation(int indexA, Vector2F pointB, Vector2F normal,
+            ref ControllerTransform xfA)
+        {
+            Vector2F localPointA = _proxyA.Vertices[indexA];
+            Vector2F pointA = ControllerTransform.Multiply(ref localPointA, ref xfA);
+            return Vector2F.Dot(pointA - pointB, normal);
         }
     }
 }

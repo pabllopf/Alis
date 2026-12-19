@@ -217,33 +217,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             currentKeys = newKeys;
 
 
-            float pixelsPerMeter = PixelsPerMeter;
-            Setting contextSetting = Context.Setting;
-            PhysicSetting physicSettings = contextSetting.Physic;
-            Color backgrounColor = contextSetting.Graphic.BackgroundColor;
-
-
-            // Set the clear color (convert from 0-255 range to 0.0-1.0 range)
-            Gl.GlClearColor(backgrounColor.R / 255.0f, backgrounColor.G / 255.0f, backgrounColor.B / 255.0f, backgrounColor.A / 255.0f);
-
-            // Clear the screen
-            Gl.GlClear(ClearBufferMasks.ColorBufferBit);
-
-            GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects = Context.SceneManager.CurrentWorld
-                .Query<With<Sprite>>()
-                .EnumerateWithEntities();
-
-            GameObjectQueryEnumerator.QueryEnumerable boxColliderGameObjects = Context.SceneManager.CurrentWorld
-                .Query<With<BoxCollider>>()
-                .EnumerateWithEntities();
-
-            foreach (RefTuple<Camera> camera in Context.SceneManager.CurrentWorld
-                         .Query<With<Camera>>()
-                         .Enumerate<Camera>())
-            {
-                RenderBoxColliders(boxColliderGameObjects, physicSettings, camera, pixelsPerMeter);
-                RenderSprites(spriteGameObjects, camera, pixelsPerMeter);
-            }
+            RenderScene();
 
             // Swap the buffers to display the triangle
             platform.SwapBuffers();
@@ -258,6 +232,14 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         ///     Renders the preview
         /// </summary>
         internal void RenderPreview()
+        {
+            RenderScene();
+        }
+
+        /// <summary>
+        ///     Renders sprites and box colliders for all active cameras.
+        /// </summary>
+        private void RenderScene()
         {
             float pixelsPerMeter = PixelsPerMeter;
             Setting contextSetting = Context.Setting;

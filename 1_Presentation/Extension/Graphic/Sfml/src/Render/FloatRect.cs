@@ -100,37 +100,10 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <returns>True if rectangles overlap</returns>
         public bool Intersects(FloatRect rect, out FloatRect overlap)
         {
-            // Rectangles with negative dimensions are allowed, so we must handle them correctly
-
-            float r1MinX = Math.Min(Left, Left + Width);
-            float r1MaxX = Math.Max(Left, Left + Width);
-            float r1MinY = Math.Min(Top, Top + Height);
-            float r1MaxY = Math.Max(Top, Top + Height);
-
-            float r2MinX = Math.Min(rect.Left, rect.Left + rect.Width);
-            float r2MaxX = Math.Max(rect.Left, rect.Left + rect.Width);
-            float r2MinY = Math.Min(rect.Top, rect.Top + rect.Height);
-            float r2MaxY = Math.Max(rect.Top, rect.Top + rect.Height);
-
-            float interLeft = Math.Max(r1MinX, r2MinX);
-            float interTop = Math.Max(r1MinY, r2MinY);
-            float interRight = Math.Min(r1MaxX, r2MaxX);
-            float interBottom = Math.Min(r1MaxY, r2MaxY);
-
-            if ((interLeft < interRight) && (interTop < interBottom))
-            {
-                overlap.Left = interLeft;
-                overlap.Top = interTop;
-                overlap.Width = interRight - interLeft;
-                overlap.Height = interBottom - interTop;
-                return true;
-            }
-
-            overlap.Left = 0;
-            overlap.Top = 0;
-            overlap.Width = 0;
-            overlap.Height = 0;
-            return false;
+            bool intersects = RectMath.TryIntersect(Left, Top, Width, Height, rect.Left, rect.Top, rect.Width,
+                rect.Height, out float left, out float top, out float width, out float height);
+            overlap = intersects ? new FloatRect(left, top, width, height) : default;
+            return intersects;
         }
 
 

@@ -42,52 +42,43 @@ namespace Alis.Extension.Network.Client
     /// <summary>
     ///     Client-side network manager implementation
     /// </summary>
-    public sealed class NetworkClientManager : INetworkClientManager
+    public sealed class NetworkClientManager : NetworkManagerBase, INetworkClientManager
     {
         /// <summary>
         ///     The id
         /// </summary>
-        internal readonly string _id;
 
         /// <summary>
         ///     The lock object
         /// </summary>
-        internal readonly object _lockObject = new object();
 
         /// <summary>
         ///     The message handlers
         /// </summary>
-        internal readonly ConcurrentDictionary<string, Func<string, string, Task>> _messageHandlers;
 
         /// <summary>
         ///     The cancellation token source
         /// </summary>
-        private CancellationTokenSource _cancellationTokenSource;
 
         /// <summary>
         ///     The config
         /// </summary>
-        private NetworkConfig _config;
 
         /// <summary>
         ///     The current session
         /// </summary>
-        private NetworkSession _currentSession;
 
         /// <summary>
         ///     The is disposed
         /// </summary>
-        private bool _isDisposed;
 
         /// <summary>
         ///     The local player
         /// </summary>
-        private NetworkPlayer _localPlayer;
 
         /// <summary>
         ///     The serializer
         /// </summary>
-        private INetworkSerializer _serializer;
 
         /// <summary>
         ///     The server socket
@@ -102,41 +93,33 @@ namespace Alis.Extension.Network.Client
         /// <summary>
         ///     The uninitialized
         /// </summary>
-        private NetworkManagerState _state = NetworkManagerState.Uninitialized;
 
         /// <summary>
         ///     Initializes client manager
         /// </summary>
         public NetworkClientManager()
         {
-            _id = Guid.NewGuid().ToString();
-            _messageHandlers = new ConcurrentDictionary<string, Func<string, string, Task>>();
         }
 
         /// <summary>
         ///     Gets manager identifier
         /// </summary>
-        public string Id => _id;
 
         /// <summary>
         ///     Gets current network state
         /// </summary>
-        public NetworkManagerState State => _state;
 
         /// <summary>
         ///     Gets current session
         /// </summary>
-        public NetworkSession CurrentSession => _currentSession;
 
         /// <summary>
         ///     Gets local player
         /// </summary>
-        public NetworkPlayer LocalPlayer => _localPlayer;
 
         /// <summary>
         ///     Gets configuration
         /// </summary>
-        public NetworkConfig Config => _config;
 
         /// <summary>
         ///     Gets server URI
@@ -397,58 +380,6 @@ namespace Alis.Extension.Network.Client
             await _serverSocket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, CancellationToken.None);
         }
 
-        /// <summary>
-        ///     Registers message handler
-        /// </summary>
-        public void RegisterMessageHandler(string channel, Func<string, string, Task> handler)
-        {
-            _messageHandlers.AddOrUpdate(channel, handler, (key, old) => handler);
-        }
-
-        /// <summary>
-        ///     Unregisters message handler
-        /// </summary>
-        public void UnregisterMessageHandler(string channel)
-        {
-            _messageHandlers.TryRemove(channel, out _);
-        }
-
-        /// <summary>
-        ///     Gets connected players
-        /// </summary>
-        public IReadOnlyList<NetworkPlayer> GetConnectedPlayers() => _currentSession?.Players ?? new List<NetworkPlayer>();
-
-        /// <summary>
-        ///     Gets player by ID
-        /// </summary>
-        public NetworkPlayer GetPlayer(string playerId)
-        {
-            return _currentSession?.Players.Find(p => p.PlayerId == playerId);
-        }
-
-        /// <summary>
-        ///     Disposes manager
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-            {
-                return;
-            }
-
-            _isDisposed = true;
-
-            try
-            {
-                DisconnectAsync().Wait(TimeSpan.FromSeconds(5));
-            }
-            finally
-            {
-                _cancellationTokenSource?.Dispose();
-                _serverSocket?.Dispose();
-                GC.SuppressFinalize(this);
-            }
-        }
 
         /// <summary>
         ///     Receives messages from server
@@ -488,6 +419,16 @@ namespace Alis.Extension.Network.Client
             {
                 await DisconnectAsync();
             }
+        }
+
+        /// <inheritdoc />
+        protected override void StopOnDispose() => DisconnectAsync().Wait(TimeSpan.FromSeconds(5));
+
+        /// <inheritdoc />
+        protected override void CleanupOnDispose()
+        {
+            _cancellationTokenSource?.Dispose();
+            _serverSocket?.Dispose();
         }
     }
 }

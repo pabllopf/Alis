@@ -27,6 +27,7 @@
 //
 //  --------------------------------------------------------------------------
 
+using System.Linq;
 using Alis.Extension.Graphic.Sdl2.Mapping;
 using Xunit;
 
@@ -246,6 +247,54 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         public void HapticSteeringAxis_IsCorrect()
         {
             Assert.Equal(3, SdlInputConst.HapticSteeringAxis);
+        }
+
+        /// <summary>Tests that the hat constants combine the expected direction bits.</summary>
+        [Fact]
+        public void HatConstants_ComposeExpectedDirectionBits()
+        {
+            Assert.Equal(0x01, SdlInputConst.HatRightUp & 0x01);
+            Assert.Equal(0x02, SdlInputConst.HatRightUp & 0x02);
+            Assert.Equal(0x02, SdlInputConst.HatRightDown & 0x02);
+            Assert.Equal(0x04, SdlInputConst.HatRightDown & 0x04);
+            Assert.Equal(0x01, SdlInputConst.HatLeftUp & 0x01);
+            Assert.Equal(0x08, SdlInputConst.HatLeftUp & 0x08);
+            Assert.Equal(0x04, SdlInputConst.HatLeftDown & 0x04);
+            Assert.Equal(0x08, SdlInputConst.HatLeftDown & 0x08);
+            Assert.Equal(5, new[] { SdlInputConst.HatCentered, SdlInputConst.HatRightUp, SdlInputConst.HatRightDown, SdlInputConst.HatLeftUp, SdlInputConst.HatLeftDown }.Distinct().Count());
+        }
+
+        /// <summary>Tests that every haptic effect flag occupies a distinct bit.</summary>
+        [Fact]
+        public void HapticEffectFlags_AreDistinctSingleBits()
+        {
+            ushort[] flags =
+            {
+                SdlInputConst.HapticConstant,
+                SdlInputConst.HapticSine,
+                SdlInputConst.HapticLeftRight,
+                SdlInputConst.HapticTriangle,
+                SdlInputConst.HapticSawToothUp,
+                SdlInputConst.HapticSawToothDown,
+                SdlInputConst.HapticSpring,
+                SdlInputConst.HapticDamper,
+                SdlInputConst.HapticInertia,
+                SdlInputConst.HapticFriction,
+                SdlInputConst.HapticCustom,
+                SdlInputConst.HapticGain,
+                SdlInputConst.HapticAutoCenter,
+                SdlInputConst.HapticStatus,
+                SdlInputConst.HapticPauseVar
+            };
+
+            ushort combined = 0;
+            foreach (ushort flag in flags)
+            {
+                Assert.NotEqual(0, flag);
+                Assert.Equal(0, flag & (flag - 1));
+                Assert.Equal(0, combined & flag);
+                combined |= flag;
+            }
         }
     }
 }

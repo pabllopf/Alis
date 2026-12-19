@@ -78,20 +78,7 @@ namespace Alis.Extension.Media.FFmpeg.Video
         /// <param name="disposing">Whether to release managed resources</param>
         protected virtual void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                if (OpenedForWriting)
-                {
-                    CloseWrite();
-                }
-                else
-                {
-                    if ((ffplayp != null) && !ffplayp.HasExited)
-                    {
-                        ffplayp.Kill();
-                    }
-                }
-            }
+            MediaProcessOperations.DisposePlayer(disposing, OpenedForWriting, CloseWrite, ref ffplayp);
         }
 
         /// <summary>
@@ -120,23 +107,9 @@ namespace Alis.Extension.Media.FFmpeg.Video
         /// <param name="extraInputParameters">Extra FFmpeg input parameters to be passed</param>
         public Process PlayInBackground(bool runPureBackground = false, string extraInputParameters = "")
         {
-            if (!runPureBackground && OpenedForWriting)
-            {
-                throw new InvalidOperationException("Player is already opened for writing frames!");
-            }
-
-            if (string.IsNullOrEmpty(Filename))
-            {
-                throw new InvalidOperationException("No filename was specified!");
-            }
-
-            FfMpegWrapper.OpenOutput(ffplay, $"{extraInputParameters} -i \"{Filename}\"", out Process p);
-            if (!runPureBackground)
-            {
-                ffplayp = p;
-            }
-
-            return ffplayp;
+            return MediaProcessOperations.PlayInBackground(OpenedForWriting, Filename, ffplay, extraInputParameters,
+                true, runPureBackground, ffplayp, process => ffplayp = process,
+                "Player is already opened for writing frames!");
         }
 
         /// <summary>
@@ -178,13 +151,7 @@ namespace Alis.Extension.Media.FFmpeg.Video
 
             try
             {
-                if (ffplayp != null && !ffplayp.HasExited)
-                {
-                    ffplayp.Kill();
-                }
-
-                ffplayp?.WaitForExit();
-                InputDataStream?.Dispose();
+                MediaProcessOperations.ClosePlayer(ffplayp, InputDataStream);
             }
             finally
             {

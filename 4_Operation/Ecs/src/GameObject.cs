@@ -301,6 +301,334 @@ namespace Alis.Core.Ecs
         public override int GetHashCode() => PackedValue.GetHashCode();
 
 
+        private static ref T GetComponentReference<T>(Span<ComponentStorageBase> buff, int index,
+            in GameObjectLocation location) =>
+            ref Unsafe.As<ComponentStorage<T>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), index))[location.Index];
+
+        private static void SetComponentValue<T>(Span<ComponentStorageBase> buff, int index,
+            in GameObjectLocation location, in T value) => GetComponentReference<T>(buff, index, location) = value;
+
+        private static void InvokeComponentIniter<T>(GameObject gameObject, Span<ComponentStorageBase> buff, int index,
+            in GameObjectLocation location)
+        {
+            ref T componentRef = ref GetComponentReference<T>(buff, index, location);
+            Component<T>.Initer?.Invoke(gameObject, ref componentRef);
+        }
+
+        private static void AssignComponents<T1>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1)
+        {
+            SetComponentValue<T1>(buff, 0, location, c1);
+        }
+
+        private static void AssignComponents<T1, T2>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1, in T2 c2)
+        {
+            AssignComponents<T1>(buff, location, c1);
+            SetComponentValue<T2>(buff, 1, location, c2);
+        }
+
+        private static void AssignComponents<T1, T2, T3>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1, in T2 c2, in T3 c3)
+        {
+            AssignComponents<T1, T2>(buff, location, c1, c2);
+            SetComponentValue<T3>(buff, 2, location, c3);
+        }
+
+        private static void AssignComponents<T1, T2, T3, T4>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1, in T2 c2, in T3 c3, in T4 c4)
+        {
+            AssignComponents<T1, T2, T3>(buff, location, c1, c2, c3);
+            SetComponentValue<T4>(buff, 3, location, c4);
+        }
+
+        private static void AssignComponents<T1, T2, T3, T4, T5>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5)
+        {
+            AssignComponents<T1, T2, T3, T4>(buff, location, c1, c2, c3, c4);
+            SetComponentValue<T5>(buff, 4, location, c5);
+        }
+
+        private static void AssignComponents<T1, T2, T3, T4, T5, T6>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6)
+        {
+            AssignComponents<T1, T2, T3, T4, T5>(buff, location, c1, c2, c3, c4, c5);
+            SetComponentValue<T6>(buff, 5, location, c6);
+        }
+
+        private static void AssignComponents<T1, T2, T3, T4, T5, T6, T7>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7)
+        {
+            AssignComponents<T1, T2, T3, T4, T5, T6>(buff, location, c1, c2, c3, c4, c5, c6);
+            SetComponentValue<T7>(buff, 6, location, c7);
+        }
+
+        private static void AssignComponents<T1, T2, T3, T4, T5, T6, T7, T8>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
+            in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7, in T8 c8)
+        {
+            AssignComponents<T1, T2, T3, T4, T5, T6, T7>(buff, location, c1, c2, c3, c4, c5, c6, c7);
+            SetComponentValue<T8>(buff, 7, location, c8);
+        }
+
+        private static void InvokeComponentIniters<T1>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniter<T1>(gameObject, buff, 0, location);
+        }
+
+        private static void InvokeComponentIniters<T1, T2>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniters<T1>(gameObject, buff, location);
+            InvokeComponentIniter<T2>(gameObject, buff, 1, location);
+        }
+
+        private static void InvokeComponentIniters<T1, T2, T3>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniters<T1, T2>(gameObject, buff, location);
+            InvokeComponentIniter<T3>(gameObject, buff, 2, location);
+        }
+
+        private static void InvokeComponentIniters<T1, T2, T3, T4>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniters<T1, T2, T3>(gameObject, buff, location);
+            InvokeComponentIniter<T4>(gameObject, buff, 3, location);
+        }
+
+        private static void InvokeComponentIniters<T1, T2, T3, T4, T5>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniters<T1, T2, T3, T4>(gameObject, buff, location);
+            InvokeComponentIniter<T5>(gameObject, buff, 4, location);
+        }
+
+        private static void InvokeComponentIniters<T1, T2, T3, T4, T5, T6>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniters<T1, T2, T3, T4, T5>(gameObject, buff, location);
+            InvokeComponentIniter<T6>(gameObject, buff, 5, location);
+        }
+
+        private static void InvokeComponentIniters<T1, T2, T3, T4, T5, T6, T7>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniters<T1, T2, T3, T4, T5, T6>(gameObject, buff, location);
+            InvokeComponentIniter<T7>(gameObject, buff, 6, location);
+        }
+
+        private static void InvokeComponentIniters<T1, T2, T3, T4, T5, T6, T7, T8>(GameObject gameObject, Span<ComponentStorageBase> buff,
+            in GameObjectLocation location)
+        {
+            InvokeComponentIniters<T1, T2, T3, T4, T5, T6, T7>(gameObject, buff, location);
+            InvokeComponentIniter<T8>(gameObject, buff, 7, location);
+        }
+
+        private void QueueAddComponents<T1>(Scene world, in T1 c1)
+        {
+            world.WorldUpdateCommandBuffer.AddComponent(this, c1);
+        }
+
+        private void QueueAddComponents<T1, T2>(Scene world, in T1 c1, in T2 c2)
+        {
+            QueueAddComponents<T1>(world, c1);
+            world.WorldUpdateCommandBuffer.AddComponent(this, c2);
+        }
+
+        private void QueueAddComponents<T1, T2, T3>(Scene world, in T1 c1, in T2 c2, in T3 c3)
+        {
+            QueueAddComponents<T1, T2>(world, c1, c2);
+            world.WorldUpdateCommandBuffer.AddComponent(this, c3);
+        }
+
+        private void QueueAddComponents<T1, T2, T3, T4>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4)
+        {
+            QueueAddComponents<T1, T2, T3>(world, c1, c2, c3);
+            world.WorldUpdateCommandBuffer.AddComponent(this, c4);
+        }
+
+        private void QueueAddComponents<T1, T2, T3, T4, T5>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5)
+        {
+            QueueAddComponents<T1, T2, T3, T4>(world, c1, c2, c3, c4);
+            world.WorldUpdateCommandBuffer.AddComponent(this, c5);
+        }
+
+        private void QueueAddComponents<T1, T2, T3, T4, T5, T6>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6)
+        {
+            QueueAddComponents<T1, T2, T3, T4, T5>(world, c1, c2, c3, c4, c5);
+            world.WorldUpdateCommandBuffer.AddComponent(this, c6);
+        }
+
+        private void QueueAddComponents<T1, T2, T3, T4, T5, T6, T7>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7)
+        {
+            QueueAddComponents<T1, T2, T3, T4, T5, T6>(world, c1, c2, c3, c4, c5, c6);
+            world.WorldUpdateCommandBuffer.AddComponent(this, c7);
+        }
+
+        private void QueueAddComponents<T1, T2, T3, T4, T5, T6, T7, T8>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7, in T8 c8)
+        {
+            QueueAddComponents<T1, T2, T3, T4, T5, T6, T7>(world, c1, c2, c3, c4, c5, c6, c7);
+            world.WorldUpdateCommandBuffer.AddComponent(this, c8);
+        }
+
+        private void QueueRemoveComponents<T1>(Scene world)
+        {
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
+        }
+
+        private void QueueRemoveComponents<T1, T2>(Scene world)
+        {
+            QueueRemoveComponents<T1>(world);
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
+        }
+
+        private void QueueRemoveComponents<T1, T2, T3>(Scene world)
+        {
+            QueueRemoveComponents<T1, T2>(world);
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
+        }
+
+        private void QueueRemoveComponents<T1, T2, T3, T4>(Scene world)
+        {
+            QueueRemoveComponents<T1, T2, T3>(world);
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T4>.Id);
+        }
+
+        private void QueueRemoveComponents<T1, T2, T3, T4, T5>(Scene world)
+        {
+            QueueRemoveComponents<T1, T2, T3, T4>(world);
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T5>.Id);
+        }
+
+        private void QueueRemoveComponents<T1, T2, T3, T4, T5, T6>(Scene world)
+        {
+            QueueRemoveComponents<T1, T2, T3, T4, T5>(world);
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T6>.Id);
+        }
+
+        private void QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7>(Scene world)
+        {
+            QueueRemoveComponents<T1, T2, T3, T4, T5, T6>(world);
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T7>.Id);
+        }
+
+        private void QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7, T8>(Scene world)
+        {
+            QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7>(world);
+            world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T8>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1>(ref ComponentEvent events, GameObject gameObject)
+        {
+            events.NormalEvent.Invoke(gameObject, Component<T1>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1, T2>(ref ComponentEvent events, GameObject gameObject)
+        {
+            InvokePerEntityNormalEvents<T1>(ref events, gameObject);
+            events.NormalEvent.Invoke(gameObject, Component<T2>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1, T2, T3>(ref ComponentEvent events, GameObject gameObject)
+        {
+            InvokePerEntityNormalEvents<T1, T2>(ref events, gameObject);
+            events.NormalEvent.Invoke(gameObject, Component<T3>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4>(ref ComponentEvent events, GameObject gameObject)
+        {
+            InvokePerEntityNormalEvents<T1, T2, T3>(ref events, gameObject);
+            events.NormalEvent.Invoke(gameObject, Component<T4>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5>(ref ComponentEvent events, GameObject gameObject)
+        {
+            InvokePerEntityNormalEvents<T1, T2, T3, T4>(ref events, gameObject);
+            events.NormalEvent.Invoke(gameObject, Component<T5>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6>(ref ComponentEvent events, GameObject gameObject)
+        {
+            InvokePerEntityNormalEvents<T1, T2, T3, T4, T5>(ref events, gameObject);
+            events.NormalEvent.Invoke(gameObject, Component<T6>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6, T7>(ref ComponentEvent events, GameObject gameObject)
+        {
+            InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6>(ref events, gameObject);
+            events.NormalEvent.Invoke(gameObject, Component<T7>.Id);
+        }
+
+        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6, T7, T8>(ref ComponentEvent events, GameObject gameObject)
+        {
+            InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6, T7>(ref events, gameObject);
+            events.NormalEvent.Invoke(gameObject, Component<T8>.Id);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            ref T1 component1 = ref GetComponentReference<T1>(buff, 0, location);
+            events.GenericEvent!.Invoke(gameObject, ref component1);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1, T2>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            InvokePerEntityGenericEvents<T1>(ref events, gameObject, buff, location);
+            ref T2 component2 = ref GetComponentReference<T2>(buff, 1, location);
+            events.GenericEvent!.Invoke(gameObject, ref component2);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1, T2, T3>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            InvokePerEntityGenericEvents<T1, T2>(ref events, gameObject, buff, location);
+            ref T3 component3 = ref GetComponentReference<T3>(buff, 2, location);
+            events.GenericEvent!.Invoke(gameObject, ref component3);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            InvokePerEntityGenericEvents<T1, T2, T3>(ref events, gameObject, buff, location);
+            ref T4 component4 = ref GetComponentReference<T4>(buff, 3, location);
+            events.GenericEvent!.Invoke(gameObject, ref component4);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            InvokePerEntityGenericEvents<T1, T2, T3, T4>(ref events, gameObject, buff, location);
+            ref T5 component5 = ref GetComponentReference<T5>(buff, 4, location);
+            events.GenericEvent!.Invoke(gameObject, ref component5);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            InvokePerEntityGenericEvents<T1, T2, T3, T4, T5>(ref events, gameObject, buff, location);
+            ref T6 component6 = ref GetComponentReference<T6>(buff, 5, location);
+            events.GenericEvent!.Invoke(gameObject, ref component6);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6, T7>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6>(ref events, gameObject, buff, location);
+            ref T7 component7 = ref GetComponentReference<T7>(buff, 6, location);
+            events.GenericEvent!.Invoke(gameObject, ref component7);
+        }
+
+        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6, T7, T8>(ref ComponentEvent events, GameObject gameObject,
+            Span<ComponentStorageBase> buff, in GameObjectLocation location)
+        {
+            InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6, T7>(ref events, gameObject, buff, location);
+            ref T8 component8 = ref GetComponentReference<T8>(buff, 7, location);
+            events.GenericEvent!.Invoke(gameObject, ref component8);
+        }
+
         /// <summary>
         ///     Adds a component to this <see cref="GameObject" />.
         /// </summary>
@@ -461,9 +789,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.AddComponent(this, c1);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c2);
-
+                QueueAddComponents<T1, T2>(world, c1, c2);
                 return;
             }
 
@@ -475,18 +801,8 @@ namespace Alis.Core.Ecs
 
             Span<ComponentStorageBase> buff = [null!, null!];
             world.MoveEntityToArchetypeAdd(buff, this, ref thisLookup, out GameObjectLocation nextLocation, to);
-
-            ref T1 c1Ref =
-                ref Unsafe.As<ComponentStorage<T1>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 0))[nextLocation.Index];
-            c1Ref = c1;
-            ref T2 c2Ref =
-                ref Unsafe.As<ComponentStorage<T2>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 1))[nextLocation.Index];
-            c2Ref = c2;
-
-
-            Component<T1>.Initer?.Invoke(this, ref c1Ref);
-            Component<T2>.Initer?.Invoke(this, ref c2Ref);
-
+            AssignComponents<T1, T2>(buff, nextLocation, c1, c2);
+            InvokeComponentIniters<T1, T2>(this, buff, nextLocation);
 
             GameObjectFlags flags = thisLookup.Flags;
             if (GameObjectLocation.HasEventFlag(flags | world.WorldEventFlags,
@@ -500,9 +816,11 @@ namespace Alis.Core.Ecs
                 if (GameObjectLocation.HasEventFlag(flags, GameObjectFlags.AddComp | GameObjectFlags.AddGenericComp))
                 {
                     EventRecord events = world.EventLookup[EntityIdOnly];
-
-                    InvokePerEntityEvents(this, GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp),
-                        ref events.Add, ref c1Ref);
+                    InvokePerEntityNormalEvents<T1>(ref events.Add, this);
+                    if (GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp))
+                    {
+                        InvokePerEntityGenericEvents<T1>(ref events.Add, this, buff, nextLocation);
+                    }
                 }
             }
         }
@@ -517,9 +835,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
-
+                QueueRemoveComponents<T1, T2>(world);
                 return;
             }
 
@@ -585,10 +901,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.AddComponent(this, c1);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c2);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c3);
-
+                QueueAddComponents<T1, T2, T3>(world, c1, c2, c3);
                 return;
             }
 
@@ -600,22 +913,8 @@ namespace Alis.Core.Ecs
 
             Span<ComponentStorageBase> buff = [null!, null!, null!];
             world.MoveEntityToArchetypeAdd(buff, this, ref thisLookup, out GameObjectLocation nextLocation, to);
-
-            ref T1 c1Ref =
-                ref Unsafe.As<ComponentStorage<T1>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 0))[nextLocation.Index];
-            c1Ref = c1;
-            ref T2 c2Ref =
-                ref Unsafe.As<ComponentStorage<T2>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 1))[nextLocation.Index];
-            c2Ref = c2;
-            ref T3 c3Ref =
-                ref Unsafe.As<ComponentStorage<T3>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 2))[nextLocation.Index];
-            c3Ref = c3;
-
-
-            Component<T1>.Initer?.Invoke(this, ref c1Ref);
-            Component<T2>.Initer?.Invoke(this, ref c2Ref);
-            Component<T3>.Initer?.Invoke(this, ref c3Ref);
-
+            AssignComponents<T1, T2, T3>(buff, nextLocation, c1, c2, c3);
+            InvokeComponentIniters<T1, T2, T3>(this, buff, nextLocation);
 
             GameObjectFlags flags = thisLookup.Flags;
             if (GameObjectLocation.HasEventFlag(flags | world.WorldEventFlags,
@@ -629,9 +928,11 @@ namespace Alis.Core.Ecs
                 if (GameObjectLocation.HasEventFlag(flags, GameObjectFlags.AddComp | GameObjectFlags.AddGenericComp))
                 {
                     EventRecord events = world.EventLookup[EntityIdOnly];
-
-                    InvokePerEntityEvents(this, GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp),
-                        ref events.Add, ref c1Ref);
+                    InvokePerEntityNormalEvents<T1>(ref events.Add, this);
+                    if (GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp))
+                    {
+                        InvokePerEntityGenericEvents<T1>(ref events.Add, this, buff, nextLocation);
+                    }
                 }
             }
         }
@@ -646,10 +947,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
-
+                QueueRemoveComponents<T1, T2, T3>(world);
                 return;
             }
 
@@ -719,11 +1017,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.AddComponent(this, c1);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c2);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c3);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c4);
-
+                QueueAddComponents<T1, T2, T3, T4>(world, c1, c2, c3, c4);
                 return;
             }
 
@@ -735,26 +1029,8 @@ namespace Alis.Core.Ecs
 
             Span<ComponentStorageBase> buff = [null!, null!, null!, null!];
             world.MoveEntityToArchetypeAdd(buff, this, ref thisLookup, out GameObjectLocation nextLocation, to);
-
-            ref T1 c1Ref =
-                ref Unsafe.As<ComponentStorage<T1>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 0))[nextLocation.Index];
-            c1Ref = c1;
-            ref T2 c2Ref =
-                ref Unsafe.As<ComponentStorage<T2>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 1))[nextLocation.Index];
-            c2Ref = c2;
-            ref T3 c3Ref =
-                ref Unsafe.As<ComponentStorage<T3>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 2))[nextLocation.Index];
-            c3Ref = c3;
-            ref T4 c4Ref =
-                ref Unsafe.As<ComponentStorage<T4>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 3))[nextLocation.Index];
-            c4Ref = c4;
-
-
-            Component<T1>.Initer?.Invoke(this, ref c1Ref);
-            Component<T2>.Initer?.Invoke(this, ref c2Ref);
-            Component<T3>.Initer?.Invoke(this, ref c3Ref);
-            Component<T4>.Initer?.Invoke(this, ref c4Ref);
-
+            AssignComponents<T1, T2, T3, T4>(buff, nextLocation, c1, c2, c3, c4);
+            InvokeComponentIniters<T1, T2, T3, T4>(this, buff, nextLocation);
 
             GameObjectFlags flags = thisLookup.Flags;
             if (GameObjectLocation.HasEventFlag(flags | world.WorldEventFlags,
@@ -768,9 +1044,11 @@ namespace Alis.Core.Ecs
                 if (GameObjectLocation.HasEventFlag(flags, GameObjectFlags.AddComp | GameObjectFlags.AddGenericComp))
                 {
                     EventRecord events = world.EventLookup[EntityIdOnly];
-
-                    InvokePerEntityEvents(this, GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp),
-                        ref events.Add, ref c1Ref);
+                    InvokePerEntityNormalEvents<T1>(ref events.Add, this);
+                    if (GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp))
+                    {
+                        InvokePerEntityGenericEvents<T1>(ref events.Add, this, buff, nextLocation);
+                    }
                 }
             }
         }
@@ -785,11 +1063,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T4>.Id);
-
+                QueueRemoveComponents<T1, T2, T3, T4>(world);
                 return;
             }
 
@@ -867,12 +1141,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.AddComponent(this, c1);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c2);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c3);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c4);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c5);
-
+                QueueAddComponents<T1, T2, T3, T4, T5>(world, c1, c2, c3, c4, c5);
                 return;
             }
 
@@ -884,30 +1153,8 @@ namespace Alis.Core.Ecs
 
             Span<ComponentStorageBase> buff = [null!, null!, null!, null!, null!];
             world.MoveEntityToArchetypeAdd(buff, this, ref thisLookup, out GameObjectLocation nextLocation, to);
-
-            ref T1 c1Ref =
-                ref Unsafe.As<ComponentStorage<T1>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 0))[nextLocation.Index];
-            c1Ref = c1;
-            ref T2 c2Ref =
-                ref Unsafe.As<ComponentStorage<T2>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 1))[nextLocation.Index];
-            c2Ref = c2;
-            ref T3 c3Ref =
-                ref Unsafe.As<ComponentStorage<T3>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 2))[nextLocation.Index];
-            c3Ref = c3;
-            ref T4 c4Ref =
-                ref Unsafe.As<ComponentStorage<T4>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 3))[nextLocation.Index];
-            c4Ref = c4;
-            ref T5 c5Ref =
-                ref Unsafe.As<ComponentStorage<T5>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 4))[nextLocation.Index];
-            c5Ref = c5;
-
-
-            Component<T1>.Initer?.Invoke(this, ref c1Ref);
-            Component<T2>.Initer?.Invoke(this, ref c2Ref);
-            Component<T3>.Initer?.Invoke(this, ref c3Ref);
-            Component<T4>.Initer?.Invoke(this, ref c4Ref);
-            Component<T5>.Initer?.Invoke(this, ref c5Ref);
-
+            AssignComponents<T1, T2, T3, T4, T5>(buff, nextLocation, c1, c2, c3, c4, c5);
+            InvokeComponentIniters<T1, T2, T3, T4, T5>(this, buff, nextLocation);
 
             GameObjectFlags flags = thisLookup.Flags;
             if (GameObjectLocation.HasEventFlag(flags | world.WorldEventFlags,
@@ -921,8 +1168,11 @@ namespace Alis.Core.Ecs
                 if (GameObjectLocation.HasEventFlag(flags, GameObjectFlags.AddComp | GameObjectFlags.AddGenericComp))
                 {
                     EventRecord events = world.EventLookup[EntityIdOnly];
-                    InvokePerEntityEvents(this, GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp),
-                        ref events.Add, ref c1Ref);
+                    InvokePerEntityNormalEvents<T1>(ref events.Add, this);
+                    if (GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp))
+                    {
+                        InvokePerEntityGenericEvents<T1>(ref events.Add, this, buff, nextLocation);
+                    }
                 }
             }
         }
@@ -937,12 +1187,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T4>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T5>.Id);
-
+                QueueRemoveComponents<T1, T2, T3, T4, T5>(world);
                 return;
             }
 
@@ -1027,13 +1272,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.AddComponent(this, c1);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c2);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c3);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c4);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c5);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c6);
-
+                QueueAddComponents<T1, T2, T3, T4, T5, T6>(world, c1, c2, c3, c4, c5, c6);
                 return;
             }
 
@@ -1045,34 +1284,8 @@ namespace Alis.Core.Ecs
 
             Span<ComponentStorageBase> buff = [null!, null!, null!, null!, null!, null!];
             world.MoveEntityToArchetypeAdd(buff, this, ref thisLookup, out GameObjectLocation nextLocation, to);
-
-            ref T1 c1Ref =
-                ref Unsafe.As<ComponentStorage<T1>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 0))[nextLocation.Index];
-            c1Ref = c1;
-            ref T2 c2Ref =
-                ref Unsafe.As<ComponentStorage<T2>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 1))[nextLocation.Index];
-            c2Ref = c2;
-            ref T3 c3Ref =
-                ref Unsafe.As<ComponentStorage<T3>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 2))[nextLocation.Index];
-            c3Ref = c3;
-            ref T4 c4Ref =
-                ref Unsafe.As<ComponentStorage<T4>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 3))[nextLocation.Index];
-            c4Ref = c4;
-            ref T5 c5Ref =
-                ref Unsafe.As<ComponentStorage<T5>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 4))[nextLocation.Index];
-            c5Ref = c5;
-            ref T6 c6Ref =
-                ref Unsafe.As<ComponentStorage<T6>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 5))[nextLocation.Index];
-            c6Ref = c6;
-
-
-            Component<T1>.Initer?.Invoke(this, ref c1Ref);
-            Component<T2>.Initer?.Invoke(this, ref c2Ref);
-            Component<T3>.Initer?.Invoke(this, ref c3Ref);
-            Component<T4>.Initer?.Invoke(this, ref c4Ref);
-            Component<T5>.Initer?.Invoke(this, ref c5Ref);
-            Component<T6>.Initer?.Invoke(this, ref c6Ref);
-
+            AssignComponents<T1, T2, T3, T4, T5, T6>(buff, nextLocation, c1, c2, c3, c4, c5, c6);
+            InvokeComponentIniters<T1, T2, T3, T4, T5, T6>(this, buff, nextLocation);
 
             GameObjectFlags flags = thisLookup.Flags;
             if (GameObjectLocation.HasEventFlag(flags | world.WorldEventFlags,
@@ -1086,8 +1299,11 @@ namespace Alis.Core.Ecs
                 if (GameObjectLocation.HasEventFlag(flags, GameObjectFlags.AddComp | GameObjectFlags.AddGenericComp))
                 {
                     EventRecord events = world.EventLookup[EntityIdOnly];
-                    InvokePerEntityEvents(this, GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp),
-                        ref events.Add, ref c1Ref);
+                    InvokePerEntityNormalEvents<T1>(ref events.Add, this);
+                    if (GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp))
+                    {
+                        InvokePerEntityGenericEvents<T1>(ref events.Add, this, buff, nextLocation);
+                    }
                 }
             }
         }
@@ -1102,13 +1318,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T4>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T5>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T6>.Id);
-
+                QueueRemoveComponents<T1, T2, T3, T4, T5, T6>(world);
                 return;
             }
 
@@ -1199,14 +1409,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.AddComponent(this, c1);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c2);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c3);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c4);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c5);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c6);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c7);
-
+                QueueAddComponents<T1, T2, T3, T4, T5, T6, T7>(world, c1, c2, c3, c4, c5, c6, c7);
                 return;
             }
 
@@ -1218,38 +1421,8 @@ namespace Alis.Core.Ecs
 
             Span<ComponentStorageBase> buff = [null!, null!, null!, null!, null!, null!, null!];
             world.MoveEntityToArchetypeAdd(buff, this, ref thisLookup, out GameObjectLocation nextLocation, to);
-
-            ref T1 c1Ref =
-                ref Unsafe.As<ComponentStorage<T1>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 0))[nextLocation.Index];
-            c1Ref = c1;
-            ref T2 c2Ref =
-                ref Unsafe.As<ComponentStorage<T2>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 1))[nextLocation.Index];
-            c2Ref = c2;
-            ref T3 c3Ref =
-                ref Unsafe.As<ComponentStorage<T3>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 2))[nextLocation.Index];
-            c3Ref = c3;
-            ref T4 c4Ref =
-                ref Unsafe.As<ComponentStorage<T4>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 3))[nextLocation.Index];
-            c4Ref = c4;
-            ref T5 c5Ref =
-                ref Unsafe.As<ComponentStorage<T5>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 4))[nextLocation.Index];
-            c5Ref = c5;
-            ref T6 c6Ref =
-                ref Unsafe.As<ComponentStorage<T6>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 5))[nextLocation.Index];
-            c6Ref = c6;
-            ref T7 c7Ref =
-                ref Unsafe.As<ComponentStorage<T7>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 6))[nextLocation.Index];
-            c7Ref = c7;
-
-
-            Component<T1>.Initer?.Invoke(this, ref c1Ref);
-            Component<T2>.Initer?.Invoke(this, ref c2Ref);
-            Component<T3>.Initer?.Invoke(this, ref c3Ref);
-            Component<T4>.Initer?.Invoke(this, ref c4Ref);
-            Component<T5>.Initer?.Invoke(this, ref c5Ref);
-            Component<T6>.Initer?.Invoke(this, ref c6Ref);
-            Component<T7>.Initer?.Invoke(this, ref c7Ref);
-
+            AssignComponents<T1, T2, T3, T4, T5, T6, T7>(buff, nextLocation, c1, c2, c3, c4, c5, c6, c7);
+            InvokeComponentIniters<T1, T2, T3, T4, T5, T6, T7>(this, buff, nextLocation);
 
             GameObjectFlags flags = thisLookup.Flags;
             if (GameObjectLocation.HasEventFlag(flags | world.WorldEventFlags,
@@ -1263,8 +1436,11 @@ namespace Alis.Core.Ecs
                 if (GameObjectLocation.HasEventFlag(flags, GameObjectFlags.AddComp | GameObjectFlags.AddGenericComp))
                 {
                     EventRecord events = world.EventLookup[EntityIdOnly];
-                    InvokePerEntityEvents(this, GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp),
-                        ref events.Add, ref c1Ref);
+                    InvokePerEntityNormalEvents<T1>(ref events.Add, this);
+                    if (GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp))
+                    {
+                        InvokePerEntityGenericEvents<T1>(ref events.Add, this, buff, nextLocation);
+                    }
                 }
             }
         }
@@ -1279,14 +1455,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T4>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T5>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T6>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T7>.Id);
-
+                QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7>(world);
                 return;
             }
 
@@ -1377,22 +1546,13 @@ namespace Alis.Core.Ecs
         ///     Adds a component to this <see cref="GameObject" />.
         /// </summary>
         /// <remarks>If the scene is being updated, changed are deffered to the end of the scene update.</remarks>
-        public void Add<T1, T2, T3, T4, T5, T6, T7, T8>(in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6,
-            in T7 c7, in T8 c8)
+        public void Add<T1, T2, T3, T4, T5, T6, T7, T8>(in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7, in T8 c8)
         {
             ref GameObjectLocation thisLookup = ref AssertIsAlive(out Scene world);
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.AddComponent(this, c1);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c2);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c3);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c4);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c5);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c6);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c7);
-                world.WorldUpdateCommandBuffer.AddComponent(this, c8);
-
+                QueueAddComponents<T1, T2, T3, T4, T5, T6, T7, T8>(world, c1, c2, c3, c4, c5, c6, c7, c8);
                 return;
             }
 
@@ -1404,42 +1564,8 @@ namespace Alis.Core.Ecs
 
             Span<ComponentStorageBase> buff = [null!, null!, null!, null!, null!, null!, null!, null!];
             world.MoveEntityToArchetypeAdd(buff, this, ref thisLookup, out GameObjectLocation nextLocation, to);
-
-            ref T1 c1Ref =
-                ref Unsafe.As<ComponentStorage<T1>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 0))[nextLocation.Index];
-            c1Ref = c1;
-            ref T2 c2Ref =
-                ref Unsafe.As<ComponentStorage<T2>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 1))[nextLocation.Index];
-            c2Ref = c2;
-            ref T3 c3Ref =
-                ref Unsafe.As<ComponentStorage<T3>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 2))[nextLocation.Index];
-            c3Ref = c3;
-            ref T4 c4Ref =
-                ref Unsafe.As<ComponentStorage<T4>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 3))[nextLocation.Index];
-            c4Ref = c4;
-            ref T5 c5Ref =
-                ref Unsafe.As<ComponentStorage<T5>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 4))[nextLocation.Index];
-            c5Ref = c5;
-            ref T6 c6Ref =
-                ref Unsafe.As<ComponentStorage<T6>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 5))[nextLocation.Index];
-            c6Ref = c6;
-            ref T7 c7Ref =
-                ref Unsafe.As<ComponentStorage<T7>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 6))[nextLocation.Index];
-            c7Ref = c7;
-            ref T8 c8Ref =
-                ref Unsafe.As<ComponentStorage<T8>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), 7))[nextLocation.Index];
-            c8Ref = c8;
-
-
-            Component<T1>.Initer?.Invoke(this, ref c1Ref);
-            Component<T2>.Initer?.Invoke(this, ref c2Ref);
-            Component<T3>.Initer?.Invoke(this, ref c3Ref);
-            Component<T4>.Initer?.Invoke(this, ref c4Ref);
-            Component<T5>.Initer?.Invoke(this, ref c5Ref);
-            Component<T6>.Initer?.Invoke(this, ref c6Ref);
-            Component<T7>.Initer?.Invoke(this, ref c7Ref);
-            Component<T8>.Initer?.Invoke(this, ref c8Ref);
-
+            AssignComponents<T1, T2, T3, T4, T5, T6, T7, T8>(buff, nextLocation, c1, c2, c3, c4, c5, c6, c7, c8);
+            InvokeComponentIniters<T1, T2, T3, T4, T5, T6, T7, T8>(this, buff, nextLocation);
 
             GameObjectFlags flags = thisLookup.Flags;
             if (GameObjectLocation.HasEventFlag(flags | world.WorldEventFlags,
@@ -1453,8 +1579,11 @@ namespace Alis.Core.Ecs
                 if (GameObjectLocation.HasEventFlag(flags, GameObjectFlags.AddComp | GameObjectFlags.AddGenericComp))
                 {
                     EventRecord events = world.EventLookup[EntityIdOnly];
-                    InvokePerEntityEvents(this, GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp),
-                        ref events.Add, ref c1Ref);
+                    InvokePerEntityNormalEvents<T1>(ref events.Add, this);
+                    if (GameObjectLocation.HasEventFlag(thisLookup.Flags, GameObjectFlags.AddGenericComp))
+                    {
+                        InvokePerEntityGenericEvents<T1>(ref events.Add, this, buff, nextLocation);
+                    }
                 }
             }
         }
@@ -1469,15 +1598,7 @@ namespace Alis.Core.Ecs
 
             if (!world.AllowStructualChanges)
             {
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T4>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T5>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T6>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T7>.Id);
-                world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T8>.Id);
-
+                QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7, T8>(world);
                 return;
             }
 

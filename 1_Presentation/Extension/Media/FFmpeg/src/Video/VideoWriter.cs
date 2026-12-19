@@ -187,16 +187,7 @@ namespace Alis.Extension.Media.FFmpeg.Video
         /// <param name="disposing">Whether to release managed resources</param>
         protected virtual void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                if (OpenedForWriting)
-                {
-                    CloseWrite();
-                }
-
-                DestinationStream?.Dispose();
-                csc?.Dispose();
-            }
+            MediaProcessOperations.Dispose(disposing, OpenedForWriting, CloseWrite, DestinationStream, csc);
         }
 
         /// <summary>
@@ -206,31 +197,15 @@ namespace Alis.Extension.Media.FFmpeg.Video
         /// <exception cref="InvalidOperationException">File was already opened for writing!</exception>
         public void OpenWrite(bool showFFmpegOutput = false)
         {
-            if (OpenedForWriting)
-            {
-                throw new InvalidOperationException("File was already opened for writing!");
-            }
-
             string cmd = $"-f rawvideo -video_size {Width}:{Height} -r {Framerate} -pixel_format rgb24 -i - " +
                          $"-c:v {EncoderOptions.EncoderName} {EncoderOptions.EncoderArguments} -f {EncoderOptions.Format}";
-
-            if (UseFilename)
-            {
-                if (File.Exists(Filename))
-                {
-                    File.Delete(Filename);
-                }
-
-                InputDataStream = FfMpegWrapper.OpenInput(ffmpeg, $"{cmd} \"{Filename}\"", out Ffmpegp, showFFmpegOutput);
-            }
-            else
-            {
-                csc = new CancellationTokenSource();
-
-                (InputDataStream, OutputDataStream) = FfMpegWrapper.Open(ffmpeg, $"{cmd} -", out Ffmpegp, showFFmpegOutput);
-                _ = OutputDataStream.CopyToAsync(DestinationStream, 81920, csc.Token); // 81920 is the default buffer size
-            }
-
+            (Stream inputStream, Stream outputStream, Process process, CancellationTokenSource cancellation) =
+                MediaProcessOperations.OpenWrite(OpenedForWriting, UseFilename, Filename, cmd, ffmpeg,
+                    showFFmpegOutput, DestinationStream);
+            InputDataStream = inputStream;
+            OutputDataStream = outputStream;
+            Ffmpegp = process;
+            csc = cancellation;
             OpenedForWriting = true;
         }
 
@@ -246,24 +221,7 @@ namespace Alis.Extension.Media.FFmpeg.Video
 
             try
             {
-                InputDataStream?.Dispose();
-
-                if (Ffmpegp != null && !Ffmpegp.WaitForExit(5000))
-                {
-                    if (!Ffmpegp.HasExited)
-                    {
-                        Ffmpegp.Kill();
-                    }
-
-                    Ffmpegp.WaitForExit();
-                }
-
-                csc?.Cancel();
-
-                if (!UseFilename)
-                {
-                    OutputDataStream?.Dispose();
-                }
+                MediaProcessOperations.CloseWrite(InputDataStream, Ffmpegp, csc, UseFilename, OutputDataStream);
             }
             finally
             {

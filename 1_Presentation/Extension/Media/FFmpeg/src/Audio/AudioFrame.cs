@@ -36,25 +36,25 @@ namespace Alis.Extension.Media.FFmpeg.Audio
     /// <summary>
     ///     Audio frame containing multiple audio samples in signed PCM format with given bit depth.
     /// </summary>
-    public class AudioFrame : IDisposable, IMediaFrame
+    public class AudioFrame : MediaFrame
     {
-        /// <summary>
-        ///     The offset
-        /// </summary>
-        internal readonly int size;
-
-        /// <summary>
-        ///     The raw data
-        /// </summary>
-        private byte[] frameBuffer;
-
         /// <summary>
         ///     Creates an empty audio frame with fixed sample count and given bit depth using signed PCM format.
         /// </summary>
         /// <param name="channels">Number of channels</param>
         /// <param name="sampleCount">Number of samples to store within this frame</param>
         /// <param name="bitDepth">Bits per sample (16, 24 or 32)</param>
-        public AudioFrame(int channels, int sampleCount = 1024, int bitDepth = 16)
+        public AudioFrame(int channels, int sampleCount = 1024, int bitDepth = 16) : base(GetFrameSize(channels, sampleCount, bitDepth))
+        {
+            Channels = channels;
+            SampleCount = sampleCount;
+            BytesPerSample = bitDepth / 8;
+        }
+
+        /// <summary>
+        ///     Computes and validates the audio frame size in bytes.
+        /// </summary>
+        private static int GetFrameSize(int channels, int sampleCount, int bitDepth)
         {
             if ((bitDepth != 16) && (bitDepth != 24) && (bitDepth != 32))
             {
@@ -71,13 +71,7 @@ namespace Alis.Extension.Media.FFmpeg.Audio
                 throw new InvalidDataException("Sample count has to be bigger than 0!");
             }
 
-            Channels = channels;
-            SampleCount = sampleCount;
-            BytesPerSample = bitDepth / 8;
-            size = sampleCount * channels * BytesPerSample;
-
-            frameBuffer = new byte[size];
-            RawData = frameBuffer;
+            return sampleCount * channels * (bitDepth / 8);
         }
 
         /// <summary>
@@ -101,64 +95,18 @@ namespace Alis.Extension.Media.FFmpeg.Audio
         public int LoadedSamples { get; private set; }
 
         /// <summary>
-        ///     Clears the frame buffer
-        /// </summary>
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        /// <summary>
-        ///     Releases managed and unmanaged resources
-        /// </summary>
-        /// <param name="disposing">Whether to release managed resources</param>
-        protected virtual void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                frameBuffer = null;
-            }
-        }
-
-        /// <summary>
-        ///     Raw audio data in signed PCM format
-        /// </summary>
-        public byte[] RawData { get; private set; }
-
-        /// <summary>
         ///     Loads audio samples from stream.
         /// </summary>
         /// <param name="str">Stream containing raw audio samples in signed PCM format</param>
-        public bool Load(Stream stream)
+        public override bool Load(Stream stream)
         {
-            int totalRead = 0;
-
-            while (totalRead < size)
+            int totalRead = LoadRawData(stream);
+            if (totalRead < 0)
             {
-                int r = stream.Read(frameBuffer, totalRead, size - totalRead);
-                if (r <= 0)
-                {
-                    if (totalRead == 0)
-                    {
-                        return false;
-                    }
-
-                    break;
-                }
-
-                totalRead += r;
+                return false;
             }
 
             LoadedSamples = totalRead / (BytesPerSample * Channels);
-
-            if (RawData.Length != totalRead)
-            {
-                byte[] newRawData = new byte[totalRead];
-                Array.Copy(frameBuffer, 0, newRawData, 0, totalRead);
-                RawData = newRawData;
-            }
-
             return true;
         }
 

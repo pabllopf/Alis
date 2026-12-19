@@ -358,18 +358,11 @@ namespace Alis.Extension.Cloud.GoogleDrive
 
             for (int i = 0; i < parts.Length - 1; i++)
             {
-                FilesResource.ListRequest request = _driveService.Files.List();
-                request.Q = $"'{currentFolderId}' in parents and name = '{parts[i]}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
-                request.Spaces = DriveSpace;
-                request.Fields = FileIdFields;
-
-                FileList result = await request.ExecuteAsync();
-                if (result.Files.Count == 0)
+                currentFolderId = await FindChildFolderIdAsync(currentFolderId, parts[i]);
+                if (currentFolderId == null)
                 {
                     return null;
                 }
-
-                currentFolderId = result.Files[0].Id;
             }
 
             FilesResource.ListRequest fileRequest = _driveService.Files.List();
@@ -379,6 +372,20 @@ namespace Alis.Extension.Cloud.GoogleDrive
 
             FileList fileResult = await fileRequest.ExecuteAsync();
             return fileResult.Files.Count > 0 ? fileResult.Files[0].Id : null;
+        }
+
+        /// <summary>
+        ///     Finds a child folder id by name under the given parent folder.
+        /// </summary>
+        private async Task<string> FindChildFolderIdAsync(string parentFolderId, string folderName)
+        {
+            FilesResource.ListRequest request = _driveService.Files.List();
+            request.Q = $"'{parentFolderId}' in parents and name = '{folderName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
+            request.Spaces = DriveSpace;
+            request.Fields = FileIdFields;
+
+            FileList result = await request.ExecuteAsync();
+            return result.Files.Count > 0 ? result.Files[0].Id : null;
         }
 
         /// <summary>
@@ -396,18 +403,11 @@ namespace Alis.Extension.Cloud.GoogleDrive
 
             foreach (string part in parts)
             {
-                FilesResource.ListRequest request = _driveService.Files.List();
-                request.Q = $"'{currentFolderId}' in parents and name = '{part}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
-                request.Spaces = DriveSpace;
-                request.Fields = FileIdFields;
-
-                FileList result = await request.ExecuteAsync();
-                if (result.Files.Count == 0)
+                currentFolderId = await FindChildFolderIdAsync(currentFolderId, part);
+                if (currentFolderId == null)
                 {
                     return null;
                 }
-
-                currentFolderId = result.Files[0].Id;
             }
 
             return currentFolderId;
@@ -428,15 +428,10 @@ namespace Alis.Extension.Cloud.GoogleDrive
 
             foreach (string part in parts)
             {
-                FilesResource.ListRequest request = _driveService.Files.List();
-                request.Q = $"'{currentFolderId}' in parents and name = '{part}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
-                request.Spaces = DriveSpace;
-                request.Fields = FileIdFields;
-
-                FileList result = await request.ExecuteAsync();
-                if (result.Files.Count > 0)
+                string existingFolderId = await FindChildFolderIdAsync(currentFolderId, part);
+                if (existingFolderId != null)
                 {
-                    currentFolderId = result.Files[0].Id;
+                    currentFolderId = existingFolderId;
                 }
                 else
                 {

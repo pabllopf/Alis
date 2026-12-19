@@ -383,33 +383,41 @@ namespace Alis.Core.Physic.Dynamics
         {
             for (int i = 0; i < BodyCount; ++i)
             {
-                Vector2F c = Positions[i].C;
-                float a = Positions[i].A;
-                Vector2F v = Velocities[i].V;
-                float w = Velocities[i].W;
-
-                Vector2F translation = h * v;
-                if (Vector2F.Dot(translation, translation) > SettingEnv.MaxTranslationSquared)
-                {
-                    float ratio = SettingEnv.MaxTranslation / translation.Length();
-                    v *= ratio;
-                }
-
-                float rotation = h * w;
-                if (rotation * rotation > SettingEnv.MaxRotationSquared)
-                {
-                    float ratio = SettingEnv.MaxRotation / Math.Abs(rotation);
-                    w *= ratio;
-                }
-
-                c += h * v;
-                a += h * w;
-
-                Positions[i].C = c;
-                Positions[i].A = a;
-                Velocities[i].V = v;
-                Velocities[i].W = w;
+                IntegrateBodyPosition(i, h, out _, out _, out _, out _);
             }
+        }
+
+        /// <summary>
+        ///     Integrates a single body position and velocity.
+        /// </summary>
+        private void IntegrateBodyPosition(int i, float h, out Vector2F c, out float a, out Vector2F v, out float w)
+        {
+            c = Positions[i].C;
+            a = Positions[i].A;
+            v = Velocities[i].V;
+            w = Velocities[i].W;
+
+            Vector2F translation = h * v;
+            if (Vector2F.Dot(translation, translation) > SettingEnv.MaxTranslationSquared)
+            {
+                float ratio = SettingEnv.MaxTranslation / translation.Length();
+                v *= ratio;
+            }
+
+            float rotation = h * w;
+            if (rotation * rotation > SettingEnv.MaxRotationSquared)
+            {
+                float ratio = SettingEnv.MaxRotation / Math.Abs(rotation);
+                w *= ratio;
+            }
+
+            c += h * v;
+            a += h * w;
+
+            Positions[i].C = c;
+            Positions[i].A = a;
+            Velocities[i].V = v;
+            Velocities[i].W = w;
         }
 
         /// <summary>
@@ -598,32 +606,7 @@ namespace Alis.Core.Physic.Dynamics
 
             for (int i = 0; i < BodyCount; ++i)
             {
-                Vector2F c = Positions[i].C;
-                float a = Positions[i].A;
-                Vector2F v = Velocities[i].V;
-                float w = Velocities[i].W;
-
-                Vector2F translation = h * v;
-                if (Vector2F.Dot(translation, translation) > SettingEnv.MaxTranslationSquared)
-                {
-                    float ratio = SettingEnv.MaxTranslation / translation.Length();
-                    v *= ratio;
-                }
-
-                float rotation = h * w;
-                if (rotation * rotation > SettingEnv.MaxRotationSquared)
-                {
-                    float ratio = SettingEnv.MaxRotation / Math.Abs(rotation);
-                    w *= ratio;
-                }
-
-                c += h * v;
-                a += h * w;
-
-                Positions[i].C = c;
-                Positions[i].A = a;
-                Velocities[i].V = v;
-                Velocities[i].W = w;
+                IntegrateBodyPosition(i, h, out Vector2F c, out float a, out Vector2F v, out float w);
 
                 Body body = Bodies[i];
                 body.Sweep.C = c;

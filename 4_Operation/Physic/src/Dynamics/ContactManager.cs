@@ -526,34 +526,35 @@ namespace Alis.Core.Physic.Dynamics
         }
 
         /// <summary>
-        /// Processes the contact collision using the specified c
+        ///     Validates and resolves the shared state of a contact before collision processing.
         /// </summary>
-        /// <param name="c">The </param>
-        /// <returns>The contact</returns>
-        private Contact ProcessContactCollision(Contact c)
+        private bool TryPrepareContact(ref Contact c, out Fixture fixtureA, out Fixture fixtureB, out Body bodyA,
+            out Body bodyB)
         {
-            Fixture fixtureA = c.FixtureA;
-            Fixture fixtureB = c.FixtureB;
+            fixtureA = c.FixtureA;
+            fixtureB = c.FixtureB;
             int indexA = c.ChildIndexA;
             int indexB = c.ChildIndexB;
-            Body bodyA = fixtureA.GetBody;
-            Body bodyB = fixtureB.GetBody;
+            bodyA = fixtureA.GetBody;
+            bodyB = fixtureB.GetBody;
 
             if (!bodyA.Enabled || !bodyB.Enabled)
             {
-                return c.Next;
+                c = c.Next;
+                return false;
             }
 
             if (TryResolveContactFilter(ref c, bodyA, bodyB, fixtureA, fixtureB))
             {
-                return c;
+                return false;
             }
 
             bool activeA = bodyA.Awake && (bodyA.GetBodyType != BodyType.Static);
             bool activeB = bodyB.Awake && (bodyB.GetBodyType != BodyType.Static);
             if (!activeA && !activeB)
             {
-                return c.Next;
+                c = c.Next;
+                return false;
             }
 
             int proxyIdA = fixtureA.Proxies[indexA].ProxyId;
@@ -564,6 +565,21 @@ namespace Alis.Core.Physic.Dynamics
                 Contact cNuke = c;
                 c = c.Next;
                 Destroy(cNuke);
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Processes the contact collision using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The contact</returns>
+        private Contact ProcessContactCollision(Contact c)
+        {
+            if (!TryPrepareContact(ref c, out _, out _, out _, out _))
+            {
                 return c;
             }
 
@@ -579,38 +595,8 @@ namespace Alis.Core.Physic.Dynamics
         /// <returns>The contact</returns>
         private Contact ProcessContactMultiCore(Contact c, ref int lockOrder)
         {
-            Fixture fixtureA = c.FixtureA;
-            Fixture fixtureB = c.FixtureB;
-            int indexA = c.ChildIndexA;
-            int indexB = c.ChildIndexB;
-            Body bodyA = fixtureA.GetBody;
-            Body bodyB = fixtureB.GetBody;
-
-            if (!bodyA.Enabled || !bodyB.Enabled)
+            if (!TryPrepareContact(ref c, out _, out _, out Body bodyA, out Body bodyB))
             {
-                return c.Next;
-            }
-
-            if (TryResolveContactFilter(ref c, bodyA, bodyB, fixtureA, fixtureB))
-            {
-                return c;
-            }
-
-            bool activeA = bodyA.Awake && (bodyA.GetBodyType != BodyType.Static);
-            bool activeB = bodyB.Awake && (bodyB.GetBodyType != BodyType.Static);
-            if (!activeA && !activeB)
-            {
-                return c.Next;
-            }
-
-            int proxyIdA = fixtureA.Proxies[indexA].ProxyId;
-            int proxyIdB = fixtureB.Proxies[indexB].ProxyId;
-            bool overlap = BroadPhase.TestOverlap(proxyIdA, proxyIdB);
-            if (!overlap)
-            {
-                Contact cNuke = c;
-                c = c.Next;
-                Destroy(cNuke);
                 return c;
             }
 

@@ -56,35 +56,8 @@ namespace Alis.Extension.Graphic.Sfml.Windows
         /// </summary>
         public static string Contents
         {
-            get
-            {
-                IntPtr source = getUnicodeString();
-
-                uint length = 0;
-                while (Marshal.ReadInt32(source, (int) (length * 4)) != 0)
-                {
-                    length++;
-                }
-
-                byte[] sourceBytes = new byte[length * 4];
-                Marshal.Copy(source, sourceBytes, 0, sourceBytes.Length);
-
-                return Encoding.UTF32.GetString(sourceBytes);
-            }
-            set
-            {
-                byte[] utf32 = Encoding.UTF32.GetBytes(value + '\0');
-
-                GCHandle handle = GCHandle.Alloc(utf32, GCHandleType.Pinned);
-                try
-                {
-                    setUnicodeString(handle.AddrOfPinnedObject());
-                }
-                finally
-                {
-                    handle.Free();
-                }
-            }
+            get => Utf32String.Read(getUnicodeString());
+            set => Utf32String.Set(value, ptr => setUnicodeString(ptr));
         }
 
         /// <summary>
