@@ -339,7 +339,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="matrix">Value of the mat3 matrix</param>
         public void SetUniform(string name, Matrix3X3 matrix)
         {
-            sfShader_setMat3Uniform(CPointer, name, matrix);
+            sfShader_setMat3Uniform(CPointer, name, ref matrix);
         }
 
 
@@ -350,7 +350,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="matrix">Value of the mat4 matrix</param>
         public void SetUniform(string name, Matrix4X4 matrix)
         {
-            sfShader_setMat4Uniform(CPointer, name, matrix);
+            sfShader_setMat4Uniform(CPointer, name, ref matrix);
         }
 
 
@@ -894,7 +894,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="matrix">The matrix</param>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
-        private static extern void sfShader_setMat3Uniform(IntPtr shader, string name, Matrix3X3 matrix);
+        private static extern void sfShader_setMat3Uniform(IntPtr shader, string name, ref Matrix3X3 matrix);
 
         /// <summary>
         ///     Sfs the shader set mat 4 uniform using the specified shader
@@ -904,7 +904,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         /// <param name="matrix">The matrix</param>
         [ExcludeFromCodeCoverage]
         [DllImport(Csfml.Graphics, CallingConvention = CallingConvention.Cdecl), SuppressUnmanagedCodeSecurity]
-        private static extern void sfShader_setMat4Uniform(IntPtr shader, string name, Matrix4X4 matrix);
+        private static extern void sfShader_setMat4Uniform(IntPtr shader, string name, ref Matrix4X4 matrix);
 
         /// <summary>
         ///     Sfs the shader set texture uniform using the specified shader
