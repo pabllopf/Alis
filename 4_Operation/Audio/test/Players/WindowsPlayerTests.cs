@@ -524,8 +524,8 @@ namespace Alis.Core.Audio.Test.Players
 
             Assert.Equal("open \"song.wav\" type waveaudio alias AlisAudioPlayer", WindowsPlayer.BuildOpenCommand("song.wav"));
             Assert.Equal("Status AlisAudioPlayer Length", WindowsPlayer.BuildStatusCommand());
-            Assert.Equal("Play AlisAudioPlayer", player.BuildPlayCommand(false));
-            Assert.Equal("Play AlisAudioPlayer Repeat", player.BuildPlayCommand(true));
+            Assert.Equal("Play AlisAudioPlayer", WindowsPlayer.BuildPlayCommand(false));
+            Assert.Equal("Play AlisAudioPlayer Repeat", WindowsPlayer.BuildPlayCommand(true));
             Assert.Equal("Pause AlisAudioPlayer", player.BuildPauseCommand());
             Assert.Equal("Resume AlisAudioPlayer", player.BuildResumeCommand());
             Assert.Equal("Stop AlisAudioPlayer", player.BuildStopCommand());
