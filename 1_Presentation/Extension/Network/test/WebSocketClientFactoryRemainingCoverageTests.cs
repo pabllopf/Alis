@@ -29,13 +29,17 @@
 
 using System;
 using System.IO;
+using System.Net;
 using System.Net.Security;
+using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Alis.Extension.Network.Exceptions;
+using Alis.Extension.Network.Internal;
 using Xunit;
 
 namespace Alis.Extension.Network.Test
@@ -400,6 +404,226 @@ namespace Alis.Extension.Network.Test
         }
 
         /// <summary>
+        /// Tests that GetStream with secure false returns the plain TCP stream without starting TLS authentication.
+        /// </summary>
+        [Fact]
+        public async Task GetStream_WhenSecureFalse_DoesNotAuthenticateTls()
+        {
+            // Arrange
+            TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            Task<TcpClient> acceptTask = listener.AcceptTcpClientAsync();
+            NoOpTlsFactory factory = new NoOpTlsFactory();
+
+            try
+            {
+                // Act
+                using Stream stream = await factory.GetStream(Guid.NewGuid(), false, true, "127.0.0.1", port,
+                    CancellationToken.None);
+
+                // Assert
+                Assert.NotNull(stream);
+                Assert.IsNotType<SslStream>(stream);
+                Assert.False(factory.TlsAuthenticateWasCalled);
+                Assert.True(factory.TcpClient.NoDelay);
+            }
+            finally
+            {
+                TcpClient accepted = await acceptTask;
+                accepted.Dispose();
+                factory.Dispose();
+                listener.Stop();
+            }
+        }
+
+        /// <summary>
+        /// Tests that BuildHandshakeRequest formats the request target, origin, protocol, additional headers,
+        /// and terminating blank line exactly as required by the WebSocket handshake.
+        /// </summary>
+        [Fact]
+        public void BuildHandshakeRequest_WhenUriHasQueryAndHeaders_FormatsCompleteRequest()
+        {
+            // Arrange
+            Uri uri = new Uri("wss://example.com:9443/chat/room?token=abc&mode=1");
+            const string key = "dGhlIHNhbXBsZSBub25jZQ==";
+            const string additionalHeaders = "Authorization: Bearer abc\r\nX-Trace: 123\r\n";
+            string expected = "GET /chat/room?token=abc&mode=1 HTTP/1.1\r\n" +
+                              "Host: example.com:9443\r\n" +
+                              "Upgrade: websocket\r\n" +
+                              "Connection: Upgrade\r\n" +
+                              "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n" +
+                              "Origin: http://example.com:9443\r\n" +
+                              "Sec-WebSocket-Protocol: chat\r\n" +
+                              "Authorization: Bearer abc\r\n" +
+                              "X-Trace: 123\r\n" +
+                              "Sec-WebSocket-Version: 13\r\n\r\n";
+
+            // Act
+            string request = WebSocketClientFactory.BuildHandshakeRequest(uri, key, "chat", additionalHeaders);
+
+            // Assert
+            Assert.Equal(expected, request);
+        }
+
+        /// <summary>
+        /// Tests that GetSubProtocolFromHeader matches the header name case-insensitively and trims its value.
+        /// </summary>
+        [Fact]
+        public void GetSubProtocolFromHeader_WhenHeaderNameIsLowercase_ReturnsTrimmedProtocol()
+        {
+            // Arrange
+            string response =
+                "HTTP/1.1 101 Switching Protocols\r\nsec-websocket-protocol:   binary, json   \r\n\r\n";
+
+            // Act
+            string result = WebSocketClientFactory.GetSubProtocolFromHeader(response);
+
+            // Assert
+            Assert.Equal("binary, json", result);
+        }
+
+        /// <summary>
+        /// Tests that ThrowIfInvalidAcceptString accepts a valid accept value surrounded by whitespace.
+        /// </summary>
+        [Fact]
+        public void ThrowIfInvalidAcceptString_WhenAcceptValueHasSurroundingWhitespace_DoesNotThrow()
+        {
+            // Arrange
+            const string key = "dGhlIHNhbXBsZSBub25jZQ==";
+            string expectedAccept = HttpHelper.ComputeSocketAcceptString(key);
+            string response =
+                $"HTTP/1.1 101 Switching Protocols\r\nSec-WebSocket-Accept:   {expectedAccept}   \r\n\r\n";
+
+            // Act
+            Exception exception = Record.Exception(() =>
+                WebSocketClientFactory.ThrowIfInvalidAcceptString(Guid.NewGuid(), response, key));
+
+            // Assert
+            Assert.Null(exception);
+        }
+
+        /// <summary>
+        /// Tests that ThrowIfInvalidResponseCode treats the HTTP version and protocol description case-insensitively.
+        /// </summary>
+        [Fact]
+        public void ThrowIfInvalidResponseCode_WhenStatusLineUsesLowercaseHttp_DoesNotThrow()
+        {
+            // Arrange
+            const string response = "http/1.1 101 switching protocols\r\n\r\n";
+
+            // Act
+            Exception exception = Record.Exception(() =>
+                WebSocketClientFactory.ThrowIfInvalidResponseCode(response));
+
+            // Assert
+            Assert.Null(exception);
+        }
+
+        /// <summary>
+        /// Tests that the stream overload applies keep-alive, close-response, subprotocol,
+        /// and client state options to the created WebSocket implementation.
+        /// </summary>
+        [Fact]
+        public async Task ConnectAsync_StreamOverload_WithCustomOptions_AppliesOptionsToWebSocket()
+        {
+            // Arrange
+            const string key = "dGhlIHNhbXBsZSBub25jZQ==";
+            string expectedAccept = HttpHelper.ComputeSocketAcceptString(key);
+            string response =
+                $"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+                $"Sec-WebSocket-Accept: {expectedAccept}\r\nSec-WebSocket-Protocol: chat\r\n\r\n";
+            using MemoryStream responseStream = new MemoryStream(Encoding.UTF8.GetBytes(response));
+            WebSocketClientOptions options = new WebSocketClientOptions
+            {
+                KeepAliveInterval = TimeSpan.FromSeconds(45),
+                IncludeExceptionInCloseResponse = true,
+                SecWebSocketProtocol = "chat"
+            };
+
+            // Act
+            WebSocket webSocket = await new WebSocketClientFactory().ConnectAsync(responseStream, key, options,
+                CancellationToken.None);
+
+            // Assert
+            WebSocketImplementation implementation = Assert.IsType<WebSocketImplementation>(webSocket);
+            Assert.NotEqual(Guid.Empty, implementation.Guid);
+            Assert.Equal("chat", implementation.SubProtocol);
+            Assert.Equal(TimeSpan.FromSeconds(45), implementation.KeepAliveInterval);
+            Assert.False(implementation.UsePerMessageDeflate);
+            Assert.True(implementation.IncludeExceptionInCloseResponse);
+            Assert.True(implementation.IsClient);
+            Assert.Same(responseStream, implementation.Stream);
+            Assert.Equal(WebSocketState.Open, implementation.State);
+        }
+
+        /// <summary>
+        /// Tests that ConnectAsync with an https URI requests a secure TLS transport and forwards options.
+        /// </summary>
+        [Fact]
+        public async Task ConnectAsync_WhenHttpsScheme_RequestsSecureTransportWithOptions()
+        {
+            // Arrange
+            TransportProbeFactory factory = new TransportProbeFactory();
+            WebSocketClientOptions options = new WebSocketClientOptions { NoDelay = false };
+
+            // Act
+            TransportProbeException exception = await Assert.ThrowsAsync<TransportProbeException>(() =>
+                factory.ConnectAsync(new Uri("https://localhost:9443/socket"), options, CancellationToken.None));
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.True(factory.IsSecure);
+            Assert.False(factory.NoDelay);
+            Assert.Equal("localhost", factory.Host);
+            Assert.Equal(9443, factory.Port);
+        }
+
+        /// <summary>
+        /// Tests that ConnectAsync with a ws URI requests a plain transport and forwards options.
+        /// </summary>
+        [Fact]
+        public async Task ConnectAsync_WhenWsScheme_RequestsPlainTransportWithOptions()
+        {
+            // Arrange
+            TransportProbeFactory factory = new TransportProbeFactory();
+            WebSocketClientOptions options = new WebSocketClientOptions { NoDelay = true };
+
+            // Act
+            TransportProbeException exception = await Assert.ThrowsAsync<TransportProbeException>(() =>
+                factory.ConnectAsync(new Uri("ws://example.com:8080/socket"), options, CancellationToken.None));
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.False(factory.IsSecure);
+            Assert.True(factory.NoDelay);
+            Assert.Equal("example.com", factory.Host);
+            Assert.Equal(8080, factory.Port);
+        }
+
+        /// <summary>
+        /// Tests that disposing the factory disposes the assigned TCP client.
+        /// </summary>
+        [Fact]
+        public void Dispose_WhenTcpClientIsAssigned_DisposesTcpClient()
+        {
+            // Arrange
+            WebSocketClientFactory factory = new WebSocketClientFactory();
+            TcpClient tcpClient = new TcpClient();
+            factory.TcpClient = tcpClient;
+
+            // Act
+            factory.Dispose();
+
+            // Assert
+            Assert.Throws<ObjectDisposedException>(() =>
+            {
+                using Stream stream = tcpClient.GetStream();
+                stream.Read(new byte[1], 0, 1);
+            });
+        }
+
+        /// <summary>
         /// Tests that the default TLS client authentication uses the supplied host, TLS 1.2, client certificates
         /// and certificate revocation checking.
         /// </summary>
@@ -493,6 +717,61 @@ namespace Alis.Extension.Network.Test
                 EnabledSslProtocols = enabledSslProtocols;
                 CheckCertificateRevocation = checkCertificateRevocation;
             }
+        }
+
+        /// <summary>
+        /// The transport probe factory class
+        /// </summary>
+        /// <seealso cref="WebSocketClientFactory"/>
+        private sealed class TransportProbeFactory : WebSocketClientFactory
+        {
+            /// <summary>
+            /// Gets a value indicating whether a secure transport was requested
+            /// </summary>
+            public bool IsSecure { get; private set; }
+
+            /// <summary>
+            /// Gets a value indicating whether no-delay mode was requested
+            /// </summary>
+            public bool NoDelay { get; private set; }
+
+            /// <summary>
+            /// Gets the destination host
+            /// </summary>
+            public string Host { get; private set; }
+
+            /// <summary>
+            /// Gets the destination port
+            /// </summary>
+            public int Port { get; private set; }
+
+            /// <summary>
+            /// Captures the transport request and fails before opening a network connection
+            /// </summary>
+            /// <param name="loggingGuid">The logging guid</param>
+            /// <param name="isSecure">Whether to use a secure connection</param>
+            /// <param name="noDelay">Whether to disable Nagle's algorithm</param>
+            /// <param name="host">The destination host</param>
+            /// <param name="port">The destination port</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>A task containing the stream</returns>
+            internal override Task<Stream> GetStream(Guid loggingGuid, bool isSecure, bool noDelay, string host,
+                int port, CancellationToken cancellationToken)
+            {
+                IsSecure = isSecure;
+                NoDelay = noDelay;
+                Host = host;
+                Port = port;
+                return Task.FromException<Stream>(new TransportProbeException());
+            }
+        }
+
+        /// <summary>
+        /// The transport probe exception class
+        /// </summary>
+        /// <seealso cref="Exception"/>
+        private sealed class TransportProbeException : Exception
+        {
         }
 
         /// <summary>
