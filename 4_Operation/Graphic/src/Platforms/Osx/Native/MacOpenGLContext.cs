@@ -53,7 +53,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         /// <summary>
         ///     The message send used to allocate the native OpenGL objects. Tests can replace it.
         /// </summary>
-        internal static Func<IntPtr, IntPtr, IntPtr> SendMessage = ObjectiveCInterop.objc_msgSend;
+        internal static Func<IntPtr, IntPtr, IntPtr> SendMessage { get; set; } = ObjectiveCInterop.objc_msgSend;
 
         /// <summary>
         ///     The message send used for calls with one pointer argument. Tests can replace it.
