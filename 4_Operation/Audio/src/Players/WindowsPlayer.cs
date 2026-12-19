@@ -380,7 +380,7 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         /// <param name="loop">Whether playback should repeat</param>
         /// <returns>The MCI command</returns>
-        internal string BuildPlayCommand(bool loop) => $"Play {MciAlias}{(loop ? " Repeat" : "")}";
+        internal static string BuildPlayCommand(bool loop) => $"Play {MciAlias}{(loop ? " Repeat" : "")}";
 
         /// <summary>
         ///     Builds the MCI command that pauses this player's playback
