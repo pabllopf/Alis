@@ -404,7 +404,7 @@ namespace Alis.Core.Audio.Players
         ///     Builds the MCI command that closes this player's audio device
         /// </summary>
         /// <returns>The MCI command</returns>
-        internal string BuildCloseCommand() => $"close {MciAlias}";
+        internal static string BuildCloseCommand() => $"close {MciAlias}";
 
         /// <summary>
         ///     Sets the volume of the current process audio session through WASAPI.
