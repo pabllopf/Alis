@@ -23,7 +23,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             UnitDef hoplite = world.Db.Unit("hoplita");
             BuildingDef barracks = world.Db.Building("cuartel");
 
-            UnitTrainPlan plan = UnitDesigner.Plan(world.Db, player, hoplite, barracks, new Loadout("hacha", string.Empty, "aspis"), true);
+            UnitTrainPlan plan = UnitDesigner.Plan(world.Db, player, hoplite, barracks, new Loadout("hacha", string.Empty, string.Empty), true);
 
             Assert.True(plan.IsValid, plan.ErrorKey);
             Assert.Equal(53, plan.Gold);
@@ -56,7 +56,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             PlayerState player = world.Player(0);
             UnitDef hoplite = world.Db.Unit("hoplita");
             BuildingDef barracks = world.Db.Building("cuartel");
-            Loadout loadout = new Loadout("hacha", string.Empty, "aspis");
+            Loadout loadout = new Loadout("hacha", string.Empty, string.Empty);
             UnitDesigner.AddStock(player, "hacha");
 
             UnitTrainPlan fromStock = UnitDesigner.Plan(world.Db, player, hoplite, barracks, loadout, true);
@@ -120,7 +120,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 PlayerId = 0,
                 BuildingId = barracks.Id,
                 UnitDefId = "hoplita",
-                Loadout = new Loadout("hacha", string.Empty, "aspis")
+                Loadout = new Loadout("hacha", string.Empty, string.Empty)
             });
             world.Step();
 
@@ -134,7 +134,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Unit hoplite = TestWorld.FindUnit(world, 0, "hoplita");
             Assert.Equal("hacha", hoplite.Loadout.Primary);
             Assert.Equal(string.Empty, hoplite.Loadout.Secondary);
-            Assert.Equal("aspis", hoplite.Loadout.Shield);
+            Assert.Equal(string.Empty, hoplite.Loadout.Shield);
         }
 
         /// <summary>Training from loot stock consumes the piece when the order is queued and is cheaper.</summary>
@@ -154,7 +154,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 PlayerId = 0,
                 BuildingId = barracks.Id,
                 UnitDefId = "hoplita",
-                Loadout = new Loadout("hacha", string.Empty, "aspis")
+                Loadout = new Loadout("hacha", string.Empty, string.Empty)
             });
             world.Step();
 
@@ -182,5 +182,59 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal(0, player.LootStockOf("hacha"));
             Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.equipment_stock_empty");
         }
+        /// <summary>Two-handed weapons reject shields in the designer and clear them when equipped.</summary>
+        [Fact]
+        public void ShouldRejectShieldWithTwoHandedWeapon()
+        {
+            SimWorld world = TestWorld.Create();
+            PlayerState player = world.Player(0);
+            player.AvailableEquipment.Add("hacha");
+            UnitDef hoplite = world.Db.Unit("hoplita");
+            BuildingDef barracks = world.Db.Building("cuartel");
+
+            UnitTrainPlan invalid = UnitDesigner.Plan(world.Db, player, hoplite, barracks, new Loadout("hacha", string.Empty, "aspis"), true);
+            Assert.False(invalid.IsValid);
+            Assert.Equal("alert.no_shield_with_two_handed", invalid.ErrorKey);
+            Assert.True(UnitDesigner.Plan(world.Db, player, hoplite, barracks, new Loadout("hacha", string.Empty, string.Empty), true).IsValid);
+
+            Unit unit = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
+            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { unit.Id }, Slot = "primary", EquipmentId = "hacha" });
+            world.Step();
+            Assert.Equal("hacha", unit.Loadout.Primary);
+            Assert.Equal(string.Empty, unit.Loadout.Shield);
+            world.DrainEvents();
+            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { unit.Id }, Slot = "shield", EquipmentId = "aspis" });
+            world.Step();
+            Assert.Equal(string.Empty, unit.Loadout.Shield);
+            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.no_shield_with_two_handed");
+        }
+
+        /// <summary>Recovered loot can be sold individually or in batches of five at half value.</summary>
+        [Fact]
+        public void ShouldSellLootIndividuallyAndInBatchesOfFive()
+        {
+            SimWorld world = TestWorld.Create();
+            PlayerState player = world.Player(0);
+            player.Gold = 100f;
+            for (int i = 0; i < 6; i++) UnitDesigner.AddStock(player, "hacha");
+            Assert.Equal(20, UnitDesigner.SellValue(world.Db.EquipmentById("hacha")));
+
+            world.Enqueue(new SellLootCommand { PlayerId = 0, EquipmentId = "hacha", Amount = 5 });
+            world.Step();
+            Assert.Equal(1, player.LootStockOf("hacha"));
+            Assert.Equal(200f, player.Gold, 2);
+
+            world.Enqueue(new SellLootCommand { PlayerId = 0, EquipmentId = "hacha", Amount = 1 });
+            world.Step();
+            Assert.Equal(0, player.LootStockOf("hacha"));
+            Assert.Equal(220f, player.Gold, 2);
+
+            world.DrainEvents();
+            world.Enqueue(new SellLootCommand { PlayerId = 0, EquipmentId = "hacha", Amount = 1 });
+            world.Step();
+            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.not_enough_loot");
+            Assert.Equal(220f, player.Gold, 2);
+        }
+
     }
 }

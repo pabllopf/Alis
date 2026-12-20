@@ -1648,6 +1648,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>Sells recovered loot stock (single or batch) for gold.</summary>
+        /// <param name="equipmentId">Equipment id.</param>
+        /// <param name="amount">Number of copies.</param>
+        public void SellLoot(string equipmentId, int amount)
+        {
+            if (!World.Ended && !string.IsNullOrEmpty(equipmentId))
+            {
+                World.Enqueue(new SellLootCommand { PlayerId = World.HumanPlayerId, EquipmentId = equipmentId, Amount = amount });
+            }
+        }
+
         /// <summary>Starts upgrading a completed owned building.</summary>
         /// <param name="buildingId">Building id.</param>
         public void UpgradeBuilding(int buildingId)

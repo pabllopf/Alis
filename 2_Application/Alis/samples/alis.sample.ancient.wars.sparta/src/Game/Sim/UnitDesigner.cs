@@ -152,6 +152,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return plan;
             }
 
+            if (primaryDef != null && primaryDef.TwoHanded && !primaryDef.Ranged && !string.IsNullOrEmpty(shield))
+            {
+                plan.ErrorKey = "alert.no_shield_with_two_handed";
+                return plan;
+            }
+
             EquipmentDef secondaryDef = null;
             if (!string.IsNullOrEmpty(secondary))
             {
@@ -164,6 +170,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 if (secondary == primary)
                 {
                     plan.ErrorKey = "alert.weapon_two_slots";
+                    return plan;
+                }
+
+                if (secondaryDef.TwoHanded && !string.IsNullOrEmpty(shield))
+                {
+                    plan.ErrorKey = "alert.no_shield_with_two_handed";
                     return plan;
                 }
             }
@@ -238,6 +250,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 player.LootStock[equipmentId] = count - 1;
             }
+        }
+
+        /// <summary>Gold received when selling one salvaged copy of an equipment piece (half its value).</summary>
+        /// <param name="def">Equipment definition.</param>
+        /// <returns>Gold gained per sold item.</returns>
+        public static int SellValue(EquipmentDef def)
+        {
+            if (def == null)
+            {
+                return 0;
+            }
+
+            int baseValue = def.Value > 0 ? def.Value : def.CostGold;
+            return Math.Max(0, baseValue / 2);
         }
 
         /// <summary>Adds one salvaged piece to the player's loot stock.</summary>

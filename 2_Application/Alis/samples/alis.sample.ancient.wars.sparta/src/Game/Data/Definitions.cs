@@ -32,6 +32,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public float Cooldown { get; set; } = 1f;
         public float VsBuilding { get; set; } = 0.4f;
         public bool Ranged { get; set; }
+        public bool TwoHanded { get; set; }
+        public int Value { get; set; }
         public float ArmorBonus { get; set; }
         public bool Initial { get; set; }
         public bool Hidden { get; set; }

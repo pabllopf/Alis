@@ -73,7 +73,8 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 0
     },
     {
       "id": "lanza_corta",
@@ -98,7 +99,8 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 12
     },
     {
       "id": "espada",
@@ -123,7 +125,8 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 16
     },
     {
       "id": "lanza",
@@ -148,7 +151,8 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 16
     },
     {
       "id": "arco",
@@ -173,7 +177,9 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 14,
+      "twoHanded": true
     },
     {
       "id": "hacha",
@@ -198,7 +204,9 @@
       "tech": "forja_hachas",
       "costGold": 35,
       "costWood": 25,
-      "craftSeconds": 12
+      "craftSeconds": 12,
+      "value": 40,
+      "twoHanded": true
     },
     {
       "id": "arco_largo",
@@ -223,7 +231,9 @@
       "tech": "arco_largo",
       "costGold": 30,
       "costWood": 40,
-      "craftSeconds": 14
+      "craftSeconds": 14,
+      "value": 40,
+      "twoHanded": true
     },
     {
       "id": "ariete",
@@ -248,7 +258,8 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 20
     },
     {
       "id": "pelte",
@@ -273,7 +284,8 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 10
     },
     {
       "id": "aspis",
@@ -298,7 +310,8 @@
       "tech": null,
       "costGold": 0,
       "costWood": 0,
-      "craftSeconds": 0
+      "craftSeconds": 0,
+      "value": 12
     }
   ],
   "techs": [

@@ -30,7 +30,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 PlayerId = 0,
                 BuildingId = barracks.Id,
                 UnitDefId = "hoplita",
-                Loadout = new Loadout("hacha", string.Empty, "aspis")
+                Loadout = new Loadout("hacha", string.Empty, string.Empty)
             });
             world.Step();
             Assert.Equal(0, player.LootStockOf("hacha"));

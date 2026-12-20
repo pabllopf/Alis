@@ -308,5 +308,9 @@
  "alert.upgrade_not_available": "Este edificio no se puede mejorar.",
  "alert.not_enough_resources_upgrade": "Recursos insuficientes para mejorar este edificio.",
  "place.requires_building": "Requiere un {0} completado.",
- "hud.build_page": "Página {0}/{1}"
+ "hud.build_page": "Página {0}/{1}",
+ "alert.no_shield_with_two_handed": "Las armas a dos manos no pueden usar escudo.",
+ "alert.not_enough_loot": "No hay suficiente botín de '{0}'.",
+ "alert.loot_sold": "Vendido {0} x{1} por {2} oro.",
+ "tip.sell_loot": "Vende {0} por {1} oro."
 }

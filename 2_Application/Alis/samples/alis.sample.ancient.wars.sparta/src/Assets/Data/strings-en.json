@@ -308,5 +308,9 @@
  "alert.upgrade_not_available": "This building cannot be upgraded.",
  "alert.not_enough_resources_upgrade": "Not enough resources to upgrade this building.",
  "place.requires_building": "Requires a completed {0}.",
- "hud.build_page": "Page {0}/{1}"
+ "hud.build_page": "Page {0}/{1}",
+ "alert.no_shield_with_two_handed": "Two-handed weapons cannot use a shield.",
+ "alert.not_enough_loot": "Not enough loot stock of '{0}'.",
+ "alert.loot_sold": "Sold {0} x{1} for {2} gold.",
+ "tip.sell_loot": "Sell {0} for {1} gold."
 }
