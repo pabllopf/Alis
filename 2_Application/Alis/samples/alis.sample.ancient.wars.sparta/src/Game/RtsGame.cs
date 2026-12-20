@@ -87,6 +87,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True while the mission selection modal is visible.</summary>
         public bool MissionMenuVisible { get; private set; }
 
+        /// <summary>True while the pause menu modal is visible.</summary>
+        public bool PauseMenuVisible { get; private set; }
+
+        /// <summary>Persistent player profile (options and campaign progress).</summary>
+        public Persistence.PlayerProfile Profile { get; private set; } = new Persistence.PlayerProfile();
+
         /// <summary>Current loadout selected in the unit designer.</summary>
         public Loadout DesignerLoadout { get; private set; }
 
@@ -504,7 +510,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             GameObject gameObject = (GameObject) self;
             _scene = gameObject.Scene;
 
-            Loc.SetLanguage(Environment.GetEnvironmentVariable("ALIS_RTS_LANG") ?? "en");
+            Profile = Persistence.ProfileStore.Load();
+            string envLanguage = Environment.GetEnvironmentVariable("ALIS_RTS_LANG");
+            Loc.SetLanguage(!string.IsNullOrWhiteSpace(envLanguage) ? envLanguage : Profile.Language);
+            PlayProfilePreferences();
             _demoMode = Environment.GetEnvironmentVariable("ALIS_RTS_DEMO") == "1";
             _autoShotPath = Environment.GetEnvironmentVariable("ALIS_RTS_SHOT");
             string shotFrame = Environment.GetEnvironmentVariable("ALIS_RTS_SHOT_FRAME");
@@ -518,7 +527,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _viewportH = windowSize.Y > 0 ? (int) windowSize.Y : 720;
 
             Database = GameDatabase.LoadDefault();
-            string missionId = Environment.GetEnvironmentVariable("ALIS_RTS_MISSION") ?? Missions.MissionCatalog.DefaultId;
+            string missionId = Environment.GetEnvironmentVariable("ALIS_RTS_MISSION") ?? Profile.SelectedMission ?? Missions.MissionCatalog.DefaultId;
             if (Missions.MissionCatalog.Find(missionId) == null)
             {
                 missionId = Missions.MissionCatalog.DefaultId;
@@ -578,6 +587,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             DesignerUnitId = null;
             DesignerBuildingId = -1;
             MissionMenuVisible = false;
+            PauseMenuVisible = false;
             _groups.Clear();
             _idleWorkerCursor = 0;
             _hud.Reset();
@@ -660,10 +670,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 case ConsoleKey.Escape:
                     if (MissionMenuVisible) CloseMissionMenu();
+                    else if (PauseMenuVisible) ResumeFromPauseMenu();
                     else if (DesignerUnitId != null) CloseUnitDesigner();
                     else if (PlacingDefId != null) PlacingDefId = null;
                     else if (AttackMoveArmed) AttackMoveArmed = false;
-                    else Selection.Clear();
+                    else OpenPauseMenu();
                     break;
                 case ConsoleKey.Spacebar:
                 case ConsoleKey.P:
@@ -1358,7 +1369,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="dt">The dt</param>
         private void StepSimulation(float dt)
         {
-            if (Paused || World.Ended || MissionMenuVisible)
+            if (Paused || World.Ended || MissionMenuVisible || PauseMenuVisible)
             {
                 return;
             }
@@ -1401,6 +1412,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         break;
                     case BuildingDestroyedEvent destroyed:
                         _views.AddRubble(destroyed.Center, destroyed.Width, destroyed.Height);
+                        break;
+                    case MissionEndedEvent ended when ended.Victory:
+                        if (Profile.CompletedMissions == null)
+                        {
+                            Profile.CompletedMissions = new List<string>();
+                        }
+
+                        if (!Profile.CompletedMissions.Contains(CurrentMissionId))
+                        {
+                            Profile.CompletedMissions.Add(CurrentMissionId);
+                            Persistence.ProfileStore.Save(Profile);
+                        }
+
                         break;
                 }
             }
@@ -1866,6 +1890,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void ToggleLanguage()
         {
             Loc.Toggle();
+            Profile.Language = Loc.CurrentCode;
+            Persistence.ProfileStore.Save(Profile);
             _hud.AddLocalizedNotification("notify.language_switched", AlertKind.Info);
         }
 
@@ -1895,8 +1921,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId) ?? Missions.MissionCatalog.Find(Missions.MissionCatalog.DefaultId);
             CurrentMissionId = info.Id;
+            Profile.SelectedMission = info.Id;
+            Persistence.ProfileStore.Save(Profile);
             _missionDef = GameDatabase.LoadMission(info.Id);
             StartMission();
+        }
+
+        /// <summary>Opens the pause menu and pauses the simulation.</summary>
+        public void OpenPauseMenu()
+        {
+            if (World == null || World.Ended)
+            {
+                return;
+            }
+
+            PauseMenuVisible = true;
+            CloseUnitDesigner();
+            PlacingDefId = null;
+            AttackMoveArmed = false;
+        }
+
+        /// <summary>Closes the pause menu and resumes the simulation.</summary>
+        public void ResumeFromPauseMenu()
+        {
+            PauseMenuVisible = false;
+            Paused = false;
+        }
+
+        /// <summary>Applies persisted option values that the running systems can consume.</summary>
+        private void PlayProfilePreferences()
+        {
+            // Audio volumes are persisted for the audio system; visual/gameplay options are read on demand.
+            if (Profile != null)
+            {
+                Profile.Language = Loc.CurrentCode;
+            }
         }
 
         /// <summary>Shows or hides the help panel.</summary>

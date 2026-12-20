@@ -296,5 +296,7 @@
  "cursor.gather": "Gather wood",
  "cursor.hunt": "Hunt for food",
  "cursor.gold_hint": "Build a gold mine here",
- "cursor.move": "Move"
+ "cursor.move": "Move",
+ "hud.pause_menu_title": "PAUSED",
+ "hud.mission_completed": "COMPLETED"
 }

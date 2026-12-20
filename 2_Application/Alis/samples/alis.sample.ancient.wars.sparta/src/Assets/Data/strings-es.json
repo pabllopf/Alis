@@ -296,5 +296,7 @@
  "cursor.gather": "Talar madera",
  "cursor.hunt": "Cazar alimento",
  "cursor.gold_hint": "Construye una mina de oro aquí",
- "cursor.move": "Mover"
+ "cursor.move": "Mover",
+ "hud.pause_menu_title": "EN PAUSA",
+ "hud.mission_completed": "COMPLETADA"
 }
