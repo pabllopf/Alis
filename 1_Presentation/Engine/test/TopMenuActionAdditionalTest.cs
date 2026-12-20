@@ -27,7 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
-namespace Alis.App.Engine.Test.Menus
+namespace Alis.App.Engine.Test
 {
     /// <summary>
     /// The top menu action additional test class

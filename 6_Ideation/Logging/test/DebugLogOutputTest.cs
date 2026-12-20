@@ -359,21 +359,21 @@ namespace Alis.Core.Aspect.Logging.Test
             output.Write(entry);
         }
     }
-}
-
-/// <summary>
-///     A formatter that always throws when Format is called.
-///     Used to test the catch-and-swallow behavior in DebugLogOutput.Write.
-/// </summary>
-internal sealed class ThrowingFormatter : ILogFormatter
-{
-    /// <summary>
-    ///     Gets the formatter name
-    /// </summary>
-    public string Name => "Throwing";
 
     /// <summary>
-    ///     Throws an InvalidOperationException when called.
+    ///     A formatter that always throws when Format is called.
+    ///     Used to test the catch-and-swallow behavior in DebugLogOutput.Write.
     /// </summary>
-    public string Format(ILogEntry entry) => throw new InvalidOperationException("Simulated format failure");
+    internal sealed class ThrowingFormatter : ILogFormatter
+    {
+        /// <summary>
+        ///     Gets the formatter name
+        /// </summary>
+        public string Name => "Throwing";
+
+        /// <summary>
+        ///     Throws an InvalidOperationException when called.
+        /// </summary>
+        public string Format(ILogEntry entry) => throw new InvalidOperationException("Simulated format failure");
+    }
 }

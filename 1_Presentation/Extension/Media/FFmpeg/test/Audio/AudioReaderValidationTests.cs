@@ -33,7 +33,7 @@ using Alis.Extension.Media.FFmpeg.Audio;
 using Alis.Extension.Media.FFmpeg.Test.Attributes;
 using Xunit;
 
-namespace Alis.Test.Extension.Media.FFmpeg.Audio
+namespace Alis.Extension.Media.FFmpeg.Test.Audio
 {
     /// <summary>
     ///     Unit tests for <see cref="AudioReader" /> covering constructor validation,

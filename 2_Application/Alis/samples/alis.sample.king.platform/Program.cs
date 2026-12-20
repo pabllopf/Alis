@@ -34,7 +34,7 @@ using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems;
 using Alis.Core.Physic.Dynamics;
 
-namespace Alis.Sample.King.Platform.Desktop
+namespace Alis.Sample.King.Platform
 {
     /// <summary>
     ///     The program class

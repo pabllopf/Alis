@@ -30,7 +30,7 @@
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
-namespace Alis.Sample.Egg.Desktop
+namespace Alis.Sample.Egg
 {
     /// <summary>
     ///     The program class

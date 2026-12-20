@@ -28,12 +28,11 @@
 //  --------------------------------------------------------------------------
 
 using System;
-using Xunit;
 using Alis.Core.Aspect.Math.Vector;
-using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Extras.Plot;
+using Xunit;
 
-namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
+namespace Alis.Extension.Graphic.Ui.Test
 {
     /// <summary>
     ///     The im plot p1 null label coverage tests class
@@ -122,7 +121,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
         [Fact]
         public void BeginDragDropSourceItem_Flags_NullLabel_ShouldThrowArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>((Action)(() => ImPlot.BeginDragDropSourceItem((string)null, ImGuiDragDropFlags.None)));
+            Assert.Throws<ArgumentNullException>((Action)(() => ImPlot.BeginDragDropSourceItem((string)null, Ui.Extras.Plot.ImGuiDragDropFlags.None)));
         }
 
         /// <summary>

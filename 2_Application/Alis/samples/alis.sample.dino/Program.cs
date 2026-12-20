@@ -30,7 +30,7 @@
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
-namespace Alis.Sample.Dino.Desktop
+namespace Alis.Sample.Dino
 {
     /// <summary>
     ///     The program class

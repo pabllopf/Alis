@@ -256,7 +256,7 @@ namespace Alis.Core.Ecs.Test
 
                 Assert.NotNull(first);
                 Assert.Same(first, second);
-                Assert.Throws<NullReferenceException>(() => scene.CustomQuery((Rule[]) null));
+                Assert.Throws<ArgumentNullException>(() => scene.CustomQuery((Rule[]) null));
             }
         }
     }

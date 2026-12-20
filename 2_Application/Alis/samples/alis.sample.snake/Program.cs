@@ -29,7 +29,7 @@
 
 using Alis.Core.Ecs.Systems;
 
-namespace Alis.Sample.Snake.Desktop
+namespace Alis.Sample.Snake
 {
     /// <summary>
     ///     The program class

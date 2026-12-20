@@ -227,7 +227,7 @@ namespace Alis.Core.Audio.Players
         {
             if (wav is null)
             {
-                throw new NullReferenceException();
+                throw new ArgumentNullException(nameof(wav));
             }
 
             return TryParseWav(wav.AsSpan(), out dataOffset, out dataSize, out freq, out format);
@@ -314,7 +314,7 @@ namespace Alis.Core.Audio.Players
         {
             if (wav is null)
             {
-                throw new NullReferenceException();
+                throw new ArgumentNullException(nameof(wav));
             }
 
             return FindFmtChunk(wav.AsSpan(), ref fmtPos);
@@ -354,7 +354,7 @@ namespace Alis.Core.Audio.Players
         {
             if (wav is null)
             {
-                throw new NullReferenceException();
+                throw new ArgumentNullException(nameof(wav));
             }
 
             FindDataChunk(wav.AsSpan(), ref pos, out dataOffset, out dataSize);

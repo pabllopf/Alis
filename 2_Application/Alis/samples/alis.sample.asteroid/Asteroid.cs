@@ -29,7 +29,7 @@
 
 using Alis.Core.Aspect.Fluent.Components;
 
-namespace Alis.Sample.Asteroid.Desktop
+namespace Alis.Sample.Asteroid
 {
     /// <summary>
     ///     The asteroid class

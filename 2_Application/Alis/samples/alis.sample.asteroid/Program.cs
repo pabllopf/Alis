@@ -35,7 +35,7 @@ using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems;
 using Alis.Core.Physic.Dynamics;
 
-namespace Alis.Sample.Asteroid.Desktop
+namespace Alis.Sample.Asteroid
 {
     /// <summary>
     ///     The program class
