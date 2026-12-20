@@ -148,7 +148,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Sends a loaded worker to the nearest drop-off building.</summary>
         private void BeginReturnToDropoff(Unit unit, int nodeId)
         {
-            Building dropoff = FindNearestDropoff(Player(unit.OwnerId), unit.Pos);
+            ResourceKind kind = NodesById.TryGetValue(nodeId, out ResourceNode sourceNode) && sourceNode.IsHunt
+                ? ResourceKind.Food
+                : ResourceKind.Wood;
+            Building dropoff = FindNearestDropoff(Player(unit.OwnerId), unit.Pos, kind);
             unit.ReturnNodeId = nodeId;
             if (dropoff == null)
             {
@@ -258,14 +261,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
-        /// <summary>Finds the closest alive complete drop-off building of a player.</summary>
-        private Building FindNearestDropoff(PlayerState player, Vector2 from)
+        /// <summary>Finds the closest alive complete drop-off building of a player that accepts the resource kind.</summary>
+        /// <param name="player">Player state.</param>
+        /// <param name="from">Reference position.</param>
+        /// <param name="kind">Resource kind to deposit.</param>
+        /// <returns>The closest valid drop-off, or null.</returns>
+        public Building FindNearestDropoff(PlayerState player, Vector2 from, ResourceKind kind)
         {
             Building best = null;
             float bestDistance = float.MaxValue;
             foreach (Building building in Buildings)
             {
-                if (building.IsDead || !building.Complete || building.OwnerId != player.Id || !building.Def.IsDropoff)
+                if (building.IsDead || !building.Complete || building.OwnerId != player.Id || !building.Def.IsDropoff ||
+                    !StorageCovers(building.Def, kind))
                 {
                     continue;
                 }

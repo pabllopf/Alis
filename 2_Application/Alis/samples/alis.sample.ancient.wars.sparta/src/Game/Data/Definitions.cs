@@ -75,6 +75,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public int WorkerSlots { get; set; }
         public bool IsDropoff { get; set; }
         public int StorageBonus { get; set; }
+        public string StorageResource { get; set; } = "all"; // all | gold | wood | food | goldWood
         public int PopCapBonus { get; set; }
         public List<string> Trains { get; set; } = new List<string>();
         public string TrainingMode { get; set; } = "default"; // default | melee | ranged

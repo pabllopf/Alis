@@ -194,6 +194,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                     errors.Add($"Building {building.Id}: produces with workers but has no work slots.");
                 if (building.Research && building.WorkerSlots <= 0)
                     errors.Add($"Building {building.Id}: research buildings need worker slots.");
+                if (building.StorageBonus > 0 && building.StorageResource != "all" && building.StorageResource != "gold" &&
+                    building.StorageResource != "wood" && building.StorageResource != "food" && building.StorageResource != "goldWood")
+                    errors.Add($"Building {building.Id}: unknown storage resource '{building.StorageResource}'.");
             }
 
             HashSet<string> heroSkillIds = new HashSet<string>();

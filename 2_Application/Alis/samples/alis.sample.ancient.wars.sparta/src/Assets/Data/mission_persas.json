@@ -224,6 +224,18 @@
       "row": 13
     },
     {
+      "def": "almacen_madera_persa",
+      "owner": 0,
+      "col": 3,
+      "row": 18
+    },
+    {
+      "def": "almacen_alimento_persa",
+      "owner": 0,
+      "col": 1,
+      "row": 18
+    },
+    {
       "def": "acropolis",
       "owner": 1,
       "col": 40,
