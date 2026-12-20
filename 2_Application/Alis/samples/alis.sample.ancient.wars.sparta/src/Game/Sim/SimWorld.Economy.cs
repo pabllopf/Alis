@@ -345,7 +345,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 {
                     if (Db.TryEquipment(id, out EquipmentDef def))
                     {
-                        names.Add(Localization.Loc.T(def.Name));
+                        string name = Localization.Loc.T(def.Name);
+                        if (!names.Contains(name))
+                        {
+                            names.Add(name);
+                        }
                     }
                 }
 
@@ -370,11 +374,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (!player.AvailableEquipment.Contains(equipmentId))
-            {
-                UnlockEquipment(player, equipmentId, "salvaged");
-                recovered.Add(equipmentId);
-            }
+            UnitDesigner.AddStock(player, equipmentId);
+            recovered.Add(equipmentId);
+            Emit(new EquipmentUnlockedEvent { PlayerId = player.Id, EquipmentId = equipmentId, Source = "salvaged" });
         }
 
         // ------------------------------------------------------------------
@@ -462,7 +464,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 spawnPoint = FindSpotNearBuilding(building, building.Center);
             }
 
-            Loadout loadout = DefaultLoadout(def, building.Def, player);
+            Loadout loadout = item.HasCustomLoadout ? item.Loadout : DefaultLoadout(def, building.Def, player);
             Unit unit = SpawnUnit(def, player.Id, spawnPoint, true, loadout);
             if (building.HasRally)
             {

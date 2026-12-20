@@ -84,6 +84,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case FormationCommand formation:
                         HandleFormation(formation);
                         break;
+                    case ToggleWeaponCommand weapon:
+                        HandleToggleWeapon(weapon);
+                        break;
                     case HeroAbilityCommand ability:
                         HandleHeroAbility(ability);
                         break;
@@ -466,10 +469,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
             }
 
-            if (building.Def.TrainingMode == "ranged" && !HasAvailableRangedWeapon(player))
+            bool custom = command.Loadout.HasValue;
+            UnitTrainPlan plan;
+            if (custom)
             {
-                if (player.IsHuman) Alert("alert.ranged_weapon_needed", AlertKind.Warning);
-                return;
+                plan = UnitDesigner.Plan(Db, player, def, building.Def, command.Loadout.Value, true);
+                if (!plan.IsValid)
+                {
+                    if (player.IsHuman) Alert(plan.ErrorKey, AlertKind.Warning);
+                    return;
+                }
+            }
+            else
+            {
+                if (building.Def.TrainingMode == "ranged" && !HasAvailableRangedWeapon(player))
+                {
+                    if (player.IsHuman) Alert("alert.ranged_weapon_needed", AlertKind.Warning);
+                    return;
+                }
+
+                plan = UnitDesigner.Plan(Db, player, def, building.Def, default, false);
             }
 
             if (GetPopUsed(player) + def.Pop > GetPopCap(player))
@@ -478,14 +497,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (!CanAfford(player, def.Gold, def.Wood, def.Food))
+            if (!CanAfford(player, plan.Gold, plan.Wood, plan.Food))
             {
                 if (player.IsHuman) Alert("alert.not_enough_resources", AlertKind.Warning);
                 return;
             }
 
-            Spend(player, def.Gold, def.Wood, def.Food);
-            building.Queue.Add(new QueueItem(QueueKind.Unit, def.Id, def.TrainSeconds));
+            Spend(player, plan.Gold, plan.Wood, plan.Food);
+            if (custom)
+            {
+                UnitDesigner.ConsumeStock(player, plan);
+            }
+
+            QueueItem queueItem = new QueueItem(QueueKind.Unit, def.Id, plan.Seconds);
+            if (custom)
+            {
+                queueItem.HasCustomLoadout = true;
+                queueItem.Loadout = command.Loadout.Value;
+            }
+
+            building.Queue.Add(queueItem);
         }
 
         /// <summary>
@@ -620,13 +651,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             EquipmentDef equipment = null;
             if (!string.IsNullOrEmpty(equipmentId))
             {
-                if (!Db.TryEquipment(equipmentId, out equipment) || !player.AvailableEquipment.Contains(equipmentId))
+                if (!Db.TryEquipment(equipmentId, out equipment) || equipment.Hidden || !UnitDesigner.HasAccess(player, equipmentId))
                 {
                     if (player.IsHuman) Alert("alert.equipment_not_available", AlertKind.Warning);
                     return;
                 }
             }
 
+            bool needsStock = equipment != null && !player.AvailableEquipment.Contains(equipment.Id);
+            bool stockWarned = false;
             foreach (Unit unit in units)
             {
                 Loadout loadout = unit.Loadout;
@@ -674,6 +707,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                         continue;
                 }
 
+                string current = slot == "primary" ? unit.Loadout.Primary : slot == "secondary" ? unit.Loadout.Secondary : unit.Loadout.Shield;
+                if (current == (equipment?.Id ?? string.Empty) && loadout.Primary == unit.Loadout.Primary &&
+                    loadout.Secondary == unit.Loadout.Secondary && loadout.Shield == unit.Loadout.Shield)
+                {
+                    continue;
+                }
+
+                if (needsStock)
+                {
+                    if (player.LootStockOf(equipment.Id) <= 0)
+                    {
+                        if (player.IsHuman && !stockWarned)
+                        {
+                            stockWarned = true;
+                            Alert("alert.equipment_stock_empty", AlertKind.Warning, equipment.Name);
+                        }
+
+                        continue;
+                    }
+
+                    UnitDesigner.ConsumeOne(player, equipment.Id);
+                }
+
                 unit.Loadout = loadout;
             }
         }
@@ -710,6 +766,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < units.Count; i++)
             {
                 units[i].Formation = command.Formation;
+            }
+        }
+
+        /// <summary>Cycles the weapon preference of the selected military units.</summary>
+        /// <param name="command">The toggle weapon command.</param>
+        private void HandleToggleWeapon(ToggleWeaponCommand command)
+        {
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, militaryOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                unit.WeaponPreference = unit.WeaponPreference == WeaponPreference.Auto
+                    ? WeaponPreference.Primary
+                    : unit.WeaponPreference == WeaponPreference.Primary
+                        ? WeaponPreference.Secondary
+                        : WeaponPreference.Auto;
             }
         }
 

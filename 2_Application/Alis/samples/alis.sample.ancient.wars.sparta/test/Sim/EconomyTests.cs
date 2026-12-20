@@ -435,10 +435,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
 
             Unit worker = TestWorld.AddUnit(world, "ilota", 0, 12.0f, 9.6f);
             world.Enqueue(new SalvageCommand { PlayerId = 0, UnitIds = new[] { worker.Id }, CorpseId = corpse.Id });
-            Assert.True(TestWorld.RunUntil(world, () => world.Player(0).AvailableEquipment.Contains("hacha"), 15f),
-                "The worker should salvage the corpse and unlock the axe.");
+            Assert.True(TestWorld.RunUntil(world, () => world.Player(0).LootStockOf("hacha") == 1, 15f),
+                "The worker should salvage the corpse and store the axe in the loot stock.");
 
             Assert.DoesNotContain(world.Corpses, c => c.Id == corpse.Id);
+            Assert.Equal(1, world.Player(0).LootStockOf("hacha"));
             Assert.True(world.DrainEvents().Any(e => e is EquipmentUnlockedEvent unlocked && unlocked.EquipmentId == "hacha" && unlocked.Source == "salvaged"));
         }
     }

@@ -138,6 +138,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// Gets or sets the value of the unit def id
         /// </summary>
         public string UnitDefId { get; set; }
+
+        /// <summary>Optional explicit loadout chosen in the unit designer; null uses the building's default.</summary>
+        public Loadout? Loadout { get; set; }
     }
 
     /// <summary>Queues a technology in a research building.</summary>
@@ -181,6 +184,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// Gets or sets the value of the equipment id
         /// </summary>
         public string EquipmentId { get; set; }
+    }
+
+    /// <summary>Cycles the manual weapon preference (auto, primary, secondary) of the given units.</summary>
+    public sealed class ToggleWeaponCommand : SimCommand
+    {
+        /// <summary>Units whose weapon preference is cycled.</summary>
+        public int[] UnitIds { get; set; }
     }
 
     /// <summary>Changes the combat stance of the given units.</summary>

@@ -427,7 +427,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawHelp(ui, frame);
             }
 
-            DrawTooltip(ui, frame);
             if (frame.Paused && !world.Ended)
             {
                 ui.Panel(frame.ViewportWidth * 0.5f - 60f, TopBarHeight + 8f, 120f, 22f, PanelSolid, PanelBorder, 1f);
@@ -438,6 +437,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 DrawEndOverlay(ui, frame, world);
             }
+
+            if (!string.IsNullOrEmpty(_game.DesignerUnitId) && !world.Ended)
+            {
+                DrawDesigner(ui, frame, world);
+            }
+
+            DrawTooltip(ui, frame);
         }
 
         // ----------------------------------------------------------------------
@@ -1370,7 +1376,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             rowY += 28f;
-            Button(ui, x, rowY, CommandCardWidth - 8f, 22f, Loc.T("cmd.auto_salvage", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage"), _game.AutoSalvage, true);
+            WeaponPreference preference = first.WeaponPreference;
+            string weaponLabel = preference == WeaponPreference.Primary ? Loc.T("cmd.weapon_primary")
+                : preference == WeaponPreference.Secondary ? Loc.T("cmd.weapon_secondary") : Loc.T("cmd.weapon_auto");
+            float weaponW = 112f;
+            Button(ui, x, rowY, CommandCardWidth - 8f - weaponW - 2f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage"), _game.AutoSalvage, true);
+            Button(ui, x + CommandCardWidth - 8f - weaponW, rowY, weaponW, 22f, weaponLabel, _game.IssueToggleWeapon, Loc.T("tip.weapon_toggle"), preference != WeaponPreference.Auto);
         }
 
         /// <summary>
@@ -1411,7 +1422,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         ? Loc.T("cmd.ranged_requires_bow")
                         : Loc.T("cmd.train_detail", CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds, def.Pop);
                     ui.Text(detail, x + 6f, by + 15f, rangedUnavailable ? Bad : TextDim, 1f, UiTextAlign.Left, false);
+                    bool editable = UnitDesigner.CanDesign(def);
                     string tooltip = Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
+                    if (editable)
+                    {
+                        tooltip += "\n" + Loc.T("cmd.design_tip", def.Name);
+                    }
+
                     string unitId = def.Id;
                     _regions.Add(new Region
                     {
@@ -1420,7 +1437,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         W = CommandCardWidth - 8f,
                         H = rowH,
                         Tooltip = tooltip,
-                        OnClick = () => _game.IssueTrain(building.Id, unitId)
+                        OnClick = () =>
+                        {
+                            if (editable)
+                            {
+                                _game.OpenUnitDesigner(building.Id, unitId);
+                            }
+                            else
+                            {
+                                _game.IssueTrain(building.Id, unitId);
+                            }
+                        }
                     });
                 }
 
@@ -1488,6 +1515,94 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 ui.Text(Loc.T("cmd.no_commands_dropoff"), x + 2f, y + 40f, TextDim, 1f);
             }
+        }
+
+        /// <summary>Draws the modal unit designer overlay for choosing a unit loadout and training it.</summary>
+        /// <param name="ui">The ui batch.</param>
+        /// <param name="frame">Per-frame state.</param>
+        /// <param name="world">Current simulation world.</param>
+        private void DrawDesigner(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            if (world.HumanPlayerId < 0 || !world.Db.TryUnit(_game.DesignerUnitId, out UnitDef def) ||
+                !world.TryGetBuilding(_game.DesignerBuildingId, out Building building))
+            {
+                return;
+            }
+
+            PlayerState player = world.Player(world.HumanPlayerId);
+            float width = 452f;
+            float height = 246f;
+            float x = (frame.ViewportWidth - width) * 0.5f;
+            float y = MathF.Max(TopBarHeight + 14f, (frame.ViewportHeight - height) * 0.5f - 18f);
+
+            ui.Panel(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, DimOverlay, DimOverlay, 1f);
+            _regions.Add(new Region
+            {
+                X = 0f,
+                Y = 0f,
+                W = frame.ViewportWidth,
+                H = frame.ViewportHeight,
+                OnClick = _game.CloseUnitDesigner
+            });
+
+            ui.Panel(x, y, width, height, PanelSolid, PanelBorder, 1f);
+            _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
+
+            ui.Text(Loc.T("hud.designer_title", def.Name), x + 14f, y + 10f, Gold, 1f, UiTextAlign.Left, false);
+            int hintLine = 0;
+            foreach (string line in Wrap(Loc.T("hud.designer_hint"), 66))
+            {
+                ui.Text(line, x + 14f, y + 27f + hintLine * 12f, TextDim, 1f, UiTextAlign.Left, false);
+                hintLine++;
+            }
+
+            float rowY = y + 64f;
+            if (def.CanEquipWeapons)
+            {
+                DrawDesignerRow(ui, world, player, "primary", Loc.T("equip.primary"), _game.DesignerLoadout.Primary, x + 14f, rowY, width - 28f);
+                rowY += 30f;
+                DrawDesignerRow(ui, world, player, "secondary", Loc.T("equip.secondary"), _game.DesignerLoadout.Secondary, x + 14f, rowY, width - 28f);
+                rowY += 30f;
+            }
+
+            if (def.CanEquipShield)
+            {
+                DrawDesignerRow(ui, world, player, "shield", Loc.T("equip.shield"), _game.DesignerLoadout.Shield, x + 14f, rowY, width - 28f);
+                rowY += 30f;
+            }
+
+            UnitTrainPlan plan = UnitDesigner.Plan(world.Db, player, def, building.Def, _game.DesignerLoadout, true);
+            float summaryY = y + height - 66f;
+            if (plan.IsValid)
+            {
+                bool affordable = world.CanAfford(player, plan.Gold, plan.Wood, plan.Food);
+                ui.Text(Loc.T("hud.designer_cost", CostFull(plan.Gold, plan.Wood, plan.Food), plan.Seconds), x + 14f, summaryY, affordable ? Good : Bad, 1f, UiTextAlign.Left, false);
+            }
+            else
+            {
+                ui.Text(Loc.T(plan.ErrorKey), x + 14f, summaryY, Bad, 1f, UiTextAlign.Left, false);
+            }
+
+            bool canTrain = plan.IsValid && world.CanAfford(player, plan.Gold, plan.Wood, plan.Food);
+            Button(ui, x + 14f, y + height - 38f, 150f, 24f, Loc.T("hud.designer_train"), _game.ConfirmUnitDesign, Loc.T("cmd.train_tip", def.Name, def.Description, plan.IsValid ? CostFull(plan.Gold, plan.Wood, plan.Food) : Loc.T("common.none"), plan.Seconds), false, canTrain);
+            Button(ui, x + width - 130f, y + height - 38f, 116f, 24f, Loc.T("hud.designer_cancel"), _game.CloseUnitDesigner, Loc.T("tip.cancel", Loc.T("hud.designer_cancel")));
+        }
+
+        /// <summary>Draws one equipment slot row of the unit designer with previous/next buttons.</summary>
+        private void DrawDesignerRow(UiBatch ui, SimWorld world, PlayerState player, string slot, string label, string currentId, float x, float y, float width)
+        {
+            ui.Text(label, x, y + 5f, TextMain, 1f, UiTextAlign.Left, false);
+            float leftX = x + 92f;
+            Button(ui, leftX, y, 24f, 22f, "<", () => _game.CycleDesignerSlot(slot, -1), Loc.T("tip.equip_prev"));
+            Button(ui, x + width - 24f, y, 24f, 22f, ">", () => _game.CycleDesignerSlot(slot, 1), Loc.T("tip.equip_next"));
+
+            float boxX = leftX + 28f;
+            float boxW = width - 92f - 56f;
+            ui.Panel(boxX, y, boxW, 22f, ButtonFill, ButtonBorder, 1f);
+            string name = string.IsNullOrEmpty(currentId) ? Loc.T("hud.designer_empty") : EquipmentLabel(world, currentId);
+            int stock = player.LootStockOf(currentId);
+            string stockText = stock > 0 ? " | " + Loc.T("hud.designer_stock", stock) : string.Empty;
+            ui.Text(name + stockText, boxX + 6f, y + 5f, stock > 0 ? Good : TextMain, 1f, UiTextAlign.Left, false);
         }
 
         /// <summary>

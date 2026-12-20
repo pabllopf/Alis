@@ -320,5 +320,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.False(world.Victory);
             Assert.Contains(world.DrainEvents(), e => e is MissionEndedEvent endedEvent && !endedEvent.Victory);
         }
+
+        /// <summary>Manual weapon preference overrides automatic weapon choice when the piece is in range and cycles through the command.</summary>
+        [Fact]
+        public void ShouldRespectManualWeaponPreferenceWhenChoosingWeapon()
+        {
+            SimWorld world = TestWorld.Create();
+            Unit hoplite = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
+            hoplite.Loadout = new Loadout("espada", "hacha", "aspis");
+
+            EquipmentDef auto = world.PickWeapon(hoplite, 0.5f);
+            world.Enqueue(new ToggleWeaponCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id } });
+            world.Step();
+            Assert.Equal(WeaponPreference.Primary, hoplite.WeaponPreference);
+            Assert.Equal("espada", world.PickWeapon(hoplite, 0.5f).Id);
+
+            world.Enqueue(new ToggleWeaponCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id } });
+            world.Step();
+            Assert.Equal(WeaponPreference.Secondary, hoplite.WeaponPreference);
+            Assert.Equal("hacha", world.PickWeapon(hoplite, 0.5f).Id);
+
+            world.Enqueue(new ToggleWeaponCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id } });
+            world.Step();
+            Assert.Equal(WeaponPreference.Auto, hoplite.WeaponPreference);
+            Assert.Equal(auto.Id, world.PickWeapon(hoplite, 0.5f).Id);
+        }
+
     }
 }

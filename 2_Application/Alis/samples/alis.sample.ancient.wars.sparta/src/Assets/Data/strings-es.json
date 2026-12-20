@@ -236,5 +236,22 @@
  "notify.gold_mine_hint": "Para extraer oro, construye una Mina de oro sobre el yacimiento.",
  "notify.auto_salvage_on": "Auto-saqueo activado: los ilotas inactivos recogerán botín cercano.",
  "notify.auto_salvage_off": "Auto-saqueo desactivado.",
- "notify.language_switched": "Idioma cambiado a español."
+ "notify.language_switched": "Idioma cambiado a español.",
+ "alert.loadout_not_editable": "Este tipo de unidad tiene equipo fijo.",
+ "alert.loadout_primary_required": "Las unidades con armas necesitan un arma principal.",
+ "alert.ranged_loadout_required": "Un campo de tiro necesita un arma principal a distancia.",
+ "alert.equipment_stock_empty": "No quedan copias de botín de '{0}'.",
+ "hud.designer_title": "Diseñador de unidad - {0}",
+ "hud.designer_hint": "Elige el equipo de esta unidad. El botín se usa primero y no tiene recargo; las piezas investigadas añaden coste y tiempo.",
+ "hud.designer_cost": "{0} | Tiempo {1:0.0} s",
+ "hud.designer_stock": "Botín: {0}",
+ "hud.designer_train": "ENTRENAR",
+ "hud.designer_cancel": "CANCELAR",
+ "hud.designer_empty": "(ninguno)",
+ "cmd.design_tip": "Abre el diseñador de unidad para {0}.",
+ "tip.cancel": "Cancelar",
+ "cmd.weapon_auto": "Arma: Auto",
+ "cmd.weapon_primary": "Arma: Principal",
+ "cmd.weapon_secondary": "Arma: Secundaria",
+ "tip.weapon_toggle": "Alterna la preferencia de arma: automática, principal o secundaria (V)."
 }

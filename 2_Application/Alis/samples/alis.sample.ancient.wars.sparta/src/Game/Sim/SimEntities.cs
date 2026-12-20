@@ -42,6 +42,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Total seconds of the task, used for progress bars.</summary>
         public float Total { get; set; }
 
+        /// <summary>True when the unit was designed with an explicit loadout.</summary>
+        public bool HasCustomLoadout { get; set; }
+
+        /// <summary>Loadout chosen in the unit designer (used when <see cref="HasCustomLoadout" /> is true).</summary>
+        public Loadout Loadout { get; set; }
+
         /// <summary>Creates a queue entry.</summary>
         public QueueItem(QueueKind kind, string defId, float total)
         {
@@ -196,6 +202,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The loadout
         /// </summary>
         public Loadout Loadout;
+        /// <summary>Manual weapon choice used in combat (Auto by default).</summary>
+        public WeaponPreference WeaponPreference = WeaponPreference.Auto;
         /// <summary>
         /// The defensive
         /// </summary>
@@ -464,6 +472,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// </summary>
         public float Food;
 
+        /// <summary>Salvaged loot pieces per equipment id, consumed when designing or equipping units.</summary>
+        public readonly Dictionary<string, int> LootStock = new Dictionary<string, int>();
+
+        /// <summary>Returns how many salvaged copies of an equipment piece are in stock.</summary>
+        /// <param name="equipmentId">Equipment id.</param>
+        /// <returns>Number of copies available.</returns>
+        public int LootStockOf(string equipmentId)
+        {
+            if (string.IsNullOrEmpty(equipmentId))
+            {
+                return 0;
+            }
+
+            return LootStock.TryGetValue(equipmentId, out int count) ? count : 0;
+        }
+
         /// <summary>Cumulative resources gathered, harvested or produced (used by objectives).</summary>
         public float TotalGoldCollected;
         /// <summary>
@@ -535,7 +559,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             List<string> result = new List<string>();
             foreach (EquipmentDef item in database.Equipment)
             {
-                if (item.Hidden || !AvailableEquipment.Contains(item.Id))
+                if (item.Hidden || (!AvailableEquipment.Contains(item.Id) && LootStockOf(item.Id) <= 0))
                 {
                     continue;
                 }
