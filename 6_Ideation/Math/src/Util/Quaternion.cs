@@ -107,8 +107,6 @@ namespace Alis.Core.Aspect.Math.Util
         /// <returns>The quotient quaternion.</returns>
         public static Quaternion operator /(Quaternion value1, Quaternion value2)
         {
-            Quaternion ans = Zero;
-
             float q1X = value1.X;
             float q1Y = value1.Y;
             float q1Z = value1.Z;

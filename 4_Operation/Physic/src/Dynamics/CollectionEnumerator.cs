@@ -134,11 +134,24 @@ namespace Alis.Core.Physic.Dynamics
         /// <summary>
         ///     Releases the enumerator references.
         /// </summary>
-        void IDisposable.Dispose()
+        public void Dispose()
         {
-            _collection = default;
-            _list = null;
-            i = -1;
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        ///     Releases the managed resources used by the enumerator.
+        /// </summary>
+        /// <param name="disposing">Whether to release managed resources.</param>
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _collection = default;
+                _list = null;
+                i = -1;
+            }
         }
 
         /// <summary>

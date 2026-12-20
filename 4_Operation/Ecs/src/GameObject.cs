@@ -524,109 +524,11 @@ namespace Alis.Core.Ecs
             events.NormalEvent.Invoke(gameObject, Component<T1>.Id);
         }
 
-        private static void InvokePerEntityNormalEvents<T1, T2>(ref ComponentEvent events, GameObject gameObject)
-        {
-            InvokePerEntityNormalEvents<T1>(ref events, gameObject);
-            events.NormalEvent.Invoke(gameObject, Component<T2>.Id);
-        }
-
-        private static void InvokePerEntityNormalEvents<T1, T2, T3>(ref ComponentEvent events, GameObject gameObject)
-        {
-            InvokePerEntityNormalEvents<T1, T2>(ref events, gameObject);
-            events.NormalEvent.Invoke(gameObject, Component<T3>.Id);
-        }
-
-        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4>(ref ComponentEvent events, GameObject gameObject)
-        {
-            InvokePerEntityNormalEvents<T1, T2, T3>(ref events, gameObject);
-            events.NormalEvent.Invoke(gameObject, Component<T4>.Id);
-        }
-
-        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5>(ref ComponentEvent events, GameObject gameObject)
-        {
-            InvokePerEntityNormalEvents<T1, T2, T3, T4>(ref events, gameObject);
-            events.NormalEvent.Invoke(gameObject, Component<T5>.Id);
-        }
-
-        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6>(ref ComponentEvent events, GameObject gameObject)
-        {
-            InvokePerEntityNormalEvents<T1, T2, T3, T4, T5>(ref events, gameObject);
-            events.NormalEvent.Invoke(gameObject, Component<T6>.Id);
-        }
-
-        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6, T7>(ref ComponentEvent events, GameObject gameObject)
-        {
-            InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6>(ref events, gameObject);
-            events.NormalEvent.Invoke(gameObject, Component<T7>.Id);
-        }
-
-        private static void InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6, T7, T8>(ref ComponentEvent events, GameObject gameObject)
-        {
-            InvokePerEntityNormalEvents<T1, T2, T3, T4, T5, T6, T7>(ref events, gameObject);
-            events.NormalEvent.Invoke(gameObject, Component<T8>.Id);
-        }
-
         private static void InvokePerEntityGenericEvents<T1>(ref ComponentEvent events, GameObject gameObject,
             Span<ComponentStorageBase> buff, in GameObjectLocation location)
         {
             ref T1 component1 = ref GetComponentReference<T1>(buff, 0, location);
             events.GenericEvent!.Invoke(gameObject, ref component1);
-        }
-
-        private static void InvokePerEntityGenericEvents<T1, T2>(ref ComponentEvent events, GameObject gameObject,
-            Span<ComponentStorageBase> buff, in GameObjectLocation location)
-        {
-            InvokePerEntityGenericEvents<T1>(ref events, gameObject, buff, location);
-            ref T2 component2 = ref GetComponentReference<T2>(buff, 1, location);
-            events.GenericEvent!.Invoke(gameObject, ref component2);
-        }
-
-        private static void InvokePerEntityGenericEvents<T1, T2, T3>(ref ComponentEvent events, GameObject gameObject,
-            Span<ComponentStorageBase> buff, in GameObjectLocation location)
-        {
-            InvokePerEntityGenericEvents<T1, T2>(ref events, gameObject, buff, location);
-            ref T3 component3 = ref GetComponentReference<T3>(buff, 2, location);
-            events.GenericEvent!.Invoke(gameObject, ref component3);
-        }
-
-        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4>(ref ComponentEvent events, GameObject gameObject,
-            Span<ComponentStorageBase> buff, in GameObjectLocation location)
-        {
-            InvokePerEntityGenericEvents<T1, T2, T3>(ref events, gameObject, buff, location);
-            ref T4 component4 = ref GetComponentReference<T4>(buff, 3, location);
-            events.GenericEvent!.Invoke(gameObject, ref component4);
-        }
-
-        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5>(ref ComponentEvent events, GameObject gameObject,
-            Span<ComponentStorageBase> buff, in GameObjectLocation location)
-        {
-            InvokePerEntityGenericEvents<T1, T2, T3, T4>(ref events, gameObject, buff, location);
-            ref T5 component5 = ref GetComponentReference<T5>(buff, 4, location);
-            events.GenericEvent!.Invoke(gameObject, ref component5);
-        }
-
-        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6>(ref ComponentEvent events, GameObject gameObject,
-            Span<ComponentStorageBase> buff, in GameObjectLocation location)
-        {
-            InvokePerEntityGenericEvents<T1, T2, T3, T4, T5>(ref events, gameObject, buff, location);
-            ref T6 component6 = ref GetComponentReference<T6>(buff, 5, location);
-            events.GenericEvent!.Invoke(gameObject, ref component6);
-        }
-
-        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6, T7>(ref ComponentEvent events, GameObject gameObject,
-            Span<ComponentStorageBase> buff, in GameObjectLocation location)
-        {
-            InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6>(ref events, gameObject, buff, location);
-            ref T7 component7 = ref GetComponentReference<T7>(buff, 6, location);
-            events.GenericEvent!.Invoke(gameObject, ref component7);
-        }
-
-        private static void InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6, T7, T8>(ref ComponentEvent events, GameObject gameObject,
-            Span<ComponentStorageBase> buff, in GameObjectLocation location)
-        {
-            InvokePerEntityGenericEvents<T1, T2, T3, T4, T5, T6, T7>(ref events, gameObject, buff, location);
-            ref T8 component8 = ref GetComponentReference<T8>(buff, 7, location);
-            events.GenericEvent!.Invoke(gameObject, ref component8);
         }
 
         /// <summary>
