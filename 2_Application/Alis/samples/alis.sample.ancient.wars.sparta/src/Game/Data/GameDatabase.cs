@@ -172,7 +172,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 if (!_factions.ContainsKey(building.Faction)) errors.Add($"Building {building.Id}: unknown faction '{building.Faction}'.");
                 if (building.Hp <= 0 || building.Width <= 0 || building.Height <= 0) errors.Add($"Building {building.Id}: invalid health or footprint.");
                 if (building.Wood < 0 || building.Gold < 0 || building.BuildSeconds < 0) errors.Add($"Building {building.Id}: negative cost or time.");
-                if (building.WorkerSlots < 0 || building.StorageBonus < 0 || building.PopCapBonus < 0) errors.Add($"Building {building.Id}: negative values.");
+                if (building.WorkerSlots < 0 || building.StorageBonus < 0 || building.PopCapBonus < 0 || building.Sight < 0) errors.Add($"Building {building.Id}: negative values.");
                 if (building.FoodPerWorkerSecond < 0 || building.GoldPerWorkerSecond < 0) errors.Add($"Building {building.Id}: negative production.");
                 if (building.WorkerSlots == 0 && (building.FoodPerWorkerSecond > 0 || building.GoldPerWorkerSecond > 0))
                     errors.Add($"Building {building.Id}: produces with workers but has no work slots.");

@@ -87,6 +87,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when idle workers automatically salvage nearby corpses.</summary>
         public bool AutoSalvage => World != null && World.HumanPlayerId >= 0 && World.Player(World.HumanPlayerId).AutoSalvage;
 
+        /// <summary>Control groups 1-9.</summary>
+        public SelectionGroups Groups => _groups;
+
         /// <summary>Logical viewport width in pixels.</summary>
         public int ViewportWidth => _viewportW;
 
@@ -163,7 +166,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>
         /// The console key
         /// </summary>
-        private readonly List<ConsoleKey> _pressedQueue = new List<ConsoleKey>();
+        private readonly List<KeyEventInfo> _pressedQueue = new List<KeyEventInfo>();
+        private readonly SelectionGroups _groups = new SelectionGroups();
         /// <summary>
         /// The console key
         /// </summary>
@@ -452,6 +456,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _frame.AttackMoveArmed = AttackMoveArmed;
             _frame.HelpVisible = HelpVisible;
             _frame.DebugVisible = DebugVisible;
+            _frame.AltHeld = (Context.Modifiers & KeyModifiers.Alt) != 0;
             _frame.DebugText = _debugText;
             _frame.RealFps = _fpsSmooth;
             _frame.BoxSelecting = _leftDownOnWorld && Vector2.Distance(_dragStartScreen, _dragCurrentScreen) > 6f;
@@ -464,7 +469,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         /// <summary>Buffers a key press for the next update.</summary>
         /// <param name="info">Key metadata.</param>
-        public void OnPressKey(KeyEventInfo info) => _pressedQueue.Add(info.Key);
+        public void OnPressKey(KeyEventInfo info) => _pressedQueue.Add(info);
 
         /// <summary>Records keys held down this frame (WASD / arrows camera panning).</summary>
         /// <param name="info">Key metadata.</param>
@@ -555,6 +560,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _lastClickEntityId = -1;
             DesignerUnitId = null;
             DesignerBuildingId = -1;
+            _groups.Clear();
             _hud.Reset();
             _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
             _hud.AddLocalizedNotification("notify.main_objective", AlertKind.Info);
@@ -607,11 +613,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// Handles the key using the specified key
         /// </summary>
         /// <param name="key">The key</param>
-        private void HandleKey(ConsoleKey key)
+        private void HandleKey(KeyEventInfo info)
         {
+            ConsoleKey key = info.Key;
             if (World.Ended && key == ConsoleKey.Enter)
             {
                 RestartMission();
+                return;
+            }
+
+            if (key >= ConsoleKey.D1 && key <= ConsoleKey.D9)
+            {
+                int digit = key - ConsoleKey.D1 + 1;
+                if (info.Control)
+                {
+                    AssignGroup(digit);
+                }
+                else
+                {
+                    SelectGroup(digit, info.Shift);
+                }
+
                 return;
             }
 
@@ -804,16 +826,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void DoClickSelect()
         {
             int humanId = World.HumanPlayerId;
+            bool shift = (Context.Modifiers & KeyModifiers.Shift) != 0;
+            bool control = (Context.Modifiers & KeyModifiers.Control) != 0;
             int ownUnitId = PickUnitAt(_pointerSim, humanId, 0.55f);
             if (ownUnitId >= 0 && World.TryGetUnit(ownUnitId, out Unit own))
             {
+                if (control)
+                {
+                    SelectSameTypeOnScreen(own.DefId, shift);
+                    _lastClickEntityId = ownUnitId;
+                    _lastClickDefId = own.DefId;
+                    return;
+                }
+
+                if (shift)
+                {
+                    Selection.ToggleUnit(ownUnitId);
+                    _lastClickEntityId = ownUnitId;
+                    _lastClickDefId = own.DefId;
+                    return;
+                }
+
                 bool doubleClick = _lastClickEntityId == ownUnitId && World.Time - 0f >= 0f && (_realTime - _lastClickTime) < 0.35f && _lastClickDefId == own.DefId;
                 _lastClickTime = _realTime;
                 _lastClickEntityId = ownUnitId;
                 _lastClickDefId = own.DefId;
                 if (doubleClick)
                 {
-                    SelectSameTypeOnScreen(own.DefId);
+                    SelectSameTypeOnScreen(own.DefId, false);
                 }
                 else
                 {
@@ -843,7 +883,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            Selection.Clear();
+            if (!shift)
+            {
+                Selection.Clear();
+            }
+
             _lastClickEntityId = -1;
         }
 
@@ -851,7 +895,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// Selects the same type on screen using the specified def id
         /// </summary>
         /// <param name="defId">The def id</param>
-        private void SelectSameTypeOnScreen(string defId)
+        private void SelectSameTypeOnScreen(string defId, bool additive = false)
         {
             float halfW = Camera.VisibleWidth * 0.5f;
             float halfH = Camera.VisibleHeight * 0.5f;
@@ -871,7 +915,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (ids.Count > 0)
             {
-                Selection.SetUnits(ids, false);
+                Selection.SetUnits(ids, additive);
+            }
+            else if (!additive)
+            {
+                Selection.Clear();
             }
         }
 
@@ -899,11 +947,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
             }
 
+            bool additive = (Context.Modifiers & KeyModifiers.Shift) != 0;
             if (ids.Count > 0)
             {
-                Selection.SetUnits(ids, false);
+                Selection.SetUnits(ids, additive);
             }
-            else
+            else if (!additive)
             {
                 Selection.Clear();
             }
@@ -929,6 +978,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
 
                 if (enemyOnly ? unit.OwnerId == humanId : unit.OwnerId != humanId)
+                {
+                    continue;
+                }
+
+                if (unit.OwnerId != humanId && !World.IsUnitVisibleTo(unit, humanId))
                 {
                     continue;
                 }
@@ -959,7 +1013,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             int row = (int) MathF.Floor(sim.Y);
             foreach (Building building in World.Buildings)
             {
-                if (!building.IsDead && building.ContainsCell(col, row))
+                if (!building.IsDead && building.ContainsCell(col, row) &&
+                    (building.OwnerId == World.HumanPlayerId || World.IsBuildingVisibleTo(building, World.HumanPlayerId)))
                 {
                     return building.Id;
                 }
@@ -1307,6 +1362,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void PruneTransientState()
         {
             Selection.Prune(World, World.HumanPlayerId);
+            _groups.Prune(World, World.HumanPlayerId);
             if (PlacingDefId != null && !Database.TryBuilding(PlacingDefId, out _))
             {
                 PlacingDefId = null;
@@ -1563,6 +1619,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             index = ((index + direction) % options.Count + options.Count) % options.Count;
             World.Enqueue(new EquipCommand { PlayerId = humanId, UnitIds = ids, Slot = slot, EquipmentId = options[index] ?? string.Empty });
+        }
+
+        /// <summary>Assigns the currently selected own units to a control group.</summary>
+        /// <param name="digit">Group digit (1-9).</param>
+        public void AssignGroup(int digit)
+        {
+            if (World.Ended)
+            {
+                return;
+            }
+
+            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId);
+            if (ids.Length == 0)
+            {
+                return;
+            }
+
+            _groups.Assign(digit, ids);
+            _hud.AddLocalizedNotification("notify.group_assigned", AlertKind.Info, digit, ids.Length);
+        }
+
+        /// <summary>Selects the units stored in a control group.</summary>
+        /// <param name="digit">Group digit (1-9).</param>
+        /// <param name="additive">True to keep the current selection.</param>
+        public void SelectGroup(int digit, bool additive = false)
+        {
+            _groups.Select(Selection, World, World.HumanPlayerId, digit, additive);
         }
 
         /// <summary>Changes the stance of the selected military units.</summary>

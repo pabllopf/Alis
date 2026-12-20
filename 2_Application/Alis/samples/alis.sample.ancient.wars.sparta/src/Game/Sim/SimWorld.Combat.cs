@@ -331,7 +331,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 if (unit.RetaliateTimer > 0f && unit.LastAttackerId >= 0 &&
                     TryGetEntity(unit.LastAttackerId, out Vector2 attackerPos, out _, out int attackerOwner, out _) &&
-                    attackerOwner != unit.OwnerId && Vector2.Distance(attackerPos, unit.Pos) <= 12f)
+                    attackerOwner != unit.OwnerId && Vector2.Distance(attackerPos, unit.Pos) <= 12f &&
+                    IsPositionVisibleTo(attackerPos, unit.OwnerId))
                 {
                     return unit.LastAttackerId;
                 }
@@ -348,7 +349,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 // Siege units prefer buildings.
                 foreach (Building building in Buildings)
                 {
-                    if (building.IsDead || building.OwnerId == unit.OwnerId) continue;
+                    if (building.IsDead || building.OwnerId == unit.OwnerId || !IsBuildingVisibleTo(building, unit.OwnerId)) continue;
                     float distance = Vector2.Distance(building.Center, unit.Pos) - MathF.Max(building.Width, building.Height) * 0.5f;
                     if (distance <= sight && distance * distance < bestDistanceSq)
                     {
@@ -365,7 +366,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             foreach (Unit other in Units)
             {
-                if (other.IsDead || other.OwnerId == unit.OwnerId) continue;
+                if (other.IsDead || other.OwnerId == unit.OwnerId || !IsUnitVisibleTo(other, unit.OwnerId)) continue;
                 float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
                 if (distanceSq <= sight * sight && distanceSq < bestDistanceSq)
                 {
@@ -378,7 +379,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 foreach (Building building in Buildings)
                 {
-                    if (building.IsDead || building.OwnerId == unit.OwnerId) continue;
+                    if (building.IsDead || building.OwnerId == unit.OwnerId || !IsBuildingVisibleTo(building, unit.OwnerId)) continue;
                     float distance = Vector2.Distance(building.Center, unit.Pos) - MathF.Max(building.Width, building.Height) * 0.5f;
                     float effective = MathF.Max(0.1f, distance);
                     if (distance <= sight && effective * effective < bestDistanceSq)

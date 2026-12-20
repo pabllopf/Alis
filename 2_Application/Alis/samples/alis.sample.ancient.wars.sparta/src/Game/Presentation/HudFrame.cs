@@ -59,6 +59,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The debug visible
         /// </summary>
         public bool DebugVisible;
+
+        /// <summary>True while Alt is held; shows health bars for every visible entity.</summary>
+        public bool AltHeld;
         /// <summary>
         /// The empty
         /// </summary>

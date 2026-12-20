@@ -82,6 +82,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public bool Buildable { get; set; }
         public int MaxCount { get; set; }
         public bool RequiresGoldNode { get; set; }
+        public float Sight { get; set; }
         public float FoodPerWorkerSecond { get; set; }
         public float GoldPerWorkerSecond { get; set; }
     }
