@@ -187,6 +187,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
             Assert.Equal((int) SdlScancode.SdlScancodeVolumeup | SdlInputConst.KScancodeMask, (int) KeyCodes.Volumeup);
             Assert.Equal((int) SdlScancode.SdlScancodeVolumedown | SdlInputConst.KScancodeMask, (int) KeyCodes.Volumedown);
             Assert.Equal((int) SdlScancode.SdlScancodeKpComma | SdlInputConst.KScancodeMask, (int) KeyCodes.KpComma);
+            Assert.Equal((int) SdlScancode.SdlScancodeKpEqualsas400 | SdlInputConst.KScancodeMask, (int) KeyCodes.KpEqualsas400);
             Assert.Equal((int) SdlScancode.SdlScancodeAlterase | SdlInputConst.KScancodeMask, (int) KeyCodes.Alterase);
             Assert.Equal((int) SdlScancode.SdlScancodeSysreq | SdlInputConst.KScancodeMask, (int) KeyCodes.Syzsreq);
             Assert.Equal((int) SdlScancode.SdlScancodeCancel | SdlInputConst.KScancodeMask, (int) KeyCodes.Cancel);
@@ -201,7 +202,10 @@ namespace Alis.Extension.Graphic.Sdl2.Test
             Assert.Equal((int) SdlScancode.SdlScancodeExsel | SdlInputConst.KScancodeMask, (int) KeyCodes.Exsel);
             Assert.Equal((int) SdlScancode.SdlScancodeKp00 | SdlInputConst.KScancodeMask, (int) KeyCodes.Kp00);
             Assert.Equal((int) SdlScancode.SdlScancodeKp000 | SdlInputConst.KScancodeMask, (int) KeyCodes.Kp000);
+            Assert.Equal((int) SdlScancode.SdlScancodeThousandsseparator | SdlInputConst.KScancodeMask, (int) KeyCodes.Thousandsseparator);
+            Assert.Equal((int) SdlScancode.SdlScancodeDecimalseparator | SdlInputConst.KScancodeMask, (int) KeyCodes.Decimalseparator);
             Assert.Equal((int) SdlScancode.SdlScancodeCurrencyunit | SdlInputConst.KScancodeMask, (int) KeyCodes.Currencyunit);
+            Assert.Equal((int) SdlScancode.SdlScancodeCurrencysubunit | SdlInputConst.KScancodeMask, (int) KeyCodes.Currencysubunit);
             Assert.Equal((int) SdlScancode.SdlScancodeKpLeftparen | SdlInputConst.KScancodeMask, (int) KeyCodes.KpLeftparen);
             Assert.Equal((int) SdlScancode.SdlScancodeKpRightparen | SdlInputConst.KScancodeMask, (int) KeyCodes.KpRightparen);
             Assert.Equal((int) SdlScancode.SdlScancodeKpLeftbrace | SdlInputConst.KScancodeMask, (int) KeyCodes.KpLeftbrace);
@@ -220,6 +224,9 @@ namespace Alis.Extension.Graphic.Sdl2.Test
             Assert.Equal((int) SdlScancode.SdlScancodeKpLess | SdlInputConst.KScancodeMask, (int) KeyCodes.KpLess);
             Assert.Equal((int) SdlScancode.SdlScancodeKpGreater | SdlInputConst.KScancodeMask, (int) KeyCodes.KpGreater);
             Assert.Equal((int) SdlScancode.SdlScancodeKpAmpersand | SdlInputConst.KScancodeMask, (int) KeyCodes.KpAmpersand);
+            Assert.Equal((int) SdlScancode.SdlScancodeKpDblampersand | SdlInputConst.KScancodeMask, (int) KeyCodes.KpDblampersand);
+            Assert.Equal((int) SdlScancode.SdlScancodeKpVerticalbar | SdlInputConst.KScancodeMask, (int) KeyCodes.KpVerticalbar);
+            Assert.Equal((int) SdlScancode.SdlScancodeKpDblverticalbar | SdlInputConst.KScancodeMask, (int) KeyCodes.KpDblverticalbar);
             Assert.Equal((int) SdlScancode.SdlScancodeKpColon | SdlInputConst.KScancodeMask, (int) KeyCodes.KpColon);
             Assert.Equal((int) SdlScancode.SdlScancodeKpHash | SdlInputConst.KScancodeMask, (int) KeyCodes.KpHash);
             Assert.Equal((int) SdlScancode.SdlScancodeKpSpace | SdlInputConst.KScancodeMask, (int) KeyCodes.KpSpace);
@@ -229,6 +236,8 @@ namespace Alis.Extension.Graphic.Sdl2.Test
             Assert.Equal((int) SdlScancode.SdlScancodeKpMemrecall | SdlInputConst.KScancodeMask, (int) KeyCodes.KpMemrecall);
             Assert.Equal((int) SdlScancode.SdlScancodeKpMemclear | SdlInputConst.KScancodeMask, (int) KeyCodes.KpMemclear);
             Assert.Equal((int) SdlScancode.SdlScancodeKpMemadd | SdlInputConst.KScancodeMask, (int) KeyCodes.KpMemadd);
+            Assert.Equal((int) SdlScancode.SdlScancodeKpMemsubtract | SdlInputConst.KScancodeMask, (int) KeyCodes.KpMemsubtract);
+            Assert.Equal((int) SdlScancode.SdlScancodeKpMemmultiply | SdlInputConst.KScancodeMask, (int) KeyCodes.KpMemmultiply);
             Assert.Equal((int) SdlScancode.SdlScancodeKpMemdivide | SdlInputConst.KScancodeMask, (int) KeyCodes.KpMemdivide);
             Assert.Equal((int) SdlScancode.SdlScancodeKpPlusminus | SdlInputConst.KScancodeMask, (int) KeyCodes.KpPlusminus);
             Assert.Equal((int) SdlScancode.SdlScancodeKpClear | SdlInputConst.KScancodeMask, (int) KeyCodes.KpClear);
@@ -236,6 +245,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
             Assert.Equal((int) SdlScancode.SdlScancodeKpBinary | SdlInputConst.KScancodeMask, (int) KeyCodes.KpBinary);
             Assert.Equal((int) SdlScancode.SdlScancodeKpOctal | SdlInputConst.KScancodeMask, (int) KeyCodes.KpOctal);
             Assert.Equal((int) SdlScancode.SdlScancodeKpDecimal | SdlInputConst.KScancodeMask, (int) KeyCodes.KpDecimal);
+            Assert.Equal((int) SdlScancode.SdlScancodeKpHexadecimal | SdlInputConst.KScancodeMask, (int) KeyCodes.KpHexadecimal);
             Assert.Equal((int) SdlScancode.SdlScancodeLctrl | SdlInputConst.KScancodeMask, (int) KeyCodes.Lctrl);
             Assert.Equal((int) SdlScancode.SdlScancodeLshift | SdlInputConst.KScancodeMask, (int) KeyCodes.Lshift);
             Assert.Equal((int) SdlScancode.SdlScancodeLalt | SdlInputConst.KScancodeMask, (int) KeyCodes.Lalt);
@@ -262,8 +272,10 @@ namespace Alis.Extension.Graphic.Sdl2.Test
             Assert.Equal((int) SdlScancode.SdlScancodeAcStop | SdlInputConst.KScancodeMask, (int) KeyCodes.AcStop);
             Assert.Equal((int) SdlScancode.SdlScancodeAcRefresh | SdlInputConst.KScancodeMask, (int) KeyCodes.AcRefresh);
             Assert.Equal((int) SdlScancode.SdlScancodeAcBookmarks | SdlInputConst.KScancodeMask, (int) KeyCodes.AcBookmarks);
+            Assert.Equal((int) SdlScancode.SdlScancodeBrightnessdown | SdlInputConst.KScancodeMask, (int) KeyCodes.Brightnessdown);
             Assert.Equal((int) SdlScancode.SdlScancodeBrightnessup | SdlInputConst.KScancodeMask, (int) KeyCodes.Brightnessup);
             Assert.Equal((int) SdlScancode.SdlScancodeDisplayswitch | SdlInputConst.KScancodeMask, (int) KeyCodes.Displayswitch);
+            Assert.Equal((int) SdlScancode.SdlScancodeKbdillumtoggle | SdlInputConst.KScancodeMask, (int) KeyCodes.Kbdillumtoggle);
             Assert.Equal((int) SdlScancode.SdlScancodeKbdillumdown | SdlInputConst.KScancodeMask, (int) KeyCodes.Kbdillumdown);
             Assert.Equal((int) SdlScancode.SdlScancodeKbdillumup | SdlInputConst.KScancodeMask, (int) KeyCodes.Kbdillumup);
             Assert.Equal((int) SdlScancode.SdlScancodeEject | SdlInputConst.KScancodeMask, (int) KeyCodes.Eject);
