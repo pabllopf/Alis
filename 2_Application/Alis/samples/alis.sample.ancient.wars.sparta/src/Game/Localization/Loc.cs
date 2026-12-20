@@ -12,16 +12,6 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
 {
-    /// <summary>Languages supported by the game.</summary>
-    public enum Language
-    {
-        /// <summary>English (default and fallback language).</summary>
-        English,
-
-        /// <summary>Spanish.</summary>
-        Spanish
-    }
-
     /// <summary>
     ///     Central localization table for UI strings and gameplay messages. Texts live in the
     ///     embedded resources <c>strings-en.json</c> and <c>strings-es.json</c> as flat

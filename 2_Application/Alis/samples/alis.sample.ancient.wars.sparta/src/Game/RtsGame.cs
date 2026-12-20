@@ -688,6 +688,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     else if (PlacingDefId != null) PlacingDefId = null;
                     else if (AttackMoveArmed) AttackMoveArmed = false;
                     else if (PatrolArmed) PatrolArmed = false;
+                    else if (HelpVisible) ToggleHelp();
                     else OpenPauseMenu();
                     break;
                 case ConsoleKey.Spacebar:
@@ -781,7 +782,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             // Minimap drag: while the left button is held over the minimap the camera follows the cursor.
-            if (pointer.Left && _hasPointer && !World.Ended && _pointerY >= _viewportH - BottomBarHeight)
+            if (pointer.Left && _hasPointer && !HasBlockingOverlay && _pointerY >= _viewportH - BottomBarHeight)
             {
                 if (_hud.TryMinimapToSim(_pointerX, _pointerY, World.Map, out float simX, out float simY))
                 {
@@ -789,6 +790,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
             }
         }
+
+        /// <summary>True while a modal panel or the end overlay blocks world interaction.</summary>
+        private bool HasBlockingOverlay =>
+            World != null && (MissionMenuVisible || PauseMenuVisible || HelpVisible ||
+                              !string.IsNullOrEmpty(DesignerUnitId) || World.Ended ||
+                              (World.Mission != null && World.Mission.IsFinished));
 
         /// <summary>
         /// Handles the mouse using the specified dt
@@ -803,16 +810,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             PointerState pointer = Context.Pointer;
             bool overHud = _hud.IsPointerOverHud(_pointerX, _pointerY, _viewportH);
-            bool minimapArea = _pointerY >= _viewportH - BottomBarHeight && _pointerX <= 145f;
 
             if (pointer.LeftPressed)
             {
                 bool consumed = _hud.HandleClick(_pointerX, _pointerY);
-                if (consumed && !minimapArea)
+                if (consumed)
                 {
                     _leftDownOnWorld = false;
                 }
-                else if (!overHud && !World.Ended)
+                else if (!overHud && !HasBlockingOverlay)
                 {
                     if (PlacingDefId != null)
                     {
@@ -862,7 +868,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 _leftDownOnWorld = false;
             }
 
-            if (pointer.RightPressed && !overHud && !World.Ended)
+            if (pointer.RightPressed && !overHud && !HasBlockingOverlay)
             {
                 if (PlacingDefId != null)
                 {

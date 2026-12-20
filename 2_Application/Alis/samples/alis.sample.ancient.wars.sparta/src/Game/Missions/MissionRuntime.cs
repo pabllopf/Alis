@@ -11,23 +11,6 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 {
-    /// <summary>Mutable runtime state of one mission objective.</summary>
-    public sealed class ObjectiveRuntime
-    {
-        /// <summary>
-        /// The def
-        /// </summary>
-        public ObjectiveDef Def;
-        /// <summary>
-        /// The pending
-        /// </summary>
-        public ObjectiveState State = ObjectiveState.Pending;
-        /// <summary>
-        /// The progress
-        /// </summary>
-        public float Progress;
-    }
-
     /// <summary>
     ///     Evaluates the mission objectives every tick, grants secondary rewards and decides
     ///     victory or defeat. It only reads world state and emits events, so it is deterministic.

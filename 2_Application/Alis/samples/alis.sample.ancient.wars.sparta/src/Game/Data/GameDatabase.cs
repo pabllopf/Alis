@@ -14,16 +14,6 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 {
-    /// <summary>Thrown when the game data or mission files contain invalid or inconsistent content.</summary>
-    public sealed class GameDataException : Exception
-    {
-        /// <summary>Creates the exception with a descriptive message.</summary>
-        /// <param name="message">The validation message.</param>
-        public GameDataException(string message) : base(message)
-        {
-        }
-    }
-
     /// <summary>
     ///     Immutable-in-practice catalogue of every faction, building, unit, equipment and technology
     ///     plus fast lookups by id. Data comes from the JSON files embedded in the sample assembly.

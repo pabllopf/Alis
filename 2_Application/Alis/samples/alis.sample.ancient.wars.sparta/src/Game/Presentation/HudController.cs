@@ -412,6 +412,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <returns>True when the click hit a HUD region.</returns>
         public bool HandleClick(float x, float y)
         {
+            // Keep callback-visible pointer coordinates aligned with the click being dispatched.
+            _pointerX = x;
+            _pointerY = y;
             for (int i = _regions.Count - 1; i >= 0; i--)
             {
                 Region region = _regions[i];
@@ -439,6 +442,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (y >= viewportHeight - BottomBarHeight)
             {
                 return true;
+            }
+
+            return IsPointerOverRegion(x, y);
+        }
+
+        /// <summary>True when the point falls inside any hit-test region built for the last frame.</summary>
+        /// <param name="x">Pointer X in logical pixels.</param>
+        /// <param name="y">Pointer Y in logical pixels.</param>
+        /// <returns>True when a click at that point would be consumed by the HUD.</returns>
+        public bool IsPointerOverRegion(float x, float y)
+        {
+            for (int i = 0; i < _regions.Count; i++)
+            {
+                Region region = _regions[i];
+                if (x >= region.X && x <= region.X + region.W && y >= region.Y && y <= region.Y + region.H)
+                {
+                    return true;
+                }
             }
 
             return false;
@@ -2371,7 +2392,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(lines[i], x + 10f, y + 7f + i * 14f, header ? Gold : TextMain, 1f, UiTextAlign.Left, false);
             }
 
-            _regions.Add(new Region { X = 0f, Y = 0f, W = frame.ViewportWidth, H = frame.ViewportHeight, OnClick = () => { } });
+            // Clicking anywhere outside the help panel (or on the top bar) closes the help overlay.
+            _regions.Add(new Region { X = 0f, Y = 0f, W = frame.ViewportWidth, H = frame.ViewportHeight, OnClick = _game.ToggleHelp });
         }
 
         /// <summary>
