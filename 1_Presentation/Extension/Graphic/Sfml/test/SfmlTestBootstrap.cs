@@ -52,6 +52,11 @@ public static class StartupHook
             {
                 Alis.Extension.Graphic.Sfml.Test.SfmlTestBootstrap.Initialize();
             }
+
+            if (Environment.GetEnvironmentVariable("ALIS_SFML_TEXTURE_HOOK") == "1")
+            {
+                Alis.Extension.Graphic.Sfml.Test.Render.TextureMainThreadWorker.Run();
+            }
         }
         catch (Exception)
         {
