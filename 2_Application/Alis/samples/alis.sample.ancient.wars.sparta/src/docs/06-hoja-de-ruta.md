@@ -14,7 +14,7 @@
 | **F1** | Núcleo de simulación determinista headless | ✅ Completada | 100 % |
 | **F2** | Primer vertical slice jugable (mapa, cámara, selección, HUD, IA mínima) | ✅ Completada | 100 % |
 | **F3** | Combate y ejército base (clases, equipo, estancias, héroe, apoyo, asedio) | ✅ Completada | 100 % |
-| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1 completa, 4.3/4.6 avanzadas, 4.5 y 4.4 parciales) | ~55 % |
+| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1/4.7 completas, 4.3/4.6 avanzadas, 4.5 y 4.4 parciales) | ~60 % |
 | **F5** | Guardado, opciones, balance, rendimiento, pulido y release | ⬜ Pendiente | 0 % |
 | **F6** | Post-1.0: multijugador, editor, más contenido | ⬜ Futuro | 0 % |
 
@@ -78,7 +78,7 @@
 > Esta es la fase grande pendiente. Se recomienda abordarla en el orden 4.1 → 4.2 → 4.3 → 4.4 →
 > 4.5 → 4.6 → 4.7 → 4.8, intercalando 4.9 (motor) cuando una tarea lo exija.
 
-> **Estado 2026-12-20 (actualizado tras la Enciclopedia):** hechas F4-01…F4-09, F4-10, F4-11, F4-20, F4-21, F4-22, F4-30…F4-34, F4-40, F4-41, F4-52, F4-61, F4-62, F4-63, F4-64, F4-65, F4-66 y F4-90.
+> **Estado 2026-12-20 (actualizado tras la Enciclopedia):** hechas F4-01…F4-09, F4-10, F4-11, F4-20, F4-21, F4-22, F4-30…F4-34, F4-40, F4-41, F4-52, F4-61, F4-62, F4-63, F4-64, F4-65, F4-66, F4-70…F4-72 y F4-90.
 > Parciales: F4-23, F4-42, F4-43, F4-45, F4-50, F4-51, F5-02. Ya están: plazas/almacenes por raza, cadenas de mejora, equipo a dos manos/venta de botín, veteranos y héroes de nivel 6, IA económica opcional y dificultades, patrulla/cola con Shift y registro F12.
 > Detalle en `10-registro-de-progreso.md` y brecha en `11-enciclopedia-y-brecha.md`.
 
@@ -218,21 +218,28 @@
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda y tooltips fuera del código
-  (`Assets/Data/strings-en.json` y `strings-es.json`, 429 claves cada uno); datos y misión con
+  (`Assets/Data/strings-en.json` y `strings-es.json`, 439 claves cada uno); datos y misión con
   textos bilingües `{ "en": …, "es": … }` (`LocalizedText`); `Loc` con inglés por defecto y
   español, cambio en caliente con botón `ES`/`EN` de la barra superior, tecla `L` o variable
   `ALIS_RTS_LANG=es|en`; `AlertEvent`/`MissionEndedEvent` guardan clave + argumentos y resuelven en
   el idioma activo; `HudController` sin literales de juego; 8 pruebas de localización (125 en total).
-  **Nota:** la persistencia del idioma en una pantalla de opciones queda para F5-02 (F4-63).
+  **Nota:** la persistencia del idioma en Opciones se resolvió en F4-63; F5-02 cubre remap y más ajustes.
 
 ### 4.7 Audio
 
-- [ ] **F4-70 Sistema de audio.** Pool de `AudioSource`/reproductores, categorías (música, ambiente,
-  SFX, voces/UI), volumen y silencio desde opciones, sin sonar en pausa; pruebas de lógica de colas.
-- [ ] **F4-71 SFX del juego.** Combate, órdenes, selección, construcción, obra terminada, recolección,
-  investigación completada, forja, oleada, victoria/derrota, alertas.
-- [ ] **F4-72 Música y ambientes.** Tema de menú, ambientes de mapa, tema de combate dinámico;
-  assets WAV propios (los sonidos presentes en `Assets/Sounds/` están sin revisar).
+- [x] **F4-70 Sistema de audio.** Módulo reutilizable `Alis.Core.Audio` con `AudioMixer` (buses
+  maestro/música/ambiente/efectos/voces + *mute*), `AudioLibrary`/`AudioClip`, `AudioEngine` (pool de
+  voces, *cooldowns*, prioridad, atenuación posicional, handles) y `MusicDirector` (estados con
+  solape); fachada `GameAudio`/`AudioCatalog` en el sample, sin SFX de simulación en pausa y con
+  opciones persistentes; pruebas de motor (691) y de lógica de catálogo/fachada.
+- [x] **F4-71 SFX del juego.** Interfaz, selección, órdenes y confirmaciones de facción, combate
+  (espada/lanza/escudo/arco/muertes/héroe/asedio), construcción, obra terminada, recolección, venta/
+  saqueo, investigación/fabricación, habilidades, oleada, objetivos, alertas y actividad visible
+  (trabajo, martilleo, fuego en edificios dañados).
+- [x] **F4-72 Música y ambientes.** Tema de menú, tema de campaña, tres cargas narrativas por
+  facción, música adaptativa calma/tensa/guerra por calor de combate, victoria/derrota y ambientes
+  de mapa (costa/desierto/Nilo); **99 WAV propios** generados con `tools/generate_audio_assets.py`
+  (los WAV heredados de `Assets/Sounds/` siguen sin usar). Detalle en `13-audio.md`.
 
 ### 4.8 Arte 2D
 
@@ -264,8 +271,7 @@
 
 - [ ] **F5-01 Guardado y carga de partida** (JSON versionado, `SimWorld.FromSave`, roundtrip con
   `SimHash` igual y misma evolución posterior).
-- [ ] **F5-02 Opciones y perfil persistentes** (parcial: pantalla de opciones y perfil JSON con idioma, dificultad, misión, completadas, volúmenes, silencio, brillo, velocidad de cámara, calidad y barras de vida; faltan remap de teclas y más ajustes de vídeo) (volumen, calidad, teclas, idioma, progreso de
-  campaña) en directorio de datos del usuario.
+- [ ] **F5-02 Opciones y perfil persistentes** (parcial: pantalla de opciones y perfil JSON con idioma, dificultad, misión, completadas, 5 volúmenes + silencios por categoría, brillo, velocidad de cámara, calidad y barras de vida; faltan remap de teclas y más ajustes de vídeo) en directorio de datos del usuario.
 - [ ] **F5-03 Equilibrio con telemetría** (simulaciones headless, veces de partida, composiciones
   dominantes, ajustes de costes/tiempos).
 - [ ] **F5-04 Rendimiento y memoria** (presupuesto: 500 unidades + 200 edificios, tick ≤ 4 ms, 60 FPS;
@@ -326,7 +332,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (siguiente trabajo)
 
-> Estado actual: **63 tareas hechas · 38 pendientes** (F4 29/53 · F5 0/10 · F6 0/4; 190 pruebas).
+> Estado actual: **66 tareas hechas · 35 pendientes** (F4 32/53 · F5 0/10 · F6 0/4; 194 pruebas del sample + 691 del módulo de audio).
 > Orden ajustado tras la Enciclopedia documental; detalle en
 > [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) §4.
 
@@ -339,7 +345,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 | **P1** | F4-50 IA económica como modo por defecto en nuevas misiones, F4-51 IA militar adaptativa, F4-53 IA para las 3 facciones | Desafío real y coherente |
 | **P1** | F5-01 guardado/carga real, F5-02/F5-07 opciones completas y remap, F4-42/F4-43 campañas con más misiones y desbloqueo | Experiencia de producto completa |
 | **P2** | F4-60 retrato/iconos, F4-64 resto de árbol de tecnologías visual, F4-65 remap de controles originales, F4-23 diferenciales y auras de edificio | Fidelidad de interfaz y facciones |
-| **P2** | F4-70…F4-72 audio propio, F4-80…F4-83 arte/animaciones/efectos, F5-03…F5-10 balance/rendimiento/empaquetado/release | Presentación y pulido final |
+| **P2** | F4-80…F4-83 arte/animaciones/efectos, F5-03…F5-10 balance/rendimiento/empaquetado/release (audio F4-70…F4-72 ya completado) | Presentación y pulido final |
 | **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample, afecta a verificación global |
 | **Post-1.0** | F6-01 multijugador, F6-02 editor, F6-03 más contenido, F6-04 mods | Fuera de v1.0 |
 
@@ -351,4 +357,4 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 3. **F4-42/F4-44/F4-45 + F4-63/F5-01**: campañas cortas, escaramuza con dificultad, mapas propios,
    pantallas de menú/carga y guardado versionado.
 4. **F4-50/51/53**: activar la IA económica por defecto en misiones nuevas, IA militar adaptativa y
-   validación en las tres facciones; después audio/arte propio y release F5-03…F5-10.
+   validación en las tres facciones; después arte/animaciones propias y release F5-03…F5-10.

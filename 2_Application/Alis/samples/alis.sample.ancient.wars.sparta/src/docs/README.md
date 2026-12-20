@@ -34,6 +34,7 @@ a medida que se avanza**: cada tarea completada se marca en `06-hoja-de-ruta.md`
 | [`10-registro-de-progreso.md`](10-registro-de-progreso.md) | Bitácora cronológica del avance del plan y siguiente paso recomendado. |
 | [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) | **Síntesis de la Enciclopedia documental, inventario de lo que tenemos, brecha detallada frente al original y siguientes pasos ajustados en 2D** (fuente de verdad para priorizar F4/F5). |
 | [`12-interfaz-original.md`](12-interfaz-original.md) | **Clon de la interfaz original**: inventario de pantallas, fidelidad visual, arte procedural propio, navegación y capturas automatizadas. |
+| [`13-audio.md`](13-audio.md) | **Audio**: módulo reutilizable `Alis.Core.Audio`, catálogo de 99 clips, música adaptativa, ambientes, SFX, voces, opciones de mezcla, arte sonoro procedural y validación. |
 
 Los documentos originales del juego de referencia están en `original_game/` y **no se modifican**.
 
@@ -58,7 +59,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 - **Compila** en `net8.0` y `net10.0` (Debug). El proyecto agregado `Alis.csproj` permite bloques
   `unsafe` para el interop COM generado de `WindowsPlayer`, de modo que `Release` y `PublishAot`
   compilan sin overrides manuales.
-- **Pruebas del sample: 190/190 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, gestión fiel, mejoras de edificios, IA económica/dificultad, veteranos, órdenes, perfil, catálogo de pantallas y comandos de imagen).
+- **Pruebas del sample: 194/194 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, gestión fiel, mejoras de edificios, IA económica/dificultad, veteranos, órdenes, perfil, catálogo de pantallas, comandos de imagen y audio). El módulo `Alis.Core.Audio` suma **691/691**.
 - **Compatibilidad AOT obligatoria:** analizadores ALIS/AOT activos en el proyecto del juego y
   publicación nativa `osx-arm64` (`dotnet publish -c Release -f net10.0 -r osx-arm64`) verificada
   sin diagnósticos ALIS/IL; binario nativo arrancado con captura real. Ver D-16 y `04` §6.1.
@@ -70,17 +71,19 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
   cancelable, minimapa circular con marcadores, perfil persistente y **clon de interfaz original**:
   menú principal, perfil, selector de campaña/misiones, carga narrativa, partida personalizada,
   opciones, cargar, créditos, multijugador (sala), pausa táctica, ayuda, registro F12, diseñador y
-  resultados. **No** hay aún guardado real de partidas ni audio; la brecha completa está en
-  `11-enciclopedia-y-brecha.md` y el detalle de pantallas en `12-interfaz-original.md`.
+  resultados, y **audio original completo** (10 pistas adaptativas, 3 ambientes, 70 SFX, 16 voces
+  sintéticas, mezclador persistente y pestaña Audio). **No** hay aún guardado real de partidas ni
+  doblaje hablado; la brecha completa está en `11-enciclopedia-y-brecha.md`, el detalle de
+  pantallas en `12-interfaz-original.md` y el de audio en `13-audio.md`.
 - **Idiomas:** el juego está en **inglés y español** (inglés por defecto; botón `ES`/`EN` en la barra
   superior, tecla `L` o variable `ALIS_RTS_LANG=es|en`). El código y los datos fuente están en
   inglés; la documentación (este `docs/`) está en español. Los textos viven en
   `src/Assets/Data/strings-en.json`, `strings-es.json` y en los campos bilingües `{ "en": …, "es": … }`
   de `gamedata.json` / misión.
-- **Estado de Fase 4:** gestión fiel básica (diseñador de unidad, coste variable, stock de botín, talleres con trabajadores, reparación y caza), niebla de guerra 2D, habilidades de héroe, estados/daño en área, todas las unidades de apoyo, grupos/Modificadores de selección, modo de arma manual, **tres facciones jugables** (Lacedemonios, Persas, Egipcios) con misiones propias, triggers/objetivos nuevos, cola con cancelación/reembolso, minimapa con niebla/marcadores, perfil persistente y menús de misión/pausa. Tras la Enciclopedia documental, el orden ajustado (plazas/almacenes fieles, catálogos completos de facción, mejoras de edificio, máquinas/monturas/naval, campañas/mapas, IA por trabajadores, pantallas/guardado, audio/arte) está en `11-enciclopedia-y-brecha.md` §4 y en el backlog de `06`.
+- **Estado de Fase 4:** gestión fiel básica (diseñador de unidad, coste variable, stock de botín, talleres con trabajadores, reparación y caza), niebla de guerra 2D, habilidades de héroe, estados/daño en área, todas las unidades de apoyo, grupos/Modificadores de selección, modo de arma manual, **tres facciones jugables** (Lacedemonios, Persas, Egipcios) con misiones propias, triggers/objetivos nuevos, cola con cancelación/reembolso, minimapa con niebla/marcadores, perfil persistente y menús de misión/pausa. Tras la Enciclopedia documental, el orden ajustado (plazas/almacenes fieles, catálogos completos de facción, mejoras de edificio, máquinas/monturas/naval, campañas/mapas, IA por trabajadores, pantallas/guardado, audio/arte) está en `11-enciclopedia-y-brecha.md` §4 y en el backlog de `06`. El audio (F4-70…F4-72) ya está implementado y validado.
 - **Cobertura del diseño completo:** Fases 0–3 completas; Fase 4 (contenido y sistemas del original:
   3 facciones jugables, diseñador de unidad, niebla, apoyo completo, monturas, naval, campañas) y
-  Fase 5 (guardado, audio, pulido, release) pendientes. Detalle en `06-hoja-de-ruta.md`.
+  Fase 5 (guardado, pulido, release) pendientes; el audio está completado. Detalle en `06-hoja-de-ruta.md`.
 
 ### Cómo ejecutar y probar
 

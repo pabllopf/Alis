@@ -113,7 +113,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 | Barcos | ⬜ birreme, trirreme, barcaza (sprites 48×48/64×64) y restos/abordaje |
 | Efectos y proyectiles | ⬜ piedra de catapulta, flecha de fuego, aura de Arenga, círculo de curación, tienda, pantera, humo, polvo |
 | Retratos e iconos | ⬜ todos |
-| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (119 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
+| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (122 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
 | Minimapa | ✅ se dibuja con rectángulos; ⬜ máscara de niebla y marcadores de eventos/objetivos |
 
 > **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
@@ -141,7 +141,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66. Los textos de UI, avisos, ayuda y tooltips están en
-  `Assets/Data/strings-en.json` y `strings-es.json` (429 claves idénticas en ambos) y se resuelven
+  `Assets/Data/strings-en.json` y `strings-es.json` (439 claves idénticas en ambos) y se resuelven
   con `Loc.T(clave, args)`; los textos de datos y misión son `LocalizedText` (`{ "en": …, "es": … }`).
   Inglés por defecto y español; cambio en caliente con botón `ES`/`EN`, tecla `L` o variable
   `ALIS_RTS_LANG`. La persistencia del idioma en una pantalla de opciones queda para Fase 5 (F5-02).
@@ -184,8 +184,11 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 - **Fuentes:** el HUD usa el `BitmapFont` embebido en el motor (glifos 7×13, 115 caracteres con
   acentos y signos `¿¡`). El archivo `Assets/font/mono.bmp` heredado del motor ya no lo usa el
   juego (se puede mantener por compatibilidad o retirar).
-- **Sonidos:** WAV en `Assets/Sounds/` (hoy no usados). El `AudioSource` del motor se probará en
-  Fase 4–5 antes de construir el sistema de audio.
+- **Audio:** **99 WAV originales (~20,6 MB) en `Assets/Audio/{Music,Ambience,Sfx,Voice}`**,
+  generados por `tools/generate_audio_assets.py` (WAV PCM 16 bits 22.050 Hz; estéreo para música y
+  ambientes, mono para SFX/voces) y cargados vía `AssetRegistry` por `Alis.Core.Audio`. El juego
+  usa `Game/Audio/GameAudio.cs` + `AudioCatalog.cs`; los WAV heredados de `Assets/Sounds/` siguen
+  sin usar. Detalle en `13-audio.md`.
 
 ## 8. Rendimiento visual y limitaciones conocidas
 

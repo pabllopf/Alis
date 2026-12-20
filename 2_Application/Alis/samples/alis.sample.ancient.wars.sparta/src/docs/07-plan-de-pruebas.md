@@ -20,7 +20,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 190 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 194 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -35,7 +35,8 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/MissionTriggerTests.cs` | 5 | Triggers por tiempo/área/bajas/estado, acciones (spawn, mensaje, recompensa, añadir objetivo, fin), objetivos SurviveTime/CaptureArea/Escort/KillHero secuenciales y validación. |
 | `test/Missions/MissionCatalogTests.cs` | 3 | Las 3 misiones embebidas cargan y validan; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas). |
 | `test/Sim/QueueAndFeedbackTests.cs` | 3 | Cancelación de cola con reembolso de recursos y stock, y alertas con posición para minimapa. |
-| `test/Persistence/ProfileStoreTests.cs` | 3 | Roundtrip JSON del perfil (nombre, idioma, dificultad, volúmenes, brillo, cámara, calidad, barras), fallback ante archivo ausente/corrupto y normalización. |
+| `test/Persistence/ProfileStoreTests.cs` | 4 | Roundtrip JSON del perfil (nombre, idioma, dificultad, 5 volúmenes + silencios, brillo, cámara, calidad, barras), perfil heredado sin campos de mezcla, fallback ante archivo ausente/corrupto y normalización. |
+| `test/Audio/GameAudioTests.cs` | 3 | Catálogo de 99 clips (10 música en bucle, 3 ambientes, 70 SFX, 16 voces, recursos únicos y helpers de misión/facción); fachada `GameAudio` (perfil→mezclador, cambio de estado musical con solape, ambiente, silencios, voces y parada); modo desactivado (`ALIS_RTS_NO_AUDIO`). |
 | `test/Sim/StorageTests.cs` | 3 | Capacidades de almacenamiento por recurso/raza, almacenes separados y selección de punto de descarga por recurso. |
 | `test/Sim/UpgradeTests.cs` | 4 | Mejora Acrópolis→Palacio con coste/tiempo/identidad de objetivos, requisitos de edificio, aura Altar→Santuario y Casa del Faraón→Palacio. |
 | `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
@@ -62,10 +63,10 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `2_Application/Alis/test/.../Graphic/GraphicManagerOverlaySupportTests.cs` | Orden estable por `Sprite.Depth` (incluidos empates y casos límite) y escritura de BMP válido con RGBA→BGRA. |
 | `2_Application/Alis/test/.../Render/SpriteCoverageTest.cs` y `SpriteEnhancedCoverageTests.cs` (actualizados) | Culling con el semiextenso correcto. |
 
-También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 35 casos)
+También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 37 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **190/190 en verde** en `net8.0` y `net10.0`. La suite del proyecto
+Estado de ejecución: **194/194 en verde** en `net8.0` y `net10.0` para el sample y **691/691** para `4_Operation/Audio/test` (incluye 10 pruebas nuevas de `AudioEngineTests`: mezclador, biblioteca/catálogo, cooldown, límite/robo de voces, buses mudos, paradas, atenuación posicional, fallos, director musical y liberación). La suite del proyecto
 `4_Operation/Graphic/test` compila pero **no arranca** en este entorno por un problema previo de su
 `StartupHook`/runsettings; no es un fallo de este juego.
 
@@ -145,8 +146,11 @@ Estado de ejecución: **190/190 en verde** en `net8.0` y `net10.0`. La suite del
 - **IA:** crecimiento económico sin ingresos mágicos por facción, composición adaptativa,
   dificultad fácil/media/difícil, defensa/retirada.
 - **Interfaz/servicios:** menú principal, opciones persistentes (vídeo/audio/teclas), guardado/carga
-  con `SimHash` roundtrip, cola Shift, patrullar, historial F12, retratos/iconos, audio con
-  categorías/volúmenes y arte/animaciones 2D.
+  con `SimHash` roundtrip, cola Shift, patrullar, historial F12, retratos/iconos y arte/animaciones
+  2D. **Audio ya cubierto:** mezclador de 5 buses, catálogo de 99 clips, música adaptativa con
+  solape/reintento, ambientes por misión, SFX posicionales con cooldowns, voces de facción y
+  perfil heredado; validación manual con capturas de la pestaña Audio EN/ES y ejecución real con
+  `afplay` simultáneo y salida limpia.
 
 ## 4. Criterios de aceptación (Definition of Done)
 

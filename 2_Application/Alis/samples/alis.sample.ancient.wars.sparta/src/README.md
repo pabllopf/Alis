@@ -52,7 +52,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 190 pruebas:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 194 pruebas:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -68,6 +68,8 @@ determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen s
 | `ALIS_RTS_MISSION=termopilas\|persia\|egipto` | Misión inicial (también se elige en el menú `M` o botón `MISSIONS`). |
 | `ALIS_RTS_PROFILE=/ruta/profile.json` | Ruta alternativa del perfil persistente (por defecto en datos de usuario). |
 | `ALIS_RTS_SCREEN=main\|profile\|campaign\|loading\|custom\|options\|load\|credits\|multiplayer\|game\|pause\|designer` | Pantalla inicial para capturas/validación de interfaces. Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
+| `ALIS_RTS_OPTIONS_TAB=0\|1\|2\|3` | Pestaña inicial de Opciones con `ALIS_RTS_SCREEN=options` (`1` = Audio). |
+| `ALIS_RTS_NO_AUDIO=1` | Desactiva música, ambientes, SFX y voces (no crea reproductores); útil para capturas deterministas. |
 
 Ejemplo para generar una captura de la batalla del desfiladero:
 
@@ -174,7 +176,8 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | Selector de campaña | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
 | Carga | Ilustración y narración de la facción; clic, `Intro`, `Espacio` o `Esc` continúa a la partida. |
 | Partida personalizada | Nueve mapas documentados, vista previa/descripción, tabla Jugador/Raza/Color/Equipo, dificultad, Iniciar/Volver. |
-| Opciones | Pestañas Vídeo/Audio/Juego/Controles: calidad, brillo, velocidad de cámara, música, SFX, silencio, dificultad, idioma y barras de vida; se guardan en el perfil. |
+| Opciones | Pestañas Vídeo/Audio/Juego/Controles: calidad, brillo, velocidad de cámara; volumen general, música, ambiente, efectos y voces, silencios por categoría y «Probar audio»; dificultad, idioma y barras de vida. Todo se guarda en el perfil. |
+| `N` | Silenciar / activar todo el audio (también botón de altavoz en la barra superior del HUD). |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
 | `L` | Cambiar entre inglés y español (también botón `ES`/`EN` en la barra superior). |
 | `F1` / `F3` | Ayuda / información de depuración (FPS, tick, SimHash, IA…). |
@@ -193,6 +196,20 @@ con minimapa circular, retrato/estadísticas/equipo/experiencia, retratos de gru
 órdenes 4×3, diseñador de unidad inferior, pausa táctica, ayuda, registro F12 y resultados.
 Detalle completo, correspondencia con el PDF y capturas en [`docs/12-interfaz-original.md`](docs/12-interfaz-original.md).
 
+## 2.2 Audio original y mezclador
+
+El juego tiene **banda sonora adaptativa, ambientes, 70 efectos y 16 voces propias** (99 WAV
+sintetizados desde cero con `tools/generate_audio_assets.py`, ~20,6 MB). El módulo
+`Alis.Core.Audio` se amplió con piezas reutilizables: `AudioMixer` (buses maestro/música/ambiente/
+efectos/voces con volumen y *mute*), `AudioClip`/`AudioLibrary` (catálogo con *cooldown*, límite de
+instancias y prioridad), `AudioEngine` (pool de voces, atenuación posicional, robo por prioridad y
+limpieza) y `MusicDirector` (estados musicales con solape). El sample los integra con
+`Game/Audio/AudioCatalog.cs` y `Game/Audio/GameAudio.cs`: música de menú/campaña/carga por
+facción/calma/tensión/guerra/victoria/derrota según el calor de combate, ambientes por misión
+(costa, desierto, Nilo), SFX de selección/órdenes/economía/combate/avisos, voces de facción y
+sonidos de actividad visible. La pestaña **Audio** de Opciones, la tecla `N`, el botón de la barra
+superior y el perfil JSON controlan la mezcla. Detalle en [`docs/13-audio.md`](docs/13-audio.md).
+
 ---
 
 ## 3. Arquitectura
@@ -203,7 +220,8 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es}).
-│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (429 claves).
+│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (439 claves).
+│  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 99 WAV originales (música, ambientes, 70 SFX, 16 voces).
 │  │  ├─ Data/mission_termopilas.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
 │  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
 │  │  └─ font/ · Icon/           # Fuente heredada del motor e icono de la app.
@@ -219,10 +237,11 @@ alis.sample.ancient.wars.sparta/
 │  │  │  └─ SimCommands/SimEvents/SimEntities/SimTypes.cs
 │  │  ├─ Ai/                     # Pathfinder A* con presupuesto, formaciones, AiDirector.
 │  │  ├─ Missions/MissionRuntime.cs  # Objetivos, recompensas, victoria/derrota.
+│  │  ├─ Audio/                  # AudioCatalog (99 clips) y GameAudio (mezclador, música adaptativa, SFX/voces).
 │  │  └─ Presentation/           # CameraRig, ViewSync, Selection, HudController (+ FrontEnd/Skin/Overlays),
 │  │                             # FrontEndCatalog, UiTheme/UiAssets (clon de interfaz original con arte propio).
 │  ├─ docs/                      # Plan completo y vivo del juego 2D + original_game/ (manual PDF).
-│  └─ tools/generate_assets.py   # Genera mapa, misión y sprites; generate_ui_assets.py genera el arte de interfaz.
+│  └─ tools/generate_assets.py   # Genera mapa, misión y sprites; generate_ui_assets.py y generate_audio_assets.py generan UI y audio.
 └─ test/                         # Proyecto xUnit (Alis.Sample.Ancient.Wars.Sparta.Test, net8.0 + net10.0).
 ```
 
@@ -346,15 +365,16 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   roster y campamento, pero sin economía de trabajadores (ingreso guionizado). **Pendiente:**
   facción jugable de Egipcios completa, unidades de apoyo adicionales, monturas, naval, 3–5 misiones
   de campaña con selección de misión y progreso persistente, escaramuzas configurables.
-- **Fase 5 — Guardado, pulido y release:** ⬜ pendiente (guardado/carga de partida, opciones
-  persistentes, audio/SFX, animaciones por frames, equilibrio fino con telemetría, accesibilidad y
-  empaquetado multiplataforma).
+- **Fase 5 — Guardado, pulido y release:** ⬜ pendiente (guardado/carga de partida, animaciones por
+  frames, equilibrio fino con telemetría, accesibilidad y empaquetado multiplataforma; el sistema
+  de audio y su contenido ya están implementados).
 
 ### Limitaciones conocidas de esta versión
 
 - Una sola misión y una sola facción jugable.
-- Sin audio (ni SFX ni música) ni animaciones de fotogramas: las unidades usan sprites estáticos con
-  inclinación/embestida procedural y se voltean según la orientación.
+- Sin animaciones de fotogramas: las unidades usan sprites estáticos con inclinación/embestida
+  procedural y se voltean según la orientación. El audio sí está implementado (música adaptativa,
+  ambientes, SFX y voces sintéticas; sin doblaje hablado de narración).
 - El guardado/carga real de partidas (F5-01) sigue pendiente: la pantalla Cargar muestra ranuras vacías; las opciones y el perfil sí persisten.
 - Los trabajadores no atacan ni huyen: solo recolectan, construyen y saquean.
 - El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
