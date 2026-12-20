@@ -645,13 +645,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Gets the player state by id.</summary>
         public PlayerState Player(int id) => Players[id];
 
-        /// <summary>Total storage capacity per resource of a player.</summary>
+        /// <summary>Largest storage cap among the three resources (compatibility helper).</summary>
         public float GetStorageCap(PlayerState player)
+        {
+            return MathF.Max(GetStorageCap(player, ResourceKind.Gold),
+                MathF.Max(GetStorageCap(player, ResourceKind.Wood), GetStorageCap(player, ResourceKind.Food)));
+        }
+
+        /// <summary>True when a building's storage covers the given resource kind.</summary>
+        /// <param name="def">Building definition.</param>
+        /// <param name="kind">Resource kind.</param>
+        /// <returns>True when the building stores that resource.</returns>
+        public static bool StorageCovers(BuildingDef def, ResourceKind kind)
+        {
+            if (def == null)
+            {
+                return false;
+            }
+
+            string room = string.IsNullOrEmpty(def.StorageResource) ? "all" : def.StorageResource;
+            switch (room)
+            {
+                case "all": return true;
+                case "gold": return kind == ResourceKind.Gold;
+                case "wood": return kind == ResourceKind.Wood;
+                case "food": return kind == ResourceKind.Food;
+                case "goldWood": return kind == ResourceKind.Gold || kind == ResourceKind.Wood;
+                default: return false;
+            }
+        }
+
+        /// <summary>Storage capacity of a player for one resource kind.</summary>
+        /// <param name="player">Player state.</param>
+        /// <param name="kind">Resource kind.</param>
+        /// <returns>Capacity including base storage and completed buildings that store that resource.</returns>
+        public float GetStorageCap(PlayerState player, ResourceKind kind)
         {
             float cap = SimConstants.BaseStorage;
             foreach (Building building in Buildings)
             {
-                if (!building.IsDead && building.OwnerId == player.Id && building.Complete)
+                if (!building.IsDead && building.OwnerId == player.Id && building.Complete && StorageCovers(building.Def, kind))
                 {
                     cap += building.Def.StorageBonus;
                 }
@@ -753,7 +786,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return 0f;
             }
 
-            float cap = GetStorageCap(player);
+            float cap = GetStorageCap(player, kind);
             float current = GetResource(player, kind);
             float added = MathF.Min(amount, MathF.Max(0f, cap - current));
             if (added <= 0f)

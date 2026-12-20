@@ -708,6 +708,11 @@ def build_building_sprites():
     building("b_templo_egipcio", 64, 64, paint_templo)
     building("b_oraculo", 64, 64, paint_templo)
     building("b_choza_del_sanador", 64, 64, paint_granja)
+    building("b_granero", 64, 64, paint_almacen)
+    building("b_almacen_madera_persa", 64, 64, paint_almacen)
+    building("b_almacen_alimento_persa", 64, 64, paint_almacen)
+    building("b_almacen_de_madera", 64, 64, paint_almacen)
+    building("b_almacen_de_alimento", 64, 64, paint_almacen)
 
 
 def build_props():
@@ -868,6 +873,8 @@ def build_extra_missions(tiles, nodes):
         ],
         "initialBuildings": [
             {"def": "tachara", "owner": 0, "col": 3, "row": 13},
+            {"def": "almacen_madera_persa", "owner": 0, "col": 3, "row": 18},
+            {"def": "almacen_alimento_persa", "owner": 0, "col": 1, "row": 18},
             {"def": "acropolis", "owner": 1, "col": 40, "row": 12},
             {"def": "cuartel", "owner": 1, "col": 37, "row": 19}
         ],
@@ -908,6 +915,8 @@ def build_extra_missions(tiles, nodes):
         ],
         "initialBuildings": [
             {"def": "palacio_del_faraon", "owner": 0, "col": 3, "row": 13},
+            {"def": "almacen_de_madera", "owner": 0, "col": 3, "row": 18},
+            {"def": "almacen_de_alimento", "owner": 0, "col": 1, "row": 18},
             {"def": "tachara", "owner": 1, "col": 40, "row": 12},
             {"def": "cuartel_persa", "owner": 1, "col": 37, "row": 19}
         ],

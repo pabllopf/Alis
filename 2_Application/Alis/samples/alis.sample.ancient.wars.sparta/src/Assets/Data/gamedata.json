@@ -423,7 +423,8 @@
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
-      "sight": 9
+      "sight": 9,
+      "storageResource": "all"
     },
     {
       "id": "almacen",
@@ -434,8 +435,8 @@
       "kind": "almacen",
       "faction": "lacedemonios",
       "description": {
-        "en": "Increases storage capacity (+150) and serves as a drop-off point for workers.",
-        "es": "Aumenta la capacidad de almacenamiento (+150) y sirve de punto de descarga para los trabajadores."
+        "en": "Lacedaemonian storehouse for gold and wood. +150 storage for both resources.",
+        "es": "Almacén lacedemonio para oro y madera. +150 de capacidad para ambos recursos."
       },
       "wood": 40,
       "gold": 0,
@@ -456,7 +457,8 @@
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
-      "sight": 4
+      "sight": 4,
+      "storageResource": "goldWood"
     },
     {
       "id": "granja",
@@ -680,7 +682,7 @@
       "armor": 0.15,
       "workerSlots": 0,
       "isDropoff": true,
-      "storageBonus": 9999,
+      "storageBonus": 400,
       "popCapBonus": 40,
       "trains": [
         "esclavo",
@@ -693,7 +695,8 @@
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
-      "sight": 9
+      "sight": 9,
+      "storageResource": "gold"
     },
     {
       "id": "cuartel_persa",
@@ -881,7 +884,7 @@
       "armor": 0.15,
       "workerSlots": 0,
       "isDropoff": true,
-      "storageBonus": 9999,
+      "storageBonus": 400,
       "popCapBonus": 40,
       "trains": [
         "nubio",
@@ -894,7 +897,8 @@
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0.0,
       "goldPerWorkerSecond": 0.0,
-      "sight": 9
+      "sight": 9,
+      "storageResource": "gold"
     },
     {
       "id": "oasis",
@@ -1164,6 +1168,171 @@
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
       "sight": 5
+    },
+    {
+      "id": "granero",
+      "name": {
+        "en": "Granary",
+        "es": "Granero"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Lacedaemonian food storehouse. +200 food storage and drop-off for food.",
+        "es": "Granero lacedemonio. +200 de almacenamiento y punto de descarga de alimento."
+      },
+      "wood": 50,
+      "gold": 0,
+      "buildSeconds": 8,
+      "hp": 300,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 200,
+      "storageResource": "food",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 4
+    },
+    {
+      "id": "almacen_madera_persa",
+      "name": {
+        "en": "Persian wood storehouse",
+        "es": "Almacén de madera persa"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Persian wood storage and drop-off. +250 wood capacity.",
+        "es": "Almacén y punto de descarga de madera persa. +250 de capacidad de madera."
+      },
+      "wood": 45,
+      "gold": 0,
+      "buildSeconds": 8,
+      "hp": 280,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 250,
+      "storageResource": "wood",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 4
+    },
+    {
+      "id": "almacen_alimento_persa",
+      "name": {
+        "en": "Persian food storehouse",
+        "es": "Almacén de alimento persa"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Persian food storage and drop-off. +250 food capacity.",
+        "es": "Almacén y punto de descarga de alimento persa. +250 de capacidad de alimento."
+      },
+      "wood": 45,
+      "gold": 0,
+      "buildSeconds": 8,
+      "hp": 280,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 250,
+      "storageResource": "food",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 4
+    },
+    {
+      "id": "almacen_de_madera",
+      "name": {
+        "en": "Wood storage",
+        "es": "Almacén de madera"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Egyptian wood storage and drop-off. +250 wood capacity.",
+        "es": "Almacén y punto de descarga de madera egipcio. +250 de capacidad de madera."
+      },
+      "wood": 45,
+      "gold": 0,
+      "buildSeconds": 8,
+      "hp": 280,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 250,
+      "storageResource": "wood",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 4
+    },
+    {
+      "id": "almacen_de_alimento",
+      "name": {
+        "en": "Food storage",
+        "es": "Almacén de alimento"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Egyptian food storage and drop-off. +250 food capacity.",
+        "es": "Almacén y punto de descarga de alimento egipcio. +250 de capacidad de alimento."
+      },
+      "wood": 45,
+      "gold": 0,
+      "buildSeconds": 8,
+      "hp": 280,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 250,
+      "storageResource": "food",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 4
     }
   ],
   "units": [

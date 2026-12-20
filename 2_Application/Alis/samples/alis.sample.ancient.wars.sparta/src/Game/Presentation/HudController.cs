@@ -832,20 +832,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             PlayerState player = world.Player(humanId);
-            float cap = world.GetStorageCap(player);
+            float goldCap = world.GetStorageCap(player, ResourceKind.Gold);
+            float woodCap = world.GetStorageCap(player, ResourceKind.Wood);
+            float foodCap = world.GetStorageCap(player, ResourceKind.Food);
             float x = 10f;
 
             ui.Text(Loc.T("hud.gold"), x, 2f, Gold, 1f, UiTextAlign.Left, false);
-            ui.Text($"{MathF.Floor(player.Gold):0}/{cap:0}  +{_rateGold:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
-            x += 148f;
-
-            ui.Text(Loc.T("hud.wood"), x, 2f, new Color(198, 156, 104, 255), 1f, UiTextAlign.Left, false);
-            ui.Text($"{MathF.Floor(player.Wood):0}/{cap:0}  +{_rateWood:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
+            ui.Text($"{MathF.Floor(player.Gold):0}/{goldCap:0}  +{_rateGold:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
             x += 152f;
 
+            ui.Text(Loc.T("hud.wood"), x, 2f, new Color(198, 156, 104, 255), 1f, UiTextAlign.Left, false);
+            ui.Text($"{MathF.Floor(player.Wood):0}/{woodCap:0}  +{_rateWood:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
+            x += 156f;
+
             ui.Text(Loc.T("hud.food"), x, 2f, new Color(150, 200, 110, 255), 1f, UiTextAlign.Left, false);
-            ui.Text($"{MathF.Floor(player.Food):0}/{cap:0}  +{_rateFood:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
-            x += 158f;
+            ui.Text($"{MathF.Floor(player.Food):0}/{foodCap:0}  +{_rateFood:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
+            x += 162f;
 
             int popCap = world.GetPopCap(player);
             int popUsed = world.GetPopUsed(player);

@@ -224,6 +224,18 @@
       "row": 13
     },
     {
+      "def": "almacen_de_madera",
+      "owner": 0,
+      "col": 3,
+      "row": 18
+    },
+    {
+      "def": "almacen_de_alimento",
+      "owner": 0,
+      "col": 1,
+      "row": 18
+    },
+    {
       "def": "tachara",
       "owner": 1,
       "col": 40,
