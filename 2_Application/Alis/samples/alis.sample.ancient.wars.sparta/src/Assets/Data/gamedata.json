@@ -398,7 +398,8 @@
       "trains": [
         "ilota",
         "leonidas",
-        "flautista"
+        "flautista",
+        "sanador"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1213,6 +1214,59 @@
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
       "sprite": "u_inmortal.bmp"
+    },
+    {
+      "id": "sanador",
+      "name": {
+        "en": "Healer",
+        "es": "Sanador"
+      },
+      "faction": "lacedemonios",
+      "class": "support",
+      "description": {
+        "en": "Support priest who heals nearby allies and reveals the area. Cannot fight, but is cheap and fast to train.",
+        "es": "Sacerdote de apoyo que sana a los aliados cercanos y revela la zona. No combate, pero es barato y rápido de entrenar."
+      },
+      "food": 60,
+      "gold": 40,
+      "wood": 0,
+      "trainSeconds": 18,
+      "hp": 110,
+      "speed": 2.6,
+      "armor": 0.05,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "sanar",
+      "abilityName": {
+        "en": "Field Healing",
+        "es": "Sanación de campaña"
+      },
+      "abilityCooldown": 24,
+      "abilityDuration": 4,
+      "abilityRadius": 5,
+      "abilityMultiplier": 1.0,
+      "abilityEffect": "heal",
+      "abilityValue": 45,
+      "abilityStatus": "",
+      "abilityStatusValue": 0,
+      "abilityStatusDuration": 0,
+      "abilityRevealRadius": 10,
+      "abilitySummon": "",
+      "heroSkills": [],
+      "sprite": "u_sanador.bmp"
     }
   ]
 }

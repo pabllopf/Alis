@@ -169,6 +169,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void MoveAlongPath(Unit unit, float dt)
         {
             float speed = unit.Def.Speed;
+            if (TryGetStatusMagnitude(unit, StatusKind.Slow, out float slow))
+            {
+                speed *= 1f - SimMath.Clamp(slow, 0f, 0.8f);
+            }
+
             if (speed <= 0f)
             {
                 return;

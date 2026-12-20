@@ -134,6 +134,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public float AbilityDuration { get; set; }
         public float AbilityRadius { get; set; }
         public float AbilityMultiplier { get; set; } = 1f;
+        public string AbilityEffect { get; set; } = string.Empty; // heal | areaDamage | blindBurn | armorPoison | healSummon
+        public float AbilityValue { get; set; }
+        public string AbilityStatus { get; set; } = string.Empty;
+        public float AbilityStatusValue { get; set; }
+        public float AbilityStatusDuration { get; set; }
+        public float AbilityRevealRadius { get; set; }
+        public string AbilitySummon { get; set; } = string.Empty;
         public List<HeroSkillDef> HeroSkills { get; set; } = new List<HeroSkillDef>();
         public string Sprite { get; set; } = string.Empty;
 
@@ -244,6 +251,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public List<StartBuildingDef> InitialBuildings { get; set; } = new List<StartBuildingDef>();
         public List<StartUnitDef> InitialUnits { get; set; } = new List<StartUnitDef>();
         public List<ObjectiveDef> Objectives { get; set; } = new List<ObjectiveDef>();
+        public bool DefeatOnHeroDeath { get; set; }
         public AiConfig Ai { get; set; } = new AiConfig();
     }
 }

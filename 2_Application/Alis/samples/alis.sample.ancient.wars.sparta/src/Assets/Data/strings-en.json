@@ -213,7 +213,7 @@
  "alert.equipment_not_available": "That equipment is not available yet.",
  "alert.weapon_two_slots": "A weapon cannot occupy both slots at the same time.",
  "alert.no_shield_with_bow": "You cannot carry a shield with a ranged weapon as primary.",
- "alert.ability_preparing": "{0} is getting ready ({1} s).",
+ "alert.ability_preparing": "{0} is preparing ({1:0}s).",
  "alert.ability_used": "{0}: {1} soldiers gain +{2}% damage for {3} s.",
  "alert.building_completed": "'{0}' is finished.",
  "alert.building_under_attack": "{0} is under attack!",
@@ -260,5 +260,14 @@
  "cmd.hero_skill_level": "Level {0}",
  "cmd.hero_skill_tip": "{0} (level {1})\n{2}",
  "alert.hero_skill_chosen": "Skill learned: {0}.",
- "alert.skill_not_available": "That skill cannot be chosen now."
+ "alert.skill_not_available": "That skill cannot be chosen now.",
+ "alert.support_ability_used": "{0} used {1}: {2} targets affected.",
+ "tip.support_ability": "{0}: affects targets within {1} tiles (cooldown {2} s).",
+ "cmd.revive_detail": "Revive: {0}",
+ "tip.revive_hero": "Revive {0} at your main building. Requires {1}.",
+ "alert.hero_revived": "{0} has returned to battle.",
+ "alert.hero_revive_needs_hq": "You need a completed main building to revive a hero.",
+ "alert.hero_not_fallen": "That hero is still alive.",
+ "alert.not_enough_resources_revive": "Not enough resources to revive the hero.",
+ "end.hero_fallen_reason": "Your hero has fallen."
 }

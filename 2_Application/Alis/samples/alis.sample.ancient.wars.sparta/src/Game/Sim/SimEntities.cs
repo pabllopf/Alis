@@ -204,6 +204,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public Loadout Loadout;
         /// <summary>Manual weapon choice used in combat (Auto by default).</summary>
         public WeaponPreference WeaponPreference = WeaponPreference.Auto;
+        /// <summary>Active timed statuses (poison, burn, blindness, buffs and debuffs).</summary>
+        public List<StatusEffect> Statuses = new List<StatusEffect>();
         /// <summary>
         /// The defensive
         /// </summary>
@@ -484,6 +486,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         /// <summary>Salvaged loot pieces per equipment id, consumed when designing or equipping units.</summary>
         public readonly Dictionary<string, int> LootStock = new Dictionary<string, int>();
+
+        /// <summary>Ids of this player's heroes that have died and can be revived.</summary>
+        public readonly HashSet<string> FallenHeroes = new HashSet<string>();
 
         /// <summary>Returns how many salvaged copies of an equipment piece are in stock.</summary>
         /// <param name="equipmentId">Equipment id.</param>

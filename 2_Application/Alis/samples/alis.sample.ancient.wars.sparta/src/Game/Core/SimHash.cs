@@ -55,6 +55,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                     hash = MixString(hash, stockKeys[i]);
                     hash = Mix(hash, player.LootStock[stockKeys[i]]);
                 }
+
+                List<string> fallenKeys = new List<string>(player.FallenHeroes);
+                fallenKeys.Sort(StringComparer.Ordinal);
+                hash = Mix(hash, fallenKeys.Count);
+                for (int i = 0; i < fallenKeys.Count; i++)
+                {
+                    hash = MixString(hash, fallenKeys[i]);
+                }
             }
 
             foreach (Unit unit in world.Units)
@@ -78,6 +86,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = MixString(hash, unit.Loadout.Primary);
                 hash = MixString(hash, unit.Loadout.Secondary);
                 hash = MixString(hash, unit.Loadout.Shield);
+                hash = Mix(hash, unit.Statuses.Count);
+                for (int i = 0; i < unit.Statuses.Count; i++)
+                {
+                    hash = Mix(hash, (int) unit.Statuses[i].Kind);
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Statuses[i].TimeLeft));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Statuses[i].Magnitude));
+                }
             }
 
             foreach (Building building in world.Buildings)

@@ -1513,19 +1513,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             rowY += 28f;
-            Unit hero = ownUnits.Find(u => u.Def.IsHero);
-            bool hasHeroButton = hero != null;
-            float attackWidth = hasHeroButton ? 96f : 140f;
+            Unit abilityUnit = ownUnits.Find(u => u.Def.IsHero || !string.IsNullOrEmpty(u.Def.AbilityEffect));
+            bool hasAbilityButton = abilityUnit != null;
+            float attackWidth = hasAbilityButton ? 96f : 140f;
             Button(ui, x, rowY, attackWidth, 24f, Loc.T("cmd.attack_move"), _game.ToggleAttackMove, Loc.T("tip.attack_move"), _game.AttackMoveArmed);
             Button(ui, x + attackWidth + 2f, rowY, 58f, 24f, Loc.T("cmd.stop"), _game.IssueStop, Loc.T("tip.stop"));
-            if (hasHeroButton)
+            if (hasAbilityButton)
             {
                 float bx = x + attackWidth + 2f + 58f + 2f;
                 float bw = CommandCardWidth - 8f - (bx - x);
-                bool ready = hero.AbilityCooldownLeft <= 0.01f;
-                string abilityLabel = ready ? Loc.T(hero.Def.AbilityName) : Loc.T("cmd.ability_cooldown", hero.Def.AbilityName, (int) MathF.Ceiling(hero.AbilityCooldownLeft));
-                string abilityTip = Loc.T("tip.ability", hero.Def.AbilityName, (hero.Def.AbilityMultiplier - 1f) * 100f, hero.Def.AbilityRadius, hero.Def.AbilityDuration, hero.Def.AbilityCooldown);
-                Button(ui, bx, rowY, bw, 24f, abilityLabel, _game.IssueHeroAbility, abilityTip, ready);
+                bool ready = abilityUnit.AbilityCooldownLeft <= 0.01f;
+                string abilityName = Loc.T(abilityUnit.Def.AbilityName);
+                string abilityLabel = ready ? abilityName : Loc.T("cmd.ability_cooldown", abilityName, (int) MathF.Ceiling(abilityUnit.AbilityCooldownLeft));
+                string abilityTip = abilityUnit.Def.IsHero
+                    ? Loc.T("tip.ability", abilityName, (abilityUnit.Def.AbilityMultiplier - 1f) * 100f, abilityUnit.Def.AbilityRadius, abilityUnit.Def.AbilityDuration, abilityUnit.Def.AbilityCooldown)
+                    : Loc.T("tip.support_ability", abilityName, abilityUnit.Def.AbilityRadius, abilityUnit.Def.AbilityCooldown);
+                Button(ui, bx, rowY, bw, 24f, abilityLabel, _game.IssueUnitAbility, abilityTip, ready);
             }
 
             rowY += 28f;
@@ -1565,19 +1568,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     UnitDef def = world.Db.Unit(building.Def.Trains[i]);
                     float by = y + 19f + i * (rowH + 3f);
-                    bool affordable = world.CanAfford(player, def.Gold, def.Wood, def.Food);
+                    bool fallenHero = def.IsHero && player.FallenHeroes.Contains(def.Id);
+                    int reviveGold = SimWorld.HeroReviveGold(def);
+                    int reviveWood = SimWorld.HeroReviveWood(def);
+                    int reviveFood = SimWorld.HeroReviveFood(def);
+                    bool affordable = fallenHero
+                        ? world.CanAfford(player, reviveGold, reviveWood, reviveFood)
+                        : world.CanAfford(player, def.Gold, def.Wood, def.Food);
                     bool hovered = _pointerX >= x && _pointerX <= x + CommandCardWidth - 8f && _pointerY >= by && _pointerY <= by + rowH;
-                    bool rangedUnavailable = building.Def.TrainingMode == "ranged" && !_game.HasAvailableRangedWeapon(player);
+                    bool rangedUnavailable = !fallenHero && building.Def.TrainingMode == "ranged" && !_game.HasAvailableRangedWeapon(player);
                     Color labelColor = rangedUnavailable ? Bad : (affordable ? TextMain : TextMuted);
                     ui.Panel(x, by, CommandCardWidth - 8f, rowH, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : ButtonBorder, 1f);
                     ui.Text(Loc.T(def.Name), x + 6f, by + 1f, labelColor, 1f, UiTextAlign.Left, false);
-                    string detail = rangedUnavailable
-                        ? Loc.T("cmd.ranged_requires_bow")
-                        : Loc.T("cmd.train_detail", CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds, def.Pop);
-                    ui.Text(detail, x + 6f, by + 15f, rangedUnavailable ? Bad : TextDim, 1f, UiTextAlign.Left, false);
+                    string detail = fallenHero
+                        ? Loc.T("cmd.revive_detail", CostFull(reviveGold, reviveWood, reviveFood))
+                        : rangedUnavailable
+                            ? Loc.T("cmd.ranged_requires_bow")
+                            : Loc.T("cmd.train_detail", CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds, def.Pop);
+                    ui.Text(detail, x + 6f, by + 15f, rangedUnavailable || (fallenHero && !affordable) ? Bad : TextDim, 1f, UiTextAlign.Left, false);
                     bool editable = UnitDesigner.CanDesign(def);
-                    string tooltip = Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
-                    if (editable)
+                    string tooltip = fallenHero
+                        ? Loc.T("tip.revive_hero", def.Name, CostFull(reviveGold, reviveWood, reviveFood))
+                        : Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
+                    if (editable && !fallenHero)
                     {
                         tooltip += "\n" + Loc.T("cmd.design_tip", def.Name);
                     }
@@ -1592,7 +1605,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         Tooltip = tooltip,
                         OnClick = () =>
                         {
-                            if (editable)
+                            if (fallenHero)
+                            {
+                                _game.ReviveHero(unitId);
+                            }
+                            else if (editable)
                             {
                                 _game.OpenUnitDesigner(building.Id, unitId);
                             }
