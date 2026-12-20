@@ -585,9 +585,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
-        /// <summary>True when the player owns the equipment type (initially, crafted or salvaged).</summary>
+        /// <summary>True when the player can field the equipment (initially, crafted, researched or salvaged stock).</summary>
         public bool IsEquipmentAvailable(PlayerState player, string equipmentId)
-            => player.AvailableEquipment.Contains(equipmentId);
+            => UnitDesigner.HasAccess(player, equipmentId);
 
         /// <summary>True when the equipment is researchable now and has not been crafted yet.</summary>
         public bool CanCraftEquipment(PlayerState player, string equipmentId)
@@ -708,6 +708,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             bool primaryInRange = targetDistance <= primary.Range + SimConstants.RangeTolerance;
             bool secondaryInRange = targetDistance <= secondary.Range + SimConstants.RangeTolerance;
+            if (unit.WeaponPreference == WeaponPreference.Primary && primaryInRange)
+            {
+                return primary;
+            }
+
+            if (unit.WeaponPreference == WeaponPreference.Secondary && secondaryInRange)
+            {
+                return secondary;
+            }
+
             if (!primaryInRange && secondaryInRange)
             {
                 return secondary;

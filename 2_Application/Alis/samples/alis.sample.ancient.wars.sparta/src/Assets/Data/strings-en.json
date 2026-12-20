@@ -236,5 +236,22 @@
  "notify.gold_mine_hint": "To extract gold, build a Gold mine on the deposit.",
  "notify.auto_salvage_on": "Auto-salvage enabled: idle helots will collect nearby loot.",
  "notify.auto_salvage_off": "Auto-salvage disabled.",
- "notify.language_switched": "Language switched to English."
+ "notify.language_switched": "Language switched to English.",
+ "alert.loadout_not_editable": "This unit type has fixed equipment.",
+ "alert.loadout_primary_required": "Units with weapons need a primary weapon.",
+ "alert.ranged_loadout_required": "A ranged building needs a ranged primary weapon.",
+ "alert.equipment_stock_empty": "No loot copies of '{0}' left.",
+ "hud.designer_title": "Unit designer - {0}",
+ "hud.designer_hint": "Choose equipment for this unit. Loot stock is used first and has no surcharge; researched pieces add cost and time.",
+ "hud.designer_cost": "{0} | Time {1:0.0} s",
+ "hud.designer_stock": "Stock: {0}",
+ "hud.designer_train": "TRAIN",
+ "hud.designer_cancel": "CANCEL",
+ "hud.designer_empty": "(none)",
+ "cmd.design_tip": "Open the unit designer for {0}.",
+ "tip.cancel": "Cancel",
+ "cmd.weapon_auto": "Weapon: Auto",
+ "cmd.weapon_primary": "Weapon: Primary",
+ "cmd.weapon_secondary": "Weapon: Secondary",
+ "tip.weapon_toggle": "Cycle weapon preference: automatic, primary or secondary (V)."
 }

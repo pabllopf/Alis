@@ -75,6 +75,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when the debug overlay is visible.</summary>
         public bool DebugVisible { get; private set; }
 
+        /// <summary>Unit definition id being configured in the unit designer, or null when closed.</summary>
+        public string DesignerUnitId { get; private set; }
+
+        /// <summary>Building that will train the unit being configured, or -1.</summary>
+        public int DesignerBuildingId { get; private set; } = -1;
+
+        /// <summary>Current loadout selected in the unit designer.</summary>
+        public Loadout DesignerLoadout { get; private set; }
+
         /// <summary>True when idle workers automatically salvage nearby corpses.</summary>
         public bool AutoSalvage => World != null && World.HumanPlayerId >= 0 && World.Player(World.HumanPlayerId).AutoSalvage;
 
@@ -544,6 +553,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _leftDownOnWorld = false;
             _pressedQueue.Clear();
             _lastClickEntityId = -1;
+            DesignerUnitId = null;
+            DesignerBuildingId = -1;
             _hud.Reset();
             _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
             _hud.AddLocalizedNotification("notify.main_objective", AlertKind.Info);
@@ -607,7 +618,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             switch (key)
             {
                 case ConsoleKey.Escape:
-                    if (PlacingDefId != null) PlacingDefId = null;
+                    if (DesignerUnitId != null) CloseUnitDesigner();
+                    else if (PlacingDefId != null) PlacingDefId = null;
                     else if (AttackMoveArmed) AttackMoveArmed = false;
                     else Selection.Clear();
                     break;
@@ -650,6 +662,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     break;
                 case ConsoleKey.C:
                     IssueFormation(Formation.Free);
+                    break;
+                case ConsoleKey.V:
+                    IssueToggleWeapon();
                     break;
                 case ConsoleKey.F1:
                     ToggleHelp();
@@ -1296,6 +1311,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 PlacingDefId = null;
             }
+
+            if (DesignerUnitId != null && (World.Ended || !World.TryGetBuilding(DesignerBuildingId, out Building designerBuilding) ||
+                                           designerBuilding.OwnerId != World.HumanPlayerId || designerBuilding.IsDead ||
+                                           !designerBuilding.Complete || !designerBuilding.Def.Trains.Contains(DesignerUnitId)))
+            {
+                CloseUnitDesigner();
+            }
         }
 
         // ------------------------------------------------------------------
@@ -1367,6 +1389,123 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void IssueCraft(int buildingId, string equipmentId)
         {
             World.Enqueue(new CraftCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, EquipmentId = equipmentId });
+        }
+
+        /// <summary>Opens the unit designer overlay for a trainable unit of a building.</summary>
+        /// <param name="buildingId">Building that will train the unit.</param>
+        /// <param name="unitDefId">Unit definition id.</param>
+        public void OpenUnitDesigner(int buildingId, string unitDefId)
+        {
+            if (World.Ended || !World.TryGetBuilding(buildingId, out Building building) || building.OwnerId != World.HumanPlayerId ||
+                !building.Complete || !Database.TryUnit(unitDefId, out UnitDef def) || !building.Def.Trains.Contains(unitDefId))
+            {
+                return;
+            }
+
+            if (!UnitDesigner.CanDesign(def))
+            {
+                IssueTrain(buildingId, unitDefId);
+                return;
+            }
+
+            DesignerBuildingId = buildingId;
+            DesignerUnitId = unitDefId;
+            DesignerLoadout = World.DefaultLoadout(def, building.Def, World.Player(World.HumanPlayerId));
+        }
+
+        /// <summary>Closes the unit designer overlay.</summary>
+        public void CloseUnitDesigner()
+        {
+            DesignerUnitId = null;
+            DesignerBuildingId = -1;
+        }
+
+        /// <summary>Cycles one equipment slot of the unit designer through the available options.</summary>
+        /// <param name="slot">primary, secondary or shield.</param>
+        /// <param name="direction">+1 next, -1 previous.</param>
+        public void CycleDesignerSlot(string slot, int direction)
+        {
+            if (DesignerUnitId == null || World == null || !Database.TryUnit(DesignerUnitId, out UnitDef def))
+            {
+                return;
+            }
+
+            PlayerState player = World.Player(World.HumanPlayerId);
+            List<string> options = new List<string>();
+            if (slot == "primary" && def.CanEquipWeapons)
+            {
+                options.AddRange(player.AvailableForSlot("primary", Database));
+            }
+            else if (slot == "secondary" && def.CanEquipWeapons)
+            {
+                options.Add(string.Empty);
+                foreach (string id in player.AvailableForSlot("secondary", Database))
+                {
+                    if (id != DesignerLoadout.Primary)
+                    {
+                        options.Add(id);
+                    }
+                }
+            }
+            else if (slot == "shield" && def.CanEquipShield)
+            {
+                options.Add(string.Empty);
+                options.AddRange(player.AvailableForSlot("shield", Database));
+            }
+            else
+            {
+                return;
+            }
+
+            if (options.Count == 0)
+            {
+                return;
+            }
+
+            Loadout loadout = DesignerLoadout;
+            string current = slot == "primary" ? loadout.Primary : slot == "secondary" ? loadout.Secondary : loadout.Shield;
+            int index = options.IndexOf(current ?? string.Empty);
+            if (index < 0)
+            {
+                index = 0;
+            }
+
+            index = ((index + direction) % options.Count + options.Count) % options.Count;
+            string chosen = options[index] ?? string.Empty;
+            if (slot == "primary")
+            {
+                loadout.Primary = chosen;
+                if (Database.TryEquipment(chosen, out EquipmentDef primary) && primary.Ranged)
+                {
+                    loadout.Shield = string.Empty;
+                }
+            }
+            else if (slot == "secondary")
+            {
+                loadout.Secondary = chosen;
+            }
+            else
+            {
+                loadout.Shield = chosen;
+            }
+
+            DesignerLoadout = loadout;
+        }
+
+        /// <summary>Enqueues training of the unit designed in the overlay and closes it.</summary>
+        public void ConfirmUnitDesign()
+        {
+            if (DesignerUnitId != null && DesignerBuildingId >= 0)
+            {
+                World.Enqueue(new TrainUnitCommand
+                {
+                    PlayerId = World.HumanPlayerId,
+                    BuildingId = DesignerBuildingId,
+                    UnitDefId = DesignerUnitId,
+                    Loadout = DesignerLoadout
+                });
+                CloseUnitDesigner();
+            }
         }
 
         /// <summary>Cycles an equipment slot of the selected units through the available options.</summary>
@@ -1443,6 +1582,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (ids.Length > 0)
             {
                 World.Enqueue(new FormationCommand { PlayerId = World.HumanPlayerId, UnitIds = ids, Formation = formation });
+            }
+        }
+
+        /// <summary>Cycles the manual weapon preference of the selected military units.</summary>
+        public void IssueToggleWeapon()
+        {
+            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId, militaryOnly: true);
+            if (ids.Length > 0)
+            {
+                World.Enqueue(new ToggleWeaponCommand { PlayerId = World.HumanPlayerId, UnitIds = ids });
             }
         }
 

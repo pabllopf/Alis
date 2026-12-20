@@ -5,6 +5,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
@@ -46,6 +47,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, player.TotalGoldCollected.GetHashCode());
                 hash = Mix(hash, player.Techs.Count);
                 hash = Mix(hash, player.AvailableEquipment.Count);
+                List<string> stockKeys = new List<string>(player.LootStock.Keys);
+                stockKeys.Sort(StringComparer.Ordinal);
+                hash = Mix(hash, stockKeys.Count);
+                for (int i = 0; i < stockKeys.Count; i++)
+                {
+                    hash = MixString(hash, stockKeys[i]);
+                    hash = Mix(hash, player.LootStock[stockKeys[i]]);
+                }
             }
 
             foreach (Unit unit in world.Units)
