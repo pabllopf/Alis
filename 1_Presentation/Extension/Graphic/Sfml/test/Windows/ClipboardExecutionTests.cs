@@ -56,16 +56,9 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [RequireCSfmlWindowsFact]
         public void Contents_SetThenGet_RoundTripsAndRestores()
         {
-            string original = Clipboard.Contents;
-            try
-            {
-                Clipboard.Contents = "alis-clipboard-roundtrip";
-                Assert.Equal("alis-clipboard-roundtrip", Clipboard.Contents);
-            }
-            finally
-            {
-                Clipboard.Contents = original;
-            }
+            using ClipboardSnapshot snapshot = new ClipboardSnapshot();
+            Clipboard.Contents = "alis-clipboard-roundtrip";
+            Assert.Equal("alis-clipboard-roundtrip", Clipboard.Contents);
         }
     }
 }
