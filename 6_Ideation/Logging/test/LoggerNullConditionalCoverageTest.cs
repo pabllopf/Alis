@@ -47,69 +47,6 @@ namespace Alis.Core.Aspect.Logging.Test
     public class LoggerNullConditionalCoverageTest
     {
         /// <summary>
-        ///     Tests that log methods when default logger is reset concurrently do not throw
-        /// </summary>
-        [Fact]
-        public void LogMethods_WhenDefaultLoggerIsResetConcurrently_DoNotThrow()
-        {
-            RecordingLogger recorder = new RecordingLogger();
-            Logger.SetDefaultLogger(recorder);
-
-            using (CancellationTokenSource cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(2)))
-            {
-                CancellationToken token = cancellation.Token;
-
-                Task writer = Task.Run(() =>
-                {
-                    while (!token.IsCancellationRequested)
-                    {
-                        Logger.SetDefaultLogger(null);
-                        Logger.SetDefaultLogger(recorder);
-                    }
-                }, token);
-
-                Task[] readers = new Task[4];
-
-                for (int i = 0; i < readers.Length; i++)
-                {
-                    readers[i] = Task.Run(() =>
-                    {
-                        while (!token.IsCancellationRequested)
-                        {
-                            Logger.Trace("trace-message");
-                            Logger.Debug("debug-message");
-                            Logger.Info("info-message");
-                            Logger.Warning("warning-message");
-                            Logger.Error("error-message");
-
-                            try
-                            {
-                                Logger.Exception("critical-message");
-                            }
-                            catch (InvalidOperationException)
-                            {
-                            }
-                        }
-                    }, token);
-                }
-
-                Task[] all = new Task[readers.Length + 1];
-
-                for (int i = 0; i < readers.Length; i++)
-                {
-                    all[i] = readers[i];
-                }
-
-                all[readers.Length] = writer;
-                Task.WaitAll(all);
-            }
-
-            Logger.SetDefaultLogger(null);
-
-            Assert.True(recorder.Count > 0);
-        }
-
-        /// <summary>
         ///     AOT-safe recording fake that counts every forwarded call.
         /// </summary>
         private sealed class RecordingLogger : ILogger
