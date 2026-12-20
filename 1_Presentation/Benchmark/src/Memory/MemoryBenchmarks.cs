@@ -91,7 +91,9 @@ namespace Alis.Benchmark.Memory
         [GlobalSetup]
         public void Setup()
         {
+#pragma warning disable ALIS003
             ActiveAssemblyProperty.SetValue(null, null);
+#pragma warning restore ALIS003
             AssetRegistry.RegisterAssembly(AssemblyName, LoadPack);
 
             using (MemoryStream stream = AssetRegistry.GetResourceMemoryStreamByName(ExistingFullPath))
@@ -152,7 +154,9 @@ namespace Alis.Benchmark.Memory
         [Benchmark]
         public long RegisterAndFirstRead()
         {
+#pragma warning disable ALIS003
             ActiveAssemblyProperty.SetValue(null, null);
+#pragma warning restore ALIS003
             AssetRegistry.RegisterAssembly(AssemblyName, LoadPack);
             using MemoryStream stream = AssetRegistry.GetResourceMemoryStreamByName(ExistingFullPath);
             return stream.Length;
