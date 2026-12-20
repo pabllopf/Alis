@@ -153,6 +153,58 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
 
             Assert.True(wasCalled);
         }
+
+        /// <summary>
+        /// Tests that a held key with a recorded timestamp reports the elapsed hold duration
+        /// </summary>
+        [Fact]
+        public void ProcessKeyEventForComponent_WhenHeldKeyHasTimestamp_ReportsElapsedHoldDuration()
+        {
+            Context context = new Context(new Setting());
+            GraphicManager manager = new GraphicManager(context);
+            KeyEventInfo received = default;
+            DateTime downTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            DateTime now = downTime.AddMilliseconds(250);
+            manager.keyDownTimestamps[ConsoleKey.A] = downTime;
+            TestHoldKeyComponent component = new TestHoldKeyComponent();
+            component.OnHoldKeyAction = (info) => received = info;
+            HashSet<ConsoleKey> pressedKeys = new HashSet<ConsoleKey>();
+            HashSet<ConsoleKey> heldKeys = new HashSet<ConsoleKey> { ConsoleKey.A };
+            HashSet<ConsoleKey> releasedKeys = new HashSet<ConsoleKey>();
+            GameObject go = CreateGameObjectWithComponent(component);
+
+            manager.ProcessKeyEventForComponent(typeof(TestHoldKeyComponent), go, pressedKeys, heldKeys, releasedKeys, now);
+
+            Assert.Equal(ConsoleKey.A, received.Key);
+            Assert.Equal(now, received.Timestamp);
+            Assert.Equal(TimeSpan.FromMilliseconds(250), received.HoldDuration);
+        }
+
+        /// <summary>
+        /// Tests that a released key with a recorded timestamp reports the elapsed hold duration
+        /// </summary>
+        [Fact]
+        public void ProcessKeyEventForComponent_WhenReleasedKeyHasTimestamp_ReportsElapsedHoldDuration()
+        {
+            Context context = new Context(new Setting());
+            GraphicManager manager = new GraphicManager(context);
+            KeyEventInfo received = default;
+            DateTime downTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            DateTime now = downTime.AddMilliseconds(400);
+            manager.keyDownTimestamps[ConsoleKey.B] = downTime;
+            TestReleaseKeyComponent component = new TestReleaseKeyComponent();
+            component.OnReleaseKeyAction = (info) => received = info;
+            HashSet<ConsoleKey> pressedKeys = new HashSet<ConsoleKey>();
+            HashSet<ConsoleKey> heldKeys = new HashSet<ConsoleKey>();
+            HashSet<ConsoleKey> releasedKeys = new HashSet<ConsoleKey> { ConsoleKey.B };
+            GameObject go = CreateGameObjectWithComponent(component);
+
+            manager.ProcessKeyEventForComponent(typeof(TestReleaseKeyComponent), go, pressedKeys, heldKeys, releasedKeys, now);
+
+            Assert.Equal(ConsoleKey.B, received.Key);
+            Assert.Equal(now, received.Timestamp);
+            Assert.Equal(TimeSpan.FromMilliseconds(400), received.HoldDuration);
+        }
     }
 
     /// <summary>
