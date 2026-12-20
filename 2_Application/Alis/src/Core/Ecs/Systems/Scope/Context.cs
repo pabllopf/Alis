@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using Alis.Core.Aspect.Fluent;
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Execution;
 using Alis.Core.Ecs.Systems.Input;
@@ -157,6 +158,12 @@ namespace Alis.Core.Ecs.Systems.Scope
         ///     Coordinates use window units with the origin at the top-left corner.
         /// </summary>
         public PointerState Pointer { get; } = new PointerState();
+
+        /// <summary>
+        ///     Gets the keyboard modifiers (Shift, Control, Alt) currently held, refreshed once per frame
+        ///     by the graphic manager so click handlers can combine them with the pointer state.
+        /// </summary>
+        public KeyModifiers Modifiers { get; internal set; } = KeyModifiers.None;
 
         /// <summary>
         ///     Gets the immediate-mode UI command batch drawn on top of the scene every frame.
