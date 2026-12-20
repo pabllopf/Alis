@@ -82,7 +82,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Buildings.Count; i++)
             {
                 Building building = Buildings[i];
-                if (building.IsDead || !building.Complete)
+                if (building.IsDead)
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrEmpty(building.UpgradingTo) && building.UpgradeRemaining > 0f)
+                {
+                    building.UpgradeRemaining -= dt;
+                    if (building.UpgradeRemaining <= 0f)
+                    {
+                        CompleteBuildingUpgrade(building);
+                    }
+
+                    continue;
+                }
+
+                if (!building.Complete)
                 {
                     continue;
                 }

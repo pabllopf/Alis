@@ -53,6 +53,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The dictionary
         /// </summary>
         private readonly Dictionary<int, bool> _buildingSpriteComplete = new Dictionary<int, bool>();
+        private readonly Dictionary<int, string> _buildingSpriteName = new Dictionary<int, string>();
         /// <summary>
         /// The game object
         /// </summary>
@@ -161,6 +162,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _unitViews.Clear();
             _buildingViews.Clear();
             _buildingSpriteComplete.Clear();
+            _buildingSpriteName.Clear();
             _nodeViews.Clear();
             _corpseViews.Clear();
             _projectiles.Clear();
@@ -287,6 +289,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DeleteView(_buildingViews[_staleIds[i]]);
                 _buildingViews.Remove(_staleIds[i]);
                 _buildingSpriteComplete.Remove(_staleIds[i]);
+                _buildingSpriteName.Remove(_staleIds[i]);
             }
 
             for (int i = 0; i < _world.Buildings.Count; i++)
@@ -308,14 +311,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         new Sprite(_context, spriteName, (int) ((building.Row + building.Height) * 100f) - 1));
                     _buildingViews[building.Id] = view;
                     _buildingSpriteComplete[building.Id] = building.Complete;
+                    _buildingSpriteName[building.Id] = spriteName;
                 }
-                else if (_buildingSpriteComplete[building.Id] != building.Complete)
+                else
                 {
-                    // Swap the construction site art for the finished building sprite.
-                    _buildingSpriteComplete[building.Id] = building.Complete;
-                    string spriteName = building.Complete ? "b_" + building.DefId + ".bmp" : "p_obra.bmp";
-                    view.Remove<Sprite>();
-                    view.Add(new Sprite(_context, spriteName, (int) ((building.Row + building.Height) * 100f) - 1));
+                    string desiredSprite = building.Complete ? "b_" + building.DefId + ".bmp" : "p_obra.bmp";
+                    if (_buildingSpriteComplete[building.Id] != building.Complete ||
+                        !_buildingSpriteName.TryGetValue(building.Id, out string currentSprite) || currentSprite != desiredSprite)
+                    {
+                        // Swap construction/finished/upgraded sprite.
+                        _buildingSpriteComplete[building.Id] = building.Complete;
+                        _buildingSpriteName[building.Id] = desiredSprite;
+                        view.Remove<Sprite>();
+                        view.Add(new Sprite(_context, desiredSprite, (int) ((building.Row + building.Height) * 100f) - 1));
+                    }
                 }
 
                 ref Transform transform = ref view.Get<Transform>();

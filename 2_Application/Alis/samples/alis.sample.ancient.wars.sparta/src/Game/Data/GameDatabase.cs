@@ -197,6 +197,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 if (building.StorageBonus > 0 && building.StorageResource != "all" && building.StorageResource != "gold" &&
                     building.StorageResource != "wood" && building.StorageResource != "food" && building.StorageResource != "goldWood")
                     errors.Add($"Building {building.Id}: unknown storage resource '{building.StorageResource}'.");
+                if (building.UpgradeCostGold < 0 || building.UpgradeCostWood < 0 || building.UpgradeSeconds < 0)
+                    errors.Add($"Building {building.Id}: negative upgrade cost or time.");
+                if (building.AuraRadius < 0 || building.AuraDamageMultiplier < 1f)
+                    errors.Add($"Building {building.Id}: invalid aura values.");
             }
 
             HashSet<string> heroSkillIds = new HashSet<string>();
@@ -259,6 +263,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
             foreach (BuildingDef building in _buildings.Values)
             {
+                if (!string.IsNullOrEmpty(building.UpgradesTo))
+                {
+                    if (!_buildings.TryGetValue(building.UpgradesTo, out BuildingDef upgraded)) errors.Add($"Building {building.Id}: upgrades to unknown building '{building.UpgradesTo}'.");
+                    else
+                    {
+                        if (upgraded.Faction != building.Faction) errors.Add($"Building {building.Id}: upgrade target belongs to another faction.");
+                        if (upgraded.Width != building.Width || upgraded.Height != building.Height) errors.Add($"Building {building.Id}: upgrade target must keep the same footprint.");
+                        if (upgraded.Buildable) errors.Add($"Building {building.Id}: upgrade target should not be directly buildable.");
+                    }
+
+                    if (building.UpgradeSeconds <= 0f) errors.Add($"Building {building.Id}: upgrade needs a positive time.");
+                }
+
+                if (!string.IsNullOrEmpty(building.RequiresBuilding) &&
+                    (!_buildings.TryGetValue(building.RequiresBuilding, out BuildingDef required) || required.Faction != building.Faction))
+                    errors.Add($"Building {building.Id}: unknown required building '{building.RequiresBuilding}'.");
+
                 foreach (string unitId in building.Trains ?? new List<string>())
                 {
                     if (!_units.TryGetValue(unitId, out UnitDef trained)) errors.Add($"Building {building.Id}: trains unknown unit '{unitId}'.");

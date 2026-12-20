@@ -96,6 +96,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case CancelQueueCommand cancelQueue:
                         HandleCancelQueue(cancelQueue);
                         break;
+                    case UpgradeBuildingCommand upgrade:
+                        HandleUpgradeBuilding(upgrade);
+                        break;
                     case ChooseHeroSkillCommand chooseSkill:
                         HandleChooseHeroSkill(chooseSkill);
                         break;
@@ -437,6 +440,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             if (def.MaxCount > 0 && CountBuildings(player.Id, def.Id) >= def.MaxCount)
             {
                 if (player.IsHuman) Alert("alert.building_limit_reached", AlertKind.Warning, def.MaxCount, def.Name);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(def.RequiresBuilding) && CountBuildings(player.Id, def.RequiresBuilding) == 0)
+            {
+                if (player.IsHuman) Alert("place.requires_building", AlertKind.Warning, Db.TryBuilding(def.RequiresBuilding, out BuildingDef required) ? required.Name : def.RequiresBuilding);
                 return;
             }
 
@@ -1041,6 +1050,67 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             if (player.IsHuman) Alert("alert.hero_revived", AlertKind.Success, def.Name);
         }
 
+        /// <summary>Starts upgrading a completed building to its documented upgraded form.</summary>
+        /// <param name="command">The upgrade command.</param>
+        private void HandleUpgradeBuilding(UpgradeBuildingCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != player.Id || !building.Complete)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(building.UpgradingTo) && building.UpgradeRemaining > 0f)
+            {
+                if (player.IsHuman) Alert("alert.already_upgrading", AlertKind.Info);
+                return;
+            }
+
+            BuildingDef current = building.Def;
+            if (string.IsNullOrEmpty(current.UpgradesTo) || !Db.TryBuilding(current.UpgradesTo, out BuildingDef target))
+            {
+                if (player.IsHuman) Alert("alert.upgrade_not_available", AlertKind.Info);
+                return;
+            }
+
+            if (!CanAfford(player, current.UpgradeCostGold, current.UpgradeCostWood, 0))
+            {
+                if (player.IsHuman) Alert("alert.not_enough_resources_upgrade", AlertKind.Warning);
+                return;
+            }
+
+            Spend(player, current.UpgradeCostGold, current.UpgradeCostWood, 0);
+            building.UpgradingTo = target.Id;
+            building.UpgradeTotal = MathF.Max(0.1f, current.UpgradeSeconds);
+            building.UpgradeRemaining = building.UpgradeTotal;
+            if (player.IsHuman) Alert("notify.upgrade_started", AlertKind.Info, target.Name);
+        }
+
+        /// <summary>Completes a building upgrade, swapping its definition and refreshing derived stats.</summary>
+        /// <param name="building">Building whose upgrade finished.</param>
+        internal void CompleteBuildingUpgrade(Building building)
+        {
+            if (building == null || string.IsNullOrEmpty(building.UpgradingTo) || !Db.TryBuilding(building.UpgradingTo, out BuildingDef target))
+            {
+                return;
+            }
+
+            building.DefId = target.Id;
+            building.Def = target;
+            building.MaxHp = target.Hp;
+            building.Hp = target.Hp;
+            building.BuildProgress = 1f;
+            building.Complete = true;
+            building.UpgradingTo = string.Empty;
+            building.UpgradeRemaining = 0f;
+            building.UpgradeTotal = 0f;
+            Emit(new BuildingCompletedEvent { BuildingId = building.Id, DefId = target.Id, OwnerId = building.OwnerId });
+            if (building.OwnerId == HumanPlayerId)
+            {
+                Alert("alert.building_upgraded", AlertKind.Success, target.Name);
+            }
+        }
+
         /// <summary>Cancels one queue entry, refunds its resources and restores any consumed loot stock.</summary>
         /// <param name="command">The cancel queue command.</param>
         private void HandleCancelQueue(CancelQueueCommand command)
@@ -1270,6 +1340,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 Id = NextId(),
                 OwnerId = ownerId,
                 DefId = defId,
+                BaseDefId = defId,
                 Def = def,
                 Col = col,
                 Row = row,

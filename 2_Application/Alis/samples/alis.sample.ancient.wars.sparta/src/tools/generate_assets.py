@@ -713,6 +713,12 @@ def build_building_sprites():
     building("b_almacen_alimento_persa", 64, 64, paint_almacen)
     building("b_almacen_de_madera", 64, 64, paint_almacen)
     building("b_almacen_de_alimento", 64, 64, paint_almacen)
+    building("b_palacio", 128, 128, paint_acropolis)
+    building("b_casa_del_faraon", 128, 128, paint_tachara)
+    building("b_altar_de_fuego", 64, 64, paint_templo)
+    building("b_santuario", 64, 64, paint_templo)
+    building("b_pinfold_camellos", 64, 64, paint_granja)
+    building("b_granja_de_animales_de_guerra", 64, 64, paint_granja)
 
 
 def build_props():
@@ -914,7 +920,7 @@ def build_extra_missions(tiles, nodes):
             {"id": 1, "name": {"en": "Persians", "es": "Persas"}, "faction": "persas", "human": False, "gold": 500, "wood": 500, "food": 3000}
         ],
         "initialBuildings": [
-            {"def": "palacio_del_faraon", "owner": 0, "col": 3, "row": 13},
+            {"def": "casa_del_faraon", "owner": 0, "col": 3, "row": 13},
             {"def": "almacen_de_madera", "owner": 0, "col": 3, "row": 18},
             {"def": "almacen_de_alimento", "owner": 0, "col": 1, "row": 18},
             {"def": "tachara", "owner": 1, "col": 40, "row": 12},
@@ -936,7 +942,7 @@ def build_extra_missions(tiles, nodes):
              "text": {"en": "Destroy the Persian palace (Tachara)", "es": "Destruye el palacio persa (Tachara)"}, "reward": None},
             {"id": "recaudar_oro", "primary": False, "kind": "CollectResource", "resource": "gold", "amount": 250,
              "text": {"en": "Gather 250 gold (optional)", "es": "Recauda 250 de oro (opcional)"}, "reward": shared_reward},
-            {"id": "defender_palacio", "primary": True, "kind": "ProtectBuilding", "building": "palacio_del_faraon", "owner": 0,
+            {"id": "defender_palacio", "primary": True, "kind": "ProtectBuilding", "building": "casa_del_faraon", "owner": 0,
              "text": {"en": "Do not lose the palace of the Pharaoh", "es": "No pierdas el palacio del Faraón"}, "reward": None}
         ],
         "ai": {"owner": 1, "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5}, "barracks": "cuartel_persa",

@@ -218,7 +218,7 @@
   ],
   "initialBuildings": [
     {
-      "def": "palacio_del_faraon",
+      "def": "casa_del_faraon",
       "owner": 0,
       "col": 3,
       "row": 13
@@ -336,7 +336,7 @@
       "id": "defender_palacio",
       "primary": true,
       "kind": "ProtectBuilding",
-      "building": "palacio_del_faraon",
+      "building": "casa_del_faraon",
       "owner": 0,
       "text": {
         "en": "Do not lose the palace of the Pharaoh",

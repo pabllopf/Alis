@@ -90,6 +90,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True while the pause menu modal is visible.</summary>
         public bool PauseMenuVisible { get; private set; }
 
+        /// <summary>Zero-based page of the build palette (9 entries per page).</summary>
+        public int BuildPalettePage { get; private set; }
+
         /// <summary>Persistent player profile (options and campaign progress).</summary>
         public Persistence.PlayerProfile Profile { get; private set; } = new Persistence.PlayerProfile();
 
@@ -588,6 +591,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             DesignerBuildingId = -1;
             MissionMenuVisible = false;
             PauseMenuVisible = false;
+            BuildPalettePage = 0;
             _groups.Clear();
             _idleWorkerCursor = 0;
             _hud.Reset();
@@ -1313,6 +1317,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return false;
             }
 
+            if (!string.IsNullOrEmpty(def.RequiresBuilding) && World.CountBuildings(player.Id, def.RequiresBuilding) == 0)
+            {
+                reason = Loc.T("place.requires_building", Database.TryBuilding(def.RequiresBuilding, out BuildingDef required) ? required.Name : def.RequiresBuilding);
+                return false;
+            }
+
             if (!World.Map.IsAreaFreeForBuilding(col, row, def.Width, def.Height, def.RequiresGoldNode, out PlacementError error))
             {
                 reason = Loc.T(MapGrid.PlacementErrorKey(error));
@@ -1636,6 +1646,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 });
                 CloseUnitDesigner();
             }
+        }
+
+        /// <summary>Starts upgrading a completed owned building.</summary>
+        /// <param name="buildingId">Building id.</param>
+        public void UpgradeBuilding(int buildingId)
+        {
+            if (!World.Ended)
+            {
+                World.Enqueue(new UpgradeBuildingCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId });
+            }
+        }
+
+        /// <summary>Cycles the build palette page for factions with more than nine buildings.</summary>
+        /// <param name="delta">+1 next page, -1 previous page.</param>
+        public void CycleBuildPalette(int delta)
+        {
+            if (World == null || World.HumanPlayerId < 0)
+            {
+                return;
+            }
+
+            PlayerState player = World.Player(World.HumanPlayerId);
+            int count = Database.BuildableBuildings(player.Faction).Count();
+            int pages = Math.Max(1, (count + 8) / 9);
+            BuildPalettePage = ((BuildPalettePage + delta) % pages + pages) % pages;
         }
 
         /// <summary>Cancels a queue entry of a building and refunds its cost.</summary>
