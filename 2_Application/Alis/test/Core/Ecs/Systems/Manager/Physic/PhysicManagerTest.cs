@@ -301,6 +301,44 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Physic
         }
 
         /// <summary>
+        ///     Tests that OnAwake with TargetFrames at 200 selects the 1/60 time step.
+        /// </summary>
+        [Fact]
+        public void OnAwake_WithTargetFramesAt200_SetsTimeStepToSixtieth()
+        {
+            Setting setting = new Setting();
+            GraphicSetting graphic = setting.Graphic;
+            graphic.TargetFrames = 200;
+            setting.Graphic = graphic;
+
+            Context context = new Context(setting);
+            PhysicManager physicManager = context.PhysicManager;
+
+            physicManager.OnAwake();
+
+            Assert.Equal(1f / 60f, physicManager.timeStepPhysics, 4);
+        }
+
+        /// <summary>
+        ///     Tests that OnAwake with TargetFrames at 240 selects the 1/80 time step.
+        /// </summary>
+        [Fact]
+        public void OnAwake_WithTargetFramesAt240_SetsTimeStepToEightieth()
+        {
+            Setting setting = new Setting();
+            GraphicSetting graphic = setting.Graphic;
+            graphic.TargetFrames = 240;
+            setting.Graphic = graphic;
+
+            Context context = new Context(setting);
+            PhysicManager physicManager = context.PhysicManager;
+
+            physicManager.OnAwake();
+
+            Assert.Equal(1f / 80f, physicManager.timeStepPhysics, 4);
+        }
+
+        /// <summary>
         ///     Tests that UnAttach with a valid body added to the world removes it without throwing.
         /// </summary>
         [Fact]
