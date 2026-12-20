@@ -497,6 +497,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Emit(new AlertEvent { Key = key, Args = args ?? System.Array.Empty<object>(), Kind = kind });
         }
 
+        /// <summary>Adds a HUD alert event carrying a world position for minimap pings and click-to-jump notifications.</summary>
+        /// <param name="position">World position in simulation coordinates.</param>
+        /// <param name="key">Localization key of the message.</param>
+        /// <param name="kind">Severity.</param>
+        /// <param name="args">Optional format arguments.</param>
+        public void AlertAt(Vector2 position, string key, AlertKind kind = AlertKind.Info, params object[] args)
+        {
+            Emit(new AlertEvent
+            {
+                Key = key,
+                Args = args ?? System.Array.Empty<object>(),
+                Kind = kind,
+                HasWorldPosition = true,
+                WorldPosition = position
+            });
+        }
+
         /// <summary>Returns and clears every event emitted since the previous call.</summary>
         public List<SimEvent> DrainEvents()
         {

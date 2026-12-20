@@ -284,5 +284,17 @@
  "tip.missions": "Choose a mission and playable faction (M).",
  "hud.mission_select_title": "MISSIONS",
  "hud.mission_select_hint": "Choose a scenario and faction. The current game restarts on the selected mission.",
- "tip.close_missions": "Close mission selection."
+ "tip.close_missions": "Close mission selection.",
+ "hud.queue_row": "#{0} {1} ({2}s)",
+ "hud.queue_more_items": "+{0} more in queue",
+ "tip.cancel_queue": "Cancel this queue entry and refund its cost.",
+ "notify.queue_cancelled": "Queue entry cancelled and refunded.",
+ "cursor.attack": "Attack",
+ "cursor.repair": "Repair",
+ "cursor.build": "Help build",
+ "cursor.production": "Commands",
+ "cursor.gather": "Gather wood",
+ "cursor.hunt": "Hunt for food",
+ "cursor.gold_hint": "Build a gold mine here",
+ "cursor.move": "Move"
 }

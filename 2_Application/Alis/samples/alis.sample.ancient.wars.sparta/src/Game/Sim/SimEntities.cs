@@ -48,6 +48,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Loadout chosen in the unit designer (used when <see cref="HasCustomLoadout" /> is true).</summary>
         public Loadout Loadout { get; set; }
 
+        /// <summary>Gold refunded if this queue entry is cancelled.</summary>
+        public int RefundGold { get; set; }
+        /// <summary>Wood refunded if this queue entry is cancelled.</summary>
+        public int RefundWood { get; set; }
+        /// <summary>Food refunded if this queue entry is cancelled.</summary>
+        public int RefundFood { get; set; }
+        /// <summary>Loot stock pieces consumed for this entry and restored on cancellation.</summary>
+        public string[] StockPieces { get; set; }
+
         /// <summary>Creates a queue entry.</summary>
         public QueueItem(QueueKind kind, string defId, float total)
         {
