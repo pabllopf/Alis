@@ -76,7 +76,9 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             ConsoleKey.D0, ConsoleKey.D1, ConsoleKey.D2, ConsoleKey.D3, ConsoleKey.D4,
             ConsoleKey.D5, ConsoleKey.D6, ConsoleKey.D7, ConsoleKey.D8, ConsoleKey.D9,
             ConsoleKey.LeftArrow, ConsoleKey.RightArrow, ConsoleKey.UpArrow, ConsoleKey.DownArrow,
-            ConsoleKey.F1, ConsoleKey.F2, ConsoleKey.F3, ConsoleKey.F4, ConsoleKey.Tab,
+            ConsoleKey.F1, ConsoleKey.F2, ConsoleKey.F3, ConsoleKey.F4,
+            ConsoleKey.F5, ConsoleKey.F6, ConsoleKey.F7, ConsoleKey.F8,
+            ConsoleKey.F9, ConsoleKey.F10, ConsoleKey.F11, ConsoleKey.F12, ConsoleKey.Tab,
             ConsoleKey.OemPlus, ConsoleKey.OemMinus
         };
 
