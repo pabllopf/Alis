@@ -1,0 +1,405 @@
+//  --------------------------------------------------------------------------
+//  File:SimWorld.Movement.cs
+//  Alis Sample RTS - path requests, waypoint following, separation, arrival
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
+{
+    /// <summary>
+    /// The sim world class
+    /// </summary>
+    public sealed partial class SimWorld
+    {
+        /// <summary>
+        ///     Assigns a movement goal to a unit. Short unobstructed moves go straight; longer or
+        ///     blocked routes are queued in the budgeted pathfinder. Blocked targets snap to the
+        ///     nearest walkable cell.
+        /// </summary>
+        /// <param name="unit">Unit to move.</param>
+        /// <param name="destination">Desired destination in simulation coordinates.</param>
+        internal void RequestMoveTo(Unit unit, Vector2 destination)
+        {
+            unit.Path = null;
+            unit.PathIndex = 0;
+            unit.HasPath = false;
+            unit.DirectMove = false;
+            unit.PathPending = false;
+            Pathfinder.Cancel(unit.Id);
+
+            Map.ToCell(destination, out int col, out int row);
+            if (!Map.IsWalkable(col, row))
+            {
+                if (Map.TryFindNearestWalkable(destination, 6, out Vector2 snapped))
+                {
+                    destination = snapped;
+                }
+            }
+
+            unit.PathTarget = destination;
+            if (Vector2.DistanceSquared(unit.Pos, destination) <= 0.0004f)
+            {
+                unit.DirectMove = true;
+                return;
+            }
+
+            if (Map.IsLineWalkable(unit.Pos, destination))
+            {
+                unit.DirectMove = true;
+            }
+            else
+            {
+                unit.PathPending = Pathfinder.Enqueue(unit.Id, unit.Pos, destination);
+            }
+        }
+
+        /// <summary>Processes the queued pathfinding requests with the per-tick budget.</summary>
+        private void ProcessPathQueue()
+        {
+            Pathfinder.ProcessQueue(PathBudgetPerTick, OnPathReady);
+        }
+
+        /// <summary>Stores a solved path on its unit (if the request is still the active one).</summary>
+        private void OnPathReady(int unitId, List<int> path)
+        {
+            if (!TryGetUnit(unitId, out Unit unit) || !unit.PathPending)
+            {
+                return;
+            }
+
+            unit.PathPending = false;
+            if (path == null)
+            {
+                HandlePathFailed(unit);
+                return;
+            }
+
+            if (path.Count == 0)
+            {
+                unit.DirectMove = true;
+                unit.HasPath = false;
+                return;
+            }
+
+            unit.Path = path;
+            unit.PathIndex = 0;
+            unit.HasPath = true;
+            unit.DirectMove = false;
+        }
+
+        /// <summary>Reacts to an unreachable destination by cancelling non-combat orders.</summary>
+        private void HandlePathFailed(Unit unit)
+        {
+            unit.HasPath = false;
+            unit.DirectMove = false;
+            if (unit.Order == UnitOrder.Attack || unit.Order == UnitOrder.AttackMove)
+            {
+                if (unit.Order == UnitOrder.AttackMove)
+                {
+                    unit.Order = UnitOrder.None;
+                    unit.State = UnitState.Idle;
+                }
+
+                return;
+            }
+
+            if (unit.Order != UnitOrder.None)
+            {
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.None;
+                unit.TargetId = -1;
+                unit.State = UnitState.Idle;
+            }
+        }
+
+        /// <summary>Follows paths, moves units and resolves arrival for every unit.</summary>
+        private void UpdateMovement(float dt)
+        {
+            // Snapshot previous positions for interpolation and facing calculations.
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                unit.PrevPos = unit.Pos;
+                if (unit.AttackWindup > 0f)
+                {
+                    unit.AttackWindup -= dt;
+                }
+
+                if (unit.HitFlash > 0f)
+                {
+                    unit.HitFlash -= dt;
+                }
+
+                unit.AnimPhase += dt;
+            }
+
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (unit.IsDead || unit.State != UnitState.Moving)
+                {
+                    continue;
+                }
+
+                if (unit.PathPending && !unit.DirectMove)
+                {
+                    continue;
+                }
+
+                MoveAlongPath(unit, dt);
+                if (unit.State != UnitState.Moving)
+                {
+                    continue;
+                }
+
+                if (Arrived(unit))
+                {
+                    OnUnitArrived(unit);
+                }
+            }
+
+            ApplySeparation();
+        }
+
+        /// <summary>Advances a unit along its current path or straight destination.</summary>
+        private void MoveAlongPath(Unit unit, float dt)
+        {
+            float speed = unit.Def.Speed;
+            if (speed <= 0f)
+            {
+                return;
+            }
+
+            Vector2 waypoint;
+            bool finalWaypoint;
+            if (unit.HasPath && unit.Path != null)
+            {
+                if (unit.PathIndex >= unit.Path.Count)
+                {
+                    unit.HasPath = false;
+                    return;
+                }
+
+                waypoint = CellCenterFromKey(unit.Path[unit.PathIndex]);
+                finalWaypoint = unit.PathIndex == unit.Path.Count - 1;
+            }
+            else
+            {
+                waypoint = unit.PathTarget;
+                finalWaypoint = true;
+            }
+
+            Vector2 toWaypoint = waypoint - unit.Pos;
+            float distance = toWaypoint.Length();
+            if (distance < 0.0001f)
+            {
+                if (unit.HasPath)
+                {
+                    AdvanceWaypoint(unit);
+                }
+
+                return;
+            }
+
+            Vector2 direction = toWaypoint / distance;
+            float step = speed * dt;
+            if (unit.HasPath)
+            {
+                // Move to the waypoint; do not overshoot beyond it.
+                float travel = MathF.Min(step, distance);
+                unit.Pos += direction * travel;
+                RotateFacing(unit, direction, dt);
+                if (distance - travel <= 0.06f)
+                {
+                    AdvanceWaypoint(unit);
+                }
+            }
+            else
+            {
+                float travel = MathF.Min(step, distance);
+                unit.Pos += direction * travel;
+                RotateFacing(unit, direction, dt);
+            }
+        }
+
+        /// <summary>
+        /// Advances the waypoint using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        private void AdvanceWaypoint(Unit unit)
+        {
+            if (!unit.HasPath || unit.Path == null)
+            {
+                return;
+            }
+
+            unit.PathIndex++;
+            if (unit.PathIndex >= unit.Path.Count)
+            {
+                unit.HasPath = false;
+                // After the last waypoint, continue directly to the exact target if it is close and reachable.
+                if (Map.IsLineWalkable(unit.Pos, unit.PathTarget))
+                {
+                    unit.DirectMove = true;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Rotates the facing using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <param name="direction">The direction</param>
+        /// <param name="dt">The dt</param>
+        private void RotateFacing(Unit unit, Vector2 direction, float dt)
+        {
+            float desired = MathF.Atan2(direction.Y, direction.X);
+            unit.Facing = SimMath.RotateTowards(unit.Facing, desired, 12f * dt);
+        }
+
+        /// <summary>
+        /// Cells the center from key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The vector</returns>
+        private Vector2 CellCenterFromKey(int key)
+        {
+            return Pathfinder.CellCenter(key);
+        }
+
+        /// <summary>True when the unit reached its final goal.</summary>
+        private bool Arrived(Unit unit)
+        {
+            if (unit.HasPath)
+            {
+                return false;
+            }
+
+            if (unit.PathPending && !unit.DirectMove)
+            {
+                return false;
+            }
+
+            return Vector2.DistanceSquared(unit.Pos, unit.PathTarget) <= SimConstants.ArriveDistance * SimConstants.ArriveDistance * 4f;
+        }
+
+        /// <summary>Transitions the unit to its interaction state when it reaches its destination.</summary>
+        private void OnUnitArrived(Unit unit)
+        {
+            switch (unit.Order)
+            {
+                case UnitOrder.Move:
+                case UnitOrder.AttackMove:
+                    unit.Order = UnitOrder.None;
+                    unit.State = UnitState.Idle;
+                    unit.TargetId = -1;
+                    break;
+                case UnitOrder.Attack:
+                    // Combat decides whether it can attack from here; keep chasing logic there.
+                    unit.State = UnitState.Moving;
+                    break;
+                case UnitOrder.Gather:
+                    if (unit.ReturningCargo)
+                    {
+                        DepositCargo(unit);
+                    }
+                    else if (TryGetNode(unit.TargetId, out ResourceNode node) && !node.IsGold)
+                    {
+                        unit.State = UnitState.Gathering;
+                        unit.GatherTimer = 0f;
+                    }
+                    else
+                    {
+                        unit.Order = UnitOrder.None;
+                        unit.TargetId = -1;
+                        unit.State = UnitState.Idle;
+                    }
+
+                    break;
+                case UnitOrder.Build:
+                    unit.State = UnitState.Building;
+                    unit.BuildTimer = 0f;
+                    break;
+                case UnitOrder.Salvage:
+                    unit.State = UnitState.Salvaging;
+                    break;
+                case UnitOrder.Work:
+                    unit.State = UnitState.Working;
+                    break;
+                default:
+                    unit.State = UnitState.Idle;
+                    break;
+            }
+        }
+
+        /// <summary>
+        ///     Softly pushes overlapping units apart. Pushes that would move a unit into a blocked
+        ///     cell are reverted so separation never lets units walk through walls or buildings.
+        /// </summary>
+        private void ApplySeparation()
+        {
+            const float MinDistance = SimConstants.UnitRadius * 2f;
+            const float MinDistanceSq = MinDistance * MinDistance;
+            int count = Units.Count;
+            for (int i = 0; i < count; i++)
+            {
+                Unit a = Units[i];
+                if (a.IsDead || a.State == UnitState.Working || a.State == UnitState.Building)
+                {
+                    continue;
+                }
+
+                for (int j = i + 1; j < count; j++)
+                {
+                    Unit b = Units[j];
+                    if (b.IsDead || b.State == UnitState.Working || b.State == UnitState.Building)
+                    {
+                        continue;
+                    }
+
+                    Vector2 delta = b.Pos - a.Pos;
+                    float distanceSq = delta.LengthSquared();
+                    if (distanceSq >= MinDistanceSq)
+                    {
+                        continue;
+                    }
+
+                    Vector2 pushDirection;
+                    float distance;
+                    if (distanceSq < 0.000001f)
+                    {
+                        float angle = (a.Id * 7919 + b.Id * 104729) * 0.001f;
+                        pushDirection = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+                        distance = 0f;
+                    }
+                    else
+                    {
+                        distance = MathF.Sqrt(distanceSq);
+                        pushDirection = delta / distance;
+                    }
+
+                    // Gentle separation: at most 0.03 tiles per tick so units can still walk past
+                    // each other and narrow corridors never deadlock in head-on traffic.
+                    float overlap = MathF.Min((MinDistance - distance) * 0.5f, 0.03f);
+                    TryPush(a, -pushDirection * overlap);
+                    TryPush(b, pushDirection * overlap);
+                }
+            }
+        }
+
+        /// <summary>Moves a unit by a delta only when the resulting cell stays walkable.</summary>
+        private void TryPush(Unit unit, Vector2 delta)
+        {
+            Vector2 candidate = unit.Pos + delta;
+            Map.ToCell(candidate, out int col, out int row);
+            if (Map.IsWalkable(col, row))
+            {
+                unit.Pos = candidate;
+            }
+        }
+    }
+}

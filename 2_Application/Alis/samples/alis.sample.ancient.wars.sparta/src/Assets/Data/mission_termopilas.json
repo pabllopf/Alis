@@ -1,0 +1,355 @@
+{
+ "id": "termopilas",
+ "name": {
+  "en": "The Pass of Thermopylae",
+  "es": "La Garganta de las Termópilas"
+ },
+ "briefing": {
+  "en": "The Persians have camped beyond the pass. Gather resources, raise your army and destroy the enemy palace before the Acropolis falls.",
+  "es": "Los persas han acampado al otro lado del desfiladero. Reúne recursos, levanta tu ejército y destruye el palacio enemigo antes de que caiga la Acrópolis."
+ },
+ "map": {
+  "width": 48,
+  "height": 40,
+  "tileSize": 32,
+  "chunkSize": 8,
+  "tiles": [
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "###################################.............",
+   ".............##########...#########........ffff.",
+   ".............#########......#######......,.ffff.",
+   "..,,,,,,,,....######.........######..,,,,,,ffff.",
+   ".,,,,,,,,,,.....###ff..,......####..,,,,,,,,,,,.",
+   ",,,,,,,,,,,,......fff,,,,,.........,,,,,,,,,,,,,",
+   ",,,,,,,,,,,,......fff,,.,,,,,.....,,,,,,,,,,,,,,",
+   ",,,,,,,,,,,,.,.....,......,,,,,,,.,,,,,,,,,,,,,,",
+   ",,,,,,,,,,,,.,,,.,,..........,,,,,,,,,,,,,,,,,,,",
+   ",,,,,,,,,,,,,.,,,,,.,,,,.........,,,,,,,,,,,,,,,",
+   ",,,,,,,,,,,,,...,..,~~~~,........,,,,,,,,,,,,,,,",
+   ".,,,,ffff,,........~~~~~~,.,,,,,,,,,,,,,,,,,,,,,",
+   "..,,ffffff........,~~~~~~~,~~~~~~,,,,,,,,,,,,,,,",
+   "....ffffff...,...,~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+   "....ffffff...~,,,~~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+   "....ffffff...~~~~~~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+   ".....ffff....~~~~~~~~~~~~~~~~~~~~~~.,,,,,,,ff,,.",
+   "..........ff.~~~~~~~~~~~~~~~~~~~~~~..,,,,,ffff..",
+   ".........ffff~~~~~~~~~~~~~~~~~~~~~~......ffffff.",
+   "..,......ffff~~~~~~~~~~~~~~~~~~~~~~.......ffff..",
+   ".........ffff~~~~~~~~~~~~~~~~~~~~~~........ff...",
+   "..........ff.~~~~~~~~~~~~~~~~~~~~~~.............",
+   ".....,.......~~~~~~~~~~~~~~~~~~~~~~.............",
+   ".............~~~~~~~~~~~~~~~~~~~~~~.............",
+   "........,....~~~~~~~~~~~~~~~~~~~~~~.............",
+   ".............~~~~~~~~~~~~~~~~~~~~~~.............",
+   ".............~~~~~~~~~~~~~~~~~~~~~~.............",
+   ",,,,,,,,,,,,,~~~~~~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ]
+ },
+ "nodes": [
+  {
+   "kind": "wood",
+   "col": 9,
+   "row": 20,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 5,
+   "row": 21,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 7,
+   "row": 21,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 6,
+   "row": 22,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 8,
+   "row": 22,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 8,
+   "row": 23,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 8,
+   "row": 24,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 10,
+   "row": 25,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 12,
+   "row": 26,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 44,
+   "row": 26,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 9,
+   "row": 27,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 45,
+   "row": 27,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 10,
+   "row": 28,
+   "amount": 70
+  },
+  {
+   "kind": "wood",
+   "col": 10,
+   "row": 29,
+   "amount": 70
+  },
+  {
+   "kind": "gold",
+   "col": 2,
+   "row": 27,
+   "amount": 999999
+  },
+  {
+   "kind": "gold",
+   "col": 5,
+   "row": 30,
+   "amount": 999999
+  },
+  {
+   "kind": "gold",
+   "col": 8,
+   "row": 32,
+   "amount": 999999
+  }
+ ],
+ "players": [
+  {
+   "id": 0,
+   "name": {
+    "en": "Lacedaemonians",
+    "es": "Lacedemonios"
+   },
+   "faction": "lacedemonios",
+   "human": true,
+   "gold": 140,
+   "wood": 190,
+   "food": 230
+  },
+  {
+   "id": 1,
+   "name": {
+    "en": "Persians",
+    "es": "Persas"
+   },
+   "faction": "persas",
+   "human": false,
+   "gold": 400,
+   "wood": 400,
+   "food": 3000
+  }
+ ],
+ "initialBuildings": [
+  {
+   "def": "acropolis",
+   "owner": 0,
+   "col": 3,
+   "row": 13
+  },
+  {
+   "def": "tachara",
+   "owner": 1,
+   "col": 40,
+   "row": 12
+  },
+  {
+   "def": "cuartel_persa",
+   "owner": 1,
+   "col": 37,
+   "row": 19
+  }
+ ],
+ "initialUnits": [
+  {
+   "def": "ilota",
+   "owner": 0,
+   "x": 8.5,
+   "y": 14.5
+  },
+  {
+   "def": "ilota",
+   "owner": 0,
+   "x": 8.5,
+   "y": 15.5
+  },
+  {
+   "def": "ilota",
+   "owner": 0,
+   "x": 8.5,
+   "y": 16.5
+  },
+  {
+   "def": "ilota",
+   "owner": 0,
+   "x": 8.5,
+   "y": 17.5
+  },
+  {
+   "def": "hoplita",
+   "owner": 0,
+   "x": 10.5,
+   "y": 16.5
+  },
+  {
+   "def": "hoplita",
+   "owner": 0,
+   "x": 10.5,
+   "y": 17.5
+  },
+  {
+   "def": "psilo",
+   "owner": 0,
+   "x": 11.5,
+   "y": 16.5
+  },
+  {
+   "def": "arquero_persa",
+   "owner": 1,
+   "x": 40.5,
+   "y": 17.5
+  },
+  {
+   "def": "arquero_persa",
+   "owner": 1,
+   "x": 42.5,
+   "y": 17.5
+  },
+  {
+   "def": "lancero_persa",
+   "owner": 1,
+   "x": 41.5,
+   "y": 18.5
+  },
+  {
+   "def": "lancero_persa",
+   "owner": 1,
+   "x": 43.5,
+   "y": 18.5
+  },
+  {
+   "def": "inmortal",
+   "owner": 1,
+   "x": 41.5,
+   "y": 20.5
+  },
+  {
+   "def": "inmortal",
+   "owner": 1,
+   "x": 39.5,
+   "y": 18.5
+  }
+ ],
+ "objectives": [
+  {
+   "id": "tomar_campamento",
+   "primary": true,
+   "kind": "DestroyAll",
+   "building": "tachara",
+   "owner": 1,
+   "text": {
+    "en": "Destroy the Persian palace (Tachara)",
+    "es": "Destruye el palacio persa (Tachara)"
+   },
+   "reward": null
+  },
+  {
+   "id": "recaudar_oro",
+   "primary": false,
+   "kind": "CollectResource",
+   "resource": "gold",
+   "amount": 250,
+   "text": {
+    "en": "Gather 250 gold (optional)",
+    "es": "Recauda 250 de oro (opcional)"
+   },
+   "reward": {
+    "food": 120,
+    "wood": 60
+   }
+  },
+  {
+   "id": "defender_acropolis",
+   "primary": true,
+   "kind": "ProtectBuilding",
+   "building": "acropolis",
+   "owner": 0,
+   "text": {
+    "en": "Do not lose the Acropolis",
+    "es": "No pierdas la Acrópolis"
+   },
+   "reward": null
+  }
+ ],
+ "ai": {
+  "owner": 1,
+  "incomePerSecond": {
+   "gold": 1.6,
+   "food": 3.2,
+   "wood": 0.5
+  },
+  "barracks": "cuartel_persa",
+  "composition": [
+   "arquero_persa",
+   "arquero_persa",
+   "lancero_persa",
+   "inmortal",
+   "arquero_persa",
+   "inmortal"
+  ],
+  "maxUnits": 26,
+  "garrison": 3,
+  "waveFirstSeconds": 75,
+  "waveIntervalSeconds": 55,
+  "waveBaseSize": 4,
+  "waveSizeGrowth": 2,
+  "rallyX": 41.5,
+  "rallyY": 23.5
+ }
+}

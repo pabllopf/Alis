@@ -1,0 +1,233 @@
+//  --------------------------------------------------------------------------
+//  File:SimCommands.cs
+//  Alis Sample RTS - player and AI commands applied at the start of a tick
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System.Numerics;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
+{
+    /// <summary>Base class of every command accepted by the simulation.</summary>
+    public abstract class SimCommand
+    {
+        /// <summary>Player issuing the command.</summary>
+        public int PlayerId { get; set; }
+    }
+
+    /// <summary>Orders units to move or attack-move to a position using a formation.</summary>
+    public sealed class MoveCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the destination
+        /// </summary>
+        public Vector2 Destination { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the attack move
+        /// </summary>
+        public bool AttackMove { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the formation
+        /// </summary>
+        public Formation Formation { get; set; } = Formation.Line;
+    }
+
+    /// <summary>Orders units to attack a specific entity (unit or building).</summary>
+    public sealed class AttackCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the target id
+        /// </summary>
+        public int TargetId { get; set; }
+    }
+
+    /// <summary>Orders units to stop and forget their current order.</summary>
+    public sealed class StopCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+    }
+
+    /// <summary>Orders workers to chop a wood node.</summary>
+    public sealed class GatherCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the node id
+        /// </summary>
+        public int NodeId { get; set; }
+    }
+
+    /// <summary>Orders workers to help construct (or repair) a building.</summary>
+    public sealed class BuildCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the building id
+        /// </summary>
+        public int BuildingId { get; set; }
+    }
+
+    /// <summary>Orders workers to recover equipment from a corpse.</summary>
+    public sealed class SalvageCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the corpse id
+        /// </summary>
+        public int CorpseId { get; set; }
+    }
+
+    /// <summary>Assigns workers to the slots of a farm or gold mine.</summary>
+    public sealed class AssignWorkerCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the building id
+        /// </summary>
+        public int BuildingId { get; set; }
+    }
+
+    /// <summary>Places a new building on the grid, deducting its cost.</summary>
+    public sealed class PlaceBuildingCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the def id
+        /// </summary>
+        public string DefId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the col
+        /// </summary>
+        public int Col { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the row
+        /// </summary>
+        public int Row { get; set; }
+    }
+
+    /// <summary>Queues a unit in a production building.</summary>
+    public sealed class TrainUnitCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the building id
+        /// </summary>
+        public int BuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the unit def id
+        /// </summary>
+        public string UnitDefId { get; set; }
+    }
+
+    /// <summary>Queues a technology in a research building.</summary>
+    public sealed class ResearchCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the building id
+        /// </summary>
+        public int BuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the tech id
+        /// </summary>
+        public string TechId { get; set; }
+    }
+
+    /// <summary>Queues the one-time crafting of a piece of equipment.</summary>
+    public sealed class CraftCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the building id
+        /// </summary>
+        public int BuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the equipment id
+        /// </summary>
+        public string EquipmentId { get; set; }
+    }
+
+    /// <summary>Changes an equipment slot (primary, secondary, shield) of the given units.</summary>
+    public sealed class EquipCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the slot
+        /// </summary>
+        public string Slot { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the equipment id
+        /// </summary>
+        public string EquipmentId { get; set; }
+    }
+
+    /// <summary>Changes the combat stance of the given units.</summary>
+    public sealed class StanceCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the stance
+        /// </summary>
+        public Stance Stance { get; set; }
+    }
+
+    /// <summary>Changes the formation used for subsequent group moves.</summary>
+    public sealed class FormationCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit ids
+        /// </summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the formation
+        /// </summary>
+        public Formation Formation { get; set; }
+    }
+
+    /// <summary>Triggers the active ability of a hero.</summary>
+    public sealed class HeroAbilityCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the unit id
+        /// </summary>
+        public int UnitId { get; set; }
+    }
+
+    /// <summary>Sets the rally point of a production building.</summary>
+    public sealed class RallyCommand : SimCommand
+    {
+        /// <summary>
+        /// Gets or sets the value of the building id
+        /// </summary>
+        public int BuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the destination
+        /// </summary>
+        public Vector2 Destination { get; set; }
+    }
+}

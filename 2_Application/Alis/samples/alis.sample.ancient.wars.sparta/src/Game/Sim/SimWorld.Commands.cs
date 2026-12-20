@@ -1,0 +1,986 @@
+//  --------------------------------------------------------------------------
+//  File:SimWorld.Commands.cs
+//  Alis Sample RTS - command processing and entity spawning
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Ai;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
+{
+    /// <summary>
+    /// The sim world class
+    /// </summary>
+    public sealed partial class SimWorld
+    {
+        /// <summary>
+        /// The max queue length
+        /// </summary>
+        private const int MaxQueueLength = 5;
+
+        /// <summary>Applies every command received since the previous tick.</summary>
+        private void ApplyCommands()
+        {
+            if (_commands.Count == 0)
+            {
+                return;
+            }
+
+            SimCommand[] pending = _commands.ToArray();
+            _commands.Clear();
+            for (int i = 0; i < pending.Length; i++)
+            {
+                SimCommand command = pending[i];
+                if (command.PlayerId < 0 || command.PlayerId >= Players.Count || Players[command.PlayerId] == null)
+                {
+                    continue;
+                }
+
+                switch (command)
+                {
+                    case MoveCommand move:
+                        HandleMove(move);
+                        break;
+                    case AttackCommand attack:
+                        HandleAttack(attack);
+                        break;
+                    case StopCommand stop:
+                        HandleStop(stop);
+                        break;
+                    case GatherCommand gather:
+                        HandleGather(gather);
+                        break;
+                    case BuildCommand build:
+                        HandleBuild(build);
+                        break;
+                    case SalvageCommand salvage:
+                        HandleSalvage(salvage);
+                        break;
+                    case AssignWorkerCommand assign:
+                        HandleAssignWorker(assign);
+                        break;
+                    case PlaceBuildingCommand place:
+                        HandlePlaceBuilding(place);
+                        break;
+                    case TrainUnitCommand train:
+                        HandleTrainUnit(train);
+                        break;
+                    case ResearchCommand research:
+                        HandleResearch(research);
+                        break;
+                    case CraftCommand craft:
+                        HandleCraft(craft);
+                        break;
+                    case EquipCommand equip:
+                        HandleEquip(equip);
+                        break;
+                    case StanceCommand stance:
+                        HandleStance(stance);
+                        break;
+                    case FormationCommand formation:
+                        HandleFormation(formation);
+                        break;
+                    case HeroAbilityCommand ability:
+                        HandleHeroAbility(ability);
+                        break;
+                    case RallyCommand rally:
+                        HandleRally(rally);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>Leaves the current building job (if any) and cancels pending path work.</summary>
+        private void ReleaseUnitWork(Unit unit)
+        {
+            if (unit.WorkBuildingId >= 0 && TryGetBuilding(unit.WorkBuildingId, out Building work))
+            {
+                work.Workers.Remove(unit.Id);
+            }
+
+            unit.WorkBuildingId = -1;
+            unit.ReturningCargo = false;
+            unit.ReturnNodeId = -1;
+            unit.GatherTimer = 0f;
+            unit.BuildTimer = 0f;
+            unit.Path?.Clear();
+            unit.HasPath = false;
+            unit.DirectMove = false;
+            unit.PathPending = false;
+            Pathfinder.Cancel(unit.Id);
+        }
+
+        /// <summary>Resolves the commands' unit ids into owned, alive units.</summary>
+        private List<Unit> ResolveOwnedUnits(int playerId, int[] unitIds, bool workersOnly = false, bool militaryOnly = false)
+        {
+            List<Unit> result = new List<Unit>();
+            if (unitIds == null)
+            {
+                return result;
+            }
+
+            for (int i = 0; i < unitIds.Length; i++)
+            {
+                if (TryGetUnit(unitIds[i], out Unit unit) && unit.OwnerId == playerId)
+                {
+                    if (workersOnly && !unit.Def.IsWorker) continue;
+                    if (militaryOnly && !unit.Def.IsMilitary) continue;
+                    result.Add(unit);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Handles the move using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleMove(MoveCommand command)
+        {
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
+            if (units.Count == 0)
+            {
+                return;
+            }
+
+            Vector2 target = command.Destination;
+            Map.ToCell(target, out int targetCol, out int targetRow);
+            if (!Map.IsWalkable(targetCol, targetRow) && Map.TryFindNearestWalkable(target, 8, out Vector2 snappedTarget))
+            {
+                target = snappedTarget;
+            }
+
+            List<Vector2> slots = FormationLayouts.ComputeSlots(units, target, command.Formation);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = command.AttackMove ? UnitOrder.AttackMove : UnitOrder.Move;
+                unit.TargetId = -1;
+                unit.Destination = slots[i];
+                unit.Anchor = slots[i];
+                unit.HasAnchor = true;
+                unit.State = UnitState.Moving;
+                unit.Formation = command.Formation;
+                RequestMoveTo(unit, slots[i]);
+            }
+        }
+
+        /// <summary>
+        /// Handles the attack using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleAttack(AttackCommand command)
+        {
+            if (!TryGetEntity(command.TargetId, out _, out _, out int owner, out _) || owner == command.PlayerId)
+            {
+                return;
+            }
+
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, militaryOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.Attack;
+                unit.TargetId = command.TargetId;
+                unit.State = UnitState.Moving;
+                unit.Anchor = unit.Pos;
+                unit.HasAnchor = true;
+                unit.AttackTimer = 0f;
+                RequestMoveTo(unit, unit.Pos);
+            }
+        }
+
+        /// <summary>
+        /// Handles the stop using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleStop(StopCommand command)
+        {
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.None;
+                unit.TargetId = -1;
+                unit.State = UnitState.Idle;
+            }
+        }
+
+        /// <summary>
+        /// Handles the gather using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleGather(GatherCommand command)
+        {
+            if (!TryGetNode(command.NodeId, out ResourceNode node))
+            {
+                return;
+            }
+
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, workersOnly: true);
+            if (node.IsGold)
+            {
+                if (units.Count > 0)
+                {
+                    Alert("alert.gold_needs_mine", AlertKind.Warning);
+                }
+
+                return;
+            }
+
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.Gather;
+                unit.TargetId = node.Id;
+                unit.CarryNodeId = node.Id;
+                unit.State = UnitState.Moving;
+                unit.GatherTimer = 0f;
+                Vector2 spot = FindSpotNearNode(node, unit.Pos);
+                RequestMoveTo(unit, spot);
+            }
+        }
+
+        /// <summary>
+        /// Handles the build using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleBuild(BuildCommand command)
+        {
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != command.PlayerId || building.Complete)
+            {
+                return;
+            }
+
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, workersOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.Build;
+                unit.TargetId = building.Id;
+                unit.State = UnitState.Moving;
+                Vector2 spot = FindSpotNearBuilding(building, unit.Pos);
+                RequestMoveTo(unit, spot);
+            }
+        }
+
+        /// <summary>
+        /// Handles the salvage using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleSalvage(SalvageCommand command)
+        {
+            if (!TryGetCorpse(command.CorpseId, out Corpse corpse))
+            {
+                return;
+            }
+
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, workersOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.Salvage;
+                unit.TargetId = corpse.Id;
+                unit.State = UnitState.Moving;
+                RequestMoveTo(unit, corpse.Pos);
+            }
+        }
+
+        /// <summary>
+        /// Handles the assign worker using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleAssignWorker(AssignWorkerCommand command)
+        {
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != command.PlayerId || !building.Complete)
+            {
+                return;
+            }
+
+            if (building.Def.WorkerSlots <= 0)
+            {
+                return;
+            }
+
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, workersOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                if (building.Workers.Count >= building.Def.WorkerSlots)
+                {
+                    if (command.PlayerId == HumanPlayerId)
+                    {
+                        Alert("alert.building_workers_full", AlertKind.Warning, building.Def.Name);
+                    }
+
+                    break;
+                }
+
+                ReleaseUnitWork(unit);
+                unit.CarryAmount = 0f;
+                unit.GatherTimer = 0f;
+                building.Workers.Add(unit.Id);
+                unit.WorkBuildingId = building.Id;
+                unit.Order = UnitOrder.Work;
+                unit.TargetId = building.Id;
+                unit.State = UnitState.Moving;
+                Vector2 spot = FindSpotNearBuilding(building, unit.Pos);
+                RequestMoveTo(unit, spot);
+            }
+        }
+
+        /// <summary>
+        /// Handles the place building using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandlePlaceBuilding(PlaceBuildingCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!Db.TryBuilding(command.DefId, out BuildingDef def) || !def.Buildable)
+            {
+                return;
+            }
+
+            if (def.Faction != player.Faction)
+            {
+                return;
+            }
+
+            if (def.MaxCount > 0 && CountBuildings(player.Id, def.Id) >= def.MaxCount)
+            {
+                if (player.IsHuman) Alert("alert.building_limit_reached", AlertKind.Warning, def.MaxCount, def.Name);
+                return;
+            }
+
+            if (!Map.IsAreaFreeForBuilding(command.Col, command.Row, def.Width, def.Height, def.RequiresGoldNode, out PlacementError error))
+            {
+                if (player.IsHuman)
+                {
+                    Alert("alert.cannot_build_here", AlertKind.Warning, Localization.Loc.T(MapGrid.PlacementErrorKey(error)));
+                }
+
+                return;
+            }
+
+            if (def.RequiresGoldNode)
+            {
+                int nodeId = Map.NodeAt(command.Col, command.Row);
+                if (nodeId < 0 || !TryGetNode(nodeId, out ResourceNode node) || !node.IsGold || node.Covered)
+                {
+                    if (player.IsHuman) Alert("alert.mine_needs_gold_node", AlertKind.Warning);
+                    return;
+                }
+            }
+
+            if (!CanAfford(player, def.Gold, def.Wood, 0))
+            {
+                if (player.IsHuman) Alert("alert.not_enough_resources_build", AlertKind.Warning);
+                return;
+            }
+
+            Spend(player, def.Gold, def.Wood, 0);
+            Building building = SpawnBuilding(def.Id, player.Id, command.Col, command.Row, false);
+
+            // Automatically send the closest idle worker to the new site.
+            Unit bestWorker = null;
+            float bestDistance = 14f;
+            foreach (Unit unit in Units)
+            {
+                if (unit.IsDead || unit.OwnerId != player.Id || !unit.Def.IsWorker) continue;
+                if (unit.Order != UnitOrder.None || unit.State != UnitState.Idle) continue;
+                float distance = Vector2.Distance(unit.Pos, building.Center);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestWorker = unit;
+                }
+            }
+
+            if (bestWorker != null)
+            {
+                ReleaseUnitWork(bestWorker);
+                bestWorker.Order = UnitOrder.Build;
+                bestWorker.TargetId = building.Id;
+                bestWorker.State = UnitState.Moving;
+                RequestMoveTo(bestWorker, FindSpotNearBuilding(building, bestWorker.Pos));
+            }
+        }
+
+        /// <summary>
+        /// Handles the train unit using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleTrainUnit(TrainUnitCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != player.Id || !building.Complete)
+            {
+                return;
+            }
+
+            if (!Db.TryUnit(command.UnitDefId, out UnitDef def) || !building.Def.Trains.Contains(def.Id))
+            {
+                return;
+            }
+
+            if (building.Queue.Count >= MaxQueueLength)
+            {
+                if (player.IsHuman) Alert("alert.production_queue_full", AlertKind.Warning);
+                return;
+            }
+
+            if (def.IsHero)
+            {
+                int existing = 0;
+                foreach (Unit unit in Units)
+                {
+                    if (!unit.IsDead && unit.OwnerId == player.Id && unit.DefId == def.Id) existing++;
+                }
+
+                foreach (Building other in Buildings)
+                {
+                    if (other.OwnerId == player.Id && !other.IsDead)
+                    {
+                        foreach (QueueItem item in other.Queue)
+                        {
+                            if (item.Kind == QueueKind.Unit && item.DefId == def.Id) existing++;
+                        }
+                    }
+                }
+
+                if (existing > 0)
+                {
+                    if (player.IsHuman) Alert("alert.hero_already", AlertKind.Warning, def.Name);
+                    return;
+                }
+            }
+
+            if (building.Def.TrainingMode == "ranged" && !HasAvailableRangedWeapon(player))
+            {
+                if (player.IsHuman) Alert("alert.ranged_weapon_needed", AlertKind.Warning);
+                return;
+            }
+
+            if (GetPopUsed(player) + def.Pop > GetPopCap(player))
+            {
+                if (player.IsHuman) Alert("alert.population_limit", AlertKind.Warning);
+                return;
+            }
+
+            if (!CanAfford(player, def.Gold, def.Wood, def.Food))
+            {
+                if (player.IsHuman) Alert("alert.not_enough_resources", AlertKind.Warning);
+                return;
+            }
+
+            Spend(player, def.Gold, def.Wood, def.Food);
+            building.Queue.Add(new QueueItem(QueueKind.Unit, def.Id, def.TrainSeconds));
+        }
+
+        /// <summary>
+        /// Hases the available ranged weapon using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <returns>The bool</returns>
+        private bool HasAvailableRangedWeapon(PlayerState player)
+        {
+            foreach (EquipmentDef item in Db.Equipment)
+            {
+                if (item.Kind == "weapon" && item.Ranged && player.AvailableEquipment.Contains(item.Id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Handles the research using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleResearch(ResearchCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != player.Id || !building.Complete || !building.Def.Research)
+            {
+                return;
+            }
+
+            if (!Db.TryTech(command.TechId, out TechDef tech) || player.Techs.Contains(tech.Id))
+            {
+                return;
+            }
+
+            if (building.Queue.Count >= MaxQueueLength)
+            {
+                if (player.IsHuman) Alert("alert.research_queue_full", AlertKind.Warning);
+                return;
+            }
+
+            foreach (Building other in Buildings)
+            {
+                if (other.OwnerId != player.Id || other.IsDead) continue;
+                foreach (QueueItem item in other.Queue)
+                {
+                    if (item.Kind == QueueKind.Tech && item.DefId == tech.Id)
+                    {
+                        if (player.IsHuman) Alert("alert.research_already", AlertKind.Info, tech.Name);
+                        return;
+                    }
+                }
+            }
+
+            if (!CanAfford(player, tech.CostGold, tech.CostWood, 0))
+            {
+                if (player.IsHuman) Alert("alert.not_enough_resources_research", AlertKind.Warning);
+                return;
+            }
+
+            Spend(player, tech.CostGold, tech.CostWood, 0);
+            building.Queue.Add(new QueueItem(QueueKind.Tech, tech.Id, tech.Seconds));
+        }
+
+        /// <summary>
+        /// Handles the craft using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleCraft(CraftCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != player.Id || !building.Complete || !building.Def.Research)
+            {
+                return;
+            }
+
+            if (!Db.TryEquipment(command.EquipmentId, out EquipmentDef equipment) || !CanCraftEquipment(player, equipment.Id))
+            {
+                if (player.IsHuman)
+                {
+                    if (Db.TryEquipment(command.EquipmentId, out EquipmentDef known))
+                    {
+                        Alert(known.NeedsCrafting && !player.Techs.Contains(known.Tech) ? "alert.research_first" : "alert.already_available", AlertKind.Info, known.Name);
+                    }
+                }
+
+                return;
+            }
+
+            if (building.Queue.Count >= MaxQueueLength)
+            {
+                if (player.IsHuman) Alert("alert.research_queue_full", AlertKind.Warning);
+                return;
+            }
+
+            foreach (Building other in Buildings)
+            {
+                if (other.OwnerId != player.Id || other.IsDead) continue;
+                foreach (QueueItem item in other.Queue)
+                {
+                    if (item.Kind == QueueKind.Craft && item.DefId == equipment.Id)
+                    {
+                        if (player.IsHuman) Alert("alert.already_crafting", AlertKind.Info, equipment.Name);
+                        return;
+                    }
+                }
+            }
+
+            if (!CanAfford(player, equipment.CostGold, equipment.CostWood, 0))
+            {
+                if (player.IsHuman) Alert("alert.not_enough_resources_craft", AlertKind.Warning);
+                return;
+            }
+
+            Spend(player, equipment.CostGold, equipment.CostWood, 0);
+            building.Queue.Add(new QueueItem(QueueKind.Craft, equipment.Id, equipment.CraftSeconds));
+        }
+
+        /// <summary>
+        /// Handles the equip using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleEquip(EquipCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
+            string slot = command.Slot ?? string.Empty;
+            string equipmentId = command.EquipmentId ?? string.Empty;
+
+            EquipmentDef equipment = null;
+            if (!string.IsNullOrEmpty(equipmentId))
+            {
+                if (!Db.TryEquipment(equipmentId, out equipment) || !player.AvailableEquipment.Contains(equipmentId))
+                {
+                    if (player.IsHuman) Alert("alert.equipment_not_available", AlertKind.Warning);
+                    return;
+                }
+            }
+
+            foreach (Unit unit in units)
+            {
+                Loadout loadout = unit.Loadout;
+                switch (slot)
+                {
+                    case "primary":
+                        if (!unit.Def.CanEquipWeapons || equipment == null || equipment.Kind != "weapon" || equipment.Id == "punos")
+                        {
+                            continue;
+                        }
+
+                        loadout.Primary = equipment.Id;
+                        if (loadout.Secondary == equipment.Id) loadout.Secondary = string.Empty;
+                        if (equipment.Ranged) loadout.Shield = string.Empty;
+                        break;
+                    case "secondary":
+                        if (!unit.Def.CanEquipWeapons || (equipment != null && equipment.Kind != "weapon" || equipmentId == "punos"))
+                        {
+                            continue;
+                        }
+
+                        if (equipment != null && equipment.Id == loadout.Primary)
+                        {
+                            if (player.IsHuman) Alert("alert.weapon_two_slots", AlertKind.Warning);
+                            continue;
+                        }
+
+                        loadout.Secondary = equipment?.Id ?? string.Empty;
+                        break;
+                    case "shield":
+                        if (!unit.Def.CanEquipShield || (equipment != null && equipment.Kind != "shield"))
+                        {
+                            continue;
+                        }
+
+                        if (equipment != null && Db.TryEquipment(loadout.Primary, out EquipmentDef primary) && primary.Ranged)
+                        {
+                            if (player.IsHuman) Alert("alert.no_shield_with_bow", AlertKind.Warning);
+                            continue;
+                        }
+
+                        loadout.Shield = equipment?.Id ?? string.Empty;
+                        break;
+                    default:
+                        continue;
+                }
+
+                unit.Loadout = loadout;
+            }
+        }
+
+        /// <summary>
+        /// Handles the stance using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleStance(StanceCommand command)
+        {
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, militaryOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                unit.Stance = command.Stance;
+                if (command.Stance == Stance.Defensive || command.Stance == Stance.HoldGround)
+                {
+                    if (!unit.HasAnchor || command.Stance == Stance.HoldGround)
+                    {
+                        unit.Anchor = unit.Pos;
+                        unit.HasAnchor = true;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Handles the formation using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleFormation(FormationCommand command)
+        {
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
+            for (int i = 0; i < units.Count; i++)
+            {
+                units[i].Formation = command.Formation;
+            }
+        }
+
+        /// <summary>
+        /// Handles the hero ability using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleHeroAbility(HeroAbilityCommand command)
+        {
+            if (!TryGetUnit(command.UnitId, out Unit hero) || hero.OwnerId != command.PlayerId || !hero.Def.IsHero)
+            {
+                return;
+            }
+
+            PlayerState player = Player(command.PlayerId);
+            if (hero.AbilityCooldownLeft > 0f)
+            {
+                if (player.IsHuman) Alert("alert.ability_preparing", AlertKind.Info, hero.Def.AbilityName, MathF.Ceiling(hero.AbilityCooldownLeft));
+                return;
+            }
+
+            hero.AbilityCooldownLeft = hero.Def.AbilityCooldown;
+            int affected = 0;
+            foreach (Unit unit in Units)
+            {
+                if (unit.IsDead || unit.OwnerId != hero.OwnerId || !unit.Def.IsMilitary)
+                {
+                    continue;
+                }
+
+                if (Vector2.Distance(unit.Pos, hero.Pos) <= hero.Def.AbilityRadius)
+                {
+                    unit.AbilityBuffUntil = Time + hero.Def.AbilityDuration;
+                    unit.AbilityBuffMultiplier = MathF.Max(unit.AbilityBuffMultiplier, hero.Def.AbilityMultiplier);
+                    affected++;
+                }
+            }
+
+            Alert("alert.ability_used", AlertKind.Success, hero.Def.AbilityName, affected, MathF.Round((hero.Def.AbilityMultiplier - 1f) * 100f), hero.Def.AbilityDuration);
+        }
+
+        /// <summary>
+        /// Handles the rally using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        private void HandleRally(RallyCommand command)
+        {
+            if (TryGetBuilding(command.BuildingId, out Building building) && building.OwnerId == command.PlayerId)
+            {
+                building.HasRally = true;
+                building.RallyX = command.Destination.X;
+                building.RallyY = command.Destination.Y;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Spawning
+        // ------------------------------------------------------------------
+
+        /// <summary>Creates and registers a unit from its definition.</summary>
+        /// <param name="def">Unit definition.</param>
+        /// <param name="ownerId">Owner player id.</param>
+        /// <param name="position">Spawn position (snapped to a nearby free walkable cell when needed).</param>
+        /// <param name="fromQueue">True when the unit comes from a production queue.</param>
+        /// <param name="loadout">Initial equipment.</param>
+        /// <returns>The spawned unit.</returns>
+        public Unit SpawnUnit(UnitDef def, int ownerId, Vector2 position, bool fromQueue, Loadout loadout)
+        {
+            Map.ToCell(position, out int col, out int row);
+            if (!Map.IsWalkable(col, row) || !IsSpawnCellFree(position))
+            {
+                if (Map.TryFindNearestFree(position, 8, IsSpawnCellFree, out Vector2 free))
+                {
+                    position = free;
+                }
+                else if (Map.TryFindNearestWalkable(position, 8, out Vector2 walkable))
+                {
+                    position = walkable;
+                }
+            }
+
+            Unit unit = new Unit
+            {
+                Id = NextId(),
+                OwnerId = ownerId,
+                DefId = def.Id,
+                Def = def,
+                Pos = position,
+                PrevPos = position,
+                MaxHp = def.Hp,
+                Hp = def.Hp,
+                Loadout = loadout,
+                Anchor = position,
+                HasAnchor = true,
+                Facing = ownerId == HumanPlayerId ? 0f : MathF.PI
+            };
+
+            Units.Add(unit);
+            UnitsById[unit.Id] = unit;
+            Emit(new UnitSpawnedEvent { UnitId = unit.Id, DefId = def.Id, OwnerId = ownerId, Pos = position, FromQueue = fromQueue });
+            return unit;
+        }
+
+        /// <summary>True when no alive unit is within 0.55 units of the position.</summary>
+        private bool IsSpawnCellFree(Vector2 position)
+        {
+            foreach (Unit unit in Units)
+            {
+                if (!unit.IsDead && Vector2.DistanceSquared(unit.Pos, position) < 0.55f * 0.55f)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Creates and registers a building, updating map occupancy.</summary>
+        /// <param name="defId">Building definition id.</param>
+        /// <param name="ownerId">Owner player id.</param>
+        /// <param name="col">Top-left column.</param>
+        /// <param name="row">Top-left row.</param>
+        /// <param name="complete">True when the building starts finished.</param>
+        /// <returns>The spawned building.</returns>
+        public Building SpawnBuilding(string defId, int ownerId, int col, int row, bool complete)
+        {
+            BuildingDef def = Db.Building(defId);
+            Building building = new Building
+            {
+                Id = NextId(),
+                OwnerId = ownerId,
+                DefId = defId,
+                Def = def,
+                Col = col,
+                Row = row,
+                Center = new Vector2(col + def.Width * 0.5f, row + def.Height * 0.5f),
+                MaxHp = def.Hp,
+                Hp = complete ? def.Hp : def.Hp * 0.35f,
+                Complete = complete,
+                BuildProgress = complete ? 1f : 0f
+            };
+
+            if (def.RequiresGoldNode)
+            {
+                int nodeId = Map.NodeAt(col, row);
+                if (nodeId >= 0 && TryGetNode(nodeId, out ResourceNode node) && node.IsGold)
+                {
+                    node.Covered = true;
+                    building.GoldNodeId = node.Id;
+                    Map.ClearNode(col, row);
+                }
+            }
+
+            Map.RegisterBuilding(building.Id, col, row, def.Width, def.Height);
+            Buildings.Add(building);
+            BuildingsById[building.Id] = building;
+            Emit(new BuildingPlacedEvent { BuildingId = building.Id, DefId = defId, OwnerId = ownerId, Col = col, Row = row, Complete = complete });
+            return building;
+        }
+
+        /// <summary>Marks a construction site as finished.</summary>
+        internal void CompleteBuilding(Building building)
+        {
+            if (building.Complete)
+            {
+                return;
+            }
+
+            building.Complete = true;
+            building.BuildProgress = 1f;
+            building.Hp = building.MaxHp;
+            Emit(new BuildingCompletedEvent { BuildingId = building.Id, DefId = building.DefId, OwnerId = building.OwnerId });
+            if (building.OwnerId == HumanPlayerId)
+            {
+                Alert("alert.building_completed", AlertKind.Success, building.Def.Name);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Placement helpers for approaching entities
+        // ------------------------------------------------------------------
+
+        /// <summary>Closest walkable cell around a building footprint to a reference position.</summary>
+        /// <param name="building">Target building.</param>
+        /// <param name="from">Reference position (usually the worker).</param>
+        /// <returns>The cell centre adjacent to the footprint.</returns>
+        public Vector2 FindSpotNearBuilding(Building building, Vector2 from)
+        {
+            Vector2 best = building.Center;
+            float bestDistance = float.MaxValue;
+            for (int radius = 1; radius <= 4; radius++)
+            {
+                for (int y = building.Row - radius; y < building.Row + building.Height + radius; y++)
+                {
+                    for (int x = building.Col - radius; x < building.Col + building.Width + radius; x++)
+                    {
+                        if (building.ContainsCell(x, y) || !Map.IsWalkable(x, y))
+                        {
+                            continue;
+                        }
+
+                        if (y != building.Row - radius && y != building.Row + building.Height + radius - 1 &&
+                            x != building.Col - radius && x != building.Col + building.Width + radius - 1)
+                        {
+                            continue;
+                        }
+
+                        Vector2 center = MapGrid.CellCenter(x, y);
+                        float distance = Vector2.DistanceSquared(center, from);
+                        if (distance < bestDistance)
+                        {
+                            bestDistance = distance;
+                            best = center;
+                        }
+                    }
+                }
+
+                if (bestDistance < float.MaxValue)
+                {
+                    return best;
+                }
+            }
+
+            Map.TryFindNearestWalkable(from, 12, out best);
+            return best;
+        }
+
+        /// <summary>Closest walkable cell around a resource node to a reference position.</summary>
+        /// <param name="node">Target node.</param>
+        /// <param name="from">Reference position.</param>
+        /// <returns>The cell centre next to the node.</returns>
+        public Vector2 FindSpotNearNode(ResourceNode node, Vector2 from)
+        {
+            Vector2 best = node.Center;
+            float bestDistance = float.MaxValue;
+            bool found = false;
+            for (int radius = 1; radius <= 3; radius++)
+            {
+                for (int y = node.Row - radius; y <= node.Row + radius; y++)
+                {
+                    for (int x = node.Col - radius; x <= node.Col + radius; x++)
+                    {
+                        if (Math.Max(Math.Abs(x - node.Col), Math.Abs(y - node.Row)) != radius)
+                        {
+                            continue;
+                        }
+
+                        if (!Map.IsWalkable(x, y))
+                        {
+                            continue;
+                        }
+
+                        Vector2 center = MapGrid.CellCenter(x, y);
+                        float distance = Vector2.DistanceSquared(center, from);
+                        if (distance < bestDistance)
+                        {
+                            bestDistance = distance;
+                            best = center;
+                            found = true;
+                        }
+                    }
+                }
+
+                if (found)
+                {
+                    return best;
+                }
+            }
+
+            Map.TryFindNearestWalkable(node.Center, 6, out best);
+            return best;
+        }
+    }
+}

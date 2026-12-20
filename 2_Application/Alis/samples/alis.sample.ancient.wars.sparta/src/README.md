@@ -1,0 +1,321 @@
+# Alis: Guerras del Egeo — sample RTS 2D de gestión en tiempo real
+
+Sample oficial del motor **Alis** que implementa un RTS 2D de gestión y combate ambientado en la
+Antigüedad, inspirado en las mecánicas de *Ancient Wars: Sparta* pero con facciones, nombres,
+textos, mapas, arte y música/efectos **100 % originales** (Lacedemonios contra Persas en el
+desfiladero de las Termópilas). El juego es **bilingüe inglés/español** (inglés por defecto) y el
+código, los identificadores y los comentarios están en inglés; esta guía y `docs/` están en español.
+
+> Proyecto: `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj`
+> Pruebas: `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj`
+> **Plan completo y vivo del juego (2D): [`docs/README.md`](docs/README.md)** — ahí se lleva el detalle
+> de lo hecho, lo que falta y el estado por fase. Todo el juego vive dentro del sample; el motor solo
+> recibió un pequeño conjunto de mejoras descritas más abajo (Fase 0 del plan).
+
+---
+
+## 1. Cómo ejecutarlo
+
+```bash
+# Desde la raíz del repositorio
+dotnet run --project 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -f net10.0
+
+# O compilando y lanzando el ejecutable
+dotnet build 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -f net10.0
+dotnet 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
+```
+
+Requisitos: .NET 8 o .NET 10 y OpenGL 3.3 (macOS, Windows o Linux). En macOS se ejecuta desde la
+terminal y abre una ventana Cocoa de 1280×720.
+
+### Pruebas
+
+```bash
+dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net10.0
+dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net8.0
+```
+
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 125 pruebas:
+reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
+determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
+`2_Application/Alis/test` y `4_Operation/Graphic/test`.
+
+### Automatización visual (opcional)
+
+| Variable | Efecto |
+|---|---|
+| `ALIS_RTS_SHOT=/ruta/frame.bmp` | Al llegar el fotograma indicado captura el framebuffer (back buffer) a BMP y sale. |
+| `ALIS_RTS_SHOT_FRAME=120` | Fotograma en el que se captura (por defecto 90). |
+| `ALIS_RTS_DEMO=1` | Ejecuta un guion de demostración (recolecta madera, construye granja y cuartel, entrena un ilota, envía a los soldados al desfiladero a 4× de velocidad). |
+| `ALIS_RTS_LANG=en\|es` | Idioma inicial del juego (inglés por defecto). También se cambia en caliente con el botón `ES`/`EN` de la barra superior o con la tecla `L`. |
+
+Ejemplo para generar una captura de la batalla del desfiladero:
+
+```bash
+ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/termopilas.bmp ALIS_RTS_SHOT_FRAME=226 \
+  dotnet 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
+```
+
+---
+
+## 2. Cómo se juega
+
+### Objetivo de la misión «La Garganta de las Termópilas»
+
+- **Principal:** destruye el palacio persa (**Tachara**) al este del desfiladero.
+- **Principal:** no pierdas tu **Acrópolis** (si cae, derrota).
+- **Secundario:** recauda 250 de oro → recompensa +120 alimento y +60 madera.
+- El ejército persa envía oleadas crecientes cada ~55 s desde su campamento.
+
+### Recursos y economía
+
+| Recurso | Cómo se obtiene |
+|---|---|
+| **Oro** | Construye una **Mina de oro** sobre un yacimiento dorado (1×1, 3 plazas) y asígnale ilotas. |
+| **Madera** | Los ilotas talan árboles, cargan hasta 10 y descargan en la Acrópolis o en almacenes. |
+| **Alimento** | Granjas (2 plazas, +0,95/s por trabajador) y el botín de la caza no existe en esta versión. |
+| **Mantenimiento** | Cada unidad consume alimento por minuto. Si el alimento llega a 0 durante más de 6 s, todas las unidades pierden vida progresivamente hasta el 10 % (no mueren por hambre). |
+
+Los edificios productivos solo funcionan con trabajadores dentro: selecciona ilotas y haz clic
+derecho sobre una granja o mina terminada para asignarlos. La capacidad de almacenamiento es 200
+por recurso + 200 de la Acrópolis + 150 por almacén.
+
+### Edificios lacedemonios
+
+| Edificio | Coste | Función |
+|---|---|---|
+| Acrópolis | inicial | Entrena ilotas, a Leónidas y flautistas; almacén y punto de descarga; +25 de población. |
+| Almacén | 40 madera | +150 de capacidad y punto de descarga. |
+| Granja | 50 madera | Hasta 2 ilotas producen alimento. |
+| Mina de oro | 60 madera | Solo sobre yacimiento; hasta 3 ilotas producen oro. |
+| Cuartel | 70 madera + 20 oro | Entrena psiloi, periecos y hoplitas con arma cuerpo a cuerpo. |
+| Campo de tiro | 70 madera + 20 oro | Entrena las mismas clases como arqueros (requiere un arco disponible). |
+| Taller | 90 madera + 40 oro | Investiga tecnologías y fabrica equipo. |
+| Taller de asedio | 100 madera + 50 oro | Construye arietes. |
+
+Al colocar un edificio, el ilota inactivo más cercano (a menos de 14 casillas) acude automáticamente
+a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sobre ella.
+
+### Unidades
+
+- **Ilota** (trabajador): recolecta, construye, ocupa granjas/minas y saquea cadáveres.
+- **Psilo** (ligero), **Perieco** (medio), **Hoplita** (pesado): cada clase tiene su arma y escudo
+  predeterminados; el edificio donde se entrenan decide el arma principal (cuerpo a cuerpo o arco).
+- **Leónidas** (héroe, único): gana experiencia y niveles (+30 vida y +10 % daño por nivel) y tiene
+  la habilidad **¡Arenga!**: +30 % de daño a los soldados aliados en 6 casillas durante 10 s
+  (recarga 45 s).
+- **Flautista** (apoyo, se entrena en la Acrópolis): aura de +20 % de daño a soldados aliados en
+  5,5 casillas.
+- **Ariete** (asedio): lento y resistente; daño ×3,5 contra edificios y casi nulo contra unidades.
+
+### Equipo, tecnología y botín
+
+- **3 ranuras:** arma principal, arma secundaria y escudo. El arco como arma principal impide
+  llevar escudo. En combate la unidad elige el arma adecuada según la distancia.
+- **Tipos de daño** (roca-papel-tijera): cortante > ligera; perforante > media; contundente > pesada.
+- **Armadura:** reduce el daño un porcentaje (base + escudo + tecnología, tope 75 %).
+- **Investigar y fabricar:** en el Taller investigas tecnologías (Forja de hachas, Arco largo,
+  Coraza de bronce, Logística, Disciplina). Una vez investigada, una pieza de equipo se **fabrica
+  una sola vez** y queda disponible para todo el ejército. Las piezas básicas (lanza corta, espada,
+  lanza, arco, pelta, aspis) están disponibles desde el inicio.
+- **Botín de guerra:** al morir una unidad militar deja un cadáver con su equipo. Un ilota puede
+  saquearlo (clic derecho sobre el cadáver) y el equipo que aún no tengas se desbloquea gratis. El
+  botón **Auto-saqueo** hace que los ilotas inactivos recojan cadáveres cercanos solos.
+
+### Combate
+
+- **Estancias** (Q/E/R/F): Agresiva (persigue sin límite), Defensiva (persigue hasta 6 casillas de
+  su ancla), Mantener posición (no persigue) y Pasiva (solo responde si la atacan).
+- **Formaciones** (Z/X/C): Línea (fila ancha), Columna (fila india detrás del destino) y Libre.
+- **Atacar-mover (A):** el siguiente clic izquierdo envía al grupo a ese punto atacando todo lo que
+  encuentre. **Alto (S)** detiene las órdenes.
+- Punto de reunión: con un edificio propio seleccionado, clic derecho en el suelo.
+
+### Controles
+
+| Entrada | Acción |
+|---|---|
+| Clic izquierdo | Seleccionar unidad o edificio (los enemigos se inspeccionan). |
+| Arrastrar botón izquierdo | Caja de selección de unidades propias. |
+| Doble clic | Selecciona todas las unidades propias del mismo tipo visibles en pantalla. |
+| Clic derecho | Orden contextual: mover, atacar, talar, construir, asignar trabajador, saquear o punto de reunión. |
+| Rueda | Zoom anclado al cursor. |
+| WASD / flechas / botón central | Mover cámara. |
+| Minimapa | Clic o arrastrar para mover la cámara. |
+| `A` / `S` | Atacar-mover / alto. |
+| `Q` `E` `R` `F` | Estancias: agresiva, defensiva, mantener, pasiva. |
+| `Z` `X` `C` | Formaciones: línea, columna, libre. |
+| `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
+| `L` | Cambiar entre inglés y español (también botón `ES`/`EN` en la barra superior). |
+| `F1` / `F3` | Ayuda / información de depuración (FPS, tick, SimHash, IA…). |
+| `Esc` | Cancelar colocación, modo atacar-mover o selección. |
+| `Intro` | Reiniciar la misión tras victoria o derrota. |
+
+---
+
+## 3. Arquitectura
+
+```
+alis.sample.ancient.wars.sparta/
+├─ src/                          # Proyecto de juego (Alis.Sample.Ancient.Wars.Sparta)
+│  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
+│  ├─ Assets/
+│  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es}).
+│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (238 claves).
+│  │  ├─ Data/mission_termopilas.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
+│  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
+│  │  └─ font/ · Icon/           # Fuente heredada del motor e icono de la app.
+│  ├─ Game/
+│  │  ├─ RtsGame.cs              # Único componente con lógica: input, ticks, eventos, cámara y HUD.
+│  │  ├─ Core/SimHash.cs         # Hash FNV-1a estable del estado para pruebas de determinismo.
+│  │  ├─ Localization/           # Loc (tablas EN/ES, cambio de idioma) y LocalizedText ({en, es}).
+│  │  ├─ Data/                   # POCOs + carga/validación de JSON embebido.
+│  │  ├─ Sim/                    # Simulación C# pura, sin dependencias de OpenGL/ECS.
+│  │  │  ├─ SimWorld*.cs         # Núcleo, comandos, movimiento, economía, combate.
+│  │  │  ├─ MapGrid.cs           # Rejilla de terreno, huellas y nodos.
+│  │  │  └─ SimCommands/SimEvents/SimEntities/SimTypes.cs
+│  │  ├─ Ai/                     # Pathfinder A* con presupuesto, formaciones, AiDirector.
+│  │  ├─ Missions/MissionRuntime.cs  # Objetivos, recompensas, victoria/derrota.
+│  │  └─ Presentation/           # CameraRig, ViewSync (sprites), SelectionState, HUD.
+│  ├─ docs/                      # Plan completo y vivo del juego 2D + original_game/ (manual PDF).
+│  └─ tools/generate_assets.py   # Genera el mapa, la misión y todos los BMP de forma determinista.
+└─ test/                         # Proyecto xUnit (Alis.Sample.Ancient.Wars.Sparta.Test, net8.0 + net10.0).
+```
+
+### Principios
+
+1. **Simulación ≠ presentación.** `Game/Sim` es C# puro (solo `System.Numerics` y `System.Text.Json`
+   en la capa de datos). Se prueba en headless y no conoce OpenGL ni el ECS.
+2. **Tick fijo de 30 Hz.** `RtsGame.OnUpdate` acumula el tiempo real y ejecuta 0..N ticks por
+   fotograma según la velocidad (1×/2×/4×). La presentación interpola la fase de animación con el
+   estado del tick.
+3. **Determinismo.** Un único hilo, orden de iteración estable (listas + ids), RNG xorshift con
+   semilla fija (`MissionSeed`), sin `DateTime` ni `Random` del sistema dentro de la simulación.
+   `SimHash.ComputeHex(world)` permite comparar dos ejecuciones (probado con 3000 ticks de la misión
+   real, incluida la IA).
+4. **Un solo componente guionado.** Las unidades no llevan `IOnUpdate`: son `Transform + Sprite`
+   gestionados por `ViewSync` (crear/mover/borrar). Así el reparto de eventos de teclado y el ciclo
+   de vida del ECS no recorren cientos de entidades por fotograma.
+5. **Datos JSON validados.** `GameDatabase.LoadDefault()` carga los recursos embebidos y
+   `Validate()` / `ValidateMission()` devuelven la lista de errores; los tests comprueban que los
+   datos reales son coherentes y que los errores se detectan.
+6. **Presentación desacoplada.** `RtsGame.OnUpdate` hace input → simulación → eventos;
+   `RtsGame.OnBeforeDraw` (fuera del ciclo `Scene.Update`, donde el ECS permite cambios
+   estructurales inmediatos) sincroniza vistas, cámara y HUD antes de que `GraphicManager` pinte la
+   escena y el overlay.
+
+### Flujo por fotograma
+
+```
+OnUpdate:  pointer + teclas → clics HUD/mundo → comandos → ticks fijos → eventos (alertas,
+           proyectiles, escombros) → poda de selección → HUD.Update (tasas, avisos) → debug
+OnBeforeDraw: ViewSync.Sync → Camera.Apply → HudController.Build (UiBatch) → auto-shot opcional
+GraphicManager.OnDraw: sondea eventos (ratón/teclado) → RenderScene (sprites ordenados por
+           Sprite.Depth) → RenderUiOverlay (UiBatch) → captura opcional → SwapBuffers
+```
+
+### Simulación: sistemas en orden de tick
+
+1. **Comandos** (`Move`, `AttackMove`, `Attack`, `Stop`, `Gather`, `Build`, `Salvage`,
+   `AssignWorker`, `PlaceBuilding`, `TrainUnit`, `Research`, `Craft`, `Equip`, `Stance`,
+   `Formation`, `HeroAbility`, `Rally`).
+2. **Pathfinding** con presupuesto (24 peticiones/tick) y A* 8 direcciones sin cortar esquinas;
+   los trayectos cortos y despejados se resuelven en línea recta.
+3. **Movimiento**: waypoints, llegada, separación suave (máx. 0,03 casillas/unidad/tick) y
+   orientación.
+4. **IA** (`AiDirector`): ingreso guionizado, entrenamiento continuo en el cuartel persa y oleadas
+   por temporizador hacia la Acrópolis.
+5. **Economía** (`SimWorld.Economy`): tala y descarga, construcción, asignación a granjas/minas,
+   colas de producción/investigación/fabricación, botín y auto-saqueo.
+6. **Combate** (`SimWorld.Combat`): adquisición de objetivos según estancia, persecución con
+   leash, ataque cuerpo a cuerpo o a distancia, daño por tipo/armadura/buffs, aura del flautista,
+   XP y niveles del héroe, muerte y cadáveres.
+7. **Limpieza** de muertos, escombros y nodos agotados.
+8. **Mantenimiento y hambruna**.
+9. **Misión** (`MissionRuntime`): evalúa objetivos, recompensas y victoria/derrota.
+
+### Añadir contenido
+
+Todo el contenido es datos:
+
+- **Edificio, unidad, arma, escudo o tecnología:** añade una entrada en `Assets/Data/gamedata.json`
+  (los campos son los de `Game/Data/Definitions.cs`). `Validate()` avisa de referencias rotas.
+  Añade un BMP con el nombre esperado (`b_<id>.bmp` para edificios, `u_…` para unidades) en
+  `Assets/Sprites/…` o amplía `tools/generate_assets.py` y reejecútalo.
+- **Misión nueva:** crea otro JSON con la misma forma que `mission_termopilas.json` (rejilla de 48×40
+  con `8×8` tiles por chunk, nodos, jugadores, edificios/unidades iniciales, objetivos y `ai`),
+  incrusta el recurso en el `.csproj`, añade un test que llame a `ValidateMission()` y cárgalo desde
+  `RtsGame`.
+- **Facción jugable nueva (Egipcios, Fase 4):** define su facción, edificios `buildable`, unidades y
+  tecnología; el HUD y la simulación ya filtran por `faction` y `owner`.
+
+### Herramienta de assets
+
+`tools/generate_assets.py` (Python 3, sin dependencias) regenera de forma determinista el mapa de la
+misión, `Assets/Data/mission_termopilas.json` y todos los BMP (chunks de terreno 256×256, edificios,
+unidades, árboles, oro, obra, escombros, cadáver y flecha, 32 bits BGRA estándar). Ejecutar desde la
+carpeta del sample:
+
+```bash
+python3 tools/generate_assets.py
+```
+
+---
+
+## 4. Cambios de motor de la Fase 0
+
+| Cambio | Archivos | Pruebas |
+|---|---|---|
+| **Estado del puntero** (`PointerState`, posiciones normalizadas, flancos de botón, rueda) refrescado cada fotograma desde la plataforma y expuesto en `Context.Pointer`. | `2_Application/Alis/src/Core/Ecs/Systems/Input/PointerState.cs`, `.../Graphic/GraphicManager.cs`, `.../Scope/Context.cs` | `PointerStateTests`, `GraphicManagerPointerTests` |
+| **Ratón en macOS**: `GetMouseState` devuelve coordenadas relativas a la ventana con origen arriba-izquierda; se atienden eventos de arrastre y botón central. | `4_Operation/Graphic/src/Platforms/Osx/MacNativePlatform.cs` | (cubierto por compilación; la suite del proyecto Graphic no arranca en este entorno por un problema previo de su `StartupHook`) |
+| **Overlay UI inmediato**: `UiBatch` (rects, paneles, contornos, líneas, texto multilínea con alineación y sombra), `BitmapFont` (atlas 1-bit embebido de 115 glifos con acentos y `¿¡`), `UiRenderer` (shaders GL 3.3, un draw call sólido y otro de texto) y `UiRenderer.BuildVertexData` para pruebas sin GL. | `4_Operation/Graphic/src/Ui/{UiBatch,BitmapFont,BitmapFontData,UiRenderer}.cs`, `Image.FromRgba`, `GraphicManager.RenderUiOverlay` | `test/Ui/UiBatchTests.cs` |
+| **Orden por profundidad**: los sprites se dibujan de menor a mayor `Sprite.Depth` con orden estable (antes se ignoraba `Depth`). | `GraphicManager.RenderSprites` / `SortSpritesByDepth` | `GraphicManagerOverlaySupportTests` |
+| **Culling de sprites**: la comprobación de visibilidad usa el semiextenso real de la cámara (antes descartaba la mitad exterior de la pantalla). | `2_Application/Alis/src/Core/Ecs/Components/Render/Sprite.cs` | `SpriteCoverageTest`, `SpriteEnhancedCoverageTests` actualizados |
+| **Captura de fotograma** a BMP (`CaptureFramePath`, `Request` vía propiedades + `GraphicManager.WriteBmp`). | `GraphicManager.cs` | `GraphicManagerOverlaySupportTests`, `tools` + `ALIS_RTS_SHOT` |
+| **Teclas adicionales** sondeadas: dígitos, flechas, F1–F4, Tab, `+`/`-`. | `GraphicManager.allKeys` | — |
+
+Convención de coordenadas del sample: 1 tile = 1 unidad de mundo de la simulación (Y hacia abajo).
+La cámara del motor usa `Camera.Resolution = viewport / zoom`; en pantalla un tile mide `32 × zoom`
+píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
+
+---
+
+## 5. Estado del plan (Fases 0–5)
+
+> Resumen rápido. El **plan vivo completo** (tareas, casillas y lo que falta) está en
+> [`docs/06-hoja-de-ruta.md`](docs/06-hoja-de-ruta.md); el índice en [`docs/README.md`](docs/README.md).
+
+- **Fase 0 — Habilitadores del motor:** ✅ completada (ratón, overlay UI/texto, validación de zoom,
+  orden por profundidad, culling, captura, esqueleto y proyecto de test).
+- **Fase 1 — Núcleo de simulación headless:** ✅ completada (datos + validación, mundo, comandos,
+  eventos, pathfinding, movimiento, economía, construcción, producción, investigación/forja/equipo,
+  combate, estancias, formaciones, héroes, aura, asedio, botín, mantenimiento/hambruna, objetivos,
+  determinismo).
+- **Fase 2 — Primer vertical slice jugable:** ✅ completada (mapa por chunks, cámara RTS con zoom
+  anclado, selección por clic/caja/doble clic, HUD completo con minimapa, panel de selección,
+  tarjeta de comandos, tooltips, notificaciones, colocación con fantasma y validación, pausa y
+  velocidades, IA básica, victoria/derrota, reinicio).
+- **Fase 3 — Combate y ejército:** ✅ completada (3 clases, 3 ranuras de equipo, investigación +
+  fabricación única + equipar, botín, estancias, formaciones, Leónidas con XP/niveles/Arenga,
+  flautista con aura, ariete, flechas visuales, barras de vida, feedback de daño y muerte).
+- **Fase 4 — Contenido, facciones y campaña:** 🟡 parcial. Persas existe como facción enemiga con
+  roster y campamento, pero sin economía de trabajadores (ingreso guionizado). **Pendiente:**
+  facción jugable de Egipcios completa, unidades de apoyo adicionales, monturas, naval, 3–5 misiones
+  de campaña con selección de misión y progreso persistente, escaramuzas configurables.
+- **Fase 5 — Guardado, pulido y release:** ⬜ pendiente (guardado/carga de partida, opciones
+  persistentes, audio/SFX, animaciones por frames, equilibrio fino con telemetría, accesibilidad y
+  empaquetado multiplataforma).
+
+### Limitaciones conocidas de esta versión
+
+- Una sola misión y una sola facción jugable.
+- Sin audio (ni SFX ni música) ni animaciones de fotogramas: las unidades usan sprites estáticos con
+  inclinación/embestida procedural y se voltean según la orientación.
+- Sin guardado de partida ni opciones persistentes.
+- Los trabajadores no atacan ni huyen: solo recolectan, construyen y saquean.
+- El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
+- El culling de sprites del motor es deliberadamente conservador (dibuja algunos sprites fuera de
+  pantalla y confía en el recorte de OpenGL).
+- En macOS el bucle nativo procesa un evento por fotograma (comportamiento previo del motor).
+- La compilación `Release` del combinado `Alis` requiere `-p:AllowUnsafeBlocks=true` por
+  `WindowsPlayer.cs` (condición previa del repositorio, no relacionada con este sample).

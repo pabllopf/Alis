@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+//  --------------------------------------------------------------------------
 // 
 //                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
 //                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
@@ -27,14 +27,18 @@
 // 
 //  --------------------------------------------------------------------------
 
+using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Ecs;
-using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems;
+using Alis.Sample.Ancient.Wars.Sparta.Game;
 
-namespace Alis.Sample.Rts
+namespace Alis.Sample.Ancient.Wars.Sparta
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point of the real-time strategy management sample "Alis: Guerras del Egeo".
+    ///     The program only composes the engine settings and a bootstrap scene holding the
+    ///     <see cref="RtsGame" /> director; everything else (map, units, HUD, camera) is created
+    ///     at runtime from the data-driven simulation.
     /// </summary>
     public static class Program
     {
@@ -48,9 +52,9 @@ namespace Alis.Sample.Rts
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
-                        .Name("Inefable")
+                        .Name("Alis: Guerras del Egeo")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Roguelike 2D multiplayer with RPG and arcade components")
+                        .Description("Real-time strategy management game sample for the Alis engine")
                         .Debug(false)
                         .License("GNU General Public License v3.0")
                         .Icon("app.ico")
@@ -58,45 +62,32 @@ namespace Alis.Sample.Rts
                     )
                     .Audio(audio => audio
                         .Volume(100)
+                        .Build()
                     )
                     .Graphic(graphic => graphic
-                        .Resolution(1024, 768)
+                        .Resolution(1280, 720)
+                        .BackgroundColor(new Color(10, 14, 20, 255))
+                        .Build()
                     )
                     .Physic(physic => physic
-                        .Gravity(0.0f, -9.8f)
-                        .Debug(true)
+                        .Gravity(0f, 0f)
+                        .Debug(false)
+                        .Build()
                     )
+                    .Build()
                 )
-                
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Name("Dungeon Entrance")
-                        .Add<GameObject>(camera => camera
-                            .Name("Main Camera")
-                            .Transform(trasform => trasform
-                                .Position(0, 0)
-                                .Rotation(0)
-                                .Scale(1.0f, 1.0f)
-                            )
-                            .WithComponent<Camera>(cam => cam
-                                .Resolution(1024, 768)
-                            )
+                        .Name("Batalla")
+                        .Add<GameObject>(director => director
+                            .Name("RtsGame")
+                            .Tag("Director")
+                            .WithComponent(new RtsGame())
+                            .Build()
                         )
-                        .Add<GameObject>(background => background
-                            .Name("Background")
-                            .Tag("Environment")
-                            .Transform(trasform => trasform
-                                .Position(0, 0)
-                                .Rotation(0)
-                                .Scale(1.0f, 1.0f)
-                            )
-                            .WithComponent<Sprite>(sprite => sprite
-                                .Depth(-3)
-                                .SetTexture("Draw001.bmp")
-                                .Build()
-                            )
-                        )
+                        .Build()
                     )
+                    .Build()
                 )
                 .Run();
         }

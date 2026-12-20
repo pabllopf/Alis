@@ -1,0 +1,152 @@
+//  --------------------------------------------------------------------------
+//  File:SimHash.cs
+//  Alis Sample RTS - stable hash of the simulation state for determinism checks
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Globalization;
+using System.Text;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
+{
+    /// <summary>
+    ///     Computes a stable 64-bit FNV-1a hash over the relevant simulation state. Two runs with
+    ///     the same seed and commands must produce the same hash on every tick.
+    /// </summary>
+    public static class SimHash
+    {
+        /// <summary>
+        /// The fnv offset
+        /// </summary>
+        private const ulong FnvOffset = 14695981039346656037UL;
+        /// <summary>
+        /// The fnv prime
+        /// </summary>
+        private const ulong FnvPrime = 1099511628211UL;
+
+        /// <summary>Hashes tick, RNG state, players, units, buildings, nodes and corpses.</summary>
+        /// <param name="world">World to hash.</param>
+        /// <returns>The 64-bit state hash.</returns>
+        public static ulong Compute(SimWorld world)
+        {
+            ulong hash = FnvOffset;
+            hash = Mix(hash, world.Tick);
+            hash = Mix(hash, BitConverter.SingleToInt32Bits(world.Time));
+            hash = Mix(hash, world.Rng.State);
+
+            foreach (PlayerState player in world.Players)
+            {
+                if (player == null) continue;
+                hash = Mix(hash, player.Id);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(player.Gold));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(player.Wood));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(player.Food));
+                hash = Mix(hash, player.TotalGoldCollected.GetHashCode());
+                hash = Mix(hash, player.Techs.Count);
+                hash = Mix(hash, player.AvailableEquipment.Count);
+            }
+
+            foreach (Unit unit in world.Units)
+            {
+                hash = Mix(hash, unit.Id);
+                hash = Mix(hash, unit.OwnerId);
+                hash = MixString(hash, unit.DefId);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Pos.X));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Pos.Y));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Hp));
+                hash = Mix(hash, (int) unit.State);
+                hash = Mix(hash, (int) unit.Order);
+                hash = Mix(hash, unit.TargetId);
+                hash = Mix(hash, (int) unit.Stance);
+                hash = Mix(hash, unit.Level);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Xp));
+                hash = MixString(hash, unit.Loadout.Primary);
+                hash = MixString(hash, unit.Loadout.Secondary);
+                hash = MixString(hash, unit.Loadout.Shield);
+            }
+
+            foreach (Building building in world.Buildings)
+            {
+                hash = Mix(hash, building.Id);
+                hash = Mix(hash, building.OwnerId);
+                hash = MixString(hash, building.DefId);
+                hash = Mix(hash, building.Col);
+                hash = Mix(hash, building.Row);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(building.Hp));
+                hash = Mix(hash, building.Complete ? 1 : 0);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(building.BuildProgress));
+                hash = Mix(hash, building.Queue.Count);
+                hash = Mix(hash, building.Workers.Count);
+            }
+
+            foreach (ResourceNode node in world.Nodes)
+            {
+                hash = Mix(hash, node.Id);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(node.Amount));
+                hash = Mix(hash, node.Depleted ? 1 : 0);
+            }
+
+            foreach (Corpse corpse in world.Corpses)
+            {
+                hash = Mix(hash, corpse.Id);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(corpse.Pos.X));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(corpse.Pos.Y));
+            }
+
+            return hash;
+        }
+
+        /// <summary>Returns the hash formatted as 16 hexadecimal digits.</summary>
+        /// <param name="world">World to hash.</param>
+        public static string ComputeHex(SimWorld world) => Compute(world).ToString("X16", CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// Mixes the hash
+        /// </summary>
+        /// <param name="hash">The hash</param>
+        /// <param name="value">The value</param>
+        /// <returns>The ulong</returns>
+        private static ulong Mix(ulong hash, ulong value)
+        {
+            hash ^= value;
+            return hash * FnvPrime;
+        }
+
+        /// <summary>
+        /// Mixes the hash
+        /// </summary>
+        /// <param name="hash">The hash</param>
+        /// <param name="value">The value</param>
+        /// <returns>The ulong</returns>
+        private static ulong Mix(ulong hash, int value)
+        {
+            hash ^= (uint) value;
+            return hash * FnvPrime;
+        }
+
+        /// <summary>
+        /// Mixes the string using the specified hash
+        /// </summary>
+        /// <param name="hash">The hash</param>
+        /// <param name="value">The value</param>
+        /// <returns>The hash</returns>
+        private static ulong MixString(ulong hash, string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return Mix(hash, 0x7FFF);
+            }
+
+            byte[] bytes = Encoding.UTF8.GetBytes(value);
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                hash ^= bytes[i];
+                hash *= FnvPrime;
+            }
+
+            return hash;
+        }
+    }
+}

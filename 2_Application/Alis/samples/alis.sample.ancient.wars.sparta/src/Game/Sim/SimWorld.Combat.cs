@@ -1,0 +1,555 @@
+//  --------------------------------------------------------------------------
+//  File:SimWorld.Combat.cs
+//  Alis Sample RTS - target acquisition, stances, attacks, hero XP and deaths
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Numerics;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
+{
+    /// <summary>
+    /// The sim world class
+    /// </summary>
+    public sealed partial class SimWorld
+    {
+        /// <summary>
+        /// The hero xp thresholds
+        /// </summary>
+        private static readonly float[] HeroXpThresholds = { 0f, 100f, 250f, 450f, 700f };
+
+        /// <summary>Advances cooldowns, acquisition, attacks, buffs and death cleanup.</summary>
+        private void UpdateCombat(float dt)
+        {
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (unit.IsDead)
+                {
+                    continue;
+                }
+
+                unit.AttackCooldown = MathF.Max(0f, unit.AttackCooldown - dt);
+                unit.AttackTimer = MathF.Max(0f, unit.AttackTimer - dt);
+                unit.AbilityCooldownLeft = MathF.Max(0f, unit.AbilityCooldownLeft - dt);
+                unit.RetaliateTimer = MathF.Max(0f, unit.RetaliateTimer - dt);
+            }
+
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (unit.IsDead || !unit.IsCombatant)
+                {
+                    continue;
+                }
+
+                // Units busy with a non-combat order never auto-engage.
+                if (unit.Order == UnitOrder.Gather || unit.Order == UnitOrder.Build ||
+                    unit.Order == UnitOrder.Salvage || unit.Order == UnitOrder.Work)
+                {
+                    continue;
+                }
+
+                if (unit.TargetId >= 0)
+                {
+                    UpdateEngagement(unit, dt);
+                    continue;
+                }
+
+                if (unit.Order == UnitOrder.Attack)
+                {
+                    // Attack order without a valid target: forget it and fall back to idle behaviour.
+                    unit.Order = UnitOrder.None;
+                    unit.State = UnitState.Idle;
+                }
+
+                bool canAcquire = unit.Order == UnitOrder.None || (unit.Order == UnitOrder.AttackMove && unit.State == UnitState.Moving);
+                if (!canAcquire)
+                {
+                    continue;
+                }
+
+                if (unit.AttackTimer > 0f)
+                {
+                    continue;
+                }
+
+                unit.AttackTimer = 0.2f;
+                int targetId = FindAutoTarget(unit);
+                if (targetId >= 0)
+                {
+                    Engage(unit, targetId, unit.Order == UnitOrder.AttackMove);
+                }
+            }
+        }
+
+        /// <summary>Starts engaging a target: remembers it and begins chasing/attacking immediately.</summary>
+        private void Engage(Unit unit, int targetId, bool fromAttackMove)
+        {
+            unit.TargetId = targetId;
+            unit.AttackTimer = 0f;
+            UpdateEngagement(unit, 0f);
+        }
+
+        /// <summary>Chases or attacks the current target according to weapon range, stance and order.</summary>
+        private void UpdateEngagement(Unit unit, float dt)
+        {
+            int targetId = unit.TargetId;
+            if (!TryGetEntity(targetId, out Vector2 targetPos, out float targetRadius, out int targetOwner, out bool targetIsBuilding) ||
+                targetOwner == unit.OwnerId)
+            {
+                ReleaseTarget(unit);
+                return;
+            }
+
+            float centerDistance = Vector2.Distance(unit.Pos, targetPos);
+            float gap = MathF.Max(0f, centerDistance - targetRadius - SimConstants.UnitRadius * 0.5f);
+            EquipmentDef weapon = PickWeapon(unit, gap);
+            bool inRange = gap <= weapon.Range + SimConstants.RangeTolerance;
+
+            // Stance leash for targets acquired automatically (no explicit attack order).
+            bool explicitAttack = unit.Order == UnitOrder.Attack;
+            if (!explicitAttack && unit.Stance == Stance.Defensive && unit.HasAnchor &&
+                Vector2.Distance(unit.Pos, unit.Anchor) > SimConstants.DefensiveLeash)
+            {
+                ReleaseTarget(unit);
+                unit.Order = UnitOrder.Move;
+                unit.State = UnitState.Moving;
+                RequestMoveTo(unit, unit.Anchor);
+                return;
+            }
+
+            if (!inRange)
+            {
+                // Do not move: the unit either holds ground, is passive, or is in a formation move.
+                bool canChase = explicitAttack || unit.Stance == Stance.Aggressive ||
+                                (unit.Stance == Stance.Defensive && unit.HasAnchor &&
+                                 Vector2.Distance(unit.Pos, unit.Anchor) <= SimConstants.DefensiveLeash);
+                if (!canChase)
+                {
+                    if (!explicitAttack)
+                    {
+                        ReleaseTarget(unit);
+                    }
+
+                    return;
+                }
+
+                unit.State = UnitState.Moving;
+
+                if (unit.AttackTimer <= 0f)
+                {
+                    unit.AttackTimer = 0.3f;
+                    Vector2 direction = centerDistance > 0.001f ? (unit.Pos - targetPos) / centerDistance : new Vector2(1f, 0f);
+                    float standOff = targetRadius + MathF.Max(weapon.Range * 0.75f, 0.35f);
+                    Vector2 chasePoint = targetPos + direction * standOff;
+                    RequestMoveTo(unit, chasePoint);
+                }
+
+                return;
+            }
+
+            // In range: stop moving and face the target.
+            if (unit.State == UnitState.Moving)
+            {
+                unit.State = UnitState.Attacking;
+                unit.HasPath = false;
+                unit.Path = null;
+                unit.DirectMove = false;
+                unit.PathPending = false;
+                Pathfinder.Cancel(unit.Id);
+            }
+            else if (unit.State == UnitState.Idle)
+            {
+                unit.State = UnitState.Attacking;
+            }
+
+            Vector2 toTarget = targetPos - unit.Pos;
+            if (toTarget.LengthSquared() > 0.0001f)
+            {
+                unit.Facing = MathF.Atan2(toTarget.Y, toTarget.X);
+            }
+
+            if (unit.AttackCooldown > 0f || dt <= 0f)
+            {
+                return;
+            }
+
+            ExecuteAttack(unit, weapon, targetId, targetIsBuilding, targetPos);
+        }
+
+        /// <summary>Forgets the current target and resumes the previous order when needed.</summary>
+        private void ReleaseTarget(Unit unit)
+        {
+            unit.TargetId = -1;
+            unit.AttackTimer = 0.2f;
+            if (unit.Order == UnitOrder.Attack)
+            {
+                unit.Order = UnitOrder.None;
+                unit.State = UnitState.Idle;
+            }
+            else if (unit.Order == UnitOrder.AttackMove)
+            {
+                unit.State = UnitState.Moving;
+                RequestMoveTo(unit, unit.Destination);
+            }
+            else if (unit.State == UnitState.Attacking)
+            {
+                unit.State = UnitState.Idle;
+            }
+        }
+
+        /// <summary>Resolves one attack: damage, events, experience, deaths and corpse creation.</summary>
+        private void ExecuteAttack(Unit attacker, EquipmentDef weapon, int targetId, bool targetIsBuilding, Vector2 targetPos)
+        {
+            attacker.AttackCooldown = MathF.Max(0.2f, weapon.Cooldown);
+            attacker.AttackWindup = 0.28f;
+
+            if (targetIsBuilding)
+            {
+                if (!TryGetBuilding(targetId, out Building building))
+                {
+                    return;
+                }
+
+                float damage = ComputeDamageAgainstBuilding(attacker, weapon, building);
+                building.Hp -= damage;
+                bool destroyed = building.Hp <= 0f;
+                if (!building.UnderAttackAlerted && building.OwnerId == HumanPlayerId)
+                {
+                    building.UnderAttackAlerted = true;
+                    Alert("alert.building_under_attack", AlertKind.Danger, building.Def.Name);
+                }
+
+                Emit(new AttackEvent
+                {
+                    AttackerId = attacker.Id,
+                    AttackerOwnerId = attacker.OwnerId,
+                    From = attacker.Pos,
+                    To = targetPos,
+                    Ranged = weapon.Ranged,
+                    Damage = damage,
+                    Killed = destroyed,
+                    TargetIsBuilding = true,
+                    TargetId = building.Id,
+                    DamageType = weapon.DamageType
+                });
+
+                if (attacker.Def.IsHero)
+                {
+                    GrantHeroXp(attacker, damage * 0.4f);
+                }
+
+                if (destroyed)
+                {
+                    DestroyBuilding(building, attacker);
+                    ReleaseTarget(attacker);
+                }
+
+                return;
+            }
+
+            if (!TryGetUnit(targetId, out Unit target))
+            {
+                return;
+            }
+
+            float dealt = ComputeDamageAgainstUnit(attacker, weapon, target);
+            target.Hp -= dealt;
+            target.HitFlash = 0.18f;
+            target.LastAttackerId = attacker.Id;
+            target.RetaliateTimer = 8f;
+            bool killed = target.Hp <= 0f;
+
+            Emit(new AttackEvent
+            {
+                AttackerId = attacker.Id,
+                AttackerOwnerId = attacker.OwnerId,
+                From = attacker.Pos,
+                To = target.Pos,
+                Ranged = weapon.Ranged,
+                Damage = dealt,
+                Killed = killed,
+                TargetIsBuilding = false,
+                TargetIsHero = target.Def.IsHero,
+                TargetId = target.Id,
+                DamageType = weapon.DamageType
+            });
+
+            if (attacker.Def.IsHero)
+            {
+                GrantHeroXp(attacker, dealt * 0.6f + (killed ? 25f : 0f));
+            }
+
+            // A passive unit retaliates against whoever attacked it.
+            if (target.IsCombatant && target.TargetId < 0 && target.Order == UnitOrder.None &&
+                target.Stance == Stance.Passive && target.RetaliateTimer > 0f)
+            {
+                target.TargetId = attacker.Id;
+                target.AttackTimer = 0f;
+            }
+
+            if (killed)
+            {
+                KillUnit(target, attacker);
+                if (attacker.TargetId == targetId)
+                {
+                    ReleaseTarget(attacker);
+                }
+            }
+        }
+
+        /// <summary>Adds experience to a hero and applies level ups.</summary>
+        private void GrantHeroXp(Unit hero, float amount)
+        {
+            if (!hero.Def.IsHero || amount <= 0f)
+            {
+                return;
+            }
+
+            hero.Xp += amount;
+            while (hero.Level < HeroXpThresholds.Length && hero.Xp >= HeroXpThresholds[hero.Level])
+            {
+                hero.Level++;
+                hero.MaxHp += 30f;
+                hero.Hp = MathF.Min(hero.MaxHp, hero.Hp + 60f);
+                if (hero.OwnerId == HumanPlayerId)
+                {
+                    Alert("alert.hero_level_up", AlertKind.Success, hero.Def.Name, hero.Level);
+                }
+            }
+        }
+
+        /// <summary>Finds the best auto-acquisition target for a unit within its sight.</summary>
+        private int FindAutoTarget(Unit unit)
+        {
+            int targetId = -1;
+
+            if (unit.Stance == Stance.Passive)
+            {
+                if (unit.RetaliateTimer > 0f && unit.LastAttackerId >= 0 &&
+                    TryGetEntity(unit.LastAttackerId, out Vector2 attackerPos, out _, out int attackerOwner, out _) &&
+                    attackerOwner != unit.OwnerId && Vector2.Distance(attackerPos, unit.Pos) <= 12f)
+                {
+                    return unit.LastAttackerId;
+                }
+
+                return -1;
+            }
+
+            float sight = unit.Def.Sight;
+            bool siege = unit.Def.Class == "siege";
+            float bestDistanceSq = float.MaxValue;
+
+            if (siege)
+            {
+                // Siege units prefer buildings.
+                foreach (Building building in Buildings)
+                {
+                    if (building.IsDead || building.OwnerId == unit.OwnerId) continue;
+                    float distance = Vector2.Distance(building.Center, unit.Pos) - MathF.Max(building.Width, building.Height) * 0.5f;
+                    if (distance <= sight && distance * distance < bestDistanceSq)
+                    {
+                        bestDistanceSq = distance * distance;
+                        targetId = building.Id;
+                    }
+                }
+
+                if (targetId >= 0)
+                {
+                    return targetId;
+                }
+            }
+
+            foreach (Unit other in Units)
+            {
+                if (other.IsDead || other.OwnerId == unit.OwnerId) continue;
+                float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
+                if (distanceSq <= sight * sight && distanceSq < bestDistanceSq)
+                {
+                    bestDistanceSq = distanceSq;
+                    targetId = other.Id;
+                }
+            }
+
+            if (targetId < 0)
+            {
+                foreach (Building building in Buildings)
+                {
+                    if (building.IsDead || building.OwnerId == unit.OwnerId) continue;
+                    float distance = Vector2.Distance(building.Center, unit.Pos) - MathF.Max(building.Width, building.Height) * 0.5f;
+                    float effective = MathF.Max(0.1f, distance);
+                    if (distance <= sight && effective * effective < bestDistanceSq)
+                    {
+                        bestDistanceSq = effective * effective;
+                        targetId = building.Id;
+                    }
+                }
+            }
+
+            return targetId;
+        }
+
+        /// <summary>Kills a unit, drops its corpse and notifies listeners.</summary>
+        private void KillUnit(Unit victim, Unit killer)
+        {
+            if (victim.IsDead)
+            {
+                return;
+            }
+
+            victim.IsDead = true;
+            victim.Hp = 0f;
+            victim.State = UnitState.Dead;
+            victim.TargetId = -1;
+            if (victim.WorkBuildingId >= 0 && TryGetBuilding(victim.WorkBuildingId, out Building work))
+            {
+                work.Workers.Remove(victim.Id);
+            }
+
+            Emit(new UnitDiedEvent
+            {
+                UnitId = victim.Id,
+                DefId = victim.DefId,
+                OwnerId = victim.OwnerId,
+                Pos = victim.Pos,
+                WasHero = victim.Def.IsHero
+            });
+
+            if (victim.Def.IsHero && victim.OwnerId == HumanPlayerId)
+            {
+                Alert("alert.hero_fallen", AlertKind.Danger, victim.Def.Name);
+            }
+
+            bool hasLoot = !victim.IsWorker && victim.Def.Class != "siege";
+            if (hasLoot)
+            {
+                Corpse corpse = new Corpse
+                {
+                    Id = NextId(),
+                    Pos = victim.Pos,
+                    VictimOwnerId = victim.OwnerId,
+                    Loadout = victim.Loadout,
+                    TimeLeft = SimConstants.CorpseDecaySeconds
+                };
+                Corpses.Add(corpse);
+                CorpsesById[corpse.Id] = corpse;
+                Emit(new CorpseSpawnedEvent { CorpseId = corpse.Id, Pos = corpse.Pos });
+            }
+        }
+
+        /// <summary>Destroys a building, frees its footprint and releases its workers.</summary>
+        private void DestroyBuilding(Building building, Unit attacker)
+        {
+            if (building.IsDead)
+            {
+                return;
+            }
+
+            building.IsDead = true;
+            building.Hp = 0f;
+            Map.UnregisterBuilding(building.Col, building.Row, building.Width, building.Height);
+
+            if (building.Def.RequiresGoldNode && building.GoldNodeId >= 0 && NodesById.TryGetValue(building.GoldNodeId, out ResourceNode node))
+            {
+                node.Covered = false;
+                Map.SetNode(node.Col, node.Row, node.Id);
+            }
+
+            foreach (int workerId in building.Workers)
+            {
+                if (TryGetUnit(workerId, out Unit worker))
+                {
+                    worker.WorkBuildingId = -1;
+                    worker.Order = UnitOrder.None;
+                    worker.TargetId = -1;
+                    worker.State = UnitState.Idle;
+                }
+            }
+
+            building.Workers.Clear();
+            building.Queue.Clear();
+
+            Emit(new BuildingDestroyedEvent
+            {
+                BuildingId = building.Id,
+                DefId = building.DefId,
+                OwnerId = building.OwnerId,
+                Center = building.Center,
+                Width = building.Width,
+                Height = building.Height
+            });
+
+            if (building.OwnerId == HumanPlayerId)
+            {
+                Alert("alert.building_destroyed", AlertKind.Danger, building.Def.Name);
+            }
+            else if (attacker != null && attacker.OwnerId == HumanPlayerId)
+            {
+                Alert("alert.enemy_building_destroyed", AlertKind.Success, building.Def.Name);
+            }
+        }
+
+        /// <summary>Removes dead units, destroyed buildings, expired corpses and depleted nodes.</summary>
+        private void CleanupDead()
+        {
+            for (int i = Units.Count - 1; i >= 0; i--)
+            {
+                Unit unit = Units[i];
+                if (!unit.IsDead)
+                {
+                    continue;
+                }
+
+                Units.RemoveAt(i);
+                UnitsById.Remove(unit.Id);
+                Pathfinder.Cancel(unit.Id);
+            }
+
+            for (int i = Buildings.Count - 1; i >= 0; i--)
+            {
+                Building building = Buildings[i];
+                if (!building.IsDead)
+                {
+                    continue;
+                }
+
+                Buildings.RemoveAt(i);
+                BuildingsById.Remove(building.Id);
+            }
+
+            float dt = Delta;
+            for (int i = Corpses.Count - 1; i >= 0; i--)
+            {
+                Corpse corpse = Corpses[i];
+                if (corpse.Removed)
+                {
+                    Corpses.RemoveAt(i);
+                    CorpsesById.Remove(corpse.Id);
+                    continue;
+                }
+
+                // Decay only advances on ticks where cleanup runs once; Step passes the tick delta.
+                corpse.TimeLeft -= dt;
+                if (corpse.TimeLeft <= 0f)
+                {
+                    corpse.Removed = true;
+                    Corpses.RemoveAt(i);
+                    CorpsesById.Remove(corpse.Id);
+                }
+            }
+
+            for (int i = Nodes.Count - 1; i >= 0; i--)
+            {
+                ResourceNode node = Nodes[i];
+                if (node.Depleted)
+                {
+                    Nodes.RemoveAt(i);
+                    NodesById.Remove(node.Id);
+                }
+            }
+        }
+    }
+}
