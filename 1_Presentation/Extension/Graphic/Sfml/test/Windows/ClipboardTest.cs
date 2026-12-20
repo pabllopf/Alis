@@ -139,6 +139,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [RequireCSfmlWindowsFact]
         public void SetContents_DoesNotThrow()
         {
+            using ClipboardSnapshot snapshot = new ClipboardSnapshot();
             Clipboard.Contents = "test";
         }
 
@@ -148,6 +149,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [RequireCSfmlWindowsFact]
         public void SetAndGetContents_RoundTrip()
         {
+            using ClipboardSnapshot snapshot = new ClipboardSnapshot();
             const string expected = "Hello, Clipboard!";
             Clipboard.Contents = expected;
             string actual = Clipboard.Contents;
@@ -160,6 +162,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [RequireCSfmlWindowsFact]
         public void SetAndGetContents_UnicodeText()
         {
+            using ClipboardSnapshot snapshot = new ClipboardSnapshot();
             const string expected = "¡Hola! ñoño 中文 𝄞";
             Clipboard.Contents = expected;
             string actual = Clipboard.Contents;
@@ -172,6 +175,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [RequireCSfmlWindowsFact]
         public void SetAndGetContents_EmptyString()
         {
+            using ClipboardSnapshot snapshot = new ClipboardSnapshot();
             Clipboard.Contents = string.Empty;
             string actual = Clipboard.Contents;
             Assert.Equal(string.Empty, actual);
@@ -183,6 +187,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [RequireCSfmlWindowsFact]
         public void SetAndGetContents_LongString()
         {
+            using ClipboardSnapshot snapshot = new ClipboardSnapshot();
             string expected = new string('A', 10000);
             Clipboard.Contents = expected;
             string actual = Clipboard.Contents;
