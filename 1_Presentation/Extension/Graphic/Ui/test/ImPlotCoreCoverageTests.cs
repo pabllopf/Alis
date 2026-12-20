@@ -831,9 +831,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
         }
 
         /// <summary>
-        ///     Executes the axis ticks array wrapper overloads inside an active plot. Every overload
-        ///     throws a deterministic MarshalDirectiveException because the native signature declares
-        ///     nested byte arrays, which the marshaller rejects before entering the native library.
+        ///     Executes the axis ticks array wrapper overloads inside an active plot.
         /// </summary>
         [RequireImPlotSystemFact]
         public void AxisTicks_Array_Execute()
@@ -841,16 +839,19 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
             IntPtr imgui = CreateContexts();
             try
             {
-                if (ImPlot.BeginPlot("TickPlot", new Vector2F(400, 300), ImPlotFlags.None))
-                {
-                    ImPlot.SetupAxes("x", "y");
-                    double[] values = { 0.0, 0.5, 1.0 };
-                    Assert.Throws<MarshalDirectiveException>((Action)(() => ImPlot.SetupAxisTicks(ImAxis.X1, values, 3)));
-                    Assert.Throws<MarshalDirectiveException>((Action)(() => ImPlot.SetupAxisTicks(ImAxis.X1, values, 3, new string[] { })));
-                    Assert.Throws<MarshalDirectiveException>((Action)(() => ImPlot.SetupAxisTicks(ImAxis.X1, values, 3, new string[] { }, true)));
-                    ImPlot.SetupFinish();
-                    ImPlot.EndPlot();
-                }
+                Assert.True(ImPlot.BeginPlot("TickPlot", new Vector2F(400, 300), ImPlotFlags.None));
+                ImPlot.SetupAxes("x", "y");
+                double[] values = { 0.0, 0.5, 1.0 };
+                string[] labels = { "0", "0.5", "1" };
+                ImPlot.SetupAxisTicks(ImAxis.X1, values, 3);
+                ImPlot.SetupAxisTicks(ImAxis.X1, values, 3, labels);
+                ImPlot.SetupAxisTicks(ImAxis.X1, values, 3, labels, true);
+                ImPlot.SetupAxisTicks(ImAxis.X1, values, 3, labels, false);
+                ImPlot.SetupFinish();
+                Vector2F plotSize = ImPlot.GetPlotSize();
+                Assert.True(plotSize.X > 0);
+                Assert.True(plotSize.Y > 0);
+                ImPlot.EndPlot();
             }
             finally
             {
@@ -859,9 +860,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
         }
 
         /// <summary>
-        ///     Executes the axis ticks range wrapper overloads inside an active plot. Every overload
-        ///     throws a deterministic MarshalDirectiveException because the native signature declares
-        ///     nested byte arrays, which the marshaller rejects before entering the native library.
+        ///     Executes the axis ticks range wrapper overloads inside an active plot.
         /// </summary>
         [RequireImPlotSystemFact]
         public void AxisTicks_Range_Execute()
@@ -869,15 +868,100 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
             IntPtr imgui = CreateContexts();
             try
             {
-                if (ImPlot.BeginPlot("TickPlot", new Vector2F(400, 300), ImPlotFlags.None))
-                {
-                    ImPlot.SetupAxes("x", "y");
-                    Assert.Throws<MarshalDirectiveException>((Action)(() => ImPlot.SetupAxisTicks(ImAxis.X1, 0, 1, 3)));
-                    Assert.Throws<MarshalDirectiveException>((Action)(() => ImPlot.SetupAxisTicks(ImAxis.X1, 0, 1, 3, new string[] { })));
-                    Assert.Throws<MarshalDirectiveException>((Action)(() => ImPlot.SetupAxisTicks(ImAxis.X1, 0, 1, 3, new string[] { }, true)));
-                    ImPlot.SetupFinish();
-                    ImPlot.EndPlot();
-                }
+                Assert.True(ImPlot.BeginPlot("TickPlot", new Vector2F(400, 300), ImPlotFlags.None));
+                ImPlot.SetupAxes("x", "y");
+                string[] labels = { "0", "0.5", "1" };
+                ImPlot.SetupAxisTicks(ImAxis.X1, 0, 1, 3);
+                ImPlot.SetupAxisTicks(ImAxis.X1, 0, 1, 3, labels);
+                ImPlot.SetupAxisTicks(ImAxis.X1, 0, 1, 3, labels, true);
+                ImPlot.SetupAxisTicks(ImAxis.X1, 0, 1, 3, labels, false);
+                ImPlot.SetupFinish();
+                Vector2F plotSize = ImPlot.GetPlotSize();
+                Assert.True(plotSize.X > 0);
+                Assert.True(plotSize.Y > 0);
+                ImPlot.EndPlot();
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
+
+        /// <summary>
+        ///     Executes the int and uint PlotStems wrapper overloads inside an active plot with
+        ///     hidden items so the wrappers return normally without dereferencing the by-value
+        ///     native pointer arguments.
+        /// </summary>
+        [Fact]
+        public void PlotStems_IntAndUint_WhenItemHidden_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                Assert.True(ImPlot.BeginPlot("StemsIntegral", new Vector2F(400, 300), ImPlotFlags.None));
+                ImPlot.SetupAxes("x", "y");
+                ImPlot.SetupFinish();
+                Vector2F sizeBefore = ImPlot.GetPlotSize();
+
+                int xs = 1;
+                int ys = 2;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("i0", ref xs, ref ys, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("i1", ref xs, ref ys, 0, 0.0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("i2", ref xs, ref ys, 0, 0.0, ImPlotStemsFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("i3", ref xs, ref ys, 0, 0.0, ImPlotStemsFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("i4", ref xs, ref ys, 0, 0.0, ImPlotStemsFlags.None, 0, sizeof(int));
+
+                uint uxs = 1;
+                uint uys = 2;
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("u0", ref uxs, ref uys, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("u1", ref uxs, ref uys, 0, 0.0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("u2", ref uxs, ref uys, 0, 0.0, ImPlotStemsFlags.None);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("u3", ref uxs, ref uys, 0, 0.0, ImPlotStemsFlags.None, 0);
+                ImPlot.HideNextItem(true, ImPlotCond.Always);
+                ImPlot.PlotStems("u4", ref uxs, ref uys, 0, 0.0, ImPlotStemsFlags.None, 0, sizeof(uint));
+
+                Vector2F sizeAfter = ImPlot.GetPlotSize();
+                Assert.Equal(sizeBefore.X, sizeAfter.X);
+                Assert.Equal(sizeBefore.Y, sizeAfter.Y);
+                Assert.False(ImPlot.IsPlotSelected());
+                ImPlot.EndPlot();
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
+
+        /// <summary>
+        ///     Executes the SetupAxisLinks wrapper inside an active plot with both axes enabled.
+        /// </summary>
+        [Fact]
+        public void SetupAxisLinks_WhenAxisEnabled_Executes()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                Assert.True(ImPlot.BeginPlot("AxisLinksPlot", new Vector2F(400, 300), ImPlotFlags.None));
+                ImPlot.SetupAxes("x", "y");
+                double linkMin = 0.25;
+                double linkMax = 0.75;
+                ImPlot.SetupAxisLinks(ImAxis.X1, ref linkMin, ref linkMax);
+                ImPlot.SetupFinish();
+                Assert.True(ImPlot.GetPlotSize().X > 0);
+                Assert.True(ImPlot.GetPlotSize().Y > 0);
+                Assert.False(ImPlot.IsPlotSelected());
+                Assert.Equal(0.25, linkMin);
+                Assert.Equal(0.75, linkMax);
+                ImPlot.EndPlot();
             }
             finally
             {
