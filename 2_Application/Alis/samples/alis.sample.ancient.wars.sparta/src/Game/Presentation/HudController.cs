@@ -23,7 +23,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     ///     Builds the immediate-mode HUD into the engine's <see cref="UiBatch" /> every frame and
     ///     handles hit testing. Layout uses logical viewport pixels with the origin at the top-left.
     /// </summary>
-    public sealed class HudController
+    public sealed partial class HudController
     {
         // ---- Layout constants -------------------------------------------------
         /// <summary>
@@ -57,19 +57,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>
         /// The minimap
         /// </summary>
-        private const float MinimapX = 13f;
+        private const float MinimapX = 40f;
         /// <summary>
         /// The minimap offset
         /// </summary>
-        private const float MinimapYOffset = 11f;
+        private const float MinimapYOffset = 29f;
         /// <summary>
         /// The minimap width
         /// </summary>
-        private const float MinimapWidth = 122f;
+        private const float MinimapWidth = 112f;
         /// <summary>
         /// The minimap height
         /// </summary>
-        private const float MinimapHeight = 102f;
+        private const float MinimapHeight = 94f;
 
         // ---- Palette ------------------------------------------------------------
         /// <summary>
@@ -213,10 +213,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The rate food
         /// </summary>
         private float _rateFood;
-        /// <summary>
-        /// The last wave number
-        /// </summary>
-        private int _lastWaveNumber;
 
         /// <summary>Creates the HUD controller bound to the running game.</summary>
         /// <param name="game">The game director.</param>
@@ -341,7 +337,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _rateGold = 0f;
             _rateWood = 0f;
             _rateFood = 0f;
-            _lastWaveNumber = 0;
             _pings.Clear();
             _markers.Clear();
             _eventLog.Clear();
@@ -514,44 +509,53 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
+            if (_game.Screen != GameScreen.InGame)
+            {
+                DrawFrontEnd(ui, frame);
+                DrawTooltip(ui, frame);
+                return;
+            }
+
             DrawWorldOverlays(ui, frame);
-            DrawTopBar(ui, frame, world);
-            DrawObjectives(ui, world, frame);
-            DrawNotifications(ui, frame);
-            DrawBottomBar(ui, frame, world);
+            float brightness = _game.Profile != null ? _game.Profile.Brightness : 1f;
+            if (brightness < 0.999f)
+            {
+                int alpha = (int) Math.Clamp((1f - brightness) * 300f, 0f, 150f);
+                ui.Rect(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, new Color(0, 0, 0, alpha));
+            }
+            else if (brightness > 1.001f)
+            {
+                int alpha = (int) Math.Clamp((brightness - 1f) * 160f, 0f, 70f);
+                ui.Rect(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, new Color(255, 247, 224, alpha));
+            }
+
+            DrawTopHud(ui, frame, world);
+            DrawObjectivesHud(ui, frame, world);
+            DrawNotificationsHud(ui, frame);
+            DrawBottomHud(ui, frame, world);
             DrawDebug(ui, frame);
             if (frame.HelpVisible)
             {
-                DrawHelp(ui, frame);
-            }
-
-            if (frame.Paused && !world.Ended)
-            {
-                ui.Panel(frame.ViewportWidth * 0.5f - 60f, TopBarHeight + 8f, 120f, 22f, PanelSolid, PanelBorder, 1f);
-                ui.Text(Loc.T("hud.pause_btn"), frame.ViewportWidth * 0.5f, TopBarHeight + 12f, Gold, 1f, UiTextAlign.Center, false);
+                DrawHelpOverlay(ui, frame);
             }
 
             if (world.Mission != null && world.Mission.IsFinished)
             {
-                DrawEndOverlay(ui, frame, world);
+                DrawEndOverlayHud(ui, frame, world);
             }
 
             if (_game.EventLogVisible)
             {
-                DrawEventLog(ui, frame);
+                DrawEventLogOverlay(ui, frame);
             }
 
-            if (_game.MissionMenuVisible && !world.Ended)
+            if (_game.PauseMenuVisible && !world.Ended)
             {
-                DrawMissionMenu(ui, frame);
-            }
-            else if (_game.PauseMenuVisible && !world.Ended)
-            {
-                DrawPauseMenu(ui, frame);
+                DrawPauseOverlay(ui, frame);
             }
             else if (!string.IsNullOrEmpty(_game.DesignerUnitId) && !world.Ended)
             {
-                DrawDesigner(ui, frame, world);
+                DrawDesignerOverlay(ui, frame, world);
             }
 
             DrawTooltip(ui, frame);
@@ -599,7 +603,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 bool selected = selection.UnitIds.Contains(unit.Id);
-                if (unit.Hp >= unit.MaxHp - 0.01f && !selected && !frame.AltHeld)
+                bool alwaysBars = _game.Profile != null && _game.Profile.AlwaysShowHealthBars;
+                if (unit.Hp >= unit.MaxHp - 0.01f && !selected && !frame.AltHeld && !alwaysBars)
                 {
                     continue;
                 }
@@ -616,7 +621,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 3f, unit.Hp / unit.MaxHp, unit.OwnerId == humanId ? Good : Bad, null);
                 if (selected)
                 {
-                    ui.Outline(screen.X - spritePx * 0.42f, screen.Y - spritePx * 0.5f, spritePx * 0.84f, spritePx, 1.5f, unit.OwnerId == humanId ? SelectionGlow : Bad);
+                    DrawSelectionRing(ui, screen.X, screen.Y + spritePx * 0.33f, spritePx * 0.46f, spritePx * 0.20f, unit.OwnerId == humanId ? UiTheme.Selection : Bad);
                 }
 
                 if (unit.Def.IsHero)
@@ -638,7 +643,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 bool selected = selection.BuildingId == building.Id;
-                if (building.Complete && building.Hp >= building.MaxHp - 0.01f && !selected && !frame.AltHeld)
+                bool alwaysBuildingBars = _game.Profile != null && _game.Profile.AlwaysShowHealthBars;
+                if (building.Complete && building.Hp >= building.MaxHp - 0.01f && !selected && !frame.AltHeld && !alwaysBuildingBars)
                 {
                     continue;
                 }
@@ -661,7 +667,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     float left = screen.X - building.Width * pixels * 0.5f;
                     float topY = screen.Y - building.Height * pixels * 0.5f;
-                    ui.Outline(left, topY, building.Width * pixels, building.Height * pixels, 2f, building.OwnerId == humanId ? SelectionGlow : Bad);
+                    ui.Outline(left, topY, building.Width * pixels, building.Height * pixels, 2f, building.OwnerId == humanId ? UiTheme.Selection : Bad);
                 }
             }
 
@@ -824,6 +830,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Rect(x, y, (col - runStart + 1) * tile + 0.6f, tile + 0.6f, state == VisibilityState.Unknown ? unknown : explored);
                     col++;
                 }
+            }
+        }
+
+        /// <summary>Draws an original-style ground selection ring under a unit.</summary>
+        private static void DrawSelectionRing(UiBatch ui, float cx, float cy, float rx, float ry, Color color)
+        {
+            const int segments = 20;
+            float px = cx + rx;
+            float py = cy;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = i * MathF.PI * 2f / segments;
+                float nx = cx + MathF.Cos(angle) * rx;
+                float ny = cy + MathF.Sin(angle) * ry;
+                ui.Line(px, py, nx, ny, 1.5f, color);
+                px = nx;
+                py = ny;
             }
         }
 

@@ -28,7 +28,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
             {
                 PlayerProfile saved = new PlayerProfile
                 {
+                    ProfileName = "Strategos",
                     Language = "es",
+                    Difficulty = "hard",
+                    AlwaysShowHealthBars = true,
+                    Brightness = 1.15f,
+                    CameraPanSpeed = 1.25f,
+                    Quality = "medium",
                     SelectedMission = "persia",
                     CompletedMissions = { "termopilas", "egipto" },
                     MusicVolume = 0.35f,
@@ -40,7 +46,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 PlayerProfile loaded = ProfileStore.Load(path);
 
                 Assert.True(File.Exists(path));
+                Assert.Equal("Strategos", loaded.ProfileName);
                 Assert.Equal("es", loaded.Language);
+                Assert.Equal("hard", loaded.Difficulty);
+                Assert.True(loaded.AlwaysShowHealthBars);
+                Assert.Equal(1.15f, loaded.Brightness, 3);
+                Assert.Equal(1.25f, loaded.CameraPanSpeed, 3);
+                Assert.Equal("medium", loaded.Quality);
                 Assert.Equal("persia", loaded.SelectedMission);
                 Assert.Equal(new[] { "termopilas", "egipto" }, loaded.CompletedMissions);
                 Assert.Equal(0.35f, loaded.MusicVolume, 3);

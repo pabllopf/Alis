@@ -98,7 +98,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
 
             JsonElement root = document.RootElement;
             PlayerProfile profile = new PlayerProfile();
+            profile.ProfileName = JsonRead.StringValue(root, "ProfileName", profile.ProfileName);
             profile.Language = JsonRead.StringValue(root, "Language", profile.Language);
+            profile.Difficulty = JsonRead.StringValue(root, "Difficulty", profile.Difficulty);
+            profile.AlwaysShowHealthBars = JsonRead.BoolValue(root, "AlwaysShowHealthBars", profile.AlwaysShowHealthBars);
+            profile.Brightness = JsonRead.FloatValue(root, "Brightness", profile.Brightness);
+            profile.CameraPanSpeed = JsonRead.FloatValue(root, "CameraPanSpeed", profile.CameraPanSpeed);
+            profile.Quality = JsonRead.StringValue(root, "Quality", profile.Quality);
             profile.SelectedMission = JsonRead.StringValue(root, "SelectedMission", profile.SelectedMission);
             profile.CompletedMissions = JsonRead.StringList(root, "CompletedMissions");
             profile.MusicVolume = JsonRead.FloatValue(root, "MusicVolume", profile.MusicVolume);
@@ -113,7 +119,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             using (Utf8JsonWriter writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
             {
                 writer.WriteStartObject();
+                writer.WriteString("ProfileName", string.IsNullOrWhiteSpace(profile.ProfileName) ? "Player" : profile.ProfileName);
                 writer.WriteString("Language", profile.Language ?? "en");
+                writer.WriteString("Difficulty", profile.Difficulty ?? "normal");
+                writer.WriteBoolean("AlwaysShowHealthBars", profile.AlwaysShowHealthBars);
+                writer.WriteNumber("Brightness", profile.Brightness);
+                writer.WriteNumber("CameraPanSpeed", profile.CameraPanSpeed);
+                writer.WriteString("Quality", profile.Quality ?? "high");
                 writer.WriteString("SelectedMission", profile.SelectedMission ?? MissionCatalog.DefaultId);
                 writer.WriteStartArray("CompletedMissions");
                 if (profile.CompletedMissions != null)
@@ -136,9 +148,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
 
         private static void Normalize(PlayerProfile profile)
         {
+            if (string.IsNullOrWhiteSpace(profile.ProfileName))
+            {
+                profile.ProfileName = "Player";
+            }
+
+            profile.ProfileName = profile.ProfileName.Trim();
+            if (profile.ProfileName.Length > 20)
+            {
+                profile.ProfileName = profile.ProfileName.Substring(0, 20);
+            }
+
             if (profile.Language != "es")
             {
                 profile.Language = "en";
+            }
+
+            if (profile.Difficulty != "easy" && profile.Difficulty != "hard")
+            {
+                profile.Difficulty = "normal";
             }
 
             if (MissionCatalog.Find(profile.SelectedMission) == null)
@@ -150,6 +178,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.CompletedMissions.RemoveAll(id => MissionCatalog.Find(id) == null);
             profile.MusicVolume = Math.Clamp(profile.MusicVolume, 0f, 1f);
             profile.SfxVolume = Math.Clamp(profile.SfxVolume, 0f, 1f);
+            profile.Brightness = Math.Clamp(profile.Brightness, 0.6f, 1.4f);
+            profile.CameraPanSpeed = Math.Clamp(profile.CameraPanSpeed, 0.5f, 2f);
+            if (profile.Quality != "low" && profile.Quality != "medium" && profile.Quality != "high")
+            {
+                profile.Quality = "high";
+            }
         }
     }
 }

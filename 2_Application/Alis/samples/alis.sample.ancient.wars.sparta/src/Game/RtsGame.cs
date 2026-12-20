@@ -96,8 +96,48 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True while the pause menu modal is visible.</summary>
         public bool PauseMenuVisible { get; private set; }
 
+        /// <summary>Top-level screen currently displayed (front-end screens or live game).</summary>
+        public GameScreen Screen { get; private set; } = GameScreen.InGame;
+
+        /// <summary>Elapsed time on the narrative loading screen.</summary>
+        public float LoadingTimer { get; private set; }
+
+        /// <summary>Seconds the loading screen stays before allowing the battlefield.</summary>
+        public float LoadingDuration { get; private set; } = 4f;
+
+        /// <summary>Selected campaign index in the campaign mission selector.</summary>
+        public int SelectedCampaign { get; private set; }
+
+        /// <summary>Selected custom map index.</summary>
+        public int SelectedMap { get; private set; }
+
+        /// <summary>Custom game faction index (0 Lacedaemonians, 1 Persians, 2 Egyptians).</summary>
+        public int CustomFactionIndex { get; private set; }
+
+        /// <summary>Custom game team index (1 or 2).</summary>
+        public int CustomTeam { get; private set; } = 1;
+
+        /// <summary>Custom game colour index (0 red, 1 blue, 2 gold).</summary>
+        public int CustomColorIndex { get; private set; }
+
+        /// <summary>Active options tab index: 0 Video, 1 Audio, 2 Game, 3 Controls.</summary>
+        public int OptionsTab { get; private set; }
+
+        /// <summary>True while the profile panel is open over the main menu.</summary>
+        public bool ProfilePanelVisible { get; private set; }
+
+        /// <summary>Optional short status message shown on front-end screens.</summary>
+        public string FrontEndStatus { get; private set; } = string.Empty;
+
         /// <summary>Zero-based page of the build palette (9 entries per page).</summary>
         public int BuildPalettePage { get; private set; }
+
+        /// <summary>Zero-based page of the contextual building command grid.</summary>
+        public int BuildingCommandPage { get; private set; }
+
+        private bool _campaignOpenedFromGame;
+        private GameScreen _optionsReturnScreen = GameScreen.MainMenu;
+        private GameScreen _loadReturnScreen = GameScreen.MainMenu;
 
         /// <summary>Persistent player profile (options and campaign progress).</summary>
         public Persistence.PlayerProfile Profile { get; private set; } = new Persistence.PlayerProfile();
@@ -289,15 +329,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             UpdatePointer();
             ProcessPressedKeys();
-            HandleCameraInput(dt);
-            HandleMouse(dt);
-            StepSimulation(dt);
-            DrainSimEvents();
-            PruneTransientState();
-            _hud.Update(World, dt);
+            if (Screen == GameScreen.Loading)
+            {
+                LoadingTimer += dt;
+            }
+
+            if (Screen == GameScreen.InGame)
+            {
+                HandleCameraInput(dt);
+                HandleMouse(dt);
+                StepSimulation(dt);
+                DrainSimEvents();
+                PruneTransientState();
+                _hud.Update(World, dt);
+            }
+            else
+            {
+                HandleFrontEndMouse();
+                _hud.Update(World, dt);
+            }
+
             UpdateDebug(dt);
             _heldNow.Clear();
-            if (_demoMode)
+            if (_demoMode && Screen == GameScreen.InGame)
             {
                 RunDemoScript();
             }
@@ -556,7 +610,96 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _views = new ViewSync(Context, _scene, Database);
             _hud = new HudController(this);
             _initialized = true;
+            SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+            CustomFactionIndex = SelectedCampaign;
             StartMission();
+            string screenEnv = Environment.GetEnvironmentVariable("ALIS_RTS_SCREEN");
+            if (!string.IsNullOrWhiteSpace(screenEnv))
+            {
+                ApplyStartupScreen(screenEnv.Trim().ToLowerInvariant());
+            }
+            else if (_demoMode || !string.IsNullOrEmpty(_autoShotPath))
+            {
+                Screen = GameScreen.InGame;
+            }
+            else
+            {
+                Screen = GameScreen.MainMenu;
+            }
+        }
+
+        private void ApplyStartupScreen(string screen)
+        {
+            switch (screen)
+            {
+                case "main":
+                case "mainmenu":
+                    Screen = GameScreen.MainMenu;
+                    break;
+                case "profile":
+                    Screen = GameScreen.MainMenu;
+                    ProfilePanelVisible = true;
+                    break;
+                case "campaign":
+                case "missions":
+                    Screen = GameScreen.CampaignSelect;
+                    SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+                    break;
+                case "loading":
+                    Screen = GameScreen.Loading;
+                    LoadingTimer = 0f;
+                    break;
+                case "custom":
+                case "customgame":
+                    Screen = GameScreen.CustomGame;
+                    break;
+                case "options":
+                    Screen = GameScreen.Options;
+                    OptionsTab = 0;
+                    break;
+                case "load":
+                case "loadgame":
+                    Screen = GameScreen.LoadGame;
+                    break;
+                case "credits":
+                    Screen = GameScreen.Credits;
+                    break;
+                case "multiplayer":
+                    Screen = GameScreen.Multiplayer;
+                    break;
+                case "pause":
+                    Screen = GameScreen.InGame;
+                    OpenPauseMenu();
+                    break;
+                case "designer":
+                    Screen = GameScreen.InGame;
+                    bool opened = false;
+                    foreach (Building building in World.Buildings)
+                    {
+                        if (building.IsDead || building.OwnerId != World.HumanPlayerId || !building.Complete)
+                        {
+                            continue;
+                        }
+
+                        foreach (string trainId in building.Def.Trains)
+                        {
+                            if (Database.TryUnit(trainId, out UnitDef trainDef) && UnitDesigner.CanDesign(trainDef))
+                            {
+                                Selection.SelectBuilding(building.Id);
+                                OpenUnitDesigner(building.Id, trainId);
+                                opened = true;
+                                break;
+                            }
+                        }
+
+                        if (opened) break;
+                    }
+
+                    break;
+                default:
+                    Screen = GameScreen.InGame;
+                    break;
+            }
         }
 
         /// <summary>
@@ -564,6 +707,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private void StartMission()
         {
+            if (_missionDef?.Ai != null)
+            {
+                _missionDef.Ai.Difficulty = string.IsNullOrEmpty(Profile?.Difficulty) ? "normal" : Profile.Difficulty;
+            }
+
             World = SimWorld.Create(Database, _missionDef, MissionSeed);
             World.DrainEvents(); // discard initial spawn events; views are built by diffing state
             _mapHeight = _missionDef.Map.Height;
@@ -603,9 +751,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             BuildPalettePage = 0;
             _groups.Clear();
             _idleWorkerCursor = 0;
+            BuildingCommandPage = 0;
             _hud.Reset();
             _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
             _hud.AddLocalizedNotification("notify.main_objective", AlertKind.Info);
+            Screen = GameScreen.InGame;
         }
 
         // ------------------------------------------------------------------
@@ -658,6 +808,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void HandleKey(KeyEventInfo info)
         {
             ConsoleKey key = info.Key;
+            if (Screen != GameScreen.InGame)
+            {
+                HandleFrontEndKey(key);
+                return;
+            }
+
             if (World.Ended && key == ConsoleKey.Enter)
             {
                 RestartMission();
@@ -765,15 +921,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (_heldNow.Contains(ConsoleKey.D) || _heldNow.Contains(ConsoleKey.RightArrow)) panX += 1f;
             if (_heldNow.Contains(ConsoleKey.W) || _heldNow.Contains(ConsoleKey.UpArrow)) panY -= 1f;
             if (_heldNow.Contains(ConsoleKey.S) || _heldNow.Contains(ConsoleKey.DownArrow)) panY += 1f;
+            float panMultiplier = Profile != null ? Profile.CameraPanSpeed : 1f;
             if (panX != 0f || panY != 0f)
             {
-                float panSpeed = 15f / Camera.Zoom;
+                float panSpeed = 15f * panMultiplier / Camera.Zoom;
                 Camera.Pan(panX * panSpeed * dt, panY * panSpeed * dt);
             }
 
             if (_hasPointer && pointer.Middle && (pointer.DeltaX != 0f || pointer.DeltaY != 0f))
             {
-                Camera.Pan(-pointer.DeltaX / Camera.PixelsPerTile, -pointer.DeltaY / Camera.PixelsPerTile);
+                Camera.Pan(-pointer.DeltaX * panMultiplier / Camera.PixelsPerTile, -pointer.DeltaY * panMultiplier / Camera.PixelsPerTile);
             }
 
             if (_hasPointer && pointer.Wheel != 0f && pointer.Y > 2f)
@@ -796,6 +953,72 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             World != null && (MissionMenuVisible || PauseMenuVisible || HelpVisible ||
                               !string.IsNullOrEmpty(DesignerUnitId) || World.Ended ||
                               (World.Mission != null && World.Mission.IsFinished));
+
+        /// <summary>Handles mouse input on the main menu, campaign, loading and settings screens.</summary>
+        private void HandleFrontEndMouse()
+        {
+            if (!_hasPointer)
+            {
+                return;
+            }
+
+            PointerState pointer = Context.Pointer;
+            if (Screen == GameScreen.Loading)
+            {
+                if (pointer.LeftPressed || pointer.RightPressed)
+                {
+                    FinishLoading();
+                }
+
+                return;
+            }
+
+            if (pointer.LeftPressed)
+            {
+                _hud.HandleClick(_pointerX, _pointerY);
+            }
+            else if (pointer.RightPressed && Screen != GameScreen.MainMenu && !ProfilePanelVisible)
+            {
+                GoBackFromFrontEnd();
+            }
+        }
+
+        /// <summary>Handles keyboard shortcuts on front-end screens.</summary>
+        /// <param name="key">Pressed console key.</param>
+        private void HandleFrontEndKey(ConsoleKey key)
+        {
+            if (key == ConsoleKey.L)
+            {
+                ToggleLanguage();
+                return;
+            }
+
+            if (Screen == GameScreen.Loading)
+            {
+                if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar || key == ConsoleKey.Escape)
+                {
+                    FinishLoading();
+                }
+
+                return;
+            }
+
+            if (key == ConsoleKey.Escape)
+            {
+                if (ProfilePanelVisible)
+                {
+                    ProfilePanelVisible = false;
+                }
+                else if (Screen == GameScreen.MainMenu)
+                {
+                    ExitGame();
+                }
+                else
+                {
+                    GoBackFromFrontEnd();
+                }
+            }
+        }
 
         /// <summary>
         /// Handles the mouse using the specified dt
@@ -1932,6 +2155,330 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Shows or hides the event log panel (F12).</summary>
         public void ToggleEventLog() => EventLogVisible = !EventLogVisible;
 
+        /// <summary>Opens the main menu.</summary>
+        public void GoToMainMenu()
+        {
+            CloseUnitDesigner();
+            PauseMenuVisible = false;
+            MissionMenuVisible = false;
+            ProfilePanelVisible = false;
+            Paused = true;
+            FrontEndStatus = string.Empty;
+            Screen = GameScreen.MainMenu;
+        }
+
+        /// <summary>Returns from the current front-end screen to its logical parent.</summary>
+        public void GoBackFromFrontEnd()
+        {
+            FrontEndStatus = string.Empty;
+            switch (Screen)
+            {
+                case GameScreen.MainMenu:
+                    ProfilePanelVisible = false;
+                    break;
+                case GameScreen.Options:
+                    if (_optionsReturnScreen == GameScreen.InGame)
+                    {
+                        Screen = GameScreen.InGame;
+                        PauseMenuVisible = true;
+                        Paused = true;
+                    }
+                    else
+                    {
+                        Screen = _optionsReturnScreen;
+                    }
+
+                    break;
+                case GameScreen.LoadGame:
+                    if (_loadReturnScreen == GameScreen.InGame)
+                    {
+                        Screen = GameScreen.InGame;
+                        PauseMenuVisible = true;
+                        Paused = true;
+                    }
+                    else
+                    {
+                        Screen = _loadReturnScreen;
+                    }
+
+                    break;
+                case GameScreen.CampaignSelect:
+                    if (_campaignOpenedFromGame)
+                    {
+                        _campaignOpenedFromGame = false;
+                        Screen = GameScreen.InGame;
+                        PauseMenuVisible = true;
+                        Paused = true;
+                    }
+                    else
+                    {
+                        Screen = GameScreen.MainMenu;
+                    }
+
+                    break;
+                case GameScreen.Loading:
+                    FinishLoading();
+                    break;
+                default:
+                    Screen = GameScreen.MainMenu;
+                    break;
+            }
+        }
+
+        /// <summary>Opens or closes the local profile panel over the main menu.</summary>
+        public void ToggleProfilePanel()
+        {
+            ProfilePanelVisible = !ProfilePanelVisible;
+            FrontEndStatus = string.Empty;
+        }
+
+        /// <summary>Clears completed-mission progress for the active profile.</summary>
+        public void ResetProfileProgress()
+        {
+            if (Profile == null)
+            {
+                return;
+            }
+
+            Profile.CompletedMissions = new List<string>();
+            Persistence.ProfileStore.Save(Profile);
+            FrontEndStatus = Loc.T("profile.reset_done");
+        }
+
+        /// <summary>Opens the campaign mission selector from the main menu.</summary>
+        public void OpenCampaignSelect()
+        {
+            _campaignOpenedFromGame = false;
+            SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(Profile?.SelectedMission ?? CurrentMissionId);
+            FrontEndStatus = string.Empty;
+            ProfilePanelVisible = false;
+            Screen = GameScreen.CampaignSelect;
+        }
+
+        /// <summary>Opens the campaign mission selector from the pause menu.</summary>
+        public void OpenCampaignSelectFromGame()
+        {
+            _campaignOpenedFromGame = true;
+            SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+            PauseMenuVisible = false;
+            FrontEndStatus = string.Empty;
+            Screen = GameScreen.CampaignSelect;
+        }
+
+        /// <summary>Selects a campaign index in the mission selector.</summary>
+        /// <param name="index">Zero-based campaign index.</param>
+        public void SelectCampaign(int index)
+        {
+            int count = FrontEndCatalog.Campaigns.Length;
+            SelectedCampaign = ((index % count) + count) % count;
+            FrontEndStatus = string.Empty;
+        }
+
+        /// <summary>Cycles the selected campaign in the mission selector.</summary>
+        /// <param name="direction">+1 next or -1 previous.</param>
+        public void CycleCampaign(int direction) => SelectCampaign(SelectedCampaign + direction);
+
+        /// <summary>Cycles the persisted default difficulty.</summary>
+        /// <param name="direction">+1 harder or -1 easier.</param>
+        public void CycleDifficulty(int direction)
+        {
+            Profile.Difficulty = FrontEndCatalog.CycleDifficulty(Profile.Difficulty, direction);
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Starts the selected campaign mission through the narrative loading screen.</summary>
+        public void ConfirmCampaign()
+        {
+            CampaignInfo campaign = FrontEndCatalog.Campaigns[SelectedCampaign];
+            BeginMissionWithLoading(campaign.MissionId);
+        }
+
+        /// <summary>Opens the custom battle configuration screen.</summary>
+        public void OpenCustomGame()
+        {
+            FrontEndStatus = string.Empty;
+            ProfilePanelVisible = false;
+            SelectedMap = 0;
+            CustomFactionIndex = FrontEndCatalog.CampaignIndexForMission(FrontEndCatalog.Maps[0].MissionId);
+            Screen = GameScreen.CustomGame;
+        }
+
+        /// <summary>Selects a custom map row.</summary>
+        /// <param name="index">Zero-based map index.</param>
+        public void SelectCustomMap(int index)
+        {
+            int count = FrontEndCatalog.Maps.Length;
+            SelectedMap = ((index % count) + count) % count;
+            CustomFactionIndex = FrontEndCatalog.CampaignIndexForMission(FrontEndCatalog.Maps[SelectedMap].MissionId);
+        }
+
+        /// <summary>Cycles the custom game faction.</summary>
+        /// <param name="direction">+1 next or -1 previous.</param>
+        public void CycleCustomFaction(int direction)
+        {
+            int count = FrontEndCatalog.Campaigns.Length;
+            CustomFactionIndex = ((CustomFactionIndex + direction) % count + count) % count;
+        }
+
+        /// <summary>Cycles the custom game team.</summary>
+        public void CycleCustomTeam() => CustomTeam = CustomTeam == 1 ? 2 : 1;
+
+        /// <summary>Cycles the custom game colour.</summary>
+        public void CycleCustomColor() => CustomColorIndex = (CustomColorIndex + 1) % 3;
+
+        /// <summary>Starts the configured custom battle.</summary>
+        public void ConfirmCustomGame()
+        {
+            string missionId = FrontEndCatalog.Campaigns[CustomFactionIndex].MissionId;
+            BeginMissionWithLoading(missionId);
+        }
+
+        /// <summary>Opens the options screen from a front-end screen or from the pause menu.</summary>
+        public void OpenOptions()
+        {
+            _optionsReturnScreen = Screen == GameScreen.InGame ? GameScreen.InGame : Screen;
+            PauseMenuVisible = false;
+            ProfilePanelVisible = false;
+            FrontEndStatus = string.Empty;
+            Screen = GameScreen.Options;
+        }
+
+        /// <summary>Selects an options tab.</summary>
+        /// <param name="tab">0 Video, 1 Audio, 2 Game, 3 Controls.</param>
+        public void SetOptionsTab(int tab)
+        {
+            OptionsTab = ((tab % 4) + 4) % 4;
+            FrontEndStatus = string.Empty;
+        }
+
+        /// <summary>Adjusts music volume and persists the profile.</summary>
+        /// <param name="delta">Volume delta in [0, 1].</param>
+        public void AdjustMusicVolume(float delta)
+        {
+            Profile.MusicVolume = Math.Clamp(Profile.MusicVolume + delta, 0f, 1f);
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Adjusts sound-effects volume and persists the profile.</summary>
+        /// <param name="delta">Volume delta in [0, 1].</param>
+        public void AdjustSfxVolume(float delta)
+        {
+            Profile.SfxVolume = Math.Clamp(Profile.SfxVolume + delta, 0f, 1f);
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Toggles audio mute.</summary>
+        public void ToggleMute()
+        {
+            Profile.Muted = !Profile.Muted;
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Toggles persistent full health bars.</summary>
+        public void ToggleHealthBars()
+        {
+            Profile.AlwaysShowHealthBars = !Profile.AlwaysShowHealthBars;
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Adjusts screen brightness multiplier.</summary>
+        /// <param name="delta">Brightness delta.</param>
+        public void AdjustBrightness(float delta)
+        {
+            Profile.Brightness = Math.Clamp(Profile.Brightness + delta, 0.6f, 1.4f);
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Adjusts camera pan speed multiplier.</summary>
+        /// <param name="delta">Speed delta.</param>
+        public void AdjustCameraPanSpeed(float delta)
+        {
+            Profile.CameraPanSpeed = Math.Clamp(Profile.CameraPanSpeed + delta, 0.5f, 2f);
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Cycles graphics quality label.</summary>
+        public void CycleQuality()
+        {
+            Profile.Quality = Profile.Quality == "high" ? "medium" : Profile.Quality == "medium" ? "low" : "high";
+            Persistence.ProfileStore.Save(Profile);
+        }
+
+        /// <summary>Restores default option values.</summary>
+        public void ResetOptions()
+        {
+            Profile.Language = "en";
+            Profile.Difficulty = "normal";
+            Profile.AlwaysShowHealthBars = false;
+            Profile.Brightness = 1f;
+            Profile.CameraPanSpeed = 1f;
+            Profile.Quality = "high";
+            Profile.MusicVolume = 0.8f;
+            Profile.SfxVolume = 0.8f;
+            Profile.Muted = false;
+            Loc.SetLanguage(Profile.Language);
+            Persistence.ProfileStore.Save(Profile);
+            FrontEndStatus = Loc.T("options.reset_done");
+        }
+
+        /// <summary>Opens the saved-game browser.</summary>
+        public void OpenLoadGame()
+        {
+            _loadReturnScreen = Screen == GameScreen.InGame ? GameScreen.InGame : Screen;
+            PauseMenuVisible = false;
+            ProfilePanelVisible = false;
+            FrontEndStatus = string.Empty;
+            Screen = GameScreen.LoadGame;
+        }
+
+        /// <summary>Opens the credits screen.</summary>
+        public void OpenCredits()
+        {
+            FrontEndStatus = string.Empty;
+            ProfilePanelVisible = false;
+            Screen = GameScreen.Credits;
+        }
+
+        /// <summary>Opens the multiplayer lobby screen.</summary>
+        public void OpenMultiplayer()
+        {
+            FrontEndStatus = string.Empty;
+            ProfilePanelVisible = false;
+            Screen = GameScreen.Multiplayer;
+        }
+
+        /// <summary>Loads a mission and enters the narrative loading screen.</summary>
+        /// <param name="missionId">Mission catalog id.</param>
+        public void BeginMissionWithLoading(string missionId)
+        {
+            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId) ?? Missions.MissionCatalog.Find(Missions.MissionCatalog.DefaultId);
+            CurrentMissionId = info.Id;
+            Profile.SelectedMission = info.Id;
+            Persistence.ProfileStore.Save(Profile);
+            _missionDef = GameDatabase.LoadMission(info.Id);
+            StartMission();
+            Screen = GameScreen.Loading;
+            LoadingTimer = 0f;
+        }
+
+        /// <summary>Leaves the loading screen and starts playing the loaded mission.</summary>
+        public void FinishLoading()
+        {
+            if (Screen == GameScreen.Loading)
+            {
+                Screen = GameScreen.InGame;
+                LoadingTimer = 0f;
+                Paused = false;
+            }
+        }
+
+        /// <summary>Returns to the main menu from the pause or end overlay.</summary>
+        public void ReturnToMainMenu() => GoToMainMenu();
+
+        /// <summary>Advances the contextual building command page.</summary>
+        /// <param name="delta">Page delta.</param>
+        public void CycleBuildingCommandPage(int delta) => BuildingCommandPage = Math.Max(0, BuildingCommandPage + delta);
+
         /// <summary>Pauses or resumes the simulation.</summary>
         public void TogglePause()
         {
@@ -1943,6 +2490,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void CycleSpeed()
         {
             Speed = Speed == 1 ? 2 : Speed == 2 ? 4 : 1;
+        }
+
+        /// <summary>Selects a simulation speed preset (1x, 2x or 4x).</summary>
+        /// <param name="speed">Requested speed multiplier.</param>
+        public void SetSpeed(int speed)
+        {
+            if (speed == 1 || speed == 2 || speed == 4)
+            {
+                Speed = speed;
+            }
         }
 
         /// <summary>Enables or disables automatic salvage of idle workers.</summary>
@@ -2015,12 +2572,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            MissionMenuVisible = !MissionMenuVisible;
-            if (MissionMenuVisible)
+            MissionMenuVisible = false;
+            if (Screen == GameScreen.InGame)
             {
-                CloseUnitDesigner();
-                PlacingDefId = null;
-                AttackMoveArmed = false;
+                OpenCampaignSelectFromGame();
+            }
+            else if (Screen == GameScreen.CampaignSelect)
+            {
+                GoBackFromFrontEnd();
+            }
+            else
+            {
+                OpenCampaignSelect();
             }
         }
 
@@ -2031,26 +2594,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="missionId">Mission catalog id.</param>
         public void StartMissionById(string missionId)
         {
-            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId) ?? Missions.MissionCatalog.Find(Missions.MissionCatalog.DefaultId);
-            CurrentMissionId = info.Id;
-            Profile.SelectedMission = info.Id;
-            Persistence.ProfileStore.Save(Profile);
-            _missionDef = GameDatabase.LoadMission(info.Id);
-            StartMission();
+            BeginMissionWithLoading(missionId);
         }
 
         /// <summary>Opens the pause menu and pauses the simulation.</summary>
         public void OpenPauseMenu()
         {
-            if (World == null || World.Ended)
+            if (World == null || World.Ended || Screen != GameScreen.InGame)
             {
                 return;
             }
 
             PauseMenuVisible = true;
+            Paused = true;
             CloseUnitDesigner();
             PlacingDefId = null;
             AttackMoveArmed = false;
+            PatrolArmed = false;
         }
 
         /// <summary>Closes the pause menu and resumes the simulation.</summary>
@@ -2077,7 +2637,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void ToggleDebug() => DebugVisible = !DebugVisible;
 
         /// <summary>Restarts the mission from scratch.</summary>
-        public void RestartMission() => StartMission();
+        public void RestartMission()
+        {
+            StartMission();
+            Screen = GameScreen.InGame;
+        }
 
         /// <summary>Closes the game window.</summary>
         public void ExitGame() => Context.Exit();
