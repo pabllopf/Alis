@@ -131,6 +131,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
         }
 
         /// <summary>
+        ///     Verifies that image commands with valid pixels are queued on the requested layer.
+        /// </summary>
+        [Fact]
+        public void ShouldQueueBackgroundAndForegroundImagesWhenPixelsAreProvided()
+        {
+            UiBatch batch = new UiBatch();
+            Alis.Core.Graphic.Image image = Alis.Core.Graphic.Image.FromRgba(1, 1, new byte[] { 255, 255, 255, 255 });
+
+            batch.BackgroundImage(image, 0f, 0f, 100f, 50f);
+            batch.Image(image, 10f, 20f, 30f, 40f, new Color(255, 128, 64, 128));
+
+            Assert.Equal(2, batch.Count);
+            Assert.Equal(2, batch.Images.Count);
+            Assert.True(batch.Images[0].Background);
+            Assert.False(batch.Images[1].Background);
+            Assert.Equal(128, batch.Images[1].Tint.G);
+        }
+
+        /// <summary>
+        ///     Verifies that invalid image commands are ignored.
+        /// </summary>
+        [Fact]
+        public void ShouldIgnoreImageWhenImageOrSizeIsInvalid()
+        {
+            UiBatch batch = new UiBatch();
+            Alis.Core.Graphic.Image image = Alis.Core.Graphic.Image.FromRgba(1, 1, new byte[] { 255, 255, 255, 255 });
+
+            batch.Image(null, 0f, 0f, 10f, 10f);
+            batch.Image(image, 0f, 0f, 0f, 10f);
+            batch.BackgroundImage(image, 0f, 0f, 10f, 10f, new Color(255, 255, 255, 0));
+
+            Assert.Equal(0, batch.Count);
+            Assert.Empty(batch.Images);
+        }
+
+        /// <summary>
         ///     Verifies that clearing the batch removes commands from all three lists.
         /// </summary>
         [Fact]
@@ -147,6 +183,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Empty(batch.Rects);
             Assert.Empty(batch.Lines);
             Assert.Empty(batch.Texts);
+            Assert.Empty(batch.Images);
         }
 
         /// <summary>
