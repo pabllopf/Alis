@@ -178,6 +178,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                     errors.Add($"Building {building.Id}: produces with workers but has no work slots.");
             }
 
+            HashSet<string> heroSkillIds = new HashSet<string>();
             foreach (UnitDef unit in Units ?? new List<UnitDef>())
             {
                 if (string.IsNullOrWhiteSpace(unit.Id)) { errors.Add("Unit without id."); continue; }
@@ -195,6 +196,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 if (!string.IsNullOrEmpty(unit.DefaultShield) && (!_equipment.TryGetValue(unit.DefaultShield, out EquipmentDef shield) || shield.Kind != "shield"))
                     errors.Add($"Unit {unit.Id}: unknown shield '{unit.DefaultShield}'.");
                 if (unit.IsHero && string.IsNullOrEmpty(unit.AbilityId)) errors.Add($"Unit {unit.Id}: a hero needs an ability.");
+                foreach (HeroSkillDef skill in unit.HeroSkills ?? new List<HeroSkillDef>())
+                {
+                    if (string.IsNullOrWhiteSpace(skill.Id)) { errors.Add($"Unit {unit.Id}: hero skill without id."); continue; }
+                    if (!heroSkillIds.Add(skill.Id)) errors.Add($"Unit {unit.Id}: duplicate hero skill '{skill.Id}'.");
+                    if (skill.Level < 2) errors.Add($"Unit {unit.Id}: hero skill {skill.Id} must require level 2 or more.");
+                    if (skill.Effect != "heroDamage" && skill.Effect != "commandAura" && skill.Effect != "maxHealth")
+                        errors.Add($"Unit {unit.Id}: hero skill {skill.Id} has unknown effect '{skill.Effect}'.");
+                    if (skill.EffectValue <= 0f) errors.Add($"Unit {unit.Id}: hero skill {skill.Id} needs a positive value.");
+                    CheckLocalized(errors, $"Hero skill {skill.Id} name", skill.Name);
+                    CheckLocalized(errors, $"Hero skill {skill.Id} description", skill.Description);
+                }
+
+                if ((unit.HeroSkills?.Count ?? 0) > 0 && !unit.IsHero) errors.Add($"Unit {unit.Id}: only heroes can have hero skills.");
             }
 
             foreach (BuildingDef building in _buildings.Values)

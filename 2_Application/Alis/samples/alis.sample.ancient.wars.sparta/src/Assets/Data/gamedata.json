@@ -921,7 +921,93 @@
       "abilityDuration": 10,
       "abilityRadius": 6,
       "abilityMultiplier": 1.3,
-      "sprite": "u_leonidas.bmp"
+      "sprite": "u_leonidas.bmp",
+      "heroSkills": [
+        {
+          "id": "furia_hoplita",
+          "level": 2,
+          "name": {
+            "en": "Hoplite Fury",
+            "es": "Furia hoplita"
+          },
+          "description": {
+            "en": "The hero deals 15% more damage.",
+            "es": "El héroe inflige un 15% más de daño."
+          },
+          "effect": "heroDamage",
+          "effectValue": 0.15
+        },
+        {
+          "id": "escudo_de_esparta",
+          "level": 2,
+          "name": {
+            "en": "Shield of Sparta",
+            "es": "Escudo de Esparta"
+          },
+          "description": {
+            "en": "The hero gains 15% more maximum health.",
+            "es": "El héroe gana un 15% más de vida máxima."
+          },
+          "effect": "maxHealth",
+          "effectValue": 0.15
+        },
+        {
+          "id": "voz_de_mando",
+          "level": 2,
+          "name": {
+            "en": "Voice of Command",
+            "es": "Voz de mando"
+          },
+          "description": {
+            "en": "Allies within 5.5 tiles deal 10% more damage.",
+            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño."
+          },
+          "effect": "commandAura",
+          "effectValue": 0.1
+        },
+        {
+          "id": "arete",
+          "level": 3,
+          "name": {
+            "en": "Arete",
+            "es": "Areté"
+          },
+          "description": {
+            "en": "The hero deals 20% more damage.",
+            "es": "El héroe inflige un 20% más de daño."
+          },
+          "effect": "heroDamage",
+          "effectValue": 0.2
+        },
+        {
+          "id": "muralla_viva",
+          "level": 3,
+          "name": {
+            "en": "Living Wall",
+            "es": "Muralla viva"
+          },
+          "description": {
+            "en": "The hero gains 25% more maximum health.",
+            "es": "El héroe gana un 25% más de vida máxima."
+          },
+          "effect": "maxHealth",
+          "effectValue": 0.25
+        },
+        {
+          "id": "grito_duradero",
+          "level": 3,
+          "name": {
+            "en": "Enduring Cry",
+            "es": "Grito duradero"
+          },
+          "description": {
+            "en": "Allies within 6 tiles deal 15% more damage.",
+            "es": "Los aliados a 6 casillas infligen un 15% más de daño."
+          },
+          "effect": "commandAura",
+          "effectValue": 0.15
+        }
+      ]
     },
     {
       "id": "flautista",

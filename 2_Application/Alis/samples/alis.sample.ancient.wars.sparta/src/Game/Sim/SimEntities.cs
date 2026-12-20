@@ -248,6 +248,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The level
         /// </summary>
         public int Level = 1;
+        /// <summary>Number of hero skill picks earned by leveling up and not chosen yet.</summary>
+        public int PendingSkillPicks;
+        /// <summary>Hero skill ids already chosen by this hero.</summary>
+        public List<string> LearnedHeroSkills = new List<string>();
+        /// <summary>Permanent damage bonus fraction granted by chosen hero skills.</summary>
+        public float SkillDamageBonus;
+        /// <summary>Command aura damage bonus fraction granted to nearby allies.</summary>
+        public float SkillAuraBonus;
+        /// <summary>Radius in tiles of the command aura (0 when the hero has none).</summary>
+        public float SkillAuraRadius;
 
         // Presentation helpers kept by the simulation for determinism
         /// <summary>

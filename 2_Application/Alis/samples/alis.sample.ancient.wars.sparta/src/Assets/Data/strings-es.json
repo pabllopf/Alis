@@ -255,5 +255,10 @@
  "cmd.weapon_secondary": "Arma: Secundaria",
  "tip.weapon_toggle": "Alterna la preferencia de arma: automática, principal o secundaria (V).",
  "tip.group": "Grupo {0}: clic para seleccionar, Ctrl+{0} para asignar, Mayús+{0} para añadir.",
- "notify.group_assigned": "Grupo {0} asignado ({1} unidades)."
+ "notify.group_assigned": "Grupo {0} asignado ({1} unidades).",
+ "cmd.hero_skills_title": "ELIGE UNA HABILIDAD DE HÉROE",
+ "cmd.hero_skill_level": "Nivel {0}",
+ "cmd.hero_skill_tip": "{0} (nivel {1})\n{2}",
+ "alert.hero_skill_chosen": "Habilidad aprendida: {0}.",
+ "alert.skill_not_available": "Esa habilidad no se puede elegir ahora."
 }
