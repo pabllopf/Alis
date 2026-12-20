@@ -572,7 +572,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (home != null)
             {
-                Camera.MoveTo(home.Center.X + 5.5f, home.Center.Y + 1.5f);
+                Camera.MoveTo(home.Center.X + 2.0f, home.Center.Y + 0.8f);
             }
 
             Selection.Clear();
