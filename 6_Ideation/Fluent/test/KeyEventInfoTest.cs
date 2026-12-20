@@ -63,6 +63,23 @@ namespace Alis.Core.Aspect.Fluent.Test
             Assert.Equal(ConsoleKey.Z, info.Key);
             Assert.Equal(DateTime.MinValue, info.Timestamp);
             Assert.Equal(TimeSpan.Zero, info.HoldDuration);
+            Assert.Equal(KeyModifiers.None, info.Modifiers);
+            Assert.False(info.Shift);
+            Assert.False(info.Control);
+            Assert.False(info.Alt);
+        }
+
+        /// <summary>
+        ///     Tests that keyboard modifiers are stored and exposed through the convenience flags.
+        /// </summary>
+        [Fact]
+        public void Constructor_WithModifiers_ExposesFlags()
+        {
+            KeyEventInfo info = new KeyEventInfo(ConsoleKey.A, DateTime.MinValue, TimeSpan.Zero, KeyModifiers.Shift | KeyModifiers.Control);
+            Assert.Equal(KeyModifiers.Shift | KeyModifiers.Control, info.Modifiers);
+            Assert.True(info.Shift);
+            Assert.True(info.Control);
+            Assert.False(info.Alt);
         }
     }
 }

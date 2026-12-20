@@ -517,6 +517,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <param name="now">The now</param>
         internal void ProcessKeyEventComponents(HashSet<ConsoleKey> pressedKeys, HashSet<ConsoleKey> heldKeys, HashSet<ConsoleKey> releasedKeys, DateTime now)
         {
+            KeyModifiers modifiers = platform is IModifierKeySource source ? source.GetModifiers() : KeyModifiers.None;
             foreach (GameObject gameObject in Context.SceneManager.CurrentWorld
                          .Query<With<Info>>()
                          .EnumerateWithEntities())
@@ -524,7 +525,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 foreach (ComponentId component in gameObject.ComponentTypes)
                 {
                     Type componentType = component.Type;
-                    ProcessKeyEventForComponent(componentType, gameObject, pressedKeys, heldKeys, releasedKeys, now);
+                    ProcessKeyEventForComponent(componentType, gameObject, pressedKeys, heldKeys, releasedKeys, now, modifiers);
                 }
             }
         }
@@ -538,14 +539,14 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <param name="heldKeys">The held keys</param>
         /// <param name="releasedKeys">The released keys</param>
         /// <param name="now">The now</param>
-        internal void ProcessKeyEventForComponent(Type componentType, GameObject gameObject, HashSet<ConsoleKey> pressedKeys, HashSet<ConsoleKey> heldKeys, HashSet<ConsoleKey> releasedKeys, DateTime now)
+        internal void ProcessKeyEventForComponent(Type componentType, GameObject gameObject, HashSet<ConsoleKey> pressedKeys, HashSet<ConsoleKey> heldKeys, HashSet<ConsoleKey> releasedKeys, DateTime now, KeyModifiers modifiers = KeyModifiers.None)
         {
             if (typeof(IOnPressKey).IsAssignableFrom(componentType))
             {
                 IOnPressKey onPressKey = (IOnPressKey)gameObject.Get(componentType);
                 foreach (ConsoleKey k in pressedKeys)
                 {
-                    onPressKey.OnPressKey(new KeyEventInfo(k, now, TimeSpan.Zero));
+                    onPressKey.OnPressKey(new KeyEventInfo(k, now, TimeSpan.Zero, modifiers));
                 }
             }
 
@@ -555,7 +556,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 foreach (ConsoleKey k in heldKeys)
                 {
                     TimeSpan holdDuration = keyDownTimestamps.TryGetValue(k, out DateTime downTime) ? now - downTime : TimeSpan.Zero;
-                    onHoldKey.OnHoldKey(new KeyEventInfo(k, now, holdDuration));
+                    onHoldKey.OnHoldKey(new KeyEventInfo(k, now, holdDuration, modifiers));
                 }
             }
 
@@ -565,7 +566,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 foreach (ConsoleKey k in releasedKeys)
                 {
                     TimeSpan holdDuration = keyDownTimestamps.TryGetValue(k, out DateTime downTime) ? now - downTime : TimeSpan.Zero;
-                    onReleaseKey.OnReleaseKey(new KeyEventInfo(k, now, holdDuration));
+                    onReleaseKey.OnReleaseKey(new KeyEventInfo(k, now, holdDuration, modifiers));
                 }
             }
         }

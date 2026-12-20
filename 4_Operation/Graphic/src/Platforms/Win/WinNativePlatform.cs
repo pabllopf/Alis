@@ -33,6 +33,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Graphic.Platforms.Win.Native;
 
@@ -42,7 +43,7 @@ namespace Alis.Core.Graphic.Platforms.Win
     ///     Provides a Win32 implementation for native platform window and OpenGL context management.
     ///     Designed for scalability and maintainability.
     /// </summary>
-    public class WinNativePlatform : INativePlatform, ISpanNativePlatform
+    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
     {
         /// <summary>
         /// </summary>
@@ -60,6 +61,12 @@ namespace Alis.Core.Graphic.Platforms.Win
         ///     The console key
         /// </summary>
         internal readonly HashSet<ConsoleKey> pressedKeys = new HashSet<ConsoleKey>();
+
+        /// <summary>The Win32 virtual keys of the modifiers currently held.</summary>
+        private readonly HashSet<int> pressedModifierVirtualKeys = new HashSet<int>();
+
+        /// <summary>The keyboard modifiers currently held.</summary>
+        private KeyModifiers modifiers = KeyModifiers.None;
 
         /// <summary>
         /// </summary>
@@ -437,12 +444,14 @@ namespace Alis.Core.Graphic.Platforms.Win
             {
                 if (msg.message == (uint) WindowMessage.KeyDown)
                 {
+                    UpdateModifierFromVirtualKey(msg.wParam.ToInt32(), true);
                     lastKeyPressed = (ConsoleKey) msg.wParam.ToInt32();
                     pressedKeys.Add(lastKeyPressed.Value);
                 }
 
                 if (msg.message == (uint) WindowMessage.KeyUp)
                 {
+                    UpdateModifierFromVirtualKey(msg.wParam.ToInt32(), false);
                     lastKeyPressed = null;
                     pressedKeys.Remove((ConsoleKey) msg.wParam.ToInt32());
                 }
@@ -567,6 +576,40 @@ namespace Alis.Core.Graphic.Platforms.Win
         public bool IsKeyDown(ConsoleKey consoleKey)
         {
             return pressedKeys.Contains(consoleKey);
+        }
+
+        /// <summary>Returns the keyboard modifiers currently held.</summary>
+        /// <returns>The held Shift, Control and Alt keys.</returns>
+        public KeyModifiers GetModifiers() => modifiers;
+
+        /// <summary>Updates the held modifier state from a Win32 virtual key.</summary>
+        /// <param name="virtualKey">The virtual key code.</param>
+        /// <param name="isDown">Whether the key was pressed or released.</param>
+        internal void UpdateModifierFromVirtualKey(int virtualKey, bool isDown)
+        {
+            int normalized = virtualKey;
+            if (normalized == 0xA0 || normalized == 0xA1) normalized = 0x10;
+            else if (normalized == 0xA2 || normalized == 0xA3) normalized = 0x11;
+            else if (normalized == 0xA4 || normalized == 0xA5) normalized = 0x12;
+            if (normalized != 0x10 && normalized != 0x11 && normalized != 0x12)
+            {
+                return;
+            }
+
+            if (isDown)
+            {
+                pressedModifierVirtualKeys.Add(normalized);
+            }
+            else
+            {
+                pressedModifierVirtualKeys.Remove(normalized);
+            }
+
+            KeyModifiers result = KeyModifiers.None;
+            if (pressedModifierVirtualKeys.Contains(0x10)) result |= KeyModifiers.Shift;
+            if (pressedModifierVirtualKeys.Contains(0x11)) result |= KeyModifiers.Control;
+            if (pressedModifierVirtualKeys.Contains(0x12)) result |= KeyModifiers.Alt;
+            modifiers = result;
         }
 
         /// <summary>
@@ -819,10 +862,12 @@ namespace Alis.Core.Graphic.Platforms.Win
                     User32.DestroyWindow(hWnd);
                     return IntPtr.Zero;
                 case WindowMessage.KeyDown:
+                    UpdateModifierFromVirtualKey(wParam.ToInt32(), true);
                     lastKeyPressed = (ConsoleKey) wParam.ToInt32();
                     pressedKeys.Add(lastKeyPressed.Value);
                     break;
                 case WindowMessage.KeyUp:
+                    UpdateModifierFromVirtualKey(wParam.ToInt32(), false);
                     lastKeyPressed = null;
                     pressedKeys.Remove((ConsoleKey) wParam.ToInt32());
                     break;
