@@ -503,6 +503,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 DrawMissionMenu(ui, frame);
             }
+            else if (_game.PauseMenuVisible && !world.Ended)
+            {
+                DrawPauseMenu(ui, frame);
+            }
             else if (!string.IsNullOrEmpty(_game.DesignerUnitId) && !world.Ended)
             {
                 DrawDesigner(ui, frame, world);
@@ -1902,6 +1906,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>Draws the pause menu with resume, missions, language and exit actions.</summary>
+        /// <param name="ui">The ui batch.</param>
+        /// <param name="frame">Per-frame state.</param>
+        private void DrawPauseMenu(UiBatch ui, HudFrame frame)
+        {
+            float width = 300f;
+            float height = 236f;
+            float x = (frame.ViewportWidth - width) * 0.5f;
+            float y = MathF.Max(TopBarHeight + 10f, (frame.ViewportHeight - height) * 0.5f);
+            ui.Panel(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, DimOverlay, DimOverlay, 1f);
+            _regions.Add(new Region { X = 0f, Y = 0f, W = frame.ViewportWidth, H = frame.ViewportHeight, OnClick = () => { } });
+            ui.Panel(x, y, width, height, PanelSolid, PanelBorder, 1f);
+            ui.Text(Loc.T("hud.pause_menu_title"), x + width * 0.5f, y + 14f, Gold, 1.3f, UiTextAlign.Center, true);
+            float bw = width - 40f;
+            float bx = x + 20f;
+            float by = y + 44f;
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.resume_btn"), _game.ResumeFromPauseMenu, Loc.T("tip.pause"));
+            by += 32f;
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.missions_btn"), _game.ToggleMissionMenu, Loc.T("tip.missions"));
+            by += 32f;
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.language_btn"), _game.ToggleLanguage, Loc.T("tip.language"));
+            by += 32f;
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.exit_btn"), _game.ExitGame, Loc.T("tip.exit"));
+        }
+
         /// <summary>Draws the modal mission/faction selection overlay.</summary>
         /// <param name="ui">The ui batch.</param>
         /// <param name="frame">Per-frame state.</param>
@@ -1931,7 +1960,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 bool hovered = _pointerX >= bx && _pointerX <= bx + bw && _pointerY >= by && _pointerY <= by + rowH;
                 bool current = _game.CurrentMissionId == info.Id;
                 ui.Panel(bx, by, bw, rowH, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : (current ? Gold : ButtonBorder), 1f);
+                bool completed = _game.Profile.CompletedMissions != null && _game.Profile.CompletedMissions.Contains(info.Id);
                 ui.Text(Loc.T(info.Name), bx + 10f, by + 7f, current ? Gold : TextMain, 1.1f, UiTextAlign.Left, false);
+                if (completed)
+                {
+                    ui.Text(Loc.T("hud.mission_completed"), bx + bw - 96f, by + 8f, Good, 1f, UiTextAlign.Left, false);
+                }
                 int line = 0;
                 foreach (string wrapped in Wrap(Loc.T(info.Description), 78))
                 {
