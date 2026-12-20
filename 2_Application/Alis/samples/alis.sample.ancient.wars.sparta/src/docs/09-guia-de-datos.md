@@ -19,6 +19,18 @@ en `src/Game/Data/GameDatabase.cs`. El `.csproj` los incrusta como `EmbeddedReso
 > jugable, añade pruebas de integración en `test/Sim` o `test/Data`. Cualquier referencia rota
 > aparece en `Validate()` / `ValidateMission()`.
 
+> **Actualización 20/12/2026:** el esquema creció desde la redacción inicial de esta guía. Siguen
+> vigentes los campos aquí descritos y se han añadido: `HeroSkillDef[] heroSkills` en unidades
+> (`id`, `level`, `name`, `description`, `effect`, `effectValue`); campos de habilidad de apoyo en
+> `UnitDef` (`abilityEffect`, `abilityValue`, `abilityStatus`, `abilityStatusValue`,
+> `abilityStatusDuration`, `abilityRevealRadius`, `abilitySummon`); `sight` en edificios; nodos
+> `hunt`; `MissionDef.triggers[]` (`TriggerDef`), `defeatOnHeroDeath` y objetivos `KillHero`,
+> `SurviveTime`, `Escort`, `CaptureArea` (con `unit`, `col`, `row`, `radius`, `sequential`);
+> misiones embebidas `mission_persas.json` y `mission_egipcios.json`; y el perfil JSON de usuario
+> (`ProfileStore`, fuera de `Assets/Data`). El estado real y la brecha frente a la Enciclopedia
+> documental están en `02-estado-actual.md` y `11-enciclopedia-y-brecha.md`.
+
+
 ---
 
 ## 1. Esquema actual de `gamedata.json`
@@ -314,3 +326,20 @@ pruebas. Campos previstos (orientativos):
 | Un edificio no se puede colocar y no se sabe por qué | El fantasma muestra el motivo (`IsPlacementValid`): fuera del mapa, terreno no edificable, espacio ocupado, recursos en el terreno, solo sobre yacimiento o recursos insuficientes. |
 | La IA no lanza oleadas | `ai` ausente/inválida, sin unidades suficientes por encima de la guarnición o sin objetivo humano vivo; el HUD muestra la cuenta atrás. |
 | Las pruebas de test no compilan tras mover/renombrar | Revisar `using Alis.Sample.Ancient.Wars.Sparta.Game.*` en los ficheros de `test/`. |
+
+---
+
+## 6. Añadidos del esquema tras la Enciclopedia documental (pendientes de implementar)
+
+Los siguientes campos son los que el contraste con la Enciclopedia documental (`11`) exige añadir
+en las próximas iteraciones (se documentarán aquí al implementarse):
+
+| Área | Campos previstos |
+|---|---|
+| Edificios | `upgradesTo`, `upgradeCostGold/Wood`, `upgradeTime`, `requiresBuilding`, `requiresTech`, `storageResource` (almacenes por raza), `aura`/`auraValue` (Altar/Santuario, Obelisco), `isWall`/`isGate`/`isTrap`, `isDropoffResource` |
+| Equipo | `twoHanded`, `family` (asta/espada/proyectil/escudo/hacha), `sellValue` (mitad de valor), `capturable`, `requiresTech` para piezas ajenas |
+| Unidades | `crewRequired`, `crewSlots`, `vehicleKind` (carro/carro de batalla/torre/catapulta/máquina lanzadora/ariete), `mountSlots`, `mountable`, `weaponsAllowed[]`, `veteranLevels`, `heroMaxLevel` (6), `summonUnit` |
+| Héroes | `heroSkills` por nivel con hasta 3 opciones; veteranos con 3 niveles; habilidades propias documentadas con valores `ND` definidos como balance propio |
+| Misiones | `triggers[]` ampliados (diálogo con retrato, oleada por trigger, condiciones de héroe), `campaignId`/`order`, `difficulty`, `weather`/`wind`, `allowsNoBaseStart` |
+| Perfil/guardado | `SaveGame` versionado (`F5-01`) con estado completo de `SimWorld`, misión y perfil; opciones de vídeo/audio/teclas persistentes (`F5-02`) |
+| Campañas | 3 campañas × 9/8/9 posiciones (26) y 13 títulos documentados como referencia; datos de mapas propios (`F4-45`) |

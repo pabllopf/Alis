@@ -1,5 +1,11 @@
 # 03 — Diseño de juego (GDD 2D)
 
+> **Vigencia (20/12/2026):** este GDD nació como diseño inicial de Fase 0–3; algunas tablas y
+> estados de sus secciones 2–13 se han quedado atrás respecto al código actual. El **estado real**
+> está en [`02-estado-actual.md`](02-estado-actual.md), la **brecha detallada frente al original**
+> en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) y las correcciones de diseño
+> aportadas por la Enciclopedia documental en el **anexo 14** al final de este documento (que
+> prevalece sobre detalles concretos de las secciones anteriores).
 > Leyenda: ✅ ya implementado · 🟡 parcial · ⬜ planificado. Los números marcados como
 > «propuesta» son puntos de partida para balancear; los implementados viven en
 > `Assets/Data/gamedata.json`.
@@ -71,7 +77,7 @@ Estado: ✅ en el juego · 🟡 existe pero falta algo del diseño · ⬜ planea
 | **Muralla de madera / piedra**, **trampas** | propuesta | | 1×1 | Bloqueo de rejilla / daño | ⬜ |
 | **Palacio** (mejora de Acrópolis) | propuesta | | 4×4 | Nuevos edificios, unidades e investigación | ⬜ |
 
-### 4.2 Persas (planificado, Fase 4)
+### 4.2 Persas (base jugable implementada; catálogo documentado pendiente)
 
 | Edificio | Función (según manual) | Estado |
 |---|---|---|
@@ -91,7 +97,7 @@ Estado: ✅ en el juego · 🟡 existe pero falta algo del diseño · ⬜ planea
 | **Ballesta** | Torre estacionaria que consume madera | ⬜ |
 | **Murallas y trampas** | Defensa | ⬜ |
 
-### 4.3 Egipcios (planificado, Fase 4)
+### 4.3 Egipcios (base jugable implementada; catálogo documentado pendiente)
 
 | Edificio | Función | Estado |
 |---|---|---|
@@ -385,3 +391,110 @@ asedio, etc.) y mejoras de edificio.
   debe cambiar el vencedor (prueba de diseño en `07-plan-de-pruebas.md`).
 - Las oleadas persas deben ser un desafío creciente pero superable con la economía inicial +
   refuerzos (se validará con simulaciones headless y telemetría de partidas).
+
+
+---
+
+## 14. Anexo — Ajustes de diseño según la Enciclopedia documental (20/12/2026)
+
+Este anexo resume lo que la nueva fuente confirma o corrige respecto al GDD inicial. El contraste
+completo y las tareas están en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md).
+
+### 14.1 Economía, plazas y almacenes
+
+- **Plazas documentadas:** Esparta Granja **3**; Persia Redil **2** y Refinería de oro **3**;
+  Egipto Oasis **4** y Tamiz de oro **4**. La Mina de oro espartana no tiene cifra fijada en la
+  fuente. Nuestro dato actual debe corregirse: `granja` 2→3 y `tamiz_de_oro` 3→4.
+- **Almacenes por raza:** Esparta usa Almacén (oro/madera) + Granero; Persia y Egipto tienen
+  Almacén de madera y Almacén de alimento separados, con la capacidad de oro dependiente del centro
+  principal. Nuestro `storageBonus = 9999` en Tachara/Palacio es una simplificación a sustituir.
+- **Trabajadores:** se reclutan de uno en uno en el centro principal; varios colaboran en obras y
+  dos aceleran talleres/investigación; el constructor se autoasigna si el edificio requiere
+  personal; reparar/recolectar puede automatizarse; los persas construyen barcos y arietes en la
+  costa mediante trabajadores tras investigar.
+- **Caza y botín:** la caza da alimento (nodos `hunt` ya implementados); el equipo de caídos pasa a
+  inventario con stock verde/rojo, abarata el diseño, puede ser ajeno/no investigable y puede
+  **venderse a mitad de valor (individual o lotes de 5)**.
+
+### 14.2 Diseñador, equipo y tecnología
+
+- Tres ranuras (principal, secundaria, escudo). Las armas pueden ser de **una o dos manos**; el
+  escudo es incompatible con armas de dos manos (hoy sólo comprobamos arco+escudo → añadir
+  `TwoHanded`).
+- Atributos mostrados: daño mín./máx., cuerpo a cuerpo/distancia, armadura, salud, nivel, coste y
+  tiempo. El diseño queda como plantilla de reclutamiento de la instalación.
+- Familias documentadas: asta, espadas, proyectiles, escudos y hachas (observadas); valores y
+  listado completo `ND`.
+- Cadenas de conocimiento: mejoras del centro (Acrópolis→Palacio, Casa del Faraón→Palacio),
+  talleres por facción y descubrimientos previos. Tecnologías nombradas: `Spartiate Mobilization`,
+  `Hoplite Training`, `Sharpshooting`, `Dual-sword Combat`, `Aishma`, `Spirit Shift`,
+  `Strength of Nile`, `Fire Breath`, `Improved Balance` (algunas sólo con nombre; magnitudes a
+  definir como valores propios de balance).
+
+### 14.3 Edificios y unidades por facción (catálogo de referencia)
+
+- **Esparta:** Acrópolis→Palacio, Granja (3), Granero, Almacén, Mina de oro, Taller (1–2
+  trabajadores), Forja, Cuartel, Campamento de entrenamiento, Arena (escalas/escudos/arcos
+  estacionarios), Taller de máquinas (carros, torre, catapulta), Puerto (barcaza/birreme/trirreme),
+  Establos, Oráculo (Misterios), Gimnasio (flautistas y mejoras), muros/trampas. Unidades: Helota,
+  Psiloi, **Spartiate** (clase media; sustituye a nuestro «perieco» como nombre documentado),
+  Hoplita, Misterio, Flautista, Leónidas, caballo, carro, carro de batalla, torre de asedio,
+  catapulta, barcaza, birreme (5), trirreme (10 + catapulta).
+- **Persia:** Tachara, Refinería (3), Redil (2), Armería, Hornos de fundición, Sala de trazado,
+  Stud, Corral de camellos→Granja de animales de guerra, Escuela de guerra, Campo de tiro, Choza
+  del sanador, Salón ritual, Altar de fuego→Santuario, Casa de guerra, Ballesta fija, muros y
+  trampas; sin puerto (construcción en costa). Unidades: Esclavo, **Kara** (ligero), **Noble**
+  (medio), Inmortal (pesado), Acólito de fuego, **Sanador**, Jerjes, Racer/Racer blindado, Camello
+  (2), Elefante (2), Elefante de guerra (4), ariete, barcaza, nave ligera (5), nave pesada (10),
+  ballesta.
+- **Egipto:** Casa del Faraón→Palacio del Faraón, Tamiz de oro (4), Oasis (4), Almacenes de comida
+  y madera, Casa de armas, Casa del conocimiento (1–2 trabajadores), Cobertizo de caballos, Templo
+  (Horus, Anubis, Bast), Cuartel, Campo de tiro, Campamento de asalto, Taller de asedio,
+  Astillero, Obelisco (ralentiza enemigos), muros/trampas. Unidades: Esclavo, Mercenario nubio,
+  **Mighty Nadsez** (medio; falta en nuestros datos), Guardia del Faraón, Horus, Anubis, Bast,
+  Pantera, caballo, carro de batalla pesado (3), ariete, máquina lanzadora (área, daño a aliados),
+  barcaza, nave ligera (5), nave pesada (10).
+- **Héroes:** sólo **Leónidas** y **Jerjes** están confirmados como héroes jugables en la fuente;
+  otros personajes (Pausanias, Demarato, Mardonio, Inaros, Megabizo, etc.) son narrativos o no
+  tienen rol jugable confirmado. Nuestro **Inaros** egipcio es una decisión propia para dar héroe a
+  la facción; documentarlo como contenido original y no como fidelidad documentada. Héroes: **6
+  niveles** (hoy 5), habilidades/mejoras al subir; veteranos ordinarios: **3 niveles** (no
+  implementados); ejemplo Leónidas +10 % daño melee; «Flecha de Perseo» es ejemplo de habilidad sin
+  héroe confirmado.
+- **Reasignación de apoyos pendiente:** Misterio → Oráculo espartano; Sanador y Acólito de fuego →
+  Persia (Choza del sanador / Salón ritual); Horus, Anubis y Bast → Templo egipcio.
+
+### 14.4 Máquinas, animales, defensas y naval (resumen de reglas)
+
+- **Máquinas con tripulación:** catapulta (2), torre de asedio (2 operarios + 4 pasajeros, cruza
+  muros), carro (conductor + 1 a distancia), carro de batalla (reforzado; Egipto: conductor + 2 a
+  distancia), ariete (protege operarios), máquina lanzadora egipcia (área, puede dañar aliados).
+  Sin operarios la máquina queda inerte y **capturable** si se elimina la tripulación enemiga.
+- **Animales/monturas:** caballo/racer (1), racer blindado, camello (2, embestida con daño propio),
+  elefante (2, embestida, daño cercano al morir), elefante de guerra (4, blindado). Armas permitidas
+  según montura; algunos animales son capturables.
+- **Defensas y estacionarias:** muro de madera (vulnerable al fuego), muro de piedra, puerta
+  transitable para el dueño, trampas de estaca/piedra, escalas, torre de asedio, escudo y arco
+  estacionarios, ballesta persa que consume madera por disparo.
+- **Naval:** barcaza de transporte (tropas/animales/máquinas aptas), nave ligera (5, sin arma fija,
+  arqueros embarcados), nave pesada (10 + arma/catapulta); astillero/puerto (Esparta/Egipto) o
+  construcción en costa tras Sala de trazado (Persia); embarque/desembarque en litoral apto;
+  abordaje, embestida, fuego propagado y efecto del viento.
+
+### 14.5 Entorno, modos y presentación
+
+- **Terreno y clima:** niebla de tres estados (✅), agua infranqueable para tierra (✅), lluvia,
+  nieve, viento y ciclo día/noche según escenario (⬜), incendios propagados por viento (⬜),
+  destrucción → escombros (✅ básico).
+- **Modos:** campaña de 3 facciones con 26 posiciones documentadas (9 Esparta, 8 Persia, 9 Egipto)
+  y 13 títulos identificados; batalla personalizada con plazas IA/humano, facción, color y equipos;
+  dificultad fácil/media/difícil; multijugador LAN/Internet sólo post-1.0. Perfil y guardados por
+  perfil. En nuestro juego: 3 misiones sueltas, perfil de opciones/completadas; falta el resto.
+- **Controles de referencia:** cámara con botón central/flechas/rueda; selección y grupos como ya
+  tenemos; **Mayús+clic derecho encadena destinos**; `A/M/P/S/K` atacar/mover/patrullar/detener/
+  destruir; `B/V/N` construir militar/económico/especial; `C/R` recoger/reparar o diseñador;
+  `E` montar/desmontar/escalas/descargar; `G/U` puerta/disparar; `F/T/Esc` formación/actitud/
+  cancelar. Añadir estas acciones (o alias configurables) es parte de F4-65/F5-07.
+- **Audio y arte:** la música del original es de Dynamedion y su álbum tiene 27 pistas; **no se
+  copian pistas, voces ni recursos gráficos**. Nuestro plan es música/SFX propios, sprites
+  procedurales/arte propio, animaciones por frames y retratos/iconos 2D.

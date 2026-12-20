@@ -137,6 +137,39 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Incidencias / decisiones:** la IA de las misiones nuevas reutiliza el director de oleadas con barracks de la facción enemiga; los objetivos secuenciales solo se encadenan con otros objetivos secuenciales previos; las misiones nuevas comparten el mapa del desfiladero (F4-45 parcial).
 - **Siguiente paso:** IA económica/militar por trabajadores (F4-50…F4-53), máquinas/monturas/muros/naval (F4-35…F4-39), campañas y mapas propios (F4-42/F4-45), pantallas completas (F4-60/F4-63), audio (F4-70…F4-72), guardado (F5-01), opciones (F5-02) y pulido de release (F5-03…F5-10).
 
+## 2026-12-20 — Integración de la Enciclopedia documental y plan ajustado
+
+- **Fuente:** añadido `src/docs/original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`
+  (48 pp., edición 20/12/2026). Se extrajo su contenido documental (sin copiar textos, arte ni
+  audio) y se contrastó con el estado real del código y el plan.
+- **Documento nuevo:** `docs/11-enciclopedia-y-brecha.md` con síntesis de la fuente (modos,
+  interfaz/controles, economía y plazas exactas, catálogos por facción, diseñador/botín, héroes y
+  veteranos, máquinas/monturas/defensas/naval, entorno, campañas 9/8/9 con 13 títulos, audio y
+  fuentes), inventario de lo que ya tenemos, desviaciones detectadas y **matriz de brecha
+  detallada + siguientes pasos ajustados en 7 pasos (Paso 0 a Paso 6)**.
+- **Hallazgos que cambian el plan:**
+  - Plazas documentadas: granja espartana 3 (hoy 2), tamiz egipcio 4 (hoy 3), redil 2, oasis 4,
+    refinería 3; almacenes por raza; corregir en F4-07/F4-08.
+  - Apoyos: Misterio es de Esparta (Oráculo), Sanador y Acólito de fuego de Persia, Horus/Anubis/
+    Bast de Egipto; hoy están provisionalmente en otras facciones (reasignar).
+  - Clases base: Spartiate y Mighty Nadsez documentadas; `perieco` se mapea a Spartiate.
+  - Sólo Leónidas y Jerjes están confirmados como héroes jugables; Inaros es añadido propio (D-15).
+  - Héroes de 6 niveles y veteranos de 3 niveles; armas de dos manos incompatibles con escudo;
+    venta de botín a mitad de valor (individual o lotes de 5).
+  - Campañas: 26 posiciones documentadas (9/8/9), 13 títulos; mantener 3–5 por facción como mínimo
+    v1.0; mapas propios y escaramuza pendientes.
+- **Documentos actualizados:** `01-analisis-referencia.md` (fuente y matriz de cobertura real),
+  `02-estado-actual.md` (reescrito con el estado real a 170 pruebas y tres facciones),
+  `03-diseno-juego.md` (aviso de vigencia + anexo 14 con ajustes de la Enciclopedia),
+  `06-hoja-de-ruta.md` (tareas anotadas con detalles documentados + backlog y próximo paso
+  ajustados), `07-plan-de-pruebas.md` (prioridades de prueba futuras), `08-riesgos-y-decisiones.md`
+  (D-06 actualizado, D-14 referencia documental, D-15 Inaros propio, riesgo de alcance/evidencia),
+  `09-guia-de-datos.md` (aviso de esquema actual y campos previstos), `docs/README.md` (índice e
+  instantánea). Sin cambios de código en esta iteración: **170/170 pruebas siguen en verde**.
+- **Próximo paso:** Paso 0 de `11` (corregir plazas, reasignar apoyos, renombrar clases, registrar
+  D-15), luego F4-07/F4-09/F4-01-03 y completar catálogos de Persia/Egipto antes de asedio/naval,
+  campañas, IA y pantallas.
+
 ---
 
 ## Plantilla para nuevas entradas

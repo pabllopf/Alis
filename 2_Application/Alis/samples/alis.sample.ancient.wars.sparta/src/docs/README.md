@@ -4,7 +4,9 @@
 > **Pruebas:** `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj`
 > **Carpeta del sample:** `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/`
 > **Referencia de estudio:** *Ancient Wars: Sparta* (2006, World Forge / Playlogic).
-> Manual original en [`original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf`](original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf)
+> Manual original en [`original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf`](original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf),
+> **Enciclopedia documental** en [`original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`](original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf)
+> (48 pp., edición 20/12/2026: mecánicas, catálogos, campañas, interfaz, audio y fuentes)
 > y artículo de Wikipedia aportado por el usuario (modos, economía, combate, campañas, recepción).
 
 Este directorio es el **plan completo y vivo** del juego. Todo lo que hay que construir, lo que
@@ -30,6 +32,7 @@ a medida que se avanza**: cada tarea completada se marca en `06-hoja-de-ruta.md`
 | [`08-riesgos-y-decisiones.md`](08-riesgos-y-decisiones.md) | Decisiones de diseño ya tomadas (ADR resumidos), riesgos y preguntas abiertas. |
 | [`09-guia-de-datos.md`](09-guia-de-datos.md) | Esquema JSON actual y futuro, cómo añadir edificios, unidades, equipo, tecnologías, misiones, mapas y facciones. |
 | [`10-registro-de-progreso.md`](10-registro-de-progreso.md) | Bitácora cronológica del avance del plan y siguiente paso recomendado. |
+| [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) | **Síntesis de la Enciclopedia documental, inventario de lo que tenemos, brecha detallada frente al original y siguientes pasos ajustados en 2D** (fuente de verdad para priorizar F4/F5). |
 
 Los documentos originales del juego de referencia están en `original_game/` y **no se modifican**.
 
@@ -54,16 +57,19 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 - **Compila** en `net8.0` y `net10.0` (Debug). Release del combinado `Alis` requiere
   `-p:AllowUnsafeBlocks=true` por `WindowsPlayer.cs` (condición previa del repositorio).
 - **Pruebas del sample: 170/170 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, habilidades, gestión, triggers, facciones, misiones y perfil).
-- **Jugable:** una misión completa de principio a fin (victoria/derrota/reinicio), facción
-  Lacedemonios jugable, Persas como facción enemiga con IA, economía, construcción, entrenamiento,
-  investigación/fabricación/equipo, botín, estancias, formaciones, héroe con habilidad, unidad de
-  apoyo, asedio, HUD con minimapa, guardado **no** implementado y sin audio.
+- **Jugable:** tres facciones (Lacedemonios, Persas y Egipcios) y tres misiones completas
+  (`termopilas`, `persia`, `egipto`) con victoria/derrota/reinicio, economía, construcción,
+  diseñador de unidad con coste variable y stock de botín, entrenamiento, investigación/fabricación,
+  reparación, caza, talleres con trabajadores, estancias, formaciones, héroes con habilidades y
+  revivir, unidades de apoyo con estados/área, niebla de guerra, triggers/objetivos, cola
+  cancelable, minimapa con marcadores, perfil persistente y menús de misión/pausa. **No** hay aún
+  guardado de partida ni audio; la brecha completa está en `11-enciclopedia-y-brecha.md`.
 - **Idiomas:** el juego está en **inglés y español** (inglés por defecto; botón `ES`/`EN` en la barra
   superior, tecla `L` o variable `ALIS_RTS_LANG=es|en`). El código y los datos fuente están en
   inglés; la documentación (este `docs/`) está en español. Los textos viven en
   `src/Assets/Data/strings-en.json`, `strings-es.json` y en los campos bilingües `{ "en": …, "es": … }`
   de `gamedata.json` / misión.
-- **Estado de Fase 4:** gestión fiel básica (diseñador de unidad, coste variable, stock de botín, talleres con trabajadores, reparación y caza), niebla de guerra 2D, habilidades de héroe, estados/daño en área, todas las unidades de apoyo, grupos/Modificadores de selección, modo de arma manual, **tres facciones jugables** (Lacedemonios, Persas, Egipcios) con misiones propias, triggers/objetivos nuevos, cola con cancelación/reembolso, minimapa con niebla/marcadores, perfil persistente y menús de misión/pausa. Pendientes principales: campañas largas y mapas propios, máquinas/monturas/naval/muros, IA económica/militar por trabajadores, pantallas completas, audio y arte animado.
+- **Estado de Fase 4:** gestión fiel básica (diseñador de unidad, coste variable, stock de botín, talleres con trabajadores, reparación y caza), niebla de guerra 2D, habilidades de héroe, estados/daño en área, todas las unidades de apoyo, grupos/Modificadores de selección, modo de arma manual, **tres facciones jugables** (Lacedemonios, Persas, Egipcios) con misiones propias, triggers/objetivos nuevos, cola con cancelación/reembolso, minimapa con niebla/marcadores, perfil persistente y menús de misión/pausa. Tras la Enciclopedia documental, el orden ajustado (plazas/almacenes fieles, catálogos completos de facción, mejoras de edificio, máquinas/monturas/naval, campañas/mapas, IA por trabajadores, pantallas/guardado, audio/arte) está en `11-enciclopedia-y-brecha.md` §4 y en el backlog de `06`.
 - **Cobertura del diseño completo:** Fases 0–3 completas; Fase 4 (contenido y sistemas del original:
   3 facciones jugables, diseñador de unidad, niebla, apoyo completo, monturas, naval, campañas) y
   Fase 5 (guardado, audio, pulido, release) pendientes. Detalle en `06-hoja-de-ruta.md`.

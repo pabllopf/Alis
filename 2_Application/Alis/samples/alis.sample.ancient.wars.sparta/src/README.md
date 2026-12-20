@@ -9,8 +9,10 @@ código, los identificadores y los comentarios están en inglés; esta guía y `
 > Proyecto: `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj`
 > Pruebas: `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj`
 > **Plan completo y vivo del juego (2D): [`docs/README.md`](docs/README.md)** — ahí se lleva el detalle
-> de lo hecho, lo que falta y el estado por fase. Todo el juego vive dentro del sample; el motor solo
-> recibió un pequeño conjunto de mejoras descritas más abajo (Fase 0 del plan).
+> de lo hecho, lo que falta y el estado por fase. La **brecha frente a la Enciclopedia documental
+> del original y el orden de siguientes pasos** están en
+> [`docs/11-enciclopedia-y-brecha.md`](docs/11-enciclopedia-y-brecha.md). Todo el juego vive dentro
+> del sample; el motor solo recibió un pequeño conjunto de mejoras descritas más abajo (Fase 0).
 
 ---
 
