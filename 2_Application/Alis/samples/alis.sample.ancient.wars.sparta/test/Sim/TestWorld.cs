@@ -33,6 +33,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             {
                 Id = "test",
                 Name = new LocalizedText("Test", "Prueba"),
+                Briefing = new LocalizedText("Test briefing", "Informe de prueba"),
                 Map = new MapDef { Width = width, Height = height, TileSize = 32, ChunkSize = 8 }
             };
             for (int row = 0; row < height; row++)

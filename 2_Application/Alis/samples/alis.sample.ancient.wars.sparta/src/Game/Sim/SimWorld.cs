@@ -86,6 +86,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Per-player fog of war grids, indexed by player id.</summary>
         private readonly List<VisibilityGrid> _visibility = new List<VisibilityGrid>();
 
+        /// <summary>Cumulative units killed keyed by "<owner>:<defId>" for mission triggers and objectives.</summary>
+        public readonly Dictionary<string, int> UnitDeaths = new Dictionary<string, int>();
+
+        /// <summary>Cumulative buildings destroyed keyed by "<owner>:<defId>" for mission triggers and objectives.</summary>
+        public readonly Dictionary<string, int> BuildingDestructions = new Dictionary<string, int>();
+
         /// <summary>True once the mission ended in victory or defeat.</summary>
         public bool Ended { get; private set; }
 
@@ -212,6 +218,55 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         // ------------------------------------------------------------------
         // Fog of war
         // ------------------------------------------------------------------
+
+        /// <summary>Counts how many units of a definition owned by a player have died (any owner when playerId is negative).</summary>
+        /// <param name="playerId">Victim owner id, or negative for any owner.</param>
+        /// <param name="defId">Unit definition id (empty for any).</param>
+        /// <returns>Death count.</returns>
+        public int CountUnitDeaths(int playerId, string defId)
+        {
+            int total = 0;
+            foreach (KeyValuePair<string, int> pair in UnitDeaths)
+            {
+                if (MatchCounterKey(pair.Key, playerId, defId))
+                {
+                    total += pair.Value;
+                }
+            }
+
+            return total;
+        }
+
+        /// <summary>Counts how many buildings of a definition owned by a player have been destroyed.</summary>
+        /// <param name="playerId">Owner id, or negative for any owner.</param>
+        /// <param name="defId">Building definition id (empty for any).</param>
+        /// <returns>Destruction count.</returns>
+        public int CountBuildingDestructions(int playerId, string defId)
+        {
+            int total = 0;
+            foreach (KeyValuePair<string, int> pair in BuildingDestructions)
+            {
+                if (MatchCounterKey(pair.Key, playerId, defId))
+                {
+                    total += pair.Value;
+                }
+            }
+
+            return total;
+        }
+
+        private static bool MatchCounterKey(string key, int playerId, string defId)
+        {
+            int separator = key.IndexOf(':');
+            if (separator <= 0)
+            {
+                return false;
+            }
+
+            int owner = int.Parse(key.Substring(0, separator), System.Globalization.CultureInfo.InvariantCulture);
+            string id = key.Substring(separator + 1);
+            return (playerId < 0 || owner == playerId) && (string.IsNullOrEmpty(defId) || id == defId);
+        }
 
         /// <summary>Returns the visibility grid of a player, or null when the player does not exist.</summary>
         /// <param name="playerId">Player id.</param>

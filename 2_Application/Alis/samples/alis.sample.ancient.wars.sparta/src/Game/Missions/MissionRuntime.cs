@@ -5,6 +5,7 @@
 //  --------------------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Numerics;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
@@ -41,6 +42,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// The definition
         /// </summary>
         private readonly MissionDef _definition;
+        private readonly List<bool> _triggerFired = new List<bool>();
 
         /// <summary>Runtime objectives in definition order.</summary>
         public List<ObjectiveRuntime> Objectives { get; } = new List<ObjectiveRuntime>();
@@ -67,6 +69,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             foreach (ObjectiveDef objective in definition.Objectives)
             {
                 Objectives.Add(new ObjectiveRuntime { Def = objective });
+            }
+
+            for (int i = 0; i < (definition.Triggers?.Count ?? 0); i++)
+            {
+                _triggerFired.Add(false);
             }
         }
 
@@ -95,12 +102,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 }
             }
 
-            foreach (ObjectiveRuntime objective in Objectives)
+            TickTriggers();
+            if (IsFinished)
             {
-                if (objective.State == ObjectiveState.Pending)
+                return;
+            }
+
+            for (int index = 0; index < Objectives.Count; index++)
+            {
+                ObjectiveRuntime objective = Objectives[index];
+                if (objective.State != ObjectiveState.Pending)
                 {
-                    EvaluatePending(objective);
+                    continue;
                 }
+
+                if (objective.Def.Sequential)
+                {
+                    bool previousComplete = true;
+                    for (int previous = 0; previous < index; previous++)
+                    {
+                        if (Objectives[previous].Def.Sequential && Objectives[previous].State != ObjectiveState.Completed)
+                        {
+                            previousComplete = false;
+                            break;
+                        }
+                    }
+
+                    if (!previousComplete)
+                    {
+                        continue;
+                    }
+                }
+
+                EvaluatePending(objective, dt);
             }
 
             foreach (ObjectiveRuntime objective in Objectives)
@@ -134,11 +168,185 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>Evaluates mission triggers in definition order.</summary>
+        private void TickTriggers()
+        {
+            if (_definition.Triggers == null || _definition.Triggers.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _definition.Triggers.Count; i++)
+            {
+                if (i < _triggerFired.Count && _triggerFired[i] && _definition.Triggers[i].Once)
+                {
+                    continue;
+                }
+
+                TriggerDef trigger = _definition.Triggers[i];
+                if (!ConditionMet(trigger))
+                {
+                    continue;
+                }
+
+                if (trigger.Once && i < _triggerFired.Count)
+                {
+                    _triggerFired[i] = true;
+                }
+
+                ExecuteTrigger(trigger);
+                if (IsFinished)
+                {
+                    return;
+                }
+            }
+        }
+
+        private bool ConditionMet(TriggerDef trigger)
+        {
+            switch (trigger.Condition)
+            {
+                case "time":
+                    return _world.Time >= trigger.Time;
+                case "areaEntered":
+                    return AnyUnitInArea(trigger.Owner, trigger.DefId, trigger.Col, trigger.Row, trigger.Radius);
+                case "unitKilled":
+                    return _world.CountUnitDeaths(trigger.Owner, trigger.DefId) >= System.Math.Max(1, trigger.Count);
+                case "buildingDestroyed":
+                    return _world.CountBuildingDestructions(trigger.Owner, trigger.DefId) >= System.Math.Max(1, trigger.Count);
+                case "objectiveState":
+                    foreach (ObjectiveRuntime objective in Objectives)
+                    {
+                        if (objective.Def.Id == trigger.ObjectiveId)
+                        {
+                            bool completed = objective.State == ObjectiveState.Completed;
+                            bool failed = objective.State == ObjectiveState.Failed;
+                            return trigger.State == "failed" ? failed : trigger.State == "pending" ? objective.State == ObjectiveState.Pending : completed;
+                        }
+                    }
+
+                    return false;
+                default:
+                    return false;
+            }
+        }
+
+        private void ExecuteTrigger(TriggerDef trigger)
+        {
+            switch (trigger.Action)
+            {
+                case "message":
+                    _world.Alert("trigger.message", AlertKind.Info, trigger.Message);
+                    break;
+                case "reward":
+                    int playerId = trigger.Owner >= 0 ? trigger.Owner : _world.HumanPlayerId;
+                    if (playerId >= 0 && playerId < _world.Players.Count && _world.Players[playerId] != null && trigger.Reward != null)
+                    {
+                        PlayerState player = _world.Player(playerId);
+                        if (trigger.Reward.Gold > 0) _world.GrantResource(player, ResourceKind.Gold, trigger.Reward.Gold);
+                        if (trigger.Reward.Wood > 0) _world.GrantResource(player, ResourceKind.Wood, trigger.Reward.Wood);
+                        if (trigger.Reward.Food > 0) _world.GrantResource(player, ResourceKind.Food, trigger.Reward.Food);
+                    }
+
+                    break;
+                case "spawnUnits":
+                    int owner = trigger.SpawnOwner >= 0 ? trigger.SpawnOwner : trigger.Owner;
+                    if (owner < 0 || owner >= _world.Players.Count || _world.Players[owner] == null)
+                    {
+                        return;
+                    }
+
+                    int spawned = 0;
+                    int copies = System.Math.Max(1, trigger.Count);
+                    foreach (string unitId in trigger.Units)
+                    {
+                        if (!_world.Db.TryUnit(unitId, out UnitDef def))
+                        {
+                            continue;
+                        }
+
+                        for (int n = 0; n < copies; n++)
+                        {
+                            Vector2 position = new Vector2(trigger.SpawnX + (spawned % 3) * 0.7f, trigger.SpawnY + (spawned / 3) * 0.7f);
+                            _world.SpawnUnit(def, owner, position, false, _world.DefaultLoadout(def, null, _world.Player(owner)));
+                            spawned++;
+                        }
+                    }
+
+                    break;
+                case "addObjective":
+                    if (trigger.Objective != null && !Objectives.Exists(o => o.Def.Id == trigger.Objective.Id))
+                    {
+                        Objectives.Add(new ObjectiveRuntime { Def = trigger.Objective });
+                        _triggerFired.Add(false);
+                    }
+
+                    break;
+                case "completeObjective":
+                    foreach (ObjectiveRuntime objective in Objectives)
+                    {
+                        if (objective.Def.Id == trigger.ObjectiveId && objective.State == ObjectiveState.Pending)
+                        {
+                            Complete(objective);
+                            break;
+                        }
+                    }
+
+                    break;
+                case "endMission":
+                    string reason = string.IsNullOrEmpty(trigger.ReasonKey)
+                        ? (trigger.Victory ? "alert.victory_reason" : "end.defeat_reason")
+                        : trigger.ReasonKey;
+                    Finish(trigger.Victory, reason);
+                    break;
+            }
+        }
+
+        private bool AnyUnitInArea(int ownerId, string defId, int col, int row, float radius)
+        {
+            Vector2 center = new Vector2(col + 0.5f, row + 0.5f);
+            float radiusSq = radius * radius;
+            foreach (Unit unit in _world.Units)
+            {
+                if (unit.IsDead || (ownerId >= 0 && unit.OwnerId != ownerId))
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrEmpty(defId) && unit.DefId != defId)
+                {
+                    continue;
+                }
+
+                if (Vector2.DistanceSquared(unit.Pos, center) <= radiusSq)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private int CountAliveUnits(int ownerId, string defId)
+        {
+            int count = 0;
+            foreach (Unit unit in _world.Units)
+            {
+                if (!unit.IsDead && unit.OwnerId == ownerId && unit.DefId == defId)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
         /// <summary>
         /// Evaluates the pending using the specified objective
         /// </summary>
         /// <param name="objective">The objective</param>
-        private void EvaluatePending(ObjectiveRuntime objective)
+        /// <param name="dt">Tick duration in seconds.</param>
+        private void EvaluatePending(ObjectiveRuntime objective, float dt)
         {
             ObjectiveDef def = objective.Def;
             switch (def.Kind)
@@ -163,6 +371,47 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     if (collected >= def.Amount)
                     {
                         Complete(objective);
+                    }
+
+                    break;
+                case "KillHero":
+                    if (_world.CountUnitDeaths(def.Owner, def.Unit) > 0)
+                    {
+                        Complete(objective);
+                    }
+
+                    break;
+                case "SurviveTime":
+                    objective.Progress = _world.Time;
+                    if (_world.Time >= def.Amount)
+                    {
+                        Complete(objective);
+                    }
+
+                    break;
+                case "Escort":
+                    if (_world.CountUnitDeaths(def.Owner, def.Unit) > 0 && CountAliveUnits(def.Owner, def.Unit) == 0)
+                    {
+                        Fail(objective);
+                    }
+                    else if (AnyUnitInArea(def.Owner, def.Unit, def.Col, def.Row, def.Radius > 0f ? def.Radius : 2f))
+                    {
+                        Complete(objective);
+                    }
+
+                    break;
+                case "CaptureArea":
+                    if (AnyUnitInArea(def.Owner, string.Empty, def.Col, def.Row, def.Radius > 0f ? def.Radius : 2f))
+                    {
+                        objective.Progress += dt;
+                        if (objective.Progress >= def.Amount)
+                        {
+                            Complete(objective);
+                        }
+                    }
+                    else
+                    {
+                        objective.Progress = 0f;
                     }
 
                     break;

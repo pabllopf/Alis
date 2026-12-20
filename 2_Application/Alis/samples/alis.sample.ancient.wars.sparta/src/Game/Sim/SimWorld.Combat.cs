@@ -443,6 +443,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 Players[victim.OwnerId].FallenHeroes.Add(victim.DefId);
             }
+
+            string deathKey = victim.OwnerId + ":" + victim.DefId;
+            UnitDeaths[deathKey] = UnitDeaths.TryGetValue(deathKey, out int deathCount) ? deathCount + 1 : 1;
             if (victim.WorkBuildingId >= 0 && TryGetBuilding(victim.WorkBuildingId, out Building work))
             {
                 work.Workers.Remove(victim.Id);
@@ -490,6 +493,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             building.IsDead = true;
             building.Hp = 0f;
             Map.UnregisterBuilding(building.Col, building.Row, building.Width, building.Height);
+            string destructionKey = building.OwnerId + ":" + building.DefId;
+            BuildingDestructions[destructionKey] = BuildingDestructions.TryGetValue(destructionKey, out int destroyedCount) ? destroyedCount + 1 : 1;
 
             if (building.Def.RequiresGoldNode && building.GoldNodeId >= 0 && NodesById.TryGetValue(building.GoldNodeId, out ResourceNode node))
             {
