@@ -89,6 +89,16 @@ namespace Alis.Core.Ecs.Components.Render
         private static int TextureLocation = -1;
 
         /// <summary>
+        ///     The uv offset uniform location
+        /// </summary>
+        private static int UvOffsetLocation = -1;
+
+        /// <summary>
+        ///     The uv scale uniform location
+        /// </summary>
+        private static int UvScaleLocation = -1;
+
+        /// <summary>
         ///     The last bound texture
         /// </summary>
         private static uint LastBoundTexture = 0;
@@ -121,6 +131,68 @@ namespace Alis.Core.Ecs.Components.Render
         /// </summary>
 
         public string NameFile { get; set; } = NameFile;
+
+        /// <summary>Horizontal texture-coordinate offset used by sprite sheets (0 by default).</summary>
+        public float UvOffsetX { get; set; } = 0f;
+
+        /// <summary>Vertical texture-coordinate offset used by sprite sheets (0 by default).</summary>
+        public float UvOffsetY { get; set; } = 0f;
+
+        /// <summary>Horizontal texture-coordinate scale; a sprite-sheet frame uses 1/columns.</summary>
+        public float UvScaleX { get; set; } = 1f;
+
+        /// <summary>Vertical texture-coordinate scale; a sprite-sheet frame uses 1/rows.</summary>
+        public float UvScaleY { get; set; } = 1f;
+
+        /// <summary>
+        ///     Selects a rectangular region of the texture in normalised coordinates and renders
+        ///     only that region with the matching frame pixel size.
+        /// </summary>
+        /// <param name="offsetX">Left edge in texture coordinates (0..1).</param>
+        /// <param name="offsetY">Bottom edge in texture coordinates (0..1).</param>
+        /// <param name="scaleX">Width of the region in texture coordinates.</param>
+        /// <param name="scaleY">Height of the region in texture coordinates.</param>
+        public void SetUvRect(float offsetX, float offsetY, float scaleX, float scaleY)
+        {
+            UvOffsetX = offsetX;
+            UvOffsetY = offsetY;
+            UvScaleX = scaleX == 0f ? 1f : scaleX;
+            UvScaleY = scaleY == 0f ? 1f : scaleY;
+        }
+
+        /// <summary>Selects one cell of a regular sprite sheet laid out top-to-bottom.</summary>
+        /// <param name="column">Zero-based column from the left.</param>
+        /// <param name="row">Zero-based row from the top.</param>
+        /// <param name="columns">Number of columns in the sheet.</param>
+        /// <param name="rows">Number of rows in the sheet.</param>
+        public void SetSheetFrame(int column, int row, int columns, int rows)
+        {
+            if (columns <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(columns), "Columns must be positive.");
+            }
+
+            if (rows <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(rows), "Rows must be positive.");
+            }
+
+            int col = column < 0 ? 0 : column >= columns ? columns - 1 : column;
+            int visualRow = row < 0 ? 0 : row >= rows ? rows - 1 : row;
+            UvOffsetX = col / (float) columns;
+            UvOffsetY = (rows - 1 - visualRow) / (float) rows;
+            UvScaleX = 1f / columns;
+            UvScaleY = 1f / rows;
+        }
+
+        /// <summary>Restores the full texture region (no sprite-sheet cropping).</summary>
+        public void ResetUvRect()
+        {
+            UvOffsetX = 0f;
+            UvOffsetY = 0f;
+            UvScaleX = 1f;
+            UvScaleY = 1f;
+        }
 
         /// <summary>
         ///     Gets or sets the value of the size
@@ -195,6 +267,8 @@ namespace Alis.Core.Ecs.Components.Render
                                         (context.Setting.Graphic.PreviewMode ? "in vec3 aPos;\nin vec2 aTexCoord;\nout vec2 TexCoord;\n" : "layout (location = 0) in vec3 aPos;\nlayout (location = 1) in vec2 aTexCoord;\nout vec2 TexCoord;\n") +
                                         "uniform vec2 offset;\n" +
                                         "uniform vec2 scale;\n" +
+                                        "uniform vec2 uvOffset;\n" +
+                                        "uniform vec2 uvScale;\n" +
                                         "uniform float rotation;\n" +
                                         "uniform int flip;\n" +
                                         "void main() {\n" +
@@ -205,8 +279,9 @@ namespace Alis.Core.Ecs.Components.Render
                                         "    vec2 scaledPos = aPos.xy * scale;\n" +
                                         "    vec2 rotatedPos = rotationMatrix * scaledPos;\n" +
                                         "    gl_Position = vec4(rotatedPos + offset, aPos.z, 1.0);\n" +
-                                        "    if (flip == 1) { TexCoord = vec2(1.0 - aTexCoord.x, aTexCoord.y); }\n" +
-                                        "    else { TexCoord = aTexCoord; }\n" +
+                                        "    vec2 uv = vec2(aTexCoord.x * uvScale.x + uvOffset.x, aTexCoord.y * uvScale.y + uvOffset.y);\n" +
+                                        "    if (flip == 1) { uv.x = uvOffset.x + uvScale.x - aTexCoord.x * uvScale.x; }\n" +
+                                        "    TexCoord = uv;\n" +
                                         "}\n";
 
             string fragmentShaderSource = version + precision +
@@ -258,6 +333,8 @@ namespace Alis.Core.Ecs.Components.Render
             RotationLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "rotation");
             FlipLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "flip");
             TextureLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "texture1");
+            UvOffsetLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "uvOffset");
+            UvScaleLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "uvScale");
             Gl.GlUniform1I(TextureLocation, 0);
 
             float[] vertices =
@@ -348,13 +425,16 @@ namespace Alis.Core.Ecs.Components.Render
             float spriteRotation = gameobject.Get<Transform>().Rotation;
             Vector2F transformScale = gameobject.Get<Transform>().Scale;
 
-            if (!IsSpriteVisible(position, Size, transformScale, spriteRotation, cameraPosition, cameraResolution, pixelsPerMeter))
+            float uvW = UvScaleX == 0f ? 1f : Math.Abs(UvScaleX);
+            float uvH = UvScaleY == 0f ? 1f : Math.Abs(UvScaleY);
+            Vector2F framePixels = new Vector2F(Size.X * uvW, Size.Y * uvH);
+            if (!IsSpriteVisible(position, framePixels, transformScale, spriteRotation, cameraPosition, cameraResolution, pixelsPerMeter))
             {
                 return;
             }
 
-            float worldWidth = Size.X / pixelsPerMeter * transformScale.X;
-            float worldHeight = Size.Y / pixelsPerMeter * transformScale.Y;
+            float worldWidth = framePixels.X / pixelsPerMeter * transformScale.X;
+            float worldHeight = framePixels.Y / pixelsPerMeter * transformScale.Y;
 
             Vector2F ndcOffset = new Vector2F(
                 (position.X - cameraPosition.X) / (cameraResolution.X / pixelsPerMeter) * 2.0f,
@@ -373,6 +453,8 @@ namespace Alis.Core.Ecs.Components.Render
             Gl.GlUniform2F(ScaleLocation, ndcScale.X, ndcScale.Y);
             Gl.GlUniform1F(RotationLocation, spriteRotation);
             Gl.GlUniform1I(FlipLocation, Flip ? 1 : 0);
+            Gl.GlUniform2F(UvOffsetLocation, UvOffsetX, UvOffsetY);
+            Gl.GlUniform2F(UvScaleLocation, UvScaleX == 0f ? 1f : UvScaleX, UvScaleY == 0f ? 1f : UvScaleY);
             Gl.GlUniform1I(TextureLocation, 0); // textura en unidad 0
 
             if (Texture != LastBoundTexture)
