@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic.OpenGL;
@@ -70,6 +71,35 @@ namespace Alis.Core.Graphic.Ui
             void main()
             {
                 FragColor = vColor;
+            }";
+
+        /// <summary>Vertex shader for textured UI images (portraits, icons and backgrounds).</summary>
+        private const string ImageVertexShader = @"
+            #version 330 core
+            layout (location = 0) in vec2 aPos;
+            layout (location = 1) in vec4 aColor;
+            layout (location = 2) in vec2 aUv;
+            out vec4 vColor;
+            out vec2 vUv;
+            uniform vec2 uViewport;
+            void main()
+            {
+                vec2 ndc = vec2(aPos.x / uViewport.x * 2.0 - 1.0, 1.0 - aPos.y / uViewport.y * 2.0);
+                gl_Position = vec4(ndc, 0.0, 1.0);
+                vColor = aColor;
+                vUv = aUv;
+            }";
+
+        /// <summary>Fragment shader for textured UI images.</summary>
+        private const string ImageFragmentShader = @"
+            #version 330 core
+            in vec4 vColor;
+            in vec2 vUv;
+            out vec4 FragColor;
+            uniform sampler2D uImage;
+            void main()
+            {
+                FragColor = texture(uImage, vUv) * vColor;
             }";
 
         /// <summary>Shader for bitmap font glyphs.</summary>
@@ -129,6 +159,21 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>GPU texture holding the generated font atlas.</summary>
         private static uint _fontTexture;
 
+        /// <summary>Program used for textured UI images.</summary>
+        private static uint _imageProgram;
+
+        /// <summary>Uniform location of the viewport size in the image program.</summary>
+        private static int _imageViewportLocation;
+
+        /// <summary>Vertex array used for textured images.</summary>
+        private static uint _imageVao;
+
+        /// <summary>Vertex buffer used for textured images.</summary>
+        private static uint _imageVbo;
+
+        /// <summary>GPU textures uploaded for UI images, keyed by image instance.</summary>
+        private static readonly Dictionary<Image, uint> _imageTextures = new Dictionary<Image, uint>();
+
         /// <summary>Whether GPU resources have been created.</summary>
         private static bool _initialized;
 
@@ -144,6 +189,12 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Number of floats currently written into <see cref="_textVertices" />.</summary>
         private static int _textCount;
 
+        /// <summary>Reusable vertex staging buffer for image geometry.</summary>
+        private static float[] _imageVertices = new float[TextFloatsPerVertex * 6 * 16];
+
+        /// <summary>Number of floats currently written into <see cref="_imageVertices" />.</summary>
+        private static int _imageCount;
+
         /// <summary>Gets the number of solid quads rendered during the last call. Useful for diagnostics and tests.</summary>
         public static int LastRectCount { get; private set; }
 
@@ -152,6 +203,9 @@ namespace Alis.Core.Graphic.Ui
 
         /// <summary>Gets the number of text commands rendered during the last call.</summary>
         public static int LastTextCount { get; private set; }
+
+        /// <summary>Gets the number of image commands rendered during the last call.</summary>
+        public static int LastImageCount { get; private set; }
 
         /// <summary>
         ///     Renders and clears the batch. Does nothing when the batch is empty so the render
@@ -172,12 +226,14 @@ namespace Alis.Core.Graphic.Ui
                 LastRectCount = 0;
                 LastLineCount = 0;
                 LastTextCount = 0;
+                LastImageCount = 0;
                 return;
             }
 
             LastRectCount = batch.Rects.Count;
             LastLineCount = batch.Lines.Count;
             LastTextCount = batch.Texts.Count;
+            LastImageCount = batch.Images.Count;
 
             if (viewportWidth <= 0 || viewportHeight <= 0)
             {
@@ -189,6 +245,7 @@ namespace Alis.Core.Graphic.Ui
 
             _solidCount = 0;
             _textCount = 0;
+            _imageCount = 0;
 
             for (int i = 0; i < batch.Rects.Count; i++)
             {
@@ -210,10 +267,14 @@ namespace Alis.Core.Graphic.Ui
             Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
             Gl.GlDisable(EnableCap.DepthTest);
 
+            DrawImageLayer(batch, background: true, viewportWidth, viewportHeight);
+
             if (_solidCount > 0)
             {
                 DrawSolid(viewportWidth, viewportHeight);
             }
+
+            DrawImageLayer(batch, background: false, viewportWidth, viewportHeight);
 
             if (_textCount > 0)
             {
@@ -280,6 +341,12 @@ namespace Alis.Core.Graphic.Ui
             _textVao = Gl.GenVertexArray();
             _textVbo = Gl.GenBuffer();
             ConfigureVertexLayout(_textVao, _textVbo, TextFloatsPerVertex, textured: true);
+
+            _imageProgram = CreateProgram(ImageVertexShader, ImageFragmentShader);
+            _imageViewportLocation = Gl.GlGetUniformLocation(_imageProgram, "uViewport");
+            _imageVao = Gl.GenVertexArray();
+            _imageVbo = Gl.GenBuffer();
+            ConfigureVertexLayout(_imageVao, _imageVbo, TextFloatsPerVertex, textured: true);
 
             _fontTexture = TextureUploader.CreateTexture(BitmapFont.Default.AtlasImage);
             _initialized = true;
@@ -378,6 +445,111 @@ namespace Alis.Core.Graphic.Ui
             Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
             Gl.GlBindVertexArray(0);
             Gl.GlUseProgram(0);
+        }
+
+        /// <summary>Draws all queued images of one layer, grouping consecutive commands per texture.</summary>
+        /// <param name="batch">Command batch.</param>
+        /// <param name="background">True for the background layer, false for the foreground layer.</param>
+        /// <param name="viewportWidth">Logical viewport width.</param>
+        /// <param name="viewportHeight">Logical viewport height.</param>
+        private static void DrawImageLayer(UiBatch batch, bool background, int viewportWidth, int viewportHeight)
+        {
+            _imageCount = 0;
+            Image currentImage = null;
+            for (int i = 0; i < batch.Images.Count; i++)
+            {
+                UiImage command = batch.Images[i];
+                if (command.Background != background)
+                {
+                    continue;
+                }
+
+                if (currentImage != null && !ReferenceEquals(currentImage, command.Image) && _imageCount > 0)
+                {
+                    DrawImages(currentImage, viewportWidth, viewportHeight);
+                    _imageCount = 0;
+                }
+
+                currentImage = command.Image;
+                AppendImage(command);
+            }
+
+            if (currentImage != null && _imageCount > 0)
+            {
+                DrawImages(currentImage, viewportWidth, viewportHeight);
+            }
+
+            _imageCount = 0;
+        }
+
+        /// <summary>Draws the staged image vertices with the texture uploaded for the image.</summary>
+        /// <param name="image">Image owning the texture.</param>
+        /// <param name="viewportWidth">Logical viewport width.</param>
+        /// <param name="viewportHeight">Logical viewport height.</param>
+        private static void DrawImages(Image image, int viewportWidth, int viewportHeight)
+        {
+            if (!_imageTextures.TryGetValue(image, out uint texture))
+            {
+                texture = TextureUploader.CreateTexture(image);
+                _imageTextures[image] = texture;
+            }
+
+            Gl.GlUseProgram(_imageProgram);
+            Gl.GlUniform2F(_imageViewportLocation, viewportWidth, viewportHeight);
+            Gl.GlActiveTexture(TextureUnit.Texture0);
+            Gl.GlBindTexture(TextureTarget.Texture2D, texture);
+            Gl.GlUniform1I(Gl.GlGetUniformLocation(_imageProgram, "uImage"), 0);
+            Gl.GlBindVertexArray(_imageVao);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, _imageVbo);
+            Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, new Span<float>(_imageVertices, 0, _imageCount), BufferUsageHint.DynamicDraw);
+            Gl.GlDrawArrays(PrimitiveType.Triangles, 0, _imageCount / TextFloatsPerVertex);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
+            Gl.GlBindVertexArray(0);
+            Gl.GlUseProgram(0);
+        }
+
+        /// <summary>Appends one textured image quad to the image staging buffer.</summary>
+        /// <param name="command">Image command.</param>
+        private static void AppendImage(UiImage command)
+        {
+            float x0 = command.X;
+            float y0 = command.Y;
+            float x1 = command.X + command.Width;
+            float y1 = command.Y + command.Height;
+            float r = command.Tint.R / 255f;
+            float g = command.Tint.G / 255f;
+            float b = command.Tint.B / 255f;
+            float a = command.Tint.A / 255f;
+            EnsureImageCapacity(TextFloatsPerVertex * 6);
+            AddImageVertex(x0, y0, r, g, b, a, 0f, 1f);
+            AddImageVertex(x1, y0, r, g, b, a, 1f, 1f);
+            AddImageVertex(x1, y1, r, g, b, a, 1f, 0f);
+            AddImageVertex(x0, y0, r, g, b, a, 0f, 1f);
+            AddImageVertex(x1, y1, r, g, b, a, 1f, 0f);
+            AddImageVertex(x0, y1, r, g, b, a, 0f, 0f);
+        }
+
+        /// <summary>Ensures the image staging buffer can hold the requested number of extra floats.</summary>
+        /// <param name="extra">Floats to append.</param>
+        private static void EnsureImageCapacity(int extra)
+        {
+            if (_imageCount + extra > _imageVertices.Length)
+            {
+                Array.Resize(ref _imageVertices, Math.Max(_imageVertices.Length * 2, _imageCount + extra));
+            }
+        }
+
+        /// <summary>Writes one image vertex into the staging buffer.</summary>
+        private static void AddImageVertex(float x, float y, float r, float g, float b, float a, float u, float v)
+        {
+            _imageVertices[_imageCount++] = x;
+            _imageVertices[_imageCount++] = y;
+            _imageVertices[_imageCount++] = r;
+            _imageVertices[_imageCount++] = g;
+            _imageVertices[_imageCount++] = b;
+            _imageVertices[_imageCount++] = a;
+            _imageVertices[_imageCount++] = u;
+            _imageVertices[_imageCount++] = v;
         }
 
         /// <summary>Appends two triangles covering the given pixel rectangle.</summary>
