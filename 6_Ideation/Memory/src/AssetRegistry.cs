@@ -186,6 +186,7 @@ namespace Alis.Core.Aspect.Memory
                 throw new InvalidOperationException($"La asamblea activa '{ActiveAssemblyName}' no tiene un assets.pack registrado.");
             }
 
+            string normalizedKey = NormalizeResourceKey(resourceName);
             ZipEntryInfo entryInfo;
             ZipCacheEntry cacheEntry;
 
@@ -198,7 +199,7 @@ namespace Alis.Core.Aspect.Memory
                     throw new FileNotFoundException("Cache del assets.pack no disponible.");
                 }
 
-                entryInfo = FindZipEntryInfo(cacheEntry, resourceName);
+                entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
                 if (entryInfo == null)
                 {
                     throw new FileNotFoundException($"Resource '{resourceName}' not found in `assets.pack`.");
@@ -208,10 +209,10 @@ namespace Alis.Core.Aspect.Memory
             MemoryStream msResult = entryInfo.Length <= int.MaxValue ? new MemoryStream((int) entryInfo.Length) : new MemoryStream();
             ArrayPool<byte> pool = ArrayPool<byte>.Shared;
             byte[] buffer = pool.Rent(81920);
+            ZipArchive zip = RentArchive(cacheEntry);
+            bool archiveReusable = false;
             try
             {
-                using MemoryStream packStream = new MemoryStream(cacheEntry.PackBytes, false);
-                using ZipArchive zip = new ZipArchive(packStream, ZipArchiveMode.Read, true);
                 ZipArchiveEntry zipEntry = zip.GetEntry(entryInfo.FullName);
                 if (zipEntry == null)
                 {
@@ -226,11 +227,25 @@ namespace Alis.Core.Aspect.Memory
                 }
 
                 msResult.Position = 0;
+                archiveReusable = true;
                 return msResult;
+            }
+            catch
+            {
+                msResult.Dispose();
+                throw;
             }
             finally
             {
                 pool.Return(buffer);
+                if (archiveReusable)
+                {
+                    cacheEntry.Archives.Enqueue(zip);
+                }
+                else
+                {
+                    zip.Dispose();
+                }
             }
         }
 
@@ -268,6 +283,7 @@ namespace Alis.Core.Aspect.Memory
         {
             ValidateActiveAssembly(resourceName);
             string normalizedKey = NormalizeResourceKey(resourceName);
+            string compositeKey;
             ZipEntryInfo entryInfo;
             ZipCacheEntry cacheEntry;
 
@@ -280,23 +296,28 @@ namespace Alis.Core.Aspect.Memory
                     throw new FileNotFoundException("Cache del assets.pack no disponible.");
                 }
 
-                string compositeKey = ActiveAssemblyName.ToLowerInvariant() + "|" + normalizedKey;
-                if (TryGetCachedPath(cacheEntry, compositeKey, resourceName, out string cachedPath))
-                {
-                    return cachedPath;
-                }
-
-                entryInfo = FindZipEntryInfo(cacheEntry, resourceName);
+                compositeKey = ActiveAssemblyName.ToLowerInvariant() + "|" + normalizedKey;
+                entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
                 if (entryInfo == null)
                 {
+                    if (_extractedPathCache.TryGetValue(compositeKey, out string stalePath) && File.Exists(stalePath))
+                    {
+                        _extractedPathCache.TryRemove(compositeKey, out _);
+                    }
+
                     throw new FileNotFoundException($"Resource '{resourceName}' not found in `assets.pack`.");
+                }
+
+                if (TryGetCachedPath(compositeKey, entryInfo, out string cachedPath))
+                {
+                    return cachedPath;
                 }
             }
 
             string safeName = MakeSafeTempName(ActiveAssemblyName, normalizedKey);
             string tempFilePath = Path.Combine(Path.GetTempPath(), safeName);
 
-            if (TryGetValidatedTempPath(tempFilePath, entryInfo, ActiveAssemblyName, resourceName, out string validatedPath))
+            if (TryGetValidatedTempPath(tempFilePath, entryInfo, compositeKey, out string validatedPath))
             {
                 return validatedPath;
             }
@@ -305,29 +326,20 @@ namespace Alis.Core.Aspect.Memory
         }
 
         /// <summary>
-        ///     Attempts to retrieve a valid cached path for the resource.
+        ///     Attempts to retrieve a valid cached path for the already resolved entry.
         /// </summary>
-        private static bool TryGetCachedPath(ZipCacheEntry cacheEntry, string compositeKey, string resourceName,
-            out string cachedPath)
+        private static bool TryGetCachedPath(string compositeKey, ZipEntryInfo entryCandidate, out string cachedPath)
         {
             if (_extractedPathCache.TryGetValue(compositeKey, out string path) && File.Exists(path))
             {
-                ZipEntryInfo entryCandidate = FindZipEntryInfo(cacheEntry, resourceName);
-                if (entryCandidate != null)
+                FileInfo fi = new FileInfo(path);
+                if ((fi.Length == entryCandidate.Length) && (fi.LastWriteTimeUtc == entryCandidate.LastWriteTimeUtc.UtcDateTime))
                 {
-                    FileInfo fi = new FileInfo(path);
-                    if ((fi.Length == entryCandidate.Length) && (File.GetLastWriteTimeUtc(path) == entryCandidate.LastWriteTimeUtc.UtcDateTime))
-                    {
-                        cachedPath = path;
-                        return true;
-                    }
+                    cachedPath = path;
+                    return true;
+                }
 
-                    _extractedPathCache.TryRemove(compositeKey, out _);
-                }
-                else
-                {
-                    _extractedPathCache.TryRemove(compositeKey, out _);
-                }
+                _extractedPathCache.TryRemove(compositeKey, out _);
             }
 
             cachedPath = string.Empty;
@@ -338,15 +350,14 @@ namespace Alis.Core.Aspect.Memory
         ///     Attempts to validate an existing temp file against the entry info.
         /// </summary>
         private static bool TryGetValidatedTempPath(string tempFilePath, ZipEntryInfo entryInfo,
-            string assemblyName, string resourceName,
+            string compositeKey,
             out string validatedPath)
         {
             if (File.Exists(tempFilePath))
             {
                 FileInfo fi = new FileInfo(tempFilePath);
-                if ((fi.Length == entryInfo.Length) && (File.GetLastWriteTimeUtc(tempFilePath) == entryInfo.LastWriteTimeUtc.UtcDateTime))
+                if ((fi.Length == entryInfo.Length) && (fi.LastWriteTimeUtc == entryInfo.LastWriteTimeUtc.UtcDateTime))
                 {
-                    string compositeKey = assemblyName.ToLowerInvariant() + "|" + NormalizeResourceKey(resourceName);
                     _extractedPathCache[compositeKey] = tempFilePath;
                     validatedPath = tempFilePath;
                     return true;
@@ -364,10 +375,10 @@ namespace Alis.Core.Aspect.Memory
         {
             ArrayPool<byte> pool = ArrayPool<byte>.Shared;
             byte[] buffer = pool.Rent(81920);
+            ZipArchive zip = RentArchive(cacheEntry);
+            bool archiveReusable = false;
             try
             {
-                using MemoryStream packStream = new MemoryStream(cacheEntry.PackBytes, false);
-                using ZipArchive zip = new ZipArchive(packStream, ZipArchiveMode.Read, true);
                 ZipArchiveEntry zipEntry = zip.GetEntry(entryInfo.FullName);
                 if (zipEntry == null)
                 {
@@ -386,12 +397,20 @@ namespace Alis.Core.Aspect.Memory
                 }
 
                 File.SetLastWriteTimeUtc(tempFilePath, entryInfo.LastWriteTimeUtc.UtcDateTime);
-
+                archiveReusable = true;
                 return tempFilePath;
             }
             finally
             {
                 pool.Return(buffer);
+                if (archiveReusable)
+                {
+                    cacheEntry.Archives.Enqueue(zip);
+                }
+                else
+                {
+                    zip.Dispose();
+                }
             }
         }
 
@@ -470,23 +489,9 @@ namespace Alis.Core.Aspect.Memory
         ///     hex characters, or <see cref="string.Empty" /> if the input is empty.
         /// </returns>
         
-#if NETSTANDARD2_0 || NET461
-        private static string ToLowerHex(byte[] bytes)
-        {
-            if (bytes == null || bytes.Length == 0)
-            {
-                return string.Empty;
-            }
+#if NET5_0_OR_GREATER || NETSTANDARD2_1 || NETCOREAPP2_1 || NETCOREAPP2_2 || NETCOREAPP3_0 || NETCOREAPP3_1
+        private const string HexDigits = "0123456789abcdef";
 
-            StringBuilder sb = new StringBuilder(bytes.Length * 2);
-            for (int i = 0; i < bytes.Length; i++)
-            {
-                sb.Append(bytes[i].ToString("x2"));
-            }
-
-            return sb.ToString();
-        }
-#else
         private static string ToLowerHex(ReadOnlySpan<byte> bytes)
         {
             if (bytes.Length == 0)
@@ -494,15 +499,37 @@ namespace Alis.Core.Aspect.Memory
                 return string.Empty;
             }
 
-            StringBuilder sb = new StringBuilder(bytes.Length * 2);
+            int charCount = bytes.Length * 2;
+            Span<char> chars = charCount <= 256 ? stackalloc char[charCount] : new char[charCount];
             for (int i = 0; i < bytes.Length; i++)
             {
-                sb.Append(bytes[i].ToString("x2"));
+                byte value = bytes[i];
+                chars[i * 2] = HexDigits[value >> 4];
+                chars[(i * 2) + 1] = HexDigits[value & 0x0F];
             }
 
-            return sb.ToString();
+            return new string(chars);
         }
+#else
+        private const string HexDigits = "0123456789abcdef";
 
+        private static string ToLowerHex(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length == 0)
+            {
+                return string.Empty;
+            }
+
+            char[] chars = new char[bytes.Length * 2];
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                byte value = bytes[i];
+                chars[i * 2] = HexDigits[value >> 4];
+                chars[(i * 2) + 1] = HexDigits[value & 0x0F];
+            }
+
+            return new string(chars);
+        }
 #endif
 
         /// <summary>
@@ -541,39 +568,109 @@ namespace Alis.Core.Aspect.Memory
                 throw new FileNotFoundException("Resource file `assets.pack` not found in embedded resources.");
             }
 
-            using MemoryStream mem = new MemoryStream();
-            srcStream.CopyTo(mem);
-            byte[] bytes = mem.ToArray();
+            byte[] bytes = ReadStreamBytes(srcStream);
 
-            using MemoryStream indexStream = new MemoryStream(bytes, false);
-            using ZipArchive zip = new ZipArchive(indexStream, ZipArchiveMode.Read, true);
+            MemoryStream indexStream = new MemoryStream(bytes, false);
+            ZipArchive zip;
+            try
+            {
+                zip = new ZipArchive(indexStream, ZipArchiveMode.Read, true);
+            }
+            catch
+            {
+                indexStream.Dispose();
+                throw;
+            }
+
             ZipCacheEntry cacheEntry = new ZipCacheEntry {PackBytes = bytes};
 
-            foreach (ZipArchiveEntry e in zip.Entries)
+            try
             {
-                string fullLower = e.FullName.Replace('\\', '/').ToLowerInvariant();
-                ZipEntryInfo info = new ZipEntryInfo
+                foreach (ZipArchiveEntry e in zip.Entries)
                 {
-                    FullName = e.FullName,
-                    Length = e.Length,
-                    LastWriteTimeUtc = e.LastWriteTime
-                };
-                cacheEntry.EntriesByFullNameLower[fullLower] = info;
+                    string fullLower = e.FullName.Replace('\\', '/').ToLowerInvariant();
+                    ZipEntryInfo info = new ZipEntryInfo
+                    {
+                        FullName = e.FullName,
+                        Length = e.Length,
+                        LastWriteTimeUtc = e.LastWriteTime
+                    };
+                    cacheEntry.EntriesByFullNameLower[fullLower] = info;
 
-                string fileNameLower = Path.GetFileName(e.FullName).ToLowerInvariant();
-                if (!cacheEntry.EntriesByFileNameLower.TryGetValue(fileNameLower, out List<ZipEntryInfo> list))
-                {
-                    list = new List<ZipEntryInfo>();
-                    cacheEntry.EntriesByFileNameLower[fileNameLower] = list;
+                    string fileNameLower = Path.GetFileName(e.FullName).ToLowerInvariant();
+                    if (!cacheEntry.EntriesByFileNameLower.TryGetValue(fileNameLower, out List<ZipEntryInfo> list))
+                    {
+                        list = new List<ZipEntryInfo>();
+                        cacheEntry.EntriesByFileNameLower[fileNameLower] = list;
+                    }
+
+                    list.Add(info);
                 }
-
-                list.Add(info);
             }
+            catch
+            {
+                zip.Dispose();
+                indexStream.Dispose();
+                throw;
+            }
+
+            cacheEntry.Archives.Enqueue(zip);
 
             lock (_globalLock)
             {
                 _zipCache[ActiveAssemblyName] = cacheEntry;
             }
+        }
+
+        /// <summary>
+        ///     Reads all bytes from the loader stream, avoiding a redundant full-buffer copy
+        ///     when the stream length is known and the exact-capacity buffer is fully used.
+        /// </summary>
+        private static byte[] ReadStreamBytes(Stream source)
+        {
+            if (source.CanSeek)
+            {
+                long remaining;
+                try
+                {
+                    remaining = source.Length - source.Position;
+                }
+                catch (NotSupportedException)
+                {
+                    remaining = -1;
+                }
+
+                if (remaining >= 0 && remaining <= int.MaxValue)
+                {
+                    using MemoryStream exact = new MemoryStream((int) remaining);
+                    source.CopyTo(exact);
+                    if (exact.TryGetBuffer(out ArraySegment<byte> segment) &&
+                        (segment.Offset == 0) &&
+                        (segment.Count == segment.Array.Length))
+                    {
+                        return segment.Array;
+                    }
+
+                    return exact.ToArray();
+                }
+            }
+
+            using MemoryStream buffer = new MemoryStream();
+            source.CopyTo(buffer);
+            return buffer.ToArray();
+        }
+
+        /// <summary>
+        ///     Rents a read-only archive from the cache entry pool, creating one on demand.
+        /// </summary>
+        private static ZipArchive RentArchive(ZipCacheEntry cacheEntry)
+        {
+            if (cacheEntry.Archives.TryDequeue(out ZipArchive archive))
+            {
+                return archive;
+            }
+
+            return new ZipArchive(new MemoryStream(cacheEntry.PackBytes, false), ZipArchiveMode.Read, true);
         }
 
         /// <summary>
@@ -597,8 +694,15 @@ namespace Alis.Core.Aspect.Memory
         
         private static ZipEntryInfo FindZipEntryInfo(ZipCacheEntry cacheEntry, string resourceName)
         {
-            string normalized = NormalizeResourceKey(resourceName);
+            return FindZipEntryInfo(cacheEntry, resourceName, NormalizeResourceKey(resourceName));
+        }
 
+        /// <summary>
+        ///     Locates a <see cref="ZipEntryInfo" /> using a caller-supplied normalized key to
+        ///     avoid recomputing the normalization for each lookup.
+        /// </summary>
+        private static ZipEntryInfo FindZipEntryInfo(ZipCacheEntry cacheEntry, string resourceName, string normalized)
+        {
             if (cacheEntry.EntriesByFullNameLower.TryGetValue(normalized, out ZipEntryInfo exact))
             {
                 return exact;
@@ -610,15 +714,16 @@ namespace Alis.Core.Aspect.Memory
                 return list[0];
             }
 
-            string slashResourceName = "/" + resourceName;
-            foreach (ZipEntryInfo entry in cacheEntry.EntriesByFullNameLower.Values)
+            string resourceNameLower = resourceName.ToLowerInvariant();
+            string slashResourceNameLower = "/" + resourceNameLower;
+            foreach (KeyValuePair<string, ZipEntryInfo> pair in cacheEntry.EntriesByFullNameLower)
             {
-                string fullName = entry.FullName.Replace('\\', '/');
-                if (fullName.EndsWith(resourceName, StringComparison.OrdinalIgnoreCase) ||
-                    fullName.EndsWith(slashResourceName, StringComparison.OrdinalIgnoreCase) ||
-                    fullName.IndexOf(resourceName, StringComparison.OrdinalIgnoreCase) >= 0)
+                string fullNameLower = pair.Key;
+                if (fullNameLower.EndsWith(resourceNameLower, StringComparison.Ordinal) ||
+                    fullNameLower.EndsWith(slashResourceNameLower, StringComparison.Ordinal) ||
+                    (fullNameLower.IndexOf(resourceNameLower, StringComparison.Ordinal) >= 0))
                 {
-                    return entry;
+                    return pair.Value;
                 }
             }
 

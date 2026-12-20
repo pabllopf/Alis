@@ -28,7 +28,9 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO.Compression;
 
 namespace Alis.Core.Aspect.Memory
 {
@@ -73,5 +75,14 @@ namespace Alis.Core.Aspect.Memory
         /// </summary>
         /// <value>A dictionary keyed by lower-cased file names, each mapping to a list of matching entries.</value>
         internal Dictionary<string, List<ZipEntryInfo>> EntriesByFileNameLower { get; } = new();
+
+        /// <summary>
+        ///     Gets a pool of read-only <see cref="ZipArchive" /> instances over
+        ///     <see cref="PackBytes" />. Reusing archives avoids rebuilding the central
+        ///     directory and allocating all entry metadata on every resource read, while
+        ///     dequeuing guarantees each archive is used by a single caller at a time.
+        /// </summary>
+        /// <value>A thread-safe pool of read-only zip archives.</value>
+        internal ConcurrentQueue<ZipArchive> Archives { get; } = new();
     }
 }
