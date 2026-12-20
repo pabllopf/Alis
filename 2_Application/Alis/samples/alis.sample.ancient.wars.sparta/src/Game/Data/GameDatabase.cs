@@ -69,7 +69,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
         /// <summary>Loads the default mission embedded in the sample assembly.</summary>
         /// <returns>The mission definition.</returns>
-        public static MissionDef LoadDefaultMission() => MissionFromJson(ReadEmbeddedResource("mission_termopilas.json"));
+        public static MissionDef LoadDefaultMission() => LoadMission("termopilas");
+
+        /// <summary>Loads a mission by catalog id (termopilas, persia or egipto).</summary>
+        /// <param name="missionId">Mission id from <see cref="Alis.Sample.Ancient.Wars.Sparta.Game.Missions.MissionCatalog" />.</param>
+        /// <returns>The mission definition.</returns>
+        public static MissionDef LoadMission(string missionId)
+        {
+            switch (missionId)
+            {
+                case "persia":
+                    return MissionFromJson(ReadEmbeddedResource("mission_persas.json"));
+                case "egipto":
+                    return MissionFromJson(ReadEmbeddedResource("mission_egipcios.json"));
+                default:
+                    return MissionFromJson(ReadEmbeddedResource("mission_termopilas.json"));
+            }
+        }
 
         /// <summary>Parses a mission definition from JSON.</summary>
         /// <param name="json">The mission JSON document.</param>

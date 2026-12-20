@@ -279,5 +279,10 @@
  "notify.auto_repair_off": "Auto-repair disabled.",
  "notify.no_idle_workers": "There are no idle workers.",
  "alert.building_not_damaged": "That building is not damaged.",
- "trigger.message": "{0}"
+ "trigger.message": "{0}",
+ "hud.missions_btn": "MISSIONS",
+ "tip.missions": "Choose a mission and playable faction (M).",
+ "hud.mission_select_title": "MISSIONS",
+ "hud.mission_select_hint": "Choose a scenario and faction. The current game restarts on the selected mission.",
+ "tip.close_missions": "Close mission selection."
 }

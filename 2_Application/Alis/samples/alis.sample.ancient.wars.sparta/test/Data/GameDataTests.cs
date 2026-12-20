@@ -20,11 +20,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
         {
             GameDatabase database = GameDatabase.LoadDefault();
 
-            Assert.Equal(2, database.Factions.Count);
+            Assert.Equal(3, database.Factions.Count);
             Assert.Equal(10, database.Equipment.Count);
             Assert.Equal(5, database.Techs.Count);
-            Assert.Equal(10, database.Buildings.Count);
-            Assert.Equal(11, database.Units.Count);
+            Assert.Equal(21, database.Buildings.Count);
+            Assert.Equal(23, database.Units.Count);
             Assert.Empty(database.Validate());
         }
 

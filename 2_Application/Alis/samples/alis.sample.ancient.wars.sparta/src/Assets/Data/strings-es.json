@@ -279,5 +279,10 @@
  "notify.auto_repair_off": "Auto-reparación desactivada.",
  "notify.no_idle_workers": "No hay trabajadores ociosos.",
  "alert.building_not_damaged": "Ese edificio no está dañado.",
- "trigger.message": "{0}"
+ "trigger.message": "{0}",
+ "hud.missions_btn": "MISIONES",
+ "tip.missions": "Elige una misión y una facción jugable (M).",
+ "hud.mission_select_title": "MISIONES",
+ "hud.mission_select_hint": "Elige un escenario y una facción. La partida actual se reinicia en la misión seleccionada.",
+ "tip.close_missions": "Cerrar la selección de misiones."
 }

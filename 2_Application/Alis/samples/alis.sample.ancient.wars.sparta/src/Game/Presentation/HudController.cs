@@ -438,7 +438,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawEndOverlay(ui, frame, world);
             }
 
-            if (!string.IsNullOrEmpty(_game.DesignerUnitId) && !world.Ended)
+            if (_game.MissionMenuVisible && !world.Ended)
+            {
+                DrawMissionMenu(ui, frame);
+            }
+            else if (!string.IsNullOrEmpty(_game.DesignerUnitId) && !world.Ended)
             {
                 DrawDesigner(ui, frame, world);
             }
@@ -719,6 +723,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             // Right anchored buttons.
             float right = w - 8f;
             right = AddTopButton(ui, right, Loc.T("hud.exit_btn"), () => _game.ExitGame(), Loc.T("tip.exit"), false);
+            right = AddTopButton(ui, right, Loc.T("hud.missions_btn"), _game.ToggleMissionMenu, Loc.T("tip.missions"), _game.MissionMenuVisible);
             right = AddTopButton(ui, right, Loc.T("hud.help_btn"), _game.ToggleHelp, Loc.T("tip.help"), frame.HelpVisible);
             right = AddTopButton(ui, right, Loc.T("hud.debug_btn"), _game.ToggleDebug, Loc.T("tip.debug"), frame.DebugVisible);
             right = AddTopButton(ui, right, Loc.T("hud.language_btn"), _game.ToggleLanguage, Loc.T("tip.language"), false);
@@ -1699,6 +1704,51 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 ui.Text(Loc.T("cmd.no_commands_dropoff"), x + 2f, y + 40f, TextDim, 1f);
             }
+        }
+
+        /// <summary>Draws the modal mission/faction selection overlay.</summary>
+        /// <param name="ui">The ui batch.</param>
+        /// <param name="frame">Per-frame state.</param>
+        private void DrawMissionMenu(UiBatch ui, HudFrame frame)
+        {
+            IReadOnlyList<MissionInfo> missions = MissionCatalog.Missions;
+            float width = 560f;
+            float rowH = 66f;
+            float height = 102f + missions.Count * (rowH + 6f);
+            float x = (frame.ViewportWidth - width) * 0.5f;
+            float y = MathF.Max(TopBarHeight + 10f, (frame.ViewportHeight - height) * 0.5f - 10f);
+
+            ui.Panel(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, DimOverlay, DimOverlay, 1f);
+            _regions.Add(new Region { X = 0f, Y = 0f, W = frame.ViewportWidth, H = frame.ViewportHeight, OnClick = _game.CloseMissionMenu });
+            ui.Panel(x, y, width, height, PanelSolid, PanelBorder, 1f);
+            _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
+
+            ui.Text(Loc.T("hud.mission_select_title"), x + 16f, y + 12f, Gold, 1f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("hud.mission_select_hint"), x + 16f, y + 30f, TextDim, 1f, UiTextAlign.Left, false);
+
+            for (int i = 0; i < missions.Count; i++)
+            {
+                MissionInfo info = missions[i];
+                float bx = x + 14f;
+                float by = y + 54f + i * (rowH + 6f);
+                float bw = width - 28f;
+                bool hovered = _pointerX >= bx && _pointerX <= bx + bw && _pointerY >= by && _pointerY <= by + rowH;
+                bool current = _game.CurrentMissionId == info.Id;
+                ui.Panel(bx, by, bw, rowH, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : (current ? Gold : ButtonBorder), 1f);
+                ui.Text(Loc.T(info.Name), bx + 10f, by + 7f, current ? Gold : TextMain, 1.1f, UiTextAlign.Left, false);
+                int line = 0;
+                foreach (string wrapped in Wrap(Loc.T(info.Description), 78))
+                {
+                    ui.Text(wrapped, bx + 10f, by + 25f + line * 13f, TextDim, 1f, UiTextAlign.Left, false);
+                    line++;
+                    if (line >= 2) break;
+                }
+
+                string missionId = info.Id;
+                _regions.Add(new Region { X = bx, Y = by, W = bw, H = rowH, OnClick = () => _game.StartMissionById(missionId) });
+            }
+
+            Button(ui, x + width - 130f, y + height - 34f, 116f, 22f, Loc.T("hud.designer_cancel"), _game.CloseMissionMenu, Loc.T("tip.close_missions"));
         }
 
         /// <summary>Draws the modal unit designer overlay for choosing a unit loadout and training it.</summary>

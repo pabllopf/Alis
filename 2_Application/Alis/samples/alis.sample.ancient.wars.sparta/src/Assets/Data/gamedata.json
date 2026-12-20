@@ -31,6 +31,22 @@
         "en": "A numerous and versatile army defending its camp beyond the pass.",
         "es": "Ejército numeroso y versátil que defiende su campamento tras el desfiladero."
       }
+    },
+    {
+      "id": "egipcios",
+      "name": {
+        "en": "Egyptians",
+        "es": "Egipcios"
+      },
+      "color": "#D4AF37",
+      "motto": {
+        "en": "Gift of the Nile",
+        "es": "Regalo del Nilo"
+      },
+      "description": {
+        "en": "Disciplined desert kingdom. Its palace trains Nubian workers and heroes; the temple forms priests and the barracks guards the Nile.",
+        "es": "Reino del desierto disciplinado. Su palacio entrena trabajadores nubios y héroes; el templo forma sacerdotes y el cuartel custodia el Nilo."
+      }
     }
   ],
   "equipment": [
@@ -667,7 +683,10 @@
       "isDropoff": true,
       "storageBonus": 9999,
       "popCapBonus": 40,
-      "trains": [],
+      "trains": [
+        "esclavo",
+        "jerjes"
+      ],
       "trainingMode": "default",
       "research": false,
       "buildable": false,
@@ -685,11 +704,11 @@
       },
       "faction": "persas",
       "description": {
-        "en": "Enemy camp from which the waves march out.",
-        "es": "Campamento enemigo desde el que salen las oleadas."
+        "en": "Persian barracks: trains Persian archers, spearmen and Immortals.",
+        "es": "Cuartel persa: entrena arqueros, lanceros e Inmortales persas."
       },
-      "wood": 0,
-      "gold": 0,
+      "wood": 80,
+      "gold": 30,
       "buildSeconds": 14,
       "hp": 800,
       "width": 3,
@@ -706,12 +725,378 @@
       ],
       "trainingMode": "default",
       "research": false,
-      "buildable": false,
+      "buildable": true,
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
       "sight": 6
+    },
+    {
+      "id": "redil",
+      "name": {
+        "en": "Sheepfold",
+        "es": "Redil"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Persian food building. Two workers tend the flock to produce food.",
+        "es": "Edificio de alimento persa. Dos trabajadores cuidan el rebaño para producir alimento."
+      },
+      "wood": 50,
+      "gold": 0,
+      "buildSeconds": 10,
+      "hp": 260,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 2,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.9,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5
+    },
+    {
+      "id": "refineria",
+      "name": {
+        "en": "Gold refinery",
+        "es": "Refinería de oro"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Persian gold extractor that must be placed on a gold deposit. Three workers refine gold.",
+        "es": "Extractor de oro persa que debe colocarse sobre un yacimiento. Tres trabajadores refinan oro."
+      },
+      "wood": 60,
+      "gold": 0,
+      "buildSeconds": 10,
+      "hp": 220,
+      "width": 1,
+      "height": 1,
+      "armor": 0.05,
+      "workerSlots": 3,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": true,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.65,
+      "sight": 4
+    },
+    {
+      "id": "sala_de_trazado",
+      "name": {
+        "en": "Hall of Records",
+        "es": "Sala de trazado"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Persian research workshop. Assign one or two workers to research technologies and craft equipment.",
+        "es": "Taller de investigación persa. Asigna uno o dos trabajadores para investigar tecnologías y fabricar equipo."
+      },
+      "wood": 90,
+      "gold": 40,
+      "buildSeconds": 16,
+      "hp": 600,
+      "width": 3,
+      "height": 3,
+      "armor": 0.1,
+      "workerSlots": 2,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": true,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5
+    },
+    {
+      "id": "templo_persa",
+      "name": {
+        "en": "Persian temple",
+        "es": "Templo persa"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Trains Persian support priests: Mysteries and Fire Acolytes.",
+        "es": "Entrena sacerdotes de apoyo persas: Misterios y Acólitos de fuego."
+      },
+      "wood": 70,
+      "gold": 40,
+      "buildSeconds": 14,
+      "hp": 420,
+      "width": 2,
+      "height": 2,
+      "armor": 0.08,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "misterio",
+        "acolito_de_fuego"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5
+    },
+    {
+      "id": "palacio_del_faraon",
+      "name": {
+        "en": "Palace of the Pharaoh",
+        "es": "Palacio del Faraón"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Egyptian main building and drop-off. Trains Nubian workers and heroes and grants population capacity.",
+        "es": "Edificio principal y punto de descarga egipcio. Entrena trabajadores nubios y héroes y otorga capacidad de población."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 30,
+      "hp": 1600,
+      "width": 4,
+      "height": 4,
+      "armor": 0.15,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 9999,
+      "popCapBonus": 40,
+      "trains": [
+        "nubio",
+        "inaros"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 1,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 9
+    },
+    {
+      "id": "oasis",
+      "name": {
+        "en": "Oasis",
+        "es": "Oasis"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Egyptian food building. Four workers cultivate the oasis to produce food.",
+        "es": "Edificio de alimento egipcio. Cuatro trabajadores cultivan el oasis para producir alimento."
+      },
+      "wood": 50,
+      "gold": 0,
+      "buildSeconds": 10,
+      "hp": 260,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 4,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.9,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5
+    },
+    {
+      "id": "tamiz_de_oro",
+      "name": {
+        "en": "Gold sieve",
+        "es": "Tamiz de oro"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Egyptian gold extractor placed on a gold deposit. Three workers sift gold.",
+        "es": "Extractor de oro egipcio colocado sobre un yacimiento. Tres trabajadores tamizan oro."
+      },
+      "wood": 60,
+      "gold": 0,
+      "buildSeconds": 10,
+      "hp": 220,
+      "width": 1,
+      "height": 1,
+      "armor": 0.05,
+      "workerSlots": 3,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": true,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.65,
+      "sight": 4
+    },
+    {
+      "id": "cuartel_egipcio",
+      "name": {
+        "en": "Egyptian barracks",
+        "es": "Cuartel egipcio"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Trains the Pharaoh's Guard, heavy Egyptian infantry.",
+        "es": "Entrena a la Guardia del Faraón, infantería pesada egipcia."
+      },
+      "wood": 80,
+      "gold": 30,
+      "buildSeconds": 14,
+      "hp": 800,
+      "width": 3,
+      "height": 3,
+      "armor": 0.12,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "guardia_del_faraon"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 6
+    },
+    {
+      "id": "campo_de_tiro_egipcio",
+      "name": {
+        "en": "Egyptian archery range",
+        "es": "Campo de tiro egipcio"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Trains Egyptian archers with bows.",
+        "es": "Entrena arqueros egipcios con arco."
+      },
+      "wood": 80,
+      "gold": 30,
+      "buildSeconds": 14,
+      "hp": 700,
+      "width": 3,
+      "height": 3,
+      "armor": 0.1,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "arquero_egipcio"
+      ],
+      "trainingMode": "ranged",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 6
+    },
+    {
+      "id": "casa_del_conocimiento",
+      "name": {
+        "en": "House of Knowledge",
+        "es": "Casa del conocimiento"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Egyptian research workshop. Assign one or two workers to research technologies and craft equipment.",
+        "es": "Taller de investigación egipcio. Asigna uno o dos trabajadores para investigar tecnologías y fabricar equipo."
+      },
+      "wood": 90,
+      "gold": 40,
+      "buildSeconds": 16,
+      "hp": 600,
+      "width": 3,
+      "height": 3,
+      "armor": 0.1,
+      "workerSlots": 2,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": true,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5
+    },
+    {
+      "id": "templo_egipcio",
+      "name": {
+        "en": "Egyptian temple",
+        "es": "Templo egipcio"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Trains the priests of Horus, Anubis and Bastet.",
+        "es": "Entrena a los sacerdotes de Horus, Anubis y Bastet."
+      },
+      "wood": 70,
+      "gold": 40,
+      "buildSeconds": 14,
+      "hp": 420,
+      "width": 2,
+      "height": 2,
+      "armor": 0.08,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "sacerdote_de_horus",
+        "sacerdote_de_anubis",
+        "sacerdotisa_de_bast"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5
     }
   ],
   "units": [
@@ -1267,6 +1652,604 @@
       "abilitySummon": "",
       "heroSkills": [],
       "sprite": "u_sanador.bmp"
+    },
+    {
+      "id": "esclavo",
+      "name": {
+        "en": "Persian slave",
+        "es": "Esclavo persa"
+      },
+      "faction": "persas",
+      "class": "worker",
+      "description": {
+        "en": "Persian worker. Chops wood, hunts, constructs buildings and staffs the sheepfold and refinery.",
+        "es": "Trabajador persa. Tala madera, caza, construye edificios y trabaja en el redil y la refinería."
+      },
+      "food": 40,
+      "gold": 0,
+      "wood": 0,
+      "trainSeconds": 8,
+      "hp": 60,
+      "speed": 3.0,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 5,
+      "pop": 1,
+      "upkeep": 2,
+      "carryCapacity": 10,
+      "gatherRate": 0.85,
+      "buildPower": 1.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "sprite": "u_esclavo.bmp"
+    },
+    {
+      "id": "jerjes",
+      "name": {
+        "en": "Xerxes",
+        "es": "Jerjes"
+      },
+      "faction": "persas",
+      "class": "hero",
+      "description": {
+        "en": "Persian hero. Gains experience in battle and rallies nearby troops with the Royal Decree.",
+        "es": "Héroe persa. Gana experiencia combatiendo y arenga a las tropas cercanas con el Decreto real."
+      },
+      "food": 100,
+      "gold": 80,
+      "wood": 0,
+      "trainSeconds": 30,
+      "hp": 300,
+      "speed": 2.7,
+      "armor": 0.1,
+      "armorType": "heavy",
+      "sight": 8,
+      "pop": 2,
+      "upkeep": 5,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "espada",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": true,
+      "canEquipShield": true,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": true,
+      "abilityId": "decreto_real",
+      "abilityName": {
+        "en": "Royal Decree",
+        "es": "Decreto real"
+      },
+      "abilityCooldown": 45,
+      "abilityDuration": 10,
+      "abilityRadius": 6,
+      "abilityMultiplier": 1.0,
+      "heroSkills": [
+        {
+          "id": "furia_real",
+          "level": 2,
+          "name": {
+            "en": "Royal Fury",
+            "es": "Furia real"
+          },
+          "description": {
+            "en": "Xerxes deals 15% more damage.",
+            "es": "Jerjes inflige un 15% más de daño."
+          },
+          "effect": "heroDamage",
+          "effectValue": 0.15
+        },
+        {
+          "id": "guardia_inmortal",
+          "level": 2,
+          "name": {
+            "en": "Immortal Guard",
+            "es": "Guardia inmortal"
+          },
+          "description": {
+            "en": "Xerxes gains 15% more maximum health.",
+            "es": "Jerjes gana un 15% más de vida máxima."
+          },
+          "effect": "maxHealth",
+          "effectValue": 0.15
+        },
+        {
+          "id": "estandarte_persa",
+          "level": 2,
+          "name": {
+            "en": "Persian Banner",
+            "es": "Estandarte persa"
+          },
+          "description": {
+            "en": "Allies within 5.5 tiles deal 10% more damage.",
+            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño."
+          },
+          "effect": "commandAura",
+          "effectValue": 0.1
+        }
+      ],
+      "sprite": "u_jerjes.bmp"
+    },
+    {
+      "id": "misterio",
+      "name": {
+        "en": "Mystery",
+        "es": "Misterio"
+      },
+      "faction": "persas",
+      "class": "support",
+      "description": {
+        "en": "Persian support priest. Heals nearby allies and reveals a wide area.",
+        "es": "Sacerdote de apoyo persa. Sana a los aliados cercanos y revela una amplia zona."
+      },
+      "food": 55,
+      "gold": 35,
+      "wood": 0,
+      "trainSeconds": 16,
+      "hp": 100,
+      "speed": 2.6,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "misterio",
+      "abilityName": {
+        "en": "Mystery",
+        "es": "Misterio"
+      },
+      "abilityCooldown": 22,
+      "abilityDuration": 4,
+      "abilityRadius": 5,
+      "abilityMultiplier": 1.0,
+      "abilityEffect": "heal",
+      "abilityValue": 40,
+      "abilityRevealRadius": 9,
+      "sprite": "u_misterio.bmp"
+    },
+    {
+      "id": "acolito_de_fuego",
+      "name": {
+        "en": "Fire Acolyte",
+        "es": "Acólito de fuego"
+      },
+      "faction": "persas",
+      "class": "support",
+      "description": {
+        "en": "Persian support priest. Hurls a fire orb that damages and burns enemies in an area.",
+        "es": "Sacerdote de apoyo persa. Lanza un orbe de fuego que daña y quema a los enemigos en un área."
+      },
+      "food": 60,
+      "gold": 45,
+      "wood": 0,
+      "trainSeconds": 18,
+      "hp": 95,
+      "speed": 2.5,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "orbe_de_fuego",
+      "abilityName": {
+        "en": "Fire Orb",
+        "es": "Orbe de fuego"
+      },
+      "abilityCooldown": 24,
+      "abilityDuration": 4,
+      "abilityRadius": 4,
+      "abilityMultiplier": 1.0,
+      "abilityEffect": "areaDamage",
+      "abilityValue": 35,
+      "abilityStatus": "burn",
+      "abilityStatusValue": 4,
+      "abilityStatusDuration": 4,
+      "sprite": "u_acolito_de_fuego.bmp"
+    },
+    {
+      "id": "nubio",
+      "name": {
+        "en": "Nubian mercenary",
+        "es": "Mercenario nubio"
+      },
+      "faction": "egipcios",
+      "class": "worker",
+      "description": {
+        "en": "Egyptian worker. Chops wood, hunts, constructs buildings and staffs the oasis and gold sieve.",
+        "es": "Trabajador egipcio. Tala madera, caza, construye edificios y trabaja en el oasis y el tamiz de oro."
+      },
+      "food": 45,
+      "gold": 0,
+      "wood": 0,
+      "trainSeconds": 8,
+      "hp": 65,
+      "speed": 3.0,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 5,
+      "pop": 1,
+      "upkeep": 2,
+      "carryCapacity": 10,
+      "gatherRate": 0.85,
+      "buildPower": 1.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "sprite": "u_nubio.bmp"
+    },
+    {
+      "id": "inaros",
+      "name": {
+        "en": "Inaros",
+        "es": "Inaros"
+      },
+      "faction": "egipcios",
+      "class": "hero",
+      "description": {
+        "en": "Egyptian hero. Gains experience in battle and rallies nearby troops with Inaros' Rally.",
+        "es": "Héroe egipcio. Gana experiencia combatiendo y arenga a las tropas cercanas con la Arenga de Inaros."
+      },
+      "food": 100,
+      "gold": 75,
+      "wood": 0,
+      "trainSeconds": 30,
+      "hp": 310,
+      "speed": 2.7,
+      "armor": 0.11,
+      "armorType": "heavy",
+      "sight": 8,
+      "pop": 2,
+      "upkeep": 5,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "lanza",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": true,
+      "canEquipShield": true,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": true,
+      "abilityId": "arenga_de_inaros",
+      "abilityName": {
+        "en": "Inaros' Rally",
+        "es": "Arenga de Inaros"
+      },
+      "abilityCooldown": 42,
+      "abilityDuration": 10,
+      "abilityRadius": 6,
+      "abilityMultiplier": 1.0,
+      "heroSkills": [
+        {
+          "id": "furia_del_nilo",
+          "level": 2,
+          "name": {
+            "en": "Fury of the Nile",
+            "es": "Furia del Nilo"
+          },
+          "description": {
+            "en": "Inaros deals 15% more damage.",
+            "es": "Inaros inflige un 15% más de daño."
+          },
+          "effect": "heroDamage",
+          "effectValue": 0.15
+        },
+        {
+          "id": "piel_del_desierto",
+          "level": 2,
+          "name": {
+            "en": "Desert Skin",
+            "es": "Piel del desierto"
+          },
+          "description": {
+            "en": "Inaros gains 15% more maximum health.",
+            "es": "Inaros gana un 15% más de vida máxima."
+          },
+          "effect": "maxHealth",
+          "effectValue": 0.15
+        },
+        {
+          "id": "voz_de_inaros",
+          "level": 2,
+          "name": {
+            "en": "Voice of Inaros",
+            "es": "Voz de Inaros"
+          },
+          "description": {
+            "en": "Allies within 5.5 tiles deal 10% more damage.",
+            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño."
+          },
+          "effect": "commandAura",
+          "effectValue": 0.1
+        }
+      ],
+      "sprite": "u_inaros.bmp"
+    },
+    {
+      "id": "guardia_del_faraon",
+      "name": {
+        "en": "Pharaoh's Guard",
+        "es": "Guardia del Faraón"
+      },
+      "faction": "egipcios",
+      "class": "heavy",
+      "description": {
+        "en": "Heavy Egyptian infantry loyal to the Pharaoh.",
+        "es": "Infantería pesada egipcia leal al Faraón."
+      },
+      "food": 80,
+      "gold": 30,
+      "wood": 0,
+      "trainSeconds": 18,
+      "hp": 175,
+      "speed": 2.4,
+      "armor": 0.12,
+      "armorType": "heavy",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 5,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "espada",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "sprite": "u_guardia_del_faraon.bmp"
+    },
+    {
+      "id": "arquero_egipcio",
+      "name": {
+        "en": "Egyptian archer",
+        "es": "Arquero egipcio"
+      },
+      "faction": "egipcios",
+      "class": "light",
+      "description": {
+        "en": "Light Egyptian ranged unit armed with a bow.",
+        "es": "Unidad a distancia ligera egipcia armada con arco."
+      },
+      "food": 42,
+      "gold": 15,
+      "wood": 0,
+      "trainSeconds": 10,
+      "hp": 65,
+      "speed": 2.8,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 3,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "arco",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "sprite": "u_arquero_egipcio.bmp"
+    },
+    {
+      "id": "sacerdote_de_horus",
+      "name": {
+        "en": "Priest of Horus",
+        "es": "Sacerdote de Horus"
+      },
+      "faction": "egipcios",
+      "class": "support",
+      "description": {
+        "en": "Support priest. Blinds and burns enemies in an area.",
+        "es": "Sacerdote de apoyo. Ciega y quema a los enemigos en un área."
+      },
+      "food": 60,
+      "gold": 40,
+      "wood": 0,
+      "trainSeconds": 17,
+      "hp": 100,
+      "speed": 2.6,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "mirada_de_horus",
+      "abilityName": {
+        "en": "Horus' Gaze",
+        "es": "Mirada de Horus"
+      },
+      "abilityCooldown": 24,
+      "abilityDuration": 5,
+      "abilityRadius": 4,
+      "abilityMultiplier": 1.0,
+      "abilityEffect": "blindBurn",
+      "abilityValue": 5,
+      "sprite": "u_sacerdote_de_horus.bmp"
+    },
+    {
+      "id": "sacerdote_de_anubis",
+      "name": {
+        "en": "Priest of Anubis",
+        "es": "Sacerdote de Anubis"
+      },
+      "faction": "egipcios",
+      "class": "support",
+      "description": {
+        "en": "Support priest. Breaks armour and poisons enemies in an area.",
+        "es": "Sacerdote de apoyo. Rompe la armadura y envenena a los enemigos en un área."
+      },
+      "food": 60,
+      "gold": 40,
+      "wood": 0,
+      "trainSeconds": 17,
+      "hp": 100,
+      "speed": 2.6,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "juicio_de_anubis",
+      "abilityName": {
+        "en": "Judgment of Anubis",
+        "es": "Juicio de Anubis"
+      },
+      "abilityCooldown": 26,
+      "abilityDuration": 6,
+      "abilityRadius": 4,
+      "abilityMultiplier": 1.0,
+      "abilityEffect": "armorPoison",
+      "abilityValue": 0.25,
+      "sprite": "u_sacerdote_de_anubis.bmp"
+    },
+    {
+      "id": "sacerdotisa_de_bast",
+      "name": {
+        "en": "Priestess of Bastet",
+        "es": "Sacerdotisa de Bastet"
+      },
+      "faction": "egipcios",
+      "class": "support",
+      "description": {
+        "en": "Support priestess. Heals allies and summons a sacred panther.",
+        "es": "Sacerdotisa de apoyo. Sana a los aliados e invoca una pantera sagrada."
+      },
+      "food": 65,
+      "gold": 45,
+      "wood": 0,
+      "trainSeconds": 19,
+      "hp": 100,
+      "speed": 2.6,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "bendicion_de_bast",
+      "abilityName": {
+        "en": "Bastet's Blessing",
+        "es": "Bendición de Bastet"
+      },
+      "abilityCooldown": 30,
+      "abilityDuration": 4,
+      "abilityRadius": 5,
+      "abilityMultiplier": 1.0,
+      "abilityEffect": "healSummon",
+      "abilityValue": 35,
+      "abilitySummon": "pantera",
+      "sprite": "u_sacerdotisa_de_bast.bmp"
+    },
+    {
+      "id": "pantera",
+      "name": {
+        "en": "Sacred panther",
+        "es": "Pantera sagrada"
+      },
+      "faction": "egipcios",
+      "class": "light",
+      "description": {
+        "en": "Summoned beast that fights for the priestess of Bastet.",
+        "es": "Bestia invocada que lucha para la sacerdotisa de Bastet."
+      },
+      "food": 0,
+      "gold": 0,
+      "wood": 0,
+      "trainSeconds": 1,
+      "hp": 80,
+      "speed": 3.4,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 0,
+      "carryCapacity": 0,
+      "gatherRate": 0.0,
+      "buildPower": 0.0,
+      "defaultPrimaryWeapon": "espada",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "sprite": "u_pantera.bmp"
     }
   ]
 }
