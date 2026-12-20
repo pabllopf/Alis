@@ -92,7 +92,9 @@ namespace Alis.Core.Ecs.Kernel
                 return;
             }
 
-            NoneUpdateRunnerFactory<T> fac = new NoneUpdateRunnerFactory<T>();
+            Func<IComponentStorageBaseFactory> factory = () => new NoneUpdateRunnerFactory<T>();
+            Component.NoneComponentRunnerFactories[typeof(T)] = factory;
+            NoneUpdateRunnerFactory<T> fac = (NoneUpdateRunnerFactory<T>) factory();
             Component.NoneComponentRunnerTable[typeof(T)] = fac;
             RunnerInstance = fac;
         }

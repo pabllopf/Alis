@@ -141,10 +141,17 @@ namespace Alis.Core.Graphic.Platforms.Web
         internal void InitializeDefaultKeyStates()
         {
             _keyStates.Clear();
+#if NET5_0_OR_GREATER
+            foreach (ConsoleKey key in Enum.GetValues<ConsoleKey>())
+            {
+                _keyStates[key] = false;
+            }
+#else
             foreach (ConsoleKey key in Enum.GetValues(typeof(ConsoleKey)))
             {
                 _keyStates[key] = false;
             }
+#endif
         }
 
         /// <summary>

@@ -53,6 +53,12 @@ namespace Alis.Core.Ecs.Kernel
         internal static Dictionary<Type, IComponentStorageBaseFactory> NoneComponentRunnerTable = [];
 
         /// <summary>
+        ///     AOT-safe factories used to recreate <see cref="NoneComponentRunnerTable" /> after a test reset
+        ///     without <see cref="Type.MakeGenericType" /> or <see cref="Activator.CreateInstance(Type)" />.
+        /// </summary>
+        internal static Dictionary<Type, Func<IComponentStorageBaseFactory>> NoneComponentRunnerFactories = [];
+
+        /// <summary>
         ///     The existing component ds
         /// </summary>
         private static readonly Dictionary<Type, ComponentId> _existingComponentIDs = [];
@@ -108,7 +114,9 @@ namespace Alis.Core.Ecs.Kernel
         {
             if (!GenerationServices.UserGeneratedTypeMap.ContainsKey(typeof(T)))
             {
-                NoneComponentRunnerTable[typeof(T)] = new NoneUpdateRunnerFactory<T>();
+                Func<IComponentStorageBaseFactory> factory = () => new NoneUpdateRunnerFactory<T>();
+                NoneComponentRunnerFactories[typeof(T)] = factory;
+                NoneComponentRunnerTable[typeof(T)] = factory();
             }
         }
 
@@ -266,10 +274,10 @@ namespace Alis.Core.Ecs.Kernel
                         continue;
                     }
 
-                    if (!GenerationServices.UserGeneratedTypeMap.ContainsKey(type))
+                    if (!GenerationServices.UserGeneratedTypeMap.ContainsKey(type) &&
+                        NoneComponentRunnerFactories.TryGetValue(type, out Func<IComponentStorageBaseFactory> createFactory))
                     {
-                        System.Type factoryType = typeof(NoneUpdateRunnerFactory<>).MakeGenericType(type);
-                        NoneComponentRunnerTable[type] = (IComponentStorageBaseFactory)System.Activator.CreateInstance(factoryType);
+                        NoneComponentRunnerTable[type] = createFactory();
                     }
                 }
             }
