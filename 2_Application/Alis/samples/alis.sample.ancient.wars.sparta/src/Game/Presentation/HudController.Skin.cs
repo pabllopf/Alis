@@ -90,6 +90,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuIconButton(ui, 134f, 7f, 26f, 26f, "help", _game.ToggleHelp, Loc.T("tip.help"), _game.HelpVisible);
             MenuIconButton(ui, 162f, 7f, 26f, 26f, "debug", _game.ToggleDebug, Loc.T("tip.debug"), _game.DebugVisible);
             MenuIconButton(ui, 190f, 7f, 26f, 26f, "missions", _game.ToggleEventLog, Loc.T("hud.event_log_title"), _game.EventLogVisible);
+            MenuIconButton(ui, 218f, 7f, 26f, 26f, _game.Profile.Muted ? "mute" : "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
 
             // Speed controls in the upper centre.
             float speedX = w * 0.5f - 86f;
@@ -144,6 +145,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     {
                         _game.Selection.SetUnits(new[] { captured.Id }, false);
                         _game.Camera.MoveTo(captured.Pos.X, captured.Pos.Y);
+                        _game.Audio?.PlayUi("select.hero");
                     }
                 });
                 ui.Text("L" + unit.Level, 10f, qy + 28f, UiTheme.GoldBright, 1f, UiTextAlign.Left, true);
@@ -270,7 +272,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     float jx = notification.JumpX;
                     float jy = notification.JumpY;
-                    _regions.Add(new Region { X = x, Y = y, W = width, H = h, OnClick = () => _game.Camera.MoveTo(jx, jy) });
+                    _regions.Add(new Region
+                    {
+                        X = x, Y = y, W = width, H = h,
+                        OnClick = () =>
+                        {
+                            _game.Camera.MoveTo(jx, jy);
+                            _game.Audio?.PlayUi("minimap.ping", 0.65f);
+                        }
+                    });
                 }
                 else
                 {
@@ -340,7 +350,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     _regions.Add(new Region
                     {
                         X = px, Y = py, W = 40f, H = 50f, Tooltip = Loc.T(unit.Def.Name),
-                        OnClick = () => _game.Selection.SetUnits(new[] { captured.Id }, false)
+                        OnClick = () =>
+                        {
+                            _game.Selection.SetUnits(new[] { captured.Id }, false);
+                            _game.Audio?.PlayUi("select.unit");
+                        }
                     });
                 }
 
@@ -462,6 +476,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     if (TryMinimapToSim(_pointerX, _pointerY, map, out float simX, out float simY))
                     {
                         _game.Camera.MoveTo(simX, simY);
+                        _game.Audio?.PlayUi("ui.click", 0.6f);
                     }
                 }
             });

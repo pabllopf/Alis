@@ -148,7 +148,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     float jx = entry.JumpX;
                     float jy = entry.JumpY;
-                    _regions.Add(new Region { X = x + 4f, Y = rowY - 1f, W = width - 8f, H = 15f, OnClick = () => _game.Camera.MoveTo(jx, jy) });
+                    _regions.Add(new Region
+                    {
+                        X = x + 4f, Y = rowY - 1f, W = width - 8f, H = 15f,
+                        OnClick = () =>
+                        {
+                            _game.Camera.MoveTo(jx, jy);
+                            _game.Audio?.PlayUi("minimap.ping", 0.65f);
+                        }
+                    });
                 }
             }
         }

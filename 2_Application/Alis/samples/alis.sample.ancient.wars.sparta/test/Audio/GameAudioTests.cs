@@ -1,0 +1,243 @@
+//  --------------------------------------------------------------------------
+//  File:GameAudioTests.cs
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Alis.Core.Audio;
+using Alis.Core.Audio.Interfaces;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Audio;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
+using Xunit;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
+{
+    /// <summary>Tests the sample audio catalogue and game audio facade.</summary>
+    public class GameAudioTests
+    {
+        /// <summary>The catalogue registers every generated clip with the expected bus and loop rules.</summary>
+        [Fact]
+        public void CatalogShouldRegisterEveryOriginalClip()
+        {
+            AudioLibrary library = AudioCatalog.BuildLibrary();
+            Assert.Equal(99, library.Count);
+            int music = 0;
+            int ambience = 0;
+            int effects = 0;
+            int voices = 0;
+            HashSet<string> resources = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (AudioClip clip in library.Clips)
+            {
+                Assert.EndsWith(".wav", clip.Resource);
+                Assert.True(resources.Add(clip.Resource), "Duplicate resource " + clip.Resource);
+                Assert.True(clip.BaseVolume > 0f && clip.BaseVolume <= 1f);
+                Assert.True(clip.MaxInstances >= 1);
+                switch (clip.Bus)
+                {
+                    case AudioBus.Music:
+                        music++;
+                        Assert.True(clip.Loop);
+                        Assert.True(clip.Priority >= 90);
+                        break;
+                    case AudioBus.Ambience:
+                        ambience++;
+                        Assert.True(clip.Loop);
+                        break;
+                    case AudioBus.Effects:
+                        effects++;
+                        Assert.False(clip.Loop);
+                        break;
+                    case AudioBus.Voices:
+                        voices++;
+                        Assert.False(clip.Loop);
+                        break;
+                }
+            }
+
+            Assert.Equal(10, music);
+            Assert.Equal(3, ambience);
+            Assert.Equal(70, effects);
+            Assert.Equal(16, voices);
+            Assert.True(library.TryGet("music.menu", out _));
+            Assert.True(library.TryGet("amb.coast", out _));
+            Assert.True(library.TryGet("sword.clash1", out _));
+            Assert.True(library.TryGet("voice.hero.spartan", out _));
+            Assert.Equal("loading.persia", AudioCatalog.LoadingMusicState("persia"));
+            Assert.Equal("loading.egipto", AudioCatalog.LoadingMusicState("egipto"));
+            Assert.Equal("amb.desert", AudioCatalog.AmbienceForMission("persia"));
+            Assert.Equal("amb.nile", AudioCatalog.AmbienceForMission("egipto"));
+            Assert.Equal("persian", AudioCatalog.VoiceSuffix(1));
+            Assert.Equal("egyptian", AudioCatalog.VoiceSuffix(2));
+            Assert.Equal("spartan", AudioCatalog.VoiceSuffix(3));
+        }
+
+        /// <summary>GameAudio applies profile settings, switches adaptive music and routes voices.</summary>
+        [Fact]
+        public void GameAudioShouldApplyProfileAndDriveMusicAmbienceAndVoices()
+        {
+            FakeBackend backend = new FakeBackend();
+            PlayerProfile profile = new PlayerProfile
+            {
+                MasterVolume = 0.5f,
+                MusicVolume = 0.6f,
+                AmbienceVolume = 0.7f,
+                SfxVolume = 0.4f,
+                VoicesVolume = 0.8f,
+                SfxMuted = false
+            };
+            using GameAudio audio = new GameAudio(profile, backend.Create);
+            Assert.True(audio.Enabled);
+            Assert.Equal(0.3f, audio.Mixer.GetEffectiveVolume(AudioBus.Music), 3);
+            Assert.Equal(0.35f, audio.Mixer.GetEffectiveVolume(AudioBus.Ambience), 3);
+            Assert.Equal(0.2f, audio.Mixer.GetEffectiveVolume(AudioBus.Effects), 3);
+            Assert.Equal(0.4f, audio.Mixer.GetEffectiveVolume(AudioBus.Voices), 3);
+
+            audio.SetMusic(AudioCatalog.StateMenu);
+            Assert.Equal(AudioCatalog.StateMenu, audio.CurrentMusicState);
+            Assert.True(audio.Music.IsPlaying);
+            Assert.Equal(1, audio.Engine.ActiveVoices);
+            Assert.True(backend.Players[0].LastWasLoop);
+            Assert.Equal("Audio/Music/music_menu.wav", backend.Players[0].LastPlay);
+
+            audio.SetMusic(AudioCatalog.StateCalm);
+            Assert.Equal(AudioCatalog.StateCalm, audio.CurrentMusicState);
+            Assert.Equal(2, audio.Engine.ActiveVoices);
+            audio.Update(0.4f);
+            Assert.Equal(2, audio.Engine.ActiveVoices);
+            audio.Update(0.5f);
+            audio.Update(0.05f);
+            Assert.Equal(1, audio.Engine.ActiveVoices);
+            Assert.True(backend.Players[0].StopCalls > 0);
+
+            audio.SetAmbience("amb.coast");
+            Assert.Equal("amb.coast", audio.CurrentAmbience);
+            Assert.Equal(2, audio.Engine.ActiveVoices);
+            Assert.Equal("Audio/Ambience/amb_coast.wav", backend.Players[2].LastPlay);
+
+            profile.Muted = true;
+            audio.ApplyProfile(profile);
+            Assert.Equal(0f, audio.Mixer.GetEffectiveVolume(AudioBus.Master), 3);
+            Assert.Equal(0f, audio.Mixer.GetEffectiveVolume(AudioBus.Music), 3);
+            // RefreshLoopVolumes applies the new mixer to looping voices.
+            Assert.Equal((byte) 0, backend.Players[1].Volumes[backend.Players[1].Volumes.Count - 1]);
+
+            profile.Muted = false;
+            profile.SfxMuted = true;
+            audio.ApplyProfile(profile);
+            int playersBefore = backend.Players.Count;
+            audio.PlayUi("ui.click");
+            Assert.Equal(playersBefore, backend.Players.Count);
+            profile.SfxMuted = false;
+            audio.ApplyProfile(profile);
+            audio.PlayUi("ui.click");
+            Assert.Equal(playersBefore + 1, backend.Players.Count);
+
+            audio.PlayAck(0, false, false, 10f, 10f, 10f, 10f);
+            Assert.Equal("Audio/Voice/voice_spartan_ack1.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            audio.PlayAck(1, true, false, 10f, 10f, 10f, 10f);
+            Assert.Equal("Audio/Voice/voice_hero_persian.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            audio.PlaySelectVoice(2, 10f, 10f, 10f, 10f);
+            Assert.Equal("Audio/Voice/voice_egyptian_select.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            audio.PlayAttackVoice(2, 10f, 10f, 10f, 10f);
+            Assert.Equal("Audio/Voice/voice_egyptian_attack.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+
+            audio.StopAmbience();
+            Assert.Equal(string.Empty, audio.CurrentAmbience);
+            audio.SetAmbience("amb.nile");
+            audio.SetAmbience("amb.nile");
+            Assert.Equal("amb.nile", audio.CurrentAmbience);
+            audio.Dispose();
+            Assert.Equal(0, audio.Engine.ActiveVoices);
+        }
+
+        /// <summary>A disabled facade creates no players and ignores requests.</summary>
+        [Fact]
+        public void DisabledGameAudioShouldStaySilent()
+        {
+            FakeBackend backend = new FakeBackend();
+            using GameAudio audio = new GameAudio(new PlayerProfile(), backend.Create, false);
+            Assert.False(audio.Enabled);
+            audio.SetMusic(AudioCatalog.StateMenu);
+            audio.SetAmbience("amb.coast");
+            audio.PlayUi("ui.click");
+            audio.PlayAt("ui.click", 0f, 0f, 0f, 0f, 10f);
+            audio.Update(0.016f);
+            Assert.Empty(backend.Players);
+            Assert.Equal(string.Empty, audio.CurrentMusicState);
+            Assert.Equal(string.Empty, audio.CurrentAmbience);
+            audio.PlayAck(0, false, false, 0f, 0f, 0f, 0f);
+            audio.Dispose();
+        }
+
+        /// <summary>In-memory backend recording players for tests.</summary>
+        private sealed class FakeBackend
+        {
+            public readonly List<FakePlayer> Players = new List<FakePlayer>();
+
+            public IPlayer Create()
+            {
+                FakePlayer player = new FakePlayer();
+                Players.Add(player);
+                return player;
+            }
+        }
+
+        /// <summary>Minimal IPlayer implementation for tests.</summary>
+        private sealed class FakePlayer : IPlayer
+        {
+            public string LastPlay = string.Empty;
+            public bool LastWasLoop;
+            public readonly List<byte> Volumes = new List<byte>();
+            public int StopCalls;
+            public bool Playing { get; private set; }
+            public bool Paused { get; private set; }
+            public event EventHandler PlaybackFinished;
+
+            public Task Play(string fileName)
+            {
+                LastPlay = fileName;
+                LastWasLoop = false;
+                Playing = true;
+                return Task.CompletedTask;
+            }
+
+            public Task PlayLoop(string fileName, bool loop)
+            {
+                LastPlay = fileName;
+                LastWasLoop = loop;
+                Playing = true;
+                return Task.CompletedTask;
+            }
+
+            public Task Pause()
+            {
+                Paused = true;
+                return Task.CompletedTask;
+            }
+
+            public Task Resume()
+            {
+                Paused = false;
+                return Task.CompletedTask;
+            }
+
+            public Task Stop()
+            {
+                StopCalls++;
+                Playing = false;
+                Paused = false;
+                PlaybackFinished?.Invoke(this, EventArgs.Empty);
+                return Task.CompletedTask;
+            }
+
+            public Task SetVolume(byte percent)
+            {
+                Volumes.Add(percent);
+                return Task.CompletedTask;
+            }
+        }
+    }
+}

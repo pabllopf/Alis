@@ -532,6 +532,15 @@ def draw_icon(name, img):
         line(8, 22, 16, 10, w, 4); line(16, 10, 24, 22, w, 4)
     elif name == "scroll_down":
         line(8, 10, 16, 22, w, 4); line(16, 22, 24, 10, w, 4)
+    elif name == "sound":
+        img.poly([(5, 12), (10, 12), (16, 6), (16, 26), (10, 20), (5, 20)], w)
+        line(20, 11, 23, 16, g, 2); line(23, 16, 20, 21, g, 2); line(24, 8, 28, 16, gd, 2); line(28, 16, 24, 24, gd, 2)
+    elif name == "mute":
+        img.poly([(5, 12), (10, 12), (16, 6), (16, 26), (10, 20), (5, 20)], w)
+        line(21, 11, 28, 21, red, 3); line(28, 11, 21, 21, red, 3)
+    elif name == "audio":
+        img.disc(11, 23, 5, 4, g); img.rect(14, 8, 2, 15, g); img.poly([(14, 8), (26, 5), (26, 10), (14, 13)], g)
+        img.disc(23, 19, 5, 4, g); img.rect(26, 5, 2, 14, g)
     else:
         img.disc(16, 16, 8, 8, g)
     # subtle dark rim
@@ -545,7 +554,7 @@ def make_icons():
              "train", "upgrade", "sell", "ability", "skill", "weapon", "shield", "pause", "play", "speed",
              "help", "debug", "missions", "save", "load", "language", "exit", "options", "back", "ok", "lock",
              "hero", "worker", "soldier", "building", "check", "cross", "arrow_left", "arrow_right",
-             "scroll_up", "scroll_down"]
+             "scroll_up", "scroll_down", "sound", "mute", "audio"]
     for name in names:
         img = icon_canvas()
         draw_icon(name, img)

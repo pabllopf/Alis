@@ -37,9 +37,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     Quality = "medium",
                     SelectedMission = "persia",
                     CompletedMissions = { "termopilas", "egipto" },
+                    MasterVolume = 0.75f,
                     MusicVolume = 0.35f,
+                    AmbienceVolume = 0.45f,
                     SfxVolume = 0.65f,
-                    Muted = true
+                    VoicesVolume = 0.55f,
+                    Muted = true,
+                    MusicMuted = true,
+                    AmbienceMuted = false,
+                    SfxMuted = true,
+                    VoicesMuted = false
                 };
 
                 ProfileStore.Save(saved, path);
@@ -55,9 +62,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal("medium", loaded.Quality);
                 Assert.Equal("persia", loaded.SelectedMission);
                 Assert.Equal(new[] { "termopilas", "egipto" }, loaded.CompletedMissions);
+                Assert.Equal(0.75f, loaded.MasterVolume, 3);
                 Assert.Equal(0.35f, loaded.MusicVolume, 3);
+                Assert.Equal(0.45f, loaded.AmbienceVolume, 3);
                 Assert.Equal(0.65f, loaded.SfxVolume, 3);
+                Assert.Equal(0.55f, loaded.VoicesVolume, 3);
                 Assert.True(loaded.Muted);
+                Assert.True(loaded.MusicMuted);
+                Assert.False(loaded.AmbienceMuted);
+                Assert.True(loaded.SfxMuted);
+                Assert.False(loaded.VoicesMuted);
             }
             finally
             {
@@ -89,6 +103,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
             }
         }
 
+        /// <summary>Older profiles without the extended audio mixer fields load safe defaults.</summary>
+        [Fact]
+        public void ShouldLoadLegacyProfileWithDefaultAudioMixer()
+        {
+            string path = TempFile();
+            try
+            {
+                File.WriteAllText(path, "{\"ProfileName\":\"Old\",\"Language\":\"es\",\"MusicVolume\":0.5,\"SfxVolume\":0.4}");
+                PlayerProfile legacy = ProfileStore.Load(path);
+                Assert.Equal("Old", legacy.ProfileName);
+                Assert.Equal("es", legacy.Language);
+                Assert.Equal(0.5f, legacy.MusicVolume, 3);
+                Assert.Equal(0.4f, legacy.SfxVolume, 3);
+                Assert.Equal(0.9f, legacy.MasterVolume, 3);
+                Assert.Equal(0.75f, legacy.AmbienceVolume, 3);
+                Assert.Equal(0.85f, legacy.VoicesVolume, 3);
+                Assert.False(legacy.Muted);
+                Assert.False(legacy.MusicMuted);
+                Assert.False(legacy.SfxMuted);
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
         /// <summary>Unknown language, mission ids and out-of-range volumes are normalized on load.</summary>
         [Fact]
         public void ShouldNormalizeInvalidValuesWhenLoading()
@@ -101,8 +141,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     Language = "fr",
                     SelectedMission = "unknown",
                     CompletedMissions = { "termopilas", "bogus" },
+                    MasterVolume = 9f,
                     MusicVolume = 4f,
-                    SfxVolume = -2f
+                    AmbienceVolume = -1f,
+                    SfxVolume = -2f,
+                    VoicesVolume = 3f
                 };
                 ProfileStore.Save(invalid, path);
                 PlayerProfile loaded = ProfileStore.Load(path);
@@ -110,8 +153,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal("en", loaded.Language);
                 Assert.Equal(MissionCatalog.DefaultId, loaded.SelectedMission);
                 Assert.Equal(new[] { "termopilas" }, loaded.CompletedMissions);
+                Assert.Equal(1f, loaded.MasterVolume, 3);
                 Assert.Equal(1f, loaded.MusicVolume, 3);
+                Assert.Equal(0f, loaded.AmbienceVolume, 3);
                 Assert.Equal(0f, loaded.SfxVolume, 3);
+                Assert.Equal(1f, loaded.VoicesVolume, 3);
             }
             finally
             {

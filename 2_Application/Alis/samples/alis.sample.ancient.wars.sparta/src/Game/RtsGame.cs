@@ -18,6 +18,7 @@ using Alis.Core.Ecs.Components;
 using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Ecs.Systems.Scope;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Audio;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
@@ -32,7 +33,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
     ///     effects, and finally synchronizes the ECS sprite views before the engine renders.
     ///     Units themselves never carry scripted components: they are plain pooled sprites.
     /// </summary>
-    public sealed class RtsGame : IOnUpdate, IOnBeforeDraw, IOnPressKey, IOnHoldKey, IOnReleaseKey, IHasContext<Context>
+    public sealed class RtsGame : IOnUpdate, IOnBeforeDraw, IOnPressKey, IOnHoldKey, IOnReleaseKey, IOnExit, IHasContext<Context>
     {
         /// <summary>Seed used for every mission start so runs are reproducible.</summary>
         private const ulong MissionSeed = 20261220UL;
@@ -138,6 +139,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private bool _campaignOpenedFromGame;
         private GameScreen _optionsReturnScreen = GameScreen.MainMenu;
         private GameScreen _loadReturnScreen = GameScreen.MainMenu;
+
+        /// <summary>Game audio facade (music, ambience, effects and voices).</summary>
+        private GameAudio _audio;
+
+        /// <summary>Adaptive battle music band: 0 calm, 1 tense, 2 war.</summary>
+        private int _audioMusicBand;
+
+        /// <summary>Smoothed combat intensity driving the adaptive soundtrack.</summary>
+        private float _combatHeat;
+
+        /// <summary>Timer between ambient world work sounds.</summary>
+        private float _workSoundTimer;
+
+        /// <summary>Rotation counters for deterministic sound variants.</summary>
+        private int _sfxVariant;
+        private int _workSoundCursor;
+
+        /// <summary>Timer for periodic proximity threat checks.</summary>
+        private float _pressureTimer;
+
+        /// <summary>Audio facade exposed to the HUD and tests.</summary>
+        public GameAudio Audio => _audio;
 
         /// <summary>Persistent player profile (options and campaign progress).</summary>
         public Persistence.PlayerProfile Profile { get; private set; } = new Persistence.PlayerProfile();
@@ -349,6 +372,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 _hud.Update(World, dt);
             }
 
+            UpdateAudio(dt);
             UpdateDebug(dt);
             _heldNow.Clear();
             if (_demoMode && Screen == GameScreen.InGame)
@@ -511,6 +535,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _autoShotPath = null;
         }
 
+        /// <summary>Stops all audio voices when the scene exits.</summary>
+        /// <param name="self">The owning entity.</param>
+        public void OnExit(IGameObject self)
+        {
+            if (_audio != null)
+            {
+                _audio.Dispose();
+                _audio = null;
+            }
+        }
+
         /// <summary>Runs right before the engine renders the scene and the UI overlay.</summary>
         /// <param name="self">The owning entity.</param>
         public void OnBeforeDraw(IGameObject self)
@@ -577,6 +612,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile = Persistence.ProfileStore.Load();
             string envLanguage = Environment.GetEnvironmentVariable("ALIS_RTS_LANG");
             Loc.SetLanguage(!string.IsNullOrWhiteSpace(envLanguage) ? envLanguage : Profile.Language);
+            _audio = new GameAudio(Profile, null, Environment.GetEnvironmentVariable("ALIS_RTS_NO_AUDIO") != "1");
             PlayProfilePreferences();
             _demoMode = Environment.GetEnvironmentVariable("ALIS_RTS_DEMO") == "1";
             _autoShotPath = Environment.GetEnvironmentVariable("ALIS_RTS_SHOT");
@@ -656,6 +692,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 case "options":
                     Screen = GameScreen.Options;
                     OptionsTab = 0;
+                    if (int.TryParse(Environment.GetEnvironmentVariable("ALIS_RTS_OPTIONS_TAB"), out int requestedTab))
+                    {
+                        OptionsTab = ((requestedTab % 4) + 4) % 4;
+                    }
+
                     break;
                 case "load":
                 case "loadgame":
@@ -740,6 +781,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             EventLogVisible = false;
             Paused = false;
             Speed = _demoMode ? 4 : 1;
+            _combatHeat = 0f;
+            _audioMusicBand = 0;
+            _workSoundTimer = 0f;
+            _pressureTimer = 0f;
             _accumulator = 0f;
             _leftDownOnWorld = false;
             _pressedQueue.Clear();
@@ -856,6 +901,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     break;
                 case ConsoleKey.L:
                     ToggleLanguage();
+                    break;
+                case ConsoleKey.N:
+                    ToggleMute();
                     break;
                 case ConsoleKey.A:
                     ToggleAttackMove();
@@ -993,6 +1041,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+            if (key == ConsoleKey.N)
+            {
+                ToggleMute();
+                return;
+            }
+
             if (Screen == GameScreen.Loading)
             {
                 if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar || key == ConsoleKey.Escape)
@@ -1124,6 +1178,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     SelectSameTypeOnScreen(own.DefId, shift);
                     _lastClickEntityId = ownUnitId;
                     _lastClickDefId = own.DefId;
+                    PlaySelectSound(own, false);
                     return;
                 }
 
@@ -1132,6 +1187,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     Selection.ToggleUnit(ownUnitId);
                     _lastClickEntityId = ownUnitId;
                     _lastClickDefId = own.DefId;
+                    PlaySelectSound(own, false);
                     return;
                 }
 
@@ -1148,6 +1204,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     Selection.SetUnits(new[] { ownUnitId }, false);
                 }
 
+                PlaySelectSound(own, !doubleClick);
                 return;
             }
 
@@ -1158,16 +1215,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 _lastClickTime = _realTime;
                 _lastClickEntityId = otherUnitId;
                 _lastClickDefId = string.Empty;
+                _audio?.PlayUi("select.enemy");
                 return;
             }
 
             int buildingId = PickBuildingAt(_pointerSim);
             if (buildingId >= 0)
             {
+                bool ownBuilding = World.TryGetBuilding(buildingId, out Building clickedBuilding) && clickedBuilding.OwnerId == humanId;
                 Selection.SelectBuilding(buildingId);
                 _lastClickTime = _realTime;
                 _lastClickEntityId = buildingId;
                 _lastClickDefId = string.Empty;
+                _audio?.PlayUi(ownBuilding ? "select.building" : "select.enemy");
                 return;
             }
 
@@ -1204,6 +1264,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (ids.Count > 0)
             {
                 Selection.SetUnits(ids, additive);
+                _audio?.PlayUi("select.unit");
             }
             else if (!additive)
             {
@@ -1239,6 +1300,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (ids.Count > 0)
             {
                 Selection.SetUnits(ids, additive);
+                _audio?.PlayUi("select.unit");
             }
             else if (!additive)
             {
@@ -1334,6 +1396,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     World.Enqueue(new RallyCommand { PlayerId = humanId, BuildingId = ownSelected.Id, Destination = _pointerSim });
                     _hud.AddOrderMarker(_pointerSim, 0);
                     _hud.AddLocalizedNotification("notify.rally_set", AlertKind.Info, ownSelected.Def.Name);
+                    _audio?.PlayUi("order.rally");
                 }
 
                 return;
@@ -1353,6 +1416,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 {
                     World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = enemyUnit });
                     _hud.AddOrderMarker(_pointerSim, 1);
+                    _audio?.PlayUi("order.attack");
+                    PlaySelectionAck(true);
                 }
                 else
                 {
@@ -1368,6 +1433,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 {
                     World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 2);
+                    _audio?.PlayUi("order.build");
+                    PlaySelectionAck();
                     return;
                 }
 
@@ -1375,6 +1442,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 {
                     World.Enqueue(new RepairCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 2);
+                    _audio?.PlayUi("order.build");
+                    PlaySelectionAck();
                     return;
                 }
 
@@ -1382,6 +1451,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 {
                     World.Enqueue(new AssignWorkerCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 2);
+                    _audio?.PlayUi("order.gather");
+                    PlaySelectionAck();
                     return;
                 }
             }
@@ -1391,6 +1462,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 {
                     World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 1);
+                    _audio?.PlayUi("order.attack");
+                    PlaySelectionAck(true);
                 }
                 else
                 {
@@ -1405,6 +1478,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 World.Enqueue(new SalvageCommand { PlayerId = humanId, UnitIds = workers, CorpseId = corpseId });
                 _hud.AddOrderMarker(_pointerSim, 2);
+                _audio?.PlayUi("order.gather");
+                PlaySelectionAck();
                 return;
             }
 
@@ -1413,12 +1488,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 if (workers.Length == 0)
                 {
+                    _audio?.PlayUi("ui.error", 0.7f);
                     return;
                 }
 
                 if (node.IsGold)
                 {
                     _hud.AddLocalizedNotification("notify.gold_mine_hint", AlertKind.Info);
+                    _audio?.PlayUi("alert.info", 0.65f);
                     return;
                 }
 
@@ -1432,6 +1509,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
 
                 _hud.AddOrderMarker(node.Center, 2);
+                _audio?.PlayUi("order.gather");
+                PlaySelectionAck();
                 return;
             }
 
@@ -1461,6 +1540,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 Queue = queue
             });
             _hud.AddOrderMarker(destination, 0);
+            _audio?.PlayUi(queue ? "order.queue" : "order.move");
+            PlaySelectionAck();
         }
 
         /// <summary>
@@ -1511,6 +1592,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     Formation = formation
                 });
                 _hud.AddOrderMarker(_pointerSim, 1);
+                _audio?.PlayUi("order.attack");
+                PlaySelectionAck(true);
+            }
+            else
+            {
+                _audio?.PlayUi("ui.error", 0.65f);
             }
 
             AttackMoveArmed = false;
@@ -1530,6 +1617,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 World.Enqueue(new PatrolCommand { PlayerId = humanId, UnitIds = ids, Destination = _pointerSim });
                 _hud.AddOrderMarker(_pointerSim, 0);
+                _audio?.PlayUi("order.patrol");
+                PlaySelectionAck();
+            }
+            else
+            {
+                _audio?.PlayUi("ui.error", 0.65f);
             }
 
             PatrolArmed = false;
@@ -1630,6 +1723,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (!IsPlacementValid(defId, col, row, out string reason))
             {
                 _hud.AddLocalizedNotification("alert.cannot_build_here", AlertKind.Warning, reason.ToLowerInvariant());
+                _audio?.PlayUi("ui.error", 0.8f);
                 return;
             }
 
@@ -1678,33 +1772,480 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void DrainSimEvents()
         {
             List<SimEvent> events = World.DrainEvents();
+            float listenerX = Camera.CenterX;
+            float listenerY = Camera.CenterY;
+            int humanId = World.HumanPlayerId;
             for (int i = 0; i < events.Count; i++)
             {
                 switch (events[i])
                 {
                     case AlertEvent alert:
                         _hud.AddAlertNotification(alert);
+                        if (alert.Kind == AlertKind.Danger)
+                        {
+                            if (alert.HasWorldPosition)
+                            {
+                                _audio?.PlayAt("alert.danger", alert.WorldPosition.X, alert.WorldPosition.Y, listenerX, listenerY, 26f, 0.85f);
+                            }
+                            else
+                            {
+                                _audio?.PlayUi("alert.danger", 0.8f);
+                            }
+                        }
+                        else if (alert.Kind == AlertKind.Warning)
+                        {
+                            if (alert.HasWorldPosition)
+                            {
+                                _audio?.PlayAt("alert.warning", alert.WorldPosition.X, alert.WorldPosition.Y, listenerX, listenerY, 24f, 0.75f);
+                            }
+                            else
+                            {
+                                _audio?.PlayUi("alert.warning", 0.7f);
+                            }
+                        }
+                        else if (alert.Kind == AlertKind.Success)
+                        {
+                            _audio?.PlayUi("alert.info", 0.7f);
+                        }
+
                         break;
-                    case AttackEvent attack when attack.Ranged:
-                        _views.AddProjectile(attack.From, attack.To);
+                    case AttackEvent attack:
+                        if (attack.Ranged)
+                        {
+                            _views.AddProjectile(attack.From, attack.To);
+                            _audio?.PlayAt("arrow.shot", attack.From.X, attack.From.Y, listenerX, listenerY, 20f, 0.7f);
+                            _audio?.PlayAt("arrow.hit", attack.To.X, attack.To.Y, listenerX, listenerY, 20f, 0.82f);
+                        }
+                        else
+                        {
+                            _audio?.PlayAt(PickMeleeClip(attack), attack.To.X, attack.To.Y, listenerX, listenerY, 17f, 0.9f);
+                        }
+
+                        _combatHeat = Math.Min(1f, _combatHeat + (attack.TargetIsBuilding ? 0.035f : 0.05f));
+                        break;
+                    case UnitSpawnedEvent spawned when spawned.FromQueue && spawned.OwnerId == humanId:
+                        _audio?.PlayAt("train.complete", spawned.Pos.X, spawned.Pos.Y, listenerX, listenerY, 24f, 0.85f);
+                        break;
+                    case UnitDiedEvent died:
+                        if (died.WasHero)
+                        {
+                            _audio?.PlayAt("hero.death", died.Pos.X, died.Pos.Y, listenerX, listenerY, 26f, 0.92f);
+                        }
+                        else
+                        {
+                            string deathClip = _sfxVariant++ % 2 == 0 ? "unit.death1" : "unit.death2";
+                            _audio?.PlayAt(deathClip, died.Pos.X, died.Pos.Y, listenerX, listenerY, 18f, 0.85f);
+                        }
+
+                        _combatHeat = Math.Min(1f, _combatHeat + 0.06f);
+                        break;
+                    case BuildingPlacedEvent placed when placed.OwnerId == humanId && !placed.Complete:
+                        if (World.TryGetBuilding(placed.BuildingId, out Building placedBuilding))
+                        {
+                            _audio?.PlayAt("build.place", placedBuilding.Center.X, placedBuilding.Center.Y, listenerX, listenerY, 24f, 0.9f);
+                        }
+                        else
+                        {
+                            _audio?.PlayUi("build.place", 0.8f);
+                        }
+
+                        break;
+                    case BuildingCompletedEvent completed when completed.OwnerId == humanId:
+                        if (World.TryGetBuilding(completed.BuildingId, out Building completedBuilding))
+                        {
+                            _audio?.PlayAt("build.complete", completedBuilding.Center.X, completedBuilding.Center.Y, listenerX, listenerY, 26f, 0.9f);
+                        }
+                        else
+                        {
+                            _audio?.PlayUi("build.complete", 0.8f);
+                        }
+
                         break;
                     case BuildingDestroyedEvent destroyed:
                         _views.AddRubble(destroyed.Center, destroyed.Width, destroyed.Height);
+                        _audio?.PlayAt("building.destroyed", destroyed.Center.X, destroyed.Center.Y, listenerX, listenerY, 28f, 0.95f);
+                        _combatHeat = Math.Min(1f, _combatHeat + (destroyed.OwnerId == humanId ? 0.25f : 0.12f));
                         break;
-                    case MissionEndedEvent ended when ended.Victory:
-                        if (Profile.CompletedMissions == null)
+                    case TechResearchedEvent tech when tech.PlayerId == humanId:
+                        _audio?.PlayUi("research.complete", 0.9f);
+                        break;
+                    case EquipmentUnlockedEvent equipment when equipment.PlayerId == humanId && equipment.Source == "crafted":
+                        _audio?.PlayUi("craft.complete", 0.9f);
+                        break;
+                    case WaveEvent wave:
+                        _audio?.PlayUi("wave.horn", 0.9f);
+                        _combatHeat = Math.Max(_combatHeat, 0.78f);
+                        break;
+                    case ObjectiveEvent objective:
+                        if (objective.State == ObjectiveState.Completed)
                         {
-                            Profile.CompletedMissions = new List<string>();
+                            _audio?.PlayUi("objective.complete", 0.9f);
+                        }
+                        else if (objective.State == ObjectiveState.Failed)
+                        {
+                            _audio?.PlayUi("alert.danger", 0.85f);
                         }
 
-                        if (!Profile.CompletedMissions.Contains(CurrentMissionId))
+                        break;
+                    case CorpseRemovedEvent corpse when corpse.Salvaged:
+                        _audio?.PlayUi("salvage", 0.75f);
+                        break;
+                    case MissionEndedEvent ended:
+                        if (ended.Victory)
                         {
-                            Profile.CompletedMissions.Add(CurrentMissionId);
-                            Persistence.ProfileStore.Save(Profile);
+                            if (Profile.CompletedMissions == null)
+                            {
+                                Profile.CompletedMissions = new List<string>();
+                            }
+
+                            if (!Profile.CompletedMissions.Contains(CurrentMissionId))
+                            {
+                                Profile.CompletedMissions.Add(CurrentMissionId);
+                                Persistence.ProfileStore.Save(Profile);
+                            }
+
+                            _audio?.PlayUi("objective.complete", 0.95f);
+                        }
+                        else
+                        {
+                            _audio?.PlayUi("alert.danger", 0.9f);
                         }
 
                         break;
                 }
+            }
+        }
+
+        /// <summary>Chooses the melee impact clip for an attack event.</summary>
+        private string PickMeleeClip(AttackEvent attack)
+        {
+            _sfxVariant = (_sfxVariant + 1) % 100000;
+            if (attack.TargetIsBuilding)
+            {
+                return "hit.building";
+            }
+
+            if (attack.DamageType == "pierce")
+            {
+                return _sfxVariant % 3 == 0 ? "shield.block" : "spear.hit";
+            }
+
+            if (attack.DamageType == "blunt")
+            {
+                return _sfxVariant % 2 == 0 ? "shield.block" : "sword.hit";
+            }
+
+            switch (_sfxVariant % 4)
+            {
+                case 0: return "shield.block";
+                case 1: return "sword.clash1";
+                case 2: return "sword.clash2";
+                default: return "sword.clash3";
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Audio state, adaptive music and world ambience
+        // ------------------------------------------------------------------
+
+        /// <summary>Advances the audio engine, adaptive music state and world ambience.</summary>
+        private void UpdateAudio(float dt)
+        {
+            if (_audio == null)
+            {
+                return;
+            }
+
+            _audio.Update(dt);
+            _combatHeat = Math.Clamp(_combatHeat - dt * 0.03f, 0f, 1f);
+            _pressureTimer -= dt;
+            if (_pressureTimer <= 0f && Screen == GameScreen.InGame && World != null && !World.Ended)
+            {
+                _pressureTimer = 0.5f;
+                if (HasEnemyNearOwnBuildings(out float threat))
+                {
+                    _combatHeat = Math.Max(_combatHeat, threat);
+                }
+            }
+
+            UpdateMusicBand();
+            _audio.SetMusic(ResolveMusicState());
+            UpdateAmbienceState();
+            if (Screen == GameScreen.InGame && !Paused && !PauseMenuVisible && World != null && !World.Ended)
+            {
+                UpdateWorldLifeAudio(dt);
+            }
+        }
+
+        private void UpdateMusicBand()
+        {
+            if (_audioMusicBand == 0)
+            {
+                if (_combatHeat >= 0.28f) _audioMusicBand = 1;
+            }
+            else if (_audioMusicBand == 1)
+            {
+                if (_combatHeat >= 0.62f) _audioMusicBand = 2;
+                else if (_combatHeat < 0.16f) _audioMusicBand = 0;
+            }
+            else if (_combatHeat < 0.46f)
+            {
+                _audioMusicBand = 1;
+            }
+        }
+
+        private string ResolveMusicState()
+        {
+            if (Screen == GameScreen.Loading)
+            {
+                return AudioCatalog.LoadingMusicState(CurrentMissionId);
+            }
+
+            if (Screen == GameScreen.CampaignSelect || Screen == GameScreen.CustomGame)
+            {
+                return AudioCatalog.StateCampaign;
+            }
+
+            if (Screen == GameScreen.Options)
+            {
+                return _optionsReturnScreen == GameScreen.InGame ? InGameMusicState() : AudioCatalog.StateCampaign;
+            }
+
+            if (Screen == GameScreen.LoadGame)
+            {
+                return _loadReturnScreen == GameScreen.InGame ? InGameMusicState() : AudioCatalog.StateMenu;
+            }
+
+            if (Screen == GameScreen.InGame)
+            {
+                return InGameMusicState();
+            }
+
+            return AudioCatalog.StateMenu;
+        }
+
+        private string InGameMusicState()
+        {
+            if (World != null && World.Mission != null && World.Mission.IsFinished)
+            {
+                return World.Mission.Victory ? AudioCatalog.StateVictory : AudioCatalog.StateDefeat;
+            }
+
+            if (_audioMusicBand >= 2) return AudioCatalog.StateWar;
+            return _audioMusicBand == 1 ? AudioCatalog.StateTense : AudioCatalog.StateCalm;
+        }
+
+        private void UpdateAmbienceState()
+        {
+            string desired = null;
+            if (Screen == GameScreen.InGame && !Paused && !PauseMenuVisible && World != null && !World.Ended)
+            {
+                desired = AudioCatalog.AmbienceForMission(CurrentMissionId);
+            }
+            else if (Screen == GameScreen.MainMenu || Screen == GameScreen.Credits)
+            {
+                desired = "amb.coast";
+            }
+
+            _audio.SetAmbience(desired);
+        }
+
+        private bool HasEnemyNearOwnBuildings(out float threat)
+        {
+            threat = 0f;
+            if (World == null || World.HumanPlayerId < 0)
+            {
+                return false;
+            }
+
+            int humanId = World.HumanPlayerId;
+            foreach (Unit unit in World.Units)
+            {
+                if (unit.IsDead || unit.OwnerId == humanId || !unit.Def.IsMilitary)
+                {
+                    continue;
+                }
+
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.IsDead || building.OwnerId != humanId)
+                    {
+                        continue;
+                    }
+
+                    float dx = unit.Pos.X - building.Center.X;
+                    float dy = unit.Pos.Y - building.Center.Y;
+                    float d2 = dx * dx + dy * dy;
+                    if (d2 < 100f)
+                    {
+                        threat = d2 < 36f ? 0.75f : 0.38f;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Plays throttled work and construction sounds for visible activity.</summary>
+        private void UpdateWorldLifeAudio(float dt)
+        {
+            _workSoundTimer -= dt;
+            if (_workSoundTimer > 0f)
+            {
+                return;
+            }
+
+            _workSoundTimer = 1.15f;
+            int humanId = World.HumanPlayerId;
+            if (humanId < 0)
+            {
+                return;
+            }
+
+            float cx = Camera.CenterX;
+            float cy = Camera.CenterY;
+            float halfW = Camera.VisibleWidth * 0.5f + 1.5f;
+            float halfH = Camera.VisibleHeight * 0.5f + 1.5f;
+
+            foreach (Building building in World.Buildings)
+            {
+                if (building.IsDead || building.OwnerId != humanId || building.MaxHp <= 0f || building.Hp > building.MaxHp * 0.3f)
+                {
+                    continue;
+                }
+
+                if (MathF.Abs(building.Center.X - cx) <= halfW && MathF.Abs(building.Center.Y - cy) <= halfH)
+                {
+                    _audio.PlayAt("fire.crackle", building.Center.X, building.Center.Y, cx, cy, 18f, 0.5f);
+                    return;
+                }
+            }
+
+            foreach (Building building in World.Buildings)
+            {
+                if (building.IsDead || building.Complete || building.OwnerId != humanId)
+                {
+                    continue;
+                }
+
+                if (MathF.Abs(building.Center.X - cx) <= halfW && MathF.Abs(building.Center.Y - cy) <= halfH)
+                {
+                    _workSoundCursor = (_workSoundCursor + 1) % 1000;
+                    _audio.PlayAt(_workSoundCursor % 2 == 0 ? "build.hammer" : "build.hammer2",
+                        building.Center.X, building.Center.Y, cx, cy, 22f, 0.72f);
+                    return;
+                }
+            }
+
+            foreach (Unit unit in World.Units)
+            {
+                if (unit.IsDead || unit.OwnerId != humanId || !unit.Def.IsWorker)
+                {
+                    continue;
+                }
+
+                string clip = null;
+                if (unit.State == UnitState.Building)
+                {
+                    clip = "build.hammer";
+                }
+                else if (unit.State == UnitState.Gathering)
+                {
+                    if (unit.CarryNodeId >= 0 && World.TryGetNode(unit.CarryNodeId, out ResourceNode node))
+                    {
+                        clip = node.IsGold ? "work.mine" : "work.chop";
+                    }
+                    else
+                    {
+                        clip = _workSoundCursor % 2 == 0 ? "work.chop" : "work.chop2";
+                    }
+                }
+                else if (unit.State == UnitState.Working)
+                {
+                    clip = "work.farm";
+                    if (unit.WorkBuildingId >= 0 && World.TryGetBuilding(unit.WorkBuildingId, out Building workplace) && workplace.Def != null)
+                    {
+                        string id = workplace.Def.Id.ToLowerInvariant();
+                        if (id.Contains("mina") || id.Contains("gold") || id.Contains("or"))
+                        {
+                            clip = "work.mine";
+                        }
+                        else if (!id.Contains("granja") && !id.Contains("oasis") && !id.Contains("farm") && !id.Contains("alimento"))
+                        {
+                            clip = "work.chop";
+                        }
+                    }
+                }
+
+                if (clip == null || MathF.Abs(unit.Pos.X - cx) > halfW || MathF.Abs(unit.Pos.Y - cy) > halfH)
+                {
+                    continue;
+                }
+
+                _workSoundCursor = (_workSoundCursor + 1) % 1000;
+                if (clip == "work.chop" && _workSoundCursor % 2 == 1)
+                {
+                    clip = "work.chop2";
+                }
+
+                _audio.PlayAt(clip, unit.Pos.X, unit.Pos.Y, cx, cy, 22f, 0.78f);
+                return;
+            }
+        }
+
+        /// <summary>Plays a selection/command acknowledgement for the first selected own unit.</summary>
+        private void PlaySelectionAck(bool attack = false)
+        {
+            if (_audio == null || World == null || World.HumanPlayerId < 0)
+            {
+                return;
+            }
+
+            Unit first = null;
+            int humanId = World.HumanPlayerId;
+            foreach (Unit unit in World.Units)
+            {
+                if (unit.IsDead || unit.OwnerId != humanId || !Selection.UnitIds.Contains(unit.Id))
+                {
+                    continue;
+                }
+
+                first = unit;
+                if (unit.Def.IsHero)
+                {
+                    break;
+                }
+            }
+
+            if (first == null)
+            {
+                return;
+            }
+
+            int factionIndex = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+            if (attack)
+            {
+                _audio.PlayAttackVoice(factionIndex, first.Pos.X, first.Pos.Y, Camera.CenterX, Camera.CenterY);
+            }
+            else
+            {
+                _audio.PlayAck(factionIndex, first.Def.IsHero, first.Def.IsWorker, first.Pos.X, first.Pos.Y, Camera.CenterX, Camera.CenterY);
+            }
+        }
+
+        private void PlaySelectSound(Unit unit, bool withVoice = true)
+        {
+            if (_audio == null || unit == null)
+            {
+                return;
+            }
+
+            _audio.PlayUi(unit.Def != null && unit.Def.IsHero ? "select.hero" : "select.unit");
+            if (withVoice && unit.Def != null && unit.OwnerId == World.HumanPlayerId && !unit.Def.IsWorker)
+            {
+                int factionIndex = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+                _audio.PlaySelectVoice(factionIndex, unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY);
             }
         }
 
@@ -1780,24 +2321,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlacingDefId = defId;
             AttackMoveArmed = false;
             PatrolArmed = false;
+            _audio?.PlayUi("order.build", 0.85f);
         }
 
         /// <summary>Enqueues training of a unit.</summary>
         public void IssueTrain(int buildingId, string unitDefId)
         {
             World.Enqueue(new TrainUnitCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, UnitDefId = unitDefId });
+            _audio?.PlayUi("train.start");
         }
 
         /// <summary>Enqueues research of a technology.</summary>
         public void IssueResearch(int buildingId, string techId)
         {
             World.Enqueue(new ResearchCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, TechId = techId });
+            _audio?.PlayUi("research.start");
         }
 
         /// <summary>Enqueues one-time crafting of a piece of equipment.</summary>
         public void IssueCraft(int buildingId, string equipmentId)
         {
             World.Enqueue(new CraftCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, EquipmentId = equipmentId });
+            _audio?.PlayUi("craft.start");
         }
 
         /// <summary>Opens the unit designer overlay for a trainable unit of a building.</summary>
@@ -1820,13 +2365,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             DesignerBuildingId = buildingId;
             DesignerUnitId = unitDefId;
             DesignerLoadout = World.DefaultLoadout(def, building.Def, World.Player(World.HumanPlayerId));
+            _audio?.PlayUi("ui.open", 0.8f);
         }
 
         /// <summary>Closes the unit designer overlay.</summary>
         public void CloseUnitDesigner()
         {
+            bool wasOpen = DesignerUnitId != null;
             DesignerUnitId = null;
             DesignerBuildingId = -1;
+            if (wasOpen)
+            {
+                _audio?.PlayUi("ui.close", 0.75f);
+            }
         }
 
         /// <summary>Cycles one equipment slot of the unit designer through the available options.</summary>
@@ -1899,6 +2450,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             DesignerLoadout = loadout;
+            _audio?.PlayUi("ui.tab", 0.75f);
         }
 
         /// <summary>Enqueues training of the unit designed in the overlay and closes it.</summary>
@@ -1913,6 +2465,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     UnitDefId = DesignerUnitId,
                     Loadout = DesignerLoadout
                 });
+                _audio?.PlayUi("train.start");
+                PlaySelectionAck();
                 CloseUnitDesigner();
             }
         }
@@ -1925,6 +2479,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (!World.Ended && !string.IsNullOrEmpty(equipmentId))
             {
                 World.Enqueue(new SellLootCommand { PlayerId = World.HumanPlayerId, EquipmentId = equipmentId, Amount = amount });
+                _audio?.PlayUi("sell.loot");
             }
         }
 
@@ -1935,6 +2490,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (!World.Ended)
             {
                 World.Enqueue(new UpgradeBuildingCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId });
+                _audio?.PlayUi("order.build", 0.85f);
             }
         }
 
@@ -1951,6 +2507,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             int count = Database.BuildableBuildings(player.Faction).Count();
             int pages = Math.Max(1, (count + 8) / 9);
             BuildPalettePage = ((BuildPalettePage + delta) % pages + pages) % pages;
+            _audio?.PlayUi("ui.tab", 0.7f);
         }
 
         /// <summary>Cancels a queue entry of a building and refunds its cost.</summary>
@@ -1961,6 +2518,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (!World.Ended)
             {
                 World.Enqueue(new CancelQueueCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, QueueIndex = queueIndex });
+                _audio?.PlayUi("train.cancel");
             }
         }
 
@@ -2019,6 +2577,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             index = ((index + direction) % options.Count + options.Count) % options.Count;
             World.Enqueue(new EquipCommand { PlayerId = humanId, UnitIds = ids, Slot = slot, EquipmentId = options[index] ?? string.Empty });
+            _audio?.PlayUi("order.weapon", 0.7f);
         }
 
         /// <summary>Assigns the currently selected own units to a control group.</summary>
@@ -2038,6 +2597,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             _groups.Assign(digit, ids);
             _hud.AddLocalizedNotification("notify.group_assigned", AlertKind.Info, digit, ids.Length);
+            _audio?.PlayUi("ui.click", 0.8f);
         }
 
         /// <summary>Selects the units stored in a control group.</summary>
@@ -2046,6 +2606,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void SelectGroup(int digit, bool additive = false)
         {
             _groups.Select(Selection, World, World.HumanPlayerId, digit, additive);
+            if (Selection.UnitIds.Count > 0)
+            {
+                _audio?.PlayUi("select.unit");
+            }
         }
 
         /// <summary>Changes the stance of the selected military units.</summary>
@@ -2055,6 +2619,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (ids.Length > 0)
             {
                 World.Enqueue(new StanceCommand { PlayerId = World.HumanPlayerId, UnitIds = ids, Stance = stance });
+                _audio?.PlayUi("order.stance");
+                PlaySelectionAck();
             }
         }
 
@@ -2065,6 +2631,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (ids.Length > 0)
             {
                 World.Enqueue(new FormationCommand { PlayerId = World.HumanPlayerId, UnitIds = ids, Formation = formation });
+                _audio?.PlayUi("order.formation");
+                PlaySelectionAck();
             }
         }
 
@@ -2074,6 +2642,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void ChooseHeroSkill(int heroId, string skillId)
         {
             World.Enqueue(new ChooseHeroSkillCommand { PlayerId = World.HumanPlayerId, UnitId = heroId, SkillId = skillId });
+            _audio?.PlayUi("ui.confirm", 0.85f);
         }
 
         /// <summary>Cycles the manual weapon preference of the selected military units.</summary>
@@ -2083,6 +2652,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (ids.Length > 0)
             {
                 World.Enqueue(new ToggleWeaponCommand { PlayerId = World.HumanPlayerId, UnitIds = ids });
+                _audio?.PlayUi("order.weapon", 0.85f);
             }
         }
 
@@ -2093,6 +2663,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (ids.Length > 0)
             {
                 World.Enqueue(new StopCommand { PlayerId = World.HumanPlayerId, UnitIds = ids });
+                _audio?.PlayUi("order.stop");
             }
         }
 
@@ -2107,15 +2678,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (unit.Def.IsHero)
                 {
                     World.Enqueue(new HeroAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    _audio?.PlayAt("ability.hero", unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY, 26f, 0.95f);
+                    PlaySelectionAck();
                     return;
                 }
 
                 if (!string.IsNullOrEmpty(unit.Def.AbilityEffect))
                 {
                     World.Enqueue(new UseAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    _audio?.PlayAt("ability.support", unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY, 26f, 0.9f);
                     return;
                 }
             }
+
+            _audio?.PlayUi("ui.error", 0.65f);
         }
 
         /// <summary>Enqueues reviving a fallen hero at the main building.</summary>
@@ -2125,6 +2701,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (unitDefId != null && !World.Ended)
             {
                 World.Enqueue(new ReviveHeroCommand { PlayerId = World.HumanPlayerId, UnitDefId = unitDefId });
+                _audio?.PlayUi("ui.confirm", 0.9f);
             }
         }
 
@@ -2138,6 +2715,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 PatrolArmed = false;
                 PlacingDefId = null;
             }
+
+            _audio?.PlayUi(AttackMoveArmed ? "order.attack" : "ui.cancel", 0.8f);
         }
 
         /// <summary>Arms or disarms patrol mode for the next left click.</summary>
@@ -2150,10 +2729,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 AttackMoveArmed = false;
                 PlacingDefId = null;
             }
+
+            _audio?.PlayUi(PatrolArmed ? "order.patrol" : "ui.cancel", 0.8f);
         }
 
         /// <summary>Shows or hides the event log panel (F12).</summary>
-        public void ToggleEventLog() => EventLogVisible = !EventLogVisible;
+        public void ToggleEventLog()
+        {
+            EventLogVisible = !EventLogVisible;
+            _audio?.PlayUi(EventLogVisible ? "ui.open" : "ui.close", 0.75f);
+        }
 
         /// <summary>Opens the main menu.</summary>
         public void GoToMainMenu()
@@ -2164,6 +2749,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             ProfilePanelVisible = false;
             Paused = true;
             FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.close");
             Screen = GameScreen.MainMenu;
         }
 
@@ -2171,6 +2757,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void GoBackFromFrontEnd()
         {
             FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.cancel");
             switch (Screen)
             {
                 case GameScreen.MainMenu:
@@ -2230,6 +2817,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             ProfilePanelVisible = !ProfilePanelVisible;
             FrontEndStatus = string.Empty;
+            _audio?.PlayUi(ProfilePanelVisible ? "ui.open" : "ui.close");
         }
 
         /// <summary>Clears completed-mission progress for the active profile.</summary>
@@ -2243,6 +2831,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.CompletedMissions = new List<string>();
             Persistence.ProfileStore.Save(Profile);
             FrontEndStatus = Loc.T("profile.reset_done");
+            _audio?.PlayUi("ui.toggle");
         }
 
         /// <summary>Opens the campaign mission selector from the main menu.</summary>
@@ -2252,6 +2841,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(Profile?.SelectedMission ?? CurrentMissionId);
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
+            _audio?.PlayUi("ui.open");
             Screen = GameScreen.CampaignSelect;
         }
 
@@ -2262,6 +2852,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
             PauseMenuVisible = false;
             FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.open");
             Screen = GameScreen.CampaignSelect;
         }
 
@@ -2270,8 +2861,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void SelectCampaign(int index)
         {
             int count = FrontEndCatalog.Campaigns.Length;
-            SelectedCampaign = ((index % count) + count) % count;
+            int next = ((index % count) + count) % count;
+            bool changed = next != SelectedCampaign;
+            SelectedCampaign = next;
             FrontEndStatus = string.Empty;
+            if (changed)
+            {
+                _audio?.PlayUi("ui.tab");
+            }
         }
 
         /// <summary>Cycles the selected campaign in the mission selector.</summary>
@@ -2284,12 +2881,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Profile.Difficulty = FrontEndCatalog.CycleDifficulty(Profile.Difficulty, direction);
             Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
         }
 
         /// <summary>Starts the selected campaign mission through the narrative loading screen.</summary>
         public void ConfirmCampaign()
         {
             CampaignInfo campaign = FrontEndCatalog.Campaigns[SelectedCampaign];
+            _audio?.PlayUi("ui.confirm");
             BeginMissionWithLoading(campaign.MissionId);
         }
 
@@ -2300,6 +2899,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             ProfilePanelVisible = false;
             SelectedMap = 0;
             CustomFactionIndex = FrontEndCatalog.CampaignIndexForMission(FrontEndCatalog.Maps[0].MissionId);
+            _audio?.PlayUi("ui.open");
             Screen = GameScreen.CustomGame;
         }
 
@@ -2308,8 +2908,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void SelectCustomMap(int index)
         {
             int count = FrontEndCatalog.Maps.Length;
-            SelectedMap = ((index % count) + count) % count;
+            int next = ((index % count) + count) % count;
+            bool changed = next != SelectedMap;
+            SelectedMap = next;
             CustomFactionIndex = FrontEndCatalog.CampaignIndexForMission(FrontEndCatalog.Maps[SelectedMap].MissionId);
+            if (changed)
+            {
+                _audio?.PlayUi("ui.tab");
+            }
         }
 
         /// <summary>Cycles the custom game faction.</summary>
@@ -2318,18 +2924,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             int count = FrontEndCatalog.Campaigns.Length;
             CustomFactionIndex = ((CustomFactionIndex + direction) % count + count) % count;
+            _audio?.PlayUi("ui.toggle");
         }
 
         /// <summary>Cycles the custom game team.</summary>
-        public void CycleCustomTeam() => CustomTeam = CustomTeam == 1 ? 2 : 1;
+        public void CycleCustomTeam()
+        {
+            CustomTeam = CustomTeam == 1 ? 2 : 1;
+            _audio?.PlayUi("ui.toggle");
+        }
 
         /// <summary>Cycles the custom game colour.</summary>
-        public void CycleCustomColor() => CustomColorIndex = (CustomColorIndex + 1) % 3;
+        public void CycleCustomColor()
+        {
+            CustomColorIndex = (CustomColorIndex + 1) % 3;
+            _audio?.PlayUi("ui.toggle");
+        }
 
         /// <summary>Starts the configured custom battle.</summary>
         public void ConfirmCustomGame()
         {
             string missionId = FrontEndCatalog.Campaigns[CustomFactionIndex].MissionId;
+            _audio?.PlayUi("ui.confirm");
             BeginMissionWithLoading(missionId);
         }
 
@@ -2340,6 +2956,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PauseMenuVisible = false;
             ProfilePanelVisible = false;
             FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.open");
             Screen = GameScreen.Options;
         }
 
@@ -2347,31 +2964,171 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="tab">0 Video, 1 Audio, 2 Game, 3 Controls.</param>
         public void SetOptionsTab(int tab)
         {
-            OptionsTab = ((tab % 4) + 4) % 4;
+            int next = ((tab % 4) + 4) % 4;
+            bool changed = next != OptionsTab;
+            OptionsTab = next;
             FrontEndStatus = string.Empty;
+            if (changed)
+            {
+                _audio?.PlayUi("ui.tab");
+            }
+        }
+
+        /// <summary>Adjusts master volume and persists the profile.</summary>
+        /// <param name="delta">Volume delta in [0, 1].</param>
+        public void AdjustMasterVolume(float delta)
+        {
+            float before = Profile.MasterVolume;
+            Profile.MasterVolume = Math.Clamp(Profile.MasterVolume + delta, 0f, 1f);
+            if (Math.Abs(before - Profile.MasterVolume) < 0.0001f)
+            {
+                return;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.slider", 0.85f);
         }
 
         /// <summary>Adjusts music volume and persists the profile.</summary>
         /// <param name="delta">Volume delta in [0, 1].</param>
         public void AdjustMusicVolume(float delta)
         {
+            float before = Profile.MusicVolume;
             Profile.MusicVolume = Math.Clamp(Profile.MusicVolume + delta, 0f, 1f);
+            if (Math.Abs(before - Profile.MusicVolume) < 0.0001f)
+            {
+                return;
+            }
+
             Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.slider", 0.85f);
+        }
+
+        /// <summary>Adjusts ambience volume and persists the profile.</summary>
+        /// <param name="delta">Volume delta in [0, 1].</param>
+        public void AdjustAmbienceVolume(float delta)
+        {
+            float before = Profile.AmbienceVolume;
+            Profile.AmbienceVolume = Math.Clamp(Profile.AmbienceVolume + delta, 0f, 1f);
+            if (Math.Abs(before - Profile.AmbienceVolume) < 0.0001f)
+            {
+                return;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.slider", 0.85f);
         }
 
         /// <summary>Adjusts sound-effects volume and persists the profile.</summary>
         /// <param name="delta">Volume delta in [0, 1].</param>
         public void AdjustSfxVolume(float delta)
         {
+            float before = Profile.SfxVolume;
             Profile.SfxVolume = Math.Clamp(Profile.SfxVolume + delta, 0f, 1f);
+            if (Math.Abs(before - Profile.SfxVolume) < 0.0001f)
+            {
+                return;
+            }
+
             Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.slider", 0.85f);
         }
 
-        /// <summary>Toggles audio mute.</summary>
+        /// <summary>Adjusts voices volume and persists the profile.</summary>
+        /// <param name="delta">Volume delta in [0, 1].</param>
+        public void AdjustVoicesVolume(float delta)
+        {
+            float before = Profile.VoicesVolume;
+            Profile.VoicesVolume = Math.Clamp(Profile.VoicesVolume + delta, 0f, 1f);
+            if (Math.Abs(before - Profile.VoicesVolume) < 0.0001f)
+            {
+                return;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.slider", 0.85f);
+        }
+
+        /// <summary>Toggles audio master mute with audible feedback.</summary>
         public void ToggleMute()
         {
-            Profile.Muted = !Profile.Muted;
+            bool wasMuted = Profile.Muted;
+            Profile.Muted = !wasMuted;
             Persistence.ProfileStore.Save(Profile);
+            if (!wasMuted)
+            {
+                _audio?.PlayUi("ui.toggle");
+            }
+
+            _audio?.ApplyProfile(Profile);
+            if (wasMuted)
+            {
+                _audio?.PlayUi("ui.toggle");
+            }
+        }
+
+        /// <summary>Toggles the music category mute independently.</summary>
+        public void ToggleMusicMute()
+        {
+            Profile.MusicMuted = !Profile.MusicMuted;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles the ambience category mute independently.</summary>
+        public void ToggleAmbienceMute()
+        {
+            Profile.AmbienceMuted = !Profile.AmbienceMuted;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles the effects category mute independently.</summary>
+        public void ToggleSfxMute()
+        {
+            bool muting = !Profile.SfxMuted;
+            Profile.SfxMuted = muting;
+            Persistence.ProfileStore.Save(Profile);
+            if (muting)
+            {
+                _audio?.PlayUi("ui.toggle");
+            }
+
+            _audio?.ApplyProfile(Profile);
+            if (!muting)
+            {
+                _audio?.PlayUi("ui.toggle");
+            }
+        }
+
+        /// <summary>Toggles the voices category mute independently.</summary>
+        public void ToggleVoicesMute()
+        {
+            Profile.VoicesMuted = !Profile.VoicesMuted;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Plays a short confirmation plus a faction acknowledgement to preview the mix.</summary>
+        public void TestAudioPreview()
+        {
+            if (_audio == null)
+            {
+                return;
+            }
+
+            _audio.PlayUi("ui.confirm");
+            int factionIndex = FrontEndCatalog.CampaignIndexForMission(Profile?.SelectedMission ?? CurrentMissionId);
+            _audio.PlayUi("voice." + AudioCatalog.VoiceSuffix(factionIndex) + ".ack1", 0.9f);
+            _audio.PlayUi("wave.horn", 0.35f);
         }
 
         /// <summary>Toggles persistent full health bars.</summary>
@@ -2379,22 +3136,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Profile.AlwaysShowHealthBars = !Profile.AlwaysShowHealthBars;
             Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
         }
 
         /// <summary>Adjusts screen brightness multiplier.</summary>
         /// <param name="delta">Brightness delta.</param>
         public void AdjustBrightness(float delta)
         {
+            float before = Profile.Brightness;
             Profile.Brightness = Math.Clamp(Profile.Brightness + delta, 0.6f, 1.4f);
+            if (Math.Abs(before - Profile.Brightness) < 0.0001f)
+            {
+                return;
+            }
+
             Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.slider", 0.7f);
         }
 
         /// <summary>Adjusts camera pan speed multiplier.</summary>
         /// <param name="delta">Speed delta.</param>
         public void AdjustCameraPanSpeed(float delta)
         {
+            float before = Profile.CameraPanSpeed;
             Profile.CameraPanSpeed = Math.Clamp(Profile.CameraPanSpeed + delta, 0.5f, 2f);
+            if (Math.Abs(before - Profile.CameraPanSpeed) < 0.0001f)
+            {
+                return;
+            }
+
             Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.slider", 0.7f);
         }
 
         /// <summary>Cycles graphics quality label.</summary>
@@ -2402,6 +3174,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Profile.Quality = Profile.Quality == "high" ? "medium" : Profile.Quality == "medium" ? "low" : "high";
             Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
         }
 
         /// <summary>Restores default option values.</summary>
@@ -2413,12 +3186,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.Brightness = 1f;
             Profile.CameraPanSpeed = 1f;
             Profile.Quality = "high";
+            Profile.MasterVolume = 0.9f;
             Profile.MusicVolume = 0.8f;
+            Profile.AmbienceVolume = 0.75f;
             Profile.SfxVolume = 0.8f;
+            Profile.VoicesVolume = 0.85f;
             Profile.Muted = false;
+            Profile.MusicMuted = false;
+            Profile.AmbienceMuted = false;
+            Profile.SfxMuted = false;
+            Profile.VoicesMuted = false;
             Loc.SetLanguage(Profile.Language);
             Persistence.ProfileStore.Save(Profile);
+            _audio?.ApplyProfile(Profile);
             FrontEndStatus = Loc.T("options.reset_done");
+            _audio?.PlayUi("ui.confirm");
         }
 
         /// <summary>Opens the saved-game browser.</summary>
@@ -2428,6 +3210,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PauseMenuVisible = false;
             ProfilePanelVisible = false;
             FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.open");
             Screen = GameScreen.LoadGame;
         }
 
@@ -2436,6 +3219,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
+            _audio?.PlayUi("ui.open");
             Screen = GameScreen.Credits;
         }
 
@@ -2444,6 +3228,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
+            _audio?.PlayUi("ui.open");
             Screen = GameScreen.Multiplayer;
         }
 
@@ -2469,6 +3254,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 Screen = GameScreen.InGame;
                 LoadingTimer = 0f;
                 Paused = false;
+                _audio?.PlayUi("ui.confirm");
             }
         }
 
@@ -2477,19 +3263,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         /// <summary>Advances the contextual building command page.</summary>
         /// <param name="delta">Page delta.</param>
-        public void CycleBuildingCommandPage(int delta) => BuildingCommandPage = Math.Max(0, BuildingCommandPage + delta);
+        public void CycleBuildingCommandPage(int delta)
+        {
+            int next = Math.Max(0, BuildingCommandPage + delta);
+            if (next != BuildingCommandPage)
+            {
+                BuildingCommandPage = next;
+                _audio?.PlayUi("ui.tab", 0.75f);
+            }
+        }
 
         /// <summary>Pauses or resumes the simulation.</summary>
         public void TogglePause()
         {
             if (World.Ended) return;
             Paused = !Paused;
+            _audio?.PlayUi(Paused ? "ui.open" : "ui.close", 0.8f);
         }
 
         /// <summary>Cycles simulation speed between 1x, 2x and 4x.</summary>
         public void CycleSpeed()
         {
             Speed = Speed == 1 ? 2 : Speed == 2 ? 4 : 1;
+            _audio?.PlayUi("ui.click", 0.8f);
         }
 
         /// <summary>Selects a simulation speed preset (1x, 2x or 4x).</summary>
@@ -2498,7 +3294,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (speed == 1 || speed == 2 || speed == 4)
             {
+                bool changed = Speed != speed;
                 Speed = speed;
+                if (changed)
+                {
+                    _audio?.PlayUi("ui.click", 0.8f);
+                }
             }
         }
 
@@ -2509,6 +3310,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlayerState player = World.Player(World.HumanPlayerId);
             player.AutoSalvage = !player.AutoSalvage;
             _hud.AddLocalizedNotification(player.AutoSalvage ? "notify.auto_salvage_on" : "notify.auto_salvage_off", AlertKind.Info);
+            _audio?.PlayUi("ui.toggle", 0.8f);
         }
 
         /// <summary>Enables or disables automatic repair of damaged buildings by idle workers.</summary>
@@ -2518,6 +3320,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlayerState player = World.Player(World.HumanPlayerId);
             player.AutoRepair = !player.AutoRepair;
             _hud.AddLocalizedNotification(player.AutoRepair ? "notify.auto_repair_on" : "notify.auto_repair_off", AlertKind.Info);
+            _audio?.PlayUi("ui.toggle", 0.8f);
         }
 
         /// <summary>Selects and focuses the next idle worker of the human player.</summary>
@@ -2541,6 +3344,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (idle.Count == 0)
             {
                 _hud.AddLocalizedNotification("notify.no_idle_workers", AlertKind.Info);
+                _audio?.PlayUi("ui.error", 0.65f);
                 return;
             }
 
@@ -2553,6 +3357,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _idleWorkerCursor = (_idleWorkerCursor + 1) % idle.Count;
             Selection.SetUnits(new[] { chosen.Id }, false);
             Camera.MoveTo(chosen.Pos.X, chosen.Pos.Y);
+            PlaySelectSound(chosen, false);
         }
 
         /// <summary>Switches the game language between English and Spanish.</summary>
@@ -2562,6 +3367,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.Language = Loc.CurrentCode;
             Persistence.ProfileStore.Save(Profile);
             _hud.AddLocalizedNotification("notify.language_switched", AlertKind.Info);
+            _audio?.PlayUi("ui.toggle");
         }
 
         /// <summary>Shows or hides the mission/faction selection menu.</summary>
@@ -2573,6 +3379,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             MissionMenuVisible = false;
+            _audio?.PlayUi("ui.open", 0.8f);
             if (Screen == GameScreen.InGame)
             {
                 OpenCampaignSelectFromGame();
@@ -2588,12 +3395,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         }
 
         /// <summary>Closes the mission/faction selection menu.</summary>
-        public void CloseMissionMenu() => MissionMenuVisible = false;
+        public void CloseMissionMenu()
+        {
+            MissionMenuVisible = false;
+            _audio?.PlayUi("ui.close", 0.75f);
+        }
 
         /// <summary>Loads a mission by catalog id and restarts the scenario.</summary>
         /// <param name="missionId">Mission catalog id.</param>
         public void StartMissionById(string missionId)
         {
+            _audio?.PlayUi("ui.confirm");
             BeginMissionWithLoading(missionId);
         }
 
@@ -2611,6 +3423,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlacingDefId = null;
             AttackMoveArmed = false;
             PatrolArmed = false;
+            _audio?.PlayUi("ui.open", 0.85f);
         }
 
         /// <summary>Closes the pause menu and resumes the simulation.</summary>
@@ -2618,33 +3431,57 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             PauseMenuVisible = false;
             Paused = false;
+            _audio?.PlayUi("ui.close", 0.8f);
         }
 
         /// <summary>Applies persisted option values that the running systems can consume.</summary>
         private void PlayProfilePreferences()
         {
-            // Audio volumes are persisted for the audio system; visual/gameplay options are read on demand.
             if (Profile != null)
             {
                 Profile.Language = Loc.CurrentCode;
             }
+
+            if (_audio != null)
+            {
+                _audio.ApplyProfile(Profile);
+            }
         }
 
         /// <summary>Shows or hides the help panel.</summary>
-        public void ToggleHelp() => HelpVisible = !HelpVisible;
+        public void ToggleHelp()
+        {
+            HelpVisible = !HelpVisible;
+            _audio?.PlayUi(HelpVisible ? "ui.open" : "ui.close", 0.75f);
+        }
 
         /// <summary>Shows or hides the debug overlay.</summary>
-        public void ToggleDebug() => DebugVisible = !DebugVisible;
+        public void ToggleDebug()
+        {
+            DebugVisible = !DebugVisible;
+            _audio?.PlayUi("ui.tab", 0.65f);
+        }
 
         /// <summary>Restarts the mission from scratch.</summary>
         public void RestartMission()
         {
             StartMission();
             Screen = GameScreen.InGame;
+            _audio?.PlayUi("ui.confirm");
         }
 
         /// <summary>Closes the game window.</summary>
-        public void ExitGame() => Context.Exit();
+        public void ExitGame()
+        {
+            if (_audio != null)
+            {
+                _audio.PlayUi("ui.cancel", 0.8f);
+                _audio.Dispose();
+                _audio = null;
+            }
+
+            Context.Exit();
+        }
 
         /// <summary>True when the player owns at least one ranged weapon type available for archers.</summary>
         public bool HasAvailableRangedWeapon(PlayerState player)
