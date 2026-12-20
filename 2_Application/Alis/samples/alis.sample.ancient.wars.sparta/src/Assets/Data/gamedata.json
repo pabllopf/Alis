@@ -414,8 +414,7 @@
       "trains": [
         "ilota",
         "leonidas",
-        "flautista",
-        "sanador"
+        "flautista"
       ],
       "trainingMode": "default",
       "research": false,
@@ -477,7 +476,7 @@
       "width": 2,
       "height": 2,
       "armor": 0.05,
-      "workerSlots": 2,
+      "workerSlots": 3,
       "isDropoff": false,
       "storageBonus": 0,
       "popCapBonus": 0,
@@ -831,13 +830,13 @@
     {
       "id": "templo_persa",
       "name": {
-        "en": "Persian temple",
-        "es": "Templo persa"
+        "en": "Ritual Hall",
+        "es": "Salón ritual"
       },
       "faction": "persas",
       "description": {
-        "en": "Trains Persian support priests: Mysteries and Fire Acolytes.",
-        "es": "Entrena sacerdotes de apoyo persas: Misterios y Acólitos de fuego."
+        "en": "Trains Fire Acolytes and develops ritual upgrades for Persian troops.",
+        "es": "Entrena acólitos de fuego y desarrolla rituales y mejoras para las tropas persas."
       },
       "wood": 70,
       "gold": 40,
@@ -851,7 +850,6 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "misterio",
         "acolito_de_fuego"
       ],
       "trainingMode": "default",
@@ -948,7 +946,7 @@
       "width": 1,
       "height": 1,
       "armor": 0.05,
-      "workerSlots": 3,
+      "workerSlots": 4,
       "isDropoff": false,
       "storageBonus": 0,
       "popCapBonus": 0,
@@ -985,7 +983,8 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "guardia_del_faraon"
+        "guardia_del_faraon",
+        "mighty_nadsez"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1097,6 +1096,74 @@
       "foodPerWorkerSecond": 0.0,
       "goldPerWorkerSecond": 0.0,
       "sight": 5
+    },
+    {
+      "id": "oraculo",
+      "name": {
+        "en": "Oracle",
+        "es": "Oráculo"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Trains Lacedaemonian priestesses (Mysteries) who heal and reveal the battlefield.",
+        "es": "Entrena sacerdotisas lacedemonias (Misterios) que sanan y revelan el campo de batalla."
+      },
+      "wood": 70,
+      "gold": 40,
+      "buildSeconds": 14,
+      "hp": 420,
+      "width": 2,
+      "height": 2,
+      "armor": 0.08,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "misterio"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0,
+      "sight": 5
+    },
+    {
+      "id": "choza_del_sanador",
+      "name": {
+        "en": "Healer's Hut",
+        "es": "Choza del sanador"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Trains Persian Healers who sustain the army and reveal ground.",
+        "es": "Entrena sanadores persas que sostienen al ejército y revelan el terreno."
+      },
+      "wood": 60,
+      "gold": 20,
+      "buildSeconds": 12,
+      "hp": 380,
+      "width": 2,
+      "height": 2,
+      "armor": 0.08,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "sanador"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0,
+      "sight": 5
     }
   ],
   "units": [
@@ -1185,14 +1252,14 @@
     {
       "id": "perieco",
       "name": {
-        "en": "Perioecus",
-        "es": "Perieco"
+        "en": "Spartiate",
+        "es": "Espartiata"
       },
       "faction": "lacedemonios",
       "class": "medium",
       "description": {
-        "en": "Medium infantry. The balanced swordsman of the army.",
-        "es": "Infantería media. El espadachín equilibrado del ejército."
+        "en": "Medium Lacedaemonian class: flexible melee or ranged fighter equipped in the barracks or archery range.",
+        "es": "Clase media lacedemonia: combatiente flexible cuerpo a cuerpo o a distancia equipado en el cuartel o campo de tiro."
       },
       "food": 60,
       "gold": 25,
@@ -1606,11 +1673,11 @@
         "en": "Healer",
         "es": "Sanador"
       },
-      "faction": "lacedemonios",
+      "faction": "persas",
       "class": "support",
       "description": {
-        "en": "Support priest who heals nearby allies and reveals the area. Cannot fight, but is cheap and fast to train.",
-        "es": "Sacerdote de apoyo que sana a los aliados cercanos y revela la zona. No combate, pero es barato y rápido de entrenar."
+        "en": "Persian support priest trained in the Healer's Hut. Heals nearby allies, reveals a wide area and can be upgraded with a healing tent or falcon.",
+        "es": "Sacerdote de apoyo persa entrenado en la Choza del sanador. Sana aliados cercanos, revela una amplia zona y puede mejorarse con tienda curativa o halcón."
       },
       "food": 60,
       "gold": 40,
@@ -1784,11 +1851,11 @@
         "en": "Mystery",
         "es": "Misterio"
       },
-      "faction": "persas",
+      "faction": "lacedemonios",
       "class": "support",
       "description": {
-        "en": "Persian support priest. Heals nearby allies and reveals a wide area.",
-        "es": "Sacerdote de apoyo persa. Sana a los aliados cercanos y revela una amplia zona."
+        "en": "Lacedaemonian priestess trained in the Oracle. Heals nearby allies and reveals a wide area.",
+        "es": "Sacerdotisa lacedemonia entrenada en el Oráculo. Sana aliados cercanos y revela una amplia zona."
       },
       "food": 55,
       "gold": 35,
@@ -2250,6 +2317,42 @@
       "auraDamageMultiplier": 1.0,
       "isHero": false,
       "sprite": "u_pantera.bmp"
+    },
+    {
+      "id": "mighty_nadsez",
+      "name": {
+        "en": "Mighty Nadsez",
+        "es": "Poderoso Nadsez"
+      },
+      "faction": "egipcios",
+      "class": "medium",
+      "description": {
+        "en": "Medium Egyptian warrior with flexible melee or ranged equipment. Trained at the Egyptian barracks and armed through the unit designer.",
+        "es": "Guerrero egipcio de categoría media con equipo flexible cuerpo a cuerpo o a distancia. Se entrena en el cuartel egipcio y se arma en el diseñador de unidad."
+      },
+      "food": 65,
+      "gold": 25,
+      "wood": 0,
+      "trainSeconds": 15,
+      "hp": 130,
+      "speed": 2.6,
+      "armor": 0.07,
+      "armorType": "medium",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "lanza",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": true,
+      "canEquipShield": true,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "sprite": "u_mighty_nadsez.bmp"
     }
   ]
 }

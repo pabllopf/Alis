@@ -142,17 +142,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Unit worker1 = TestWorld.AddUnit(world, "ilota", 0, 8.5f, 4.5f);
             Unit worker2 = TestWorld.AddUnit(world, "ilota", 0, 9.5f, 4.5f);
             Unit worker3 = TestWorld.AddUnit(world, "ilota", 0, 10.5f, 4.5f);
+            Unit worker4 = TestWorld.AddUnit(world, "ilota", 0, 10.5f, 5.5f);
             world.Player(0).Wood = 200;
             TestWorld.Place(world, "granja", 8, 5);
             Building farm = TestWorld.FindBuilding(world, 0, "granja");
             TestWorld.Run(world, 25f);
             Assert.True(farm.Complete);
 
-            world.Enqueue(new AssignWorkerCommand { PlayerId = 0, UnitIds = new[] { worker1.Id, worker2.Id, worker3.Id }, BuildingId = farm.Id });
+            world.Enqueue(new AssignWorkerCommand { PlayerId = 0, UnitIds = new[] { worker1.Id, worker2.Id, worker3.Id, worker4.Id }, BuildingId = farm.Id });
             TestWorld.Run(world, 8f);
 
-            Assert.Equal(2, farm.Workers.Count);
-            Assert.Equal(UnitState.Idle, worker3.State);
+            Assert.Equal(3, farm.Workers.Count);
+            Assert.Equal(UnitState.Idle, worker4.State);
         }
 
         /// <summary>Placement validation rejects blocked cells and insufficient resources without charging.</summary>

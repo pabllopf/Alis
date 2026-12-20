@@ -60,5 +60,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.True(database.Building("cuartel_persa").Buildable);
             Assert.Equal("pantera", database.Unit("sacerdotisa_de_bast").AbilitySummon);
         }
+        /// <summary>Documented worker slots, support assignments and base classes match the encyclopedia.</summary>
+        [Fact]
+        public void ShouldMatchDocumentedCapacitiesSupportAssignmentsAndClasses()
+        {
+            GameDatabase database = TestWorld.Database();
+
+            Assert.Equal(3, database.Building("granja").WorkerSlots);
+            Assert.Equal(4, database.Building("tamiz_de_oro").WorkerSlots);
+            Assert.Equal(2, database.Building("redil").WorkerSlots);
+            Assert.Equal(3, database.Building("refineria").WorkerSlots);
+            Assert.Equal(4, database.Building("oasis").WorkerSlots);
+
+            Assert.Equal("lacedemonios", database.Unit("misterio").Faction);
+            Assert.Contains("misterio", database.Building("oraculo").Trains);
+            Assert.Equal("persas", database.Unit("sanador").Faction);
+            Assert.Contains("sanador", database.Building("choza_del_sanador").Trains);
+            Assert.Equal(new[] { "acolito_de_fuego" }, database.Building("templo_persa").Trains);
+
+            Assert.Equal("Spartiate", database.Unit("perieco").Name.En);
+            Assert.Equal("Espartiata", database.Unit("perieco").Name.Es);
+            Assert.Equal("egipcios", database.Unit("mighty_nadsez").Faction);
+            Assert.Contains("mighty_nadsez", database.Building("cuartel_egipcio").Trains);
+        }
+
     }
 }

@@ -23,8 +23,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.Equal(3, database.Factions.Count);
             Assert.Equal(10, database.Equipment.Count);
             Assert.Equal(5, database.Techs.Count);
-            Assert.Equal(21, database.Buildings.Count);
-            Assert.Equal(23, database.Units.Count);
+            Assert.Equal(23, database.Buildings.Count);
+            Assert.Equal(24, database.Units.Count);
             Assert.Empty(database.Validate());
         }
 
@@ -36,6 +36,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
 
             Assert.Equal("Acropolis", database.Building("acropolis").Name.En);
             Assert.Equal("Acrópolis", database.Building("acropolis").Name.Es);
+            Assert.Equal("Spartiate", database.Unit("perieco").Name.En);
+            Assert.Equal("Espartiata", database.Unit("perieco").Name.Es);
             Assert.Equal("Hoplite", database.Unit("hoplita").Name.En);
             Assert.Equal("Hoplita", database.Unit("hoplita").Name.Es);
             Assert.Equal("Battle Cry!", database.Unit("leonidas").AbilityName.En);
@@ -86,7 +88,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
 
             List<BuildingDef> lacedemonian = database.BuildableBuildings("lacedemonios").ToList();
 
-            Assert.Equal(7, lacedemonian.Count);
+            Assert.Equal(8, lacedemonian.Count);
             Assert.DoesNotContain(lacedemonian, b => b.Id == "acropolis");
             Assert.DoesNotContain(lacedemonian, b => b.Id == "tachara");
             Assert.All(lacedemonian, b => Assert.Equal("lacedemonios", b.Faction));

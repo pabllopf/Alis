@@ -443,6 +443,7 @@ def build_unit_sprites():
     sprite("u_sacerdote_de_anubis", body=rgba("#2b2b33"), cloak=BLUE_D, shield=None, shield_rim=None, helmet=GOLD_D)
     sprite("u_sacerdotisa_de_bast", body=CREAM, cloak=GOLD_D, shield=None, shield_rim=None, helmet=GOLD)
     sprite("u_inaros", body=GOLD_D, cloak=BLUE, shield=GOLD, shield_rim=BLUE_D, helmet=GOLD, crest=GOLD, spear=True)
+    sprite("u_mighty_nadsez", body=rgba("#c9a24a"), cloak=BLUE, shield=BLUE, shield_rim=GOLD, helmet=GOLD_D, crest=BLUE, spear=True)
     # sacred panther (summoned beast)
     img = Img(32, 32)
     img.ellipse(16, 21, 9, 4.5, BLACK)
@@ -705,6 +706,8 @@ def build_building_sprites():
     building("b_campo_de_tiro_egipcio", 96, 96, paint_campo_tiro)
     building("b_casa_del_conocimiento", 96, 96, paint_taller)
     building("b_templo_egipcio", 64, 64, paint_templo)
+    building("b_oraculo", 64, 64, paint_templo)
+    building("b_choza_del_sanador", 64, 64, paint_granja)
 
 
 def build_props():
