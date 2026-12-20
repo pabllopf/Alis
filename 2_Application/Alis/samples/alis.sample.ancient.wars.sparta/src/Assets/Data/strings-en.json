@@ -278,5 +278,6 @@
  "notify.auto_repair_on": "Auto-repair enabled: idle helots will repair nearby damaged buildings.",
  "notify.auto_repair_off": "Auto-repair disabled.",
  "notify.no_idle_workers": "There are no idle workers.",
- "alert.building_not_damaged": "That building is not damaged."
+ "alert.building_not_damaged": "That building is not damaged.",
+ "trigger.message": "{0}"
 }

@@ -373,6 +373,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                             if (objective.Resource != "gold" && objective.Resource != "wood" && objective.Resource != "food") errors.Add($"Objective {objective.Id}: unknown resource '{objective.Resource}'.");
                             if (objective.Amount <= 0) errors.Add($"Objective {objective.Id}: invalid target amount.");
                             break;
+                        case "KillHero":
+                            if (string.IsNullOrEmpty(objective.Unit) || !_units.TryGetValue(objective.Unit, out UnitDef target) || !target.IsHero)
+                                errors.Add($"Objective {objective.Id}: unknown hero '{objective.Unit}'.");
+                            if (objective.Owner < 0 || !playerIds.Contains(objective.Owner)) errors.Add($"Objective {objective.Id}: owner {objective.Owner} does not exist.");
+                            break;
+                        case "SurviveTime":
+                            if (objective.Amount <= 0) errors.Add($"Objective {objective.Id}: invalid survive time.");
+                            break;
+                        case "Escort":
+                            if (string.IsNullOrEmpty(objective.Unit) || !_units.ContainsKey(objective.Unit)) errors.Add($"Objective {objective.Id}: unknown escorted unit '{objective.Unit}'.");
+                            if (objective.Col < 0 || objective.Row < 0 || objective.Col >= width || objective.Row >= height) errors.Add($"Objective {objective.Id}: escort area outside the map.");
+                            if (objective.Radius <= 0) errors.Add($"Objective {objective.Id}: escort radius must be positive.");
+                            break;
+                        case "CaptureArea":
+                            if (objective.Col < 0 || objective.Row < 0 || objective.Col >= width || objective.Row >= height) errors.Add($"Objective {objective.Id}: capture area outside the map.");
+                            if (objective.Radius <= 0) errors.Add($"Objective {objective.Id}: capture radius must be positive.");
+                            if (objective.Amount <= 0) errors.Add($"Objective {objective.Id}: capture time must be positive.");
+                            break;
                         default:
                             errors.Add($"Objective {objective.Id}: unknown kind '{objective.Kind}'.");
                             break;
@@ -381,6 +399,70 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
                 if (!hasWinningPrimary) errors.Add("The mission needs at least one primary DestroyAll objective.");
                 if (!mission.Objectives.Exists(o => o.Kind == "ProtectBuilding")) errors.Add("The mission needs a ProtectBuilding objective to be able to lose.");
+            }
+
+            if (mission.Triggers != null)
+            {
+                HashSet<string> triggerIds = new HashSet<string>();
+                foreach (TriggerDef trigger in mission.Triggers)
+                {
+                    if (string.IsNullOrWhiteSpace(trigger.Id)) { errors.Add("Trigger without id."); continue; }
+                    if (!triggerIds.Add(trigger.Id)) errors.Add($"Duplicate trigger: {trigger.Id}.");
+                    switch (trigger.Condition)
+                    {
+                        case "time":
+                            if (trigger.Time < 0f) errors.Add($"Trigger {trigger.Id}: negative time.");
+                            break;
+                        case "areaEntered":
+                            if (trigger.Owner < 0 || !playerIds.Contains(trigger.Owner)) errors.Add($"Trigger {trigger.Id}: unknown owner.");
+                            if (trigger.Radius <= 0f) errors.Add($"Trigger {trigger.Id}: radius must be positive.");
+                            if (trigger.Col < 0 || trigger.Row < 0 || trigger.Col >= width || trigger.Row >= height) errors.Add($"Trigger {trigger.Id}: area outside the map.");
+                            break;
+                        case "unitKilled":
+                            if (string.IsNullOrEmpty(trigger.DefId) || !_units.ContainsKey(trigger.DefId)) errors.Add($"Trigger {trigger.Id}: unknown unit '{trigger.DefId}'.");
+                            break;
+                        case "buildingDestroyed":
+                            if (string.IsNullOrEmpty(trigger.DefId) || !_buildings.ContainsKey(trigger.DefId)) errors.Add($"Trigger {trigger.Id}: unknown building '{trigger.DefId}'.");
+                            break;
+                        case "objectiveState":
+                            if (string.IsNullOrEmpty(trigger.ObjectiveId)) errors.Add($"Trigger {trigger.Id}: objectiveState needs an objective id.");
+                            if (trigger.State != "completed" && trigger.State != "failed" && trigger.State != "pending") errors.Add($"Trigger {trigger.Id}: unknown objective state '{trigger.State}'.");
+                            break;
+                        default:
+                            errors.Add($"Trigger {trigger.Id}: unknown condition '{trigger.Condition}'.");
+                            break;
+                    }
+
+                    switch (trigger.Action)
+                    {
+                        case "message":
+                            CheckLocalized(errors, $"Trigger {trigger.Id} message", trigger.Message);
+                            break;
+                        case "reward":
+                            if (trigger.Reward == null) errors.Add($"Trigger {trigger.Id}: reward action needs a reward.");
+                            break;
+                        case "spawnUnits":
+                            if ((trigger.Units?.Count ?? 0) == 0) errors.Add($"Trigger {trigger.Id}: spawnUnits needs units.");
+                            else foreach (string unitId in trigger.Units) if (!_units.ContainsKey(unitId)) errors.Add($"Trigger {trigger.Id}: unknown unit '{unitId}'.");
+                            int spawnOwner = trigger.SpawnOwner >= 0 ? trigger.SpawnOwner : trigger.Owner;
+                            if (spawnOwner < 0 || !playerIds.Contains(spawnOwner)) errors.Add($"Trigger {trigger.Id}: invalid spawn owner.");
+                            if (trigger.SpawnX < 0f || trigger.SpawnY < 0f || trigger.SpawnX >= width || trigger.SpawnY >= height) errors.Add($"Trigger {trigger.Id}: spawn point outside the map.");
+                            break;
+                        case "addObjective":
+                            if (trigger.Objective == null) errors.Add($"Trigger {trigger.Id}: addObjective needs an objective.");
+                            else if (string.IsNullOrWhiteSpace(trigger.Objective.Id)) errors.Add($"Trigger {trigger.Id}: added objective needs an id.");
+                            else CheckLocalized(errors, $"Trigger {trigger.Id} objective text", trigger.Objective.Text);
+                            break;
+                        case "completeObjective":
+                            if (string.IsNullOrEmpty(trigger.ObjectiveId)) errors.Add($"Trigger {trigger.Id}: completeObjective needs an objective id.");
+                            break;
+                        case "endMission":
+                            break;
+                        default:
+                            errors.Add($"Trigger {trigger.Id}: unknown action '{trigger.Action}'.");
+                            break;
+                    }
+                }
             }
 
             if (mission.Ai != null && mission.Ai.Barracks != null && mission.Ai.Barracks.Length > 0)

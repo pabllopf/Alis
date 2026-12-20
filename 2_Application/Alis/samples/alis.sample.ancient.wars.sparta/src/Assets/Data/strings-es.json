@@ -278,5 +278,6 @@
  "notify.auto_repair_on": "Auto-reparación activada: los ilotas inactivos repararán edificios dañados cercanos.",
  "notify.auto_repair_off": "Auto-reparación desactivada.",
  "notify.no_idle_workers": "No hay trabajadores ociosos.",
- "alert.building_not_damaged": "Ese edificio no está dañado."
+ "alert.building_not_damaged": "Ese edificio no está dañado.",
+ "trigger.message": "{0}"
 }
