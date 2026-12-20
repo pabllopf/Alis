@@ -212,43 +212,66 @@ namespace Alis.Core.Graphic.Platforms.Osx
         [ExcludeFromCodeCoverage]
         public bool PollEvents()
         {
-            IntPtr evt = ObjectiveCInterop.objc_msgSend_UL_IntPtr_IntPtr_Bool(app,
-                ObjectiveCInterop.Sel("nextEventMatchingMask:untilDate:inMode:dequeue:"),
-                ulong.MaxValue, distantPast, runLoopMode, true);
-            if (evt == IntPtr.Zero)
+            // Drain pointer movement and wheel events in the same frame so cursor tracking never
+            // falls behind, but stop after one button/key transition so press and release edges
+            // are still observed separately by PointerState even when both happen quickly.
+            const int maxEventsPerFrame = 256;
+            for (int processed = 0; processed < maxEventsPerFrame; processed++)
             {
-                return IsWindowVisible();
-            }
+                IntPtr evt = ObjectiveCInterop.objc_msgSend_UL_IntPtr_IntPtr_Bool(app,
+                    ObjectiveCInterop.Sel("nextEventMatchingMask:untilDate:inMode:dequeue:"),
+                    ulong.MaxValue, distantPast, runLoopMode, true);
+                if (evt == IntPtr.Zero)
+                {
+                    break;
+                }
 
-            IntPtr eventType = ObjectiveCInterop.objc_msgSend(evt, ObjectiveCInterop.Sel("type"));
-            int type = eventType.ToInt32();
+                IntPtr eventType = ObjectiveCInterop.objc_msgSend(evt, ObjectiveCInterop.Sel("type"));
+                int type = eventType.ToInt32();
 
-            if (IsMouseEvent(type))
-            {
-                return HandleMouseEvent(evt, type);
-            }
+                if (IsMouseEvent(type))
+                {
+                    HandleMouseEvent(evt, type);
+                    if (!IsWindowVisible())
+                    {
+                        return false;
+                    }
 
-            if (type == 10)
-            {
-                UpdateModifiersFromEvent(evt);
-                HandleKeyDownEvent(evt);
-            }
-            else if (type == 11)
-            {
-                UpdateModifiersFromEvent(evt);
-                HandleKeyUpEvent(evt);
-            }
-            else if (type == 12)
-            {
-                UpdateModifiersFromEvent(evt);
+                    if (type == 1 || type == 2 || type == 3 || type == 4 || type == 25 || type == 26)
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+
+                if (type == 10)
+                {
+                    UpdateModifiersFromEvent(evt);
+                    HandleKeyDownEvent(evt);
+                    return IsWindowVisible();
+                }
+
+                if (type == 11)
+                {
+                    UpdateModifiersFromEvent(evt);
+                    HandleKeyUpEvent(evt);
+                    return IsWindowVisible();
+                }
+
+                if (type == 12)
+                {
+                    UpdateModifiersFromEvent(evt);
+                }
+
                 ObjectiveCInterop.objc_msgSend_void_IntPtr(app, ObjectiveCInterop.Sel("sendEvent:"), evt);
-            }
-            else
-            {
-                ObjectiveCInterop.objc_msgSend_void_IntPtr(app, ObjectiveCInterop.Sel("sendEvent:"), evt);
+                ObjectiveCInterop.objc_msgSend_void(app, ObjectiveCInterop.Sel("updateWindows"));
+                if (!IsWindowVisible())
+                {
+                    return false;
+                }
             }
 
-            ObjectiveCInterop.objc_msgSend_void(app, ObjectiveCInterop.Sel("updateWindows"));
             return IsWindowVisible();
         }
 
@@ -288,7 +311,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
                     break;
                 case 22:
                     double deltaY = ObjectiveCInterop.objc_msgSend_double(evt, ObjectiveCInterop.Sel("deltaY"));
-                    mouseWheel = (float) deltaY;
+                    mouseWheel += (float) deltaY;
                     break;
                 case 25:
                     mouseButtons[2] = true;
@@ -310,13 +333,9 @@ namespace Alis.Core.Graphic.Platforms.Osx
         [ExcludeFromCodeCoverage]
         internal void UpdateMousePosition(IntPtr evt)
         {
-            IntPtr locationPtr = ObjectiveCInterop.objc_msgSend(evt, ObjectiveCInterop.Sel("locationInWindow"));
-            long lx = Marshal.ReadInt64(locationPtr, 0);
-            long ly = Marshal.ReadInt64(locationPtr, 8);
-            double px = BitConverter.Int64BitsToDouble(lx);
-            double py = BitConverter.Int64BitsToDouble(ly);
-            mouseX = (int) Math.Round(px);
-            mouseY = (int) Math.Round(py);
+            NsPoint location = ObjectiveCInterop.objc_msgSend_NSPoint(evt, ObjectiveCInterop.Sel("locationInWindow"));
+            mouseX = (int) Math.Round(location.X);
+            mouseY = (int) Math.Round(location.Y);
         }
 
         /// <summary>Returns the keyboard modifiers currently held.</summary>
