@@ -200,7 +200,7 @@
   selección 1–9, barra de grupos; Alt para ver barras de vida de todo; pruebas de lógica.
 - [x] **F4-62 Minimapa completo.** (parcial: niebla, ocultación y marcadores de nodos ya integrados) Niebla de guerra, marcadores de objetivos (amarillo), eventos
   (verde), ataques (rojo), clic en notificaciones para saltar al lugar del evento, ociosos.
-- [ ] **F4-63 Pantallas.** (parcial: menú de misiones, menú de pausa y fin de misión; faltan portada, campaña, escararamuza) Menú principal, selección de campaña/misión, escaramuza, carga, opciones
+- [ ] **F4-63 Pantallas.** (parcial: menú de misiones, menú de pausa y fin de misión; faltan portada, campaña, escaramuza) Menú principal, selección de campaña/misión, escaramuza, carga, opciones
   (audio/vídeo/teclas/idioma), pausa con menú, resultados con estadísticas.
 - [x] **F4-64 Árbol de tecnologías y colas.** Panel visual de tecnologías/equipo con estados
   (disponible, investigando, investigada, fabricando, fabricada), cola completa con progreso y
