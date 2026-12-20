@@ -621,7 +621,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 3f, unit.Hp / unit.MaxHp, unit.OwnerId == humanId ? Good : Bad, null);
                 if (selected)
                 {
-                    DrawSelectionRing(ui, screen.X, screen.Y + spritePx * 0.33f, spritePx * 0.46f, spritePx * 0.20f, unit.OwnerId == humanId ? UiTheme.Selection : Bad);
+                    float pulse = 1f + 0.055f * MathF.Sin(_game.RealTime * 4.2f + unit.Id * 0.7f);
+                    DrawSelectionRing(ui, screen.X, screen.Y + spritePx * 0.33f, spritePx * 0.46f * pulse,
+                        spritePx * 0.20f * pulse, unit.OwnerId == humanId ? UiTheme.Selection : Bad);
+                }
+
+                if (unit.HitFlash > 0f)
+                {
+                    float flash = Math.Clamp(unit.HitFlash / 0.18f, 0f, 1f);
+                    float ring = spritePx * (0.58f - 0.2f * flash);
+                    Color glow = new Color(255, 240, 205, (int) (220 * flash));
+                    DrawSelectionRing(ui, screen.X, screen.Y - spritePx * 0.08f, ring, ring * 0.62f, glow, 2f);
                 }
 
                 if (unit.Def.IsHero)
@@ -834,7 +844,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         }
 
         /// <summary>Draws an original-style ground selection ring under a unit.</summary>
-        private static void DrawSelectionRing(UiBatch ui, float cx, float cy, float rx, float ry, Color color)
+        private static void DrawSelectionRing(UiBatch ui, float cx, float cy, float rx, float ry, Color color, float width = 1.5f)
         {
             const int segments = 20;
             float px = cx + rx;
@@ -844,7 +854,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float angle = i * MathF.PI * 2f / segments;
                 float nx = cx + MathF.Cos(angle) * rx;
                 float ny = cy + MathF.Sin(angle) * ry;
-                ui.Line(px, py, nx, ny, 1.5f, color);
+                ui.Line(px, py, nx, ny, width, color);
                 px = nx;
                 py = ny;
             }

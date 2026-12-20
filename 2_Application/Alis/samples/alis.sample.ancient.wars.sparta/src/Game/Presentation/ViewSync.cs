@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:ViewSync.cs
-//  Alis Sample RTS - creates, updates and removes the ECS sprite views
+//  Alis Sample RTS - creates, updates and removes the animated ECS sprite views
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
@@ -13,84 +13,46 @@ using Alis.Core.Ecs.Components;
 using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
     /// <summary>
-    ///     Keeps the render scene in sync with the simulation: one pooled sprite GameObject per
-    ///     unit, building, resource node and corpse, plus short lived projectiles and rubble.
-    ///     Must be called outside the scene update cycle (from OnBeforeDraw) so structural
-    ///     changes are applied immediately and visible in the same frame.
+    ///     Keeps the render scene in sync with the simulation: one pooled animated sprite view per
+    ///     unit, building, resource node, corpse and water shoreline cell, plus short lived
+    ///     projectiles, impact/tool effects, status overlays and death animations. Must be called
+    ///     outside the scene update cycle (from OnBeforeDraw) so structural changes are applied
+    ///     immediately and visible in the same frame.
     /// </summary>
     public sealed class ViewSync
     {
         /// <summary>World sprites are drawn at their native pixel size: 32 px of art equals one tile.</summary>
         public const float SpriteScale = 1.0f;
 
-        /// <summary>
-        /// The context
-        /// </summary>
+        private const int MaxTransientEffects = 72;
+
         private readonly Context _context;
-        /// <summary>
-        /// The scene
-        /// </summary>
         private readonly Scene _scene;
-        /// <summary>
-        /// The database
-        /// </summary>
         private readonly GameDatabase _database;
 
-        /// <summary>
-        /// The game object
-        /// </summary>
-        private readonly Dictionary<int, GameObject> _unitViews = new Dictionary<int, GameObject>();
-        /// <summary>
-        /// The game object
-        /// </summary>
-        private readonly Dictionary<int, GameObject> _buildingViews = new Dictionary<int, GameObject>();
-        /// <summary>
-        /// The dictionary
-        /// </summary>
-        private readonly Dictionary<int, bool> _buildingSpriteComplete = new Dictionary<int, bool>();
+        private readonly Dictionary<int, AnimatedView> _unitViews = new Dictionary<int, AnimatedView>();
+        private readonly Dictionary<int, AnimatedView> _buildingViews = new Dictionary<int, AnimatedView>();
         private readonly Dictionary<int, string> _buildingSpriteName = new Dictionary<int, string>();
-        /// <summary>
-        /// The game object
-        /// </summary>
-        private readonly Dictionary<int, GameObject> _nodeViews = new Dictionary<int, GameObject>();
-        /// <summary>
-        /// The game object
-        /// </summary>
+        private readonly Dictionary<int, AnimatedView> _nodeViews = new Dictionary<int, AnimatedView>();
         private readonly Dictionary<int, GameObject> _corpseViews = new Dictionary<int, GameObject>();
-        /// <summary>
-        /// The projectile view
-        /// </summary>
         private readonly List<ProjectileView> _projectiles = new List<ProjectileView>();
-        /// <summary>
-        /// The game object
-        /// </summary>
+        private readonly List<TransientView> _transientViews = new List<TransientView>();
+        private readonly Dictionary<string, AttachedEffect> _attachedEffects = new Dictionary<string, AttachedEffect>(StringComparer.Ordinal);
+        private readonly List<string> _staleAttachmentKeys = new List<string>();
         private readonly List<GameObject> _rubble = new List<GameObject>();
-        /// <summary>
-        /// The game object
-        /// </summary>
         private readonly List<GameObject> _terrainViews = new List<GameObject>();
-        /// <summary>
-        /// The list
-        /// </summary>
+        private readonly List<AnimatedView> _waterViews = new List<AnimatedView>();
         private readonly List<int> _staleIds = new List<int>();
 
-        /// <summary>
-        /// The world
-        /// </summary>
         private SimWorld _world;
-        /// <summary>
-        /// The map height
-        /// </summary>
         private float _mapHeight;
-        /// <summary>
-        /// The time
-        /// </summary>
-        private float _time;
+        private int _attachmentSerial;
 
         /// <summary>Creates the sync helper for a scene.</summary>
         /// <param name="context">Game context (sprite components need it).</param>
@@ -109,6 +71,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Number of active building views.</summary>
         public int BuildingViewCount => _buildingViews.Count;
 
+        /// <summary>Number of active transient world effects.</summary>
+        public int TransientEffectCount => _transientViews.Count;
+
         /// <summary>Binds a new simulation world, deleting every view of the previous one.</summary>
         /// <param name="world">Simulation world.</param>
         /// <param name="mapHeight">Map height in tiles for the simulation to engine Y conversion.</param>
@@ -117,8 +82,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ClearAll();
             _world = world;
             _mapHeight = mapHeight;
-            _time = 0f;
             CreateTerrainViews();
+            CreateWaterViews();
         }
 
         /// <summary>Creates one sprite per 8x8 chunk of pre-rendered terrain.</summary>
@@ -149,29 +114,73 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>Creates animated ripple overlays on shoreline water cells for living terrain.</summary>
+        private void CreateWaterViews()
+        {
+            if (_world?.Map == null)
+            {
+                return;
+            }
+
+            SpriteAnimationClip clip = AnimationLibrary.Ambient("p_agua_sheet.bmp");
+            int width = _world.Map.Width;
+            int height = _world.Map.Height;
+            for (int row = 0; row < height; row++)
+            {
+                for (int col = 0; col < width; col++)
+                {
+                    if (_world.Map.TerrainAt(col, row) != '~')
+                    {
+                        continue;
+                    }
+
+                    bool shoreline = _world.Map.TerrainAt(col - 1, row) != '~' ||
+                                     _world.Map.TerrainAt(col + 1, row) != '~' ||
+                                     _world.Map.TerrainAt(col, row - 1) != '~' ||
+                                     _world.Map.TerrainAt(col, row + 1) != '~';
+                    if (!shoreline || ((col + row) & 1) != 0)
+                    {
+                        continue;
+                    }
+
+                    float centerX = col + 0.5f;
+                    float centerY = row + 0.5f;
+                    AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
+                        new Vector2F(centerX, _mapHeight - centerY), 1f, 1f, -90000 + row * width + col);
+                    _waterViews.Add(view);
+                }
+            }
+        }
+
         /// <summary>Deletes every view entity and clears all tracking collections.</summary>
         public void ClearAll()
         {
-            foreach (GameObject go in _unitViews.Values) DeleteView(go);
-            foreach (GameObject go in _buildingViews.Values) DeleteView(go);
-            foreach (GameObject go in _nodeViews.Values) DeleteView(go);
+            foreach (AnimatedView view in _unitViews.Values) DeleteView(view.GameObject);
+            foreach (AnimatedView view in _buildingViews.Values) DeleteView(view.GameObject);
+            foreach (AnimatedView view in _nodeViews.Values) DeleteView(view.GameObject);
             foreach (GameObject go in _corpseViews.Values) DeleteView(go);
-            foreach (ProjectileView projectile in _projectiles) DeleteView(projectile.View);
+            foreach (ProjectileView projectile in _projectiles) DeleteView(projectile.View.GameObject);
+            foreach (TransientView transient in _transientViews) DeleteView(transient.View.GameObject);
+            foreach (AttachedEffect attached in _attachedEffects.Values) DeleteView(attached.View.GameObject);
             foreach (GameObject go in _rubble) DeleteView(go);
             foreach (GameObject go in _terrainViews) DeleteView(go);
+            foreach (AnimatedView water in _waterViews) DeleteView(water.GameObject);
             _unitViews.Clear();
             _buildingViews.Clear();
-            _buildingSpriteComplete.Clear();
             _buildingSpriteName.Clear();
             _nodeViews.Clear();
             _corpseViews.Clear();
             _projectiles.Clear();
+            _transientViews.Clear();
+            _attachedEffects.Clear();
+            _staleAttachmentKeys.Clear();
             _rubble.Clear();
             _terrainViews.Clear();
+            _waterViews.Clear();
             _staleIds.Clear();
         }
 
-        /// <summary>Registers a ranged attack so a visual arrow flies between the two points.</summary>
+        /// <summary>Registers a ranged attack so an animated arrow flies between the two points.</summary>
         /// <param name="from">Origin in simulation coordinates.</param>
         /// <param name="to">Target in simulation coordinates.</param>
         public void AddProjectile(Vector2 from, Vector2 to)
@@ -183,9 +192,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float distance = Vector2.Distance(from, to);
             float duration = Math.Clamp(distance * 0.035f, 0.08f, 0.45f);
-            GameObject view = _scene.Create<Transform, Sprite>(
-                new Transform(new Vector2F(from.X, _mapHeight - from.Y + 0.3f), 0f, new Vector2F(SpriteScale, SpriteScale)),
-                new Sprite(_context, "p_flecha.bmp", 60000));
+            SpriteAnimationClip clip = AnimationLibrary.Projectile();
+            AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
+                new Vector2F(from.X, _mapHeight - from.Y + 0.3f), SpriteScale, SpriteScale, 60000);
             _projectiles.Add(new ProjectileView { View = view, From = from, To = to, Duration = duration });
         }
 
@@ -201,8 +210,98 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _rubble.Add(view);
         }
 
+        /// <summary>Spawns a short-lived world effect from the <c>fx_world.bmp</c> atlas.</summary>
+        /// <param name="effectName">Effect row name (slash, thrust, chop, smoke, fire, heal...).</param>
+        /// <param name="position">Centre in simulation coordinates.</param>
+        /// <param name="scale">Uniform sprite scale.</param>
+        /// <param name="rotation">Rotation in engine degrees.</param>
+        /// <param name="durationOverride">Optional lifetime in seconds; zero uses the clip duration.</param>
+        /// <param name="flipX">True to mirror horizontally.</param>
+        public void AddEffect(string effectName, Vector2 position, float scale = 1f, float rotation = 0f,
+            float durationOverride = 0f, bool flipX = false)
+        {
+            if (_world == null || _transientViews.Count >= MaxTransientEffects)
+            {
+                return;
+            }
+
+            SpriteAnimationClip clip = AnimationLibrary.Effect(effectName);
+            float signedScale = flipX ? -scale : scale;
+            AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
+                new Vector2F(position.X, _mapHeight - position.Y), signedScale, scale, (int) (position.Y * 100f) + 12);
+            if (MathF.Abs(rotation) > 0.001f)
+            {
+                view.Transform.Rotation = rotation;
+            }
+
+            _transientViews.Add(new TransientView
+            {
+                View = view,
+                Duration = durationOverride > 0f ? durationOverride : clip.Duration,
+                Life = durationOverride > 0f ? durationOverride : clip.Duration
+            });
+        }
+
+        /// <summary>Adds dust, impact and smoke bursts where a building collapsed.</summary>
+        /// <param name="center">Building centre in simulation coordinates.</param>
+        /// <param name="width">Footprint width in tiles.</param>
+        /// <param name="height">Footprint height in tiles.</param>
+        public void AddBuildingCollapse(Vector2 center, int width, int height)
+        {
+            float size = MathF.Max(1f, MathF.Min(width, height) * 0.5f);
+            Vector2 basePos = center + new Vector2(0f, height * 0.15f);
+            AddEffect("dust", basePos + new Vector2(-0.3f, 0f), size * 1.5f, 0f, 0.7f);
+            AddEffect("dust", basePos + new Vector2(0.35f, 0.1f), size * 1.35f, 0f, 0.85f, true);
+            AddEffect("impact", basePos, size, 0f, 0.4f);
+            AddEffect("smoke", basePos + new Vector2(-0.2f, -0.25f), size, 0f, 1.5f);
+            AddEffect("fire", basePos + new Vector2(0.2f, -0.1f), size * 0.8f, 0f, 1.2f);
+        }
+
+        /// <summary>Plays a cast/ability pose on a unit and a golden aura ring.</summary>
+        /// <param name="unitId">Caster unit id.</param>
+        public void NotifyCast(int unitId)
+        {
+            if (!_unitViews.TryGetValue(unitId, out AnimatedView view))
+            {
+                return;
+            }
+
+            view.CastTimer = 0.6f;
+            Vector2F position = view.Transform.Position;
+            AddEffect("aura", new Vector2(position.X, _mapHeight - position.Y), 1.8f, 0f, 0.9f);
+        }
+
+        /// <summary>Plays a short status burst at a unit position.</summary>
+        /// <param name="position">Centre in simulation coordinates.</param>
+        /// <param name="kind">Applied status kind.</param>
+        public void AddStatusEffect(Vector2 position, StatusKind kind)
+        {
+            switch (kind)
+            {
+                case StatusKind.Poison:
+                    AddEffect("poison", position + new Vector2(0f, -0.35f), 1f, 0f, 0.8f);
+                    break;
+                case StatusKind.Burn:
+                    AddEffect("burn", position, 1.1f, 0f, 0.8f);
+                    break;
+                case StatusKind.Blindness:
+                    AddEffect("stun", position + new Vector2(0f, -0.5f), 1f, 0f, 0.8f);
+                    break;
+                case StatusKind.ArmorBreak:
+                    AddEffect("armor_break", position, 1.1f, 0f, 0.7f);
+                    break;
+                case StatusKind.DamageBuff:
+                    AddEffect("aura", position, 1.5f, 0f, 0.9f);
+                    break;
+                case StatusKind.Regen:
+                case StatusKind.Slow:
+                    AddEffect(kind == StatusKind.Regen ? "heal" : "dust", position, 1.2f, 0f, 0.8f);
+                    break;
+            }
+        }
+
         /// <summary>Synchronizes every view with the current simulation state.</summary>
-        /// <param name="dt">Real frame time in seconds, used only for visual projectiles.</param>
+        /// <param name="dt">Real frame time in seconds, used for animations, projectiles and effects.</param>
         public void Sync(float dt)
         {
             if (_world == null)
@@ -210,22 +309,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            _time += dt;
-            SyncUnits();
-            SyncBuildings();
-            SyncNodes();
+            _attachmentSerial++;
+            SyncUnits(dt);
+            SyncBuildings(dt);
+            SyncNodes(dt);
             SyncCorpses();
             SyncProjectiles(dt);
+            SyncTransientViews(dt);
+            SyncWater(dt);
+            CleanupAttachments();
         }
 
-        /// <summary>
-        /// Syncs the units
-        /// </summary>
-        private void SyncUnits()
+        /// <summary>Syncs and animates unit views, spawns death/work/attack effects and attachments.</summary>
+        private void SyncUnits(float dt)
         {
             int humanId = _world.HumanPlayerId;
             _staleIds.Clear();
-            foreach (KeyValuePair<int, GameObject> pair in _unitViews)
+            foreach (KeyValuePair<int, AnimatedView> pair in _unitViews)
             {
                 if (!_world.UnitsById.TryGetValue(pair.Key, out Unit unit) || unit.IsDead ||
                     (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
@@ -236,8 +336,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             for (int i = 0; i < _staleIds.Count; i++)
             {
-                DeleteView(_unitViews[_staleIds[i]]);
-                _unitViews.Remove(_staleIds[i]);
+                int id = _staleIds[i];
+                DeleteView(_unitViews[id].GameObject);
+                _unitViews.Remove(id);
             }
 
             for (int i = 0; i < _world.Units.Count; i++)
@@ -248,34 +349,85 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                if (!_unitViews.TryGetValue(unit.Id, out GameObject view))
+                string sheet = AnimationLibrary.UnitSheet(unit.Def.Sprite);
+                if (!_unitViews.TryGetValue(unit.Id, out AnimatedView view))
                 {
-                    view = _scene.Create<Transform, Sprite>(
-                        new Transform(new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y), 0f, new Vector2F(SpriteScale, SpriteScale)),
-                        new Sprite(_context, unit.Def.Sprite, (int) (unit.Pos.Y * 100f)));
+                    SpriteAnimationClip idle = AnimationLibrary.UnitClip(sheet, "idle");
+                    float flip = MathF.Cos(unit.Facing) < -0.05f ? -1f : 1f;
+                    view = AnimatedView.Create(_scene, _context, sheet, idle.Name, idle,
+                        new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y), SpriteScale * flip, SpriteScale,
+                        (int) (unit.Pos.Y * 100f));
                     _unitViews[unit.Id] = view;
                 }
 
-                ref Transform transform = ref view.Get<Transform>();
-                float bob = unit.State == UnitState.Moving ? MathF.Sin(unit.AnimPhase * 14f) * 0.035f : 0f;
-                float attackLunge = unit.AttackWindup > 0f ? MathF.Sin(unit.AttackWindup * 11f) * 0.06f : 0f;
+                view.CastTimer = MathF.Max(0f, view.CastTimer - dt);
+                bool attackNow = unit.AttackWindup > 0f;
+                string desired;
+                if (attackNow)
+                {
+                    desired = "attack";
+                    if (view.PrevAttackWindup <= 0f && view.ClipName != "attack")
+                    {
+                        view.PlayClip(AnimationLibrary.UnitClip(sheet, "attack"), true);
+                    }
+                }
+                else if (unit.State == UnitState.Moving || unit.State == UnitState.Returning)
+                {
+                    desired = "walk";
+                }
+                else if (unit.State == UnitState.Gathering || unit.State == UnitState.Building ||
+                         unit.State == UnitState.Working || unit.State == UnitState.Salvaging)
+                {
+                    desired = "work";
+                }
+                else if (view.CastTimer > 0f)
+                {
+                    desired = "cast";
+                }
+                else
+                {
+                    desired = "idle";
+                }
+
+                if (desired != "attack" && view.ClipName != desired)
+                {
+                    view.PlayClip(AnimationLibrary.UnitClip(sheet, desired), false);
+                }
+                else if (desired == "attack" && view.ClipName != "attack")
+                {
+                    view.PlayClip(AnimationLibrary.UnitClip(sheet, "attack"), true);
+                }
+
+                int previousFrame = view.Player.Frame;
+                string previousClip = view.ClipName;
+                view.Update(dt);
+                view.PrevAttackWindup = unit.AttackWindup;
+                if (view.ClipName == "work" && view.Player.Frame == 2 && previousFrame != 2)
+                {
+                    SpawnWorkEffect(unit);
+                }
+                else if (view.ClipName == "attack" && view.Player.Frame == 2 && previousFrame != 2 && previousClip == "attack")
+                {
+                    SpawnAttackEffect(unit);
+                }
+
                 Vector2 forward = new Vector2(MathF.Cos(unit.Facing), MathF.Sin(unit.Facing));
-                transform.Position = new Vector2F(unit.Pos.X + forward.X * attackLunge, _mapHeight - unit.Pos.Y + bob - forward.Y * attackLunge);
-                float flip = MathF.Cos(unit.Facing) < -0.05f ? -1f : 1f;
-                transform.Scale = new Vector2F(SpriteScale * flip, SpriteScale);
-                ref Sprite sprite = ref view.Get<Sprite>();
-                sprite.Depth = (int) (unit.Pos.Y * 100f);
+                ref Transform transform = ref view.Transform;
+                transform.Position = new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y);
+                float flipNow = MathF.Cos(unit.Facing) < -0.05f ? -1f : 1f;
+                transform.Scale = new Vector2F(SpriteScale * flipNow, SpriteScale);
+                transform.Rotation = 0f;
+                view.Sprite.Depth = (int) (unit.Pos.Y * 100f);
+                UpdateUnitAttachments(unit, view, dt);
             }
         }
 
-        /// <summary>
-        /// Syncs the buildings
-        /// </summary>
-        private void SyncBuildings()
+        /// <summary>Syncs building views with idle/active sheet animations and damage overlays.</summary>
+        private void SyncBuildings(float dt)
         {
             int humanId = _world.HumanPlayerId;
             _staleIds.Clear();
-            foreach (KeyValuePair<int, GameObject> pair in _buildingViews)
+            foreach (KeyValuePair<int, AnimatedView> pair in _buildingViews)
             {
                 if (!_world.BuildingsById.TryGetValue(pair.Key, out Building building) || building.IsDead ||
                     (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)))
@@ -286,10 +438,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             for (int i = 0; i < _staleIds.Count; i++)
             {
-                DeleteView(_buildingViews[_staleIds[i]]);
-                _buildingViews.Remove(_staleIds[i]);
-                _buildingSpriteComplete.Remove(_staleIds[i]);
-                _buildingSpriteName.Remove(_staleIds[i]);
+                int id = _staleIds[i];
+                DeleteView(_buildingViews[id].GameObject);
+                _buildingViews.Remove(id);
+                _buildingSpriteName.Remove(id);
             }
 
             for (int i = 0; i < _world.Buildings.Count; i++)
@@ -300,49 +452,64 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                if (!_buildingViews.TryGetValue(building.Id, out GameObject view))
+                string desiredSheet = building.Complete ? AnimationLibrary.BuildingSheet(building.DefId) : "p_obra_sheet.bmp";
+                int baseDepth = (int) ((building.Row + building.Height) * 100f) - 1;
+                if (_buildingViews.TryGetValue(building.Id, out AnimatedView view) &&
+                    _buildingSpriteName.TryGetValue(building.Id, out string currentSheet) && currentSheet != desiredSheet)
                 {
-                    string spriteName = building.Complete ? "b_" + building.DefId + ".bmp" : "p_obra.bmp";
-                    Vector2F scale = building.Complete
-                        ? new Vector2F(SpriteScale, SpriteScale)
-                        : new Vector2F(SpriteScale * building.Width * 0.5f, SpriteScale * building.Height * 0.5f);
-                    view = _scene.Create<Transform, Sprite>(
-                        new Transform(new Vector2F(building.Center.X, _mapHeight - building.Center.Y), 0f, scale),
-                        new Sprite(_context, spriteName, (int) ((building.Row + building.Height) * 100f) - 1));
-                    _buildingViews[building.Id] = view;
-                    _buildingSpriteComplete[building.Id] = building.Complete;
-                    _buildingSpriteName[building.Id] = spriteName;
-                }
-                else
-                {
-                    string desiredSprite = building.Complete ? "b_" + building.DefId + ".bmp" : "p_obra.bmp";
-                    if (_buildingSpriteComplete[building.Id] != building.Complete ||
-                        !_buildingSpriteName.TryGetValue(building.Id, out string currentSprite) || currentSprite != desiredSprite)
-                    {
-                        // Swap construction/finished/upgraded sprite.
-                        _buildingSpriteComplete[building.Id] = building.Complete;
-                        _buildingSpriteName[building.Id] = desiredSprite;
-                        view.Remove<Sprite>();
-                        view.Add(new Sprite(_context, desiredSprite, (int) ((building.Row + building.Height) * 100f) - 1));
-                    }
+                    DeleteView(view.GameObject);
+                    _buildingViews.Remove(building.Id);
+                    _buildingSpriteName.Remove(building.Id);
+                    view = null;
                 }
 
-                ref Transform transform = ref view.Get<Transform>();
+                bool active = building.Complete &&
+                              (building.Queue.Count > 0 || building.Workers.Count > 0 || !string.IsNullOrEmpty(building.UpgradingTo));
+                SpriteAnimationClip clip = building.Complete ? AnimationLibrary.BuildingClip(desiredSheet, active) : AnimationLibrary.Construction();
+                if (view == null)
+                {
+                    float scaleX = building.Complete ? SpriteScale : SpriteScale * building.Width * 0.5f;
+                    float scaleY = building.Complete ? SpriteScale : SpriteScale * building.Height * 0.5f;
+                    view = AnimatedView.Create(_scene, _context, desiredSheet, clip.Name, clip,
+                        new Vector2F(building.Center.X, _mapHeight - building.Center.Y), scaleX, scaleY, baseDepth);
+                    _buildingViews[building.Id] = view;
+                    _buildingSpriteName[building.Id] = desiredSheet;
+                }
+                else if (view.ClipName != clip.Name)
+                {
+                    view.PlayClip(clip, false);
+                }
+
+                view.Update(dt);
+                ref Transform transform = ref view.Transform;
                 transform.Position = new Vector2F(building.Center.X, _mapHeight - building.Center.Y);
-                transform.Scale = building.Complete
-                    ? new Vector2F(SpriteScale, SpriteScale)
-                    : new Vector2F(SpriteScale * building.Width * 0.5f, SpriteScale * building.Height * 0.5f);
+                float scaleXCurrent = building.Complete ? SpriteScale : SpriteScale * building.Width * 0.5f;
+                float scaleYCurrent = building.Complete ? SpriteScale : SpriteScale * building.Height * 0.5f;
+                transform.Scale = new Vector2F(scaleXCurrent, scaleYCurrent);
+                view.Sprite.Depth = baseDepth;
+
+                float health = building.MaxHp > 0f ? building.Hp / building.MaxHp : 1f;
+                if (building.Complete && health < 0.55f)
+                {
+                    Vector2 smokePos = building.Center + new Vector2(0f, -building.Height * 0.24f);
+                    TouchAttachment($"b{building.Id}:smoke", "smoke", smokePos, MathF.Max(1f, building.Width * 0.45f),
+                        baseDepth + 25, dt);
+                    if (health < 0.28f)
+                    {
+                        Vector2 firePos = building.Center + new Vector2(building.Width * 0.16f, -building.Height * 0.1f);
+                        TouchAttachment($"b{building.Id}:fire", "fire", firePos, MathF.Max(0.9f, building.Width * 0.38f),
+                            baseDepth + 30, dt);
+                    }
+                }
             }
         }
 
-        /// <summary>
-        /// Syncs the nodes
-        /// </summary>
-        private void SyncNodes()
+        /// <summary>Syncs animated resource nodes (trees swaying, gold glinting, animals grazing).</summary>
+        private void SyncNodes(float dt)
         {
             int humanId = _world.HumanPlayerId;
             _staleIds.Clear();
-            foreach (KeyValuePair<int, GameObject> pair in _nodeViews)
+            foreach (KeyValuePair<int, AnimatedView> pair in _nodeViews)
             {
                 if (!_world.NodesById.TryGetValue(pair.Key, out ResourceNode node) || node.Depleted || node.Covered ||
                     (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
@@ -353,30 +520,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             for (int i = 0; i < _staleIds.Count; i++)
             {
-                DeleteView(_nodeViews[_staleIds[i]]);
+                DeleteView(_nodeViews[_staleIds[i]].GameObject);
                 _nodeViews.Remove(_staleIds[i]);
             }
 
             for (int i = 0; i < _world.Nodes.Count; i++)
             {
                 ResourceNode node = _world.Nodes[i];
-                if (node.Depleted || node.Covered || _nodeViews.ContainsKey(node.Id) ||
-                    (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
+                if (node.Depleted || node.Covered || (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
                 {
                     continue;
                 }
 
-                string spriteName = node.IsGold ? "p_oro.bmp" : node.IsHunt ? "p_caza.bmp" : "p_arbol.bmp";
-                GameObject view = _scene.Create<Transform, Sprite>(
-                    new Transform(new Vector2F(node.Center.X, _mapHeight - node.Center.Y), 0f, new Vector2F(SpriteScale, SpriteScale)),
-                    new Sprite(_context, spriteName, (int) ((node.Row + 0.98f) * 100f)));
-                _nodeViews[node.Id] = view;
+                if (!_nodeViews.TryGetValue(node.Id, out AnimatedView view))
+                {
+                    string resource = node.IsGold ? "p_oro_sheet.bmp" : node.IsHunt ? "p_caza_sheet.bmp" : "p_arbol_sheet.bmp";
+                    SpriteAnimationClip clip = AnimationLibrary.Ambient(resource);
+                    view = AnimatedView.Create(_scene, _context, resource, clip.Name, clip,
+                        new Vector2F(node.Center.X, _mapHeight - node.Center.Y), SpriteScale, SpriteScale,
+                        (int) ((node.Row + 0.98f) * 100f));
+                    _nodeViews[node.Id] = view;
+                }
+
+                view.Update(dt);
             }
         }
 
-        /// <summary>
-        /// Syncs the corpses
-        /// </summary>
+        /// <summary>Syncs the static corpse marker sprites.</summary>
         private void SyncCorpses()
         {
             _staleIds.Clear();
@@ -409,36 +579,303 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>
-        /// Syncs the projectiles using the specified dt
-        /// </summary>
-        /// <param name="dt">The dt</param>
+        /// <summary>Moves and animates flying arrows, spawning an impact when they land.</summary>
         private void SyncProjectiles(float dt)
         {
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
                 ProjectileView projectile = _projectiles[i];
                 projectile.Elapsed += dt;
+                projectile.View.Update(dt);
                 float t = projectile.Duration <= 0f ? 1f : Math.Clamp(projectile.Elapsed / projectile.Duration, 0f, 1f);
                 if (t >= 1f)
                 {
-                    DeleteView(projectile.View);
+                    AddEffect("impact", projectile.To, 0.7f, 0f, 0.25f);
+                    DeleteView(projectile.View.GameObject);
                     _projectiles.RemoveAt(i);
                     continue;
                 }
 
                 Vector2 position = Vector2.Lerp(projectile.From, projectile.To, t);
-                ref Transform transform = ref projectile.View.Get<Transform>();
+                ref Transform transform = ref projectile.View.Transform;
                 transform.Position = new Vector2F(position.X, _mapHeight - position.Y + 0.35f);
                 float angle = MathF.Atan2(-(projectile.To.Y - projectile.From.Y), projectile.To.X - projectile.From.X) * (180f / MathF.PI);
                 transform.Rotation = angle;
             }
         }
 
-        /// <summary>
-        /// Deletes the view using the specified view
-        /// </summary>
-        /// <param name="view">The view</param>
+        /// <summary>Advances transient effects and removes finished ones.</summary>
+        private void SyncTransientViews(float dt)
+        {
+            for (int i = _transientViews.Count - 1; i >= 0; i--)
+            {
+                TransientView transient = _transientViews[i];
+                transient.Life -= dt;
+                if (transient.Life <= 0f)
+                {
+                    DeleteView(transient.View.GameObject);
+                    _transientViews.RemoveAt(i);
+                    continue;
+                }
+
+                transient.View.Update(dt);
+            }
+        }
+
+        /// <summary>Advances animated shoreline water overlays.</summary>
+        private void SyncWater(float dt)
+        {
+            for (int i = 0; i < _waterViews.Count; i++)
+            {
+                _waterViews[i].Update(dt);
+            }
+        }
+
+        /// <summary>Creates, updates or reuses an attached looping effect for the current frame.</summary>
+        private void TouchAttachment(string key, string effectName, Vector2 simPosition, float scale, int depth, float dt)
+        {
+            if (!_attachedEffects.TryGetValue(key, out AttachedEffect attached))
+            {
+                SpriteAnimationClip clip = AnimationLibrary.Effect(effectName);
+                AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
+                    new Vector2F(simPosition.X, _mapHeight - simPosition.Y), scale, scale, depth);
+                attached = new AttachedEffect { View = view };
+                _attachedEffects[key] = attached;
+            }
+            else if (attached.View.ClipName != effectName)
+            {
+                attached.View.PlayClip(AnimationLibrary.Effect(effectName), false);
+            }
+
+            attached.SeenSerial = _attachmentSerial;
+            ref Transform transform = ref attached.View.Transform;
+            transform.Position = new Vector2F(simPosition.X, _mapHeight - simPosition.Y);
+            transform.Scale = new Vector2F(scale, scale);
+            attached.View.Sprite.Depth = depth;
+            attached.View.Update(dt);
+        }
+
+        /// <summary>Deletes attached effects that were not requested during the current sync.</summary>
+        private void CleanupAttachments()
+        {
+            _staleAttachmentKeys.Clear();
+            foreach (KeyValuePair<string, AttachedEffect> pair in _attachedEffects)
+            {
+                if (pair.Value.SeenSerial != _attachmentSerial)
+                {
+                    _staleAttachmentKeys.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < _staleAttachmentKeys.Count; i++)
+            {
+                AttachedEffect attached = _attachedEffects[_staleAttachmentKeys[i]];
+                DeleteView(attached.View.GameObject);
+                _attachedEffects.Remove(_staleAttachmentKeys[i]);
+            }
+        }
+
+        /// <summary>Updates carry bundles, status overlays and buff/ability auras for a unit.</summary>
+        private void UpdateUnitAttachments(Unit unit, AnimatedView unitView, float dt)
+        {
+            int baseDepth = (int) (unit.Pos.Y * 100f);
+            if (unit.CarryAmount > 0.5f && unit.Def.IsWorker)
+            {
+                string carry = "carry_wood";
+                if (unit.CarryNodeId >= 0 && _world.TryGetNode(unit.CarryNodeId, out ResourceNode carried))
+                {
+                    carry = carried.IsGold ? "carry_gold" : carried.IsHunt ? "carry_food" : "carry_wood";
+                }
+                else if (unit.ReturnNodeId >= 0 && _world.TryGetNode(unit.ReturnNodeId, out ResourceNode returnNode))
+                {
+                    carry = returnNode.IsGold ? "carry_gold" : returnNode.IsHunt ? "carry_food" : "carry_wood";
+                }
+
+                TouchAttachment($"u{unit.Id}:carry", carry, unit.Pos + new Vector2(0f, -0.62f), 0.72f, baseDepth + 18, dt);
+            }
+
+            StatusKind? shown = null;
+            for (int i = 0; i < unit.Statuses.Count; i++)
+            {
+                StatusKind kind = unit.Statuses[i].Kind;
+                if (shown == null || StatusPriority(kind) > StatusPriority(shown.Value))
+                {
+                    shown = kind;
+                }
+            }
+
+            if (shown.HasValue)
+            {
+                string effect;
+                switch (shown.Value)
+                {
+                    case StatusKind.Poison: effect = "poison"; break;
+                    case StatusKind.Burn: effect = "burn"; break;
+                    case StatusKind.Blindness: effect = "stun"; break;
+                    case StatusKind.ArmorBreak: effect = "armor_break"; break;
+                    case StatusKind.Regen: effect = "heal"; break;
+                    case StatusKind.DamageBuff: effect = "aura"; break;
+                    default: effect = "stun"; break;
+                }
+
+                Vector2 offset = effect == "aura" ? new Vector2(0f, 0f) : new Vector2(0f, -0.78f);
+                float scale = effect == "aura" ? 1.55f : 0.72f;
+                TouchAttachment($"u{unit.Id}:status", effect, unit.Pos + offset, scale, baseDepth + 16, dt);
+            }
+
+            if (_world.Time < unit.AbilityBuffUntil || _world.Time < unit.BuffDamageUntil)
+            {
+                TouchAttachment($"u{unit.Id}:buff", "aura", unit.Pos, 1.75f, baseDepth - 6, dt);
+            }
+        }
+
+        private static int StatusPriority(StatusKind kind)
+        {
+            switch (kind)
+            {
+                case StatusKind.Burn: return 7;
+                case StatusKind.Poison: return 6;
+                case StatusKind.Blindness: return 5;
+                case StatusKind.ArmorBreak: return 4;
+                case StatusKind.Regen: return 3;
+                case StatusKind.DamageBuff: return 2;
+                default: return 1;
+            }
+        }
+
+        /// <summary>Plays the death animation of a unit at its final simulation position.</summary>
+        /// <param name="defId">Unit definition id.</param>
+        /// <param name="position">Position in simulation coordinates.</param>
+        public void AddUnitDeath(string defId, Vector2 position)
+        {
+            if (_world == null || _transientViews.Count >= MaxTransientEffects || string.IsNullOrEmpty(defId))
+            {
+                return;
+            }
+
+            string sheet = AnimationLibrary.UnitSheet("u_" + defId + ".bmp");
+            SpriteAnimationClip death = AnimationLibrary.UnitClip(sheet, "death");
+            AnimatedView view = AnimatedView.Create(_scene, _context, sheet, death.Name, death,
+                new Vector2F(position.X, _mapHeight - position.Y), SpriteScale, SpriteScale,
+                (int) (position.Y * 100f) + 2);
+            _transientViews.Add(new TransientView { View = view, Duration = death.Duration, Life = death.Duration });
+            AddEffect("dust", position, 0.9f, 0f, 0.55f);
+        }
+
+        /// <summary>Spawns the matching tool/impact effect at a worker's action point.</summary>
+        private void SpawnWorkEffect(Unit unit)
+        {
+            if (!unit.Def.IsWorker)
+            {
+                return;
+            }
+
+            string effect = "chop";
+            if (unit.State == UnitState.Building)
+            {
+                effect = "hammer";
+            }
+            else if (unit.State == UnitState.Salvaging)
+            {
+                effect = "chop";
+            }
+            else
+            {
+                int nodeId = unit.CarryNodeId >= 0 ? unit.CarryNodeId : unit.ReturnNodeId;
+                if (nodeId >= 0 && _world.TryGetNode(nodeId, out ResourceNode node))
+                {
+                    effect = node.IsGold ? "mine" : "chop";
+                }
+                else if (unit.WorkBuildingId >= 0 && _world.TryGetBuilding(unit.WorkBuildingId, out Building workplace) && workplace.Def != null)
+                {
+                    effect = WorkEffectForKey(workplace.Def.Id);
+                }
+                else if (unit.TargetId >= 0 && _world.TryGetBuilding(unit.TargetId, out Building target) && target.Def != null)
+                {
+                    effect = WorkEffectForKey(target.Def.Id);
+                }
+                else if (unit.Def.Id == "esclavo")
+                {
+                    effect = "mine";
+                }
+                else if (unit.Def.Id == "nubio")
+                {
+                    effect = "hoe";
+                }
+            }
+
+            Vector2 forward = new Vector2(MathF.Cos(unit.Facing), MathF.Sin(unit.Facing));
+            Vector2 pos = unit.Pos + forward * 0.62f;
+            AddEffect(effect, pos, 0.9f, -unit.Facing * 180f / MathF.PI, 0f, MathF.Cos(unit.Facing) < -0.05f);
+        }
+
+        private static string WorkEffectForKey(string defId)
+        {
+            string lower = (defId ?? string.Empty).ToLowerInvariant();
+            if (lower.Contains("granja") || lower.Contains("oasis") || lower.Contains("redil") || lower.Contains("pinfold"))
+            {
+                return "hoe";
+            }
+
+            if (lower.Contains("mina") || lower.Contains("refineria") || lower.Contains("tamiz"))
+            {
+                return "mine";
+            }
+
+            if (lower.Contains("taller") || lower.Contains("sala") || lower.Contains("conocimiento") ||
+                lower.Contains("cuartel") || lower.Contains("acropolis") || lower.Contains("palacio") ||
+                lower.Contains("templo") || lower.Contains("oraculo") || lower.Contains("santuario") ||
+                lower.Contains("altar") || lower.Contains("almacen") || lower.Contains("granero") ||
+                lower.Contains("choza"))
+            {
+                return "hammer";
+            }
+
+            return "chop";
+        }
+
+        /// <summary>Spawns the weapon/tool attack effect when the attack animation reaches its strike frame.</summary>
+        private void SpawnAttackEffect(Unit unit)
+        {
+            string effect;
+            Vector2 forward = new Vector2(MathF.Cos(unit.Facing), MathF.Sin(unit.Facing));
+            string primary = unit.Loadout.Primary ?? string.Empty;
+            if (unit.Def.Id == "ariete")
+            {
+                effect = "impact";
+            }
+            else if (_world.Db.TryEquipment(primary, out EquipmentDef equipment))
+            {
+                if (equipment.Ranged)
+                {
+                    effect = "bow";
+                }
+                else if (equipment.DamageType == "slash")
+                {
+                    effect = "slash";
+                }
+                else if (equipment.DamageType == "blunt")
+                {
+                    effect = equipment.Id == "hacha" ? "chop" : "impact";
+                }
+                else
+                {
+                    effect = "thrust";
+                }
+            }
+            else
+            {
+                effect = unit.Def.IsWorker ? "chop" : "thrust";
+            }
+
+            float reach = effect == "bow" ? 0.85f : 1.0f;
+            Vector2 pos = unit.Pos + forward * reach;
+            float rotation = -unit.Facing * 180f / MathF.PI;
+            float scale = unit.Def.IsHero ? 1.2f : unit.DefId == "ariete" ? 1.4f : 0.95f;
+            AddEffect(effect, pos, scale, rotation, effect == "impact" ? 0.35f : 0f, MathF.Cos(unit.Facing) < -0.05f);
+        }
+
+        /// <summary>Deletes the view using the specified view</summary>
         private void DeleteView(GameObject view)
         {
             if (!view.IsNull && view.IsAlive)
@@ -447,28 +884,91 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>Animated view wrapper binding a GameObject, its palette sheet and playback player.</summary>
+        private sealed class AnimatedView
+        {
+            public GameObject GameObject;
+            public readonly SpriteAnimationPlayer Player = new SpriteAnimationPlayer();
+            public string SheetResource = string.Empty;
+            public string ClipName = string.Empty;
+            public float CastTimer;
+            public float PrevAttackWindup;
+
+            public ref Transform Transform => ref GameObject.Get<Transform>();
+
+            public ref Sprite Sprite => ref GameObject.Get<Sprite>();
+
+            public static AnimatedView Create(Scene scene, Context context, string sheet, string clipName,
+                SpriteAnimationClip clip, Vector2F position, float scaleX, float scaleY, int depth)
+            {
+                GameObject gameObject = scene.Create<Transform, Sprite>(
+                    new Transform(position, 0f, new Vector2F(scaleX, scaleY)),
+                    new Sprite(context, sheet, depth));
+                AnimatedView animated = new AnimatedView
+                {
+                    GameObject = gameObject,
+                    SheetResource = sheet,
+                    ClipName = clipName
+                };
+                animated.Player.Play(clip, true);
+                animated.Apply();
+                return animated;
+            }
+
+            public void PlayClip(SpriteAnimationClip clip, bool restart)
+            {
+                if (clip == null)
+                {
+                    return;
+                }
+
+                if (!restart && ClipName == clip.Name && Player.HasClip)
+                {
+                    return;
+                }
+
+                if (Player.Play(clip, true))
+                {
+                    ClipName = clip.Name;
+                    Apply();
+                }
+            }
+
+            public void Update(float dt)
+            {
+                Player.Update(dt);
+                Apply();
+            }
+
+            public void Apply()
+            {
+                ref Sprite sprite = ref GameObject.Get<Sprite>();
+                Player.Apply(ref sprite);
+            }
+        }
+
+        /// <summary>Attached looping effect (smoke, fire, status, carry bundle, aura).</summary>
+        private sealed class AttachedEffect
+        {
+            public AnimatedView View;
+            public int SeenSerial;
+        }
+
+        /// <summary>Temporary effect or death animation with a lifetime.</summary>
+        private sealed class TransientView
+        {
+            public AnimatedView View;
+            public float Duration;
+            public float Life;
+        }
+
         /// <summary>Tracked data of a flying arrow.</summary>
         private sealed class ProjectileView
         {
-            /// <summary>
-            /// The view
-            /// </summary>
-            public GameObject View;
-            /// <summary>
-            /// The from
-            /// </summary>
+            public AnimatedView View;
             public Vector2 From;
-            /// <summary>
-            /// The to
-            /// </summary>
             public Vector2 To;
-            /// <summary>
-            /// The duration
-            /// </summary>
             public float Duration;
-            /// <summary>
-            /// The elapsed
-            /// </summary>
             public float Elapsed;
         }
     }
