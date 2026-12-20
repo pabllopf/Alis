@@ -11,6 +11,10 @@
         <WarningLevel>0</WarningLevel>
     </PropertyGroup>
 
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"/>
+    </ItemGroup>
+
 
        <ItemGroup Condition="$(AssemblyName.Contains('Test')) == true">
          <!-- Test packs -->
