@@ -4377,7 +4377,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="linkMax">The link max</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImPlot_SetupAxisLinks")]
-        internal static extern void ImPlot_SetupAxisLinks(ImAxis axis, double linkMin, double linkMax);
+        internal static extern void ImPlot_SetupAxisLinks(ImAxis axis, ref double linkMin, ref double linkMax);
 
         /// <summary>
         ///     Ims the plot setup axis scale plot scale using the specified axis
@@ -4409,7 +4409,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="keepDefault">The keep default</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImPlot_SetupAxisTicks_doublePtr")]
-        internal static extern void ImPlot_SetupAxisTicks_doublePtr(ImAxis axis, double[] values, int nTicks, byte[][] labels, byte keepDefault);
+        internal static extern void ImPlot_SetupAxisTicks_doublePtr(ImAxis axis, double[] values, int nTicks, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPStr)] string[] labels, byte keepDefault);
 
         /// <summary>
         ///     Ims the plot setup axis ticks double using the specified axis
@@ -4422,7 +4422,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="keepDefault">The keep default</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImPlot_SetupAxisTicks_double")]
-        internal static extern void ImPlot_SetupAxisTicks_double(ImAxis axis, double vMin, double vMax, int nTicks, byte[][] labels, byte keepDefault);
+        internal static extern void ImPlot_SetupAxisTicks_double(ImAxis axis, double vMin, double vMax, int nTicks, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPStr)] string[] labels, byte keepDefault);
 
         /// <summary>
         ///     Ims the plot setup axis zoom constraints using the specified axis

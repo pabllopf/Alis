@@ -1113,7 +1113,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="linkMax">The link max</param>
         public static void SetupAxisLinks(ImAxis axis, ref double linkMin, ref double linkMax)
         {
-            ImPlotNative.ImPlot_SetupAxisLinks(axis, linkMin, linkMax);
+            ImPlotNative.ImPlot_SetupAxisLinks(axis, ref linkMin, ref linkMax);
         }
 
         /// <summary>
@@ -1169,7 +1169,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="labels">The labels</param>
         public static void SetupAxisTicks(ImAxis axis, double[] values, int nTicks, string[] labels)
         {
-            ImPlotNative.ImPlot_SetupAxisTicks_doublePtr(axis, values, nTicks, null, 0);
+            ImPlotNative.ImPlot_SetupAxisTicks_doublePtr(axis, values, nTicks, labels, 0);
         }
 
         /// <summary>
@@ -1182,7 +1182,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="keepDefault">The keep default</param>
         public static void SetupAxisTicks(ImAxis axis, double[] values, int nTicks, string[] labels, bool keepDefault)
         {
-            ImPlotNative.ImPlot_SetupAxisTicks_doublePtr(axis, values, nTicks, null, 0);
+            ImPlotNative.ImPlot_SetupAxisTicks_doublePtr(axis, values, nTicks, labels, keepDefault ? (byte) 1 : (byte) 0);
         }
 
         /// <summary>
@@ -1194,7 +1194,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="nTicks">The ticks</param>
         public static void SetupAxisTicks(ImAxis axis, double vMin, double vMax, int nTicks)
         {
-            ImPlotNative.ImPlot_SetupAxisTicks_double(axis, vMin, vMax, nTicks, Array.Empty<byte[]>(), 0);
+            ImPlotNative.ImPlot_SetupAxisTicks_double(axis, vMin, vMax, nTicks, null, 0);
         }
 
         /// <summary>
@@ -1207,7 +1207,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="labels">The labels</param>
         public static void SetupAxisTicks(ImAxis axis, double vMin, double vMax, int nTicks, string[] labels)
         {
-            ImPlotNative.ImPlot_SetupAxisTicks_double(axis, vMin, vMax, nTicks, Array.Empty<byte[]>(), 0);
+            ImPlotNative.ImPlot_SetupAxisTicks_double(axis, vMin, vMax, nTicks, labels, 0);
         }
 
         /// <summary>
@@ -1221,7 +1221,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="keepDefault">The keep default</param>
         public static void SetupAxisTicks(ImAxis axis, double vMin, double vMax, int nTicks, string[] labels, bool keepDefault)
         {
-            ImPlotNative.ImPlot_SetupAxisTicks_double(axis, vMin, vMax, nTicks, Array.Empty<byte[]>(), 0);
+            ImPlotNative.ImPlot_SetupAxisTicks_double(axis, vMin, vMax, nTicks, labels, keepDefault ? (byte) 1 : (byte) 0);
         }
 
         /// <summary>
