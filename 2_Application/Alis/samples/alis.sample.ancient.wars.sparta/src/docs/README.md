@@ -56,7 +56,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 
 - **Compila** en `net8.0` y `net10.0` (Debug). Release del combinado `Alis` requiere
   `-p:AllowUnsafeBlocks=true` por `WindowsPlayer.cs` (condición previa del repositorio).
-- **Pruebas del sample: 170/170 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, habilidades, gestión, triggers, facciones, misiones y perfil).
+- **Pruebas del sample: 186/186 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, gestión fiel, mejoras de edificios, IA económica/dificultad, veteranos, órdenes y perfil).
 - **Jugable:** tres facciones (Lacedemonios, Persas y Egipcios) y tres misiones completas
   (`termopilas`, `persia`, `egipto`) con victoria/derrota/reinicio, economía, construcción,
   diseñador de unidad con coste variable y stock de botín, entrenamiento, investigación/fabricación,

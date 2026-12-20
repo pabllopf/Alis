@@ -14,6 +14,14 @@
 >
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4).
+>
+> **Actualización posterior (misma fecha):** ya ejecutados el Paso 0 y parte del Paso 1/IA:
+> correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
+> equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
+> opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
+> Contadores actuales: **186/186 pruebas**, **62 tareas hechas · 39 pendientes** (F4 28/53). Las
+> tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
+> `10-registro-de-progreso.md`.
 
 ---
 

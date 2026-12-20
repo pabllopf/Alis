@@ -19,12 +19,12 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 170 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 186 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
 | `test/Localization/LocTests.cs` | 8 | Mismas claves EN/ES sin valores vacíos; cambio de idioma y formato de argumentos; clave desconocida (`!clave`) y código de idioma desconocido → inglés; `Toggle`; `LocalizedText` con fallback; `AlertEvent` resuelve al leerse; datos y misión con texto en ambos idiomas. |
-| `test/Sim/UnitDesignerTests.cs` | 7 | Coste/tiempo variable por loadout, recargo de piezas investigadas, stock de botín, consumo al encolar/equipar, validación y spawn con el loadout diseñado. |
+| `test/Sim/UnitDesignerTests.cs` | 9 | Coste/tiempo variable por loadout, recargo de piezas investigadas, stock de botín, consumo al encolar/equipar, validación y spawn con el loadout diseñado. |
 | `test/Sim/ManagementTests.cs` | 4 | Talleres con trabajadores (1×/1,5×), reparación con madera, auto-reparación y caza con depósito de alimento. |
 | `test/Sim/FogOfWarTests.cs` | 5 | Visión propia, celdas exploradas recordadas, ocultación de enemigos, adquisición condicionada, límites de rejilla. |
 | `test/Sim/HeroSkillTests.cs` | 3 | Elección de habilidades al subir nivel, efectos permanentes, aura de mando y validación de datos. |
@@ -32,9 +32,14 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/ReviveHeroTests.cs` | 3 | Caída del héroe, revivir con coste en edificio principal, rechazos y derrota al morir el héroe. |
 | `test/Presentation/SelectionGroupsTests.cs` | 4 | Grupos Ctrl+1-9, selección aditiva, poda de muertos/enemigos, alternar con Mayús. |
 | `test/Sim/MissionTriggerTests.cs` | 5 | Triggers por tiempo/área/bajas/estado, acciones (spawn, mensaje, recompensa, añadir objetivo, fin), objetivos SurviveTime/CaptureArea/Escort/KillHero secuenciales y validación. |
-| `test/Missions/MissionCatalogTests.cs` | 2 | Las 3 misiones embebidas cargan y validan; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas). |
+| `test/Missions/MissionCatalogTests.cs` | 3 | Las 3 misiones embebidas cargan y validan; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas). |
 | `test/Sim/QueueAndFeedbackTests.cs` | 3 | Cancelación de cola con reembolso de recursos y stock, y alertas con posición para minimapa. |
 | `test/Persistence/ProfileStoreTests.cs` | 3 | Roundtrip JSON del perfil, fallback ante archivo ausente/corrupto y normalización de valores. |
+| `test/Sim/StorageTests.cs` | 3 | Capacidades de almacenamiento por recurso/raza, almacenes separados y selección de punto de descarga por recurso. |
+| `test/Sim/UpgradeTests.cs` | 4 | Mejora Acrópolis→Palacio con coste/tiempo/identidad de objetivos, requisitos de edificio, aura Altar→Santuario y Casa del Faraón→Palacio. |
+| `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
+| `test/Sim/VeterancyTests.cs` | 2 | Héroes a nivel 6 sin elecciones atascadas y veteranos de 3 rangos para guerreros. |
+| `test/Sim/OrdersTests.cs` | 2 | Patrulla ida/vuelta y destinos encolados con Shift. |
 | `test/Data/GameDataTests.cs` | 12 | Carga por defecto (2 facciones, 10 equipos, 5 tecnologías, 10 edificios, 10 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
 | `test/Ai/PathfinderTests.cs` | 10 | Ruta recta, rodeo sin cortar esquinas ni pisar bloqueos, meta inalcanzable, snapping de meta y de inicio bloqueados, misma celda → lista vacía, diagonal entre dos bloqueos prohibida, presupuesto de peticiones por llamada, duplicados/cancelación, reset. |
 | `test/Ai/FormationTests.cs` | 8 | Formación libre (todos al destino), unidad única en cualquier formación, línea (separación lateral), columna (detrás del destino), envoltura a segunda fila con >8, grupo vacío/nulo. |
@@ -57,7 +62,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 35 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **170/170 en verde** en `net8.0` y `net10.0`. La suite del proyecto
+Estado de ejecución: **186/186 en verde** en `net8.0` y `net10.0`. La suite del proyecto
 `4_Operation/Graphic/test` compila pero **no arranca** en este entorno por un problema previo de su
 `StartupHook`/runsettings; no es un fallo de este juego.
 
