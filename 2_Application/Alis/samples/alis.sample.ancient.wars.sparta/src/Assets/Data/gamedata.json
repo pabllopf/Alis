@@ -406,7 +406,8 @@
       "maxCount": 1,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 9
     },
     {
       "id": "almacen",
@@ -438,7 +439,8 @@
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 4
     },
     {
       "id": "granja",
@@ -469,7 +471,8 @@
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0.95,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 4
     },
     {
       "id": "mina",
@@ -500,7 +503,8 @@
       "maxCount": 0,
       "requiresGoldNode": true,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0.55
+      "goldPerWorkerSecond": 0.55,
+      "sight": 4
     },
     {
       "id": "cuartel",
@@ -535,7 +539,8 @@
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 6
     },
     {
       "id": "campo_de_tiro",
@@ -570,7 +575,8 @@
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 6
     },
     {
       "id": "taller",
@@ -601,7 +607,8 @@
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 5
     },
     {
       "id": "taller_de_asedio",
@@ -634,7 +641,8 @@
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 6
     },
     {
       "id": "tachara",
@@ -665,7 +673,8 @@
       "maxCount": 1,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 9
     },
     {
       "id": "cuartel_persa",
@@ -700,7 +709,8 @@
       "maxCount": 0,
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
-      "goldPerWorkerSecond": 0
+      "goldPerWorkerSecond": 0,
+      "sight": 6
     }
   ],
   "units": [

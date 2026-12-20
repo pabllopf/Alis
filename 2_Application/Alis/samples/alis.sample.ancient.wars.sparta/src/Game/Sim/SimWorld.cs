@@ -83,6 +83,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Id of the human player (0 in the MVP).</summary>
         public int HumanPlayerId { get; private set; }
 
+        /// <summary>Per-player fog of war grids, indexed by player id.</summary>
+        private readonly List<VisibilityGrid> _visibility = new List<VisibilityGrid>();
+
         /// <summary>True once the mission ended in victory or defeat.</summary>
         public bool Ended { get; private set; }
 
@@ -191,11 +194,161 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 SpawnUnit(def, start.Owner, new Vector2(start.X, start.Y), false, DefaultLoadout(def, null, Players[start.Owner]));
             }
 
+            _visibility.Clear();
+            for (int i = 0; i < Players.Count; i++)
+            {
+                _visibility.Add(Players[i] != null ? new VisibilityGrid(Map.Width, Map.Height) : null);
+            }
+
+            UpdateVisibility();
+
             Mission = new MissionRuntime(this, MissionDef);
             if (MissionDef.Ai != null && MissionDef.Players.Any(p => p.Id == MissionDef.Ai.Owner))
             {
                 Ai = new AiDirector(this, MissionDef.Ai);
             }
+        }
+
+        // ------------------------------------------------------------------
+        // Fog of war
+        // ------------------------------------------------------------------
+
+        /// <summary>Returns the visibility grid of a player, or null when the player does not exist.</summary>
+        /// <param name="playerId">Player id.</param>
+        /// <returns>The player's fog of war grid.</returns>
+        public VisibilityGrid VisibilityFor(int playerId)
+        {
+            if (playerId < 0 || playerId >= _visibility.Count)
+            {
+                return null;
+            }
+
+            return _visibility[playerId];
+        }
+
+        /// <summary>Recomputes which cells are visible to every player from their units and buildings.</summary>
+        public void UpdateVisibility()
+        {
+            for (int i = 0; i < _visibility.Count; i++)
+            {
+                _visibility[i]?.ClearVisible();
+            }
+
+            foreach (Unit unit in Units)
+            {
+                if (unit.IsDead || unit.OwnerId < 0 || unit.OwnerId >= _visibility.Count)
+                {
+                    continue;
+                }
+
+                VisibilityGrid grid = _visibility[unit.OwnerId];
+                if (grid != null && unit.Def.Sight > 0f)
+                {
+                    grid.Reveal(unit.Pos, unit.Def.Sight);
+                }
+            }
+
+            foreach (Building building in Buildings)
+            {
+                if (building.IsDead || building.OwnerId < 0 || building.OwnerId >= _visibility.Count)
+                {
+                    continue;
+                }
+
+                VisibilityGrid grid = _visibility[building.OwnerId];
+                if (grid == null)
+                {
+                    continue;
+                }
+
+                float radius = building.Complete ? (building.Def.Sight > 0f ? building.Def.Sight : 4f) : 2f;
+                grid.Reveal(building.Center, radius);
+            }
+        }
+
+        /// <summary>True when the cell is currently visible to the player.</summary>
+        /// <param name="playerId">Viewer player id.</param>
+        /// <param name="col">Cell column.</param>
+        /// <param name="row">Cell row.</param>
+        /// <returns>True when visible.</returns>
+        public bool IsCellVisibleTo(int playerId, int col, int row)
+        {
+            VisibilityGrid grid = VisibilityFor(playerId);
+            return grid == null || grid.IsVisible(col, row);
+        }
+
+        /// <summary>True when the cell is visible or explored by the player.</summary>
+        /// <param name="playerId">Viewer player id.</param>
+        /// <param name="col">Cell column.</param>
+        /// <param name="row">Cell row.</param>
+        /// <returns>True when visible or explored.</returns>
+        public bool IsCellExploredTo(int playerId, int col, int row)
+        {
+            VisibilityGrid grid = VisibilityFor(playerId);
+            return grid == null || grid.IsExplored(col, row);
+        }
+
+        /// <summary>True when an enemy unit is visible to the viewer; own units are always visible.</summary>
+        /// <param name="unit">Target unit.</param>
+        /// <param name="viewerId">Viewer player id.</param>
+        /// <returns>True when the viewer may see the unit.</returns>
+        public bool IsUnitVisibleTo(Unit unit, int viewerId)
+        {
+            if (unit == null || unit.OwnerId == viewerId)
+            {
+                return true;
+            }
+
+            VisibilityGrid grid = VisibilityFor(viewerId);
+            return grid == null || grid.IsPositionVisible(unit.Pos);
+        }
+
+        /// <summary>True when an enemy building is visible to the viewer; own buildings are always visible.</summary>
+        /// <param name="building">Target building.</param>
+        /// <param name="viewerId">Viewer player id.</param>
+        /// <returns>True when any footprint cell is visible to the viewer.</returns>
+        public bool IsBuildingVisibleTo(Building building, int viewerId)
+        {
+            if (building == null || building.OwnerId == viewerId)
+            {
+                return true;
+            }
+
+            VisibilityGrid grid = VisibilityFor(viewerId);
+            if (grid == null)
+            {
+                return true;
+            }
+
+            int cellCol = (int) MathF.Floor(building.Center.X);
+            int cellRow = (int) MathF.Floor(building.Center.Y);
+            if (grid.IsVisible(cellCol, cellRow))
+            {
+                return true;
+            }
+
+            for (int row = building.Row; row < building.Row + building.Height; row++)
+            {
+                for (int col = building.Col; col < building.Col + building.Width; col++)
+                {
+                    if (grid.IsVisible(col, row))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>True when a simulation position is currently visible to the viewer.</summary>
+        /// <param name="position">Position in simulation tiles.</param>
+        /// <param name="viewerId">Viewer player id.</param>
+        /// <returns>True when visible.</returns>
+        public bool IsPositionVisibleTo(Vector2 position, int viewerId)
+        {
+            VisibilityGrid grid = VisibilityFor(viewerId);
+            return grid == null || grid.IsPositionVisible(position);
         }
 
         /// <summary>Computes the default loadout of a unit, optionally trained at a specific building.</summary>
@@ -304,6 +457,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             UpdateCombat(dt);
             CleanupDead();
             UpdateUpkeepAndStarvation(dt);
+            UpdateVisibility();
             Mission.Tick(dt);
 
             if (Mission.IsFinished)

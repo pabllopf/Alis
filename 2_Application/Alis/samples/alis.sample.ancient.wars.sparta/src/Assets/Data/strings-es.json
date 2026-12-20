@@ -253,5 +253,7 @@
  "cmd.weapon_auto": "Arma: Auto",
  "cmd.weapon_primary": "Arma: Principal",
  "cmd.weapon_secondary": "Arma: Secundaria",
- "tip.weapon_toggle": "Alterna la preferencia de arma: automática, principal o secundaria (V)."
+ "tip.weapon_toggle": "Alterna la preferencia de arma: automática, principal o secundaria (V).",
+ "tip.group": "Grupo {0}: clic para seleccionar, Ctrl+{0} para asignar, Mayús+{0} para añadir.",
+ "notify.group_assigned": "Grupo {0} asignado ({1} unidades)."
 }

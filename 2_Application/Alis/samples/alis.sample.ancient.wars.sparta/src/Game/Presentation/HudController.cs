@@ -462,6 +462,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SelectionState selection = _game.Selection;
             int humanId = world.HumanPlayerId;
 
+            DrawWorldFog(ui, frame, world, camera, humanId);
+
             // Health bars and construction progress.
             foreach (Unit unit in world.Units)
             {
@@ -470,8 +472,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
+                if (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId))
+                {
+                    continue;
+                }
+
                 bool selected = selection.UnitIds.Contains(unit.Id);
-                if (unit.Hp >= unit.MaxHp - 0.01f && !selected)
+                if (unit.Hp >= unit.MaxHp - 0.01f && !selected && !frame.AltHeld)
                 {
                     continue;
                 }
@@ -504,8 +511,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
+                if (building.OwnerId != humanId && !world.IsBuildingVisibleTo(building, humanId))
+                {
+                    continue;
+                }
+
                 bool selected = selection.BuildingId == building.Id;
-                if (building.Complete && building.Hp >= building.MaxHp - 0.01f && !selected)
+                if (building.Complete && building.Hp >= building.MaxHp - 0.01f && !selected && !frame.AltHeld)
                 {
                     continue;
                 }
@@ -566,6 +578,61 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (frame.AttackMoveArmed && frame.HasPointer)
             {
                 ui.Text(Loc.T("hud.attack_move_hint"), frame.PointerX + 16f, frame.PointerY + 10f, Gold, 1f, UiTextAlign.Left, true);
+            }
+        }
+
+        /// <summary>Darkens unknown and explored map cells in the main view for the human player.</summary>
+        /// <param name="ui">The ui batch.</param>
+        /// <param name="frame">Per-frame state.</param>
+        /// <param name="world">Simulation world.</param>
+        /// <param name="camera">Camera rig.</param>
+        /// <param name="humanId">Human player id.</param>
+        private static void DrawWorldFog(UiBatch ui, HudFrame frame, SimWorld world, CameraRig camera, int humanId)
+        {
+            VisibilityGrid fog = world.VisibilityFor(humanId);
+            if (fog == null)
+            {
+                return;
+            }
+
+            float tile = camera.PixelsPerTile;
+            float halfW = camera.VisibleWidth * 0.5f;
+            float halfH = camera.VisibleHeight * 0.5f;
+            int minCol = Math.Max(0, (int) MathF.Floor(camera.CenterX - halfW) - 1);
+            int maxCol = Math.Min(fog.Width - 1, (int) MathF.Ceiling(camera.CenterX + halfW) + 1);
+            int minRow = Math.Max(0, (int) MathF.Floor(camera.CenterY - halfH) - 1);
+            int maxRow = Math.Min(fog.Height - 1, (int) MathF.Ceiling(camera.CenterY + halfH) + 1);
+            if (minCol > maxCol || minRow > maxRow)
+            {
+                return;
+            }
+
+            Vector2 origin = camera.SimToScreen(new Vector2(minCol, minRow));
+            Color unknown = new Color(4, 6, 9, 236);
+            Color explored = new Color(4, 6, 9, 112);
+            for (int row = minRow; row <= maxRow; row++)
+            {
+                int col = minCol;
+                while (col <= maxCol)
+                {
+                    VisibilityState state = fog.StateAt(col, row);
+                    if (state == VisibilityState.Visible)
+                    {
+                        col++;
+                        continue;
+                    }
+
+                    int runStart = col;
+                    while (col + 1 <= maxCol && fog.StateAt(col + 1, row) == state)
+                    {
+                        col++;
+                    }
+
+                    float x = origin.X + (runStart - minCol) * tile;
+                    float y = origin.Y + (row - minRow) * tile;
+                    ui.Rect(x, y, (col - runStart + 1) * tile + 0.6f, tile + 0.6f, state == VisibilityState.Unknown ? unknown : explored);
+                    col++;
+                }
             }
         }
 
@@ -800,6 +867,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float selectionWidth = commandX - SelectionPanelX - 6f;
             DrawSelectionPanel(ui, frame, world, bottom, selectionWidth);
             DrawCommandCard(ui, frame, world, bottom, commandX);
+            DrawGroupBar(ui, world, bottom);
+        }
+
+        /// <summary>Draws the clickable control group bar above the bottom panel.</summary>
+        /// <param name="ui">The ui batch.</param>
+        /// <param name="world">Simulation world.</param>
+        /// <param name="bottom">Top edge of the bottom bar.</param>
+        private void DrawGroupBar(UiBatch ui, SimWorld world, float bottom)
+        {
+            int humanId = world.HumanPlayerId;
+            if (humanId < 0)
+            {
+                return;
+            }
+
+            float x = 8f;
+            float y = bottom - 24f;
+            for (int digit = 1; digit <= SelectionGroups.MaxGroup; digit++)
+            {
+                int group = digit;
+                bool hasUnits = _game.Groups.CountFor(world, humanId, digit) > 0;
+                Button(ui, x + (digit - 1) * 24f, y, 22f, 20f, digit.ToString(), () => _game.SelectGroup(group), Loc.T("tip.group", digit), hasUnits);
+            }
         }
 
         /// <summary>
@@ -838,27 +928,59 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            // Nodes, buildings and units as dots.
+            int humanId = world.HumanPlayerId;
+
+            // Nodes, buildings and units as dots (hidden when not yet explored or not visible).
             foreach (ResourceNode node in world.Nodes)
             {
-                if (node.Depleted || node.Covered) continue;
+                if (node.Depleted || node.Covered || !world.IsCellExploredTo(humanId, node.Col, node.Row)) continue;
                 ui.Rect(mx + node.Col * cellW + 0.5f, my + node.Row * cellH + 0.5f, 1.2f, 1.2f, node.IsGold ? Gold : new Color(44, 98, 44, 255));
             }
 
             foreach (Building building in world.Buildings)
             {
-                if (building.IsDead) continue;
-                Color color = building.OwnerId == world.HumanPlayerId ? OwnColor : EnemyColor;
+                if (building.IsDead || !world.IsBuildingVisibleTo(building, humanId)) continue;
+                Color color = building.OwnerId == humanId ? OwnColor : EnemyColor;
                 ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, building.Height * cellH, color);
                 ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, 1.2f, new Color(255, 235, 200, 255));
             }
 
             foreach (Unit unit in world.Units)
             {
-                if (unit.IsDead) continue;
-                Color color = unit.OwnerId == world.HumanPlayerId ? new Color(255, 120, 100, 255) : new Color(130, 180, 255, 255);
+                if (unit.IsDead || !world.IsUnitVisibleTo(unit, humanId)) continue;
+                Color color = unit.OwnerId == humanId ? new Color(255, 120, 100, 255) : new Color(130, 180, 255, 255);
                 float size = unit.Def.IsHero ? 3f : 2.2f;
                 ui.Rect(mx + unit.Pos.X * cellW - size * 0.5f, my + unit.Pos.Y * cellH - size * 0.5f, size, size, color);
+            }
+
+            VisibilityGrid fog = world.VisibilityFor(humanId);
+            if (fog != null)
+            {
+                Color unknown = new Color(5, 7, 10, 238);
+                Color explored = new Color(5, 7, 10, 118);
+                for (int row = 0; row < fog.Height; row++)
+                {
+                    int col = 0;
+                    while (col < fog.Width)
+                    {
+                        VisibilityState state = fog.StateAt(col, row);
+                        if (state == VisibilityState.Visible)
+                        {
+                            col++;
+                            continue;
+                        }
+
+                        int runStart = col;
+                        while (col + 1 < fog.Width && fog.StateAt(col + 1, row) == state)
+                        {
+                            col++;
+                        }
+
+                        ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart + 1) * cellW + 0.5f, cellH + 0.5f,
+                            state == VisibilityState.Unknown ? unknown : explored);
+                        col++;
+                    }
+                }
             }
 
             // Camera viewport rectangle.

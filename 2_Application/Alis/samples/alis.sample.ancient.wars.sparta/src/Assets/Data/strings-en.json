@@ -253,5 +253,7 @@
  "cmd.weapon_auto": "Weapon: Auto",
  "cmd.weapon_primary": "Weapon: Primary",
  "cmd.weapon_secondary": "Weapon: Secondary",
- "tip.weapon_toggle": "Cycle weapon preference: automatic, primary or secondary (V)."
+ "tip.weapon_toggle": "Cycle weapon preference: automatic, primary or secondary (V).",
+ "tip.group": "Group {0}: click to select, Ctrl+{0} to assign, Shift+{0} to add.",
+ "notify.group_assigned": "Group {0} assigned ({1} units)."
 }

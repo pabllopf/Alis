@@ -221,10 +221,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// </summary>
         private void SyncUnits()
         {
+            int humanId = _world.HumanPlayerId;
             _staleIds.Clear();
             foreach (KeyValuePair<int, GameObject> pair in _unitViews)
             {
-                if (!_world.UnitsById.TryGetValue(pair.Key, out Unit unit) || unit.IsDead)
+                if (!_world.UnitsById.TryGetValue(pair.Key, out Unit unit) || unit.IsDead ||
+                    (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
                 {
                     _staleIds.Add(pair.Key);
                 }
@@ -239,7 +241,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Units.Count; i++)
             {
                 Unit unit = _world.Units[i];
-                if (unit.IsDead)
+                if (unit.IsDead || (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
                 {
                     continue;
                 }
@@ -269,10 +271,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// </summary>
         private void SyncBuildings()
         {
+            int humanId = _world.HumanPlayerId;
             _staleIds.Clear();
             foreach (KeyValuePair<int, GameObject> pair in _buildingViews)
             {
-                if (!_world.BuildingsById.TryGetValue(pair.Key, out Building building) || building.IsDead)
+                if (!_world.BuildingsById.TryGetValue(pair.Key, out Building building) || building.IsDead ||
+                    (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)))
                 {
                     _staleIds.Add(pair.Key);
                 }
@@ -288,7 +292,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Buildings.Count; i++)
             {
                 Building building = _world.Buildings[i];
-                if (building.IsDead)
+                if (building.IsDead || (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)))
                 {
                     continue;
                 }
@@ -327,10 +331,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// </summary>
         private void SyncNodes()
         {
+            int humanId = _world.HumanPlayerId;
             _staleIds.Clear();
             foreach (KeyValuePair<int, GameObject> pair in _nodeViews)
             {
-                if (!_world.NodesById.TryGetValue(pair.Key, out ResourceNode node) || node.Depleted || node.Covered)
+                if (!_world.NodesById.TryGetValue(pair.Key, out ResourceNode node) || node.Depleted || node.Covered ||
+                    (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
                 {
                     _staleIds.Add(pair.Key);
                 }
@@ -345,7 +351,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Nodes.Count; i++)
             {
                 ResourceNode node = _world.Nodes[i];
-                if (node.Depleted || node.Covered || _nodeViews.ContainsKey(node.Id))
+                if (node.Depleted || node.Covered || _nodeViews.ContainsKey(node.Id) ||
+                    (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
                 {
                     continue;
                 }

@@ -59,6 +59,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>Adds a unit to the selection or removes it when it was already selected (Shift+click).</summary>
+        /// <param name="unitId">Unit id to toggle.</param>
+        public void ToggleUnit(int unitId)
+        {
+            BuildingId = -1;
+            if (!UnitIds.Remove(unitId))
+            {
+                UnitIds.Add(unitId);
+            }
+        }
+
         /// <summary>Removes every id of dead or missing units and deselects destroyed buildings.</summary>
         /// <param name="world">Current simulation world.</param>
         /// <param name="humanPlayerId">Owner of the human player.</param>
