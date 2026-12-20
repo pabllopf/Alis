@@ -382,6 +382,6 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue
         ///     Returns whether the first node has higher or equal priority than the second.
         /// </summary>
         private bool HasHigherOrEqualPriority(TItem first, TItem second) =>
-            !HasHigherPriority(second, first);
+            !HasHigherPriority(higher: second, lower: first);
     }
 }
