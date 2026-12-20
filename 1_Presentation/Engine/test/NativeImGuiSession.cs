@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using Alis.App.Engine.Core;
 using Alis.Core.Aspect.Math.Vector;
@@ -69,6 +70,85 @@ namespace Alis.App.Engine.Test
         ///     The no load mode of the dyld dynamic loader.
         /// </summary>
         private const int RtlNoLoad = 0x10;
+
+        /// <summary>
+        ///     Determines whether the cimgui native library can be loaded by name or from the
+        ///     test assembly output directory.
+        /// </summary>
+        /// <returns>True when the library can be loaded; otherwise false.</returns>
+        internal static bool CanLoadCImgui()
+        {
+            return TryLoadCImgui(out _);
+        }
+
+        /// <summary>
+        ///     Determines whether the loaded cimgui library exports the optional ImGuizmo,
+        ///     ImNodes and ImPlot entry points used by the engine demos.
+        /// </summary>
+        /// <returns>True when every optional extra is available; otherwise false.</returns>
+        internal static bool SupportsExtras()
+        {
+            if (!TryLoadCImgui(out IntPtr handle))
+            {
+                return false;
+            }
+
+            return HasExport(handle, "ImGuizmo_SetImGuiContext") &&
+                   HasExport(handle, "ImNodes_CreateContext") &&
+                   HasExport(handle, "ImPlot_CreateContext") &&
+                   HasExport(handle, "ImPlot_SetCurrentContext");
+        }
+
+        /// <summary>
+        ///     Attempts to load the cimgui native library by name or from the output directory.
+        /// </summary>
+        /// <param name="handle">The loaded native library handle.</param>
+        /// <returns>True when the library can be loaded; otherwise false.</returns>
+        internal static bool TryLoadCImgui(out IntPtr handle)
+        {
+            if (NativeLibrary.TryLoad("cimgui", out handle))
+            {
+                return true;
+            }
+
+            string assemblyDir = Path.GetDirectoryName(typeof(NativeImGuiSession).Assembly.Location);
+            if (assemblyDir == null)
+            {
+                return false;
+            }
+
+            string[] candidates =
+            {
+                Path.Combine(assemblyDir, "cimgui"),
+                Path.Combine(assemblyDir, "libcimgui"),
+                Path.Combine(assemblyDir, "cimgui.dylib"),
+                Path.Combine(assemblyDir, "libcimgui.dylib"),
+                Path.Combine(assemblyDir, "libcimgui.so"),
+                Path.Combine(assemblyDir, "cimgui.dll")
+            };
+
+            foreach (string candidate in candidates)
+            {
+                if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out handle))
+                {
+                    return true;
+                }
+            }
+
+            handle = IntPtr.Zero;
+            return false;
+        }
+
+        /// <summary>
+        ///     Determines whether the given native library exports the named symbol.
+        /// </summary>
+        /// <param name="handle">The loaded native library handle.</param>
+        /// <param name="exportName">The export name to probe.</param>
+        /// <returns>True when the export exists; otherwise false.</returns>
+        private static bool HasExport(IntPtr handle, string exportName)
+        {
+            return handle != IntPtr.Zero && NativeLibrary.TryGetExport(handle, exportName, out _);
+        }
 
         /// <summary>
         ///     Destroys a native ImGui context.
@@ -231,10 +311,25 @@ namespace Alis.App.Engine.Test
             ImFontPtr font = fonts.AddFontDefault();
             fonts.GetTexDataAsRgba32(out IntPtr _, out int _, out int _);
 
-            ImGuizMo.SetImGuiContext(ctx);
-            ImNodes.CreateContext();
-            IntPtr plotContext = ImPlot.CreateContext();
-            ImPlot.SetCurrentContext(plotContext);
+            TryLoadCImgui(out IntPtr nativeHandle);
+
+            if (HasExport(nativeHandle, "ImGuizmo_SetImGuiContext"))
+            {
+                ImGuizMo.SetImGuiContext(ctx);
+            }
+
+            if (HasExport(nativeHandle, "ImNodes_CreateContext"))
+            {
+                ImNodes.CreateContext();
+            }
+
+            IntPtr plotContext = IntPtr.Zero;
+
+            if (HasExport(nativeHandle, "ImPlot_CreateContext") && HasExport(nativeHandle, "ImPlot_SetCurrentContext"))
+            {
+                plotContext = ImPlot.CreateContext();
+                ImPlot.SetCurrentContext(plotContext);
+            }
 
             // Warm up one frame so the first rendered test frame already has a stable ImGui state.
             ImGui.NewFrame();

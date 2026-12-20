@@ -27,8 +27,6 @@
 // 
 //  --------------------------------------------------------------------------
 
-using System.IO;
-using System.Runtime.InteropServices;
 using Xunit;
 
 namespace Alis.App.Engine.Test
@@ -42,50 +40,26 @@ namespace Alis.App.Engine.Test
         /// <summary>
         ///     Initializes a new instance of the <see cref="NativeImGuiFactAttribute" /> class.
         /// </summary>
-        public NativeImGuiFactAttribute()
+        public NativeImGuiFactAttribute() : this(false)
         {
-            if (!CanLoadCImgui())
-            {
-                Skip = "cimgui native library is not available on this platform";
-            }
         }
 
         /// <summary>
-        ///     Attempts to load the cimgui native library by name or from the output directory.
+        ///     Initializes a new instance of the <see cref="NativeImGuiFactAttribute" /> class,
+        ///     optionally skipping the test when the optional ImGuizmo, ImNodes and ImPlot extras
+        ///     are not exported by the loaded cimgui native library.
         /// </summary>
-        /// <returns>True when the library can be loaded; otherwise false.</returns>
-        private static bool CanLoadCImgui()
+        /// <param name="requiresExtras">Whether the test requires the optional native extras.</param>
+        public NativeImGuiFactAttribute(bool requiresExtras)
         {
-            if (NativeLibrary.TryLoad("cimgui", out _))
+            if (!NativeImGuiSession.CanLoadCImgui())
             {
-                return true;
+                Skip = "cimgui native library is not available on this platform";
             }
-
-            string assemblyDir = Path.GetDirectoryName(typeof(NativeImGuiFactAttribute).Assembly.Location);
-            if (assemblyDir == null)
+            else if (requiresExtras && !NativeImGuiSession.SupportsExtras())
             {
-                return false;
+                Skip = "cimgui native library does not export the ImGuizmo, ImNodes and ImPlot extras on this platform";
             }
-
-            string[] candidates =
-            {
-                Path.Combine(assemblyDir, "cimgui"),
-                Path.Combine(assemblyDir, "libcimgui"),
-                Path.Combine(assemblyDir, "cimgui.dylib"),
-                Path.Combine(assemblyDir, "libcimgui.dylib"),
-                Path.Combine(assemblyDir, "libcimgui.so"),
-                Path.Combine(assemblyDir, "cimgui.dll")
-            };
-
-            foreach (string candidate in candidates)
-            {
-                if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out _))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }

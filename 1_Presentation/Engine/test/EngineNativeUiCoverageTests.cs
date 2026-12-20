@@ -340,7 +340,7 @@ namespace Alis.App.Engine.Test
         /// <summary>
         ///     Running the whole space work render pass draws all demos and public windows inside one frame.
         /// </summary>
-        [NativeImGuiFact]
+        [NativeImGuiFact(requiresExtras: true)]
         public void SpaceWork_OnRender_WithFramedContext_RendersDemosAndWindows()
         {
             string projectRoot = CreateTemporaryProject();

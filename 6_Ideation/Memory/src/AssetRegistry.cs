@@ -675,7 +675,8 @@ namespace Alis.Core.Aspect.Memory
 
         /// <summary>
         ///     Locates a <see cref="ZipEntryInfo" /> within a cached
-        ///     <see cref="ZipCacheEntry" /> by the given resource name using a fallback
+        ///     <see cref="ZipCacheEntry" /> using a caller-supplied normalized key to
+        ///     avoid recomputing the normalization for each lookup. Uses a fallback
         ///     strategy: exact full-path match first, then exact file-name match (when
         ///     unambiguous), and finally a partial substring search on the full path.
         /// </summary>
@@ -684,23 +685,16 @@ namespace Alis.Core.Aspect.Memory
         ///     dictionaries to search through.
         /// </param>
         /// <param name="resourceName">
-        ///     The resource name to locate. Names are normalized internally for
-        ///     case-insensitive and separator-agnostic comparison.
+        ///     The resource name to locate.
+        /// </param>
+        /// <param name="normalized">
+        ///     The resource name normalized for case-insensitive and separator-agnostic
+        ///     comparison.
         /// </param>
         /// <returns>
         ///     The matching <see cref="ZipEntryInfo" /> if found; otherwise,
         ///     <c>null</c>.
         /// </returns>
-        
-        private static ZipEntryInfo FindZipEntryInfo(ZipCacheEntry cacheEntry, string resourceName)
-        {
-            return FindZipEntryInfo(cacheEntry, resourceName, NormalizeResourceKey(resourceName));
-        }
-
-        /// <summary>
-        ///     Locates a <see cref="ZipEntryInfo" /> using a caller-supplied normalized key to
-        ///     avoid recomputing the normalization for each lookup.
-        /// </summary>
         private static ZipEntryInfo FindZipEntryInfo(ZipCacheEntry cacheEntry, string resourceName, string normalized)
         {
             if (cacheEntry.EntriesByFullNameLower.TryGetValue(normalized, out ZipEntryInfo exact))
