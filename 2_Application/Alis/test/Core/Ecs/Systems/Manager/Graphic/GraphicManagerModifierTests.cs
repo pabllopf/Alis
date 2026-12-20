@@ -58,6 +58,30 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Assert.Equal(modifiers, spy.Released.Value.Modifiers);
         }
 
+        /// <summary>ProcessKeyEventComponents forwards the context's current modifiers to listeners.</summary>
+        [Fact]
+        public void ShouldForwardContextModifiersWhenProcessingComponentEvents()
+        {
+            Alis.Core.Ecs.Scene scene = new Alis.Core.Ecs.Scene();
+            Context context = new Context(new Setting());
+            context.SceneManager.AddScene(scene);
+            context.SceneManager.CurrentWorld = scene;
+            context.Modifiers = KeyModifiers.Alt | KeyModifiers.Shift;
+            GraphicManager manager = new GraphicManager(context);
+            SpyComponent spy = new SpyComponent();
+            GameObject go = scene.Create();
+            go.Add(new Info { Name = "alt-listener" });
+            go.Add(spy);
+
+            manager.ProcessKeyEventComponents(new HashSet<ConsoleKey> { ConsoleKey.A }, new HashSet<ConsoleKey>(),
+                new HashSet<ConsoleKey>(), new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+            Assert.NotNull(spy.Pressed);
+            Assert.True(spy.Pressed.Value.Alt);
+            Assert.True(spy.Pressed.Value.Shift);
+            Assert.False(spy.Pressed.Value.Control);
+        }
+
         /// <summary>macOS modifier flags map to Shift, Control and Alt regardless of unrelated bits.</summary>
         [Fact]
         public void ShouldMapMacModifierFlagsWhenParsingNativeFlags()

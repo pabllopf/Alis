@@ -224,6 +224,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
 
             UpdatePointerState();
+            Context.Modifiers = ReadModifiers();
 
             DateTime now = DateTime.UtcNow;
             HashSet<ConsoleKey> newKeys = BuildNewKeys();
@@ -255,6 +256,8 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         ///     Refreshes <see cref="Context.Pointer" /> from the native platform. Pointer coordinates
         ///     use window units with the origin at the top-left corner and the Y axis pointing down.
         /// </summary>
+        private KeyModifiers ReadModifiers() => platform is IModifierKeySource source ? source.GetModifiers() : KeyModifiers.None;
+
         internal void UpdatePointerState()
         {
             if (platform == null)
@@ -517,7 +520,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <param name="now">The now</param>
         internal void ProcessKeyEventComponents(HashSet<ConsoleKey> pressedKeys, HashSet<ConsoleKey> heldKeys, HashSet<ConsoleKey> releasedKeys, DateTime now)
         {
-            KeyModifiers modifiers = platform is IModifierKeySource source ? source.GetModifiers() : KeyModifiers.None;
+            KeyModifiers modifiers = Context.Modifiers;
             foreach (GameObject gameObject in Context.SceneManager.CurrentWorld
                          .Query<With<Info>>()
                          .EnumerateWithEntities())
