@@ -47,15 +47,27 @@ namespace Alis.Extension.Updater.Test
     /// </summary>
     public class UpdateManagerSeamCoverageTests
     {
+        /// <summary>
+        /// Tests that resolve platform windows returns win
+        /// </summary>
         [Fact]
         public void ResolvePlatform_Windows_ReturnsWin() => Assert.Equal("win", UpdateManager.ResolvePlatform(true, false, false));
 
+        /// <summary>
+        /// Tests that resolve platform linux returns linux
+        /// </summary>
         [Fact]
         public void ResolvePlatform_Linux_ReturnsLinux() => Assert.Equal("linux", UpdateManager.ResolvePlatform(false, true, false));
 
+        /// <summary>
+        /// Tests that resolve platform osx returns osx
+        /// </summary>
         [Fact]
         public void ResolvePlatform_Osx_ReturnsOsx() => Assert.Equal("osx", UpdateManager.ResolvePlatform(false, false, true));
 
+        /// <summary>
+        /// Tests that resolve platform unsupported throws
+        /// </summary>
         [Fact]
         public void ResolvePlatform_Unsupported_Throws()
         {
@@ -64,6 +76,9 @@ namespace Alis.Extension.Updater.Test
             Assert.Equal("Platform not supported.", exception.Message);
         }
 
+        /// <summary>
+        /// Tests that get latest release async uses injected client and sets user agent
+        /// </summary>
         [Fact]
         public async Task GetLatestReleaseAsync_UsesInjectedClient_AndSetsUserAgent()
         {
@@ -78,6 +93,9 @@ namespace Alis.Extension.Updater.Test
             Assert.Equal("https://example.test/releases", handler.RequestUri);
         }
 
+        /// <summary>
+        /// Tests that get latest release async http failure throws
+        /// </summary>
         [Fact]
         public async Task GetLatestReleaseAsync_HttpFailure_Throws()
         {
@@ -89,6 +107,9 @@ namespace Alis.Extension.Updater.Test
             await Assert.ThrowsAsync<HttpRequestException>(() => manager.GetLatestReleaseAsync());
         }
 
+        /// <summary>
+        /// Tests that download file async uses injected client writes payload
+        /// </summary>
         [Fact]
         public async Task DownloadFileAsync_UsesInjectedClient_WritesPayload()
         {
@@ -114,6 +135,9 @@ namespace Alis.Extension.Updater.Test
             }
         }
 
+        /// <summary>
+        /// Tests that download file async http failure throws
+        /// </summary>
         [Fact]
         public async Task DownloadFileAsync_HttpFailure_Throws()
         {
@@ -125,6 +149,9 @@ namespace Alis.Extension.Updater.Test
             await Assert.ThrowsAsync<HttpRequestException>(() => manager.DownloadFileAsync(url));
         }
 
+        /// <summary>
+        /// Tests that dmg helpers use injected shell executor
+        /// </summary>
         [Fact]
         public void DmgHelpers_UseInjectedShellExecutor()
         {
@@ -143,6 +170,9 @@ namespace Alis.Extension.Updater.Test
             }, commands);
         }
 
+        /// <summary>
+        /// Tests that resolve platform matches current host
+        /// </summary>
         [Fact]
         public void ResolvePlatform_MatchesCurrentHost()
         {
@@ -156,6 +186,14 @@ namespace Alis.Extension.Updater.Test
                 RuntimeInformation.IsOSPlatform(OSPlatform.OSX)));
         }
 
+        /// <summary>
+        /// Creates the manager using the specified api
+        /// </summary>
+        /// <param name="api">The api</param>
+        /// <param name="version">The version</param>
+        /// <param name="handler">The handler</param>
+        /// <param name="shellExecutor">The shell executor</param>
+        /// <returns>The manager</returns>
         private static UpdateManager CreateManager(
             IGitHubApiService api,
             string version,
@@ -173,21 +211,49 @@ namespace Alis.Extension.Updater.Test
             return manager;
         }
 
+        /// <summary>
+        /// The recording handler class
+        /// </summary>
+        /// <seealso cref="HttpMessageHandler"/>
         private sealed class RecordingHandler : HttpMessageHandler
         {
+            /// <summary>
+            /// The content
+            /// </summary>
             private readonly string _content;
+            /// <summary>
+            /// The fail
+            /// </summary>
             private readonly bool _fail;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="RecordingHandler"/> class
+            /// </summary>
+            /// <param name="content">The content</param>
+            /// <param name="fail">The fail</param>
             public RecordingHandler(string content, bool fail = false)
             {
                 _content = content;
                 _fail = fail;
             }
 
+            /// <summary>
+            /// Gets or sets the value of the request uri
+            /// </summary>
             public string RequestUri { get; private set; }
 
+            /// <summary>
+            /// Gets or sets the value of the user agent
+            /// </summary>
             public string UserAgent { get; private set; }
 
+            /// <summary>
+            /// Sends the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <exception cref="HttpRequestException">injected failure</exception>
+            /// <returns>A task containing the http response message</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 RequestUri = request.RequestUri.ToString();

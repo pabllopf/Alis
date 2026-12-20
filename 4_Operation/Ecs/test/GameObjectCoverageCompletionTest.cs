@@ -444,89 +444,193 @@ namespace Alis.Core.Ecs.Test
             Assert.True(gameObject.Has<CoveragePlainEight>());
         }
 
+        /// <summary>
+        /// The coverage init one
+        /// </summary>
         private partial struct CoverageInitOne : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
 
+        /// <summary>
+        /// The coverage init two
+        /// </summary>
         private partial struct CoverageInitTwo : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
 
+        /// <summary>
+        /// The coverage init three
+        /// </summary>
         private partial struct CoverageInitThree : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
 
+        /// <summary>
+        /// The coverage init four
+        /// </summary>
         private partial struct CoverageInitFour : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
 
+        /// <summary>
+        /// The coverage init five
+        /// </summary>
         private partial struct CoverageInitFive : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
 
+        /// <summary>
+        /// The coverage init six
+        /// </summary>
         private partial struct CoverageInitSix : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
 
+        /// <summary>
+        /// The coverage init seven
+        /// </summary>
         private partial struct CoverageInitSeven : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
 
+        /// <summary>
+        /// The coverage init eight
+        /// </summary>
         private partial struct CoverageInitEight : IOnInit
         {
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
 
+            /// <summary>
+            /// Ons the init using the specified self
+            /// </summary>
+            /// <param name="self">The self</param>
             public void OnInit(IGameObject self) => Initialized = true;
         }
+        /// <summary>
+        /// The coverage plain one
+        /// </summary>
         private struct CoveragePlainOne
         {
         }
 
+        /// <summary>
+        /// The coverage plain two
+        /// </summary>
         private struct CoveragePlainTwo
         {
         }
 
+        /// <summary>
+        /// The coverage plain three
+        /// </summary>
         private struct CoveragePlainThree
         {
         }
 
+        /// <summary>
+        /// The coverage plain four
+        /// </summary>
         private struct CoveragePlainFour
         {
         }
 
+        /// <summary>
+        /// The coverage plain five
+        /// </summary>
         private struct CoveragePlainFive
         {
         }
 
+        /// <summary>
+        /// The coverage plain six
+        /// </summary>
         private struct CoveragePlainSix
         {
         }
 
+        /// <summary>
+        /// The coverage plain seven
+        /// </summary>
         private struct CoveragePlainSeven
         {
         }
 
+        /// <summary>
+        /// The coverage plain eight
+        /// </summary>
         private struct CoveragePlainEight
         {
         }

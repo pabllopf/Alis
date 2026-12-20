@@ -18,20 +18,62 @@ namespace Alis.Core.Graphic.Test.Constructs
     [Collection("OpenGLFakeState")]
     public class GlShaderRemainingCoverageTests : IDisposable
     {
+        /// <summary>
+        /// The compile log
+        /// </summary>
         private const string CompileLog = "compile failed";
+        /// <summary>
+        /// The fake create shader
+        /// </summary>
         private static readonly CreateShader CreateShaderDelegate = FakeCreateShader;
+        /// <summary>
+        /// The fake shader source
+        /// </summary>
         private static readonly ShaderSourceDel ShaderSourceDelegate = FakeShaderSource;
+        /// <summary>
+        /// The fake compile shader
+        /// </summary>
         private static readonly CompileShader CompileShaderDelegate = FakeCompileShader;
+        /// <summary>
+        /// The fake get shader iv
+        /// </summary>
         private static readonly GetShaderiv GetShaderIvDelegate = FakeGetShaderIv;
+        /// <summary>
+        /// The fake get shader info log
+        /// </summary>
         private static readonly GetShaderInfoLogDel GetShaderInfoLogDelegate = FakeGetShaderInfoLog;
+        /// <summary>
+        /// The fake delete shader
+        /// </summary>
         private static readonly DeleteShader DeleteShaderDelegate = FakeDeleteShader;
 
+        /// <summary>
+        /// The captured source
+        /// </summary>
         private static string _capturedSource;
+        /// <summary>
+        /// The compiled shader id
+        /// </summary>
         private static uint _compiledShaderId;
+        /// <summary>
+        /// The delete resolver requests
+        /// </summary>
         private static int _deleteResolverRequests;
+        /// <summary>
+        /// The deleted shader id
+        /// </summary>
         private static uint _deletedShaderId;
+        /// <summary>
+        /// The compile succeeded
+        /// </summary>
         private static bool _compileSucceeded;
+        /// <summary>
+        /// The fail delete lookup
+        /// </summary>
         private static bool _failDeleteLookup;
+        /// <summary>
+        /// The next shader id
+        /// </summary>
         private static uint _nextShaderId;
 
         /// <summary>

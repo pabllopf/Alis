@@ -100,9 +100,19 @@
         <ItemGroup>
             <EngineOutputFiles Include="$(EngineOutputDir)**/*"/>
         </ItemGroup>
-        <RemoveDir Directories="$(DestinationDir)"/>
+        <!-- No usar RemoveDir: el proyecto puede compilarse varias veces en paralelo dentro de la solución
+             (build directo y vía ProjectReference) y borrar el directorio completo provoca MSB3231. -->
         <MakeDir Directories="$(DestinationDir)"/>
-        <Copy SourceFiles="@(EngineOutputFiles)" DestinationFiles="@(EngineOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
+        <Copy SourceFiles="@(EngineOutputFiles)"
+              DestinationFiles="@(EngineOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true"
+              Retries="10"
+              RetryDelayMilliseconds="1000"/>
+        <ItemGroup>
+            <_EngineStaleFiles Include="$(DestinationDir)**/*"
+                               Exclude="@(EngineOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
+        </ItemGroup>
+        <Delete Files="@(_EngineStaleFiles)"/>
     </Target>
 
     <Target Name="BuildAndCopyInstallerOutput" AfterTargets="Build;Publish" Condition="$(AssemblyName.Equals('Alis.App.Hub'))">
@@ -114,9 +124,19 @@
         <ItemGroup>
             <InstallerOutputFiles Include="$(InstallerOutputDir)**/*"/>
         </ItemGroup>
-        <RemoveDir Directories="$(DestinationDir)"/>
+        <!-- No usar RemoveDir: el proyecto puede compilarse varias veces en paralelo dentro de la solución
+             (build directo y vía ProjectReference) y borrar el directorio completo provoca MSB3231. -->
         <MakeDir Directories="$(DestinationDir)"/>
-        <Copy SourceFiles="@(InstallerOutputFiles)" DestinationFiles="@(InstallerOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
+        <Copy SourceFiles="@(InstallerOutputFiles)"
+              DestinationFiles="@(InstallerOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true"
+              Retries="10"
+              RetryDelayMilliseconds="1000"/>
+        <ItemGroup>
+            <_InstallerStaleFiles Include="$(DestinationDir)**/*"
+                                  Exclude="@(InstallerOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
+        </ItemGroup>
+        <Delete Files="@(_InstallerStaleFiles)"/>
     </Target>
 
     <Target Name="CreateMacOsBundle"

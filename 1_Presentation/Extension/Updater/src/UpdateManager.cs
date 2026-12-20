@@ -99,7 +99,13 @@ namespace Alis.Extension.Updater
         /// </summary>
         public readonly string VersionToInstall;
 
+        /// <summary>
+        /// The http client factory
+        /// </summary>
         private readonly Func<HttpClient> _httpClientFactory;
+        /// <summary>
+        /// The shell command executor
+        /// </summary>
         private readonly Action<string> _shellCommandExecutor;
 
         /// <summary>

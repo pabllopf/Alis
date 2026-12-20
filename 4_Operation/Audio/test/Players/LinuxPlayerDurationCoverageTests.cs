@@ -40,7 +40,13 @@ namespace Alis.Core.Audio.Test.Players
     /// </summary>
     public class LinuxPlayerDurationCoverageTests : IDisposable
     {
+        /// <summary>
+        /// The ffprobe executable
+        /// </summary>
         private readonly string _originalFfprobeExecutable = LinuxPlayer.FfprobeExecutable;
+        /// <summary>
+        /// The stub directory
+        /// </summary>
         private readonly string _stubDirectory;
 
         /// <summary>

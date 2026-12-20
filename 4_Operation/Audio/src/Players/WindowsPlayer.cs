@@ -500,41 +500,101 @@ namespace Alis.Core.Audio.Players
             }
         }
 
+        /// <summary>
+        /// The imm device enumerator interface
+        /// </summary>
         [ComImport]
         [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         private interface IMMDeviceEnumerator
         {
+            /// <summary>
+            /// Enums the audio endpoints using the specified data flow
+            /// </summary>
+            /// <param name="dataFlow">The data flow</param>
+            /// <param name="stateMask">The state mask</param>
+            /// <param name="devices">The devices</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
 
+            /// <summary>
+            /// Gets the default audio endpoint using the specified data flow
+            /// </summary>
+            /// <param name="dataFlow">The data flow</param>
+            /// <param name="role">The role</param>
+            /// <param name="device">The device</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetDefaultAudioEndpoint(int dataFlow, int role, out object device);
 
+            /// <summary>
+            /// Gets the device using the specified id
+            /// </summary>
+            /// <param name="id">The id</param>
+            /// <param name="device">The device</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetDevice(string id, out object device);
 
+            /// <summary>
+            /// Registers the endpoint notification callback using the specified client
+            /// </summary>
+            /// <param name="client">The client</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int RegisterEndpointNotificationCallback(IntPtr client);
 
+            /// <summary>
+            /// Unregisters the endpoint notification callback using the specified client
+            /// </summary>
+            /// <param name="client">The client</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int UnregisterEndpointNotificationCallback(IntPtr client);
         }
 
+        /// <summary>
+        /// The imm device interface
+        /// </summary>
         [ComImport]
         [Guid("D666063F-1587-4E43-81F1-B948E807363F")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         private interface IMMDevice
         {
+            /// <summary>
+            /// Activates the interface id
+            /// </summary>
+            /// <param name="interfaceId">The interface id</param>
+            /// <param name="context">The context</param>
+            /// <param name="activationParams">The activation params</param>
+            /// <param name="interfaceObject">The interface object</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int Activate(ref Guid interfaceId, int context, IntPtr activationParams, out object interfaceObject);
 
+            /// <summary>
+            /// Opens the property store using the specified access
+            /// </summary>
+            /// <param name="access">The access</param>
+            /// <param name="properties">The properties</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int OpenPropertyStore(int access, out IntPtr properties);
 
+            /// <summary>
+            /// Gets the id using the specified id
+            /// </summary>
+            /// <param name="id">The id</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetId(out IntPtr id);
 
+            /// <summary>
+            /// Gets the state using the specified state
+            /// </summary>
+            /// <param name="state">The state</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetState(out int state);
         }
@@ -542,15 +602,32 @@ namespace Alis.Core.Audio.Players
 #if NET8_0_OR_GREATER
         [GeneratedComInterface]
 #else
+        /// <summary>
+        /// The audio session manager interface
+        /// </summary>
         [ComImport]
 #endif
         [Guid("BFA971F1-4D5E-40BB-935E-967039BFBEE4")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         internal partial interface IAudioSessionManager
         {
+            /// <summary>
+            /// Gets the audio session control using the specified session id
+            /// </summary>
+            /// <param name="sessionId">The session id</param>
+            /// <param name="flags">The flags</param>
+            /// <param name="control">The control</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetAudioSessionControl(ref Guid sessionId, int flags, out IntPtr control);
 
+            /// <summary>
+            /// Gets the simple audio volume using the specified session id
+            /// </summary>
+            /// <param name="sessionId">The session id</param>
+            /// <param name="flags">The flags</param>
+            /// <param name="volume">The volume</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetSimpleAudioVolume(ref Guid sessionId, int flags, out ISimpleAudioVolume volume);
         }
@@ -558,21 +635,46 @@ namespace Alis.Core.Audio.Players
 #if NET8_0_OR_GREATER
         [GeneratedComInterface]
 #else
+        /// <summary>
+        /// The simple audio volume interface
+        /// </summary>
         [ComImport]
 #endif
         [Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         internal partial interface ISimpleAudioVolume
         {
+            /// <summary>
+            /// Sets the master volume using the specified level
+            /// </summary>
+            /// <param name="level">The level</param>
+            /// <param name="eventContext">The event context</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int SetMasterVolume(float level, ref Guid eventContext);
 
+            /// <summary>
+            /// Gets the master volume using the specified level
+            /// </summary>
+            /// <param name="level">The level</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetMasterVolume(out float level);
 
+            /// <summary>
+            /// Sets the mute using the specified mute
+            /// </summary>
+            /// <param name="mute">The mute</param>
+            /// <param name="eventContext">The event context</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int SetMute(int mute, ref Guid eventContext);
 
+            /// <summary>
+            /// Gets the mute using the specified mute
+            /// </summary>
+            /// <param name="mute">The mute</param>
+            /// <returns>The int</returns>
             [PreserveSig]
             int GetMute(out int mute);
         }

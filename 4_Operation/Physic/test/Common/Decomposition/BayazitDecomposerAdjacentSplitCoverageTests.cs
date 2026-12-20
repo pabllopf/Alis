@@ -5,8 +5,15 @@ using Xunit;
 
 namespace Alis.Core.Physic.Test.Common.Decomposition
 {
+    /// <summary>
+    /// The bayazit decomposer adjacent split coverage tests class
+    /// </summary>
     public class BayazitDecomposerAdjacentSplitCoverageTests
     {
+        /// <summary>
+        /// Runs the pts
+        /// </summary>
+        /// <param name="pts">The pts</param>
         private static void Run(params Vector2F[] pts)
         {
             Vertices v = new Vertices(pts);
@@ -15,6 +22,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition
             Assert.NotEmpty(parts);
         }
 
+        /// <summary>
+        /// Tests that triangulate reflex notch polygons adjacent split
+        /// </summary>
         [Fact]
         public void Triangulate_ReflexNotchPolygons_AdjacentSplit()
         {

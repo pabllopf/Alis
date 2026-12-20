@@ -249,130 +249,226 @@ namespace Alis.Core.Ecs.Test.Kernel.Archetypes
             return hash.ToHashCode();
         }
 
+        /// <summary>
+        /// The 00
+        /// </summary>
         private struct D00
         {
         }
 
+        /// <summary>
+        /// The 01
+        /// </summary>
         private struct D01
         {
         }
 
+        /// <summary>
+        /// The 02
+        /// </summary>
         private struct D02
         {
         }
 
+        /// <summary>
+        /// The 03
+        /// </summary>
         private struct D03
         {
         }
 
+        /// <summary>
+        /// The 04
+        /// </summary>
         private struct D04
         {
         }
 
+        /// <summary>
+        /// The 05
+        /// </summary>
         private struct D05
         {
         }
 
+        /// <summary>
+        /// The 06
+        /// </summary>
         private struct D06
         {
         }
 
+        /// <summary>
+        /// The 07
+        /// </summary>
         private struct D07
         {
         }
 
+        /// <summary>
+        /// The 08
+        /// </summary>
         private struct D08
         {
         }
 
+        /// <summary>
+        /// The 09
+        /// </summary>
         private struct D09
         {
         }
 
+        /// <summary>
+        /// The 10
+        /// </summary>
         private struct D10
         {
         }
 
+        /// <summary>
+        /// The 11
+        /// </summary>
         private struct D11
         {
         }
 
+        /// <summary>
+        /// The 12
+        /// </summary>
         private struct D12
         {
         }
 
+        /// <summary>
+        /// The 13
+        /// </summary>
         private struct D13
         {
         }
 
+        /// <summary>
+        /// The 14
+        /// </summary>
         private struct D14
         {
         }
 
+        /// <summary>
+        /// The 15
+        /// </summary>
         private struct D15
         {
         }
 
+        /// <summary>
+        /// The 16
+        /// </summary>
         private struct D16
         {
         }
 
+        /// <summary>
+        /// The 17
+        /// </summary>
         private struct D17
         {
         }
 
+        /// <summary>
+        /// The 18
+        /// </summary>
         private struct D18
         {
         }
 
+        /// <summary>
+        /// The 19
+        /// </summary>
         private struct D19
         {
         }
 
+        /// <summary>
+        /// The 20
+        /// </summary>
         private struct D20
         {
         }
 
+        /// <summary>
+        /// The 21
+        /// </summary>
         private struct D21
         {
         }
 
+        /// <summary>
+        /// The 22
+        /// </summary>
         private struct D22
         {
         }
 
+        /// <summary>
+        /// The 23
+        /// </summary>
         private struct D23
         {
         }
 
+        /// <summary>
+        /// The 24
+        /// </summary>
         private struct D24
         {
         }
 
+        /// <summary>
+        /// The 25
+        /// </summary>
         private struct D25
         {
         }
 
+        /// <summary>
+        /// The 26
+        /// </summary>
         private struct D26
         {
         }
 
+        /// <summary>
+        /// The 27
+        /// </summary>
         private struct D27
         {
         }
 
+        /// <summary>
+        /// The 28
+        /// </summary>
         private struct D28
         {
         }
 
+        /// <summary>
+        /// The 29
+        /// </summary>
         private struct D29
         {
         }
 
+        /// <summary>
+        /// The 30
+        /// </summary>
         private struct D30
         {
         }
 
+        /// <summary>
+        /// The 31
+        /// </summary>
         private struct D31
         {
         }

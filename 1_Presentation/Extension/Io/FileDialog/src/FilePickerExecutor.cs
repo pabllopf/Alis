@@ -56,6 +56,10 @@ namespace Alis.Extension.Io.FileDialog
         /// </summary>
         internal static Func<OSPlatform, bool> IsOSPlatformOverride { get; set; }
 
+        /// <summary>
+        /// Ises the windows
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsWindows() => IsOSPlatformOverride?.Invoke(OSPlatform.Windows)
                                            ?? RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 

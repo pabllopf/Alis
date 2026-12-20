@@ -38,6 +38,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>
@@ -77,6 +80,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>
@@ -117,6 +123,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>
@@ -158,6 +167,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>
@@ -200,6 +212,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>
@@ -243,6 +258,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5, T6>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>
@@ -287,6 +305,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5, T6, T7>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>
@@ -332,6 +353,9 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5, T6, T7, T8>
     {
+        /// <summary>
+        /// The query core
+        /// </summary>
         private QueryEnumeratorCore _queryCore;
 
         /// <summary>

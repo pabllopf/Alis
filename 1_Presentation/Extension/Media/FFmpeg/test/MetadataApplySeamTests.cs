@@ -44,8 +44,14 @@ namespace Alis.Extension.Media.FFmpeg.Test
     /// </summary>
     public class MetadataApplySeamTests : IDisposable
     {
+        /// <summary>
+        /// The get temp file name
+        /// </summary>
         private readonly string _tempFile = Path.GetTempFileName();
 
+        /// <summary>
+        /// Disposes this instance
+        /// </summary>
         public void Dispose()
         {
             if (File.Exists(_tempFile))
@@ -54,6 +60,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             }
         }
 
+        /// <summary>
+        /// Tests that apply audio metadata with audio stream populates derived fields
+        /// </summary>
         [Fact]
         public void ApplyAudioMetadata_WithAudioStream_PopulatesDerivedFields()
         {
@@ -90,6 +99,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Equal(72000, metadata.PredictedSampleCount);
         }
 
+        /// <summary>
+        /// Tests that apply audio metadata with invalid stream throws when errors are not ignored
+        /// </summary>
         [Fact]
         public void ApplyAudioMetadata_WithInvalidStream_ThrowsWhenErrorsAreNotIgnored()
         {
@@ -105,6 +117,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Contains("Failed to parse audio stream data!", exception.Message);
         }
 
+        /// <summary>
+        /// Tests that apply audio metadata with invalid stream ignores error when requested
+        /// </summary>
         [Fact]
         public void ApplyAudioMetadata_WithInvalidStream_IgnoresErrorWhenRequested()
         {
@@ -121,6 +136,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Same(metadata, reader.Metadata);
         }
 
+        /// <summary>
+        /// Tests that apply audio metadata json with empty payload leaves defaults
+        /// </summary>
         [Fact]
         public void ApplyAudioMetadataJson_WithEmptyPayload_LeavesDefaults()
         {
@@ -132,6 +150,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.NotNull(reader.Metadata);
         }
 
+        /// <summary>
+        /// Tests that apply audio metadata with null duration and bit rate uses format fallbacks
+        /// </summary>
         [Fact]
         public void ApplyAudioMetadata_WithNullDurationAndBitRate_UsesFormatFallbacks()
         {
@@ -152,6 +173,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Equal(2000, metadata.PredictedSampleCount);
         }
 
+        /// <summary>
+        /// Tests that apply audio metadata with missing duration and format uses minus one
+        /// </summary>
         [Fact]
         public void ApplyAudioMetadata_WithMissingDurationAndFormat_UsesMinusOne()
         {
@@ -168,6 +192,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Equal(-1, metadata.PredictedSampleCount);
         }
 
+        /// <summary>
+        /// Tests that apply video metadata with video stream populates derived fields
+        /// </summary>
         [Fact]
         public void ApplyVideoMetadata_WithVideoStream_PopulatesDerivedFields()
         {
@@ -215,6 +242,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Equal(315, metadata.PredictedFrameCount);
         }
 
+        /// <summary>
+        /// Tests that apply video metadata with invalid stream throws when errors are not ignored
+        /// </summary>
         [Fact]
         public void ApplyVideoMetadata_WithInvalidStream_ThrowsWhenErrorsAreNotIgnored()
         {
@@ -229,6 +259,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Contains("Failed to parse video stream data!", exception.Message);
         }
 
+        /// <summary>
+        /// Tests that apply video metadata with invalid stream ignores error when requested
+        /// </summary>
         [Fact]
         public void ApplyVideoMetadata_WithInvalidStream_IgnoresErrorWhenRequested()
         {
@@ -244,6 +277,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Same(metadata, reader.Metadata);
         }
 
+        /// <summary>
+        /// Tests that apply video metadata json with empty payload leaves defaults
+        /// </summary>
         [Fact]
         public void ApplyVideoMetadataJson_WithEmptyPayload_LeavesDefaults()
         {
@@ -255,6 +291,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.NotNull(reader.Metadata);
         }
 
+        /// <summary>
+        /// Tests that apply video metadata with null optional fields uses format and parser fallbacks
+        /// </summary>
         [Fact]
         public void ApplyVideoMetadata_WithNullOptionalFields_UsesFormatAndParserFallbacks()
         {
@@ -282,6 +321,9 @@ namespace Alis.Extension.Media.FFmpeg.Test
             Assert.Equal(35, metadata.PredictedFrameCount);
         }
 
+        /// <summary>
+        /// Tests that apply video metadata with missing duration and format uses zero
+        /// </summary>
         [Fact]
         public void ApplyVideoMetadata_WithMissingDurationAndFormat_UsesZero()
         {

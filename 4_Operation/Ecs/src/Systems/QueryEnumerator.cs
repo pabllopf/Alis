@@ -37,8 +37,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);
@@ -83,8 +90,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1, T2>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);
@@ -130,8 +144,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1, T2, T3>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);
@@ -178,8 +199,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1, T2, T3, T4>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);
@@ -227,8 +255,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1, T2, T3, T4, T5>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);
@@ -277,8 +312,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1, T2, T3, T4, T5, T6>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);
@@ -328,8 +370,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1, T2, T3, T4, T5, T6, T7>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);
@@ -380,8 +429,15 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     public ref struct QueryEnumerator<T1, T2, T3, T4, T5, T6, T7, T8>
     {
+        /// <summary>
+        /// The core
+        /// </summary>
         private QueryEnumeratorCore _core;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryEnumerator"/> class
+        /// </summary>
+        /// <param name="query">The query</param>
         private QueryEnumerator(Query query)
         {
             _core = new QueryEnumeratorCore(query);

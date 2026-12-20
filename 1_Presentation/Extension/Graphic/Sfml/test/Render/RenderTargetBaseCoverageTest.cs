@@ -20,10 +20,17 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// </summary>
         private sealed class TestRenderTarget : RenderTargetBase
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TestRenderTarget"/> class
+            /// </summary>
             public TestRenderTarget() : base(IntPtr.Zero)
             {
             }
 
+            /// <summary>
+            /// Destroys the disposing
+            /// </summary>
+            /// <param name="disposing">The disposing</param>
             public override void Destroy(bool disposing)
             {
             }
@@ -34,10 +41,24 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// </summary>
         private sealed class TestDrawable : IDrawable
         {
+            /// <summary>
+            /// Gets or sets the value of the calls
+            /// </summary>
             public int Calls { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the target
+            /// </summary>
             public IRenderTarget Target { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the states
+            /// </summary>
             public RenderStates States { get; private set; }
 
+            /// <summary>
+            /// Draws the target
+            /// </summary>
+            /// <param name="target">The target</param>
+            /// <param name="states">The states</param>
             public void Draw(IRenderTarget target, RenderStates states)
             {
                 Calls++;

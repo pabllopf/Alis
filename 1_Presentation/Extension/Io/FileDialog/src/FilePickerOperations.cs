@@ -37,6 +37,15 @@ namespace Alis.Extension.Io.FileDialog
     /// </summary>
     internal static class FilePickerOperations
     {
+        /// <summary>
+        /// Runs the options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <param name="methodName">The method name</param>
+        /// <param name="itemName">The item name</param>
+        /// <param name="allowMultiple">The allow multiple</param>
+        /// <param name="execute">The execute</param>
+        /// <returns>The file picker result</returns>
         internal static FilePickerResult Run(FilePickerOptions options, string methodName, string itemName,
             bool? allowMultiple, Func<FilePickerResult> execute)
         {

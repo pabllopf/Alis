@@ -20,10 +20,23 @@ namespace Alis.Extension.Network.Test.Core
         /// </summary>
         private sealed class TestNetworkManager : NetworkManagerBase
         {
+            /// <summary>
+            /// Gets or sets the value of the stop calls
+            /// </summary>
             public int StopCalls { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the cleanup calls
+            /// </summary>
             public int CleanupCalls { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the stop throws
+            /// </summary>
             public bool StopThrows { get; set; }
 
+            /// <summary>
+            /// Stops the on dispose
+            /// </summary>
+            /// <exception cref="System.InvalidOperationException">stop failed</exception>
             protected override void StopOnDispose()
             {
                 StopCalls++;
@@ -33,6 +46,9 @@ namespace Alis.Extension.Network.Test.Core
                 }
             }
 
+            /// <summary>
+            /// Cleanups the on dispose
+            /// </summary>
             protected override void CleanupOnDispose() => CleanupCalls++;
         }
 

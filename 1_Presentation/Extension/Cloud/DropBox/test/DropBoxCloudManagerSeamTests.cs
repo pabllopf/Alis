@@ -44,11 +44,17 @@ namespace Alis.Extension.Cloud.DropBox.Test
     /// </summary>
     public class DropBoxCloudManagerSeamTests
     {
+        /// <summary>
+        /// The full account json
+        /// </summary>
         private const string FullAccountJson =
             "{\"name\":{\"display_name\":\"Test User\",\"given_name\":\"Test\",\"surname\":\"User\",\"familiar_name\":\"Test\"}," +
             "\"email\":\"test@example.com\",\"email_verified\":true,\"disabled\":false,\"is_teams\":false," +
             "\"account_id\":\"dbid:test\",\"locale\":\"en\",\"referral_link\":\"https://db.tt/test\"}";
 
+        /// <summary>
+        /// Tests that initialize async with factory returning stub client sets is initialized true
+        /// </summary>
         [Fact]
         public async Task InitializeAsync_WithFactoryReturningStubClient_SetsIsInitializedTrue()
         {
@@ -59,6 +65,10 @@ namespace Alis.Extension.Cloud.DropBox.Test
             Assert.True(manager.IsInitialized);
         }
 
+        /// <summary>
+        /// Tests that initialize async with factory throwing resets state and throws
+        /// </summary>
+        /// <exception cref="InvalidOperationException">factory failed</exception>
         [Fact]
         public async Task InitializeAsync_WithFactoryThrowing_ResetsStateAndThrows()
         {
@@ -72,18 +82,39 @@ namespace Alis.Extension.Cloud.DropBox.Test
             Assert.False(manager.IsInitialized);
         }
 
+        /// <summary>
+        /// Creates the stub client
+        /// </summary>
+        /// <returns>The dropbox client</returns>
         private static DropboxClient CreateStubClient()
         {
             HttpClient httpClient = new HttpClient(new StubHandler(FullAccountJson));
             return new DropboxClient("sl.test-token", new DropboxClientConfig { HttpClient = httpClient, MaxRetriesOnError = 0 });
         }
 
+        /// <summary>
+        /// The stub handler class
+        /// </summary>
+        /// <seealso cref="HttpMessageHandler"/>
         private sealed class StubHandler : HttpMessageHandler
         {
+            /// <summary>
+            /// The json
+            /// </summary>
             private readonly string _json;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="StubHandler"/> class
+            /// </summary>
+            /// <param name="json">The json</param>
             public StubHandler(string json) => _json = json;
 
+            /// <summary>
+            /// Sends the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>A task containing the http response message</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
                 Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 {

@@ -63,34 +63,79 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         private static readonly Clear FakeClearDelegate = FakeClear;
 
+        /// <summary>
+        /// The fake create program delegate
+        /// </summary>
         private static readonly CreateProgram FakeCreateProgramDelegate = () => 1;
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly CreateShader FakeCreateShaderDelegate = _ => 1;
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ShaderSourceDel FakeShaderSourceDelegate = (_, _, _, _) => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly CompileShader FakeCompileShaderDelegate = _ => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly AttachShader FakeAttachShaderDelegate = (_, _) => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly LinkProgram FakeLinkProgramDelegate = _ => { };
 
+        /// <summary>
+        /// The arrays
+        /// </summary>
         private static readonly GenVertexArrays FakeGenVertexArraysDelegate = (_, arrays) => arrays[0] = 2;
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly BindVertexArray FakeBindVertexArrayDelegate = _ => { };
 
+        /// <summary>
+        /// The buffers
+        /// </summary>
         private static readonly GenBuffers FakeGenBuffersDelegate = (_, buffers) => buffers[0] = 3;
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly BindBuffer FakeBindBufferDelegate = (_, _) => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly BufferData FakeBufferDataDelegate = (_, _, _, _) => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly EnableVertexAttribArrayDel FakeEnableVertexAttribArrayDelegate = _ => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly VertexAttribPointerDel FakeVertexAttribPointerDelegate = (_, _, _, _, _, _) => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly UseProgram FakeUseProgramDelegate = _ => { };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly DrawArrays FakeDrawArraysDelegate = (_, _, _) => { };
 
         /// <summary>
