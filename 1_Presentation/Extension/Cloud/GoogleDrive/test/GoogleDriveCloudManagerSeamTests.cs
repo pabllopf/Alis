@@ -41,6 +41,9 @@ namespace Alis.Extension.Cloud.GoogleDrive.Test
     /// </summary>
     public class GoogleDriveCloudManagerSeamTests
     {
+        /// <summary>
+        /// Tests that initialize async with factory returning service sets is initialized true
+        /// </summary>
         [Fact]
         public async Task InitializeAsync_WithFactoryReturningService_SetsIsInitializedTrue()
         {
@@ -51,6 +54,10 @@ namespace Alis.Extension.Cloud.GoogleDrive.Test
             Assert.True(manager.IsInitialized);
         }
 
+        /// <summary>
+        /// Tests that initialize async with factory throwing resets service and throws
+        /// </summary>
+        /// <exception cref="InvalidOperationException">factory failed</exception>
         [Fact]
         public async Task InitializeAsync_WithFactoryThrowing_ResetsServiceAndThrows()
         {
@@ -64,6 +71,10 @@ namespace Alis.Extension.Cloud.GoogleDrive.Test
             Assert.False(manager.IsInitialized);
         }
 
+        /// <summary>
+        /// Creates the service
+        /// </summary>
+        /// <returns>The drive service</returns>
         private static DriveService CreateService() => new DriveService(new BaseClientService.Initializer
         {
             ApplicationName = "Test"

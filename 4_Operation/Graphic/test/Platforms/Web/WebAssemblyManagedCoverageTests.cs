@@ -39,6 +39,14 @@ namespace Alis.Core.Graphic.Test.Platforms.Web
     /// </summary>
     public class WebAssemblyManagedCoverageTests
     {
+        /// <summary>
+        /// Creates the context using the specified platform
+        /// </summary>
+        /// <param name="platform">The platform</param>
+        /// <param name="inputManager">The input manager</param>
+        /// <param name="inputContext">The input context</param>
+        /// <param name="displayManager">The display manager</param>
+        /// <returns>The web assembly game context</returns>
         private static WebAssemblyGameContext CreateContext(
             out WebAssemblyPlatform platform,
             out WebAssemblyInputManager inputManager,
@@ -52,6 +60,9 @@ namespace Alis.Core.Graphic.Test.Platforms.Web
             return new WebAssemblyGameContext(platform, inputManager, inputContext, displayManager, new WebAssemblyConfiguration());
         }
 
+        /// <summary>
+        /// Tests that game context managed members are covered
+        /// </summary>
         [Fact]
         public void GameContextManagedMembers_AreCovered()
         {
@@ -111,6 +122,9 @@ namespace Alis.Core.Graphic.Test.Platforms.Web
             nullContext.Dispose();
         }
 
+        /// <summary>
+        /// Tests that integration managed members are covered
+        /// </summary>
         [Fact]
         public void IntegrationManagedMembers_AreCovered()
         {

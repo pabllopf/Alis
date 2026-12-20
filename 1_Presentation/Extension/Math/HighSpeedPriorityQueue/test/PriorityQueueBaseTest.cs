@@ -19,10 +19,20 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue.Test
         /// </summary>
         private sealed class TestPriorityQueue : PriorityQueueBase<TestNode, int>
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TestPriorityQueue"/> class
+            /// </summary>
+            /// <param name="maxNodes">The max nodes</param>
             public TestPriorityQueue(int maxNodes) : base(maxNodes)
             {
             }
 
+            /// <summary>
+            /// Hases the higher priority using the specified higher
+            /// </summary>
+            /// <param name="higher">The higher</param>
+            /// <param name="lower">The lower</param>
+            /// <returns>The bool</returns>
             protected override bool HasHigherPriority(TestNode higher, TestNode lower) =>
                 higher.Priority < lower.Priority;
         }

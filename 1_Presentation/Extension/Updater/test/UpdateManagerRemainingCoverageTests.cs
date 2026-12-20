@@ -110,10 +110,24 @@ namespace Alis.Extension.Updater.Test
         /// </summary>
         private sealed class LoopbackHttpServer : IDisposable
         {
+            /// <summary>
+            /// The listener
+            /// </summary>
             private readonly TcpListener _listener;
+            /// <summary>
+            /// The cancellation
+            /// </summary>
             private readonly CancellationTokenSource _cancellation;
+            /// <summary>
+            /// The worker
+            /// </summary>
             private readonly Task _worker;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="LoopbackHttpServer"/> class
+            /// </summary>
+            /// <param name="listener">The listener</param>
+            /// <param name="uri">The uri</param>
             private LoopbackHttpServer(TcpListener listener, Uri uri)
             {
                 _listener = listener;
@@ -122,8 +136,15 @@ namespace Alis.Extension.Updater.Test
                 _worker = Task.Run(() => WorkerLoop(_cancellation.Token));
             }
 
+            /// <summary>
+            /// Gets the value of the uri
+            /// </summary>
             public Uri Uri { get; }
 
+            /// <summary>
+            /// Starts
+            /// </summary>
+            /// <returns>The loopback http server</returns>
             public static LoopbackHttpServer Start()
             {
                 TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
@@ -132,6 +153,10 @@ namespace Alis.Extension.Updater.Test
                 return new LoopbackHttpServer(listener, new Uri($"http://127.0.0.1:{port}/"));
             }
 
+            /// <summary>
+            /// Workers the loop using the specified token
+            /// </summary>
+            /// <param name="token">The token</param>
             private void WorkerLoop(CancellationToken token)
             {
                 while (!token.IsCancellationRequested)
@@ -164,6 +189,9 @@ namespace Alis.Extension.Updater.Test
                 }
             }
 
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
                 _cancellation.Cancel();

@@ -17,17 +17,30 @@ namespace Alis.Core.Physic.Test.Collisions
     /// </summary>
     public class ScratchCollisionSearch
     {
+        /// <summary>
+        /// Logs the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="message">The message</param>
         private static void Log(string file, string message)
         {
             File.AppendAllText(file, message + Environment.NewLine);
         }
 
+        /// <summary>
+        /// Nexts the up using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float NextUp(float value)
         {
             int bits = BitConverter.SingleToInt32Bits(value);
             return BitConverter.Int32BitsToSingle(bits + 1);
         }
 
+        /// <summary>
+        /// Tests that verify separation 2 branch
+        /// </summary>
         [Fact]
         public void VerifySeparation2Branch()
         {

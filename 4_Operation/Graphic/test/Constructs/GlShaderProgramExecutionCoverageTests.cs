@@ -19,42 +19,144 @@ namespace Alis.Core.Graphic.Test.Constructs
     [Collection("OpenGLFakeState")]
     public class GlShaderProgramExecutionCoverageTests : IDisposable
     {
+        /// <summary>
+        /// The attribute name
+        /// </summary>
         private const string AttributeName = "aPosition";
+        /// <summary>
+        /// The uniform name
+        /// </summary>
         private const string UniformName = "uColor";
+        /// <summary>
+        /// The link log
+        /// </summary>
         private const string LinkLog = "link failed";
 
+        /// <summary>
+        /// The fake create shader
+        /// </summary>
         private static readonly CreateShader CreateShaderDelegate = FakeCreateShader;
+        /// <summary>
+        /// The fake shader source
+        /// </summary>
         private static readonly ShaderSourceDel ShaderSourceDelegate = FakeShaderSource;
+        /// <summary>
+        /// The fake compile shader
+        /// </summary>
         private static readonly CompileShader CompileShaderDelegate = FakeCompileShader;
+        /// <summary>
+        /// The fake get shader iv
+        /// </summary>
         private static readonly GetShaderiv GetShaderIvDelegate = FakeGetShaderIv;
+        /// <summary>
+        /// The fake get shader info log
+        /// </summary>
         private static readonly GetShaderInfoLogDel GetShaderInfoLogDelegate = FakeGetShaderInfoLog;
+        /// <summary>
+        /// The fake create program
+        /// </summary>
         private static readonly CreateProgram CreateProgramDelegate = FakeCreateProgram;
+        /// <summary>
+        /// The fake attach shader
+        /// </summary>
         private static readonly AttachShader AttachShaderDelegate = FakeAttachShader;
+        /// <summary>
+        /// The fake link program
+        /// </summary>
         private static readonly LinkProgram LinkProgramDelegate = FakeLinkProgram;
+        /// <summary>
+        /// The fake get program iv
+        /// </summary>
         private static readonly GetProgramiv GetProgramIvDelegate = FakeGetProgramIv;
+        /// <summary>
+        /// The fake get program info log
+        /// </summary>
         private static readonly GetProgramInfoLogDel GetProgramInfoLogDelegate = FakeGetProgramInfoLog;
+        /// <summary>
+        /// The fake get active attrib
+        /// </summary>
         private static readonly GetActiveAttrib GetActiveAttribDelegate = FakeGetActiveAttrib;
+        /// <summary>
+        /// The fake get active uniform
+        /// </summary>
         private static readonly GetActiveUniform GetActiveUniformDelegate = FakeGetActiveUniform;
+        /// <summary>
+        /// The fake get attrib location
+        /// </summary>
         private static readonly GetAttribLocation GetAttribLocationDelegate = FakeGetAttribLocation;
+        /// <summary>
+        /// The fake get uniform location
+        /// </summary>
         private static readonly GetUniformLocation GetUniformLocationDelegate = FakeGetUniformLocation;
+        /// <summary>
+        /// The fake use program
+        /// </summary>
         private static readonly UseProgram UseProgramDelegate = FakeUseProgram;
+        /// <summary>
+        /// The fake detach shader
+        /// </summary>
         private static readonly DetachShader DetachShaderDelegate = FakeDetachShader;
+        /// <summary>
+        /// The fake delete program
+        /// </summary>
         private static readonly DeleteProgram DeleteProgramDelegate = FakeDeleteProgram;
+        /// <summary>
+        /// The fake delete shader
+        /// </summary>
         private static readonly DeleteShader DeleteShaderDelegate = FakeDeleteShader;
 
+        /// <summary>
+        /// The list
+        /// </summary>
         private static readonly List<uint> AttachedShaderIds = new List<uint>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private static readonly List<uint> DeletedShaderIds = new List<uint>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private static readonly List<uint> DetachedShaderIds = new List<uint>();
 
+        /// <summary>
+        /// The active attributes
+        /// </summary>
         private static int _activeAttributes;
+        /// <summary>
+        /// The active uniforms
+        /// </summary>
         private static int _activeUniforms;
+        /// <summary>
+        /// The attrib lookup requests
+        /// </summary>
         private static int _attribLookupRequests;
+        /// <summary>
+        /// The deleted program id
+        /// </summary>
         private static uint _deletedProgramId;
+        /// <summary>
+        /// The shader source requests
+        /// </summary>
         private static int _shaderSourceRequests;
+        /// <summary>
+        /// The link succeeded
+        /// </summary>
         private static bool _linkSucceeded;
+        /// <summary>
+        /// The linked program id
+        /// </summary>
         private static uint _linkedProgramId;
+        /// <summary>
+        /// The next program id
+        /// </summary>
         private static uint _nextProgramId;
+        /// <summary>
+        /// The next shader id
+        /// </summary>
         private static uint _nextShaderId;
+        /// <summary>
+        /// The uniform lookup requests
+        /// </summary>
         private static int _uniformLookupRequests;
 
         /// <summary>

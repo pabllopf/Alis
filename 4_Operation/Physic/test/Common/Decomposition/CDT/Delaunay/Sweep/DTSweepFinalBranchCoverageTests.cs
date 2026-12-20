@@ -10,8 +10,16 @@ using Xunit;
 
 namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
 {
+    /// <summary>
+    /// The dt sweep final branch coverage tests class
+    /// </summary>
     public class DTSweepFinalBranchCoverageTests
     {
+        /// <summary>
+        /// Creates the front using the specified nodes
+        /// </summary>
+        /// <param name="nodes">The nodes</param>
+        /// <returns>The front</returns>
         private static AdvancingFront CreateFront(params AdvancingFrontNode[] nodes)
         {
             AdvancingFront front = new AdvancingFront(nodes[0], nodes[nodes.Length - 1]);
@@ -24,6 +32,11 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             return front;
         }
 
+        /// <summary>
+        /// Creates the decoy triangle using the specified offset
+        /// </summary>
+        /// <param name="offset">The offset</param>
+        /// <returns>The delaunay triangle</returns>
         private static DelaunayTriangle CreateDecoyTriangle(double offset)
         {
             return new DelaunayTriangle(
@@ -32,6 +45,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
                 new TriangulationPoint(100 + offset, 1));
         }
 
+        /// <summary>
+        /// Tests that edge event first collinear point outside triangle throws
+        /// </summary>
         [Fact]
         public void EdgeEvent_FirstCollinearPointOutsideTriangle_Throws()
         {
@@ -45,6 +61,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
                 DtSweep.EdgeEvent(context, new TriangulationPoint(2, 0), new TriangulationPoint(3, 0), triangle, a));
         }
 
+        /// <summary>
+        /// Tests that edge event second collinear point outside triangle throws
+        /// </summary>
         [Fact]
         public void EdgeEvent_SecondCollinearPointOutsideTriangle_Throws()
         {
@@ -58,6 +77,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
                 DtSweep.EdgeEvent(context, new TriangulationPoint(0, 2), new TriangulationPoint(0, 3), triangle, a));
         }
 
+        /// <summary>
+        /// Tests that angle exceeds 90 degrees clockwise turn returns true
+        /// </summary>
         [Fact]
         public void AngleExceeds90Degrees_ClockwiseTurn_ReturnsTrue()
         {
@@ -69,6 +91,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.True(result);
         }
 
+        /// <summary>
+        /// Tests that large hole dont fill next second node forms valid angle returns false
+        /// </summary>
         [Fact]
         public void LargeHole_DontFill_NextSecondNodeFormsValidAngle_ReturnsFalse()
         {
@@ -86,6 +111,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.False(DtSweep.LargeHole_DontFill(node));
         }
 
+        /// <summary>
+        /// Tests that large hole dont fill prev second node forms valid angle returns false
+        /// </summary>
         [Fact]
         public void LargeHole_DontFill_PrevSecondNodeFormsValidAngle_ReturnsFalse()
         {
@@ -101,6 +129,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.False(DtSweep.LargeHole_DontFill(node));
         }
 
+        /// <summary>
+        /// Tests that fill advancing front next node is leaf skips basin fill
+        /// </summary>
         [Fact]
         public void FillAdvancingFront_NextNodeIsLeaf_SkipsBasinFill()
         {
@@ -117,6 +148,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Null(next.Next);
         }
 
+        /// <summary>
+        /// Tests that fill advancing front next is cleared while filling prev skips basin fill
+        /// </summary>
         [Fact]
         public void FillAdvancingFront_NextIsClearedWhileFillingPrev_SkipsBasinFill()
         {
@@ -158,6 +192,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Same(prevPrev, node.Prev);
         }
 
+        /// <summary>
+        /// Tests that fill basin left node is ccw and bottom returns without right node
+        /// </summary>
         [Fact]
         public void FillBasin_LeftNodeIsCcwAndBottom_ReturnsWithoutRightNode()
         {
@@ -177,6 +214,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Null(context.Basin.RightNode);
         }
 
+        /// <summary>
+        /// Tests that finalization convex hull tail triangle misses neighbors finalizes mesh
+        /// </summary>
         [Fact]
         public void FinalizationConvexHull_TailTriangleMissesNeighbors_FinalizesMesh()
         {
@@ -202,6 +242,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Single(pointSet.GetTriangles);
         }
 
+        /// <summary>
+        /// Tests that flip edge event when point does not match end point recurses until constrained edge
+        /// </summary>
         [Fact]
         public void FlipEdgeEvent_WhenPointDoesNotMatchEndPoint_RecursesUntilConstrainedEdge()
         {
@@ -232,6 +275,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Equal("Intersecting Constraints", exception.Message);
         }
 
+        /// <summary>
+        /// Tests that fill basin req next is right node and orientation ccw returns
+        /// </summary>
         [Fact]
         public void FillBasinReq_NextIsRightNodeAndOrientationCcw_Returns()
         {
@@ -259,6 +305,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Same(right, node.Next);
         }
 
+        /// <summary>
+        /// Tests that fill basin req next is right node and orientation not ccw moves to prev
+        /// </summary>
         [Fact]
         public void FillBasinReq_NextIsRightNodeAndOrientationNotCcw_MovesToPrev()
         {
@@ -287,6 +336,9 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Same(prevPrev, prev.Prev);
         }
 
+        /// <summary>
+        /// Tests that fill basin req node outside boundaries and prev not lower moves to next
+        /// </summary>
         [Fact]
         public void FillBasinReq_NodeOutsideBoundariesAndPrevNotLower_MovesToNext()
         {
@@ -314,68 +366,158 @@ namespace Alis.Core.Physic.Test.Common.Decomposition.CDT.Delaunay.Sweep
             Assert.Same(prev, next.Prev);
         }
 
+        /// <summary>
+        /// The mutating logger class
+        /// </summary>
+        /// <seealso cref="ILogger"/>
         private sealed class MutatingLogger : ILogger
         {
+            /// <summary>
+            /// The on log
+            /// </summary>
             private readonly Action _onLog;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="MutatingLogger"/> class
+            /// </summary>
+            /// <param name="onLog">The on log</param>
             public MutatingLogger(Action onLog) => _onLog = onLog;
 
+            /// <summary>
+            /// Gets the value of the name
+            /// </summary>
             public string Name => nameof(MutatingLogger);
 
+            /// <summary>
+            /// Logs the trace using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
             public void LogTrace(string message)
             {
             }
 
+            /// <summary>
+            /// Logs the debug using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
             public void LogDebug(string message)
             {
             }
 
+            /// <summary>
+            /// Logs the info using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
             public void LogInfo(string message) => _onLog();
 
+            /// <summary>
+            /// Logs the warning using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
             public void LogWarning(string message)
             {
             }
 
+            /// <summary>
+            /// Logs the error using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
             public void LogError(string message)
             {
             }
 
+            /// <summary>
+            /// Logs the error using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
+            /// <param name="exception">The exception</param>
             public void LogError(string message, Exception exception)
             {
             }
 
+            /// <summary>
+            /// Logs the critical using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
             public void LogCritical(string message)
             {
             }
 
+            /// <summary>
+            /// Logs the critical using the specified message
+            /// </summary>
+            /// <param name="message">The message</param>
+            /// <param name="exception">The exception</param>
             public void LogCritical(string message, Exception exception)
             {
             }
 
+            /// <summary>
+            /// Logs the level
+            /// </summary>
+            /// <param name="level">The level</param>
+            /// <param name="message">The message</param>
             public void Log(LogLevel level, string message)
             {
             }
 
+            /// <summary>
+            /// Logs the level
+            /// </summary>
+            /// <param name="level">The level</param>
+            /// <param name="message">The message</param>
+            /// <param name="exception">The exception</param>
             public void Log(LogLevel level, string message, Exception exception)
             {
             }
 
+            /// <summary>
+            /// Logs the structured using the specified level
+            /// </summary>
+            /// <param name="level">The level</param>
+            /// <param name="message">The message</param>
+            /// <param name="properties">The properties</param>
             public void LogStructured(LogLevel level, string message, IReadOnlyDictionary<string, object> properties)
             {
             }
 
+            /// <summary>
+            /// Sets the correlation id using the specified correlation id
+            /// </summary>
+            /// <param name="correlationId">The correlation id</param>
             public void SetCorrelationId(string correlationId)
             {
             }
 
+            /// <summary>
+            /// Gets the correlation id
+            /// </summary>
+            /// <returns>The string</returns>
             public string GetCorrelationId() => null;
 
+            /// <summary>
+            /// Begins the scope using the specified scope
+            /// </summary>
+            /// <param name="scope">The scope</param>
+            /// <returns>The disposable</returns>
             public IDisposable BeginScope(object scope) => new NoOpScope();
 
+            /// <summary>
+            /// Ises the enabled using the specified level
+            /// </summary>
+            /// <param name="level">The level</param>
+            /// <returns>The bool</returns>
             public bool IsEnabled(LogLevel level) => true;
 
+            /// <summary>
+            /// The no op scope class
+            /// </summary>
+            /// <seealso cref="IDisposable"/>
             private sealed class NoOpScope : IDisposable
             {
+                /// <summary>
+                /// Disposes this instance
+                /// </summary>
                 public void Dispose()
                 {
                 }

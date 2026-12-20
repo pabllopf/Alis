@@ -238,7 +238,13 @@ namespace Alis.App.Engine.Core
         /// </summary>
         public uint FontTextureId { get; set; }
 
+        /// <summary>
+        /// Gets or sets the value of the width main window
+        /// </summary>
         public int WidthMainWindow { get; set; } = 1920; 
+        /// <summary>
+        /// Gets or sets the value of the height main window
+        /// </summary>
         public int HeightMainWindow { get; set; } = 1080;
         
         /// <summary>

@@ -8,15 +8,28 @@ using Xunit.Abstractions;
 
 namespace Alis.Core.Physic.Test.Dynamics
 {
+    /// <summary>
+    /// The world physic scratch tests class
+    /// </summary>
     public class WorldPhysicScratchTests
     {
+        /// <summary>
+        /// The output
+        /// </summary>
         private readonly ITestOutputHelper _output;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WorldPhysicScratchTests"/> class
+        /// </summary>
+        /// <param name="output">The output</param>
         public WorldPhysicScratchTests(ITestOutputHelper output)
         {
             _output = output;
         }
 
+        /// <summary>
+        /// Tests that dense with toi aware disable
+        /// </summary>
         [Fact]
         public void Dense_WithToiAwareDisable()
         {

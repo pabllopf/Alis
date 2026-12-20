@@ -43,7 +43,13 @@ namespace Alis.Core.Audio.Test.Players
     /// </summary>
     public class WindowsPlayerCoverageCompletionTests : IDisposable
     {
+        /// <summary>
+        /// The is windows platform
+        /// </summary>
         private readonly Func<bool> _originalPlatformCheck = WindowsPlayer.IsWindowsPlatform;
+        /// <summary>
+        /// The release com object action
+        /// </summary>
         private readonly Action<object> _originalReleaseAction = WindowsPlayer.ReleaseComObjectAction;
 
         /// <summary>

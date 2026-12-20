@@ -14,7 +14,13 @@ namespace Alis.Extension.Network.Test.Core
     /// </summary>
     public class WebSocketNetworkTransportBranchCoverageTests
     {
+        /// <summary>
+        /// The port lock
+        /// </summary>
         private static readonly object PortLock = new object();
+        /// <summary>
+        /// The next port
+        /// </summary>
         private static int _nextPort = 31003;
 
         /// <summary>
@@ -158,6 +164,10 @@ namespace Alis.Extension.Network.Test.Core
             Assert.True(stoppedWhileStartupWasConnecting);
         }
 
+        /// <summary>
+        /// Gets the next port
+        /// </summary>
+        /// <returns>The int</returns>
         private static int GetNextPort()
         {
             lock (PortLock)
@@ -168,6 +178,12 @@ namespace Alis.Extension.Network.Test.Core
             }
         }
 
+        /// <summary>
+        /// Connects the and handshake using the specified host
+        /// </summary>
+        /// <param name="host">The host</param>
+        /// <param name="port">The port</param>
+        /// <returns>A task containing the tcp client client network stream stream</returns>
         private static async Task<(TcpClient Client, NetworkStream Stream)> ConnectAndHandshakeAsync(string host, int port)
         {
             TcpClient tcpClient = new TcpClient();
@@ -192,6 +208,11 @@ namespace Alis.Extension.Network.Test.Core
             return (tcpClient, stream);
         }
 
+        /// <summary>
+        /// Builds the text frame using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The byte array</returns>
         private static byte[] BuildTextFrame(string text)
         {
             byte[] payload = Encoding.UTF8.GetBytes(text);

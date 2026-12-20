@@ -207,12 +207,22 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
         /// </summary>
         private sealed class StopAfterSlowFrameManager : AManager
         {
+            /// <summary>
+            /// The dispatch count
+            /// </summary>
             private int dispatchCount;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="StopAfterSlowFrameManager"/> class
+            /// </summary>
+            /// <param name="context">The context</param>
             internal StopAfterSlowFrameManager(Context context) : base(context)
             {
             }
 
+            /// <summary>
+            /// Ons the dispatch events
+            /// </summary>
             public override void OnDispatchEvents()
             {
                 dispatchCount++;
@@ -222,6 +232,9 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
                 }
             }
 
+            /// <summary>
+            /// Ons the before update
+            /// </summary>
             public override void OnBeforeUpdate()
             {
                 if (dispatchCount == 1)

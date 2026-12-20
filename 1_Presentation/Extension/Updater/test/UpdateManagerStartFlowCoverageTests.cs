@@ -300,7 +300,13 @@ namespace Alis.Extension.Updater.Test
         /// </summary>
         private sealed class UpdateFlowHttpMessageHandler : HttpMessageHandler
         {
+            /// <summary>
+            /// The package
+            /// </summary>
             private readonly byte[] _package;
+            /// <summary>
+            /// The counter
+            /// </summary>
             private readonly RequestCounter _counter;
 
             /// <summary>

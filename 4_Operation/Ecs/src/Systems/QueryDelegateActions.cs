@@ -36,10 +36,21 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T> : IAction<T>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg
+        /// </summary>
+        /// <param name="arg">The arg</param>
         public void Run(ref T arg) => _action(ref arg);
     }
 
@@ -48,10 +59,22 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T1, T2> : IAction<T1, T2>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T1, T2> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T1, T2> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg 1
+        /// </summary>
+        /// <param name="arg1">The arg</param>
+        /// <param name="arg2">The arg</param>
         public void Run(ref T1 arg1, ref T2 arg2) => _action(ref arg1, ref arg2);
     }
 
@@ -60,10 +83,23 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T1, T2, T3> : IAction<T1, T2, T3>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T1, T2, T3> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T1, T2, T3> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg 1
+        /// </summary>
+        /// <param name="arg1">The arg</param>
+        /// <param name="arg2">The arg</param>
+        /// <param name="arg3">The arg</param>
         public void Run(ref T1 arg1, ref T2 arg2, ref T3 arg3) => _action(ref arg1, ref arg2, ref arg3);
     }
 
@@ -72,10 +108,24 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T1, T2, T3, T4> : IAction<T1, T2, T3, T4>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T1, T2, T3, T4> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T1, T2, T3, T4> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg 1
+        /// </summary>
+        /// <param name="arg1">The arg</param>
+        /// <param name="arg2">The arg</param>
+        /// <param name="arg3">The arg</param>
+        /// <param name="arg4">The arg</param>
         public void Run(ref T1 arg1, ref T2 arg2, ref T3 arg3, ref T4 arg4) =>
             _action(ref arg1, ref arg2, ref arg3, ref arg4);
     }
@@ -85,10 +135,25 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T1, T2, T3, T4, T5> : IAction<T1, T2, T3, T4, T5>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T1, T2, T3, T4, T5> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T1, T2, T3, T4, T5> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg 1
+        /// </summary>
+        /// <param name="arg1">The arg</param>
+        /// <param name="arg2">The arg</param>
+        /// <param name="arg3">The arg</param>
+        /// <param name="arg4">The arg</param>
+        /// <param name="arg5">The arg</param>
         public void Run(ref T1 arg1, ref T2 arg2, ref T3 arg3, ref T4 arg4, ref T5 arg5) =>
             _action(ref arg1, ref arg2, ref arg3, ref arg4, ref arg5);
     }
@@ -98,10 +163,26 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T1, T2, T3, T4, T5, T6> : IAction<T1, T2, T3, T4, T5, T6>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T1, T2, T3, T4, T5, T6> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T1, T2, T3, T4, T5, T6> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg 1
+        /// </summary>
+        /// <param name="arg1">The arg</param>
+        /// <param name="arg2">The arg</param>
+        /// <param name="arg3">The arg</param>
+        /// <param name="arg4">The arg</param>
+        /// <param name="arg5">The arg</param>
+        /// <param name="arg6">The arg</param>
         public void Run(ref T1 arg1, ref T2 arg2, ref T3 arg3, ref T4 arg4, ref T5 arg5, ref T6 arg6) =>
             _action(ref arg1, ref arg2, ref arg3, ref arg4, ref arg5, ref arg6);
     }
@@ -111,10 +192,27 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T1, T2, T3, T4, T5, T6, T7> : IAction<T1, T2, T3, T4, T5, T6, T7>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T1, T2, T3, T4, T5, T6, T7> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T1, T2, T3, T4, T5, T6, T7> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg 1
+        /// </summary>
+        /// <param name="arg1">The arg</param>
+        /// <param name="arg2">The arg</param>
+        /// <param name="arg3">The arg</param>
+        /// <param name="arg4">The arg</param>
+        /// <param name="arg5">The arg</param>
+        /// <param name="arg6">The arg</param>
+        /// <param name="arg7">The arg</param>
         public void Run(ref T1 arg1, ref T2 arg2, ref T3 arg3, ref T4 arg4, ref T5 arg5, ref T6 arg6, ref T7 arg7) =>
             _action(ref arg1, ref arg2, ref arg3, ref arg4, ref arg5, ref arg6, ref arg7);
     }
@@ -124,10 +222,28 @@ namespace Alis.Core.Ecs.Systems
     /// </summary>
     internal readonly struct QueryDelegateAction<T1, T2, T3, T4, T5, T6, T7, T8> : IAction<T1, T2, T3, T4, T5, T6, T7, T8>
     {
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly QueryDelegates.Query<T1, T2, T3, T4, T5, T6, T7, T8> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QueryDelegateAction"/> class
+        /// </summary>
+        /// <param name="action">The action</param>
         public QueryDelegateAction(QueryDelegates.Query<T1, T2, T3, T4, T5, T6, T7, T8> action) => _action = action;
 
+        /// <summary>
+        /// Runs the arg 1
+        /// </summary>
+        /// <param name="arg1">The arg</param>
+        /// <param name="arg2">The arg</param>
+        /// <param name="arg3">The arg</param>
+        /// <param name="arg4">The arg</param>
+        /// <param name="arg5">The arg</param>
+        /// <param name="arg6">The arg</param>
+        /// <param name="arg7">The arg</param>
+        /// <param name="arg8">The arg</param>
         public void Run(ref T1 arg1, ref T2 arg2, ref T3 arg3, ref T4 arg4, ref T5 arg5, ref T6 arg6, ref T7 arg7,
             ref T8 arg8) => _action(ref arg1, ref arg2, ref arg3, ref arg4, ref arg5, ref arg6, ref arg7, ref arg8);
     }

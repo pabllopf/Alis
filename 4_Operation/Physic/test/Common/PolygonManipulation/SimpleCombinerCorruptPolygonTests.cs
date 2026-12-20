@@ -128,7 +128,13 @@ namespace Alis.Core.Physic.Test.Common.PolygonManipulation
         /// </summary>
         private sealed class RecordingLogger : ILogger
         {
+            /// <summary>
+            /// The list
+            /// </summary>
             private readonly List<string> _messages = new List<string>();
+            /// <summary>
+            /// The correlation id
+            /// </summary>
             private string _correlationId;
 
             /// <summary>
@@ -195,6 +201,10 @@ namespace Alis.Core.Physic.Test.Common.PolygonManipulation
             /// <inheritdoc/>
             public bool IsEnabled(LogLevel level) => true;
 
+            /// <summary>
+            /// Records the message
+            /// </summary>
+            /// <param name="message">The message</param>
             private void Record(string message)
             {
                 lock (_messages)

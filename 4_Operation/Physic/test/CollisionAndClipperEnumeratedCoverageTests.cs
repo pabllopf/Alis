@@ -146,12 +146,27 @@ namespace Alis.Core.Physic.Test
             }
         }
 
+        /// <summary>
+        /// Rectangles the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The vertices</returns>
         private static Vertices Rectangle(int x, int y, int w, int h) =>
             new Vertices(new[]
             {
                 new Vector2F(x, y), new Vector2F(x + w, y), new Vector2F(x + w, y + h), new Vector2F(x, y + h)
             });
 
+        /// <summary>
+        /// Runs the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="type">The type</param>
+        /// <returns>The union result</returns>
         private static UnionResult Run(Vertices a, Vertices b, PolyClipType type)
         {
             List<Vertices> polygons;
@@ -172,11 +187,25 @@ namespace Alis.Core.Physic.Test
             return new UnionResult(polygons, error);
         }
 
+        /// <summary>
+        /// The union result
+        /// </summary>
         private readonly struct UnionResult
         {
+            /// <summary>
+            /// The polygons
+            /// </summary>
             public readonly List<Vertices> Polygons;
+            /// <summary>
+            /// The error
+            /// </summary>
             public readonly PolyClipError Error;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="UnionResult"/> class
+            /// </summary>
+            /// <param name="polygons">The polygons</param>
+            /// <param name="error">The error</param>
             public UnionResult(List<Vertices> polygons, PolyClipError error)
             {
                 Polygons = polygons;

@@ -301,13 +301,37 @@ namespace Alis.Core.Ecs
         public override int GetHashCode() => PackedValue.GetHashCode();
 
 
+        /// <summary>
+        /// Gets the component reference using the specified buff
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="index">The index</param>
+        /// <param name="location">The location</param>
+        /// <returns>The ref</returns>
         private static ref T GetComponentReference<T>(Span<ComponentStorageBase> buff, int index,
             in GameObjectLocation location) =>
             ref Unsafe.As<ComponentStorage<T>>(Unsafe.Add(ref MemoryMarshal.GetReference(buff), index))[location.Index];
 
+        /// <summary>
+        /// Sets the component value using the specified buff
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="index">The index</param>
+        /// <param name="location">The location</param>
+        /// <param name="value">The value</param>
         private static void SetComponentValue<T>(Span<ComponentStorageBase> buff, int index,
             in GameObjectLocation location, in T value) => GetComponentReference<T>(buff, index, location) = value;
 
+        /// <summary>
+        /// Invokes the component initer using the specified game object
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="index">The index</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniter<T>(GameObject gameObject, Span<ComponentStorageBase> buff, int index,
             in GameObjectLocation location)
         {
@@ -315,12 +339,28 @@ namespace Alis.Core.Ecs
             Component<T>.Initer?.Invoke(gameObject, ref componentRef);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
         private static void AssignComponents<T1>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1)
         {
             SetComponentValue<T1>(buff, 0, location, c1);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
         private static void AssignComponents<T1, T2>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1, in T2 c2)
         {
@@ -328,6 +368,17 @@ namespace Alis.Core.Ecs
             SetComponentValue<T2>(buff, 1, location, c2);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
         private static void AssignComponents<T1, T2, T3>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1, in T2 c2, in T3 c3)
         {
@@ -335,6 +386,19 @@ namespace Alis.Core.Ecs
             SetComponentValue<T3>(buff, 2, location, c3);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
         private static void AssignComponents<T1, T2, T3, T4>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1, in T2 c2, in T3 c3, in T4 c4)
         {
@@ -342,6 +406,21 @@ namespace Alis.Core.Ecs
             SetComponentValue<T4>(buff, 3, location, c4);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
         private static void AssignComponents<T1, T2, T3, T4, T5>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5)
         {
@@ -349,6 +428,23 @@ namespace Alis.Core.Ecs
             SetComponentValue<T5>(buff, 4, location, c5);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
+        /// <param name="c6">The </param>
         private static void AssignComponents<T1, T2, T3, T4, T5, T6>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6)
         {
@@ -356,6 +452,25 @@ namespace Alis.Core.Ecs
             SetComponentValue<T6>(buff, 5, location, c6);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
+        /// <param name="c6">The </param>
+        /// <param name="c7">The </param>
         private static void AssignComponents<T1, T2, T3, T4, T5, T6, T7>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7)
         {
@@ -363,6 +478,27 @@ namespace Alis.Core.Ecs
             SetComponentValue<T7>(buff, 6, location, c7);
         }
 
+        /// <summary>
+        /// Assigns the components using the specified buff
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <typeparam name="T8">The </typeparam>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
+        /// <param name="c6">The </param>
+        /// <param name="c7">The </param>
+        /// <param name="c8">The </param>
         private static void AssignComponents<T1, T2, T3, T4, T5, T6, T7, T8>(Span<ComponentStorageBase> buff, in GameObjectLocation location,
             in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7, in T8 c8)
         {
@@ -370,12 +506,27 @@ namespace Alis.Core.Ecs
             SetComponentValue<T8>(buff, 7, location, c8);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
             InvokeComponentIniter<T1>(gameObject, buff, 0, location);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1, T2>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
@@ -383,6 +534,15 @@ namespace Alis.Core.Ecs
             InvokeComponentIniter<T2>(gameObject, buff, 1, location);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1, T2, T3>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
@@ -390,6 +550,16 @@ namespace Alis.Core.Ecs
             InvokeComponentIniter<T3>(gameObject, buff, 2, location);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1, T2, T3, T4>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
@@ -397,6 +567,17 @@ namespace Alis.Core.Ecs
             InvokeComponentIniter<T4>(gameObject, buff, 3, location);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1, T2, T3, T4, T5>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
@@ -404,6 +585,18 @@ namespace Alis.Core.Ecs
             InvokeComponentIniter<T5>(gameObject, buff, 4, location);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1, T2, T3, T4, T5, T6>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
@@ -411,6 +604,19 @@ namespace Alis.Core.Ecs
             InvokeComponentIniter<T6>(gameObject, buff, 5, location);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1, T2, T3, T4, T5, T6, T7>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
@@ -418,6 +624,20 @@ namespace Alis.Core.Ecs
             InvokeComponentIniter<T7>(gameObject, buff, 6, location);
         }
 
+        /// <summary>
+        /// Invokes the component initers using the specified game object
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <typeparam name="T8">The </typeparam>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokeComponentIniters<T1, T2, T3, T4, T5, T6, T7, T8>(GameObject gameObject, Span<ComponentStorageBase> buff,
             in GameObjectLocation location)
         {
@@ -425,105 +645,291 @@ namespace Alis.Core.Ecs
             InvokeComponentIniter<T8>(gameObject, buff, 7, location);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
         private void QueueAddComponents<T1>(Scene world, in T1 c1)
         {
             world.WorldUpdateCommandBuffer.AddComponent(this, c1);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
         private void QueueAddComponents<T1, T2>(Scene world, in T1 c1, in T2 c2)
         {
             QueueAddComponents<T1>(world, c1);
             world.WorldUpdateCommandBuffer.AddComponent(this, c2);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
         private void QueueAddComponents<T1, T2, T3>(Scene world, in T1 c1, in T2 c2, in T3 c3)
         {
             QueueAddComponents<T1, T2>(world, c1, c2);
             world.WorldUpdateCommandBuffer.AddComponent(this, c3);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
         private void QueueAddComponents<T1, T2, T3, T4>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4)
         {
             QueueAddComponents<T1, T2, T3>(world, c1, c2, c3);
             world.WorldUpdateCommandBuffer.AddComponent(this, c4);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
         private void QueueAddComponents<T1, T2, T3, T4, T5>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5)
         {
             QueueAddComponents<T1, T2, T3, T4>(world, c1, c2, c3, c4);
             world.WorldUpdateCommandBuffer.AddComponent(this, c5);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
+        /// <param name="c6">The </param>
         private void QueueAddComponents<T1, T2, T3, T4, T5, T6>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6)
         {
             QueueAddComponents<T1, T2, T3, T4, T5>(world, c1, c2, c3, c4, c5);
             world.WorldUpdateCommandBuffer.AddComponent(this, c6);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
+        /// <param name="c6">The </param>
+        /// <param name="c7">The </param>
         private void QueueAddComponents<T1, T2, T3, T4, T5, T6, T7>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7)
         {
             QueueAddComponents<T1, T2, T3, T4, T5, T6>(world, c1, c2, c3, c4, c5, c6);
             world.WorldUpdateCommandBuffer.AddComponent(this, c7);
         }
 
+        /// <summary>
+        /// Queues the add components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <typeparam name="T8">The </typeparam>
+        /// <param name="world">The world</param>
+        /// <param name="c1">The </param>
+        /// <param name="c2">The </param>
+        /// <param name="c3">The </param>
+        /// <param name="c4">The </param>
+        /// <param name="c5">The </param>
+        /// <param name="c6">The </param>
+        /// <param name="c7">The </param>
+        /// <param name="c8">The </param>
         private void QueueAddComponents<T1, T2, T3, T4, T5, T6, T7, T8>(Scene world, in T1 c1, in T2 c2, in T3 c3, in T4 c4, in T5 c5, in T6 c6, in T7 c7, in T8 c8)
         {
             QueueAddComponents<T1, T2, T3, T4, T5, T6, T7>(world, c1, c2, c3, c4, c5, c6, c7);
             world.WorldUpdateCommandBuffer.AddComponent(this, c8);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1>(Scene world)
         {
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T1>.Id);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1, T2>(Scene world)
         {
             QueueRemoveComponents<T1>(world);
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T2>.Id);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1, T2, T3>(Scene world)
         {
             QueueRemoveComponents<T1, T2>(world);
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T3>.Id);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1, T2, T3, T4>(Scene world)
         {
             QueueRemoveComponents<T1, T2, T3>(world);
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T4>.Id);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1, T2, T3, T4, T5>(Scene world)
         {
             QueueRemoveComponents<T1, T2, T3, T4>(world);
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T5>.Id);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1, T2, T3, T4, T5, T6>(Scene world)
         {
             QueueRemoveComponents<T1, T2, T3, T4, T5>(world);
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T6>.Id);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7>(Scene world)
         {
             QueueRemoveComponents<T1, T2, T3, T4, T5, T6>(world);
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T7>.Id);
         }
 
+        /// <summary>
+        /// Queues the remove components using the specified world
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <typeparam name="T2">The </typeparam>
+        /// <typeparam name="T3">The </typeparam>
+        /// <typeparam name="T4">The </typeparam>
+        /// <typeparam name="T5">The </typeparam>
+        /// <typeparam name="T6">The </typeparam>
+        /// <typeparam name="T7">The </typeparam>
+        /// <typeparam name="T8">The </typeparam>
+        /// <param name="world">The world</param>
         private void QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7, T8>(Scene world)
         {
             QueueRemoveComponents<T1, T2, T3, T4, T5, T6, T7>(world);
             world.WorldUpdateCommandBuffer.RemoveComponent(this, Component<T8>.Id);
         }
 
+        /// <summary>
+        /// Invokes the per entity normal events using the specified events
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <param name="events">The events</param>
+        /// <param name="gameObject">The game object</param>
         private static void InvokePerEntityNormalEvents<T1>(ref ComponentEvent events, GameObject gameObject)
         {
             events.NormalEvent.Invoke(gameObject, Component<T1>.Id);
         }
 
+        /// <summary>
+        /// Invokes the per entity generic events using the specified events
+        /// </summary>
+        /// <typeparam name="T1">The </typeparam>
+        /// <param name="events">The events</param>
+        /// <param name="gameObject">The game object</param>
+        /// <param name="buff">The buff</param>
+        /// <param name="location">The location</param>
         private static void InvokePerEntityGenericEvents<T1>(ref ComponentEvent events, GameObject gameObject,
             Span<ComponentStorageBase> buff, in GameObjectLocation location)
         {

@@ -173,6 +173,9 @@ namespace Alis.App.Engine
         /// </summary>
         internal float scaleFactor;
 
+        /// <summary>
+        /// The dockspaceflags
+        /// </summary>
         private ImGuiWindowFlags dockspaceflags;
 
 
@@ -1392,8 +1395,14 @@ namespace Alis.App.Engine
         }
 
 
+        /// <summary>
+        /// Gets or sets the value of the is init
+        /// </summary>
         public bool IsInit { get; set; } = false;
 
+        /// <summary>
+        /// Gets or sets the value of the frame counter
+        /// </summary>
         public int FrameCounter { get; set; } = 0;
 
 

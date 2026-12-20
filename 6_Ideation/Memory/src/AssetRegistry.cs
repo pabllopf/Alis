@@ -491,6 +491,11 @@ namespace Alis.Core.Aspect.Memory
         
         private const string HexDigits = "0123456789abcdef";
 
+        /// <summary>
+        /// Returns the lower hex using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The string</returns>
         private static string ToLowerHex(ReadOnlySpan<byte> bytes)
         {
             if (bytes.Length == 0)
