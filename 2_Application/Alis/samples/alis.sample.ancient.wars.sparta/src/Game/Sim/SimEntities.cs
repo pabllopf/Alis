@@ -309,10 +309,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The empty
         /// </summary>
         public string DefId = string.Empty;
+        /// <summary>Original definition id when spawned; survives building upgrades for objective matching.</summary>
+        public string BaseDefId = string.Empty;
         /// <summary>
         /// The def
         /// </summary>
         public BuildingDef Def;
+
+        /// <summary>Target definition id while an upgrade is in progress, or empty.</summary>
+        public string UpgradingTo = string.Empty;
+
+        /// <summary>Seconds left before the current upgrade completes.</summary>
+        public float UpgradeRemaining;
+
+        /// <summary>Total duration of the current upgrade (for progress bars).</summary>
+        public float UpgradeTotal;
 
         /// <summary>Top-left footprint cell.</summary>
         public int Col;

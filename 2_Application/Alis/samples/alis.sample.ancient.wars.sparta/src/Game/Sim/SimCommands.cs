@@ -218,6 +218,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public string UnitDefId { get; set; } = string.Empty;
     }
 
+    /// <summary>Starts the upgrade of a completed building to its improved definition.</summary>
+    public sealed class UpgradeBuildingCommand : SimCommand
+    {
+        /// <summary>Building id to upgrade.</summary>
+        public int BuildingId { get; set; }
+    }
+
     /// <summary>Cancels one entry of a production/research/crafting queue and refunds its cost.</summary>
     public sealed class CancelQueueCommand : SimCommand
     {

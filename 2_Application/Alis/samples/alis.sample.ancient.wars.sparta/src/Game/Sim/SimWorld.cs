@@ -745,7 +745,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             int count = 0;
             foreach (Building building in Buildings)
             {
-                if (!building.IsDead && building.OwnerId == playerId && building.DefId == defId && (includeIncomplete || building.Complete))
+                if (!building.IsDead && building.OwnerId == playerId && (building.DefId == defId || building.BaseDefId == defId) && (includeIncomplete || building.Complete))
                 {
                     count++;
                 }
@@ -960,6 +960,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             multiplier *= 1f + commandBonus;
+            float buildingAura = 1f;
+            foreach (Building building in Buildings)
+            {
+                if (building.IsDead || !building.Complete || building.OwnerId != attacker.OwnerId ||
+                    building.Def.AuraRadius <= 0f || building.Def.AuraDamageMultiplier <= 1f)
+                {
+                    continue;
+                }
+
+                if (Vector2.Distance(building.Center, attacker.Pos) <= building.Def.AuraRadius &&
+                    building.Def.AuraDamageMultiplier > buildingAura)
+                {
+                    buildingAura = building.Def.AuraDamageMultiplier;
+                }
+            }
+
+            multiplier *= buildingAura;
             multiplier *= GetAuraMultiplier(attacker);
             return multiplier;
         }

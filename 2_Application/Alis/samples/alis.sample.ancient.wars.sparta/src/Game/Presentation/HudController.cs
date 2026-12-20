@@ -1475,7 +1475,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            if (building.Queue.Count > 0)
+            if (own && building.Complete && !string.IsNullOrEmpty(building.UpgradingTo) && building.UpgradeTotal > 0f)
+            {
+                string targetName = world.Db.TryBuilding(building.UpgradingTo, out BuildingDef upTarget) ? Loc.T(upTarget.Name) : building.UpgradingTo;
+                float pct = (1f - SimMath.Clamp(building.UpgradeRemaining / building.UpgradeTotal, 0f, 1f)) * 100f;
+                extra = Loc.T("hud.building_upgrading", targetName, (int) pct, (int) MathF.Ceiling(MathF.Max(0f, building.UpgradeRemaining)));
+            }
+            else if (building.Queue.Count > 0)
             {
                 QueueItem head = building.Queue[0];
                 string itemName = QueueName(world, head);
@@ -1495,7 +1501,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 lineY += 15f;
             }
 
-            if (own && building.Queue.Count > 0)
+            if (own && building.Complete && building.Def.UpgradesTo is string upgradesTo && upgradesTo.Length > 0 &&
+                string.IsNullOrEmpty(building.UpgradingTo) && world.Db.TryBuilding(upgradesTo, out BuildingDef upgradeDef))
+            {
+                PlayerState owner = world.Player(building.OwnerId);
+                bool canUpgrade = world.CanAfford(owner, building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0);
+                string upgradeTip = Loc.T("tip.upgrade_building", upgradeDef.Name, CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
+                Button(ui, x + width - 126f, y + 1f, 118f, 20f, Loc.T("cmd.upgrade_building"), () => _game.UpgradeBuilding(building.Id), upgradeTip, false, true);
+                if (!canUpgrade)
+                {
+                    ui.Text(Loc.T("alert.not_enough_resources_upgrade"), x + width - 126f, y + 23f, Bad, 1f, UiTextAlign.Left, false);
+                }
+            }
+
+            if (own && building.Queue.Count > 0 && string.IsNullOrEmpty(building.UpgradingTo))
             {
                 int rows = Math.Min(3, building.Queue.Count);
                 float qy = lineY;
@@ -1647,16 +1666,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="y">The </param>
         private void DrawBuildPalette(UiBatch ui, SimWorld world, int humanId, float x, float y)
         {
+            float width = CommandCardWidth - 8f;
             ui.Text(Loc.T("cmd.build_title"), x + 2f, y, Gold, 1f);
             PlayerState player = world.Player(humanId);
             List<BuildingDef> buildings = world.Db.BuildableBuildings(player.Faction).ToList();
+            int pages = Math.Max(1, (buildings.Count + 8) / 9);
+            int page = Math.Clamp(_game.BuildPalettePage, 0, pages - 1);
+            if (pages > 1)
+            {
+                ui.Text(Loc.T("hud.build_page", page + 1, pages), x + width - 74f, y + 1f, TextDim, 1f, UiTextAlign.Left, false);
+                Button(ui, x + width - 26f, y - 1f, 12f, 16f, "<", () => _game.CycleBuildPalette(-1), Loc.T("tip.equip_prev"));
+                Button(ui, x + width - 12f, y - 1f, 12f, 16f, ">", () => _game.CycleBuildPalette(1), Loc.T("tip.equip_next"));
+            }
+
             float cellW = (CommandCardWidth - 8f - 2f * 3f) / 3f;
-            float cellH = 36f;
-            for (int i = 0; i < buildings.Count && i < 9; i++)
+            float cellH = 30f;
+            int startIndex = page * 9;
+            for (int i = startIndex; i < buildings.Count && i < startIndex + 9; i++)
             {
                 BuildingDef def = buildings[i];
-                int col = i % 3;
-                int row = i / 3;
+                int index = i - startIndex;
+                int col = index % 3;
+                int row = index / 3;
                 float bx = x + col * (cellW + 3f);
                 float by = y + 19f + row * (cellH + 1f);
                 bool affordable = world.CanAfford(player, def.Gold, def.Wood, 0);
@@ -1664,9 +1695,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 string name = ShortBuildingName(def.Id, def.Name);
                 string cost = CostShort(def.Gold, def.Wood, 0);
                 ui.Panel(bx, by, cellW, cellH, active ? ButtonActive : ButtonFill, active ? Gold : (_pointerX >= bx && _pointerX <= bx + cellW && _pointerY >= by && _pointerY <= by + cellH ? ButtonHoverBorder : ButtonBorder), 1f);
-                ui.Text(name, bx + 4f, by + 3f, active ? Gold : (affordable ? TextMain : TextMuted), 1f, UiTextAlign.Left, false);
-                ui.Text(cost, bx + 4f, by + 18f, affordable ? TextDim : Bad, 1f, UiTextAlign.Left, false);
+                ui.Text(name, bx + 4f, by + 2f, active ? Gold : (affordable ? TextMain : TextMuted), 1f, UiTextAlign.Left, false);
+                ui.Text(cost, bx + 4f, by + 15f, affordable ? TextDim : Bad, 1f, UiTextAlign.Left, false);
                 string tooltip = Loc.T("cmd.build_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, 0), def.BuildSeconds, def.Hp);
+                if (!string.IsNullOrEmpty(def.RequiresBuilding) && world.Db.TryBuilding(def.RequiresBuilding, out BuildingDef required))
+                {
+                    tooltip += "\n" + Loc.T("place.requires_building", required.Name);
+                }
+
                 _regions.Add(new Region
                 {
                     X = bx,

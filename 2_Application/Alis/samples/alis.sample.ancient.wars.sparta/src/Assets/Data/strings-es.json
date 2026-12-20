@@ -298,5 +298,15 @@
  "cursor.gold_hint": "Construye una mina de oro aquí",
  "cursor.move": "Mover",
  "hud.pause_menu_title": "EN PAUSA",
- "hud.mission_completed": "COMPLETADA"
+ "hud.mission_completed": "COMPLETADA",
+ "cmd.upgrade_building": "MEJORAR",
+ "tip.upgrade_building": "Mejora a {0}. Coste: {1} | Tiempo: {2:0} s.",
+ "hud.building_upgrading": "Mejorando a {0}: {1:0}% | {2:0}s restantes",
+ "notify.upgrade_started": "Mejora iniciada: {0}.",
+ "alert.building_upgraded": "Edificio mejorado: {0}.",
+ "alert.already_upgrading": "Este edificio ya se está mejorando.",
+ "alert.upgrade_not_available": "Este edificio no se puede mejorar.",
+ "alert.not_enough_resources_upgrade": "Recursos insuficientes para mejorar este edificio.",
+ "place.requires_building": "Requiere un {0} completado.",
+ "hud.build_page": "Página {0}/{1}"
 }

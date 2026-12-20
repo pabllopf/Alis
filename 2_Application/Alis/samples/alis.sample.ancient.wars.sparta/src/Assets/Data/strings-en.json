@@ -298,5 +298,15 @@
  "cursor.gold_hint": "Build a gold mine here",
  "cursor.move": "Move",
  "hud.pause_menu_title": "PAUSED",
- "hud.mission_completed": "COMPLETED"
+ "hud.mission_completed": "COMPLETED",
+ "cmd.upgrade_building": "UPGRADE",
+ "tip.upgrade_building": "Upgrade to {0}. Cost: {1} | Time: {2:0} s.",
+ "hud.building_upgrading": "Upgrading to {0}: {1:0}% | {2:0}s left",
+ "notify.upgrade_started": "Upgrade started: {0}.",
+ "alert.building_upgraded": "Building upgraded: {0}.",
+ "alert.already_upgrading": "This building is already being upgraded.",
+ "alert.upgrade_not_available": "This building cannot be upgraded.",
+ "alert.not_enough_resources_upgrade": "Not enough resources to upgrade this building.",
+ "place.requires_building": "Requires a completed {0}.",
+ "hud.build_page": "Page {0}/{1}"
 }

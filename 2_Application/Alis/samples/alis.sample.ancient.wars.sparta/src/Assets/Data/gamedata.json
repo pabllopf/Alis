@@ -424,7 +424,11 @@
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
       "sight": 9,
-      "storageResource": "all"
+      "storageResource": "all",
+      "upgradesTo": "palacio",
+      "upgradeCostGold": 150,
+      "upgradeCostWood": 100,
+      "upgradeSeconds": 25
     },
     {
       "id": "almacen",
@@ -660,7 +664,8 @@
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
-      "sight": 6
+      "sight": 6,
+      "requiresBuilding": "cuartel"
     },
     {
       "id": "tachara",
@@ -878,10 +883,10 @@
       "wood": 0,
       "gold": 0,
       "buildSeconds": 30,
-      "hp": 1600,
+      "hp": 2200,
       "width": 4,
       "height": 4,
-      "armor": 0.15,
+      "armor": 0.18,
       "workerSlots": 0,
       "isDropoff": true,
       "storageBonus": 400,
@@ -1333,6 +1338,227 @@
       "foodPerWorkerSecond": 0.0,
       "goldPerWorkerSecond": 0.0,
       "sight": 4
+    },
+    {
+      "id": "palacio",
+      "name": {
+        "en": "Palace",
+        "es": "Palacio"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Upgraded Lacedaemonian seat of power. More health, population capacity and command presence.",
+        "es": "Sede de poder lacedemonia mejorada. Más vida, capacidad de población y presencia de mando."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 30,
+      "hp": 2200,
+      "width": 4,
+      "height": 4,
+      "armor": 0.18,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 200,
+      "storageResource": "all",
+      "popCapBonus": 40,
+      "trains": [
+        "ilota",
+        "leonidas",
+        "flautista"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 1,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 9
+    },
+    {
+      "id": "casa_del_faraon",
+      "name": {
+        "en": "Pharaoh House",
+        "es": "Casa del Faraón"
+      },
+      "faction": "egipcios",
+      "description": {
+        "en": "Egyptian main building. Trains Nubian workers and heroes; upgrades to the Palace of the Pharaoh.",
+        "es": "Edificio principal egipcio. Entrena trabajadores nubios y héroes; se mejora a Palacio del Faraón."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 30,
+      "hp": 1600,
+      "width": 4,
+      "height": 4,
+      "armor": 0.15,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 200,
+      "storageResource": "gold",
+      "popCapBonus": 25,
+      "trains": [
+        "nubio",
+        "inaros"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 1,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 9,
+      "upgradesTo": "palacio_del_faraon",
+      "upgradeCostGold": 150,
+      "upgradeCostWood": 100,
+      "upgradeSeconds": 25
+    },
+    {
+      "id": "altar_de_fuego",
+      "name": {
+        "en": "Fire Altar",
+        "es": "Altar de fuego"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Persian support structure whose aura strengthens nearby allied troops. Upgrades to the Sanctuary.",
+        "es": "Estructura de apoyo persa cuya aura fortalece a las tropas aliadas cercanas. Se mejora a Santuario."
+      },
+      "wood": 60,
+      "gold": 30,
+      "buildSeconds": 14,
+      "hp": 380,
+      "width": 2,
+      "height": 2,
+      "armor": 0.08,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "storageResource": "all",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5,
+      "upgradesTo": "santuario",
+      "upgradeCostGold": 80,
+      "upgradeCostWood": 50,
+      "upgradeSeconds": 20,
+      "auraRadius": 5,
+      "auraDamageMultiplier": 1.1
+    },
+    {
+      "id": "santuario",
+      "name": {
+        "en": "Sanctuary",
+        "es": "Santuario"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Upgraded fire altar with a stronger and wider damage aura.",
+        "es": "Altar de fuego mejorado con un aura de daño más fuerte y amplia."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 14,
+      "hp": 520,
+      "width": 2,
+      "height": 2,
+      "armor": 0.1,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "storageResource": "all",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 1,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 6,
+      "auraRadius": 6,
+      "auraDamageMultiplier": 1.15
+    },
+    {
+      "id": "pinfold_camellos",
+      "name": {
+        "en": "Camel Pinfold",
+        "es": "Corral de camellos"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Persian camel pen. Upgrades to the War Animal Farm.",
+        "es": "Corral persa de camellos. Se mejora a Granja de animales de guerra."
+      },
+      "wood": 70,
+      "gold": 20,
+      "buildSeconds": 14,
+      "hp": 400,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "storageResource": "all",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 5,
+      "upgradesTo": "granja_de_animales_de_guerra",
+      "upgradeCostGold": 80,
+      "upgradeCostWood": 50,
+      "upgradeSeconds": 20
+    },
+    {
+      "id": "granja_de_animales_de_guerra",
+      "name": {
+        "en": "War Animal Farm",
+        "es": "Granja de animales de guerra"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Upgraded Persian animal farm for camels, elephants and war elephants (animal units arrive in F4-36).",
+        "es": "Granja persa mejorada para camellos, elefantes y elefantes de guerra (unidades animales en F4-36)."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 14,
+      "hp": 600,
+      "width": 2,
+      "height": 2,
+      "armor": 0.08,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "storageResource": "all",
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 1,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.0,
+      "goldPerWorkerSecond": 0.0,
+      "sight": 6
     }
   ],
   "units": [

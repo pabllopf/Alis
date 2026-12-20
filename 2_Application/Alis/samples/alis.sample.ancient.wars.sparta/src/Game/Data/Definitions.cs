@@ -86,6 +86,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public float Sight { get; set; }
         public float FoodPerWorkerSecond { get; set; }
         public float GoldPerWorkerSecond { get; set; }
+        public string UpgradesTo { get; set; } = string.Empty;
+        public int UpgradeCostGold { get; set; }
+        public int UpgradeCostWood { get; set; }
+        public float UpgradeSeconds { get; set; }
+        public string RequiresBuilding { get; set; } = string.Empty;
+        public float AuraRadius { get; set; }
+        public float AuraDamageMultiplier { get; set; } = 1f;
     }
 
     /// <summary>Data-driven hero skill offered when a hero reaches a level.</summary>
