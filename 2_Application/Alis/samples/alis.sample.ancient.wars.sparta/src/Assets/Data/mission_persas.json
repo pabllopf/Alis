@@ -1,0 +1,359 @@
+{
+  "id": "persia",
+  "name": {
+    "en": "Revenge of the Great King",
+    "es": "La venganza del Gran Rey"
+  },
+  "briefing": {
+    "en": "The Lacedaemonians hold the pass. Raise a Persian host, defend your palace and destroy the enemy Acropolis to avenge the Great King.",
+    "es": "Los lacedemonios controlan el desfiladero. Levanta un ejército persa, defiende tu palacio y destruye la Acrópolis enemiga para vengar al Gran Rey."
+  },
+  "map": {
+    "width": 48,
+    "height": 40,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "tiles": [
+      "################################################",
+      "################################################",
+      "################################################",
+      "################################################",
+      "################################################",
+      "################################################",
+      "################################################",
+      "################################################",
+      "###################################.............",
+      ".............##########...#########........ffff.",
+      ".............#########......#######......,.ffff.",
+      "..,,,,,,,,....######.........######..,,,,,,ffff.",
+      ".,,,,,,,,,,.....###ff..,......####..,,,,,,,,,,,.",
+      ",,,,,,,,,,,,......fff,,,,,.........,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,......fff,,.,,,,,.....,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,.,.....,......,,,,,,,.,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,.,,,.,,..........,,,,,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,.,,,,,.,,,,.........,,,,,,,,,,,,,,,",
+      ",,,,,,,,,,,,,...,..,~~~~,........,,,,,,,,,,,,,,,",
+      ".,,,,ffff,,........~~~~~~,.,,,,,,,,,,,,,,,,,,,,,",
+      "..,,ffffff........,~~~~~~~,~~~~~~,,,,,,,,,,,,,,,",
+      "....ffffff...,...,~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+      "....ffffff...~,,,~~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+      "....ffffff...~~~~~~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+      ".....ffff....~~~~~~~~~~~~~~~~~~~~~~.,,,,,,,ff,,.",
+      "..........ff.~~~~~~~~~~~~~~~~~~~~~~..,,,,,ffff..",
+      ".........ffff~~~~~~~~~~~~~~~~~~~~~~......ffffff.",
+      "..,......ffff~~~~~~~~~~~~~~~~~~~~~~.......ffff..",
+      ".........ffff~~~~~~~~~~~~~~~~~~~~~~........ff...",
+      "..........ff.~~~~~~~~~~~~~~~~~~~~~~.............",
+      ".....,.......~~~~~~~~~~~~~~~~~~~~~~.............",
+      ".............~~~~~~~~~~~~~~~~~~~~~~.............",
+      "........,....~~~~~~~~~~~~~~~~~~~~~~.............",
+      ".............~~~~~~~~~~~~~~~~~~~~~~.............",
+      ".............~~~~~~~~~~~~~~~~~~~~~~.............",
+      ",,,,,,,,,,,,,~~~~~~~~~~~~~~~~~~~~~~,,,,,,,,,,,,,",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 9,
+      "row": 20,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 7,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 6,
+      "row": 22,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 22,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 23,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 24,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 10,
+      "row": 25,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 26,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 44,
+      "row": 26,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 9,
+      "row": 27,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 45,
+      "row": 27,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 10,
+      "row": 28,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 10,
+      "row": 29,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 2,
+      "row": 27,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 5,
+      "row": 30,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 8,
+      "row": 32,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 12,
+      "row": 20,
+      "amount": 50
+    },
+    {
+      "kind": "hunt",
+      "col": 24,
+      "row": 12,
+      "amount": 50
+    },
+    {
+      "kind": "hunt",
+      "col": 28,
+      "row": 16,
+      "amount": 50
+    },
+    {
+      "kind": "hunt",
+      "col": 36,
+      "row": 34,
+      "amount": 50
+    },
+    {
+      "kind": "hunt",
+      "col": 38,
+      "row": 30,
+      "amount": 50
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Persians",
+        "es": "Persas"
+      },
+      "faction": "persas",
+      "human": true,
+      "gold": 180,
+      "wood": 220,
+      "food": 240
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios"
+      },
+      "faction": "lacedemonios",
+      "human": false,
+      "gold": 500,
+      "wood": 500,
+      "food": 3000
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "tachara",
+      "owner": 0,
+      "col": 3,
+      "row": 13
+    },
+    {
+      "def": "acropolis",
+      "owner": 1,
+      "col": 40,
+      "row": 12
+    },
+    {
+      "def": "cuartel",
+      "owner": 1,
+      "col": 37,
+      "row": 19
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 14.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 15.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 16.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 17.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 0,
+      "x": 10.5,
+      "y": 16.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 0,
+      "x": 11.5,
+      "y": 16.5
+    },
+    {
+      "def": "hoplita",
+      "owner": 1,
+      "x": 40.5,
+      "y": 17.5
+    },
+    {
+      "def": "hoplita",
+      "owner": 1,
+      "x": 42.5,
+      "y": 17.5
+    },
+    {
+      "def": "psilo",
+      "owner": 1,
+      "x": 41.5,
+      "y": 18.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "tomar_acropolis",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "acropolis",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the Lacedaemonian Acropolis",
+        "es": "Destruye la Acrópolis lacedemonia"
+      },
+      "reward": null
+    },
+    {
+      "id": "recaudar_oro",
+      "primary": false,
+      "kind": "CollectResource",
+      "resource": "gold",
+      "amount": 250,
+      "text": {
+        "en": "Gather 250 gold (optional)",
+        "es": "Recauda 250 de oro (opcional)"
+      },
+      "reward": {
+        "food": 120,
+        "wood": 60
+      }
+    },
+    {
+      "id": "defender_tachara",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "tachara",
+      "owner": 0,
+      "text": {
+        "en": "Do not lose the Tachara palace",
+        "es": "No pierdas el palacio Tachara"
+      },
+      "reward": null
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "incomePerSecond": {
+      "gold": 1.6,
+      "food": 3.2,
+      "wood": 0.5
+    },
+    "barracks": "cuartel",
+    "composition": [
+      "hoplita",
+      "psilo",
+      "hoplita",
+      "perieco"
+    ],
+    "maxUnits": 26,
+    "garrison": 3,
+    "waveFirstSeconds": 75,
+    "waveIntervalSeconds": 55,
+    "waveBaseSize": 4,
+    "waveSizeGrowth": 2,
+    "rallyX": 41.5,
+    "rallyY": 23.5
+  }
+}

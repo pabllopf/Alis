@@ -81,6 +81,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Building that will train the unit being configured, or -1.</summary>
         public int DesignerBuildingId { get; private set; } = -1;
 
+        /// <summary>Id of the loaded mission (termopilas, persia or egipto).</summary>
+        public string CurrentMissionId { get; private set; } = Missions.MissionCatalog.DefaultId;
+
+        /// <summary>True while the mission selection modal is visible.</summary>
+        public bool MissionMenuVisible { get; private set; }
+
         /// <summary>Current loadout selected in the unit designer.</summary>
         public Loadout DesignerLoadout { get; private set; }
 
@@ -512,7 +518,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _viewportH = windowSize.Y > 0 ? (int) windowSize.Y : 720;
 
             Database = GameDatabase.LoadDefault();
-            _missionDef = GameDatabase.LoadDefaultMission();
+            string missionId = Environment.GetEnvironmentVariable("ALIS_RTS_MISSION") ?? Missions.MissionCatalog.DefaultId;
+            if (Missions.MissionCatalog.Find(missionId) == null)
+            {
+                missionId = Missions.MissionCatalog.DefaultId;
+            }
+
+            CurrentMissionId = missionId;
+            _missionDef = GameDatabase.LoadMission(missionId);
             _mapHeight = _missionDef.Map.Height;
 
             Camera = new CameraRig(_viewportW, _viewportH, _missionDef.Map.Width, _missionDef.Map.Height);
@@ -564,6 +577,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _lastClickEntityId = -1;
             DesignerUnitId = null;
             DesignerBuildingId = -1;
+            MissionMenuVisible = false;
             _groups.Clear();
             _idleWorkerCursor = 0;
             _hud.Reset();
@@ -645,7 +659,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             switch (key)
             {
                 case ConsoleKey.Escape:
-                    if (DesignerUnitId != null) CloseUnitDesigner();
+                    if (MissionMenuVisible) CloseMissionMenu();
+                    else if (DesignerUnitId != null) CloseUnitDesigner();
                     else if (PlacingDefId != null) PlacingDefId = null;
                     else if (AttackMoveArmed) AttackMoveArmed = false;
                     else Selection.Clear();
@@ -692,6 +707,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     break;
                 case ConsoleKey.V:
                     IssueToggleWeapon();
+                    break;
+                case ConsoleKey.M:
+                    ToggleMissionMenu();
                     break;
                 case ConsoleKey.Tab:
                     SelectNextIdleWorker();
@@ -1330,7 +1348,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="dt">The dt</param>
         private void StepSimulation(float dt)
         {
-            if (Paused || World.Ended)
+            if (Paused || World.Ended || MissionMenuVisible)
             {
                 return;
             }
@@ -1828,6 +1846,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Loc.Toggle();
             _hud.AddLocalizedNotification("notify.language_switched", AlertKind.Info);
+        }
+
+        /// <summary>Shows or hides the mission/faction selection menu.</summary>
+        public void ToggleMissionMenu()
+        {
+            if (World != null && World.Ended)
+            {
+                return;
+            }
+
+            MissionMenuVisible = !MissionMenuVisible;
+            if (MissionMenuVisible)
+            {
+                CloseUnitDesigner();
+                PlacingDefId = null;
+                AttackMoveArmed = false;
+            }
+        }
+
+        /// <summary>Closes the mission/faction selection menu.</summary>
+        public void CloseMissionMenu() => MissionMenuVisible = false;
+
+        /// <summary>Loads a mission by catalog id and restarts the scenario.</summary>
+        /// <param name="missionId">Mission catalog id.</param>
+        public void StartMissionById(string missionId)
+        {
+            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId) ?? Missions.MissionCatalog.Find(Missions.MissionCatalog.DefaultId);
+            CurrentMissionId = info.Id;
+            _missionDef = GameDatabase.LoadMission(info.Id);
+            StartMission();
         }
 
         /// <summary>Shows or hides the help panel.</summary>

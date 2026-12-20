@@ -432,6 +432,24 @@ def build_unit_sprites():
            crest=RED_L, sword=True)
     sprite("u_flautista", body=CREAM, cloak=RED, shield=None, shield_rim=None, helmet=BRONZE, flute=True)
     sprite("u_sanador", body=CREAM, cloak=rgba("#3f7f66"), shield=None, shield_rim=None, helmet=BRONZE)
+    sprite("u_esclavo", body=rgba("#9c7a4c"), cloak=BLUE_D, shield=None, shield_rim=None, helmet=rgba("#8a6a3f"))
+    sprite("u_jerjes", body=BLUE_D, cloak=BLUE, shield=GOLD_D, shield_rim=BLUE_D, helmet=GOLD, crest=GOLD, sword=True)
+    sprite("u_misterio", body=CREAM, cloak=BLUE, shield=None, shield_rim=None, helmet=BRONZE)
+    sprite("u_acolito_de_fuego", body=rgba("#c96a2f"), cloak=RED_D, shield=None, shield_rim=None, helmet=BRONZE)
+    sprite("u_nubio", body=rgba("#6b4a26"), cloak=rgba("#a8894f"), shield=None, shield_rim=None, helmet=rgba("#c9b07a"))
+    sprite("u_guardia_del_faraon", body=rgba("#d9b24a"), cloak=BLUE, shield=GOLD_D, shield_rim=BLUE_D, helmet=GOLD, crest=GOLD, sword=True)
+    sprite("u_arquero_egipcio", body=rgba("#d9b24a"), cloak=BLUE, shield=None, shield_rim=None, helmet=BLUE_D, bow=True)
+    sprite("u_sacerdote_de_horus", body=CREAM, cloak=BLUE, shield=None, shield_rim=None, helmet=GOLD)
+    sprite("u_sacerdote_de_anubis", body=rgba("#2b2b33"), cloak=BLUE_D, shield=None, shield_rim=None, helmet=GOLD_D)
+    sprite("u_sacerdotisa_de_bast", body=CREAM, cloak=GOLD_D, shield=None, shield_rim=None, helmet=GOLD)
+    sprite("u_inaros", body=GOLD_D, cloak=BLUE, shield=GOLD, shield_rim=BLUE_D, helmet=GOLD, crest=GOLD, spear=True)
+    # sacred panther (summoned beast)
+    img = Img(32, 32)
+    img.ellipse(16, 21, 9, 4.5, BLACK)
+    img.disc(25, 17, 3.4, BLACK); img.disc(24, 13, 1.5, BLACK); img.disc(27, 13, 1.5, BLACK)
+    img.rect(9, 24, 2, 6, BLACK); img.rect(13, 24, 2, 6, BLACK); img.rect(20, 24, 2, 6, BLACK); img.rect(24, 24, 2, 6, BLACK)
+    img.set(26, 17, GOLD); img.set(6, 18, GOLD)
+    img.save_bmp(os.path.join(d, "u_pantera.bmp"))
     sprite("u_arquero_persa", body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D, bow=True)
     sprite("u_lancero_persa", body=BLUE, cloak=BLUE_D, shield=BLUE, shield_rim=GOLD, helmet=GOLD_D, sword=True)
     sprite("u_inmortal", body=BLUE_D, cloak=BLUE, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD_D, crest=GOLD, spear=True)
@@ -652,6 +670,19 @@ def paint_taller_asedio(img, w, h):
     img.rect(60, h - 58, 3, 14, RED)
 
 
+def paint_templo(img, w, h):
+    img.rect(2, h - 50, w - 4, 46, rgba("#d8c7a1"))
+    img.rect(2, h - 50, w - 4, 4, STONE_L)
+    img.rect(2, h - 6, w - 4, 6, STONE_D)
+    img.poly([(0, h - 50), (w // 2, h - 68), (w, h - 50)], rgba("#7a5a34"))
+    img.poly([(6, h - 51), (w // 2, h - 64), (w - 6, h - 51)], rgba("#9a7040"))
+    columns(img, 8, h - 44, w - 16, 26, 4, col=STONE)
+    img.rect(w // 2 - 5, h - 30, 10, 24, WOOD_D)
+    img.rect(w // 2 - 3, h - 28, 6, 22, GOLD_D)
+    img.rect(4, h - 46, 3, 14, rgba("#d9b24a"))
+    img.rect(w - 7, h - 46, 3, 14, rgba("#d9b24a"))
+
+
 def build_building_sprites():
     building("b_acropolis", 128, 128, paint_acropolis)
     building("b_tachara", 128, 128, paint_tachara)
@@ -663,6 +694,17 @@ def build_building_sprites():
     building("b_campo_de_tiro", 96, 96, paint_campo_tiro)
     building("b_taller", 96, 96, paint_taller)
     building("b_taller_de_asedio", 96, 96, paint_taller_asedio)
+    building("b_redil", 64, 64, paint_granja)
+    building("b_refineria", 32, 32, paint_mina)
+    building("b_sala_de_trazado", 96, 96, paint_taller)
+    building("b_templo_persa", 64, 64, paint_templo)
+    building("b_palacio_del_faraon", 128, 128, paint_tachara)
+    building("b_oasis", 64, 64, paint_granja)
+    building("b_tamiz_de_oro", 32, 32, paint_mina)
+    building("b_cuartel_egipcio", 96, 96, paint_cuartel)
+    building("b_campo_de_tiro_egipcio", 96, 96, paint_campo_tiro)
+    building("b_casa_del_conocimiento", 96, 96, paint_taller)
+    building("b_templo_egipcio", 64, 64, paint_templo)
 
 
 def build_props():
@@ -806,6 +848,96 @@ def build_mission(tiles, nodes):
     return mission
 
 
+def build_extra_missions(tiles, nodes):
+    map_def = {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "tiles": ["".join(row) for row in tiles]}
+    shared_reward = {"food": 120, "wood": 60}
+    shared_nodes = [dict(n) for n in nodes]
+    persia = {
+        "id": "persia",
+        "name": {"en": "Revenge of the Great King", "es": "La venganza del Gran Rey"},
+        "briefing": {"en": "The Lacedaemonians hold the pass. Raise a Persian host, defend your palace and destroy the enemy Acropolis to avenge the Great King.",
+                     "es": "Los lacedemonios controlan el desfiladero. Levanta un ejército persa, defiende tu palacio y destruye la Acrópolis enemiga para vengar al Gran Rey."},
+        "map": map_def,
+        "nodes": shared_nodes,
+        "players": [
+            {"id": 0, "name": {"en": "Persians", "es": "Persas"}, "faction": "persas", "human": True, "gold": 180, "wood": 220, "food": 240},
+            {"id": 1, "name": {"en": "Lacedaemonians", "es": "Lacedemonios"}, "faction": "lacedemonios", "human": False, "gold": 500, "wood": 500, "food": 3000}
+        ],
+        "initialBuildings": [
+            {"def": "tachara", "owner": 0, "col": 3, "row": 13},
+            {"def": "acropolis", "owner": 1, "col": 40, "row": 12},
+            {"def": "cuartel", "owner": 1, "col": 37, "row": 19}
+        ],
+        "initialUnits": [
+            {"def": "esclavo", "owner": 0, "x": 8.5, "y": 14.5},
+            {"def": "esclavo", "owner": 0, "x": 8.5, "y": 15.5},
+            {"def": "esclavo", "owner": 0, "x": 8.5, "y": 16.5},
+            {"def": "esclavo", "owner": 0, "x": 8.5, "y": 17.5},
+            {"def": "lancero_persa", "owner": 0, "x": 10.5, "y": 16.5},
+            {"def": "arquero_persa", "owner": 0, "x": 11.5, "y": 16.5},
+            {"def": "hoplita", "owner": 1, "x": 40.5, "y": 17.5},
+            {"def": "hoplita", "owner": 1, "x": 42.5, "y": 17.5},
+            {"def": "psilo", "owner": 1, "x": 41.5, "y": 18.5}
+        ],
+        "objectives": [
+            {"id": "tomar_acropolis", "primary": True, "kind": "DestroyAll", "building": "acropolis", "owner": 1,
+             "text": {"en": "Destroy the Lacedaemonian Acropolis", "es": "Destruye la Acrópolis lacedemonia"}, "reward": None},
+            {"id": "recaudar_oro", "primary": False, "kind": "CollectResource", "resource": "gold", "amount": 250,
+             "text": {"en": "Gather 250 gold (optional)", "es": "Recauda 250 de oro (opcional)"}, "reward": shared_reward},
+            {"id": "defender_tachara", "primary": True, "kind": "ProtectBuilding", "building": "tachara", "owner": 0,
+             "text": {"en": "Do not lose the Tachara palace", "es": "No pierdas el palacio Tachara"}, "reward": None}
+        ],
+        "ai": {"owner": 1, "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5}, "barracks": "cuartel",
+               "composition": ["hoplita", "psilo", "hoplita", "perieco"], "maxUnits": 26, "garrison": 3,
+               "waveFirstSeconds": 75, "waveIntervalSeconds": 55, "waveBaseSize": 4, "waveSizeGrowth": 2,
+               "rallyX": 41.5, "rallyY": 23.5}
+    }
+    egipto = {
+        "id": "egipto",
+        "name": {"en": "The Sands of the Nile", "es": "Las arenas del Nilo"},
+        "briefing": {"en": "The Persians march on the Nile. Grow your kingdom with Nubian workers and priests, defend the palace of the Pharaoh and destroy the enemy Tachara.",
+                     "es": "Los persas marchan sobre el Nilo. Haz crecer tu reino con trabajadores nubios y sacerdotes, defiende el palacio del Faraón y destruye el Tachara enemigo."},
+        "map": map_def,
+        "nodes": shared_nodes,
+        "players": [
+            {"id": 0, "name": {"en": "Egyptians", "es": "Egipcios"}, "faction": "egipcios", "human": True, "gold": 200, "wood": 230, "food": 250},
+            {"id": 1, "name": {"en": "Persians", "es": "Persas"}, "faction": "persas", "human": False, "gold": 500, "wood": 500, "food": 3000}
+        ],
+        "initialBuildings": [
+            {"def": "palacio_del_faraon", "owner": 0, "col": 3, "row": 13},
+            {"def": "tachara", "owner": 1, "col": 40, "row": 12},
+            {"def": "cuartel_persa", "owner": 1, "col": 37, "row": 19}
+        ],
+        "initialUnits": [
+            {"def": "nubio", "owner": 0, "x": 8.5, "y": 14.5},
+            {"def": "nubio", "owner": 0, "x": 8.5, "y": 15.5},
+            {"def": "nubio", "owner": 0, "x": 8.5, "y": 16.5},
+            {"def": "nubio", "owner": 0, "x": 8.5, "y": 17.5},
+            {"def": "guardia_del_faraon", "owner": 0, "x": 10.5, "y": 16.5},
+            {"def": "arquero_egipcio", "owner": 0, "x": 11.5, "y": 16.5},
+            {"def": "arquero_persa", "owner": 1, "x": 40.5, "y": 17.5},
+            {"def": "lancero_persa", "owner": 1, "x": 42.5, "y": 17.5},
+            {"def": "inmortal", "owner": 1, "x": 41.5, "y": 18.5}
+        ],
+        "objectives": [
+            {"id": "tomar_tachara", "primary": True, "kind": "DestroyAll", "building": "tachara", "owner": 1,
+             "text": {"en": "Destroy the Persian palace (Tachara)", "es": "Destruye el palacio persa (Tachara)"}, "reward": None},
+            {"id": "recaudar_oro", "primary": False, "kind": "CollectResource", "resource": "gold", "amount": 250,
+             "text": {"en": "Gather 250 gold (optional)", "es": "Recauda 250 de oro (opcional)"}, "reward": shared_reward},
+            {"id": "defender_palacio", "primary": True, "kind": "ProtectBuilding", "building": "palacio_del_faraon", "owner": 0,
+             "text": {"en": "Do not lose the palace of the Pharaoh", "es": "No pierdas el palacio del Faraón"}, "reward": None}
+        ],
+        "ai": {"owner": 1, "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5}, "barracks": "cuartel_persa",
+               "composition": ["arquero_persa", "lancero_persa", "arquero_persa", "inmortal", "arquero_persa", "inmortal"],
+               "maxUnits": 26, "garrison": 3, "waveFirstSeconds": 80, "waveIntervalSeconds": 55,
+               "waveBaseSize": 4, "waveSizeGrowth": 2, "rallyX": 41.5, "rallyY": 23.5}
+    }
+    for filename, payload in (("mission_persas.json", persia), ("mission_egipcios.json", egipto)):
+        with open(os.path.join(ASSETS, "Data", filename), "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+
+
 def print_map(tiles, nodes):
     grid = [row[:] for row in tiles]
     for n in nodes:
@@ -818,6 +950,7 @@ def main():
     tiles, forests = build_map()
     nodes = build_nodes(tiles, forests)
     mission = build_mission(tiles, nodes)
+    build_extra_missions(tiles, nodes)
     build_terrain(tiles)
     build_unit_sprites()
     build_building_sprites()
