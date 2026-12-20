@@ -186,6 +186,30 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Verificación:** compilación Debug 0 errores; suite sample 186/186 en ambos TFMs; pruebas de motor filtradas de teclas/modificadores en verde (pendiente repetir captura final tras estos cambios).
 - **Siguiente paso:** F4-35/F4-37/F4-38 (máquinas con tripulación, estacionarias, muros/puertas/trampas), F4-36/F4-39 (monturas y naval), F4-42…F4-45 + F4-63/F5-01 (campañas, escaramuza, mapas, pantallas, guardado), F4-50/51/53 (IA adaptativa y por defecto), audio/arte y release F5.
 
+## 2026-12-20 — Corrección de eventos de ratón en macOS y overlays del HUD
+
+- **Problema:** el teclado funcionaba pero clic, rueda, selección y botones del ratón no respondían.
+- **Causa raíz (motor):** `MacNativePlatform.UpdateMousePosition` trataba el retorno de
+  `locationInWindow` como un puntero cuando es un `NSPoint` por valor; el puntero quedaba clavado en
+  `(0, altura)`, sobre la barra inferior del HUD. Además `PollEvents` sólo procesaba un evento por
+  fotograma (el movimiento encolaba los clics), la rueda sobrescribía el delta y `MacWindow.GetFrame`
+  repetía el mismo error de struct.
+- **Qué se hizo:**
+  - `MacNativePlatform`: posición leída con `objc_msgSend_NSPoint`; `PollEvents` drena movimiento,
+    arrastre y rueda y se detiene tras una transición de botón/tecla por fotograma para conservar
+    los bordes de pulsación; la rueda acumula deltas entre eventos.
+  - `MacWindow.GetFrame` delega en `ObjectiveCInterop.GetWindowFrame`.
+  - Sample: `HudController.HandleClick` sincroniza la posición pulsada para minimapa; `IsPointerOverHud`
+    incluye todas las regiones HUD (objetivos, avisos, registro F12, grupos…); clic derecho y arrastre
+    del minimapa se bloquean con overlays modales; Esc y clic cierran la ayuda; los botones de la
+    barra superior ya no quedan tapados por el panel de ayuda.
+- **Verificación:** ejecución real en macOS moviendo el cursor con `CGWarpMouseCursorPosition` (el
+  puntero sigue la coordenada de ventana correcta); compilación Debug sin errores; **186/186** pruebas
+  del sample en `net10.0` y `net8.0`; **36** pruebas de motor de puntero/eventos; **41 + 23** pruebas
+  de plataforma macOS (con runsettings sin hook por el fallo conocido de `StartupHook`); capturas
+  reales de `termopilas`, `persia` y `egipto` sin excepciones.
+- **Siguiente paso:** continúa el backlog de `11`/`06` (asedio, monturas, naval, campañas, pantallas y guardado).
+
 ---
 
 ## Plantilla para nuevas entradas

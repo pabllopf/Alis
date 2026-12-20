@@ -18,7 +18,7 @@
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0` |
 | Pruebas del sample | ✅ **186/186** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` (modificadores, puntero, overlay, orden/recorte) |
-| Ejecución real | ✅ Ventana 1280×720; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
+| Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | 3: `termopilas` (Lacedemonios), `persia` (Persas), `egipto` (Egipcios); catálogo `MissionCatalog` |
 | Datos | 3 facciones · 10 equipos · 5 tecnologías · 34 edificios · 24 unidades · 3 misiones embebidas |
@@ -167,18 +167,20 @@ El listado exhaustivo de brecha frente al original está en
   escaramuza configurable, dificultad y desbloqueo persistente de campaña.
 - **Guardado/carga de partida** (`F5-01`): sólo hay perfil de opciones/progreso.
 - **Pantallas completas:** menú principal, carga, opciones completas, créditos, resultados.
-- **Catálogo fiel de facciones:** faltan edificios documentados (Oráculo, Gimnasio, Forja, Arena,
-  Puerto, Establos; Armería, Hornos, Stud, Corral, Choza del sanador, Salón ritual, Altar/Santuario,
-  Casa de guerra, Ballesta; Almacenes egipcios, Casa de armas, Cobertizo, Campamento de asalto,
-  Taller de asedio, Astillero, Obelisco), mejoras de edificios (Acrópolis→Palacio, Casa del Faraón→
-  Palacio, Altar→Santuario…) y reasignación de apoyos/renombrado de clases (ver doc 11).
+- **Catálogo fiel de facciones:** ya están Oráculo, Choza del sanador, Salón ritual, Altar/Santuario,
+  Almacenes egipcios, mejoras Acrópolis→Palacio, Casa del Faraón→Palacio y reasignación de apoyos/
+  clases; faltan aún parte de los edificios documentados (Gimnasio, Forja, Arena, Puerto, Establos;
+  Armería, Hornos, Stud, Casa de guerra, Ballesta; Casa de armas, Cobertizo, Campamento de asalto,
+  Taller de asedio, Astillero, Obelisco) y parte de tecnologías (ver doc 11).
 - **Máquinas con tripulación y captura, monturas/animales, armas estacionarias, murallas/puertas/
   trampas, escalas y naval** no están implementados; el ariete es una unidad autónoma.
-- **Héroes:** nivel máximo actual 5 (original documenta 6) y veteranos de 3 niveles no existen;
-  faltan más habilidades por nivel; Inaros es un héroe egipcio propio no confirmado en el original.
-- **Economía/logística:** plazas de granja/tamiz a corregir (2→3, 3→4), almacenes por raza,
-  transporte/venta de botín (mitad de valor, individual o lotes de 5), armas de dos manos.
-- **IA:** sin economía de trabajadores ni IA militar adaptativa/dificultades; ingresos guionizados.
+- **Héroes:** nivel máximo 6 y veteranos de 3 rangos ya implementados; faltan más habilidades por
+  nivel y detalles documentados; Inaros es un héroe egipcio propio no confirmado en el original.
+- **Economía/logística:** plazas de granja/tamiz corregidas, almacenes por raza, venta de botín
+  (mitad de valor, individual o lotes de 5) y armas de dos manos implementados; falta el resto de
+  logística documentada (transporte/carros si aplica, captura, etc.).
+- **IA:** modo económico opcional de trabajadores y perfiles fácil/normal/difícil implementados;
+  pendiente activar el modo económico por defecto en misiones nuevas e IA militar adaptativa.
 - **Audio, animaciones por frames, retratos/iconos, clima/viento/fuego propagado** no existen.
 - **Pulido y release:** sin guardado, rendimiento/optimizaciones F4-92/93/F5-04, gestión de
   texturas, empaquetado, accesibilidad/remap completo ni multijugador/editor/mods (F6).
@@ -188,6 +190,8 @@ El listado exhaustivo de brecha frente al original está en
 Ya implementados desde la instantánea anterior: correcciones de plazas/apoyos/clases (F4-08/F4-33
 y Paso 0), almacenes por raza (F4-07), mejoras y requisitos de edificios (F4-09), venta de botín y
 armas a dos manos, veteranos de 3 rangos y héroes de nivel 6, IA económica opcional y perfiles de
-dificultad (F4-52), patrulla/cola con Shift/F12 (F4-65). Total actualizado: **62 tareas hechas ·
-39 pendientes** (F4 28/53), **186/186 pruebas**. Lo que sigue pendiente se lista en `11` §4 y en
-el backlog de `06`.
+dificultad (F4-52), patrulla/cola con Shift/F12 (F4-65). **Entrada de ratón corregida en macOS:**
+`locationInWindow` se lee como `NSPoint`, se drena movimiento/rueda y se preservan los bordes de
+botón/tecla; en el HUD los overlays bloquean clic derecho/minimapa y la ayuda se cierra con clic/Esc.
+Total actualizado: **62 tareas hechas · 39 pendientes** (F4 28/53), **186/186 pruebas**. Lo que
+sigue pendiente se lista en `11` §4 y en el backlog de `06`.
