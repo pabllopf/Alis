@@ -27,113 +27,16 @@
 // 
 //  --------------------------------------------------------------------------
 
-//  File:FrictionJoint.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-
-
 using Alis.Core.Aspect.Math.Vector;
-using Alis.Core.Physic.Common;
 
 namespace Alis.Core.Physic.Dynamics.Joints
 {
-    // Point-to-point constraint
-    // Cdot = v2 - v1
-    //      = v2 + cross(w2, r2) - v1 - cross(w1, r1)
-    // J = [-I -r1_skew I r2_skew ]
-    // Identity used:
-    // w k % (rx i + ry j) = w * (-ry i + rx j)
-
-    // Angle constraint
-    // Cdot = w2 - w1
-    // J = [0 0 -1 0 0 1]
-    // K = invI1 + invI2
-
     /// <summary>
     ///     Friction joint. This is used for top-down friction.
     ///     It provides 2D translational friction and angular friction.
     /// </summary>
-    public class FrictionJoint : Joint
+    public class FrictionJoint : FrictionMotorJoint
     {
-        /// <summary>
-        ///     The angular impulse
-        /// </summary>
-        internal float _angularImpulse;
-
-        /// <summary>
-        ///     The angular mass
-        /// </summary>
-        internal float _angularMass;
-
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexA;
-
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexB;
-
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassA;
-
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassB;
-
-        /// <summary>
-        ///     The linear impulse
-        /// </summary>
-        private Vector2F _linearImpulse;
-
-        /// <summary>
-        ///     The linear mass
-        /// </summary>
-        private Mat22 _linearMass;
-
-
-
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rA;
-
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rB;
-
-        /// <summary>
-        ///     The inv ia
-        /// </summary>
-        internal float invIa;
-
-        /// <summary>
-        ///     The inv ib
-        /// </summary>
-        internal float invIb;
-
         /// <summary>
         ///     Initializes a new instance of the <see cref="FrictionJoint" /> class
         /// </summary>
@@ -192,107 +95,14 @@ namespace Alis.Core.Physic.Dynamics.Joints
         }
 
         /// <summary>
-        ///     The maximum friction force in N.
-        /// </summary>
-        public float MaxForce { get; set; }
-
-        /// <summary>
-        ///     The maximum friction torque in N-m.
-        /// </summary>
-        public float MaxTorque { get; set; }
-
-        /// <summary>
-        ///     Gets the reaction force using the specified inv dt
-        /// </summary>
-        /// <param name="invDt">The inv dt</param>
-        /// <returns>The vector</returns>
-        public override Vector2F GetReactionForce(float invDt) => invDt * _linearImpulse;
-
-        /// <summary>
-        ///     Gets the reaction torque using the specified inv dt
-        /// </summary>
-        /// <param name="invDt">The inv dt</param>
-        /// <returns>The float</returns>
-        public override float GetReactionTorque(float invDt) => invDt * _angularImpulse;
-
-        /// <summary>
         ///     Inits the velocity constraints using the specified data
         /// </summary>
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out Vector2F localCenterA,
-                out Vector2F localCenterB, out _invMassA, out _invMassB, out invIa, out invIb);
-            LoadSolverAnglesAndVelocities(ref data, _indexA, _indexB, out float aA, out Vector2F vA, out float wA,
-                out float aB, out Vector2F vB, out float wB);
-            ComputeAnchorOffsets(LocalAnchorA, localCenterA, LocalAnchorB, localCenterB, aA, aB, out _rA,
-                out _rB);
-
-            // J = [-I -r1_skew I r2_skew]
-            //     [ 0       -1 0       1]
-            // r_skew = [-ry; rx]
-
-            // Matlab
-            // K = [ mA+r1y^2*iA+mB+r2y^2*iB,  -r1y*iA*r1x-r2y*iB*r2x,          -r1y*iA-r2y*iB]
-            //     [  -r1y*iA*r1x-r2y*iB*r2x, mA+r1x^2*iA+mB+r2x^2*iB,           r1x*iA+r2x*iB]
-            //     [          -r1y*iA-r2y*iB,           r1x*iA+r2x*iB,                   iA+iB]
-
-            float mA = _invMassA, mB = _invMassB;
-            float iA = invIa, iB = invIb;
-
-            Mat22 k = new Mat22();
-            k.Ex.X = mA + mB + iA * _rA.Y * _rA.Y + iB * _rB.Y * _rB.Y;
-            k.Ex.Y = -iA * _rA.X * _rA.Y - iB * _rB.X * _rB.Y;
-            k.Ey.X = k.Ex.Y;
-            k.Ey.Y = mA + mB + iA * _rA.X * _rA.X + iB * _rB.X * _rB.X;
-
-            _linearMass = k.Inverse;
-
-            _angularMass = iA + iB;
-            if (_angularMass > 0.0f)
-            {
-                _angularMass = 1.0f / _angularMass;
-            }
-
-            if (data.Step.WarmStarting)
-            {
-                // Scale impulses to support a variable time step.
-                _linearImpulse *= data.Step.DtRatio;
-                _angularImpulse *= data.Step.DtRatio;
-
-                Vector2F p = new Vector2F(_linearImpulse.X, _linearImpulse.Y);
-                vA -= mA * p;
-                wA -= iA * (MathUtils.Cross(ref _rA, ref p) + _angularImpulse);
-                vB += mB * p;
-                wB += iB * (MathUtils.Cross(ref _rB, ref p) + _angularImpulse);
-            }
-            else
-            {
-                _linearImpulse = Vector2F.Zero;
-                _angularImpulse = 0.0f;
-            }
-
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
-        }
-
-        /// <summary>
-        ///     Solves the velocity constraints using the specified data
-        /// </summary>
-        /// <param name="data">The data</param>
-        internal override void SolveVelocityConstraints(ref SolverData data)
-        {
-            LoadSolverVelocities(ref data, _indexA, _indexB, out Vector2F vA, out float wA, out Vector2F vB,
-                out float wB);
-
-            float mA = _invMassA, mB = _invMassB;
-            float iA = invIa, iB = invIb;
-
-            float h = data.Step.Dt;
-
-            SolveAngularFriction(ref wA, ref wB, iA, iB, h);
-            SolveLinearFriction(ref vA, ref wA, ref vB, ref wB, mA, mB, iA, iB, h);
-
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
+            InitializeConstraintsFromAngles(ref data, LocalAnchorA, LocalAnchorB);
+            InitializeLinearAndAngularMass();
+            WarmStartFrictionImpulses(ref data);
         }
 
         /// <summary>
@@ -304,18 +114,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="iB">The </param>
         /// <param name="h">The </param>
         internal void SolveAngularFriction(ref float wA, ref float wB, float iA, float iB, float h)
-        {
-            float cdot = wB - wA;
-            float impulse = -_angularMass * cdot;
-
-            float oldImpulse = _angularImpulse;
-            float maxImpulse = h * MaxTorque;
-            _angularImpulse = MathUtils.Clamp(_angularImpulse + impulse, -maxImpulse, maxImpulse);
-            impulse = _angularImpulse - oldImpulse;
-
-            wA -= iA * impulse;
-            wB += iB * impulse;
-        }
+            => SolveAngularFrictionCore(ref wA, ref wB, iA, iB, h, 0.0f);
 
         /// <summary>
         /// Solves the linear friction using the specified v a
@@ -329,36 +128,8 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="iA">The </param>
         /// <param name="iB">The </param>
         /// <param name="h">The </param>
-        internal void SolveLinearFriction(ref Vector2F vA, ref float wA, ref Vector2F vB, ref float wB, float mA, float mB, float iA, float iB, float h)
-        {
-            Vector2F cdot = vB + MathUtils.Cross(wB, ref _rB) - vA - MathUtils.Cross(wA, ref _rA);
-
-            Vector2F impulse = -MathUtils.Mul(ref _linearMass, ref cdot);
-            Vector2F oldImpulse = _linearImpulse;
-            _linearImpulse += impulse;
-
-            float maxImpulse = h * MaxForce;
-
-            if (_linearImpulse.LengthSquared() > maxImpulse * maxImpulse)
-            {
-                _linearImpulse.Normalize();
-                _linearImpulse *= maxImpulse;
-            }
-
-            impulse = _linearImpulse - oldImpulse;
-
-            vA -= mA * impulse;
-            wA -= iA * MathUtils.Cross(ref _rA, ref impulse);
-
-            vB += mB * impulse;
-            wB += iB * MathUtils.Cross(ref _rB, ref impulse);
-        }
-
-        /// <summary>
-        ///     Describes whether this instance solve position constraints
-        /// </summary>
-        /// <param name="data">The data</param>
-        /// <returns>The bool</returns>
-        internal override bool SolvePositionConstraints(ref SolverData data) => true;
+        internal void SolveLinearFriction(ref Vector2F vA, ref float wA, ref Vector2F vB, ref float wB, float mA,
+            float mB, float iA, float iB, float h)
+            => SolveLinearFrictionCore(ref vA, ref wA, ref vB, ref wB, mA, mB, iA, iB, h, Vector2F.Zero);
     }
 }

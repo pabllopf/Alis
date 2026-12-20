@@ -49,72 +49,36 @@ namespace Alis.Core.Physic.Dynamics.Joints
     ///     K = J * invM * JT
     ///     = invMassA + invIA * cross(rA, u)^2 + invMassB + invIB * cross(rB, u)^2
     /// </remarks>
-    public class RopeJoint : Joint
+    public class RopeJoint : JointWithSolverState
     {
         /// <summary>
         ///     The impulse
         /// </summary>
         internal float _impulse;
 
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexA;
 
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexB;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassA;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassB;
 
         /// <summary>
         ///     The length
         /// </summary>
         internal float _length;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterA;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterB;
 
         /// <summary>
         ///     The mass
         /// </summary>
         internal float _mass;
 
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rA, _rB;
 
         /// <summary>
         ///     The
         /// </summary>
         private Vector2F _u;
 
-        /// <summary>
-        ///     The inv ia
-        /// </summary>
-        internal float invIa;
 
-        /// <summary>
-        ///     The inv ib
-        /// </summary>
-        internal float invIb;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="RopeJoint" /> class
@@ -208,13 +172,8 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out _localCenterA, out _localCenterB,
-                out _invMassA, out _invMassB, out invIa, out invIb);
-            LoadSolverState(ref data, _indexA, _indexB, out Vector2F cA, out float aA, out Vector2F vA,
-                out float wA, out Vector2F cB, out float aB, out Vector2F vB, out float wB);
-            ComputeAnchorOffsets(LocalAnchorA, _localCenterA, LocalAnchorB, _localCenterB, aA, aB, out _rA,
-                out _rB);
-            _u = cB + _rB - cA - _rA;
+            InitializeConstraintsWithPositions(ref data, LocalAnchorA, LocalAnchorB);
+            _u = _cB + _rB - _cA - _rA;
 
             _length = _u.Length();
 
@@ -246,22 +205,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
 
             _mass = Math.Abs(invMass) >= float.Epsilon ? 1.0f / invMass : 0.0f;
 
-            if (data.Step.WarmStarting)
-            {
-                _impulse *= data.Step.DtRatio;
-
-                Vector2F p = _impulse * _u;
-                vA -= _invMassA * p;
-                wA -= invIa * MathUtils.Cross(ref _rA, ref p);
-                vB += _invMassB * p;
-                wB += invIb * MathUtils.Cross(ref _rB, ref p);
-            }
-            else
-            {
-                _impulse = 0.0f;
-            }
-
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
+            WarmStartAxisImpulse(ref data, ref _impulse, _u);
         }
 
         /// <summary>
@@ -270,11 +214,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void SolveVelocityConstraints(ref SolverData data)
         {
-            LoadSolverVelocities(ref data, _indexA, _indexB, out Vector2F vA, out float wA, out Vector2F vB,
-                out float wB);
-
-            Vector2F vpA = vA + MathUtils.Cross(wA, ref _rA);
-            Vector2F vpB = vB + MathUtils.Cross(wB, ref _rB);
+            LoadVelocityAtAnchors(ref data, out Vector2F vpA, out Vector2F vpB);
             float c = _length - MaxLength;
             float cdot = Vector2F.Dot(_u, vpB - vpA);
 
@@ -289,12 +229,12 @@ namespace Alis.Core.Physic.Dynamics.Joints
             impulse = _impulse - oldImpulse;
 
             Vector2F p = impulse * _u;
-            vA -= _invMassA * p;
-            wA -= invIa * MathUtils.Cross(ref _rA, ref p);
-            vB += _invMassB * p;
-            wB += invIb * MathUtils.Cross(ref _rB, ref p);
+            _vA -= _invMassA * p;
+            _wA -= invIa * MathUtils.Cross(ref _rA, ref p);
+            _vB += _invMassB * p;
+            _wB += invIb * MathUtils.Cross(ref _rB, ref p);
 
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
+            SaveSolverVelocities(ref data, _indexA, _indexB, _vA, _wA, _vB, _wB);
         }
 
         /// <summary>
@@ -304,11 +244,8 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <returns>The bool</returns>
         internal override bool SolvePositionConstraints(ref SolverData data)
         {
-            LoadSolverPositions(ref data, _indexA, _indexB, out Vector2F cA, out float aA, out Vector2F cB,
-                out float aB);
-            ComputeAnchorOffsets(LocalAnchorA, _localCenterA, LocalAnchorB, _localCenterB, aA, aB, out Vector2F rA,
-                out Vector2F rB);
-            Vector2F u = cB + rB - cA - rA;
+            LoadPositionAnchors(ref data, LocalAnchorA, LocalAnchorB);
+            Vector2F u = _cB + _rB - _cA - _rA;
 
             float length = u.Length();
             u.Normalize();
@@ -316,15 +253,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
 
             c = MathUtils.Clamp(c, 0.0f, SettingEnv.MaxLinearCorrection);
 
-            float impulse = -_mass * c;
-            Vector2F p = impulse * u;
-
-            cA -= _invMassA * p;
-            aA -= invIa * MathUtils.Cross(ref rA, ref p);
-            cB += _invMassB * p;
-            aB += invIb * MathUtils.Cross(ref rB, ref p);
-
-            SaveSolverPositions(ref data, _indexA, _indexB, cA, aA, cB, aB);
+            ApplyPositionImpulse(ref data, -_mass * c, u);
 
             return length - MaxLength < SettingEnv.LinearSlop;
         }

@@ -89,6 +89,13 @@ namespace Alis.Core.Ecs.Systems
         }
 
         /// <summary>
+        ///     Creates a component reference for the current entity index.
+        /// </summary>
+        /// <typeparam name="T">The component type.</typeparam>
+        /// <returns>The component reference.</returns>
+        internal Ref<T> GetComponentRef<T>() => new Ref<T>(_currentArchetype.GetComponentSpan<T>(), _componentIndex);
+
+        /// <summary>
         ///     Exits the disallow state.
         /// </summary>
         internal void Dispose()

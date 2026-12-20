@@ -1429,6 +1429,17 @@ namespace Alis.Core.Ecs
             events.NormalEvent.Invoke(gameObject, Component<T7>.Id);
 
 
+            InvokeGenericEvents(gameObject, hasGenericEvent, ref events, ref component1, ref component2, ref component3,
+                ref component4, ref component5, ref component6, ref component7);
+        }
+
+        /// <summary>
+        ///     Invokes the generic component events for up to seven components.
+        /// </summary>
+        private static void InvokeGenericEvents<T1, T2, T3, T4, T5, T6, T7>(GameObject gameObject, bool hasGenericEvent,
+            ref ComponentEvent events, ref T1 component1, ref T2 component2, ref T3 component3, ref T4 component4,
+            ref T5 component5, ref T6 component6, ref T7 component7)
+        {
             if (!hasGenericEvent)
             {
                 return;
@@ -1583,13 +1594,8 @@ namespace Alis.Core.Ecs
                 return;
             }
 
-            events.GenericEvent!.Invoke(gameObject, ref component1);
-            events.GenericEvent!.Invoke(gameObject, ref component2);
-            events.GenericEvent!.Invoke(gameObject, ref component3);
-            events.GenericEvent!.Invoke(gameObject, ref component4);
-            events.GenericEvent!.Invoke(gameObject, ref component5);
-            events.GenericEvent!.Invoke(gameObject, ref component6);
-            events.GenericEvent!.Invoke(gameObject, ref component7);
+            InvokeGenericEvents(gameObject, hasGenericEvent, ref events, ref component1, ref component2, ref component3,
+                ref component4, ref component5, ref component6, ref component7);
             events.GenericEvent!.Invoke(gameObject, ref component8);
         }
 

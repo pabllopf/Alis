@@ -153,24 +153,9 @@ namespace Alis.Extension.Media.FFmpeg.Video
         public double Framerate { get; }
 
         /// <summary>
-        ///     Gets the value of the use filename
-        /// </summary>
-        public bool UseFilename { get; }
-
-        /// <summary>
         ///     Gets the value of the encoder options
         /// </summary>
         public EncoderOptions EncoderOptions { get; }
-
-        /// <summary>
-        ///     Gets or sets the value of the destination stream
-        /// </summary>
-        public Stream DestinationStream { get; }
-
-        /// <summary>
-        ///     Gets or sets the value of the output data stream
-        /// </summary>
-        public Stream OutputDataStream { get; private set; }
 
         /// <summary>
         ///     Disposes this instance
@@ -199,14 +184,7 @@ namespace Alis.Extension.Media.FFmpeg.Video
         {
             string cmd = $"-f rawvideo -video_size {Width}:{Height} -r {Framerate} -pixel_format rgb24 -i - " +
                          $"-c:v {EncoderOptions.EncoderName} {EncoderOptions.EncoderArguments} -f {EncoderOptions.Format}";
-            (Stream inputStream, Stream outputStream, Process process, CancellationTokenSource cancellation) =
-                MediaProcessOperations.OpenWrite(OpenedForWriting, UseFilename, Filename, cmd, ffmpeg,
-                    showFFmpegOutput, DestinationStream);
-            InputDataStream = inputStream;
-            OutputDataStream = outputStream;
-            Ffmpegp = process;
-            csc = cancellation;
-            OpenedForWriting = true;
+            OpenWriterProcess(cmd, ffmpeg, showFFmpegOutput, ref Ffmpegp, ref csc);
         }
 
         /// <summary>
@@ -214,19 +192,7 @@ namespace Alis.Extension.Media.FFmpeg.Video
         /// </summary>
         public void CloseWrite()
         {
-            if (!OpenedForWriting)
-            {
-                throw new InvalidOperationException("File is not opened for writing!");
-            }
-
-            try
-            {
-                MediaProcessOperations.CloseWrite(InputDataStream, Ffmpegp, csc, UseFilename, OutputDataStream);
-            }
-            finally
-            {
-                OpenedForWriting = false;
-            }
+            CloseWriterProcess(Ffmpegp, csc);
         }
     }
 }

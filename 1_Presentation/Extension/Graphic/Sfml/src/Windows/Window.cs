@@ -33,6 +33,7 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Extension.Graphic.Sfml.Render;
 using Alis.Extension.Graphic.Sfml.Systems;
 
 namespace Alis.Extension.Graphic.Sfml.Windows
@@ -41,7 +42,7 @@ namespace Alis.Extension.Graphic.Sfml.Windows
     ///     Window is a rendering window ; it can create a new window
     ///     or connect to an existing one
     /// </summary>
-    public class Window : ObjectBase
+    public class Window : RenderTargetBase
     {
         /// <summary>
         ///     Create the window with default style and creation settings

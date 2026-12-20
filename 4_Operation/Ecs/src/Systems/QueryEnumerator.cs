@@ -49,7 +49,7 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1> Current => new RefTuple<T1>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>()
             };
 
         /// <summary>
@@ -95,8 +95,8 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1, T2> Current => new RefTuple<T1, T2>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>(),
+                Item2 = _core.GetComponentRef<T2>()
             };
 
         /// <summary>
@@ -142,9 +142,9 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1, T2, T3> Current => new RefTuple<T1, T2, T3>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>(),
+                Item2 = _core.GetComponentRef<T2>(),
+                Item3 = _core.GetComponentRef<T3>()
             };
 
         /// <summary>
@@ -190,10 +190,10 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1, T2, T3, T4> Current => new RefTuple<T1, T2, T3, T4>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>(),
+                Item2 = _core.GetComponentRef<T2>(),
+                Item3 = _core.GetComponentRef<T3>(),
+                Item4 = _core.GetComponentRef<T4>()
             };
 
         /// <summary>
@@ -239,11 +239,11 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1, T2, T3, T4, T5> Current => new RefTuple<T1, T2, T3, T4, T5>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>(),
+                Item2 = _core.GetComponentRef<T2>(),
+                Item3 = _core.GetComponentRef<T3>(),
+                Item4 = _core.GetComponentRef<T4>(),
+                Item5 = _core.GetComponentRef<T5>()
             };
 
         /// <summary>
@@ -289,12 +289,12 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1, T2, T3, T4, T5, T6> Current => new RefTuple<T1, T2, T3, T4, T5, T6>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex),
-                Item6 = new Ref<T6>(_core._currentArchetype.GetComponentSpan<T6>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>(),
+                Item2 = _core.GetComponentRef<T2>(),
+                Item3 = _core.GetComponentRef<T3>(),
+                Item4 = _core.GetComponentRef<T4>(),
+                Item5 = _core.GetComponentRef<T5>(),
+                Item6 = _core.GetComponentRef<T6>()
             };
 
         /// <summary>
@@ -340,13 +340,13 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1, T2, T3, T4, T5, T6, T7> Current => new RefTuple<T1, T2, T3, T4, T5, T6, T7>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex),
-                Item6 = new Ref<T6>(_core._currentArchetype.GetComponentSpan<T6>(), _core._componentIndex),
-                Item7 = new Ref<T7>(_core._currentArchetype.GetComponentSpan<T7>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>(),
+                Item2 = _core.GetComponentRef<T2>(),
+                Item3 = _core.GetComponentRef<T3>(),
+                Item4 = _core.GetComponentRef<T4>(),
+                Item5 = _core.GetComponentRef<T5>(),
+                Item6 = _core.GetComponentRef<T6>(),
+                Item7 = _core.GetComponentRef<T7>()
             };
 
         /// <summary>
@@ -392,14 +392,14 @@ namespace Alis.Core.Ecs.Systems
         /// </summary>
         public RefTuple<T1, T2, T3, T4, T5, T6, T7, T8> Current => new RefTuple<T1, T2, T3, T4, T5, T6, T7, T8>
             {
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex),
-                Item6 = new Ref<T6>(_core._currentArchetype.GetComponentSpan<T6>(), _core._componentIndex),
-                Item7 = new Ref<T7>(_core._currentArchetype.GetComponentSpan<T7>(), _core._componentIndex),
-                Item8 = new Ref<T8>(_core._currentArchetype.GetComponentSpan<T8>(), _core._componentIndex)
+                Item1 = _core.GetComponentRef<T1>(),
+                Item2 = _core.GetComponentRef<T2>(),
+                Item3 = _core.GetComponentRef<T3>(),
+                Item4 = _core.GetComponentRef<T4>(),
+                Item5 = _core.GetComponentRef<T5>(),
+                Item6 = _core.GetComponentRef<T6>(),
+                Item7 = _core.GetComponentRef<T7>(),
+                Item8 = _core.GetComponentRef<T8>()
             };
 
         /// <summary>

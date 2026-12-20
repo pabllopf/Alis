@@ -30,6 +30,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using Alis.Extension.Media.FFmpeg.Encoding;
 
 namespace Alis.Extension.Media.FFmpeg.BaseClasses
@@ -58,6 +59,102 @@ namespace Alis.Extension.Media.FFmpeg.BaseClasses
         ///     Is data stream opened for writing
         /// </summary>
         public virtual bool OpenedForWriting { get; protected set; }
+
+        /// <summary>
+        ///     Output data stream used when writing to a stream.
+        /// </summary>
+        public Stream OutputDataStream { get; protected set; }
+
+        /// <summary>
+        ///     Whether output is written to a filename instead of a stream.
+        /// </summary>
+        public bool UseFilename { get; protected set; }
+
+        /// <summary>
+        ///     Destination stream used when writing to a stream.
+        /// </summary>
+        public Stream DestinationStream { get; protected set; }
+
+        /// <summary>
+        ///     Starts the writer process and wires its streams into this writer.
+        /// </summary>
+        /// <param name="command">The FFmpeg command arguments.</param>
+        /// <param name="ffmpegExecutable">Name or path to the ffmpeg executable.</param>
+        /// <param name="showFFmpegOutput">Whether to show FFmpeg output.</param>
+        /// <param name="process">The started process.</param>
+        /// <param name="cancellation">The cancellation source for stream copying.</param>
+        protected void OpenWriterProcess(string command, string ffmpegExecutable, bool showFFmpegOutput,
+            ref Process process, ref CancellationTokenSource cancellation)
+        {
+            (Stream inputStream, Stream outputStream, Process startedProcess, CancellationTokenSource cancelSource) =
+                MediaProcessOperations.OpenWrite(OpenedForWriting, UseFilename, Filename, command, ffmpegExecutable,
+                    showFFmpegOutput, DestinationStream);
+            InputDataStream = inputStream;
+            OutputDataStream = outputStream;
+            process = startedProcess;
+            cancellation = cancelSource;
+            OpenedForWriting = true;
+        }
+
+        /// <summary>
+        ///     Closes the writer process and resets the opened state.
+        /// </summary>
+        /// <param name="process">The running process.</param>
+        /// <param name="cancellation">The cancellation source for stream copying.</param>
+        protected void CloseWriterProcess(Process process, CancellationTokenSource cancellation)
+        {
+            if (!OpenedForWriting)
+            {
+                throw new InvalidOperationException("File is not opened for writing!");
+            }
+
+            try
+            {
+                MediaProcessOperations.CloseWrite(InputDataStream, process, cancellation, UseFilename, OutputDataStream);
+            }
+            finally
+            {
+                OpenedForWriting = false;
+            }
+        }
+
+        /// <summary>
+        ///     Closes a player opened for writing and resets the opened state.
+        /// </summary>
+        /// <param name="process">The running player process.</param>
+        /// <param name="notOpenedMessage">The message used when the player is not opened for writing.</param>
+        protected void ClosePlayerForWriting(Process process, string notOpenedMessage)
+        {
+            if (!OpenedForWriting)
+            {
+                throw new InvalidOperationException(notOpenedMessage);
+            }
+
+            try
+            {
+                MediaProcessOperations.ClosePlayer(process, InputDataStream);
+            }
+            finally
+            {
+                OpenedForWriting = false;
+            }
+        }
+
+        /// <summary>
+        ///     Gets a stream for writing media and playing it in a custom format.
+        /// </summary>
+        /// <param name="format">Custom media format.</param>
+        /// <param name="arguments">Custom FFmpeg arguments for the format.</param>
+        /// <param name="ffplayProcess">The started ffplay process.</param>
+        /// <param name="showFFplayOutput">Whether to show ffplay output.</param>
+        /// <param name="ffplayExecutable">Name or path to the ffplay executable.</param>
+        /// <returns>The input stream.</returns>
+        public static Stream GetStreamForWriting(string format, string arguments, out Process ffplayProcess,
+            bool showFFplayOutput = false, string ffplayExecutable = "ffplay")
+        {
+            return FfMpegWrapper.OpenInput(ffplayExecutable, $"-f {format} {arguments} -i -",
+                out ffplayProcess, showFFplayOutput);
+        }
 
         /// <summary>
         ///     Writes frame to output. Make sure to call OpenWrite() before calling this.

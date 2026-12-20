@@ -54,7 +54,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
     ///     J = [0 0 -1 0 0 1]
     ///     K = invI1 + invI2
     /// </remarks>
-    public class WeldJoint : Joint
+    public class WeldJoint : JointWithSolverState
     {
         /// <summary>
         ///     The bias
@@ -71,60 +71,20 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// </summary>
         private Vector3F _impulse;
 
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexA;
 
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexB;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassA;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassB;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterA;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterB;
 
         /// <summary>
         ///     The mass
         /// </summary>
         private Mat33 _mass;
 
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rA;
 
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rB;
 
-        /// <summary>
-        ///     The inv ia
-        /// </summary>
-        internal float invIa;
 
-        /// <summary>
-        ///     The inv ib
-        /// </summary>
-        internal float invIb;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="WeldJoint" /> class
@@ -225,12 +185,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out _localCenterA, out _localCenterB,
-                out _invMassA, out _invMassB, out invIa, out invIb);
-            LoadSolverAnglesAndVelocities(ref data, _indexA, _indexB, out float aA, out Vector2F vA, out float wA,
-                out float aB, out Vector2F vB, out float wB);
-            ComputeAnchorOffsets(LocalAnchorA, _localCenterA, LocalAnchorB, _localCenterB, aA, aB, out _rA,
-                out _rB);
+            InitializeConstraintsFromAngles(ref data, LocalAnchorA, LocalAnchorB);
 
             float mA = _invMassA, mB = _invMassB;
             float iA = invIa, iB = invIb;
@@ -253,7 +208,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
                 float invM = iA + iB;
                 float m = invM > 0.0f ? 1.0f / invM : 0.0f;
 
-                float c = aB - aA - ReferenceAngle;
+                float c = _aB - _aA - ReferenceAngle;
 
                 float omega = (float)(System.Math.PI * 2) * FrequencyHz;
 
@@ -288,18 +243,18 @@ namespace Alis.Core.Physic.Dynamics.Joints
 
                 Vector2F p = new Vector2F(_impulse.X, _impulse.Y);
 
-                vA -= mA * p;
-                wA -= iA * (MathUtils.Cross(ref _rA, ref p) + _impulse.Z);
+                _vA -= mA * p;
+                _wA -= iA * (MathUtils.Cross(ref _rA, ref p) + _impulse.Z);
 
-                vB += mB * p;
-                wB += iB * (MathUtils.Cross(ref _rB, ref p) + _impulse.Z);
+                _vB += mB * p;
+                _wB += iB * (MathUtils.Cross(ref _rB, ref p) + _impulse.Z);
             }
             else
             {
                 _impulse = Vector3F.Zero;
             }
 
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
+            SaveSolverVelocities(ref data, _indexA, _indexB, _vA, _wA, _vB, _wB);
         }
 
         /// <summary>

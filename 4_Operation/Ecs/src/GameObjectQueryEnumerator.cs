@@ -38,7 +38,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -46,7 +46,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -54,8 +54,8 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1> Current => new GameObjectRefTuple<T1>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>()
             };
 
         /// <summary>
@@ -63,13 +63,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 
     /// <summary>
@@ -77,7 +77,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -85,7 +85,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -93,9 +93,9 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1, T2> Current => new GameObjectRefTuple<T1, T2>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>(),
+                Item2 = _queryCore.GetComponentRef<T2>()
             };
 
         /// <summary>
@@ -103,13 +103,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 
     /// <summary>
@@ -117,7 +117,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -125,7 +125,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -133,10 +133,10 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1, T2, T3> Current => new GameObjectRefTuple<T1, T2, T3>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>(),
+                Item2 = _queryCore.GetComponentRef<T2>(),
+                Item3 = _queryCore.GetComponentRef<T3>()
             };
 
         /// <summary>
@@ -144,13 +144,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -166,7 +166,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -174,11 +174,11 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1, T2, T3, T4> Current => new GameObjectRefTuple<T1, T2, T3, T4>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>(),
+                Item2 = _queryCore.GetComponentRef<T2>(),
+                Item3 = _queryCore.GetComponentRef<T3>(),
+                Item4 = _queryCore.GetComponentRef<T4>()
             };
 
         /// <summary>
@@ -186,13 +186,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 
     /// <summary>
@@ -200,7 +200,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -208,7 +208,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -216,12 +216,12 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1, T2, T3, T4, T5> Current => new GameObjectRefTuple<T1, T2, T3, T4, T5>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>(),
+                Item2 = _queryCore.GetComponentRef<T2>(),
+                Item3 = _queryCore.GetComponentRef<T3>(),
+                Item4 = _queryCore.GetComponentRef<T4>(),
+                Item5 = _queryCore.GetComponentRef<T5>()
             };
 
         /// <summary>
@@ -229,13 +229,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 
     /// <summary>
@@ -243,7 +243,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5, T6>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -251,7 +251,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -259,13 +259,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1, T2, T3, T4, T5, T6> Current => new GameObjectRefTuple<T1, T2, T3, T4, T5, T6>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex),
-                Item6 = new Ref<T6>(_core._currentArchetype.GetComponentSpan<T6>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>(),
+                Item2 = _queryCore.GetComponentRef<T2>(),
+                Item3 = _queryCore.GetComponentRef<T3>(),
+                Item4 = _queryCore.GetComponentRef<T4>(),
+                Item5 = _queryCore.GetComponentRef<T5>(),
+                Item6 = _queryCore.GetComponentRef<T6>()
             };
 
         /// <summary>
@@ -273,13 +273,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 
     /// <summary>
@@ -287,7 +287,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5, T6, T7>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -295,7 +295,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -303,14 +303,14 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1, T2, T3, T4, T5, T6, T7> Current => new GameObjectRefTuple<T1, T2, T3, T4, T5, T6, T7>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex),
-                Item6 = new Ref<T6>(_core._currentArchetype.GetComponentSpan<T6>(), _core._componentIndex),
-                Item7 = new Ref<T7>(_core._currentArchetype.GetComponentSpan<T7>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>(),
+                Item2 = _queryCore.GetComponentRef<T2>(),
+                Item3 = _queryCore.GetComponentRef<T3>(),
+                Item4 = _queryCore.GetComponentRef<T4>(),
+                Item5 = _queryCore.GetComponentRef<T5>(),
+                Item6 = _queryCore.GetComponentRef<T6>(),
+                Item7 = _queryCore.GetComponentRef<T7>()
             };
 
         /// <summary>
@@ -318,13 +318,13 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 
     /// <summary>
@@ -332,7 +332,7 @@ namespace Alis.Core.Ecs
     /// </summary>
     public ref struct GameObjectQueryEnumerator<T1, T2, T3, T4, T5, T6, T7, T8>
     {
-        private QueryEnumeratorCore _core;
+        private QueryEnumeratorCore _queryCore;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameObjectQueryEnumerator" /> class
@@ -340,7 +340,7 @@ namespace Alis.Core.Ecs
         /// <param name="query">The query</param>
         public GameObjectQueryEnumerator(Query query)
         {
-            _core = new QueryEnumeratorCore(query);
+            _queryCore = new QueryEnumeratorCore(query);
         }
 
         /// <summary>
@@ -348,15 +348,15 @@ namespace Alis.Core.Ecs
         /// </summary>
         public GameObjectRefTuple<T1, T2, T3, T4, T5, T6, T7, T8> Current => new GameObjectRefTuple<T1, T2, T3, T4, T5, T6, T7, T8>
             {
-                GameObject = _core._entityIds[_core._componentIndex].ToEntity(_core._scene),
-                Item1 = new Ref<T1>(_core._currentArchetype.GetComponentSpan<T1>(), _core._componentIndex),
-                Item2 = new Ref<T2>(_core._currentArchetype.GetComponentSpan<T2>(), _core._componentIndex),
-                Item3 = new Ref<T3>(_core._currentArchetype.GetComponentSpan<T3>(), _core._componentIndex),
-                Item4 = new Ref<T4>(_core._currentArchetype.GetComponentSpan<T4>(), _core._componentIndex),
-                Item5 = new Ref<T5>(_core._currentArchetype.GetComponentSpan<T5>(), _core._componentIndex),
-                Item6 = new Ref<T6>(_core._currentArchetype.GetComponentSpan<T6>(), _core._componentIndex),
-                Item7 = new Ref<T7>(_core._currentArchetype.GetComponentSpan<T7>(), _core._componentIndex),
-                Item8 = new Ref<T8>(_core._currentArchetype.GetComponentSpan<T8>(), _core._componentIndex)
+                GameObject = _queryCore._entityIds[_queryCore._componentIndex].ToEntity(_queryCore._scene),
+                Item1 = _queryCore.GetComponentRef<T1>(),
+                Item2 = _queryCore.GetComponentRef<T2>(),
+                Item3 = _queryCore.GetComponentRef<T3>(),
+                Item4 = _queryCore.GetComponentRef<T4>(),
+                Item5 = _queryCore.GetComponentRef<T5>(),
+                Item6 = _queryCore.GetComponentRef<T6>(),
+                Item7 = _queryCore.GetComponentRef<T7>(),
+                Item8 = _queryCore.GetComponentRef<T8>()
             };
 
         /// <summary>
@@ -364,12 +364,12 @@ namespace Alis.Core.Ecs
         /// </summary>
         public void Dispose()
         {
-            _core.Dispose();
+            _queryCore.Dispose();
         }
 
         /// <summary>
         ///     Moves to the next gameObject and its components in this enumeration.
         /// </summary>
-        public bool MoveNext() => _core.MoveNextGameObject<T1>();
+        public bool MoveNext() => _queryCore.MoveNextGameObject<T1>();
     }
 }
