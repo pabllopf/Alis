@@ -40,7 +40,7 @@ namespace Alis.Core.Ecs.Systems
 
         public QueryDelegateAction(QueryDelegates.Query<T> action) => _action = action;
 
-        public void Run(ref T arg1) => _action(ref arg1);
+        public void Run(ref T arg) => _action(ref arg);
     }
 
     /// <summary>

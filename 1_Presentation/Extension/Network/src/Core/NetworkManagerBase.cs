@@ -159,12 +159,27 @@ namespace Alis.Extension.Network.Core
         /// </summary>
         public void Dispose()
         {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        ///     Releases the managed resources used by the manager.
+        /// </summary>
+        /// <param name="disposing">Whether to release managed resources.</param>
+        protected virtual void Dispose(bool disposing)
+        {
             if (_isDisposed)
             {
                 return;
             }
 
             _isDisposed = true;
+
+            if (!disposing)
+            {
+                return;
+            }
 
             try
             {
@@ -173,7 +188,6 @@ namespace Alis.Extension.Network.Core
             finally
             {
                 CleanupOnDispose();
-                GC.SuppressFinalize(this);
             }
         }
 

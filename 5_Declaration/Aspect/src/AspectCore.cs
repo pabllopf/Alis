@@ -30,10 +30,9 @@
 namespace Alis.Core.Aspect
 {
     /// <summary>
-    /// The aspect core class
+    ///     Marker interface for the aspect core.
     /// </summary>
-    public class AspectCore
+    public interface IAspectCore
     {
-        
     }
 }
