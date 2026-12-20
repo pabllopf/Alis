@@ -45,6 +45,7 @@ using Alis.Core.Graphic.OpenGL;
 using Alis.Core.Graphic.OpenGL.Enums;
 using Alis.Core.Graphic.Platforms;
 using Alis.Core.Graphic.Platforms.Osx;
+using Alis.Core.Graphic.Ui;
 using Color = Alis.Core.Aspect.Math.Definition.Color;
 
 namespace Alis.Core.Ecs.Systems.Manager.Graphic
@@ -71,7 +72,12 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             ConsoleKey.P, ConsoleKey.Q, ConsoleKey.R, ConsoleKey.S, ConsoleKey.T,
             ConsoleKey.U, ConsoleKey.V, ConsoleKey.W, ConsoleKey.X, ConsoleKey.Y,
             ConsoleKey.Z,
-            ConsoleKey.Spacebar, ConsoleKey.Enter, ConsoleKey.Escape
+            ConsoleKey.Spacebar, ConsoleKey.Enter, ConsoleKey.Escape,
+            ConsoleKey.D0, ConsoleKey.D1, ConsoleKey.D2, ConsoleKey.D3, ConsoleKey.D4,
+            ConsoleKey.D5, ConsoleKey.D6, ConsoleKey.D7, ConsoleKey.D8, ConsoleKey.D9,
+            ConsoleKey.LeftArrow, ConsoleKey.RightArrow, ConsoleKey.UpArrow, ConsoleKey.DownArrow,
+            ConsoleKey.F1, ConsoleKey.F2, ConsoleKey.F3, ConsoleKey.F4, ConsoleKey.Tab,
+            ConsoleKey.OemPlus, ConsoleKey.OemMinus
         };
 
         /// <summary>
@@ -217,6 +223,8 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 Context.Exit();
             }
 
+            UpdatePointerState();
+
             DateTime now = DateTime.UtcNow;
             HashSet<ConsoleKey> newKeys = BuildNewKeys();
 
@@ -231,6 +239,8 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 
 
             RenderScene();
+            RenderUiOverlay();
+            ProcessFrameCapture();
 
             // Swap the buffers to display the triangle
             platform.SwapBuffers();
@@ -238,6 +248,155 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             if (glError != 0)
             {
                 Logger.Info($"OpenGL error tras flushBuffer: 0x{glError:X}");
+            }
+        }
+
+        /// <summary>
+        ///     Refreshes <see cref="Context.Pointer" /> from the native platform. Pointer coordinates
+        ///     use window units with the origin at the top-left corner and the Y axis pointing down.
+        /// </summary>
+        internal void UpdatePointerState()
+        {
+            if (platform == null)
+            {
+                return;
+            }
+
+            platform.GetMouseState(out int x, out int y, out bool[] buttons);
+            float wheel = platform.GetMouseWheel();
+            bool left = buttons != null && buttons.Length > 0 && buttons[0];
+            bool right = buttons != null && buttons.Length > 1 && buttons[1];
+            bool middle = buttons != null && buttons.Length > 2 && buttons[2];
+            int width = platform.GetWindowWidth();
+            int height = platform.GetWindowHeight();
+            Context.Pointer.Update(x, y, left, right, middle, wheel, width, height);
+        }
+
+        /// <summary>
+        ///     Renders and clears the immediate-mode UI batch on top of the scene. Uses the
+        ///     configured window size as the logical viewport so layout is resolution independent.
+        /// </summary>
+        private void RenderUiOverlay()
+        {
+            if (Context.Ui.Count == 0)
+            {
+                return;
+            }
+
+            Vector2F size = Context.Setting.Graphic.WindowSize;
+            int width = size.X > 0 ? (int) size.X : 800;
+            int height = size.Y > 0 ? (int) size.Y : 600;
+            UiRenderer.Render(Context.Ui, width, height);
+        }
+
+        /// <summary>
+        ///     Path of a BMP file that receives the next rendered frame (back buffer, captured before
+        ///     swapping), or null. Useful for automated visual checks and documentation captures.
+        /// </summary>
+        public string CaptureFramePath { get; set; }
+
+        /// <summary>Number of frames to wait before capturing <see cref="CaptureFramePath" />.</summary>
+        public int CaptureFrameDelay { get; set; }
+
+        /// <summary>When true the game loop exits right after the frame capture completes.</summary>
+        public bool ExitAfterCapture { get; set; }
+
+        /// <summary>
+        ///     Captures the frame when a capture has been requested and the delay elapsed. The frame is
+        ///     read from the OpenGL back buffer and stored as a standard bottom-up 32-bit BMP.
+        /// </summary>
+        private void ProcessFrameCapture()
+        {
+            if (string.IsNullOrEmpty(CaptureFramePath))
+            {
+                return;
+            }
+
+            if (CaptureFrameDelay > 0)
+            {
+                CaptureFrameDelay--;
+                return;
+            }
+
+            string path = CaptureFramePath;
+            CaptureFramePath = null;
+            try
+            {
+                CaptureBackBuffer(path);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning($"No se pudo capturar el fotograma: {ex.Message}");
+            }
+
+            if (ExitAfterCapture)
+            {
+                ExitAfterCapture = false;
+                Context.Exit();
+            }
+        }
+
+        /// <summary>Reads the current OpenGL back buffer and writes it as a 32-bit BMP file.</summary>
+        /// <param name="path">Destination file path.</param>
+        internal static void CaptureBackBuffer(string path)
+        {
+            int[] viewport = new int[4];
+            Gl.GlGetIntegerv(0x0BA2, viewport); // GL_VIEWPORT
+            int x = viewport[0];
+            int y = viewport[1];
+            int width = viewport[2];
+            int height = viewport[3];
+            if (width <= 0 || height <= 0)
+            {
+                return;
+            }
+
+            byte[] pixels = new byte[width * height * 4];
+            System.Runtime.InteropServices.GCHandle handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try
+            {
+                Gl.GlReadPixels(x, y, width, height, PixelFormat.Rgba, PixelType.UnsignedByte, handle.AddrOfPinnedObject());
+            }
+            finally
+            {
+                handle.Free();
+            }
+
+            WriteBmp(path, width, height, pixels);
+        }
+
+        /// <summary>Writes RGBA pixels (bottom row first) as a 32-bit BI_RGB BMP file.</summary>
+        /// <param name="path">Destination file path.</param>
+        /// <param name="width">Image width.</param>
+        /// <param name="height">Image height.</param>
+        /// <param name="rgba">Pixels in RGBA order, bottom row first.</param>
+        internal static void WriteBmp(string path, int width, int height, byte[] rgba)
+        {
+            int pixelSize = width * height * 4;
+            using System.IO.FileStream stream = new System.IO.FileStream(path, System.IO.FileMode.Create, System.IO.FileAccess.Write);
+            using System.IO.BinaryWriter writer = new System.IO.BinaryWriter(stream);
+            writer.Write((byte) 'B');
+            writer.Write((byte) 'M');
+            writer.Write(54 + pixelSize);
+            writer.Write(0);
+            writer.Write(54);
+            writer.Write(40);
+            writer.Write(width);
+            writer.Write(height);
+            writer.Write((short) 1);
+            writer.Write((short) 32);
+            writer.Write(0);
+            writer.Write(pixelSize);
+            writer.Write(2835);
+            writer.Write(2835);
+            writer.Write(0);
+            writer.Write(0);
+            for (int i = 0; i < rgba.Length; i += 4)
+            {
+                writer.Write(rgba[i + 2]);
+                writer.Write(rgba[i + 1]);
+                writer.Write(rgba[i]);
+                writer.Write(rgba[i + 3]);
             }
         }
 
@@ -434,27 +593,72 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         }
 
         /// <summary>
-        /// Renders the sprites using the specified sprite game objects
+        ///     Reusable buffer holding the sprites of a camera sorted by depth before drawing.
+        /// </summary>
+        private static readonly List<GameObject> SpriteDrawBuffer = new List<GameObject>();
+
+        /// <summary>
+        ///     Renders the sprites using the specified sprite game objects.
+        ///     Sprites are drawn in ascending <see cref="Sprite.Depth" /> order (painter's algorithm)
+        ///     and equal depths keep the query order, so content authored first stays behind.
         /// </summary>
         /// <param name="spriteGameObjects">The sprite game objects</param>
         /// <param name="camera">The camera</param>
         /// <param name="pixelsPerMeter">The pixels per meter</param>
         internal static void RenderSprites(GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects, RefTuple<Camera> camera, float pixelsPerMeter)
         {
+            SpriteDrawBuffer.Clear();
             foreach (GameObject spriteGameobject in spriteGameObjects)
             {
-                if (spriteGameobject.Has<Animator>() && spriteGameobject.Has<Sprite>())
+                if (!spriteGameobject.Has<Sprite>())
+                {
+                    continue;
+                }
+
+                if (spriteGameobject.Has<Animator>())
                 {
                     ref Animator animator = ref spriteGameobject.Get<Animator>();
                     ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
                     animator.DrawAnimation(ref sprite);
                 }
 
-                if (spriteGameobject.Has<Sprite>())
+                SpriteDrawBuffer.Add(spriteGameobject);
+            }
+
+            SortSpritesByDepth(SpriteDrawBuffer);
+
+            for (int i = 0; i < SpriteDrawBuffer.Count; i++)
+            {
+                GameObject spriteGameobject = SpriteDrawBuffer[i];
+                ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
+                sprite.Render(spriteGameobject, camera.Item1.Value.Position, camera.Item1.Value.Resolution, pixelsPerMeter);
+            }
+        }
+
+        /// <summary>
+        ///     Stable insertion sort of game objects by their sprite depth. Lower depths are drawn
+        ///     first (behind) and equal depths keep their relative order.
+        /// </summary>
+        /// <param name="sprites">The list of game objects holding a sprite component.</param>
+        internal static void SortSpritesByDepth(List<GameObject> sprites)
+        {
+            if (sprites == null)
+            {
+                return;
+            }
+
+            for (int i = 1; i < sprites.Count; i++)
+            {
+                GameObject current = sprites[i];
+                int currentDepth = current.Get<Sprite>().Depth;
+                int j = i - 1;
+                while (j >= 0 && sprites[j].Get<Sprite>().Depth > currentDepth)
                 {
-                    ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
-                    sprite.Render(spriteGameobject, camera.Item1.Value.Position, camera.Item1.Value.Resolution, pixelsPerMeter);
+                    sprites[j + 1] = sprites[j];
+                    j--;
                 }
+
+                sprites[j + 1] = current;
             }
         }
     }
