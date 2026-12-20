@@ -183,6 +183,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Logical viewport height in pixels.</summary>
         public int ViewportHeight => _viewportH;
 
+        /// <summary>Real elapsed time in seconds (presentation pulses and HUD animation).</summary>
+        public float RealTime => _realTime;
+
         /// <summary>
         /// The scene
         /// </summary>
@@ -1825,8 +1828,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         break;
                     case UnitSpawnedEvent spawned when spawned.FromQueue && spawned.OwnerId == humanId:
                         _audio?.PlayAt("train.complete", spawned.Pos.X, spawned.Pos.Y, listenerX, listenerY, 24f, 0.85f);
+                        _views.AddEffect("dust", spawned.Pos, 0.8f, 0f, 0.5f);
                         break;
                     case UnitDiedEvent died:
+                        _views.AddUnitDeath(died.DefId, died.Pos);
                         if (died.WasHero)
                         {
                             _audio?.PlayAt("hero.death", died.Pos.X, died.Pos.Y, listenerX, listenerY, 26f, 0.92f);
@@ -1839,23 +1844,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                         _combatHeat = Math.Min(1f, _combatHeat + 0.06f);
                         break;
-                    case BuildingPlacedEvent placed when placed.OwnerId == humanId && !placed.Complete:
+                    case BuildingPlacedEvent placed when !placed.Complete:
                         if (World.TryGetBuilding(placed.BuildingId, out Building placedBuilding))
                         {
-                            _audio?.PlayAt("build.place", placedBuilding.Center.X, placedBuilding.Center.Y, listenerX, listenerY, 24f, 0.9f);
+                            _views.AddEffect("dust", placedBuilding.Center, MathF.Max(1f, placedBuilding.Width * 0.55f), 0f, 0.6f);
+                            if (placed.OwnerId == humanId)
+                            {
+                                _audio?.PlayAt("build.place", placedBuilding.Center.X, placedBuilding.Center.Y, listenerX, listenerY, 24f, 0.9f);
+                            }
                         }
-                        else
+                        else if (placed.OwnerId == humanId)
                         {
                             _audio?.PlayUi("build.place", 0.8f);
                         }
 
                         break;
-                    case BuildingCompletedEvent completed when completed.OwnerId == humanId:
+                    case BuildingCompletedEvent completed:
                         if (World.TryGetBuilding(completed.BuildingId, out Building completedBuilding))
                         {
-                            _audio?.PlayAt("build.complete", completedBuilding.Center.X, completedBuilding.Center.Y, listenerX, listenerY, 26f, 0.9f);
+                            _views.AddEffect("dust", completedBuilding.Center + new Vector2(0f, completedBuilding.Height * 0.15f),
+                                MathF.Max(1f, completedBuilding.Width * 0.6f), 0f, 0.7f);
+                            if (completed.OwnerId == humanId)
+                            {
+                                _audio?.PlayAt("build.complete", completedBuilding.Center.X, completedBuilding.Center.Y, listenerX, listenerY, 26f, 0.9f);
+                            }
                         }
-                        else
+                        else if (completed.OwnerId == humanId)
                         {
                             _audio?.PlayUi("build.complete", 0.8f);
                         }
@@ -1863,8 +1877,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         break;
                     case BuildingDestroyedEvent destroyed:
                         _views.AddRubble(destroyed.Center, destroyed.Width, destroyed.Height);
+                        _views.AddBuildingCollapse(destroyed.Center, destroyed.Width, destroyed.Height);
                         _audio?.PlayAt("building.destroyed", destroyed.Center.X, destroyed.Center.Y, listenerX, listenerY, 28f, 0.95f);
                         _combatHeat = Math.Min(1f, _combatHeat + (destroyed.OwnerId == humanId ? 0.25f : 0.12f));
+                        break;
+                    case StatusAppliedEvent status:
+                        if (World.TryGetUnit(status.UnitId, out Unit statusTarget))
+                        {
+                            _views.AddStatusEffect(statusTarget.Pos, status.Kind);
+                        }
+
+                        break;
+                    case AreaDamageEvent area:
+                        _views.AddEffect("impact", area.Center, MathF.Max(1f, area.Radius * 0.9f), 0f, 0.45f);
+                        _views.AddEffect("dust", area.Center, MathF.Max(1f, area.Radius * 0.8f), 0f, 0.6f);
                         break;
                     case TechResearchedEvent tech when tech.PlayerId == humanId:
                         _audio?.PlayUi("research.complete", 0.9f);
@@ -2678,6 +2704,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (unit.Def.IsHero)
                 {
                     World.Enqueue(new HeroAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    _views?.NotifyCast(unit.Id);
                     _audio?.PlayAt("ability.hero", unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY, 26f, 0.95f);
                     PlaySelectionAck();
                     return;
@@ -2686,6 +2713,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (!string.IsNullOrEmpty(unit.Def.AbilityEffect))
                 {
                     World.Enqueue(new UseAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    _views?.NotifyCast(unit.Id);
                     _audio?.PlayAt("ability.support", unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY, 26f, 0.9f);
                     return;
                 }
