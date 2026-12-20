@@ -59,8 +59,9 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   editor de mapas 2D.
 - **Agua y barcos (Fase 4):** el agua ya es un tile; para naval se necesitará un `MapGrid` con
   transitabilidad por dominio (tierra/agua) y sprites de barco con Y-sort sobre el agua.
-- **Animación de agua/terreno (opcional):** no hay animación de tiles; podría hacerse con 2–4
-  frames por chunk o descartarse por coste.
+- **Animación de agua:** las celdas de agua en costa reciben un overlay animado (`p_agua_sheet.bmp`,
+  4 frames de ondas/brillos); los chunks de terreno siguen estáticos (se descartan frames por chunk
+  por coste).
 
 ## 4. Unidades y edificios
 
@@ -68,8 +69,10 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 - **Unidades:** un sprite de 32×32 px (`u_<id>.bmp`) centrado en la posición de simulación. La
   orientación se representa **volteando horizontalmente** (`scale.X = ±1`) según `cos(facing) < 0`.
-  No hay hojas de animación: el movimiento añade un pequeño balanceo vertical (`sin(fase·14)·0,035`)
-  y el ataque una embestida (`AttackWindup`). La fase (`AnimPhase`) avanza en la simulación.
+  Cada unidad usa su hoja 6×6 (`u_<id>_sheet.bmp`) con filas `idle`, `walk`, `attack`, `work`,
+  `death` y `cast`; el ariete mide 48×32 por frame y la pantera tiene hoja propia 6×6. El clip se
+  elige en `ViewSync` según estado/`AttackWindup`/casteo y se escribe la UV del frame con
+  `Sprite.SetSheetFrame`. La orientación sigue siendo espejo horizontal (`scale.X = ±1`).
 - **Edificios:** sprite `b_<id>.bmp` del tamaño de su huella (2×2 → 64×64; 3×3 → 96×96;
   4×4 → 128×128) centrado en la huella. Mientras está en obra se muestra `p_obra.bmp` escalado a
   la huella (escala `0,5·w × 0,5·h`); al completarse se sustituye el componente `Sprite` por el
@@ -84,10 +87,11 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 - **Direcciones:** mantener 1 orientación espejada para la mayoría de unidades (barato) u 8
   direcciones solo para héroes/unidades clave. La rotación de sprites ya está soportada por el
   motor (`Transform.Rotation` en grados) para proyectiles.
-- **Animaciones por frames:** clips `idle`, `walk`, `attack`, `gather`, `build`, `die`, `carry` en
-  BMP individuales o en una hoja con subrect (requiere extender `Sprite` con rect de origen, tarea
-  de motor F4). Mientras no exista subrect, usar BMP por frame con un `Animator` propio o el del
-  motor, vigilando la fuga de texturas al cambiar de frame (ver riesgos).
+- **Animaciones por frames:** implementadas en F4-81 mediante hojas y UV de `Sprite`
+  (`docs/14-animaciones.md`): unidades 6×6, edificios 4×2 (`idle`/`active`), obra, props, agua,
+  flecha y efectos `fx_world.bmp` 4×21. Los sprites BMP sueltos siguen usándose para retratos de
+  UI, escombros y cadáveres. Pendiente: tinte por shader (F4-91) y animaciones de sistemas futuros
+  (máquinas con tripulación, monturas, naval).
 - **Silueta y legibilidad:** cada clase debe leerse por silueta (pelta/escudo redondo, lanza larga,
   arco, cresta del héroe, aura del flautista). Tamaño mínimo de unidad 32×32 px; héroes y máquinas
   pueden ocupar 1,5–2 tiles.
@@ -175,6 +179,10 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   `u_<defId>.bmp` (unidades), `p_<nombre>.bmp` (props/efectos: `p_arbol`, `p_oro`, `p_obra`,
   `p_rubble`, `p_cadaver`, `p_flecha`). Los nuevos assets deben seguir `<prefijo>_<id>.bmp` y ser
   referenciados desde datos (campo `sprite` de `UnitDef`, convención `b_<id>` para edificios).
+- **Generador `tools/generate_animation_assets.py`:** importa la paleta y utilidades de
+  `generate_assets.py` y genera de forma determinista las **65 hojas de animación (~10,8 MB)**:
+  24 de unidades, 34 de edificios, `p_obra_sheet`, props/agua (`p_arbol/p_oro/p_caza/p_agua/
+  p_flecha_*_sheet`) y el atlas `Assets/Sprites/fx/fx_world.bmp` (21 filas × 4 frames).
 - **Generador `tools/generate_assets.py`:** Python 3 sin dependencias. Contiene una mini-librería
   RGBA (`Img`: rect, disc, ellipse, line, poly, save_bmp), la definición del mapa de la misión
   (límites de acantilado/costa, caminos, bosques, yacimientos), el pintado de chunks y sprites de

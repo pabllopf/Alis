@@ -386,6 +386,20 @@ asedio, etc.) y mejoras de edificio.
   SFX de simulación; persistencia en el perfil; pestaña Audio y tecla `N`. Implementación en
   `Alis.Core.Audio` + `Game/Audio` y detalle completo en [`13-audio.md`](13-audio.md).
 
+### 12.1 Animaciones (F4-81) — implementado
+
+- **Unidades:** hojas 6×6 con idle, caminar, atacar, trabajar (talar/minar/cultivar/martillear),
+  morir y castear; armas, escudos, capas, crestas y herramientas dibujadas por pose; ariete con
+  ruedas/cabezal y pantera cuadrúpeda.
+- **Edificios:** hojas 4×2 idle/activa con estandartes de facción, antorchas, humo, forja, cultivos,
+  animales, agua del oasis, flechas de campo de tiro y orbes de santuario; obra en construcción
+  animada; humo/fuego en edificios dañados.
+- **Herramientas y efectos:** atlas `fx_world.bmp` 4×21 (golpes de espada/lanza/hacha/pico/martillo/
+  azada/arco/escudo, impactos, polvo, humo, fuego, curación, veneno, quemadura, aturdimiento, rotura
+  de armadura, aura y fardos de recursos) sincronizado con el frame de impacto; selección pulsante
+  y destello de golpe en HUD. Implementación en `Game/Presentation/Animation/SpriteAnimation.cs`,
+  `ViewSync` y `tools/generate_animation_assets.py`; detalle en [`14-animaciones.md`](14-animaciones.md).
+
 ## 13. Ritmo y balance: objetivos de aceptación
 
 - Primera unidad entrenable en < 30 s; primer edificio militar en 2–3 min; partida de 15–30 min.

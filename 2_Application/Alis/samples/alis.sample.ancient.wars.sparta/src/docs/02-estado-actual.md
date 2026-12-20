@@ -17,15 +17,15 @@
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **194/194** en `net8.0` y `net10.0` |
-| Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **691/691** del módulo `Alis.Core.Audio` |
+| Pruebas del sample | ✅ **199/199** en `net8.0` y `net10.0` |
+| Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **691/691** del módulo `Alis.Core.Audio` + 4 nuevas de UV de `Sprite` en `Alis.Test` |
 | Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | 3: `termopilas` (Lacedemonios), `persia` (Persas), `egipto` (Egipcios); catálogo `MissionCatalog` |
 | Datos | 3 facciones · 10 equipos · 5 tecnologías · 34 edificios · 24 unidades · 3 misiones embebidas |
 | Idiomas | Inglés (por defecto) y español; código y datos fuente en inglés, documentación en español |
 | Perfil | `ProfileStore` JSON: idioma, última misión, completadas, mezclador (5 volúmenes + silencios), vídeo/juego (`ALIS_RTS_PROFILE`) |
-| Arte activo | 95 BMP de mundo + **122 BMP de interfaz** + **99 WAV originales de audio** (~20,6 MB) + assets extra heredados sin integrar |
+| Arte activo | 95 BMP base de mundo + **65 hojas de animación** (~10,8 MB) + **122 BMP de interfaz** + **99 WAV de audio** (~20,6 MB) + assets extra heredados sin integrar |
 | Documentación | `src/README.md` + `src/docs/` (español) |
 | Referencias originales | manual PDF + **Enciclopedia documental PDF** + artículo de Wikipedia (en `original_game/` y `01`/`11`) |
 
@@ -39,7 +39,7 @@ src/
 │  ├─ Data/strings-en.json · strings-es.json  # 439 claves de UI, avisos, ayuda y tooltips
 │  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_termopilas.json · mission_persas.json · mission_egipcios.json
-│  ├─ Sprites/…                    # BMP generados + carpetas heredadas sin integrar
+│  ├─ Sprites/…                    # BMP base, 65 hojas *_sheet.bmp/fx_world.bmp + carpetas heredadas
 │  ├─ font/ · Icon/
 │  └─ tools/generate_assets.py     # Genera misiones, mapa, sprites, nodos hunt y assets
 └─ Game/
@@ -57,7 +57,8 @@ src/
    │  └─ StatusEffects.cs          # Estados temporales y consultas
    ├─ Ai/                          # Pathfinder A* con presupuesto, formaciones, AiDirector por oleadas
    ├─ Missions/                    # MissionCatalog + MissionRuntime (objetivos, triggers, victoria/derrota)
-   └─ Presentation/                # CameraRig, ViewSync, SelectionState/Groups, HudFrame, HudController
+   └─ Presentation/                # CameraRig, ViewSync (vistas animadas y efectos), SelectionState/Groups,
+                                   # HudFrame, HudController, Animation/SpriteAnimation.cs
 ```
 
 ## 3. Qué está implementado
@@ -164,17 +165,28 @@ src/
   vídeo/juego y mezclador (`MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`,
   `VoicesVolume`, `Muted` y silencios por categoría) en JSON de usuario; se actualiza al cambiar
   idioma/misión/opciones o ganar.
+- **Animaciones:** `Sprite` del motor admite región UV (`SetSheetFrame`/`SetUvRect`) y el sample usa
+  `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para reproducir **65 hojas procedurales**
+  (~10,8 MB): 24 unidades 6×6 (`idle`, `walk`, `attack`, `work`, `death`, `cast`, con ariete 48×32
+  y pantera), 34 edificios 4×2 (`idle`/`active` con estandartes, antorchas, humo, forja, cultivos,
+  oasis, flechas…), obra, árboles, oro, caza, agua y flecha en hojas 4×1, y atlas `fx_world.bmp`
+  4×21 con golpes, herramientas (`slash`, `thrust`, `chop`, `mine`, `hammer`, `hoe`, `bow`,
+  `block`), impactos, polvo, humo, fuego, estados (`heal`, `poison`, `burn`, `stun`,
+  `armor_break`, `aura`) y fardos (`carry_*`). `ViewSync` elige clip por estado de simulacion,
+  sincroniza efectos con el frame de impacto, anima muerte/casteo, adjunta estados/auras/humo/fuego
+  a entidades y el HUD dibuja selección pulsante y destello de golpe. Detalle en `14-animaciones.md`.
 
 ## 4. Pruebas y verificación
 
-- **194/194** pruebas xUnit del sample en `net8.0` y `net10.0`:
+- **199/199** pruebas xUnit del sample en `net8.0` y `net10.0`:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
   héroe (3), grupos de selección (4), triggers/misiones (5), catálogo de misiones (3), cola/
   feedback (3), perfil (4), economía (15), combate (24), cámara (10), UI (37), almacenes (3),
   mejoras (4), veteranía (2), IA economía/dificultad (2), órdenes (2), catálogo front-end (2),
-  audio del sample (3) — total 194. El módulo `Alis.Core.Audio` añade **691/691** pruebas
-  (incluidas 10 de `AudioEngineTests`).
+  audio del sample (3), animaciones (5) — total 199. El módulo `Alis.Core.Audio` añade
+  **691/691** pruebas (incluidas 10 de `AudioEngineTests`) y `Alis.Test` cubre los 4 casos nuevos
+  de UV de `Sprite`.
 - **50 pruebas filtradas de motor** en `net8.0`: `KeyEventInfo`/`KeyModifiers`, `PointerState`,
   refresco de puntero, modificadores, overlay y orden/recorte de sprites.
 - **Capturas reales:** `ALIS_RTS_SHOT` + `ALIS_RTS_DEMO` en `termopilas`, `persia` y `egipto`
@@ -219,8 +231,11 @@ El listado exhaustivo de brecha frente al original está en
   pendiente activar el modo económico por defecto en misiones nuevas e IA militar adaptativa.
 - **Audio:** implementado (música adaptativa, ambientes, 70 SFX, 16 voces sintéticas y mezclador);
   faltan doblaje hablado de narración, más variantes musicales y sonidos específicos de sistemas
-  futuros (clima, asedio/naval/monturas). **Animaciones por frames, retratos en diálogos y
-  clima/fuego propagado** siguen pendientes.
+  futuros (clima, asedio/naval/monturas).
+- **Animaciones:** implementadas por hojas de frames procedurales para todas las unidades,
+  edificios, herramientas, props, agua, proyectiles y efectos; faltan animaciones para máquinas
+  con tripulación, monturas y naval (aún no existen), tinte por shader (F4-91) y retratos animados
+  en diálogos. **Clima/fuego propagado** siguen pendientes.
 - **Pulido y release:** sin guardado, rendimiento/optimizaciones F4-92/93/F5-04, gestión de
   texturas, empaquetado, accesibilidad/remap completo ni multijugador/editor/mods (F6).
 
@@ -237,6 +252,9 @@ botón/tecla; en el HUD los overlays bloquean clic derecho/minimapa y la ayuda s
 **Interfaz clonada (F4-63):** todas las pantallas y el HUD siguen el lenguaje visual original con
 arte procedural propio y navegación completa. **Audio (F4-70…F4-72):** motor reutilizable en
 `Alis.Core.Audio`, 99 WAV originales, música adaptativa, ambientes, SFX, voces y opciones de mezcla
-persistentes; validación AOT/nativa repetida con audio activo.
-Total actualizado: **66 tareas hechas · 35 pendientes** (F4 32/53), **194/194 pruebas**. Lo que
+persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F4-81):** UV de
+sprite en el motor, 65 hojas originales (unidades, edificios, obra, props, agua, flechas y 21
+efectos), estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
+capturas en movimiento.
+Total actualizado: **67 tareas hechas · 34 pendientes** (F4 33/53), **199/199 pruebas**. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

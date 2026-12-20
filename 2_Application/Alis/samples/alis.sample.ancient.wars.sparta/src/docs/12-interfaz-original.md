@@ -36,7 +36,7 @@
 - **Botones:** biselados con brillo superior, sombra inferior, estado activo ámbar y texto con sombra; botones de icono con celda oscura y marco de bronce/acero.
 - **Iconos e ilustraciones:** 122 BMP propios en `Assets/Sprites/UI/ui_*.bmp` (fondos, emblema, anillo de minimapa, iconos 32×32 —incluidos `sound`, `mute` y `audio`—, retratos 64×64 derivados de los sprites propios del juego).
 - **Render:** el motor amplió `UiBatch` con capas de imagen (`BackgroundImage` e `Image`) y `UiRenderer` con shader y caché de texturas; las imágenes se dibujan antes de la geometría sólida (fondos) o entre líneas y texto (retratos/iconos).
-- **Selección en mundo:** anillo verde elíptico bajo unidades seleccionadas (antes rectángulo) y barras de vida con opción «mostrar siempre».
+- **Selección en mundo:** anillo verde elíptico pulsante bajo unidades seleccionadas, destello de golpe sobre la unidad herida y barras de vida con opción «mostrar siempre». Las vistas del mundo usan hojas animadas propias (`14-animaciones.md`).
 
 ## 3. Navegación y automatización
 
@@ -45,4 +45,4 @@
 - `Esc` en partida abre Pausa táctica; en pantallas frontales vuelve atrás (o sale desde el menú principal).
 - `L` cambia el idioma en cualquier pantalla y persiste el perfil; `N` silencia/activa todo el audio; `F1`/`F3`/`F12` funcionan en partida.
 - Capturas automatizadas por pantalla: `ALIS_RTS_SCREEN=main|profile|campaign|loading|custom|options|load|credits|multiplayer|game|pause|designer` junto con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_OPTIONS_TAB` y `ALIS_RTS_NO_AUDIO=1`. La interfaz está conectada al audio original descrito en `13-audio.md` (clics, confirmaciones, cancelaciones, pestañas, deslizadores y avisos).
-- Pruebas: `FrontEndCatalogTests` (campañas, mapas, dificultad), `UiBatchTests` (comandos de imagen), `ProfileStoreTests` (opciones persistentes, perfil heredado), `GameAudioTests` (catálogo/fachada) y el resto de la suite (194/194 en `net8.0` y `net10.0`).
+- Pruebas: `FrontEndCatalogTests` (campañas, mapas, dificultad), `UiBatchTests` (comandos de imagen), `ProfileStoreTests` (opciones persistentes, perfil heredado), `GameAudioTests` (catálogo/fachada), `AnimationTests` (hojas y reproducción) y el resto de la suite (199/199 en `net8.0` y `net10.0`).

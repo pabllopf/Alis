@@ -52,7 +52,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 194 pruebas:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 199 pruebas:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -210,6 +210,17 @@ facción/calma/tensión/guerra/victoria/derrota según el calor de combate, ambi
 sonidos de actividad visible. La pestaña **Audio** de Opciones, la tecla `N`, el botón de la barra
 superior y el perfil JSON controlan la mezcla. Detalle en [`docs/13-audio.md`](docs/13-audio.md).
 
+## 2.3 Animaciones procedurales
+
+Todas las unidades, edificios, herramientas, props, agua y efectos tienen animación por hojas de
+frames propia: `Sprite` del motor admite región UV (`SetSheetFrame`) y el sample usa
+`AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para elegir clip según el estado. Las
+unidades tienen hojas 6×6 (`idle`, `walk`, `attack`, `work`, `death`, `cast`); los edificios 4×2
+(`idle`, `active`: estandartes, antorchas, humo, forja, cultivos, oasis, flechas…); la obra,
+props, agua y flechas usan hojas 4×1; y `fx_world.bmp` (4×21) contiene golpes, herramientas,
+impactos, humo, fuego, estados, auras y fardos. 65 hojas (~10,8 MB) generadas por
+`tools/generate_animation_assets.py`. Detalle en [`docs/14-animaciones.md`](docs/14-animaciones.md).
+
 ---
 
 ## 3. Arquitectura
@@ -222,6 +233,7 @@ alis.sample.ancient.wars.sparta/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es}).
 │  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (439 claves).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 99 WAV originales (música, ambientes, 70 SFX, 16 voces).
+│  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 65 hojas *_sheet.bmp / fx_world.bmp de animación.
 │  │  ├─ Data/mission_termopilas.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
 │  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
 │  │  └─ font/ · Icon/           # Fuente heredada del motor e icono de la app.
@@ -238,10 +250,10 @@ alis.sample.ancient.wars.sparta/
 │  │  ├─ Ai/                     # Pathfinder A* con presupuesto, formaciones, AiDirector.
 │  │  ├─ Missions/MissionRuntime.cs  # Objetivos, recompensas, victoria/derrota.
 │  │  ├─ Audio/                  # AudioCatalog (99 clips) y GameAudio (mezclador, música adaptativa, SFX/voces).
-│  │  └─ Presentation/           # CameraRig, ViewSync, Selection, HudController (+ FrontEnd/Skin/Overlays),
-│  │                             # FrontEndCatalog, UiTheme/UiAssets (clon de interfaz original con arte propio).
+│  │  └─ Presentation/           # CameraRig, ViewSync (vistas animadas/efectos), Selection, HudController,
+│  │                             # Animation/SpriteAnimation.cs, FrontEndCatalog, UiTheme/UiAssets.
 │  ├─ docs/                      # Plan completo y vivo del juego 2D + original_game/ (manual PDF).
-│  └─ tools/generate_assets.py   # Genera mapa, misión y sprites; generate_ui_assets.py y generate_audio_assets.py generan UI y audio.
+│  └─ tools/generate_assets.py   # Genera mapa, misión y sprites; generate_ui_assets.py, generate_audio_assets.py y generate_animation_assets.py.
 └─ test/                         # Proyecto xUnit (Alis.Sample.Ancient.Wars.Sparta.Test, net8.0 + net10.0).
 ```
 
@@ -365,16 +377,16 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   roster y campamento, pero sin economía de trabajadores (ingreso guionizado). **Pendiente:**
   facción jugable de Egipcios completa, unidades de apoyo adicionales, monturas, naval, 3–5 misiones
   de campaña con selección de misión y progreso persistente, escaramuzas configurables.
-- **Fase 5 — Guardado, pulido y release:** ⬜ pendiente (guardado/carga de partida, animaciones por
-  frames, equilibrio fino con telemetría, accesibilidad y empaquetado multiplataforma; el sistema
-  de audio y su contenido ya están implementados).
+- **Fase 5 — Guardado, pulido y release:** ⬜ pendiente (guardado/carga de partida, equilibrio fino
+  con telemetría, accesibilidad y empaquetado multiplataforma; audio y animaciones por frames ya
+  están implementados).
 
 ### Limitaciones conocidas de esta versión
 
 - Una sola misión y una sola facción jugable.
-- Sin animaciones de fotogramas: las unidades usan sprites estáticos con inclinación/embestida
-  procedural y se voltean según la orientación. El audio sí está implementado (música adaptativa,
-  ambientes, SFX y voces sintéticas; sin doblaje hablado de narración).
+- Las animaciones son hojas de frames pixel-art procedurales (sin huesos ni subframes); el audio
+  está implementado con música adaptativa, ambientes, SFX y voces sintéticas (sin doblaje hablado
+  de narración).
 - El guardado/carga real de partidas (F5-01) sigue pendiente: la pantalla Cargar muestra ranuras vacías; las opciones y el perfil sí persisten.
 - Los trabajadores no atacan ni huyen: solo recolectan, construyen y saquean.
 - El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
