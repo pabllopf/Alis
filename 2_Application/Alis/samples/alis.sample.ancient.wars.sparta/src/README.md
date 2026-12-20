@@ -52,7 +52,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 186 pruebas:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 190 pruebas:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -67,6 +67,7 @@ determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen s
 | `ALIS_RTS_LANG=en\|es` | Idioma inicial del juego (inglés por defecto). También se cambia en caliente con el botón `ES`/`EN` de la barra superior o con la tecla `L`; se guarda en el perfil. |
 | `ALIS_RTS_MISSION=termopilas\|persia\|egipto` | Misión inicial (también se elige en el menú `M` o botón `MISSIONS`). |
 | `ALIS_RTS_PROFILE=/ruta/profile.json` | Ruta alternativa del perfil persistente (por defecto en datos de usuario). |
+| `ALIS_RTS_SCREEN=main\|profile\|campaign\|loading\|custom\|options\|load\|credits\|multiplayer\|game\|pause\|designer` | Pantalla inicial para capturas/validación de interfaces. Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
 
 Ejemplo para generar una captura de la batalla del desfiladero:
 
@@ -168,12 +169,29 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | `Ctrl+1–9` / `1–9` | Asignar / seleccionar grupo (con `Mayús` para añadir; barra de grupos clicable). |
 | `Mayús` / `Ctrl` + clic | Selección aditiva/alternar y seleccionar mismo tipo; `Alt` muestra barras de vida de todo. |
 | `Tab` | Ciclar y enfocar trabajadores ociosos. |
-| `M` / `Esc` | Menú de misiones / menú de pausa (reanudar, misiones, idioma, salir). |
+| `M` / `Esc` | Selector de campaña y misiones / pausa táctica (reanudar, opciones, campaña, cargar, menú principal, salir). |
+| Menú principal | Un jugador (campaña), Partida personalizada, Multijugador (sala), Perfil, Cargar, Opciones, Créditos y Salir; selector de idioma `ES/EN`. |
+| Selector de campaña | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
+| Carga | Ilustración y narración de la facción; clic, `Intro`, `Espacio` o `Esc` continúa a la partida. |
+| Partida personalizada | Nueve mapas documentados, vista previa/descripción, tabla Jugador/Raza/Color/Equipo, dificultad, Iniciar/Volver. |
+| Opciones | Pestañas Vídeo/Audio/Juego/Controles: calidad, brillo, velocidad de cámara, música, SFX, silencio, dificultad, idioma y barras de vida; se guardan en el perfil. |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
 | `L` | Cambiar entre inglés y español (también botón `ES`/`EN` en la barra superior). |
 | `F1` / `F3` | Ayuda / información de depuración (FPS, tick, SimHash, IA…). |
 | `Esc` | Cancelar colocación, modo atacar-mover o selección. |
 | `Intro` | Reiniciar la misión tras victoria o derrota. |
+
+---
+
+## 2.1 Interfaz clonada del original
+
+La interfaz reproduce la esencia visual del original con **arte procedural propio** (sin copiar
+píxeles ni textos ajenos): menú principal con perfil y barra lateral, selector de campaña/misiones
+con ilustración, relato desplazable y dificultad, carga narrativa por facción, partida personalizada
+con los nueve mapas documentados, opciones persistentes, cargar, créditos, sala multijugador, HUD
+con minimapa circular, retrato/estadísticas/equipo/experiencia, retratos de grupo y rejilla de
+órdenes 4×3, diseñador de unidad inferior, pausa táctica, ayuda, registro F12 y resultados.
+Detalle completo, correspondencia con el PDF y capturas en [`docs/12-interfaz-original.md`](docs/12-interfaz-original.md).
 
 ---
 
@@ -185,24 +203,26 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es}).
-│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (300 claves).
+│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (429 claves).
 │  │  ├─ Data/mission_termopilas.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
 │  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
 │  │  └─ font/ · Icon/           # Fuente heredada del motor e icono de la app.
 │  ├─ Game/
 │  │  ├─ RtsGame.cs              # Único componente con lógica: input, ticks, eventos, cámara y HUD.
 │  │  ├─ Core/SimHash.cs         # Hash FNV-1a estable del estado para pruebas de determinismo.
+│  │  ├─ Core/JsonRead.cs        # Helpers JSON AOT-safe sobre JsonDocument.
 │  │  ├─ Localization/           # Loc (tablas EN/ES, cambio de idioma) y LocalizedText ({en, es}).
-│  │  ├─ Data/                   # POCOs + carga/validación de JSON embebido.
+│  │  ├─ Data/                   # POCOs + GameDataJson (parser AOT-safe) + GameDatabase.
 │  │  ├─ Sim/                    # Simulación C# pura, sin dependencias de OpenGL/ECS.
 │  │  │  ├─ SimWorld*.cs         # Núcleo, comandos, movimiento, economía, combate.
 │  │  │  ├─ MapGrid.cs           # Rejilla de terreno, huellas y nodos.
 │  │  │  └─ SimCommands/SimEvents/SimEntities/SimTypes.cs
 │  │  ├─ Ai/                     # Pathfinder A* con presupuesto, formaciones, AiDirector.
 │  │  ├─ Missions/MissionRuntime.cs  # Objetivos, recompensas, victoria/derrota.
-│  │  └─ Presentation/           # CameraRig, ViewSync (sprites), SelectionState, HUD.
+│  │  └─ Presentation/           # CameraRig, ViewSync, Selection, HudController (+ FrontEnd/Skin/Overlays),
+│  │                             # FrontEndCatalog, UiTheme/UiAssets (clon de interfaz original con arte propio).
 │  ├─ docs/                      # Plan completo y vivo del juego 2D + original_game/ (manual PDF).
-│  └─ tools/generate_assets.py   # Genera el mapa, la misión y todos los BMP de forma determinista.
+│  └─ tools/generate_assets.py   # Genera mapa, misión y sprites; generate_ui_assets.py genera el arte de interfaz.
 └─ test/                         # Proyecto xUnit (Alis.Sample.Ancient.Wars.Sparta.Test, net8.0 + net10.0).
 ```
 
@@ -335,7 +355,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 - Una sola misión y una sola facción jugable.
 - Sin audio (ni SFX ni música) ni animaciones de fotogramas: las unidades usan sprites estáticos con
   inclinación/embestida procedural y se voltean según la orientación.
-- Sin guardado de partida ni opciones persistentes.
+- El guardado/carga real de partidas (F5-01) sigue pendiente: la pantalla Cargar muestra ranuras vacías; las opciones y el perfil sí persisten.
 - Los trabajadores no atacan ni huyen: solo recolectan, construyen y saquean.
 - El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
 - El culling de sprites del motor es deliberadamente conservador (dibuja algunos sprites fuera de

@@ -20,7 +20,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 186 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 190 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -35,7 +35,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/MissionTriggerTests.cs` | 5 | Triggers por tiempo/área/bajas/estado, acciones (spawn, mensaje, recompensa, añadir objetivo, fin), objetivos SurviveTime/CaptureArea/Escort/KillHero secuenciales y validación. |
 | `test/Missions/MissionCatalogTests.cs` | 3 | Las 3 misiones embebidas cargan y validan; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas). |
 | `test/Sim/QueueAndFeedbackTests.cs` | 3 | Cancelación de cola con reembolso de recursos y stock, y alertas con posición para minimapa. |
-| `test/Persistence/ProfileStoreTests.cs` | 3 | Roundtrip JSON del perfil, fallback ante archivo ausente/corrupto y normalización de valores. |
+| `test/Persistence/ProfileStoreTests.cs` | 3 | Roundtrip JSON del perfil (nombre, idioma, dificultad, volúmenes, brillo, cámara, calidad, barras), fallback ante archivo ausente/corrupto y normalización. |
 | `test/Sim/StorageTests.cs` | 3 | Capacidades de almacenamiento por recurso/raza, almacenes separados y selección de punto de descarga por recurso. |
 | `test/Sim/UpgradeTests.cs` | 4 | Mejora Acrópolis→Palacio con coste/tiempo/identidad de objetivos, requisitos de edificio, aura Altar→Santuario y Casa del Faraón→Palacio. |
 | `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
@@ -49,8 +49,9 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/EconomyTests.cs` | 15 | Tala y depósito de madera, agotamiento de árbol y liberación de celda, granja solo produce con trabajador dentro, mina solo sobre yacimiento y produce con trabajador, límite de plazas, rechazo de colocación (solape, agua, fuera de mapa, recursos) sin cobrar, entrenamiento con coste/población/evento, tope de población, héroe único, investigación→fabricación→equipo (incluidas restricciones de arco/escudo y equipo no disponible), arqueros solo con arco disponible, efectos de tecnologías (recolección, armadura), hambruna hasta el 10 %, mantenimiento de alimento, botín de cadáver y auto-saqueo. |
 | `test/Sim/CombatTests.cs` | 24 | Matriz de daño completa (9 cases), daño con armadura/escudo/tecnología, tope de armadura y daño mínimo, mantener posición no persigue, agresiva persigue, defensiva vuelve a su ancla, pasiva no inicia pero contraataca, arquero ataca a distancia sin moverse, elección de arma secundaria por alcance, XP y subida de nivel del héroe, Arenga (radio, multiplicador, recarga, caducidad), aura del flautista, daño de asedio del ariete frente a hoplita, victoria al destruir el Tachara, derrota al perder la Acrópolis. |
 | `test/Sim/DeterminismTests.cs` | 3 | Replay de 3000 ticks de la misión real con comandos y IA → hashes iguales cada 300 ticks; comandos distintos → hashes distintos; RNG con semillas distintas. |
+| `test/Presentation/FrontEndCatalogTests.cs` | 2 | Campañas→misiones, nueve mapas documentados y ciclo de dificultad. |
 | `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
-| `test/Ui/UiBatchTests.cs` | 35 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×112, glifos conocidos/desconocidos), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea). |
+| `test/Ui/UiBatchTests.cs` | 37 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×112, glifos conocidos/desconocidos), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea) y comandos de imagen en capas. |
 
 ### Pruebas de motor añadidas en la Fase 0
 
@@ -64,7 +65,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 35 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **186/186 en verde** en `net8.0` y `net10.0`. La suite del proyecto
+Estado de ejecución: **190/190 en verde** en `net8.0` y `net10.0`. La suite del proyecto
 `4_Operation/Graphic/test` compila pero **no arranca** en este entorno por un problema previo de su
 `StartupHook`/runsettings; no es un fallo de este juego.
 

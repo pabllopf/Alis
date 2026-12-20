@@ -17,7 +17,7 @@
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **186/186** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **190/190** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` (modificadores, puntero, overlay, orden/recorte) |
 | Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -36,7 +36,7 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es})
-│  ├─ Data/strings-en.json · strings-es.json  # 300 claves de UI, avisos, ayuda y tooltips
+│  ├─ Data/strings-en.json · strings-es.json  # 429 claves de UI, avisos, ayuda y tooltips
 │  ├─ Data/mission_termopilas.json · mission_persas.json · mission_egipcios.json
 │  ├─ Sprites/…                    # BMP generados + carpetas heredadas sin integrar
 │  ├─ font/ · Icon/
@@ -141,24 +141,34 @@ src/
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Bilingüe:** `Loc` con inglés por defecto y español; botón `ES`/`EN`, tecla `L`, variable
-  `ALIS_RTS_LANG`; eventos guardan clave + argumentos y resuelven al leerse; 300 claves de UI y
+  `ALIS_RTS_LANG`; eventos guardan clave + argumentos y resuelven al leerse; 429 claves de UI y
   todos los textos de datos/misión en ambos idiomas. `LocTests` exige mismas claves y sin huecos.
+- **Interfaz clonada del original:** menú principal con perfil y barra lateral de botones; selector
+  de campaña/misiones con lista, ilustración, relato desplazable y dificultad; pantalla de carga
+  narrativa por facción; partida personalizada con los nueve mapas documentados; opciones
+  (vídeo/audio/juego/controles); cargar, créditos y sala multijugador; HUD con retrato de héroe,
+  accesos rápidos, contadores de recursos, minimapa circular, panel de selección/equipo/cola,
+  retratos de grupo y rejilla 4×3 de órdenes con iconos propios; diseñador inferior; pausa táctica,
+  ayuda, registro F12 y resultados. Arte procedural propio (119 BMP en `Assets/Sprites/UI/ui_*.bmp`)
+  y render de imágenes en `UiBatch`/`UiRenderer`. Detalle en `12-interfaz-original.md`.
 - **Perfil:** `ProfileStore` guarda idioma, última misión, misiones completadas y volúmenes
   (música/SFX/silencio) en JSON de usuario; se actualiza al cambiar idioma/misión o ganar.
 
 ## 4. Pruebas y verificación
 
-- **186/186** pruebas xUnit del sample en `net8.0` y `net10.0`:
+- **190/190** pruebas xUnit del sample en `net8.0` y `net10.0`:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
   héroe (3), grupos de selección (4), triggers/misiones (5), catálogo de misiones (3), cola/
-  feedback (3), perfil (3), economía (15), combate (24), cámara (10), UI (35), almacenes (3),
-  mejoras (4), veteranía (2), IA economía/dificultad (2), órdenes (2) — total 186.
+  feedback (3), perfil (3), economía (15), combate (24), cámara (10), UI (37), almacenes (3),
+  mejoras (4), veteranía (2), IA economía/dificultad (2), órdenes (2), catálogo front-end (2) —
+  total 190.
 - **50 pruebas filtradas de motor** en `net8.0`: `KeyEventInfo`/`KeyModifiers`, `PointerState`,
   refresco de puntero, modificadores, overlay y orden/recorte de sprites.
 - **Capturas reales:** `ALIS_RTS_SHOT` + `ALIS_RTS_DEMO` en `termopilas`, `persia` y `egipto`
-  (inglés y español), revisadas sin excepciones; `OpenGL error 0x502` inicial es un aviso conocido
-  del entorno macOS.
+  (inglés y español), más capturas de todas las pantallas con `ALIS_RTS_SCREEN=main|profile|campaign|
+  loading|custom|options|load|credits|multiplayer|game|pause|designer`, revisadas sin excepciones;
+  `OpenGL error 0x502` inicial es un aviso conocido del entorno macOS.
 - **Verificación AOT:** `dotnet publish -c Release -f net10.0 -r osx-arm64` con
   `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true` produce el binario nativo sin
   diagnósticos ALIS/IL; el binario `publish/Alis.Sample.Ancient.Wars.Sparta` arranca y genera una
@@ -174,7 +184,10 @@ El listado exhaustivo de brecha frente al original está en
   (9 Esparta, 8 Persia, 9 Egipto), de las que 13 tienen título identificado. Faltan mapas propios,
   escaramuza configurable, dificultad y desbloqueo persistente de campaña.
 - **Guardado/carga de partida** (`F5-01`): sólo hay perfil de opciones/progreso.
-- **Pantallas completas:** menú principal, carga, opciones completas, créditos, resultados.
+- **Pantallas completas:** ya existen y son navegables (menú principal, perfil, campaña/misiones,
+  carga, partida personalizada, opciones, cargar, créditos, sala multijugador, pausa, ayuda, F12,
+  diseñador y resultados); faltan el guardado real de partidas (F5-01), remap de teclas (F5-07) y
+  contenido de los nueve mapas personalizados sobre mapas propios (hoy reutilizan las 3 plantillas).
 - **Catálogo fiel de facciones:** ya están Oráculo, Choza del sanador, Salón ritual, Altar/Santuario,
   Almacenes egipcios, mejoras Acrópolis→Palacio, Casa del Faraón→Palacio y reasignación de apoyos/
   clases; faltan aún parte de los edificios documentados (Gimnasio, Forja, Arena, Puerto, Establos;
@@ -203,5 +216,7 @@ dificultad (F4-52), patrulla/cola con Shift/F12 (F4-65). **Entrada de ratón cor
 botón/tecla; en el HUD los overlays bloquean clic derecho/minimapa y la ayuda se cierra con clic/Esc.
 **Requisito AOT incorporado (D-16):** carga de datos/perfil sin reflexión, recursos vía
 `assets.pack`, analizadores ALIS/AOT activos en el proyecto y publicación nativa verificada.
-Total actualizado: **62 tareas hechas · 39 pendientes** (F4 28/53), **186/186 pruebas**. Lo que
+**Interfaz clonada (F4-63):** todas las pantallas y el HUD siguen el lenguaje visual original con
+arte procedural propio y navegación completa.
+Total actualizado: **63 tareas hechas · 38 pendientes** (F4 29/53), **190/190 pruebas**. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

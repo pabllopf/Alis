@@ -227,10 +227,13 @@ El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`, `
 - **Escala de sprites:** `ViewSync.SpriteScale = 1.0`; el arte de 32 px ocupa un tile. El motor
   coloca los sprites con `ndcOffset = 2·(pos − camPos)/(res/ppm)` y `ndcScale = (tamaño/ppm·escala)/(res/ppm)`
   (ver `05-render-2d-y-assets.md`).
-- **HUD:** `HudController.Build(ui, frame)` escribe en `Context.Ui` (`UiBatch`: `Rect`, `Panel`,
-  `Outline`, `Line`, `Text`) y reconstruye `_regions` (rect + callback + tooltip). `HandleClick`
-  recorre las regiones de atrás hacia delante. `UiRenderer` dibuja sólidos (un `glDrawArrays`) y
-  texto con el atlas embebido (otro draw call) y limpia el batch.
+- **HUD y pantallas:** `HudController.Build(ui, frame)` escribe en `Context.Ui` (`UiBatch`:
+  `Rect`, `Panel`, `Outline`, `Line`, `Text`, `BackgroundImage`, `Image`) y reconstruye
+  `_regions` (rect + callback + tooltip). `HudController` se reparte en parciales
+  (`FrontEnd`, `Skin`, `Overlays`) con `UiTheme`/`UiAssets`/`FrontEndCatalog`. `UiRenderer` dibuja
+  fondos, sólidos/líneas, retratos/iconos y texto (con caché de texturas) y limpia el batch.
+  `RtsGame.Screen` decide entre pantallas frontales y partida; `ALIS_RTS_SCREEN` permite capturar
+  cada pantalla (ver `12-interfaz-original.md`).
 - **Eventos de teclado:** `IOnPressKey`/`IOnHoldKey`/`IOnReleaseKey` en `RtsGame`. Las teclas
   pulsadas se encolan y se procesan en el siguiente `OnUpdate`; las mantenidas se usan para paneo.
   **Limitación:** `KeyEventInfo` no incluye modificadores (Shift/Ctrl/Alt); para selección aditiva,

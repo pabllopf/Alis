@@ -19,7 +19,7 @@
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **186/186 pruebas**, **62 tareas hechas · 39 pendientes** (F4 28/53). Las
+> Contadores actuales: **190/190 pruebas**, **63 tareas hechas · 38 pendientes** (F4 29/53). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 
@@ -282,9 +282,9 @@
 | Armas estacionarias | Ballesta persa (madera por disparo), escudos/arcos fijos, escalas, puertas | No existen | Implementar F4-37/F4-38 |
 | Naval | Barcaza, nave ligera (5), pesada (10), puerto/astillero/costa persa, abordaje/embestida | No existe | Implementar F4-39 |
 | Campañas | 26 posiciones (9/8/9), 13 títulos documentados | 3 misiones sueltas sobre el mismo mapa | Diseñar campañas por facción (F4-42) y mapas propios (F4-45) |
-| Escaramuza y modos | Batalla personalizada, mapas, plazas IA/humano, alianzas, dificultad | Menú de 3 misiones; sin escaramuza ni dificultad | Implementar F4-44/F4-52/F4-63 |
+| Escaramuza y modos | Batalla personalizada, mapas, plazas IA/humano, alianzas, dificultad | Pantalla Custom Game con 9 mapas, IA y dificultad; reutiliza las 3 plantillas de mapa | Ampliar F4-44/F4-45 con mapas propios y plazas múltiples |
 | Guardado/carga | Guardados por perfil, carga/borrado | Sólo perfil de opciones/progreso | Implementar `SaveGame` (F5-01) y pantalla de carga |
-| Pantallas/opciones | Menú principal, Single/Multiplayer, Load, Options, Credits, pausa con guardar/cargar | Menú de misiones, pausa y perfil parcial | Completar F4-63/F5-02/F5-07 |
+| Pantallas/opciones | Menú principal, Single/Multiplayer, Load, Options, Credits, pausa con guardar/cargar | Clon completo de pantallas y HUD con arte propio; guardado real y remap pendientes | F5-01/F5-02/F5-07 |
 | Controles | Mapa completo documentado (A/M/P/S/K, B/V/N, C/R, E, G/U, F/T…); Shift+clic derecho encadena | Q/E/R/F estancias, Z/X/C formaciones, V arma, etc.; no cola con Shift ni patrullar | Añadir compatibilidad/remap y acciones restantes (F4-65/F4-61/F5-07) |
 | Audio/arte | Música propia de 27 pistas (no usar), voces/SFX, animaciones, clima, fuego, partículas | Sin audio; sprites estáticos | F4-70…72, F4-80…83, F5-06 |
 | Entorno | Niebla, agua, clima (lluvia/nieve/viento/día-noche), fuego propagado por viento | Niebla y agua bloqueante; sin clima/fuego | Añadir clima/fuego 2D simple (F4-34/F4-38/F5-06) |
@@ -319,9 +319,9 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Panel de edificio con cola/progreso/cancelación | ✅ | Falta visualizar mejoras de edificio y requisitos en verde/rojo (`F4-09`, `F4-64`) |
 | Punto de reunión con banderín | 🟡 | Existe rally lógico y se marca con orden, no banderín permanente |
 | Automatismos reparar/recoger con borde intermitente | 🟡 | Existe auto-reparación/auto-saqueo en simulación y botones; falta indicador visual en mundo |
-| Menú principal, Load, Options, Credits | ⬜ | `F4-63`; crear pantalla de portada con perfil, individual/multijugador (multijugador deshabilitado), cargar, opciones, créditos y salir |
-| Pausa con guardar/cargar/reiniciar/opciones/salir | 🟡 | Hay menú de pausa con reanudar/misiones/idioma/salir; faltan guardar/cargar/reiniciar/opciones |
-| Lista de eventos/historial (F12) | ⬜ | `F4-62/F4-63`: historial desplazable con salto a posición |
+| Menú principal, Load, Options, Credits | ✅ | Clon visual con arte procedural propio, perfil y navegación (`12-interfaz-original.md`) |
+| Pausa con guardar/cargar/reiniciar/opciones/salir | 🟡 | Pausa táctica con reanudar, opciones, campaña, cargar, menú principal y salir; falta guardado real F5-01 |
+| Lista de eventos/historial (F12) | ✅ | Registro F12 clicable con salto a posición y estilo original |
 | Controles originales (A/M/P/S/K, B/V/N, C/R, E, G/U, F/T) y remap | 🟡 | Atajos propios actuales; añadir patrullar, cola Shift, montar/embarcar, etc. y hacerlos configurables (`F4-65`, `F5-07`) |
 | Retrato/órdenes de héroe con flecha de subida de nivel | 🟡 | Hay aviso de habilidad pendiente en tarjeta de comandos; falta retrato/panel de héroe (`F4-60`) |
 
@@ -411,6 +411,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Gestión de texturas/errores GL | ⬜ | `F5-05` |
 | Pulido visual/accesibilidad/calidad de vida | ⬜ | `F5-06/F5-07` |
 | Empaquetado/CI/docs finales/release | ⬜ | `F5-08/F5-09/F5-10` |
+| Interfaz clonada del original | ✅ | Pantallas y HUD con arte procedural propio (`12-interfaz-original.md`, D-17) |
 | Compatibilidad AOT/analizadores | ✅ | `PublishAot` verificado en `osx-arm64`; `ALIS001`–`ALIS010` e `IL` en cero; datos/perfil con `JsonDocument`/`Utf8JsonWriter` y recursos vía `assets.pack`/`AssetRegistry` (D-16) |
 | Multijugador, editor, más contenido, mods | ⬜ | `F6-01`…`F6-04` (post-1.0) |
 

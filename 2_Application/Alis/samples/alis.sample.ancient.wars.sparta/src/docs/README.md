@@ -33,6 +33,7 @@ a medida que se avanza**: cada tarea completada se marca en `06-hoja-de-ruta.md`
 | [`09-guia-de-datos.md`](09-guia-de-datos.md) | Esquema JSON actual y futuro, cómo añadir edificios, unidades, equipo, tecnologías, misiones, mapas y facciones. |
 | [`10-registro-de-progreso.md`](10-registro-de-progreso.md) | Bitácora cronológica del avance del plan y siguiente paso recomendado. |
 | [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) | **Síntesis de la Enciclopedia documental, inventario de lo que tenemos, brecha detallada frente al original y siguientes pasos ajustados en 2D** (fuente de verdad para priorizar F4/F5). |
+| [`12-interfaz-original.md`](12-interfaz-original.md) | **Clon de la interfaz original**: inventario de pantallas, fidelidad visual, arte procedural propio, navegación y capturas automatizadas. |
 
 Los documentos originales del juego de referencia están en `original_game/` y **no se modifican**.
 
@@ -57,7 +58,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 - **Compila** en `net8.0` y `net10.0` (Debug). El proyecto agregado `Alis.csproj` permite bloques
   `unsafe` para el interop COM generado de `WindowsPlayer`, de modo que `Release` y `PublishAot`
   compilan sin overrides manuales.
-- **Pruebas del sample: 186/186 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, gestión fiel, mejoras de edificios, IA económica/dificultad, veteranos, órdenes y perfil).
+- **Pruebas del sample: 190/190 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, gestión fiel, mejoras de edificios, IA económica/dificultad, veteranos, órdenes, perfil, catálogo de pantallas y comandos de imagen).
 - **Compatibilidad AOT obligatoria:** analizadores ALIS/AOT activos en el proyecto del juego y
   publicación nativa `osx-arm64` (`dotnet publish -c Release -f net10.0 -r osx-arm64`) verificada
   sin diagnósticos ALIS/IL; binario nativo arrancado con captura real. Ver D-16 y `04` §6.1.
@@ -66,8 +67,11 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
   diseñador de unidad con coste variable y stock de botín, entrenamiento, investigación/fabricación,
   reparación, caza, talleres con trabajadores, estancias, formaciones, héroes con habilidades y
   revivir, unidades de apoyo con estados/área, niebla de guerra, triggers/objetivos, cola
-  cancelable, minimapa con marcadores, perfil persistente y menús de misión/pausa. **No** hay aún
-  guardado de partida ni audio; la brecha completa está en `11-enciclopedia-y-brecha.md`.
+  cancelable, minimapa circular con marcadores, perfil persistente y **clon de interfaz original**:
+  menú principal, perfil, selector de campaña/misiones, carga narrativa, partida personalizada,
+  opciones, cargar, créditos, multijugador (sala), pausa táctica, ayuda, registro F12, diseñador y
+  resultados. **No** hay aún guardado real de partidas ni audio; la brecha completa está en
+  `11-enciclopedia-y-brecha.md` y el detalle de pantallas en `12-interfaz-original.md`.
 - **Idiomas:** el juego está en **inglés y español** (inglés por defecto; botón `ES`/`EN` en la barra
   superior, tecla `L` o variable `ALIS_RTS_LANG=es|en`). El código y los datos fuente están en
   inglés; la documentación (este `docs/`) está en español. Los textos viven en

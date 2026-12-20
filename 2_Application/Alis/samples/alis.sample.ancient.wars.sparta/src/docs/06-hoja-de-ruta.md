@@ -14,7 +14,7 @@
 | **F1** | Núcleo de simulación determinista headless | ✅ Completada | 100 % |
 | **F2** | Primer vertical slice jugable (mapa, cámara, selección, HUD, IA mínima) | ✅ Completada | 100 % |
 | **F3** | Combate y ejército base (clases, equipo, estancias, héroe, apoyo, asedio) | ✅ Completada | 100 % |
-| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1 completa, 4.3/4.6 avanzadas, 4.5 y 4.4 parciales) | ~53 % |
+| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1 completa, 4.3/4.6 avanzadas, 4.5 y 4.4 parciales) | ~55 % |
 | **F5** | Guardado, opciones, balance, rendimiento, pulido y release | ⬜ Pendiente | 0 % |
 | **F6** | Post-1.0: multijugador, editor, más contenido | ⬜ Futuro | 0 % |
 
@@ -78,8 +78,8 @@
 > Esta es la fase grande pendiente. Se recomienda abordarla en el orden 4.1 → 4.2 → 4.3 → 4.4 →
 > 4.5 → 4.6 → 4.7 → 4.8, intercalando 4.9 (motor) cuando una tarea lo exija.
 
-> **Estado 2026-12-20 (actualizado tras la Enciclopedia):** hechas F4-01…F4-09, F4-10, F4-11, F4-20, F4-21, F4-22, F4-30…F4-34, F4-40, F4-41, F4-52, F4-61, F4-62, F4-64, F4-65, F4-66 y F4-90.
-> Parciales: F4-23, F4-42, F4-43, F4-45, F4-50, F4-51, F4-63, F5-02. Ya están: plazas/almacenes por raza, cadenas de mejora, equipo a dos manos/venta de botín, veteranos y héroes de nivel 6, IA económica opcional y dificultades, patrulla/cola con Shift y registro F12.
+> **Estado 2026-12-20 (actualizado tras la Enciclopedia):** hechas F4-01…F4-09, F4-10, F4-11, F4-20, F4-21, F4-22, F4-30…F4-34, F4-40, F4-41, F4-52, F4-61, F4-62, F4-63, F4-64, F4-65, F4-66 y F4-90.
+> Parciales: F4-23, F4-42, F4-43, F4-45, F4-50, F4-51, F5-02. Ya están: plazas/almacenes por raza, cadenas de mejora, equipo a dos manos/venta de botín, veteranos y héroes de nivel 6, IA económica opcional y dificultades, patrulla/cola con Shift y registro F12.
 > Detalle en `10-registro-de-progreso.md` y brecha en `11-enciclopedia-y-brecha.md`.
 
 ### 4.1 Gestión fiel al original
@@ -207,15 +207,18 @@
   selección 1–9, barra de grupos; Alt para ver barras de vida de todo; pruebas de lógica.
 - [x] **F4-62 Minimapa completo.** (parcial: niebla, ocultación y marcadores de nodos ya integrados) Niebla de guerra, marcadores de objetivos (amarillo), eventos
   (verde), ataques (rojo), clic en notificaciones para saltar al lugar del evento, ociosos.
-- [ ] **F4-63 Pantallas.** (parcial: menú de misiones, menú de pausa y fin de misión; faltan portada, campaña, escaramuza) Menú principal, selección de campaña/misión, escaramuza, carga, opciones
-  (audio/vídeo/teclas/idioma), pausa con menú, resultados con estadísticas.
+- [x] **F4-63 Pantallas.** Menú principal con perfil, selección de campaña/misión con ilustración y
+  relato, carga narrativa, partida personalizada con los 9 mapas documentados, opciones
+  (vídeo/audio/juego/controles), cargar, créditos, sala multijugador, pausa táctica, ayuda/F12 y
+  resultados; arte procedural propio y capturas automatizadas por pantalla (ver `12-interfaz-original.md`).
+  **Nota:** el guardado real de partidas sigue en F5-01 y el remap de teclas en F5-07.
 - [x] **F4-64 Árbol de tecnologías y colas.** Panel visual de tecnologías/equipo con estados
   (disponible, investigando, investigada, fabricando, fabricada), cola completa con progreso y
   cancelación.
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda y tooltips fuera del código
-  (`Assets/Data/strings-en.json` y `strings-es.json`, 238 claves cada uno); datos y misión con
+  (`Assets/Data/strings-en.json` y `strings-es.json`, 429 claves cada uno); datos y misión con
   textos bilingües `{ "en": …, "es": … }` (`LocalizedText`); `Loc` con inglés por defecto y
   español, cambio en caliente con botón `ES`/`EN` de la barra superior, tecla `L` o variable
   `ALIS_RTS_LANG=es|en`; `AlertEvent`/`MissionEndedEvent` guardan clave + argumentos y resuelven en
@@ -261,7 +264,7 @@
 
 - [ ] **F5-01 Guardado y carga de partida** (JSON versionado, `SimWorld.FromSave`, roundtrip con
   `SimHash` igual y misma evolución posterior).
-- [ ] **F5-02 Opciones y perfil persistentes** (parcial: perfil JSON con idioma, misión, completadas y volúmenes; falta pantalla de opciones/teclas) (volumen, calidad, teclas, idioma, progreso de
+- [ ] **F5-02 Opciones y perfil persistentes** (parcial: pantalla de opciones y perfil JSON con idioma, dificultad, misión, completadas, volúmenes, silencio, brillo, velocidad de cámara, calidad y barras de vida; faltan remap de teclas y más ajustes de vídeo) (volumen, calidad, teclas, idioma, progreso de
   campaña) en directorio de datos del usuario.
 - [ ] **F5-03 Equilibrio con telemetría** (simulaciones headless, veces de partida, composiciones
   dominantes, ajustes de costes/tiempos).
@@ -323,7 +326,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (siguiente trabajo)
 
-> Estado actual: **62 tareas hechas · 39 pendientes** (F4 28/53 · F5 0/10 · F6 0/4; 186 pruebas).
+> Estado actual: **63 tareas hechas · 38 pendientes** (F4 29/53 · F5 0/10 · F6 0/4; 190 pruebas).
 > Orden ajustado tras la Enciclopedia documental; detalle en
 > [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) §4.
 
@@ -334,7 +337,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 | **P1** | F4-36 animales/monturas/carros + F4-39 naval y transporte | Sistemas grandes con reglas propias |
 | **P1** | F4-42 campañas (mínimo 3–5 por facción; 26 posiciones/13 títulos como referencia), F4-43 perfil/desbloqueo, F4-44 escaramuza configurable y dificultad en UI, F4-45 mapas propios | Modos de juego completos |
 | **P1** | F4-50 IA económica como modo por defecto en nuevas misiones, F4-51 IA militar adaptativa, F4-53 IA para las 3 facciones | Desafío real y coherente |
-| **P1** | F4-63 pantallas (menú principal, campaña, carga, opciones, créditos, resultados), F5-01 guardado/carga, F5-02 opciones completas | Experiencia de producto completa |
+| **P1** | F5-01 guardado/carga real, F5-02/F5-07 opciones completas y remap, F4-42/F4-43 campañas con más misiones y desbloqueo | Experiencia de producto completa |
 | **P2** | F4-60 retrato/iconos, F4-64 resto de árbol de tecnologías visual, F4-65 remap de controles originales, F4-23 diferenciales y auras de edificio | Fidelidad de interfaz y facciones |
 | **P2** | F4-70…F4-72 audio propio, F4-80…F4-83 arte/animaciones/efectos, F5-03…F5-10 balance/rendimiento/empaquetado/release | Presentación y pulido final |
 | **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample, afecta a verificación global |
