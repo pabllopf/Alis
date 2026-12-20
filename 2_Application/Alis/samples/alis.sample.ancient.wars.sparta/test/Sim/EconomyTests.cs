@@ -267,6 +267,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.NotNull(taller);
             Assert.True(TestWorld.RunUntil(world, () => taller.Complete, 35f), "The workshop should complete.");
             Assert.Equal(UnitState.Idle, worker.State);
+            world.Enqueue(new AssignWorkerCommand { PlayerId = 0, UnitIds = new[] { worker.Id }, BuildingId = taller.Id });
+            Assert.True(TestWorld.RunUntil(world, () => worker.State == UnitState.Working, 10f), "The worker should staff the workshop.");
 
             // Crafting before researching is rejected.
             world.Enqueue(new CraftCommand { PlayerId = 0, BuildingId = taller.Id, EquipmentId = "hacha" });
@@ -358,9 +360,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             world.Player(0).Wood = 300;
             world.Player(0).Gold = 300;
             TestWorld.AddUnit(world, "ilota", 0, 8.5f, 4.5f);
+            Unit workshopWorker = TestWorld.AddUnit(world, "ilota", 0, 10.5f, 5.5f);
             TestWorld.Place(world, "taller", 8, 4);
             Building taller = TestWorld.FindBuilding(world, 0, "taller");
             Assert.True(TestWorld.RunUntil(world, () => taller.Complete, 35f));
+            world.Enqueue(new AssignWorkerCommand { PlayerId = 0, UnitIds = new[] { workshopWorker.Id }, BuildingId = taller.Id });
+            Assert.True(TestWorld.RunUntil(world, () => workshopWorker.State == UnitState.Working, 10f));
 
             world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = taller.Id, TechId = "logistica" });
             world.Step();

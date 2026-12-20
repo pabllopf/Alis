@@ -87,6 +87,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when idle workers automatically salvage nearby corpses.</summary>
         public bool AutoSalvage => World != null && World.HumanPlayerId >= 0 && World.Player(World.HumanPlayerId).AutoSalvage;
 
+        /// <summary>True when idle workers automatically repair nearby damaged buildings.</summary>
+        public bool AutoRepair => World != null && World.HumanPlayerId >= 0 && World.Player(World.HumanPlayerId).AutoRepair;
+
         /// <summary>Control groups 1-9.</summary>
         public SelectionGroups Groups => _groups;
 
@@ -168,6 +171,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private readonly List<KeyEventInfo> _pressedQueue = new List<KeyEventInfo>();
         private readonly SelectionGroups _groups = new SelectionGroups();
+        private int _idleWorkerCursor;
         /// <summary>
         /// The console key
         /// </summary>
@@ -561,6 +565,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             DesignerUnitId = null;
             DesignerBuildingId = -1;
             _groups.Clear();
+            _idleWorkerCursor = 0;
             _hud.Reset();
             _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
             _hud.AddLocalizedNotification("notify.main_objective", AlertKind.Info);
@@ -687,6 +692,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     break;
                 case ConsoleKey.V:
                     IssueToggleWeapon();
+                    break;
+                case ConsoleKey.Tab:
+                    SelectNextIdleWorker();
                     break;
                 case ConsoleKey.F1:
                     ToggleHelp();
@@ -1079,6 +1087,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     return;
                 }
 
+                if (targetBuilding.Complete && targetBuilding.Hp < targetBuilding.MaxHp - 0.01f && workers.Length > 0)
+                {
+                    World.Enqueue(new RepairCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    return;
+                }
+
                 if (targetBuilding.Complete && targetBuilding.Def.WorkerSlots > 0 && workers.Length > 0)
                 {
                     World.Enqueue(new AssignWorkerCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
@@ -1120,7 +1134,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     return;
                 }
 
-                World.Enqueue(new GatherCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
+                if (node.IsHunt)
+                {
+                    World.Enqueue(new HuntCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
+                }
+                else
+                {
+                    World.Enqueue(new GatherCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
+                }
+
                 return;
             }
 
@@ -1755,6 +1777,50 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlayerState player = World.Player(World.HumanPlayerId);
             player.AutoSalvage = !player.AutoSalvage;
             _hud.AddLocalizedNotification(player.AutoSalvage ? "notify.auto_salvage_on" : "notify.auto_salvage_off", AlertKind.Info);
+        }
+
+        /// <summary>Enables or disables automatic repair of damaged buildings by idle workers.</summary>
+        public void ToggleAutoRepair()
+        {
+            if (World.HumanPlayerId < 0) return;
+            PlayerState player = World.Player(World.HumanPlayerId);
+            player.AutoRepair = !player.AutoRepair;
+            _hud.AddLocalizedNotification(player.AutoRepair ? "notify.auto_repair_on" : "notify.auto_repair_off", AlertKind.Info);
+        }
+
+        /// <summary>Selects and focuses the next idle worker of the human player.</summary>
+        public void SelectNextIdleWorker()
+        {
+            if (World == null || World.HumanPlayerId < 0 || World.Ended)
+            {
+                return;
+            }
+
+            List<Unit> idle = new List<Unit>();
+            foreach (Unit unit in World.Units)
+            {
+                if (!unit.IsDead && unit.OwnerId == World.HumanPlayerId && unit.Def.IsWorker &&
+                    unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
+                {
+                    idle.Add(unit);
+                }
+            }
+
+            if (idle.Count == 0)
+            {
+                _hud.AddLocalizedNotification("notify.no_idle_workers", AlertKind.Info);
+                return;
+            }
+
+            if (_idleWorkerCursor < 0 || _idleWorkerCursor >= idle.Count)
+            {
+                _idleWorkerCursor = 0;
+            }
+
+            Unit chosen = idle[_idleWorkerCursor];
+            _idleWorkerCursor = (_idleWorkerCursor + 1) % idle.Count;
+            Selection.SetUnits(new[] { chosen.Id }, false);
+            Camera.MoveTo(chosen.Pos.X, chosen.Pos.Y);
         }
 
         /// <summary>Switches the game language between English and Spanish.</summary>

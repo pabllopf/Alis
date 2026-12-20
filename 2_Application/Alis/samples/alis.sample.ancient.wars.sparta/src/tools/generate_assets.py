@@ -254,6 +254,10 @@ def build_nodes(tiles, forests):
     # clear any tile under a gold deposit (it must be plain ground)
     for gx, gy in gold:
         tiles[gy][gx] = ","
+    # hunting grounds (animals yield food) on open ground far from the camps
+    for hx, hy in ((12, 20), (24, 12), (28, 16), (36, 34), (38, 30)):
+        if tiles[hy][hx] == ".":
+            nodes.append({"kind": "hunt", "col": hx, "row": hy, "amount": 50})
     return nodes
 
 
@@ -680,6 +684,15 @@ def build_props():
     img.disc(12, 18, 3, GOLD); img.disc(20, 19, 3, GOLD)
     img.set(11, 16, rgba("#fff2a8")); img.set(20, 17, rgba("#fff2a8")); img.set(23, 15, rgba("#fff2a8"))
     img.save_bmp(os.path.join(d, "p_oro.bmp"))
+    # hunting animal (deer/boar) for food nodes
+    img = Img(32, 32)
+    img.ellipse(16, 22, 9, 5, rgba("#8a5a34"))
+    img.disc(25, 17, 3.5, rgba("#9c6a3f"))
+    img.rect(24, 12, 2, 5, WOOD_D); img.rect(27, 12, 2, 5, WOOD_D)
+    img.rect(10, 26, 2, 5, WOOD_D); img.rect(20, 26, 2, 5, WOOD_D)
+    img.rect(11, 26, 2, 5, WOOD_D); img.rect(21, 26, 2, 5, WOOD_D)
+    img.rect(8, 19, 4, 2, rgba("#8a5a34")); img.set(26, 16, BLACK); img.set(25, 12, STONE_L); img.set(26, 11, STONE_L)
+    img.save_bmp(os.path.join(d, "p_caza.bmp"))
     # rubble / destroyed marker
     img = Img(32, 32)
     img.ellipse(16, 24, 11, 4, rgba("#3a3631", 150))

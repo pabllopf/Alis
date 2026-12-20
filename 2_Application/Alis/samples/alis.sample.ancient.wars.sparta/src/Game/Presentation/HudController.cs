@@ -934,7 +934,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (ResourceNode node in world.Nodes)
             {
                 if (node.Depleted || node.Covered || !world.IsCellExploredTo(humanId, node.Col, node.Row)) continue;
-                ui.Rect(mx + node.Col * cellW + 0.5f, my + node.Row * cellH + 0.5f, 1.2f, 1.2f, node.IsGold ? Gold : new Color(44, 98, 44, 255));
+                Color nodeColor = node.IsGold ? Gold : node.IsHunt ? new Color(206, 132, 74, 255) : new Color(44, 98, 44, 255);
+                ui.Rect(mx + node.Col * cellW + 0.5f, my + node.Row * cellH + 0.5f, 1.2f, 1.2f, nodeColor);
             }
 
             foreach (Building building in world.Buildings)
@@ -1159,6 +1160,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     : StateName(first);
                 ui.Text(Loc.T("hud.worker_job", carry, job), x, lineY, TextDim, 1f);
                 ui.Text(Loc.T("hud.worker_hint"), x, lineY + 16f, TextMuted, 1f);
+                int idleCount = 0;
+                foreach (Unit unit in world.Units)
+                {
+                    if (!unit.IsDead && unit.OwnerId == world.HumanPlayerId && unit.Def.IsWorker &&
+                        unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
+                    {
+                        idleCount++;
+                    }
+                }
+
+                Button(ui, x, lineY + 34f, 170f, 20f, Loc.T("cmd.idle_workers", idleCount), _game.SelectNextIdleWorker, Loc.T("tip.idle_workers"));
+                Button(ui, x + 174f, lineY + 34f, 134f, 20f, Loc.T("cmd.auto_repair", Loc.T(_game.AutoRepair ? "common.yes" : "common.no")), _game.ToggleAutoRepair, Loc.T("tip.auto_repair"), _game.AutoRepair);
                 return;
             }
 
@@ -1310,10 +1323,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (own && building.Complete)
             {
                 string hint = !building.Complete ? string.Empty
-                    : building.Queue.Count > 0 || building.Def.Trains.Count > 0 || building.Def.Research
-                        ? Loc.T("hud.building_hint_production")
-                        : building.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workers")
-                        : string.Empty;
+                    : building.Def.Research && building.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workshop")
+                        : building.Queue.Count > 0 || building.Def.Trains.Count > 0
+                            ? Loc.T("hud.building_hint_production")
+                            : building.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workers")
+                            : string.Empty;
                 if (!string.IsNullOrEmpty(hint))
                 {
                     ui.Text(hint, x, lineY, TextMuted, 1f);

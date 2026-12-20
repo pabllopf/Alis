@@ -57,6 +57,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case BuildCommand build:
                         HandleBuild(build);
                         break;
+                    case RepairCommand repair:
+                        HandleRepair(repair);
+                        break;
+                    case HuntCommand hunt:
+                        HandleHunt(hunt);
+                        break;
                     case SalvageCommand salvage:
                         HandleSalvage(salvage);
                         break;
@@ -238,6 +244,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, workersOnly: true);
+            if (node.IsHunt)
+            {
+                HandleHunt(new HuntCommand { PlayerId = command.PlayerId, UnitIds = command.UnitIds, NodeId = command.NodeId });
+                return;
+            }
+
             if (node.IsGold)
             {
                 if (units.Count > 0)
@@ -283,6 +295,56 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.State = UnitState.Moving;
                 Vector2 spot = FindSpotNearBuilding(building, unit.Pos);
                 RequestMoveTo(unit, spot);
+            }
+        }
+
+        /// <summary>Orders workers to repair a damaged owned building.</summary>
+        /// <param name="command">The repair command.</param>
+        private void HandleRepair(RepairCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != player.Id || !building.Complete)
+            {
+                return;
+            }
+
+            if (building.Hp >= building.MaxHp - 0.01f)
+            {
+                if (player.IsHuman) Alert("alert.building_not_damaged", AlertKind.Info);
+                return;
+            }
+
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, workersOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.Repair;
+                unit.TargetId = building.Id;
+                unit.State = UnitState.Moving;
+                RequestMoveTo(unit, FindSpotNearBuilding(building, unit.Pos));
+            }
+        }
+
+        /// <summary>Orders workers to hunt an animal node for food.</summary>
+        /// <param name="command">The hunt command.</param>
+        private void HandleHunt(HuntCommand command)
+        {
+            if (!TryGetNode(command.NodeId, out ResourceNode node) || !node.IsHunt)
+            {
+                return;
+            }
+
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, workersOnly: true);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.Hunt;
+                unit.TargetId = node.Id;
+                unit.CarryNodeId = node.Id;
+                unit.State = UnitState.Moving;
+                RequestMoveTo(unit, FindSpotNearNode(node, unit.Pos));
             }
         }
 

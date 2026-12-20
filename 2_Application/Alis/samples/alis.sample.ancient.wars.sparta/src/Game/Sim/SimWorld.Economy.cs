@@ -20,6 +20,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The salvage seconds
         /// </summary>
         private const float SalvageSeconds = 1.5f;
+        private const float HuntRateFactor = 1.5f;
+        private const float RepairWoodPerHp = 0.1f;
 
         /// <summary>Runs worker tasks, building production and automatic salvage.</summary>
         private void UpdateEconomy(float dt)
@@ -36,9 +38,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 {
                     UpdateChopping(unit, dt);
                 }
+                else if (unit.Order == UnitOrder.Hunt && unit.State == UnitState.Gathering)
+                {
+                    UpdateHunting(unit, dt);
+                }
                 else if (unit.Order == UnitOrder.Build && unit.State == UnitState.Building)
                 {
                     UpdateConstruction(unit, dt);
+                }
+                else if (unit.Order == UnitOrder.Repair && unit.State == UnitState.Building)
+                {
+                    UpdateRepair(unit, dt);
                 }
                 else if (unit.Order == UnitOrder.Salvage && unit.State == UnitState.Salvaging)
                 {
@@ -54,10 +64,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                         unit.State = UnitState.Idle;
                     }
                 }
-                else if (unit.Order == UnitOrder.None && unit.State == UnitState.Idle &&
-                         Player(unit.OwnerId).AutoSalvage && unit.OwnerId == HumanPlayerId)
+                else if (unit.Order == UnitOrder.None && unit.State == UnitState.Idle && unit.OwnerId == HumanPlayerId)
                 {
-                    TryAutoSalvage(unit);
+                    PlayerState owner = Player(unit.OwnerId);
+                    if (owner.AutoSalvage)
+                    {
+                        TryAutoSalvage(unit);
+                    }
+
+                    if (unit.Order == UnitOrder.None && owner.AutoRepair)
+                    {
+                        TryAutoRepair(unit);
+                    }
                 }
             }
 
@@ -85,7 +103,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void UpdateChopping(Unit unit, float dt)
         {
             PlayerState player = Player(unit.OwnerId);
-            if (!TryGetNode(unit.TargetId, out ResourceNode node) || node.IsGold)
+            if (!TryGetNode(unit.TargetId, out ResourceNode node) || node.IsGold || node.IsHunt)
             {
                 int nextNodeId = FindNearestWoodNode(unit.Pos, 12f);
                 if (nextNodeId < 0)
@@ -149,8 +167,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void DepositCargo(Unit unit)
         {
             PlayerState player = Player(unit.OwnerId);
+            int returnNodeId = unit.ReturnNodeId;
+            bool hunted = returnNodeId >= 0 && NodesById.TryGetValue(returnNodeId, out ResourceNode returnNode) && returnNode.IsHunt;
             float carried = unit.CarryAmount;
-            float added = AddResource(player, ResourceKind.Wood, carried, true);
+            float added = AddResource(player, hunted ? ResourceKind.Food : ResourceKind.Wood, carried, true);
             unit.CarryAmount = 0f;
             unit.ReturningCargo = false;
 
@@ -160,11 +180,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 Alert("alert.storage_full", AlertKind.Warning);
             }
 
-            int nodeId = unit.ReturnNodeId;
+            int nodeId = returnNodeId;
             unit.ReturnNodeId = -1;
-            if (!TryGetNode(nodeId, out ResourceNode node) || node.IsGold)
+            if (!TryGetNode(nodeId, out ResourceNode node) || node.IsGold || node.IsHunt != hunted)
             {
-                nodeId = FindNearestWoodNode(unit.Pos, 14f);
+                nodeId = hunted ? FindNearestHuntNode(unit.Pos, 14f) : FindNearestWoodNode(unit.Pos, 14f);
             }
 
             if (nodeId < 0)
@@ -183,11 +203,59 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            unit.Order = UnitOrder.Gather;
+            unit.Order = hunted ? UnitOrder.Hunt : UnitOrder.Gather;
             unit.TargetId = nodeId;
             unit.CarryNodeId = nodeId;
             unit.State = UnitState.Moving;
             RequestMoveTo(unit, FindSpotNearNode(node, unit.Pos));
+        }
+
+        /// <summary>Updates a worker hunting an animal node until full or depleted.</summary>
+        /// <param name="unit">Worker unit.</param>
+        /// <param name="dt">Tick duration.</param>
+        private void UpdateHunting(Unit unit, float dt)
+        {
+            PlayerState player = Player(unit.OwnerId);
+            if (!TryGetNode(unit.TargetId, out ResourceNode node) || !node.IsHunt)
+            {
+                int nextNodeId = FindNearestHuntNode(unit.Pos, 12f);
+                if (nextNodeId < 0)
+                {
+                    unit.Order = UnitOrder.None;
+                    unit.TargetId = -1;
+                    unit.State = UnitState.Idle;
+                    return;
+                }
+
+                unit.TargetId = nextNodeId;
+                unit.CarryNodeId = nextNodeId;
+                unit.State = UnitState.Moving;
+                RequestMoveTo(unit, FindSpotNearNode(NodesById[nextNodeId], unit.Pos));
+                return;
+            }
+
+            float capacity = unit.Def.CarryCapacity;
+            float rate = unit.Def.GatherRate * player.GatherMultiplier * HuntRateFactor;
+            float room = capacity - unit.CarryAmount;
+            float take = MathF.Min(MathF.Min(rate * dt, node.Amount), room);
+            if (take > 0f)
+            {
+                node.Amount -= take;
+                unit.CarryAmount += take;
+                unit.CarryNodeId = node.Id;
+            }
+
+            if (node.Amount <= 0f)
+            {
+                node.Amount = 0f;
+                node.Depleted = true;
+                Map.ClearNode(node.Col, node.Row);
+            }
+
+            if (unit.CarryAmount >= capacity - 0.001f || node.Depleted)
+            {
+                BeginReturnToDropoff(unit, node.Id);
+            }
         }
 
         /// <summary>Finds the closest alive complete drop-off building of a player.</summary>
@@ -236,6 +304,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return bestId;
         }
 
+        /// <summary>Returns the id of the nearest non-depleted hunt node, or -1.</summary>
+        /// <param name="from">Reference position.</param>
+        /// <param name="maxDistance">Maximum search distance.</param>
+        /// <returns>Nearest hunt node id or -1.</returns>
+        private int FindNearestHuntNode(Vector2 from, float maxDistance)
+        {
+            int bestId = -1;
+            float bestDistance = maxDistance * maxDistance;
+            foreach (ResourceNode node in Nodes)
+            {
+                if (node.Depleted || !node.IsHunt)
+                {
+                    continue;
+                }
+
+                float distance = Vector2.DistanceSquared(node.Center, from);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestId = node.Id;
+                }
+            }
+
+            return bestId;
+        }
+
         // ------------------------------------------------------------------
         // Construction
         // ------------------------------------------------------------------
@@ -265,6 +359,84 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.Order = UnitOrder.None;
                 unit.TargetId = -1;
                 unit.State = UnitState.Idle;
+            }
+        }
+
+        /// <summary>Repairs a damaged owned building over time, consuming wood per health point.</summary>
+        /// <param name="unit">Worker unit.</param>
+        /// <param name="dt">Tick duration.</param>
+        private void UpdateRepair(Unit unit, float dt)
+        {
+            if (!TryGetBuilding(unit.TargetId, out Building building) || building.OwnerId != unit.OwnerId ||
+                !building.Complete || building.Hp >= building.MaxHp)
+            {
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.None;
+                unit.TargetId = -1;
+                unit.State = UnitState.Idle;
+                return;
+            }
+
+            PlayerState player = Player(unit.OwnerId);
+            float wanted = building.MaxHp * 0.06f * MathF.Max(0.25f, unit.Def.BuildPower) * dt;
+            float missing = building.MaxHp - building.Hp;
+            float step = MathF.Min(wanted, missing);
+            float woodCost = step * RepairWoodPerHp;
+            if (player.Wood < woodCost)
+            {
+                step = player.Wood / RepairWoodPerHp;
+                woodCost = player.Wood;
+            }
+
+            if (step <= 0f)
+            {
+                return;
+            }
+
+            player.Wood = MathF.Max(0f, player.Wood - woodCost);
+            building.Hp = MathF.Min(building.MaxHp, building.Hp + step);
+            if (building.Hp >= building.MaxHp - 0.001f)
+            {
+                building.Hp = building.MaxHp;
+                unit.Order = UnitOrder.None;
+                unit.TargetId = -1;
+                unit.State = UnitState.Idle;
+            }
+        }
+
+        /// <summary>Sends an idle worker to repair a nearby damaged building.</summary>
+        /// <param name="worker">Idle worker.</param>
+        private void TryAutoRepair(Unit worker)
+        {
+            foreach (Building building in Buildings)
+            {
+                if (building.IsDead || !building.Complete || building.OwnerId != worker.OwnerId ||
+                    building.Def.Research || building.Hp >= building.MaxHp - 0.01f ||
+                    Vector2.DistanceSquared(building.Center, worker.Pos) > 12f * 12f)
+                {
+                    continue;
+                }
+
+                bool claimed = false;
+                foreach (Unit other in Units)
+                {
+                    if (!other.IsDead && other.Id != worker.Id && other.Order == UnitOrder.Repair && other.TargetId == building.Id)
+                    {
+                        claimed = true;
+                        break;
+                    }
+                }
+
+                if (claimed)
+                {
+                    continue;
+                }
+
+                worker.Order = UnitOrder.Repair;
+                worker.TargetId = building.Id;
+                worker.State = UnitState.Moving;
+                RequestMoveTo(worker, FindSpotNearBuilding(building, worker.Pos));
+                return;
             }
         }
 
@@ -392,10 +564,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             PlayerState player = Player(building.OwnerId);
 
-            // Staffed farms and gold mines produce continuously.
+            // Staffed farms and gold mines produce continuously; workshops need staff to work.
+            int staff = 0;
             if (building.Def.WorkerSlots > 0)
             {
-                int staff = 0;
                 foreach (int workerId in building.Workers)
                 {
                     if (TryGetUnit(workerId, out Unit worker) && worker.State == UnitState.Working && worker.WorkBuildingId == building.Id)
@@ -423,8 +595,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
+            float workFactor = 1f;
+            if (building.Def.Research && building.Def.WorkerSlots > 0)
+            {
+                if (staff <= 0)
+                {
+                    return;
+                }
+
+                workFactor = 1f + 0.5f * (staff - 1);
+            }
+
             QueueItem item = building.Queue[0];
-            item.Remaining -= dt;
+            item.Remaining -= dt * workFactor;
             if (item.Remaining > 0f)
             {
                 return;

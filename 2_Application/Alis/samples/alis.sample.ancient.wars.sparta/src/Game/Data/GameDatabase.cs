@@ -176,6 +176,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 if (building.FoodPerWorkerSecond < 0 || building.GoldPerWorkerSecond < 0) errors.Add($"Building {building.Id}: negative production.");
                 if (building.WorkerSlots == 0 && (building.FoodPerWorkerSecond > 0 || building.GoldPerWorkerSecond > 0))
                     errors.Add($"Building {building.Id}: produces with workers but has no work slots.");
+                if (building.Research && building.WorkerSlots <= 0)
+                    errors.Add($"Building {building.Id}: research buildings need worker slots.");
             }
 
             HashSet<string> heroSkillIds = new HashSet<string>();
@@ -299,7 +301,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
             foreach (NodeDef node in mission.Nodes ?? new List<NodeDef>())
             {
-                if (node.Kind != "wood" && node.Kind != "gold") errors.Add($"Node at ({node.Col},{node.Row}) has unknown kind '{node.Kind}'.");
+                if (node.Kind != "wood" && node.Kind != "gold" && node.Kind != "hunt") errors.Add($"Node at ({node.Col},{node.Row}) has unknown kind '{node.Kind}'.");
                 if (node.Amount <= 0) errors.Add($"Node at ({node.Col},{node.Row}) has no amount.");
                 if (node.Col < 0 || node.Row < 0 || node.Col >= width || node.Row >= height) { errors.Add($"Node outside the map at ({node.Col},{node.Row})."); continue; }
                 char terrain = mission.Map.Tiles[node.Row][node.Col];

@@ -150,7 +150,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>
         /// The work unit order
         /// </summary>
-        Work
+        Work,
+        /// <summary>Worker repairs a damaged building.</summary>
+        Repair,
+        /// <summary>Worker hunts animals for food.</summary>
+        Hunt
     }
 
     /// <summary>Visual and logical severity of an alert sent to the HUD.</summary>

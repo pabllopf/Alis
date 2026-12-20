@@ -47,6 +47,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, player.TotalGoldCollected.GetHashCode());
                 hash = Mix(hash, player.Techs.Count);
                 hash = Mix(hash, player.AvailableEquipment.Count);
+                hash = Mix(hash, player.AutoRepair ? 1 : 0);
                 List<string> stockKeys = new List<string>(player.LootStock.Keys);
                 stockKeys.Sort(StringComparer.Ordinal);
                 hash = Mix(hash, stockKeys.Count);
