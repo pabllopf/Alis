@@ -25,7 +25,7 @@ a medida que se avanza**: cada tarea completada se marca en `06-hoja-de-ruta.md`
 | [`01-analisis-referencia.md`](01-analisis-referencia.md) | Análisis del juego original (manual + Wikipedia): modos, economía, trabajadores, edificios, unidades, equipo, combate, campañas, UI y críticas. **Traducción de cada sistema a 2D** y qué adoptamos. |
 | [`02-estado-actual.md`](02-estado-actual.md) | Estado real del proyecto hoy: qué está implementado, mapa de código, datos, pruebas, cómo ejecutarlo y brechas frente al diseño completo. |
 | [`03-diseno-juego.md`](03-diseno-juego.md) | GDD operativo 2D: bucle, recursos, trabajadores, edificios, unidades, diseñador de unidad, combate, héroes, apoyo, asedio, monturas, naval, niebla, campañas, IA, HUD y controles. |
-| [`04-arquitectura-tecnica.md`](04-arquitectura-tecnica.md) | Arquitectura de software: simulación determinista, tick fijo, comandos/eventos, datos JSON, presentación desacoplada, rendimiento y extensiones previstas. |
+| [`04-arquitectura-tecnica.md`](04-arquitectura-tecnica.md) | Arquitectura de software: simulación determinista, tick fijo, comandos/eventos, datos JSON AOT-safe, presentación desacoplada, rendimiento y extensiones previstas. |
 | [`05-render-2d-y-assets.md`](05-render-2d-y-assets.md) | Cómo se ve y se dibuja el juego en 2D: cámara, tiles, sprites, Y-sort, animaciones, HUD, niebla 2D, pipeline de assets y brecha de arte. |
 | [`06-hoja-de-ruta.md`](06-hoja-de-ruta.md) | **Hoja de ruta viva** por fases con casillas `[x]`/`[ ]` y backlog priorizado. Es el documento que más se actualiza. |
 | [`07-plan-de-pruebas.md`](07-plan-de-pruebas.md) | Estrategia de pruebas, catálogo actual, pruebas a añadir por fase y criterios de aceptación. |
@@ -54,9 +54,13 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 
 ## Instantánea del estado (última actualización: 2026-12-20)
 
-- **Compila** en `net8.0` y `net10.0` (Debug). Release del combinado `Alis` requiere
-  `-p:AllowUnsafeBlocks=true` por `WindowsPlayer.cs` (condición previa del repositorio).
+- **Compila** en `net8.0` y `net10.0` (Debug). El proyecto agregado `Alis.csproj` permite bloques
+  `unsafe` para el interop COM generado de `WindowsPlayer`, de modo que `Release` y `PublishAot`
+  compilan sin overrides manuales.
 - **Pruebas del sample: 186/186 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, gestión fiel, mejoras de edificios, IA económica/dificultad, veteranos, órdenes y perfil).
+- **Compatibilidad AOT obligatoria:** analizadores ALIS/AOT activos en el proyecto del juego y
+  publicación nativa `osx-arm64` (`dotnet publish -c Release -f net10.0 -r osx-arm64`) verificada
+  sin diagnósticos ALIS/IL; binario nativo arrancado con captura real. Ver D-16 y `04` §6.1.
 - **Jugable:** tres facciones (Lacedemonios, Persas y Egipcios) y tres misiones completas
   (`termopilas`, `persia`, `egipto`) con victoria/derrota/reinicio, economía, construcción,
   diseñador de unidad con coste variable y stock de botín, entrenamiento, investigación/fabricación,

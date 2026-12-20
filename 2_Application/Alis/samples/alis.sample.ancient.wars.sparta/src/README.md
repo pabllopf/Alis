@@ -37,6 +37,21 @@ dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis
 dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net8.0
 ```
 
+### Requisito AOT
+
+El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`) y publicarse sin
+errores de los analizadores ALIS (`ALIS001`–`ALIS010`) ni del analizador AOT de .NET. El proyecto
+del sample activa `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true`; los datos, misiones,
+textos y perfil se leen/escriben con `JsonDocument`/`Utf8JsonWriter` (nunca `JsonSerializer`
+reflexivo) y los recursos se resuelven desde `assets.pack` con `AssetRegistry`. Comprobación:
+
+```bash
+dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r osx-arm64
+# El binario nativo queda en src/bin/Release/net10.0/osx-arm64/publish/ y debe arrancar y capturar:
+cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
+ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
+```
+
 El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 186 pruebas:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
@@ -170,7 +185,7 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es}).
-│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (238 claves).
+│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (300 claves).
 │  │  ├─ Data/mission_termopilas.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
 │  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
 │  │  └─ font/ · Icon/           # Fuente heredada del motor e icono de la app.
@@ -193,8 +208,8 @@ alis.sample.ancient.wars.sparta/
 
 ### Principios
 
-1. **Simulación ≠ presentación.** `Game/Sim` es C# puro (solo `System.Numerics` y `System.Text.Json`
-   en la capa de datos). Se prueba en headless y no conoce OpenGL ni el ECS.
+1. **Simulación ≠ presentación.** `Game/Sim` es C# puro (solo `System.Numerics`; la capa de datos usa
+   `JsonDocument`/`Utf8JsonWriter` sin reflexión). Se prueba en headless y no conoce OpenGL ni el ECS.
 2. **Tick fijo de 30 Hz.** `RtsGame.OnUpdate` acumula el tiempo real y ejecuta 0..N ticks por
    fotograma según la velocidad (1×/2×/4×). La presentación interpola la fase de animación con el
    estado del tick.
@@ -325,6 +340,5 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 - El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
 - El culling de sprites del motor es deliberadamente conservador (dibuja algunos sprites fuera de
   pantalla y confía en el recorte de OpenGL).
-- En macOS el bucle nativo procesa un evento por fotograma (comportamiento previo del motor).
-- La compilación `Release` del combinado `Alis` requiere `-p:AllowUnsafeBlocks=true` por
-  `WindowsPlayer.cs` (condición previa del repositorio, no relacionada con este sample).
+- Los analizadores ALIS/AOT están activos en el proyecto del juego; cualquier `JsonSerializer`
+  reflexivo o API de reflexión incompatible rompe el build a propósito (ver sección de requisito AOT).

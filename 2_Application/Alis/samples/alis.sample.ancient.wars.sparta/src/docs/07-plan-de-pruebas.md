@@ -12,6 +12,7 @@
 | **Localización** | Claves EN=ES sin vacíos, resolución en inglés/por defecto, cambio en caliente, fallback de clave y de traducción, textos bilingües de datos y misión. | `test/Localization/LocTests.cs` | Con cada texto, clave o dato nuevo. |
 | **Motor (Fase 0)** | `PointerState`, refresco del puntero en `GraphicManager`, orden por `Depth`, `WriteBmp`, culling de `Sprite`. | `2_Application/Alis/test/...` | Con cada cambio en el motor. |
 | **Visual / manual automatizada** | Arranque real, captura de fotogramas con `ALIS_RTS_SHOT` y demo con `ALIS_RTS_DEMO`; revisión de capturas. | `src/` + variables de entorno | Al cerrar cada hito. |
+| **AOT y analizadores** | Cero diagnósticos `ALIS001`–`ALIS010` y `IL` de .NET con `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true`; `dotnet publish -c Release -f net10.0 -r <rid>` y arranque del binario nativo con captura. | `src/Alis.Sample.Ancient.Wars.Sparta.csproj` + comando `publish` | Cada cambio de datos, entrada/salida o release. |
 | **Rendimiento** | Escenarios headless de muchas unidades (tiempo por tick) y FPS en ejecución real. | `test/` (por crear `PerformanceTests`) + F3 | Fases 4–5 (presupuesto en `04-arquitectura-tecnica.md` §8). |
 
 Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nombres
@@ -40,7 +41,8 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
 | `test/Sim/VeterancyTests.cs` | 2 | Héroes a nivel 6 sin elecciones atascadas y veteranos de 3 rangos para guerreros. |
 | `test/Sim/OrdersTests.cs` | 2 | Patrulla ida/vuelta y destinos encolados con Shift. |
-| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (2 facciones, 10 equipos, 5 tecnologías, 10 edificios, 10 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
+| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (3 facciones, 10 equipos, 5 tecnologías, 34 edificios, 24 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
+| `test/Persistence/ProfileStoreTests.cs` + `LocTests` + `GameDataTests` | — | Cubren implícitamente la carga AOT-safe con `JsonDocument`/`Utf8JsonWriter` y `AssetRegistry` (datos, misiones, strings y perfil). |
 | `test/Ai/PathfinderTests.cs` | 10 | Ruta recta, rodeo sin cortar esquinas ni pisar bloqueos, meta inalcanzable, snapping de meta y de inicio bloqueados, misma celda → lista vacía, diagonal entre dos bloqueos prohibida, presupuesto de peticiones por llamada, duplicados/cancelación, reset. |
 | `test/Ai/FormationTests.cs` | 8 | Formación libre (todos al destino), unidad única en cualquier formación, línea (separación lateral), columna (detrás del destino), envoltura a segunda fila con >8, grupo vacío/nulo. |
 | `test/Ai/AiDirectorTests.cs` | 1 | Misión real en headless: la IA entrena refuerzos, lanza al menos una oleada en 100 s, emite `WaveEvent` y alerta, y sus unidades salen del campamento hacia la Acrópolis. |
@@ -189,4 +191,9 @@ dotnet test 2_Application/Alis/test/Alis.Test.csproj -f net8.0 \
 # Captura visual automatizada
 cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/batalla.bmp ALIS_RTS_SHOT_FRAME=230 dotnet bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
+
+# Publicación AOT nativa y prueba de arranque (macOS Apple Silicon)
+dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r osx-arm64
+cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
+ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```

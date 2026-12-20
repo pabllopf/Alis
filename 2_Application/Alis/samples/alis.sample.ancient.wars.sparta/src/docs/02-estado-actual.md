@@ -15,7 +15,8 @@
 | Proyecto de pruebas | `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (`net8.0;net10.0`, xUnit) |
 | Espacios de nombres | `Alis.Sample.Ancient.Wars.Sparta[.Game.*]` (juego) y `...Test.*` (pruebas) |
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`); sample `Ancient.Wars.Sparta` |
-| Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0` |
+| Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
+| Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
 | Pruebas del sample | ✅ **186/186** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` (modificadores, puntero, overlay, orden/recorte) |
 | Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
@@ -76,6 +77,9 @@ src/
   Sanador, Acólito de fuego; Egipcios — Nubio, Mighty Nadsez, Guardia del Faraón, Arquero egipcio,
   Inaros (héroe propio D-15), Sacerdote de Horus, Sacerdote de Anubis, Sacerdotisa de Bast,
   Pantera. Héroes a nivel 6 con habilidades; veteranos de 3 rangos para guerreros ordinarios.
+- **Carga AOT-safe:** `GameDataJson` y `JsonRead` construyen los POCOs con `JsonDocument` sin
+  `JsonSerializer` reflexivo; `ProfileStore` lee con `JsonDocument` y escribe con `Utf8JsonWriter`;
+  las tablas de `Loc` y los JSON de datos/misiones se leen de `assets.pack` con `AssetRegistry`.
 - **Equipo (10):** 3 ranuras, coste/tiempo variable, stock de botín limitado, venta de botín
   individual o por lotes de 5 a mitad de valor, armas a dos manos incompatibles con escudo,
   investigación/fabricación. **Tecnologías (5)**, habilidades de héroe/apoyo, estados y triggers
@@ -155,6 +159,10 @@ src/
 - **Capturas reales:** `ALIS_RTS_SHOT` + `ALIS_RTS_DEMO` en `termopilas`, `persia` y `egipto`
   (inglés y español), revisadas sin excepciones; `OpenGL error 0x502` inicial es un aviso conocido
   del entorno macOS.
+- **Verificación AOT:** `dotnet publish -c Release -f net10.0 -r osx-arm64` con
+  `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true` produce el binario nativo sin
+  diagnósticos ALIS/IL; el binario `publish/Alis.Sample.Ancient.Wars.Sparta` arranca y genera una
+  captura real (`ALIS_RTS_DEMO=1`, `ALIS_RTS_SHOT`).
 - Comandos rápidos: ver `README.md` de `src/` y `07-plan-de-pruebas.md`.
 
 ## 5. Limitaciones conocidas hoy
@@ -193,5 +201,7 @@ armas a dos manos, veteranos de 3 rangos y héroes de nivel 6, IA económica opc
 dificultad (F4-52), patrulla/cola con Shift/F12 (F4-65). **Entrada de ratón corregida en macOS:**
 `locationInWindow` se lee como `NSPoint`, se drena movimiento/rueda y se preservan los bordes de
 botón/tecla; en el HUD los overlays bloquean clic derecho/minimapa y la ayuda se cierra con clic/Esc.
+**Requisito AOT incorporado (D-16):** carga de datos/perfil sin reflexión, recursos vía
+`assets.pack`, analizadores ALIS/AOT activos en el proyecto y publicación nativa verificada.
 Total actualizado: **62 tareas hechas · 39 pendientes** (F4 28/53), **186/186 pruebas**. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

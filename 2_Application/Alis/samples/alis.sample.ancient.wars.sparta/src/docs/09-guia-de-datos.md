@@ -1,6 +1,7 @@
 # 09 — Guía de datos: cómo añadir contenido
 
-Todo el contenido de juego vive en cuatro JSON embebidos en `src/Assets/Data/`:
+Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqueta en
+`assets.pack` (carga AOT-safe con `AssetRegistry` + `JsonDocument`, sin reflexión):
 
 - **`gamedata.json`** → `GameDatabase` (facciones, equipo, tecnologías, edificios, unidades).
 - **`mission_termopilas.json`** → `MissionDef` (una misión).
@@ -11,9 +12,11 @@ Los textos visibles de datos (`name`, `description`, `motto`, `briefing`, `text`
 son objetos bilingües `{"en": "...", "es": "..."}` (`LocalizedText`); la validación exige ambos
 idiomas no vacíos. El inglés es el idioma por defecto y el idioma de reserva.
 
-Los modelos C# están en `src/Game/Data/Definitions.cs`; la carga, los índices por id y la validación
-en `src/Game/Data/GameDatabase.cs`. El `.csproj` los incrusta como `EmbeddedResource`
-(`Assets/Data/**/*.json`) y los excluye de `None`/pack de assets.
+Los modelos C# están en `src/Game/Data/*Def.cs`; el parser AOT-safe está en
+`src/Game/Data/GameDataJson.cs` + `src/Game/Core/JsonRead.cs`, y la carga, los índices por id y la
+validación en `src/Game/Data/GameDatabase.cs`. El `.csproj` incluye `Assets/**/*` en `assets.pack`
+y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por nombre con
+`AssetRegistry` (sin `Assembly.GetManifestResourceStream`).
 
 > Después de tocar datos: ejecuta las pruebas de datos (`GameDataTests`) y, si añades contenido
 > jugable, añade pruebas de integración en `test/Sim` o `test/Data`. Cualquier referencia rota
@@ -255,7 +258,8 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 1. Crea el mapa: define límites/zonas en `tools/generate_assets.py` (o pinta la rejilla a mano),
    genera los chunks (`chunk_r*_c*.bmp`, 256×256 para `chunkSize: 8`) y el JSON con `map.tiles`,
    nodos, jugadores, edificios/unidades iniciales, objetivos y `ai`.
-2. Embebe el nuevo JSON: el `.csproj` ya incluye `Assets/Data/**/*.json` como `EmbeddedResource`.
+2. Añade el JSON en `Assets/Data/`: el target del `.csproj` lo incluye en `assets.pack` y el
+   parser AOT-safe (`GameDataJson` + `JsonRead`) debe mapear sus campos (sin `JsonSerializer`).
 3. Carga la misión: hoy `GameDatabase.LoadDefaultMission()` lee `mission_termopilas.json`; para
    soportar varias misiones, refactoriza a `LoadMission(id)` con un índice (Fase 4.4) y añade la
    pantalla de selección.
@@ -264,9 +268,10 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 
 ### 3.6 Añadir campos nuevos al esquema (Fase 4+)
 
-Cuando un sistema nuevo necesite datos, añade primero la propiedad al POCO en `Definitions.cs`
-(con valor por defecto), luego al JSON y por último la validación en `GameDatabase.Validate*` y sus
-pruebas. Campos previstos (orientativos):
+Cuando un sistema nuevo necesite datos, añade primero la propiedad al POCO correspondiente en
+`Game/Data/*Def.cs` (con valor por defecto), el mapeo en `GameDataJson.cs`, luego al JSON y por
+último la validación en `GameDatabase.Validate*` y sus pruebas. No uses `JsonSerializer`: el
+proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
 
 | Área | Campos previstos |
 |---|---|

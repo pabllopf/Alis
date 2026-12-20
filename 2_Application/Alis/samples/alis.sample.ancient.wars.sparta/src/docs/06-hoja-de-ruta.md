@@ -18,6 +18,11 @@
 | **F5** | Guardado, opciones, balance, rendimiento, pulido y release | ⬜ Pendiente | 0 % |
 | **F6** | Post-1.0: multijugador, editor, más contenido | ⬜ Futuro | 0 % |
 
+> **Requisito transversal — compatibilidad AOT:** el juego debe compilar con `PublishAot` sin
+> reflexión dinámica ni serializadores reflexivos (`ALIS001`–`ALIS010` y analizador AOT de .NET en
+> cero; ver `04-arquitectura-tecnica.md` §6.1 y D-16). Verificación: `dotnet publish -c Release -f
+> net10.0 -r <rid>` y arranque/captura del binario nativo. Aplicar a todo contenido nuevo.
+
 ---
 
 ## Fase 0 — Habilitadores del motor ✅
@@ -269,7 +274,8 @@
 - [ ] **F5-07 Accesibilidad y calidad de vida** (remap de teclas, escalado de UI, tutorial, textos
   claros, pausa en foco perdido, guardado automático opcional).
 - [ ] **F5-08 Empaquetado y CI** (builds net8/net10, macOS/Windows/Linux, iconos, ejecutable,
-  verificación de assets incrustados).
+  publicación AOT nativa `dotnet publish -c Release -r <rid>`, verificación de assets incrustados y
+  del arranque del binario AOT).
 - [ ] **F5-09 Documentación final** (README de juego, manual, este plan al día, guía de datos).
 - [ ] **F5-10 Criterios de release v1.0** (checklist de la tabla de éxito de `00-vision-y-alcance.md`).
 
