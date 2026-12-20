@@ -58,7 +58,7 @@ namespace Alis.Core.Aspect.Fluent.Test.Components
         {
             HoldKeyHandler handler = new HoldKeyHandler();
             MockGameObject self = new MockGameObject();
-            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.A, DateTime.UtcNow, TimeSpan.FromSeconds(1));
+            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.A, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromSeconds(1));
             handler.OnHoldKey(self, keyInfo);
             Assert.Equal(1, handler.HoldCount);
         }
@@ -71,8 +71,8 @@ namespace Alis.Core.Aspect.Fluent.Test.Components
         {
             HoldKeyHandler handler = new HoldKeyHandler();
             MockGameObject self = new MockGameObject();
-            KeyEventInfo keyInfo1 = new KeyEventInfo(ConsoleKey.D, DateTime.UtcNow, TimeSpan.FromSeconds(2));
-            KeyEventInfo keyInfo2 = new KeyEventInfo(ConsoleKey.D, DateTime.UtcNow, TimeSpan.FromSeconds(1));
+            KeyEventInfo keyInfo1 = new KeyEventInfo(ConsoleKey.D, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromSeconds(2));
+            KeyEventInfo keyInfo2 = new KeyEventInfo(ConsoleKey.D, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromSeconds(1));
             handler.OnHoldKey(self, keyInfo1);
             handler.OnHoldKey(self, keyInfo2);
             Assert.Equal(2, handler.HoldCount);

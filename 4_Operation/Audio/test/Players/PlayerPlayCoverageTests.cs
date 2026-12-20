@@ -28,7 +28,7 @@ namespace Alis.Core.Audio.Test.Players
                 }
                 catch (IOException)
                 {
-                    System.Threading.Thread.Sleep(25);
+                    System.Threading.SpinWait.SpinUntil(() => false, 25);
                 }
             }
         }
@@ -248,13 +248,13 @@ namespace Alis.Core.Audio.Test.Players
                 await player.PlayLoop(wavFile, true);
                 Assert.True(player.Playing);
 
-                await Task.Delay(300);
+                await TestTiming.WaitAsync(300);
                 await player.Stop();
                 Assert.False(player.Playing);
             }
             finally
             {
-                await Task.Delay(50);
+                await TestTiming.WaitAsync(50);
                 DeleteWithRetry(wavFile);
             }
         }

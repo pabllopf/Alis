@@ -89,7 +89,7 @@ namespace Alis.Core.Audio.Test.Players
                 await player.PlayLoop(tempFile, true);
                 Assert.True(player.Playing);
 
-                await Task.Delay(300);
+                await TestTiming.WaitAsync(300);
 
                 await player.Stop();
                 Assert.False(player.Playing);

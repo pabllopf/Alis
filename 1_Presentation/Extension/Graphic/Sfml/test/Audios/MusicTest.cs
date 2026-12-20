@@ -395,5 +395,18 @@ namespace Alis.Extension.Graphic.Sfml.Test.Audios
             Type timeSpanType = typeof(Music.TimeSpan);
             Assert.True(timeSpanType.IsValueType);
         }
+
+        /// <summary>
+        ///     Tests that Destroy releases the native music pointer.
+        /// </summary>
+        [RequireCSfmlAudioFact]
+        public void Destroy_WithDisposingTrue_ShouldClearNativePointer()
+        {
+            Music music = new Music(AudioSamplePath);
+
+            music.Destroy(true);
+
+            Assert.Equal(IntPtr.Zero, music.CPointer);
+        }
     }
 }

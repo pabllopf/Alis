@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using Alis.Core.Aspect.Math.Matrix;
 using Alis.Core.Aspect.Math.Vector;
@@ -187,15 +188,31 @@ namespace Alis.Core.Graphic.OpenGL.Constructs
         /// <exception cref="ArgumentException">param was an unexpected length. </exception>
         public void SetValue(float[] param)
         {
+            if (param is null)
+            {
+                throw new ArgumentNullException(nameof(param));
+            }
+
+            SetValue(param.AsSpan());
+        }
+
+        /// <summary>
+        ///     Sets the value using the specified span without allocating a temporary array.
+        /// </summary>
+        /// <param name="param">The uniform values.</param>
+        /// <exception cref="ArgumentException">Thrown when the span length does not match a supported uniform type.</exception>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void SetValue(ReadOnlySpan<float> param)
+        {
             if (param.Length == 16)
             {
                 EnsureType<Matrix4X4>();
-                Gl.GlUniformMatrix4Fv(Location, 1, false, param);
+                Gl.GlUniformMatrix4FvSpan(Location, 1, false, param);
             }
             else if (param.Length == 9)
             {
                 EnsureType<Exception>();
-                Gl.GlUniformMatrix3Fv(Location, 1, false, param);
+                Gl.GlUniformMatrix3FvSpan(Location, 1, false, param);
             }
             else if (param.Length == 4)
             {

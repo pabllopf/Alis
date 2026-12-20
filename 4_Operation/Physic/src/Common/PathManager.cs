@@ -28,7 +28,9 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
+using System.ComponentModel;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Physic.Collisions.Shapes;
 using Alis.Core.Physic.Common.Decomposition;
@@ -166,6 +168,98 @@ namespace Alis.Core.Physic.Common
         }
 
         /// <summary>
+        ///     Duplicates the given bodies along the path and writes created bodies into the destination span.
+        /// </summary>
+        /// <param name="worldPhysic">The world.</param>
+        /// <param name="path">The path.</param>
+        /// <param name="shapes">The shapes.</param>
+        /// <param name="type">The body type.</param>
+        /// <param name="copies">The number of copies.</param>
+        /// <param name="destination">The destination span for created bodies.</param>
+        /// <param name="userData">The optional user data.</param>
+        /// <returns>The total number of created bodies.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int EvenlyDistributeShapesAlongPath(WorldPhysic worldPhysic, Path path, IEnumerable<Shape> shapes, BodyType type, int copies, Span<Body> destination, object userData = null)
+        {
+            int capacity = copies > 1 ? copies - 1 : 0;
+            Vector3F[] rented = ArrayPool<Vector3F>.Shared.Rent(capacity);
+            try
+            {
+                int centerCount = path.SubdivideEvenly(copies, rented);
+                int created = 0;
+                for (int i = 0; i < centerCount; i++)
+                {
+                    Body b = worldPhysic.CreateBody();
+                    b.GetBodyType = type;
+                    b.Position = new Vector2F(rented[i].X, rented[i].Y);
+                    b.Rotation = rented[i].Z;
+                    b.Tag = userData;
+
+                    foreach (Shape shape in shapes)
+                    {
+                        b.CreateFixture(shape);
+                    }
+
+                    if (created < destination.Length)
+                    {
+                        destination[created] = b;
+                    }
+                    created++;
+                }
+
+                return created;
+            }
+            finally
+            {
+                ArrayPool<Vector3F>.Shared.Return(rented);
+            }
+        }
+
+        /// <summary>
+        ///     Duplicates the given body along the path and writes created bodies into the destination span.
+        /// </summary>
+        /// <param name="worldPhysic">The world.</param>
+        /// <param name="path">The path.</param>
+        /// <param name="shape">The shape.</param>
+        /// <param name="type">The body type.</param>
+        /// <param name="copies">The number of copies.</param>
+        /// <param name="destination">The destination span for created bodies.</param>
+        /// <param name="userData">The optional user data.</param>
+        /// <returns>The total number of created bodies.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int EvenlyDistributeShapesAlongPath(WorldPhysic worldPhysic, Path path, Shape shape, BodyType type, int copies, Span<Body> destination, object userData = null)
+        {
+            int capacity = copies > 1 ? copies - 1 : 0;
+            Vector3F[] rented = ArrayPool<Vector3F>.Shared.Rent(capacity);
+            try
+            {
+                int centerCount = path.SubdivideEvenly(copies, rented);
+                int created = 0;
+                for (int i = 0; i < centerCount; i++)
+                {
+                    Body b = worldPhysic.CreateBody();
+                    b.GetBodyType = type;
+                    b.Position = new Vector2F(rented[i].X, rented[i].Y);
+                    b.Rotation = rented[i].Z;
+                    b.Tag = userData;
+                    b.CreateFixture(shape);
+
+                    if (created < destination.Length)
+                    {
+                        destination[created] = b;
+                    }
+                    created++;
+                }
+
+                return created;
+            }
+            finally
+            {
+                ArrayPool<Vector3F>.Shared.Return(rented);
+            }
+        }
+
+        /// <summary>
         ///     Moves the given body along the defined path.
         /// </summary>
         /// <param name="path">The path.</param>
@@ -212,6 +306,48 @@ namespace Alis.Core.Physic.Common
             }
 
             return joints;
+        }
+
+        /// <summary>
+        ///     Attaches bodies with revolute joints and writes created joints into the destination span.
+        /// </summary>
+        /// <param name="worldPhysic">The world.</param>
+        /// <param name="bodies">The bodies.</param>
+        /// <param name="localAnchorA">The local anchor A.</param>
+        /// <param name="localAnchorB">The local anchor B.</param>
+        /// <param name="connectFirstAndLast">Whether to connect the first and last bodies.</param>
+        /// <param name="collideConnected">Whether connected bodies collide.</param>
+        /// <param name="destination">The destination span for created joints.</param>
+        /// <returns>The total number of created joints.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int AttachBodiesWithRevoluteJoint(WorldPhysic worldPhysic, ReadOnlySpan<Body> bodies, Vector2F localAnchorA, Vector2F localAnchorB, bool connectFirstAndLast, bool collideConnected, Span<RevoluteJoint> destination)
+        {
+            int count = 0;
+            for (int i = 1; i < bodies.Length; i++)
+            {
+                RevoluteJoint joint = new RevoluteJoint(bodies[i], bodies[i - 1], localAnchorA, localAnchorB);
+                joint.CollideConnected = collideConnected;
+                worldPhysic.Add(joint);
+                if (count < destination.Length)
+                {
+                    destination[count] = joint;
+                }
+                count++;
+            }
+
+            if (connectFirstAndLast)
+            {
+                RevoluteJoint lastJoint = new RevoluteJoint(bodies[0], bodies[bodies.Length - 1], localAnchorA, localAnchorB);
+                lastJoint.CollideConnected = collideConnected;
+                worldPhysic.Add(lastJoint);
+                if (count < destination.Length)
+                {
+                    destination[count] = lastJoint;
+                }
+                count++;
+            }
+
+            return count;
         }
     }
 }

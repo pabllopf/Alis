@@ -110,7 +110,7 @@ namespace Alis.Core.Aspect.Logging.Test
                     Task task = Task.Run(() =>
                     {
                         logger.SetCorrelationId(correlationId);
-                        Thread.Sleep(10); // Simulate work
+                        System.Threading.SpinWait.SpinUntil(() => false, 10); // Simulate work
                         logger.LogInfo($"Message from thread {threadId}");
                     });
                     tasks.Add(task);

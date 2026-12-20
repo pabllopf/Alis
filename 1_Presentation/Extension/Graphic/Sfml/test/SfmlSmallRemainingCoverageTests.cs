@@ -179,7 +179,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
             bool started = recorder.Start(22050);
             if (started)
             {
-                System.Threading.Thread.Sleep(200);
+                System.Threading.SpinWait.SpinUntil(() => false, 200);
                 recorder.Stop();
             }
 

@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Text;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Physic.Dynamics;
@@ -479,6 +480,69 @@ namespace Alis.Core.Physic.Common
             }
 
             return verts;
+        }
+
+        /// <summary>
+        ///     Subdivides the path evenly and writes the resulting points into the supplied destination span.
+        /// </summary>
+        /// <param name="divisions">The number of divisions.</param>
+        /// <param name="destination">The destination span for subdivided points.</param>
+        /// <returns>The total number of produced points.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public int SubdivideEvenly(int divisions, Span<Vector3F> destination)
+        {
+            float length = GetLength();
+            float deltaLength = length / divisions + 0.001f;
+            float t = 0.000f;
+
+            Vector2F start = _controlPoints[0];
+            Vector2F end = GetPosition(t);
+
+            while (deltaLength * 0.5f >= Vector2F.Distance(start, end))
+            {
+                end = GetPosition(t);
+                t += 0.0001f;
+
+                if (t >= 1f)
+                {
+                    break;
+                }
+            }
+
+            start = end;
+            int count = 0;
+
+            for (int i = 1; i < divisions; i++)
+            {
+                Vector2F normal = GetPositionNormal(t);
+                float angle = (float) Math.Atan2(normal.Y, normal.X);
+
+                if (count < destination.Length)
+                {
+                    destination[count] = new Vector3F(end.X, end.Y, angle);
+                }
+                count++;
+
+                while (deltaLength >= Vector2F.Distance(start, end))
+                {
+                    end = GetPosition(t);
+                    t += 0.00001f;
+
+                    if (t >= 1f)
+                    {
+                        break;
+                    }
+                }
+
+                if (t >= 1f)
+                {
+                    break;
+                }
+
+                start = end;
+            }
+
+            return count;
         }
     }
 }

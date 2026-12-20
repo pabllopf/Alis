@@ -489,7 +489,6 @@ namespace Alis.Core.Aspect.Memory
         ///     hex characters, or <see cref="string.Empty" /> if the input is empty.
         /// </returns>
         
-#if NET5_0_OR_GREATER || NETSTANDARD2_1 || NETCOREAPP2_1 || NETCOREAPP2_2 || NETCOREAPP3_0 || NETCOREAPP3_1
         private const string HexDigits = "0123456789abcdef";
 
         private static string ToLowerHex(ReadOnlySpan<byte> bytes)
@@ -500,27 +499,11 @@ namespace Alis.Core.Aspect.Memory
             }
 
             int charCount = bytes.Length * 2;
+#if NET5_0_OR_GREATER || NETSTANDARD2_1 || NETCOREAPP2_1 || NETCOREAPP2_2 || NETCOREAPP3_0 || NETCOREAPP3_1
             Span<char> chars = charCount <= 256 ? stackalloc char[charCount] : new char[charCount];
-            for (int i = 0; i < bytes.Length; i++)
-            {
-                byte value = bytes[i];
-                chars[i * 2] = HexDigits[value >> 4];
-                chars[(i * 2) + 1] = HexDigits[value & 0x0F];
-            }
-
-            return new string(chars);
-        }
 #else
-        private const string HexDigits = "0123456789abcdef";
-
-        private static string ToLowerHex(byte[] bytes)
-        {
-            if (bytes == null || bytes.Length == 0)
-            {
-                return string.Empty;
-            }
-
-            char[] chars = new char[bytes.Length * 2];
+            char[] chars = new char[charCount];
+#endif
             for (int i = 0; i < bytes.Length; i++)
             {
                 byte value = bytes[i];
@@ -530,7 +513,6 @@ namespace Alis.Core.Aspect.Memory
 
             return new string(chars);
         }
-#endif
 
         /// <summary>
         ///     Ensures that the zip cache for the currently active assembly has been

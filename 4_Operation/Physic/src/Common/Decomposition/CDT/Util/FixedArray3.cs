@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Matrix;
@@ -163,6 +164,26 @@ namespace Alis.Core.Physic.Common.Decomposition.CDT.Util
             for (int i = 0; i < 3; ++i)
             {
                 yield return this[i];
+            }
+        }
+
+        /// <summary>
+        ///     Copies the three values into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span.</param>
+        internal void CopyTo(Span<T> destination)
+        {
+            if (destination.Length > 0)
+            {
+                destination[0] = _0;
+            }
+            if (destination.Length > 1)
+            {
+                destination[1] = _1;
+            }
+            if (destination.Length > 2)
+            {
+                destination[2] = _2;
             }
         }
     }

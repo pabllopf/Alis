@@ -85,9 +85,9 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         {
             List<ProductClass> products = new List<ProductClass>
             {
-                new ProductClass {ProductId = 1, ProductName = "Laptop", Price = 999.99m, InStock = true, AddedDate = DateTime.Now},
-                new ProductClass {ProductId = 2, ProductName = "Mouse", Price = 29.99m, InStock = true, AddedDate = DateTime.Now},
-                new ProductClass {ProductId = 3, ProductName = "Keyboard", Price = 79.99m, InStock = false, AddedDate = DateTime.Now}
+                new ProductClass {ProductId = 1, ProductName = "Laptop", Price = 999.99m, InStock = true, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)},
+                new ProductClass {ProductId = 2, ProductName = "Mouse", Price = 29.99m, InStock = true, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)},
+                new ProductClass {ProductId = 3, ProductName = "Keyboard", Price = 79.99m, InStock = false, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)}
             };
 
             List<string> jsonList = products.Select(p => JsonNativeAot.Serialize(p)).ToList();
@@ -192,7 +192,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         public void Integration_MultipleFileOperations_NoInterference()
         {
             PersonClass person = new PersonClass {Name = "File Test Person", Age = 25, Email = "test@file.com"};
-            ProductClass product = new ProductClass {ProductId = 999, ProductName = "File Test Product", Price = 99.99m, InStock = true, AddedDate = DateTime.Now};
+            ProductClass product = new ProductClass {ProductId = 999, ProductName = "File Test Product", Price = 99.99m, InStock = true, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)};
 
             string fileName1 = $"test_person_{Guid.NewGuid()}";
             string fileName2 = $"test_product_{Guid.NewGuid()}";
@@ -402,9 +402,9 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         {
             DateTime[] timestamps = new[]
             {
-                DateTime.Now,
+                new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local),
                 DateTime.Today,
-                DateTime.UtcNow,
+                new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc),
                 new DateTime(2023, 1, 1, 0, 0, 0),
                 new DateTime(2023, 12, 31, 23, 59, 59)
             };
@@ -432,7 +432,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         {
             List<TemporalTypesStruct> guids = Enumerable.Range(0, 100).Select(_ => new TemporalTypesStruct
             {
-                Timestamp = DateTime.Now,
+                Timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local),
                 Identifier = Guid.NewGuid()
             }).ToList();
 
@@ -452,9 +452,9 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         {
             AuditTrailStruct[] audits = new[]
             {
-                new AuditTrailStruct {Action = "CREATE", User = "admin", When = DateTime.Now, Success = true},
-                new AuditTrailStruct {Action = "UPDATE", User = "user1", When = DateTime.Now.AddMinutes(5), Success = true},
-                new AuditTrailStruct {Action = "DELETE", User = "admin", When = DateTime.Now.AddMinutes(10), Success = false}
+                new AuditTrailStruct {Action = "CREATE", User = "admin", When = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local), Success = true},
+                new AuditTrailStruct {Action = "UPDATE", User = "user1", When = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local).AddMinutes(5), Success = true},
+                new AuditTrailStruct {Action = "DELETE", User = "admin", When = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local).AddMinutes(10), Success = false}
             };
 
             List<string> jsonAudits = audits.Select(a => JsonNativeAot.Serialize(a)).ToList();
@@ -476,9 +476,9 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         {
             LogEntry[] logs = new[]
             {
-                new LogEntry {LogId = Guid.NewGuid(), Timestamp = DateTime.Now, Level = "DEBUG", Message = "Debug message", Source = "App"},
-                new LogEntry {LogId = Guid.NewGuid(), Timestamp = DateTime.Now, Level = "INFO", Message = "Info message", Source = "Service"},
-                new LogEntry {LogId = Guid.NewGuid(), Timestamp = DateTime.Now, Level = "ERROR", Message = "Error occurred", Source = "Database"}
+                new LogEntry {LogId = Guid.NewGuid(), Timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local), Level = "DEBUG", Message = "Debug message", Source = "App"},
+                new LogEntry {LogId = Guid.NewGuid(), Timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local), Level = "INFO", Message = "Info message", Source = "Service"},
+                new LogEntry {LogId = Guid.NewGuid(), Timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local), Level = "ERROR", Message = "Error occurred", Source = "Database"}
             };
 
             List<string> jsonLogs = logs.Select(l => JsonNativeAot.Serialize(l)).ToList();
@@ -600,10 +600,10 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         {
             ProductClass[] products = new[]
             {
-                new ProductClass {ProductId = 1, ProductName = "Laptop", Price = 1299.99m, InStock = true, AddedDate = DateTime.Now},
-                new ProductClass {ProductId = 2, ProductName = "Mouse", Price = 29.99m, InStock = true, AddedDate = DateTime.Now.AddDays(-1)},
-                new ProductClass {ProductId = 3, ProductName = "Monitor", Price = 399.99m, InStock = false, AddedDate = DateTime.Now.AddDays(-2)},
-                new ProductClass {ProductId = 4, ProductName = "Keyboard", Price = 79.99m, InStock = true, AddedDate = DateTime.Now.AddDays(-3)}
+                new ProductClass {ProductId = 1, ProductName = "Laptop", Price = 1299.99m, InStock = true, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)},
+                new ProductClass {ProductId = 2, ProductName = "Mouse", Price = 29.99m, InStock = true, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local).AddDays(-1)},
+                new ProductClass {ProductId = 3, ProductName = "Monitor", Price = 399.99m, InStock = false, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local).AddDays(-2)},
+                new ProductClass {ProductId = 4, ProductName = "Keyboard", Price = 79.99m, InStock = true, AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local).AddDays(-3)}
             };
 
             List<string> jsons = products.Select(p => JsonNativeAot.Serialize(p)).ToList();
@@ -672,7 +672,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
                 ProductName = "Performance Test Product",
                 Price = 99.99m,
                 InStock = true,
-                AddedDate = DateTime.Now
+                AddedDate = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)
             };
             const int iterations = 5000;
 

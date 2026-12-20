@@ -254,15 +254,10 @@ namespace Alis.Core.Physic.Test.Dynamics
             bool threw = false;
             world.ContactManager.BeginContact = contact =>
             {
-                try
-                {
-                    Vector2F position = new Vector2F(1.0f, 1.0f);
-                    contact.FixtureA.GetBody.SetTransformIgnoreContacts(ref position, 0.0f);
-                }
-                catch (InvalidOperationException)
-                {
-                    threw = true;
-                }
+                Vector2F position = new Vector2F(1.0f, 1.0f);
+                Assert.Throws<InvalidOperationException>(() =>
+                    contact.FixtureA.GetBody.SetTransformIgnoreContacts(ref position, 0.0f));
+                threw = true;
 
                 return false;
             };

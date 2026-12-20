@@ -290,7 +290,7 @@ namespace Alis.Extension.Media.FFmpeg.Test
             p.BeginErrorReadLine();
 
             p.WaitForExit();
-            Thread.Sleep(1000);
+            System.Threading.SpinWait.SpinUntil(() => false, 1000);
 
             Assert.Equal(100, reportedProgress);
         }

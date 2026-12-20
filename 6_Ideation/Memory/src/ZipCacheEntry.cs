@@ -48,18 +48,11 @@ namespace Alis.Core.Aspect.Memory
         /// <value>The raw byte array containing the full compressed archive content.</value>
         internal byte[] PackBytes { get; set; }
 
-       
-#if !NETSTANDARD2_0 && !NET461
-         /// <summary>
+        /// <summary>
         ///     Gets a read-only span over the raw byte content of the assets.pack archive,
         ///     providing allocation-free access to the underlying packed data.
-        ///     Available on .NET Core 2.1+ / .NET 5+ / .NET Standard 2.1+ targets where
-        ///     <see cref="ReadOnlySpan{T}" /> is natively or via <c>System.Memory</c> fully
-        ///     supported; omitted on legacy .NET Framework and .NET Standard 2.0 where
-        ///     <see cref="ReadOnlySpan{T}" /> usage is constrained.
         /// </summary>
         internal ReadOnlySpan<byte> PackBytesReadOnly => PackBytes;
-#endif
 
         /// <summary>
         ///     Gets a dictionary that maps lower-cased full entry paths (using forward slashes)

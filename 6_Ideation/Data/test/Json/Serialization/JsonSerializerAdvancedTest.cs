@@ -161,7 +161,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Serialization
         [Fact]
         public void Serialize_DateTimeProperty_SerializesCorrectly()
         {
-            DateTime now = DateTime.Now;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local);
             TestDateTimeObject obj = new TestDateTimeObject {Timestamp = now};
 
             string json = _serializer.Serialize(obj);

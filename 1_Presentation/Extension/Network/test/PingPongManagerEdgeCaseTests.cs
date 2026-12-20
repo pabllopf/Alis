@@ -154,7 +154,7 @@ namespace Alis.Extension.Network.Test
 
             Task pingForeverTask = manager.PingForever();
 
-            await Task.Delay(100);
+            await TestTiming.WaitAsync(100);
 
             cts.Cancel();
 

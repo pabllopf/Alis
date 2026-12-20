@@ -58,7 +58,7 @@ namespace Alis.Core.Aspect.Fluent.Test.Components
         {
             PressKeyHandler handler = new PressKeyHandler();
             MockGameObject self = new MockGameObject();
-            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.A, DateTime.UtcNow, TimeSpan.Zero);
+            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.A, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.Zero);
             handler.OnPressKey(self, keyInfo);
             Assert.Equal(1, handler.PressCount);
         }
@@ -71,7 +71,7 @@ namespace Alis.Core.Aspect.Fluent.Test.Components
         {
             PressKeyHandler handler = new PressKeyHandler();
             MockGameObject self = new MockGameObject();
-            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.Enter, DateTime.UtcNow, TimeSpan.FromMilliseconds(100));
+            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.Enter, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromMilliseconds(100));
             handler.OnPressKey(self, keyInfo);
             Assert.Equal(ConsoleKey.Enter, handler.LastKeyEvent.Key);
         }
@@ -84,8 +84,8 @@ namespace Alis.Core.Aspect.Fluent.Test.Components
         {
             PressKeyHandler handler = new PressKeyHandler();
             MockGameObject self = new MockGameObject();
-            KeyEventInfo keyInfo1 = new KeyEventInfo(ConsoleKey.A, DateTime.UtcNow, TimeSpan.Zero);
-            KeyEventInfo keyInfo2 = new KeyEventInfo(ConsoleKey.B, DateTime.UtcNow, TimeSpan.Zero);
+            KeyEventInfo keyInfo1 = new KeyEventInfo(ConsoleKey.A, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.Zero);
+            KeyEventInfo keyInfo2 = new KeyEventInfo(ConsoleKey.B, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.Zero);
             handler.OnPressKey(self, keyInfo1);
             handler.OnPressKey(self, keyInfo2);
             Assert.Equal(2, handler.PressCount);

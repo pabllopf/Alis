@@ -159,7 +159,7 @@ namespace Alis.Core.Audio.Test.Players
                 await player.PlayLoop(tempFile, true);
                 Assert.True(player.Playing);
 
-                await Task.Delay(100);
+                await TestTiming.WaitAsync(100);
                 await player.Stop();
                 Assert.False(player.Playing);
             }
@@ -184,11 +184,11 @@ namespace Alis.Core.Audio.Test.Players
                 await player.PlayLoop(tempFile, true);
                 Assert.True(player.Playing);
 
-                await Task.Delay(50);
+                await TestTiming.WaitAsync(50);
                 await player.PlayLoop(tempFile, true);
                 Assert.True(player.Playing);
 
-                await Task.Delay(50);
+                await TestTiming.WaitAsync(50);
                 await player.Stop();
             }
             finally

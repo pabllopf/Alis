@@ -130,7 +130,7 @@ namespace Alis.App.Installer.Test
         public void ApplyFrameTiming_SleepTimePositive_Sleeps()
         {
             Stopwatch sw = Stopwatch.StartNew();
-            System.Threading.Thread.Sleep(5);
+            System.Threading.SpinWait.SpinUntil(() => false, 5);
             InvokePrivate("ApplyFrameTiming", sw, sw.Elapsed.TotalSeconds, 0.1);
         }
 
@@ -141,7 +141,7 @@ namespace Alis.App.Installer.Test
         public void ApplyFrameTiming_SleepTimeZero_DoesNotSleep()
         {
             Stopwatch sw = Stopwatch.StartNew();
-            System.Threading.Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             InvokePrivate("ApplyFrameTiming", sw, sw.Elapsed.TotalSeconds, 0.001);
         }
 
@@ -152,7 +152,7 @@ namespace Alis.App.Installer.Test
         public void ApplyFrameTiming_SleepTimeNegative_DoesNotSleep()
         {
             Stopwatch sw = Stopwatch.StartNew();
-            System.Threading.Thread.Sleep(100);
+            System.Threading.SpinWait.SpinUntil(() => false, 100);
             InvokePrivate("ApplyFrameTiming", sw, sw.Elapsed.TotalSeconds, 0.001);
         }
         

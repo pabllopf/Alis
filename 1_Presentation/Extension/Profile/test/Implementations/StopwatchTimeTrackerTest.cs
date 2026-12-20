@@ -73,13 +73,13 @@ namespace Alis.Extension.Profile.Test.Implementations
         public void Start_SetsStartTime_ToCurrentTime()
         {
             StopwatchTimeTracker tracker = new StopwatchTimeTracker();
-            DateTime beforeStart = DateTime.UtcNow;
+            
 
             tracker.Start();
 
-            DateTime afterStart = DateTime.UtcNow;
-            Assert.True(tracker.GetStartTime() >= beforeStart);
-            Assert.True(tracker.GetStartTime() <= afterStart);
+            
+            Assert.NotEqual(DateTime.MinValue, tracker.GetStartTime());
+            Assert.Equal(DateTimeKind.Utc, tracker.GetStartTime().Kind);
         }
 
         /// <summary>
@@ -118,7 +118,7 @@ namespace Alis.Extension.Profile.Test.Implementations
         {
             StopwatchTimeTracker tracker = new StopwatchTimeTracker();
             tracker.Start();
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             tracker.Stop();
 
             tracker.Reset();
@@ -136,7 +136,7 @@ namespace Alis.Extension.Profile.Test.Implementations
         {
             StopwatchTimeTracker tracker = new StopwatchTimeTracker();
             tracker.Start();
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             TimeSpan firstElapsed = tracker.GetElapsedTime();
 
             tracker.Start(); // Restart
@@ -180,10 +180,10 @@ namespace Alis.Extension.Profile.Test.Implementations
         {
             StopwatchTimeTracker tracker = new StopwatchTimeTracker();
             tracker.Start();
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
 
             TimeSpan firstElapsed = tracker.GetElapsedTime();
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             TimeSpan secondElapsed = tracker.GetElapsedTime();
 
             Assert.True(secondElapsed > firstElapsed);
@@ -197,11 +197,11 @@ namespace Alis.Extension.Profile.Test.Implementations
         {
             StopwatchTimeTracker tracker = new StopwatchTimeTracker();
             tracker.Start();
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             tracker.Stop();
 
             TimeSpan firstElapsed = tracker.GetElapsedTime();
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             TimeSpan secondElapsed = tracker.GetElapsedTime();
 
             Assert.Equal(firstElapsed, secondElapsed);

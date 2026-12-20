@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -41,7 +42,7 @@ namespace Alis.Core.Graphic.Platforms.Web
     ///     in WebAssembly environments for cross-platform game development.
     /// </summary>
     
-    public class WebAssemblyPlatform : INativePlatform
+    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform
     {
         /// <summary>
         /// The window width
@@ -477,15 +478,26 @@ namespace Alis.Core.Graphic.Platforms.Web
         [ExcludeFromCodeCoverage]
         internal void UpdateGamepadStates()
         {
-            int[] gamepadIndices = EmscriptenWeb.GetConnectedGamepads();
-            if (gamepadIndices.Length == 0)
+            Span<int> gamepadIndices = stackalloc int[16];
+            int count = EmscriptenWeb.GetConnectedGamepads(gamepadIndices);
+            if (count == 0)
             {
                 return;
             }
 
-            foreach (int index in gamepadIndices)
+            if (count > gamepadIndices.Length)
             {
-                UpdateSingleGamepadState(index);
+                int[] fallbackIndices = EmscriptenWeb.GetConnectedGamepads();
+                for (int i = 0; i < fallbackIndices.Length; i++)
+                {
+                    UpdateSingleGamepadState(fallbackIndices[i]);
+                }
+                return;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                UpdateSingleGamepadState(gamepadIndices[i]);
             }
         }
 
@@ -503,9 +515,32 @@ namespace Alis.Core.Graphic.Platforms.Web
                 _gamepadStates[index] = state;
             }
 
-            float[] axes = EmscriptenWeb.GetGamepadAxes(index);
-            bool[] buttons = EmscriptenWeb.GetGamepadButtons(index);
+            Span<float> axes = stackalloc float[16];
+            Span<bool> buttons = stackalloc bool[32];
+            int axisCount = EmscriptenWeb.GetGamepadAxes(index, axes);
+            int buttonCount = EmscriptenWeb.GetGamepadButtons(index, buttons);
 
+            if (axisCount > axes.Length)
+            {
+                axes = EmscriptenWeb.GetGamepadAxes(index);
+            }
+
+            if (buttonCount > buttons.Length)
+            {
+                buttons = EmscriptenWeb.GetGamepadButtons(index);
+            }
+
+            ApplyGamepadState(state, axes.Slice(0, axisCount), buttons.Slice(0, buttonCount));
+        }
+
+        /// <summary>
+        /// Applies gamepad axis and button values to the supplied state.
+        /// </summary>
+        /// <param name="state">The gamepad state to update.</param>
+        /// <param name="axes">The axis values.</param>
+        /// <param name="buttons">The button values.</param>
+        private static void ApplyGamepadState(GamepadState state, ReadOnlySpan<float> axes, ReadOnlySpan<bool> buttons)
+        {
             if (axes.Length > 0)
             {
                 state.LeftStickX = axes[0];
@@ -518,7 +553,8 @@ namespace Alis.Core.Graphic.Platforms.Web
 
             if (buttons.Length > 0)
             {
-                for (int i = 0; i < Math.Min(buttons.Length, state.Buttons.Length); i++)
+                int buttonCount = Math.Min(buttons.Length, state.Buttons.Length);
+                for (int i = 0; i < buttonCount; i++)
                 {
                     state.Buttons[i] = buttons[i];
                 }
@@ -715,9 +751,23 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <param name="buttons">The buttons</param>
         public void GetMouseState(out int x, out int y, out bool[] buttons)
         {
+            buttons = new bool[_mouseButtons.Length];
+            GetMouseState(out x, out y, buttons.AsSpan());
+        }
+
+        /// <summary>
+        /// Gets the mouse state and copies the button states into the supplied span.
+        /// </summary>
+        /// <param name="x">The mouse x position output.</param>
+        /// <param name="y">The mouse y position output.</param>
+        /// <param name="buttons">The destination span for the button states.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void GetMouseState(out int x, out int y, Span<bool> buttons)
+        {
             x = _mouseX;
             y = _mouseY;
-            buttons = (bool[])_mouseButtons.Clone();
+            int copyLength = Math.Min(buttons.Length, _mouseButtons.Length);
+            _mouseButtons.AsSpan(0, copyLength).CopyTo(buttons);
         }
 
         /// <summary>
@@ -807,6 +857,31 @@ namespace Alis.Core.Graphic.Platforms.Web
                 }
             }
             return connectedIndices.ToArray();
+        }
+
+        /// <summary>
+        ///     Copies all connected gamepad indices into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span for connected gamepad indices.</param>
+        /// <returns>The total number of connected gamepad indices.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public int GetConnectedGamepadIndices(Span<int> destination)
+        {
+            int total = 0;
+            foreach (KeyValuePair<int, GamepadState> kvp in _gamepadStates)
+            {
+                if (!kvp.Value.Connected)
+                {
+                    continue;
+                }
+
+                if (total < destination.Length)
+                {
+                    destination[total] = kvp.Key;
+                }
+                total++;
+            }
+            return total;
         }
 
         /// <summary>
@@ -927,6 +1002,12 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     [12] = Guide/Home
         /// </summary>
         public bool[] Buttons { get; private set; } = new bool[13];
+
+        /// <summary>
+        ///     Gets a read-only span over the gamepad button states.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public ReadOnlySpan<bool> ButtonsSpan => Buttons;
 
         /// <summary>
         ///     Gets the button state by index

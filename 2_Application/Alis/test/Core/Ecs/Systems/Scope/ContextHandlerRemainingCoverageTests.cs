@@ -64,7 +64,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
                 }
             });
 
-            Thread.Sleep(30);
+            System.Threading.SpinWait.SpinUntil(() => false, 30);
             handler.Exit();
 
             Assert.True(runTask.Wait(2000));
@@ -82,7 +82,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
             ContextHandler handler = new ContextHandler(context);
             handler.InitPreview();
 
-            Thread.Sleep(20);
+            System.Threading.SpinWait.SpinUntil(() => false, 20);
             Assert.ThrowsAny<System.Exception>(() => handler.Preview());
         }
 

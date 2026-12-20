@@ -250,7 +250,7 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue.Test
             lock (queue._queue)
             {
                 thread.Start();
-                Thread.Sleep(100);
+                System.Threading.SpinWait.SpinUntil(() => false, 100);
                 queue.Clear();
             }
 
@@ -276,7 +276,7 @@ namespace Alis.Extension.Math.HighSpeedPriorityQueue.Test
             lock (queue._queue)
             {
                 thread.Start();
-                Thread.Sleep(100);
+                System.Threading.SpinWait.SpinUntil(() => false, 100);
                 queue.Clear();
             }
 

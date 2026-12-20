@@ -28,6 +28,8 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Buffers;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using Alis.Core.Aspect.Math.Matrix;
@@ -743,6 +745,97 @@ namespace Alis.Core.Graphic.OpenGL
         public static void GlGetIntegerv(int i, int[] viewport)
         {
             GlGetIntegerV(i, viewport);
+        }
+
+        /// <summary>
+        ///     Gls the get integerv into the supplied span.
+        /// </summary>
+        /// <param name="i">The parameter name to query.</param>
+        /// <param name="viewport">The destination span for the queried values.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static void GlGetIntegerv(int i, Span<int> viewport)
+        {
+            GetIntegerv command = GlGetIntegerV;
+            int[] buffer = ArrayPool<int>.Shared.Rent(viewport.Length);
+            try
+            {
+                command(i, buffer);
+                buffer.AsSpan(0, viewport.Length).CopyTo(viewport);
+            }
+            finally
+            {
+                ArrayPool<int>.Shared.Return(buffer);
+            }
+        }
+
+        /// <summary>
+        ///     Uploads span data to the specified OpenGL buffer.
+        /// </summary>
+        /// <param name="target">The buffer target.</param>
+        /// <param name="data">The data to upload.</param>
+        /// <param name="usage">The usage hint.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static void GlBufferDataSpan(BufferTarget target, Span<float> data, BufferUsageHint usage)
+        {
+            BufferData command = GlBufferData;
+            float[] buffer = ArrayPool<float>.Shared.Rent(data.Length);
+            data.CopyTo(buffer);
+            GCHandle handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+            try
+            {
+                command(target, new IntPtr(data.Length * sizeof(float)), handle.AddrOfPinnedObject(), usage);
+            }
+            finally
+            {
+                handle.Free();
+                ArrayPool<float>.Shared.Return(buffer);
+            }
+        }
+
+        /// <summary>
+        ///     Sets a 4x4 uniform matrix from a readonly span.
+        /// </summary>
+        /// <param name="location">The uniform location.</param>
+        /// <param name="count">The number of matrices.</param>
+        /// <param name="transpose">Whether to transpose the matrix.</param>
+        /// <param name="value">The matrix values.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static void GlUniformMatrix4FvSpan(int location, int count, bool transpose, ReadOnlySpan<float> value)
+        {
+            UniformMatrix4FvDel command = GlUniformMatrix4Fv;
+            float[] buffer = ArrayPool<float>.Shared.Rent(value.Length);
+            try
+            {
+                value.CopyTo(buffer);
+                command(location, count, transpose, buffer);
+            }
+            finally
+            {
+                ArrayPool<float>.Shared.Return(buffer);
+            }
+        }
+
+        /// <summary>
+        ///     Sets a 3x3 uniform matrix from a readonly span.
+        /// </summary>
+        /// <param name="location">The uniform location.</param>
+        /// <param name="count">The number of matrices.</param>
+        /// <param name="transpose">Whether to transpose the matrix.</param>
+        /// <param name="value">The matrix values.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static void GlUniformMatrix3FvSpan(int location, int count, bool transpose, ReadOnlySpan<float> value)
+        {
+            UniformMatrix3FvDel command = GlUniformMatrix3Fv;
+            float[] buffer = ArrayPool<float>.Shared.Rent(value.Length);
+            try
+            {
+                value.CopyTo(buffer);
+                command(location, count, transpose, buffer);
+            }
+            finally
+            {
+                ArrayPool<float>.Shared.Return(buffer);
+            }
         }
 
         /// <summary>

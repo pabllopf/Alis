@@ -29,6 +29,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.ComponentModel;
 using System.Collections.Generic;
 
 namespace Alis.Core.Graphic.Platforms.Web
@@ -264,6 +265,22 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Gets all supported display modes
         /// </summary>
         public DisplayMode[] GetSupportedModes() => _supportedModes.ToArray();
+
+        /// <summary>
+        ///     Copies all supported display modes into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span for display modes.</param>
+        /// <returns>The total number of supported display modes.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public int GetSupportedModes(Span<DisplayMode> destination)
+        {
+            int count = Math.Min(_supportedModes.Count, destination.Length);
+            for (int i = 0; i < count; i++)
+            {
+                destination[i] = _supportedModes[i];
+            }
+            return _supportedModes.Count;
+        }
 
         /// <summary>
         ///     Finds a supported display mode matching the given dimensions

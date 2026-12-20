@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -138,7 +139,7 @@ namespace Alis.Core.Audio.Players
             }
 
             int dataOffset, dataSize, freq, format;
-            if (!TryParseWav(wavData, out dataOffset, out dataSize, out freq, out format))
+            if (!TryParseWav(wavData.AsSpan(), out dataOffset, out dataSize, out freq, out format))
             {
                 Console.WriteLine("[BrowserPlayer] Formato WAV no soportado");
                 throw new InvalidOperationException("Formato WAV no soportado");
@@ -224,6 +225,26 @@ namespace Alis.Core.Audio.Players
         /// <returns>The bool</returns>
         internal static bool TryParseWav(byte[] wav, out int dataOffset, out int dataSize, out int freq, out int format)
         {
+            if (wav is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            return TryParseWav(wav.AsSpan(), out dataOffset, out dataSize, out freq, out format);
+        }
+
+        /// <summary>
+        ///     Tries the parse wav using the specified wav span.
+        /// </summary>
+        /// <param name="wav">The wav data.</param>
+        /// <param name="dataOffset">The data offset.</param>
+        /// <param name="dataSize">The data size.</param>
+        /// <param name="freq">The frequency.</param>
+        /// <param name="format">The OpenAL format.</param>
+        /// <returns>True when the span is a supported PCM WAV, otherwise false.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        internal static bool TryParseWav(ReadOnlySpan<byte> wav, out int dataOffset, out int dataSize, out int freq, out int format)
+        {
             dataOffset = 0;
             dataSize = 0;
             freq = 0;
@@ -254,13 +275,13 @@ namespace Alis.Core.Audio.Players
                 return false;
             }
 
-            int audioFormat = BitConverter.ToInt16(wav, fmtPos + 8);
-            int channels = BitConverter.ToInt16(wav, fmtPos + 10);
-            freq = BitConverter.ToInt32(wav, fmtPos + 12);
-            int byteRate = BitConverter.ToInt32(wav, fmtPos + 16);
-            int blockAlign = BitConverter.ToInt16(wav, fmtPos + 20);
-            int bits = BitConverter.ToInt16(wav, fmtPos + 22);
-            int extraSize = fmtSize > 16 ? BitConverter.ToInt16(wav, fmtPos + 24) : 0;
+            int audioFormat = ReadInt16LittleEndian(wav, fmtPos + 8);
+            int channels = ReadInt16LittleEndian(wav, fmtPos + 10);
+            freq = ReadInt32LittleEndian(wav, fmtPos + 12);
+            int byteRate = ReadInt32LittleEndian(wav, fmtPos + 16);
+            int blockAlign = ReadInt16LittleEndian(wav, fmtPos + 20);
+            int bits = ReadInt16LittleEndian(wav, fmtPos + 22);
+            int extraSize = fmtSize > 16 ? ReadInt16LittleEndian(wav, fmtPos + 24) : 0;
             Console.WriteLine($"[WAV] audioFormat: {audioFormat}, Canales: {channels}, Frecuencia: {freq}, Bits: {bits}, ByteRate: {byteRate}, BlockAlign: {blockAlign}, ExtraSize: {extraSize}");
             if (audioFormat != 1)
             {
@@ -291,11 +312,27 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         internal static int FindFmtChunk(byte[] wav, ref int fmtPos)
         {
+            if (wav is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            return FindFmtChunk(wav.AsSpan(), ref fmtPos);
+        }
+
+        /// <summary>
+        ///     Finds the fmt chunk using the specified wav span.
+        /// </summary>
+        /// <param name="wav">The wav data.</param>
+        /// <param name="fmtPos">The current scan position.</param>
+        /// <returns>The fmt chunk size, or zero when not found.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        internal static int FindFmtChunk(ReadOnlySpan<byte> wav, ref int fmtPos)
+        {
             while (fmtPos < wav.Length - 8)
             {
-                string chunkId = Encoding.ASCII.GetString(wav, fmtPos, 4);
-                int chunkSize = BitConverter.ToInt32(wav, fmtPos + 4);
-                if (chunkId == "fmt ")
+                int chunkSize = ReadInt32LittleEndian(wav, fmtPos + 4);
+                if (ChunkEquals(wav, fmtPos, (byte) 'f', (byte) 'm', (byte) 't', (byte) ' '))
                 {
                     return chunkSize;
                 }
@@ -315,14 +352,30 @@ namespace Alis.Core.Audio.Players
         /// <param name="dataSize">The data size</param>
         internal static void FindDataChunk(byte[] wav, ref int pos, out int dataOffset, out int dataSize)
         {
+            if (wav is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            FindDataChunk(wav.AsSpan(), ref pos, out dataOffset, out dataSize);
+        }
+
+        /// <summary>
+        ///     Finds the data chunk using the specified wav span.
+        /// </summary>
+        /// <param name="wav">The wav data.</param>
+        /// <param name="pos">The current scan position.</param>
+        /// <param name="dataOffset">The data offset.</param>
+        /// <param name="dataSize">The data size.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        internal static void FindDataChunk(ReadOnlySpan<byte> wav, ref int pos, out int dataOffset, out int dataSize)
+        {
             dataOffset = 0;
             dataSize = 0;
             while (pos < wav.Length - 8)
             {
-                string chunkId = Encoding.ASCII.GetString(wav, pos, 4);
-                int chunkSize = BitConverter.ToInt32(wav, pos + 4);
-                Console.WriteLine($"[WAV] Chunk: {chunkId}, Size: {chunkSize}, Pos: {pos}");
-                if (chunkId == "data")
+                int chunkSize = ReadInt32LittleEndian(wav, pos + 4);
+                if (ChunkEquals(wav, pos, (byte) 'd', (byte) 'a', (byte) 't', (byte) 'a'))
                 {
                     dataOffset = pos + 8;
                     dataSize = chunkSize;
@@ -332,6 +385,37 @@ namespace Alis.Core.Audio.Players
                 pos += 8 + chunkSize;
             }
         }
+
+        /// <summary>
+        ///     Compares four ASCII bytes at the specified offset with the expected chunk identifier.
+        /// </summary>
+        /// <param name="wav">The wav data.</param>
+        /// <param name="offset">The chunk offset.</param>
+        /// <param name="b0">The first expected byte.</param>
+        /// <param name="b1">The second expected byte.</param>
+        /// <param name="b2">The third expected byte.</param>
+        /// <param name="b3">The fourth expected byte.</param>
+        /// <returns>True when the chunk identifier matches.</returns>
+        private static bool ChunkEquals(ReadOnlySpan<byte> wav, int offset, byte b0, byte b1, byte b2, byte b3)
+            => wav[offset] == b0 && wav[offset + 1] == b1 && wav[offset + 2] == b2 && wav[offset + 3] == b3;
+
+        /// <summary>
+        ///     Reads a little-endian 16-bit signed integer from the supplied span.
+        /// </summary>
+        /// <param name="data">The source data.</param>
+        /// <param name="offset">The byte offset.</param>
+        /// <returns>The decoded value.</returns>
+        private static short ReadInt16LittleEndian(ReadOnlySpan<byte> data, int offset)
+            => (short) (data[offset] | (data[offset + 1] << 8));
+
+        /// <summary>
+        ///     Reads a little-endian 32-bit signed integer from the supplied span.
+        /// </summary>
+        /// <param name="data">The source data.</param>
+        /// <param name="offset">The byte offset.</param>
+        /// <returns>The decoded value.</returns>
+        private static int ReadInt32LittleEndian(ReadOnlySpan<byte> data, int offset)
+            => data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (data[offset + 3] << 24);
 
         /// <summary>
         /// Tries the get format using the specified bits

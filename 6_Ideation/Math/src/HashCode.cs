@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
@@ -96,10 +97,17 @@ namespace Alis.Core.Aspect.Math
             RandomNumberGenerator.Fill(randomBytes);
             return BitConverter.ToUInt32(randomBytes);
 #else
-            byte[] randomBytes = new byte[sizeof(uint)];
-            RandomNumberGenerator rng = RandomNumberGenerator.Create();
-            rng.GetBytes(randomBytes);
-            return BitConverter.ToUInt32(randomBytes, 0);
+            byte[] randomBytes = ArrayPool<byte>.Shared.Rent(sizeof(uint));
+            try
+            {
+                using RandomNumberGenerator rng = RandomNumberGenerator.Create();
+                rng.GetBytes(randomBytes);
+                return BitConverter.ToUInt32(randomBytes, 0);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(randomBytes);
+            }
 #endif
         }
 

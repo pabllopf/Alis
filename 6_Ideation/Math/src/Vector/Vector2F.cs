@@ -50,6 +50,7 @@
 
 
 using System;
+using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
@@ -397,6 +398,28 @@ namespace Alis.Core.Aspect.Math.Vector
 
             array[index] = X;
             array[index + 1] = Y;
+        }
+
+        /// <summary>Copies the vector elements to a specified span starting at a specified index.</summary>
+        /// <param name="destination">The destination span.</param>
+        /// <param name="index">The index at which to copy the first element.</param>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="index" /> is less than zero or greater than or equal to the span length.</exception>
+        /// <exception cref="ArgumentException">Thrown when the span does not have enough space for two elements starting at <paramref name="index" />.</exception>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void CopyTo(Span<float> destination, int index = 0)
+        {
+            if (index < 0 || index >= destination.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index), "Index must be within the bounds of the array.");
+            }
+
+            if (destination.Length - index < 2)
+            {
+                throw new ArgumentException("Arg_ElementsInSourceIsGreaterThanDestination");
+            }
+
+            destination[index] = X;
+            destination[index + 1] = Y;
         }
 
         /// <summary>Returns a value that indicates whether this instance and a specified object are equal.</summary>

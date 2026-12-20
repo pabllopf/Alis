@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Linq;
 using Alis.Extension.Thread.Scheduling;
 using Xunit;
@@ -188,6 +189,32 @@ namespace Alis.Extension.Thread.Test.Scheduling
             expected = expected < 8 ? expected : 8;
             Assert.Equal(expected, partitions.Length);
             Assert.Equal(100, partitions.Sum(p => p.Length));
+        }
+
+        /// <summary>
+        ///     Tests that span overloads write partition data and return the total partition count.
+        /// </summary>
+        [Fact]
+        public void CreatePartitions_SpanOverload_WritesPartitionsAndReturnsTotal()
+        {
+            Span<BatchPartition> partitions = stackalloc BatchPartition[2];
+
+            int total = BatchPartitioner.CreatePartitions(10, 4, partitions);
+
+            Assert.Equal(4, total);
+            Assert.Equal(0, partitions[0].StartIndex);
+            Assert.Equal(3, partitions[0].Length);
+            Assert.Equal(3, partitions[1].StartIndex);
+            Assert.Equal(3, partitions[1].Length);
+            Span<BatchPartition> balanced = stackalloc BatchPartition[8];
+            int balancedTotal = BatchPartitioner.CreateBalancedPartitions(100, 8, 15, balanced);
+            Assert.Equal(6, balancedTotal);
+            int sum = 0;
+            for (int i = 0; i < balancedTotal; i++)
+            {
+                sum += balanced[i].Length;
+            }
+            Assert.Equal(100, sum);
         }
     }
 }

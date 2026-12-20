@@ -664,7 +664,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Regression
         {
             TemporalTypesStruct original = new TemporalTypesStruct
             {
-                Timestamp = DateTime.Now,
+                Timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local),
                 Identifier = Guid.Empty
             };
 

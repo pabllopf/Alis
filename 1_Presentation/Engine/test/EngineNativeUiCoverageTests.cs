@@ -32,6 +32,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Entity;
+using Alis.App.Engine.Demos;
 using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
@@ -391,6 +392,25 @@ namespace Alis.App.Engine.Test
 
             Assert.False(engine.IsInit);
             Assert.Equal(0, engine.FrameCounter);
+        }
+
+        /// <summary>
+        ///     Every demo Run method renders inside a framed ImGui context.
+        /// </summary>
+        [NativeImGuiFact(true)]
+        public void Demos_Run_WithFramedContext_ShouldRenderWithoutThrowing()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            session.BeginFrame();
+
+            new IconDemo().Run();
+            new ImGuiDemo().Run();
+            new ImGuizmoDemo().Run();
+            new ImNodeDemo().Run();
+            new ImPlotDemo().Run();
+
+            ImDrawData drawData = session.RenderFrame();
+            Assert.True(drawData.Valid != 0);
         }
     }
 }

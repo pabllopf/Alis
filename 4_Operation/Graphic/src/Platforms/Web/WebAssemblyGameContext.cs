@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Alis.Core.Graphic.Platforms.Web
@@ -354,6 +355,14 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Gets all connected gamepad indices
         /// </summary>
         public int[] GetConnectedGamepadIndices() => _inputManager.GetConnectedGamepadIndices();
+
+        /// <summary>
+        ///     Copies all connected gamepad indices into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span for connected gamepad indices.</param>
+        /// <returns>The total number of connected gamepad indices.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public int GetConnectedGamepadIndices(Span<int> destination) => _inputManager.GetConnectedGamepadIndices(destination);
 
         /// <summary>
         ///     Gets the state of a gamepad

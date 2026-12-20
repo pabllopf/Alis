@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Threading;
 using Alis.Core.Aspect.Logging.Abstractions;
 
@@ -41,6 +42,11 @@ namespace Alis.Core.Aspect.Logging.Core
     /// </summary>
     public sealed class LogEntry : ILogEntry
     {
+        /// <summary>
+        ///     Stores the scope snapshot as an array for allocation-free span access.
+        /// </summary>
+        private readonly object[] _scopes;
+
         /// <summary>
         ///     Initializes a new instance of the LogEntry class.
         /// </summary>
@@ -68,7 +74,33 @@ namespace Alis.Core.Aspect.Logging.Core
             ThreadId = Thread.CurrentThread.ManagedThreadId;
             CorrelationId = correlationId;
             Properties = properties ?? new Dictionary<string, object>();
-            Scopes = scopes ?? new List<object>();
+            _scopes = CopyScopes(scopes);
+            Scopes = _scopes;
+        }
+
+        /// <summary>
+        ///     Copies the supplied scope list into an array snapshot.
+        /// </summary>
+        /// <param name="scopes">The scope list to snapshot.</param>
+        /// <returns>An array snapshot of the scopes.</returns>
+        private static object[] CopyScopes(IReadOnlyList<object> scopes)
+        {
+            if (scopes is object[] array)
+            {
+                return array;
+            }
+
+            if (scopes == null || scopes.Count == 0)
+            {
+                return Array.Empty<object>();
+            }
+
+            object[] result = new object[scopes.Count];
+            for (int i = 0; i < result.Length; i++)
+            {
+                result[i] = scopes[i];
+            }
+            return result;
         }
 
 
@@ -133,5 +165,11 @@ namespace Alis.Core.Aspect.Logging.Core
         /// </summary>
         /// <value>The list of active scopes for this entry.</value>
         public IReadOnlyList<object> Scopes { get; }
+
+        /// <summary>
+        ///     Gets a read-only span over the scope snapshot for this entry.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public ReadOnlySpan<object> ScopesSpan => _scopes;
     }
 }

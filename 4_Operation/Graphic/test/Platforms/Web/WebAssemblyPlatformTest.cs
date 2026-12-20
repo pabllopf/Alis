@@ -913,6 +913,32 @@ namespace Alis.Core.Graphic.Test.Platforms.Web
         }
 
         /// <summary>
+        ///     Tests that span mouse state and gamepad helpers expose internal state without arrays.
+        /// </summary>
+        [Fact]
+        public void SpanInputHelpers_CopyStateIntoDestinationSpans()
+        {
+            WebAssemblyPlatform platform = new WebAssemblyPlatform();
+            platform._mouseButtons[0] = true;
+            Span<bool> mouseButtons = stackalloc bool[5];
+
+            platform.GetMouseState(out int x, out int y, mouseButtons);
+
+            Assert.Equal(platform._mouseX, x);
+            Assert.Equal(platform._mouseY, y);
+            Assert.True(mouseButtons[0]);
+            platform._gamepadStates[2] = new GamepadState {Connected = true};
+            platform._gamepadStates[5] = new GamepadState {Connected = false};
+            Span<int> destinations = stackalloc int[1];
+            int total = platform.GetConnectedGamepadIndices(destinations);
+            Assert.Equal(1, total);
+            Assert.Equal(2, destinations[0]);
+            GamepadState state = new GamepadState();
+            state.Buttons[1] = true;
+            Assert.True(state.ButtonsSpan[1]);
+        }
+
+        /// <summary>
         /// Invokes the private using the specified instance
         /// </summary>
         /// <param name="instance">The instance</param>

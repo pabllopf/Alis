@@ -438,7 +438,7 @@ namespace Alis.Core.Audio.Test.Players
                 }
                 catch (IOException)
                 {
-                    System.Threading.Thread.Sleep(25);
+                    System.Threading.SpinWait.SpinUntil(() => false, 25);
                 }
             }
         }

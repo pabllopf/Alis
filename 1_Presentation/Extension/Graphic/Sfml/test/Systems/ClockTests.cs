@@ -180,9 +180,8 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <param name="milliseconds">The milliseconds</param>
         private static void Sleep(int milliseconds)
         {
-            long ticks = milliseconds * TimeSpan.TicksPerMillisecond;
-            long start = DateTime.Now.Ticks;
-            while ((DateTime.Now.Ticks - start) < ticks)
+            System.Diagnostics.Stopwatch wait = System.Diagnostics.Stopwatch.StartNew();
+            while (wait.ElapsedMilliseconds < milliseconds)
             {
             }
         }

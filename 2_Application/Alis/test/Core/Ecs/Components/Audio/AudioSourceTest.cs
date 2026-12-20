@@ -78,11 +78,17 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_PlayMethod_ShouldExistAndBeCallable()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.Setup(p => p.SetVolume(It.IsAny<byte>())).Returns(Task.CompletedTask);
+            mock.Setup(p => p.Play(It.IsAny<string>())).Returns(Task.CompletedTask);
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
+            source.NameFile = "clip.wav";
 
             source.Play();
+
+            mock.Verify(p => p.Play("clip.wav"), Times.Once);
+            Assert.Equal(context, source.Context);
         }
 
         /// <summary>
@@ -91,11 +97,15 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_StopMethod_ShouldExistAndBeCallable()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.SetupGet(p => p.Playing).Returns(false);
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
 
             source.Stop();
+
+            mock.Verify(p => p.Stop(), Times.Never);
+            Assert.False(source.IsPlaying);
         }
 
         /// <summary>
@@ -104,11 +114,15 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_ResumeMethod_ShouldExistAndBeCallable()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.SetupGet(p => p.Playing).Returns(false);
+            mock.Setup(p => p.Resume()).Returns(Task.CompletedTask);
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
 
             source.Resume();
+
+            mock.Verify(p => p.Resume(), Times.Once);
         }
 
         /// <summary>
@@ -117,11 +131,14 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_OnStartMethod_ShouldExistAndBeCallable()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
 
             source.OnStart(null!);
+
+            mock.Verify(p => p.Play(It.IsAny<string>()), Times.Never);
+            Assert.False(source.IsPlaying);
         }
 
         /// <summary>
@@ -130,11 +147,15 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_OnExitMethod_ShouldExistAndBeCallable()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.SetupGet(p => p.Playing).Returns(true);
+            mock.Setup(p => p.Stop()).Returns(Task.CompletedTask);
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
 
             source.OnExit(null!);
+
+            mock.Verify(p => p.Stop(), Times.Once);
         }
 
         /// <summary>
@@ -183,13 +204,17 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_Play_WithIsLoopingTrue_ShouldCallPlayerPlayLoop()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.Setup(p => p.SetVolume(It.IsAny<byte>())).Returns(Task.CompletedTask);
+            mock.Setup(p => p.PlayLoop(It.IsAny<string>(), true)).Returns(Task.CompletedTask);
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
             source.NameFile = "looping_audio.wav";
             source.IsLooping = true;
 
             source.Play();
+
+            mock.Verify(p => p.PlayLoop("looping_audio.wav", true), Times.Once);
         }
 
         /// <summary>
@@ -198,13 +223,17 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_OnStart_WithPlayOnAwakeTrue_ShouldCallPlay()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.Setup(p => p.SetVolume(It.IsAny<byte>())).Returns(Task.CompletedTask);
+            mock.Setup(p => p.Play(It.IsAny<string>())).Returns(Task.CompletedTask);
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
             source.PlayOnAwake = true;
             source.NameFile = "awake_audio.wav";
 
             source.OnStart(null!);
+
+            mock.Verify(p => p.Play("awake_audio.wav"), Times.Once);
         }
 
         /// <summary>
@@ -213,11 +242,15 @@ namespace Alis.Test.Core.Ecs.Components.Audio
         [Fact]
         public void AudioSource_Play_WithEmptyNameFile_ShouldNotThrow()
         {
+            Mock<IPlayer> mock = new Mock<IPlayer>();
+            mock.Setup(p => p.SetVolume(It.IsAny<byte>())).Returns(Task.CompletedTask);
+            mock.Setup(p => p.Play(It.IsAny<string>())).Returns(Task.CompletedTask);
             Context context = new Context();
-
-            AudioSource source = new AudioSource(context);
+            AudioSource source = new AudioSource(context) {PlayerForTest = mock.Object};
 
             source.Play();
+
+            mock.Verify(p => p.Play(string.Empty), Times.Once);
         }
 
         /// <summary>

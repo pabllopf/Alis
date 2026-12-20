@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Linq;
 using Alis.Core.Aspect.Data.Json;
 using Alis.Extension.Media.FFmpeg.BaseClasses;
@@ -150,6 +151,13 @@ namespace Alis.Extension.Media.FFmpeg.Video.Models
         /// </summary>
         [JsonNativePropertyName("streams")]
         public MediaStream[] Streams { get; set; }
+
+        /// <summary>
+        ///     Gets a read-only span over the media stream entries.
+        /// </summary>
+        [JsonNativeIgnore]
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public ReadOnlySpan<MediaStream> StreamsSpan => Streams;
 
         /// <summary>
         ///     File format information.

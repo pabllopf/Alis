@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 
 namespace Alis.Core.Graphic.Platforms.Web
@@ -154,19 +155,38 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         internal void UpdateGamepadStates()
         {
-            int[] connectedIndices = _platform.GetConnectedGamepadIndices();
-
-            foreach (int index in connectedIndices)
+            Span<int> connectedIndices = stackalloc int[16];
+            int count = _platform.GetConnectedGamepadIndices(connectedIndices);
+            if (count > connectedIndices.Length)
             {
-                if (_platform.TryGetGamepadState(index, out GamepadState state))
+                int[] fallbackIndices = _platform.GetConnectedGamepadIndices();
+                for (int i = 0; i < fallbackIndices.Length; i++)
                 {
-                    if (!_previousGamepadStates.ContainsKey(index))
-                    {
-                        _previousGamepadStates[index] = new GamepadInputState();
-                    }
-
-                    _previousGamepadStates[index].Update(state);
+                    TrackGamepadState(fallbackIndices[i]);
                 }
+                return;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                TrackGamepadState(connectedIndices[i]);
+            }
+        }
+
+        /// <summary>
+        ///     Tracks the state for a single connected gamepad index.
+        /// </summary>
+        /// <param name="index">The gamepad index.</param>
+        private void TrackGamepadState(int index)
+        {
+            if (_platform.TryGetGamepadState(index, out GamepadState state))
+            {
+                if (!_previousGamepadStates.ContainsKey(index))
+                {
+                    _previousGamepadStates[index] = new GamepadInputState();
+                }
+
+                _previousGamepadStates[index].Update(state);
             }
         }
 
@@ -175,29 +195,35 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         internal void UpdateMouseState()
         {
-            _platform.GetMouseState(out _, out _, out _);
+            _platform.GetMouseState(out _, out _, Span<bool>.Empty);
             _lastMouseWheelDelta = _platform.GetMouseWheel();
         }
 
         /// <summary>
         ///     Gets the current mouse position
         /// </summary>
+        /// <param name="x">The mouse x position output.</param>
+        /// <param name="y">The mouse y position output.</param>
         public void GetMousePosition(out int x, out int y)
         {
-            _platform.GetMouseState(out x, out y, out _);
+            _platform.GetMouseState(out x, out y, Span<bool>.Empty);
         }
 
         /// <summary>
         ///     Gets the mouse wheel delta (vertical scroll)
         /// </summary>
+        /// <returns>The wheel delta.</returns>
         public float GetMouseWheelDelta() => _lastMouseWheelDelta;
 
         /// <summary>
         ///     Checks if a mouse button is currently pressed
         /// </summary>
+        /// <param name="button">The zero-based button index.</param>
+        /// <returns>True when the button is pressed, otherwise false.</returns>
         public bool IsMouseButtonDown(int button)
         {
-            _platform.GetMouseState(out _, out _, out bool[] buttons);
+            Span<bool> buttons = stackalloc bool[5];
+            _platform.GetMouseState(out _, out _, buttons);
             return (button >= 0) && (button < buttons.Length) && buttons[button];
         }
 
@@ -228,6 +254,14 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Gets all connected gamepad indices
         /// </summary>
         public int[] GetConnectedGamepadIndices() => _platform.GetConnectedGamepadIndices();
+
+        /// <summary>
+        ///     Copies all connected gamepad indices into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span for connected gamepad indices.</param>
+        /// <returns>The total number of connected gamepad indices.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public int GetConnectedGamepadIndices(Span<int> destination) => _platform.GetConnectedGamepadIndices(destination);
 
         /// <summary>
         ///     Checks if a gamepad button was just pressed

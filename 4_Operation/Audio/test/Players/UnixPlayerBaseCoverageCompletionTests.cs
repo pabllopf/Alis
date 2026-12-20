@@ -168,7 +168,7 @@ namespace Alis.Core.Audio.Test.Players
                 object loopToken = player.LoopToken;
                 player.HandlePlaybackFinished(player, EventArgs.Empty);
 
-                await Task.Delay(250);
+                await TestTiming.WaitAsync(250);
 
                 Assert.False(player.Playing);
                 Assert.Same(loopToken, player.LoopToken);

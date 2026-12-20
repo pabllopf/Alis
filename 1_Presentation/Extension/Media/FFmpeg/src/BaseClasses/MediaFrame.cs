@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.IO;
 
 namespace Alis.Extension.Media.FFmpeg.BaseClasses
@@ -62,6 +63,12 @@ namespace Alis.Extension.Media.FFmpeg.BaseClasses
         ///     Raw frame data.
         /// </summary>
         public byte[] RawData { get; private set; }
+
+        /// <summary>
+        ///     Gets a read-only span over the raw frame data.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public ReadOnlySpan<byte> RawDataSpan => RawData;
 
         /// <summary>
         ///     Clears the frame buffer.

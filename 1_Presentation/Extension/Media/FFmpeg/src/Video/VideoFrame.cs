@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.IO;
 using Alis.Core.Aspect.Logging;
 using Alis.Extension.Media.FFmpeg.BaseClasses;
@@ -109,10 +110,42 @@ namespace Alis.Extension.Media.FFmpeg.Video
         /// <returns>The pixels</returns>
         public byte[] GetPixels(int x, int y, int length = 1)
         {
-            int index = (x + y * Width) * 3;
-            byte[] pixels = new byte[length * 3];
-            Array.Copy(RawData, index, pixels, 0, length * 3);
+            ReadOnlySpan<byte> source = GetPixelsSpan(x, y, length);
+            byte[] pixels = new byte[source.Length];
+            source.CopyTo(pixels);
             return pixels;
+        }
+
+        /// <summary>
+        ///     Gets a read-only span over the requested pixel range.
+        /// </summary>
+        /// <param name="x">The starting x coordinate.</param>
+        /// <param name="y">The starting y coordinate.</param>
+        /// <param name="length">The pixel count.</param>
+        /// <returns>A read-only span over the raw RGB pixel bytes.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public ReadOnlySpan<byte> GetPixelsSpan(int x, int y, int length = 1)
+        {
+            int index = (x + y * Width) * 3;
+            if (index < 0 || length < 0 || index > RawData.Length || length * 3 > RawData.Length - index)
+            {
+                throw new ArgumentException("Source array was not long enough.", nameof(length));
+            }
+
+            return new ReadOnlySpan<byte>(RawData, index, length * 3);
+        }
+
+        /// <summary>
+        ///     Copies the requested pixel range into the supplied destination span.
+        /// </summary>
+        /// <param name="x">The starting x coordinate.</param>
+        /// <param name="y">The starting y coordinate.</param>
+        /// <param name="length">The pixel count.</param>
+        /// <param name="destination">The destination span for raw RGB pixel bytes.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void GetPixels(int x, int y, int length, Span<byte> destination)
+        {
+            GetPixelsSpan(x, y, length).CopyTo(destination);
         }
     }
 }

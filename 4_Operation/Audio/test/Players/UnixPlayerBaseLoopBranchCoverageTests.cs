@@ -90,7 +90,7 @@ namespace Alis.Core.Audio.Test.Players
                 await WaitForAsync(() => player.CommandCount >= 2, TimeSpan.FromSeconds(5));
 
                 int commandCount = player.CommandCount;
-                await Task.Delay(300);
+                await TestTiming.WaitAsync(300);
 
                 Assert.True(player.Playing);
                 Assert.Equal(commandCount, player.CommandCount);
@@ -119,11 +119,11 @@ namespace Alis.Core.Audio.Test.Players
                 // Wait until the first iteration completed. The loop is now inside the delay
                 // that precedes the state check, so the change is always observed by that check.
                 await WaitForAsync(() => player.CommandCount >= 2, TimeSpan.FromSeconds(5));
-                await Task.Delay(100);
+                await TestTiming.WaitAsync(100);
                 int commandCount = player.CommandCount;
 
                 SetBackingField(player, "<Playing>k__BackingField", false);
-                await Task.Delay(400);
+                await TestTiming.WaitAsync(400);
 
                 Assert.False(player.Playing);
                 Assert.Equal(commandCount, player.CommandCount);
@@ -150,11 +150,11 @@ namespace Alis.Core.Audio.Test.Players
                 await player.PlayLoop(audioFile, true);
 
                 await WaitForAsync(() => player.CommandCount >= 2, TimeSpan.FromSeconds(5));
-                await Task.Delay(100);
+                await TestTiming.WaitAsync(100);
                 int commandCount = player.CommandCount;
 
                 SetBackingField(player, "<LoopToken>k__BackingField", new object());
-                await Task.Delay(400);
+                await TestTiming.WaitAsync(400);
 
                 Assert.True(player.Playing);
                 Assert.Equal(commandCount, player.CommandCount);
@@ -177,7 +177,7 @@ namespace Alis.Core.Audio.Test.Players
             while (!condition())
             {
                 Assert.True(stopwatch.Elapsed < timeout, "The expected playback state was not reached in time.");
-                await Task.Delay(10);
+                await TestTiming.WaitAsync(10);
             }
         }
 

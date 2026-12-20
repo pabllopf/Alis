@@ -135,7 +135,7 @@ namespace Alis.Extension.Media.FFmpeg.Test.Video
                     }
                 });
 
-                Thread.Sleep(1000);
+                System.Threading.SpinWait.SpinUntil(() => false, 1000);
                 ffmpegProcess.Close();
 
                 Assert.True(closeTask.Wait(TimeSpan.FromSeconds(20)));

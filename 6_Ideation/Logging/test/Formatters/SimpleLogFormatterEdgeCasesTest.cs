@@ -161,14 +161,14 @@ namespace Alis.Core.Aspect.Logging.Test.Formatters
 
             LogEntry entry = new LogEntry(LogLevel.Info, "Message", "Logger", scopes: scopes);
 
-            DateTime startTime = DateTime.UtcNow;
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             for (int i = 0; i < 1000; i++)
             {
                 formatter.Format(entry);
             }
 
-            TimeSpan elapsed = DateTime.UtcNow - startTime;
+            TimeSpan elapsed = stopwatch.Elapsed;
 
             Assert.True(elapsed.TotalSeconds < 5);
         }

@@ -30,6 +30,7 @@
 #if osxarm64 || osxarm || osxx64 || osx
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Logging;
@@ -40,7 +41,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
     /// <summary>
     ///     Plataforma nativa para macOS, coordinando ventana y contexto OpenGL
     /// </summary>
-    public class MacNativePlatform : INativePlatform
+    public class MacNativePlatform : INativePlatform, ISpanNativePlatform
     {
         /// <summary>
         /// </summary>
@@ -500,11 +501,25 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// </summary>
         public void GetMouseState(out int x, out int y, out bool[] buttons)
         {
+            buttons = new bool[mouseButtons.Length];
+            GetMouseState(out x, out y, buttons.AsSpan());
+        }
+
+        /// <summary>
+        ///     Gets the current mouse position and copies the button states into the supplied span.
+        /// </summary>
+        /// <param name="x">The mouse x position output.</param>
+        /// <param name="y">The mouse y position output.</param>
+        /// <param name="buttons">The destination span for the button states.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void GetMouseState(out int x, out int y, Span<bool> buttons)
+        {
             CGPoint mouseLocation = GetMouseLocation();
 
             x = (int) mouseLocation.X;
             y = (int) mouseLocation.Y;
-            buttons = (bool[]) mouseButtons.Clone();
+            int copyLength = Math.Min(buttons.Length, mouseButtons.Length);
+            mouseButtons.AsSpan(0, copyLength).CopyTo(buttons);
         }
 
 

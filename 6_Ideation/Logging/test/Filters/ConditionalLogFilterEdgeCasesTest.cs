@@ -167,14 +167,14 @@ namespace Alis.Core.Aspect.Logging.Test.Filters
             );
 
             ILogEntry validEntry = CreateEntry(LogLevel.Error, "Long message");
-            DateTime startTime = DateTime.UtcNow;
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             for (int i = 0; i < 10000; i++)
             {
                 filter.ShouldLog(validEntry);
             }
 
-            TimeSpan elapsed = DateTime.UtcNow - startTime;
+            TimeSpan elapsed = stopwatch.Elapsed;
 
             Assert.True(elapsed.TotalSeconds < 1);
         }

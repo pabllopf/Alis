@@ -261,9 +261,10 @@ namespace Alis.Core.Aspect.Time.Test
             clock.Start();
 
             TimeSpan elapsedFirst = clock.Elapsed;
-            long startTicks = DateTime.UtcNow.Ticks;
-            while (clock.Elapsed.Ticks == elapsedFirst.Ticks && DateTime.UtcNow.Ticks - startTicks < TimeSpan.TicksPerMillisecond * 10)
+            System.Diagnostics.Stopwatch wait = System.Diagnostics.Stopwatch.StartNew();
+            while (clock.Elapsed.Ticks == elapsedFirst.Ticks && wait.ElapsedMilliseconds < 10)
             {
+                System.Threading.SpinWait.SpinUntil(() => false, 1);
             }
 
             TimeSpan elapsedSecond = clock.Elapsed;

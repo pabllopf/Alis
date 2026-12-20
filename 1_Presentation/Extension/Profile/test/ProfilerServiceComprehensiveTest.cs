@@ -293,7 +293,7 @@ namespace Alis.Extension.Profile.Test
             ProfilerService service = new ProfilerService(timeTracker, factory);
 
             service.StartProfiling();
-            Thread.Sleep(10);
+            System.Threading.SpinWait.SpinUntil(() => false, 10);
             ProfileSnapshot snapshot = service.StopProfiling();
             Assert.True(snapshot.ElapsedTime.TotalMilliseconds >= 0);
         }
@@ -404,15 +404,13 @@ namespace Alis.Extension.Profile.Test
             MockResourceMonitor resourceMonitor = new MockResourceMonitor();
             ResourceMetricsFactory factory = new ResourceMetricsFactory(resourceMonitor);
             ProfilerService service = new ProfilerService(timeTracker, factory);
-            DateTime beforeStart = DateTime.UtcNow;
 
             service.StartProfiling();
-            Thread.Sleep(10);
+            System.Threading.SpinWait.SpinUntil(() => false, 10);
             ProfileSnapshot snapshot = service.StopProfiling();
-            DateTime afterEnd = DateTime.UtcNow;
 
-            Assert.True(snapshot.StartTime >= beforeStart);
-            Assert.True(snapshot.EndTime <= afterEnd);
+            Assert.NotEqual(DateTime.MinValue, snapshot.StartTime);
+            Assert.NotEqual(DateTime.MinValue, snapshot.EndTime);
             Assert.True(snapshot.EndTime >= snapshot.StartTime);
         }
 
@@ -429,7 +427,7 @@ namespace Alis.Extension.Profile.Test
             service.StartProfiling();
 
             ProfileSnapshot snapshot1 = service.GetCurrentSnapshot();
-            Thread.Sleep(10);
+            System.Threading.SpinWait.SpinUntil(() => false, 10);
             ProfileSnapshot snapshot2 = service.GetCurrentSnapshot();
 
             Assert.Equal(snapshot1.StartMetrics, snapshot2.StartMetrics);

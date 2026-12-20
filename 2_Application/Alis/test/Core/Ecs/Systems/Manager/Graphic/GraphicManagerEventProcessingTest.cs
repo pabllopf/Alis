@@ -101,7 +101,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
 
             GameObject go = CreateGameObjectWithComponent(component);
 
-            manager.ProcessKeyEventForComponent(typeof(TestPressKeyComponent), go, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(TestPressKeyComponent), go, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.True(wasCalled);
         }
@@ -125,7 +125,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
 
             GameObject go = CreateGameObjectWithComponent(component);
 
-            manager.ProcessKeyEventForComponent(typeof(TestHoldKeyComponent), go, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(TestHoldKeyComponent), go, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.True(wasCalled);
         }
@@ -149,7 +149,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
 
             GameObject go = CreateGameObjectWithComponent(component);
 
-            manager.ProcessKeyEventForComponent(typeof(TestReleaseKeyComponent), go, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(TestReleaseKeyComponent), go, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.True(wasCalled);
         }

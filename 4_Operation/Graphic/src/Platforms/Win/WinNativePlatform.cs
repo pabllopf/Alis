@@ -30,6 +30,7 @@
 #if winx64 || winx86 || winarm64 || winarm || win
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Logging;
@@ -41,7 +42,7 @@ namespace Alis.Core.Graphic.Platforms.Win
     ///     Provides a Win32 implementation for native platform window and OpenGL context management.
     ///     Designed for scalability and maintainability.
     /// </summary>
-    public class WinNativePlatform : INativePlatform
+    public class WinNativePlatform : INativePlatform, ISpanNativePlatform
     {
         /// <summary>
         /// </summary>
@@ -573,6 +574,19 @@ namespace Alis.Core.Graphic.Platforms.Win
         /// </summary>
         public void GetMouseState(out int x, out int y, out bool[] buttons)
         {
+            buttons = new bool[5];
+            GetMouseState(out x, out y, buttons.AsSpan());
+        }
+
+        /// <summary>
+        ///     Gets current mouse position and button states (Win32) and copies the button states into the supplied span.
+        /// </summary>
+        /// <param name="x">The mouse x position output.</param>
+        /// <param name="y">The mouse y position output.</param>
+        /// <param name="buttons">The destination span for the button states.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void GetMouseState(out int x, out int y, Span<bool> buttons)
+        {
             POINT p;
             if (GetCursorPos(out p))
             {
@@ -602,12 +616,27 @@ namespace Alis.Core.Graphic.Platforms.Win
                 y = 0;
             }
 
-            buttons = new bool[5];
-            buttons[0] = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-            buttons[1] = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
-            buttons[2] = (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
-            buttons[3] = (GetAsyncKeyState(VK_XBUTTON1) & 0x8000) != 0;
-            buttons[4] = (GetAsyncKeyState(VK_XBUTTON2) & 0x8000) != 0;
+            buttons.Clear();
+            if (buttons.Length > 0)
+            {
+                buttons[0] = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+            }
+            if (buttons.Length > 1)
+            {
+                buttons[1] = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+            }
+            if (buttons.Length > 2)
+            {
+                buttons[2] = (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
+            }
+            if (buttons.Length > 3)
+            {
+                buttons[3] = (GetAsyncKeyState(VK_XBUTTON1) & 0x8000) != 0;
+            }
+            if (buttons.Length > 4)
+            {
+                buttons[4] = (GetAsyncKeyState(VK_XBUTTON2) & 0x8000) != 0;
+            }
         }
 
         /// <summary>

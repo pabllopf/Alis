@@ -99,7 +99,7 @@ namespace Alis.Extension.Network.Test.Client
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .Invoke(manager, new object[] { CancellationToken.None });
 
-            await Task.Delay(100);
+            await TestTiming.WaitAsync(100);
 
             Assert.True(handlerCalled || messageReceived, "err: " + (capturedException?.ToString() ?? "none"));
         }

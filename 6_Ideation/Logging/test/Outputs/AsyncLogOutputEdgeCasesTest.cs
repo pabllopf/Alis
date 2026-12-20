@@ -248,7 +248,7 @@ namespace Alis.Core.Aspect.Logging.Test.Outputs
         {
             MemoryLogOutput innerOutput = new MemoryLogOutput(0);
             AsyncLogOutput asyncOutput = new AsyncLogOutput(innerOutput);
-            DateTime startTime = DateTime.UtcNow;
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             for (int i = 0; i < 50000; i++)
             {
@@ -257,7 +257,7 @@ namespace Alis.Core.Aspect.Logging.Test.Outputs
 
             asyncOutput.Flush();
 
-            TimeSpan elapsed = DateTime.UtcNow - startTime;
+            TimeSpan elapsed = stopwatch.Elapsed;
 
             Assert.True(elapsed.TotalSeconds < 10);
         }

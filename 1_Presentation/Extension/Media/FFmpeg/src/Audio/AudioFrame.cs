@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.IO;
 using Alis.Extension.Media.FFmpeg.BaseClasses;
 
@@ -117,10 +118,35 @@ namespace Alis.Extension.Media.FFmpeg.Audio
         /// <param name="channel">Channel index</param>
         public byte[] GetSample(int index, int channel)
         {
-            int i = (index * Channels + channel) * BytesPerSample;
-            byte[] sample = new byte[BytesPerSample];
-            Array.Copy(RawData, i, sample, 0, BytesPerSample);
+            ReadOnlySpan<byte> source = GetSampleSpan(index, channel);
+            byte[] sample = new byte[source.Length];
+            source.CopyTo(sample);
             return sample;
+        }
+
+        /// <summary>
+        ///     Gets a read-only span over the requested audio sample.
+        /// </summary>
+        /// <param name="index">The sample index.</param>
+        /// <param name="channel">The channel index.</param>
+        /// <returns>A read-only span over the raw sample bytes.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public ReadOnlySpan<byte> GetSampleSpan(int index, int channel)
+        {
+            int i = (index * Channels + channel) * BytesPerSample;
+            return new ReadOnlySpan<byte>(RawData, i, BytesPerSample);
+        }
+
+        /// <summary>
+        ///     Copies the requested audio sample into the supplied destination span.
+        /// </summary>
+        /// <param name="index">The sample index.</param>
+        /// <param name="channel">The channel index.</param>
+        /// <param name="destination">The destination span for raw sample bytes.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void GetSample(int index, int channel, Span<byte> destination)
+        {
+            GetSampleSpan(index, channel).CopyTo(destination);
         }
     }
 }

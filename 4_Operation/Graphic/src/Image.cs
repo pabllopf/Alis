@@ -120,7 +120,7 @@ namespace Alis.Core.Graphic
                 int rowPadded = (width * bitsPerPixel + 31) / 32 * 4;
                 byte[] rawData = new byte[height * width * 4];
 
-                byte[][] palette = LoadPalette(reader, headerSize, bitsPerPixel);
+                ReadOnlySpan<byte> palette = LoadPalette(reader, headerSize, bitsPerPixel);
 
                 int[] bitfieldsMasks = null;
                 if (compression == 3)
@@ -176,7 +176,7 @@ namespace Alis.Core.Graphic
         /// <param name="headerSize">The header size</param>
         /// <param name="bitsPerPixel">The bits per pixel</param>
         /// <returns>The palette</returns>
-        private static byte[][] LoadPalette(BinaryReader reader, int headerSize, short bitsPerPixel)
+        private static byte[] LoadPalette(BinaryReader reader, int headerSize, short bitsPerPixel)
         {
             int paletteSize = 0;
             if (bitsPerPixel == 8)
@@ -194,18 +194,22 @@ namespace Alis.Core.Graphic
 
             if (paletteSize == 0)
             {
-                return Array.Empty<byte[]>();
+                return Array.Empty<byte>();
             }
 
             reader.BaseStream.Seek(headerSize + 14, SeekOrigin.Begin);
-            byte[][] palette = new byte[paletteSize][];
+            byte[] palette = new byte[paletteSize * 4];
             for (int i = 0; i < paletteSize; i++)
             {
                 byte blue = reader.ReadByte();
                 byte green = reader.ReadByte();
                 byte red = reader.ReadByte();
                 reader.ReadByte();
-                palette[i] = new byte[] {red, green, blue, 255};
+                int offset = i * 4;
+                palette[offset] = red;
+                palette[offset + 1] = green;
+                palette[offset + 2] = blue;
+                palette[offset + 3] = 255;
             }
 
             return palette;
@@ -223,7 +227,7 @@ namespace Alis.Core.Graphic
         /// <param name="rowPadded">The padded row size in bytes</param>
         /// <param name="bytesPerPixel">The number of bytes per pixel</param>
         /// <exception cref="NotSupportedException">Unsupported bits per pixel: {bitsPerPixel}</exception>
-        private static void LoadBmpRgb(BinaryReader reader, int width, int height, short bitsPerPixel, byte[] rawData, byte[][] palette, int rowPadded, int bytesPerPixel)
+        private static void LoadBmpRgb(BinaryReader reader, int width, int height, short bitsPerPixel, Span<byte> rawData, ReadOnlySpan<byte> palette, int rowPadded, int bytesPerPixel)
         {
             for (int y = 0; y < height; y++)
             {
@@ -235,15 +239,15 @@ namespace Alis.Core.Graphic
                         LoadRgbRow(reader, width, row, bitsPerPixel == 32, rawData);
                         SkipPadding(reader, rowPadded, width * bytesPerPixel);
                         break;
-                    case 8 when palette != null:
+                    case 8 when palette.Length > 0:
                         LoadIndexedRow(reader, width, row, palette, rawData);
                         SkipPadding(reader, rowPadded, width);
                         break;
-                    case 4 when palette != null:
+                    case 4 when palette.Length > 0:
                         Load4BitRow(reader, width, row, palette, rawData);
                         SkipPadding(reader, rowPadded, (width + 1) / 2);
                         break;
-                    case 1 when palette != null:
+                    case 1 when palette.Length > 0:
                         Load1BitRow(reader, width, row, palette, rawData);
                         SkipPadding(reader, rowPadded, (width + 7) / 8);
                         break;
@@ -261,7 +265,7 @@ namespace Alis.Core.Graphic
         /// <param name="row">The row</param>
         /// <param name="hasAlpha">The has alpha</param>
         /// <param name="rawData">The raw data</param>
-        private static void LoadRgbRow(BinaryReader reader, int width, int row, bool hasAlpha, byte[] rawData)
+        private static void LoadRgbRow(BinaryReader reader, int width, int row, bool hasAlpha, Span<byte> rawData)
         {
             for (int x = 0; x < width; x++)
             {
@@ -285,16 +289,16 @@ namespace Alis.Core.Graphic
         /// <param name="row">The row</param>
         /// <param name="palette">The palette</param>
         /// <param name="rawData">The raw data</param>
-        private static void LoadIndexedRow(BinaryReader reader, int width, int row, byte[][] palette, byte[] rawData)
+        private static void LoadIndexedRow(BinaryReader reader, int width, int row, ReadOnlySpan<byte> palette, Span<byte> rawData)
         {
             for (int x = 0; x < width; x++)
             {
                 byte colorIndex = reader.ReadByte();
                 int index = (row * width + x) * 4;
-                rawData[index + 0] = palette[colorIndex][0];
-                rawData[index + 1] = palette[colorIndex][1];
-                rawData[index + 2] = palette[colorIndex][2];
-                rawData[index + 3] = palette[colorIndex][3];
+                rawData[index + 0] = palette[(colorIndex) * 4 + 0];
+                rawData[index + 1] = palette[(colorIndex) * 4 + 1];
+                rawData[index + 2] = palette[(colorIndex) * 4 + 2];
+                rawData[index + 3] = palette[(colorIndex) * 4 + 3];
             }
         }
 
@@ -306,7 +310,7 @@ namespace Alis.Core.Graphic
         /// <param name="row">The row</param>
         /// <param name="palette">The palette</param>
         /// <param name="rawData">The raw data</param>
-        private static void Load4BitRow(BinaryReader reader, int width, int row, byte[][] palette, byte[] rawData)
+        private static void Load4BitRow(BinaryReader reader, int width, int row, ReadOnlySpan<byte> palette, Span<byte> rawData)
         {
             for (int x = 0; x < width; x += 2)
             {
@@ -315,10 +319,10 @@ namespace Alis.Core.Graphic
                 {
                     byte colorIndex = (byte) (i == 0 ? b >> 4 : b & 0x0F);
                     int index = (row * width + x + i) * 4;
-                    rawData[index + 0] = palette[colorIndex][0];
-                    rawData[index + 1] = palette[colorIndex][1];
-                    rawData[index + 2] = palette[colorIndex][2];
-                    rawData[index + 3] = palette[colorIndex][3];
+                    rawData[index + 0] = palette[(colorIndex) * 4 + 0];
+                    rawData[index + 1] = palette[(colorIndex) * 4 + 1];
+                    rawData[index + 2] = palette[(colorIndex) * 4 + 2];
+                    rawData[index + 3] = palette[(colorIndex) * 4 + 3];
                 }
             }
         }
@@ -331,7 +335,7 @@ namespace Alis.Core.Graphic
         /// <param name="row">The row</param>
         /// <param name="palette">The palette</param>
         /// <param name="rawData">The raw data</param>
-        private static void Load1BitRow(BinaryReader reader, int width, int row, byte[][] palette, byte[] rawData)
+        private static void Load1BitRow(BinaryReader reader, int width, int row, ReadOnlySpan<byte> palette, Span<byte> rawData)
         {
             for (int x = 0; x < width; x += 8)
             {
@@ -340,10 +344,10 @@ namespace Alis.Core.Graphic
                 {
                     byte colorIndex = (byte) ((b >> (7 - i)) & 0x01);
                     int index = (row * width + x + i) * 4;
-                    rawData[index + 0] = palette[colorIndex][0];
-                    rawData[index + 1] = palette[colorIndex][1];
-                    rawData[index + 2] = palette[colorIndex][2];
-                    rawData[index + 3] = palette[colorIndex][3];
+                    rawData[index + 0] = palette[(colorIndex) * 4 + 0];
+                    rawData[index + 1] = palette[(colorIndex) * 4 + 1];
+                    rawData[index + 2] = palette[(colorIndex) * 4 + 2];
+                    rawData[index + 3] = palette[(colorIndex) * 4 + 3];
                 }
             }
         }
@@ -374,7 +378,7 @@ namespace Alis.Core.Graphic
         /// <param name="palette">The color palette for indexed formats</param>
         /// <param name="rowPadded">The padded row size in bytes</param>
         /// <param name="bytesPerPixel">The number of bytes per pixel</param>
-        private static void LoadBmpRle8(BinaryReader reader, int width, int height, byte[] rawData, byte[][] palette)
+        private static void LoadBmpRle8(BinaryReader reader, int width, int height, Span<byte> rawData, ReadOnlySpan<byte> palette)
         {
             int x = 0, y = 0; // Corregido: empezar desde la primera fila
             while ((reader.BaseStream.Position < reader.BaseStream.Length) && (y < height))
@@ -402,7 +406,7 @@ namespace Alis.Core.Graphic
         /// <param name="x">The </param>
         /// <param name="y">The </param>
         /// <param name="count">The count</param>
-        private static void WriteEncodedPixels(BinaryReader reader, byte[][] palette, byte[] rawData, int width, ref int x, int y, int count)
+        private static void WriteEncodedPixels(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, int y, int count)
         {
             for (int i = 0; i < count; i++)
             {
@@ -413,10 +417,10 @@ namespace Alis.Core.Graphic
                 }
 
                 int index = (y * width + x) * 4;
-                rawData[index + 0] = palette[reader.ReadByte()][0];
-                rawData[index + 1] = palette[reader.ReadByte()][1];
-                rawData[index + 2] = palette[reader.ReadByte()][2];
-                rawData[index + 3] = palette[reader.ReadByte()][3];
+                rawData[index + 0] = palette[(reader.ReadByte()) * 4 + 0];
+                rawData[index + 1] = palette[(reader.ReadByte()) * 4 + 1];
+                rawData[index + 2] = palette[(reader.ReadByte()) * 4 + 2];
+                rawData[index + 3] = palette[(reader.ReadByte()) * 4 + 3];
                 x++;
             }
         }
@@ -431,7 +435,7 @@ namespace Alis.Core.Graphic
         /// <param name="x">The </param>
         /// <param name="y">The </param>
         /// <param name="value">The value</param>
-        private static void HandleEscapeCode(BinaryReader reader, byte[][] palette, byte[] rawData, int width, ref int x, ref int y, byte value)
+        private static void HandleEscapeCode(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, ref int y, byte value)
         {
             if (value == 0) // End of line
             {
@@ -466,7 +470,7 @@ namespace Alis.Core.Graphic
         /// <param name="x">The </param>
         /// <param name="y">The </param>
         /// <param name="absCount">The abs count</param>
-        private static void WriteAbsolutePixels(BinaryReader reader, byte[][] palette, byte[] rawData, int width, ref int x, int y, int absCount)
+        private static void WriteAbsolutePixels(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, int y, int absCount)
         {
             for (int i = 0; i < absCount; i++)
             {
@@ -478,10 +482,10 @@ namespace Alis.Core.Graphic
 
                 int index = (y * width + x) * 4;
                 byte absValue = reader.ReadByte();
-                rawData[index + 0] = palette[absValue][0];
-                rawData[index + 1] = palette[absValue][1];
-                rawData[index + 2] = palette[absValue][2];
-                rawData[index + 3] = palette[absValue][3];
+                rawData[index + 0] = palette[(absValue) * 4 + 0];
+                rawData[index + 1] = palette[(absValue) * 4 + 1];
+                rawData[index + 2] = palette[(absValue) * 4 + 2];
+                rawData[index + 3] = palette[(absValue) * 4 + 3];
                 x++;
             }
         }
@@ -497,7 +501,7 @@ namespace Alis.Core.Graphic
         /// <param name="palette">The color palette for indexed formats</param>
         /// <param name="rowPadded">The padded row size in bytes</param>
         /// <param name="bytesPerPixel">The number of bytes per pixel</param>
-        private static void LoadBmpRle4(BinaryReader reader, int width, int height, byte[] rawData, byte[][] palette)
+        private static void LoadBmpRle4(BinaryReader reader, int width, int height, Span<byte> rawData, ReadOnlySpan<byte> palette)
         {
             int x = 0, y = 0; // Corregido: empezar desde la primera fila
             while ((reader.BaseStream.Position < reader.BaseStream.Length) && (y < height))
@@ -525,7 +529,7 @@ namespace Alis.Core.Graphic
         /// <param name="y">The </param>
         /// <param name="count">The count</param>
         /// <param name="value">The value</param>
-        private static void WriteRle4Pixels(byte[][] palette, byte[] rawData, int width, ref int x, int y, int count, byte value)
+        private static void WriteRle4Pixels(ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, int y, int count, byte value)
         {
             byte first = (byte)(value >> 4);
             byte second = (byte)(value & 0x0F);
@@ -539,10 +543,10 @@ namespace Alis.Core.Graphic
                 }
 
                 int index = (y * width + x) * 4;
-                rawData[index + 0] = palette[colorIndex][0];
-                rawData[index + 1] = palette[colorIndex][1];
-                rawData[index + 2] = palette[colorIndex][2];
-                rawData[index + 3] = palette[colorIndex][3];
+                rawData[index + 0] = palette[(colorIndex) * 4 + 0];
+                rawData[index + 1] = palette[(colorIndex) * 4 + 1];
+                rawData[index + 2] = palette[(colorIndex) * 4 + 2];
+                rawData[index + 3] = palette[(colorIndex) * 4 + 3];
                 x++;
             }
         }
@@ -557,7 +561,7 @@ namespace Alis.Core.Graphic
         /// <param name="x">The </param>
         /// <param name="y">The </param>
         /// <param name="value">The value</param>
-        private static void HandleRle4EscapeCode(BinaryReader reader, byte[][] palette, byte[] rawData, int width, ref int x, ref int y, byte value)
+        private static void HandleRle4EscapeCode(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, ref int y, byte value)
         {
             if (value == 0) // End of line
             {
@@ -592,7 +596,7 @@ namespace Alis.Core.Graphic
         /// <param name="x">The </param>
         /// <param name="y">The </param>
         /// <param name="absCount">The abs count</param>
-        private static void WriteRle4AbsolutePixels(BinaryReader reader, byte[][] palette, byte[] rawData, int width, ref int x, int y, int absCount)
+        private static void WriteRle4AbsolutePixels(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, int y, int absCount)
         {
             int pairs = (absCount + 1) / 2;
             for (int i = 0; i < pairs; i++)
@@ -610,10 +614,10 @@ namespace Alis.Core.Graphic
                     }
 
                     int index = (y * width + x) * 4;
-                    rawData[index + 0] = palette[colorIndex][0];
-                    rawData[index + 1] = palette[colorIndex][1];
-                    rawData[index + 2] = palette[colorIndex][2];
-                    rawData[index + 3] = palette[colorIndex][3];
+                    rawData[index + 0] = palette[(colorIndex) * 4 + 0];
+                    rawData[index + 1] = palette[(colorIndex) * 4 + 1];
+                    rawData[index + 2] = palette[(colorIndex) * 4 + 2];
+                    rawData[index + 3] = palette[(colorIndex) * 4 + 3];
                     x++;
                 }
             }

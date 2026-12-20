@@ -340,7 +340,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
         [Fact]
         public void RoundTrip_TemporalTypesClass_PreservesDateTimeAndGuid()
         {
-            DateTime now = DateTime.Now;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local);
             Guid guid1 = Guid.NewGuid();
             Guid guid2 = Guid.NewGuid();
             TemporalTypesClass original = new TemporalTypesClass
@@ -676,7 +676,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
             LogEntry original = new LogEntry
             {
                 LogId = logId,
-                Timestamp = DateTime.Now,
+                Timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local),
                 Level = "ERROR",
                 Message = "An error occurred",
                 Source = "TestModule"
@@ -701,7 +701,7 @@ namespace Alis.Core.Aspect.Data.Test.Json.Integration
             {
                 Action = "CREATE",
                 User = "admin",
-                When = DateTime.Now,
+                When = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local),
                 Success = true
             };
 

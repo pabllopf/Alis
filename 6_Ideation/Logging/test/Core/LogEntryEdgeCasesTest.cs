@@ -214,7 +214,7 @@ namespace Alis.Core.Aspect.Logging.Test.Core
                 {"Int", 42},
                 {"Double", 3.14},
                 {"Bool", true},
-                {"DateTime", DateTime.Now},
+                {"DateTime", new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)},
                 {"Object", new {nested = "value"}}
             };
 

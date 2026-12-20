@@ -175,15 +175,18 @@ namespace Alis.Core.Graphic.OpenGL.Constructs
 
             Gl.GlGetProgramiv(ProgramId, ProgramParameter.ActiveAttributes, resources);
 
+            ActiveAttribType[] type = new ActiveAttribType[1];
+            StringBuilder sb = new StringBuilder(256);
             for (uint i = 0; i < resources[0]; i++)
             {
-                ActiveAttribType[] type = new ActiveAttribType[1];
-                StringBuilder sb = new StringBuilder(256);
+                type[0] = default;
+                sb.Clear();
                 Gl.GlGetActiveAttrib(ProgramId, i, 256, actualLength, arraySize, type, sb);
 
-                if (!shaderParams.ContainsKey(sb.ToString()))
+                string attributeName = sb.ToString();
+                if (!shaderParams.ContainsKey(attributeName))
                 {
-                    GlShaderProgramParam param = new GlShaderProgramParam(TypeFromAttributeType(type[0]), ParamType.Attribute, sb.ToString());
+                    GlShaderProgramParam param = new GlShaderProgramParam(TypeFromAttributeType(type[0]), ParamType.Attribute, attributeName);
                     shaderParams.Add(param.Name, param);
                     param.GetLocation(this);
                 }
@@ -191,15 +194,17 @@ namespace Alis.Core.Graphic.OpenGL.Constructs
 
             Gl.GlGetProgramiv(ProgramId, ProgramParameter.ActiveUniforms, resources);
 
+            ActiveUniformType[] uniformType = new ActiveUniformType[1];
             for (uint i = 0; i < resources[0]; i++)
             {
-                ActiveUniformType[] type = new ActiveUniformType[1];
-                StringBuilder sb = new StringBuilder(256);
-                Gl.GlGetActiveUniform(ProgramId, i, 256, actualLength, arraySize, type, sb);
+                uniformType[0] = default;
+                sb.Clear();
+                Gl.GlGetActiveUniform(ProgramId, i, 256, actualLength, arraySize, uniformType, sb);
 
-                if (!shaderParams.ContainsKey(sb.ToString()))
+                string uniformName = sb.ToString();
+                if (!shaderParams.ContainsKey(uniformName))
                 {
-                    GlShaderProgramParam param = new GlShaderProgramParam(TypeFromUniformType(type[0]), ParamType.Uniform, sb.ToString());
+                    GlShaderProgramParam param = new GlShaderProgramParam(TypeFromUniformType(uniformType[0]), ParamType.Uniform, uniformName);
                     shaderParams.Add(param.Name, param);
                     param.GetLocation(this);
                 }

@@ -445,7 +445,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
             };
             animator.Play("TestAnim");
             animator.OnStart(null!);
-            Thread.Sleep(1);
+            System.Threading.SpinWait.SpinUntil(() => false, 1);
             animator.OnUpdate(null!);
 
             Assert.True(animator.CurrentFrameIndex > 0, "OnUpdate should have advanced the frame");
@@ -473,7 +473,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
             };
             animator.Play("TestAnim");
             animator.OnStart(null!);
-            Thread.Sleep(1);
+            System.Threading.SpinWait.SpinUntil(() => false, 1);
             animator.OnUpdate(null!);
 
             Assert.Equal(0, animator.CurrentFrameIndex);
@@ -501,11 +501,11 @@ namespace Alis.Test.Core.Ecs.Components.Render
             };
             animator.Play("TestAnim");
             animator.OnStart(null!);
-            Thread.Sleep(1);
+            System.Threading.SpinWait.SpinUntil(() => false, 1);
             animator.OnUpdate(null!);
             int frameAfterFirst = animator.CurrentFrameIndex;
 
-            Thread.Sleep(1);
+            System.Threading.SpinWait.SpinUntil(() => false, 1);
             animator.OnUpdate(null!);
 
             Assert.NotEqual(frameAfterFirst, animator.CurrentFrameIndex);
@@ -727,7 +727,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
             };
             animator.Play("TestAnim");
             animator.OnStart(null!);
-            Thread.Sleep(1);
+            System.Threading.SpinWait.SpinUntil(() => false, 1);
             animator.OnUpdate(null!);
 
             Assert.InRange(animator.CurrentFrameIndex, 1, 2);

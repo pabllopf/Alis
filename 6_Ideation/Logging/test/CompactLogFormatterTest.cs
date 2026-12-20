@@ -241,13 +241,13 @@ namespace Alis.Core.Aspect.Logging.Test
             LogEntry entry = new LogEntry(LogLevel.Info, "Test", "Logger");
             const int iterations = 10000;
 
-            DateTime startTime = DateTime.UtcNow;
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
             for (int i = 0; i < iterations; i++)
             {
                 formatter.Format(entry);
             }
 
-            TimeSpan elapsed = DateTime.UtcNow - startTime;
+            TimeSpan elapsed = stopwatch.Elapsed;
 
             Assert.True(elapsed.TotalSeconds < 1, $"Performance issue: {elapsed.TotalMilliseconds}ms for {iterations} iterations");
         }

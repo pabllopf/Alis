@@ -622,6 +622,28 @@ namespace Alis.Test.Core.Audio.Players
             return wav;
         }
 
+        /// <summary>
+        ///     Verifies that the span WAV helpers match the array overloads.
+        /// </summary>
+        [Fact]
+        public void SpanOverloads_ParseWavChunks()
+        {
+            byte[] wav = BuildWavHeader(audioFormat: 1, channels: 1, sampleRate: 44100, bitsPerSample: 16);
+
+            Assert.True(BrowserPlayer.TryParseWav(wav, out int expectedOffset, out int expectedSize, out int expectedFreq, out int expectedFormat));
+            Assert.True(BrowserPlayer.TryParseWav(new ReadOnlySpan<byte>(wav), out int dataOffset, out int dataSize, out int freq, out int format));
+            Assert.Equal(expectedOffset, dataOffset);
+            Assert.Equal(expectedSize, dataSize);
+            Assert.Equal(expectedFreq, freq);
+            Assert.Equal(expectedFormat, format);
+            int fmtPos = 12;
+            Assert.Equal(16, BrowserPlayer.FindFmtChunk(new ReadOnlySpan<byte>(wav), ref fmtPos));
+            int pos = 36;
+            BrowserPlayer.FindDataChunk(new ReadOnlySpan<byte>(wav), ref pos, out int spanOffset, out int spanSize);
+            Assert.Equal(expectedOffset, spanOffset);
+            Assert.Equal(expectedSize, spanSize);
+        }
+
         #endregion
     }
 }

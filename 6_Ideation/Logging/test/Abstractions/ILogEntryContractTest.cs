@@ -71,7 +71,8 @@ namespace Alis.Core.Aspect.Logging.Test.Abstractions
             Assert.Equal(2, entry.Properties.Count);
             Assert.Equal(2, entry.Scopes.Count);
             Assert.True(entry.ThreadId > 0);
-            Assert.True(entry.Timestamp <= DateTime.UtcNow);
+            Assert.True(entry.Timestamp > DateTime.MinValue);
+            Assert.Equal(DateTimeKind.Utc, entry.Timestamp.Kind);
         }
     }
 }

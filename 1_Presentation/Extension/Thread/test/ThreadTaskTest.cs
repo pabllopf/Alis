@@ -50,7 +50,7 @@ namespace Alis.Extension.Thread.Test
 
             threadTask.Execute(cts.Token);
 
-            System.Threading.Thread.Sleep(1000);
+            Assert.True(System.Threading.SpinWait.SpinUntil(() => actionExecuted, 5000));
 
             cts.Cancel();
 

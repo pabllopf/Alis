@@ -84,7 +84,7 @@ namespace Alis.Core.Physic.Test.Dynamics.Contacts
 
             Thread releaser = new Thread(() =>
             {
-                Thread.Sleep(100);
+                System.Threading.SpinWait.SpinUntil(() => false, 100);
                 Interlocked.Exchange(ref locks[0], 0);
             });
             releaser.Start();
@@ -110,7 +110,7 @@ namespace Alis.Core.Physic.Test.Dynamics.Contacts
 
             Thread releaser = new Thread(() =>
             {
-                Thread.Sleep(100);
+                System.Threading.SpinWait.SpinUntil(() => false, 100);
                 Interlocked.Exchange(ref locks[1], 0);
             });
             releaser.Start();

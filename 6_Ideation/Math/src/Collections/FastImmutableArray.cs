@@ -30,6 +30,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace Alis.Core.Aspect.Math.Collections
@@ -424,6 +425,20 @@ namespace Alis.Core.Aspect.Math.Collections
             }
 
             /// <summary>
+            ///     Adds the specified items from a read-only span up to the given length.
+            /// </summary>
+            /// <param name="items">The span of items to add.</param>
+            /// <param name="length">The number of elements from the span to add.</param>
+            [EditorBrowsable(EditorBrowsableState.Advanced)]
+            public void AddRange(ReadOnlySpan<T> items, int length)
+            {
+                int offset = Count;
+                Count += length;
+
+                items.Slice(0, length).CopyTo(_elements.AsSpan(offset));
+            }
+
+            /// <summary>
             ///     Adds items from a source array of a derived type to this collection using a span.
             /// </summary>
             /// <typeparam name="TDerived">The type of source elements (must derive from <typeparamref name="T" />).</typeparam>
@@ -666,6 +681,19 @@ namespace Alis.Core.Aspect.Math.Collections
             public void CopyTo(int sourceIndex, T[] destination, int destinationIndex, int length)
             {
                 System.Array.Copy(_elements, sourceIndex, destination, destinationIndex, length);
+            }
+
+            /// <summary>
+            ///     Copies a range of elements from this array to the specified destination span.
+            /// </summary>
+            /// <param name="sourceIndex">The index into this collection of the first element to copy.</param>
+            /// <param name="destination">The destination span.</param>
+            /// <param name="destinationIndex">The index into the destination span where the first copied element is written.</param>
+            /// <param name="length">The number of elements to copy.</param>
+            [EditorBrowsable(EditorBrowsableState.Advanced)]
+            public void CopyTo(int sourceIndex, Span<T> destination, int destinationIndex, int length)
+            {
+                new ReadOnlySpan<T>(_elements, sourceIndex, length).CopyTo(destination.Slice(destinationIndex));
             }
 
             /// <summary>

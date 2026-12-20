@@ -45,7 +45,7 @@ namespace Alis.Core.Aspect.Fluent.Test
         public void Constructor_AssignsFieldsCorrectly()
         {
             ConsoleKey key = ConsoleKey.A;
-            DateTime timestamp = DateTime.UtcNow;
+            DateTime timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             TimeSpan duration = TimeSpan.FromSeconds(2);
             KeyEventInfo info = new KeyEventInfo(key, timestamp, duration);
             Assert.Equal(key, info.Key);
