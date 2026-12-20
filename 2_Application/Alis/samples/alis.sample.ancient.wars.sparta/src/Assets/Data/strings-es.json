@@ -284,5 +284,17 @@
  "tip.missions": "Elige una misión y una facción jugable (M).",
  "hud.mission_select_title": "MISIONES",
  "hud.mission_select_hint": "Elige un escenario y una facción. La partida actual se reinicia en la misión seleccionada.",
- "tip.close_missions": "Cerrar la selección de misiones."
+ "tip.close_missions": "Cerrar la selección de misiones.",
+ "hud.queue_row": "#{0} {1} ({2}s)",
+ "hud.queue_more_items": "+{0} más en cola",
+ "tip.cancel_queue": "Cancela esta entrada de la cola y devuelve su coste.",
+ "notify.queue_cancelled": "Entrada de cola cancelada y reembolsada.",
+ "cursor.attack": "Atacar",
+ "cursor.repair": "Reparar",
+ "cursor.build": "Ayudar a construir",
+ "cursor.production": "Comandos",
+ "cursor.gather": "Talar madera",
+ "cursor.hunt": "Cazar alimento",
+ "cursor.gold_hint": "Construye una mina de oro aquí",
+ "cursor.move": "Mover"
 }

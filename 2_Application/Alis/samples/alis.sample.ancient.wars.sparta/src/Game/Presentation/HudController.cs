@@ -169,6 +169,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The notification
         /// </summary>
         private readonly List<Notification> _notifications = new List<Notification>();
+        private readonly List<MinimapPing> _pings = new List<MinimapPing>();
+        private readonly List<OrderMarker> _markers = new List<OrderMarker>();
 
         /// <summary>
         /// The pointer
@@ -265,6 +267,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             TrimNotifications();
         }
 
+        /// <summary>Adds a HUD notification from a simulation alert, creating a minimap ping and click jump when positioned.</summary>
+        /// <param name="alert">Alert event.</param>
+        public void AddAlertNotification(AlertEvent alert)
+        {
+            if (alert == null || string.IsNullOrWhiteSpace(alert.Key))
+            {
+                return;
+            }
+
+            Notification notification = new Notification { Resolve = () => alert.Text, Kind = alert.Kind, TimeLeft = 7.5f };
+            if (alert.HasWorldPosition)
+            {
+                notification.HasJump = true;
+                notification.JumpX = alert.WorldPosition.X;
+                notification.JumpY = alert.WorldPosition.Y;
+                Color pingColor = alert.Kind == AlertKind.Danger || alert.Kind == AlertKind.Warning ? Bad : Good;
+                _pings.Add(new MinimapPing { X = alert.WorldPosition.X, Y = alert.WorldPosition.Y, Color = pingColor, TimeLeft = 6f });
+                if (_pings.Count > 32)
+                {
+                    _pings.RemoveAt(0);
+                }
+            }
+
+            _notifications.Add(notification);
+            TrimNotifications();
+        }
+
+        /// <summary>Adds a transient world-space order marker (0 move, 1 attack, 2 work).</summary>
+        /// <param name="position">Target position in simulation coordinates.</param>
+        /// <param name="kind">Marker kind (0 move, 1 attack, 2 work).</param>
+        public void AddOrderMarker(Vector2 position, int kind)
+        {
+            _markers.Add(new OrderMarker { X = position.X, Y = position.Y, Kind = kind, TimeLeft = 0.7f, Duration = 0.7f });
+            if (_markers.Count > 24)
+            {
+                _markers.RemoveAt(0);
+            }
+        }
+
         private void TrimNotifications()
         {
             if (_notifications.Count > 8)
@@ -286,6 +327,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _rateWood = 0f;
             _rateFood = 0f;
             _lastWaveNumber = 0;
+            _pings.Clear();
+            _markers.Clear();
         }
 
         /// <summary>Updates timers and income rate estimates.</summary>
@@ -299,6 +342,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (_notifications[i].TimeLeft <= 0f)
                 {
                     _notifications.RemoveAt(i);
+                }
+            }
+
+            for (int i = _pings.Count - 1; i >= 0; i--)
+            {
+                _pings[i].TimeLeft -= dt;
+                if (_pings[i].TimeLeft <= 0f)
+                {
+                    _pings.RemoveAt(i);
+                }
+            }
+
+            for (int i = _markers.Count - 1; i >= 0; i--)
+            {
+                _markers[i].TimeLeft -= dt;
+                if (_markers[i].TimeLeft <= 0f)
+                {
+                    _markers.RemoveAt(i);
                 }
             }
 
@@ -468,6 +529,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             DrawWorldFog(ui, frame, world, camera, humanId);
 
+            foreach (OrderMarker marker in _markers)
+            {
+                Vector2 screen = camera.SimToScreen(new Vector2(marker.X, marker.Y));
+                float alpha = marker.Duration > 0f ? SimMath.Clamp(marker.TimeLeft / marker.Duration, 0f, 1f) : 0f;
+                Color color = marker.Kind == 1 ? Bad : marker.Kind == 2 ? Gold : Good;
+                Color faded = new Color(color.R, color.G, color.B, (int) (255 * alpha));
+                float radius = 8f + (1f - alpha) * 6f;
+                ui.Outline(screen.X - radius, screen.Y - radius, radius * 2f, radius * 2f, 1.5f, faded);
+            }
+
             // Health bars and construction progress.
             foreach (Unit unit in world.Units)
             {
@@ -583,6 +654,72 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 ui.Text(Loc.T("hud.attack_move_hint"), frame.PointerX + 16f, frame.PointerY + 10f, Gold, 1f, UiTextAlign.Left, true);
             }
+            else if (frame.HasPointer && !frame.BoxSelecting && !_game.MissionMenuVisible && string.IsNullOrEmpty(_game.DesignerUnitId))
+            {
+                string cursorHint = GetCursorHint(world, frame, humanId);
+                if (!string.IsNullOrEmpty(cursorHint))
+                {
+                    ui.Text(cursorHint, frame.PointerX + 18f, frame.PointerY + 26f, TextDim, 1f, UiTextAlign.Left, true);
+                }
+            }
+        }
+
+        /// <summary>Returns the contextual order hint under the pointer for the current selection.</summary>
+        private string GetCursorHint(SimWorld world, HudFrame frame, int humanId)
+        {
+            SelectionState selection = _game.Selection;
+            bool hasOwnUnits = false;
+            foreach (int id in selection.UnitIds)
+            {
+                if (world.TryGetUnit(id, out Unit selected) && selected.OwnerId == humanId)
+                {
+                    hasOwnUnits = true;
+                    break;
+                }
+            }
+
+            if (!hasOwnUnits || !string.IsNullOrEmpty(frame.PlacingDefId))
+            {
+                return string.Empty;
+            }
+
+            Vector2 sim = frame.PointerSim;
+            int col = (int) MathF.Floor(sim.X);
+            int row = (int) MathF.Floor(sim.Y);
+            foreach (Building building in world.Buildings)
+            {
+                if (building.IsDead || !building.ContainsCell(col, row))
+                {
+                    continue;
+                }
+
+                if (building.OwnerId == humanId)
+                {
+                    if (!building.Complete) return Loc.T("cursor.build");
+                    if (building.Hp < building.MaxHp - 0.01f) return Loc.T("cursor.repair");
+                    if (building.Def.Trains.Count > 0 || building.Def.Research) return Loc.T("cursor.production");
+                    return string.Empty;
+                }
+
+                if (world.IsBuildingVisibleTo(building, humanId)) return Loc.T("cursor.attack");
+            }
+
+            int nodeId = world.Map.NodeAt(col, row);
+            if (nodeId >= 0 && world.TryGetNode(nodeId, out ResourceNode node))
+            {
+                return node.IsGold ? Loc.T("cursor.gold_hint") : node.IsHunt ? Loc.T("cursor.hunt") : Loc.T("cursor.gather");
+            }
+
+            foreach (Unit unit in world.Units)
+            {
+                if (!unit.IsDead && unit.OwnerId != humanId && world.IsUnitVisibleTo(unit, humanId) &&
+                    Vector2.DistanceSquared(unit.Pos, sim) <= 0.6f * 0.6f)
+                {
+                    return Loc.T("cursor.attack");
+                }
+            }
+
+            return Loc.T("cursor.move");
         }
 
         /// <summary>Darkens unknown and explored map cells in the main view for the human player.</summary>
@@ -839,13 +976,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Text(lines[line], x + 9f, y + 3f + line * 14f, TextMain, 1f, UiTextAlign.Left, true);
                 }
 
+                if (notification.HasJump)
+                {
+                    float jumpX = notification.JumpX;
+                    float jumpY = notification.JumpY;
+                    _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => _game.Camera.MoveTo(jumpX, jumpY) });
+                }
+                else
+                {
+                    _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
+                }
+
                 y += height + 3f;
                 shown++;
-            }
-
-            if (shown > 0)
-            {
-                _regions.Add(new Region { X = x, Y = startY, W = width, H = y - startY - 3f, OnClick = () => { } });
             }
         }
 
@@ -954,8 +1097,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (Unit unit in world.Units)
             {
                 if (unit.IsDead || !world.IsUnitVisibleTo(unit, humanId)) continue;
-                Color color = unit.OwnerId == humanId ? new Color(255, 120, 100, 255) : new Color(130, 180, 255, 255);
-                float size = unit.Def.IsHero ? 3f : 2.2f;
+                bool idleWorker = unit.OwnerId == humanId && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle;
+                Color color = idleWorker ? new Color(255, 210, 90, 255) : unit.OwnerId == humanId ? new Color(255, 120, 100, 255) : new Color(130, 180, 255, 255);
+                float size = unit.Def.IsHero || idleWorker ? 3f : 2.2f;
                 ui.Rect(mx + unit.Pos.X * cellW - size * 0.5f, my + unit.Pos.Y * cellH - size * 0.5f, size, size, color);
             }
 
@@ -987,6 +1131,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         col++;
                     }
                 }
+            }
+
+            if (world.Mission != null)
+            {
+                foreach (ObjectiveRuntime objective in world.Mission.Objectives)
+                {
+                    if (objective.State != ObjectiveState.Pending || (objective.Def.Kind != "DestroyAll" && objective.Def.Kind != "ProtectBuilding"))
+                    {
+                        continue;
+                    }
+
+                    foreach (Building building in world.Buildings)
+                    {
+                        if (building.IsDead || building.DefId != objective.Def.Building || building.OwnerId != objective.Def.Owner)
+                        {
+                            continue;
+                        }
+
+                        ui.Rect(mx + building.Center.X * cellW - 1.8f, my + building.Center.Y * cellH - 1.8f, 3.6f, 3.6f, Gold);
+                    }
+                }
+            }
+
+            foreach (MinimapPing ping in _pings)
+            {
+                float alpha = MathF.Min(1f, ping.TimeLeft / 1.5f);
+                Color pingColor = new Color(ping.Color.R, ping.Color.G, ping.Color.B, (int) (255 * SimMath.Clamp(alpha, 0.25f, 1f)));
+                ui.Rect(mx + ping.X * cellW - 1.8f, my + ping.Y * cellH - 1.8f, 3.6f, 3.6f, pingColor);
             }
 
             // Camera viewport rectangle.
@@ -1315,6 +1487,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 ui.Text(extra, x, lineY, Info, 1f);
                 lineY += 15f;
+            }
+
+            if (own && building.Queue.Count > 0)
+            {
+                int rows = Math.Min(3, building.Queue.Count);
+                float qy = lineY;
+                for (int qi = 0; qi < rows; qi++)
+                {
+                    QueueItem item = building.Queue[qi];
+                    float progress = item.Total > 0f ? 1f - SimMath.Clamp(item.Remaining / item.Total, 0f, 1f) : 0f;
+                    DrawBar(ui, x, qy + 4f, 68f, 5f, progress, Info, null);
+                    string rowText = Loc.T("hud.queue_row", qi + 1, QueueName(world, item), (int) MathF.Ceiling(MathF.Max(0f, item.Remaining)));
+                    ui.Text(rowText, x + 76f, qy, qi == 0 ? TextMain : TextDim, 1f, UiTextAlign.Left, false);
+                    int index = qi;
+                    Button(ui, x + width - 26f, qy - 1f, 20f, 15f, "x", () => _game.CancelQueue(building.Id, index), Loc.T("tip.cancel_queue"));
+                    qy += 16f;
+                }
+
+                if (building.Queue.Count > rows)
+                {
+                    ui.Text(Loc.T("hud.queue_more_items", building.Queue.Count - rows), x + 76f, qy, TextMuted, 1f, UiTextAlign.Left, false);
+                }
+
+                return;
             }
 
             int descriptionLine = 0;
@@ -2326,6 +2522,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             /// The time left
             /// </summary>
             public float TimeLeft;
+            /// <summary>True when clicking the notification jumps the camera to a world position.</summary>
+            public bool HasJump;
+            /// <summary>Jump target X in simulation tiles.</summary>
+            public float JumpX;
+            /// <summary>Jump target Y in simulation tiles.</summary>
+            public float JumpY;
+        }
+
+        /// <summary>Transient minimap ping marking a recent positioned alert.</summary>
+        private sealed class MinimapPing
+        {
+            public float X;
+            public float Y;
+            public Color Color;
+            public float TimeLeft;
+        }
+
+        /// <summary>Transient world-space marker showing the last issued order destination.</summary>
+        private sealed class OrderMarker
+        {
+            public float X;
+            public float Y;
+            public int Kind;
+            public float TimeLeft;
+            public float Duration;
         }
     }
 }

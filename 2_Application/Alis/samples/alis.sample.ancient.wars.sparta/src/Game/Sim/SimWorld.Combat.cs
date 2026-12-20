@@ -227,7 +227,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 if (!building.UnderAttackAlerted && building.OwnerId == HumanPlayerId)
                 {
                     building.UnderAttackAlerted = true;
-                    Alert("alert.building_under_attack", AlertKind.Danger, building.Def.Name);
+                    AlertAt(building.Center, "alert.building_under_attack", AlertKind.Danger, building.Def.Name);
                 }
 
                 Emit(new AttackEvent
@@ -462,7 +462,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             if (victim.Def.IsHero && victim.OwnerId == HumanPlayerId)
             {
-                Alert("alert.hero_fallen", AlertKind.Danger, victim.Def.Name);
+                AlertAt(victim.Pos, "alert.hero_fallen", AlertKind.Danger, victim.Def.Name);
             }
 
             bool hasLoot = !victim.IsWorker && victim.Def.Class != "siege";
@@ -528,11 +528,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             if (building.OwnerId == HumanPlayerId)
             {
-                Alert("alert.building_destroyed", AlertKind.Danger, building.Def.Name);
+                AlertAt(building.Center, "alert.building_destroyed", AlertKind.Danger, building.Def.Name);
             }
             else if (attacker != null && attacker.OwnerId == HumanPlayerId)
             {
-                Alert("alert.enemy_building_destroyed", AlertKind.Success, building.Def.Name);
+                AlertAt(building.Center, "alert.enemy_building_destroyed", AlertKind.Success, building.Def.Name);
             }
         }
 

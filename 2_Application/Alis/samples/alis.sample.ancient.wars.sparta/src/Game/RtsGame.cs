@@ -1069,6 +1069,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (ownSelected != null && ownSelected.Complete)
                 {
                     World.Enqueue(new RallyCommand { PlayerId = humanId, BuildingId = ownSelected.Id, Destination = _pointerSim });
+                    _hud.AddOrderMarker(_pointerSim, 0);
                     _hud.AddLocalizedNotification("notify.rally_set", AlertKind.Info, ownSelected.Def.Name);
                 }
 
@@ -1088,6 +1089,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (military.Length > 0)
                 {
                     World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = enemyUnit });
+                    _hud.AddOrderMarker(_pointerSim, 1);
                 }
                 else
                 {
@@ -1102,18 +1104,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (!targetBuilding.Complete && workers.Length > 0)
                 {
                     World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    _hud.AddOrderMarker(targetBuilding.Center, 2);
                     return;
                 }
 
                 if (targetBuilding.Complete && targetBuilding.Hp < targetBuilding.MaxHp - 0.01f && workers.Length > 0)
                 {
                     World.Enqueue(new RepairCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    _hud.AddOrderMarker(targetBuilding.Center, 2);
                     return;
                 }
 
                 if (targetBuilding.Complete && targetBuilding.Def.WorkerSlots > 0 && workers.Length > 0)
                 {
                     World.Enqueue(new AssignWorkerCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    _hud.AddOrderMarker(targetBuilding.Center, 2);
                     return;
                 }
             }
@@ -1122,6 +1127,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (military.Length > 0)
                 {
                     World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = targetBuilding.Id });
+                    _hud.AddOrderMarker(targetBuilding.Center, 1);
                 }
                 else
                 {
@@ -1135,6 +1141,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (corpseId >= 0 && workers.Length > 0)
             {
                 World.Enqueue(new SalvageCommand { PlayerId = humanId, UnitIds = workers, CorpseId = corpseId });
+                _hud.AddOrderMarker(_pointerSim, 2);
                 return;
             }
 
@@ -1161,6 +1168,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     World.Enqueue(new GatherCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
                 }
 
+                _hud.AddOrderMarker(node.Center, 2);
                 return;
             }
 
@@ -1188,6 +1196,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 AttackMove = false,
                 Formation = formation
             });
+            _hud.AddOrderMarker(destination, 0);
         }
 
         /// <summary>
@@ -1237,6 +1246,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     AttackMove = true,
                     Formation = formation
                 });
+                _hud.AddOrderMarker(_pointerSim, 1);
             }
 
             AttackMoveArmed = false;
@@ -1384,7 +1394,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 switch (events[i])
                 {
                     case AlertEvent alert:
-                        _hud.AddNotification(alert.Text, alert.Kind);
+                        _hud.AddAlertNotification(alert);
                         break;
                     case AttackEvent attack when attack.Ranged:
                         _views.AddProjectile(attack.From, attack.To);
@@ -1601,6 +1611,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     Loadout = DesignerLoadout
                 });
                 CloseUnitDesigner();
+            }
+        }
+
+        /// <summary>Cancels a queue entry of a building and refunds its cost.</summary>
+        /// <param name="buildingId">Building id.</param>
+        /// <param name="queueIndex">Zero-based queue index.</param>
+        public void CancelQueue(int buildingId, int queueIndex)
+        {
+            if (!World.Ended)
+            {
+                World.Enqueue(new CancelQueueCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, QueueIndex = queueIndex });
             }
         }
 

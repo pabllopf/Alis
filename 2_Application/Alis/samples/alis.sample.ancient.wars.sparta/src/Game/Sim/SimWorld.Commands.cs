@@ -93,6 +93,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case ToggleWeaponCommand weapon:
                         HandleToggleWeapon(weapon);
                         break;
+                    case CancelQueueCommand cancelQueue:
+                        HandleCancelQueue(cancelQueue);
+                        break;
                     case ChooseHeroSkillCommand chooseSkill:
                         HandleChooseHeroSkill(chooseSkill);
                         break;
@@ -580,7 +583,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 UnitDesigner.ConsumeStock(player, plan);
             }
 
-            QueueItem queueItem = new QueueItem(QueueKind.Unit, def.Id, plan.Seconds);
+            QueueItem queueItem = new QueueItem(QueueKind.Unit, def.Id, plan.Seconds)
+            {
+                RefundGold = plan.Gold,
+                RefundWood = plan.Wood,
+                RefundFood = plan.Food,
+                StockPieces = custom ? plan.StockPieces : null
+            };
             if (custom)
             {
                 queueItem.HasCustomLoadout = true;
@@ -651,7 +660,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Spend(player, tech.CostGold, tech.CostWood, 0);
-            building.Queue.Add(new QueueItem(QueueKind.Tech, tech.Id, tech.Seconds));
+            building.Queue.Add(new QueueItem(QueueKind.Tech, tech.Id, tech.Seconds)
+            {
+                RefundGold = tech.CostGold,
+                RefundWood = tech.CostWood
+            });
         }
 
         /// <summary>
@@ -705,7 +718,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Spend(player, equipment.CostGold, equipment.CostWood, 0);
-            building.Queue.Add(new QueueItem(QueueKind.Craft, equipment.Id, equipment.CraftSeconds));
+            building.Queue.Add(new QueueItem(QueueKind.Craft, equipment.Id, equipment.CraftSeconds)
+            {
+                RefundGold = equipment.CostGold,
+                RefundWood = equipment.CostWood
+            });
         }
 
         /// <summary>
@@ -1022,6 +1039,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Vector2 spawnPoint = FindSpotNearBuilding(main, main.Center);
             SpawnUnit(def, player.Id, spawnPoint, false, DefaultLoadout(def, main.Def, player));
             if (player.IsHuman) Alert("alert.hero_revived", AlertKind.Success, def.Name);
+        }
+
+        /// <summary>Cancels one queue entry, refunds its resources and restores any consumed loot stock.</summary>
+        /// <param name="command">The cancel queue command.</param>
+        private void HandleCancelQueue(CancelQueueCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!TryGetBuilding(command.BuildingId, out Building building) || building.OwnerId != player.Id)
+            {
+                return;
+            }
+
+            if (command.QueueIndex < 0 || command.QueueIndex >= building.Queue.Count)
+            {
+                return;
+            }
+
+            QueueItem item = building.Queue[command.QueueIndex];
+            building.Queue.RemoveAt(command.QueueIndex);
+            if (item.RefundGold > 0) GrantResource(player, ResourceKind.Gold, item.RefundGold);
+            if (item.RefundWood > 0) GrantResource(player, ResourceKind.Wood, item.RefundWood);
+            if (item.RefundFood > 0) GrantResource(player, ResourceKind.Food, item.RefundFood);
+            if (item.StockPieces != null)
+            {
+                for (int i = 0; i < item.StockPieces.Length; i++)
+                {
+                    UnitDesigner.AddStock(player, item.StockPieces[i]);
+                }
+            }
+
+            if (player.IsHuman) Alert("notify.queue_cancelled", AlertKind.Info);
         }
 
         /// <summary>Chooses a pending hero skill and applies its permanent effect.</summary>
