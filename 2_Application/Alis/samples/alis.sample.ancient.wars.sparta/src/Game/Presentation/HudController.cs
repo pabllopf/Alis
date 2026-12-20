@@ -2099,12 +2099,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             Button(ui, x + width - 24f, y, 24f, 22f, ">", () => _game.CycleDesignerSlot(slot, 1), Loc.T("tip.equip_next"));
 
             float boxX = leftX + 28f;
-            float boxW = width - 92f - 56f;
+            int stock = player.LootStockOf(currentId);
+            EquipmentDef sellDef = null;
+            bool sellable = stock > 0 && !string.IsNullOrEmpty(currentId) && world.Db.TryEquipment(currentId, out sellDef);
+            float boxW = width - 92f - 56f - (sellable ? 52f : 0f);
             ui.Panel(boxX, y, boxW, 22f, ButtonFill, ButtonBorder, 1f);
             string name = string.IsNullOrEmpty(currentId) ? Loc.T("hud.designer_empty") : EquipmentLabel(world, currentId);
-            int stock = player.LootStockOf(currentId);
             string stockText = stock > 0 ? " | " + Loc.T("hud.designer_stock", stock) : string.Empty;
             ui.Text(name + stockText, boxX + 6f, y + 5f, stock > 0 ? Good : TextMain, 1f, UiTextAlign.Left, false);
+            if (sellable)
+            {
+                int sellGold = UnitDesigner.SellValue(sellDef);
+                string itemId = currentId;
+                Button(ui, x + width - 100f, y, 21f, 22f, "x1", () => _game.SellLoot(itemId, 1), Loc.T("tip.sell_loot", sellDef.Name, sellGold));
+                if (stock >= 5)
+                {
+                    Button(ui, x + width - 76f, y, 21f, 22f, "x5", () => _game.SellLoot(itemId, 5), Loc.T("tip.sell_loot", sellDef.Name, sellGold * 5));
+                }
+            }
         }
 
         /// <summary>

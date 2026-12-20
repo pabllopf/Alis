@@ -99,6 +99,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case UpgradeBuildingCommand upgrade:
                         HandleUpgradeBuilding(upgrade);
                         break;
+                    case SellLootCommand sell:
+                        HandleSellLoot(sell);
+                        break;
                     case ChooseHeroSkillCommand chooseSkill:
                         HandleChooseHeroSkill(chooseSkill);
                         break;
@@ -770,7 +773,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
                         loadout.Primary = equipment.Id;
                         if (loadout.Secondary == equipment.Id) loadout.Secondary = string.Empty;
-                        if (equipment.Ranged) loadout.Shield = string.Empty;
+                        if (equipment.Ranged || equipment.TwoHanded) loadout.Shield = string.Empty;
                         break;
                     case "secondary":
                         if (!unit.Def.CanEquipWeapons || (equipment != null && equipment.Kind != "weapon" || equipmentId == "punos"))
@@ -785,6 +788,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                         }
 
                         loadout.Secondary = equipment?.Id ?? string.Empty;
+                        if (equipment != null && (equipment.TwoHanded || equipment.Ranged))
+                        {
+                            loadout.Shield = string.Empty;
+                        }
+
                         break;
                     case "shield":
                         if (!unit.Def.CanEquipShield || (equipment != null && equipment.Kind != "shield"))
@@ -792,9 +800,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                             continue;
                         }
 
-                        if (equipment != null && Db.TryEquipment(loadout.Primary, out EquipmentDef primary) && primary.Ranged)
+                        if (equipment != null && Db.TryEquipment(loadout.Primary, out EquipmentDef primary) &&
+                            (primary.Ranged || primary.TwoHanded || (Db.TryEquipment(loadout.Secondary, out EquipmentDef secondary) && secondary.TwoHanded)))
                         {
-                            if (player.IsHuman) Alert("alert.no_shield_with_bow", AlertKind.Warning);
+                            if (player.IsHuman)
+                            {
+                                Alert(primary.Ranged ? "alert.no_shield_with_bow" : "alert.no_shield_with_two_handed", AlertKind.Warning);
+                            }
+
                             continue;
                         }
 
@@ -1048,6 +1061,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Vector2 spawnPoint = FindSpotNearBuilding(main, main.Center);
             SpawnUnit(def, player.Id, spawnPoint, false, DefaultLoadout(def, main.Def, player));
             if (player.IsHuman) Alert("alert.hero_revived", AlertKind.Success, def.Name);
+        }
+
+        /// <summary>Sells recovered equipment stock at half value.</summary>
+        /// <param name="command">The sell loot command.</param>
+        private void HandleSellLoot(SellLootCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!Db.TryEquipment(command.EquipmentId, out EquipmentDef def) || command.Amount <= 0)
+            {
+                return;
+            }
+
+            int stock = player.LootStockOf(command.EquipmentId);
+            if (stock < command.Amount)
+            {
+                if (player.IsHuman) Alert("alert.not_enough_loot", AlertKind.Warning, def.Name);
+                return;
+            }
+
+            int gold = UnitDesigner.SellValue(def) * command.Amount;
+            for (int i = 0; i < command.Amount; i++)
+            {
+                UnitDesigner.ConsumeOne(player, command.EquipmentId);
+            }
+
+            if (gold > 0) GrantResource(player, ResourceKind.Gold, gold);
+            if (player.IsHuman) Alert("alert.loot_sold", AlertKind.Success, def.Name, command.Amount, gold);
         }
 
         /// <summary>Starts upgrading a completed building to its documented upgraded form.</summary>
