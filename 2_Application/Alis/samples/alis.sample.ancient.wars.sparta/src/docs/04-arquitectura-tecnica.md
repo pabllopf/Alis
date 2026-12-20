@@ -62,7 +62,8 @@ Game/
 ├─ Missions/MissionRuntime.cs # Objetivos, recompensas, Finish()
 └─ Presentation/
    ├─ CameraRig.cs           # Centro/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply al GameObject cámara
-   ├─ ViewSync.cs            # Vistas de terreno, nodos, unidades, edificios, cadáveres, proyectiles, escombros
+   ├─ ViewSync.cs            # Vistas animadas: terreno, agua, nodos, unidades, edificios, cadáveres, flechas, efectos y adjuntos
+   ├─ Animation/SpriteAnimation.cs # Clips de hojas, reproductor y atlas fx_world
    ├─ SelectionState.cs      # Unidades seleccionadas + edificio seleccionado, Prune(), OwnUnits/OwnUnitIds
    ├─ HudFrame.cs            # Snapshot por frame para el HUD
    ├─ UiBatch/UiTheme/UiAssets/FrontEndCatalog y HudController.* # clon de interfaz con arte propio
@@ -96,10 +97,12 @@ RtsGame.OnUpdate (SceneManager.OnUpdate → Scene.Update):
  13. _heldNow.Clear().
 
 RtsGame.OnBeforeDraw (SceneManager.OnBeforeDraw, fuera de Scene.Update):
-  1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites.
+  1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites animados por hojas (unidades,
+     edificios, agua, nodos), avanza flechas/efectos transitorios, adjunta estados/auras/humo/fuego
+     y sincroniza efectos de golpe/trabajo con el frame de impacto.
   2. Camera.Apply(_cameraEntity): Transform y Camera.Resolution = viewport / zoom.
-  3. _hud.Build(Context.Ui, frame): overlays de mundo + paneles + overlays modales + tooltips;
-     reconstruye la lista de regiones clicables para el siguiente OnUpdate.
+  3. _hud.Build(Context.Ui, frame): overlays de mundo (anillo de selección pulsante, destello de
+     golpe, barras, niebla) + paneles + overlays modales + tooltips; reconstruye regiones clicables.
 
 GraphicManager.OnDraw (4_Operation/Graphic):
   1. platform.PollEvents(); UpdatePointerState(); reparto de teclas (OnPress/OnHold/OnRelease) → RtsGame.
@@ -314,8 +317,8 @@ No existe todavía. Diseño propuesto:
 | Captura de fotograma | ✅ `CaptureFramePath`/`WriteBmp` | — |
 | Modificadores de teclado (Shift/Ctrl/Alt) | ⬜ | Añadir modificadores a `KeyEventInfo` y al sondeo de la plataforma. |
 | Atajos con dígitos y teclado numérico | 🟡 (`allKeys` ampliado a D0–D9, F1–F4, flechas, Tab, +/−) | Verificar mapeo de dígitos en macOS/Windows/Linux. |
-| Subrects de textura / atlas / `Tint` | ⬜ | Añadir `Sprite` con rect de origen y color: permitiría animaciones, variantes de bando y efectos sin multiplicar BMP. |
-| Animaciones por frames eficientes | 🟡 (`Animator` del motor; `ViewSync` usa sprites estáticos) | Usar `Animator` para idle/walk/attack o un sistema de frames en el propio `ViewSync`; evitar recargar texturas por frame (el `Sprite.LoadTexture` actual no libera la anterior). |
+| Subrects de textura / atlas / `Tint` | 🟡 UV por frame ✅ (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`); tinte pendiente | Añadir tinte por shader para variantes de bando/feedback sin nuevos BMP. |
+| Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (65 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
 | `Tilemap` / render de terreno más rápido | ⬜ (30 sprites de chunk) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
 | Partículas/decals 2D | ⬜ | Suficiente con `UiBatch` (chispas, humo como rects) y sprites temporales. |
 | Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 691 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |

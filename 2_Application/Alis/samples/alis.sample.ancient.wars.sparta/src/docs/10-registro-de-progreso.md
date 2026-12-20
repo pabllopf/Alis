@@ -3,8 +3,8 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **66 tareas hechas · 35 pendientes**
-(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 32/53 · F5: 0/10 · F6: 0/4).
+Progreso global a la última fecha: **67 tareas hechas · 34 pendientes**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 33/53 · F5: 0/10 · F6: 0/4).
 
 ---
 
@@ -264,6 +264,56 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Verificación:** compilación sin errores ALIS/AOT; capturas revisadas de Opciones→Audio en inglés y español y del menú en español; publicación AOT `osx-arm64` (binario ~26 MB) y arranque nativo con audio activo capturando `main` y `options`; en ejecución real se observaron dos `afplay` simultáneos (música + ambiente) con volumen efectivo correcto y ninguno quedó vivo tras salir limpiamente.
 - **Incidencias / decisiones:** D-18 (audio propio + módulo reutilizable); los WAV heredados de `Assets/Sounds/` siguen sin usar; el backend por procesos se mantiene tras `IPlayer`; no hay doblaje hablado de narración.
 - **Siguiente paso:** continuar sistemas del original (máquinas/tripulación, monturas, defensas/naval, campañas/mapas propios), guardado real F5-01, remap F5-07 y arte/animaciones.
+
+## 2026-12-20 — Sistema de animaciones por hojas UV para unidades, edificios, herramientas y efectos
+
+- **Tarea completada:** F4-81 (animaciones por frames); F4-91 queda parcial (rect UV en `Sprite`
+  implementado, tinte por shader pendiente). F4-82 avanza con impactos/humo/fuego/auras/estados.
+- **Qué se hizo:**
+  - **Motor (`Sprite`):** región UV (`UvOffsetX/Y`, `UvScaleX/Y`, `SetUvRect`, `ResetUvRect`,
+    `SetSheetFrame`), shader con `uvOffset`/`uvScale` compatible con `flip` y tamaño visible basado
+    en el frame (una celda de 32×32 en una hoja 192×192 sigue ocupando un tile). 4 pruebas nuevas
+    `SpriteUvAnimationTests`.
+  - **Sistema del sample:** `Game/Presentation/Animation/SpriteAnimation.cs` con
+    `SpriteAnimationClip`, `SpriteAnimationPlayer` (bucle, one-shot, dt real, aplicación de UV) y
+    `AnimationLibrary` (unidades 6×6: idle/walk/attack/work/death/cast; edificios 4×2: idle/active;
+    obra/props/agua/flecha 4×1; atlas `fx_world.bmp` 4×21 con 21 efectos).
+  - **Arte procedural:** `tools/generate_animation_assets.py` genera **65 hojas BMP (~10,8 MB)**:
+    24 unidades (humanoides con armas/herramientas/escudos/crestas, ariete 48×32 y pantera),
+    34 edificios (estandarte de facción ondeante, antorchas/braseros, humo de chimenea, forja con
+    chispas, cultivos/animales, oasis con ondas, minas con farol/destellos, flechas en campos de
+    tiro, cuarteles y santuarios), `p_obra_sheet`, `p_arbol/p_oro/p_caza/p_agua/p_flecha_sheet` y
+    `fx/fx_world.bmp` (slash, thrust, chop, mine, hammer, hoe, block, impact, dust, smoke, fire,
+    heal, poison, burn, stun, armor_break, aura, bow y fardos carry_wood/gold/food).
+  - **`ViewSync`:** vistas animadas para unidades, edificios, nodos, agua de costa y flechas;
+    selección de clip por estado/`AttackWindup`/casteo; efectos sincronizados con el frame 2 de
+    ataque/trabajo; animaciones de muerte al recibir `UnitDiedEvent`; efectos transitorios (72 máx.)
+    y adjuntos por clave para fardos, estados, auras, humo (<55 % vida) y fuego (<28 %); colapso de
+    edificios con polvo/impacto/humo/fuego. El HUD añade anillo de selección pulsante y destello
+    de golpe (`HitFlash`).
+  - **Integración de eventos:** `UnitDiedEvent` → `AddUnitDeath`; `StatusAppliedEvent` →
+    `AddStatusEffect`; `AreaDamageEvent`, obra colocada/terminada/destruida, spawn de cola y
+    habilidades (`NotifyCast`) → efectos.
+- **Archivos clave:** `2_Application/Alis/src/Core/Ecs/Components/Render/Sprite.cs`,
+  `2_Application/Alis/test/Core/Ecs/Components/Render/SpriteUvAnimationTests.cs`,
+  `src/Game/Presentation/Animation/SpriteAnimation.cs`, `src/Game/Presentation/ViewSync.cs`,
+  `src/Game/Presentation/HudController.cs`, `src/Game/RtsGame.cs`,
+  `src/tools/generate_animation_assets.py`, `src/Assets/Sprites/**/*_sheet.bmp`,
+  `src/Assets/Sprites/fx/fx_world.bmp`, `test/Presentation/AnimationTests.cs`, `docs/14-animaciones.md`.
+- **Pruebas:** 194 → **199** en el sample (+5 de `AnimationTests`), en verde en `net8.0` y
+  `net10.0`; 4 nuevas de UV de `Sprite` en `Alis.Test` (25/25 filtradas de sprites); 691/691 de
+  audio sin regresiones.
+- **Verificación:** compilación sin errores ALIS/AOT; capturas reales del demo en movimiento
+  (fotogramas 90/150/220) revisadas con unidades animadas, granja con estandarte/cultivos,
+  ripples de agua y combate; `SimHash`/determinismo intactos (presentación pura); publicación AOT
+  `osx-arm64` (binario ~26 MB) y arranque nativo con capturas de `main`, `options` y demo en
+  movimiento (audio activo, sin excepciones ni procesos `afplay` residuales).
+- **Incidencias / decisiones:** D-19 (hojas UV procedurales; sin huesos ni subframes; sin tinte por
+  shader todavía). El `Animator` previo del motor no se modificó; el reproductor del sample usa
+  `Sprite.SetSheetFrame` y no recarga texturas por frame.
+- **Siguiente paso:** continuar sistemas del original (máquinas/tripulación, monturas, defensas/
+  naval, campañas/mapas propios), guardado real F5-01, remap F5-07 y ampliar hojas/animaciones
+  cuando existan esas mecánicas; tinte por shader F4-91.
 
 ---
 

@@ -135,7 +135,7 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 | `canEquipWeapons`, `canEquipShield` | Habilitan las ranuras y el ciclo de equipo en el HUD. |
 | `aura`, `auraDamageMultiplier` | Aura de daño (Flautista: radio 5,5, ×1,2). |
 | `isHero`, `ability*` | Habilidad activa del héroe (Arenga: id `arenga`, radio 6, ×1,3, 10 s, 45 s). Un héroe debe tener `abilityId` y `abilityName` bilingüe. |
-| `sprite` | Nombre de archivo BMP en `Assets/Sprites/units/` (por convención `u_<id>.bmp`). |
+| `sprite` | Nombre de archivo BMP en `Assets/Sprites/units/` (por convención `u_<id>.bmp`). Su hoja animada es `u_<id>_sheet.bmp` (6 columnas × 6 filas: idle, walk, attack, work, death, cast), generada por `tools/generate_animation_assets.py`. |
 
 Las unidades que no aparecen en `trains` de ningún edificio no se pueden entrenar (hoy el flautista
 se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadrar con la matriz de
@@ -230,7 +230,7 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 
 1. Entrada en `buildings` (§1.4) con `buildable: true` y `faction` correspondiente. La UI lo
    mostrará automáticamente en la paleta de construcción de trabajadores.
-2. Sprite `b_<id>.bmp` con el tamaño `32·width × 32·height` (o añade su pintado en
+2. Sprite `b_<id>.bmp` con el tamaño `32·width × 32·height`; su hoja animada `b_<id>_sheet.bmp` (4 columnas × 2 filas: idle/active) se genera con `tools/generate_animation_assets.py` (o añade su pintado en
    `tools/generate_assets.py` → `build_building_sprites` / `build_building_sprites` usa
    `paint_*`).
 3. Revisa `HudController.ShortBuildingName` si el nombre no cabe en el botón (13 caracteres);
@@ -311,8 +311,12 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
 
 - Uso: `python3 tools/generate_assets.py` desde `src/`.
 - Genera: `Assets/Data/mission_termopilas.json`, `Assets/Sprites/terrain/chunk_r{r}_c{c}.bmp` (6×5
-  chunks), `Assets/Sprites/units/*.bmp` (10), `Assets/Sprites/buildings/*.bmp` (10),
+  chunks), `Assets/Sprites/units/*.bmp`, `Assets/Sprites/buildings/*.bmp`,
   `Assets/Sprites/props/*.bmp` (`p_arbol`, `p_oro`, `p_obra`, `p_rubble`, `p_cadaver`, `p_flecha`).
+  Las animaciones se generan aparte con `tools/generate_animation_assets.py`: hojas
+  `u_*_sheet.bmp`, `b_*_sheet.bmp`, `p_{arbol,oro,caza,agua,flecha,obra}_sheet.bmp` y
+  `Assets/Sprites/fx/fx_world.bmp`; el UI y el audio tienen sus propios scripts (`generate_ui_assets.py`
+  y `generate_audio_assets.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
   nodos; ejecuta los tests de datos (la misión embebida cambia).
 - Para añadir arte: crear funciones `paint_*`/`sprite` siguiendo las existentes; usar la paleta ya

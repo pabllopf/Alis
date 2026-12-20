@@ -167,8 +167,9 @@ dependencias):
 
 Validación realizada:
 
-- **Sample:** 194/194 pruebas en `net8.0` y `net10.0` (antes 190; +4: perfil heredado y 3 de
-  catálogo/fachada de audio). `LocTests` exige paridad de las 439 claves.
+- **Sample:** 199/199 pruebas en `net8.0` y `net10.0` (194 al cerrar el audio: +4 de perfil
+  heredado y catálogo/fachada; después +5 de animaciones). `LocTests` exige paridad de las 439
+  claves.
 - **Motor de audio:** 691/691 pruebas en `net8.0` (+10 de `AudioEngineTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.
 - **Capturas revisadas:** pestaña Audio de Opciones en inglés y español, menú principal en español.

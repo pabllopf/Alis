@@ -78,7 +78,7 @@
 > Esta es la fase grande pendiente. Se recomienda abordarla en el orden 4.1 → 4.2 → 4.3 → 4.4 →
 > 4.5 → 4.6 → 4.7 → 4.8, intercalando 4.9 (motor) cuando una tarea lo exija.
 
-> **Estado 2026-12-20 (actualizado tras la Enciclopedia):** hechas F4-01…F4-09, F4-10, F4-11, F4-20, F4-21, F4-22, F4-30…F4-34, F4-40, F4-41, F4-52, F4-61, F4-62, F4-63, F4-64, F4-65, F4-66, F4-70…F4-72 y F4-90.
+> **Estado 2026-12-20 (actualizado tras la Enciclopedia):** hechas F4-01…F4-09, F4-10, F4-11, F4-20, F4-21, F4-22, F4-30…F4-34, F4-40, F4-41, F4-52, F4-61, F4-62, F4-63, F4-64, F4-65, F4-66, F4-70…F4-72, F4-81 y F4-90.
 > Parciales: F4-23, F4-42, F4-43, F4-45, F4-50, F4-51, F5-02. Ya están: plazas/almacenes por raza, cadenas de mejora, equipo a dos manos/venta de botín, veteranos y héroes de nivel 6, IA económica opcional y dificultades, patrulla/cola con Shift y registro F12.
 > Detalle en `10-registro-de-progreso.md` y brecha en `11-enciclopedia-y-brecha.md`.
 
@@ -246,8 +246,14 @@
 - [ ] **F4-80 Sprites de todo el contenido nuevo.** Unidades y edificios de Persas y Egipcios,
   máquinas, monturas, barcos, muros/trampas, armas estacionarias; retratos e iconos (ver inventario
   en `05-render-2d-y-assets.md` §4.3).
-- [ ] **F4-81 Animaciones por frames.** Idle/caminar/atacar/morir/recolectar/construir para las
-  unidades; frames para edificios en obra/activos; prueba de fuga de texturas al cambiar frames.
+- [x] **F4-81 Animaciones por frames.** Hojas UV procedurales para las 24 unidades (6×6: idle,
+  caminar, atacar, trabajar/recolectar/construir, morir, castear; ariete y pantera incluidos), los 34
+  edificios (4×2 idle/active con estandartes, antorchas, humo, forja, cultivos, oasis, flechas…),
+  obra en construcción, árboles/oro/caza/agua/flecha y 21 efectos/herramientas/estados en
+  `fx_world.bmp`; `ViewSync` sincroniza impactos con frames y adjunta estados/auras/humo/fuego;
+  selección pulsante y destello de golpe en el HUD; pruebas de UV de `Sprite` y de
+  `AnimationTests`. Sin recarga de texturas por frame (se sube la hoja una vez). Detalle en
+  `14-animaciones.md`.
 - [ ] **F4-82 Efectos 2D.** Impactos, arcos de golpe, auras, humo/polvo, fuego, veneno, curación,
   proyectiles (flecha, piedra, orbe), restos de barcos.
 - [ ] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
@@ -258,8 +264,9 @@
 
 - [x] **F4-90 Modificadores de teclado.** Añadir `Shift/Ctrl/Alt` a `KeyEventInfo` y al sondeo de
   plataformas; pruebas de motor.
-- [ ] **F4-91 `Sprite` con rect de origen y tinte.** Opcional (recomendado para animaciones, bandos
-  y efectos); pruebas.
+- [ ] **F4-91 `Sprite` con rect de origen y tinte.** (parcial: rect UV por frame implementado y
+  probado en `Sprite.SetUvRect`/`SetSheetFrame`; falta tinte por shader) Opcional (recomendado para
+  variantes de bando y efectos); pruebas.
 - [ ] **F4-92 Optimización de simulación.** Hash espacial para separación/adquisición, caché de
   auras por tick, eliminar asignaciones en el bucle caliente; pruebas de rendimiento.
 - [ ] **F4-93 Terreno eficiente (opcional).** Tilemap o instancing si los mapas/objetivos de
@@ -332,7 +339,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (siguiente trabajo)
 
-> Estado actual: **66 tareas hechas · 35 pendientes** (F4 32/53 · F5 0/10 · F6 0/4; 194 pruebas del sample + 691 del módulo de audio).
+> Estado actual: **67 tareas hechas · 34 pendientes** (F4 33/53 · F5 0/10 · F6 0/4; 199 pruebas del sample + 691 del módulo de audio).
 > Orden ajustado tras la Enciclopedia documental; detalle en
 > [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) §4.
 
@@ -345,7 +352,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 | **P1** | F4-50 IA económica como modo por defecto en nuevas misiones, F4-51 IA militar adaptativa, F4-53 IA para las 3 facciones | Desafío real y coherente |
 | **P1** | F5-01 guardado/carga real, F5-02/F5-07 opciones completas y remap, F4-42/F4-43 campañas con más misiones y desbloqueo | Experiencia de producto completa |
 | **P2** | F4-60 retrato/iconos, F4-64 resto de árbol de tecnologías visual, F4-65 remap de controles originales, F4-23 diferenciales y auras de edificio | Fidelidad de interfaz y facciones |
-| **P2** | F4-80…F4-83 arte/animaciones/efectos, F5-03…F5-10 balance/rendimiento/empaquetado/release (audio F4-70…F4-72 ya completado) | Presentación y pulido final |
+| **P2** | F4-80/F4-82/F4-83 arte/efectos extra, F5-03…F5-10 balance/rendimiento/empaquetado/release (audio F4-70…F4-72 y animaciones F4-81 ya completados) | Presentación y pulido final |
 | **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample, afecta a verificación global |
 | **Post-1.0** | F6-01 multijugador, F6-02 editor, F6-03 más contenido, F6-04 mods | Fuera de v1.0 |
 
@@ -357,4 +364,4 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 3. **F4-42/F4-44/F4-45 + F4-63/F5-01**: campañas cortas, escaramuza con dificultad, mapas propios,
    pantallas de menú/carga y guardado versionado.
 4. **F4-50/51/53**: activar la IA económica por defecto en misiones nuevas, IA militar adaptativa y
-   validación en las tres facciones; después arte/animaciones propias y release F5-03…F5-10.
+   validación en las tres facciones; después arte/efectos para sistemas nuevos y release F5-03…F5-10.

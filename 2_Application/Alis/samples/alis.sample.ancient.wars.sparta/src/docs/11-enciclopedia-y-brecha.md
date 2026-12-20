@@ -19,7 +19,7 @@
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **194/194 pruebas** (+691 del módulo de audio), **66 tareas hechas · 35 pendientes** (F4 32/53). Las
+> Contadores actuales: **199/199 pruebas** (+691 del módulo de audio), **67 tareas hechas · 34 pendientes** (F4 33/53). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 
@@ -264,10 +264,12 @@
   ambientes por misión, 70 SFX y 16 voces formantes; mezclador de 5 buses con volúmenes/silencios
   persistentes, pestaña Audio, tecla `N` y botón en HUD; módulo reutilizable `Alis.Core.Audio`
   (ver `13-audio.md`).
-- **Arte:** 95 sprites de mundo + 122 BMP de interfaz procedurales; **sin animaciones por frames**
-  todavía; ver `05-render-2d-y-assets.md`.
-- **Pruebas:** 194 pruebas del sample en `net8.0` y `net10.0` + 691 del módulo de audio + pruebas
-  de motor.
+- **Arte/animaciones:** 95 sprites base de mundo + **65 hojas de animación procedurales**
+  (~10,8 MB): unidades 6×6, edificios 4×2, obra/props/agua/flecha y `fx_world.bmp` 4×21 para
+  herramientas/efectos/estados; 122 BMP de interfaz; ver `05-render-2d-y-assets.md` y
+  `14-animaciones.md`.
+- **Pruebas:** 199 pruebas del sample en `net8.0` y `net10.0` + 691 del módulo de audio + pruebas
+  de motor (incluidas UV de `Sprite`).
 
 ### 2.1 Desviaciones y deuda detectadas al contrastar con la enciclopedia
 
@@ -292,7 +294,7 @@
 | Guardado/carga | Guardados por perfil, carga/borrado | Sólo perfil de opciones/progreso | Implementar `SaveGame` (F5-01) y pantalla de carga |
 | Pantallas/opciones | Menú principal, Single/Multiplayer, Load, Options, Credits, pausa con guardar/cargar | Clon completo de pantallas y HUD con arte propio; guardado real y remap pendientes | F5-01/F5-02/F5-07 |
 | Controles | Mapa completo documentado (A/M/P/S/K, B/V/N, C/R, E, G/U, F/T…); Shift+clic derecho encadena | Q/E/R/F estancias, Z/X/C formaciones, V arma, etc.; no cola con Shift ni patrullar | Añadir compatibilidad/remap y acciones restantes (F4-65/F4-61/F5-07) |
-| Audio/arte | Música propia de 27 pistas (no usar), voces/SFX, animaciones, clima, fuego, partículas | **Audio completo** (música adaptativa, ambientes, SFX y voces propios, módulo reutilizable); sprites estáticos sin animaciones por frames | F4-80…83, F5-06 |
+| Audio/arte | Música propia de 27 pistas (no usar), voces/SFX, animaciones, clima, fuego, partículas | **Audio completo** (música adaptativa, ambientes, SFX y voces propios, módulo reutilizable) y **animaciones por hojas** para todas las unidades, edificios, herramientas, props y efectos; faltan animaciones de sistemas futuros | F4-80/F4-82/F4-83, F5-06 |
 | Entorno | Niebla, agua, clima (lluvia/nieve/viento/día-noche), fuego propagado por viento | Niebla y agua bloqueante; sin clima/fuego | Añadir clima/fuego 2D simple (F4-34/F4-38/F5-06) |
 | Rendimiento/escala | Mapas/objetivos mayores, 500 unidades + 200 edificios (nuestro presupuesto F5-04) | O(n²) en separación/aura; sin optimizar | F4-92/F4-93/F5-04 |
 
@@ -399,8 +401,8 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Elemento | Estado 2D | Brecha / tarea |
 |---|---|---|
 | Sprites e icono propios; 56+ BMP procedurales | ✅ | Arte definitivo y retratos/iconos (`F4-60/F4-80`) |
-| Animaciones por frames (idle/caminar/atacar/morir/recolectar/construir) | ⬜ | `F4-81` (F5-06 pulido) |
-| Efectos visuales (impactos, arcos, auras, humo, fuego, veneno, curación, proyectiles) | 🟡 | Ya hay proyectiles, barras, marcadores y selección; faltan efectos (`F4-82`) |
+| Animaciones por frames (idle/caminar/atacar/morir/recolectar/construir) | ✅ | `F4-81`: 65 hojas UV procedurales (unidades, edificios, obra, props, agua, flechas y 21 efectos/herramientas/estados); `14-animaciones.md` |
+| Efectos visuales (impactos, arcos, auras, humo, fuego, veneno, curación, proyectiles) | 🟡 | Implementados impactos, arcos, auras, humo, fuego, veneno, curación, flecha animada y colapso; faltan piedra/orbe/restos navales y clima (`F4-82`) |
 | Clima/agua/nieve/día-noche/incendios | ⬜ | Adaptación 2D ligera (`F5-06`) |
 | Música original y SFX propios | ✅ | `F4-70`…`F4-72`: `Alis.Core.Audio` (mezclador, catálogo, pool de voces, director musical), 99 WAV propios, 5 buses persistentes, pestaña Audio, música adaptativa y ambientes por misión; **sin copiar el OST original** (`13-audio.md`) |
 | Assets extra ajenos en `src/Assets/Sprites/{UI,Town,…}` y `Sounds` | 🟡 | `F4-83`: decidir reutilizar/retirar y documentar licencia; el audio nuevo vive en `Assets/Audio/` y no usa `Assets/Sounds/` |
@@ -410,7 +412,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 
 | Elemento | Estado 2D | Brecha / tarea |
 |---|---|---|
-| Modificadores de teclado y UI overlay | ✅ | `F4-91` opcional: `Sprite` rect de origen/tinte para animaciones/efectos |
+| Modificadores de teclado y UI overlay | ✅ | `F4-91` parcial: rect UV por frame ✅ en `Sprite`; falta tinte por shader |
 | Rendimiento/optimización | ⬜ | `F4-92/F4-93`, `F5-04` (presupuesto 500 unidades + 200 edificios, tick ≤ 4 ms, 60 FPS) |
 | Guardado/carga de partida | ⬜ | `F5-01` (JSON versionado, roundtrip con `SimHash` y misma evolución) |
 | Opciones y perfil | 🟡 | `F5-02` (remap de teclas y más ajustes); audio/vídeo/juego/idioma/progreso ya persisten en el perfil |
@@ -521,8 +523,9 @@ documentación actualizada.
   persistentes (música, voces propias, ambiente, SFX), pool de reproductores, sin SFX de simulación
   en pausa; 10 pistas, 3 ambientes, 70 SFX y 16 voces **propios** (sin copiar las 27 pistas del
   OST), pruebas de mezclador/colas/volumen y validación AOT nativa (`13-audio.md`).
-- **F4-80…F4-83 Arte**: sprites para todo el catálogo nuevo, animaciones por frames, efectos 2D,
-  retratos/iconos y decisión final sobre los assets extra existentes.
+- **F4-80…F4-83 Arte**: sprites para todo el catálogo nuevo, animaciones por frames (**F4-81 ✅
+  implementado**: 65 hojas procedurales para unidades/edificios/herramientas/props/efectos), efectos
+  2D (parcial), retratos/iconos y decisión final sobre los assets extra existentes.
 - **F5-06 / entorno**: clima 2D ligero (lluvia/nieve/viento/día-noche como estado de misión y
   overlay), incendio/propagación por viento, agua/reflejos simples, pulido visual.
 
@@ -530,7 +533,7 @@ documentación actualizada.
 
 - **F5-02 Opciones completas** y **F5-07 accesibilidad/calidad de vida** (remap, escalado UI,
   tutorial, pausa al perder foco, guardado automático opcional); persistir en `ProfileStore`.
-- **F4-91/F4-92/F4-93 y F5-04**: rect/tinte de sprites, hash espacial/caché de auras, medición de
+- **F4-91/F4-92/F4-93 y F5-04**: tinte de sprites (rect UV ya hecho), hash espacial/caché de auras, medición de
   ticks y presupuesto 500 unidades + 200 edificios, tick ≤4 ms, 60 FPS; gestión de texturas
   `F5-05`.
 - **F5-03 balance con telemetría**, **F5-08 empaquetado/CI**, **F5-09 documentación final**,
@@ -544,7 +547,7 @@ documentación actualizada.
 |---|---|
 | **P0** | Sistemas que definen la identidad del original y tienen evidencia clara: economía con trabajadores/transporte/almacenes, diseñador de guerreros + botín, héroes/niveles, 3 facciones con sus edificios/clases base, niebla, asedio básico, campañas/misiones y controles clave. |
 | **P1** | Sistemas muy presentes en el catálogo y las capturas: máquinas con tripulación y captura, animales/monturas, defensas, naval y transporte, IA por trabajadores, dificultad, escaramuza, guardado y pantallas. |
-| **P2** | Todo lo demás que enriquece sin bloquear la v1.0: clima/incendios, animaciones por frames, retratos, audio original propio, pulido y optimizaciones. |
+| **P2** | Todo lo demás que enriquece sin bloquear la v1.0: clima/incendios, retratos, audio original y animaciones de sistemas nuevos, pulido y optimizaciones. |
 | **Fuera de alcance 2D / no copiar** | 3D AWE, rotación de cámara, física 3D real, voces/OST originales, assets gráficos originales y textos literales del manual/enciclopedia. |
 
 ---
