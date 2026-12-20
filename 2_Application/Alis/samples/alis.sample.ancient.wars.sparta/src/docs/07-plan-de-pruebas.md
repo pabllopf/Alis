@@ -1,0 +1,155 @@
+# 07 — Plan de pruebas
+
+## 1. Estrategia
+
+| Nivel | Qué cubre | Dónde | Cuándo |
+|---|---|---|---|
+| **Unitarias de datos** | Carga de `gamedata.json` y de la misión, índices, validaciones (duplicados, referencias rotas, rangos, mapa, objetivos, IA). | `test/Data/GameDataTests.cs` | Siempre que cambian datos o validadores. |
+| **Unitarias de simulación** | Cada sistema de `Game/Sim` y `Game/Ai` por separado, en mundos mínimos (`TestWorld.FlatMission`). | `test/Sim/*`, `test/Ai/*` | Con cada sistema nuevo o cambio de regla. |
+| **Integración headless** | Varios sistemas juntos (recolectar → construir → entrenar → combatir → ganar/perder; misión real de 100 s con IA). | `test/Sim/*`, `test/Ai/AiDirectorTests.cs` | Con cada flujo de juego. |
+| **Determinismo** | Replay de la misión real (3000 ticks con IA y comandos scriptados) comparando `SimHash`; secuencias RNG. | `test/Sim/DeterminismTests.cs` | Con cada cambio en la simulación. |
+| **Presentación sin GL** | Cámara (`CameraRig`), UI inmediata (`UiBatch`/`BitmapFont`/vértices de `UiRenderer`). | `test/Presentation/*`, `test/Ui/*` | Con cada cambio de cámara o HUD. |
+| **Localización** | Claves EN=ES sin vacíos, resolución en inglés/por defecto, cambio en caliente, fallback de clave y de traducción, textos bilingües de datos y misión. | `test/Localization/LocTests.cs` | Con cada texto, clave o dato nuevo. |
+| **Motor (Fase 0)** | `PointerState`, refresco del puntero en `GraphicManager`, orden por `Depth`, `WriteBmp`, culling de `Sprite`. | `2_Application/Alis/test/...` | Con cada cambio en el motor. |
+| **Visual / manual automatizada** | Arranque real, captura de fotogramas con `ALIS_RTS_SHOT` y demo con `ALIS_RTS_DEMO`; revisión de capturas. | `src/` + variables de entorno | Al cerrar cada hito. |
+| **Rendimiento** | Escenarios headless de muchas unidades (tiempo por tick) y FPS en ejecución real. | `test/` (por crear `PerformanceTests`) + F3 | Fases 4–5 (presupuesto en `04-arquitectura-tecnica.md` §8). |
+
+Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nombres
+`Should<Resultado>When<Condición>`, `[Theory]`/`[InlineData]` para fronteras, un comportamiento por
+prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
+Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
+
+## 2. Catálogo actual — 125 pruebas del sample (net8.0 y net10.0)
+
+| Archivo | Casos | Qué cubre |
+|---|---|---|
+| `test/Localization/LocTests.cs` | 8 | Mismas claves EN/ES sin valores vacíos; cambio de idioma y formato de argumentos; clave desconocida (`!clave`) y código de idioma desconocido → inglés; `Toggle`; `LocalizedText` con fallback; `AlertEvent` resuelve al leerse; datos y misión con texto en ambos idiomas. |
+| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (2 facciones, 10 equipos, 5 tecnologías, 10 edificios, 10 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
+| `test/Ai/PathfinderTests.cs` | 10 | Ruta recta, rodeo sin cortar esquinas ni pisar bloqueos, meta inalcanzable, snapping de meta y de inicio bloqueados, misma celda → lista vacía, diagonal entre dos bloqueos prohibida, presupuesto de peticiones por llamada, duplicados/cancelación, reset. |
+| `test/Ai/FormationTests.cs` | 8 | Formación libre (todos al destino), unidad única en cualquier formación, línea (separación lateral), columna (detrás del destino), envoltura a segunda fila con >8, grupo vacío/nulo. |
+| `test/Ai/AiDirectorTests.cs` | 1 | Misión real en headless: la IA entrena refuerzos, lanza al menos una oleada en 100 s, emite `WaveEvent` y alerta, y sus unidades salen del campamento hacia la Acrópolis. |
+| `test/Sim/EconomyTests.cs` | 15 | Tala y depósito de madera, agotamiento de árbol y liberación de celda, granja solo produce con trabajador dentro, mina solo sobre yacimiento y produce con trabajador, límite de plazas, rechazo de colocación (solape, agua, fuera de mapa, recursos) sin cobrar, entrenamiento con coste/población/evento, tope de población, héroe único, investigación→fabricación→equipo (incluidas restricciones de arco/escudo y equipo no disponible), arqueros solo con arco disponible, efectos de tecnologías (recolección, armadura), hambruna hasta el 10 %, mantenimiento de alimento, botín de cadáver y auto-saqueo. |
+| `test/Sim/CombatTests.cs` | 23 | Matriz de daño completa (9 cases), daño con armadura/escudo/tecnología, tope de armadura y daño mínimo, mantener posición no persigue, agresiva persigue, defensiva vuelve a su ancla, pasiva no inicia pero contraataca, arquero ataca a distancia sin moverse, elección de arma secundaria por alcance, XP y subida de nivel del héroe, Arenga (radio, multiplicador, recarga, caducidad), aura del flautista, daño de asedio del ariete frente a hoplita, victoria al destruir el Tachara, derrota al perder la Acrópolis. |
+| `test/Sim/DeterminismTests.cs` | 3 | Replay de 3000 ticks de la misión real con comandos y IA → hashes iguales cada 300 ticks; comandos distintos → hashes distintos; RNG con semillas distintas. |
+| `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
+| `test/Ui/UiBatchTests.cs` | 35 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×112, glifos conocidos/desconocidos), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea). |
+
+### Pruebas de motor añadidas en la Fase 0
+
+| Archivo | Qué cubre |
+|---|---|
+| `2_Application/Alis/test/Core/Ecs/Systems/Input/PointerStateTests.cs` | Deltas, flancos de pulsado/soltado, rueda, coordenadas normalizadas, helpers de botones, reset. |
+| `2_Application/Alis/test/.../Graphic/GraphicManagerPointerTests.cs` | `UpdatePointerState` con plataforma falsa: posición, botones, rueda, viewport, movimiento y flancos entre frames, caso sin plataforma. |
+| `2_Application/Alis/test/.../Graphic/GraphicManagerOverlaySupportTests.cs` | Orden estable por `Sprite.Depth` (incluidos empates y casos límite) y escritura de BMP válido con RGBA→BGRA. |
+| `2_Application/Alis/test/.../Render/SpriteCoverageTest.cs` y `SpriteEnhancedCoverageTests.cs` (actualizados) | Culling con el semiextenso correcto. |
+
+También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 35 casos)
+porque el overlay forma parte del contrato que usa el juego.
+
+Estado de ejecución: **125/125 en verde** en `net8.0` y `net10.0`. La suite del proyecto
+`4_Operation/Graphic/test` compila pero **no arranca** en este entorno por un problema previo de su
+`StartupHook`/runsettings; no es un fallo de este juego.
+
+## 3. Pruebas a añadir por fase
+
+### Fase 4 — Gestión (4.1)
+
+- Diseñador de unidad: cálculo de coste/tiempo por loadout; loadout por defecto según edificio;
+  restricciones (arco+escudo, armas duplicadas, piezas no disponibles); entrenamiento con loadout
+  elegido; aparecer con ese loadout; sin dinero no encola.
+- Stock de botín: recogida y transporte al edificio principal; incremento de stock por pieza;
+  consumo al equipar; verde/rojo según stock; mezcla botín/investigado; coste reducido con botín.
+- Investigación/fabricación con trabajadores: sin trabajador no avanza; con 2 acelera; trabajador
+  liberado al terminar.
+- Reparación: coste/tiempo, tope de vida, solo edificios/máquinas dañadas, auto-reparación.
+- Caza: nodo con cantidad, agotamiento, depósito de alimento.
+- Almacenes/plazas por raza; mejoras de edificios (coste, requisitos, efectos, una sola vez);
+  requisitos de construcción.
+
+### Fase 4 — Facciones (4.2)
+
+- Validación de datos de Persas y Egipcios (roster completo, referencias, entrenamientos, plazas).
+- Pruebas de integración por facción: su economía funciona (esclavos → alimento/oro), entrenan sus
+  clases, sus héroes tienen habilidad, sus edificios diferenciales aplican efectos.
+- Comparativa de equilibrio: coste/eficacia de unidades equivalentes dentro de una banda.
+
+### Fase 4 — Combate avanzado (4.3)
+
+- Niebla: visibilidad por radio, explorado recordado, ocultar enemigos, adquisición solo con
+  visibilidad, unidades que revelan, render (lógica de celdas visibles en pantalla).
+- Héroes: XP → nivel → oferta de 3 habilidades → elegir una → efecto permanente; revivir (coste,
+  bloqueo, misión de «no debe morir»).
+- Apoyo y estados: ceguera (no ataca), quemadura/veneno (daño por tick), reducción de armadura,
+  curación, tienda, pantera invocada, aura, ralentización; daño en área con centro/radio/límites.
+- Máquinas: tripulación mínima, máquina sin tripulación inerte, captura al eliminar operarios,
+  torre permite cruzar muro, embestida con daño al atacante, muerte del elefante con daño cercano.
+- Animales: montar/desmontar, plazas por animal, armas no permitidas a caballo, captura.
+- Muros/puertas/trampas: pathfinding rodea muros, puertas propias cruzan, trampas dañan, asedio
+  contra muros.
+- Naval: barcos solo en agua, embarque/desembarque en orillas, abordaje/captura, ataque a barcos.
+
+### Fase 4 — Misiones, IA y UI (4.4–4.6)
+
+- Triggers: cada condición y acción; objetivos secuenciales; `KillHero`, `SurviveTime`, `Escort`,
+  `CaptureArea`; recompensas; validación de misiones rotas.
+- Campañas: desbloqueo lineal, progreso persistente, carga de misión por id.
+- Escaramuza: 0–4 jugadores, composición de equipos/IA.
+- IA económica: crece, gasta, repone trabajadores, no se queda sin recursos; IA militar: ataca,
+  defiende, usa estancias; dificultades.
+- UI: regiones y clics de cada pantalla nueva (sin GL, con `HudFrame` simulado), modificadores de
+  teclado (`KeyEventInfo`), grupos, minimapa con niebla.
+
+### Fase 5
+
+- Guardado: roundtrip `SaveGame` (hash igual, evolución igual); versiones y migración; carga de
+  archivo corrupto → error controlado.
+- Opciones/perfil: escritura/lectura, valores por defecto.
+- Rendimiento: 300–500 unidades (tiempo medio de tick, máximos), pathfinding masivo, memoria
+  estable en partidas largas.
+- Pruebas de datos de todo el contenido final y de cada misión.
+
+## 4. Criterios de aceptación (Definition of Done)
+
+Una tarea de la hoja de ruta se considera terminada cuando:
+
+1. La lógica nueva está en la capa correcta (`Sim` pura si es regla de juego; `Presentation` si es
+   vista/UI) y no rompe el determinismo.
+2. Hay pruebas nuevas que fallan antes y pasan después (unitarias + integración cuando aplique).
+3. `dotnet test` del sample está en verde en `net8.0` y `net10.0`.
+4. Si cambia un dato o se añade contenido, `Validate()`/`ValidateMission()` lo cubre y
+   `GameDataTests` pasa.
+5. El juego arranca y se puede jugar (o al menos se captura una pantalla con `ALIS_RTS_SHOT` si es
+   visual); sin errores nuevos en consola.
+6. Se actualizan `02-estado-actual.md`, `06-hoja-de-ruta.md` (casilla) y `10-registro-de-progreso.md`.
+7. Si aplica, se actualiza `09-guia-de-datos.md` y/o `05-render-2d-y-assets.md`.
+
+### Checklist manual por hito (smoke test)
+
+- [ ] Arranca en macOS (y en Windows/Linux cuando se pueda) sin excepciones.
+- [ ] Se ve el mapa completo y la cámara responde (WASD, centro, rueda, minimapa).
+- [ ] Selección por clic, caja y doble clic; clic derecho en árbol, obra, granja, enemigo, suelo y cadáver.
+- [ ] Construir granja/mina/cuartel/campo de tiro/taller; ver progreso y completarse.
+- [ ] Entrenar unidades, investigar y fabricar equipo, equipar y ver cambios en el panel.
+- [ ] Estancias y formaciones cambian el comportamiento visible.
+- [ ] Oleada persa anunciada, se acerca y combate; victoria al destruir el Tachara; derrota si cae la Acrópolis.
+- [ ] Pausa, velocidades, reinicio; pantalla final y botón.
+- [ ] `ALIS_RTS_DEMO=1` con captura en varios fotogramas sin errores.
+
+## 5. Comandos útiles
+
+```bash
+# Suite del sample (ambos TFMs)
+dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net10.0
+dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net8.0
+
+# Un filtro concreto
+dotnet test ... --filter "FullyQualifiedName~CombatTests"
+
+# Pruebas de motor de la Fase 0
+dotnet test 2_Application/Alis/test/Alis.Test.csproj -f net8.0 \
+  --filter "FullyQualifiedName~PointerStateTests|FullyQualifiedName~GraphicManagerPointerTests|FullyQualifiedName~GraphicManagerOverlaySupportTests"
+
+# Captura visual automatizada
+cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
+ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/batalla.bmp ALIS_RTS_SHOT_FRAME=230 dotnet bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
+```

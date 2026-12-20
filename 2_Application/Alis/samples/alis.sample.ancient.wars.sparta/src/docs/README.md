@@ -1,0 +1,100 @@
+# Plan vivo — Alis: Guerras del Egeo (RTS 2D de gestión en tiempo real)
+
+> **Proyecto:** `src/Alis.Sample.Ancient.Wars.Sparta.csproj`
+> **Pruebas:** `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj`
+> **Carpeta del sample:** `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/`
+> **Referencia de estudio:** *Ancient Wars: Sparta* (2006, World Forge / Playlogic).
+> Manual original en [`original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf`](original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf)
+> y artículo de Wikipedia aportado por el usuario (modos, economía, combate, campañas, recepción).
+
+Este directorio es el **plan completo y vivo** del juego. Todo lo que hay que construir, lo que
+ya está hecho y lo que falta vive aquí en Markdown, separado por áreas. **Este plan se actualiza
+a medida que se avanza**: cada tarea completada se marca en `06-hoja-de-ruta.md`, se anota en
+`10-registro-de-progreso.md` y, si cambia el código o la arquitectura, se refleja en
+`02-estado-actual.md`.
+
+---
+
+## Índice de documentos
+
+| Documento | Qué contiene |
+|---|---|
+| [`00-vision-y-alcance.md`](00-vision-y-alcance.md) | Visión del juego 2D, pilares de diseño, alcance por versiones, qué queda fuera y política de propiedad intelectual. |
+| [`01-analisis-referencia.md`](01-analisis-referencia.md) | Análisis del juego original (manual + Wikipedia): modos, economía, trabajadores, edificios, unidades, equipo, combate, campañas, UI y críticas. **Traducción de cada sistema a 2D** y qué adoptamos. |
+| [`02-estado-actual.md`](02-estado-actual.md) | Estado real del proyecto hoy: qué está implementado, mapa de código, datos, pruebas, cómo ejecutarlo y brechas frente al diseño completo. |
+| [`03-diseno-juego.md`](03-diseno-juego.md) | GDD operativo 2D: bucle, recursos, trabajadores, edificios, unidades, diseñador de unidad, combate, héroes, apoyo, asedio, monturas, naval, niebla, campañas, IA, HUD y controles. |
+| [`04-arquitectura-tecnica.md`](04-arquitectura-tecnica.md) | Arquitectura de software: simulación determinista, tick fijo, comandos/eventos, datos JSON, presentación desacoplada, rendimiento y extensiones previstas. |
+| [`05-render-2d-y-assets.md`](05-render-2d-y-assets.md) | Cómo se ve y se dibuja el juego en 2D: cámara, tiles, sprites, Y-sort, animaciones, HUD, niebla 2D, pipeline de assets y brecha de arte. |
+| [`06-hoja-de-ruta.md`](06-hoja-de-ruta.md) | **Hoja de ruta viva** por fases con casillas `[x]`/`[ ]` y backlog priorizado. Es el documento que más se actualiza. |
+| [`07-plan-de-pruebas.md`](07-plan-de-pruebas.md) | Estrategia de pruebas, catálogo actual, pruebas a añadir por fase y criterios de aceptación. |
+| [`08-riesgos-y-decisiones.md`](08-riesgos-y-decisiones.md) | Decisiones de diseño ya tomadas (ADR resumidos), riesgos y preguntas abiertas. |
+| [`09-guia-de-datos.md`](09-guia-de-datos.md) | Esquema JSON actual y futuro, cómo añadir edificios, unidades, equipo, tecnologías, misiones, mapas y facciones. |
+| [`10-registro-de-progreso.md`](10-registro-de-progreso.md) | Bitácora cronológica del avance del plan y siguiente paso recomendado. |
+
+Los documentos originales del juego de referencia están en `original_game/` y **no se modifican**.
+
+---
+
+## Leyenda de estado
+
+| Símbolo | Significado |
+|---|---|
+| ✅ | Hecho, probado y ejecutándose en el juego actual. |
+| 🟡 | Parcial: existe una base o una parte, falta completar el comportamiento del diseño. |
+| ⬜ | Pendiente: no existe todavía. |
+| 🧪 | Pendiente de prueba específica o de verificación manual. |
+
+En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e identificadores
+`F4-03`, `F5-01`, etc. para poder referenciarlas desde commits, issues y el registro de progreso.
+
+---
+
+## Instantánea del estado (última actualización: 2026-12-20)
+
+- **Compila** en `net8.0` y `net10.0` (Debug). Release del combinado `Alis` requiere
+  `-p:AllowUnsafeBlocks=true` por `WindowsPlayer.cs` (condición previa del repositorio).
+- **Pruebas del sample: 125/125 en verde** en `net8.0` y `net10.0` (incluye 8 de localización).
+- **Jugable:** una misión completa de principio a fin (victoria/derrota/reinicio), facción
+  Lacedemonios jugable, Persas como facción enemiga con IA, economía, construcción, entrenamiento,
+  investigación/fabricación/equipo, botín, estancias, formaciones, héroe con habilidad, unidad de
+  apoyo, asedio, HUD con minimapa, guardado **no** implementado y sin audio.
+- **Idiomas:** el juego está en **inglés y español** (inglés por defecto; botón `ES`/`EN` en la barra
+  superior, tecla `L` o variable `ALIS_RTS_LANG=es|en`). El código y los datos fuente están en
+  inglés; la documentación (este `docs/`) está en español. Los textos viven en
+  `src/Assets/Data/strings-en.json`, `strings-es.json` y en los campos bilingües `{ "en": …, "es": … }`
+  de `gamedata.json` / misión.
+- **Cobertura del diseño completo:** Fases 0–3 completas; Fase 4 (contenido y sistemas del original:
+  3 facciones jugables, diseñador de unidad, niebla, apoyo completo, monturas, naval, campañas) y
+  Fase 5 (guardado, audio, pulido, release) pendientes. Detalle en `06-hoja-de-ruta.md`.
+
+### Cómo ejecutar y probar
+
+```bash
+# Desde la raíz del repositorio Alis
+dotnet run --project 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -f net10.0
+
+dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net10.0
+dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net8.0
+```
+
+Guía de juego, controles y arquitectura resumida: [`../README.md`](../README.md).
+
+---
+
+## Cómo mantener este plan
+
+1. **Al terminar una tarea** de la hoja de ruta: marca `[x]` en `06-hoja-de-ruta.md` y añade una
+   entrada con fecha en `10-registro-de-progreso.md` (qué se hizo, archivos clave, pruebas).
+2. **Si cambia el estado técnico** (nuevos sistemas, archivos, cifras de tests, datos): actualiza
+   `02-estado-actual.md` y, si aplica, `04-arquitectura-tecnica.md` o `05-render-2d-y-assets.md`.
+3. **Si se toma una decisión de diseño** (por ejemplo: isométrico vs. cenital, stock limitado de
+   armas de botín, número de misiones): anótala en `08-riesgos-y-decisiones.md` y ajusta
+   `03-diseno-juego.md`.
+4. **Si se añade contenido o cambia el esquema JSON**: actualiza `09-guia-de-datos.md`.
+5. **Nuevas pruebas**: añádelas al catálogo de `07-plan-de-pruebas.md`.
+6. La instantánea de este README (fecha, nº de tests, fase actual) se actualiza en cada iteración.
+
+> **Notas de estado:** el sample se renombró y movió a `alis.sample.ancient.wars.sparta/src`
+> (espacio de nombres `Alis.Sample.Ancient.Wars.Sparta`); los `using` que quedaron sin actualizar
+> en `test/` se restauraron. El nombre visible del juego en `Program.cs` es **«Alis: Guerras del
+> Egeo»**. El código está en inglés y el juego es bilingüe inglés/español (ver `10-registro-de-progreso.md`).
