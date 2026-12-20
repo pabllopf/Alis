@@ -38,7 +38,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
     ///     between two bodies. A typical usage is to control the movement
     ///     of a dynamic body with respect to the ground.
     /// </summary>
-    public class MotorJoint : Joint
+    public class MotorJoint : FrictionMotorJoint
     {
         /// <summary>
         ///     The angular error
@@ -46,39 +46,9 @@ namespace Alis.Core.Physic.Dynamics.Joints
         internal float _angularError;
 
         /// <summary>
-        ///     The angular impulse
-        /// </summary>
-        internal float _angularImpulse;
-
-        /// <summary>
-        ///     The angular mass
-        /// </summary>
-        internal float _angularMass;
-
-        /// <summary>
         ///     The angular offset
         /// </summary>
         internal float _angularOffset;
-
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexA;
-
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexB;
-
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassA;
-
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassB;
 
         /// <summary>
         ///     The linear error
@@ -86,39 +56,9 @@ namespace Alis.Core.Physic.Dynamics.Joints
         private Vector2F _linearError;
 
         /// <summary>
-        ///     The linear impulse
-        /// </summary>
-        private Vector2F _linearImpulse;
-
-        /// <summary>
-        ///     The linear mass
-        /// </summary>
-        private Mat22 _linearMass;
-
-        /// <summary>
         ///     The linear offset
         /// </summary>
         private Vector2F _linearOffset;
-
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rA;
-
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rB;
-
-        /// <summary>
-        ///     The inv ia
-        /// </summary>
-        internal float invIa;
-
-        /// <summary>
-        ///     The inv ib
-        /// </summary>
-        internal float invIb;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="MotorJoint" /> class
@@ -167,16 +107,6 @@ namespace Alis.Core.Physic.Dynamics.Joints
         }
 
         /// <summary>
-        ///     The maximum amount of force that can be applied to BodyA
-        /// </summary>
-        public float MaxForce { get; set; }
-
-        /// <summary>
-        ///     The maximum amount of torque that can be applied to BodyA
-        /// </summary>
-        public float MaxTorque { get; set; }
-
-        /// <summary>
         ///     The linear (translation) offset.
         /// </summary>
         public Vector2F LinearOffset
@@ -214,101 +144,40 @@ namespace Alis.Core.Physic.Dynamics.Joints
         internal float CorrectionFactor { get; set; }
 
         /// <summary>
-        ///     Gets the reaction force using the specified inv dt
-        /// </summary>
-        /// <param name="invDt">The inv dt</param>
-        /// <returns>The vector</returns>
-        public override Vector2F GetReactionForce(float invDt) => invDt * _linearImpulse;
-
-        /// <summary>
-        ///     Gets the reaction torque using the specified inv dt
-        /// </summary>
-        /// <param name="invDt">The inv dt</param>
-        /// <returns>The float</returns>
-        public override float GetReactionTorque(float invDt) => invDt * _angularImpulse;
-
-        /// <summary>
         ///     Inits the velocity constraints using the specified data
         /// </summary>
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out Vector2F localCenterA,
-                out Vector2F localCenterB, out _invMassA, out _invMassB, out invIa, out invIb);
-            LoadSolverState(ref data, _indexA, _indexB, out Vector2F cA, out float aA, out Vector2F vA,
-                out float wA, out Vector2F cB, out float aB, out Vector2F vB, out float wB);
+            InitializeSolverState(ref data);
 
-            Complex qA = Complex.FromAngle(aA);
-            Complex qB = Complex.FromAngle(aB);
+            Complex qA = Complex.FromAngle(_aA);
+            Complex qB = Complex.FromAngle(_aB);
 
-            _rA = -Complex.Multiply(ref localCenterA, ref qA);
-            _rB = -Complex.Multiply(ref localCenterB, ref qB);
+            _rA = -Complex.Multiply(ref _localCenterA, ref qA);
+            _rB = -Complex.Multiply(ref _localCenterB, ref qB);
 
-            // r_skew = [-ry; rx]
+            InitializeLinearAndAngularMass();
 
-            //     [          -r1y*iA-r2y*iB,           r1x*iA+r2x*iB,                   iA+iB]
+            _linearError = _cB + _rB - _cA - _rA - Complex.Multiply(ref _linearOffset, ref qA);
+            _angularError = _aB - _aA - _angularOffset;
 
-            float mA = _invMassA, mB = _invMassB;
-            float iA = invIa, iB = invIb;
-
-            Mat22 k = new Mat22();
-            k.Ex.X = mA + mB + iA * _rA.Y * _rA.Y + iB * _rB.Y * _rB.Y;
-            k.Ex.Y = -iA * _rA.X * _rA.Y - iB * _rB.X * _rB.Y;
-            k.Ey.X = k.Ex.Y;
-            k.Ey.Y = mA + mB + iA * _rA.X * _rA.X + iB * _rB.X * _rB.X;
-
-            _linearMass = k.Inverse;
-
-            _angularMass = iA + iB;
-            if (_angularMass > 0.0f)
-            {
-                _angularMass = 1.0f / _angularMass;
-            }
-
-            _linearError = cB + _rB - cA - _rA - Complex.Multiply(ref _linearOffset, ref qA);
-            _angularError = aB - aA - _angularOffset;
-
-            if (data.Step.WarmStarting)
-            {
-                _linearImpulse *= data.Step.DtRatio;
-                _angularImpulse *= data.Step.DtRatio;
-
-                Vector2F p = new Vector2F(_linearImpulse.X, _linearImpulse.Y);
-
-                vA -= mA * p;
-                wA -= iA * (MathUtils.Cross(ref _rA, ref p) + _angularImpulse);
-                vB += mB * p;
-                wB += iB * (MathUtils.Cross(ref _rB, ref p) + _angularImpulse);
-            }
-            else
-            {
-                _linearImpulse = Vector2F.Zero;
-                _angularImpulse = 0.0f;
-            }
-
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
+            WarmStartFrictionImpulses(ref data);
         }
 
         /// <summary>
-        ///     Solves the velocity constraints using the specified data
+        ///     Gets the angular error bias for the current velocity solve.
         /// </summary>
-        /// <param name="data">The data</param>
-        internal override void SolveVelocityConstraints(ref SolverData data)
-        {
-            LoadSolverVelocities(ref data, _indexA, _indexB, out Vector2F vA, out float wA, out Vector2F vB,
-                out float wB);
+        /// <param name="invH">The inverse delta time.</param>
+        /// <returns>The angular bias.</returns>
+        protected override float GetAngularBias(float invH) => invH * CorrectionFactor * _angularError;
 
-            float mA = _invMassA, mB = _invMassB;
-            float iA = invIa, iB = invIb;
-
-            float h = data.Step.Dt;
-            float invH = data.Step.InvDt;
-
-            SolveAngularFriction(ref wA, ref wB, iA, iB, h, invH);
-            SolveLinearFriction(ref vA, ref wA, ref vB, ref wB, mA, mB, iA, iB, h, invH);
-
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
-        }
+        /// <summary>
+        ///     Gets the linear error bias for the current velocity solve.
+        /// </summary>
+        /// <param name="invH">The inverse delta time.</param>
+        /// <returns>The linear bias.</returns>
+        protected override Vector2F GetLinearBias(float invH) => invH * CorrectionFactor * _linearError;
 
         /// <summary>
         /// Solves the angular friction using the specified w a
@@ -320,18 +189,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="h">The </param>
         /// <param name="invH">The inv</param>
         internal void SolveAngularFriction(ref float wA, ref float wB, float iA, float iB, float h, float invH)
-        {
-            float cdot = wB - wA + invH * CorrectionFactor * _angularError;
-            float impulse = -_angularMass * cdot;
-
-            float oldImpulse = _angularImpulse;
-            float maxImpulse = h * MaxTorque;
-            _angularImpulse = MathUtils.Clamp(_angularImpulse + impulse, -maxImpulse, maxImpulse);
-            impulse = _angularImpulse - oldImpulse;
-
-            wA -= iA * impulse;
-            wB += iB * impulse;
-        }
+            => SolveAngularFrictionCore(ref wA, ref wB, iA, iB, h, invH * CorrectionFactor * _angularError);
 
         /// <summary>
         /// Solves the linear friction using the specified v a
@@ -346,36 +204,9 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="iB">The </param>
         /// <param name="h">The </param>
         /// <param name="invH">The inv</param>
-        internal void SolveLinearFriction(ref Vector2F vA, ref float wA, ref Vector2F vB, ref float wB, float mA, float mB, float iA, float iB, float h, float invH)
-        {
-            Vector2F cdot = vB + MathUtils.Cross(wB, ref _rB) - vA - MathUtils.Cross(wA, ref _rA) + invH * CorrectionFactor * _linearError;
-
-            Vector2F impulse = -MathUtils.Mul(ref _linearMass, ref cdot);
-            Vector2F oldImpulse = _linearImpulse;
-            _linearImpulse += impulse;
-
-            float maxImpulse = h * MaxForce;
-
-            if (_linearImpulse.LengthSquared() > maxImpulse * maxImpulse)
-            {
-                _linearImpulse.Normalize();
-                _linearImpulse *= maxImpulse;
-            }
-
-            impulse = _linearImpulse - oldImpulse;
-
-            vA -= mA * impulse;
-            wA -= iA * MathUtils.Cross(ref _rA, ref impulse);
-
-            vB += mB * impulse;
-            wB += iB * MathUtils.Cross(ref _rB, ref impulse);
-        }
-
-        /// <summary>
-        ///     Describes whether this instance solve position constraints
-        /// </summary>
-        /// <param name="data">The data</param>
-        /// <returns>The bool</returns>
-        internal override bool SolvePositionConstraints(ref SolverData data) => true;
+        internal void SolveLinearFriction(ref Vector2F vA, ref float wA, ref Vector2F vB, ref float wB, float mA,
+            float mB, float iA, float iB, float h, float invH)
+            => SolveLinearFrictionCore(ref vA, ref wA, ref vB, ref wB, mA, mB, iA, iB, h,
+                invH * CorrectionFactor * _linearError);
     }
 }

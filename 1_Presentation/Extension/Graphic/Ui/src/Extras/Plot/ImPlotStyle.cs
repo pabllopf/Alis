@@ -174,107 +174,107 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors0 { get; set; }
+        public Vector4F Colors0;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors1 { get; set; }
+        public Vector4F Colors1;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors2 { get; set; }
+        public Vector4F Colors2;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors3 { get; set; }
+        public Vector4F Colors3;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors4 { get; set; }
+        public Vector4F Colors4;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors5 { get; set; }
+        public Vector4F Colors5;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors6 { get; set; }
+        public Vector4F Colors6;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors7 { get; set; }
+        public Vector4F Colors7;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors8 { get; set; }
+        public Vector4F Colors8;
 
         /// <summary>
         ///     The colors
         /// </summary>
-        public Vector4F Colors9 { get; set; }
+        public Vector4F Colors9;
 
         /// <summary>
         ///     The colors 10
         /// </summary>
-        public Vector4F Colors10 { get; set; }
+        public Vector4F Colors10;
 
         /// <summary>
         ///     The colors 11
         /// </summary>
-        public Vector4F Colors11 { get; set; }
+        public Vector4F Colors11;
 
         /// <summary>
         ///     The colors 12
         /// </summary>
-        public Vector4F Colors12 { get; set; }
+        public Vector4F Colors12;
 
         /// <summary>
         ///     The colors 13
         /// </summary>
-        public Vector4F Colors13 { get; set; }
+        public Vector4F Colors13;
 
         /// <summary>
         ///     The colors 14
         /// </summary>
-        public Vector4F Colors14 { get; set; }
+        public Vector4F Colors14;
 
         /// <summary>
         ///     The colors 15
         /// </summary>
-        public Vector4F Colors15 { get; set; }
+        public Vector4F Colors15;
 
         /// <summary>
         ///     The colors 16
         /// </summary>
-        public Vector4F Colors16 { get; set; }
+        public Vector4F Colors16;
 
         /// <summary>
         ///     The colors 17
         /// </summary>
-        public Vector4F Colors17 { get; set; }
+        public Vector4F Colors17;
 
         /// <summary>
         ///     The colors 18
         /// </summary>
-        public Vector4F Colors18 { get; set; }
+        public Vector4F Colors18;
 
         /// <summary>
         ///     The colors 19
         /// </summary>
-        public Vector4F Colors19 { get; set; }
+        public Vector4F Colors19;
 
         /// <summary>
         ///     The colors 20
         /// </summary>
-        public Vector4F Colors20 { get; set; }
+        public Vector4F Colors20;
 
         /// <summary>
         ///     The colormap

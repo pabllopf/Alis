@@ -40,7 +40,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
     /// <summary>
     ///     Target for off-screen 2D rendering into an texture
     /// </summary>
-    public class RenderTexture : ObjectBase, IRenderTarget
+    public class RenderTexture : RenderTargetBase, IRenderTarget
     {
         /// <summary>
         ///     The my default view
@@ -260,85 +260,16 @@ namespace Alis.Extension.Graphic.Sfml.Render
 
 
         /// <summary>
-        ///     Draw a drawable object to the render-target, with default render states
+        ///     Invokes the native primitive drawing function for the render texture.
         /// </summary>
-        /// <param name="drawable">Object to draw</param>
-        public void Draw(IDrawable drawable)
-        {
-            Draw(drawable, RenderStates.Default);
-        }
-
-
-        /// <summary>
-        ///     Draw a drawable object to the render-target
-        /// </summary>
-        /// <param name="drawable">Object to draw</param>
-        /// <param name="states">Render states to use for drawing</param>
-        public void Draw(IDrawable drawable, RenderStates states)
-        {
-            drawable.Draw(this, states);
-        }
-
-
-        /// <summary>
-        ///     Draw primitives defined by an array of vertices, with default render states
-        /// </summary>
-        /// <param name="vertices">Pointer to the vertices</param>
-        /// <param name="type">Type of primitives to draw</param>
-        public void Draw(Vertex[] vertices, PrimitiveType type)
-        {
-            Draw(vertices, type, RenderStates.Default);
-        }
-
-
-        /// <summary>
-        ///     Draw primitives defined by an array of vertices
-        /// </summary>
-        /// <param name="vertices">Pointer to the vertices</param>
-        /// <param name="type">Type of primitives to draw</param>
-        /// <param name="states">Render states to use for drawing</param>
-        public void Draw(Vertex[] vertices, PrimitiveType type, RenderStates states)
-        {
-            Draw(vertices, 0, (uint) vertices.Length, type, states);
-        }
-
-
-        /// <summary>
-        ///     Draw primitives defined by a sub-array of vertices, with default render states
-        /// </summary>
-        /// <param name="vertices">Array of vertices to draw</param>
-        /// <param name="start">Index of the first vertex to draw in the array</param>
-        /// <param name="count">Number of vertices to draw</param>
-        /// <param name="type">Type of primitives to draw</param>
-        public void Draw(Vertex[] vertices, uint start, uint count, PrimitiveType type)
-        {
-            Draw(vertices, start, count, type, RenderStates.Default);
-        }
-
-
-        /// <summary>
-        ///     Draw primitives defined by a sub-array of vertices
-        /// </summary>
-        /// <param name="vertices">Pointer to the vertices</param>
-        /// <param name="start">Index of the first vertex to use in the array</param>
-        /// <param name="count">Number of vertices to draw</param>
-        /// <param name="type">Type of primitives to draw</param>
-        /// <param name="states">Render states to use for drawing</param>
-        public void Draw(Vertex[] vertices, uint start, uint count, PrimitiveType type, RenderStates states)
-        {
-            RenderStates.MarshalData marshaledStates = states.Marshal();
-
-            GCHandle handle = GCHandle.Alloc(vertices, GCHandleType.Pinned);
-            try
-            {
-                IntPtr vertexPtr = handle.AddrOfPinnedObject() + (int) (start * Marshal.SizeOf<Vertex>());
-                sfRenderTexture_drawPrimitives(CPointer, vertexPtr, count, type, ref marshaledStates);
-            }
-            finally
-            {
-                handle.Free();
-            }
-        }
+        /// <param name="cPointer">Pointer to the native render texture.</param>
+        /// <param name="vertexPtr">Pointer to the first vertex.</param>
+        /// <param name="count">Number of vertices.</param>
+        /// <param name="type">Type of primitives to draw.</param>
+        /// <param name="states">Marshaled render states.</param>
+        internal override void DrawPrimitives(IntPtr cPointer, IntPtr vertexPtr, uint count, PrimitiveType type,
+            ref RenderStates.MarshalData states)
+            => sfRenderTexture_drawPrimitives(cPointer, vertexPtr, count, type, ref states);
 
 
         /// <summary>

@@ -318,28 +318,28 @@ namespace Alis.Core.Ecs.Systems
             foreach (Archetype archetype in query.AsSpan())
             {
                 //use ref instead of span to avoid extra locals
-                ref T1 c1 = ref archetype.GetComponentDataReference<T1>();
-                ref T2 c2 = ref archetype.GetComponentDataReference<T2>();
-                ref T3 c3 = ref archetype.GetComponentDataReference<T3>();
-                ref T4 c4 = ref archetype.GetComponentDataReference<T4>();
-                ref T5 c5 = ref archetype.GetComponentDataReference<T5>();
-                ref T6 c6 = ref archetype.GetComponentDataReference<T6>();
-                ref T7 c7 = ref archetype.GetComponentDataReference<T7>();
-                ref T8 c8 = ref archetype.GetComponentDataReference<T8>();
+                ref T1 r1 = ref archetype.GetComponentDataReference<T1>();
+                ref T2 r2 = ref archetype.GetComponentDataReference<T2>();
+                ref T3 r3 = ref archetype.GetComponentDataReference<T3>();
+                ref T4 r4 = ref archetype.GetComponentDataReference<T4>();
+                ref T5 r5 = ref archetype.GetComponentDataReference<T5>();
+                ref T6 r6 = ref archetype.GetComponentDataReference<T6>();
+                ref T7 r7 = ref archetype.GetComponentDataReference<T7>();
+                ref T8 r8 = ref archetype.GetComponentDataReference<T8>();
 
 
                 for (nint i = archetype.EntityCount - 1; i >= 0; i--)
                 {
-                    action.Run(ref c1, ref c2, ref c3, ref c4, ref c5, ref c6, ref c7, ref c8);
+                    action.Run(ref r1, ref r2, ref r3, ref r4, ref r5, ref r6, ref r7, ref r8);
 
-                    c1 = ref Unsafe.Add(ref c1, 1);
-                    c2 = ref Unsafe.Add(ref c2, 1);
-                    c3 = ref Unsafe.Add(ref c3, 1);
-                    c4 = ref Unsafe.Add(ref c4, 1);
-                    c5 = ref Unsafe.Add(ref c5, 1);
-                    c6 = ref Unsafe.Add(ref c6, 1);
-                    c7 = ref Unsafe.Add(ref c7, 1);
-                    c8 = ref Unsafe.Add(ref c8, 1);
+                    r1 = ref Unsafe.Add(ref r1, 1);
+                    r2 = ref Unsafe.Add(ref r2, 1);
+                    r3 = ref Unsafe.Add(ref r3, 1);
+                    r4 = ref Unsafe.Add(ref r4, 1);
+                    r5 = ref Unsafe.Add(ref r5, 1);
+                    r6 = ref Unsafe.Add(ref r6, 1);
+                    r7 = ref Unsafe.Add(ref r7, 1);
+                    r8 = ref Unsafe.Add(ref r8, 1);
                 }
             }
         }

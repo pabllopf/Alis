@@ -41,7 +41,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
     ///     to drive the relative rotation about the shared point. A maximum motor torque
     ///     is provided so that infinite forces are not generated.
     /// </summary>
-    public class RevoluteJoint : Joint
+    public class RevoluteJoint : JointWithSolverState
     {
         /// <summary>
         ///     The enable limit
@@ -60,40 +60,16 @@ namespace Alis.Core.Physic.Dynamics.Joints
         private Vector3F _impulse;
 
         // Solver temp
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexA;
 
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexB;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassA;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassB;
 
         /// <summary>
         ///     The limit state
         /// </summary>
         private LimitState _limitState;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterA;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterB;
 
         /// <summary>
         ///     The lower angle
@@ -125,15 +101,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// </summary>
         internal float _motorSpeed;
 
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rA;
 
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rB;
 
         /// <summary>
         ///     The reference angle
@@ -145,15 +113,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// </summary>
         internal float _upperAngle;
 
-        /// <summary>
-        ///     The inv ia
-        /// </summary>
-        internal float invIa;
 
-        /// <summary>
-        ///     The inv ib
-        /// </summary>
-        internal float invIb;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="RevoluteJoint" /> class
@@ -404,21 +364,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out _localCenterA, out _localCenterB,
-                out _invMassA, out _invMassB, out invIa, out invIb);
-            LoadSolverAnglesAndVelocities(ref data, _indexA, _indexB, out float aA, out Vector2F vA, out float wA,
-                out float aB, out Vector2F vB, out float wB);
-            ComputeAnchorOffsets(LocalAnchorA, _localCenterA, LocalAnchorB, _localCenterB, aA, aB, out _rA,
-                out _rB);
-
-            // J = [-I -r1_skew I r2_skew]
-            //     [ 0       -1 0       1]
-            // r_skew = [-ry; rx]
-
-            // Matlab
-            // K = [ mA+r1y^2*iA+mB+r2y^2*iB,  -r1y*iA*r1x-r2y*iB*r2x,          -r1y*iA-r2y*iB]
-            //     [  -r1y*iA*r1x-r2y*iB*r2x, mA+r1x^2*iA+mB+r2x^2*iB,           r1x*iA+r2x*iB]
-            //     [          -r1y*iA-r2y*iB,           r1x*iA+r2x*iB,                   iA+iB]
+            InitializeConstraintsFromAngles(ref data, LocalAnchorA, LocalAnchorB);
 
             float mA = _invMassA, mB = _invMassB;
             float iA = invIa, iB = invIb;
@@ -446,7 +392,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
                 _motorImpulse = 0.0f;
             }
 
-            UpdateLimitState(fixedRotation, aA, aB);
+            UpdateLimitState(fixedRotation, _aA, _aB);
 
             if (data.Step.WarmStarting)
             {
@@ -456,11 +402,11 @@ namespace Alis.Core.Physic.Dynamics.Joints
 
                 Vector2F p = new Vector2F(_impulse.X, _impulse.Y);
 
-                vA -= mA * p;
-                wA -= iA * (MathUtils.Cross(ref _rA, ref p) + MotorImpulse + _impulse.Z);
+                _vA -= mA * p;
+                _wA -= iA * (MathUtils.Cross(ref _rA, ref p) + MotorImpulse + _impulse.Z);
 
-                vB += mB * p;
-                wB += iB * (MathUtils.Cross(ref _rB, ref p) + MotorImpulse + _impulse.Z);
+                _vB += mB * p;
+                _wB += iB * (MathUtils.Cross(ref _rB, ref p) + MotorImpulse + _impulse.Z);
             }
             else
             {
@@ -468,7 +414,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
                 _motorImpulse = 0.0f;
             }
 
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
+            SaveSolverVelocities(ref data, _indexA, _indexB, _vA, _wA, _vB, _wB);
         }
 
         /// <summary>

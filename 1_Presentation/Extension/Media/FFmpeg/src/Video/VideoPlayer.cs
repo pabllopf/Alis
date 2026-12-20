@@ -144,36 +144,7 @@ namespace Alis.Extension.Media.FFmpeg.Video
         /// </summary>
         public void CloseWrite()
         {
-            if (!OpenedForWriting)
-            {
-                throw new InvalidOperationException("Player is not opened for writing frames!");
-            }
-
-            try
-            {
-                MediaProcessOperations.ClosePlayer(ffplayp, InputDataStream);
-            }
-            finally
-            {
-                OpenedForWriting = false;
-            }
-        }
-
-        /// <summary>
-        ///     Get stream for writing and playing video in custom format.
-        /// </summary>
-        /// <param name="format">Custom video format</param>
-        /// <param name="arguments">Custom FFmpeg arguments for the specified video format</param>
-        /// <param name="ffplayProcess"></param>
-        /// <param name="showFFplayOutput">Show FFplay output for debugging purposes.</param>
-        /// <param name="ffplayExecutable"></param>
-        public static Stream GetStreamForWriting(string format, string arguments, out Process ffplayProcess,
-            bool showFFplayOutput = false, string ffplayExecutable = "ffplay")
-        {
-            Stream str = FfMpegWrapper.OpenInput(ffplayExecutable, $"-f {format} {arguments} -i -",
-                out ffplayProcess, showFFplayOutput);
-
-            return str;
+            ClosePlayerForWriting(ffplayp, "Player is not opened for writing frames!");
         }
     }
 }

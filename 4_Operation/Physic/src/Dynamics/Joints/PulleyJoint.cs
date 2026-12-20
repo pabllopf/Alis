@@ -43,57 +43,25 @@ namespace Alis.Core.Physic.Dynamics.Joints
     ///     work better when combined with prismatic joints. You should also cover the
     ///     the anchor points with static shapes to prevent one side from going to zero length.
     /// </summary>
-    public class PulleyJoint : Joint
+    public class PulleyJoint : JointWithSolverState
     {
         /// <summary>
         ///     The impulse
         /// </summary>
         internal float _impulse;
 
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexA;
 
-        /// <summary>
-        ///     The index
-        /// </summary>
-        internal int _indexB;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassA;
 
-        /// <summary>
-        ///     The inv mass
-        /// </summary>
-        internal float _invMassB;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterA;
 
-        /// <summary>
-        ///     The local center
-        /// </summary>
-        private Vector2F _localCenterB;
 
         /// <summary>
         ///     The mass
         /// </summary>
         internal float _mass;
 
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rA;
 
-        /// <summary>
-        ///     The
-        /// </summary>
-        private Vector2F _rB;
 
         /// <summary>
         ///     The
@@ -105,15 +73,7 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// </summary>
         private Vector2F _uB;
 
-        /// <summary>
-        ///     The inv ia
-        /// </summary>
-        internal float invIa;
 
-        /// <summary>
-        ///     The inv ib
-        /// </summary>
-        internal float invIb;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="PulleyJoint" /> class
@@ -262,15 +222,10 @@ namespace Alis.Core.Physic.Dynamics.Joints
         /// <param name="data">The data</param>
         internal override void InitVelocityConstraints(ref SolverData data)
         {
-            InitSolverBodyData(BodyA, BodyB, out _indexA, out _indexB, out _localCenterA, out _localCenterB,
-                out _invMassA, out _invMassB, out invIa, out invIb);
-            LoadSolverState(ref data, _indexA, _indexB, out Vector2F cA, out float aA, out Vector2F vA,
-                out float wA, out Vector2F cB, out float aB, out Vector2F vB, out float wB);
-            ComputeAnchorOffsets(LocalAnchorA, _localCenterA, LocalAnchorB, _localCenterB, aA, aB, out _rA,
-                out _rB);
+            InitializeConstraintsWithPositions(ref data, LocalAnchorA, LocalAnchorB);
 
-            _uA = cA + _rA - WorldAnchorA;
-            _uB = cB + _rB - WorldAnchorB;
+            _uA = _cA + _rA - WorldAnchorA;
+            _uB = _cB + _rB - WorldAnchorB;
 
             float lengthA = _uA.Length();
             float lengthB = _uB.Length();
@@ -313,17 +268,17 @@ namespace Alis.Core.Physic.Dynamics.Joints
                 Vector2F pa = -_impulse * _uA;
                 Vector2F pb = -Ratio * _impulse * _uB;
 
-                vA += _invMassA * pa;
-                wA += invIa * MathUtils.Cross(ref _rA, ref pa);
-                vB += _invMassB * pb;
-                wB += invIb * MathUtils.Cross(ref _rB, ref pb);
+                _vA += _invMassA * pa;
+                _wA += invIa * MathUtils.Cross(ref _rA, ref pa);
+                _vB += _invMassB * pb;
+                _wB += invIb * MathUtils.Cross(ref _rB, ref pb);
             }
             else
             {
                 _impulse = 0.0f;
             }
 
-            SaveSolverVelocities(ref data, _indexA, _indexB, vA, wA, vB, wB);
+            SaveSolverVelocities(ref data, _indexA, _indexB, _vA, _wA, _vB, _wB);
         }
 
         /// <summary>

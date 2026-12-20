@@ -217,127 +217,127 @@ namespace Alis.Extension.Graphic.Ui
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        B = 547,
+        B = A + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        C = 548,
+        C = B + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        D = 549,
+        D = C + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        E = 550,
+        E = D + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        F = 551,
+        F = E + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        G = 552,
+        G = F + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        H = 553,
+        H = G + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        I = 554,
+        I = H + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        J = 555,
+        J = I + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        K = 556,
+        K = J + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        L = 557,
+        L = K + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        M = 558,
+        M = L + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        N = 559,
+        N = M + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        O = 560,
+        O = N + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        P = 561,
+        P = O + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        Q = 562,
+        Q = P + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        R = 563,
+        R = Q + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        S = 564,
+        S = R + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        T = 565,
+        T = S + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        U = 566,
+        U = T + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        V = 567,
+        V = U + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        W = 568,
+        W = V + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        X = 569,
+        X = W + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        Y = 570,
+        Y = X + 1,
 
         /// <summary>
         ///     The  im gui key
         /// </summary>
-        Z = 571,
+        Z = Y + 1,
 
         /// <summary>
         ///     The  im gui key
