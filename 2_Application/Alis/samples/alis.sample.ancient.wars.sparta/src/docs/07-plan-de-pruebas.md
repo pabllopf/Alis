@@ -119,6 +119,27 @@ Estado de ejecución: **170/170 en verde** en `net8.0` y `net10.0`. La suite del
   estable en partidas largas.
 - Pruebas de datos de todo el contenido final y de cada misión.
 
+### Prioridades de prueba tras la Enciclopedia documental (2026-12-20)
+
+- **Datos/gestión:** plazas exactas (granja 3, redil 2, refinería 3, oasis 4, tamiz 4), almacenes
+  separados por raza/recurso, mejoras de edificio (Acrópolis→Palacio, Casa del Faraón→Palacio,
+  Altar→Santuario, corral→granja de animales), venta de botín (mitad de valor, lotes de 5), armas de
+  dos manos incompatibles con escudo, reasignación de apoyos por facción. Validación de datos y
+  economía headless.
+- **Héroes/unidades:** veteranos de 3 niveles, héroes de 6 niveles y habilidades por nivel, clases
+  base documentadas (Spartiate, Mighty Nadsez, Kara, Noble) y sus variantes de equipo.
+- **Asedio/monturas/naval:** tripulación mínima y captura de máquinas; montar/desmontar y
+  embestidas/daño al morir elefante; muros/puertas/trampas/escalas; barcos en agua, embarque en
+  orilla, abordaje, viento/fuego; pruebas de pathfinding y combate.
+- **Misiones/campañas:** triggers adicionales (diálogo, oleada por trigger), campañas de 3–5
+  misiones por facción, desbloqueo persistente, escaramuza configurable y 3–5 mapas propios;
+  validación de cada misión y simulación headless.
+- **IA:** crecimiento económico sin ingresos mágicos por facción, composición adaptativa,
+  dificultad fácil/media/difícil, defensa/retirada.
+- **Interfaz/servicios:** menú principal, opciones persistentes (vídeo/audio/teclas), guardado/carga
+  con `SimHash` roundtrip, cola Shift, patrullar, historial F12, retratos/iconos, audio con
+  categorías/volúmenes y arte/animaciones 2D.
+
 ## 4. Criterios de aceptación (Definition of Done)
 
 Una tarea de la hoja de ruta se considera terminada cuando:

@@ -6,6 +6,13 @@ Fuentes estudiadas:
   «The Main Screen», «Units» (1. Unit control, 2. Battles, 3. Formations, 4. Unit producing,
   5. Heroes, 6. Siege weapons / War animals / Stationary weapons, 7. Ships, 8. Workers), «Controls»,
   y los capítulos de facción: **Sparta** (edificios, unidades y barcos), **Persians** y **Egyptians**.
+- **Enciclopedia documental** (`original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`,
+  48 páginas, edición revisada 20/12/2026): dossier con 46 secciones sobre identidad, modos,
+  interfaz, controles, economía, edificios, unidades, equipo, combate, héroes, asedio, animales,
+  naval, entorno, catálogos por facción, campañas (26 posiciones y 13 títulos) y presentación/audio;
+  distingue evidencia de manual, captura y registro externo, y marca lo no determinado (`ND`). La
+  síntesis, la brecha frente a nuestro 2D y el plan ajustado están en
+  [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md).
 - **Artículo de Wikipedia** aportado por el usuario: ficha, modos de juego, recursos y trabajadores,
   combate, las tres campañas, desarrollo, disputa legal y **recepción/críticas** (Metacritic 59,
   Eurogamer 4/10, GameSpot 6.3/10, IGN 5.8–6/10, GamesRadar 2/5).
@@ -228,34 +235,40 @@ como opción estética futura (ver `08-riesgos-y-decisiones.md`, D-02).
 | **Misiones muy lineales** (Eurogamer). | Objetivos primarios/secundarios con recompensas, triggers variados (oleadas, zonas, tiempos, escoltas) y escaramuza configurable. |
 | **Dificultad alta/injusta** (GameSpot). | Dificultades de IA (fácil/normal/difícil), avisos de oleada con cuenta atrás, alertas claras de ataque y hambruna. |
 
-## 9. Matriz de cobertura referencia → nuestro juego
+## 9. Matriz de cobertura referencia → nuestro juego (actualizada 2026-12-20)
 
-Leyenda: ✅ implementado · 🟡 parcial · ⬜ pendiente (ver detalle en `06-hoja-de-ruta.md`).
+Leyenda: ✅ implementado · 🟡 parcial · ⬜ pendiente. El detalle de cada brecha, con tareas y orden
+de implementación, está en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md).
 
-| Sistema del original | ¿En nuestro plan? | Estado actual |
-|---|---|---|
-| 3 recursos + hambruna al 10 % | Sí (diseño base) | ✅ |
-| Trabajadores reclutados en edificio principal | Sí | ✅ (1 a 1 en la Acrópolis) |
-| Edificios que requieren trabajadores (granja, mina) | Sí | ✅ |
-| Trabajadores que transportan recursos | Sí | ✅ madera; oro/alimento se acumulan directamente en granja/mina (simplificación) |
-| Reparar / cazar / almacenes por raza | Sí (Fase 4) | ⬜ |
-| 3 clases × 3 ranuras de equipo | Sí | ✅ (equipo por selección con cicladores) |
-| Diseñador de unidad visual y coste variable | Sí (Fase 4) | 🟡 (equipo se cambia después; coste variable no) |
-| Investigar + fabricar una vez + equipar | Sí | ✅ (Taller) |
-| Botín de armas con stock limitado | Sí (Fase 4) | 🟡 (desbloqueo global gratuito, sin stock) |
-| Estancias (4) y formaciones (3) | Sí | ✅ |
-| Héroes con XP, niveles y habilidades | Sí | 🟡 (XP/niveles + 1 habilidad activa; falta elegir 1 de 3 y revivir) |
-| Unidades de apoyo | Sí | 🟡 (Flautista con aura; faltan Misterios/sacerdotes/sanadores) |
-| Máquinas de asedio con tripulación y captura | Sí (Fase 4) | 🟡 (Ariete sin tripulación/captura) |
-| Animales de montura y captura | Sí (Fase 4) | ⬜ |
-| Armamento estacionario (ballesta, escudos, arcos) | Sí (Fase 4) | ⬜ |
-| Naval, embarque y abordaje | Sí (Fase 4) | ⬜ |
-| Murallas, puertas, trampas | Sí (Fase 4) | ⬜ |
-| Niebla de guerra | Sí (Fase 4) | ⬜ |
-| 3 facciones jugables | Sí (Fase 4) | 🟡 (Lacedemonios jugable; Persas enemigo; Egipcios sin datos) |
-| Campañas y progresión | Sí (Fase 4) | 🟡 (1 misión; sin selección ni persistencia) |
-| Escaramuza configurable | Sí (Fase 4) | ⬜ |
-| HUD tipo original (retrato, órdenes, minimapa, avisos clicables, grupos) | Sí | 🟡 (HUD propio funcional; faltan retrato, grupos, Alt, pantallas de menú) |
-| Guardado/carga y opciones | Sí (Fase 5) | ⬜ |
-| Audio y música | Sí (Fase 4–5) | ⬜ |
-| Multijugador | Post-1.0 | ⬜ |
+| Sistema del original | Estado 2D actual |
+|---|---|
+| 3 recursos + mantenimiento + hambruna al 10 % | ✅ |
+| Trabajadores reclutados uno a uno en centro principal | ✅ (ilota/esclavo/nubio) |
+| Edificios que exigen trabajadores; 2 aceleran talleres | ✅ (talleres exigen 1–2) |
+| Transporte de madera y recogida de botín al centro | ✅ madera/botín; 🟡 oro/alimento directos al almacén |
+| Almacenes por raza (Esparta 3 recursos; Persia/Egipto madera/alimento separados) | ⬜ |
+| Plazas por raza (granja 3, redil 2, oasis 4, refinería 3, tamiz 4) | 🟡 (granja 2 y tamiz 3 a corregir; resto OK) |
+| Reparar / cazar / auto-reparar / auto-recoger | ✅ (reparación de edificios; falta de máquinas) |
+| Diseñador de unidad con coste/tiempo variable, 3 ranuras y stock | ✅; ⬜ venta de botín y armas de dos manos |
+| Investigar + fabricar una vez + equipar | ✅ |
+| Botín de armas con stock limitado y fallback investigado | ✅ |
+| Estancias (4) y formaciones (3) | ✅ |
+| Héroes con XP, niveles y habilidades | 🟡 (nivel 5 actual frente a 6 documentado; falta veteranos de 3 niveles) |
+| Revivir héroes y derrota por héroe requerido | ✅ |
+| Unidades de apoyo (Misterio, Flautista, Sanador, Acólito, Horus, Anubis, Bast) | ✅ mecánicas; 🟡 reasignar Misterio/Sanador/Acólito a su facción documentada |
+| Estados y habilidades de área | ✅ |
+| Máquinas de asedio con tripulación y captura | 🟡 (ariete como unidad sin tripulación; faltan catapulta, torre, carro, máquina lanzadora) |
+| Animales de montura y captura (caballo, racer, camello, elefante...) | ⬜ |
+| Armamento estacionario (ballesta, escudos, arcos, escalas) | ⬜ |
+| Murallas, puertas, trampas | ⬜ |
+| Naval, embarque y abordaje | ⬜ |
+| Niebla de guerra 2D | ✅ |
+| 3 facciones jugables | ✅ (Lacedemonios, Persas, Egipcios; catálogo de edificios/clases aún parcial) |
+| Campañas y progresión (26 posiciones documentadas) | 🟡 (3 misiones sobre un mapa; perfil de completadas) |
+| Escaramuza configurable y dificultad | ⬜ |
+| HUD tipo original (minimapa con marcadores, cola cancelable, grupos, Alt, notificaciones clicables, feedback) | 🟡–✅ (faltan retrato/iconos, F12, cola Shift, patrullar) |
+| Pantallas: menú principal, carga, opciones, créditos, resultados | 🟡 (menús de misión/pausa y fin de misión; faltan el resto) |
+| Guardado/carga y opciones persistentes | 🟡 (perfil JSON de idioma/misión/completadas/volúmenes; falta guardado de partida) |
+| Audio y música | ⬜ |
+| Animaciones y efectos 2D | 🟡 (sprites estáticos, marcadores/proyectiles; faltan frames y efectos) |
+| Multijugador y editor/mods | ⬜ (post-1.0) |

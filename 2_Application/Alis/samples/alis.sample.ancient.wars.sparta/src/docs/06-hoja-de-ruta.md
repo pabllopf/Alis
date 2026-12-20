@@ -96,17 +96,17 @@
   avanza la cola. Pruebas de economía.
 - [x] **F4-05 Reparación.** Orden `RepairCommand`: el trabajador repara edificios y máquinas
   dañadas (coste/tiempo por definir); botón de auto-reparación para trabajadores ociosos cercanos.
-  Pruebas de economía/combate.
+  Pruebas de economía/combate. **Nota Enciclopedia:** repara edificios; la reparación de máquinas/vehículos llega con F4-35.
 - [x] **F4-06 Caza.** Nodos de animales 2D (`kind: "caza"`, sprite y cantidad) que los trabajadores
   recolectan como alimento; orden `HuntCommand` y render en `ViewSync`. Pruebas.
 - [ ] **F4-07 Almacenes por raza.** Lacedemonios: almacén global para los 3 recursos (actual).
   Persas y Egipcios: almacén de madera y almacén de alimento separados; la capacidad de oro depende
-  del edificio principal. Dropoffs según recurso. Pruebas.
+  del edificio principal. Dropoffs según recurso. Pruebas. **Enciclopedia:** Esparta = Almacén de oro/madera + Granero; Persia y Egipto = almacén de madera y almacén de alimento separados; capacidad de oro según centro principal (ver `11-enciclopedia-y-brecha.md` §1.3/§3.3).
 - [ ] **F4-08 Plazas de trabajadores por raza.** Granja lacedemonia 3; redil persa 2; oasis egipcio
-  4; refinería/tamiz de oro 3/4; datos y pruebas.
+  4; refinería/tamiz de oro 3/4; datos y pruebas. **Enciclopedia:** Granja espartana **3**, Redil persa **2**, Refinería persa **3**, Oasis egipcio **4**, Tamiz egipcio **4**; corregir granja (2→3) y tamiz (3→4).
 - [ ] **F4-09 Mejoras y requisitos de edificios.** Cadena Acrópolis→Palacio (y equivalentes),
   Altar de fuego→Santuario, Pinfold→granja de animales; requisitos tecnológicos/de edificio para
-  construir; coste/tiempo de mejora; `PlaceBuildingCommand`/nuevo `UpgradeBuildingCommand`. Pruebas.
+  construir; coste/tiempo de mejora; `PlaceBuildingCommand`/nuevo `UpgradeBuildingCommand`. Pruebas. **Enciclopedia:** cadenas confirmadas: Acrópolis→Palacio, Casa del Faraón→Palacio del Faraón, Altar de fuego→Santuario, corral de camellos→granja de animales de guerra; Tachara no tiene mejora a palacio confirmada en la fuente.
 - [x] **F4-10 Cambio manual de arma en combate.** Botón/atajo para alternar principal/secundaria en
   unidades seleccionadas (además de la elección automática por alcance). Pruebas de combate.
 - [x] **F4-11 Gestión de trabajadores ociosos.** Lista/botón de ociosos, Tab para ciclar, y
@@ -118,16 +118,15 @@
   persas del diseño (redil, refinería, armería, fundiciones, sala de trazado, salón ritual, altar de
   fuego/santuario, pinfold/granja de animales, stud, choza de sanadores, casa de guerra, ballesta,
   escuela de guerra y campo de tiro); roster completo (Kara, Noble, Inmortal + apoyo + máquinas);
-  sprites, datos, validación, pruebas y tutorial de facción.
+  sprites, datos, validación, pruebas y tutorial de facción. **Enciclopedia:** catálogo persa completo: Kara/Noble/Inmortal + Acólito de fuego y Sanador; Armería, Hornos de fundición, Sala de trazado, Stud, corral de camellos→granja de animales de guerra, Escuela de guerra, Campo de tiro, Choza del sanador, Salón ritual, Altar de fuego→Santuario, Casa de guerra, Ballesta, sin puerto (construcción en costa). Ver `11` §1.5.
 - [x] **F4-21 Egipcios jugables.** Casa del Faraón, almacenes separados, tamiz de oro, oasis, templo,
   casa de armas, casa del conocimiento, establo, cuartel, campo de tiro, campamento de asalto,
   taller de asedio, astillero y obelisco; unidades base (mercenario nubio, Mighty Nadsez, guardia
-  del Faraón) + sacerdotes (Horus, Anubis, Bast) + máquinas; sprites, datos, pruebas.
-- [ ] **F4-22 Héroes de facción.** (parcial: Jerjes e Inaros con habilidades propias; faltan Mardonio, Demarato y Megabizo) Héroes persas y egipcios con habilidades propias (Jerjes,
-  Mardonio, Demarato; Inaros, Megabizo… nombres históricos), niveles y habilidades; pruebas.
+  del Faraón) + sacerdotes (Horus, Anubis, Bast) + máquinas; sprites, datos, pruebas. **Enciclopedia:** catálogo egipcio: Mercenario nubio, Mighty Nadsez, Guardia del Faraón, Horus, Anubis, Bast/pantera; Casa del Faraón→Palacio, Almacenes de comida y madera, Casa de armas, Casa del conocimiento, Cobertizo de caballos, Templo, Cuartel, Campo de tiro, Campamento de asalto, Taller de asedio, Astillero, Obelisco. Ver `11` §1.5.
+- [ ] **F4-22 Héroes de facción.** (parcial: Jerjes e Inaros con habilidades propias; Inaros es añadido propio, no confirmado como héroe en el original) Héroes persas y egipcios con habilidades propias y niveles; sólo Leónidas y Jerjes están confirmados como héroes en la enciclopedia; pruebas. **Ajuste Enciclopedia:** sólo **Leónidas** y **Jerjes** están confirmados como héroes jugables; Pausanias, Demarato, Mardonio, Inaros, Megabizo… son personajes narrativos sin rol de héroe confirmado. Inaros egipcio es una decisión propia (ver D-15 en `08`); no convertir automáticamente todos los personajes en héroes.
 - [ ] **F4-23 Diferenciales de facción.** (parcial: habilidades/plazas propias y datos por facción; almacenes por raza y auras de edificio pendientes) Auras de edificio (Santuario), Obelisco (ralentizar),
   bonificaciones de recolección/construcción, costes y tiempos propios; equilibrio entre las 3
-  facciones; pruebas de comparación.
+  facciones; pruebas de comparación. **Enciclopedia:** tecnologías nombradas: `Spartiate Mobilization`, `Hoplite Training`, `Sharpshooting`, `Dual-sword Combat`, `Aishma`, `Spirit Shift`, `Strength of Nile`, `Fire Breath`, `Improved Balance`; magnitudes no publicadas, definir valores propios.
 
 ### 4.3 Sistemas de combate avanzados
 
@@ -139,10 +138,10 @@
   (p. ej. +10 % daño melee a tropas cercanas); comando `ChooseHeroSkillCommand`; pruebas.
 - [x] **F4-32 Revivir héroes.** Coste en el edificio principal, reaparición; misión con «si muere
   el héroe, derrota»; pruebas de misión.
-- [x] **F4-33 Unidades de apoyo y sus habilidades.** (parcial: sistema de habilidades, estados y Sanador lacedemonio implementados; faltan las unidades de apoyo de Persas/Egipto) Misterio (cura + visión), Acólito de fuego
+- [x] **F4-33 Unidades de apoyo y sus habilidades.** Misterio (cura + visión), Acólito de fuego
   (orbe en área), Sanador (tienda de curación + halcón/visión), Sacerdote de Horus (cegar + quemar),
   Sacerdote de Anubis (reducir armadura + veneno), Sacerdotisa de Bast (curar + invocar pantera);
-  comando de habilidad, objetivos, cooldowns, investigación de mejoras; pruebas.
+  comando de habilidad, objetivos, cooldowns, investigación de mejoras; pruebas. **Enciclopedia:** asignación documentada: Misterio (Oráculo espartano), Sanador (Choza del sanador persa), Acólito de fuego (Salón ritual persa), Horus/Anubis/Bast (Templo egipcio). Reasignar las unidades que hoy están en facciones/edificios provisionales.
 - [x] **F4-34 Estados y daño en área.** `StatusEffect` (duración, tipo, magnitud): veneno, quemadura,
   ceguera, ralentización, buff/debuff de armadura/daño/velocidad; daño en área circular;
   `StatusAppliedEvent`/`AreaDamageEvent`; pruebas.
@@ -280,25 +279,70 @@
 
 ---
 
+## Ajustes de alcance desde la Enciclopedia documental (20/12/2026)
+
+La nueva fuente (`original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`) confirma y
+concreta los sistemas de la Fase 4. El análisis completo está en
+[`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md); las decisiones que afectan al plan:
+
+- **Capacidades exactas:** Granja espartana 3, Redil persa 2, Refinería persa 3, Oasis egipcio 4,
+  Tamiz egipcio 4; la mina espartana no tiene cifra documentada. Corregir `granja` (2→3) y
+  `tamiz_de_oro` (3→4) dentro de F4-08.
+- **Apoyos por facción:** Misterio → Oráculo (Esparta); Sanador y Acólito de fuego → Persia;
+  Horus, Anubis y Bast → Egipto. Corregir datos de F4-33/F4-20/F4-21.
+- **Clases base documentadas:** Esparta Psiloi/**Spartiate**/Hoplita; Persia Kara/Noble/Inmortal;
+  Egipto Mercenario nubio/**Mighty Nadsez**/Guardia del Faraón. Mapear `perieco`→Spartiate y añadir
+  Mighty Nadsez; los arqueros actuales son variantes de diseño, no clases base nuevas.
+- **Mejoras de edificio confirmadas:** Acrópolis→Palacio, Casa del Faraón→Palacio del Faraón,
+  Altar de fuego→Santuario, corral de camellos→granja de animales de guerra. F4-09 debe cubrirlas
+  con `UpgradeBuildingCommand`.
+- **Héroes y veteranos:** héroes de **6 niveles** con habilidades progresivas (sólo Leónidas y
+  Jerjes confirmados como héroes; Inaros es contenido propio D-15); guerreros ordinarios con **3
+  niveles de veterano** (nuevo dentro de F4-22/F4-31).
+- **Equipo:** armas de una y dos manos con escudo incompatible; venta de botín recuperado a mitad
+  de valor (individual o lotes de 5) dentro de F4-03; familias asta/espada/proyectil/escudo/hacha.
+- **Campañas:** 26 posiciones documentadas (9/8/9) y 13 títulos identificados; mantener el objetivo
+  de 3–5 misiones por facción como mínimo v1.0 (F4-42/F4-45).
+- **Controles originales:** añadir compatibilidad/alias con A/M/P/S/K (atacar/mover/patrullar/
+  detener/destruir), B/V/N (construir), C/R (recoger/reparar o diseñador), E/G/U (montar,
+  estacionarias, puertas/disparar), F/T (formación/actitud) y **Mayús+clic derecho** para encadenar
+  órdenes (F4-65/F5-07).
+- **Límites de la evidencia:** no se inventan cifras ni misiones `ND`; la música (27 pistas del
+  álbum) y los recursos gráficos del original **no se copian** (F4-70…F4-83 usan contenido propio).
+
+---
+
 ## Backlog priorizado (siguiente trabajo)
+
+> Orden ajustado tras la Enciclopedia documental. Detalle, criterios y tablas en
+> [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) §4. La prioridad P0 son sistemas
+> identitarios con evidencia clara; P1, sistemas grandes del catálogo; P2, pulido y extras.
 
 | Prioridad | Tarea | Motivo |
 |---|---|---|
-| **P0** | F4-01, F4-02, F4-03 | El diseñador de unidad con coste variable y el stock de botín son la seña de identidad del original que falta en la gestión. |
-| **P0** | F4-90 (motor) | Necesario para F4-61 (grupos Ctrl+1–9, selección con Shift…). |
-| **P0** | F4-30 niebla de guerra | Cambia la experiencia de exploración y la IA; conviene temprano. |
-| **P1** | F4-20/F4-21 Persas y Egipcios jugables (datos + sprites) | Duplica el contenido jugable y valida que los sistemas son data-driven. |
-| **P1** | F4-40/F4-41/F4-42 triggers + campaña corta | Da estructura al juego más allá de una misión. |
-| **P1** | F4-33/F4-34 apoyo, estados y área; F4-35 máquinas con tripulación | Profundidad táctica. |
-| **P2** | F4-36 monturas, F4-37 estacionarias, F4-38 muros, F4-39 naval | Sistemas grandes con arte y pruebas propias. |
-| **P2** | F4-50…F4-53 IA completa, F4-60…F4-66 UI, F4-70…F4-72 audio, F4-80…F4-83 arte | Completar la experiencia de juego. |
-| **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Hoy no se puede ejecutar esa suite en este entorno (fuera del sample, pero afecta a la verificación). |
+| **P0 — inmediato** | Correcciones de datos: F4-08 plazas (granja 3, tamiz 4), F4-33 reasignar apoyos, renombrar clase media (Spartiate/Mighty Nadsez) y documentar Inaros (D-15) | Alinear el contenido ya jugable con el catálogo documentado antes de ampliar sistemas |
+| **P0** | F4-07 almacenes por raza, F4-09 mejoras y requisitos de edificios | Economía fiel (almacenes separados, cadenas Acrópolis→Palacio, Casa del Faraón→Palacio, Altar→Santuario, corral→granja de guerra) |
+| **P0** | F4-20/F4-21 completar catálogos de Persia y Egipto (edificios, clases, tecnologías, apoyos) | Tres facciones completas y data-driven |
+| **P0** | F4-03 venta de botín (mitad de valor, lotes de 5) + F4-01/02 armas de dos manos/restricciones | Cierra el diseñador de guerreros y la logística de armas |
+| **P1** | F4-35 máquinas con tripulación/captura + F4-37/F4-38 estacionarias, muros, puertas, trampas | Asedio y defensa del original |
+| **P1** | F4-36 monturas/animales + F4-39 naval (puerto/astillero/costa, abordaje, embarcar) | Sistemas grandes con reglas propias |
+| **P1** | F4-42 campañas (mínimo 3–5 por facción), F4-43 perfil/desbloqueo, F4-44 escaramuza, F4-45 mapas propios | Modos de juego completos; 26 posiciones documentadas como objetivo final |
+| **P1** | F4-50…F4-53 IA económica por trabajadores, IA militar adaptativa, dificultad y 3 facciones | Desafío real sin ingresos mágicos |
+| **P1** | F4-63 pantallas (menú principal, opciones, carga/guardado, resultados) + F5-01 guardado + F5-02 opciones | Completar la experiencia de producto |
+| **P2** | F4-22/F4-31 veteranos de 3 niveles y héroes de 6 niveles con habilidades; F4-23 diferenciales | Profundidad de facciones |
+| **P2** | F4-60 retrato/iconos, F4-62/F4-64/F4-65 restos de HUD/feedback/controles originales/F12 | Fidelidad de interfaz |
+| **P2** | F4-70…F4-72 audio propio, F4-80…F4-83 arte/animaciones/efectos, F5-03…F5-10 | Presentación, balance, rendimiento, empaquetado y release |
+| **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample, pero afecta a la verificación global |
+| **Post-1.0** | F6-01 multijugador, F6-02 editor, F6-03 más contenido, F6-04 mods | Alcance fuera de v1.0 |
 
 ### Próximo paso recomendado
 
-1. **F4-90** (modificadores de teclado en el motor, con pruebas) para desbloquear la selección
-   robusta.
-2. **F4-01 + F4-02 + F4-03**: diseñador de unidad 2D en el HUD, coste/tiempo variable y stock
-   limitado de botín con transporte por trabajadores.
-3. **F4-30**: niebla de guerra 2D.
-4. Después, facciones jugables (F4-20/F4-21) sobre los sistemas ya validados.
+1. **Paso 0 (una iteración):** corregir plazas (granja 3, tamiz 4), reasignar Misterio/Sanador/
+   Acólito a su facción documentada, decidir nombres de clases (Spartiate/Mighty Nadsez) y registrar
+   D-15 (Inaros como héroe propio) en `08-riesgos-y-decisiones.md`.
+2. **Paso 1 (P0):** F4-07 almacenes por raza + F4-09 mejoras/requisitos de edificios + F4-01/02/03
+   (armas de dos manos, venta de botín), con pruebas de economía/validación.
+3. **Paso 2 (P0/P1):** completar catálogos de Persia y Egipto (edificios y clases documentadas) y
+   reutilizar los triggers existentes para campañas cortas; después, F4-35/F4-36/F4-37/F4-38/F4-39.
+4. **Paso 3:** F4-50…F4-53 IA por trabajadores/dificultad, F4-42…F4-45 campañas/mapas/escaramuza,
+   F5-01 guardado y F4-63 pantallas; por último audio/arte/animaciones y release F5-03…F5-10.
