@@ -67,6 +67,7 @@ namespace Alis.Sample.Rts
                         .Debug(true)
                     )
                 )
+                
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
                         .Name("Dungeon Entrance")
