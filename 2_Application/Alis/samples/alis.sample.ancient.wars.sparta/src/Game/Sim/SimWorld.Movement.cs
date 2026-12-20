@@ -299,9 +299,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 case UnitOrder.Move:
                 case UnitOrder.AttackMove:
-                    unit.Order = UnitOrder.None;
-                    unit.State = UnitState.Idle;
-                    unit.TargetId = -1;
+                    if (unit.QueuedMoves != null && unit.QueuedMoves.Count > 0)
+                    {
+                        Vector2 nextDestination = unit.QueuedMoves[0];
+                        unit.QueuedMoves.RemoveAt(0);
+                        unit.Destination = nextDestination;
+                        unit.Anchor = nextDestination;
+                        unit.HasAnchor = true;
+                        unit.State = UnitState.Moving;
+                        RequestMoveTo(unit, nextDestination);
+                    }
+                    else
+                    {
+                        unit.Order = UnitOrder.None;
+                        unit.State = UnitState.Idle;
+                        unit.TargetId = -1;
+                    }
+
+                    break;
+                case UnitOrder.Patrol:
+                    Vector2 back = unit.Anchor;
+                    unit.Anchor = unit.Pos;
+                    unit.Destination = back;
+                    unit.State = UnitState.Moving;
+                    RequestMoveTo(unit, back);
                     break;
                 case UnitOrder.Attack:
                     // Combat decides whether it can attack from here; keep chasing logic there.

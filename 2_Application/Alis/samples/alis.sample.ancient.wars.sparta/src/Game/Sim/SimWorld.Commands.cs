@@ -45,6 +45,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case MoveCommand move:
                         HandleMove(move);
                         break;
+                    case PatrolCommand patrol:
+                        HandlePatrol(patrol);
+                        break;
                     case AttackCommand attack:
                         HandleAttack(attack);
                         break;
@@ -186,6 +189,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
+                if (command.Queue && (unit.Order == UnitOrder.Move || unit.Order == UnitOrder.AttackMove) &&
+                    (unit.State == UnitState.Moving || unit.HasPath || unit.PathPending))
+                {
+                    unit.QueuedMoves.Add(slots[i]);
+                    continue;
+                }
+
                 ReleaseUnitWork(unit);
                 unit.Order = command.AttackMove ? UnitOrder.AttackMove : UnitOrder.Move;
                 unit.TargetId = -1;
@@ -194,7 +204,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.HasAnchor = true;
                 unit.State = UnitState.Moving;
                 unit.Formation = command.Formation;
+                unit.QueuedMoves.Clear();
                 RequestMoveTo(unit, slots[i]);
+            }
+        }
+
+        /// <summary>Orders units to patrol between their current position and a destination.</summary>
+        /// <param name="command">The patrol command.</param>
+        private void HandlePatrol(PatrolCommand command)
+        {
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                ReleaseUnitWork(unit);
+                unit.Order = UnitOrder.Patrol;
+                unit.TargetId = -1;
+                unit.Anchor = unit.Pos;
+                unit.HasAnchor = true;
+                unit.Destination = command.Destination;
+                unit.State = UnitState.Moving;
+                unit.QueuedMoves.Clear();
+                RequestMoveTo(unit, command.Destination);
             }
         }
 
@@ -216,6 +247,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 ReleaseUnitWork(unit);
                 unit.Order = UnitOrder.Attack;
                 unit.TargetId = command.TargetId;
+                unit.QueuedMoves.Clear();
                 unit.State = UnitState.Moving;
                 unit.Anchor = unit.Pos;
                 unit.HasAnchor = true;
@@ -238,6 +270,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.Order = UnitOrder.None;
                 unit.TargetId = -1;
                 unit.State = UnitState.Idle;
+                unit.QueuedMoves.Clear();
             }
         }
 

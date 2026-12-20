@@ -63,6 +63,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when the next left click issues an attack-move order.</summary>
         public bool AttackMoveArmed { get; private set; }
 
+        /// <summary>True while the next left click issues a patrol order for the selected units.</summary>
+        public bool PatrolArmed { get; private set; }
+
+        /// <summary>True while the event log panel (F12) is visible.</summary>
+        public bool EventLogVisible { get; private set; }
+
         /// <summary>True while the simulation is paused.</summary>
         public bool Paused { get; private set; }
 
@@ -473,6 +479,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _frame.Speed = Speed;
             _frame.PlacingDefId = PlacingDefId;
             _frame.AttackMoveArmed = AttackMoveArmed;
+            _frame.PatrolArmed = PatrolArmed;
             _frame.HelpVisible = HelpVisible;
             _frame.DebugVisible = DebugVisible;
             _frame.AltHeld = (Context.Modifiers & KeyModifiers.Alt) != 0;
@@ -581,6 +588,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Selection.Clear();
             PlacingDefId = null;
             AttackMoveArmed = false;
+            PatrolArmed = false;
+            EventLogVisible = false;
             Paused = false;
             Speed = _demoMode ? 4 : 1;
             _accumulator = 0f;
@@ -678,6 +687,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     else if (DesignerUnitId != null) CloseUnitDesigner();
                     else if (PlacingDefId != null) PlacingDefId = null;
                     else if (AttackMoveArmed) AttackMoveArmed = false;
+                    else if (PatrolArmed) PatrolArmed = false;
                     else OpenPauseMenu();
                     break;
                 case ConsoleKey.Spacebar:
@@ -734,6 +744,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     break;
                 case ConsoleKey.F3:
                     ToggleDebug();
+                    break;
+                case ConsoleKey.F12:
+                    ToggleEventLog();
                     break;
             }
         }
@@ -809,6 +822,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     else if (AttackMoveArmed)
                     {
                         IssueAttackMoveAtPointer();
+                        _leftDownOnWorld = false;
+                    }
+                    else if (PatrolArmed)
+                    {
+                        IssuePatrolAtPointer();
                         _leftDownOnWorld = false;
                     }
                     else
@@ -1074,6 +1092,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void HandleRightClick()
         {
             int humanId = World.HumanPlayerId;
+            bool queueOrder = (Context.Modifiers & KeyModifiers.Shift) != 0;
             int[] allUnits = Selection.OwnUnitIds(World, humanId);
             int[] military = Selection.OwnUnitIds(World, humanId, militaryOnly: true);
             int[] workers = Selection.OwnUnitIds(World, humanId, workersOnly: true);
@@ -1108,7 +1127,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
                 else
                 {
-                    MoveSelected(allUnits, _pointerSim);
+                    MoveSelected(allUnits, _pointerSim, queueOrder);
                 }
 
                 return;
@@ -1146,7 +1165,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
                 else
                 {
-                    MoveSelected(allUnits, _pointerSim);
+                    MoveSelected(allUnits, _pointerSim, queueOrder);
                 }
 
                 return;
@@ -1187,7 +1206,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            MoveSelected(allUnits, _pointerSim);
+            MoveSelected(allUnits, _pointerSim, queueOrder);
         }
 
         /// <summary>
@@ -1195,7 +1214,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         /// <param name="unitIds">The unit ids</param>
         /// <param name="destination">The destination</param>
-        private void MoveSelected(int[] unitIds, Vector2 destination)
+        private void MoveSelected(int[] unitIds, Vector2 destination, bool queue = false)
         {
             Formation formation = Formation.Line;
             if (unitIds.Length > 0 && World.TryGetUnit(unitIds[0], out Unit first))
@@ -1209,7 +1228,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 UnitIds = unitIds,
                 Destination = destination,
                 AttackMove = false,
-                Formation = formation
+                Formation = formation,
+                Queue = queue
             });
             _hud.AddOrderMarker(destination, 0);
         }
@@ -1265,6 +1285,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             AttackMoveArmed = false;
+        }
+
+        /// <summary>Issues a patrol order at the pointer for the selected units.</summary>
+        private void IssuePatrolAtPointer()
+        {
+            int humanId = World.HumanPlayerId;
+            int[] ids = Selection.OwnUnitIds(World, humanId, militaryOnly: true);
+            if (ids.Length == 0)
+            {
+                ids = Selection.OwnUnitIds(World, humanId);
+            }
+
+            if (ids.Length > 0)
+            {
+                World.Enqueue(new PatrolCommand { PlayerId = humanId, UnitIds = ids, Destination = _pointerSim });
+                _hud.AddOrderMarker(_pointerSim, 0);
+            }
+
+            PatrolArmed = false;
         }
 
         // ------------------------------------------------------------------
@@ -1511,6 +1550,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             PlacingDefId = defId;
             AttackMoveArmed = false;
+            PatrolArmed = false;
         }
 
         /// <summary>Enqueues training of a unit.</summary>
@@ -1864,7 +1904,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (World.Ended) return;
             AttackMoveArmed = !AttackMoveArmed;
+            if (AttackMoveArmed)
+            {
+                PatrolArmed = false;
+                PlacingDefId = null;
+            }
         }
+
+        /// <summary>Arms or disarms patrol mode for the next left click.</summary>
+        public void TogglePatrol()
+        {
+            if (World.Ended) return;
+            PatrolArmed = !PatrolArmed;
+            if (PatrolArmed)
+            {
+                AttackMoveArmed = false;
+                PlacingDefId = null;
+            }
+        }
+
+        /// <summary>Shows or hides the event log panel (F12).</summary>
+        public void ToggleEventLog() => EventLogVisible = !EventLogVisible;
 
         /// <summary>Pauses or resumes the simulation.</summary>
         public void TogglePause()

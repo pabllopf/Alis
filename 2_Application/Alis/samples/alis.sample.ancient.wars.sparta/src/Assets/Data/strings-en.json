@@ -314,5 +314,10 @@
  "alert.loot_sold": "Sold {0} x{1} for {2} gold.",
  "tip.sell_loot": "Sell {0} for {1} gold.",
  "hud.veteran_level": "Veteran {0}",
- "alert.veteran_promoted": "{0} promoted to veteran rank {1}."
+ "alert.veteran_promoted": "{0} promoted to veteran rank {1}.",
+ "cmd.patrol": "Patrol",
+ "tip.patrol": "Patrol: the next left click sends the selected units back and forth to that point.",
+ "hud.patrol_hint": "Click a destination to patrol",
+ "hud.event_log_title": "EVENT LOG (F12)",
+ "hud.event_log_empty": "No events yet."
 }

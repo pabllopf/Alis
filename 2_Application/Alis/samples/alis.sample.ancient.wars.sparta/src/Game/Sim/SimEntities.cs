@@ -215,6 +215,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public WeaponPreference WeaponPreference = WeaponPreference.Auto;
         /// <summary>Active timed statuses (poison, burn, blindness, buffs and debuffs).</summary>
         public List<StatusEffect> Statuses = new List<StatusEffect>();
+        /// <summary>Destinations queued with Shift+right-click after the current move.</summary>
+        public List<Vector2> QueuedMoves = new List<Vector2>();
         /// <summary>
         /// The defensive
         /// </summary>

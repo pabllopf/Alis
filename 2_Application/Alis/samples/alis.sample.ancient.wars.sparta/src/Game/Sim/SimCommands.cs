@@ -34,6 +34,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// Gets or sets the value of the formation
         /// </summary>
         public Formation Formation { get; set; } = Formation.Line;
+        /// <summary>True to append this destination after the current move instead of replacing it.</summary>
+        public bool Queue { get; set; }
+    }
+
+    /// <summary>Orders units to patrol back and forth between their current position and a destination.</summary>
+    public sealed class PatrolCommand : SimCommand
+    {
+        /// <summary>Unit ids.</summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>Destination of the patrol leg.</summary>
+        public Vector2 Destination { get; set; }
     }
 
     /// <summary>Orders units to attack a specific entity (unit or building).</summary>
