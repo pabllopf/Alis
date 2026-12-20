@@ -33,6 +33,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
+using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Logging;
 using System.Diagnostics.CodeAnalysis;
 using Alis.Core.Graphic.Platforms.Linux.Native;
@@ -43,7 +44,7 @@ namespace Alis.Core.Graphic.Platforms.Linux
     /// The linux native platform class
     /// </summary>
     /// <seealso cref="INativePlatform"/>
-    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform
+    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
     {
         /// <summary>
         /// 
@@ -1448,6 +1449,12 @@ namespace Alis.Core.Graphic.Platforms.Linux
         /// </summary>
         private HashSet<ConsoleKey> pressedKeys = new HashSet<ConsoleKey>();
 
+        /// <summary>The modifier keys currently held.</summary>
+        private readonly HashSet<ulong> pressedModifierKeys = new HashSet<ulong>();
+
+        /// <summary>The keyboard modifiers currently held.</summary>
+        private KeyModifiers modifiers = KeyModifiers.None;
+
         /// <summary>
         /// Sets the window icon from the specified BMP file path (X11)
         /// </summary>
@@ -1670,6 +1677,7 @@ namespace Alis.Core.Graphic.Platforms.Linux
             ulong keySym = keysymPtr == IntPtr.Zero ? 0UL : unchecked((ulong)keysymPtr.ToInt64());
             string text = length > 0 ? Encoding.UTF8.GetString(buffer, 0, length) : string.Empty;
 
+            UpdateModifierKeys(keySym, isPressed);
             ConsoleKey? mappedKey = MapKeySymToConsoleKey(keySym, text);
             if (mappedKey.HasValue)
             {
@@ -1688,6 +1696,49 @@ namespace Alis.Core.Graphic.Platforms.Linux
             {
                 AppendInputCharacters(text);
             }
+        }
+
+        /// <summary>Returns the keyboard modifiers currently held.</summary>
+        /// <returns>The held Shift, Control and Alt keys.</returns>
+        public KeyModifiers GetModifiers() => modifiers;
+
+        /// <summary>Updates the held modifier state from an X11 key symbol.</summary>
+        /// <param name="keySym">The X11 keysym.</param>
+        /// <param name="isPressed">Whether the key was pressed or released.</param>
+        internal void UpdateModifierKeys(ulong keySym, bool isPressed)
+        {
+            if (keySym != XkShiftL && keySym != XkShiftR && keySym != XkControlL && keySym != XkControlR &&
+                keySym != XkAltL && keySym != XkAltR)
+            {
+                return;
+            }
+
+            if (isPressed)
+            {
+                pressedModifierKeys.Add(keySym);
+            }
+            else
+            {
+                pressedModifierKeys.Remove(keySym);
+            }
+
+            KeyModifiers result = KeyModifiers.None;
+            if (pressedModifierKeys.Contains(XkShiftL) || pressedModifierKeys.Contains(XkShiftR))
+            {
+                result |= KeyModifiers.Shift;
+            }
+
+            if (pressedModifierKeys.Contains(XkControlL) || pressedModifierKeys.Contains(XkControlR))
+            {
+                result |= KeyModifiers.Control;
+            }
+
+            if (pressedModifierKeys.Contains(XkAltL) || pressedModifierKeys.Contains(XkAltR))
+            {
+                result |= KeyModifiers.Alt;
+            }
+
+            modifiers = result;
         }
 
         /// <summary>

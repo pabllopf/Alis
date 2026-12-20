@@ -54,16 +54,32 @@ namespace Alis.Core.Aspect.Fluent
         public readonly TimeSpan HoldDuration;
 
         /// <summary>
+        ///     Keyboard modifiers held when the event occurred.
+        /// </summary>
+        public readonly KeyModifiers Modifiers;
+
+        /// <summary>True when Shift was held during the event.</summary>
+        public bool Shift => (Modifiers & KeyModifiers.Shift) != 0;
+
+        /// <summary>True when Control was held during the event.</summary>
+        public bool Control => (Modifiers & KeyModifiers.Control) != 0;
+
+        /// <summary>True when Alt (Option on macOS) was held during the event.</summary>
+        public bool Alt => (Modifiers & KeyModifiers.Alt) != 0;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="KeyEventInfo" /> struct.
         /// </summary>
         /// <param name="key">The console key associated with the event.</param>
         /// <param name="timestamp">The UTC timestamp when the event occurred.</param>
         /// <param name="holdDuration">The duration the key was held down.</param>
-        public KeyEventInfo(ConsoleKey key, DateTime timestamp, TimeSpan holdDuration)
+        /// <param name="modifiers">Keyboard modifiers held during the event.</param>
+        public KeyEventInfo(ConsoleKey key, DateTime timestamp, TimeSpan holdDuration, KeyModifiers modifiers = KeyModifiers.None)
         {
             Key = key;
             Timestamp = timestamp;
             HoldDuration = holdDuration;
+            Modifiers = modifiers;
         }
     }
 }

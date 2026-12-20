@@ -41,11 +41,23 @@ namespace Alis.Core.Graphic.Platforms.Osx
     /// <summary>
     ///     Plataforma nativa para macOS, coordinando ventana y contexto OpenGL
     /// </summary>
-    public class MacNativePlatform : INativePlatform, ISpanNativePlatform
+    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
     {
         /// <summary>
         /// </summary>
         private static IntPtr _openGlHandle = IntPtr.Zero;
+
+        /// <summary>Bit mask of the current NSEvent modifier flags for Shift.</summary>
+        private const ulong NsEventModifierShift = 1UL << 17;
+
+        /// <summary>Bit mask of the current NSEvent modifier flags for Control.</summary>
+        private const ulong NsEventModifierControl = 1UL << 18;
+
+        /// <summary>Bit mask of the current NSEvent modifier flags for Option/Alt.</summary>
+        private const ulong NsEventModifierOption = 1UL << 19;
+
+        /// <summary>Currently held keyboard modifiers.</summary>
+        private Alis.Core.Aspect.Fluent.KeyModifiers modifiers = Alis.Core.Aspect.Fluent.KeyModifiers.None;
 
         /// <summary>
         ///     The mouse buttons
@@ -218,11 +230,18 @@ namespace Alis.Core.Graphic.Platforms.Osx
 
             if (type == 10)
             {
+                UpdateModifiersFromEvent(evt);
                 HandleKeyDownEvent(evt);
             }
             else if (type == 11)
             {
+                UpdateModifiersFromEvent(evt);
                 HandleKeyUpEvent(evt);
+            }
+            else if (type == 12)
+            {
+                UpdateModifiersFromEvent(evt);
+                ObjectiveCInterop.objc_msgSend_void_IntPtr(app, ObjectiveCInterop.Sel("sendEvent:"), evt);
             }
             else
             {
@@ -298,6 +317,47 @@ namespace Alis.Core.Graphic.Platforms.Osx
             double py = BitConverter.Int64BitsToDouble(ly);
             mouseX = (int) Math.Round(px);
             mouseY = (int) Math.Round(py);
+        }
+
+        /// <summary>Returns the keyboard modifiers currently held.</summary>
+        /// <returns>The held Shift, Control and Alt keys.</returns>
+        public Alis.Core.Aspect.Fluent.KeyModifiers GetModifiers() => modifiers;
+
+        /// <summary>Maps native NSEvent modifier flags to engine key modifiers.</summary>
+        /// <param name="flags">Raw NSEvent modifierFlags value.</param>
+        /// <returns>The matching engine key modifiers.</returns>
+        public static Alis.Core.Aspect.Fluent.KeyModifiers ModifiersFromFlags(ulong flags)
+        {
+            Alis.Core.Aspect.Fluent.KeyModifiers result = Alis.Core.Aspect.Fluent.KeyModifiers.None;
+            if ((flags & NsEventModifierShift) != 0)
+            {
+                result |= Alis.Core.Aspect.Fluent.KeyModifiers.Shift;
+            }
+
+            if ((flags & NsEventModifierControl) != 0)
+            {
+                result |= Alis.Core.Aspect.Fluent.KeyModifiers.Control;
+            }
+
+            if ((flags & NsEventModifierOption) != 0)
+            {
+                result |= Alis.Core.Aspect.Fluent.KeyModifiers.Alt;
+            }
+
+            return result;
+        }
+
+        /// <summary>Refreshes the held modifier state from a native NSEvent.</summary>
+        /// <param name="evt">The native event pointer.</param>
+        private void UpdateModifiersFromEvent(IntPtr evt)
+        {
+            if (evt == IntPtr.Zero)
+            {
+                return;
+            }
+
+            ulong flags = ObjectiveCInterop.objc_msgSend_UL(evt, ObjectiveCInterop.Sel("modifierFlags"));
+            modifiers = ModifiersFromFlags(flags);
         }
 
         /// <summary>
