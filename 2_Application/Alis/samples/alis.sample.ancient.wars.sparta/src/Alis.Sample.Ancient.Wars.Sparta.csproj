@@ -50,6 +50,19 @@
         <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"/>
     </ItemGroup>
 
+    <!-- The sample test project lives under test/; keep its sources out of the game assembly. -->
+    <ItemGroup>
+        <Compile Remove="test/**/*.cs"/>
+        <None Remove="test/**/*"/>
+        <EmbeddedResource Remove="test/**/*"/>
+    </ItemGroup>
+
+    <!-- Data files (rules and mission) are loaded from the assembly as embedded JSON resources. -->
+    <ItemGroup>
+        <EmbeddedResource Include="Assets/Data/**/*.json"/>
+        <None Remove="Assets/Data/**/*.json"/>
+    </ItemGroup>
+
     <ItemGroup>
         <None Condition="Exists('$(ProjectDir).docs/')" Include="$(ProjectDir).docs/**/*.md" Pack="false" Visible="true"/>
     </ItemGroup>

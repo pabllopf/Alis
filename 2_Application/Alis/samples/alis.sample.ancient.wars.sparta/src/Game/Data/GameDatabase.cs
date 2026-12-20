@@ -1,0 +1,432 @@
+//  --------------------------------------------------------------------------
+//  File:GameDatabase.cs
+//  Alis: Guerras del Egeo — loads, indexes and validates the data-driven game rules
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
+{
+    /// <summary>Thrown when the game data or mission files contain invalid or inconsistent content.</summary>
+    public sealed class GameDataException : Exception
+    {
+        /// <summary>Creates the exception with a descriptive message.</summary>
+        /// <param name="message">The validation message.</param>
+        public GameDataException(string message) : base(message)
+        {
+        }
+    }
+
+    /// <summary>
+    ///     Immutable-in-practice catalogue of every faction, building, unit, equipment and technology
+    ///     plus fast lookups by id. Data comes from the JSON files embedded in the sample assembly.
+    /// </summary>
+    public sealed class GameDatabase
+    {
+        static GameDatabase()
+        {
+            // The sample is published with JSON reflection disabled by default; the data files are
+            // small and loaded once, so reflection-based (de)serialization is explicitly enabled.
+            AppContext.SetSwitch("System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault", true);
+        }
+
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+            TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
+        };
+
+        public List<FactionDef> Factions { get; set; } = new List<FactionDef>();
+        public List<EquipmentDef> Equipment { get; set; } = new List<EquipmentDef>();
+        public List<TechDef> Techs { get; set; } = new List<TechDef>();
+        public List<BuildingDef> Buildings { get; set; } = new List<BuildingDef>();
+        public List<UnitDef> Units { get; set; } = new List<UnitDef>();
+
+        private readonly Dictionary<string, FactionDef> _factions = new Dictionary<string, FactionDef>();
+        private readonly Dictionary<string, EquipmentDef> _equipment = new Dictionary<string, EquipmentDef>();
+        private readonly Dictionary<string, TechDef> _techs = new Dictionary<string, TechDef>();
+        private readonly Dictionary<string, BuildingDef> _buildings = new Dictionary<string, BuildingDef>();
+        private readonly Dictionary<string, UnitDef> _units = new Dictionary<string, UnitDef>();
+
+        /// <summary>Loads the default database embedded in the sample assembly.</summary>
+        /// <returns>A validated database.</returns>
+        public static GameDatabase LoadDefault()
+        {
+            string json = ReadEmbeddedResource("gamedata.json");
+            GameDatabase database = JsonSerializer.Deserialize<GameDatabase>(json, JsonOptions);
+            database.EnsureValid();
+            return database;
+        }
+
+        /// <summary>Loads the default mission embedded in the sample assembly.</summary>
+        /// <returns>The mission definition.</returns>
+        public static MissionDef LoadDefaultMission() => MissionFromJson(ReadEmbeddedResource("mission_termopilas.json"));
+
+        /// <summary>Parses a mission definition from JSON.</summary>
+        /// <param name="json">The mission JSON document.</param>
+        /// <returns>The parsed mission.</returns>
+        public static MissionDef MissionFromJson(string json)
+        {
+            MissionDef mission = JsonSerializer.Deserialize<MissionDef>(json, JsonOptions);
+            if (mission == null)
+            {
+                throw new GameDataException("The mission definition is empty or invalid.");
+            }
+
+            return mission;
+        }
+
+        /// <summary>Parses a game database from JSON.</summary>
+        /// <param name="json">The database JSON document.</param>
+        /// <returns>The parsed database (not yet validated).</returns>
+        public static GameDatabase FromJson(string json)
+        {
+            return JsonSerializer.Deserialize<GameDatabase>(json, JsonOptions) ?? new GameDatabase();
+        }
+
+        /// <summary>Rebuilds the lookup dictionaries and throws if any validation error exists.</summary>
+        public void EnsureValid()
+        {
+            List<string> errors = Validate();
+            if (errors.Count > 0)
+            {
+                throw new GameDataException("Invalid game data:" + Environment.NewLine + string.Join(Environment.NewLine, errors));
+            }
+        }
+
+        /// <summary>Rebuilds the lookup tables and returns every validation problem found.</summary>
+        /// <returns>An empty list when the database is consistent.</returns>
+        public List<string> Validate()
+        {
+            List<string> errors = new List<string>();
+            _factions.Clear();
+            _equipment.Clear();
+            _techs.Clear();
+            _buildings.Clear();
+            _units.Clear();
+
+            foreach (FactionDef faction in Factions ?? new List<FactionDef>())
+            {
+                if (string.IsNullOrWhiteSpace(faction.Id)) errors.Add("Faction without id.");
+                else if (!_factions.TryAdd(faction.Id, faction)) errors.Add($"Duplicate faction: {faction.Id}.");
+                else CheckLocalized(errors, $"Faction {faction.Id} name", faction.Name);
+            }
+
+            foreach (EquipmentDef item in Equipment ?? new List<EquipmentDef>())
+            {
+                if (string.IsNullOrWhiteSpace(item.Id)) { errors.Add("Equipment without id."); continue; }
+                if (!_equipment.TryAdd(item.Id, item)) { errors.Add($"Duplicate equipment: {item.Id}."); continue; }
+                if (item.Kind != "weapon" && item.Kind != "shield") errors.Add($"Equipment {item.Id}: kind must be 'weapon' or 'shield'.");
+                if (item.Kind == "weapon")
+                {
+                    if (item.Damage <= 0 && !item.Hidden) errors.Add($"Equipment {item.Id}: damage must be positive.");
+                    if (item.Range <= 0) errors.Add($"Equipment {item.Id}: range must be positive.");
+                    if (item.Cooldown <= 0) errors.Add($"Equipment {item.Id}: cooldown must be positive.");
+                    if (item.DamageType != "slash" && item.DamageType != "pierce" && item.DamageType != "blunt")
+                        errors.Add($"Equipment {item.Id}: unknown damage type '{item.DamageType}'.");
+                }
+                else if (item.ArmorBonus < 0)
+                {
+                    errors.Add($"Equipment {item.Id}: bonus armour cannot be negative.");
+                }
+
+                if (item.CostGold < 0 || item.CostWood < 0 || item.CraftSeconds < 0) errors.Add($"Equipment {item.Id}: negative cost or time.");
+                if (!item.Hidden) CheckLocalized(errors, $"Equipment {item.Id} name", item.Name);
+            }
+
+            foreach (TechDef tech in Techs ?? new List<TechDef>())
+            {
+                if (string.IsNullOrWhiteSpace(tech.Id)) { errors.Add("Technology without id."); continue; }
+                if (!_techs.TryAdd(tech.Id, tech)) { errors.Add($"Duplicate technology: {tech.Id}."); continue; }
+                if (tech.CostGold < 0 || tech.CostWood < 0 || tech.Seconds <= 0) errors.Add($"Technology {tech.Id}: invalid costs or time.");
+                CheckLocalized(errors, $"Technology {tech.Id} name", tech.Name);
+            }
+
+            foreach (EquipmentDef item in _equipment.Values)
+            {
+                if (!string.IsNullOrEmpty(item.Tech) && !_techs.ContainsKey(item.Tech)) errors.Add($"Equipment {item.Id}: unknown technology '{item.Tech}'.");
+            }
+
+            foreach (TechDef tech in _techs.Values)
+            {
+                if (!string.IsNullOrEmpty(tech.Unlocks) && !_equipment.ContainsKey(tech.Unlocks)) errors.Add($"Technology {tech.Id}: unlocks unknown equipment '{tech.Unlocks}'.");
+                if (string.IsNullOrEmpty(tech.Unlocks) && string.IsNullOrEmpty(tech.Effect)) errors.Add($"Technology {tech.Id}: neither unlocks equipment nor applies an effect.");
+                if (!string.IsNullOrEmpty(tech.Effect) && tech.Effect != "armorBonus" && tech.Effect != "gatherMultiplier" && tech.Effect != "damageMultiplier")
+                    errors.Add($"Technology {tech.Id}: unknown effect '{tech.Effect}'.");
+            }
+
+            foreach (BuildingDef building in Buildings ?? new List<BuildingDef>())
+            {
+                if (string.IsNullOrWhiteSpace(building.Id)) { errors.Add("Building without id."); continue; }
+                if (!_buildings.TryAdd(building.Id, building)) { errors.Add($"Duplicate building: {building.Id}."); continue; }
+                CheckLocalized(errors, $"Building {building.Id} name", building.Name);
+                if (!_factions.ContainsKey(building.Faction)) errors.Add($"Building {building.Id}: unknown faction '{building.Faction}'.");
+                if (building.Hp <= 0 || building.Width <= 0 || building.Height <= 0) errors.Add($"Building {building.Id}: invalid health or footprint.");
+                if (building.Wood < 0 || building.Gold < 0 || building.BuildSeconds < 0) errors.Add($"Building {building.Id}: negative cost or time.");
+                if (building.WorkerSlots < 0 || building.StorageBonus < 0 || building.PopCapBonus < 0) errors.Add($"Building {building.Id}: negative values.");
+                if (building.FoodPerWorkerSecond < 0 || building.GoldPerWorkerSecond < 0) errors.Add($"Building {building.Id}: negative production.");
+                if (building.WorkerSlots == 0 && (building.FoodPerWorkerSecond > 0 || building.GoldPerWorkerSecond > 0))
+                    errors.Add($"Building {building.Id}: produces with workers but has no work slots.");
+            }
+
+            foreach (UnitDef unit in Units ?? new List<UnitDef>())
+            {
+                if (string.IsNullOrWhiteSpace(unit.Id)) { errors.Add("Unit without id."); continue; }
+                if (!_units.TryAdd(unit.Id, unit)) { errors.Add($"Duplicate unit: {unit.Id}."); continue; }
+                CheckLocalized(errors, $"Unit {unit.Id} name", unit.Name);
+                if (!_factions.ContainsKey(unit.Faction)) errors.Add($"Unit {unit.Id}: unknown faction '{unit.Faction}'.");
+                if (unit.Hp <= 0 || unit.Speed <= 0 || unit.TrainSeconds <= 0) errors.Add($"Unit {unit.Id}: invalid health, speed or training time.");
+                if (unit.ArmorType != "light" && unit.ArmorType != "medium" && unit.ArmorType != "heavy") errors.Add($"Unit {unit.Id}: unknown armour class '{unit.ArmorType}'.");
+                if (unit.Pop < 1) errors.Add($"Unit {unit.Id}: invalid population.");
+                if (unit.Food < 0 || unit.Gold < 0 || unit.Wood < 0) errors.Add($"Unit {unit.Id}: negative cost.");
+                if (!_equipment.TryGetValue(unit.DefaultPrimaryWeapon, out EquipmentDef primary) || primary.Kind != "weapon")
+                    errors.Add($"Unit {unit.Id}: unknown primary weapon '{unit.DefaultPrimaryWeapon}'.");
+                if (!string.IsNullOrEmpty(unit.DefaultSecondaryWeapon) && !_equipment.ContainsKey(unit.DefaultSecondaryWeapon))
+                    errors.Add($"Unit {unit.Id}: unknown secondary weapon '{unit.DefaultSecondaryWeapon}'.");
+                if (!string.IsNullOrEmpty(unit.DefaultShield) && (!_equipment.TryGetValue(unit.DefaultShield, out EquipmentDef shield) || shield.Kind != "shield"))
+                    errors.Add($"Unit {unit.Id}: unknown shield '{unit.DefaultShield}'.");
+                if (unit.IsHero && string.IsNullOrEmpty(unit.AbilityId)) errors.Add($"Unit {unit.Id}: a hero needs an ability.");
+            }
+
+            foreach (BuildingDef building in _buildings.Values)
+            {
+                foreach (string unitId in building.Trains ?? new List<string>())
+                {
+                    if (!_units.TryGetValue(unitId, out UnitDef trained)) errors.Add($"Building {building.Id}: trains unknown unit '{unitId}'.");
+                    else if (trained.Faction != building.Faction) errors.Add($"Building {building.Id}: trains {unitId} from another faction.");
+                }
+
+                if (building.TrainingMode == "ranged" && (building.Trains?.Count ?? 0) > 0 && !_equipment.TryGetValue("arco", out _))
+                    errors.Add($"Building {building.Id}: ranged training mode without the ranged weapon 'arco'.");
+            }
+
+            return errors;
+        }
+
+        /// <summary>Validates a mission definition against the database and the map rules.</summary>
+        /// <param name="mission">Mission to check.</param>
+        /// <returns>Every validation problem found (empty when the mission is valid).</returns>
+        public List<string> ValidateMission(MissionDef mission)
+        {
+            List<string> errors = new List<string>();
+            if (mission == null)
+            {
+                errors.Add("Mission definition is null.");
+                return errors;
+            }
+
+            if (Validate().Count > 0)
+            {
+                errors.Add("The data catalogue is not valid.");
+            }
+
+            CheckLocalized(errors, "Mission name", mission.Name);
+            CheckLocalized(errors, "Mission briefing", mission.Briefing);
+
+            int width = mission.Map?.Width ?? 0;
+            int height = mission.Map?.Height ?? 0;
+            if (width <= 0 || height <= 0 || mission.Map.Tiles == null || mission.Map.Tiles.Count != height)
+            {
+                errors.Add("The map must declare width, height and one tile row per height.");
+                return errors;
+            }
+
+            for (int row = 0; row < height; row++)
+            {
+                string line = mission.Map.Tiles[row] ?? string.Empty;
+                if (line.Length != width)
+                {
+                    errors.Add($"Map row {row} does not have {width} columns.");
+                    continue;
+                }
+
+                for (int col = 0; col < width; col++)
+                {
+                    if (". ,#~f".IndexOf(line[col]) < 0)
+                    {
+                        errors.Add($"Unknown terrain character '{line[col]}' at ({col},{row}).");
+                    }
+                }
+            }
+
+            foreach (NodeDef node in mission.Nodes ?? new List<NodeDef>())
+            {
+                if (node.Kind != "wood" && node.Kind != "gold") errors.Add($"Node at ({node.Col},{node.Row}) has unknown kind '{node.Kind}'.");
+                if (node.Amount <= 0) errors.Add($"Node at ({node.Col},{node.Row}) has no amount.");
+                if (node.Col < 0 || node.Row < 0 || node.Col >= width || node.Row >= height) { errors.Add($"Node outside the map at ({node.Col},{node.Row})."); continue; }
+                char terrain = mission.Map.Tiles[node.Row][node.Col];
+                if (terrain == '#' || terrain == '~') errors.Add($"Node at ({node.Col},{node.Row}) is on blocked terrain.");
+            }
+
+            HashSet<int> playerIds = new HashSet<int>();
+            foreach (PlayerDef player in mission.Players ?? new List<PlayerDef>())
+            {
+                if (!_factions.ContainsKey(player.Faction)) errors.Add($"Player {player.Id}: unknown faction '{player.Faction}'.");
+                if (!playerIds.Add(player.Id)) errors.Add($"Duplicate player: {player.Id}.");
+                if (player.Gold < 0 || player.Wood < 0 || player.Food < 0) errors.Add($"Player {player.Id}: negative starting resources.");
+                CheckLocalized(errors, $"Player {player.Id} name", player.Name);
+            }
+
+            if (!playerIds.Contains(0)) errors.Add("The mission needs a player 0 (human).");
+
+            foreach (StartBuildingDef start in mission.InitialBuildings ?? new List<StartBuildingDef>())
+            {
+                if (!_buildings.TryGetValue(start.Def, out BuildingDef def)) { errors.Add($"Unknown starting building '{start.Def}'."); continue; }
+                if (!playerIds.Contains(start.Owner)) errors.Add($"Starting building {start.Def}: owner {start.Owner} does not exist.");
+                if (start.Col < 0 || start.Row < 0 || start.Col + def.Width > width || start.Row + def.Height > height) { errors.Add($"Starting building {start.Def} is outside the map."); continue; }
+                for (int y = start.Row; y < start.Row + def.Height; y++)
+                {
+                    for (int x = start.Col; x < start.Col + def.Width; x++)
+                    {
+                        char terrain = mission.Map.Tiles[y][x];
+                        if (terrain == '#' || terrain == '~') errors.Add($"Starting building {start.Def} is on blocked terrain at ({x},{y}).");
+                    }
+                }
+            }
+
+            foreach (StartUnitDef start in mission.InitialUnits ?? new List<StartUnitDef>())
+            {
+                if (!_units.TryGetValue(start.Def, out UnitDef def)) { errors.Add($"Unknown starting unit '{start.Def}'."); continue; }
+                if (!playerIds.Contains(start.Owner)) errors.Add($"Starting unit {start.Def}: owner {start.Owner} does not exist.");
+                int col = (int) System.MathF.Floor(start.X);
+                int row = (int) System.MathF.Floor(start.Y);
+                if (col < 0 || row < 0 || col >= width || row >= height) { errors.Add($"Starting unit {start.Def} is outside the map ({start.X},{start.Y})."); continue; }
+                char terrain = mission.Map.Tiles[row][col];
+                if (terrain == '#' || terrain == '~') errors.Add($"Starting unit {start.Def} is on blocked terrain at ({col},{row}).");
+                if (!_factions.ContainsKey(def.Faction))
+                {
+                    errors.Add($"Starting unit {start.Def}: undefined faction.");
+                }
+            }
+
+            if (mission.Objectives == null || mission.Objectives.Count == 0)
+            {
+                errors.Add("The mission does not define any objective.");
+            }
+            else
+            {
+                HashSet<string> objectiveIds = new HashSet<string>();
+                bool hasWinningPrimary = false;
+                foreach (ObjectiveDef objective in mission.Objectives)
+                {
+                    if (string.IsNullOrWhiteSpace(objective.Id) || !objectiveIds.Add(objective.Id)) errors.Add($"Objective with empty or duplicate id: '{objective.Id}'.");
+                    CheckLocalized(errors, $"Objective {objective.Id} text", objective.Text);
+                    switch (objective.Kind)
+                    {
+                        case "DestroyAll":
+                        case "ProtectBuilding":
+                            if (!_buildings.ContainsKey(objective.Building)) errors.Add($"Objective {objective.Id}: unknown building '{objective.Building}'.");
+                            if (!playerIds.Contains(objective.Owner)) errors.Add($"Objective {objective.Id}: owner {objective.Owner} does not exist.");
+                            if (objective.Kind == "DestroyAll" && objective.Primary) hasWinningPrimary = true;
+                            break;
+                        case "CollectResource":
+                            if (objective.Resource != "gold" && objective.Resource != "wood" && objective.Resource != "food") errors.Add($"Objective {objective.Id}: unknown resource '{objective.Resource}'.");
+                            if (objective.Amount <= 0) errors.Add($"Objective {objective.Id}: invalid target amount.");
+                            break;
+                        default:
+                            errors.Add($"Objective {objective.Id}: unknown kind '{objective.Kind}'.");
+                            break;
+                    }
+                }
+
+                if (!hasWinningPrimary) errors.Add("The mission needs at least one primary DestroyAll objective.");
+                if (!mission.Objectives.Exists(o => o.Kind == "ProtectBuilding")) errors.Add("The mission needs a ProtectBuilding objective to be able to lose.");
+            }
+
+            if (mission.Ai != null && mission.Ai.Barracks != null && mission.Ai.Barracks.Length > 0)
+            {
+                if (!playerIds.Contains(mission.Ai.Owner)) errors.Add($"AI with non-existent owner {mission.Ai.Owner}.");
+                if (!_buildings.TryGetValue(mission.Ai.Barracks, out BuildingDef barracks)) errors.Add($"AI: unknown barracks '{mission.Ai.Barracks}'.");
+                foreach (string unitId in mission.Ai.Composition ?? new List<string>())
+                {
+                    if (!_units.ContainsKey(unitId)) errors.Add($"AI: unknown unit '{unitId}'.");
+                    else if (barracks != null && !barracks.Trains.Contains(unitId)) errors.Add($"AI: unit '{unitId}' is not trained at '{barracks.Id}'.");
+                }
+
+                if (mission.Ai.WaveIntervalSeconds <= 0 || mission.Ai.WaveBaseSize <= 0) errors.Add("AI: invalid wave configuration.");
+            }
+
+            return errors;
+        }
+
+        /// <summary>Gets a faction by id or throws.</summary>
+        public FactionDef Faction(string id) => _factions.TryGetValue(id, out FactionDef value) ? value : throw new GameDataException($"Unknown faction: {id}.");
+
+        /// <summary>Gets a building definition by id or throws.</summary>
+        public BuildingDef Building(string id) => _buildings.TryGetValue(id, out BuildingDef value) ? value : throw new GameDataException($"Unknown building: {id}.");
+
+        /// <summary>Gets a unit definition by id or throws.</summary>
+        public UnitDef Unit(string id) => _units.TryGetValue(id, out UnitDef value) ? value : throw new GameDataException($"Unknown unit: {id}.");
+
+        /// <summary>Gets an equipment definition by id or throws.</summary>
+        public EquipmentDef EquipmentById(string id) => _equipment.TryGetValue(id, out EquipmentDef value) ? value : throw new GameDataException($"Unknown equipment: {id}.");
+
+        /// <summary>Gets a technology definition by id or throws.</summary>
+        public TechDef Tech(string id) => _techs.TryGetValue(id, out TechDef value) ? value : throw new GameDataException($"Unknown technology: {id}.");
+
+        /// <summary>Tries to get a building definition.</summary>
+        public bool TryBuilding(string id, out BuildingDef def) => _buildings.TryGetValue(id, out def);
+
+        /// <summary>Tries to get a unit definition.</summary>
+        public bool TryUnit(string id, out UnitDef def) => _units.TryGetValue(id, out def);
+
+        /// <summary>Tries to get an equipment definition.</summary>
+        public bool TryEquipment(string id, out EquipmentDef def) => _equipment.TryGetValue(id, out def);
+
+        /// <summary>Tries to get a technology definition.</summary>
+        public bool TryTech(string id, out TechDef def) => _techs.TryGetValue(id, out def);
+
+        /// <summary>Returns the buildable buildings available to a faction, in data order.</summary>
+        /// <param name="faction">Faction id.</param>
+        /// <returns>Buildable building definitions.</returns>
+        public IEnumerable<BuildingDef> BuildableBuildings(string faction)
+            => _buildings.Values.Where(b => b.Buildable && b.Faction == faction);
+
+        /// <summary>Returns the equipment shown in the workshop for a faction (hidden items excluded).</summary>
+        /// <param name="faction">Faction id.</param>
+        /// <param name="excludeUnarmed">True to hide innate weapons such as fists and the ram.</param>
+        /// <returns>Visible equipment definitions.</returns>
+        public IEnumerable<EquipmentDef> VisibleEquipment(string faction, bool excludeUnarmed = true)
+            => _equipment.Values.Where(e => !e.Hidden && (!excludeUnarmed || e.Id != "ariete"));
+
+        /// <summary>Reads an embedded JSON resource by file-name suffix.</summary>
+        /// <param name="fileName">File name such as gamedata.json.</param>
+        /// <returns>The resource content.</returns>
+        public static string ReadEmbeddedResource(string fileName)
+        {
+            Assembly assembly = typeof(GameDatabase).Assembly;
+            string suffix = "." + fileName;
+            string resourceName = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+            if (resourceName == null)
+            {
+                throw new GameDataException($"Embedded resource '{fileName}' was not found.");
+            }
+
+            using Stream stream = assembly.GetManifestResourceStream(resourceName);
+            using StreamReader reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        }
+
+        private static void CheckLocalized(List<string> errors, string what, LocalizedText text)
+        {
+            if (text == null || string.IsNullOrWhiteSpace(text.En))
+            {
+                errors.Add($"{what}: missing English text.");
+            }
+
+            if (text == null || string.IsNullOrWhiteSpace(text.Es))
+            {
+                errors.Add($"{what}: missing Spanish text.");
+            }
+        }
+    }
+}

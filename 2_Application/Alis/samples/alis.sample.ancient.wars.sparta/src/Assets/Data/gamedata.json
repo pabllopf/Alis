@@ -1,0 +1,1122 @@
+{
+  "factions": [
+    {
+      "id": "lacedemonios",
+      "name": {
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios"
+      },
+      "color": "#C0392B",
+      "motto": {
+        "en": "With the shield or on it",
+        "es": "Con el escudo o sobre él"
+      },
+      "description": {
+        "en": "Heavy, disciplined infantry. Their Acropolis trains citizens and heroes; the barracks forms hoplites and the archery range trains archers.",
+        "es": "Infantería pesada y disciplinada. Su acrópolis entrena ciudadanos y héroes; el cuartel forma hoplitas y el campo de tiro arqueros."
+      }
+    },
+    {
+      "id": "persas",
+      "name": {
+        "en": "Persians",
+        "es": "Persas"
+      },
+      "color": "#2E6DB4",
+      "motto": {
+        "en": "The immortal army of the King of Kings",
+        "es": "El ejército inmortal del Rey de Reyes"
+      },
+      "description": {
+        "en": "A numerous and versatile army defending its camp beyond the pass.",
+        "es": "Ejército numeroso y versátil que defiende su campamento tras el desfiladero."
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "punos",
+      "name": {
+        "en": "Fists",
+        "es": "Puños"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Bare hands. Only workers and support units fight like this.",
+        "es": "Manos desnudas. Solo los trabajadores y las unidades de apoyo luchan así."
+      },
+      "damage": 4,
+      "damageType": "pierce",
+      "range": 0.9,
+      "cooldown": 1.2,
+      "vsBuilding": 0.1,
+      "ranged": false,
+      "armorBonus": 0,
+      "initial": true,
+      "hidden": true,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    },
+    {
+      "id": "lanza_corta",
+      "name": {
+        "en": "Short spear",
+        "es": "Lanza corta"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Basic psiloi weapon. Piercing damage: effective against medium armour.",
+        "es": "Arma básica de los psiloi. Daño perforante: eficaz contra armaduras medias."
+      },
+      "damage": 12,
+      "damageType": "pierce",
+      "range": 1.05,
+      "cooldown": 1.1,
+      "vsBuilding": 0.4,
+      "ranged": false,
+      "armorBonus": 0,
+      "initial": true,
+      "hidden": false,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    },
+    {
+      "id": "espada",
+      "name": {
+        "en": "Sword (xiphos)",
+        "es": "Espada (xiphos)"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Short blade. Slashing damage: devastating against light troops.",
+        "es": "Hoja corta. Daño cortante: devastador contra tropas ligeras."
+      },
+      "damage": 14,
+      "damageType": "slash",
+      "range": 0.95,
+      "cooldown": 1.0,
+      "vsBuilding": 0.4,
+      "ranged": false,
+      "armorBonus": 0,
+      "initial": true,
+      "hidden": false,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    },
+    {
+      "id": "lanza",
+      "name": {
+        "en": "Long spear (dory)",
+        "es": "Lanza larga (dory)"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Reach and piercing push. The hoplite's weapon.",
+        "es": "Alcance y empuje perforante. El arma del hoplita."
+      },
+      "damage": 16,
+      "damageType": "pierce",
+      "range": 1.35,
+      "cooldown": 1.25,
+      "vsBuilding": 0.45,
+      "ranged": false,
+      "armorBonus": 0,
+      "initial": true,
+      "hidden": false,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    },
+    {
+      "id": "arco",
+      "name": {
+        "en": "Short bow",
+        "es": "Arco corto"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Piercing ranged attack. Does not allow carrying a shield.",
+        "es": "Ataque a distancia perforante. No permite llevar escudo."
+      },
+      "damage": 11,
+      "damageType": "pierce",
+      "range": 5.5,
+      "cooldown": 1.6,
+      "vsBuilding": 0.15,
+      "ranged": true,
+      "armorBonus": 0,
+      "initial": true,
+      "hidden": false,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    },
+    {
+      "id": "hacha",
+      "name": {
+        "en": "War axe",
+        "es": "Hacha de guerra"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Blunt edge: breaks heavy armour and strikes buildings hard.",
+        "es": "Filo contundente: rompe armaduras pesadas y golpea edificios con fuerza."
+      },
+      "damage": 19,
+      "damageType": "blunt",
+      "range": 0.95,
+      "cooldown": 1.5,
+      "vsBuilding": 0.8,
+      "ranged": false,
+      "armorBonus": 0,
+      "initial": false,
+      "hidden": false,
+      "tech": "forja_hachas",
+      "costGold": 35,
+      "costWood": 25,
+      "craftSeconds": 12
+    },
+    {
+      "id": "arco_largo",
+      "name": {
+        "en": "Long bow",
+        "es": "Arco largo"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Longer range and piercing damage for veteran archers.",
+        "es": "Mayor alcance y daño perforante para arqueros veteranos."
+      },
+      "damage": 15,
+      "damageType": "pierce",
+      "range": 6.5,
+      "cooldown": 1.65,
+      "vsBuilding": 0.15,
+      "ranged": true,
+      "armorBonus": 0,
+      "initial": false,
+      "hidden": false,
+      "tech": "arco_largo",
+      "costGold": 30,
+      "costWood": 40,
+      "craftSeconds": 14
+    },
+    {
+      "id": "ariete",
+      "name": {
+        "en": "Battering ram",
+        "es": "Ariete"
+      },
+      "kind": "weapon",
+      "description": {
+        "en": "Reinforced log to bring down fortifications.",
+        "es": "Tronco reforzado para derribar fortificaciones."
+      },
+      "damage": 55,
+      "damageType": "blunt",
+      "range": 1.7,
+      "cooldown": 2.5,
+      "vsBuilding": 3.5,
+      "ranged": false,
+      "armorBonus": 0,
+      "initial": true,
+      "hidden": true,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    },
+    {
+      "id": "pelte",
+      "name": {
+        "en": "Pelta",
+        "es": "Pelta"
+      },
+      "kind": "shield",
+      "description": {
+        "en": "Light wicker shield. +6% armour.",
+        "es": "Escudo ligero de mimbre. +6 % de armadura."
+      },
+      "damage": 0,
+      "damageType": "",
+      "range": 0,
+      "cooldown": 0,
+      "vsBuilding": 0,
+      "ranged": false,
+      "armorBonus": 0.06,
+      "initial": true,
+      "hidden": false,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    },
+    {
+      "id": "aspis",
+      "name": {
+        "en": "Aspis",
+        "es": "Aspis"
+      },
+      "kind": "shield",
+      "description": {
+        "en": "Large bronze hoplite shield. +14% armour.",
+        "es": "Gran escudo hoplita de bronce. +14 % de armadura."
+      },
+      "damage": 0,
+      "damageType": "",
+      "range": 0,
+      "cooldown": 0,
+      "vsBuilding": 0,
+      "ranged": false,
+      "armorBonus": 0.14,
+      "initial": true,
+      "hidden": false,
+      "tech": null,
+      "costGold": 0,
+      "costWood": 0,
+      "craftSeconds": 0
+    }
+  ],
+  "techs": [
+    {
+      "id": "forja_hachas",
+      "name": {
+        "en": "Axe forge",
+        "es": "Forja de hachas"
+      },
+      "description": {
+        "en": "Allows crafting the war axe (blunt damage) at the workshop.",
+        "es": "Permite fabricar el hacha de guerra (daño contundente) en el taller."
+      },
+      "costGold": 40,
+      "costWood": 25,
+      "seconds": 14,
+      "unlocks": "hacha",
+      "effect": "",
+      "effectValue": 0
+    },
+    {
+      "id": "arco_largo",
+      "name": {
+        "en": "Long bow",
+        "es": "Arco largo"
+      },
+      "description": {
+        "en": "Allows crafting the long bow, with more range and damage.",
+        "es": "Permite fabricar el arco largo, con más alcance y daño."
+      },
+      "costGold": 45,
+      "costWood": 35,
+      "seconds": 16,
+      "unlocks": "arco_largo",
+      "effect": "",
+      "effectValue": 0
+    },
+    {
+      "id": "coraza_bronce",
+      "name": {
+        "en": "Bronze cuirass",
+        "es": "Coraza de bronce"
+      },
+      "description": {
+        "en": "All your units gain +8% armour.",
+        "es": "Todas tus unidades ganan +8 % de armadura."
+      },
+      "costGold": 60,
+      "costWood": 20,
+      "seconds": 18,
+      "unlocks": "",
+      "effect": "armorBonus",
+      "effectValue": 0.08
+    },
+    {
+      "id": "logistica",
+      "name": {
+        "en": "Campaign logistics",
+        "es": "Logística de campaña"
+      },
+      "description": {
+        "en": "Workers gather and produce 15% more.",
+        "es": "Los trabajadores recolectan y producen un 15 % más."
+      },
+      "costGold": 50,
+      "costWood": 40,
+      "seconds": 16,
+      "unlocks": "",
+      "effect": "gatherMultiplier",
+      "effectValue": 0.15
+    },
+    {
+      "id": "disciplina",
+      "name": {
+        "en": "Spartan discipline",
+        "es": "Disciplina espartana"
+      },
+      "description": {
+        "en": "Your soldiers deal 10% more damage.",
+        "es": "Tus soldados infligen un 10 % más de daño."
+      },
+      "costGold": 70,
+      "costWood": 30,
+      "seconds": 20,
+      "unlocks": "",
+      "effect": "damageMultiplier",
+      "effectValue": 0.1
+    }
+  ],
+  "buildings": [
+    {
+      "id": "acropolis",
+      "name": {
+        "en": "Acropolis",
+        "es": "Acrópolis"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Heart of the polis. Trains helots, Leonidas and flute players, stores resources and sets the population cap.",
+        "es": "Corazón de la polis. Entrena ilotas y a Leónidas, almacena recursos y marca el límite de población."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 30,
+      "hp": 2000,
+      "width": 4,
+      "height": 4,
+      "armor": 0.15,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 200,
+      "popCapBonus": 25,
+      "trains": [
+        "ilota",
+        "leonidas",
+        "flautista"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 1,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "almacen",
+      "name": {
+        "en": "Storehouse",
+        "es": "Almacén"
+      },
+      "kind": "almacen",
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Increases storage capacity (+150) and serves as a drop-off point for workers.",
+        "es": "Aumenta la capacidad de almacenamiento (+150) y sirve de punto de descarga para los trabajadores."
+      },
+      "wood": 40,
+      "gold": 0,
+      "buildSeconds": 8,
+      "hp": 450,
+      "width": 2,
+      "height": 2,
+      "armor": 0.1,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 150,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "granja",
+      "name": {
+        "en": "Farm",
+        "es": "Granja"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Two workers grow food (+0.95 per second each).",
+        "es": "Dos trabajadores cultivan alimento (+0,95 por segundo cada uno)."
+      },
+      "wood": 50,
+      "gold": 0,
+      "buildSeconds": 10,
+      "hp": 260,
+      "width": 2,
+      "height": 2,
+      "armor": 0.05,
+      "workerSlots": 2,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0.95,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "mina",
+      "name": {
+        "en": "Gold mine",
+        "es": "Mina de oro"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Must be built on a gold deposit. Three workers extract +0.55 gold per second each.",
+        "es": "Debe construirse sobre un yacimiento dorado. Tres trabajadores extraen +0,55 de oro por segundo cada uno."
+      },
+      "wood": 60,
+      "gold": 0,
+      "buildSeconds": 12,
+      "hp": 380,
+      "width": 1,
+      "height": 1,
+      "armor": 0.1,
+      "workerSlots": 3,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": true,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0.55
+    },
+    {
+      "id": "cuartel",
+      "name": {
+        "en": "Barracks",
+        "es": "Cuartel"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Trains psiloi, perioeci and hoplites with their default melee weapon.",
+        "es": "Entrena psiloi, periecos y hoplitas con su arma cuerpo a cuerpo predeterminada."
+      },
+      "wood": 70,
+      "gold": 20,
+      "buildSeconds": 14,
+      "hp": 800,
+      "width": 3,
+      "height": 3,
+      "armor": 0.15,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "psilo",
+        "perieco",
+        "hoplita"
+      ],
+      "trainingMode": "melee",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "campo_de_tiro",
+      "name": {
+        "en": "Archery range",
+        "es": "Campo de tiro"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Trains psiloi, perioeci and hoplites as archers. Requires an available bow.",
+        "es": "Entrena psiloi, periecos y hoplitas como arqueros. Requiere tener un arco disponible."
+      },
+      "wood": 70,
+      "gold": 20,
+      "buildSeconds": 14,
+      "hp": 700,
+      "width": 3,
+      "height": 3,
+      "armor": 0.1,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "psilo",
+        "perieco",
+        "hoplita"
+      ],
+      "trainingMode": "ranged",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "taller",
+      "name": {
+        "en": "Research workshop and forge",
+        "es": "Taller de investigación y forja"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Researches technologies and crafts equipment. Each piece of equipment is crafted once and becomes available to the whole army.",
+        "es": "Investiga tecnologías y fabrica equipo. Cada pieza de equipo se fabrica una sola vez y queda disponible para todo el ejército."
+      },
+      "wood": 90,
+      "gold": 40,
+      "buildSeconds": 16,
+      "hp": 620,
+      "width": 3,
+      "height": 3,
+      "armor": 0.1,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [],
+      "trainingMode": "default",
+      "research": true,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "taller_de_asedio",
+      "name": {
+        "en": "Siege workshop",
+        "es": "Taller de asedio"
+      },
+      "faction": "lacedemonios",
+      "description": {
+        "en": "Builds battering rams: slow, tough machines that tear buildings down in seconds.",
+        "es": "Construye arietes, máquinas lentas y resistentes que derriban edificios en segundos."
+      },
+      "wood": 100,
+      "gold": 50,
+      "buildSeconds": 18,
+      "hp": 720,
+      "width": 3,
+      "height": 3,
+      "armor": 0.15,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "ariete"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": true,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "tachara",
+      "name": {
+        "en": "Tachara (Persian palace)",
+        "es": "Tachara (palacio persa)"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Enemy palace. Destroying it decides the mission.",
+        "es": "Palacio enemigo. Destruirlo decide la misión."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 30,
+      "hp": 1700,
+      "width": 4,
+      "height": 4,
+      "armor": 0.15,
+      "workerSlots": 0,
+      "isDropoff": true,
+      "storageBonus": 9999,
+      "popCapBonus": 40,
+      "trains": [],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 1,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    },
+    {
+      "id": "cuartel_persa",
+      "name": {
+        "en": "Persian barracks",
+        "es": "Cuartel persa"
+      },
+      "faction": "persas",
+      "description": {
+        "en": "Enemy camp from which the waves march out.",
+        "es": "Campamento enemigo desde el que salen las oleadas."
+      },
+      "wood": 0,
+      "gold": 0,
+      "buildSeconds": 14,
+      "hp": 800,
+      "width": 3,
+      "height": 3,
+      "armor": 0.12,
+      "workerSlots": 0,
+      "isDropoff": false,
+      "storageBonus": 0,
+      "popCapBonus": 0,
+      "trains": [
+        "arquero_persa",
+        "lancero_persa",
+        "inmortal"
+      ],
+      "trainingMode": "default",
+      "research": false,
+      "buildable": false,
+      "maxCount": 0,
+      "requiresGoldNode": false,
+      "foodPerWorkerSecond": 0,
+      "goldPerWorkerSecond": 0
+    }
+  ],
+  "units": [
+    {
+      "id": "ilota",
+      "name": {
+        "en": "Helot",
+        "es": "Ilota"
+      },
+      "faction": "lacedemonios",
+      "class": "worker",
+      "description": {
+        "en": "Worker. Chops trees, builds structures and staffs farms and mines.",
+        "es": "Trabajador. Tala árboles, construye edificios y ocupa granjas y minas."
+      },
+      "food": 50,
+      "gold": 0,
+      "wood": 0,
+      "trainSeconds": 9,
+      "hp": 70,
+      "speed": 3.0,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 5,
+      "pop": 1,
+      "upkeep": 2,
+      "carryCapacity": 10,
+      "gatherRate": 0.8,
+      "buildPower": 1.0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_ilota.bmp"
+    },
+    {
+      "id": "psilo",
+      "name": {
+        "en": "Psiloi",
+        "es": "Psilo"
+      },
+      "faction": "lacedemonios",
+      "class": "light",
+      "description": {
+        "en": "Light, fast infantry. Balanced for harassing and flanking.",
+        "es": "Infantería ligera y rápida. Equilibrado para hostigar y rodear."
+      },
+      "food": 45,
+      "gold": 15,
+      "wood": 0,
+      "trainSeconds": 11,
+      "hp": 80,
+      "speed": 3.1,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 3,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "lanza_corta",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "pelte",
+      "canEquipWeapons": true,
+      "canEquipShield": true,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_psilo.bmp"
+    },
+    {
+      "id": "perieco",
+      "name": {
+        "en": "Perioecus",
+        "es": "Perieco"
+      },
+      "faction": "lacedemonios",
+      "class": "medium",
+      "description": {
+        "en": "Medium infantry. The balanced swordsman of the army.",
+        "es": "Infantería media. El espadachín equilibrado del ejército."
+      },
+      "food": 60,
+      "gold": 25,
+      "wood": 0,
+      "trainSeconds": 15,
+      "hp": 120,
+      "speed": 2.7,
+      "armor": 0.05,
+      "armorType": "medium",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "espada",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": true,
+      "canEquipShield": true,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_perieco.bmp"
+    },
+    {
+      "id": "hoplita",
+      "name": {
+        "en": "Hoplite",
+        "es": "Hoplita"
+      },
+      "faction": "lacedemonios",
+      "class": "heavy",
+      "description": {
+        "en": "Heavy infantry. A slow but very tough shield wall.",
+        "es": "Infantería pesada. Muro de escudos lento pero muy resistente."
+      },
+      "food": 80,
+      "gold": 35,
+      "wood": 0,
+      "trainSeconds": 20,
+      "hp": 175,
+      "speed": 2.35,
+      "armor": 0.1,
+      "armorType": "heavy",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 5,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "lanza",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": true,
+      "canEquipShield": true,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_hoplita.bmp"
+    },
+    {
+      "id": "leonidas",
+      "name": {
+        "en": "Leonidas",
+        "es": "Leónidas"
+      },
+      "faction": "lacedemonios",
+      "class": "hero",
+      "description": {
+        "en": "Unique hero. Gains experience in combat and unleashes the Battle Cry to boost nearby allies.",
+        "es": "Héroe único. Gana experiencia combatiendo y desata la Arenga para potenciar a los aliados cercanos."
+      },
+      "food": 100,
+      "gold": 80,
+      "wood": 0,
+      "trainSeconds": 35,
+      "hp": 330,
+      "speed": 2.8,
+      "armor": 0.12,
+      "armorType": "heavy",
+      "sight": 8,
+      "pop": 2,
+      "upkeep": 5,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "espada",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": true,
+      "canEquipShield": true,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": true,
+      "abilityId": "arenga",
+      "abilityName": {
+        "en": "Battle Cry!",
+        "es": "¡Arenga!"
+      },
+      "abilityCooldown": 45,
+      "abilityDuration": 10,
+      "abilityRadius": 6,
+      "abilityMultiplier": 1.3,
+      "sprite": "u_leonidas.bmp"
+    },
+    {
+      "id": "flautista",
+      "name": {
+        "en": "Flute player",
+        "es": "Flautista"
+      },
+      "faction": "lacedemonios",
+      "class": "support",
+      "description": {
+        "en": "Support unit. Their music grants 20% more damage to allied soldiers within 5.5 tiles.",
+        "es": "Unidad de apoyo. Su música da un 20 % más de daño a los soldados aliados en 5,5 unidades a la redonda."
+      },
+      "food": 50,
+      "gold": 30,
+      "wood": 0,
+      "trainSeconds": 14,
+      "hp": 75,
+      "speed": 2.9,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 6,
+      "pop": 1,
+      "upkeep": 3,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "punos",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 5.5,
+      "auraDamageMultiplier": 1.2,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_flautista.bmp"
+    },
+    {
+      "id": "ariete",
+      "name": {
+        "en": "Battering ram",
+        "es": "Ariete"
+      },
+      "faction": "lacedemonios",
+      "class": "siege",
+      "description": {
+        "en": "Siege machine. Devastating against buildings, helpless against soldiers.",
+        "es": "Máquina de asedio. Devastadora contra edificios, indefensa frente a soldados."
+      },
+      "food": 0,
+      "gold": 40,
+      "wood": 80,
+      "trainSeconds": 22,
+      "hp": 380,
+      "speed": 1.4,
+      "armor": 0.1,
+      "armorType": "heavy",
+      "sight": 6,
+      "pop": 2,
+      "upkeep": 2,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "ariete",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_ariete.bmp"
+    },
+    {
+      "id": "arquero_persa",
+      "name": {
+        "en": "Persian archer",
+        "es": "Arquero persa"
+      },
+      "faction": "persas",
+      "class": "light",
+      "description": {
+        "en": "Light enemy archer.",
+        "es": "Arquero ligero enemigo."
+      },
+      "food": 40,
+      "gold": 15,
+      "wood": 0,
+      "trainSeconds": 10,
+      "hp": 65,
+      "speed": 2.9,
+      "armor": 0,
+      "armorType": "light",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 3,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "arco",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_arquero_persa.bmp"
+    },
+    {
+      "id": "lancero_persa",
+      "name": {
+        "en": "Persian spearman",
+        "es": "Lancero persa"
+      },
+      "faction": "persas",
+      "class": "medium",
+      "description": {
+        "en": "Medium enemy infantry with sword and shield.",
+        "es": "Infantería media enemiga con espada y escudo."
+      },
+      "food": 55,
+      "gold": 20,
+      "wood": 0,
+      "trainSeconds": 13,
+      "hp": 110,
+      "speed": 2.6,
+      "armor": 0.05,
+      "armorType": "medium",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 4,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "espada",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_lancero_persa.bmp"
+    },
+    {
+      "id": "inmortal",
+      "name": {
+        "en": "Immortal",
+        "es": "Inmortal"
+      },
+      "faction": "persas",
+      "class": "heavy",
+      "description": {
+        "en": "Elite heavy guard of the King of Kings.",
+        "es": "Guardia de élite pesada del Rey de Reyes."
+      },
+      "food": 75,
+      "gold": 30,
+      "wood": 0,
+      "trainSeconds": 18,
+      "hp": 160,
+      "speed": 2.4,
+      "armor": 0.1,
+      "armorType": "heavy",
+      "sight": 7,
+      "pop": 1,
+      "upkeep": 5,
+      "carryCapacity": 0,
+      "gatherRate": 0,
+      "buildPower": 0,
+      "defaultPrimaryWeapon": "lanza",
+      "defaultSecondaryWeapon": "",
+      "defaultShield": "aspis",
+      "canEquipWeapons": false,
+      "canEquipShield": false,
+      "aura": 0,
+      "auraDamageMultiplier": 1.0,
+      "isHero": false,
+      "abilityId": "",
+      "abilityCooldown": 0,
+      "abilityDuration": 0,
+      "abilityRadius": 0,
+      "abilityMultiplier": 1.0,
+      "sprite": "u_inmortal.bmp"
+    }
+  ]
+}

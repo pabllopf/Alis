@@ -249,14 +249,6 @@
             <Platform Solution="Win|x64" Project="x64" />
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
-        <Project Path="2_Application/Alis/samples/alis.sample.rts/Alis.Sample.Rts.csproj">
-            <BuildType Solution="Android|*" Project="Debug" />
-            <BuildType Solution="Browser|*" Project="Debug" />
-            <BuildType Solution="Ios|*" Project="Debug" />
-            <BuildType Solution="Linux|*" Project="Debug" />
-            <BuildType Solution="Osx|*" Project="Debug" />
-            <BuildType Solution="Win|*" Project="Debug" />
-        </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.ruinsoftartarus/Alis.Sample.RuinsOfTartarus.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
@@ -336,6 +328,24 @@
             <Platform Solution="Win|arm64" Project="arm64" />
             <Platform Solution="Win|x64" Project="x64" />
             <Platform Solution="Win|x86" Project="x86" />
+        </Project>
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Ancient_Wars_Sparta/">
+        <Project Path="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj">
+            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Browser|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Linux|*" Project="Debug" />
+            <BuildType Solution="Osx|*" Project="Debug" />
+            <BuildType Solution="Win|*" Project="Debug" />
+        </Project>
+        <Project Path="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj">
+            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Browser|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Linux|*" Project="Debug" />
+            <BuildType Solution="Osx|*" Project="Debug" />
+            <BuildType Solution="Win|*" Project="Debug" />
         </Project>
     </Folder>
 

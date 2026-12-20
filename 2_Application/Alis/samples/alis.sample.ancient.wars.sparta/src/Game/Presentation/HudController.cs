@@ -1,0 +1,1982 @@
+//  --------------------------------------------------------------------------
+//  File:HudController.cs
+//  Alis Sample RTS - HUD, minimap, selection panel, command card and overlays
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using Alis.Core.Aspect.Math.Definition;
+using Alis.Core.Graphic.Ui;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
+{
+    /// <summary>
+    ///     Builds the immediate-mode HUD into the engine's <see cref="UiBatch" /> every frame and
+    ///     handles hit testing. Layout uses logical viewport pixels with the origin at the top-left.
+    /// </summary>
+    public sealed class HudController
+    {
+        // ---- Layout constants -------------------------------------------------
+        /// <summary>
+        /// The top bar height
+        /// </summary>
+        private const float TopBarHeight = 32f;
+        /// <summary>
+        /// The bottom bar height
+        /// </summary>
+        private const float BottomBarHeight = 152f;
+        /// <summary>
+        /// The panel height
+        /// </summary>
+        private const float PanelHeight = 140f;
+        /// <summary>
+        /// The minimap panel
+        /// </summary>
+        private const float MinimapPanelX = 8f;
+        /// <summary>
+        /// The minimap panel width
+        /// </summary>
+        private const float MinimapPanelWidth = 132f;
+        /// <summary>
+        /// The selection panel
+        /// </summary>
+        private const float SelectionPanelX = 148f;
+        /// <summary>
+        /// The command card width
+        /// </summary>
+        private const float CommandCardWidth = 282f;
+        /// <summary>
+        /// The minimap
+        /// </summary>
+        private const float MinimapX = 13f;
+        /// <summary>
+        /// The minimap offset
+        /// </summary>
+        private const float MinimapYOffset = 11f;
+        /// <summary>
+        /// The minimap width
+        /// </summary>
+        private const float MinimapWidth = 122f;
+        /// <summary>
+        /// The minimap height
+        /// </summary>
+        private const float MinimapHeight = 102f;
+
+        // ---- Palette ------------------------------------------------------------
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color PanelFill = new Color(18, 22, 28, 206);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color PanelSolid = new Color(22, 27, 34, 242);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color PanelBorder = new Color(130, 112, 76, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color BarBackground = new Color(8, 10, 12, 225);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color Gold = new Color(236, 198, 92, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color TextMain = new Color(238, 232, 216, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color TextDim = new Color(170, 164, 150, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color TextMuted = new Color(118, 116, 108, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color Good = new Color(118, 202, 110, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color Bad = new Color(228, 98, 86, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color Warn = new Color(238, 178, 84, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color Info = new Color(146, 190, 238, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color OwnColor = new Color(226, 96, 78, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color EnemyColor = new Color(98, 148, 224, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color SelectionGlow = new Color(255, 224, 128, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color ButtonFill = new Color(36, 42, 50, 232);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color ButtonHover = new Color(54, 60, 70, 240);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color ButtonActive = new Color(74, 62, 34, 242);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color ButtonBorder = new Color(84, 82, 74, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color ButtonHoverBorder = new Color(200, 178, 120, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
+        private static readonly Color DimOverlay = new Color(6, 8, 12, 170);
+
+        /// <summary>
+        /// The game
+        /// </summary>
+        private readonly RtsGame _game;
+        /// <summary>
+        /// The region
+        /// </summary>
+        private readonly List<Region> _regions = new List<Region>();
+        /// <summary>
+        /// The notification
+        /// </summary>
+        private readonly List<Notification> _notifications = new List<Notification>();
+
+        /// <summary>
+        /// The pointer
+        /// </summary>
+        private float _pointerX;
+        /// <summary>
+        /// The pointer
+        /// </summary>
+        private float _pointerY;
+        /// <summary>
+        /// The has pointer
+        /// </summary>
+        private bool _hasPointer;
+        /// <summary>
+        /// The sample timer
+        /// </summary>
+        private float _sampleTimer;
+        /// <summary>
+        /// The prev total gold
+        /// </summary>
+        private float _prevTotalGold;
+        /// <summary>
+        /// The prev total wood
+        /// </summary>
+        private float _prevTotalWood;
+        /// <summary>
+        /// The prev total food
+        /// </summary>
+        private float _prevTotalFood;
+        /// <summary>
+        /// The rate gold
+        /// </summary>
+        private float _rateGold;
+        /// <summary>
+        /// The rate wood
+        /// </summary>
+        private float _rateWood;
+        /// <summary>
+        /// The rate food
+        /// </summary>
+        private float _rateFood;
+        /// <summary>
+        /// The last wave number
+        /// </summary>
+        private int _lastWaveNumber;
+
+        /// <summary>Creates the HUD controller bound to the running game.</summary>
+        /// <param name="game">The game director.</param>
+        public HudController(RtsGame game)
+        {
+            _game = game;
+        }
+
+        /// <summary>Adds an alert to the HUD notification stack.</summary>
+        /// <param name="text">Message text.</param>
+        /// <param name="kind">Severity used for the color accent.</param>
+        public void AddNotification(string text, AlertKind kind)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            _notifications.Add(new Notification { Resolve = () => text, Kind = kind, TimeLeft = 7.5f });
+            TrimNotifications();
+        }
+
+        /// <summary>Adds an alert whose text is localized when it is drawn, so it follows language changes.</summary>
+        /// <param name="key">Localization key.</param>
+        /// <param name="kind">Severity used for the color accent.</param>
+        /// <param name="args">Optional format arguments.</param>
+        public void AddLocalizedNotification(string key, AlertKind kind, params object[] args)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return;
+            }
+
+            _notifications.Add(new Notification { Resolve = () => Loc.T(key, args), Kind = kind, TimeLeft = 7.5f });
+            TrimNotifications();
+        }
+
+        /// <summary>Adds an alert from a localized data text (mission briefing and similar).</summary>
+        /// <param name="text">Localized text resolved when drawn.</param>
+        /// <param name="kind">Severity used for the color accent.</param>
+        public void AddLocalizedNotification(LocalizedText text, AlertKind kind)
+        {
+            if (text == null)
+            {
+                return;
+            }
+
+            _notifications.Add(new Notification { Resolve = () => Loc.T(text), Kind = kind, TimeLeft = 7.5f });
+            TrimNotifications();
+        }
+
+        private void TrimNotifications()
+        {
+            if (_notifications.Count > 8)
+            {
+                _notifications.RemoveAt(0);
+            }
+        }
+
+        /// <summary>Clears transient HUD state when a mission restarts.</summary>
+        public void Reset()
+        {
+            _notifications.Clear();
+            _regions.Clear();
+            _sampleTimer = 0f;
+            _prevTotalGold = 0f;
+            _prevTotalWood = 0f;
+            _prevTotalFood = 0f;
+            _rateGold = 0f;
+            _rateWood = 0f;
+            _rateFood = 0f;
+            _lastWaveNumber = 0;
+        }
+
+        /// <summary>Updates timers and income rate estimates.</summary>
+        /// <param name="world">Current simulation world.</param>
+        /// <param name="dt">Real frame delta in seconds.</param>
+        public void Update(SimWorld world, float dt)
+        {
+            for (int i = _notifications.Count - 1; i >= 0; i--)
+            {
+                _notifications[i].TimeLeft -= dt;
+                if (_notifications[i].TimeLeft <= 0f)
+                {
+                    _notifications.RemoveAt(i);
+                }
+            }
+
+            if (world == null || world.HumanPlayerId < 0)
+            {
+                return;
+            }
+
+            PlayerState player = world.Player(world.HumanPlayerId);
+            if (_sampleTimer <= 0f && _prevTotalGold == 0f && _prevTotalWood == 0f && _prevTotalFood == 0f)
+            {
+                _prevTotalGold = player.TotalGoldCollected;
+                _prevTotalWood = player.TotalWoodCollected;
+                _prevTotalFood = player.TotalFoodCollected;
+            }
+
+            _sampleTimer += dt;
+            if (_sampleTimer >= 0.5f)
+            {
+                float interval = _sampleTimer;
+                _sampleTimer = 0f;
+                _rateGold = (player.TotalGoldCollected - _prevTotalGold) / interval;
+                _rateWood = (player.TotalWoodCollected - _prevTotalWood) / interval;
+                _rateFood = (player.TotalFoodCollected - _prevTotalFood) / interval;
+                _prevTotalGold = player.TotalGoldCollected;
+                _prevTotalWood = player.TotalWoodCollected;
+                _prevTotalFood = player.TotalFoodCollected;
+            }
+        }
+
+        /// <summary>Handles a pointer click against the regions built during the last frame.</summary>
+        /// <param name="x">Pointer X in logical pixels.</param>
+        /// <param name="y">Pointer Y in logical pixels.</param>
+        /// <returns>True when the click hit a HUD region.</returns>
+        public bool HandleClick(float x, float y)
+        {
+            for (int i = _regions.Count - 1; i >= 0; i--)
+            {
+                Region region = _regions[i];
+                if (x >= region.X && x <= region.X + region.W && y >= region.Y && y <= region.Y + region.H)
+                {
+                    region.OnClick?.Invoke();
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>True when the pointer is over any HUD region or panel.</summary>
+        /// <param name="x">Pointer X in logical pixels.</param>
+        /// <param name="y">Pointer Y in logical pixels.</param>
+        /// <param name="viewportHeight">Viewport height in logical pixels.</param>
+        public bool IsPointerOverHud(float x, float y, int viewportHeight)
+        {
+            if (y <= TopBarHeight)
+            {
+                return true;
+            }
+
+            if (y >= viewportHeight - BottomBarHeight)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Computes the minimap interior rectangle for a viewport.</summary>
+        public void GetMinimapLayout(int viewportWidth, int viewportHeight, out float x, out float y, out float width, out float height)
+        {
+            x = MinimapX;
+            y = viewportHeight - BottomBarHeight + MinimapYOffset;
+            width = MinimapWidth;
+            height = MinimapHeight;
+        }
+
+        /// <summary>Converts a screen position inside the minimap interior to simulation coordinates.</summary>
+        public bool TryMinimapToSim(float screenX, float screenY, MapGrid map, out float simX, out float simY)
+        {
+            float bottom = _game.ViewportHeight - BottomBarHeight;
+            float x = MinimapX;
+            float y = bottom + MinimapYOffset;
+            simX = 0f;
+            simY = 0f;
+            if (map == null || screenX < x || screenX > x + MinimapWidth || screenY < y || screenY > y + MinimapHeight)
+            {
+                return false;
+            }
+
+            float fx = (screenX - x) / MinimapWidth;
+            float fy = (screenY - y) / MinimapHeight;
+            simX = fx * map.Width;
+            simY = fy * map.Height;
+            return true;
+        }
+
+        // ======================================================================
+        // Build
+        // ======================================================================
+
+        /// <summary>Builds the whole HUD for the current frame.</summary>
+        /// <param name="ui">Overlay batch to append commands to.</param>
+        /// <param name="frame">Per-frame state.</param>
+        public void Build(UiBatch ui, HudFrame frame)
+        {
+            _regions.Clear();
+            _pointerX = frame.PointerX;
+            _pointerY = frame.PointerY;
+            _hasPointer = frame.HasPointer;
+
+            SimWorld world = _game.World;
+            if (world == null)
+            {
+                return;
+            }
+
+            DrawWorldOverlays(ui, frame);
+            DrawTopBar(ui, frame, world);
+            DrawObjectives(ui, world, frame);
+            DrawNotifications(ui, frame);
+            DrawBottomBar(ui, frame, world);
+            DrawDebug(ui, frame);
+            if (frame.HelpVisible)
+            {
+                DrawHelp(ui, frame);
+            }
+
+            DrawTooltip(ui, frame);
+            if (frame.Paused && !world.Ended)
+            {
+                ui.Panel(frame.ViewportWidth * 0.5f - 60f, TopBarHeight + 8f, 120f, 22f, PanelSolid, PanelBorder, 1f);
+                ui.Text(Loc.T("hud.pause_btn"), frame.ViewportWidth * 0.5f, TopBarHeight + 12f, Gold, 1f, UiTextAlign.Center, false);
+            }
+
+            if (world.Mission != null && world.Mission.IsFinished)
+            {
+                DrawEndOverlay(ui, frame, world);
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // World-space overlays
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the world overlays using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        private void DrawWorldOverlays(UiBatch ui, HudFrame frame)
+        {
+            SimWorld world = _game.World;
+            CameraRig camera = _game.Camera;
+            SelectionState selection = _game.Selection;
+            int humanId = world.HumanPlayerId;
+
+            // Health bars and construction progress.
+            foreach (Unit unit in world.Units)
+            {
+                if (unit.IsDead)
+                {
+                    continue;
+                }
+
+                bool selected = selection.UnitIds.Contains(unit.Id);
+                if (unit.Hp >= unit.MaxHp - 0.01f && !selected)
+                {
+                    continue;
+                }
+
+                Vector2 screen = camera.SimToScreen(unit.Pos);
+                if (screen.X < -30f || screen.Y < -30f || screen.X > frame.ViewportWidth + 30f || screen.Y > frame.ViewportHeight + 30f)
+                {
+                    continue;
+                }
+
+                float spritePx = camera.PixelsPerTile;
+                float top = screen.Y - spritePx * 0.5f - 6f;
+                float barWidth = MathF.Max(20f, spritePx * 0.7f);
+                DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 3f, unit.Hp / unit.MaxHp, unit.OwnerId == humanId ? Good : Bad, null);
+                if (selected)
+                {
+                    ui.Outline(screen.X - spritePx * 0.42f, screen.Y - spritePx * 0.5f, spritePx * 0.84f, spritePx, 1.5f, unit.OwnerId == humanId ? SelectionGlow : Bad);
+                }
+
+                if (unit.Def.IsHero)
+                {
+                    ui.Text(Loc.T("hud.hero_level", unit.Level), screen.X, top - 14f, Gold, 1f, UiTextAlign.Center, true);
+                }
+            }
+
+            foreach (Building building in world.Buildings)
+            {
+                if (building.IsDead)
+                {
+                    continue;
+                }
+
+                bool selected = selection.BuildingId == building.Id;
+                if (building.Complete && building.Hp >= building.MaxHp - 0.01f && !selected)
+                {
+                    continue;
+                }
+
+                Vector2 screen = camera.SimToScreen(building.Center);
+                float pixels = camera.PixelsPerTile;
+                float top = screen.Y - building.Height * pixels * 0.5f - 10f;
+                float barWidth = MathF.Min(120f, MathF.Max(30f, building.Width * pixels * 0.65f));
+                if (!building.Complete)
+                {
+                    DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 4f, building.BuildProgress, Warn, null);
+                    ui.Text(Loc.T("hud.work_progress", (int) (building.BuildProgress * 100f)), screen.X, top - 14f, Warn, 1f, UiTextAlign.Center, true);
+                }
+                else
+                {
+                    DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 4f, building.Hp / building.MaxHp, building.OwnerId == humanId ? Good : Bad, null);
+                }
+
+                if (selected)
+                {
+                    float left = screen.X - building.Width * pixels * 0.5f;
+                    float topY = screen.Y - building.Height * pixels * 0.5f;
+                    ui.Outline(left, topY, building.Width * pixels, building.Height * pixels, 2f, building.OwnerId == humanId ? SelectionGlow : Bad);
+                }
+            }
+
+            if (frame.BoxSelecting)
+            {
+                float x = MathF.Min(frame.BoxStartX, frame.BoxCurrentX);
+                float y = MathF.Min(frame.BoxStartY, frame.BoxCurrentY);
+                float w = MathF.Abs(frame.BoxCurrentX - frame.BoxStartX);
+                float h = MathF.Abs(frame.BoxCurrentY - frame.BoxStartY);
+                ui.Rect(x, y, w, h, new Color(120, 170, 230, 40));
+                ui.Outline(x, y, w, h, 1f, new Color(170, 210, 250, 230));
+            }
+
+            if (!string.IsNullOrEmpty(frame.PlacingDefId) && _game.Database.TryBuilding(frame.PlacingDefId, out BuildingDef def))
+            {
+                if (_game.TryGetPlacementCell(frame, out int col, out int row))
+                {
+                    Vector2 topLeft = camera.SimToScreen(new Vector2(col, row));
+                    float w = def.Width * camera.PixelsPerTile;
+                    float h = def.Height * camera.PixelsPerTile;
+                    bool valid = _game.IsPlacementValid(def.Id, col, row, out string reason);
+                    Color fill = valid ? new Color(90, 200, 110, 70) : new Color(230, 90, 80, 80);
+                    Color border = valid ? new Color(140, 240, 150, 255) : new Color(255, 120, 110, 255);
+                    ui.Rect(topLeft.X, topLeft.Y, w, h, fill);
+                    ui.Outline(topLeft.X, topLeft.Y, w, h, 2f, border);
+                    Vector2 labelAt = camera.SimToScreen(new Vector2(col + def.Width * 0.5f, row + def.Height * 0.5f));
+                    ui.Text(Loc.T(def.Name), labelAt.X, labelAt.Y - 7f, TextMain, 1f, UiTextAlign.Center, true);
+                    if (!valid)
+                    {
+                        ui.Text(reason, frame.PointerX + 16f, frame.PointerY + 22f, Bad, 1f, UiTextAlign.Left, true);
+                    }
+                }
+            }
+
+            if (frame.AttackMoveArmed && frame.HasPointer)
+            {
+                ui.Text(Loc.T("hud.attack_move_hint"), frame.PointerX + 16f, frame.PointerY + 10f, Gold, 1f, UiTextAlign.Left, true);
+            }
+        }
+
+        /// <summary>
+        /// Draws the bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="fraction">The fraction</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="background">The background</param>
+        private static void DrawBar(UiBatch ui, float x, float y, float w, float h, float fraction, Color fill, Color? background)
+        {
+            fraction = SimMath.Clamp(fraction, 0f, 1f);
+            ui.Rect(x - 1f, y - 1f, w + 2f, h + 2f, background ?? BarBackground);
+            if (fraction > 0f)
+            {
+                Color color = fraction > 0.5f ? fill : (fraction > 0.25f ? Warn : Bad);
+                if (fill.B == 224 || fill.R == 226)
+                {
+                    // Team-colored bars only shift to red when nearly depleted.
+                    color = fraction > 0.25f ? fill : Bad;
+                }
+
+                ui.Rect(x, y, w * fraction, h, color);
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // Top bar
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
+        private void DrawTopBar(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            float w = frame.ViewportWidth;
+            ui.Rect(0f, 0f, w, TopBarHeight, PanelFill);
+            ui.Line(0f, TopBarHeight, w, TopBarHeight, 1f, PanelBorder);
+
+            int humanId = world.HumanPlayerId;
+            if (humanId < 0)
+            {
+                return;
+            }
+
+            PlayerState player = world.Player(humanId);
+            float cap = world.GetStorageCap(player);
+            float x = 10f;
+
+            ui.Text(Loc.T("hud.gold"), x, 2f, Gold, 1f, UiTextAlign.Left, false);
+            ui.Text($"{MathF.Floor(player.Gold):0}/{cap:0}  +{_rateGold:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
+            x += 148f;
+
+            ui.Text(Loc.T("hud.wood"), x, 2f, new Color(198, 156, 104, 255), 1f, UiTextAlign.Left, false);
+            ui.Text($"{MathF.Floor(player.Wood):0}/{cap:0}  +{_rateWood:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
+            x += 152f;
+
+            ui.Text(Loc.T("hud.food"), x, 2f, new Color(150, 200, 110, 255), 1f, UiTextAlign.Left, false);
+            ui.Text($"{MathF.Floor(player.Food):0}/{cap:0}  +{_rateFood:0.0}/s", x, 16f, TextMain, 1f, UiTextAlign.Left, false);
+            x += 158f;
+
+            int popCap = world.GetPopCap(player);
+            int popUsed = world.GetPopUsed(player);
+            ui.Text(Loc.T("hud.population"), x, 2f, TextDim, 1f, UiTextAlign.Left, false);
+            ui.Text($"{popUsed}/{popCap}", x, 16f, popUsed >= popCap && popCap > 0 ? Bad : TextMain, 1f, UiTextAlign.Left, false);
+            x += 86f;
+
+            ui.Text(Loc.T("hud.time"), x, 2f, TextDim, 1f, UiTextAlign.Left, false);
+            ui.Text(FormatTime(world.Time), x, 16f, TextMain, 1f, UiTextAlign.Left, false);
+            if (world.Ai != null)
+            {
+                // Enemy wave countdown appears next to the clock.
+                ui.Text(Loc.T("hud.wave_in", (int) MathF.Ceiling(world.Ai.NextWaveIn)), x + 52f, 16f, Warn, 1f, UiTextAlign.Left, false);
+            }
+
+            // Right anchored buttons.
+            float right = w - 8f;
+            right = AddTopButton(ui, right, Loc.T("hud.exit_btn"), () => _game.ExitGame(), Loc.T("tip.exit"), false);
+            right = AddTopButton(ui, right, Loc.T("hud.help_btn"), _game.ToggleHelp, Loc.T("tip.help"), frame.HelpVisible);
+            right = AddTopButton(ui, right, Loc.T("hud.debug_btn"), _game.ToggleDebug, Loc.T("tip.debug"), frame.DebugVisible);
+            right = AddTopButton(ui, right, Loc.T("hud.language_btn"), _game.ToggleLanguage, Loc.T("tip.language"), false);
+            right = AddTopButton(ui, right, Loc.T("hud.speed_btn", frame.Speed), _game.CycleSpeed, Loc.T("tip.speed"), frame.Speed != 1);
+            AddTopButton(ui, right, Loc.T(frame.Paused ? "hud.resume_btn" : "hud.pause_btn"), _game.TogglePause, Loc.T("tip.pause"), frame.Paused);
+        }
+
+        /// <summary>
+        /// Adds the top button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="right">The right</param>
+        /// <param name="label">The label</param>
+        /// <param name="action">The action</param>
+        /// <param name="tooltip">The tooltip</param>
+        /// <param name="active">The active</param>
+        /// <returns>The float</returns>
+        private float AddTopButton(UiBatch ui, float right, string label, Action action, string tooltip, bool active)
+        {
+            float width = label.Length * 6f + 14f;
+            float x = right - width;
+            Button(ui, x, 5f, width, 22f, label, action, tooltip, active);
+            return x - 4f;
+        }
+
+        // ----------------------------------------------------------------------
+        // Objectives
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the objectives using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="frame">The frame</param>
+        private void DrawObjectives(UiBatch ui, SimWorld world, HudFrame frame)
+        {
+            if (world.Mission == null)
+            {
+                return;
+            }
+
+            float x = 8f;
+            float y = TopBarHeight + 8f;
+            float width = 304f;
+            List<string> lines = new List<string>();
+            List<Color> colors = new List<Color>();
+            lines.Add(Loc.T("hud.objectives"));
+            colors.Add(Gold);
+
+            foreach (ObjectiveRuntime objective in world.Mission.Objectives)
+            {
+                string marker = objective.State == ObjectiveState.Completed ? "[OK]" : objective.State == ObjectiveState.Failed ? "[X]" : "[ ]";
+                Color color = objective.State == ObjectiveState.Completed ? Good : objective.State == ObjectiveState.Failed ? Bad : (objective.Def.Primary ? TextMain : TextDim);
+                string text = marker + " " + Loc.T(objective.Def.Text);
+                if (objective.Def.Kind == "CollectResource" && objective.State == ObjectiveState.Pending)
+                {
+                    text += Loc.T("hud.objective_progress", MathF.Floor(objective.Progress), objective.Def.Amount);
+                }
+
+                foreach (string wrapped in Wrap(text, 46))
+                {
+                    lines.Add(wrapped);
+                    colors.Add(color);
+                }
+
+                if (objective.Def.Reward != null && objective.State == ObjectiveState.Pending)
+                {
+                    lines.Add(Loc.T("hud.reward_prefix") + CostFull(0, objective.Def.Reward.Wood, objective.Def.Reward.Food));
+                    colors.Add(TextMuted);
+                }
+            }
+
+            float height = lines.Count * 14f + 8f;
+            ui.Panel(x, y, width, height, PanelFill, new Color(70, 66, 54, 220), 1f);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                ui.Text(lines[i], x + 8f, y + 4f + i * 14f, colors[i], 1f, UiTextAlign.Left, i > 0 && !SameColor(colors[i], TextMuted));
+            }
+
+            // The panel is not interactive but must swallow clicks so they do not reach the map.
+            _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
+        }
+
+        // ----------------------------------------------------------------------
+        // Notifications
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the notifications using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        private void DrawNotifications(UiBatch ui, HudFrame frame)
+        {
+            float width = 286f;
+            float x = frame.ViewportWidth - width - 8f;
+            float startY = TopBarHeight + 8f;
+            float y = startY;
+            int shown = 0;
+            for (int i = _notifications.Count - 1; i >= 0 && shown < 6; i--)
+            {
+                Notification notification = _notifications[i];
+                List<string> lines = Wrap(notification.Resolve(), 42).ToList();
+                float height = lines.Count * 14f + 6f;
+                float alpha = MathF.Min(1f, notification.TimeLeft / 1.2f);
+                Color accent = notification.Kind == AlertKind.Danger ? Bad : notification.Kind == AlertKind.Warning ? Warn : notification.Kind == AlertKind.Success ? Good : Info;
+                byte panelAlpha = (byte) (205 * SimMath.Clamp(alpha, 0.25f, 1f));
+                ui.Rect(x, y, width, height, new Color(16, 20, 26, (int)panelAlpha));
+                ui.Rect(x, y, 3f, height, accent);
+                for (int line = 0; line < lines.Count; line++)
+                {
+                    ui.Text(lines[line], x + 9f, y + 3f + line * 14f, TextMain, 1f, UiTextAlign.Left, true);
+                }
+
+                y += height + 3f;
+                shown++;
+            }
+
+            if (shown > 0)
+            {
+                _regions.Add(new Region { X = x, Y = startY, W = width, H = y - startY - 3f, OnClick = () => { } });
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // Bottom bar: minimap, selection panel, command card
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the bottom bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
+        private void DrawBottomBar(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            float w = frame.ViewportWidth;
+            float bottom = frame.ViewportHeight - BottomBarHeight;
+            ui.Rect(0f, bottom, w, BottomBarHeight, PanelFill);
+            ui.Line(0f, bottom, w, bottom, 1f, PanelBorder);
+
+            DrawMinimap(ui, frame, world, bottom);
+
+            float commandX = w - CommandCardWidth - 8f;
+            float selectionWidth = commandX - SelectionPanelX - 6f;
+            DrawSelectionPanel(ui, frame, world, bottom, selectionWidth);
+            DrawCommandCard(ui, frame, world, bottom, commandX);
+        }
+
+        /// <summary>
+        /// Draws the minimap using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
+        /// <param name="bottom">The bottom</param>
+        private void DrawMinimap(UiBatch ui, HudFrame frame, SimWorld world, float bottom)
+        {
+            float px = MinimapPanelX;
+            float py = bottom + 6f;
+            ui.Panel(px, py, MinimapPanelWidth, PanelHeight, PanelSolid, PanelBorder, 1f);
+
+            MapGrid map = world.Map;
+            float mx = MinimapX;
+            float my = bottom + MinimapYOffset;
+            float cellW = MinimapWidth / map.Width;
+            float cellH = MinimapHeight / map.Height;
+
+            // Terrain runs per row (far fewer rectangles than one per cell).
+            for (int row = 0; row < map.Height; row++)
+            {
+                int runStart = 0;
+                Color runColor = TerrainColor(map.TerrainAt(0, row));
+                for (int col = 1; col <= map.Width; col++)
+                {
+                    Color current = col < map.Width ? TerrainColor(map.TerrainAt(col, row)) : new Color(0, 0, 0, 0);
+                    if (col == map.Width || current.R != runColor.R || current.G != runColor.G || current.B != runColor.B)
+                    {
+                        ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart) * cellW + 0.5f, cellH + 0.5f, runColor);
+                        runStart = col;
+                        runColor = current;
+                    }
+                }
+            }
+
+            // Nodes, buildings and units as dots.
+            foreach (ResourceNode node in world.Nodes)
+            {
+                if (node.Depleted || node.Covered) continue;
+                ui.Rect(mx + node.Col * cellW + 0.5f, my + node.Row * cellH + 0.5f, 1.2f, 1.2f, node.IsGold ? Gold : new Color(44, 98, 44, 255));
+            }
+
+            foreach (Building building in world.Buildings)
+            {
+                if (building.IsDead) continue;
+                Color color = building.OwnerId == world.HumanPlayerId ? OwnColor : EnemyColor;
+                ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, building.Height * cellH, color);
+                ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, 1.2f, new Color(255, 235, 200, 255));
+            }
+
+            foreach (Unit unit in world.Units)
+            {
+                if (unit.IsDead) continue;
+                Color color = unit.OwnerId == world.HumanPlayerId ? new Color(255, 120, 100, 255) : new Color(130, 180, 255, 255);
+                float size = unit.Def.IsHero ? 3f : 2.2f;
+                ui.Rect(mx + unit.Pos.X * cellW - size * 0.5f, my + unit.Pos.Y * cellH - size * 0.5f, size, size, color);
+            }
+
+            // Camera viewport rectangle.
+            CameraRig camera = _game.Camera;
+            float vx = (camera.CenterX - camera.VisibleWidth * 0.5f) / map.Width * MinimapWidth;
+            float vy = (camera.CenterY - camera.VisibleHeight * 0.5f) / map.Height * MinimapHeight;
+            float vw = camera.VisibleWidth / map.Width * MinimapWidth;
+            float vh = camera.VisibleHeight / map.Height * MinimapHeight;
+            float clampedX = SimMath.Clamp(vx, 0f, MinimapWidth - 1f);
+            float clampedY = SimMath.Clamp(vy, 0f, MinimapHeight - 1f);
+            float clampedW = MathF.Min(vw, MinimapWidth - clampedX);
+            float clampedH = MathF.Min(vh, MinimapHeight - clampedY);
+            ui.Outline(mx + clampedX, my + clampedY, clampedW, clampedH, 1f, TextMain);
+
+            ui.Outline(mx - 1f, my - 1f, MinimapWidth + 2f, MinimapHeight + 2f, 1f, new Color(72, 70, 60, 255));
+            ui.Text(Loc.T("hud.minimap_caption"), px + 8f, bottom + 118f, TextMuted, 1f, UiTextAlign.Left, false);
+            _regions.Add(new Region
+            {
+                X = px,
+                Y = py,
+                W = MinimapPanelWidth,
+                H = PanelHeight,
+                Tooltip = Loc.T("tip.minimap"),
+                OnClick = () =>
+                {
+                    if (TryMinimapToSim(_pointerX, _pointerY, _game.World.Map, out float simX, out float simY))
+                    {
+                        _game.Camera.MoveTo(simX, simY);
+                    }
+                }
+            });
+        }
+
+        /// <summary>
+        /// Terrains the color using the specified terrain
+        /// </summary>
+        /// <param name="terrain">The terrain</param>
+        /// <returns>The color</returns>
+        private static Color TerrainColor(char terrain)
+        {
+            switch (terrain)
+            {
+                case '~': return new Color(34, 78, 118, 255);
+                case '#': return new Color(92, 88, 82, 255);
+                case ',': return new Color(176, 156, 112, 255);
+                case 'f': return new Color(52, 92, 46, 255);
+                default: return new Color(84, 124, 60, 255);
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // Selection panel
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the selection panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
+        /// <param name="bottom">The bottom</param>
+        /// <param name="width">The width</param>
+        private void DrawSelectionPanel(UiBatch ui, HudFrame frame, SimWorld world, float bottom, float width)
+        {
+            float x = SelectionPanelX;
+            float y = bottom + 6f;
+            ui.Panel(x, y, width, PanelHeight, PanelSolid, PanelBorder, 1f);
+            float textX = x + 10f;
+            float textY = y + 6f;
+            int humanId = world.HumanPlayerId;
+            SelectionState selection = _game.Selection;
+
+            List<Unit> ownUnits = selection.OwnUnits(world, humanId);
+            if (ownUnits.Count > 0)
+            {
+                DrawOwnUnitsInfo(ui, ownUnits, textX, textY, width);
+                return;
+            }
+
+            if (selection.UnitIds.Count > 0 && world.TryGetUnit(selection.UnitIds[0], out Unit enemy))
+            {
+                DrawUnitInspection(ui, world, enemy, textX, textY, width);
+                return;
+            }
+
+            if (selection.BuildingId >= 0 && world.TryGetBuilding(selection.BuildingId, out Building building))
+            {
+                DrawBuildingInfo(ui, world, building, textX, textY, width, humanId);
+                return;
+            }
+
+            ui.Text(Loc.T("hud.no_selection"), textX, textY, Gold, 1f);
+            string[] hints =
+            {
+                Loc.T("hud.no_selection_1"),
+                Loc.T("hud.no_selection_2"),
+                Loc.T("hud.no_selection_3"),
+                Loc.T("hud.no_selection_4"),
+                Loc.T("hud.no_selection_5")
+            };
+            for (int i = 0; i < hints.Length; i++)
+            {
+                ui.Text(hints[i], textX, textY + 20f + i * 15f, TextDim, 1f);
+            }
+        }
+
+        /// <summary>
+        /// Draws the own units info using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="units">The units</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        private void DrawOwnUnitsInfo(UiBatch ui, List<Unit> units, float x, float y, float width)
+        {
+            SimWorld world = _game.World;
+            Unit first = units[0];
+            bool sameType = units.TrueForAll(u => u.DefId == first.DefId);
+            string firstName = Loc.T(first.Def.Name);
+            string title = sameType ? (units.Count > 1 ? $"{firstName} x{units.Count}" : firstName) : Loc.T("hud.selected_forces");
+            ui.Text(title, x, y, Gold, 1f);
+
+            if (!sameType)
+            {
+                Dictionary<string, int> counts = new Dictionary<string, int>();
+                foreach (Unit unit in units)
+                {
+                    string unitName = Loc.T(unit.Def.Name);
+                    counts.TryGetValue(unitName, out int count);
+                    counts[unitName] = count + 1;
+                }
+
+                string summary = string.Join(" | ", counts.Select(pair => pair.Value + " " + pair.Key));
+                int line = 0;
+                foreach (string wrapped in Wrap(summary, 110))
+                {
+                    ui.Text(wrapped, x, y + 18f + line * 14f, TextMain, 1f);
+                    line++;
+                }
+
+                ui.Text(Loc.T("hud.select_one_type"), x, y + 68f, TextDim, 1f);
+                return;
+            }
+
+            float hp = 0f;
+            float maxHp = 0f;
+            foreach (Unit unit in units)
+            {
+                hp += unit.Hp;
+                maxHp += unit.MaxHp;
+            }
+
+            EquipmentDef primary = world.Db.EquipmentById(first.Loadout.Primary);
+            float lineY = y + 18f;
+            ui.Text(Loc.T("hud.unit_stats", hp, maxHp, primary.Damage, DamageTypeName(primary.DamageType), primary.Range, world.GetUnitArmor(first) * 100f, first.Def.Speed), x, lineY, TextMain, 1f);
+            lineY += 15f;
+            ui.Text(Loc.T("hud.unit_status", StanceName(first.Stance), FormationName(first.Formation), StateName(first)), x, lineY, TextDim, 1f);
+            lineY += 15f;
+
+            if (first.Def.IsHero)
+            {
+                float cooldownLeft = first.AbilityCooldownLeft;
+                string ability = Loc.T("hud.hero_status", first.Def.AbilityName, MathF.Max(0f, first.Def.AbilityDuration - MathF.Max(0f, first.AbilityBuffUntil - world.Time)), cooldownLeft, first.Xp);
+                ui.Text(ability, x, lineY, cooldownLeft <= 0.01f ? Gold : TextDim, 1f);
+                lineY += 15f;
+            }
+
+            if (first.Def.IsWorker)
+            {
+                string carry = first.CarryAmount > 0.5f
+                    ? Loc.T("hud.carry_wood", first.CarryAmount.ToString("0", CultureInfo.InvariantCulture), first.Def.CarryCapacity)
+                    : Loc.T("hud.carry_empty");
+                string job = first.State == UnitState.Working && first.WorkBuildingId >= 0 && world.TryGetBuilding(first.WorkBuildingId, out Building work)
+                    ? Loc.T("hud.working_at", work.Def.Name)
+                    : StateName(first);
+                ui.Text(Loc.T("hud.worker_job", carry, job), x, lineY, TextDim, 1f);
+                ui.Text(Loc.T("hud.worker_hint"), x, lineY + 16f, TextMuted, 1f);
+                return;
+            }
+
+            // Equipment rows for a single unit type.
+            PlayerState player = world.Player(first.OwnerId);
+            bool canWeapons = first.Def.CanEquipWeapons;
+            bool canShield = first.Def.CanEquipShield;
+            if (!canWeapons && !canShield)
+            {
+                ui.Text(Loc.T("hud.equipment_line", EquipmentLabel(world, first.Loadout.Primary), EquipmentLabel(world, first.Loadout.Secondary), EquipmentLabel(world, first.Loadout.Shield)), x, lineY, TextDim, 1f);
+                return;
+            }
+
+            float rowY = lineY + 2f;
+            float buttonSize = 20f;
+            if (canWeapons)
+            {
+                DrawEquipRow(ui, world, player, first, "primary", Loc.T("equip.primary"), rowY, x, width, buttonSize);
+                rowY += 21f;
+                DrawEquipRow(ui, world, player, first, "secondary", Loc.T("equip.secondary"), rowY, x, width, buttonSize);
+                rowY += 21f;
+            }
+
+            if (canShield)
+            {
+                DrawEquipRow(ui, world, player, first, "shield", Loc.T("equip.shield"), rowY, x, width, buttonSize);
+            }
+        }
+
+        /// <summary>
+        /// Draws the equip row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="player">The player</param>
+        /// <param name="unit">The unit</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="label">The label</param>
+        /// <param name="y">The </param>
+        /// <param name="x">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="buttonSize">The button size</param>
+        private void DrawEquipRow(UiBatch ui, SimWorld world, PlayerState player, Unit unit, string slot, string label, float y, float x, float width, float buttonSize)
+        {
+            ui.Text(label + ":", x, y + 4f, TextDim, 1f);
+            float bx = x + 88f;
+            Button(ui, bx, y, buttonSize, 19f, "<", () => _game.CycleEquipment(slot, -1), Loc.T("tip.equip_prev"));
+            string current = slot == "primary" ? unit.Loadout.Primary : slot == "secondary" ? unit.Loadout.Secondary : unit.Loadout.Shield;
+            string value = EquipmentLabel(world, current);
+            float valueX = bx + buttonSize + 6f;
+            ui.Text(value, valueX, y + 4f, slot == "primary" ? TextMain : (string.IsNullOrEmpty(current) ? TextMuted : TextMain), 1f);
+            float nextX = valueX + 118f;
+            Button(ui, nextX, y, buttonSize, 19f, ">", () => _game.CycleEquipment(slot, 1), Loc.T("tip.equip_next"));
+            if (slot == "primary")
+            {
+                ui.Text(Loc.T("hud.bow_no_shield"), nextX + buttonSize + 8f, y + 4f, TextMuted, 1f);
+            }
+        }
+
+        /// <summary>
+        /// Draws the unit inspection using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="unit">The unit</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        private void DrawUnitInspection(UiBatch ui, SimWorld world, Unit unit, float x, float y, float width)
+        {
+            ui.Text(Loc.T(unit.Def.Name) + Loc.T("hud.enemy"), x, y, Bad, 1f);
+            ui.Text(Loc.T("hud.enemy_unit_info", unit.Hp, unit.MaxHp, ArmorTypeName(unit.Def.ArmorType), world.GetUnitArmor(unit) * 100f), x, y + 18f, TextMain, 1f);
+            int line = 0;
+            foreach (string wrapped in Wrap(Loc.T(unit.Def.Description), 105))
+            {
+                ui.Text(wrapped, x, y + 34f + line * 14f, TextDim, 1f);
+                line++;
+            }
+
+            ui.Text(Loc.T("hud.enemy_unit_hint"), x, y + 34f + line * 14f + 4f, TextMuted, 1f);
+        }
+
+        /// <summary>
+        /// Draws the building info using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="building">The building</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="humanId">The human id</param>
+        private void DrawBuildingInfo(UiBatch ui, SimWorld world, Building building, float x, float y, float width, int humanId)
+        {
+            bool own = building.OwnerId == humanId;
+            ui.Text(Loc.T(building.Def.Name) + (own ? string.Empty : Loc.T("hud.enemy")), x, y, own ? Gold : Bad, 1f);
+            float healthY = y + 18f;
+            ui.Text(building.Complete
+                ? Loc.T("hud.building_health", building.Hp, building.MaxHp)
+                : Loc.T("hud.building_construction", (int) (building.BuildProgress * 100f), building.Hp, building.MaxHp), x, healthY, TextMain, 1f);
+
+            string extra = string.Empty;
+            if (building.Complete && building.Def.WorkerSlots > 0)
+            {
+                int working = 0;
+                foreach (int workerId in building.Workers)
+                {
+                    if (world.TryGetUnit(workerId, out Unit worker) && worker.State == UnitState.Working) working++;
+                }
+
+                if (building.Def.FoodPerWorkerSecond > 0f)
+                {
+                    extra = Loc.T("hud.workers_food", working, building.Def.WorkerSlots, building.Def.FoodPerWorkerSecond * working * world.Player(building.OwnerId).GatherMultiplier);
+                }
+                else if (building.Def.GoldPerWorkerSecond > 0f)
+                {
+                    extra = Loc.T("hud.workers_gold", working, building.Def.WorkerSlots, building.Def.GoldPerWorkerSecond * working * world.Player(building.OwnerId).GatherMultiplier);
+                }
+            }
+
+            if (building.Queue.Count > 0)
+            {
+                QueueItem head = building.Queue[0];
+                string itemName = QueueName(world, head);
+                string queueText = Loc.T("hud.queue_progress", itemName, (int) MathF.Ceiling(head.Remaining));
+                if (building.Queue.Count > 1)
+                {
+                    queueText += Loc.T("hud.queue_more", building.Queue.Count - 1);
+                }
+
+                extra = string.IsNullOrEmpty(extra) ? queueText : extra + " | " + queueText;
+            }
+
+            float lineY = healthY + 15f;
+            if (!string.IsNullOrEmpty(extra))
+            {
+                ui.Text(extra, x, lineY, Info, 1f);
+                lineY += 15f;
+            }
+
+            int descriptionLine = 0;
+            foreach (string wrapped in Wrap(Loc.T(building.Def.Description), 105))
+            {
+                ui.Text(wrapped, x, lineY + descriptionLine * 14f, TextDim, 1f);
+                descriptionLine++;
+            }
+
+            lineY += descriptionLine * 14f + 3f;
+            if (own && building.Complete)
+            {
+                string hint = !building.Complete ? string.Empty
+                    : building.Queue.Count > 0 || building.Def.Trains.Count > 0 || building.Def.Research
+                        ? Loc.T("hud.building_hint_production")
+                        : building.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workers")
+                        : string.Empty;
+                if (!string.IsNullOrEmpty(hint))
+                {
+                    ui.Text(hint, x, lineY, TextMuted, 1f);
+                }
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // Command card
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the command card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
+        /// <param name="bottom">The bottom</param>
+        /// <param name="x">The </param>
+        private void DrawCommandCard(UiBatch ui, HudFrame frame, SimWorld world, float bottom, float x)
+        {
+            float y = bottom + 6f;
+            ui.Panel(x, y, CommandCardWidth, PanelHeight, PanelSolid, PanelBorder, 1f);
+            float innerX = x + 4f;
+            float innerY = y + 5f;
+            int humanId = world.HumanPlayerId;
+            SelectionState selection = _game.Selection;
+            List<Unit> ownUnits = selection.OwnUnits(world, humanId);
+
+            if (ownUnits.Count > 0)
+            {
+                bool hasWorker = ownUnits.Exists(u => u.Def.IsWorker);
+                bool hasMilitary = ownUnits.Exists(u => u.Def.IsMilitary);
+                if (hasWorker && !hasMilitary)
+                {
+                    DrawBuildPalette(ui, world, humanId, innerX, innerY);
+                }
+                else if (hasWorker && hasMilitary)
+                {
+                    DrawMilitaryOrders(ui, ownUnits, innerX, innerY);
+                    ui.Text(Loc.T("hud.mixed_selection_hint"), innerX, innerY + 112f, TextMuted, 1f);
+                }
+                else
+                {
+                    DrawMilitaryOrders(ui, ownUnits, innerX, innerY);
+                }
+
+                return;
+            }
+
+            Building ownBuilding = selection.OwnBuilding(world, humanId);
+            if (ownBuilding != null)
+            {
+                DrawBuildingCommands(ui, world, ownBuilding, innerX, innerY);
+                return;
+            }
+
+            ui.Text(Loc.T("cmd.quick_help_title"), innerX + 2f, innerY, Gold, 1f);
+            string[] lines =
+            {
+                Loc.T("cmd.quick_help_1"), Loc.T("cmd.quick_help_2"), Loc.T("cmd.quick_help_3"),
+                Loc.T("cmd.quick_help_4"), Loc.T("cmd.quick_help_5"), Loc.T("cmd.quick_help_6")
+            };
+            for (int i = 0; i < lines.Length; i++)
+            {
+                ui.Text(lines[i], innerX + 2f, innerY + 19f + i * 15f, TextDim, 1f);
+            }
+
+            Button(ui, innerX, innerY + 110f, 134f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage_short"));
+        }
+
+        /// <summary>
+        /// Draws the build palette using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="humanId">The human id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        private void DrawBuildPalette(UiBatch ui, SimWorld world, int humanId, float x, float y)
+        {
+            ui.Text(Loc.T("cmd.build_title"), x + 2f, y, Gold, 1f);
+            PlayerState player = world.Player(humanId);
+            List<BuildingDef> buildings = world.Db.BuildableBuildings(player.Faction).ToList();
+            float cellW = (CommandCardWidth - 8f - 2f * 3f) / 3f;
+            float cellH = 36f;
+            for (int i = 0; i < buildings.Count && i < 9; i++)
+            {
+                BuildingDef def = buildings[i];
+                int col = i % 3;
+                int row = i / 3;
+                float bx = x + col * (cellW + 3f);
+                float by = y + 19f + row * (cellH + 1f);
+                bool affordable = world.CanAfford(player, def.Gold, def.Wood, 0);
+                bool active = _game.PlacingDefId == def.Id;
+                string name = ShortBuildingName(def.Id, def.Name);
+                string cost = CostShort(def.Gold, def.Wood, 0);
+                ui.Panel(bx, by, cellW, cellH, active ? ButtonActive : ButtonFill, active ? Gold : (_pointerX >= bx && _pointerX <= bx + cellW && _pointerY >= by && _pointerY <= by + cellH ? ButtonHoverBorder : ButtonBorder), 1f);
+                ui.Text(name, bx + 4f, by + 3f, active ? Gold : (affordable ? TextMain : TextMuted), 1f, UiTextAlign.Left, false);
+                ui.Text(cost, bx + 4f, by + 18f, affordable ? TextDim : Bad, 1f, UiTextAlign.Left, false);
+                string tooltip = Loc.T("cmd.build_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, 0), def.BuildSeconds, def.Hp);
+                _regions.Add(new Region
+                {
+                    X = bx,
+                    Y = by,
+                    W = cellW,
+                    H = cellH,
+                    Tooltip = tooltip,
+                    OnClick = () => _game.BeginPlacement(def.Id)
+                });
+            }
+
+            if (_game.PlacingDefId != null)
+            {
+                ui.Text(Loc.T("cmd.place_active"), x + 2f, y + 113f, Warn, 1f);
+            }
+            else
+            {
+                ui.Text(Loc.T("cmd.place_idle"), x + 2f, y + 113f, TextMuted, 1f);
+            }
+        }
+
+        /// <summary>
+        /// Draws the military orders using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="ownUnits">The own units</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        private void DrawMilitaryOrders(UiBatch ui, List<Unit> ownUnits, float x, float y)
+        {
+            ui.Text(Loc.T("cmd.orders_title"), x + 2f, y, Gold, 1f);
+            Unit first = ownUnits[0];
+            Stance stance = first.Stance;
+            float rowY = y + 19f;
+            float quarter = (CommandCardWidth - 8f - 3f * 2f) / 4f;
+            Stance[] stances = { Stance.Aggressive, Stance.Defensive, Stance.HoldGround, Stance.Passive };
+            string[] stanceLabels = { Loc.T("stance.aggressive"), Loc.T("stance.defensive"), Loc.T("stance.hold"), Loc.T("stance.passive") };
+            string[] stanceTips =
+            {
+                Loc.T("tip.stance_aggressive"),
+                Loc.T("tip.stance_defensive"),
+                Loc.T("tip.stance_hold"),
+                Loc.T("tip.stance_passive")
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                Stance s = stances[i];
+                Button(ui, x + i * (quarter + 2f), rowY, quarter, 24f, stanceLabels[i], () => _game.IssueStance(s), stanceTips[i], stance == s);
+            }
+
+            rowY += 28f;
+            float third = (CommandCardWidth - 8f - 2f * 2f) / 3f;
+            Formation[] formations = { Formation.Line, Formation.Column, Formation.Free };
+            string[] formationLabels = { Loc.T("formation.line"), Loc.T("formation.column"), Loc.T("formation.free") };
+            string[] formationTips =
+            {
+                Loc.T("tip.formation_line"),
+                Loc.T("tip.formation_column"),
+                Loc.T("tip.formation_free")
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                Formation f = formations[i];
+                Button(ui, x + i * (third + 2f), rowY, third, 24f, formationLabels[i], () => _game.IssueFormation(f), formationTips[i], first.Formation == f);
+            }
+
+            rowY += 28f;
+            Unit hero = ownUnits.Find(u => u.Def.IsHero);
+            bool hasHeroButton = hero != null;
+            float attackWidth = hasHeroButton ? 96f : 140f;
+            Button(ui, x, rowY, attackWidth, 24f, Loc.T("cmd.attack_move"), _game.ToggleAttackMove, Loc.T("tip.attack_move"), _game.AttackMoveArmed);
+            Button(ui, x + attackWidth + 2f, rowY, 58f, 24f, Loc.T("cmd.stop"), _game.IssueStop, Loc.T("tip.stop"));
+            if (hasHeroButton)
+            {
+                float bx = x + attackWidth + 2f + 58f + 2f;
+                float bw = CommandCardWidth - 8f - (bx - x);
+                bool ready = hero.AbilityCooldownLeft <= 0.01f;
+                string abilityLabel = ready ? Loc.T(hero.Def.AbilityName) : Loc.T("cmd.ability_cooldown", hero.Def.AbilityName, (int) MathF.Ceiling(hero.AbilityCooldownLeft));
+                string abilityTip = Loc.T("tip.ability", hero.Def.AbilityName, (hero.Def.AbilityMultiplier - 1f) * 100f, hero.Def.AbilityRadius, hero.Def.AbilityDuration, hero.Def.AbilityCooldown);
+                Button(ui, bx, rowY, bw, 24f, abilityLabel, _game.IssueHeroAbility, abilityTip, ready);
+            }
+
+            rowY += 28f;
+            Button(ui, x, rowY, CommandCardWidth - 8f, 22f, Loc.T("cmd.auto_salvage", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage"), _game.AutoSalvage, true);
+        }
+
+        /// <summary>
+        /// Draws the building commands using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="building">The building</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        private void DrawBuildingCommands(UiBatch ui, SimWorld world, Building building, float x, float y)
+        {
+            if (!building.Complete)
+            {
+                ui.Text(Loc.T("cmd.site_title"), x + 2f, y, Warn, 1f);
+                ui.Text(Loc.T("cmd.site_1"), x + 2f, y + 20f, TextDim, 1f);
+                ui.Text(Loc.T("cmd.site_2"), x + 2f, y + 35f, TextDim, 1f);
+                ui.Text(Loc.T("cmd.site_3"), x + 2f, y + 56f, TextMuted, 1f);
+                return;
+            }
+
+            PlayerState player = world.Player(building.OwnerId);
+            if (building.Def.Trains.Count > 0)
+            {
+                ui.Text(Loc.T(building.Def.TrainingMode == "ranged" ? "cmd.train_ranged" : "cmd.train"), x + 2f, y, Gold, 1f);
+                float rowH = 30f;
+                for (int i = 0; i < building.Def.Trains.Count && i < 3; i++)
+                {
+                    UnitDef def = world.Db.Unit(building.Def.Trains[i]);
+                    float by = y + 19f + i * (rowH + 3f);
+                    bool affordable = world.CanAfford(player, def.Gold, def.Wood, def.Food);
+                    bool hovered = _pointerX >= x && _pointerX <= x + CommandCardWidth - 8f && _pointerY >= by && _pointerY <= by + rowH;
+                    bool rangedUnavailable = building.Def.TrainingMode == "ranged" && !_game.HasAvailableRangedWeapon(player);
+                    Color labelColor = rangedUnavailable ? Bad : (affordable ? TextMain : TextMuted);
+                    ui.Panel(x, by, CommandCardWidth - 8f, rowH, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : ButtonBorder, 1f);
+                    ui.Text(Loc.T(def.Name), x + 6f, by + 1f, labelColor, 1f, UiTextAlign.Left, false);
+                    string detail = rangedUnavailable
+                        ? Loc.T("cmd.ranged_requires_bow")
+                        : Loc.T("cmd.train_detail", CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds, def.Pop);
+                    ui.Text(detail, x + 6f, by + 15f, rangedUnavailable ? Bad : TextDim, 1f, UiTextAlign.Left, false);
+                    string tooltip = Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
+                    string unitId = def.Id;
+                    _regions.Add(new Region
+                    {
+                        X = x,
+                        Y = by,
+                        W = CommandCardWidth - 8f,
+                        H = rowH,
+                        Tooltip = tooltip,
+                        OnClick = () => _game.IssueTrain(building.Id, unitId)
+                    });
+                }
+
+                ui.Text(Loc.T("cmd.train_queue_hint"), x + 2f, y + 117f, TextMuted, 1f);
+                return;
+            }
+
+            if (building.Def.Research)
+            {
+                ui.Text(Loc.T("cmd.research_title"), x + 2f, y, Gold, 1f);
+                float colW = (CommandCardWidth - 8f - 2f) / 2f;
+                float rowH = 27f;
+                int index = 0;
+                foreach (TechDef tech in world.Db.Techs)
+                {
+                    int col = index % 2;
+                    int row = index / 2;
+                    float bx = x + col * (colW + 2f);
+                    float by = y + 18f + row * (rowH + 1f);
+                    bool done = player.Techs.Contains(tech.Id);
+                    bool queued = IsQueued(world, player.Id, QueueKind.Tech, tech.Id);
+                    bool affordable = world.CanAfford(player, tech.CostGold, tech.CostWood, 0);
+                    string state = done ? Loc.T("cmd.state_researched") : queued ? Loc.T("cmd.state_in_progress") : CostShort(tech.CostGold, tech.CostWood, 0);
+                    Color nameColor = done ? Good : queued ? Info : (affordable ? TextMain : TextMuted);
+                    DrawSmallCommandButton(ui, bx, by, colW, rowH, Loc.T(tech.Name), state, nameColor, () => _game.IssueResearch(building.Id, tech.Id),
+                        Loc.T("cmd.tech_tip", tech.Name, tech.Description, CostFull(tech.CostGold, tech.CostWood, 0), tech.Seconds));
+                    index++;
+                }
+
+                foreach (EquipmentDef equipment in world.Db.Equipment)
+                {
+                    if (!equipment.NeedsCrafting)
+                    {
+                        continue;
+                    }
+
+                    int col = index % 2;
+                    int row = index / 2;
+                    float bx = x + col * (colW + 2f);
+                    float by = y + 18f + row * (rowH + 1f);
+                    bool crafted = player.AvailableEquipment.Contains(equipment.Id);
+                    bool queued = IsQueued(world, player.Id, QueueKind.Craft, equipment.Id);
+                    bool unlocked = player.Techs.Contains(equipment.Tech);
+                    bool affordable = world.CanAfford(player, equipment.CostGold, equipment.CostWood, 0);
+                    string state = crafted ? Loc.T("cmd.state_available") : queued ? Loc.T("cmd.state_crafting") : !unlocked ? Loc.T("cmd.requires_tech", world.Db.Tech(equipment.Tech).Name) : CostShort(equipment.CostGold, equipment.CostWood, 0);
+                    Color nameColor = crafted ? Good : queued ? Info : (!unlocked ? TextMuted : (affordable ? TextMain : TextMuted));
+                    EquipmentDef captured = equipment;
+                    string researchName = string.IsNullOrEmpty(equipment.Tech) ? Loc.T("common.none") : Loc.T(world.Db.Tech(equipment.Tech).Name);
+                    DrawSmallCommandButton(ui, bx, by, colW, rowH, Loc.T(equipment.Name), state, nameColor, () => _game.IssueCraft(building.Id, captured.Id),
+                        Loc.T("cmd.equip_tip", equipment.Name, equipment.Description, researchName, CostFull(equipment.CostGold, equipment.CostWood, 0), equipment.CraftSeconds));
+                    index++;
+                }
+
+                return;
+            }
+
+            ui.Text(Loc.T("cmd.no_commands_title"), x + 2f, y, Gold, 1f);
+            ui.Text(Loc.T("cmd.no_commands_line"), x + 2f, y + 20f, TextDim, 1f);
+            if (building.Def.WorkerSlots > 0)
+            {
+                ui.Text(Loc.T("cmd.no_commands_workers_1"), x + 2f, y + 40f, TextDim, 1f);
+                ui.Text(Loc.T("cmd.no_commands_workers_2"), x + 2f, y + 55f, TextDim, 1f);
+            }
+            else if (building.Def.IsDropoff)
+            {
+                ui.Text(Loc.T("cmd.no_commands_dropoff"), x + 2f, y + 40f, TextDim, 1f);
+            }
+        }
+
+        /// <summary>
+        /// Draws the small command button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
+        /// <param name="subtitleColor">The subtitle color</param>
+        /// <param name="onClick">The on click</param>
+        /// <param name="tooltip">The tooltip</param>
+        private void DrawSmallCommandButton(UiBatch ui, float x, float y, float w, float h, string title, string subtitle, Color subtitleColor, Action onClick, string tooltip)
+        {
+            bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
+            ui.Panel(x, y, w, h, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : ButtonBorder, 1f);
+            ui.Text(title, x + 4f, y + 1f, TextMain, 1f, UiTextAlign.Left, false);
+            ui.Text(subtitle, x + 4f, y + 13f, subtitleColor, 1f, UiTextAlign.Left, false);
+            _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, OnClick = onClick });
+        }
+
+        /// <summary>
+        /// Ises the queued using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="playerId">The player id</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="defId">The def id</param>
+        /// <returns>The bool</returns>
+        private static bool IsQueued(SimWorld world, int playerId, QueueKind kind, string defId)
+        {
+            foreach (Building building in world.Buildings)
+            {
+                if (building.OwnerId != playerId || building.IsDead) continue;
+                foreach (QueueItem item in building.Queue)
+                {
+                    if (item.Kind == kind && item.DefId == defId)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // ----------------------------------------------------------------------
+        // Overlays: tooltip, debug, help, end
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Draws the tooltip using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        private void DrawTooltip(UiBatch ui, HudFrame frame)
+        {
+            if (!frame.HasPointer)
+            {
+                return;
+            }
+
+            Region hovered = null;
+            for (int i = _regions.Count - 1; i >= 0; i--)
+            {
+                Region region = _regions[i];
+                if (_pointerX >= region.X && _pointerX <= region.X + region.W && _pointerY >= region.Y && _pointerY <= region.Y + region.H)
+                {
+                    if (!string.IsNullOrEmpty(region.Tooltip))
+                    {
+                        hovered = region;
+                    }
+
+                    break;
+                }
+            }
+
+            if (hovered == null)
+            {
+                return;
+            }
+
+            List<string> lines = new List<string>();
+            foreach (string raw in hovered.Tooltip.Split('\n'))
+            {
+                lines.AddRange(Wrap(raw, 48));
+            }
+
+            int widest = 0;
+            foreach (string line in lines)
+            {
+                if (line.Length > widest) widest = line.Length;
+            }
+
+            float boxW = widest * 6f + 14f;
+            float boxH = lines.Count * 14f + 8f;
+            float bx = _pointerX + 14f;
+            float by = _pointerY + 16f;
+            if (bx + boxW > frame.ViewportWidth - 4f) bx = _pointerX - boxW - 8f;
+            if (by + boxH > frame.ViewportHeight - 4f) by = _pointerY - boxH - 8f;
+            if (bx < 4f) bx = 4f;
+            if (by < 4f) by = 4f;
+            ui.Panel(bx, by, boxW, boxH, new Color(14, 17, 22, 246), PanelBorder, 1f);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                ui.Text(lines[i], bx + 7f, by + 4f + i * 14f, i == 0 ? TextMain : TextDim, 1f, UiTextAlign.Left, false);
+            }
+        }
+
+        /// <summary>
+        /// Draws the debug using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        private void DrawDebug(UiBatch ui, HudFrame frame)
+        {
+            if (!frame.DebugVisible)
+            {
+                return;
+            }
+
+            string[] lines = frame.DebugText.Split('\n');
+            float width = 0f;
+            foreach (string line in lines)
+            {
+                width = MathF.Max(width, line.Length * 6f + 14f);
+            }
+
+            float x = 8f;
+            float y = frame.ViewportHeight - BottomBarHeight - lines.Length * 14f - 18f;
+            ui.Panel(x, y, width, lines.Length * 14f + 8f, new Color(8, 12, 18, 220), new Color(70, 110, 90, 255), 1f);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                ui.Text(lines[i], x + 7f, y + 4f + i * 14f, new Color(180, 232, 200, 255), 1f, UiTextAlign.Left, false);
+            }
+        }
+
+        /// <summary>
+        /// Draws the help using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        private void DrawHelp(UiBatch ui, HudFrame frame)
+        {
+            float width = 560f;
+            float x = (frame.ViewportWidth - width) * 0.5f;
+            float y = TopBarHeight + 12f;
+            string[] lines =
+            {
+                Loc.T("help.title"),
+                Loc.T("help.l1"),
+                Loc.T("help.l2"),
+                Loc.T("help.l3"),
+                Loc.T("help.l4"),
+                Loc.T("help.l5"),
+                Loc.T("help.l6"),
+                Loc.T("help.l7"),
+                Loc.T("help.l8"),
+                Loc.T("help.l9"),
+                Loc.T("help.l10"),
+                Loc.T("help.l11"),
+                Loc.T("help.l12"),
+                Loc.T("help.l13"),
+                "",
+                Loc.T("help.tips_title"),
+                "| " + Loc.T("help.tip1"),
+                "| " + Loc.T("help.tip2"),
+                "| " + Loc.T("help.tip3"),
+                "| " + Loc.T("help.tip4"),
+                "| " + Loc.T("help.tip5"),
+                "| " + Loc.T("help.tip6"),
+                "| " + Loc.T("help.tip7")
+            };
+            float height = lines.Length * 14f + 12f;
+            ui.Panel(x, y, width, height, new Color(14, 18, 24, 240), PanelBorder, 1f);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                bool header = i == 0 || (i == 15 && lines.Length > 15);
+                ui.Text(lines[i], x + 10f, y + 7f + i * 14f, header ? Gold : TextMain, 1f, UiTextAlign.Left, false);
+            }
+
+            _regions.Add(new Region { X = 0f, Y = 0f, W = frame.ViewportWidth, H = frame.ViewportHeight, OnClick = () => { } });
+        }
+
+        /// <summary>
+        /// Draws the end overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
+        private void DrawEndOverlay(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            ui.Rect(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, DimOverlay);
+            _regions.Add(new Region { X = 0f, Y = 0f, W = frame.ViewportWidth, H = frame.ViewportHeight, OnClick = () => { } });
+            float width = 520f;
+            float height = 220f;
+            float x = (frame.ViewportWidth - width) * 0.5f;
+            float y = (frame.ViewportHeight - height) * 0.5f - 20f;
+            bool victory = world.Mission.Victory;
+            ui.Panel(x, y, width, height, new Color(18, 22, 28, 248), victory ? Gold : Bad, 2f);
+            ui.Text(Loc.T(victory ? "end.victory" : "end.defeat"), frame.ViewportWidth * 0.5f, y + 18f, victory ? Gold : Bad, 3f, UiTextAlign.Center, true);
+            string reason = Loc.T(victory ? "end.victory_reason" : "end.defeat_reason");
+            string[] lines = Wrap(reason, 74).ToArray();
+            for (int i = 0; i < lines.Length; i++)
+            {
+                ui.Text(lines[i], frame.ViewportWidth * 0.5f, y + 82f + i * 15f, TextMain, 1f, UiTextAlign.Center, false);
+            }
+
+            ui.Text(Loc.T("end.mission_time", FormatTime(world.Time)), frame.ViewportWidth * 0.5f, y + 128f, TextDim, 1f, UiTextAlign.Center, false);
+            ui.Text(Loc.T("end.restart_hint"), frame.ViewportWidth * 0.5f, y + 146f, TextMuted, 1f, UiTextAlign.Center, false);
+            float bw = 180f;
+            float bx = frame.ViewportWidth * 0.5f - bw * 0.5f;
+            Button(ui, bx, y + 174f, bw, 28f, Loc.T("end.play_again"), _game.RestartMission, Loc.T("tip.play_again"));
+        }
+
+        // ----------------------------------------------------------------------
+        // Widgets & formatting
+        // ----------------------------------------------------------------------
+
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="onClick">The on click</param>
+        /// <param name="tooltip">The tooltip</param>
+        /// <param name="active">The active</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The hovered</returns>
+        private bool Button(UiBatch ui, float x, float y, float w, float h, string label, Action onClick, string tooltip, bool active = false, bool enabled = true)
+        {
+            bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
+            Color fill = active ? ButtonActive : (hovered && enabled ? ButtonHover : ButtonFill);
+            Color border = active ? Gold : (hovered && enabled ? ButtonHoverBorder : ButtonBorder);
+            Color text = !enabled ? TextMuted : (active ? Gold : TextMain);
+            ui.Panel(x, y, w, h, fill, border, 1f);
+            ui.Text(label, x + w * 0.5f, y + (h - 13f) * 0.5f, text, 1f, UiTextAlign.Center, false);
+            if (enabled)
+            {
+                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, OnClick = onClick });
+            }
+
+            return hovered;
+        }
+
+        /// <summary>
+        /// Wraps the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxChars">The max chars</param>
+        /// <returns>An enumerable of string</returns>
+        private static IEnumerable<string> Wrap(string text, int maxChars)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                yield break;
+            }
+
+            if (maxChars < 8)
+            {
+                maxChars = 8;
+            }
+
+            string[] paragraphs = text.Split('\n');
+            foreach (string paragraph in paragraphs)
+            {
+                if (paragraph.Length <= maxChars)
+                {
+                    yield return paragraph;
+                    continue;
+                }
+
+                StringBuilder line = new StringBuilder();
+                foreach (string word in paragraph.Split(' '))
+                {
+                    if (line.Length > 0 && line.Length + 1 + word.Length > maxChars)
+                    {
+                        yield return line.ToString();
+                        line.Clear();
+                    }
+
+                    if (line.Length > 0)
+                    {
+                        line.Append(' ');
+                    }
+
+                    line.Append(word);
+                }
+
+                if (line.Length > 0)
+                {
+                    yield return line.ToString();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
+        private static string FormatTime(float seconds)
+        {
+            int total = (int) MathF.Max(0f, seconds);
+            return $"{total / 60:00}:{total % 60:00}";
+        }
+
+        /// <summary>
+        /// Sames the color using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The bool</returns>
+        private static bool SameColor(Color a, Color b) => a.R == b.R && a.G == b.G && a.B == b.B && a.A == b.A;
+
+        /// <summary>
+        /// Damages the type name using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
+        private static string DamageTypeName(string type) => Loc.T(type == "slash" ? "damage.slash" : type == "blunt" ? "damage.blunt" : "damage.pierce");
+
+        /// <summary>
+        /// Armors the type name using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
+        private static string ArmorTypeName(string type) => Loc.T(type == "heavy" ? "armor.heavy" : type == "medium" ? "armor.medium" : "armor.light");
+
+        /// <summary>
+        /// Stances the name using the specified stance
+        /// </summary>
+        /// <param name="stance">The stance</param>
+        /// <returns>The string</returns>
+        private static string StanceName(Stance stance) => Loc.T(stance == Stance.Aggressive ? "stance.aggressive" : stance == Stance.Defensive ? "stance.defensive" : stance == Stance.HoldGround ? "stance.hold" : "stance.passive");
+
+        /// <summary>
+        /// Formations the name using the specified formation
+        /// </summary>
+        /// <param name="formation">The formation</param>
+        /// <returns>The string</returns>
+        private static string FormationName(Formation formation) => Loc.T(formation == Formation.Line ? "formation.line" : formation == Formation.Column ? "formation.column" : "formation.free");
+
+        /// <summary>
+        /// States the name using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <returns>The string</returns>
+        private static string StateName(Unit unit)
+        {
+            switch (unit.State)
+            {
+                case UnitState.Moving: return Loc.T("state.moving");
+                case UnitState.Attacking: return Loc.T("state.attacking");
+                case UnitState.Gathering: return Loc.T("state.gathering");
+                case UnitState.Building: return Loc.T("state.building");
+                case UnitState.Working: return Loc.T("state.working");
+                case UnitState.Salvaging: return Loc.T("state.salvaging");
+                case UnitState.Idle: return Loc.T("state.idle");
+                default: return Loc.T("state.idle");
+            }
+        }
+
+        /// <summary>
+        /// Equipments the label using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="equipmentId">The equipment id</param>
+        /// <returns>The string</returns>
+        private static string EquipmentLabel(SimWorld world, string equipmentId)
+        {
+            if (string.IsNullOrEmpty(equipmentId))
+            {
+                return Loc.T("common.none");
+            }
+
+            return world.Db.TryEquipment(equipmentId, out EquipmentDef def) ? Loc.T(def.Name) : equipmentId;
+        }
+
+        /// <summary>
+        /// Queues the name using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="item">The item</param>
+        /// <returns>The string</returns>
+        private static string QueueName(SimWorld world, QueueItem item)
+        {
+            if (item.Kind == QueueKind.Unit && world.Db.TryUnit(item.DefId, out UnitDef unit)) return Loc.T(unit.Name);
+            if (item.Kind == QueueKind.Tech && world.Db.TryTech(item.DefId, out TechDef tech)) return Loc.T(tech.Name);
+            if (item.Kind == QueueKind.Craft && world.Db.TryEquipment(item.DefId, out EquipmentDef equipment)) return Loc.T(equipment.Name);
+            return item.DefId;
+        }
+
+        /// <summary>
+        /// Costs the full using the specified gold
+        /// </summary>
+        /// <param name="gold">The gold</param>
+        /// <param name="wood">The wood</param>
+        /// <param name="food">The food</param>
+        /// <returns>The string</returns>
+        private static string CostFull(int gold, int wood, int food)
+        {
+            List<string> parts = new List<string>();
+            if (gold > 0) parts.Add(Loc.T("cost.gold", gold));
+            if (wood > 0) parts.Add(Loc.T("cost.wood", wood));
+            if (food > 0) parts.Add(Loc.T("cost.food", food));
+            return parts.Count == 0 ? Loc.T("cost.free") : string.Join(", ", parts);
+        }
+
+        /// <summary>
+        /// Costs the short using the specified gold
+        /// </summary>
+        /// <param name="gold">The gold</param>
+        /// <param name="wood">The wood</param>
+        /// <param name="food">The food</param>
+        /// <returns>The string</returns>
+        private static string CostShort(int gold, int wood, int food)
+        {
+            List<string> parts = new List<string>();
+            if (gold > 0) parts.Add(Loc.T("cost.gold_short", gold));
+            if (wood > 0) parts.Add(Loc.T("cost.wood_short", wood));
+            if (food > 0) parts.Add(Loc.T("cost.food_short", food));
+            return parts.Count == 0 ? Loc.T("cost.free") : string.Join(" ", parts);
+        }
+
+        /// <summary>Compact names for build palette buttons.</summary>
+        public static string ShortBuildingName(string defId, LocalizedText fallback)
+        {
+            string key = "short." + defId;
+            if (Loc.HasKey(key))
+            {
+                return Loc.T(key);
+            }
+
+            string name = Loc.T(fallback);
+            return name.Length > 13 ? name.Substring(0, 13) : name;
+        }
+
+        /// <summary>Clickable HUD region built every frame.</summary>
+        private sealed class Region
+        {
+            /// <summary>
+            /// The 
+            /// </summary>
+            public float X;
+            /// <summary>
+            /// The 
+            /// </summary>
+            public float Y;
+            /// <summary>
+            /// The 
+            /// </summary>
+            public float W;
+            /// <summary>
+            /// The 
+            /// </summary>
+            public float H;
+            /// <summary>
+            /// The tooltip
+            /// </summary>
+            public string Tooltip;
+            /// <summary>
+            /// The on click
+            /// </summary>
+            public Action OnClick;
+        }
+
+        /// <summary>Transient HUD alert.</summary>
+        private sealed class Notification
+        {
+            /// <summary>
+            /// The text
+            /// </summary>
+            public Func<string> Resolve;
+            /// <summary>
+            /// The kind
+            /// </summary>
+            public AlertKind Kind;
+            /// <summary>
+            /// The time left
+            /// </summary>
+            public float TimeLeft;
+        }
+    }
+}

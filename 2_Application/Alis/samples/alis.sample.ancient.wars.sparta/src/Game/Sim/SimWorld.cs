@@ -1,0 +1,768 @@
+//  --------------------------------------------------------------------------
+//  File:SimWorld.cs
+//  Alis Sample RTS - deterministic simulation world: setup, tick loop, queries
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Ai;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
+{
+    /// <summary>
+    ///     Owns the complete simulation state (players, units, buildings, nodes, corpses, events)
+    ///     and advances it with a fixed tick. It has no dependency on the rendering engine.
+    /// </summary>
+    public sealed partial class SimWorld
+    {
+        /// <summary>Game rules database.</summary>
+        public GameDatabase Db { get; private set; }
+
+        /// <summary>Mission definition loaded from JSON.</summary>
+        public MissionDef MissionDef { get; private set; }
+
+        /// <summary>Grid of terrain, footprints and nodes.</summary>
+        public MapGrid Map { get; } = new MapGrid();
+
+        /// <summary>Budgeted grid pathfinder.</summary>
+        public Pathfinder Pathfinder { get; private set; }
+
+        /// <summary>Deterministic random generator.</summary>
+        public Rng Rng { get; private set; }
+
+        /// <summary>Simulated seconds elapsed since the mission started.</summary>
+        public float Time { get; private set; }
+
+        /// <summary>Number of ticks simulated.</summary>
+        public int Tick { get; private set; }
+
+        /// <summary>Simulation step in seconds.</summary>
+        public float Delta { get; private set; } = SimConstants.TickSeconds;
+
+        /// <summary>Players indexed by player id.</summary>
+        public List<PlayerState> Players { get; } = new List<PlayerState>();
+
+        /// <summary>Alive (and recently dead, before cleanup) units.</summary>
+        public List<Unit> Units { get; } = new List<Unit>();
+
+        /// <summary>Unit lookup by id.</summary>
+        public Dictionary<int, Unit> UnitsById { get; } = new Dictionary<int, Unit>();
+
+        /// <summary>Alive buildings.</summary>
+        public List<Building> Buildings { get; } = new List<Building>();
+
+        /// <summary>Building lookup by id.</summary>
+        public Dictionary<int, Building> BuildingsById { get; } = new Dictionary<int, Building>();
+
+        /// <summary>Resource nodes.</summary>
+        public List<ResourceNode> Nodes { get; } = new List<ResourceNode>();
+
+        /// <summary>Node lookup by id.</summary>
+        public Dictionary<int, ResourceNode> NodesById { get; } = new Dictionary<int, ResourceNode>();
+
+        /// <summary>Salvageable corpses.</summary>
+        public List<Corpse> Corpses { get; } = new List<Corpse>();
+
+        /// <summary>Corpse lookup by id.</summary>
+        public Dictionary<int, Corpse> CorpsesById { get; } = new Dictionary<int, Corpse>();
+
+        /// <summary>Events emitted since the presentation last drained them.</summary>
+        public List<SimEvent> Events { get; } = new List<SimEvent>();
+
+        /// <summary>Mission runtime: objectives, rewards and end state.</summary>
+        public MissionRuntime Mission { get; private set; }
+
+        /// <summary>Enemy AI director (null when the mission has no AI player).</summary>
+        public AiDirector Ai { get; private set; }
+
+        /// <summary>Id of the human player (0 in the MVP).</summary>
+        public int HumanPlayerId { get; private set; }
+
+        /// <summary>True once the mission ended in victory or defeat.</summary>
+        public bool Ended { get; private set; }
+
+        /// <summary>True when the mission ended with a player victory.</summary>
+        public bool Victory { get; private set; }
+
+        /// <summary>
+        /// The next id
+        /// </summary>
+        private int _nextId = 1;
+        /// <summary>
+        /// The sim command
+        /// </summary>
+        private readonly List<SimCommand> _commands = new List<SimCommand>();
+        /// <summary>
+        /// The path budget per tick
+        /// </summary>
+        private int _pathBudgetPerTick = 24;
+
+        /// <summary>Number of path requests solved per tick before falling back to next tick.</summary>
+        public int PathBudgetPerTick
+        {
+            get => _pathBudgetPerTick;
+            set => _pathBudgetPerTick = Math.Max(1, value);
+        }
+
+        /// <summary>Creates and populates a world from a database and mission definition.</summary>
+        /// <param name="database">Rules database.</param>
+        /// <param name="mission">Mission to load.</param>
+        /// <param name="seed">Deterministic seed for the simulation RNG.</param>
+        public static SimWorld Create(GameDatabase database, MissionDef mission, ulong seed = 0xC0FFEE1234UL)
+        {
+            SimWorld world = new SimWorld
+            {
+                Db = database,
+                MissionDef = mission,
+                Rng = new Rng(seed)
+            };
+            world.Initialize();
+            return world;
+        }
+
+        /// <summary>Loads map, nodes, players, initial buildings and units and creates the mission runtime.</summary>
+        private void Initialize()
+        {
+            Map.Load(MissionDef.Map.Width, MissionDef.Map.Height, MissionDef.Map.Tiles);
+            Pathfinder = new Pathfinder(Map);
+
+            foreach (NodeDef nodeDef in MissionDef.Nodes)
+            {
+                ResourceNode node = new ResourceNode
+                {
+                    Id = _nextId++,
+                    Kind = nodeDef.Kind,
+                    Col = nodeDef.Col,
+                    Row = nodeDef.Row,
+                    Amount = nodeDef.Amount,
+                    MaxAmount = nodeDef.Amount,
+                    Center = MapGrid.CellCenter(nodeDef.Col, nodeDef.Row)
+                };
+                Nodes.Add(node);
+                NodesById[node.Id] = node;
+                Map.SetNode(node.Col, node.Row, node.Id);
+            }
+
+            foreach (PlayerDef playerDef in MissionDef.Players)
+            {
+                PlayerState player = new PlayerState
+                {
+                    Id = playerDef.Id,
+                    Name = Localization.Loc.T(playerDef.Name),
+                    Faction = playerDef.Faction,
+                    IsHuman = playerDef.Human,
+                    Gold = playerDef.Gold,
+                    Wood = playerDef.Wood,
+                    Food = playerDef.Food
+                };
+                foreach (EquipmentDef equipment in Db.Equipment)
+                {
+                    if (equipment.Initial)
+                    {
+                        player.AvailableEquipment.Add(equipment.Id);
+                    }
+                }
+
+                while (Players.Count <= playerDef.Id)
+                {
+                    Players.Add(null);
+                }
+
+                Players[playerDef.Id] = player;
+                if (playerDef.Human)
+                {
+                    HumanPlayerId = playerDef.Id;
+                }
+            }
+
+            foreach (StartBuildingDef start in MissionDef.InitialBuildings)
+            {
+                SpawnBuilding(start.Def, start.Owner, start.Col, start.Row, true);
+            }
+
+            foreach (StartUnitDef start in MissionDef.InitialUnits)
+            {
+                UnitDef def = Db.Unit(start.Def);
+                SpawnUnit(def, start.Owner, new Vector2(start.X, start.Y), false, DefaultLoadout(def, null, Players[start.Owner]));
+            }
+
+            Mission = new MissionRuntime(this, MissionDef);
+            if (MissionDef.Ai != null && MissionDef.Players.Any(p => p.Id == MissionDef.Ai.Owner))
+            {
+                Ai = new AiDirector(this, MissionDef.Ai);
+            }
+        }
+
+        /// <summary>Computes the default loadout of a unit, optionally trained at a specific building.</summary>
+        /// <param name="def">Unit definition.</param>
+        /// <param name="trainedAt">Building where the unit was trained, or null for initial units.</param>
+        /// <param name="player">Owner player (used to pick the best available ranged weapon).</param>
+        /// <returns>The loadout the unit starts with.</returns>
+        public Loadout DefaultLoadout(UnitDef def, BuildingDef trainedAt, PlayerState player)
+        {
+            if (!def.CanEquipWeapons && !def.CanEquipShield)
+            {
+                return new Loadout(def.DefaultPrimaryWeapon, def.DefaultSecondaryWeapon, def.DefaultShield);
+            }
+
+            string primary = def.DefaultPrimaryWeapon;
+            if (trainedAt != null && trainedAt.TrainingMode == "ranged")
+            {
+                primary = PickBestRangedWeapon(player);
+            }
+
+            bool primaryRanged = Db.TryEquipment(primary, out EquipmentDef primaryDef) && primaryDef.Ranged;
+            string shield = primaryRanged ? string.Empty : def.DefaultShield;
+            if (string.IsNullOrEmpty(shield) || !player.AvailableEquipment.Contains(shield))
+            {
+                shield = string.Empty;
+            }
+
+            string secondary = def.DefaultSecondaryWeapon ?? string.Empty;
+            if (!string.IsNullOrEmpty(secondary) && (!player.AvailableEquipment.Contains(secondary) || secondary == primary))
+            {
+                secondary = string.Empty;
+            }
+
+            return new Loadout(primary, secondary, shield);
+        }
+
+        /// <summary>Returns the best ranged weapon the player has available, or "arco" as fallback.</summary>
+        private string PickBestRangedWeapon(PlayerState player)
+        {
+            string best = "arco";
+            float bestDamage = 0f;
+            foreach (EquipmentDef equipment in Db.Equipment)
+            {
+                if (equipment.Kind == "weapon" && equipment.Ranged && player.AvailableEquipment.Contains(equipment.Id) && equipment.Damage > bestDamage)
+                {
+                    bestDamage = equipment.Damage;
+                    best = equipment.Id;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Enqueues a command to be applied at the start of the next tick.</summary>
+        /// <param name="command">The command.</param>
+        public void Enqueue(SimCommand command)
+        {
+            if (command != null)
+            {
+                _commands.Add(command);
+            }
+        }
+
+        /// <summary>Adds an event to the output queue.</summary>
+        internal void Emit(SimEvent simEvent)
+        {
+            Events.Add(simEvent);
+        }
+
+        /// <summary>Adds a HUD alert event from a localization key.</summary>
+        /// <param name="key">Localization key of the message.</param>
+        /// <param name="kind">Severity.</param>
+        /// <param name="args">Optional format arguments.</param>
+        public void Alert(string key, AlertKind kind = AlertKind.Info, params object[] args)
+        {
+            Emit(new AlertEvent { Key = key, Args = args ?? System.Array.Empty<object>(), Kind = kind });
+        }
+
+        /// <summary>Returns and clears every event emitted since the previous call.</summary>
+        public List<SimEvent> DrainEvents()
+        {
+            List<SimEvent> drained = new List<SimEvent>(Events);
+            Events.Clear();
+            return drained;
+        }
+
+        /// <summary>Advances the simulation by one fixed tick.</summary>
+        public void Step()
+        {
+            if (Ended)
+            {
+                ApplyCommands();
+                CleanupDead();
+                return;
+            }
+
+            float dt = Delta;
+            Tick++;
+            Time += dt;
+
+            ApplyCommands();
+            ProcessPathQueue();
+            UpdateMovement(dt);
+            Ai?.Tick(dt);
+            UpdateEconomy(dt);
+            UpdateCombat(dt);
+            CleanupDead();
+            UpdateUpkeepAndStarvation(dt);
+            Mission.Tick(dt);
+
+            if (Mission.IsFinished)
+            {
+                Ended = true;
+                Victory = Mission.Victory;
+            }
+        }
+
+        /// <summary>Advances the simulation by several ticks.</summary>
+        /// <param name="ticks">Number of fixed ticks.</param>
+        public void StepMany(int ticks)
+        {
+            for (int i = 0; i < ticks; i++)
+            {
+                Step();
+            }
+        }
+
+        /// <summary>Allocates a new unique entity id.</summary>
+        public int NextId() => _nextId++;
+
+        // ------------------------------------------------------------------
+        // Entity lookup helpers
+        // ------------------------------------------------------------------
+
+        /// <summary>Tries to resolve an entity id to a unit.</summary>
+        public bool TryGetUnit(int id, out Unit unit) => UnitsById.TryGetValue(id, out unit) && unit != null && !unit.IsDead;
+
+        /// <summary>Tries to resolve an entity id to a living building.</summary>
+        public bool TryGetBuilding(int id, out Building building) => BuildingsById.TryGetValue(id, out building) && building != null && !building.IsDead;
+
+        /// <summary>Tries to resolve an entity id to a resource node.</summary>
+        public bool TryGetNode(int id, out ResourceNode node) => NodesById.TryGetValue(id, out node) && node != null && !node.Depleted;
+
+        /// <summary>Tries to resolve an entity id to a corpse.</summary>
+        public bool TryGetCorpse(int id, out Corpse corpse) => CorpsesById.TryGetValue(id, out corpse) && corpse != null && !corpse.Removed;
+
+        /// <summary>
+        ///     Resolves the position, target radius and owner of any entity id (unit, building, node or corpse).
+        /// </summary>
+        /// <param name="id">Entity id.</param>
+        /// <param name="position">Receives the centre position.</param>
+        /// <param name="radius">Receives the radius used for range checks.</param>
+        /// <param name="ownerId">Receives the owner player id (-1 for neutral).</param>
+        /// <param name="isBuilding">True when the id belongs to a building.</param>
+        /// <returns>True when the entity exists.</returns>
+        public bool TryGetEntity(int id, out Vector2 position, out float radius, out int ownerId, out bool isBuilding)
+        {
+            if (TryGetUnit(id, out Unit unit))
+            {
+                position = unit.Pos;
+                radius = SimConstants.UnitRadius;
+                ownerId = unit.OwnerId;
+                isBuilding = false;
+                return true;
+            }
+
+            if (TryGetBuilding(id, out Building building))
+            {
+                position = building.Center;
+                radius = MathF.Max(building.Width, building.Height) * 0.5f;
+                ownerId = building.OwnerId;
+                isBuilding = true;
+                return true;
+            }
+
+            if (TryGetNode(id, out ResourceNode node))
+            {
+                position = node.Center;
+                radius = 0.35f;
+                ownerId = -1;
+                isBuilding = false;
+                return true;
+            }
+
+            if (TryGetCorpse(id, out Corpse corpse))
+            {
+                position = corpse.Pos;
+                radius = 0.3f;
+                ownerId = corpse.VictimOwnerId;
+                isBuilding = false;
+                return true;
+            }
+
+            position = default;
+            radius = 0f;
+            ownerId = -1;
+            isBuilding = false;
+            return false;
+        }
+
+        // ------------------------------------------------------------------
+        // Player economy helpers
+        // ------------------------------------------------------------------
+
+        /// <summary>Gets the player state by id.</summary>
+        public PlayerState Player(int id) => Players[id];
+
+        /// <summary>Total storage capacity per resource of a player.</summary>
+        public float GetStorageCap(PlayerState player)
+        {
+            float cap = SimConstants.BaseStorage;
+            foreach (Building building in Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == player.Id && building.Complete)
+                {
+                    cap += building.Def.StorageBonus;
+                }
+            }
+
+            return cap;
+        }
+
+        /// <summary>Population cap granted by completed buildings.</summary>
+        public int GetPopCap(PlayerState player)
+        {
+            int cap = 0;
+            foreach (Building building in Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == player.Id && building.Complete)
+                {
+                    cap += building.Def.PopCapBonus;
+                }
+            }
+
+            return cap;
+        }
+
+        /// <summary>Population currently used by alive units plus units reserved in queues.</summary>
+        public int GetPopUsed(PlayerState player)
+        {
+            int used = 0;
+            foreach (Unit unit in Units)
+            {
+                if (!unit.IsDead && unit.OwnerId == player.Id)
+                {
+                    used += unit.Def.Pop;
+                }
+            }
+
+            foreach (Building building in Buildings)
+            {
+                if (building.IsDead || building.OwnerId != player.Id)
+                {
+                    continue;
+                }
+
+                foreach (QueueItem item in building.Queue)
+                {
+                    if (item.Kind == QueueKind.Unit && Db.TryUnit(item.DefId, out UnitDef def))
+                    {
+                        used += def.Pop;
+                    }
+                }
+            }
+
+            return used;
+        }
+
+        /// <summary>Counts alive buildings of a player with the given definition id.</summary>
+        public int CountBuildings(int playerId, string defId, bool includeIncomplete = true)
+        {
+            int count = 0;
+            foreach (Building building in Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == playerId && building.DefId == defId && (includeIncomplete || building.Complete))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>True when the player can pay the given amounts.</summary>
+        public bool CanAfford(PlayerState player, int gold, int wood, int food)
+            => player.Gold >= gold && player.Wood >= wood && player.Food >= food;
+
+        /// <summary>Deducts resources when the player can afford them.</summary>
+        /// <returns>True when the resources were deducted.</returns>
+        public bool Spend(PlayerState player, int gold, int wood, int food)
+        {
+            if (!CanAfford(player, gold, wood, food))
+            {
+                return false;
+            }
+
+            player.Gold -= gold;
+            player.Wood -= wood;
+            player.Food -= food;
+            return true;
+        }
+
+        /// <summary>Adds resources respecting the storage cap and tracks cumulative collection.</summary>
+        /// <param name="player">Receiving player.</param>
+        /// <param name="kind">Resource kind.</param>
+        /// <param name="amount">Amount to add.</param>
+        /// <param name="collected">True when the amount counts towards collection objectives.</param>
+        /// <returns>The amount actually added.</returns>
+        public float AddResource(PlayerState player, ResourceKind kind, float amount, bool collected = true)
+        {
+            if (amount <= 0f)
+            {
+                return 0f;
+            }
+
+            float cap = GetStorageCap(player);
+            float current = GetResource(player, kind);
+            float added = MathF.Min(amount, MathF.Max(0f, cap - current));
+            if (added <= 0f)
+            {
+                return 0f;
+            }
+
+            SetResource(player, kind, current + added);
+            if (collected)
+            {
+                switch (kind)
+                {
+                    case ResourceKind.Gold:
+                        player.TotalGoldCollected += added;
+                        break;
+                    case ResourceKind.Wood:
+                        player.TotalWoodCollected += added;
+                        break;
+                    case ResourceKind.Food:
+                        player.TotalFoodCollected += added;
+                        break;
+                }
+            }
+
+            return added;
+        }
+
+        /// <summary>Gives resources ignoring the storage cap (mission rewards and scripted income).</summary>
+        public void GrantResource(PlayerState player, ResourceKind kind, float amount, bool collected = false)
+        {
+            SetResource(player, kind, GetResource(player, kind) + amount);
+            if (collected && amount > 0f)
+            {
+                switch (kind)
+                {
+                    case ResourceKind.Gold:
+                        player.TotalGoldCollected += amount;
+                        break;
+                    case ResourceKind.Wood:
+                        player.TotalWoodCollected += amount;
+                        break;
+                    case ResourceKind.Food:
+                        player.TotalFoodCollected += amount;
+                        break;
+                }
+            }
+        }
+
+        /// <summary>Reads a player resource.</summary>
+        public float GetResource(PlayerState player, ResourceKind kind) => kind switch
+        {
+            ResourceKind.Gold => player.Gold,
+            ResourceKind.Wood => player.Wood,
+            _ => player.Food
+        };
+
+        /// <summary>Writes a player resource.</summary>
+        public void SetResource(PlayerState player, ResourceKind kind, float value)
+        {
+            switch (kind)
+            {
+                case ResourceKind.Gold:
+                    player.Gold = value;
+                    break;
+                case ResourceKind.Wood:
+                    player.Wood = value;
+                    break;
+                default:
+                    player.Food = value;
+                    break;
+            }
+        }
+
+        /// <summary>True when the player owns the equipment type (initially, crafted or salvaged).</summary>
+        public bool IsEquipmentAvailable(PlayerState player, string equipmentId)
+            => player.AvailableEquipment.Contains(equipmentId);
+
+        /// <summary>True when the equipment is researchable now and has not been crafted yet.</summary>
+        public bool CanCraftEquipment(PlayerState player, string equipmentId)
+        {
+            if (!Db.TryEquipment(equipmentId, out EquipmentDef def) || !def.NeedsCrafting)
+            {
+                return false;
+            }
+
+            return player.Techs.Contains(def.Tech) && !player.CraftedEquipment.Contains(equipmentId);
+        }
+
+        /// <summary>Makes an equipment type available to a player (crafting or salvage).</summary>
+        public void UnlockEquipment(PlayerState player, string equipmentId, string source)
+        {
+            if (player.AvailableEquipment.Add(equipmentId))
+            {
+                if (source == "crafted")
+                {
+                    player.CraftedEquipment.Add(equipmentId);
+                }
+
+                Emit(new EquipmentUnlockedEvent { PlayerId = player.Id, EquipmentId = equipmentId, Source = source });
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Combat stat helpers
+        // ------------------------------------------------------------------
+
+        /// <summary>Effective armour fraction (0..0.75) of a unit including shield and technologies.</summary>
+        public float GetUnitArmor(Unit unit)
+        {
+            float armor = unit.Def.Armor + Player(unit.OwnerId).ArmorBonus;
+            if (unit.Loadout.HasShield && Db.TryEquipment(unit.Loadout.Shield, out EquipmentDef shield))
+            {
+                armor += shield.ArmorBonus;
+            }
+
+            return SimMath.Clamp(armor, 0f, 0.75f);
+        }
+
+        /// <summary>Total damage multiplier of an attacker: techs, auras, hero level and timed buffs.</summary>
+        public float GetUnitDamageMultiplier(Unit attacker)
+        {
+            float multiplier = Player(attacker.OwnerId).DamageMultiplier;
+            if (Time < attacker.BuffDamageUntil)
+            {
+                multiplier *= attacker.BuffDamageMultiplier;
+            }
+
+            if (Time < attacker.AbilityBuffUntil)
+            {
+                multiplier *= attacker.AbilityBuffMultiplier;
+            }
+
+            if (attacker.Def.IsHero)
+            {
+                multiplier *= 1f + 0.1f * (attacker.Level - 1);
+            }
+
+            multiplier *= GetAuraMultiplier(attacker);
+            return multiplier;
+        }
+
+        /// <summary>Best active damage aura affecting the unit (support units such as the flute player).</summary>
+        public float GetAuraMultiplier(Unit unit)
+        {
+            float best = 1f;
+            float radius = 0f;
+            foreach (Unit other in Units)
+            {
+                if (other.IsDead || other.OwnerId != unit.OwnerId || other.Def == null || other.Def.Aura <= 0f)
+                {
+                    continue;
+                }
+
+                float distance = Vector2.Distance(other.Pos, unit.Pos);
+                if (distance <= other.Def.Aura && other.Def.AuraDamageMultiplier > best && other.Def.Aura >= radius)
+                {
+                    best = other.Def.AuraDamageMultiplier;
+                    radius = other.Def.Aura;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Computes the damage of one hit of a weapon against a unit.</summary>
+        public float ComputeDamageAgainstUnit(Unit attacker, EquipmentDef weapon, Unit target)
+        {
+            float raw = weapon.Damage * SimMath.DamageTypeMultiplier(weapon.DamageType, target.Def.ArmorType);
+            raw *= 1f - GetUnitArmor(target);
+            raw *= GetUnitDamageMultiplier(attacker);
+            return MathF.Max(1f, raw);
+        }
+
+        /// <summary>Computes the damage of one hit of a weapon against a building.</summary>
+        public float ComputeDamageAgainstBuilding(Unit attacker, EquipmentDef weapon, Building target)
+        {
+            float raw = weapon.Damage * weapon.VsBuilding;
+            raw *= 1f - SimMath.Clamp(target.Def.Armor, 0f, 0.9f);
+            raw *= GetUnitDamageMultiplier(attacker);
+            return MathF.Max(1f, raw);
+        }
+
+        /// <summary>Returns the weapon the unit should currently swing at the given target distance.</summary>
+        /// <param name="unit">The attacker.</param>
+        /// <param name="targetDistance">Edge distance to the target.</param>
+        public EquipmentDef PickWeapon(Unit unit, float targetDistance)
+        {
+            EquipmentDef primary = GetLoadoutWeapon(unit, unit.Loadout.Primary);
+            EquipmentDef secondary = unit.Loadout.HasSecondary ? GetLoadoutWeapon(unit, unit.Loadout.Secondary) : null;
+            if (secondary == null)
+            {
+                return primary;
+            }
+
+            bool primaryInRange = targetDistance <= primary.Range + SimConstants.RangeTolerance;
+            bool secondaryInRange = targetDistance <= secondary.Range + SimConstants.RangeTolerance;
+            if (!primaryInRange && secondaryInRange)
+            {
+                return secondary;
+            }
+
+            if (primaryInRange && secondaryInRange)
+            {
+                return primary.Ranged == secondary.Ranged
+                    ? (secondary.Damage > primary.Damage ? secondary : primary)
+                    : (targetDistance <= 1.6f ? (primary.Ranged ? secondary : primary) : primary);
+            }
+
+            return primary;
+        }
+
+        /// <summary>
+        /// Gets the loadout weapon using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <param name="weaponId">The weapon id</param>
+        /// <returns>The equipment def</returns>
+        private EquipmentDef GetLoadoutWeapon(Unit unit, string weaponId)
+        {
+            if (!string.IsNullOrEmpty(weaponId) && Db.TryEquipment(weaponId, out EquipmentDef def) && def.Kind == "weapon")
+            {
+                return def;
+            }
+
+            return Db.EquipmentById(unit.Def.DefaultPrimaryWeapon);
+        }
+
+        /// <summary>True when the unit has any weapon able to reach a target at the given edge distance.</summary>
+        public bool CanReachWithAnyWeapon(Unit unit, float edgeDistance)
+        {
+            EquipmentDef primary = PickWeapon(unit, edgeDistance);
+            if (edgeDistance <= primary.Range + SimConstants.RangeTolerance)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Maximum range of the unit among its current weapons.</summary>
+        public float GetMaxWeaponRange(Unit unit)
+        {
+            EquipmentDef primary = GetLoadoutWeapon(unit, unit.Loadout.Primary);
+            float range = primary.Range;
+            if (unit.Loadout.HasSecondary)
+            {
+                EquipmentDef secondary = GetLoadoutWeapon(unit, unit.Loadout.Secondary);
+                range = MathF.Max(range, secondary.Range);
+            }
+
+            return range;
+        }
+    }
+}

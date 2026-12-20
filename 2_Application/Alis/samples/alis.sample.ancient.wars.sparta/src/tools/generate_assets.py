@@ -1,0 +1,817 @@
+#!/usr/bin/env python3
+"""Generates the mission data and every BMP asset used by the Alis Sample RTS.
+
+The script is deterministic: running it again produces identical files.
+Usage: python3 tools/generate_assets.py  (from the sample directory)
+"""
+import json
+import math
+import os
+import random
+import struct
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+ASSETS = os.path.join(ROOT, "Assets")
+TILE = 32
+MAP_W, MAP_H = 48, 40
+CHUNK = 8
+
+# ---------------------------------------------------------------------------
+# Tiny RGBA image toolkit
+# ---------------------------------------------------------------------------
+
+class Img:
+    def __init__(self, w, h, fill=(0, 0, 0, 0)):
+        self.w = w
+        self.h = h
+        self.px = [[fill for _ in range(w)] for _ in range(h)]
+
+    def set(self, x, y, c):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.px[y][x] = c
+
+    def get(self, x, y):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            return self.px[y][x]
+        return (0, 0, 0, 0)
+
+    def rect(self, x, y, w, h, c):
+        for yy in range(int(y), int(y + h)):
+            for xx in range(int(x), int(x + w)):
+                self.set(xx, yy, c)
+
+    def disc(self, cx, cy, r, c):
+        r2 = r * r
+        for yy in range(int(cy - r) - 1, int(cy + r) + 2):
+            for xx in range(int(cx - r) - 1, int(cx + r) + 2):
+                if (xx - cx) ** 2 + (yy - cy) ** 2 <= r2:
+                    self.set(xx, yy, c)
+
+    def ellipse(self, cx, cy, rx, ry, c):
+        for yy in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for xx in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                if ((xx - cx) / max(rx, 0.001)) ** 2 + ((yy - cy) / max(ry, 0.001)) ** 2 <= 1.0:
+                    self.set(xx, yy, c)
+
+    def line(self, x0, y0, x1, y1, c, width=1):
+        x0, y0, x1, y1 = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
+        dx, dy = abs(x1 - x0), abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        err = dx - dy
+        while True:
+            for oy in range(width):
+                for ox in range(width):
+                    self.set(x0 + ox, y0 + oy, c)
+            if x0 == x1 and y0 == y1:
+                break
+            e2 = 2 * err
+            if e2 > -dy:
+                err -= dy
+                x0 += sx
+            if e2 < dx:
+                err += dx
+                y0 += sy
+
+    def poly(self, pts, c):
+        ys = [p[1] for p in pts]
+        for y in range(int(min(ys)), int(max(ys)) + 1):
+            xs = []
+            for i in range(len(pts)):
+                x1, y1 = pts[i]
+                x2, y2 = pts[(i + 1) % len(pts)]
+                if y1 == y2:
+                    continue
+                if (y1 <= y < y2) or (y2 <= y < y1):
+                    xs.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+            xs.sort()
+            for i in range(0, len(xs) - 1, 2):
+                for x in range(int(math.floor(xs[i])), int(math.ceil(xs[i + 1])) + 1):
+                    self.set(x, y, c)
+
+    def save_bmp(self, path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        row_size = self.w * 4
+        pixel_size = row_size * self.h
+        out = bytearray()
+        out += b"BM" + struct.pack("<IHHI", 54 + pixel_size, 0, 0, 54)
+        out += struct.pack("<IiiHHIIiiII", 40, self.w, self.h, 1, 32, 0, pixel_size, 2835, 2835, 0, 0)
+        for y in range(self.h - 1, -1, -1):  # bottom-up rows
+            for x in range(self.w):
+                r, g, b, a = self.px[y][x]
+                out += bytes((b, g, r, a))
+        with open(path, "wb") as f:
+            f.write(out)
+
+
+def rgba(hex_color, a=255):
+    h = hex_color.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def shade(c, factor):
+    return (max(0, min(255, int(c[0] * factor))), max(0, min(255, int(c[1] * factor))),
+            max(0, min(255, int(c[2] * factor))), c[3])
+
+
+# Palette
+GRASS_A = rgba("#5d8a3c")
+GRASS_B = rgba("#6b9846")
+GRASS_C = rgba("#4f7a34")
+SAND_A = rgba("#c9b07a")
+SAND_B = rgba("#d6c08c")
+SAND_C = rgba("#b89f6c")
+WATER_A = rgba("#2f6f9f")
+WATER_B = rgba("#3f82b4")
+WATER_C = rgba("#6aa6cf")
+ROCK_A = rgba("#6e6a63")
+ROCK_B = rgba("#8a857c")
+ROCK_C = rgba("#4e4b47")
+FOREST_A = rgba("#3f6a33")
+FOREST_B = rgba("#4b7a3b")
+FOREST_C = rgba("#35592b")
+OUTLINE = rgba("#1d1a16")
+STONE = rgba("#b9b2a1")
+STONE_D = rgba("#8d8779")
+STONE_L = rgba("#d8d2c2")
+WOOD = rgba("#8b5a2b")
+WOOD_D = rgba("#5f3c1c")
+WOOD_L = rgba("#b07a42")
+RED = rgba("#b23a2f")
+RED_D = rgba("#7d2620")
+RED_L = rgba("#d4534a")
+BLUE = rgba("#2f5fa8")
+BLUE_D = rgba("#1f3f73")
+BLUE_L = rgba("#4f83cf")
+GOLD = rgba("#e0b23a")
+GOLD_D = rgba("#a67c1f")
+BRONZE = rgba("#b08d57")
+BRONZE_D = rgba("#7c6138")
+SKIN = rgba("#e0b18c")
+SKIN_D = rgba("#b98763")
+CREAM = rgba("#efe6d0")
+BLACK = rgba("#1b1b1b")
+GREEN_FIELD = rgba("#7fa84a")
+
+# ---------------------------------------------------------------------------
+# Map layout
+# ---------------------------------------------------------------------------
+
+
+def top_bound(x):
+    if x < 13:
+        return 9
+    if x <= 34:
+        return 11 + int(round(2 * math.sin((x - 13) * 0.42)))
+    return 8
+
+
+def bottom_bound(x):
+    if x < 13:
+        return 36
+    if x <= 34:
+        t = 11 + int(round(2 * math.sin((x - 13) * 0.42)))
+        return t + 9 + int(round(2 * math.sin((x - 13) * 0.55 + 1.0)))
+    return 36
+
+
+def in_ellipse(x, y, cx, cy, rx, ry):
+    return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0
+
+
+def build_map():
+    tiles = [["." for _ in range(MAP_W)] for _ in range(MAP_H)]
+    for x in range(MAP_W):
+        t, b = top_bound(x), bottom_bound(x)
+        for y in range(MAP_H):
+            if y < t:
+                tiles[y][x] = "#"
+            elif y >= b:
+                tiles[y][x] = "~"
+            else:
+                tiles[y][x] = "."
+    # Player valley dirt ground around the acropolis
+    for y in range(MAP_H):
+        for x in range(MAP_W):
+            if tiles[y][x] == "." and in_ellipse(x, y, 5.5, 15.5, 6.5, 5.5):
+                tiles[y][x] = ","
+    # Enemy camp dirt ground
+    for y in range(MAP_H):
+        for x in range(MAP_W):
+            if tiles[y][x] == "." and in_ellipse(x, y, 41.0, 18.0, 8.5, 8.0):
+                tiles[y][x] = ","
+    # Winding road through the pass from valley to enemy camp
+    for x in range(9, 40):
+        if x < 13:
+            cy = 18
+        elif x <= 34:
+            cy = (top_bound(x) + bottom_bound(x)) // 2
+        else:
+            cy = 18
+        for dy in (-1, 0):
+            yy = cy + dy
+            if 0 <= yy < MAP_H and tiles[yy][x] == ".":
+                tiles[yy][x] = ","
+    # Shoreline sand next to water
+    for y in range(MAP_H):
+        for x in range(MAP_W):
+            if tiles[y][x] == "." and y + 1 < MAP_H and tiles[y + 1][x] == "~":
+                tiles[y][x] = ","
+    # Forest floor patches
+    forests = [(7.0, 22.0, 3.4, 3.2), (11.0, 27.5, 2.0, 2.2), (19.5, 13.5, 1.8, 1.4),
+               (27.0, 24.5, 1.8, 1.5), (44.0, 26.5, 2.6, 2.4), (45.0, 10.5, 2.2, 1.8)]
+    for y in range(MAP_H):
+        for x in range(MAP_W):
+            if tiles[y][x] in ". ,".replace(" ", ""):
+                for cx, cy, rx, ry in forests:
+                    if in_ellipse(x + 0.5, y + 0.5, cx, cy, rx, ry):
+                        tiles[y][x] = "f"
+                        break
+    return tiles, forests
+
+
+def build_nodes(tiles, forests):
+    nodes = []
+    rng = random.Random(7)
+    for y in range(MAP_H):
+        for x in range(MAP_W):
+            if tiles[y][x] != "f":
+                continue
+            # keep road strip and building areas clear
+            near_road = False
+            for d in range(-2, 3):
+                for e in range(-2, 3):
+                    nx, ny = x + d, y + e
+                    if 0 <= nx < MAP_W and 0 <= ny < MAP_H and tiles[ny][nx] == "," and abs(d) + abs(e) <= 2:
+                        near_road = True
+            if near_road and (x + y) % 2 == 0:
+                continue
+            if (x * 7 + y * 13 + rng.randint(0, 2)) % 4 == 0:
+                nodes.append({"kind": "wood", "col": x, "row": y, "amount": 70})
+    gold = [(2, 27), (5, 30), (8, 32)]
+    for gx, gy in gold:
+        nodes.append({"kind": "gold", "col": gx, "row": gy, "amount": 999999})
+    # clear any tile under a gold deposit (it must be plain ground)
+    for gx, gy in gold:
+        tiles[gy][gx] = ","
+    return nodes
+
+
+def tile_value(ch, x, y, rng):
+    if ch == "#":
+        base = ROCK_A if (x + y) % 2 == 0 else ROCK_C
+        if rng.random() < 0.18:
+            base = ROCK_B
+        return base
+    if ch == "~":
+        base = WATER_A if (x + y) % 2 == 0 else WATER_B
+        return base
+    if ch == ",":
+        return SAND_A if rng.random() < 0.6 else SAND_B
+    if ch == "f":
+        return FOREST_A if rng.random() < 0.5 else FOREST_B
+    return GRASS_A if rng.random() < 0.55 else GRASS_B
+
+
+def draw_tile(img, ch, ox, oy, gx, gy, rng):
+    # base fill with 4x4 sub-cell noise
+    for sy in range(0, TILE, 4):
+        for sx in range(0, TILE, 4):
+            if ch == "#":
+                c = ROCK_A if rng.random() < 0.55 else (ROCK_C if rng.random() < 0.7 else ROCK_B)
+            elif ch == "~":
+                c = WATER_A if rng.random() < 0.6 else WATER_B
+            elif ch == ",":
+                c = SAND_A if rng.random() < 0.6 else SAND_B
+            elif ch == "f":
+                c = FOREST_A if rng.random() < 0.5 else FOREST_B
+            else:
+                r = rng.random()
+                c = GRASS_A if r < 0.5 else (GRASS_B if r < 0.85 else GRASS_C)
+            img.rect(ox + sx, oy + sy, 4, 4, c)
+    # per tile details
+    if ch == ".":
+        for _ in range(4):
+            x = ox + rng.randint(1, TILE - 2)
+            y = oy + rng.randint(1, TILE - 2)
+            img.set(x, y, GRASS_C)
+            img.set(x, y - 1, GRASS_B)
+        if gx % 5 == 2 and gy % 4 == 1:
+            fx, fy = ox + 12, oy + 14
+            img.set(fx, fy, rgba("#e8d36a")); img.set(fx + 1, fy, rgba("#e8d36a")); img.set(fx, fy - 1, rgba("#f2e48a"))
+    elif ch == ",":
+        for _ in range(6):
+            img.set(ox + rng.randint(0, TILE - 1), oy + rng.randint(0, TILE - 1), SAND_C)
+        if gx % 6 == 0 and gy % 5 == 3:
+            px, py = ox + 8, oy + 20
+            img.rect(px, py, 5, 3, STONE_D); img.rect(px + 1, py - 1, 3, 2, STONE)
+    elif ch == "~":
+        for _ in range(3):
+            wx = ox + rng.randint(2, 24)
+            wy = oy + rng.randint(2, 28)
+            img.rect(wx, wy, 5, 1, WATER_B)
+            img.set(wx + 2, wy, WATER_C)
+        if (gx + gy) % 3 == 0:
+            img.rect(ox + 10, oy + 12, 8, 1, WATER_C)
+    elif ch == "#":
+        for _ in range(3):
+            rx = ox + rng.randint(2, 22)
+            ry = oy + rng.randint(2, 22)
+            img.rect(rx, ry, 6, 4, ROCK_B if rng.random() < 0.5 else ROCK_C)
+        # dark seam on the edge facing the corridor (bottom of rock region)
+        img.rect(ox, oy + TILE - 3, TILE, 3, ROCK_C)
+        img.rect(ox, oy + TILE - 1, TILE, 1, rgba("#3a3835"))
+    elif ch == "f":
+        for _ in range(5):
+            img.set(ox + rng.randint(0, TILE - 1), oy + rng.randint(0, TILE - 1), FOREST_C)
+        img.set(ox + 8, oy + 18, FOREST_C); img.set(ox + 9, oy + 19, FOREST_C)
+
+
+def build_terrain(tiles):
+    cols = MAP_W // CHUNK
+    rows = MAP_H // CHUNK
+    for cr in range(rows):
+        for cc in range(cols):
+            img = Img(CHUNK * TILE, CHUNK * TILE)
+            rng = random.Random(1000 + cr * 37 + cc * 101)
+            for ty in range(CHUNK):
+                for tx in range(CHUNK):
+                    gx, gy = cc * CHUNK + tx, cr * CHUNK + ty
+                    ch = tiles[gy][gx]
+                    draw_tile(img, ch, tx * TILE, ty * TILE, gx, gy, rng)
+            # cliff shadow on top edge of walkable tiles bordering rock directly above
+            for ty in range(CHUNK):
+                for tx in range(CHUNK):
+                    gx, gy = cc * CHUNK + tx, cr * CHUNK + ty
+                    if tiles[gy][gx] != "#" and gy > 0 and tiles[gy - 1][gx] == "#":
+                        for i in range(5):
+                            img.rect(tx * TILE + i, ty * TILE, TILE - i * 2, 1, (0, 0, 0, 70))
+                        img.rect(tx * TILE, ty * TILE + 4, TILE, 2, (0, 0, 0, 35))
+            img.save_bmp(os.path.join(ASSETS, "Sprites", "terrain", f"chunk_r{cr}_c{cc}.bmp"))
+    return cols, rows
+
+
+# ---------------------------------------------------------------------------
+# Object sprites (drawn bottom-anchored, procedural pixel art)
+# ---------------------------------------------------------------------------
+
+def draw_soldier(img, cx, feet_y, body, cloak, shield, shield_rim, helmet, crest=None,
+                 spear=False, sword=False, bow=False, flute=False, scale=1):
+    """Draws a small stylized soldier on a 32x32 canvas. cx is the column centre."""
+    top = feet_y - 22 * scale
+    # legs
+    img.rect(cx - 4, feet_y - 6, 3, 6, SKIN_D)
+    img.rect(cx + 1, feet_y - 6, 3, 6, SKIN_D)
+    img.rect(cx - 4, feet_y - 2, 3, 2, WOOD_D)
+    img.rect(cx + 1, feet_y - 2, 3, 2, WOOD_D)
+    # tunic / torso
+    img.rect(cx - 5, top + 8, 10, 9, body)
+    img.rect(cx - 5, top + 8, 10, 2, shade(body, 0.75))
+    img.rect(cx - 5, top + 15, 10, 2, cloak)
+    # head and helmet
+    img.disc(cx, top + 5, 3.2, SKIN)
+    img.rect(cx - 3, top + 2, 7, 2, helmet)
+    img.rect(cx - 3, top + 4, 2, 3, helmet)
+    img.rect(cx - 1, top + 4, 3, 1, shade(helmet, 0.6))
+    if crest:
+        img.rect(cx - 1, top - 1, 3, 3, crest)
+        img.rect(cx - 2, top - 2, 5, 2, crest)
+    # arms
+    img.rect(cx - 7, top + 9, 2, 6, body)
+    img.rect(cx + 5, top + 9, 2, 6, body)
+    # shield on the front (left side of sprite)
+    if shield:
+        sx, sy = cx - 7, top + 11
+        img.disc(sx, sy, 5.2, shield_rim)
+        img.disc(sx, sy, 4.2, shield)
+        img.disc(sx, sy, 1.4, GOLD)
+    # weapons
+    if spear:
+        img.line(cx + 7, top - 3, cx + 7, feet_y - 1, WOOD_L, 1)
+        img.rect(cx + 6, top - 6, 3, 4, STONE_L)
+        img.set(cx + 5, top - 3, STONE_L)
+    if sword:
+        img.line(cx + 7, top + 8, cx + 9, top + 2, STONE_L, 1)
+        img.rect(cx + 6, top + 8, 3, 1, GOLD_D)
+    if bow:
+        for i in range(-6, 7):
+            x = cx + 7 + int(round(2.2 * math.cos(i / 6.0 * math.pi / 2)))
+            img.set(x, top + 11 + i, WOOD_L)
+        img.line(cx + 8, top + 5, cx + 8, top + 17, CREAM, 1)
+    if flute:
+        img.line(cx + 6, top + 6, cx + 10, top + 12, WOOD_L, 1)
+        img.set(cx + 10, top + 12, GOLD)
+
+
+def build_unit_sprites():
+    d = os.path.join(ASSETS, "Sprites", "units")
+
+    def sprite(name, **kw):
+        img = Img(32, 32)
+        draw_soldier(img, 16, 31, **kw)
+        img.save_bmp(os.path.join(d, name + ".bmp"))
+
+    sprite("u_ilota", body=rgba("#9c7a4c"), cloak=rgba("#7a5c36"), shield=None, shield_rim=None,
+           helmet=rgba("#8a6a3f"), spear=False, sword=False)
+    # worker gets a tool instead of a crest
+    img = Img(32, 32)
+    draw_soldier(img, 16, 31, body=rgba("#9c7a4c"), cloak=rgba("#7a5c36"), shield=None, shield_rim=None,
+                 helmet=rgba("#8a6a3f"))
+    img.line(16 - 8, 31 - 26, 16 - 12, 31 - 20, WOOD_L, 1)
+    img.rect(16 - 13, 31 - 22, 4, 3, STONE_L)
+    img.save_bmp(os.path.join(d, "u_ilota.bmp"))
+    sprite("u_psilo", body=RED_L, cloak=RED_D, shield=PELTE_COL, shield_rim=WOOD_D, helmet=BRONZE, spear=False)
+    sprite("u_perieco", body=RED, cloak=RED_D, shield=RED, shield_rim=GOLD_D, helmet=BRONZE, sword=True)
+    sprite("u_hoplita", body=RED_D, cloak=RED, shield=RED, shield_rim=GOLD, helmet=BRONZE,
+           crest=RED_L, spear=True)
+    sprite("u_leonidas", body=RED_D, cloak=RED_L, shield=GOLD, shield_rim=RED_D, helmet=GOLD,
+           crest=RED_L, sword=True)
+    sprite("u_flautista", body=CREAM, cloak=RED, shield=None, shield_rim=None, helmet=BRONZE, flute=True)
+    sprite("u_arquero_persa", body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D, bow=True)
+    sprite("u_lancero_persa", body=BLUE, cloak=BLUE_D, shield=BLUE, shield_rim=GOLD, helmet=GOLD_D, sword=True)
+    sprite("u_inmortal", body=BLUE_D, cloak=BLUE, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD_D, crest=GOLD, spear=True)
+    # battering ram 48x32
+    img = Img(48, 32)
+    img.rect(4, 20, 40, 4, WOOD_D)
+    img.rect(8, 26, 32, 3, WOOD)
+    img.disc(10, 29, 3, WOOD_D); img.disc(21, 29, 3, WOOD_D); img.disc(32, 29, 3, WOOD_D); img.disc(40, 29, 3, WOOD_D)
+    img.poly([(8, 20), (14, 10), (36, 10), (42, 20)], RED)
+    img.poly([(14, 10), (25, 6), (36, 10)], RED_D)
+    img.rect(4, 15, 32, 4, WOOD_L)
+    img.rect(34, 13, 8, 8, STONE_D); img.rect(38, 15, 5, 4, BRONZE)
+    img.save_bmp(os.path.join(d, "u_ariete.bmp"))
+
+
+PELTE_COL = rgba("#c98a3c")
+
+# ---------------------------------------------------------------------------
+# Building sprites
+# ---------------------------------------------------------------------------
+
+def shadow(img, x, y, w, h, a=70):
+    for yy in range(y, y + h):
+        for xx in range(x, x + w):
+            c = img.get(xx, yy)
+            if c[3] > 0:
+                continue
+            img.set(xx, yy, (0, 0, 0, a))
+
+
+def columns(img, x, y, w, h, count, col=STONE_L):
+    for i in range(count):
+        cx = x + int(i * (w - 4) / max(1, count - 1)) if count > 1 else x + w // 2 - 2
+        img.rect(cx, y, 4, h, col)
+        img.rect(cx + 3, y, 1, h, STONE_D)
+
+
+def temple(img, w, h, roof=RED, roof_d=RED_D, wall=STONE, accent=GOLD, columns_count=6, banner_color=RED):
+    # stone platform
+    img.rect(2, h - 14, w - 4, 12, STONE_D)
+    img.rect(2, h - 14, w - 4, 3, STONE_L)
+    img.rect(8, h - 8, w - 16, 5, STONE)
+    # wall
+    img.rect(8, h - 38, w - 16, 24, wall)
+    columns(img, 10, h - 38, w - 20, 24, columns_count)
+    # door
+    img.rect(w // 2 - 6, h - 26, 12, 12, WOOD_D)
+    img.rect(w // 2 - 4, h - 24, 8, 10, WOOD)
+    # architrave
+    img.rect(4, h - 44, w - 8, 6, STONE_L)
+    img.rect(4, h - 40, w - 8, 2, STONE_D)
+    # pediment
+    img.poly([(2, h - 44), (w // 2, h - 62), (w - 2, h - 44)], roof)
+    img.poly([(8, h - 46), (w // 2, h - 59), (w - 8, h - 46)], roof_d)
+    img.disc(w // 2, h - 49, 3.5, accent)
+    # banners
+    img.rect(4, h - 36, 3, 14, banner_color)
+    img.rect(w - 7, h - 36, 3, 14, banner_color)
+    # steps
+    img.rect(0, h - 4, w, 4, STONE_D)
+    img.rect(2, h - 4, w - 4, 2, SAND_C)
+
+
+def building(name, w, h, painter):
+    img = Img(w, h)
+    painter(img, w, h)
+    img.save_bmp(os.path.join(ASSETS, "Sprites", "buildings", name + ".bmp"))
+
+
+def paint_acropolis(img, w, h):
+    temple(img, w, h, roof=RED, roof_d=RED_D, accent=GOLD, columns_count=6)
+
+
+def paint_tachara(img, w, h):
+    temple(img, w, h, roof=BLUE, roof_d=BLUE_D, accent=GOLD, columns_count=6, wall=rgba("#d9c9a3"), banner_color=BLUE)
+
+
+def paint_almacen(img, w, h):
+    img.rect(2, h - 40, w - 4, 38, STONE)
+    img.rect(2, h - 40, w - 4, 5, STONE_L)
+    img.rect(2, h - 8, w - 4, 6, STONE_D)
+    img.poly([(0, h - 40), (w // 2, h - 56), (w, h - 40)], rgba("#8a5a30"))
+    img.poly([(6, h - 41), (w // 2, h - 53), (w - 6, h - 41)], rgba("#a06c3a"))
+    img.rect(w // 2 - 7, h - 28, 14, 22, WOOD_D)
+    img.rect(w // 2 - 5, h - 26, 10, 20, WOOD)
+    img.line(w // 2, h - 26, w // 2, h - 6, WOOD_D, 1)
+    # amphorae
+    for i in range(3):
+        ax = 7 + i * 9
+        img.ellipse(ax, h - 12, 3, 4, rgba("#b5652f"))
+        img.rect(ax - 1, h - 18, 2, 3, rgba("#8a4a22"))
+    img.rect(3, h - 33, 25, 2, WOOD_D)
+
+
+def paint_granja(img, w, h):
+    img.rect(0, h - 26, w, 26, GREEN_FIELD)
+    for i in range(0, w, 4):
+        img.line(i, h - 26, i + 4, h - 2, rgba("#9fbf62"), 1)
+    for i in range(0, w, 8):
+        img.rect(i, h - 30, 2, 14, WOOD_D)
+    img.rect(0, h - 22, w, 2, WOOD)
+    img.rect(0, h - 12, w, 2, WOOD)
+    # scarecrow / mill
+    img.rect(w - 22, h - 46, 8, 22, rgba("#d9c9a3"))
+    img.poly([(w - 26, h - 46), (w - 18, h - 58), (w - 10, h - 46)], rgba("#7d5a3a"))
+    img.rect(w - 20, h - 40, 4, 8, WOOD_D)
+    img.rect(w - 25, h - 36, 14, 2, WOOD)
+
+
+def paint_mina(img, w, h):
+    img.rect(0, h - 6, w, 6, SAND_C)
+    img.rect(4, h - 26, w - 8, 20, STONE_D)
+    img.poly([(2, h - 26), (w // 2, h - 32), (w - 2, h - 26)], WOOD_D)
+    img.rect(w // 2 - 6, h - 20, 12, 14, BLACK)
+    img.rect(w // 2 - 4, h - 18, 8, 12, rgba("#2c241b"))
+    img.rect(2, h - 24, 3, 18, WOOD)
+    img.rect(w - 5, h - 24, 3, 18, WOOD)
+    img.disc(8, h - 4, 2, GOLD)
+    img.disc(23, h - 3, 2, GOLD_D)
+
+
+def paint_cuartel(img, w, h):
+    img.rect(2, h - 52, w - 4, 48, SAND_B)
+    img.rect(2, h - 52, w - 4, 4, STONE_L)
+    img.rect(2, h - 8, w - 4, 8, STONE_D)
+    img.poly([(0, h - 52), (w // 2, h - 72), (w, h - 52)], RED)
+    img.poly([(6, h - 53), (w // 2, h - 68), (w - 6, h - 53)], RED_D)
+    img.rect(w // 2 - 8, h - 32, 16, 28, WOOD_D)
+    img.rect(w // 2 - 6, h - 30, 12, 26, WOOD)
+    img.line(w // 2, h - 30, w // 2, h - 4, WOOD_D, 1)
+    # rack of spears and shields
+    for i in range(3):
+        sx = 14 + i * 9
+        img.disc(sx, h - 34, 4, RED)
+        img.disc(sx, h - 34, 2, GOLD)
+    for i in range(4):
+        img.line(12 + i * 22, h - 12, 12 + i * 22, h - 50, WOOD_L, 1)
+    img.rect(4, h - 50, 3, 12, RED)
+    img.rect(w - 7, h - 50, 3, 12, RED)
+
+
+def paint_cuartel_persa(img, w, h):
+    img.rect(2, h - 50, w - 4, 46, rgba("#d2b98a"))
+    img.rect(2, h - 50, w - 4, 4, STONE_L)
+    img.rect(2, h - 8, w - 4, 8, STONE_D)
+    img.poly([(0, h - 50), (w // 2, h - 70), (w, h - 50)], BLUE)
+    img.poly([(6, h - 51), (w // 2, h - 66), (w - 6, h - 51)], BLUE_D)
+    img.rect(w // 2 - 8, h - 32, 16, 28, WOOD_D)
+    img.rect(w // 2 - 6, h - 30, 12, 26, rgba("#6b4a26"))
+    columns(img, 10, h - 46, w - 20, 20, 4, col=STONE_L)
+    for i in range(3):
+        sx = 18 + i * 24
+        img.ellipse(sx, h - 24, 4, 5, GOLD)
+        img.ellipse(sx, h - 24, 2, 3, BLUE)
+    img.rect(4, h - 48, 3, 14, BLUE)
+    img.rect(w - 7, h - 48, 3, 14, BLUE)
+
+
+def paint_campo_tiro(img, w, h):
+    img.rect(2, h - 36, w - 4, 32, SAND_B)
+    img.rect(2, h - 36, w - 4, 3, STONE_D)
+    img.rect(2, h - 6, w - 4, 6, STONE_D)
+    # shed on the left
+    img.rect(6, h - 54, 36, 22, WOOD)
+    img.poly([(2, h - 54), (24, h - 66), (46, h - 54)], rgba("#8a5a30"))
+    for i in range(4):
+        img.rect(9 + i * 9, h - 52, 3, 20, WOOD_D)
+    # targets
+    for i, tx in enumerate((58, 76, 90)):
+        ty = h - 22 - (i % 2) * 8
+        img.rect(tx - 1, ty, 2, 14, WOOD_D)
+        img.disc(tx, ty, 7, CREAM)
+        img.disc(tx, ty, 4.5, RED)
+        img.disc(tx, ty, 2, CREAM)
+    img.rect(6, h - 58, 3, 14, RED)
+
+
+def paint_taller(img, w, h):
+    img.rect(2, h - 44, w - 4, 40, STONE_D)
+    img.rect(2, h - 44, w - 4, 4, STONE)
+    img.rect(2, h - 8, w - 4, 6, STONE_D)
+    img.poly([(0, h - 44), (w // 2 - 10, h - 62), (w, h - 44)], rgba("#7d7a72"))
+    # chimney
+    img.rect(w - 30, h - 76, 12, 34, STONE_D)
+    img.rect(w - 32, h - 78, 16, 4, STONE)
+    img.rect(w - 27, h - 88, 6, 10, rgba("#c8c4ba", 160))
+    # forge glow and anvil
+    img.rect(14, h - 36, 22, 20, rgba("#2c241b"))
+    img.rect(16, h - 30, 18, 12, rgba("#e07a2a"))
+    img.rect(20, h - 26, 10, 5, GOLD)
+    img.rect(58, h - 30, 22, 6, rgba("#4a4a4a"))
+    img.rect(64, h - 24, 10, 8, rgba("#333333"))
+    img.rect(62, h - 16, 14, 4, rgba("#4a4a4a"))
+    # tools
+    img.line(90, h - 60, 98, h - 40, WOOD_L, 2)
+    img.rect(86, h - 64, 8, 5, STONE_L)
+    img.rect(6, h - 54, 3, 14, RED)
+
+
+def paint_taller_asedio(img, w, h):
+    img.rect(2, h - 36, w - 4, 32, SAND_C)
+    img.rect(2, h - 36, w - 4, 3, STONE_D)
+    img.rect(2, h - 6, w - 4, 6, STONE_D)
+    # wooden frame
+    img.rect(86, h - 66, 4, 40, WOOD)
+    img.rect(72, h - 66, 4, 40, WOOD)
+    img.rect(70, h - 68, 22, 4, WOOD_D)
+    img.rect(72, h - 48, 18, 3, WOOD_D)
+    # catapult arm and wheel
+    img.line(82, h - 58, 102, h - 76, WOOD_L, 2)
+    img.disc(102, h - 78, 4, STONE_D)
+    img.disc(30, h - 16, 10, WOOD)
+    img.disc(30, h - 16, 7, WOOD_D)
+    img.disc(30, h - 16, 2, STONE)
+    img.line(30, h - 16, 52, h - 48, WOOD_L, 2)
+    img.rect(50, h - 52, 10, 6, STONE_D)
+    img.rect(8, h - 56, 3, 14, RED)
+    img.rect(60, h - 58, 3, 14, RED)
+
+
+def build_building_sprites():
+    building("b_acropolis", 128, 128, paint_acropolis)
+    building("b_tachara", 128, 128, paint_tachara)
+    building("b_almacen", 64, 64, paint_almacen)
+    building("b_granja", 64, 64, paint_granja)
+    building("b_mina", 32, 32, paint_mina)
+    building("b_cuartel", 96, 96, paint_cuartel)
+    building("b_cuartel_persa", 96, 96, paint_cuartel_persa)
+    building("b_campo_de_tiro", 96, 96, paint_campo_tiro)
+    building("b_taller", 96, 96, paint_taller)
+    building("b_taller_de_asedio", 96, 96, paint_taller_asedio)
+
+
+def build_props():
+    d = os.path.join(ASSETS, "Sprites", "props")
+    # tree
+    img = Img(32, 32)
+    img.rect(14, 22, 4, 9, WOOD_D)
+    img.rect(15, 22, 2, 8, WOOD)
+    img.disc(16, 15, 9, rgba("#2f5d28"))
+    img.disc(12, 13, 6, rgba("#3f7a34"))
+    img.disc(20, 14, 6, rgba("#3a7030"))
+    img.disc(16, 10, 5, rgba("#4f9040"))
+    img.set(13, 9, rgba("#6fb356")); img.set(20, 12, rgba("#5fa84a"))
+    img.save_bmp(os.path.join(d, "p_arbol.bmp"))
+    # gold deposit
+    img = Img(32, 32)
+    img.ellipse(16, 22, 12, 6, rgba("#7a7266"))
+    img.disc(11, 19, 5, GOLD_D); img.disc(19, 21, 6, rgba("#b98a24")); img.disc(22, 16, 4, GOLD_D)
+    img.disc(12, 18, 3, GOLD); img.disc(20, 19, 3, GOLD)
+    img.set(11, 16, rgba("#fff2a8")); img.set(20, 17, rgba("#fff2a8")); img.set(23, 15, rgba("#fff2a8"))
+    img.save_bmp(os.path.join(d, "p_oro.bmp"))
+    # rubble / destroyed marker
+    img = Img(32, 32)
+    img.ellipse(16, 24, 11, 4, rgba("#3a3631", 150))
+    img.rect(8, 20, 6, 5, STONE_D); img.rect(15, 18, 7, 7, rgba("#6f6a61")); img.rect(22, 21, 5, 4, STONE_D)
+    img.line(6, 24, 12, 16, WOOD_D, 1); img.line(20, 25, 26, 17, WOOD_D, 1)
+    img.save_bmp(os.path.join(d, "p_rubble.bmp"))
+    # corpse / fallen soldier with equipment
+    img = Img(32, 24)
+    img.ellipse(16, 18, 12, 4, rgba("#000000", 90))
+    img.ellipse(12, 14, 7, 4, RED_D); img.disc(21, 13, 3.2, SKIN); img.rect(20, 10, 5, 2, BRONZE)
+    img.disc(7, 14, 4, GOLD_D); img.disc(7, 14, 2.5, RED)
+    img.line(4, 20, 26, 11, WOOD_L, 1)
+    img.save_bmp(os.path.join(d, "p_cadaver.bmp"))
+    # construction site: wooden scaffolding and stacked planks (64x64 = 2x2 tiles)
+    img = Img(64, 64)
+    img.rect(0, 0, 64, 64, (0, 0, 0, 0))
+    # packed dirt base
+    for yy in range(8, 62, 3):
+        for xx in range(4, 60, 3):
+            img.rect(xx, yy, 6, 4, SAND_C if (xx + yy) % 2 == 0 else rgba("#a98f60"))
+    img.ellipse(32, 56, 29, 6, rgba("#8f7a52", 120))
+    # beams
+    img.rect(10, 12, 5, 46, WOOD)
+    img.rect(49, 12, 5, 46, WOOD)
+    img.rect(8, 12, 48, 5, WOOD_L)
+    img.rect(8, 34, 48, 4, WOOD)
+    img.line(12, 56, 50, 16, WOOD_D, 2)
+    img.line(50, 56, 12, 16, WOOD_D, 2)
+    # stacked planks
+    img.rect(20, 50, 24, 4, WOOD_L)
+    img.rect(22, 46, 24, 4, WOOD)
+    img.rect(18, 54, 28, 4, WOOD_D)
+    # hanging lantern / marker
+    img.rect(30, 16, 4, 8, GOLD)
+    img.rect(31, 13, 2, 3, WOOD_D)
+    img.save_bmp(os.path.join(d, "p_obra.bmp"))
+    # arrow projectile (horizontal, pointing right)
+    img = Img(16, 6)
+    img.line(0, 3, 12, 3, WOOD_L, 1)
+    img.poly([(11, 1), (15, 3), (11, 5)], STONE_L)
+    img.point = None
+    img.set(0, 2, CREAM); img.set(0, 3, CREAM); img.set(1, 3, CREAM)
+    img.save_bmp(os.path.join(d, "p_flecha.bmp"))
+
+
+# ---------------------------------------------------------------------------
+# Mission data
+# ---------------------------------------------------------------------------
+
+def build_mission(tiles, nodes):
+    mission = {
+        "id": "termopilas",
+        "name": {"en": "The Pass of Thermopylae", "es": "La Garganta de las Termópilas"},
+        "briefing": {
+            "en": "The Persians have camped beyond the pass. Gather resources, raise your army and destroy the enemy palace before the Acropolis falls.",
+            "es": "Los persas han acampado al otro lado del desfiladero. Reúne recursos, levanta tu ejército y destruye el palacio enemigo antes de que caiga la Acrópolis."
+        },
+        "map": {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "tiles": ["".join(row) for row in tiles]},
+        "nodes": nodes,
+        "players": [
+            {"id": 0, "name": {"en": "Lacedaemonians", "es": "Lacedemonios"}, "faction": "lacedemonios", "human": True, "gold": 140, "wood": 190, "food": 230},
+            {"id": 1, "name": {"en": "Persians", "es": "Persas"}, "faction": "persas", "human": False, "gold": 400, "wood": 400, "food": 3000}
+        ],
+        "initialBuildings": [
+            {"def": "acropolis", "owner": 0, "col": 3, "row": 13},
+            {"def": "tachara", "owner": 1, "col": 40, "row": 12},
+            {"def": "cuartel_persa", "owner": 1, "col": 37, "row": 19}
+        ],
+        "initialUnits": [
+            {"def": "ilota", "owner": 0, "x": 8.5, "y": 14.5},
+            {"def": "ilota", "owner": 0, "x": 8.5, "y": 15.5},
+            {"def": "ilota", "owner": 0, "x": 8.5, "y": 16.5},
+            {"def": "ilota", "owner": 0, "x": 8.5, "y": 17.5},
+            {"def": "hoplita", "owner": 0, "x": 10.5, "y": 16.5},
+            {"def": "hoplita", "owner": 0, "x": 10.5, "y": 17.5},
+            {"def": "psilo", "owner": 0, "x": 11.5, "y": 16.5},
+            {"def": "arquero_persa", "owner": 1, "x": 40.5, "y": 17.5},
+            {"def": "arquero_persa", "owner": 1, "x": 42.5, "y": 17.5},
+            {"def": "lancero_persa", "owner": 1, "x": 41.5, "y": 18.5},
+            {"def": "lancero_persa", "owner": 1, "x": 43.5, "y": 18.5},
+            {"def": "inmortal", "owner": 1, "x": 41.5, "y": 20.5},
+            {"def": "inmortal", "owner": 1, "x": 39.5, "y": 18.5}
+        ],
+        "objectives": [
+            {"id": "tomar_campamento", "primary": True, "kind": "DestroyAll", "building": "tachara", "owner": 1,
+             "text": {"en": "Destroy the Persian palace (Tachara)", "es": "Destruye el palacio persa (Tachara)"}, "reward": None},
+            {"id": "recaudar_oro", "primary": False, "kind": "CollectResource", "resource": "gold", "amount": 250,
+             "text": {"en": "Gather 250 gold (optional)", "es": "Recauda 250 de oro (opcional)"}, "reward": {"food": 120, "wood": 60}},
+            {"id": "defender_acropolis", "primary": True, "kind": "ProtectBuilding", "building": "acropolis", "owner": 0,
+             "text": {"en": "Do not lose the Acropolis", "es": "No pierdas la Acrópolis"}, "reward": None}
+        ],
+        "ai": {
+            "owner": 1,
+            "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5},
+            "barracks": "cuartel_persa",
+            "composition": ["arquero_persa", "arquero_persa", "lancero_persa", "inmortal", "arquero_persa", "inmortal"],
+            "maxUnits": 26,
+            "garrison": 3,
+            "waveFirstSeconds": 75,
+            "waveIntervalSeconds": 55,
+            "waveBaseSize": 4,
+            "waveSizeGrowth": 2,
+            "rallyX": 41.5,
+            "rallyY": 23.5
+        }
+    }
+    path = os.path.join(ASSETS, "Data", "mission_termopilas.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(mission, f, ensure_ascii=False, indent=1)
+    return mission
+
+
+def print_map(tiles, nodes):
+    grid = [row[:] for row in tiles]
+    for n in nodes:
+        grid[n["row"]][n["col"]] = "T" if n["kind"] == "wood" else "G"
+    for row in grid:
+        print("".join(row))
+
+
+def main():
+    tiles, forests = build_map()
+    nodes = build_nodes(tiles, forests)
+    mission = build_mission(tiles, nodes)
+    build_terrain(tiles)
+    build_unit_sprites()
+    build_building_sprites()
+    build_props()
+    print_map(tiles, nodes)
+    print("nodes:", len([n for n in nodes if n["kind"] == "wood"]), "trees,", len([n for n in nodes if n["kind"] == "gold"]), "gold")
+    print("assets generated under", ASSETS)
+
+
+if __name__ == "__main__":
+    main()

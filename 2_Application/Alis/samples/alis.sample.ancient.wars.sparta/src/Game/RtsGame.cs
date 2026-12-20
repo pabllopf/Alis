@@ -1,0 +1,1534 @@
+//  --------------------------------------------------------------------------
+//  File:RtsGame.cs
+//  Alis Sample RTS - game director component that drives simulation and presentation
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using Alis.Core.Aspect.Fluent;
+using Alis.Core.Aspect.Fluent.Components;
+using Alis.Core.Aspect.Fluent.Words;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Ecs;
+using Alis.Core.Ecs.Components;
+using Alis.Core.Ecs.Components.Render;
+using Alis.Core.Ecs.Systems.Input;
+using Alis.Core.Ecs.Systems.Scope;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game
+{
+    /// <summary>
+    ///     The only scripted component of the sample. Every frame it consumes input, runs the
+    ///     fixed-step simulation, turns simulation events into HUD notifications and visual
+    ///     effects, and finally synchronizes the ECS sprite views before the engine renders.
+    ///     Units themselves never carry scripted components: they are plain pooled sprites.
+    /// </summary>
+    public sealed class RtsGame : IOnUpdate, IOnBeforeDraw, IOnPressKey, IOnHoldKey, IOnReleaseKey, IHasContext<Context>
+    {
+        /// <summary>Seed used for every mission start so runs are reproducible.</summary>
+        private const ulong MissionSeed = 20261220UL;
+
+        /// <summary>
+        /// The bottom bar height
+        /// </summary>
+        private const float BottomBarHeight = 152f;
+
+        /// <summary>Injected by the scene manager: the game context.</summary>
+        public Context Context { get; set; }
+
+        /// <summary>Loaded rules database.</summary>
+        public GameDatabase Database { get; private set; }
+
+        /// <summary>Current simulation world.</summary>
+        public SimWorld World { get; private set; }
+
+        /// <summary>Camera controller.</summary>
+        public CameraRig Camera { get; private set; }
+
+        /// <summary>Current selection.</summary>
+        public SelectionState Selection { get; } = new SelectionState();
+
+        /// <summary>Building id currently being placed, or null.</summary>
+        public string PlacingDefId { get; private set; }
+
+        /// <summary>True when the next left click issues an attack-move order.</summary>
+        public bool AttackMoveArmed { get; private set; }
+
+        /// <summary>True while the simulation is paused.</summary>
+        public bool Paused { get; private set; }
+
+        /// <summary>Simulation speed multiplier: 1, 2 or 4.</summary>
+        public int Speed { get; private set; } = 1;
+
+        /// <summary>True when the help panel is visible.</summary>
+        public bool HelpVisible { get; private set; }
+
+        /// <summary>True when the debug overlay is visible.</summary>
+        public bool DebugVisible { get; private set; }
+
+        /// <summary>True when idle workers automatically salvage nearby corpses.</summary>
+        public bool AutoSalvage => World != null && World.HumanPlayerId >= 0 && World.Player(World.HumanPlayerId).AutoSalvage;
+
+        /// <summary>Logical viewport width in pixels.</summary>
+        public int ViewportWidth => _viewportW;
+
+        /// <summary>Logical viewport height in pixels.</summary>
+        public int ViewportHeight => _viewportH;
+
+        /// <summary>
+        /// The scene
+        /// </summary>
+        private Scene _scene;
+        /// <summary>
+        /// The camera entity
+        /// </summary>
+        private GameObject _cameraEntity;
+        /// <summary>
+        /// The views
+        /// </summary>
+        private ViewSync _views;
+        /// <summary>
+        /// The hud
+        /// </summary>
+        private HudController _hud;
+        /// <summary>
+        /// The mission def
+        /// </summary>
+        private MissionDef _missionDef;
+        /// <summary>
+        /// The hud frame
+        /// </summary>
+        private readonly HudFrame _frame = new HudFrame();
+
+        /// <summary>
+        /// The viewport
+        /// </summary>
+        private int _viewportW = 1280;
+        /// <summary>
+        /// The viewport
+        /// </summary>
+        private int _viewportH = 720;
+        /// <summary>
+        /// The map height
+        /// </summary>
+        private float _mapHeight = 40f;
+        /// <summary>
+        /// The initialized
+        /// </summary>
+        private bool _initialized;
+        /// <summary>
+        /// The last real dt
+        /// </summary>
+        private float _lastRealDt = 1f / 60f;
+        /// <summary>
+        /// The accumulator
+        /// </summary>
+        private float _accumulator;
+        /// <summary>
+        /// The real time
+        /// </summary>
+        private float _realTime;
+        /// <summary>
+        /// The fps smooth
+        /// </summary>
+        private float _fpsSmooth = 60f;
+        /// <summary>
+        /// The empty
+        /// </summary>
+        private string _debugText = string.Empty;
+        /// <summary>
+        /// The debug timer
+        /// </summary>
+        private float _debugTimer;
+
+        // Input buffering (key events are dispatched during GraphicManager.OnDraw, consumed next OnUpdate).
+        /// <summary>
+        /// The console key
+        /// </summary>
+        private readonly List<ConsoleKey> _pressedQueue = new List<ConsoleKey>();
+        /// <summary>
+        /// The console key
+        /// </summary>
+        private readonly HashSet<ConsoleKey> _heldNow = new HashSet<ConsoleKey>();
+
+        // Pointer state in logical pixels and simulation coordinates.
+        /// <summary>
+        /// The has pointer
+        /// </summary>
+        private bool _hasPointer;
+        /// <summary>
+        /// The pointer
+        /// </summary>
+        private float _pointerX = -1000f;
+        /// <summary>
+        /// The pointer
+        /// </summary>
+        private float _pointerY = -1000f;
+        /// <summary>
+        /// The pointer sim
+        /// </summary>
+        private Vector2 _pointerSim;
+
+        // Left button drag state (world interaction).
+        /// <summary>
+        /// The left down on world
+        /// </summary>
+        private bool _leftDownOnWorld;
+        /// <summary>
+        /// The drag start screen
+        /// </summary>
+        private Vector2 _dragStartScreen;
+        /// <summary>
+        /// The drag current screen
+        /// </summary>
+        private Vector2 _dragCurrentScreen;
+
+        // Double click detection.
+        /// <summary>
+        /// The last click time
+        /// </summary>
+        private float _lastClickTime = -10f;
+        /// <summary>
+        /// The last click entity id
+        /// </summary>
+        private int _lastClickEntityId = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
+        private string _lastClickDefId = string.Empty;
+
+        // Automation: when ALIS_RTS_SHOT is set, a frame is captured to that BMP path and the game exits.
+        /// <summary>
+        /// The auto shot path
+        /// </summary>
+        private string _autoShotPath;
+        /// <summary>
+        /// The auto shot frame
+        /// </summary>
+        private int _autoShotFrame = 90;
+        /// <summary>
+        /// The frame counter
+        /// </summary>
+        private int _frameCounter;
+        private bool _demoMode;
+
+        // ------------------------------------------------------------------
+        // Engine lifecycle callbacks
+        // ------------------------------------------------------------------
+
+        /// <summary>Called once per frame before the fixed-stepped simulation.</summary>
+        /// <param name="self">The owning entity.</param>
+        public void OnUpdate(IGameObject self)
+        {
+            if (!_initialized)
+            {
+                Initialize(self);
+            }
+
+            float dt = Context.TimeManager.DeltaTime;
+            if (float.IsNaN(dt) || dt <= 0f)
+            {
+                dt = 1f / 60f;
+            }
+
+            if (dt > 0.1f)
+            {
+                dt = 0.1f;
+            }
+
+            _lastRealDt = dt;
+            _realTime += dt;
+            _fpsSmooth = _fpsSmooth * 0.92f + (1f / dt) * 0.08f;
+
+            UpdatePointer();
+            ProcessPressedKeys();
+            HandleCameraInput(dt);
+            HandleMouse(dt);
+            StepSimulation(dt);
+            DrainSimEvents();
+            PruneTransientState();
+            _hud.Update(World, dt);
+            UpdateDebug(dt);
+            _heldNow.Clear();
+            if (_demoMode)
+            {
+                RunDemoScript();
+            }
+
+            ProcessAutoShot();
+        }
+
+        /// <summary>
+        ///     Scripted actions used by the ALIS_RTS_DEMO automation mode (visual checks and docs):
+        ///     workers gather wood, a farm and a barracks are placed and the HQ starts training.
+        /// </summary>
+        private void RunDemoScript()
+        {
+            int humanId = World.HumanPlayerId;
+            if (_frameCounter == 10)
+            {
+                List<int> workers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.Def.IsWorker) workers.Add(unit.Id);
+                }
+
+                ResourceNode tree = null;
+                float best = float.MaxValue;
+                foreach (ResourceNode node in World.Nodes)
+                {
+                    if (node.Kind != "wood") continue;
+                    float d = Vector2.DistanceSquared(node.Center, new Vector2(8.5f, 15.5f));
+                    if (d < best)
+                    {
+                        best = d;
+                        tree = node;
+                    }
+                }
+
+                if (tree != null && workers.Count > 0)
+                {
+                    World.Enqueue(new GatherCommand { PlayerId = humanId, UnitIds = new[] { workers[0], workers[1] }, NodeId = tree.Id });
+                }
+            }
+            else if (_frameCounter == 12)
+            {
+                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "granja", Col = 9, Row = 12 });
+            }
+            else if (_frameCounter == 16)
+            {
+                List<int> workers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.Def.IsWorker) workers.Add(unit.Id);
+                }
+
+                Building site = null;
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && !building.Complete) site = building;
+                }
+
+                if (site != null && workers.Count > 2)
+                {
+                    World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[2] }, BuildingId = site.Id });
+                }
+
+                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "cuartel", Col = 11, Row = 19 });
+            }
+            else if (_frameCounter == 20)
+            {
+                List<int> workers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.Def.IsWorker) workers.Add(unit.Id);
+                }
+
+                Building site = null;
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && !building.Complete) site = building;
+                }
+
+                if (site != null && workers.Count > 3)
+                {
+                    World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[3] }, BuildingId = site.Id });
+                }
+
+                Building hq = null;
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && building.DefId == "acropolis") hq = building;
+                }
+
+                if (hq != null)
+                {
+                    World.Enqueue(new TrainUnitCommand { PlayerId = humanId, BuildingId = hq.Id, UnitDefId = "ilota" });
+                }
+            }
+            else if (_frameCounter == 24)
+            {
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.DefId == "hoplita")
+                    {
+                        Selection.SetUnits(new[] { unit.Id }, false);
+                        break;
+                    }
+                }
+            }
+            else if (_frameCounter == 30)
+            {
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && building.DefId == "acropolis")
+                    {
+                        Selection.SelectBuilding(building.Id);
+                        break;
+                    }
+                }
+            }
+            else if (_frameCounter == 60)
+            {
+                // Send the starting soldiers to hold the pass and move the camera there.
+                List<int> soldiers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.Def.IsMilitary) soldiers.Add(unit.Id);
+                }
+
+                if (soldiers.Count > 0)
+                {
+                    World.Enqueue(new MoveCommand
+                    {
+                        PlayerId = humanId,
+                        UnitIds = soldiers.ToArray(),
+                        Destination = new Vector2(21.5f, 16.5f),
+                        AttackMove = true,
+                        Formation = Formation.Line
+                    });
+                }
+
+                Selection.Clear();
+                Camera.MoveTo(21.5f, 16.5f);
+                Camera.SetZoom(1.7f);
+            }
+        }
+
+        /// <summary>Optional screenshot automation for visual checks (environment variable ALIS_RTS_SHOT).</summary>
+        private void ProcessAutoShot()
+        {
+            _frameCounter++;
+            if (string.IsNullOrEmpty(_autoShotPath) || _frameCounter != _autoShotFrame)
+            {
+                return;
+            }
+
+            Context.GraphicManager.CaptureFramePath = _autoShotPath;
+            Context.GraphicManager.CaptureFrameDelay = 1;
+            Context.GraphicManager.ExitAfterCapture = true;
+            _autoShotPath = null;
+        }
+
+        /// <summary>Runs right before the engine renders the scene and the UI overlay.</summary>
+        /// <param name="self">The owning entity.</param>
+        public void OnBeforeDraw(IGameObject self)
+        {
+            if (!_initialized)
+            {
+                return;
+            }
+
+            _views.Sync(_lastRealDt);
+            Camera.Apply(_cameraEntity);
+
+            _frame.ViewportWidth = _viewportW;
+            _frame.ViewportHeight = _viewportH;
+            _frame.PointerX = _pointerX;
+            _frame.PointerY = _pointerY;
+            _frame.HasPointer = _hasPointer;
+            _frame.PointerSim = _pointerSim;
+            _frame.Paused = Paused;
+            _frame.Speed = Speed;
+            _frame.PlacingDefId = PlacingDefId;
+            _frame.AttackMoveArmed = AttackMoveArmed;
+            _frame.HelpVisible = HelpVisible;
+            _frame.DebugVisible = DebugVisible;
+            _frame.DebugText = _debugText;
+            _frame.RealFps = _fpsSmooth;
+            _frame.BoxSelecting = _leftDownOnWorld && Vector2.Distance(_dragStartScreen, _dragCurrentScreen) > 6f;
+            _frame.BoxStartX = _dragStartScreen.X;
+            _frame.BoxStartY = _dragStartScreen.Y;
+            _frame.BoxCurrentX = _dragCurrentScreen.X;
+            _frame.BoxCurrentY = _dragCurrentScreen.Y;
+            _hud.Build(Context.Ui, _frame);
+        }
+
+        /// <summary>Buffers a key press for the next update.</summary>
+        /// <param name="info">Key metadata.</param>
+        public void OnPressKey(KeyEventInfo info) => _pressedQueue.Add(info.Key);
+
+        /// <summary>Records keys held down this frame (WASD / arrows camera panning).</summary>
+        /// <param name="info">Key metadata.</param>
+        public void OnHoldKey(KeyEventInfo info) => _heldNow.Add(info.Key);
+
+        /// <summary>Key releases need no extra state.</summary>
+        /// <param name="info">Key metadata.</param>
+        public void OnReleaseKey(KeyEventInfo info)
+        {
+        }
+
+        // ------------------------------------------------------------------
+        // Setup
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Initializes the self
+        /// </summary>
+        /// <param name="self">The self</param>
+        private void Initialize(IGameObject self)
+        {
+            GameObject gameObject = (GameObject) self;
+            _scene = gameObject.Scene;
+
+            Loc.SetLanguage(Environment.GetEnvironmentVariable("ALIS_RTS_LANG") ?? "en");
+            _demoMode = Environment.GetEnvironmentVariable("ALIS_RTS_DEMO") == "1";
+            _autoShotPath = Environment.GetEnvironmentVariable("ALIS_RTS_SHOT");
+            string shotFrame = Environment.GetEnvironmentVariable("ALIS_RTS_SHOT_FRAME");
+            if (!string.IsNullOrEmpty(shotFrame) && int.TryParse(shotFrame, out int parsedFrame) && parsedFrame > 0)
+            {
+                _autoShotFrame = parsedFrame;
+            }
+
+            Vector2F windowSize = Context.Setting.Graphic.WindowSize;
+            _viewportW = windowSize.X > 0 ? (int) windowSize.X : 1280;
+            _viewportH = windowSize.Y > 0 ? (int) windowSize.Y : 720;
+
+            Database = GameDatabase.LoadDefault();
+            _missionDef = GameDatabase.LoadDefaultMission();
+            _mapHeight = _missionDef.Map.Height;
+
+            Camera = new CameraRig(_viewportW, _viewportH, _missionDef.Map.Width, _missionDef.Map.Height);
+            Camera.Resize(_missionDef.Map.Width, _missionDef.Map.Height);
+            _cameraEntity = _scene.Create<Transform, Camera>(
+                new Transform(new Vector2F(Camera.CenterX, _mapHeight - Camera.CenterY), 0f, new Vector2F(1f, 1f)),
+                new Camera(Context, new Vector2F(Camera.CenterX, _mapHeight - Camera.CenterY), new Vector2F(_viewportW / Camera.Zoom, _viewportH / Camera.Zoom)));
+
+            _views = new ViewSync(Context, _scene, Database);
+            _hud = new HudController(this);
+            _initialized = true;
+            StartMission();
+        }
+
+        /// <summary>
+        /// Starts the mission
+        /// </summary>
+        private void StartMission()
+        {
+            World = SimWorld.Create(Database, _missionDef, MissionSeed);
+            World.DrainEvents(); // discard initial spawn events; views are built by diffing state
+            _mapHeight = _missionDef.Map.Height;
+            _views.Bind(World, _mapHeight);
+            Camera.Resize(_missionDef.Map.Width, _missionDef.Map.Height);
+            Camera.SetZoom(1.6f);
+            Building home = null;
+            foreach (Building building in World.Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == World.HumanPlayerId && building.DefId == "acropolis")
+                {
+                    home = building;
+                    break;
+                }
+            }
+
+            if (home != null)
+            {
+                Camera.MoveTo(home.Center.X + 5.5f, home.Center.Y + 1.5f);
+            }
+
+            Selection.Clear();
+            PlacingDefId = null;
+            AttackMoveArmed = false;
+            Paused = false;
+            Speed = _demoMode ? 4 : 1;
+            _accumulator = 0f;
+            _leftDownOnWorld = false;
+            _pressedQueue.Clear();
+            _lastClickEntityId = -1;
+            _hud.Reset();
+            _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
+            _hud.AddLocalizedNotification("notify.main_objective", AlertKind.Info);
+        }
+
+        // ------------------------------------------------------------------
+        // Pointer & input
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Updates the pointer
+        /// </summary>
+        private void UpdatePointer()
+        {
+            PointerState pointer = Context.Pointer;
+            _hasPointer = pointer.HasData;
+            if (!_hasPointer)
+            {
+                _pointerX = -1000f;
+                _pointerY = -1000f;
+                return;
+            }
+
+            _pointerX = pointer.NormalizedX * _viewportW;
+            _pointerY = pointer.NormalizedY * _viewportH;
+            _pointerX = SimMath.Clamp(_pointerX, 0f, _viewportW);
+            _pointerY = SimMath.Clamp(_pointerY, 0f, _viewportH);
+            _pointerSim = Camera.ScreenToSim(_pointerX, _pointerY);
+        }
+
+        /// <summary>
+        /// Processes the pressed keys
+        /// </summary>
+        private void ProcessPressedKeys()
+        {
+            if (_pressedQueue.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _pressedQueue.Count; i++)
+            {
+                HandleKey(_pressedQueue[i]);
+            }
+
+            _pressedQueue.Clear();
+        }
+
+        /// <summary>
+        /// Handles the key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        private void HandleKey(ConsoleKey key)
+        {
+            if (World.Ended && key == ConsoleKey.Enter)
+            {
+                RestartMission();
+                return;
+            }
+
+            switch (key)
+            {
+                case ConsoleKey.Escape:
+                    if (PlacingDefId != null) PlacingDefId = null;
+                    else if (AttackMoveArmed) AttackMoveArmed = false;
+                    else Selection.Clear();
+                    break;
+                case ConsoleKey.Spacebar:
+                case ConsoleKey.P:
+                    TogglePause();
+                    break;
+                case ConsoleKey.T:
+                    CycleSpeed();
+                    break;
+                case ConsoleKey.L:
+                    ToggleLanguage();
+                    break;
+                case ConsoleKey.A:
+                    ToggleAttackMove();
+                    break;
+                case ConsoleKey.S:
+                    IssueStop();
+                    break;
+                case ConsoleKey.H:
+                    IssueStance(Stance.HoldGround);
+                    break;
+                case ConsoleKey.Q:
+                    IssueStance(Stance.Aggressive);
+                    break;
+                case ConsoleKey.E:
+                    IssueStance(Stance.Defensive);
+                    break;
+                case ConsoleKey.R:
+                    IssueStance(Stance.HoldGround);
+                    break;
+                case ConsoleKey.F:
+                    IssueStance(Stance.Passive);
+                    break;
+                case ConsoleKey.Z:
+                    IssueFormation(Formation.Line);
+                    break;
+                case ConsoleKey.X:
+                    IssueFormation(Formation.Column);
+                    break;
+                case ConsoleKey.C:
+                    IssueFormation(Formation.Free);
+                    break;
+                case ConsoleKey.F1:
+                    ToggleHelp();
+                    break;
+                case ConsoleKey.F3:
+                    ToggleDebug();
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Handles the camera input using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        private void HandleCameraInput(float dt)
+        {
+            PointerState pointer = Context.Pointer;
+            float panX = 0f;
+            float panY = 0f;
+            if (_heldNow.Contains(ConsoleKey.A) || _heldNow.Contains(ConsoleKey.LeftArrow)) panX -= 1f;
+            if (_heldNow.Contains(ConsoleKey.D) || _heldNow.Contains(ConsoleKey.RightArrow)) panX += 1f;
+            if (_heldNow.Contains(ConsoleKey.W) || _heldNow.Contains(ConsoleKey.UpArrow)) panY -= 1f;
+            if (_heldNow.Contains(ConsoleKey.S) || _heldNow.Contains(ConsoleKey.DownArrow)) panY += 1f;
+            if (panX != 0f || panY != 0f)
+            {
+                float panSpeed = 15f / Camera.Zoom;
+                Camera.Pan(panX * panSpeed * dt, panY * panSpeed * dt);
+            }
+
+            if (_hasPointer && pointer.Middle && (pointer.DeltaX != 0f || pointer.DeltaY != 0f))
+            {
+                Camera.Pan(-pointer.DeltaX / Camera.PixelsPerTile, -pointer.DeltaY / Camera.PixelsPerTile);
+            }
+
+            if (_hasPointer && pointer.Wheel != 0f && pointer.Y > 2f)
+            {
+                Camera.ZoomAt(_pointerX, _pointerY, pointer.Wheel * 0.2f);
+            }
+
+            // Minimap drag: while the left button is held over the minimap the camera follows the cursor.
+            if (pointer.Left && _hasPointer && !World.Ended && _pointerY >= _viewportH - BottomBarHeight)
+            {
+                if (_hud.TryMinimapToSim(_pointerX, _pointerY, World.Map, out float simX, out float simY))
+                {
+                    Camera.MoveTo(simX, simY);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Handles the mouse using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        private void HandleMouse(float dt)
+        {
+            if (!_hasPointer)
+            {
+                return;
+            }
+
+            PointerState pointer = Context.Pointer;
+            bool overHud = _hud.IsPointerOverHud(_pointerX, _pointerY, _viewportH);
+            bool minimapArea = _pointerY >= _viewportH - BottomBarHeight && _pointerX <= 145f;
+
+            if (pointer.LeftPressed)
+            {
+                bool consumed = _hud.HandleClick(_pointerX, _pointerY);
+                if (consumed && !minimapArea)
+                {
+                    _leftDownOnWorld = false;
+                }
+                else if (!overHud && !World.Ended)
+                {
+                    if (PlacingDefId != null)
+                    {
+                        TryPlaceAtPointer();
+                        _leftDownOnWorld = false;
+                    }
+                    else if (AttackMoveArmed)
+                    {
+                        IssueAttackMoveAtPointer();
+                        _leftDownOnWorld = false;
+                    }
+                    else
+                    {
+                        _leftDownOnWorld = true;
+                        _dragStartScreen = new Vector2(_pointerX, _pointerY);
+                        _dragCurrentScreen = _dragStartScreen;
+                    }
+                }
+            }
+            else if (_leftDownOnWorld)
+            {
+                _dragCurrentScreen = new Vector2(_pointerX, _pointerY);
+                if (pointer.LeftReleased || !pointer.Left)
+                {
+                    _leftDownOnWorld = false;
+                    bool dragging = Vector2.Distance(_dragStartScreen, _dragCurrentScreen) > 6f;
+                    if (!World.Ended)
+                    {
+                        if (dragging)
+                        {
+                            DoBoxSelect();
+                        }
+                        else
+                        {
+                            DoClickSelect();
+                        }
+                    }
+                }
+            }
+            else if (!pointer.Left)
+            {
+                _leftDownOnWorld = false;
+            }
+
+            if (pointer.RightPressed && !overHud && !World.Ended)
+            {
+                if (PlacingDefId != null)
+                {
+                    PlacingDefId = null;
+                }
+                else
+                {
+                    HandleRightClick();
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Selection
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Does the click select
+        /// </summary>
+        private void DoClickSelect()
+        {
+            int humanId = World.HumanPlayerId;
+            int ownUnitId = PickUnitAt(_pointerSim, humanId, 0.55f);
+            if (ownUnitId >= 0 && World.TryGetUnit(ownUnitId, out Unit own))
+            {
+                bool doubleClick = _lastClickEntityId == ownUnitId && World.Time - 0f >= 0f && (_realTime - _lastClickTime) < 0.35f && _lastClickDefId == own.DefId;
+                _lastClickTime = _realTime;
+                _lastClickEntityId = ownUnitId;
+                _lastClickDefId = own.DefId;
+                if (doubleClick)
+                {
+                    SelectSameTypeOnScreen(own.DefId);
+                }
+                else
+                {
+                    Selection.SetUnits(new[] { ownUnitId }, false);
+                }
+
+                return;
+            }
+
+            int otherUnitId = PickUnitAt(_pointerSim, humanId, 0.55f, enemyOnly: true);
+            if (otherUnitId >= 0)
+            {
+                Selection.SetUnits(new[] { otherUnitId }, false);
+                _lastClickTime = _realTime;
+                _lastClickEntityId = otherUnitId;
+                _lastClickDefId = string.Empty;
+                return;
+            }
+
+            int buildingId = PickBuildingAt(_pointerSim);
+            if (buildingId >= 0)
+            {
+                Selection.SelectBuilding(buildingId);
+                _lastClickTime = _realTime;
+                _lastClickEntityId = buildingId;
+                _lastClickDefId = string.Empty;
+                return;
+            }
+
+            Selection.Clear();
+            _lastClickEntityId = -1;
+        }
+
+        /// <summary>
+        /// Selects the same type on screen using the specified def id
+        /// </summary>
+        /// <param name="defId">The def id</param>
+        private void SelectSameTypeOnScreen(string defId)
+        {
+            float halfW = Camera.VisibleWidth * 0.5f;
+            float halfH = Camera.VisibleHeight * 0.5f;
+            List<int> ids = new List<int>();
+            foreach (Unit unit in World.Units)
+            {
+                if (unit.IsDead || unit.OwnerId != World.HumanPlayerId || unit.DefId != defId)
+                {
+                    continue;
+                }
+
+                if (MathF.Abs(unit.Pos.X - Camera.CenterX) <= halfW && MathF.Abs(unit.Pos.Y - Camera.CenterY) <= halfH)
+                {
+                    ids.Add(unit.Id);
+                }
+            }
+
+            if (ids.Count > 0)
+            {
+                Selection.SetUnits(ids, false);
+            }
+        }
+
+        /// <summary>
+        /// Does the box select
+        /// </summary>
+        private void DoBoxSelect()
+        {
+            float minX = MathF.Min(_dragStartScreen.X, _dragCurrentScreen.X);
+            float maxX = MathF.Max(_dragStartScreen.X, _dragCurrentScreen.X);
+            float minY = MathF.Min(_dragStartScreen.Y, _dragCurrentScreen.Y);
+            float maxY = MathF.Max(_dragStartScreen.Y, _dragCurrentScreen.Y);
+            List<int> ids = new List<int>();
+            foreach (Unit unit in World.Units)
+            {
+                if (unit.IsDead || unit.OwnerId != World.HumanPlayerId)
+                {
+                    continue;
+                }
+
+                Vector2 screen = Camera.SimToScreen(unit.Pos);
+                if (screen.X >= minX && screen.X <= maxX && screen.Y >= minY && screen.Y <= maxY)
+                {
+                    ids.Add(unit.Id);
+                }
+            }
+
+            if (ids.Count > 0)
+            {
+                Selection.SetUnits(ids, false);
+            }
+            else
+            {
+                Selection.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Picks the unit at using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <param name="humanId">The human id</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="enemyOnly">The enemy only</param>
+        /// <returns>The best id</returns>
+        private int PickUnitAt(Vector2 sim, int humanId, float radius, bool enemyOnly = false)
+        {
+            int bestId = -1;
+            float bestDistanceSq = radius * radius;
+            foreach (Unit unit in World.Units)
+            {
+                if (unit.IsDead)
+                {
+                    continue;
+                }
+
+                if (enemyOnly ? unit.OwnerId == humanId : unit.OwnerId != humanId)
+                {
+                    continue;
+                }
+
+                float distanceSq = Vector2.DistanceSquared(unit.Pos, sim);
+                // Buildings often hide part of the sprite; prefer the closest unit that beats the threshold.
+                if (distanceSq <= bestDistanceSq || (bestId < 0 && distanceSq <= radius * radius * 2.2f))
+                {
+                    if (distanceSq <= radius * radius * 2.2f)
+                    {
+                        bestDistanceSq = distanceSq;
+                        bestId = unit.Id;
+                    }
+                }
+            }
+
+            return bestId;
+        }
+
+        /// <summary>
+        /// Picks the building at using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <returns>The int</returns>
+        private int PickBuildingAt(Vector2 sim)
+        {
+            int col = (int) MathF.Floor(sim.X);
+            int row = (int) MathF.Floor(sim.Y);
+            foreach (Building building in World.Buildings)
+            {
+                if (!building.IsDead && building.ContainsCell(col, row))
+                {
+                    return building.Id;
+                }
+            }
+
+            return -1;
+        }
+
+        // ------------------------------------------------------------------
+        // Orders
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Handles the right click
+        /// </summary>
+        private void HandleRightClick()
+        {
+            int humanId = World.HumanPlayerId;
+            int[] allUnits = Selection.OwnUnitIds(World, humanId);
+            int[] military = Selection.OwnUnitIds(World, humanId, militaryOnly: true);
+            int[] workers = Selection.OwnUnitIds(World, humanId, workersOnly: true);
+            Building ownSelected = Selection.OwnBuilding(World, humanId);
+
+            if (allUnits.Length == 0)
+            {
+                if (ownSelected != null && ownSelected.Complete)
+                {
+                    World.Enqueue(new RallyCommand { PlayerId = humanId, BuildingId = ownSelected.Id, Destination = _pointerSim });
+                    _hud.AddLocalizedNotification("notify.rally_set", AlertKind.Info, ownSelected.Def.Name);
+                }
+
+                return;
+            }
+
+            int enemyUnit = PickUnitAt(_pointerSim, humanId, 0.6f, enemyOnly: true);
+            int buildingAtCursor = PickBuildingAt(_pointerSim);
+            Building targetBuilding = null;
+            if (buildingAtCursor >= 0 && World.TryGetBuilding(buildingAtCursor, out Building building))
+            {
+                targetBuilding = building;
+            }
+
+            if (enemyUnit >= 0)
+            {
+                if (military.Length > 0)
+                {
+                    World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = enemyUnit });
+                }
+                else
+                {
+                    MoveSelected(allUnits, _pointerSim);
+                }
+
+                return;
+            }
+
+            if (targetBuilding != null && targetBuilding.OwnerId == humanId)
+            {
+                if (!targetBuilding.Complete && workers.Length > 0)
+                {
+                    World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    return;
+                }
+
+                if (targetBuilding.Complete && targetBuilding.Def.WorkerSlots > 0 && workers.Length > 0)
+                {
+                    World.Enqueue(new AssignWorkerCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    return;
+                }
+            }
+            else if (targetBuilding != null)
+            {
+                if (military.Length > 0)
+                {
+                    World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = targetBuilding.Id });
+                }
+                else
+                {
+                    MoveSelected(allUnits, _pointerSim);
+                }
+
+                return;
+            }
+
+            int corpseId = PickCorpseAt(_pointerSim, 0.65f);
+            if (corpseId >= 0 && workers.Length > 0)
+            {
+                World.Enqueue(new SalvageCommand { PlayerId = humanId, UnitIds = workers, CorpseId = corpseId });
+                return;
+            }
+
+            int nodeId = World.Map.NodeAt((int) MathF.Floor(_pointerSim.X), (int) MathF.Floor(_pointerSim.Y));
+            if (nodeId >= 0 && World.TryGetNode(nodeId, out ResourceNode node))
+            {
+                if (workers.Length == 0)
+                {
+                    return;
+                }
+
+                if (node.IsGold)
+                {
+                    _hud.AddLocalizedNotification("notify.gold_mine_hint", AlertKind.Info);
+                    return;
+                }
+
+                World.Enqueue(new GatherCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
+                return;
+            }
+
+            MoveSelected(allUnits, _pointerSim);
+        }
+
+        /// <summary>
+        /// Moves the selected using the specified unit ids
+        /// </summary>
+        /// <param name="unitIds">The unit ids</param>
+        /// <param name="destination">The destination</param>
+        private void MoveSelected(int[] unitIds, Vector2 destination)
+        {
+            Formation formation = Formation.Line;
+            if (unitIds.Length > 0 && World.TryGetUnit(unitIds[0], out Unit first))
+            {
+                formation = first.Formation;
+            }
+
+            World.Enqueue(new MoveCommand
+            {
+                PlayerId = World.HumanPlayerId,
+                UnitIds = unitIds,
+                Destination = destination,
+                AttackMove = false,
+                Formation = formation
+            });
+        }
+
+        /// <summary>
+        /// Picks the corpse at using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The best id</returns>
+        private int PickCorpseAt(Vector2 sim, float radius)
+        {
+            int bestId = -1;
+            float bestDistanceSq = radius * radius;
+            foreach (Corpse corpse in World.Corpses)
+            {
+                if (corpse.Removed) continue;
+                float distanceSq = Vector2.DistanceSquared(corpse.Pos, sim);
+                if (distanceSq <= bestDistanceSq)
+                {
+                    bestDistanceSq = distanceSq;
+                    bestId = corpse.Id;
+                }
+            }
+
+            return bestId;
+        }
+
+        /// <summary>
+        /// Issues the attack move at pointer
+        /// </summary>
+        private void IssueAttackMoveAtPointer()
+        {
+            int humanId = World.HumanPlayerId;
+            int[] ids = Selection.OwnUnitIds(World, humanId);
+            if (ids.Length > 0)
+            {
+                Formation formation = Formation.Line;
+                if (World.TryGetUnit(ids[0], out Unit first))
+                {
+                    formation = first.Formation;
+                }
+
+                World.Enqueue(new MoveCommand
+                {
+                    PlayerId = humanId,
+                    UnitIds = ids,
+                    Destination = _pointerSim,
+                    AttackMove = true,
+                    Formation = formation
+                });
+            }
+
+            AttackMoveArmed = false;
+        }
+
+        // ------------------------------------------------------------------
+        // Building placement
+        // ------------------------------------------------------------------
+
+        /// <summary>Computes the top-left footprint cell under the pointer for the current placement.</summary>
+        public bool TryGetPlacementCell(HudFrame frame, out int col, out int row)
+        {
+            col = 0;
+            row = 0;
+            if (string.IsNullOrEmpty(frame.PlacingDefId) || !Database.TryBuilding(frame.PlacingDefId, out BuildingDef def))
+            {
+                return false;
+            }
+
+            Vector2 sim = frame.PointerSim;
+            col = (int) MathF.Floor(sim.X - (def.Width - 1) * 0.5f);
+            row = (int) MathF.Floor(sim.Y - (def.Height - 1) * 0.5f);
+            return true;
+        }
+
+        /// <summary>
+        /// Tries the get placement cell using the specified col
+        /// </summary>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The bool</returns>
+        private bool TryGetPlacementCell(out int col, out int row)
+        {
+            _frame.PlacingDefId = PlacingDefId;
+            _frame.PointerSim = _pointerSim;
+            return TryGetPlacementCell(_frame, out col, out row);
+        }
+
+        /// <summary>Checks whether a building can be placed at a cell (mirrors the simulation rules for the preview).</summary>
+        public bool IsPlacementValid(string defId, int col, int row, out string reason)
+        {
+            reason = string.Empty;
+            if (!Database.TryBuilding(defId, out BuildingDef def) || World.HumanPlayerId < 0)
+            {
+                reason = Loc.T("place.unknown_building");
+                return false;
+            }
+
+            PlayerState player = World.Player(World.HumanPlayerId);
+            if (def.MaxCount > 0 && World.CountBuildings(player.Id, def.Id) >= def.MaxCount)
+            {
+                reason = Loc.T("place.max_reached");
+                return false;
+            }
+
+            if (!World.Map.IsAreaFreeForBuilding(col, row, def.Width, def.Height, def.RequiresGoldNode, out PlacementError error))
+            {
+                reason = Loc.T(MapGrid.PlacementErrorKey(error));
+                return false;
+            }
+
+            if (def.RequiresGoldNode)
+            {
+                int nodeId = World.Map.NodeAt(col, row);
+                if (nodeId < 0 || !World.TryGetNode(nodeId, out ResourceNode node) || !node.IsGold || node.Covered)
+                {
+                    reason = Loc.T("place.gold_only");
+                    return false;
+                }
+            }
+
+            if (!World.CanAfford(player, def.Gold, def.Wood, 0))
+            {
+                reason = Loc.T("place.not_enough_resources");
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Tries the place at pointer
+        /// </summary>
+        private void TryPlaceAtPointer()
+        {
+            if (!TryGetPlacementCell(out int col, out int row))
+            {
+                return;
+            }
+
+            string defId = PlacingDefId;
+            if (!IsPlacementValid(defId, col, row, out string reason))
+            {
+                _hud.AddLocalizedNotification("alert.cannot_build_here", AlertKind.Warning, reason.ToLowerInvariant());
+                return;
+            }
+
+            World.Enqueue(new PlaceBuildingCommand { PlayerId = World.HumanPlayerId, DefId = defId, Col = col, Row = row });
+            PlacingDefId = null;
+        }
+
+        // ------------------------------------------------------------------
+        // Simulation stepping & event bridge
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Steps the simulation using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        private void StepSimulation(float dt)
+        {
+            if (Paused || World.Ended)
+            {
+                return;
+            }
+
+            _accumulator += dt * Speed;
+            int ticks = 0;
+            while (_accumulator >= SimConstants.TickSeconds && ticks < 16)
+            {
+                World.Step();
+                _accumulator -= SimConstants.TickSeconds;
+                ticks++;
+                if (World.Ended)
+                {
+                    _accumulator = 0f;
+                    break;
+                }
+            }
+
+            if (ticks >= 16)
+            {
+                _accumulator = 0f;
+            }
+        }
+
+        /// <summary>
+        /// Drains the sim events
+        /// </summary>
+        private void DrainSimEvents()
+        {
+            List<SimEvent> events = World.DrainEvents();
+            for (int i = 0; i < events.Count; i++)
+            {
+                switch (events[i])
+                {
+                    case AlertEvent alert:
+                        _hud.AddNotification(alert.Text, alert.Kind);
+                        break;
+                    case AttackEvent attack when attack.Ranged:
+                        _views.AddProjectile(attack.From, attack.To);
+                        break;
+                    case BuildingDestroyedEvent destroyed:
+                        _views.AddRubble(destroyed.Center, destroyed.Width, destroyed.Height);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Prunes the transient state
+        /// </summary>
+        private void PruneTransientState()
+        {
+            Selection.Prune(World, World.HumanPlayerId);
+            if (PlacingDefId != null && !Database.TryBuilding(PlacingDefId, out _))
+            {
+                PlacingDefId = null;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Debug info
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Updates the debug using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        private void UpdateDebug(float dt)
+        {
+            if (!DebugVisible)
+            {
+                _debugText = string.Empty;
+                return;
+            }
+
+            _debugTimer -= dt;
+            if (_debugTimer > 0f && _debugText.Length > 0)
+            {
+                return;
+            }
+
+            _debugTimer = 0.2f;
+            StringBuilder sb = new StringBuilder();
+            sb.Append($"FPS {_fpsSmooth:0} | dt {_lastRealDt * 1000f:0.0} ms | sim {World.Time:0.0} s (tick {World.Tick})\n");
+            sb.Append($"Units {World.Units.Count} | Buildings {World.Buildings.Count} | Nodes {World.Nodes.Count} | Corpses {World.Corpses.Count}\n");
+            sb.Append($"Pending paths {World.Pathfinder.PendingRequestCount} | expansions {World.Pathfinder.TotalExpansions}\n");
+            if (World.Ai != null)
+            {
+                sb.Append($"AI wave {World.Ai.WaveNumber} | next in {World.Ai.NextWaveIn:0} s\n");
+            }
+
+            sb.Append($"Camera ({Camera.CenterX:0.0}, {Camera.CenterY:0.0}) zoom {Camera.Zoom:0.00} | pointer ({_pointerX:0}, {_pointerY:0}) sim ({_pointerSim.X:0.0}, {_pointerSim.Y:0.0})\n");
+            sb.Append($"Selection {Selection.UnitIds.Count} units | building {Selection.BuildingId} | SimHash {SimHash.ComputeHex(World)}");
+            _debugText = sb.ToString();
+        }
+
+        // ------------------------------------------------------------------
+        // Actions invoked by HUD buttons and hotkeys
+        // ------------------------------------------------------------------
+
+        /// <summary>Starts placement mode for a buildable building.</summary>
+        public void BeginPlacement(string defId)
+        {
+            if (World.Ended || string.IsNullOrEmpty(defId))
+            {
+                return;
+            }
+
+            PlacingDefId = defId;
+            AttackMoveArmed = false;
+        }
+
+        /// <summary>Enqueues training of a unit.</summary>
+        public void IssueTrain(int buildingId, string unitDefId)
+        {
+            World.Enqueue(new TrainUnitCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, UnitDefId = unitDefId });
+        }
+
+        /// <summary>Enqueues research of a technology.</summary>
+        public void IssueResearch(int buildingId, string techId)
+        {
+            World.Enqueue(new ResearchCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, TechId = techId });
+        }
+
+        /// <summary>Enqueues one-time crafting of a piece of equipment.</summary>
+        public void IssueCraft(int buildingId, string equipmentId)
+        {
+            World.Enqueue(new CraftCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, EquipmentId = equipmentId });
+        }
+
+        /// <summary>Cycles an equipment slot of the selected units through the available options.</summary>
+        /// <param name="slot">primary, secondary or shield.</param>
+        /// <param name="direction">+1 next, -1 previous.</param>
+        public void CycleEquipment(string slot, int direction)
+        {
+            int humanId = World.HumanPlayerId;
+            List<Unit> units = Selection.OwnUnits(World, humanId);
+            if (units.Count == 0)
+            {
+                return;
+            }
+
+            string defId = units[0].DefId;
+            units.RemoveAll(u => u.DefId != defId);
+            int[] ids = units.Select(u => u.Id).ToArray();
+            PlayerState player = World.Player(humanId);
+            Unit first = units[0];
+
+            List<string> options = new List<string>();
+            if (slot == "primary")
+            {
+                if (!first.Def.CanEquipWeapons) return;
+                options.AddRange(player.AvailableForSlot("primary", Database));
+            }
+            else if (slot == "secondary")
+            {
+                if (!first.Def.CanEquipWeapons) return;
+                options.Add(string.Empty);
+                options.AddRange(player.AvailableForSlot("secondary", Database));
+            }
+            else if (slot == "shield")
+            {
+                if (!first.Def.CanEquipShield) return;
+                options.Add(string.Empty);
+                options.AddRange(player.AvailableForSlot("shield", Database));
+            }
+            else
+            {
+                return;
+            }
+
+            if (options.Count == 0)
+            {
+                return;
+            }
+
+            string current = slot == "primary" ? first.Loadout.Primary : slot == "secondary" ? first.Loadout.Secondary : first.Loadout.Shield;
+            int index = options.IndexOf(current ?? string.Empty);
+            if (index < 0)
+            {
+                index = 0;
+            }
+
+            index = ((index + direction) % options.Count + options.Count) % options.Count;
+            World.Enqueue(new EquipCommand { PlayerId = humanId, UnitIds = ids, Slot = slot, EquipmentId = options[index] ?? string.Empty });
+        }
+
+        /// <summary>Changes the stance of the selected military units.</summary>
+        public void IssueStance(Stance stance)
+        {
+            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId, militaryOnly: true);
+            if (ids.Length > 0)
+            {
+                World.Enqueue(new StanceCommand { PlayerId = World.HumanPlayerId, UnitIds = ids, Stance = stance });
+            }
+        }
+
+        /// <summary>Changes the formation preference of the selected units.</summary>
+        public void IssueFormation(Formation formation)
+        {
+            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId);
+            if (ids.Length > 0)
+            {
+                World.Enqueue(new FormationCommand { PlayerId = World.HumanPlayerId, UnitIds = ids, Formation = formation });
+            }
+        }
+
+        /// <summary>Stops the selected units.</summary>
+        public void IssueStop()
+        {
+            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId);
+            if (ids.Length > 0)
+            {
+                World.Enqueue(new StopCommand { PlayerId = World.HumanPlayerId, UnitIds = ids });
+            }
+        }
+
+        /// <summary>Triggers the ability of the selected hero, if any.</summary>
+        public void IssueHeroAbility()
+        {
+            foreach (Unit unit in Selection.OwnUnits(World, World.HumanPlayerId))
+            {
+                if (unit.Def.IsHero)
+                {
+                    World.Enqueue(new HeroAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Arms or disarms attack-move mode for the next left click.</summary>
+        public void ToggleAttackMove()
+        {
+            if (World.Ended) return;
+            AttackMoveArmed = !AttackMoveArmed;
+        }
+
+        /// <summary>Pauses or resumes the simulation.</summary>
+        public void TogglePause()
+        {
+            if (World.Ended) return;
+            Paused = !Paused;
+        }
+
+        /// <summary>Cycles simulation speed between 1x, 2x and 4x.</summary>
+        public void CycleSpeed()
+        {
+            Speed = Speed == 1 ? 2 : Speed == 2 ? 4 : 1;
+        }
+
+        /// <summary>Enables or disables automatic salvage of idle workers.</summary>
+        public void ToggleAutoSalvage()
+        {
+            if (World.HumanPlayerId < 0) return;
+            PlayerState player = World.Player(World.HumanPlayerId);
+            player.AutoSalvage = !player.AutoSalvage;
+            _hud.AddLocalizedNotification(player.AutoSalvage ? "notify.auto_salvage_on" : "notify.auto_salvage_off", AlertKind.Info);
+        }
+
+        /// <summary>Switches the game language between English and Spanish.</summary>
+        public void ToggleLanguage()
+        {
+            Loc.Toggle();
+            _hud.AddLocalizedNotification("notify.language_switched", AlertKind.Info);
+        }
+
+        /// <summary>Shows or hides the help panel.</summary>
+        public void ToggleHelp() => HelpVisible = !HelpVisible;
+
+        /// <summary>Shows or hides the debug overlay.</summary>
+        public void ToggleDebug() => DebugVisible = !DebugVisible;
+
+        /// <summary>Restarts the mission from scratch.</summary>
+        public void RestartMission() => StartMission();
+
+        /// <summary>Closes the game window.</summary>
+        public void ExitGame() => Context.Exit();
+
+        /// <summary>True when the player owns at least one ranged weapon type available for archers.</summary>
+        public bool HasAvailableRangedWeapon(PlayerState player)
+        {
+            foreach (EquipmentDef def in Database.Equipment)
+            {
+                if (def.Kind == "weapon" && def.Ranged && player.AvailableEquipment.Contains(def.Id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+}
