@@ -29,6 +29,7 @@
 
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
+using GameImage = Alis.Core.Graphic.Image;
 
 namespace Alis.Core.Graphic.Ui
 {
@@ -171,9 +172,57 @@ namespace Alis.Core.Graphic.Ui
     }
 
     /// <summary>
+    ///     A textured image command positioned in viewport pixels. Background images are rendered
+    ///     before solid geometry; foreground images are rendered after lines and before text.
+    /// </summary>
+    public readonly struct UiImage
+    {
+        /// <summary>Initializes an image command.</summary>
+        /// <param name="image">Image pixels to draw.</param>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="tint">Multiplicative tint color.</param>
+        /// <param name="background">True to render before solid geometry.</param>
+        public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background)
+        {
+            Image = image;
+            X = x;
+            Y = y;
+            Width = width;
+            Height = height;
+            Tint = tint;
+            Background = background;
+        }
+
+        /// <summary>Gets the image to draw.</summary>
+        public GameImage Image { get; }
+
+        /// <summary>Gets the left coordinate in pixels.</summary>
+        public float X { get; }
+
+        /// <summary>Gets the top coordinate in pixels.</summary>
+        public float Y { get; }
+
+        /// <summary>Gets the width in pixels.</summary>
+        public float Width { get; }
+
+        /// <summary>Gets the height in pixels.</summary>
+        public float Height { get; }
+
+        /// <summary>Gets the multiplicative tint color.</summary>
+        public Color Tint { get; }
+
+        /// <summary>Gets whether the image renders before solid geometry.</summary>
+        public bool Background { get; }
+    }
+
+    /// <summary>
     ///     Immediate-mode command buffer for 2D UI drawn on top of the scene every frame.
-    ///     Fills are drawn first, then lines and finally text so text always stays readable.
-    ///     The graphic manager renders and clears the batch at the end of each frame.
+    ///     Background images are drawn first, then solid fills and lines, foreground images and
+    ///     finally text so text always stays readable. The graphic manager renders and clears the
+    ///     batch at the end of each frame.
     /// </summary>
     public sealed class UiBatch
     {
@@ -186,6 +235,9 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Backing list of text commands.</summary>
         private readonly List<UiText> _texts = new List<UiText>();
 
+        /// <summary>Backing list of image commands.</summary>
+        private readonly List<UiImage> _images = new List<UiImage>();
+
         /// <summary>Gets the queued rectangle fills.</summary>
         public IReadOnlyList<UiRect> Rects => _rects;
 
@@ -195,8 +247,11 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Gets the queued text commands.</summary>
         public IReadOnlyList<UiText> Texts => _texts;
 
+        /// <summary>Gets the queued image commands.</summary>
+        public IReadOnlyList<UiImage> Images => _images;
+
         /// <summary>Gets the total number of queued commands.</summary>
-        public int Count => _rects.Count + _lines.Count + _texts.Count;
+        public int Count => _rects.Count + _lines.Count + _texts.Count + _images.Count;
 
         /// <summary>Queues a filled rectangle.</summary>
         /// <param name="x">Left coordinate in pixels.</param>
@@ -283,12 +338,47 @@ namespace Alis.Core.Graphic.Ui
             _texts.Add(new UiText(text, x, y, scale, color, align, shadow));
         }
 
+        /// <summary>Queues an image drawn before solid geometry (screen backgrounds).</summary>
+        /// <param name="image">Image to draw.</param>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="tint">Optional multiplicative tint; white when omitted.</param>
+        public void BackgroundImage(GameImage image, float x, float y, float width, float height, Color? tint = null)
+        {
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), true);
+        }
+
+        /// <summary>Queues an image drawn after lines and before text (portraits, icons, illustrations).</summary>
+        /// <param name="image">Image to draw.</param>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="tint">Optional multiplicative tint; white when omitted.</param>
+        public void Image(GameImage image, float x, float y, float width, float height, Color? tint = null)
+        {
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false);
+        }
+
+        private void QueueImage(GameImage image, float x, float y, float width, float height, Color tint, bool background)
+        {
+            if (image == null || width <= 0f || height <= 0f || tint.A == 0 || image.Data == null || image.Width <= 0 || image.Height <= 0)
+            {
+                return;
+            }
+
+            _images.Add(new UiImage(image, x, y, width, height, tint, background));
+        }
+
         /// <summary>Removes every queued command.</summary>
         public void Clear()
         {
             _rects.Clear();
             _lines.Clear();
             _texts.Clear();
+            _images.Clear();
         }
     }
 }
