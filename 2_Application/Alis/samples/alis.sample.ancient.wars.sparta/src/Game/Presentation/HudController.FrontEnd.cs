@@ -301,8 +301,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float thumbH = maxScroll == 0 ? 140f : Math.Max(22f, 140f * visibleLines / lines.Count);
             float thumbY = 396f + (maxScroll == 0 ? 0f : (140f - thumbH) * _campaignScroll / maxScroll);
             ui.Rect(barX + 2f, thumbY, 10f, thumbH, UiTheme.SteelLight);
-            MenuIconButton(ui, barX - 2f, 374f, 18f, 16f, "scroll_up", () => _campaignScroll = Math.Max(0, _campaignScroll - 3), Loc.T("tip.equip_prev"), false, maxScroll > 0);
-            MenuIconButton(ui, barX - 2f, 538f, 18f, 16f, "scroll_down", () => _campaignScroll = Math.Min(maxScroll, _campaignScroll + 3), Loc.T("tip.equip_next"), false, maxScroll > 0);
+            MenuIconButton(ui, barX - 2f, 374f, 18f, 16f, "scroll_up", () =>
+            {
+                _campaignScroll = Math.Max(0, _campaignScroll - 3);
+                _game.Audio?.PlayUi("ui.slider", 0.55f);
+            }, Loc.T("tip.equip_prev"), false, maxScroll > 0);
+            MenuIconButton(ui, barX - 2f, 538f, 18f, 16f, "scroll_down", () =>
+            {
+                _campaignScroll = Math.Min(maxScroll, _campaignScroll + 3);
+                _game.Audio?.PlayUi("ui.slider", 0.55f);
+            }, Loc.T("tip.equip_next"), false, maxScroll > 0);
             _regions.Add(new Region { X = 375f, Y = 166f, W = 28f, H = 24f, Tooltip = "Scroll", OnClick = () => { } });
 
             // Difficulty selector.
@@ -469,7 +477,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < tabs.Length; i++)
             {
                 int tab = i;
-                MenuButton(ui, 92f + i * 186f, 88f, 176f, 32f, tabs[i], () => _game.SetOptionsTab(tab), i == 0 ? "options" : i == 1 ? "ability" : i == 2 ? "soldier" : "help", _game.OptionsTab == i, true);
+                MenuButton(ui, 92f + i * 186f, 88f, 176f, 32f, tabs[i], () => _game.SetOptionsTab(tab), i == 0 ? "options" : i == 1 ? "audio" : i == 2 ? "soldier" : "help", _game.OptionsTab == i, true);
             }
 
             UiTheme.DrawPanel(ui, 80f, 132f, 1120f, 452f, true);
@@ -493,11 +501,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                     break;
                 case 1:
-                    DrawOptionSlider(ui, rowX, rowY, Loc.T("options.music"), (int) MathF.Round(_game.Profile.MusicVolume * 100f) + "%", () => _game.AdjustMusicVolume(-0.1f), () => _game.AdjustMusicVolume(0.1f), _game.Profile.MusicVolume);
-                    rowY += 62f;
-                    DrawOptionSlider(ui, rowX, rowY, Loc.T("options.sfx"), (int) MathF.Round(_game.Profile.SfxVolume * 100f) + "%", () => _game.AdjustSfxVolume(-0.1f), () => _game.AdjustSfxVolume(0.1f), _game.Profile.SfxVolume);
-                    rowY += 62f;
-                    DrawOptionRow(ui, rowX, rowY, Loc.T("options.mute"), Loc.T(_game.Profile.Muted ? "options.on" : "options.off"), _game.ToggleMute, null);
+                    DrawAudioTab(ui, rowX, 152f);
                     break;
                 case 2:
                     DrawOptionRow(ui, rowX, rowY, Loc.T("options.difficulty"), Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)), () => _game.CycleDifficulty(1), null);
@@ -537,6 +541,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 case "medium": return Loc.T("options.quality_medium");
                 default: return Loc.T("options.quality_high");
             }
+        }
+
+        private void DrawAudioTab(UiBatch ui, float x, float y)
+        {
+            float colW = 440f;
+            float col2 = x + 508f;
+            DrawAudioSlider(ui, x, y, colW, Loc.T("options.master"), (int) MathF.Round(_game.Profile.MasterVolume * 100f) + "%",
+                () => _game.AdjustMasterVolume(-0.1f), () => _game.AdjustMasterVolume(0.1f), _game.Profile.MasterVolume);
+            DrawAudioSlider(ui, x, y + 42f, colW, Loc.T("options.music"), (int) MathF.Round(_game.Profile.MusicVolume * 100f) + "%",
+                () => _game.AdjustMusicVolume(-0.1f), () => _game.AdjustMusicVolume(0.1f), _game.Profile.MusicVolume);
+            DrawAudioSlider(ui, x, y + 84f, colW, Loc.T("options.ambience"), (int) MathF.Round(_game.Profile.AmbienceVolume * 100f) + "%",
+                () => _game.AdjustAmbienceVolume(-0.1f), () => _game.AdjustAmbienceVolume(0.1f), _game.Profile.AmbienceVolume);
+            DrawAudioSlider(ui, x, y + 126f, colW, Loc.T("options.sfx"), (int) MathF.Round(_game.Profile.SfxVolume * 100f) + "%",
+                () => _game.AdjustSfxVolume(-0.1f), () => _game.AdjustSfxVolume(0.1f), _game.Profile.SfxVolume);
+            DrawAudioSlider(ui, x, y + 168f, colW, Loc.T("options.voices"), (int) MathF.Round(_game.Profile.VoicesVolume * 100f) + "%",
+                () => _game.AdjustVoicesVolume(-0.1f), () => _game.AdjustVoicesVolume(0.1f), _game.Profile.VoicesVolume);
+
+            string[] muteKeys = { "options.mute", "options.music_mute", "options.ambience_mute", "options.sfx_mute", "options.voices_mute" };
+            bool[] muteFlags = { _game.Profile.Muted, _game.Profile.MusicMuted, _game.Profile.AmbienceMuted, _game.Profile.SfxMuted, _game.Profile.VoicesMuted };
+            Action[] muteActions = { _game.ToggleMute, _game.ToggleMusicMute, _game.ToggleAmbienceMute, _game.ToggleSfxMute, _game.ToggleVoicesMute };
+            for (int i = 0; i < muteKeys.Length; i++)
+            {
+                float ry = y + i * 42f;
+                string key = muteKeys[i];
+                bool active = muteFlags[i];
+                Action action = muteActions[i];
+                ui.Text(Loc.T(key), col2, ry + 6f, active ? UiTheme.Danger : UiTheme.Parchment, 1f, UiTextAlign.Left, true);
+                MenuButton(ui, col2 + 248f, ry, 180f, 28f, Loc.T(active ? "options.on" : "options.off"), action, active ? "mute" : "sound", active, true);
+            }
+
+            int line = 0;
+            foreach (string wrapped in Wrap(Loc.T("options.audio_note"), 128).ToList())
+            {
+                if (line >= 3) break;
+                ui.Text(wrapped, x, y + 226f + line * 14f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
+                line++;
+            }
+
+            MenuButton(ui, x, y + 288f, 250f, 32f, Loc.T("options.test_audio"), _game.TestAudioPreview, "sound", false, true, Loc.T("options.test_audio"));
+        }
+
+        private void DrawAudioSlider(UiBatch ui, float x, float y, float width, string label, string value, Action lower, Action higher, float fraction)
+        {
+            ui.Text(label, x, y + 5f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
+            MenuIconButton(ui, x + width - 168f, y, 28f, 28f, "arrow_left", lower, Loc.T("tip.equip_prev"));
+            UiTheme.DrawBar(ui, x + width - 136f, y + 10f, 76f, 8f, Math.Clamp(fraction, 0f, 1f), UiTheme.Gold);
+            ui.Text(value, x + width - 44f, y + 5f, UiTheme.GoldBright, 0.9f, UiTextAlign.Center, true);
+            MenuIconButton(ui, x + width - 30f, y, 28f, 28f, "arrow_right", higher, Loc.T("tip.equip_next"));
         }
 
         private void DrawOptionRow(UiBatch ui, float x, float y, string label, string value, Action cycle, string icon)

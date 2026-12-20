@@ -33,13 +33,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Mission ids completed with victory at least once.</summary>
         public List<string> CompletedMissions { get; set; } = new List<string>();
 
+        /// <summary>Master audio volume in [0, 1].</summary>
+        public float MasterVolume { get; set; } = 0.9f;
+
         /// <summary>Music volume in [0, 1].</summary>
         public float MusicVolume { get; set; } = 0.8f;
+
+        /// <summary>Environment ambience volume in [0, 1].</summary>
+        public float AmbienceVolume { get; set; } = 0.75f;
 
         /// <summary>Sound effects volume in [0, 1].</summary>
         public float SfxVolume { get; set; } = 0.8f;
 
+        /// <summary>Unit and narrative voice volume in [0, 1].</summary>
+        public float VoicesVolume { get; set; } = 0.85f;
+
         /// <summary>True when all audio output is muted.</summary>
         public bool Muted { get; set; }
+
+        /// <summary>True when the music category is muted independently.</summary>
+        public bool MusicMuted { get; set; }
+
+        /// <summary>True when the ambience category is muted independently.</summary>
+        public bool AmbienceMuted { get; set; }
+
+        /// <summary>True when the effects category is muted independently.</summary>
+        public bool SfxMuted { get; set; }
+
+        /// <summary>True when the voices category is muted independently.</summary>
+        public bool VoicesMuted { get; set; }
     }
 }

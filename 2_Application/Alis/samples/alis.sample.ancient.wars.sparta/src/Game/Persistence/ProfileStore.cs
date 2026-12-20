@@ -107,9 +107,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.Quality = JsonRead.StringValue(root, "Quality", profile.Quality);
             profile.SelectedMission = JsonRead.StringValue(root, "SelectedMission", profile.SelectedMission);
             profile.CompletedMissions = JsonRead.StringList(root, "CompletedMissions");
+            profile.MasterVolume = JsonRead.FloatValue(root, "MasterVolume", profile.MasterVolume);
             profile.MusicVolume = JsonRead.FloatValue(root, "MusicVolume", profile.MusicVolume);
+            profile.AmbienceVolume = JsonRead.FloatValue(root, "AmbienceVolume", profile.AmbienceVolume);
             profile.SfxVolume = JsonRead.FloatValue(root, "SfxVolume", profile.SfxVolume);
+            profile.VoicesVolume = JsonRead.FloatValue(root, "VoicesVolume", profile.VoicesVolume);
             profile.Muted = JsonRead.BoolValue(root, "Muted", profile.Muted);
+            profile.MusicMuted = JsonRead.BoolValue(root, "MusicMuted", profile.MusicMuted);
+            profile.AmbienceMuted = JsonRead.BoolValue(root, "AmbienceMuted", profile.AmbienceMuted);
+            profile.SfxMuted = JsonRead.BoolValue(root, "SfxMuted", profile.SfxMuted);
+            profile.VoicesMuted = JsonRead.BoolValue(root, "VoicesMuted", profile.VoicesMuted);
             return profile;
         }
 
@@ -137,9 +144,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 }
 
                 writer.WriteEndArray();
+                writer.WriteNumber("MasterVolume", profile.MasterVolume);
                 writer.WriteNumber("MusicVolume", profile.MusicVolume);
+                writer.WriteNumber("AmbienceVolume", profile.AmbienceVolume);
                 writer.WriteNumber("SfxVolume", profile.SfxVolume);
+                writer.WriteNumber("VoicesVolume", profile.VoicesVolume);
                 writer.WriteBoolean("Muted", profile.Muted);
+                writer.WriteBoolean("MusicMuted", profile.MusicMuted);
+                writer.WriteBoolean("AmbienceMuted", profile.AmbienceMuted);
+                writer.WriteBoolean("SfxMuted", profile.SfxMuted);
+                writer.WriteBoolean("VoicesMuted", profile.VoicesMuted);
                 writer.WriteEndObject();
             }
 
@@ -176,8 +190,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
 
             profile.CompletedMissions ??= new List<string>();
             profile.CompletedMissions.RemoveAll(id => MissionCatalog.Find(id) == null);
+            profile.MasterVolume = Math.Clamp(profile.MasterVolume, 0f, 1f);
             profile.MusicVolume = Math.Clamp(profile.MusicVolume, 0f, 1f);
+            profile.AmbienceVolume = Math.Clamp(profile.AmbienceVolume, 0f, 1f);
             profile.SfxVolume = Math.Clamp(profile.SfxVolume, 0f, 1f);
+            profile.VoicesVolume = Math.Clamp(profile.VoicesVolume, 0f, 1f);
             profile.Brightness = Math.Clamp(profile.Brightness, 0.6f, 1.4f);
             profile.CameraPanSpeed = Math.Clamp(profile.CameraPanSpeed, 0.5f, 2f);
             if (profile.Quality != "low" && profile.Quality != "medium" && profile.Quality != "high")
