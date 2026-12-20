@@ -420,8 +420,10 @@ namespace Alis.Core.Ecs.Components.Render
                 halfH = rotHalfH;
             }
 
-            float camHalfW = cameraResolution.X * 0.5f;
-            float camHalfH = cameraResolution.Y * 0.5f;
+            // NDC = pixel offset / camera resolution, so the visible half-extent in pixels equals the
+            // camera resolution itself (not half of it).
+            float camHalfW = cameraResolution.X;
+            float camHalfH = cameraResolution.Y;
 
             return !(CustomMathF.Abs(px) > camHalfW + halfW || CustomMathF.Abs(py) > camHalfH + halfH);
         }

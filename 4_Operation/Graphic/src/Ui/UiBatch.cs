@@ -1,0 +1,294 @@
+//  --------------------------------------------------------------------------
+// 
+//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
+//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
+//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
+// 
+//  --------------------------------------------------------------------------
+//  File:UiBatch.cs
+// 
+//  Author:Pablo Perdomo Falcón
+//  Web:https://www.pabllopf.dev/
+// 
+//  Copyright (c) 2021 GNU General Public License v3.0
+// 
+//  This program is free software:you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation, either version 3 of the License, or
+//  (at your option) any later version.
+// 
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
+//  GNU General Public License for more details.
+// 
+//  You should have received a copy of the GNU General Public License
+//  along with this program.If not, see <http://www.gnu.org/licenses/>.
+// 
+//  --------------------------------------------------------------------------
+
+using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Definition;
+
+namespace Alis.Core.Graphic.Ui
+{
+    /// <summary>
+    ///     Horizontal alignment for text drawn through <see cref="UiBatch" />.
+    /// </summary>
+    public enum UiTextAlign
+    {
+        /// <summary>Text starts at the given X position.</summary>
+        Left,
+
+        /// <summary>Text is centered on the given X position.</summary>
+        Center,
+
+        /// <summary>Text ends at the given X position.</summary>
+        Right
+    }
+
+    /// <summary>
+    ///     A solid, axis-aligned rectangle in viewport pixels (top-left origin, Y down).
+    /// </summary>
+    public readonly struct UiRect
+    {
+        /// <summary>Initializes a rectangle command.</summary>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="color">Fill color.</param>
+        public UiRect(float x, float y, float width, float height, Color color)
+        {
+            X = x;
+            Y = y;
+            Width = width;
+            Height = height;
+            Color = color;
+        }
+
+        /// <summary>Gets the left coordinate in pixels.</summary>
+        public float X { get; }
+
+        /// <summary>Gets the top coordinate in pixels.</summary>
+        public float Y { get; }
+
+        /// <summary>Gets the width in pixels.</summary>
+        public float Width { get; }
+
+        /// <summary>Gets the height in pixels.</summary>
+        public float Height { get; }
+
+        /// <summary>Gets the fill color.</summary>
+        public Color Color { get; }
+    }
+
+    /// <summary>
+    ///     A straight, thick line segment in viewport pixels (top-left origin, Y down).
+    /// </summary>
+    public readonly struct UiLine
+    {
+        /// <summary>Initializes a line command.</summary>
+        /// <param name="x1">Start X coordinate.</param>
+        /// <param name="y1">Start Y coordinate.</param>
+        /// <param name="x2">End X coordinate.</param>
+        /// <param name="y2">End Y coordinate.</param>
+        /// <param name="thickness">Stroke thickness in pixels.</param>
+        /// <param name="color">Stroke color.</param>
+        public UiLine(float x1, float y1, float x2, float y2, float thickness, Color color)
+        {
+            X1 = x1;
+            Y1 = y1;
+            X2 = x2;
+            Y2 = y2;
+            Thickness = thickness;
+            Color = color;
+        }
+
+        /// <summary>Gets the start X coordinate.</summary>
+        public float X1 { get; }
+
+        /// <summary>Gets the start Y coordinate.</summary>
+        public float Y1 { get; }
+
+        /// <summary>Gets the end X coordinate.</summary>
+        public float X2 { get; }
+
+        /// <summary>Gets the end Y coordinate.</summary>
+        public float Y2 { get; }
+
+        /// <summary>Gets the stroke thickness in pixels.</summary>
+        public float Thickness { get; }
+
+        /// <summary>Gets the stroke color.</summary>
+        public Color Color { get; }
+    }
+
+    /// <summary>
+    ///     A text command positioned in viewport pixels (top-left origin, Y down).
+    /// </summary>
+    public readonly struct UiText
+    {
+        /// <summary>Initializes a text command.</summary>
+        /// <param name="text">Text to draw. Lines are separated by '\n'.</param>
+        /// <param name="x">Anchor X coordinate in pixels.</param>
+        /// <param name="y">Top Y coordinate in pixels.</param>
+        /// <param name="scale">Pixel scale (1 = 6x14 px per character cell).</param>
+        /// <param name="color">Text color.</param>
+        /// <param name="align">Horizontal alignment relative to <paramref name="x" />.</param>
+        /// <param name="shadow">Whether to draw a dark drop shadow behind the text.</param>
+        public UiText(string text, float x, float y, float scale, Color color, UiTextAlign align, bool shadow)
+        {
+            Text = text;
+            X = x;
+            Y = y;
+            Scale = scale;
+            Color = color;
+            Align = align;
+            Shadow = shadow;
+        }
+
+        /// <summary>Gets the text to draw.</summary>
+        public string Text { get; }
+
+        /// <summary>Gets the anchor X coordinate in pixels.</summary>
+        public float X { get; }
+
+        /// <summary>Gets the top Y coordinate in pixels.</summary>
+        public float Y { get; }
+
+        /// <summary>Gets the pixel scale.</summary>
+        public float Scale { get; }
+
+        /// <summary>Gets the text color.</summary>
+        public Color Color { get; }
+
+        /// <summary>Gets the horizontal alignment.</summary>
+        public UiTextAlign Align { get; }
+
+        /// <summary>Gets whether the text is drawn with a drop shadow.</summary>
+        public bool Shadow { get; }
+    }
+
+    /// <summary>
+    ///     Immediate-mode command buffer for 2D UI drawn on top of the scene every frame.
+    ///     Fills are drawn first, then lines and finally text so text always stays readable.
+    ///     The graphic manager renders and clears the batch at the end of each frame.
+    /// </summary>
+    public sealed class UiBatch
+    {
+        /// <summary>Backing list of filled rectangles.</summary>
+        private readonly List<UiRect> _rects = new List<UiRect>();
+
+        /// <summary>Backing list of line segments.</summary>
+        private readonly List<UiLine> _lines = new List<UiLine>();
+
+        /// <summary>Backing list of text commands.</summary>
+        private readonly List<UiText> _texts = new List<UiText>();
+
+        /// <summary>Gets the queued rectangle fills.</summary>
+        public IReadOnlyList<UiRect> Rects => _rects;
+
+        /// <summary>Gets the queued line segments.</summary>
+        public IReadOnlyList<UiLine> Lines => _lines;
+
+        /// <summary>Gets the queued text commands.</summary>
+        public IReadOnlyList<UiText> Texts => _texts;
+
+        /// <summary>Gets the total number of queued commands.</summary>
+        public int Count => _rects.Count + _lines.Count + _texts.Count;
+
+        /// <summary>Queues a filled rectangle.</summary>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="color">Fill color.</param>
+        public void Rect(float x, float y, float width, float height, Color color)
+        {
+            if (width <= 0f || height <= 0f || color.A == 0)
+            {
+                return;
+            }
+
+            _rects.Add(new UiRect(x, y, width, height, color));
+        }
+
+        /// <summary>Queues a filled rectangle with a border drawn on top of it.</summary>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="fill">Fill color.</param>
+        /// <param name="border">Border color.</param>
+        /// <param name="borderThickness">Border thickness in pixels.</param>
+        public void Panel(float x, float y, float width, float height, Color fill, Color border, float borderThickness = 1f)
+        {
+            Rect(x, y, width, height, fill);
+            Outline(x, y, width, height, borderThickness, border);
+        }
+
+        /// <summary>Queues the outline of an axis-aligned rectangle.</summary>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="thickness">Stroke thickness in pixels.</param>
+        /// <param name="color">Stroke color.</param>
+        public void Outline(float x, float y, float width, float height, float thickness, Color color)
+        {
+            if (width <= 0f || height <= 0f || thickness <= 0f || color.A == 0)
+            {
+                return;
+            }
+
+            Rect(x, y, width, thickness, color);
+            Rect(x, y + height - thickness, width, thickness, color);
+            Rect(x, y + thickness, thickness, height - thickness * 2f, color);
+            Rect(x + width - thickness, y + thickness, thickness, height - thickness * 2f, color);
+        }
+
+        /// <summary>Queues a straight line segment of the given thickness.</summary>
+        /// <param name="x1">Start X coordinate.</param>
+        /// <param name="y1">Start Y coordinate.</param>
+        /// <param name="x2">End X coordinate.</param>
+        /// <param name="y2">End Y coordinate.</param>
+        /// <param name="thickness">Stroke thickness in pixels.</param>
+        /// <param name="color">Stroke color.</param>
+        public void Line(float x1, float y1, float x2, float y2, float thickness, Color color)
+        {
+            if (thickness <= 0f || color.A == 0)
+            {
+                return;
+            }
+
+            _lines.Add(new UiLine(x1, y1, x2, y2, thickness, color));
+        }
+
+        /// <summary>Queues a text command drawn with the built-in bitmap font.</summary>
+        /// <param name="text">Text to draw. Use '\n' for line breaks.</param>
+        /// <param name="x">Anchor X coordinate in pixels.</param>
+        /// <param name="y">Top Y coordinate in pixels.</param>
+        /// <param name="color">Text color.</param>
+        /// <param name="scale">Pixel scale (1 by default).</param>
+        /// <param name="align">Horizontal alignment relative to <paramref name="x" />.</param>
+        /// <param name="shadow">Whether to draw a dark drop shadow (enabled by default).</param>
+        public void Text(string text, float x, float y, Color color, float scale = 1f, UiTextAlign align = UiTextAlign.Left, bool shadow = true)
+        {
+            if (string.IsNullOrEmpty(text) || color.A == 0 || scale <= 0f)
+            {
+                return;
+            }
+
+            _texts.Add(new UiText(text, x, y, scale, color, align, shadow));
+        }
+
+        /// <summary>Removes every queued command.</summary>
+        public void Clear()
+        {
+            _rects.Clear();
+            _lines.Clear();
+            _texts.Clear();
+        }
+    }
+}

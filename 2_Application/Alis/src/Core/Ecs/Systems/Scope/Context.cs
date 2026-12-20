@@ -29,6 +29,7 @@
 
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Execution;
+using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Ecs.Systems.Manager;
 using Alis.Core.Ecs.Systems.Manager.Audio;
 using Alis.Core.Ecs.Systems.Manager.Graphic;
@@ -37,6 +38,7 @@ using Alis.Core.Ecs.Systems.Manager.Network;
 using Alis.Core.Ecs.Systems.Manager.Physic;
 using Alis.Core.Ecs.Systems.Manager.Scene;
 using Alis.Core.Ecs.Systems.Manager.Time;
+using Alis.Core.Graphic.Ui;
 
 namespace Alis.Core.Ecs.Systems.Scope
 {
@@ -149,6 +151,18 @@ namespace Alis.Core.Ecs.Systems.Scope
         /// </summary>
 
         public TimeManager TimeManager => InternalRuntime.Get<TimeManager>();
+
+        /// <summary>
+        ///     Gets the pointer (mouse) snapshot refreshed once per frame by the graphic manager.
+        ///     Coordinates use window units with the origin at the top-left corner.
+        /// </summary>
+        public PointerState Pointer { get; } = new PointerState();
+
+        /// <summary>
+        ///     Gets the immediate-mode UI command batch drawn on top of the scene every frame.
+        ///     Commands added during the frame are rendered and cleared after the scene pass.
+        /// </summary>
+        public UiBatch Ui { get; } = new UiBatch();
 
         /// <summary>
         ///     The settings

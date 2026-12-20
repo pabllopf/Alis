@@ -48,7 +48,7 @@ namespace Alis.Core.Graphic.Ui
         public const int LineHeight = 14;
 
         /// <summary>The supported characters, in glyph order.</summary>
-        public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡ºªçÇ;";
+        public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡ºªçÇ";
 
         /// <summary>Hex-encoded glyph rows (26 hex characters per glyph).</summary>
         public const string HexData =

@@ -239,7 +239,8 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <param name="type">The event type.</param>
         /// <returns>true if the event type is a mouse event; otherwise, false.</returns>
         [ExcludeFromCodeCoverage]
-        private static bool IsMouseEvent(int type) => type == 1 || type == 2 || type == 3 || type == 4 || type == 5 || type == 22;
+        private static bool IsMouseEvent(int type) => type == 1 || type == 2 || type == 3 || type == 4 || type == 5 ||
+                                                      type == 6 || type == 7 || type == 22 || type == 25 || type == 26 || type == 27;
 
         /// <summary>
         ///     Handles a mouse event by updating the mouse position and button states.
@@ -256,24 +257,25 @@ namespace Alis.Core.Graphic.Platforms.Osx
             {
                 case 1:
                     mouseButtons[0] = true;
-                    Console.WriteLine($"Mouse izquierdo presionado en ({mouseX},{mouseY})");
                     break;
                 case 2:
                     mouseButtons[0] = false;
-                    Console.WriteLine($"Mouse izquierdo soltado en ({mouseX},{mouseY})");
                     break;
                 case 3:
                     mouseButtons[1] = true;
-                    Console.WriteLine($"Mouse derecho presionado en ({mouseX},{mouseY})");
                     break;
                 case 4:
                     mouseButtons[1] = false;
-                    Console.WriteLine($"Mouse derecho soltado en ({mouseX},{mouseY})");
                     break;
                 case 22:
                     double deltaY = ObjectiveCInterop.objc_msgSend_double(evt, ObjectiveCInterop.Sel("deltaY"));
                     mouseWheel = (float) deltaY;
-                    Console.WriteLine($"Scroll: {mouseWheel}");
+                    break;
+                case 25:
+                    mouseButtons[2] = true;
+                    break;
+                case 26:
+                    mouseButtons[2] = false;
                     break;
             }
 
@@ -306,7 +308,6 @@ namespace Alis.Core.Graphic.Platforms.Osx
         {
             int keyCode = ObjectiveCInterop.objc_msgSend_Int(evt, ObjectiveCInterop.Sel("keyCode"));
             char c = ExtractCharacterFromEvent(evt);
-            Console.WriteLine($"Tecla presionada: keyCode={keyCode} char='{c}'");
 
             if (!TryMapSpecialKey(keyCode, out ConsoleKey mappedKey))
             {
@@ -326,7 +327,6 @@ namespace Alis.Core.Graphic.Platforms.Osx
         {
             int keyCode = ObjectiveCInterop.objc_msgSend_Int(evt, ObjectiveCInterop.Sel("keyCode"));
             char c = ExtractCharacterFromEvent(evt);
-            Console.WriteLine($"Tecla soltada: keyCode={keyCode} char='{c}'");
 
             if (!TryMapSpecialKey(keyCode, out ConsoleKey mappedKey))
             {
@@ -514,10 +514,35 @@ namespace Alis.Core.Graphic.Platforms.Osx
         [EditorBrowsable(EditorBrowsableState.Advanced)]
         public void GetMouseState(out int x, out int y, Span<bool> buttons)
         {
-            CGPoint mouseLocation = GetMouseLocation();
+            int width = GetWindowWidth();
+            int height = GetWindowHeight();
 
-            x = (int) mouseLocation.X;
-            y = (int) mouseLocation.Y;
+            // The stored coordinates come from locationInWindow (origin at the bottom-left corner)
+            // and are converted to the engine convention: top-left origin with Y pointing down.
+            int px = mouseX;
+            int py = height - mouseY;
+            if (width > 0 && px > width)
+            {
+                px = width;
+            }
+
+            if (px < 0)
+            {
+                px = 0;
+            }
+
+            if (height > 0 && py > height)
+            {
+                py = height;
+            }
+
+            if (py < 0)
+            {
+                py = 0;
+            }
+
+            x = px;
+            y = py;
             int copyLength = Math.Min(buttons.Length, mouseButtons.Length);
             mouseButtons.AsSpan(0, copyLength).CopyTo(buttons);
         }

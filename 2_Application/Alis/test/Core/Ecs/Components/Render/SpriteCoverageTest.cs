@@ -129,7 +129,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
         [Fact]
         public void IsSpriteVisible_BeyondEdgeOfCamera_ReturnsFalse()
         {
-            Vector2F spritePos = new Vector2F(20, 15);
+            Vector2F spritePos = new Vector2F(40, 30);
             Vector2F spriteSize = new Vector2F(32, 32);
             Vector2F spriteScale = new Vector2F(1, 1);
             float rotation = 0;

@@ -235,7 +235,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
         [Fact]
         public void IsSpriteVisible_ExactEdgeOnX_ReturnsTrue()
         {
-            Vector2F spritePos = new Vector2F(12.5f, 0);
+            Vector2F spritePos = new Vector2F(25.5f, 0);
             Vector2F spriteSize = new Vector2F(32, 32);
             Vector2F spriteScale = new Vector2F(1, 1);
             float rotation = 0;
@@ -254,7 +254,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
         [Fact]
         public void IsSpriteVisible_JustBeyondEdgeOnX_ReturnsFalse()
         {
-            Vector2F spritePos = new Vector2F(14, 0);
+            Vector2F spritePos = new Vector2F(25.6f, 0);
             Vector2F spriteSize = new Vector2F(32, 32);
             Vector2F spriteScale = new Vector2F(1, 1);
             float rotation = 0;
@@ -273,7 +273,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
         [Fact]
         public void IsSpriteVisible_ExactEdgeOnY_ReturnsTrue()
         {
-            Vector2F spritePos = new Vector2F(0, 9.375f);
+            Vector2F spritePos = new Vector2F(0, 19.25f);
             Vector2F spriteSize = new Vector2F(32, 32);
             Vector2F spriteScale = new Vector2F(1, 1);
             float rotation = 0;
@@ -292,7 +292,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
         [Fact]
         public void IsSpriteVisible_JustBeyondEdgeOnY_ReturnsFalse()
         {
-            Vector2F spritePos = new Vector2F(0, 10);
+            Vector2F spritePos = new Vector2F(0, 19.5f);
             Vector2F spriteSize = new Vector2F(32, 32);
             Vector2F spriteScale = new Vector2F(1, 1);
             float rotation = 0;

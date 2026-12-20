@@ -52,6 +52,15 @@ namespace Alis.Core.Graphic
         }
 
         /// <summary>
+        ///     Creates an image backed by raw RGBA pixel data.
+        /// </summary>
+        /// <param name="width">The image width in pixels.</param>
+        /// <param name="height">The image height in pixels.</param>
+        /// <param name="data">The raw pixel data in RGBA format (4 bytes per pixel).</param>
+        /// <returns>The created image.</returns>
+        public static Image FromRgba(int width, int height, byte[] data) => new Image(width, height, data);
+
+        /// <summary>
         ///     Gets the value of the width
         /// </summary>
         public int Width { get; }
