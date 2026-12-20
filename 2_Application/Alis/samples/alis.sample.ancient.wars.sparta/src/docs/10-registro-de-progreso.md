@@ -3,8 +3,8 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **35 tareas hechas · 66 pendientes**
-(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 1/53 · F5: 0/10 · F6: 0/4).
+Progreso global a la última fecha: **49 tareas hechas · 52 pendientes**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 15/53 · F5: 0/10 · F6: 0/4).
 
 ---
 
@@ -108,6 +108,20 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   Se añadió `EmbeddedResource` explícito para datos en el `.csproj` del sample.
 - **Siguiente paso:** F4-90 (modificadores Shift/Ctrl/Alt en el motor) y después F4-01/F4-02/F4-03
   (diseñador de unidad con coste variable y stock de botín), como ya marcaba el backlog.
+
+## 2026-12-20 — Gestión fiel, niebla, héroe, apoyo, estados y grupos
+
+- **Tareas:** F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-10, F4-11, F4-30, F4-31, F4-32, F4-34, F4-61 y F4-90 completadas. F4-33 y F4-62 parciales. F4-07/08/09/20/21 y resto de F4/F5/F6 pendientes.
+- **Qué se hizo:**
+  - **Gestión:** diseñador de unidad modal (3 ranuras, coste/tiempo variable, stock, validación); `LootStock` por equipo con salvamento/consumo y fallback investigado; talleres con trabajadores (1×/1,5×); reparación con madera + auto-reparación; nodos `hunt` con `HuntCommand`, depósito de alimento y sprite `p_caza.bmp`; Tab/contador de ociosos.
+  - **Combate avanzado:** preferencia manual de arma (V); `HeroSkillDef` con 6 habilidades y elección al subir nivel; revivir héroes con coste en edificio principal y `DefeatOnHeroDeath`; estados temporales (veneno, quemadura, ceguera, ralentización, rotura de armadura, buff de daño, regeneración); habilidades de apoyo genéricas (cura, área, ceguera/quemadura, armadura/veneno, cura+invocación, pulso de visión) y unidad `sanador` lacedemonia.
+  - **Niebla y entrada:** `VisibilityGrid` por jugador, visión por unidades/edificios (`sight` en datos), adquisición/click limitados por visibilidad, overlay en mundo y minimapa; `KeyModifiers` en motor (macOS/Linux/Win32) y `Context.Modifiers`; selección con Shift/Ctrl, mismo tipo, Alt para barras de vida, grupos Ctrl+1-9 con barra clicable.
+  - **Motor:** `KeyEventInfo.Modifiers`, `IModifierKeySource`, `Context.Modifiers`; pruebas de motor para modificadores.
+- **Archivos clave:** `Game/Sim/{UnitDesigner,VisibilityGrid,StatusEffects,SimWorld.Statuses}.cs`, `Game/Presentation/SelectionGroups.cs`, `Game/Game/Data/GameDatabase.cs`, `Game/Sim/*`, `Game/RtsGame.cs`, `Game/Presentation/{HudController,ViewSync,SelectionState}.cs`, `Assets/Data/{gamedata,mission_termopilas,strings-*}.json`, `tools/generate_assets.py`, `test/Sim/{UnitDesignerTests,ManagementTests,FogOfWarTests,HeroSkillTests,SupportAbilityTests,ReviveHeroTests}.cs`, `test/Presentation/SelectionGroupsTests.cs`, motor en `6_Ideation/Fluent`, `4_Operation/Graphic`, `2_Application/Alis`.
+- **Pruebas:** 125 → **157** (12 nuevas en datos/localización ajustadas + 32 de gestión, niebla, héroe, apoyo, estados, grupos y combate). En verde en `net10.0` y `net8.0`; 47 pruebas filtradas del motor en `net8.0`.
+- **Verificación manual:** compilación Debug del sample y capturas con `ALIS_RTS_DEMO=1`/`ALIS_RTS_SHOT` (pendiente revisión visual final de los nuevos overlays).
+- **Incidencias / decisiones:** los talleres exigen trabajador y la validación lo garantiza; los nodos de caza se añaden a la misión generada (5 nodos); el estado de héroe caído se guarda en `PlayerState.FallenHeroes` para hashes y misión.
+- **Siguiente paso:** añadir las unidades de apoyo de Persas/Egipto y facciones jugables (F4-20/F4-21), triggers/objetivos/campañas (F4-40…F4-45), IA económica/militar (F4-50…F4-53), UI completa (F4-60/F4-62…F4-65), audio y Fase 5.
 
 ---
 

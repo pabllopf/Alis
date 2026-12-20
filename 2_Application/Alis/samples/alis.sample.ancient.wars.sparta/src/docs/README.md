@@ -53,7 +53,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 
 - **Compila** en `net8.0` y `net10.0` (Debug). Release del combinado `Alis` requiere
   `-p:AllowUnsafeBlocks=true` por `WindowsPlayer.cs` (condición previa del repositorio).
-- **Pruebas del sample: 125/125 en verde** en `net8.0` y `net10.0` (incluye 8 de localización).
+- **Pruebas del sample: 157/157 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, habilidades y gestión).
 - **Jugable:** una misión completa de principio a fin (victoria/derrota/reinicio), facción
   Lacedemonios jugable, Persas como facción enemiga con IA, economía, construcción, entrenamiento,
   investigación/fabricación/equipo, botín, estancias, formaciones, héroe con habilidad, unidad de
@@ -63,6 +63,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
   inglés; la documentación (este `docs/`) está en español. Los textos viven en
   `src/Assets/Data/strings-en.json`, `strings-es.json` y en los campos bilingües `{ "en": …, "es": … }`
   de `gamedata.json` / misión.
+- **Estado de Fase 4:** gestión fiel básica (diseñador de unidad, coste variable, stock de botín, talleres con trabajadores, reparación y caza), niebla de guerra 2D, habilidades de héroe, estados/daño en área, unidades de apoyo con habilidad, grupos/Modificadores de selección y modo de arma manual. Pendientes principales: Persas/Egipto jugables y campañas, máquinas/monturas/naval, triggers, IA económica, pantallas, audio y arte completo.
 - **Cobertura del diseño completo:** Fases 0–3 completas; Fase 4 (contenido y sistemas del original:
   3 facciones jugables, diseñador de unidad, niebla, apoyo completo, monturas, naval, campañas) y
   Fase 5 (guardado, audio, pulido, release) pendientes. Detalle en `06-hoja-de-ruta.md`.
