@@ -87,6 +87,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public float GoldPerWorkerSecond { get; set; }
     }
 
+    /// <summary>Data-driven hero skill offered when a hero reaches a level.</summary>
+    public sealed class HeroSkillDef
+    {
+        public string Id { get; set; } = string.Empty;
+        public int Level { get; set; } = 2;
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Description { get; set; } = new LocalizedText();
+        public string Effect { get; set; } = string.Empty; // heroDamage | commandAura | maxHealth
+        public float EffectValue { get; set; }
+    }
+
     /// <summary>Data-driven definition of a unit.</summary>
     public sealed class UnitDef
     {
@@ -123,6 +134,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public float AbilityDuration { get; set; }
         public float AbilityRadius { get; set; }
         public float AbilityMultiplier { get; set; } = 1f;
+        public List<HeroSkillDef> HeroSkills { get; set; } = new List<HeroSkillDef>();
         public string Sprite { get; set; } = string.Empty;
 
         /// <summary>True for workers that gather resources and construct buildings.</summary>

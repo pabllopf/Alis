@@ -1668,6 +1668,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>Enqueues choosing a hero skill for the given hero.</summary>
+        /// <param name="heroId">Hero unit id.</param>
+        /// <param name="skillId">Chosen skill id.</param>
+        public void ChooseHeroSkill(int heroId, string skillId)
+        {
+            World.Enqueue(new ChooseHeroSkillCommand { PlayerId = World.HumanPlayerId, UnitId = heroId, SkillId = skillId });
+        }
+
         /// <summary>Cycles the manual weapon preference of the selected military units.</summary>
         public void IssueToggleWeapon()
         {

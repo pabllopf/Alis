@@ -1345,6 +1345,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (ownUnits.Count > 0)
             {
+                Unit pendingHero = ownUnits.Find(u => u.Def.IsHero && u.PendingSkillPicks > 0);
+                if (pendingHero != null)
+                {
+                    DrawHeroSkillChoices(ui, world, pendingHero, innerX, innerY);
+                    return;
+                }
+
                 bool hasWorker = ownUnits.Exists(u => u.Def.IsWorker);
                 bool hasMilitary = ownUnits.Exists(u => u.Def.IsMilitary);
                 if (hasWorker && !hasMilitary)
@@ -1383,6 +1390,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             Button(ui, innerX, innerY + 110f, 134f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage_short"));
+        }
+
+        /// <summary>Draws the pending hero skill choice buttons in the command card.</summary>
+        /// <param name="ui">The ui batch.</param>
+        /// <param name="world">Simulation world.</param>
+        /// <param name="hero">Hero with pending skill picks.</param>
+        /// <param name="x">Inner left edge.</param>
+        /// <param name="y">Inner top edge.</param>
+        private void DrawHeroSkillChoices(UiBatch ui, SimWorld world, Unit hero, float x, float y)
+        {
+            ui.Text(Loc.T("cmd.hero_skills_title"), x + 2f, y, Gold, 1f);
+            List<HeroSkillDef> choices = world.GetHeroSkillChoices(hero);
+            float rowH = 30f;
+            for (int i = 0; i < choices.Count && i < 3; i++)
+            {
+                HeroSkillDef skill = choices[i];
+                float by = y + 19f + i * (rowH + 2f);
+                string tooltip = Loc.T("cmd.hero_skill_tip", skill.Name, skill.Level, skill.Description);
+                string skillId = skill.Id;
+                int heroId = hero.Id;
+                DrawSmallCommandButton(ui, x, by, CommandCardWidth - 8f, rowH, Loc.T(skill.Name),
+                    Loc.T("cmd.hero_skill_level", skill.Level), TextDim,
+                    () => _game.ChooseHeroSkill(heroId, skillId), tooltip);
+            }
         }
 
         /// <summary>

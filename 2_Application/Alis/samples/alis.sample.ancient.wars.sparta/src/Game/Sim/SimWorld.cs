@@ -801,8 +801,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             if (attacker.Def.IsHero)
             {
                 multiplier *= 1f + 0.1f * (attacker.Level - 1);
+                multiplier *= 1f + attacker.SkillDamageBonus;
             }
 
+            // Command auras from allied heroes with a chosen skill.
+            float commandBonus = 0f;
+            foreach (Unit other in Units)
+            {
+                if (other.IsDead || other.OwnerId != attacker.OwnerId || other.SkillAuraBonus <= 0f)
+                {
+                    continue;
+                }
+
+                if (Vector2.Distance(other.Pos, attacker.Pos) <= other.SkillAuraRadius && other.SkillAuraBonus > commandBonus)
+                {
+                    commandBonus = other.SkillAuraBonus;
+                }
+            }
+
+            multiplier *= 1f + commandBonus;
             multiplier *= GetAuraMultiplier(attacker);
             return multiplier;
         }

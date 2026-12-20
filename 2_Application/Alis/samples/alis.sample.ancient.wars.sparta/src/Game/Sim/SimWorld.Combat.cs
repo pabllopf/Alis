@@ -5,6 +5,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 
@@ -301,8 +302,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
-        /// <summary>Adds experience to a hero and applies level ups.</summary>
-        private void GrantHeroXp(Unit hero, float amount)
+        /// <summary>Returns the hero skills that are available to choose right now.</summary>
+        /// <param name="hero">Hero unit.</param>
+        /// <returns>Available skill definitions (empty when no skill pick is pending).</returns>
+        public List<HeroSkillDef> GetHeroSkillChoices(Unit hero)
+        {
+            List<HeroSkillDef> choices = new List<HeroSkillDef>();
+            if (hero == null || hero.Def == null || !hero.Def.IsHero || hero.PendingSkillPicks <= 0)
+            {
+                return choices;
+            }
+
+            foreach (HeroSkillDef skill in hero.Def.HeroSkills)
+            {
+                if (skill.Level <= hero.Level && !hero.LearnedHeroSkills.Contains(skill.Id))
+                {
+                    choices.Add(skill);
+                }
+            }
+
+            return choices;
+        }
+
+        /// <summary>Adds experience to a hero and applies level ups and pending skill picks.</summary>
+        public void GrantHeroXp(Unit hero, float amount)
         {
             if (!hero.Def.IsHero || amount <= 0f)
             {
@@ -315,6 +338,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 hero.Level++;
                 hero.MaxHp += 30f;
                 hero.Hp = MathF.Min(hero.MaxHp, hero.Hp + 60f);
+                if ((hero.Def.HeroSkills?.Count ?? 0) > 0)
+                {
+                    hero.PendingSkillPicks++;
+                }
+
                 if (hero.OwnerId == HumanPlayerId)
                 {
                     Alert("alert.hero_level_up", AlertKind.Success, hero.Def.Name, hero.Level);

@@ -87,6 +87,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case ToggleWeaponCommand weapon:
                         HandleToggleWeapon(weapon);
                         break;
+                    case ChooseHeroSkillCommand chooseSkill:
+                        HandleChooseHeroSkill(chooseSkill);
+                        break;
                     case HeroAbilityCommand ability:
                         HandleHeroAbility(ability);
                         break;
@@ -767,6 +770,59 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 units[i].Formation = command.Formation;
             }
+        }
+
+        /// <summary>Chooses a pending hero skill and applies its permanent effect.</summary>
+        /// <param name="command">The choose hero skill command.</param>
+        private void HandleChooseHeroSkill(ChooseHeroSkillCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!TryGetUnit(command.UnitId, out Unit hero) || hero.OwnerId != player.Id || !hero.Def.IsHero)
+            {
+                return;
+            }
+
+            if (hero.PendingSkillPicks <= 0)
+            {
+                if (player.IsHuman) Alert("alert.skill_not_available", AlertKind.Warning);
+                return;
+            }
+
+            HeroSkillDef chosen = null;
+            foreach (HeroSkillDef skill in hero.Def.HeroSkills)
+            {
+                if (skill.Id == command.SkillId && skill.Level <= hero.Level && !hero.LearnedHeroSkills.Contains(skill.Id))
+                {
+                    chosen = skill;
+                    break;
+                }
+            }
+
+            if (chosen == null)
+            {
+                if (player.IsHuman) Alert("alert.skill_not_available", AlertKind.Warning);
+                return;
+            }
+
+            hero.LearnedHeroSkills.Add(chosen.Id);
+            hero.PendingSkillPicks--;
+            switch (chosen.Effect)
+            {
+                case "heroDamage":
+                    hero.SkillDamageBonus += chosen.EffectValue;
+                    break;
+                case "maxHealth":
+                    float bonus = hero.MaxHp * chosen.EffectValue;
+                    hero.MaxHp += bonus;
+                    hero.Hp = MathF.Min(hero.MaxHp, hero.Hp + bonus);
+                    break;
+                case "commandAura":
+                    hero.SkillAuraBonus = MathF.Max(hero.SkillAuraBonus, chosen.EffectValue);
+                    hero.SkillAuraRadius = MathF.Max(hero.SkillAuraRadius, chosen.EffectValue >= 0.15f ? 6f : 5.5f);
+                    break;
+            }
+
+            if (player.IsHuman) Alert("alert.hero_skill_chosen", AlertKind.Success, chosen.Name);
         }
 
         /// <summary>Cycles the weapon preference of the selected military units.</summary>

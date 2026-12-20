@@ -167,6 +167,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Localization
                 {
                     AssertFullyLocalized("hero ability " + unit.Id, unit.AbilityName);
                 }
+
+                foreach (HeroSkillDef skill in unit.HeroSkills)
+                {
+                    AssertFullyLocalized("hero skill " + skill.Id, skill.Name, skill.Description);
+                }
             }
 
             AssertFullyLocalized("mission", mission.Name, mission.Briefing);
