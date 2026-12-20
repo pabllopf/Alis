@@ -113,7 +113,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 | Barcos | ⬜ birreme, trirreme, barcaza (sprites 48×48/64×64) y restos/abordaje |
 | Efectos y proyectiles | ⬜ piedra de catapulta, flecha de fuego, aura de Arenga, círculo de curación, tienda, pantera, humo, polvo |
 | Retratos e iconos | ⬜ todos |
-| UI / pantallas | ⬜ marco de retrato, iconos de recursos (hoy texto), botones con icono, pantalla de título, selección de misión, carga, opciones |
+| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (119 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
 | Minimapa | ✅ se dibuja con rectángulos; ⬜ máscara de niebla y marcadores de eventos/objetivos |
 
 > **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
@@ -141,7 +141,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66. Los textos de UI, avisos, ayuda y tooltips están en
-  `Assets/Data/strings-en.json` y `strings-es.json` (238 claves idénticas en ambos) y se resuelven
+  `Assets/Data/strings-en.json` y `strings-es.json` (429 claves idénticas en ambos) y se resuelven
   con `Loc.T(clave, args)`; los textos de datos y misión son `LocalizedText` (`{ "en": …, "es": … }`).
   Inglés por defecto y español; cambio en caliente con botón `ES`/`EN`, tecla `L` o variable
   `ALIS_RTS_LANG`. La persistencia del idioma en una pantalla de opciones queda para Fase 5 (F5-02).

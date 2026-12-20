@@ -3,8 +3,8 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **62 tareas hechas · 39 pendientes**
-(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 28/53 · F5: 0/10 · F6: 0/4).
+Progreso global a la última fecha: **63 tareas hechas · 38 pendientes**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 29/53 · F5: 0/10 · F6: 0/4).
 
 ---
 
@@ -236,6 +236,18 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   y generó una captura BMP de 14.745.654 bytes sin excepciones.
 - **Siguiente paso:** mantener las reglas AOT en todo contenido nuevo y continuar el backlog de
   `11-enciclopedia-y-brecha.md`.
+
+## 2026-12-20 — Clon de la interfaz original y arte procedural propio
+
+- **Tarea completada:** F4-63 (pantallas e interfaz); F4-44/F4-43 quedan parciales (los nueve mapas personalizados reutilizan las tres plantillas de misión y las campañas aún tienen un episodio jugable por facción).
+- **Qué se hizo:**
+  - **Motor:** `UiBatch` admite `BackgroundImage` e `Image` con tinte y capa; `UiRenderer` añade shader de imagen, caché de texturas y orden fondo → sólidos/líneas → imágenes → texto; pruebas de comandos de imagen.
+  - **Arte propio:** `tools/generate_ui_assets.py` genera 119 BMP en `Assets/Sprites/UI/ui_*.bmp` (fondos de menú/campaña, tres ilustraciones de carga, emblema, anillo de minimapa, iconos de recursos/órdenes/estancias/formaciones/equipo y retratos derivados de los sprites propios).
+  - **Pantallas:** `FrontEndCatalog`/`GameScreen` y `RtsGame` incorporan menú principal, perfil, selector de campaña/misiones con ilustración/relato/dificultad, carga narrativa, partida personalizada con los 9 mapas documentados, opciones (vídeo/audio/juego/controles), cargar, créditos, sala multijugador, pausa táctica, ayuda, registro F12 y resultados. `HudController` se divide en parciales (`FrontEnd`, `Skin`, `Overlays`) con `UiTheme`/`UiAssets`; el HUD pasa a barra superior con héroe/accesos/velocidad/recursos, objetivos y avisos, minimapa circular, retrato/estadísticas/equipo/experiencia/cola, retratos de grupo y rejilla 4×3 de órdenes; diseñador inferior; selección con anillo verde.
+  - **Perfil/opciones:** `PlayerProfile` añade nombre, dificultad, barras de vida siempre visibles, brillo, velocidad de cámara y calidad; `ProfileStore` los persiste con el parser AOT-safe. `ALIS_RTS_SCREEN` permite capturar cada pantalla.
+  - **Textos:** 429 claves bilingües EN/ES (antes 300) con paridad comprobada por `LocTests`.
+- **Verificación:** build sin errores ALIS/IL; **190/190 pruebas del sample** en `net8.0` y `net10.0`; capturas reales de `main`, `profile`, `campaign`, `loading`, `custom`, `options`, `load`, `credits`, `multiplayer`, `game`, `pause` y `designer` (revisadas visualmente); publicación AOT `osx-arm64` sin diagnósticos ALIS/IL y arranque del binario nativo con captura de la pantalla de campaña (`ALIS_RTS_SCREEN=campaign`).
+- **Siguiente paso:** continuar sistemas del original (máquinas/tripulación, monturas, defensas/naval, campañas/mapas), guardado real F5-01, remap F5-07 y audio/animaciones.
 
 ---
 
