@@ -9,6 +9,9 @@
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
         <SonarQubeExclude>true</SonarQubeExclude>
         <ApplicationIcon Condition="Exists('$(ProjectDir)Assets/app.ico')">Assets/app.ico</ApplicationIcon>
+        <!-- The game must stay compatible with PublishAot: keep Alis AOT analyzers and the .NET AOT analyzer active. -->
+        <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+        <EnableAotAnalyzer>true</EnableAotAnalyzer>
     </PropertyGroup>
 
      <PropertyGroup>
@@ -57,9 +60,8 @@
         <EmbeddedResource Remove="test/**/*"/>
     </ItemGroup>
 
-    <!-- Data files (rules and mission) are loaded from the assembly as embedded JSON resources. -->
+    <!-- Data files (rules, missions and strings) are loaded from the AOT-safe assets.pack archive. -->
     <ItemGroup>
-        <EmbeddedResource Include="Assets/Data/**/*.json"/>
         <None Remove="Assets/Data/**/*.json"/>
     </ItemGroup>
 

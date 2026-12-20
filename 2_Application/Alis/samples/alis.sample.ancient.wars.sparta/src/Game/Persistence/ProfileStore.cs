@@ -7,7 +7,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Text.Json;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
@@ -15,17 +17,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
     /// <summary>Loads and saves <see cref="PlayerProfile" /> as JSON in the user data directory.</summary>
     public static class ProfileStore
     {
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-        {
-            WriteIndented = true,
-            PropertyNameCaseInsensitive = true
-        };
-
-        static ProfileStore()
-        {
-            AppContext.SetSwitch("System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault", true);
-        }
-
         /// <summary>Returns the default profile file path (or the ALIS_RTS_PROFILE override).</summary>
         /// <returns>Absolute profile path.</returns>
         public static string DefaultPath()
@@ -56,7 +47,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             {
                 if (File.Exists(file))
                 {
-                    profile = JsonSerializer.Deserialize<PlayerProfile>(File.ReadAllText(file), JsonOptions);
+                    profile = ProfileFromJson(File.ReadAllText(file));
                 }
             }
             catch (Exception)
@@ -89,12 +80,58 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                     Directory.CreateDirectory(directory);
                 }
 
-                File.WriteAllText(file, JsonSerializer.Serialize(profile, JsonOptions));
+                File.WriteAllText(file, ProfileToJson(profile));
             }
             catch (Exception)
             {
                 // A read-only or unavailable user directory must never crash gameplay.
             }
+        }
+
+        private static PlayerProfile ProfileFromJson(string json)
+        {
+            using JsonDocument document = JsonDocument.Parse(json, JsonRead.DocumentOptions);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return new PlayerProfile();
+            }
+
+            JsonElement root = document.RootElement;
+            PlayerProfile profile = new PlayerProfile();
+            profile.Language = JsonRead.StringValue(root, "Language", profile.Language);
+            profile.SelectedMission = JsonRead.StringValue(root, "SelectedMission", profile.SelectedMission);
+            profile.CompletedMissions = JsonRead.StringList(root, "CompletedMissions");
+            profile.MusicVolume = JsonRead.FloatValue(root, "MusicVolume", profile.MusicVolume);
+            profile.SfxVolume = JsonRead.FloatValue(root, "SfxVolume", profile.SfxVolume);
+            profile.Muted = JsonRead.BoolValue(root, "Muted", profile.Muted);
+            return profile;
+        }
+
+        private static string ProfileToJson(PlayerProfile profile)
+        {
+            using MemoryStream stream = new MemoryStream();
+            using (Utf8JsonWriter writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+            {
+                writer.WriteStartObject();
+                writer.WriteString("Language", profile.Language ?? "en");
+                writer.WriteString("SelectedMission", profile.SelectedMission ?? MissionCatalog.DefaultId);
+                writer.WriteStartArray("CompletedMissions");
+                if (profile.CompletedMissions != null)
+                {
+                    foreach (string missionId in profile.CompletedMissions)
+                    {
+                        writer.WriteStringValue(missionId ?? string.Empty);
+                    }
+                }
+
+                writer.WriteEndArray();
+                writer.WriteNumber("MusicVolume", profile.MusicVolume);
+                writer.WriteNumber("SfxVolume", profile.SfxVolume);
+                writer.WriteBoolean("Muted", profile.Muted);
+                writer.WriteEndObject();
+            }
+
+            return Encoding.UTF8.GetString(stream.ToArray());
         }
 
         private static void Normalize(PlayerProfile profile)

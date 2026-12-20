@@ -8,8 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Text.Json;
+using Alis.Core.Aspect.Memory;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
@@ -20,21 +19,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
     /// </summary>
     public sealed class GameDatabase
     {
-        static GameDatabase()
-        {
-            // The sample is published with JSON reflection disabled by default; the data files are
-            // small and loaded once, so reflection-based (de)serialization is explicitly enabled.
-            AppContext.SetSwitch("System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault", true);
-        }
-
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true,
-            ReadCommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true,
-            TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
-        };
-
         public List<FactionDef> Factions { get; set; } = new List<FactionDef>();
         public List<EquipmentDef> Equipment { get; set; } = new List<EquipmentDef>();
         public List<TechDef> Techs { get; set; } = new List<TechDef>();
@@ -52,7 +36,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public static GameDatabase LoadDefault()
         {
             string json = ReadEmbeddedResource("gamedata.json");
-            GameDatabase database = JsonSerializer.Deserialize<GameDatabase>(json, JsonOptions);
+            GameDatabase database = FromJson(json);
             database.EnsureValid();
             return database;
         }
@@ -82,10 +66,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         /// <returns>The parsed mission.</returns>
         public static MissionDef MissionFromJson(string json)
         {
-            MissionDef mission = JsonSerializer.Deserialize<MissionDef>(json, JsonOptions);
+            MissionDef mission = GameDataJson.MissionFromJson(json);
             if (mission == null)
             {
-                throw new GameDataException("The mission definition is empty or invalid.");
+                throw new GameDataException("The mission definition is invalid.");
             }
 
             return mission;
@@ -96,7 +80,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         /// <returns>The parsed database (not yet validated).</returns>
         public static GameDatabase FromJson(string json)
         {
-            return JsonSerializer.Deserialize<GameDatabase>(json, JsonOptions) ?? new GameDatabase();
+            return GameDataJson.DatabaseFromJson(json);
         }
 
         /// <summary>Rebuilds the lookup dictionaries and throws if any validation error exists.</summary>
@@ -556,17 +540,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         /// <returns>The resource content.</returns>
         public static string ReadEmbeddedResource(string fileName)
         {
-            Assembly assembly = typeof(GameDatabase).Assembly;
-            string suffix = "." + fileName;
-            string resourceName = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
-            if (resourceName == null)
+            try
             {
-                throw new GameDataException($"Embedded resource '{fileName}' was not found.");
+                using Stream stream = AssetRegistry.GetResourceMemoryStreamByName(fileName);
+                using StreamReader reader = new StreamReader(stream);
+                return reader.ReadToEnd();
             }
-
-            using Stream stream = assembly.GetManifestResourceStream(resourceName);
-            using StreamReader reader = new StreamReader(stream);
-            return reader.ReadToEnd();
+            catch (Exception ex) when (ex is FileNotFoundException || ex is InvalidOperationException || ex is ArgumentException)
+            {
+                throw new GameDataException($"Embedded resource '{fileName}' was not found.", ex);
+            }
         }
 
         private static void CheckLocalized(List<string> errors, string what, LocalizedText text)

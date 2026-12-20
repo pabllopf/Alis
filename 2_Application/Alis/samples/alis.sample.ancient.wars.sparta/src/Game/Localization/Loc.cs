@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
@@ -168,15 +169,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
         private static void LoadTable(string resourceSuffix, Dictionary<string, string> destination)
         {
             string json = GameDatabase.ReadEmbeddedResource(resourceSuffix);
-            Dictionary<string, string> parsed = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
-            if (parsed == null)
+            using JsonDocument document = JsonDocument.Parse(json, JsonRead.DocumentOptions);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return;
             }
 
-            foreach (KeyValuePair<string, string> pair in parsed)
+            foreach (JsonProperty pair in document.RootElement.EnumerateObject())
             {
-                destination[pair.Key] = pair.Value;
+                if (pair.Value.ValueKind == JsonValueKind.String)
+                {
+                    destination[pair.Name] = pair.Value.GetString() ?? string.Empty;
+                }
             }
         }
     }

@@ -10,5 +10,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public GameDataException(string message) : base(message)
         {
         }
+
+        /// <summary>Creates the exception with a descriptive message and an inner cause.</summary>
+        /// <param name="message">The validation message.</param>
+        /// <param name="innerException">The underlying failure.</param>
+        public GameDataException(string message, Exception innerException) : base(message, innerException)
+        {
+        }
     }
 }
