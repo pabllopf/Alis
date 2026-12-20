@@ -264,6 +264,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 float radius = building.Complete ? (building.Def.Sight > 0f ? building.Def.Sight : 4f) : 2f;
                 grid.Reveal(building.Center, radius);
             }
+
+            for (int i = _visibilityPulses.Count - 1; i >= 0; i--)
+            {
+                VisibilityPulse pulse = _visibilityPulses[i];
+                if (pulse.ExpireTime <= Time)
+                {
+                    _visibilityPulses.RemoveAt(i);
+                    continue;
+                }
+
+                if (pulse.OwnerId >= 0 && pulse.OwnerId < _visibility.Count)
+                {
+                    _visibility[pulse.OwnerId]?.Reveal(pulse.Center, pulse.Radius);
+                }
+            }
         }
 
         /// <summary>True when the cell is currently visible to the player.</summary>
@@ -454,6 +469,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             UpdateMovement(dt);
             Ai?.Tick(dt);
             UpdateEconomy(dt);
+            UpdateStatuses(dt);
             UpdateCombat(dt);
             CleanupDead();
             UpdateUpkeepAndStarvation(dt);
@@ -739,6 +755,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>Gold cost to revive a fallen hero at the main building.</summary>
+        public static int HeroReviveGold(UnitDef def) => def.Gold * 2;
+
+        /// <summary>Wood cost to revive a fallen hero at the main building.</summary>
+        public static int HeroReviveWood(UnitDef def) => def.Wood;
+
+        /// <summary>Food cost to revive a fallen hero at the main building.</summary>
+        public static int HeroReviveFood(UnitDef def) => def.Food;
+
         /// <summary>True when the player can field the equipment (initially, crafted, researched or salvaged stock).</summary>
         public bool IsEquipmentAvailable(PlayerState player, string equipmentId)
             => UnitDesigner.HasAccess(player, equipmentId);
@@ -781,6 +806,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 armor += shield.ArmorBonus;
             }
 
+            if (TryGetStatusMagnitude(unit, StatusKind.ArmorBreak, out float armorBreak))
+            {
+                armor -= armorBreak;
+            }
+
             return SimMath.Clamp(armor, 0f, 0.75f);
         }
 
@@ -817,6 +847,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 {
                     commandBonus = other.SkillAuraBonus;
                 }
+            }
+
+            if (TryGetStatusMagnitude(attacker, StatusKind.DamageBuff, out float damageBuff))
+            {
+                multiplier *= 1f + damageBuff;
             }
 
             multiplier *= 1f + commandBonus;

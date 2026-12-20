@@ -196,6 +196,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 if (!string.IsNullOrEmpty(unit.DefaultShield) && (!_equipment.TryGetValue(unit.DefaultShield, out EquipmentDef shield) || shield.Kind != "shield"))
                     errors.Add($"Unit {unit.Id}: unknown shield '{unit.DefaultShield}'.");
                 if (unit.IsHero && string.IsNullOrEmpty(unit.AbilityId)) errors.Add($"Unit {unit.Id}: a hero needs an ability.");
+                if (!string.IsNullOrEmpty(unit.AbilityId))
+                {
+                    CheckLocalized(errors, $"Unit {unit.Id} ability name", unit.AbilityName);
+                }
+
+                if (!string.IsNullOrEmpty(unit.AbilityEffect))
+                {
+                    if (unit.AbilityEffect != "heal" && unit.AbilityEffect != "areaDamage" && unit.AbilityEffect != "blindBurn" &&
+                        unit.AbilityEffect != "armorPoison" && unit.AbilityEffect != "healSummon")
+                        errors.Add($"Unit {unit.Id}: unknown ability effect '{unit.AbilityEffect}'.");
+                    if (unit.AbilityValue <= 0f) errors.Add($"Unit {unit.Id}: ability effect needs a positive value.");
+                    if (!string.IsNullOrEmpty(unit.AbilityStatus) &&
+                        unit.AbilityStatus != "poison" && unit.AbilityStatus != "burn" && unit.AbilityStatus != "blindness" &&
+                        unit.AbilityStatus != "slow" && unit.AbilityStatus != "armorBreak" && unit.AbilityStatus != "damageBuff" &&
+                        unit.AbilityStatus != "regen")
+                        errors.Add($"Unit {unit.Id}: unknown ability status '{unit.AbilityStatus}'.");
+                    if (unit.AbilityEffect == "healSummon" && string.IsNullOrEmpty(unit.AbilitySummon))
+                        errors.Add($"Unit {unit.Id}: healSummon needs an AbilitySummon unit.");
+                }
                 foreach (HeroSkillDef skill in unit.HeroSkills ?? new List<HeroSkillDef>())
                 {
                     if (string.IsNullOrWhiteSpace(skill.Id)) { errors.Add($"Unit {unit.Id}: hero skill without id."); continue; }
@@ -209,6 +228,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 }
 
                 if ((unit.HeroSkills?.Count ?? 0) > 0 && !unit.IsHero) errors.Add($"Unit {unit.Id}: only heroes can have hero skills.");
+            }
+
+            foreach (UnitDef unit in _units.Values)
+            {
+                if (!string.IsNullOrEmpty(unit.AbilitySummon) && !_units.ContainsKey(unit.AbilitySummon))
+                    errors.Add($"Unit {unit.Id}: unknown summon unit '{unit.AbilitySummon}'.");
             }
 
             foreach (BuildingDef building in _buildings.Values)

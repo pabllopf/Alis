@@ -90,6 +90,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case ChooseHeroSkillCommand chooseSkill:
                         HandleChooseHeroSkill(chooseSkill);
                         break;
+                    case UseAbilityCommand useAbility:
+                        HandleUseAbility(useAbility);
+                        break;
+                    case ReviveHeroCommand reviveHero:
+                        HandleReviveHero(reviveHero);
+                        break;
                     case HeroAbilityCommand ability:
                         HandleHeroAbility(ability);
                         break;
@@ -770,6 +776,190 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 units[i].Formation = command.Formation;
             }
+        }
+
+        /// <summary>Uses the active support ability of a unit.</summary>
+        /// <param name="command">The use ability command.</param>
+        private void HandleUseAbility(UseAbilityCommand command)
+        {
+            if (!TryGetUnit(command.UnitId, out Unit caster) || caster.OwnerId != command.PlayerId)
+            {
+                return;
+            }
+
+            ExecuteSupportAbility(caster);
+        }
+
+        /// <summary>Resolves a support ability (heal, area damage, statuses, summon and scrying pulse).</summary>
+        /// <param name="caster">Unit using the ability.</param>
+        private void ExecuteSupportAbility(Unit caster)
+        {
+            UnitDef def = caster.Def;
+            if (string.IsNullOrEmpty(def.AbilityId) || string.IsNullOrEmpty(def.AbilityEffect))
+            {
+                return;
+            }
+
+            PlayerState player = Player(caster.OwnerId);
+            if (caster.AbilityCooldownLeft > 0f)
+            {
+                if (player.IsHuman) Alert("alert.ability_preparing", AlertKind.Info, def.AbilityName, MathF.Ceiling(caster.AbilityCooldownLeft));
+                return;
+            }
+
+            caster.AbilityCooldownLeft = def.AbilityCooldown;
+            float radius = MathF.Max(0.1f, def.AbilityRadius);
+            float duration = def.AbilityDuration > 0f ? def.AbilityDuration : 3f;
+            int affected = 0;
+            switch (def.AbilityEffect)
+            {
+                case "heal":
+                    affected = HealAllies(caster, radius, def.AbilityValue);
+                    break;
+                case "areaDamage":
+                    affected = DamageEnemiesInArea(caster, radius, def.AbilityValue);
+                    break;
+                case "blindBurn":
+                    foreach (Unit target in Units)
+                    {
+                        if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
+                        ApplyStatus(target, StatusKind.Blindness, duration, 1f, caster.OwnerId);
+                        ApplyStatus(target, StatusKind.Burn, duration, def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue, caster.OwnerId);
+                        affected++;
+                    }
+
+                    Emit(new AreaDamageEvent { CasterId = caster.Id, Center = caster.Pos, Radius = radius, Damage = def.AbilityValue, AffectedCount = affected });
+                    break;
+                case "armorPoison":
+                    foreach (Unit target in Units)
+                    {
+                        if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
+                        ApplyStatus(target, StatusKind.ArmorBreak, duration, def.AbilityValue, caster.OwnerId);
+                        ApplyStatus(target, StatusKind.Poison, duration, def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue, caster.OwnerId);
+                        affected++;
+                    }
+
+                    Emit(new AreaDamageEvent { CasterId = caster.Id, Center = caster.Pos, Radius = radius, Damage = def.AbilityValue, AffectedCount = affected });
+                    break;
+                case "healSummon":
+                    affected += HealAllies(caster, radius, def.AbilityValue);
+                    if (!string.IsNullOrEmpty(def.AbilitySummon) && Db.TryUnit(def.AbilitySummon, out UnitDef summonDef))
+                    {
+                        Vector2 spawn = caster.Pos + new Vector2(1f, 0f);
+                        SpawnUnit(summonDef, caster.OwnerId, spawn, false, DefaultLoadout(summonDef, null, player));
+                        affected++;
+                    }
+
+                    break;
+            }
+
+            if (def.AbilityRevealRadius > 0f)
+            {
+                RevealPulse(caster.OwnerId, caster.Pos, def.AbilityRevealRadius, duration);
+            }
+
+            if (player.IsHuman)
+            {
+                Alert("alert.support_ability_used", AlertKind.Success, def.Name, def.AbilityName, affected);
+            }
+        }
+
+        private int HealAllies(Unit caster, float radius, float amount)
+        {
+            int healed = 0;
+            foreach (Unit ally in Units)
+            {
+                if (ally.IsDead || ally.OwnerId != caster.OwnerId || Vector2.Distance(ally.Pos, caster.Pos) > radius)
+                {
+                    continue;
+                }
+
+                if (ally.Hp < ally.MaxHp)
+                {
+                    ally.Hp = MathF.Min(ally.MaxHp, ally.Hp + amount);
+                    healed++;
+                }
+            }
+
+            return healed;
+        }
+
+        private int DamageEnemiesInArea(Unit caster, float radius, float rawDamage)
+        {
+            UnitDef def = caster.Def;
+            int hit = 0;
+            foreach (Unit target in Units)
+            {
+                if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius)
+                {
+                    continue;
+                }
+
+                float damage = MathF.Max(1f, rawDamage * (1f - GetUnitArmor(target)));
+                target.Hp = MathF.Max(0f, target.Hp - damage);
+                if (!string.IsNullOrEmpty(def.AbilityStatus) && StatusRules.TryParseStatus(def.AbilityStatus, out StatusKind statusKind))
+                {
+                    ApplyStatus(target, statusKind, def.AbilityStatusDuration > 0f ? def.AbilityStatusDuration : def.AbilityDuration,
+                        def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue, caster.OwnerId);
+                }
+
+                hit++;
+                if (target.Hp <= 0f)
+                {
+                    KillUnit(target, caster);
+                }
+            }
+
+            Emit(new AreaDamageEvent { CasterId = caster.Id, Center = caster.Pos, Radius = radius, Damage = rawDamage, AffectedCount = hit });
+            return hit;
+        }
+
+        /// <summary>Revives a fallen hero at the player's main building for a cost.</summary>
+        /// <param name="command">The revive hero command.</param>
+        private void HandleReviveHero(ReviveHeroCommand command)
+        {
+            PlayerState player = Player(command.PlayerId);
+            if (!Db.TryUnit(command.UnitDefId, out UnitDef def) || !def.IsHero || def.Faction != player.Faction)
+            {
+                return;
+            }
+
+            if (!player.FallenHeroes.Contains(def.Id))
+            {
+                if (player.IsHuman) Alert("alert.hero_not_fallen", AlertKind.Info, def.Name);
+                return;
+            }
+
+            Building main = null;
+            foreach (Building building in Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == player.Id && building.Complete && building.Def.PopCapBonus > 0)
+                {
+                    main = building;
+                    break;
+                }
+            }
+
+            if (main == null)
+            {
+                if (player.IsHuman) Alert("alert.hero_revive_needs_hq", AlertKind.Warning);
+                return;
+            }
+
+            int gold = HeroReviveGold(def);
+            int wood = HeroReviveWood(def);
+            int food = HeroReviveFood(def);
+            if (!CanAfford(player, gold, wood, food))
+            {
+                if (player.IsHuman) Alert("alert.not_enough_resources_revive", AlertKind.Warning);
+                return;
+            }
+
+            Spend(player, gold, wood, food);
+            player.FallenHeroes.Remove(def.Id);
+            Vector2 spawnPoint = FindSpotNearBuilding(main, main.Center);
+            SpawnUnit(def, player.Id, spawnPoint, false, DefaultLoadout(def, main.Def, player));
+            if (player.IsHuman) Alert("alert.hero_revived", AlertKind.Success, def.Name);
         }
 
         /// <summary>Chooses a pending hero skill and applies its permanent effect.</summary>

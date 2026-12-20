@@ -46,6 +46,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     continue;
                 }
 
+                // Blinded units cannot attack or acquire targets.
+                if (HasStatus(unit, StatusKind.Blindness))
+                {
+                    continue;
+                }
+
                 // Units busy with a non-combat order never auto-engage.
                 if (unit.Order == UnitOrder.Gather || unit.Order == UnitOrder.Build ||
                     unit.Order == UnitOrder.Salvage || unit.Order == UnitOrder.Work)
@@ -433,6 +439,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             victim.Hp = 0f;
             victim.State = UnitState.Dead;
             victim.TargetId = -1;
+            if (victim.Def.IsHero && victim.OwnerId >= 0 && victim.OwnerId < Players.Count && Players[victim.OwnerId] != null)
+            {
+                Players[victim.OwnerId].FallenHeroes.Add(victim.DefId);
+            }
             if (victim.WorkBuildingId >= 0 && TryGetBuilding(victim.WorkBuildingId, out Building work))
             {
                 work.Workers.Remove(victim.Id);

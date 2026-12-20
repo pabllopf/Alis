@@ -213,7 +213,7 @@
  "alert.equipment_not_available": "Ese equipo todavía no está disponible.",
  "alert.weapon_two_slots": "Un arma no puede ocupar los dos slots a la vez.",
  "alert.no_shield_with_bow": "No puedes llevar escudo con un arma a distancia como principal.",
- "alert.ability_preparing": "{0} se está preparando ({1} s).",
+ "alert.ability_preparing": "{0} se está preparando ({1:0}s).",
  "alert.ability_used": "{0}: {1} soldados reciben +{2} % de daño durante {3} s.",
  "alert.building_completed": "'{0}' está terminado.",
  "alert.building_under_attack": "¡{0} está siendo atacada!",
@@ -260,5 +260,14 @@
  "cmd.hero_skill_level": "Nivel {0}",
  "cmd.hero_skill_tip": "{0} (nivel {1})\n{2}",
  "alert.hero_skill_chosen": "Habilidad aprendida: {0}.",
- "alert.skill_not_available": "Esa habilidad no se puede elegir ahora."
+ "alert.skill_not_available": "Esa habilidad no se puede elegir ahora.",
+ "alert.support_ability_used": "{0} usó {1}: {2} objetivos afectados.",
+ "tip.support_ability": "{0}: afecta a objetivos en {1} casillas (recarga {2} s).",
+ "cmd.revive_detail": "Revivir: {0}",
+ "tip.revive_hero": "Revive a {0} en tu edificio principal. Requiere {1}.",
+ "alert.hero_revived": "{0} ha vuelto a la batalla.",
+ "alert.hero_revive_needs_hq": "Necesitas un edificio principal completado para revivir a un héroe.",
+ "alert.hero_not_fallen": "Ese héroe sigue vivo.",
+ "alert.not_enough_resources_revive": "Recursos insuficientes para revivir al héroe.",
+ "end.hero_fallen_reason": "Tu héroe ha caído."
 }

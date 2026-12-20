@@ -427,6 +427,7 @@ def build_unit_sprites():
     sprite("u_leonidas", body=RED_D, cloak=RED_L, shield=GOLD, shield_rim=RED_D, helmet=GOLD,
            crest=RED_L, sword=True)
     sprite("u_flautista", body=CREAM, cloak=RED, shield=None, shield_rim=None, helmet=BRONZE, flute=True)
+    sprite("u_sanador", body=CREAM, cloak=rgba("#3f7f66"), shield=None, shield_rim=None, helmet=BRONZE)
     sprite("u_arquero_persa", body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D, bow=True)
     sprite("u_lancero_persa", body=BLUE, cloak=BLUE_D, shield=BLUE, shield_rim=GOLD, helmet=GOLD_D, sword=True)
     sprite("u_inmortal", body=BLUE_D, cloak=BLUE, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD_D, crest=GOLD, spear=True)

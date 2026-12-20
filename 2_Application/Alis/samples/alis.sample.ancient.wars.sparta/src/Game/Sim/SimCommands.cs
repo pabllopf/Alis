@@ -186,6 +186,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public string EquipmentId { get; set; }
     }
 
+    /// <summary>Uses the active support ability of a unit (heal, area damage, statuses or summon).</summary>
+    public sealed class UseAbilityCommand : SimCommand
+    {
+        /// <summary>Caster unit id.</summary>
+        public int UnitId { get; set; }
+    }
+
+    /// <summary>Revives a fallen hero at the player's main building for a cost.</summary>
+    public sealed class ReviveHeroCommand : SimCommand
+    {
+        /// <summary>Hero unit definition id.</summary>
+        public string UnitDefId { get; set; } = string.Empty;
+    }
+
     /// <summary>Chooses one of the pending hero skills after leveling up.</summary>
     public sealed class ChooseHeroSkillCommand : SimCommand
     {

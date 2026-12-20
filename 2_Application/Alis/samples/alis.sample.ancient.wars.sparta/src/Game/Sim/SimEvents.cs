@@ -270,6 +270,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public Vector2 WorldPosition { get; set; }
     }
 
+    /// <summary>A timed status was applied to a unit by an ability or attack.</summary>
+    public sealed class StatusAppliedEvent : SimEvent
+    {
+        /// <summary>Affected unit id.</summary>
+        public int UnitId { get; set; }
+        /// <summary>Status kind applied.</summary>
+        public StatusKind Kind { get; set; }
+        /// <summary>Duration in seconds.</summary>
+        public float Duration { get; set; }
+        /// <summary>Magnitude of the status.</summary>
+        public float Magnitude { get; set; }
+        /// <summary>Owner of the source unit.</summary>
+        public int SourceOwnerId { get; set; }
+    }
+
+    /// <summary>An area damage or support ability resolved around a centre.</summary>
+    public sealed class AreaDamageEvent : SimEvent
+    {
+        /// <summary>Caster unit id.</summary>
+        public int CasterId { get; set; }
+        /// <summary>Centre of the effect in simulation coordinates.</summary>
+        public Vector2 Center { get; set; }
+        /// <summary>Effect radius in tiles.</summary>
+        public float Radius { get; set; }
+        /// <summary>Raw damage or magnitude of the effect.</summary>
+        public float Damage { get; set; }
+        /// <summary>Number of targets affected.</summary>
+        public int AffectedCount { get; set; }
+    }
+
     /// <summary>The enemy AI launched an attack wave.</summary>
     public sealed class WaveEvent : SimEvent
     {

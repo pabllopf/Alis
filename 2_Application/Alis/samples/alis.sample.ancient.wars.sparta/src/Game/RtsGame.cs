@@ -1696,8 +1696,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
-        /// <summary>Triggers the ability of the selected hero, if any.</summary>
-        public void IssueHeroAbility()
+        /// <summary>Triggers the ability of the selected hero or support unit, if any.</summary>
+        public void IssueHeroAbility() => IssueUnitAbility();
+
+        /// <summary>Triggers the ability of the selected hero or support unit, if any.</summary>
+        public void IssueUnitAbility()
         {
             foreach (Unit unit in Selection.OwnUnits(World, World.HumanPlayerId))
             {
@@ -1706,6 +1709,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     World.Enqueue(new HeroAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
                     return;
                 }
+
+                if (!string.IsNullOrEmpty(unit.Def.AbilityEffect))
+                {
+                    World.Enqueue(new UseAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Enqueues reviving a fallen hero at the main building.</summary>
+        /// <param name="unitDefId">Hero unit definition id.</param>
+        public void ReviveHero(string unitDefId)
+        {
+            if (unitDefId != null && !World.Ended)
+            {
+                World.Enqueue(new ReviveHeroCommand { PlayerId = World.HumanPlayerId, UnitDefId = unitDefId });
             }
         }
 

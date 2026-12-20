@@ -24,7 +24,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.Equal(10, database.Equipment.Count);
             Assert.Equal(5, database.Techs.Count);
             Assert.Equal(10, database.Buildings.Count);
-            Assert.Equal(10, database.Units.Count);
+            Assert.Equal(11, database.Units.Count);
             Assert.Empty(database.Validate());
         }
 

@@ -79,6 +79,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 return;
             }
 
+            if (_definition.DefeatOnHeroDeath && _world.HumanPlayerId >= 0)
+            {
+                PlayerState human = _world.Player(_world.HumanPlayerId);
+                if (human != null && human.FallenHeroes.Count > 0)
+                {
+                    foreach (string heroId in human.FallenHeroes)
+                    {
+                        if (_world.Db.TryUnit(heroId, out UnitDef heroDef) && heroDef.IsHero && heroDef.Faction == human.Faction)
+                        {
+                            Finish(false, "end.hero_fallen_reason");
+                            return;
+                        }
+                    }
+                }
+            }
+
             foreach (ObjectiveRuntime objective in Objectives)
             {
                 if (objective.State == ObjectiveState.Pending)
