@@ -30,7 +30,7 @@
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
-namespace Alis.Sample.Space.Simulator.Desktop
+namespace Alis.Sample.Space.Simulator
 {
     /// <summary>
     ///     The program class

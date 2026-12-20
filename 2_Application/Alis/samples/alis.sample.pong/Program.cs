@@ -34,7 +34,7 @@ using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems;
 using Alis.Core.Physic.Dynamics;
 
-namespace Alis.Sample.Pong.Desktop
+namespace Alis.Sample.Pong
 {
     /// <summary>
     ///     The program class

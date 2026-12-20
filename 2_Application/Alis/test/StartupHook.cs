@@ -29,6 +29,8 @@
 
 using System;
 
+namespace Alis.Test;
+
 /// <summary>
 ///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
 ///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_GRAPHICMANAGER_HOOK=1</c> is set.

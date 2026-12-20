@@ -40,12 +40,6 @@ namespace Alis.Extension.Graphic.Ui
     public static partial class ImGui
     {
         /// <summary>
-        ///     The io
-        /// </summary>
-        private static ImGuiIoPtr _io;
-
-
-        /// <summary>
         ///     Describes whether drag scalar n
         /// </summary>
         /// <param name="label">The label</param>
@@ -605,18 +599,10 @@ namespace Alis.Extension.Graphic.Ui
         }
 
         /// <summary>
-        ///     Gets the io
+        ///     Gets the io pointer of the current ImGui context.
         /// </summary>
         /// <returns>The im gui io ptr</returns>
-        public static ImGuiIoPtr GetIo()
-        {
-            if (_io.NativePtr == IntPtr.Zero)
-            {
-                _io = new ImGuiIoPtr(ImGuiNative.igGetIO());
-            }
-
-            return _io;
-        }
+        public static ImGuiIoPtr GetIo() => new ImGuiIoPtr(ImGuiNative.igGetIO());
 
         /// <summary>
         ///     Gets the item rect max

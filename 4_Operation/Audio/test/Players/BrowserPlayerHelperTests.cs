@@ -32,7 +32,7 @@ using System.Text;
 using Alis.Core.Audio.Players;
 using Xunit;
 
-namespace Alis.Test.Core.Audio.Players
+namespace Alis.Core.Audio.Test.Players
 {
     /// <summary>
     ///     Unit tests for the static helper methods in <see cref="BrowserPlayer" />:

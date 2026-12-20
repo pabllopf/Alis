@@ -31,11 +31,11 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math.Vector;
-using Alis.Extension.Graphic.Ui;
+using Alis.Extension.Graphic.Ui.Extras.Plot;
 using Alis.Extension.Graphic.Ui.Test.Attributes;
 using Xunit;
 
-namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
+namespace Alis.Extension.Graphic.Ui.Test
 {
     /// <summary>
     ///     Raises ImPlot.cs line coverage: null-label tests marshal every string wrapper body

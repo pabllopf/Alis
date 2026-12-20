@@ -28,12 +28,10 @@
 //  --------------------------------------------------------------------------
 
 using System;
-using Xunit;
-using Alis.Core.Aspect.Math.Vector;
-using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Extras.Plot;
+using Xunit;
 
-namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
+namespace Alis.Extension.Graphic.Ui.Test
 {
     /// <summary>
     ///     The im plot p2 null label coverage tests class

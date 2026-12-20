@@ -30,7 +30,7 @@
 using Alis.Extension.Graphic.Ui.Extras.Node;
 using Xunit;
 
-namespace Alis.Extension.Graphic.Ui.Test
+namespace Alis.Extension.Graphic.Ui.Test.Extras.Node
 {
     /// <summary>
     ///     The imgui io coverage tests class

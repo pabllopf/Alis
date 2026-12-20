@@ -30,7 +30,7 @@
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
-namespace Alis.Sample.SplitCamera.Desktop
+namespace Alis.Sample.SplitCamera
 {
     /// <summary>
     ///     The program class

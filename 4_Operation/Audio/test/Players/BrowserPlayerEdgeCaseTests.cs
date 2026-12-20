@@ -35,25 +35,25 @@ namespace Alis.Core.Audio.Test.Players
         }
 
         /// <summary>
-        /// Tests that find fmt chunk with null array should throw null reference exception
+        /// Tests that find fmt chunk with null array should throw argument null exception
         /// </summary>
         [Fact]
-        public void FindFmtChunk_WithNullArray_ShouldThrowNullReferenceException()
+        public void FindFmtChunk_WithNullArray_ShouldThrowArgumentNullException()
         {
             int fmtPos = 12;
 
-            Assert.Throws<NullReferenceException>(() => BrowserPlayer.FindFmtChunk(null, ref fmtPos));
+            Assert.Throws<ArgumentNullException>(() => BrowserPlayer.FindFmtChunk(null, ref fmtPos));
         }
 
         /// <summary>
-        /// Tests that find data chunk with null array should throw null reference exception
+        /// Tests that find data chunk with null array should throw argument null exception
         /// </summary>
         [Fact]
-        public void FindDataChunk_WithNullArray_ShouldThrowNullReferenceException()
+        public void FindDataChunk_WithNullArray_ShouldThrowArgumentNullException()
         {
             int pos = 12;
 
-            Assert.Throws<NullReferenceException>(() => BrowserPlayer.FindDataChunk(null, ref pos, out int _, out int _));
+            Assert.Throws<ArgumentNullException>(() => BrowserPlayer.FindDataChunk(null, ref pos, out int _, out int _));
         }
     }
 }

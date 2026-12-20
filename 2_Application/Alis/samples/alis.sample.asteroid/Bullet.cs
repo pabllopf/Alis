@@ -30,7 +30,7 @@
 using Alis.Core.Aspect.Fluent.Components;
 using Alis.Core.Ecs.Components;
 
-namespace Alis.Sample.Asteroid.Desktop
+namespace Alis.Sample.Asteroid
 {
     /// <summary>
     ///     The bullet class

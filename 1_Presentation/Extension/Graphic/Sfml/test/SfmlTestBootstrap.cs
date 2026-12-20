@@ -35,37 +35,37 @@ using Alis.Extension.Graphic.Sfml.Render;
 using Alis.Extension.Graphic.Sfml.Windows;
 using Xunit;
 
-/// <summary>
-///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
-///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_SFML_HOOK=1</c> is set.
-/// </summary>
-public static class StartupHook
-{
-    /// <summary>
-    ///     Initializes the SFML bootstrap on the main thread.
-    /// </summary>
-    public static void Initialize()
-    {
-        try
-        {
-            if (Environment.GetEnvironmentVariable("ALIS_SFML_HOOK") == "1")
-            {
-                Alis.Extension.Graphic.Sfml.Test.SfmlTestBootstrap.Initialize();
-            }
-
-            if (Environment.GetEnvironmentVariable("ALIS_SFML_TEXTURE_HOOK") == "1")
-            {
-                Alis.Extension.Graphic.Sfml.Test.Render.TextureMainThreadWorker.Run();
-            }
-        }
-        catch (Exception)
-        {
-        }
-    }
-}
-
 namespace Alis.Extension.Graphic.Sfml.Test
 {
+    /// <summary>
+    ///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
+    ///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_SFML_HOOK=1</c> is set.
+    /// </summary>
+    public static class StartupHook
+    {
+        /// <summary>
+        ///     Initializes the SFML bootstrap on the main thread.
+        /// </summary>
+        public static void Initialize()
+        {
+            try
+            {
+                if (Environment.GetEnvironmentVariable("ALIS_SFML_HOOK") == "1")
+                {
+                    Alis.Extension.Graphic.Sfml.Test.SfmlTestBootstrap.Initialize();
+                }
+
+                if (Environment.GetEnvironmentVariable("ALIS_SFML_TEXTURE_HOOK") == "1")
+                {
+                    Alis.Extension.Graphic.Sfml.Test.Render.TextureMainThreadWorker.Run();
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+
     /// <summary>
     ///     Initializes SFML on the process main thread and owns the persistent native render window used by the coverage
     ///     tests. SFML on macOS requires window creation on the main thread, so this bootstrap is triggered from the
@@ -215,4 +215,3 @@ namespace Alis.Extension.Graphic.Sfml.Test
         internal static void DestroyExtraNativeWindow(IntPtr nativeWindow) => NativeWindowFactory.Destroy(nativeWindow);
     }
 }
-

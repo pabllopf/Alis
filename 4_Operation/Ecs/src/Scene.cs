@@ -513,7 +513,7 @@ namespace Alis.Core.Ecs
         {
             if (rules is null)
             {
-                throw new NullReferenceException();
+                throw new ArgumentNullException(nameof(rules));
             }
 
             return CustomQuery(rules.AsSpan());
