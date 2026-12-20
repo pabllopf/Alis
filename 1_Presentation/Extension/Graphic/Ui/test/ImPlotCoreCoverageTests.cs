@@ -892,7 +892,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
         ///     hidden items so the wrappers return normally without dereferencing the by-value
         ///     native pointer arguments.
         /// </summary>
-        [Fact]
+        [RequireImPlotSystemFact]
         public void PlotStems_IntAndUint_WhenItemHidden_Execute()
         {
             IntPtr imgui = CreateContexts();
@@ -944,7 +944,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot.Test
         /// <summary>
         ///     Executes the SetupAxisLinks wrapper inside an active plot with both axes enabled.
         /// </summary>
-        [Fact]
+        [RequireImPlotSystemFact]
         public void SetupAxisLinks_WhenAxisEnabled_Executes()
         {
             IntPtr imgui = CreateContexts();
