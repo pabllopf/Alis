@@ -1322,7 +1322,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float lineY = y + 18f;
             ui.Text(Loc.T("hud.unit_stats", hp, maxHp, primary.Damage, DamageTypeName(primary.DamageType), primary.Range, world.GetUnitArmor(first) * 100f, first.Def.Speed), x, lineY, TextMain, 1f);
             lineY += 15f;
-            ui.Text(Loc.T("hud.unit_status", StanceName(first.Stance), FormationName(first.Formation), StateName(first)), x, lineY, TextDim, 1f);
+            string statusLine = Loc.T("hud.unit_status", StanceName(first.Stance), FormationName(first.Formation), StateName(first));
+            if (first.VeteranLevel > 1)
+            {
+                statusLine += " | " + Loc.T("hud.veteran_level", first.VeteranLevel);
+            }
+
+            ui.Text(statusLine, x, lineY, first.VeteranLevel > 1 ? Gold : TextDim, 1f);
             lineY += 15f;
 
             if (first.Def.IsHero)

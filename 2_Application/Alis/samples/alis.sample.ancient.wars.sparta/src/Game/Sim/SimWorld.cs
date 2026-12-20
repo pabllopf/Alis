@@ -959,6 +959,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 multiplier *= 1f + damageBuff;
             }
 
+            if (!attacker.Def.IsHero && attacker.VeteranLevel > 1)
+            {
+                multiplier *= 1f + 0.08f * (attacker.VeteranLevel - 1);
+            }
+
             multiplier *= 1f + commandBonus;
             float buildingAura = 1f;
             foreach (Building building in Buildings)

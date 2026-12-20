@@ -259,6 +259,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The level
         /// </summary>
         public int Level = 1;
+        /// <summary>Veterancy rank of ordinary warriors (1-3).</summary>
+        public int VeteranLevel = 1;
+        /// <summary>Accumulated veterancy experience for ordinary warriors.</summary>
+        public float VeterancyXp;
         /// <summary>Number of hero skill picks earned by leveling up and not chosen yet.</summary>
         public int PendingSkillPicks;
         /// <summary>Hero skill ids already chosen by this hero.</summary>
