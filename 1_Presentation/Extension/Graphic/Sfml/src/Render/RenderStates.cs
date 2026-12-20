@@ -138,7 +138,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
         {
             MarshalData data = new MarshalData();
             data.blendMode = BlendMode;
-            data.stencilMode = StencilModeMarshalData.Default;
+            data.stencilMode = StencilModeMarshalData.StencilModeDefault;
             data.transform = Transform;
             data.coordinateType = CoordinateTypeMarshalData.Pixels;
             data.texture = Texture != null ? Texture.CPointer : IntPtr.Zero;
@@ -178,7 +178,7 @@ namespace Alis.Extension.Graphic.Sfml.Render
             /// <summary>
             ///     The default stencil mode of CSFML 3.0: always pass, keep the value, all mask bits set.
             /// </summary>
-            internal static readonly StencilModeMarshalData Default = new StencilModeMarshalData
+            internal static readonly StencilModeMarshalData StencilModeDefault = new StencilModeMarshalData
             {
                 stencilComparison = 7,
                 stencilUpdateOperation = 0,
