@@ -105,6 +105,11 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         private INativePlatform platform;
 
         /// <summary>
+        ///     Provides the last OpenGL error code; replaceable for tests.
+        /// </summary>
+        internal Func<int> glErrorProvider = () => Gl.GlGetError();
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="GraphicManager" /> class
         /// </summary>
         public GraphicManager(Context context) : base(context)
@@ -117,6 +122,23 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         public IntPtr Renderer { get; set; }
 
         /// <summary>
+        ///     Creates the native platform implementation for the current target operating system.
+        /// </summary>
+        /// <returns>The native platform instance.</returns>
+        protected virtual INativePlatform CreateNativePlatform()
+        {
+#if osxarm64 || osxarm || osxx64 || osx
+            return new MacNativePlatform();
+#elif winx64 || winx86 || winarm64 || winarm || win
+            return new Alis.Core.Graphic.Platforms.Win.WinNativePlatform();
+#elif linuxarm64 || linuxarm || linuxx64
+            return new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
+#else
+            return null;
+#endif
+        }
+
+        /// <summary>
         ///     Ons the init
         /// </summary>
         public override void OnInit()
@@ -127,16 +149,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 return;
             }
 
-
-#if osxarm64 || osxarm || osxx64 || osx
-            platform = new MacNativePlatform();
-#elif winx64 || winx86 || winarm64 || winarm || win
-            platform = new Alis.Core.Graphic.Platforms.Win.WinNativePlatform();
-#elif linuxarm64 || linuxarm || linuxx64
-            platform = new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
-#else
-            platform = null;
-#endif
+            platform = CreateNativePlatform();
             if (Context.Setting.Graphic.WindowSize != default(Vector2F))
             {
                 platform.Initialize((int) Context.Setting.Graphic.WindowSize.X, (int) Context.Setting.Graphic.WindowSize.Y, "Alis Game");
@@ -221,7 +234,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 
             // Swap the buffers to display the triangle
             platform.SwapBuffers();
-            int glError = Gl.GlGetError();
+            int glError = glErrorProvider();
             if (glError != 0)
             {
                 Logger.Info($"OpenGL error tras flushBuffer: 0x{glError:X}");
