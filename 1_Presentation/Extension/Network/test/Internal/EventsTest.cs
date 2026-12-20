@@ -1162,6 +1162,11 @@ namespace Alis.Extension.Network.Test.Internal
         internal sealed class TestEventListener : EventListener
         {
             /// <summary>
+            ///     Gets the number of events observed by this listener.
+            /// </summary>
+            public int EventCount { get; private set; }
+
+            /// <summary>
             /// Ons the event source created using the specified event source
             /// </summary>
             /// <param name="eventSource">The event source</param>
@@ -1171,6 +1176,15 @@ namespace Alis.Extension.Network.Test.Internal
                 {
                     EnableEvents(eventSource, EventLevel.Verbose);
                 }
+            }
+
+            /// <summary>
+            ///     Counts events written by the network event source.
+            /// </summary>
+            /// <param name="eventData">The event data.</param>
+            protected override void OnEventWritten(EventWrittenEventArgs eventData)
+            {
+                EventCount++;
             }
         }
 
@@ -1182,6 +1196,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ClientConnectingToIpAddress(Guid.NewGuid(), "127.0.0.1", 8080);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1192,6 +1207,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ClientConnectingToHost(Guid.NewGuid(), "localhost", 8080);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1202,6 +1218,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.AttemtingToSecureSslConnection(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1212,6 +1229,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ConnectionSecured(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1222,6 +1240,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ConnectionNotSecure(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1232,6 +1251,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.SslCertificateError(SslPolicyErrors.RemoteCertificateChainErrors);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1242,6 +1262,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.HandshakeSent(Guid.NewGuid(), "header");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1252,6 +1273,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ReadingHttpResponse(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1262,6 +1284,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ReadHttpResponseError(Guid.NewGuid(), "error");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1272,6 +1295,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.InvalidHttpResponseCode(Guid.NewGuid(), "response");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1282,6 +1306,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.HandshakeFailure(Guid.NewGuid(), "message");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1292,6 +1317,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ClientHandshakeSuccess(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1302,6 +1328,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ServerHandshakeSuccess(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1312,6 +1339,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.AcceptWebSocketStarted(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1322,6 +1350,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.SendingHandshakeResponse(Guid.NewGuid(), "response");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1332,6 +1361,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.WebSocketVersionNotSupported(Guid.NewGuid(), "exception");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1342,6 +1372,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.BadRequest(Guid.NewGuid(), "exception");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1352,6 +1383,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.UsePerMessageDeflate(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1362,6 +1394,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.NoMessageCompression(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1372,6 +1405,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.KeepAliveIntervalZero(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1382,6 +1416,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.PingPongManagerStarted(Guid.NewGuid(), 30);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1392,6 +1427,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.PingPongManagerEnded(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1402,6 +1438,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.KeepAliveIntervalExpired(Guid.NewGuid(), 30);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1412,6 +1449,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputAutoTimeout(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, "desc", "ex");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1422,6 +1460,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputAutoTimeoutCancelled(Guid.NewGuid(), 30, WebSocketCloseStatus.NormalClosure, "desc", "ex");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1432,6 +1471,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputAutoTimeoutError(Guid.NewGuid(), "closeEx", WebSocketCloseStatus.NormalClosure, "desc", "ex");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1442,6 +1482,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.TryGetBufferNotSupported(Guid.NewGuid(), "MemoryStream");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1452,6 +1493,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.SendingFrame(Guid.NewGuid(), WebSocketOpCode.TextFrame, true, 1024, true);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1462,6 +1504,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ReceivedFrame(Guid.NewGuid(), WebSocketOpCode.TextFrame, true, 1024);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1472,6 +1515,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputNoHandshake(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, "desc");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1482,6 +1526,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseHandshakeStarted(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, "desc");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1492,6 +1537,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseHandshakeRespond(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, "desc");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1502,6 +1548,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseHandshakeComplete(Guid.NewGuid());
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1512,6 +1559,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseFrameReceivedInUnexpectedState(Guid.NewGuid(), WebSocketState.Open, WebSocketCloseStatus.NormalClosure, "desc");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1522,6 +1570,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.WebSocketDispose(Guid.NewGuid(), WebSocketState.Open);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1532,6 +1581,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.WebSocketDisposeCloseTimeout(Guid.NewGuid(), WebSocketState.Open);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1542,6 +1592,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.WebSocketDisposeError(Guid.NewGuid(), WebSocketState.Open, "error");
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1552,6 +1603,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.InvalidStateBeforeClose(Guid.NewGuid(), WebSocketState.Open);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1562,6 +1614,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.InvalidStateBeforeCloseOutput(Guid.NewGuid(), WebSocketState.Open);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1572,6 +1625,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.HandshakeSent(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1582,6 +1636,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.ReadHttpResponseError(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1592,6 +1647,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.InvalidHttpResponseCode(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1602,6 +1658,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.HandshakeFailure(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1612,6 +1669,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.SendingHandshakeResponse(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1622,6 +1680,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.WebSocketVersionNotSupported(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1632,6 +1691,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.BadRequest(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1642,6 +1702,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.TryGetBufferNotSupported(Guid.NewGuid(), null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1652,6 +1713,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputAutoTimeout(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, null, null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1662,6 +1724,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputAutoTimeoutCancelled(Guid.NewGuid(), 30, WebSocketCloseStatus.NormalClosure, null, null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1672,6 +1735,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputAutoTimeoutError(Guid.NewGuid(), null, WebSocketCloseStatus.NormalClosure, null, null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1682,6 +1746,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseOutputNoHandshake(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1692,6 +1757,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseHandshakeStarted(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1702,6 +1768,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseHandshakeRespond(Guid.NewGuid(), WebSocketCloseStatus.NormalClosure, null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1712,6 +1779,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.CloseFrameReceivedInUnexpectedState(Guid.NewGuid(), WebSocketState.Open, WebSocketCloseStatus.NormalClosure, null);
+            Assert.True(listener.EventCount > 0);
         }
 
         /// <summary>
@@ -1722,6 +1790,7 @@ namespace Alis.Extension.Network.Test.Internal
         {
             using TestEventListener listener = new TestEventListener();
             Events.Log.WebSocketDisposeError(Guid.NewGuid(), WebSocketState.Open, null);
+            Assert.True(listener.EventCount > 0);
         }
     }
 }

@@ -1593,7 +1593,7 @@ namespace Alis.Core.Physic.Dynamics
         {
             //We create a single body
             Body body = CreateBody(position, rotation, bodyType);
-            body.CreateCompoundPolygon(list, density);
+            body.CreateCompoundPolygonFromList(list, density);
             return body;
         }
 
@@ -1736,7 +1736,7 @@ namespace Alis.Core.Physic.Dynamics
         public Body CreateSolidArc(float density, float radians, int sides, float radius, Vector2F position = new Vector2F(), float rotation = 0, BodyType bodyType = BodyType.Static)
         {
             Body body = CreateBody(position, rotation, bodyType);
-            body.CreateSolidArc(density, radians, sides, radius);
+            body.CreateSolidArcFromList(density, radians, sides, radius);
 
             return body;
         }

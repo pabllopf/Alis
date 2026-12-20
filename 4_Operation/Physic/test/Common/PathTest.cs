@@ -317,6 +317,25 @@ namespace Alis.Core.Physic.Test.Common
         }
 
         /// <summary>
+        ///     Tests that the span subdivision overload writes points into the supplied destination.
+        /// </summary>
+        [Fact]
+        public void SubdivideEvenly_SpanOverload_WritesDestination()
+        {
+            Path path = new Path(new[]
+            {
+                new Vector2F(0, 0),
+                new Vector2F(5, 5),
+                new Vector2F(10, 0)
+            });
+            Vector3F[] destination = new Vector3F[4];
+
+            int count = path.SubdivideEvenly(5, destination);
+
+            Assert.InRange(count, 0, destination.Length);
+        }
+
+        /// <summary>
         ///     Tests that to string should return formatted string
         /// </summary>
         [Fact]

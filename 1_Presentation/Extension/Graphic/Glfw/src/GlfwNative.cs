@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -1834,6 +1835,25 @@ namespace Alis.Extension.Graphic.Glfw
         }
 
         /// <summary>
+        ///     Copies the values of all axes of the specified joystick into the supplied span.
+        /// </summary>
+        /// <param name="joystick">The joystick to query.</param>
+        /// <param name="destination">The destination span for axis values.</param>
+        /// <returns>The total number of axes.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int GetJoystickAxes(Joystick joystick, Span<float> destination)
+        {
+            IntPtr ptr = GetJoystickAxes(joystick, out int count);
+            int copyCount = Math.Min(count, destination.Length);
+            for (int i = 0; i < copyCount; i++)
+            {
+                destination[i] = Marshal.PtrToStructure<float>(IntPtr.Add(ptr, i * sizeof(float)));
+            }
+
+            return count;
+        }
+
+        /// <summary>
         ///     Gets the state of all buttons of the specified joystick.
         /// </summary>
         /// <param name="joystick">The joystick to query.</param>
@@ -1848,6 +1868,25 @@ namespace Alis.Extension.Graphic.Glfw
             }
 
             return states;
+        }
+
+        /// <summary>
+        ///     Copies the state of all buttons of the specified joystick into the supplied span.
+        /// </summary>
+        /// <param name="joystick">The joystick to query.</param>
+        /// <param name="destination">The destination span for button states.</param>
+        /// <returns>The total number of buttons.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int GetJoystickButtons(Joystick joystick, Span<InputState> destination)
+        {
+            IntPtr ptr = GetJoystickButtons(joystick, out int count);
+            int copyCount = Math.Min(count, destination.Length);
+            for (int i = 0; i < copyCount; i++)
+            {
+                destination[i] = (InputState) Marshal.ReadByte(ptr, i);
+            }
+
+            return count;
         }
 
         /// <summary>
@@ -1944,6 +1983,26 @@ namespace Alis.Extension.Graphic.Glfw
             }
 
             return modes;
+        }
+
+        /// <summary>
+        ///     Copies all video modes supported by the specified monitor into the supplied span.
+        /// </summary>
+        /// <param name="monitor">The monitor to query.</param>
+        /// <param name="destination">The destination span for video modes.</param>
+        /// <returns>The total number of supported video modes.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int GetVideoModes(Monitor monitor, Span<VideoMode> destination)
+        {
+            IntPtr pointer = GetVideoModes(monitor, out int count);
+            int copyCount = Math.Min(count, destination.Length);
+            int modeSize = Marshal.SizeOf<VideoMode>();
+            for (int i = 0; i < copyCount; i++, pointer += modeSize)
+            {
+                destination[i] = Marshal.PtrToStructure<VideoMode>(pointer);
+            }
+
+            return count;
         }
 
         /// <summary>

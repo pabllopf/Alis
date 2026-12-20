@@ -198,4 +198,19 @@ namespace Alis.Core.Graphic.Platforms
         /// <param name="y">The mouse y position output</param>
         void GetMousePositionInView(out float x, out float y);
     }
+
+    /// <summary>
+    ///     Optional span-based platform contract that complements <see cref="INativePlatform" />
+    ///     without adding members to implementations that cannot support spans.
+    /// </summary>
+    public interface ISpanNativePlatform
+    {
+        /// <summary>
+        ///     Gets the current mouse position and copies the button states into the supplied span.
+        /// </summary>
+        /// <param name="x">The mouse x position output.</param>
+        /// <param name="y">The mouse y position output.</param>
+        /// <param name="buttons">The destination span for the button states.</param>
+        void GetMouseState(out int x, out int y, Span<bool> buttons);
+    }
 }

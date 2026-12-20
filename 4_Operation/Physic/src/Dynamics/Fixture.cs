@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Physic.Collisions;
 using Alis.Core.Physic.Collisions.Shapes;
@@ -131,6 +132,12 @@ namespace Alis.Core.Physic.Dynamics
         ///     Gets the value of the proxies
         /// </summary>
         public FixtureProxy[] Proxies { get; }
+
+        /// <summary>
+        ///     Gets a span over the fixture proxies.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public Span<FixtureProxy> ProxiesSpan => Proxies;
 
         /// <summary>
         ///     Gets or sets the value of the proxy count

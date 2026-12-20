@@ -79,7 +79,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             spy.OnPressKeyAction = (info) => wasCalled = true;
             go.Add(spy);
 
-            manager.ProcessKeyEventComponents(new HashSet<ConsoleKey> {ConsoleKey.A}, new HashSet<ConsoleKey>(), new HashSet<ConsoleKey>(), DateTime.UtcNow);
+            manager.ProcessKeyEventComponents(new HashSet<ConsoleKey> {ConsoleKey.A}, new HashSet<ConsoleKey>(), new HashSet<ConsoleKey>(), new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.True(wasCalled);
         }
@@ -94,7 +94,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Context context = CreateContextWithWorld(scene);
             GraphicManager manager = new GraphicManager(context);
 
-            manager.ProcessKeyEventComponents(new HashSet<ConsoleKey>(), new HashSet<ConsoleKey>(), new HashSet<ConsoleKey>(), DateTime.UtcNow);
+            manager.ProcessKeyEventComponents(new HashSet<ConsoleKey>(), new HashSet<ConsoleKey>(), new HashSet<ConsoleKey>(), new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
         }
 
         /// <summary>

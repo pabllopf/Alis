@@ -27,7 +27,9 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace Alis.Core.Physic.Common.Decomposition.CDT.Sets
 {
@@ -68,6 +70,12 @@ namespace Alis.Core.Physic.Common.Decomposition.CDT.Sets
         ///     Gets the value of the edge index
         /// </summary>
         public int[] EdgeIndex { get; }
+
+        /// <summary>
+        ///     Gets a read-only span over the edge index values.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public ReadOnlySpan<int> EdgeIndexSpan => EdgeIndex;
 
         /// <summary>
         ///     Gets the value of the triangulation mode

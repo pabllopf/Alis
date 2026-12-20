@@ -843,5 +843,26 @@ namespace Alis.Core.Aspect.Math.Test.Collections
 
             Assert.Equal(1, index);
         }
+
+        /// <summary>
+        ///     Tests that Builder span range overloads read and write the expected elements
+        /// </summary>
+        [Fact]
+        public void BuilderSpanRangeOverloads_CopyAndAddElements()
+        {
+            FastImmutableArray<string>.Builder builder = FastImmutableArray<string>.CreateBuilder<string>(4);
+            builder.AddRange("A", "B", "C");
+            string[] source = {"D", "E"};
+
+            builder.AddRange(new ReadOnlySpan<string>(source), 1);
+
+            Assert.Equal(4, builder.Count);
+            Span<string> destination = new string[4];
+            builder.CopyTo(0, destination, 1, 3);
+
+            Assert.Equal("A", destination[1]);
+            Assert.Equal("B", destination[2]);
+            Assert.Equal("C", destination[3]);
+        }
     }
 }

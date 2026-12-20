@@ -90,7 +90,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             HashSet<ConsoleKey> heldKeys = new HashSet<ConsoleKey>();
             HashSet<ConsoleKey> releasedKeys = new HashSet<ConsoleKey>();
 
-            manager.ProcessKeyEventForComponent(typeof(PressKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(PressKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.Equal(2, comp.PressCount);
         }
@@ -109,7 +109,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             HashSet<ConsoleKey> heldKeys = new HashSet<ConsoleKey> { ConsoleKey.X, ConsoleKey.Y };
             HashSet<ConsoleKey> releasedKeys = new HashSet<ConsoleKey>();
 
-            manager.ProcessKeyEventForComponent(typeof(HoldKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(HoldKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.Equal(2, comp.HoldCount);
         }
@@ -128,7 +128,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             HashSet<ConsoleKey> heldKeys = new HashSet<ConsoleKey>();
             HashSet<ConsoleKey> releasedKeys = new HashSet<ConsoleKey> { ConsoleKey.Spacebar };
 
-            manager.ProcessKeyEventForComponent(typeof(ReleaseKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(ReleaseKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.Equal(1, comp.ReleaseCount);
         }
@@ -147,7 +147,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             HashSet<ConsoleKey> heldKeys = new HashSet<ConsoleKey> { ConsoleKey.H };
             HashSet<ConsoleKey> releasedKeys = new HashSet<ConsoleKey> { ConsoleKey.R };
 
-            manager.ProcessKeyEventForComponent(typeof(MultiKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(MultiKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.Equal(1, comp.PressCount);
             Assert.Equal(1, comp.HoldCount);
@@ -168,7 +168,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             HashSet<ConsoleKey> heldKeys = new HashSet<ConsoleKey> { ConsoleKey.H };
             HashSet<ConsoleKey> releasedKeys = new HashSet<ConsoleKey> { ConsoleKey.R };
 
-            manager.ProcessKeyEventForComponent(typeof(NonKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, DateTime.UtcNow);
+            manager.ProcessKeyEventForComponent(typeof(NonKeyComponent), entity, pressedKeys, heldKeys, releasedKeys, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             GraphicManager manager = new GraphicManager(ctx);
             HashSet<ConsoleKey> pressed = new HashSet<ConsoleKey> { ConsoleKey.A };
             HashSet<ConsoleKey> released = new HashSet<ConsoleKey>();
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             manager.UpdateKeyTimestamps(pressed, released, now);
             released.Add(ConsoleKey.A);

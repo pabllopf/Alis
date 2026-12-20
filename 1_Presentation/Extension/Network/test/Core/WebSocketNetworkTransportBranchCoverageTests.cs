@@ -45,7 +45,7 @@ namespace Alis.Extension.Network.Test.Core
                 }
 
                 // Let the receive loop begin waiting for the next client frame before stopping the transport.
-                await Task.Delay(200);
+                await TestTiming.WaitAsync(200);
 
                 await transport.StopAsync();
                 Assert.Equal(NetworkTransportState.Disconnected, transport.State);

@@ -48,7 +48,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
         public void UpdateKeyTimestamps_SetsPressedAndRemovesReleased()
         {
             GraphicManager manager = CreateManager();
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             HashSet<ConsoleKey> pressed = new HashSet<ConsoleKey> { ConsoleKey.A };
             HashSet<ConsoleKey> released = new HashSet<ConsoleKey> { ConsoleKey.B };
             manager.UpdateKeyTimestamps(new HashSet<ConsoleKey> { ConsoleKey.B }, new HashSet<ConsoleKey>(), now);

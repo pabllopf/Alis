@@ -374,7 +374,7 @@ namespace Alis.Core.Aspect.Data.Test.Json
         [Fact]
         public void Serialize_WithDateTime_SerializesAsString()
         {
-            DateTime now = DateTime.Now;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local);
             ComplexTestObject obj = new ComplexTestObject {DateTimeValue = now};
 
             string json = JsonNativeAot.Serialize(obj);

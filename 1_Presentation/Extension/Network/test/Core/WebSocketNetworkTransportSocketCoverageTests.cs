@@ -85,7 +85,7 @@ namespace Alis.Extension.Network.Test.Core
             using (TcpClient client = new TcpClient())
             {
                 await client.ConnectAsync("127.0.0.1", port);
-                await Task.Delay(300);
+                await TestTiming.WaitAsync(300);
             }
 
             await transport.StopAsync();
@@ -113,7 +113,7 @@ namespace Alis.Extension.Network.Test.Core
                 }
 
                 await stream.WriteAsync(oversizedHeader, 0, oversizedHeader.Length);
-                await Task.Delay(300);
+                await TestTiming.WaitAsync(300);
             }
 
             Assert.Empty(transport._clientSockets);
@@ -146,7 +146,7 @@ namespace Alis.Extension.Network.Test.Core
             byte[] secondFrame = BuildTextFrame(serializer.SerializeEnvelope(secondEnvelope));
             await stream.WriteAsync(secondFrame, 0, secondFrame.Length);
             cts.Cancel();
-            await Task.Delay(300);
+            await TestTiming.WaitAsync(300);
 
             Assert.Empty(transport._clientSockets);
 
@@ -165,7 +165,7 @@ namespace Alis.Extension.Network.Test.Core
             await transport.StartAsync();
 
             (TcpClient client, NetworkStream _) = await ConnectAndHandshakeAsync("127.0.0.1", port);
-            await Task.Delay(200);
+            await TestTiming.WaitAsync(200);
 
             await transport.StopAsync();
 

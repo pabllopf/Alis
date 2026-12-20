@@ -311,7 +311,7 @@ namespace Alis.Core.Aspect.Logging.Test
             Dictionary<string, object> properties = new Dictionary<string, object>
             {
                 {"FrameNumber", 42},
-                {"Timestamp", DateTime.Now.ToString("O")},
+                {"Timestamp", new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local).ToString("O")},
                 {"Position", "1,2,3"},
                 {"IsActive", true}
             };

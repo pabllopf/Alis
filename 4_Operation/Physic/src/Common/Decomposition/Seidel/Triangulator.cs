@@ -289,12 +289,12 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
         /// <param name="list">The list</param>
         private static void Shuffle<T>(IList<T> list)
         {
-            RandomNumberGenerator rng = RandomNumberGenerator.Create();
+            using RandomNumberGenerator rng = RandomNumberGenerator.Create();
+            byte[] randomNumber = new byte[1];
             int n = list.Count;
             while (n > 1)
             {
                 n--;
-                byte[] randomNumber = new byte[1];
                 rng.GetBytes(randomNumber);
                 int k = randomNumber[0] % (n + 1);
                 T value = list[k];

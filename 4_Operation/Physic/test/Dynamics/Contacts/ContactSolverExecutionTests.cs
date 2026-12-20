@@ -63,7 +63,7 @@ namespace Alis.Core.Physic.Test.Dynamics.Contacts
             solver.Reset(ref step, 2, new[] {contact, contact}, new SolverPosition[2], new SolverVelocity[2], locks, 0, 0);
 
             Task acquireTask = Task.Run(() => solver.AcquireContactLocks(0, 1));
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             locks[1] = 0;
 
             Assert.True(acquireTask.Wait(TimeSpan.FromSeconds(5)));

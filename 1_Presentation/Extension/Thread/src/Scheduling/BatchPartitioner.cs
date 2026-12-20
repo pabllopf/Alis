@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 
 namespace Alis.Extension.Thread.Scheduling
 {
@@ -89,19 +90,78 @@ namespace Alis.Extension.Thread.Scheduling
 
             int actualPartitions = Math.Min(partitionCount, totalCount);
             BatchPartition[] partitions = new BatchPartition[actualPartitions];
+            FillPartitions(totalCount, actualPartitions, partitions);
+            return partitions;
+        }
 
-            int itemsPerPartition = totalCount / actualPartitions;
-            int remainder = totalCount % actualPartitions;
-
-            int currentIndex = 0;
-            for (int i = 0; i < actualPartitions; i++)
+        /// <summary>
+        ///     Creates partitions for the given total count and writes them into the supplied destination span.
+        /// </summary>
+        /// <param name="totalCount">The total number of items.</param>
+        /// <param name="partitionCount">The desired number of partitions.</param>
+        /// <param name="destination">The destination span for batch partitions.</param>
+        /// <returns>The total number of partitions that were required.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int CreatePartitions(int totalCount, int partitionCount, Span<BatchPartition> destination)
+        {
+            if (totalCount <= 0)
             {
-                int length = itemsPerPartition + (i < remainder ? 1 : 0);
-                partitions[i] = new BatchPartition(currentIndex, length);
-                currentIndex += length;
+                throw new ArgumentOutOfRangeException(nameof(totalCount));
             }
 
-            return partitions;
+            if (partitionCount <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(partitionCount));
+            }
+
+            int actualPartitions = Math.Min(partitionCount, totalCount);
+            FillPartitions(totalCount, actualPartitions, destination);
+            return actualPartitions;
+        }
+
+        /// <summary>
+        ///     Computes and writes partition ranges into the supplied destination span.
+        /// </summary>
+        /// <param name="totalCount">The total number of items.</param>
+        /// <param name="actualPartitions">The number of partitions to compute.</param>
+        /// <param name="destination">The destination span.</param>
+        private static void FillPartitions(int totalCount, int actualPartitions, Span<BatchPartition> destination)
+        {
+            int itemsPerPartition = totalCount / actualPartitions;
+            int remainder = totalCount % actualPartitions;
+            int currentIndex = 0;
+            int copyCount = Math.Min(actualPartitions, destination.Length);
+            for (int i = 0; i < copyCount; i++)
+            {
+                int length = itemsPerPartition + (i < remainder ? 1 : 0);
+                destination[i] = new BatchPartition(currentIndex, length);
+                currentIndex += length;
+            }
+        }
+
+        /// <summary>
+        ///     Creates balanced partitions with a minimum size constraint
+        /// </summary>
+        /// <param name="totalCount">The total number of items</param>
+        /// <param name="maxPartitionCount">The maximum number of partitions</param>
+        /// <param name="minPartitionSize">The minimum size per partition</param>
+        /// <param name="destination">The destination span for batch partitions</param>
+        /// <returns>The total number of partitions that were required</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int CreateBalancedPartitions(int totalCount, int maxPartitionCount, int minPartitionSize, Span<BatchPartition> destination)
+        {
+            if (totalCount < minPartitionSize)
+            {
+                if (destination.Length > 0)
+                {
+                    destination[0] = new BatchPartition(0, totalCount);
+                }
+                return 1;
+            }
+
+            int actualPartitions = Math.Min(maxPartitionCount, totalCount / minPartitionSize);
+            actualPartitions = Math.Max(1, actualPartitions);
+            return CreatePartitions(totalCount, actualPartitions, destination);
         }
 
         /// <summary>

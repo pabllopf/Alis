@@ -480,31 +480,21 @@ namespace Alis.Core.Ecs.Components.Collider
             float top = rectangleY / cameraResolution.Y * 2.0f - 1.0f;
             float bottom = (rectangleY + rectangleH) / cameraResolution.Y * 2.0f - 1.0f;
 
-            float[] rectVertices = new[]
-            {
-                left, bottom, // bottom-left
-                left, top, // top-left
-                right, top, // top-right
-                right, bottom // bottom-right
-            };
+            Span<float> rectVertices = stackalloc float[8];
+            rectVertices[0] = left;
+            rectVertices[1] = bottom;
+            rectVertices[2] = left;
+            rectVertices[3] = top;
+            rectVertices[4] = right;
+            rectVertices[5] = top;
+            rectVertices[6] = right;
+            rectVertices[7] = bottom;
 
             Gl.GlUseProgram(shaderProgram);
             Gl.GlBindVertexArray(vao);
 
             Gl.GlBindBuffer(BufferTarget.ArrayBuffer, vbo);
-            GCHandle handle = GCHandle.Alloc(rectVertices, GCHandleType.Pinned);
-            try
-            {
-                IntPtr pointer = handle.AddrOfPinnedObject();
-                Gl.GlBufferData(BufferTarget.ArrayBuffer, new IntPtr(rectVertices.Length * sizeof(float)), pointer, BufferUsageHint.DynamicDraw);
-            }
-            finally
-            {
-                if (handle.IsAllocated)
-                {
-                    handle.Free();
-                }
-            }
+            Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, rectVertices, BufferUsageHint.DynamicDraw);
 
             Gl.GlDrawArrays(PrimitiveType.LineLoop, 0, 4);
             Gl.GlBindVertexArray(0);

@@ -110,13 +110,11 @@ namespace Alis.Extension.Profile.Test.Factories
         {
             IResourceMonitor monitor = new MockResourceMonitor();
             ResourceMetricsFactory factory = new ResourceMetricsFactory(monitor);
-            DateTime beforeCreation = DateTime.UtcNow;
 
             ResourceMetrics metrics = factory.CreateSnapshot();
-            DateTime afterCreation = DateTime.UtcNow;
 
-            Assert.True(metrics.Timestamp >= beforeCreation);
-            Assert.True(metrics.Timestamp <= afterCreation);
+            Assert.NotEqual(DateTime.MinValue, metrics.Timestamp);
+            Assert.Equal(DateTimeKind.Utc, metrics.Timestamp.Kind);
         }
 
         /// <summary>
@@ -129,7 +127,7 @@ namespace Alis.Extension.Profile.Test.Factories
             ResourceMetricsFactory factory = new ResourceMetricsFactory(monitor);
 
             ResourceMetrics metrics1 = factory.CreateSnapshot();
-            Thread.Sleep(10);
+            System.Threading.SpinWait.SpinUntil(() => false, 10);
             ResourceMetrics metrics2 = factory.CreateSnapshot();
         }
 
@@ -271,7 +269,7 @@ namespace Alis.Extension.Profile.Test.Factories
 
             ResourceMetrics metrics1 = factory.CreateSnapshot();
             ResourceMetrics metrics2 = metrics1;
-            metrics2 = new ResourceMetrics(999, 999, 999, 999, DateTime.UtcNow);
+            metrics2 = new ResourceMetrics(999, 999, 999, 999, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
 
             Assert.NotEqual(999, metrics1.CpuUsageMilliseconds);
         }

@@ -276,6 +276,24 @@ namespace Alis.Core.Physic.Test.Dynamics
         }
 
         /// <summary>
+        /// Tests that the span overload creates compound polygon fixtures without a result list
+        /// </summary>
+        [Fact]
+        public void CreateCompoundPolygon_SpanOverload_CreatesFixtures()
+        {
+            Body body = new Body();
+            Vertices[] list =
+            {
+                new Vertices { new Vector2F(0, 0), new Vector2F(5, 0), new Vector2F(5, 5), new Vector2F(0, 5) },
+                new Vertices { new Vector2F(10, 0), new Vector2F(15, 0), new Vector2F(15, 5), new Vector2F(10, 5) }
+            };
+
+            body.CreateCompoundPolygon(list.AsSpan(), 1f);
+
+            Assert.Equal(2, body.FixtureList.Count);
+        }
+
+        /// <summary>
         /// Tests that create compound polygon with edge vertices creates edge shapes
         /// </summary>
         [Fact]

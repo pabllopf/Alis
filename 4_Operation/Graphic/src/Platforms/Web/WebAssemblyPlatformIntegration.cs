@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 
@@ -165,7 +166,32 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     Gets all supported platform names
         /// </summary>
-        public static string[] GetSupportedPlatforms() => new List<string>(_registeredPlatforms.Keys).ToArray();
+        public static string[] GetSupportedPlatforms()
+        {
+            string[] platforms = new string[_registeredPlatforms.Count];
+            int copied = GetSupportedPlatforms(platforms.AsSpan());
+            return copied == platforms.Length ? platforms : new string[copied];
+        }
+
+        /// <summary>
+        ///     Copies all supported platform names into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span for platform names.</param>
+        /// <returns>The total number of supported platform names.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int GetSupportedPlatforms(Span<string> destination)
+        {
+            int index = 0;
+            foreach (string key in _registeredPlatforms.Keys)
+            {
+                if (index < destination.Length)
+                {
+                    destination[index] = key;
+                }
+                index++;
+            }
+            return index;
+        }
     }
 
     /// <summary>

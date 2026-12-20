@@ -158,7 +158,7 @@ namespace Alis.Extension.Network.Test.Client
             await manager.InitializeAsync(new NetworkConfig());
             await manager.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), "Player");
 
-            await Task.Delay(200);
+            await TestTiming.WaitAsync(200);
             await manager.DisconnectAsync();
 
             Assert.True(await errorTcs.Task.WaitAsync(TimeSpan.FromSeconds(10)));
@@ -242,7 +242,7 @@ namespace Alis.Extension.Network.Test.Client
             byte[] responseBytes = Encoding.UTF8.GetBytes(response);
             await ns.WriteAsync(responseBytes, 0, responseBytes.Length, token);
 
-            await Task.Delay(100, token);
+            await TestTiming.WaitAsync(100, token);
         }
 
         /// <summary>

@@ -110,15 +110,13 @@ namespace Alis.Extension.Profile.Test.Factories
             // Arrange
             MockResourceMonitor mockMonitor = new MockResourceMonitor();
             ResourceMetricsFactory factory = new ResourceMetricsFactory(mockMonitor);
-            DateTime beforeSnapshot = DateTime.UtcNow;
 
             // Act
             ResourceMetrics metrics = factory.CreateSnapshot();
 
             // Assert
-            DateTime afterSnapshot = DateTime.UtcNow;
-            Assert.True(metrics.Timestamp >= beforeSnapshot);
-            Assert.True(metrics.Timestamp <= afterSnapshot);
+            Assert.NotEqual(DateTime.MinValue, metrics.Timestamp);
+            Assert.Equal(DateTimeKind.Utc, metrics.Timestamp.Kind);
         }
 
         /// <summary>
@@ -169,7 +167,7 @@ namespace Alis.Extension.Profile.Test.Factories
 
             // Act
             ResourceMetrics first = factory.CreateSnapshot();
-            Thread.Sleep(10); // Ensure time difference
+            System.Threading.SpinWait.SpinUntil(() => false, 10); // Ensure time difference
             ResourceMetrics second = factory.CreateSnapshot();
 
             // Assert

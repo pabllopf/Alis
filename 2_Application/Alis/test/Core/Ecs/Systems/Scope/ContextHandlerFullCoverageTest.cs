@@ -39,7 +39,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
 
             Assert.True(context.IsRunning);
 
-            Thread.Sleep(10);
+            System.Threading.SpinWait.SpinUntil(() => false, 10);
 
             handler.Exit();
 
@@ -76,7 +76,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
 
             handler.InitPreview();
 
-            Thread.Sleep(20);
+            System.Threading.SpinWait.SpinUntil(() => false, 20);
 
             Assert.ThrowsAny<Exception>(() => handler.Preview());
         }
@@ -151,7 +151,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
 
             handler.Preview();
             float framesAfterFastFrame = context.TimeManager.FrameCount;
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             handler.Preview();
 
             Assert.True(framesAfterFastFrame > 0);
@@ -226,7 +226,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
             {
                 if (dispatchCount == 1)
                 {
-                    Thread.Sleep(1050);
+                    System.Threading.SpinWait.SpinUntil(() => false, 1050);
                 }
             }
         }

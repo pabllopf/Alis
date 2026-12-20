@@ -249,14 +249,14 @@ namespace Alis.Core.Aspect.Memory.Test
             {
                 FullName = "file1.txt",
                 Length = 100L,
-                LastWriteTimeUtc = DateTimeOffset.UtcNow
+                LastWriteTimeUtc = new DateTimeOffset(2025, 1, 1, 12, 0, 0, TimeSpan.Zero)
             };
 
             ZipEntryInfo info2 = new ZipEntryInfo
             {
                 FullName = "file2.txt",
                 Length = 200L,
-                LastWriteTimeUtc = DateTimeOffset.UtcNow.AddDays(-1)
+                LastWriteTimeUtc = new DateTimeOffset(2025, 1, 1, 12, 0, 0, TimeSpan.Zero).AddDays(-1)
             };
 
             Assert.NotEqual(info1.FullName, info2.FullName);

@@ -161,7 +161,7 @@ namespace Alis.Core.Aspect.Logging.Test.Core
                 RequestId = Guid.NewGuid(),
                 UserId = 12345,
                 Action = "ProcessPayment",
-                Timestamp = DateTime.UtcNow,
+                Timestamp = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc),
                 Data = new {Amount = 99.99m, Currency = "USD"}
             };
 

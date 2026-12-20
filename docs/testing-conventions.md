@@ -1,0 +1,49 @@
+# Alis Testing Conventions
+
+This document records the accepted test conventions for the Alis monorepo and the
+quality rules used by the test-quality analysis.
+
+## Test framework and target frameworks
+
+- Unit tests use xUnit (`[Fact]`, `[Theory]`) with Moq for interaction tests.
+- Test projects multi-target `net8.0;net10.0`. Run the default quality gate on
+  `net10.0` (`dotnet test -f net10.0`); `net8.0` remains supported for
+  compatibility.
+- Platform/native-dependent tests must use the existing conditional attributes
+  (`Require*Fact`, `UnixOnly`, `WindowsOnly`, `MacOsOnly`, `RequiresDisplay`,
+  `NativeImGuiFact`) so missing native libraries skip instead of failing.
+- Integration/display tests are tagged with `[Integration]`, `[Requires*]` or
+  `[RequiresDisplay]` and are reported separately from unit tests.
+- Generated code and members marked `[ExcludeFromCodeCoverage]` are excluded from
+  coverage targets.
+
+## Naming
+
+- Preferred pattern for new tests: `Should<Expected>When<Condition>`, for example
+  `ShouldReturnZeroWhenQueueIsEmpty`.
+- Legacy tests use the repository's original `Subject_Action_Condition` style
+  (for example `Enqueue_WithValidItem_AddsNode`). This style remains accepted for
+  existing tests; renaming legacy tests is not required. New tests should prefer
+  the `Should...When...` pattern and describe the observable behavior.
+
+## Test quality rules
+
+- Prefer `[Theory]` with boundary `[InlineData]` rows (`0`, `-1`, `1`, min/max,
+  empty/null where applicable) over many near-identical `[Fact]` tests.
+- Keep one behavior per test; asserted outcomes are required for behavior tests.
+  Tests whose purpose is to assert that a call does not throw may use
+  `Record.Exception`/`Assert.Null`, but should still assert state or output where
+  possible.
+- Do not use `Thread.Sleep`, `Task.Delay`, `DateTime.Now`, `DateTime.UtcNow` or
+  `DateTimeOffset.Now` in new tests. Inject fixed timestamps, use the existing
+  mock time trackers, or synchronize with events/`TaskCompletionSource` and
+  `SpinWait`/polling with a bounded timeout for legacy timing tests.
+- Exception paths require `Assert.Throws`/`Assert.ThrowsAsync` (or an explicit
+  `Record.Exception` assertion) for the documented exception type.
+- Avoid over-mocking; mock only external boundaries and verify observable
+  behavior.
+- To refresh coverage locally:
+
+```text
+dotnet test <test-project> -f net10.0 --collect:"XPlat Code Coverage"
+```

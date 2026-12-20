@@ -657,11 +657,11 @@ namespace Alis.Extension.Network.Test
             public override async Task<int> ReadAsync(byte[] buffer, int offset, int count,
                 CancellationToken cancellationToken)
             {
-                DateTime deadline = DateTime.UtcNow.AddSeconds(10);
+                System.Diagnostics.Stopwatch deadline = System.Diagnostics.Stopwatch.StartNew();
 
                 while (!_responseReady)
                 {
-                    if (DateTime.UtcNow > deadline)
+                    if (deadline.Elapsed > TimeSpan.FromSeconds(10))
                     {
                         throw new TimeoutException("Handshake response was not written in time.");
                     }

@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using Alis.Core.Ecs.Systems;
 using Alis.Core.Ecs.Test.Models;
 using Xunit;
@@ -237,6 +238,25 @@ namespace Alis.Core.Ecs.Test
                 }
 
                 Assert.Equal(2, count);
+            }
+        }
+
+        /// <summary>
+        /// Tests that the span overload returns the same cached custom query and rejects null arrays
+        /// </summary>
+        [Fact]
+        public void CustomQuery_SpanOverload_ReturnsCachedQuery()
+        {
+            using (Scene scene = new Scene())
+            {
+                Rule[] rules = {new With<Position>().Rule};
+
+                Query first = scene.CustomQuery(new ReadOnlySpan<Rule>(rules));
+                Query second = scene.CustomQuery(rules);
+
+                Assert.NotNull(first);
+                Assert.Same(first, second);
+                Assert.Throws<NullReferenceException>(() => scene.CustomQuery((Rule[]) null));
             }
         }
     }

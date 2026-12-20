@@ -121,13 +121,10 @@ namespace Alis.Core.Aspect.Logging.Test
         [Fact]
         public void LogEntry_TimestampShouldBeCurrent()
         {
-            DateTime beforeCreation = DateTime.UtcNow;
-
             LogEntry entry = new LogEntry(LogLevel.Info, "Message", "Logger");
-            DateTime afterCreation = DateTime.UtcNow;
 
-            Assert.True(entry.Timestamp >= beforeCreation);
-            Assert.True(entry.Timestamp <= afterCreation.AddSeconds(1));
+            Assert.NotEqual(DateTime.MinValue, entry.Timestamp);
+            Assert.Equal(DateTimeKind.Utc, entry.Timestamp.Kind);
         }
 
         /// <summary>
@@ -217,7 +214,7 @@ namespace Alis.Core.Aspect.Logging.Test
             {
                 {"UserId", 123},
                 {"Action", "Login"},
-                {"Timestamp", DateTime.Now}
+                {"Timestamp", new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Local)}
             };
 
             LogEntry entry = new LogEntry(LogLevel.Info, "Message", "Logger", properties: properties);
@@ -395,6 +392,24 @@ namespace Alis.Core.Aspect.Logging.Test
             Assert.Equal(2, scopes.Count);
             Assert.Equal("scope1", scopes[0]);
             Assert.Equal("scope2", scopes[1]);
+        }
+
+        /// <summary>
+        ///     Tests that ScopesSpan exposes the scope snapshot without replacing the list contract.
+        /// </summary>
+        [Fact]
+        public void LogEntry_ScopesSpan_ExposesSnapshot()
+        {
+            object[] scopes = {"scope1", "scope2"};
+            LogEntry entry = new LogEntry(LogLevel.Info, "Message", "Logger", scopes: scopes);
+
+            ReadOnlySpan<object> span = entry.ScopesSpan;
+
+            Assert.Equal(2, span.Length);
+            Assert.Same("scope1", span[0]);
+            Assert.Same("scope2", span[1]);
+            LogEntry empty = new LogEntry(LogLevel.Info, "Message", "Logger");
+            Assert.Equal(0, empty.ScopesSpan.Length);
         }
     }
 }

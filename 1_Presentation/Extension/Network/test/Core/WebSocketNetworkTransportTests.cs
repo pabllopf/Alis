@@ -296,7 +296,7 @@ namespace Alis.Extension.Network.Test.Core
 
                 // Server does not send response for non-WebSocket requests
                 // Just verify no exception on the transport side
-                await Task.Delay(200);
+                await TestTiming.WaitAsync(200);
             }
 
             await transport.StopAsync();
@@ -364,7 +364,7 @@ namespace Alis.Extension.Network.Test.Core
             byte[] closeFrame = BuildCloseFrame();
             await stream.WriteAsync(closeFrame, 0, closeFrame.Length);
 
-            await Task.Delay(500);
+            await TestTiming.WaitAsync(500);
 
             using CancellationTokenSource cts = new CancellationTokenSource();
             cts.Cancel();
@@ -392,7 +392,7 @@ namespace Alis.Extension.Network.Test.Core
                 byte[] garbage = Encoding.UTF8.GetBytes("NOT A VALID HTTP REQUEST\r\n\r\n");
                 await ns.WriteAsync(garbage, 0, garbage.Length);
 
-                await Task.Delay(300);
+                await TestTiming.WaitAsync(300);
             }
 
             await transport.StopAsync();
@@ -570,7 +570,7 @@ namespace Alis.Extension.Network.Test.Core
             Task startTask = transport.StartAsync(cts.Token);
             await startTask;
 
-            await Task.Delay(200);
+            await TestTiming.WaitAsync(200);
 
             await transport.StopAsync();
             Assert.Equal(NetworkTransportState.Disconnected, transport.State);

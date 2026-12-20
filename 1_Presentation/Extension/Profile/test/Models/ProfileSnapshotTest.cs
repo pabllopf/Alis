@@ -45,10 +45,10 @@ namespace Alis.Extension.Profile.Test.Models
         public void Constructor_InitializesAllProperties_Correctly()
         {
             TimeSpan expectedElapsed = TimeSpan.FromMilliseconds(500);
-            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, DateTime.UtcNow);
-            DateTime startTime = DateTime.UtcNow.AddSeconds(-1);
-            DateTime endTime = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime startTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc).AddSeconds(-1);
+            DateTime endTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot = new ProfileSnapshot(
                 expectedElapsed,
@@ -72,7 +72,7 @@ namespace Alis.Extension.Profile.Test.Models
         {
             TimeSpan negativeTime = TimeSpan.FromMilliseconds(-100);
             ResourceMetrics metrics = ResourceMetrics.Empty;
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Assert.Throws<ArgumentException>(() =>
                 new ProfileSnapshot(negativeTime, metrics, metrics, now, now));
@@ -86,7 +86,7 @@ namespace Alis.Extension.Profile.Test.Models
         {
             TimeSpan elapsed = TimeSpan.FromMilliseconds(100);
             ResourceMetrics metrics = ResourceMetrics.Empty;
-            DateTime startTime = DateTime.UtcNow;
+            DateTime startTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             DateTime endTime = startTime.AddSeconds(-1); // End before start
 
             Assert.Throws<ArgumentException>(() =>
@@ -99,9 +99,9 @@ namespace Alis.Extension.Profile.Test.Models
         [Fact]
         public void CpuUsageDelta_CalculatesCorrectly()
         {
-            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(250, 2048, 7, 3, DateTime.UtcNow);
-            DateTime now = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(250, 2048, 7, 3, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot = new ProfileSnapshot(
                 TimeSpan.FromMilliseconds(100),
@@ -119,9 +119,9 @@ namespace Alis.Extension.Profile.Test.Models
         [Fact]
         public void MemoryUsageDelta_CalculatesCorrectly()
         {
-            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(100, 3072, 5, 2, DateTime.UtcNow);
-            DateTime now = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(100, 3072, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot = new ProfileSnapshot(
                 TimeSpan.FromMilliseconds(100),
@@ -139,9 +139,9 @@ namespace Alis.Extension.Profile.Test.Models
         [Fact]
         public void GarbageCollectionsDuringProfiling_CalculatesCorrectly()
         {
-            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(100, 1024, 12, 2, DateTime.UtcNow);
-            DateTime now = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(100, 1024, 12, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot = new ProfileSnapshot(
                 TimeSpan.FromMilliseconds(100),
@@ -175,10 +175,10 @@ namespace Alis.Extension.Profile.Test.Models
         public void Equals_ReturnsTrue_ForIdenticalSnapshots()
         {
             TimeSpan elapsed = TimeSpan.FromMilliseconds(500);
-            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, DateTime.UtcNow);
-            DateTime startTime = DateTime.UtcNow.AddSeconds(-1);
-            DateTime endTime = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime startTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc).AddSeconds(-1);
+            DateTime endTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot1 = new ProfileSnapshot(elapsed, startMetrics, endMetrics, startTime, endTime);
             ProfileSnapshot snapshot2 = new ProfileSnapshot(elapsed, startMetrics, endMetrics, startTime, endTime);
@@ -195,7 +195,7 @@ namespace Alis.Extension.Profile.Test.Models
         public void Equals_ReturnsFalse_ForDifferentSnapshots()
         {
             ResourceMetrics metrics = ResourceMetrics.Empty;
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot1 = new ProfileSnapshot(
                 TimeSpan.FromMilliseconds(100), metrics, metrics, now, now);
@@ -214,10 +214,10 @@ namespace Alis.Extension.Profile.Test.Models
         public void GetHashCode_ReturnsSameValue_ForIdenticalSnapshots()
         {
             TimeSpan elapsed = TimeSpan.FromMilliseconds(500);
-            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, DateTime.UtcNow);
-            DateTime startTime = DateTime.UtcNow.AddSeconds(-1);
-            DateTime endTime = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime startTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc).AddSeconds(-1);
+            DateTime endTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot1 = new ProfileSnapshot(elapsed, startMetrics, endMetrics, startTime, endTime);
             ProfileSnapshot snapshot2 = new ProfileSnapshot(elapsed, startMetrics, endMetrics, startTime, endTime);
@@ -266,9 +266,9 @@ namespace Alis.Extension.Profile.Test.Models
         [Fact]
         public void CpuUsageDelta_CanBeNegative_WhenEndIsLessThanStart()
         {
-            ResourceMetrics startMetrics = new ResourceMetrics(200, 1024, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            DateTime now = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(200, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot = new ProfileSnapshot(
                 TimeSpan.FromMilliseconds(100),
@@ -286,9 +286,9 @@ namespace Alis.Extension.Profile.Test.Models
         [Fact]
         public void MemoryUsageDelta_CanBeNegative_WhenEndIsLessThanStart()
         {
-            ResourceMetrics startMetrics = new ResourceMetrics(100, 3072, 5, 2, DateTime.UtcNow);
-            ResourceMetrics endMetrics = new ResourceMetrics(100, 1024, 5, 2, DateTime.UtcNow);
-            DateTime now = DateTime.UtcNow;
+            ResourceMetrics startMetrics = new ResourceMetrics(100, 3072, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            ResourceMetrics endMetrics = new ResourceMetrics(100, 1024, 5, 2, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             ProfileSnapshot snapshot = new ProfileSnapshot(
                 TimeSpan.FromMilliseconds(100),

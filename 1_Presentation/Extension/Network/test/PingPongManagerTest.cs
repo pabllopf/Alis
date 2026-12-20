@@ -105,7 +105,7 @@ namespace Alis.Extension.Network.Test
             PingPongManager manager = new PingPongManager(guid, webSocket, TimeSpan.Zero, cts.Token);
 
             // Ensure the internal Clock has advanced past zero ticks
-            await Task.Delay(1);
+            await TestTiming.WaitAsync(1);
             await manager.SendPing();
 
             Assert.True(manager.PingSentTicksExist());

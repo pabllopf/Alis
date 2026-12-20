@@ -220,7 +220,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Context context = new Context(new Setting());
             GraphicManager manager = new GraphicManager(context);
             HashSet<ConsoleKey> empty = new HashSet<ConsoleKey>();
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Exception ex = Record.Exception(() => manager.UpdateKeyTimestamps(empty, empty, now));
 
@@ -237,7 +237,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             GraphicManager manager = new GraphicManager(context);
             HashSet<ConsoleKey> pressed = new HashSet<ConsoleKey> { ConsoleKey.A, ConsoleKey.B };
             HashSet<ConsoleKey> released = new HashSet<ConsoleKey>();
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Exception ex = Record.Exception(() => manager.UpdateKeyTimestamps(pressed, released, now));
 
@@ -254,7 +254,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             GraphicManager manager = new GraphicManager(context);
             HashSet<ConsoleKey> pressed = new HashSet<ConsoleKey>();
             HashSet<ConsoleKey> released = new HashSet<ConsoleKey> { ConsoleKey.C, ConsoleKey.D };
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Exception ex = Record.Exception(() => manager.UpdateKeyTimestamps(pressed, released, now));
 
@@ -271,7 +271,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             GraphicManager manager = new GraphicManager(context);
             HashSet<ConsoleKey> pressed = new HashSet<ConsoleKey> { ConsoleKey.A, ConsoleKey.B };
             HashSet<ConsoleKey> released = new HashSet<ConsoleKey> { ConsoleKey.C, ConsoleKey.D };
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Exception ex = Record.Exception(() => manager.UpdateKeyTimestamps(pressed, released, now));
 
@@ -287,7 +287,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Context context = new Context(new Setting());
             GraphicManager manager = new GraphicManager(context);
             HashSet<ConsoleKey> empty = new HashSet<ConsoleKey>();
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Exception ex = Record.Exception(() =>
                 manager.ProcessKeyEventForComponent(typeof(object), default, empty, empty, empty, now));
@@ -304,7 +304,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Context context = new Context(new Setting());
             GraphicManager manager = new GraphicManager(context);
             HashSet<ConsoleKey> empty = new HashSet<ConsoleKey>();
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Exception ex = Record.Exception(() =>
                 manager.ProcessKeyEventForComponent(typeof(object), default, empty, empty, empty, now));
@@ -323,7 +323,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             HashSet<ConsoleKey> pressed = new HashSet<ConsoleKey> { ConsoleKey.A };
             HashSet<ConsoleKey> held = new HashSet<ConsoleKey> { ConsoleKey.B };
             HashSet<ConsoleKey> released = new HashSet<ConsoleKey> { ConsoleKey.C };
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
             Exception ex = Record.Exception(() =>
                 manager.ProcessKeyEventForComponent(typeof(string), default, pressed, held, released, now));

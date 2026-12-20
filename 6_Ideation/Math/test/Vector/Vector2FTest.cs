@@ -1376,5 +1376,31 @@ namespace Alis.Core.Aspect.Math.Test.Vector
             Assert.Contains("1.5", result);
             Assert.Contains("2.5", result);
         }
+
+        /// <summary>
+        ///     Tests that copy to span writes both components and validates bounds
+        /// </summary>
+        [Fact]
+        public void CopyTo_Span_CopiesComponentsAndValidatesBounds()
+        {
+            Vector2F v = new Vector2F(3f, 4f);
+            Span<float> destination = stackalloc float[3];
+
+            v.CopyTo(destination, 1);
+
+            Assert.Equal(0f, destination[0]);
+            Assert.Equal(3f, destination[1]);
+            Assert.Equal(4f, destination[2]);
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+            {
+                Span<float> bounds = new float[3];
+                v.CopyTo(bounds, 3);
+            });
+            Assert.Throws<ArgumentException>(() =>
+            {
+                Span<float> bounds = new float[2];
+                v.CopyTo(bounds, 1);
+            });
+        }
     }
 }

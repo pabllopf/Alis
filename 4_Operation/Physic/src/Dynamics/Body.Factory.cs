@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Physic.Collisions.Shapes;
 using Alis.Core.Physic.Common;
@@ -194,22 +195,56 @@ namespace Alis.Core.Physic.Dynamics
         public List<Fixture> CreateCompoundPolygon(List<Vertices> list, float density)
         {
             List<Fixture> res = new List<Fixture>(list.Count);
-
-            foreach (Vertices vertices in list)
+            for (int i = 0; i < list.Count; i++)
             {
-                if (vertices.Count == 2)
-                {
-                    EdgeShape shape = new EdgeShape(vertices[0], vertices[1]);
-                    res.Add(CreateFixture(shape));
-                }
-                else
-                {
-                    PolygonShape shape = new PolygonShape(vertices, density);
-                    res.Add(CreateFixture(shape));
-                }
+                res.Add(CreateCompoundFixture(list[i], density));
+            }
+            return res;
+        }
+
+        /// <summary>
+        ///     Creates compound polygon fixtures from the supplied span without allocating a result list.
+        /// </summary>
+        /// <param name="list">The span of polygon vertex collections.</param>
+        /// <param name="density">The density.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void CreateCompoundPolygon(ReadOnlySpan<Vertices> list, float density)
+        {
+            for (int i = 0; i < list.Length; i++)
+            {
+                CreateCompoundFixture(list[i], density);
+            }
+        }
+
+        /// <summary>
+        ///     Creates compound polygon fixtures from a list without allocating a result list.
+        /// </summary>
+        /// <param name="list">The list of polygon vertex collections.</param>
+        /// <param name="density">The density.</param>
+        internal void CreateCompoundPolygonFromList(List<Vertices> list, float density)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                CreateCompoundFixture(list[i], density);
+            }
+        }
+
+        /// <summary>
+        ///     Creates a single fixture for a compound polygon entry.
+        /// </summary>
+        /// <param name="vertices">The polygon vertices.</param>
+        /// <param name="density">The density.</param>
+        /// <returns>The created fixture.</returns>
+        private Fixture CreateCompoundFixture(Vertices vertices, float density)
+        {
+            if (vertices.Count == 2)
+            {
+                EdgeShape shape = new EdgeShape(vertices[0], vertices[1]);
+                return CreateFixture(shape);
             }
 
-            return res;
+            PolygonShape polygonShape = new PolygonShape(vertices, density);
+            return CreateFixture(polygonShape);
         }
 
         /// <summary>
@@ -237,6 +272,33 @@ namespace Alis.Core.Physic.Dynamics
         /// <returns>A list of fixture</returns>
         public List<Fixture> CreateSolidArc(float density, float radians, int sides, float radius)
         {
+            List<Fixture> results = new List<Fixture>();
+            CreateSolidArcCore(density, radians, sides, radius, results);
+            return results;
+        }
+
+        /// <summary>
+        ///     Creates the solid arc fixtures without allocating a result list.
+        /// </summary>
+        /// <param name="density">The density.</param>
+        /// <param name="radians">The radians.</param>
+        /// <param name="sides">The sides.</param>
+        /// <param name="radius">The radius.</param>
+        internal void CreateSolidArcFromList(float density, float radians, int sides, float radius)
+        {
+            CreateSolidArcCore(density, radians, sides, radius, null);
+        }
+
+        /// <summary>
+        ///     Creates the solid arc fixtures and optionally collects them into the supplied list.
+        /// </summary>
+        /// <param name="density">The density.</param>
+        /// <param name="radians">The radians.</param>
+        /// <param name="sides">The sides.</param>
+        /// <param name="radius">The radius.</param>
+        /// <param name="results">The optional result collection.</param>
+        private void CreateSolidArcCore(float density, float radians, int sides, float radius, List<Fixture> results)
+        {
             Vertices arc = PolygonTools.CreateArc(radians, sides, radius);
             arc.Rotate(((float)System.Math.PI - radians) / 2);
 
@@ -244,7 +306,11 @@ namespace Alis.Core.Physic.Dynamics
 
             List<Vertices> triangles = Triangulate.ConvexPartition(arc, TriangulationAlgorithm.Earclip);
 
-            return CreateCompoundPolygon(triangles, density);
+            for (int i = 0; i < triangles.Count; i++)
+            {
+                Fixture fixture = CreateCompoundFixture(triangles[i], density);
+                results?.Add(fixture);
+            }
         }
     }
 }

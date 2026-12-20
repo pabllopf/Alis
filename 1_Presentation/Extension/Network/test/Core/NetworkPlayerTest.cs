@@ -109,7 +109,7 @@ namespace Alis.Extension.Network.Test.Core
         [Fact]
         public void JoinedAt_SetToTimestamp_ReturnsCorrectValue()
         {
-            long timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            long timestamp = 1735732800L;
             NetworkPlayer player = new NetworkPlayer {JoinedAt = timestamp};
 
             Assert.Equal(timestamp, player.JoinedAt);
@@ -121,7 +121,7 @@ namespace Alis.Extension.Network.Test.Core
         [Fact]
         public void LastActivityAt_SetToTimestamp_ReturnsCorrectValue()
         {
-            long timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            long timestamp = 1735732800L;
             NetworkPlayer player = new NetworkPlayer {LastActivityAt = timestamp};
 
             Assert.Equal(timestamp, player.LastActivityAt);

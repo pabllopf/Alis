@@ -30,6 +30,7 @@
 #if linuxx64 || linuxx86 || linuxarm64 || linuxarm || linux
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using Alis.Core.Aspect.Logging;
@@ -42,7 +43,7 @@ namespace Alis.Core.Graphic.Platforms.Linux
     /// The linux native platform class
     /// </summary>
     /// <seealso cref="INativePlatform"/>
-    public class LinuxNativePlatform : INativePlatform
+    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform
     {
         /// <summary>
         /// 
@@ -1475,13 +1476,27 @@ namespace Alis.Core.Graphic.Platforms.Linux
         /// </summary>
         public void GetMouseState(out int x, out int y, out bool[] buttons)
         {
+            buttons = new bool[5];
+            GetMouseState(out x, out y, buttons.AsSpan());
+        }
+
+        /// <summary>
+        ///     Gets the mouse position and button state in X11 and copies the button states into the supplied span.
+        /// </summary>
+        /// <param name="x">The mouse x position output.</param>
+        /// <param name="y">The mouse y position output.</param>
+        /// <param name="buttons">The destination span for the button states.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void GetMouseState(out int x, out int y, Span<bool> buttons)
+        {
             x = 0;
             y = 0;
-            buttons = new bool[5];
+            buttons.Clear();
 
             if (display == IntPtr.Zero || window == IntPtr.Zero)
             {
-                Array.Copy(mouseButtons, buttons, mouseButtons.Length);
+                int copyLength = Math.Min(buttons.Length, mouseButtons.Length);
+                mouseButtons.AsSpan(0, copyLength).CopyTo(buttons);
                 return;
             }
 
@@ -1489,20 +1504,37 @@ namespace Alis.Core.Graphic.Platforms.Linux
             {
                 x = winx;
                 y = winy;
-                const uint Button1Mask = (1u << 8);
-                const uint Button2Mask = (1u << 9);
-                const uint Button3Mask = (1u << 10);
-                const uint Button4Mask = (1u << 11);
-                const uint Button5Mask = (1u << 12);
-                buttons[0] = (mask & Button1Mask) != 0;
-                buttons[1] = (mask & Button3Mask) != 0;
-                buttons[2] = (mask & Button2Mask) != 0;
-                buttons[3] = (mask & Button4Mask) != 0;
-                buttons[4] = (mask & Button5Mask) != 0;
+                const uint Button1Mask = 1u << 8;
+                const uint Button2Mask = 1u << 9;
+                const uint Button3Mask = 1u << 10;
+                const uint Button4Mask = 1u << 11;
+                const uint Button5Mask = 1u << 12;
+                int count = buttons.Length;
+                if (count > 0)
+                {
+                    buttons[0] = (mask & Button1Mask) != 0;
+                }
+                if (count > 1)
+                {
+                    buttons[1] = (mask & Button3Mask) != 0;
+                }
+                if (count > 2)
+                {
+                    buttons[2] = (mask & Button2Mask) != 0;
+                }
+                if (count > 3)
+                {
+                    buttons[3] = (mask & Button4Mask) != 0;
+                }
+                if (count > 4)
+                {
+                    buttons[4] = (mask & Button5Mask) != 0;
+                }
             }
             else
             {
-                Array.Copy(mouseButtons, buttons, mouseButtons.Length);
+                int copyLength = Math.Min(buttons.Length, mouseButtons.Length);
+                mouseButtons.AsSpan(0, copyLength).CopyTo(buttons);
             }
         }
 

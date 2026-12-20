@@ -179,7 +179,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
             };
             thread.Start();
 
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             handler.Exit();
 
             Assert.True(thread.Join(5000));
@@ -216,7 +216,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
             };
             thread.Start();
 
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             handler.Exit();
 
             Assert.True(thread.Join(5000));
@@ -269,7 +269,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
             };
             thread.Start();
 
-            Thread.Sleep(50);
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             handler.Exit();
 
             Assert.True(thread.Join(5000));
@@ -293,7 +293,7 @@ namespace Alis.Test.Core.Ecs.Systems.Scope
 
             // Sleep to trigger FPS counter branch (newTime - lastTime >= 1.0)
             // and fixed-update while-loop (accumulator >= 0.016f)
-            Thread.Sleep(1001);
+            System.Threading.SpinWait.SpinUntil(() => false, 1001);
 
             Assert.Throws<InvalidOperationException>(() => handler.Preview());
         }

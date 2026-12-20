@@ -257,7 +257,7 @@ namespace Alis.Core.Physic.Test.Dynamics
             bodyA.Lock = 1;
 
             Task updateTask = Task.Run(() => contactManager.UpdateContactWithLock(contactManager.ContactList.Next));
-            Thread.Sleep(100);
+            System.Threading.SpinWait.SpinUntil(() => false, 100);
             bodyA.Lock = 0;
 
             Assert.True(updateTask.Wait(TimeSpan.FromSeconds(10)));
@@ -282,7 +282,7 @@ namespace Alis.Core.Physic.Test.Dynamics
             bodyB.Lock = 1;
 
             Task updateTask = Task.Run(() => contactManager.UpdateContactWithLock(contactManager.ContactList.Next));
-            Thread.Sleep(100);
+            System.Threading.SpinWait.SpinUntil(() => false, 100);
             bodyB.Lock = 0;
 
             Assert.True(updateTask.Wait(TimeSpan.FromSeconds(10)));

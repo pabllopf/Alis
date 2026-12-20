@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace Alis.Core.Physic.Common.Decomposition.Seidel
 {
@@ -92,17 +93,30 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
         public static Trapezoid[] Case1(Trapezoid t, Edge e)
         {
             Trapezoid[] trapezoids = new Trapezoid[4];
-            trapezoids[0] = new Trapezoid(t.LeftPoint, e.P, t.Top, t.Bottom);
-            trapezoids[1] = new Trapezoid(e.P, e.Q, t.Top, e);
-            trapezoids[2] = new Trapezoid(e.P, e.Q, e, t.Bottom);
-            trapezoids[3] = new Trapezoid(e.Q, t.RightPoint, t.Top, t.Bottom);
-
-            trapezoids[0].UpdateLeft(t.UpperLeft, t.LowerLeft);
-            trapezoids[1].UpdateLeftRight(trapezoids[0], null, trapezoids[3], null);
-            trapezoids[2].UpdateLeftRight(null, trapezoids[0], null, trapezoids[3]);
-            trapezoids[3].UpdateRight(t.UpperRight, t.LowerRight);
-
+            Case1(t, e, trapezoids);
             return trapezoids;
+        }
+
+        /// <summary>
+        ///     Handles case 1 and writes the resulting trapezoids into the supplied destination span.
+        /// </summary>
+        /// <param name="t">The source trapezoid.</param>
+        /// <param name="e">The splitting edge.</param>
+        /// <param name="trapezoids">The destination span for the resulting trapezoids.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static void Case1(Trapezoid t, Edge e, Span<Trapezoid> trapezoids)
+        {
+            Trapezoid first = new Trapezoid(t.LeftPoint, e.P, t.Top, t.Bottom);
+            Trapezoid second = new Trapezoid(e.P, e.Q, t.Top, e);
+            Trapezoid third = new Trapezoid(e.P, e.Q, e, t.Bottom);
+            Trapezoid fourth = new Trapezoid(e.Q, t.RightPoint, t.Top, t.Bottom);
+
+            first.UpdateLeft(t.UpperLeft, t.LowerLeft);
+            second.UpdateLeftRight(first, null, fourth, null);
+            third.UpdateLeftRight(null, first, null, fourth);
+            fourth.UpdateRight(t.UpperRight, t.LowerRight);
+
+            WriteTrapezoids(trapezoids, first, second, third, fourth);
         }
 
         // Case 2: Trapezoid contains point p, q lies outside
@@ -115,6 +129,20 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
         /// <returns>The trapezoids</returns>
         public Trapezoid[] Case2(Trapezoid t, Edge e)
         {
+            Trapezoid[] trapezoids = new Trapezoid[3];
+            Case2(t, e, trapezoids);
+            return trapezoids;
+        }
+
+        /// <summary>
+        ///     Handles case 2 and writes the resulting trapezoids into the supplied destination span.
+        /// </summary>
+        /// <param name="t">The source trapezoid.</param>
+        /// <param name="e">The splitting edge.</param>
+        /// <param name="trapezoids">The destination span for the resulting trapezoids.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void Case2(Trapezoid t, Edge e, Span<Trapezoid> trapezoids)
+        {
             Point rp;
             if (Math.Abs(e.Q.X - t.RightPoint.X) < float.Epsilon)
             {
@@ -125,22 +153,21 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
                 rp = t.RightPoint;
             }
 
-            Trapezoid[] trapezoids = new Trapezoid[3];
-            trapezoids[0] = new Trapezoid(t.LeftPoint, e.P, t.Top, t.Bottom);
-            trapezoids[1] = new Trapezoid(e.P, rp, t.Top, e);
-            trapezoids[2] = new Trapezoid(e.P, rp, e, t.Bottom);
+            Trapezoid first = new Trapezoid(t.LeftPoint, e.P, t.Top, t.Bottom);
+            Trapezoid second = new Trapezoid(e.P, rp, t.Top, e);
+            Trapezoid third = new Trapezoid(e.P, rp, e, t.Bottom);
 
-            trapezoids[0].UpdateLeft(t.UpperLeft, t.LowerLeft);
-            trapezoids[1].UpdateLeftRight(trapezoids[0], null, t.UpperRight, null);
-            trapezoids[2].UpdateLeftRight(null, trapezoids[0], null, t.LowerRight);
+            first.UpdateLeft(t.UpperLeft, t.LowerLeft);
+            second.UpdateLeftRight(first, null, t.UpperRight, null);
+            third.UpdateLeftRight(null, first, null, t.LowerRight);
 
             _bCross = t.Bottom;
             _cross = t.Top;
 
-            e.Above = trapezoids[1];
-            e.Below = trapezoids[2];
+            e.Above = second;
+            e.Below = third;
 
-            return trapezoids;
+            WriteTrapezoids(trapezoids, first, second, third);
         }
 
         // Case 3: Trapezoid is bisected
@@ -151,6 +178,20 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
         /// <param name="e">The </param>
         /// <returns>The trapezoids</returns>
         public Trapezoid[] Case3(Trapezoid t, Edge e)
+        {
+            Trapezoid[] trapezoids = new Trapezoid[2];
+            Case3(t, e, trapezoids);
+            return trapezoids;
+        }
+
+        /// <summary>
+        ///     Handles case 3 and writes the resulting trapezoids into the supplied destination span.
+        /// </summary>
+        /// <param name="t">The source trapezoid.</param>
+        /// <param name="e">The splitting edge.</param>
+        /// <param name="trapezoids">The destination span for the resulting trapezoids.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void Case3(Trapezoid t, Edge e, Span<Trapezoid> trapezoids)
         {
             Point lp;
             if (Math.Abs(e.P.X - t.LeftPoint.X) < float.Epsilon)
@@ -172,39 +213,39 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
                 rp = t.RightPoint;
             }
 
-            Trapezoid[] trapezoids = new Trapezoid[2];
-
+            Trapezoid first;
             if (_cross == t.Top)
             {
-                trapezoids[0] = t.UpperLeft;
-                trapezoids[0].UpdateRight(t.UpperRight, null);
-                trapezoids[0].RightPoint = rp;
+                first = t.UpperLeft;
+                first.UpdateRight(t.UpperRight, null);
+                first.RightPoint = rp;
             }
             else
             {
-                trapezoids[0] = new Trapezoid(lp, rp, t.Top, e);
-                trapezoids[0].UpdateLeftRight(t.UpperLeft, e.Above, t.UpperRight, null);
+                first = new Trapezoid(lp, rp, t.Top, e);
+                first.UpdateLeftRight(t.UpperLeft, e.Above, t.UpperRight, null);
             }
 
+            Trapezoid second;
             if (_bCross == t.Bottom)
             {
-                trapezoids[1] = t.LowerLeft;
-                trapezoids[1].UpdateRight(null, t.LowerRight);
-                trapezoids[1].RightPoint = rp;
+                second = t.LowerLeft;
+                second.UpdateRight(null, t.LowerRight);
+                second.RightPoint = rp;
             }
             else
             {
-                trapezoids[1] = new Trapezoid(lp, rp, e, t.Bottom);
-                trapezoids[1].UpdateLeftRight(e.Below, t.LowerLeft, null, t.LowerRight);
+                second = new Trapezoid(lp, rp, e, t.Bottom);
+                second.UpdateLeftRight(e.Below, t.LowerLeft, null, t.LowerRight);
             }
 
             _bCross = t.Bottom;
             _cross = t.Top;
 
-            e.Above = trapezoids[0];
-            e.Below = trapezoids[1];
+            e.Above = first;
+            e.Below = second;
 
-            return trapezoids;
+            WriteTrapezoids(trapezoids, first, second);
         }
 
         // Case 4: Trapezoid contains point q, p lies outside
@@ -217,6 +258,20 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
         /// <returns>The trapezoids</returns>
         public Trapezoid[] Case4(Trapezoid t, Edge e)
         {
+            Trapezoid[] trapezoids = new Trapezoid[3];
+            Case4(t, e, trapezoids);
+            return trapezoids;
+        }
+
+        /// <summary>
+        ///     Handles case 4 and writes the resulting trapezoids into the supplied destination span.
+        /// </summary>
+        /// <param name="t">The source trapezoid.</param>
+        /// <param name="e">The splitting edge.</param>
+        /// <param name="trapezoids">The destination span for the resulting trapezoids.</param>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public void Case4(Trapezoid t, Edge e, Span<Trapezoid> trapezoids)
+        {
             Point lp;
             if (Math.Abs(e.P.X - t.LeftPoint.X) < float.Epsilon)
             {
@@ -227,34 +282,62 @@ namespace Alis.Core.Physic.Common.Decomposition.Seidel
                 lp = t.LeftPoint;
             }
 
-            Trapezoid[] trapezoids = new Trapezoid[3];
-
+            Trapezoid first;
             if (_cross == t.Top)
             {
-                trapezoids[0] = t.UpperLeft;
-                trapezoids[0].RightPoint = e.Q;
+                first = t.UpperLeft;
+                first.RightPoint = e.Q;
             }
             else
             {
-                trapezoids[0] = new Trapezoid(lp, e.Q, t.Top, e);
-                trapezoids[0].UpdateLeft(t.UpperLeft, e.Above);
+                first = new Trapezoid(lp, e.Q, t.Top, e);
+                first.UpdateLeft(t.UpperLeft, e.Above);
             }
 
+            Trapezoid second;
             if (_bCross == t.Bottom)
             {
-                trapezoids[1] = t.LowerLeft;
-                trapezoids[1].RightPoint = e.Q;
+                second = t.LowerLeft;
+                second.RightPoint = e.Q;
             }
             else
             {
-                trapezoids[1] = new Trapezoid(lp, e.Q, e, t.Bottom);
-                trapezoids[1].UpdateLeft(e.Below, t.LowerLeft);
+                second = new Trapezoid(lp, e.Q, e, t.Bottom);
+                second.UpdateLeft(e.Below, t.LowerLeft);
             }
 
-            trapezoids[2] = new Trapezoid(e.Q, t.RightPoint, t.Top, t.Bottom);
-            trapezoids[2].UpdateLeftRight(trapezoids[0], trapezoids[1], t.UpperRight, t.LowerRight);
+            Trapezoid third = new Trapezoid(e.Q, t.RightPoint, t.Top, t.Bottom);
+            third.UpdateLeftRight(first, second, t.UpperRight, t.LowerRight);
 
-            return trapezoids;
+            WriteTrapezoids(trapezoids, first, second, third);
+        }
+
+        /// <summary>
+        ///     Writes up to four trapezoids into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span.</param>
+        /// <param name="first">The first trapezoid.</param>
+        /// <param name="second">The second trapezoid.</param>
+        /// <param name="third">The optional third trapezoid.</param>
+        /// <param name="fourth">The optional fourth trapezoid.</param>
+        private static void WriteTrapezoids(Span<Trapezoid> destination, Trapezoid first, Trapezoid second, Trapezoid third = null, Trapezoid fourth = null)
+        {
+            if (destination.Length > 0)
+            {
+                destination[0] = first;
+            }
+            if (destination.Length > 1)
+            {
+                destination[1] = second;
+            }
+            if (third != null && destination.Length > 2)
+            {
+                destination[2] = third;
+            }
+            if (fourth != null && destination.Length > 3)
+            {
+                destination[3] = fourth;
+            }
         }
 
         // Create an AABB around segments

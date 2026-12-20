@@ -487,7 +487,17 @@ namespace Alis.App.Engine
         internal void UpdateMousePosAndButtons()
         {
             ImGuiIoPtr io = ImGui.GetIo();
-            platform.GetMouseState(out _, out _, out bool[] mouseButtons);
+            Span<bool> mouseButtons = stackalloc bool[5];
+            if (platform is ISpanNativePlatform spanPlatform)
+            {
+                spanPlatform.GetMouseState(out _, out _, mouseButtons);
+            }
+            else
+            {
+                platform.GetMouseState(out _, out _, out bool[] fallbackButtons);
+                int copyLength = Math.Min(fallbackButtons.Length, mouseButtons.Length);
+                fallbackButtons.AsSpan(0, copyLength).CopyTo(mouseButtons);
+            }
             platform.GetMousePositionInView(out float mx, out float my);
             
             bool especialInv = false;

@@ -511,6 +511,22 @@ namespace Alis.Core.Ecs
         /// <returns>A query object representing all the entities that satisfy all the rules.</returns>
         public Query CustomQuery(params Rule[] rules)
         {
+            if (rules is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            return CustomQuery(rules.AsSpan());
+        }
+
+        /// <summary>
+        ///     Creates a custom query from the given span of rules. For a gameObject to be queried, all rules must apply.
+        /// </summary>
+        /// <param name="rules">The span of rules governing which entities are queried.</param>
+        /// <returns>A query object representing all the entities that satisfy all the rules.</returns>
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Advanced)]
+        public Query CustomQuery(ReadOnlySpan<Rule> rules)
+        {
             QueryHash queryHash = QueryHash.New();
             foreach (Rule rule in rules)
             {

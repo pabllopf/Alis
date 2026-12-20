@@ -276,17 +276,28 @@ _platform.MakeContextCurrent();
 
             io.DisplaySize = new Vector2F(_platform.GetWindowWidth(), _platform.GetWindowHeight());
 
-            _platform.GetMouseState(out int mx, out int my, out bool[] mButtons);
+            Span<bool> mouseButtons = _mButtons.AsSpan();
+            if (_platform is ISpanNativePlatform spanPlatform)
+            {
+                spanPlatform.GetMouseState(out int mx, out int my, mouseButtons);
                 io.MousePos = new Vector2F(mx, my);
+            }
+            else
+            {
+                _platform.GetMouseState(out int mx, out int my, out bool[] mButtons);
+                io.MousePos = new Vector2F(mx, my);
+                mouseButtons.Clear();
+                int copyLength = Math.Min(mButtons.Length, mouseButtons.Length);
+                mButtons.AsSpan(0, copyLength).CopyTo(mouseButtons);
+            }
 
-                _mButtons = mButtons;
-                _mouseDownList = new List<bool>(new bool[5]);
-                _mouseClicked = new List<bool>(new bool[5]);
-                _mouseDoubleClicked = new List<bool>(new bool[5]);
-                _mouseClickedTime = new List<double>(new double[5]);
-                _mouseClickedCount = new List<ushort>(new ushort[5]);
+            ResetList(_mouseDownList, 5);
+            ResetList(_mouseClicked, 5);
+            ResetList(_mouseDoubleClicked, 5);
+            ResetList(_mouseClickedTime, 5);
+            ResetList(_mouseClickedCount, 5);
 
-                UpdateMouseState(io);
+            UpdateMouseState(io);
             
 
             ImGui.NewFrame();
@@ -318,6 +329,21 @@ _platform.MakeContextCurrent();
             ImDrawData drawData = ImGui.GetDrawData();
             RenderDrawData(drawData);
 
+        }
+
+        /// <summary>
+        ///     Resets the supplied list to the specified element count without reallocating its backing storage.
+        /// </summary>
+        /// <typeparam name="T">The list element type.</typeparam>
+        /// <param name="list">The list to reset.</param>
+        /// <param name="count">The number of default elements to retain.</param>
+        private static void ResetList<T>(List<T> list, int count)
+        {
+            list.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                list.Add(default);
+            }
         }
 
         /// <summary>

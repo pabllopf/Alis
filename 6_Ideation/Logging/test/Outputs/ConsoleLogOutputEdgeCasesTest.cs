@@ -78,7 +78,7 @@ namespace Alis.Core.Aspect.Logging.Test.Outputs
         public void ConsoleLogOutput_RapidSequence()
         {
             ConsoleLogOutput output = new ConsoleLogOutput();
-            DateTime startTime = DateTime.UtcNow;
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             for (int i = 0; i < 1000; i++)
             {
@@ -86,7 +86,7 @@ namespace Alis.Core.Aspect.Logging.Test.Outputs
                 output.Write(entry);
             }
 
-            TimeSpan elapsed = DateTime.UtcNow - startTime;
+            TimeSpan elapsed = stopwatch.Elapsed;
 
             Assert.True(elapsed.TotalSeconds < 5);
         }
@@ -157,14 +157,14 @@ namespace Alis.Core.Aspect.Logging.Test.Outputs
                 entries[i] = new LogEntry(LogLevel.Info, $"Message {i}", "Logger");
             }
 
-            DateTime startTime = DateTime.UtcNow;
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             foreach (ILogEntry entry in entries)
             {
                 output.Write(entry);
             }
 
-            TimeSpan elapsed = DateTime.UtcNow - startTime;
+            TimeSpan elapsed = stopwatch.Elapsed;
 
             Assert.True(elapsed.TotalSeconds < 10);
         }

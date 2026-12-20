@@ -95,7 +95,7 @@ namespace Alis.Extension.Profile.Test.Mocks
         {
             StartCalled = true;
             IsRunning = true;
-            StartTime = DateTime.UtcNow;
+            StartTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         }
 
         /// <summary>

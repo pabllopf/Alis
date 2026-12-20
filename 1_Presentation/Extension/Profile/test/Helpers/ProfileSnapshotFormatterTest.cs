@@ -72,7 +72,7 @@ namespace Alis.Extension.Profile.Test.Helpers
         [Fact]
         public void FormatCompact_ReturnsSingleLineString()
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, now);
             ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, now);
             ProfileSnapshot snapshot = new ProfileSnapshot(
@@ -121,7 +121,7 @@ namespace Alis.Extension.Profile.Test.Helpers
         [Fact]
         public void FormatDetailed_IncludesAllMetricSections()
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             ResourceMetrics metrics = new ResourceMetrics(100, 1024, 5, 2, now);
             ProfileSnapshot snapshot = new ProfileSnapshot(
                 TimeSpan.FromMilliseconds(500),
@@ -143,7 +143,7 @@ namespace Alis.Extension.Profile.Test.Helpers
         [Fact]
         public void FormatCompact_IncludesAllKeyMetrics()
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             ResourceMetrics startMetrics = new ResourceMetrics(100, 1024, 5, 2, now);
             ResourceMetrics endMetrics = new ResourceMetrics(200, 2048, 7, 3, now);
             ProfileSnapshot snapshot = new ProfileSnapshot(

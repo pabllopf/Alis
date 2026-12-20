@@ -58,7 +58,7 @@ namespace Alis.Core.Aspect.Fluent.Test.Components
         {
             ReleaseKeyHandler handler = new ReleaseKeyHandler();
             MockGameObject self = new MockGameObject();
-            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.Spacebar, DateTime.UtcNow, TimeSpan.FromMilliseconds(50));
+            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.Spacebar, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromMilliseconds(50));
             handler.OnReleaseKey(self, keyInfo);
             Assert.Equal(1, handler.ReleaseCount);
         }
@@ -71,7 +71,7 @@ namespace Alis.Core.Aspect.Fluent.Test.Components
         {
             ReleaseKeyHandler handler = new ReleaseKeyHandler();
             MockGameObject self = new MockGameObject();
-            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.W, DateTime.UtcNow, TimeSpan.FromMilliseconds(200));
+            KeyEventInfo keyInfo = new KeyEventInfo(ConsoleKey.W, new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromMilliseconds(200));
             handler.OnReleaseKey(self, keyInfo);
             handler.OnReleaseKey(self, keyInfo);
             Assert.Equal(2, handler.ReleaseCount);

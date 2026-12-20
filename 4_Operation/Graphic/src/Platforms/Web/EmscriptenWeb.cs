@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
@@ -553,6 +554,31 @@ namespace Alis.Core.Graphic.Platforms.Web
         }
 
         /// <summary>
+        ///     Copies the connected gamepad indices into the supplied destination span.
+        /// </summary>
+        /// <param name="destination">The destination span for connected gamepad indices.</param>
+        /// <returns>The total number of connected gamepads.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int GetConnectedGamepads(Span<int> destination)
+        {
+            IntPtr nativeArray = GetConnectedGamepadsNative();
+            if (nativeArray == IntPtr.Zero)
+            {
+                return 0;
+            }
+
+            int length = GetArrayLength(nativeArray);
+            int copyLength = Math.Min(length, destination.Length);
+            for (int i = 0; i < copyLength; i++)
+            {
+                destination[i] = GetArrayIntElement(nativeArray, i);
+            }
+
+            FreeArray(nativeArray);
+            return length;
+        }
+
+        /// <summary>
         ///     Wrapper to safely get gamepad axes as a managed array
         /// </summary>
         public static float[] GetGamepadAxes(int gamepadIndex)
@@ -576,6 +602,32 @@ namespace Alis.Core.Graphic.Platforms.Web
         }
 
         /// <summary>
+        ///     Copies the gamepad axes into the supplied destination span.
+        /// </summary>
+        /// <param name="gamepadIndex">The gamepad index.</param>
+        /// <param name="destination">The destination span for axis values.</param>
+        /// <returns>The total number of axes.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int GetGamepadAxes(int gamepadIndex, Span<float> destination)
+        {
+            IntPtr nativeArray = GetGamepadAxesNative(gamepadIndex);
+            if (nativeArray == IntPtr.Zero)
+            {
+                return 0;
+            }
+
+            int length = GetArrayLength(nativeArray);
+            int copyLength = Math.Min(length, destination.Length);
+            for (int i = 0; i < copyLength; i++)
+            {
+                destination[i] = GetArrayFloatElement(nativeArray, i);
+            }
+
+            FreeArray(nativeArray);
+            return length;
+        }
+
+        /// <summary>
         ///     Wrapper to safely get gamepad buttons as a managed array
         /// </summary>
         public static bool[] GetGamepadButtons(int gamepadIndex)
@@ -596,6 +648,32 @@ namespace Alis.Core.Graphic.Platforms.Web
 
             FreeArray(nativeArray);
             return result;
+        }
+
+        /// <summary>
+        ///     Copies the gamepad buttons into the supplied destination span.
+        /// </summary>
+        /// <param name="gamepadIndex">The gamepad index.</param>
+        /// <param name="destination">The destination span for button states.</param>
+        /// <returns>The total number of buttons.</returns>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public static int GetGamepadButtons(int gamepadIndex, Span<bool> destination)
+        {
+            IntPtr nativeArray = GetGamepadButtonsNative(gamepadIndex);
+            if (nativeArray == IntPtr.Zero)
+            {
+                return 0;
+            }
+
+            int length = GetArrayLength(nativeArray);
+            int copyLength = Math.Min(length, destination.Length);
+            for (int i = 0; i < copyLength; i++)
+            {
+                destination[i] = GetArrayBoolElement(nativeArray, i);
+            }
+
+            FreeArray(nativeArray);
+            return length;
         }
 
         /// <summary>

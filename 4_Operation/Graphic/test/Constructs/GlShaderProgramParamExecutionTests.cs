@@ -167,6 +167,18 @@ namespace Alis.Core.Graphic.Test.Constructs
         }
 
         /// <summary>
+        ///     Tests that the span set value overload rejects unsupported lengths and null arrays.
+        /// </summary>
+        [Fact]
+        public void SetValue_Span_RejectsUnsupportedLengthAndNullArray()
+        {
+            GlShaderProgramParam param = new GlShaderProgramParam(typeof(float), ParamType.Uniform, "uValue", 1u, 2);
+
+            Assert.Throws<ArgumentException>(() => param.SetValue(new ReadOnlySpan<float>(new float[5])));
+            Assert.Throws<ArgumentNullException>(() => param.SetValue((float[]) null));
+        }
+
+        /// <summary>
         ///     Sets the value array with the specified length and type
         /// </summary>
         /// <param name="length">The length</param>

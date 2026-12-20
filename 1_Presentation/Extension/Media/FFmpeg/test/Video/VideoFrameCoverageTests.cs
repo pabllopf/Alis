@@ -538,6 +538,26 @@ namespace Alis.Extension.Media.FFmpeg.Test.Video
 
             Assert.IsAssignableFrom<IDisposable>(frame);
         }
+
+        /// <summary>
+        /// Tests that pixel span overloads return and copy the expected bytes.
+        /// </summary>
+        [Fact]
+        public void GetPixels_SpanOverloads_ReturnAndCopyPixels()
+        {
+            VideoFrame frame = new VideoFrame(2, 1);
+            byte[] data = {1, 2, 3, 4, 5, 6};
+            frame.Load(new MemoryStream(data));
+
+            ReadOnlySpan<byte> span = frame.GetPixelsSpan(1, 0);
+            byte[] copied = new byte[3];
+            frame.GetPixels(1, 0, 1, copied);
+
+            Assert.Equal(new byte[] {4, 5, 6}, span.ToArray());
+            Assert.Equal(new byte[] {4, 5, 6}, copied);
+            Assert.Equal(new byte[] {4, 5, 6}, frame.GetPixels(1, 0));
+            Assert.Equal(6, frame.RawDataSpan.Length);
+        }
     }
 
     /// <summary>
