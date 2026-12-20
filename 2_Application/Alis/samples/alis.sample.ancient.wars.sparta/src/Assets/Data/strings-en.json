@@ -312,5 +312,7 @@
  "alert.no_shield_with_two_handed": "Two-handed weapons cannot use a shield.",
  "alert.not_enough_loot": "Not enough loot stock of '{0}'.",
  "alert.loot_sold": "Sold {0} x{1} for {2} gold.",
- "tip.sell_loot": "Sell {0} for {1} gold."
+ "tip.sell_loot": "Sell {0} for {1} gold.",
+ "hud.veteran_level": "Veteran {0}",
+ "alert.veteran_promoted": "{0} promoted to veteran rank {1}."
 }

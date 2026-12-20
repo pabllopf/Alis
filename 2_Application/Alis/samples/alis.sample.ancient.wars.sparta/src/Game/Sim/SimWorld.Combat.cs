@@ -19,7 +19,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>
         /// The hero xp thresholds
         /// </summary>
-        private static readonly float[] HeroXpThresholds = { 0f, 100f, 250f, 450f, 700f };
+        private static readonly float[] HeroXpThresholds = { 0f, 100f, 250f, 450f, 700f, 1000f };
+        private static readonly float[] VeteranXpThresholds = { 0f, 80f, 220f };
 
         /// <summary>Advances cooldowns, acquisition, attacks, buffs and death cleanup.</summary>
         private void UpdateCombat(float dt)
@@ -289,6 +290,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 GrantHeroXp(attacker, dealt * 0.6f + (killed ? 25f : 0f));
             }
+            else if (IsVeteranCandidate(attacker.Def))
+            {
+                GrantVeterancyXp(attacker, dealt * 0.3f + (killed ? 12f : 0f));
+            }
 
             // A passive unit retaliates against whoever attacked it.
             if (target.IsCombatant && target.TargetId < 0 && target.Order == UnitOrder.None &&
@@ -344,7 +349,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 hero.Level++;
                 hero.MaxHp += 30f;
                 hero.Hp = MathF.Min(hero.MaxHp, hero.Hp + 60f);
-                if ((hero.Def.HeroSkills?.Count ?? 0) > 0)
+                int availableSkills = 0;
+                foreach (HeroSkillDef skill in hero.Def.HeroSkills ?? new List<HeroSkillDef>())
+                {
+                    if (skill.Level <= hero.Level && !hero.LearnedHeroSkills.Contains(skill.Id))
+                    {
+                        availableSkills++;
+                    }
+                }
+
+                if (hero.PendingSkillPicks < availableSkills)
                 {
                     hero.PendingSkillPicks++;
                 }
@@ -352,6 +366,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 if (hero.OwnerId == HumanPlayerId)
                 {
                     Alert("alert.hero_level_up", AlertKind.Success, hero.Def.Name, hero.Level);
+                }
+            }
+        }
+
+        /// <summary>True for ordinary warrior classes that can earn the three veterancy ranks.</summary>
+        /// <param name="def">Unit definition.</param>
+        /// <returns>True for light, medium and heavy warriors.</returns>
+        public static bool IsVeteranCandidate(UnitDef def)
+        {
+            return def != null && (def.Class == "light" || def.Class == "medium" || def.Class == "heavy");
+        }
+
+        /// <summary>Adds experience to an ordinary warrior and applies up to three veteran ranks.</summary>
+        /// <param name="unit">Warrior unit.</param>
+        /// <param name="amount">Experience gained.</param>
+        public void GrantVeterancyXp(Unit unit, float amount)
+        {
+            if (unit == null || unit.IsDead || unit.Def.IsHero || !IsVeteranCandidate(unit.Def) || amount <= 0f)
+            {
+                return;
+            }
+
+            unit.VeterancyXp += amount;
+            while (unit.VeteranLevel < VeteranXpThresholds.Length && unit.VeterancyXp >= VeteranXpThresholds[unit.VeteranLevel])
+            {
+                unit.VeteranLevel++;
+                float maxHpGain = unit.MaxHp * 0.08f;
+                unit.MaxHp += maxHpGain;
+                unit.Hp = MathF.Min(unit.MaxHp, unit.Hp + maxHpGain);
+                if (unit.OwnerId == HumanPlayerId)
+                {
+                    Alert("alert.veteran_promoted", AlertKind.Success, unit.Def.Name, unit.VeteranLevel);
                 }
             }
         }

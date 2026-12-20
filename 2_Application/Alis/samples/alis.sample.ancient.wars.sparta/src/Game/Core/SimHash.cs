@@ -81,6 +81,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, unit.Level);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Xp));
                 hash = Mix(hash, unit.PendingSkillPicks);
+                hash = Mix(hash, unit.VeteranLevel);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.VeterancyXp));
                 hash = Mix(hash, unit.LearnedHeroSkills.Count);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillDamageBonus));
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillAuraBonus));
