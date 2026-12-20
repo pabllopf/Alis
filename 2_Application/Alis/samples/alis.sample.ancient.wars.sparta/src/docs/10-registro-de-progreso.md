@@ -1,0 +1,126 @@
+# 10 — Registro de progreso
+
+Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
+siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
+
+Progreso global a la última fecha: **35 tareas hechas · 66 pendientes**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 1/53 · F5: 0/10 · F6: 0/4).
+
+---
+
+## 2026-12-20 — Implementación inicial (Fases 0–3 y base de Fase 4)
+
+Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada siguiente).
+
+- **Fase 0 — Motor:** `PointerState` en `Context.Pointer`; ratón de macOS a coordenadas de ventana
+  con arrastres/botón central; overlay UI `UiBatch` + `BitmapFont` (atlas embebido de 115 glifos) +
+  `UiRenderer` + `Context.Ui`; orden de sprites por `Sprite.Depth`; corrección del culling de
+  `Sprite`; captura de fotograma a BMP; teclas extra sondeadas. Pruebas nuevas en
+  `2_Application/Alis/test` y `test/Ui/UiBatchTests.cs`; tests de culling actualizados.
+- **Fase 1 — Simulación:** `gamedata.json` + `mission_termopilas.json` con validación; `SimWorld`
+  con tick fijo, 16 comandos y 14 eventos; `MapGrid` + `Pathfinder` A* con presupuesto; movimiento
+  y separación; economía (tala, granjas/minas con plazas, obra, colas); investigación, fabricación
+  única y equipo; botín; combate (matriz de daño, estancias, leash, asedio); héroe con XP/niveles y
+  Arenga; aura del flautista; hambruna; objetivos y victoria/derrota; IA por oleadas; `SimHash` y
+  replay determinista.
+- **Fase 2 — Vertical slice:** mapa por chunks, cámara con zoom anclado y límites, selección
+  (clic/caja/doble clic), HUD completo (recursos con tasas, objetivos, avisos, minimapa, selección,
+  comandos, tooltips, ayuda, depuración, fin de misión), colocación con fantasma, pausa y
+  velocidades, automatización visual (`ALIS_RTS_DEMO`, `ALIS_RTS_SHOT`).
+- **Fase 3 — Combate y ejército:** psilo/perieco/hoplita, cuartel y campo de tiro, equipo con ciclo
+  de ranuras, botín y auto-saqueo, estancias/formaciones, Leónidas, flautista, ariete, flechas,
+  barras de vida/obra, escombros.
+- **Datos/arte:** `tools/generate_assets.py` genera la misión, 30 chunks de terreno y los sprites
+  de unidades, edificios y props (56 BMP). `README.md` del sample con guía y arquitectura.
+- **Verificación:** 117/117 pruebas del sample en `net8.0` y `net10.0`; ejecución real con capturas
+  (portada, demo de economía, batalla del desfiladero). `0` errores de compilación Debug.
+- **Incidencias resueltas durante la implementación:** culling de sprites descartaba la mitad
+  exterior de la pantalla (semiextenso incorrecto); `Sprite.Render` duplicaba el offset de posición
+  respecto al tamaño (ajuste de la escala de mundo a 1.0 y `32·zoom` px/tile); atasco de tráfico por
+  separación demasiado fuerte (limitada a 0,03 casillas/unidad/tick); `AttackTimer` no se
+  decrementaba (bloqueaba la re-adquisición de objetivos); el JSON embebido requería habilitar la
+  reflexión de `System.Text.Json`; los nodos de oro/personas necesitaban recuento de botín de
+  unidades enemigas fijas (cualquier unidad no trabajadora/no asedio deja cadáver).
+
+## 2026-12-20 — Renombrado del proyecto y reparación de pruebas
+
+- El sample pasó a `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/` con el proyecto en
+  `src/Alis.Sample.Ancient.Wars.Sparta.csproj` y las pruebas en
+  `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj`; espacios de nombres
+  `Alis.Sample.Ancient.Wars.Sparta[.Game.*]`. Cambio realizado fuera de esta iteración.
+- El renombrado dejó varios `using` de `test/` sin actualizar (errores `CS0246`: `Unit`,
+  `Formation`, `UiTextAlign`, `Color`, `SimWorld`…). Se restauraron los `using` que faltaban en
+  `test/Ai/*`, `test/Sim/*`, `test/Data/*`, `test/Ui/*`, `test/Presentation/*`.
+- **Verificación:** `117/117` en `net10.0` y `net8.0`; compilación Debug (`0` errores); arranque
+  real y captura con `ALIS_RTS_SHOT` usando el binario renombrado.
+- **Nota:** aparecieron en `src/Assets/Sprites/` carpetas de sprites ajenas al juego actual (`UI`,
+  `Enemys`, `Town`, `Dungeons`, `Items`, `NPCs`, `Pets`, `Places`, `Players`, `Projectiles`,
+  `Company`, `Lights`; ~580 BMP) y `src/Assets/Sounds/{Effect,Extra,MainMenu,PauseMenu}`. No las
+  referencia el código; se dejan intactas y se anota su revisión como tarea F4-83.
+
+## 2026-12-20 — Plan vivo en `src/docs/`
+
+- Creada la documentación del plan completo para el juego **2D**: visión y alcance, análisis de la
+  referencia (manual original en `docs/original_game/` + artículo de Wikipedia) con traducción de
+  cada sistema a 2D, estado actual del código, GDD, arquitectura técnica, render 2D y assets, hoja
+  de ruta con casillas, plan de pruebas, riesgos/decisiones, guía de datos y este registro.
+- Hoja de ruta creada con 34 tareas completadas (F0–F3) y 67 pendientes (F4: 53, F5: 10, F6: 4).
+- **Siguiente paso recomendado:** F4-90 (modificadores Shift/Ctrl/Alt en el motor) → F4-01/F4-02/F4-03
+  (diseñador de unidad con coste variable y stock limitado de botín con transporte) → F4-30 (niebla
+  de guerra 2D) → F4-20/F4-21 (Persas y Egipcios jugables).
+
+## 2026-12-20 — Localización bilingüe (EN/ES) y código en inglés
+
+- **Tareas:** F4-66 completada (marcada en `06-hoja-de-ruta.md`). Queda anotada la persistencia
+  del idioma en opciones para F5-02.
+- **Qué se hizo:**
+  - Núcleo de localización: `Game/Localization/LocalizedText.cs` (`{ en, es }` con resolución y
+    fallback) y `Game/Localization/Loc.cs` (`Language`, `Current`, `SetLanguage`, `Toggle`,
+    `Loc.T(clave, args)`, `HasKey`, tablas EN/ES embebidas). Inglés por defecto/reserva; códigos
+    `en`/`es`; clave desconocida → `!clave`.
+  - Tablas de UI en `Assets/Data/strings-en.json` y `strings-es.json` (238 claves cada una):
+    HUD, tarjeta de comandos, equipamiento, ayuda, tips, avisos, costes, estados, estancias,
+    formaciones, daños, armaduras, motivos de fin de misión.
+  - `gamedata.json` y `mission_termopilas.json` convertidos a textos bilingües (facciones, equipo,
+    tecnologías, edificios, unidades, misión, briefing, jugadores y objetivos).
+    `tools/generate_assets.py` emite ya la misión con objetos `{ en, es }`.
+  - Validación (`GameDatabase.Validate`/`ValidateMission`) con mensajes en inglés y exigencia de
+    ambos idiomas en los textos de datos/misión.
+  - Simulación y presentación sin literales: `AlertEvent` guarda clave + argumentos y resuelve
+    `Text` al leerse; `MissionEndedEvent` guarda clave de motivo; `RtsGame` y `HudController`
+    emiten claves, tooltips, textos de ayuda y motivos de colocación (`MapGrid.PlacementErrorKey`).
+  - Cambio de idioma en caliente: botón `ES`/`EN` en la barra superior, tecla `L` y variable
+    `ALIS_RTS_LANG=en|es`; las notificaciones del HUD se localizan al dibujarse.
+  - Código, comentarios, mensajes de validación y de pruebas traducidos a inglés; la
+    documentación (`src/docs/` y `src/README.md`) sigue en español.
+- **Archivos clave:** `Game/Localization/*`, `Assets/Data/strings-*.json`, `Assets/Data/gamedata.json`,
+  `Assets/Data/mission_termopilas.json`, `Game/Data/*`, `Game/Sim/*`, `Game/Ai/AiDirector.cs`,
+  `Game/Missions/MissionRuntime.cs`, `Game/Presentation/HudController.cs`, `Game/RtsGame.cs`,
+  `Program.cs`, `tools/generate_assets.py`, `test/Localization/LocTests.cs` y pruebas ajustadas.
+- **Pruebas:** 117 → **125** (8 nuevas en `LocTests`: claves EN=ES sin vacíos, cambio de idioma y
+  formato, clave/idioma desconocidos con fallback, `Toggle`, `LocalizedText`, `AlertEvent` al
+  leerse y textos bilingües de todos los datos/misión). En verde en `net10.0` y `net8.0`.
+- **Verificación manual:** compilación Debug sin errores; capturas reales con `ALIS_RTS_DEMO=1` y
+  `ALIS_RTS_SHOT` en inglés (por defecto) y en español (`ALIS_RTS_LANG=es`), con HUD, ayuda,
+  tarjeta de comandos y barras de construcción localizadas.
+- **Incidencias / decisiones:** los recursos `strings.en.json`/`strings.es.json` colisionaban con
+  los `.resources` satélite del SDK; se renombraron a `strings-en.json`/`strings-es.json` (D-13).
+  Se añadió `EmbeddedResource` explícito para datos en el `.csproj` del sample.
+- **Siguiente paso:** F4-90 (modificadores Shift/Ctrl/Alt en el motor) y después F4-01/F4-02/F4-03
+  (diseñador de unidad con coste variable y stock de botín), como ya marcaba el backlog.
+
+---
+
+## Plantilla para nuevas entradas
+
+```markdown
+## AAAA-MM-DD — Título breve
+
+- **Tareas:** F4-XX, F4-YY (marcadas en `06-hoja-de-ruta.md`).
+- **Qué se hizo:** …
+- **Archivos clave:** …
+- **Pruebas:** nº antes → nº después (TFM); pruebas nuevas: …
+- **Verificación manual:** captura/ejecución…
+- **Incidencias / decisiones:** (enlazar con `08-riesgos-y-decisiones.md` si es una decisión).
+- **Siguiente paso:** …
+```

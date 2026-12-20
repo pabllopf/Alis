@@ -1,0 +1,296 @@
+# 04 — Arquitectura técnica
+
+> Describe cómo está construido el juego **hoy** y cómo debe crecer para las fases 4–6. Los
+> archivos citados están bajo `src/Game/` con espacio de nombres
+> `Alis.Sample.Ancient.Wars.Sparta.Game.*`.
+
+## 1. Principios
+
+1. **La simulación es C# puro.** `Game/Sim`, `Game/Ai` y `Game/Missions` no usan OpenGL ni el ECS
+   (solo `System.Numerics` y `System.Text.Json` en la capa de datos). Se ejecuta en headless en
+   microsegundos por tick y se prueba sin ventana.
+2. **Tick fijo de 30 Hz determinista.** `SimWorld.Step()` avanza 1/30 s. `RtsGame.OnUpdate` acumula
+   tiempo real y ejecuta 0..16 ticks por fotograma según la velocidad (1×/2×/4×), con pausa.
+   Un solo hilo, orden de iteración estable (listas + ids), RNG xorshift con semilla fija
+   (`MissionSeed = 20261220`), sin `DateTime`/`Random` del sistema en la simulación. `SimHash`
+   (FNV-1a sobre tick, RNG, jugadores, unidades, edificios, nodos y cadáveres) permite comparar
+   ejecuciones.
+3. **Comandos como datos, eventos como salida.** El jugador y la IA generan objetos `SimCommand`
+   que se aplican al inicio del tick; la simulación emite `SimEvent` que la presentación y las
+   misiones consumen. La UI nunca muta el estado de simulación directamente.
+4. **Un único componente guionado.** `RtsGame` es el único componente con lógica en la escena. Las
+   unidades y edificios son `GameObject` con `Transform` + `Sprite` (vistas “tontas”) creados,
+   movidos y borrados por `ViewSync`. Motivo: el reparto de eventos de teclado y el ciclo de vida
+   del ECS recorren todas las entidades con `Info` y todos sus componentes; con cientos de
+   unidades eso es caro y no determinista. Además, las entidades creadas en tiempo de ejecución no
+   reciben inyección de `Context` automáticamente.
+5. **Presentación desacoplada por fases del frame.** `OnUpdate` (input → simulación → eventos →
+   HUD.Update) y `OnBeforeDraw` (fuera del `Scene.Update`, donde el ECS permite cambios
+   estructurales inmediatos: sincronizar vistas, cámara y construir el `UiBatch`). Después
+   `GraphicManager.OnDraw` pinta escena y overlay.
+6. **Datos validados.** `GameDatabase.LoadDefault()` lee recursos embebidos; `Validate()` y
+   `ValidateMission()` devuelven listas de errores. Los tests comprueban los datos reales y que los
+   errores se detectan.
+
+## 2. Capas y carpetas
+
+```text
+Game/
+├─ RtsGame.cs                # Director: IOnUpdate, IOnBeforeDraw, IOnPressKey/Hold/Release, IHasContext<Context>
+├─ Core/SimHash.cs           # Hash FNV-1a del estado
+├─ Localization/
+│  ├─ Loc.cs                # Tablas strings-en/es.json, idioma activo (EN por defecto), Loc.T(clave, args)
+│  └─ LocalizedText.cs      # Valor bilingüe { en, es } para datos y misión
+├─ Data/
+│  ├─ Definitions.cs         # POCOs: FactionDef, EquipmentDef, TechDef, BuildingDef, UnitDef, MissionDef…
+│  └─ GameDatabase.cs        # Carga JSON embebido, índices por id, Validate(), ValidateMission()
+├─ Sim/
+│  ├─ SimTypes.cs            # Enums (ResourceKind, Stance, Formation, UnitState, UnitOrder, AlertKind, ObjectiveState), Loadout, Rng, SimMath, SimConstants
+│  ├─ SimEntities.cs         # Unit, Building, ResourceNode, Corpse, PlayerState, QueueItem
+│  ├─ SimCommands.cs         # 16 comandos
+│  ├─ SimEvents.cs           # 14 eventos
+│  ├─ MapGrid.cs             # Terreno, ocupación (edificios + nodos), walkability, snap de celdas, línea transitable, validación de huella
+│  ├─ SimWorld.cs            # Estado, inicialización, Step(), recursos, almacenes, cálculo de daño, armadura, auras
+│  ├─ SimWorld.Commands.cs   # ApplyCommands + handlers + SpawnUnit/SpawnBuilding + CompleteBuilding + FindSpotNear…
+│  ├─ SimWorld.Movement.cs   # RequestMoveTo, ProcessPathQueue, MoveAlongPath, Arrived, OnUnitArrived, ApplySeparation
+│  ├─ SimWorld.Economy.cs    # UpdateEconomy (tala, obra, granja/mina, colas), Finish* , UpdateUpkeepAndStarvation
+│  └─ SimWorld.Combat.cs     # UpdateCombat, Engage/UpdateEngagement, ExecuteAttack, GrantHeroXp, FindAutoTarget, KillUnit, DestroyBuilding, CleanupDead
+├─ Ai/
+│  ├─ Pathfinder.cs          # A* 8-dir (sin cortar esquinas, octil), cola con presupuesto, snap de inicio/meta, contadores
+│  ├─ FormationLayouts.cs    # Slots de línea/columna/libre
+│  └─ AiDirector.cs          # Ingresos, entrenamiento, oleadas
+├─ Missions/MissionRuntime.cs # Objetivos, recompensas, Finish()
+└─ Presentation/
+   ├─ CameraRig.cs           # Centro/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply al GameObject cámara
+   ├─ ViewSync.cs            # Vistas de terreno, nodos, unidades, edificios, cadáveres, proyectiles, escombros
+   ├─ SelectionState.cs      # Unidades seleccionadas + edificio seleccionado, Prune(), OwnUnits/OwnUnitIds
+   ├─ HudFrame.cs            # Snapshot por frame para el HUD
+   └─ HudController.cs       # Regiones clicables, notificaciones, tasas, Build(), overlays, minimapa, tooltips
+```
+
+Dependencias permitidas: `Presentation → Sim/Data/Core` (lectura de estado, comandos); `Sim → Data/Core`;
+`RtsGame → todo`. La simulación **no** conoce `Presentation`, `RtsGame`, ECS ni GL.
+
+## 3. Flujo de ejecución por frame
+
+```text
+RtsGame.OnUpdate (SceneManager.OnUpdate → Scene.Update):
+  1. Inicialización perezosa (una vez): carga DB y misión, crea cámara y ViewSync, StartMission().
+  2. dt = clamp(TimeManager.DeltaTime, 1/60 … 0,1); fps suavizado.
+  3. UpdatePointer(): Context.Pointer (normalizado) → píxeles lógicos → _pointerSim con CameraRig.
+  4. ProcessPressedKeys(): cola de OnPressKey → HandleKey (Esc, pausa, velocidad, estancias, formaciones…).
+  5. HandleCameraInput(): WASD/flechas (OnHoldKey), arrastre botón central, rueda (zoom anclado),
+     arrastre en minimapa.
+  6. HandleMouse(): clic/arrastre HUD (regiones de HudController) o mundo (caja, clic simple/doble),
+     colocación de edificios, atacar-mover, clic derecho contextual → comandos.
+  7. StepSimulation(): acumulador += dt * Speed; mientras ≥ 1/30 → World.Step() (máx. 16).
+  8. DrainSimEvents(): Alert → notificación; Attack(ranged) → proyectil visual; BuildingDestroyed → escombros.
+  9. PruneTransientState(): quita muertos de la selección, valida el edificio en colocación.
+ 10. _hud.Update(world, dt): expira notificaciones, estima tasas de ingresos cada 0,5 s.
+ 11. UpdateDebug(): texto de F3 (cada 0,2 s). Demo/auto-captura si hay variables de entorno.
+ 12. _heldNow.Clear().
+
+RtsGame.OnBeforeDraw (SceneManager.OnBeforeDraw, fuera de Scene.Update):
+  1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites.
+  2. Camera.Apply(_cameraEntity): Transform y Camera.Resolution = viewport / zoom.
+  3. _hud.Build(Context.Ui, frame): overlays de mundo + paneles + overlays modales + tooltips;
+     reconstruye la lista de regiones clicables para el siguiente OnUpdate.
+
+GraphicManager.OnDraw (4_Operation/Graphic):
+  1. platform.PollEvents(); UpdatePointerState(); reparto de teclas (OnPress/OnHold/OnRelease) → RtsGame.
+  2. RenderScene(): sprites ordenados por Depth (SortSpritesByDepth) + colliders si Debug.
+  3. RenderUiOverlay(): UiRenderer dibuja solid + texto del UiBatch (y lo vacía).
+  4. Captura de fotograma si está pedida; SwapBuffers.
+```
+
+## 4. Sistemas de simulación (orden dentro de `SimWorld.Step`)
+
+| # | Sistema | Dónde | Qué hace |
+|---|---|---|---|
+| 1 | Comandos | `SimWorld.Commands.cs` | `ApplyCommands()` despacha los comandos encolados; valida propiedad, costes, cola, población, equipo… |
+| 2 | Pathfinding | `SimWorld.Movement.cs`, `Pathfinder.cs` | `Pathfinder.ProcessQueue(PathBudgetPerTick=24, …)`; crea `unit.Path` o marca `DirectMove`; si falla, cancela la orden. |
+| 3 | Movimiento | `SimWorld.Movement.cs` | `PrevPos = Pos`; avanza por waypoints o en línea recta; `OnUnitArrived` pasa a Gathering/Building/Salvaging/Working o vuelve a Idle; separación suave entre unidades. |
+| 4 | IA | `AiDirector.cs` | Ingresos, entrenamiento (cada 2,5 s), temporizador de oleadas; encola `MoveCommand` con atacar-mover. |
+| 5 | Economía | `SimWorld.Economy.cs` | Tala (0,8/s × multiplicador, carga 10), descarga en dropoff, obra (progreso/vida), trabajadores en granjas/minas (+0,95/+0,55 por trabajador), colas de unidades/tecnología/fabricación, saqueo (1,5 s) y auto-saqueo. |
+| 6 | Combate | `SimWorld.Combat.cs` | Temporizadores; adquisición; persecución con estancia/leash; ataque (cuerpo a cuerpo o a distancia) con daño, eventos, XP; retaliación pasiva; muerte → cadáver; edificio destruido → rejilla libre. |
+| 7 | Limpieza | `SimWorld.Combat.cs` | Elimina muertos, edificios destruidos, cadáveres caducados y nodos agotados. |
+| 8 | Mantenimiento | `SimWorld.Economy.cs` | Consumo de alimento por unidad; hambruna tras 6 s (2 %/s hasta el 10 %). |
+| 9 | Misión | `MissionRuntime.Tick` | Evalúa objetivos pendientes, concede recompensas, decide victoria/derrota; al final `Ended/Victory`. |
+
+Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no avanza sistemas.
+
+### 4.1 Física y colisiones
+
+- No se usa el motor de física. Colisión con el terreno: celdas `#`/`~` bloqueadas; edificios y
+  nodos bloquean sus celdas en `MapGrid`.
+- Los edificios en obra bloquean igual que los terminados (una mina ocupa la celda del yacimiento
+  y lo marca `Covered`; al destruirse vuelve a quedar el yacimiento).
+- Unidades: radio 0,32; la separación empuja como máximo 0,03 casillas por tick y nunca hacia una
+  celda no transitable. Las unidades no se bloquean entre sí en el pathfinding (se atraviesan y se
+  separan suavemente) → evita atascos en pasillos.
+- Proyectiles: el daño es **instantáneo** en el tick del ataque; el proyectil visual de las armas a
+  distancia vuela solo en presentación (0,08–0,45 s).
+
+## 5. Comandos y eventos
+
+### 5.1 Comandos actuales (`SimCommands.cs`)
+
+`MoveCommand` (destino, `AttackMove`, `Formation`), `AttackCommand` (targetId), `StopCommand`,
+`GatherCommand` (nodeId), `BuildCommand` (buildingId), `SalvageCommand` (corpseId),
+`AssignWorkerCommand` (buildingId), `PlaceBuildingCommand` (defId, col, row), `TrainUnitCommand`
+(buildingId, unitDefId), `ResearchCommand` (buildingId, techId), `CraftCommand` (buildingId,
+equipmentId), `EquipCommand` (unitIds, slot, equipmentId), `StanceCommand`, `FormationCommand`,
+`HeroAbilityCommand` (unitId), `RallyCommand` (buildingId, destino). Todos llevan `PlayerId`.
+
+Los comandos inválidos del jugador humano generan `AlertEvent` (recurso insuficiente, cola llena,
+sin arco, población, máximo de héroe/edificio…).
+
+### 5.2 Comandos previstos (Fase 4+)
+
+| Comando | Uso |
+|---|---|
+| `RepairCommand` | Trabajador repara edificio/máquina dañada. |
+| `ToggleAutoRepairCommand` / `ToggleAutoLootCommand` | Automatismos de trabajadores (el auto-saqueo ya existe como preferencia del jugador en `PlayerState.AutoSalvage`). |
+| `HuntCommand` | Trabajadores cazan un nodo de caza. |
+| `CrewCommand` | Asignar/retirar operarios de una máquina de asedio o barco. |
+| `MountCommand` / `DismountCommand` | Guerrero sube/baja de un animal. |
+| `EmbarkCommand` / `UnloadCommand` / `BoardCommand` | Embarque, desembarco y abordaje naval. |
+| `ChooseHeroSkillCommand` / `ReviveHeroCommand` | Habilidades de héroe al subir de nivel y revivir. |
+| `SetRallyPointCommand` ya es `RallyCommand`; `PatrolCommand` | Patrulla entre dos puntos. |
+| `QueueOrderCommand` (o `Shift` en `MoveCommand`) | Cola de órdenes con Shift. |
+| `UseAbilityCommand` | Habilidades de unidades de apoyo (curar, cegar, tienda, pantera…). |
+
+### 5.3 Eventos actuales (`SimEvents.cs`)
+
+`UnitSpawnedEvent`, `UnitDiedEvent`, `BuildingPlacedEvent`, `BuildingCompletedEvent`,
+`BuildingDestroyedEvent`, `AttackEvent` (atacante, dueño, origen/destino, `Ranged`, daño, `Killed`,
+objetivo edificio/héroe, `DamageType`), `CorpseSpawnedEvent`, `CorpseRemovedEvent`,
+`EquipmentUnlockedEvent`, `TechResearchedEvent`, `AlertEvent` (clave + argumentos; `Text` se
+resuelve en el idioma activo, severidad, posición opcional), `WaveEvent`, `ObjectiveEvent`,
+`MissionEndedEvent` (clave de motivo bilingüe).
+
+Previstos: `ProjectileImpactEvent`/`AreaDamageEvent`, `StatusAppliedEvent` (veneno, ceguera,
+quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/barcos),
+`HeroLevelUpEvent`/`SkillChosenEvent`, `TriggerFiredEvent`, `DialogueEvent` (texto y retrato).
+
+## 6. Datos
+
+- **`Assets/Data/gamedata.json`** (embebido como recurso) → `GameDatabase`. Validación e índices
+  en memoria; ver esquema completo en `09-guia-de-datos.md`.
+- **`Assets/Data/mission_termopilas.json`** → `MissionDef`. `ValidateMission()` cubre mapa
+  (dimensiones, filas, caracteres), nodos, jugadores, edificios/unidades iniciales, objetivos
+  (con texto bilingüe) y bloque `ai`.
+- **`Assets/Data/strings-en.json`** y **`strings-es.json`** → tablas de textos de UI, avisos,
+  tooltips y ayuda, cargadas por `Loc` (incrustadas como `EmbeddedResource`). Los textos de datos
+  y misión son `LocalizedText` (`{ "en": …, "es": … }`).
+- **Assets de arte** → `assets.pack` incrustado por el `.csproj` (carpeta `Assets`); se resuelven
+  por nombre de archivo con `AssetRegistry`/`Image.LoadImageFromResources`. Los JSON se excluyen
+  de `None` y se marcan como `EmbeddedResource` (no dependen del pack).
+- **`System.Text.Json`**: el proyecto se publica con reflexión de JSON deshabilitada; el
+  constructor estático de `GameDatabase` activa el switch `JsonSerializer.IsReflectionEnabledByDefault`
+  y usa `DefaultJsonTypeInfoResolver`. Los modelos son POCOs con propiedades `{ get; set; }`.
+
+## 7. Presentación y puente con el motor
+
+- **Escena:** `Program.cs` crea el `VideoGame` con resolución 1280×720, fondo `(10,14,20)`, sin
+  gravedad ni física debug, y una escena «Batalla» con un único `GameObject` «RtsGame» que lleva el
+  componente `RtsGame`.
+- **Cámara:** `CameraRig` mantiene `CenterX/CenterY` en coordenadas de simulación y `Zoom`. En
+  `Apply()` escribe el `Transform` de la cámara (Y invertida: `MapHeight − CenterY`) y
+  `Camera.Resolution = (ViewportWidth/Zoom, ViewportHeight/Zoom)`. `32 × zoom` px lógicos por tile.
+- **Escala de sprites:** `ViewSync.SpriteScale = 1.0`; el arte de 32 px ocupa un tile. El motor
+  coloca los sprites con `ndcOffset = 2·(pos − camPos)/(res/ppm)` y `ndcScale = (tamaño/ppm·escala)/(res/ppm)`
+  (ver `05-render-2d-y-assets.md`).
+- **HUD:** `HudController.Build(ui, frame)` escribe en `Context.Ui` (`UiBatch`: `Rect`, `Panel`,
+  `Outline`, `Line`, `Text`) y reconstruye `_regions` (rect + callback + tooltip). `HandleClick`
+  recorre las regiones de atrás hacia delante. `UiRenderer` dibuja sólidos (un `glDrawArrays`) y
+  texto con el atlas embebido (otro draw call) y limpia el batch.
+- **Eventos de teclado:** `IOnPressKey`/`IOnHoldKey`/`IOnReleaseKey` en `RtsGame`. Las teclas
+  pulsadas se encolan y se procesan en el siguiente `OnUpdate`; las mantenidas se usan para paneo.
+  **Limitación:** `KeyEventInfo` no incluye modificadores (Shift/Ctrl/Alt); para selección aditiva,
+  grupos y Alt-vidas habrá que ampliar el motor (`KeyEventInfo.Modifiers` o consultar la plataforma).
+
+## 8. Rendimiento
+
+Presupuestos objetivo:
+
+| Métrica | Objetivo | Notas |
+|---|---|---|
+| Simulación | ≤ 4 ms/tick a 500 unidades + 200 edificios | Medir con escenario headless; perfilado por sistema. |
+| Pathfinding | ≤ 1 ms/tick de media | Presupuesto 24 peticiones/tick; A* hasta 3000 expansiones; caché de línea recta. |
+| Render | 60 FPS con 300 unidades y zoom bajo | Un draw call por sprite (el motor no tiene batching ni atlas); el HUD añade 2 draw calls. |
+| Memoria | Sin asignaciones por tick en el bucle caliente | Evitar LINQ/`new` en `UpdateCombat/Movement/Economy` (hoy hay `List` temporales en algunos handlers y `GetAuraMultiplier` recorre todas las unidades por ataque). |
+
+Puntos calientes conocidos a optimizar en Fase 4–5: `GetAuraMultiplier` (O(n) por golpe → cachear
+por tick con marca), `FindAutoTarget` (O(n) por unidad cada 0,2 s → hash espacial por celdas),
+`ApplySeparation` (O(n²) → hash espacial), creación de listas en handlers de comandos, texturas
+duplicadas al cambiar sprites de edificios (hoy se sustituye el componente `Sprite`: la textura
+anterior no se libera) y chunks de terreno como 30 sprites (un `Tilemap`/instancing sería más
+eficiente).
+
+## 9. Guardado y carga (Fase 5)
+
+No existe todavía. Diseño propuesto:
+
+- `SaveGame` (JSON versionado) con: `version`, `missionId`, `seed`, `rngState`, `tick`, `time`,
+  estado de cada `PlayerState` (recursos, totales, tecnologías, equipo, mods), lista de `Unit`
+  (definición, dueño, pos, hp, loadout, orden, estado, carry, xp/nivel, buffs, timers relevantes),
+  `Building` (def, dueño, col/row, hp, complete, progreso, cola, trabajadores, rally, nodo de oro),
+  nodos (cantidad, cubierto), cadáveres, objetivos (estado, progreso), triggers disparados, IA
+  (temporizadores, índice de composición, oleada), y estado de selección/colocación opcional.
+- Cargar = reconstruir `SimWorld` sin ejecutar `Initialize` genérico: nuevo constructor/factoría
+  `SimWorld.FromSave(database, mission, save)` que rellena todo y reconstruye `MapGrid`/pathfinder.
+- Las vistas se regeneran desde cero con `ViewSync.Bind`.
+- Prueba de ida y vuelta: guardar en el tick N, recargar y comparar `SimHash` y la evolución de
+  M ticks adicionales contra la partida original.
+- Persistencia de perfil/opciones: JSON en directorio de datos del usuario (progreso de campaña,
+  volumen, calidad, teclas).
+
+## 10. IA y pathfinding (diseño y extensión)
+
+- **Pathfinder:** A* sobre rejilla con coste 1 / √2, sin cortar esquinas, heurística octil,
+  snapping de inicio y meta a la celda transitable más cercana, presupuesto por tick y
+  `Cancel(entityId)`. Para grupos grandes (≥ 30 unidades) y oleadas se prevé **flow field** hacia
+  el destino común; para barcos, una segunda capa de navegación (solo celdas de agua) y
+  `MapGrid` con coste por tipo de terreno.
+- **Formaciones:** `FormationLayouts.ComputeSlots(units, destination, formation)`; se aplica en
+  `HandleMove` y se usa al reanudar tras un atacar-mover. En Fase 4: orientación según la dirección
+  de avance (ya se hace), ancho configurable y formación de arqueros detrás de infantería.
+- **IA de misión:** ver `03-diseno-juego.md` §10. La IA futura debe tomar decisiones usando solo
+  comandos (nunca mutar estado), lo que garantiza que un jugador controlado por IA sea
+  indistinguible de uno humano en la simulación.
+- **Triggers:** sistema de misión ampliado (`TriggerDef`: condiciones `time`, `areaEntered`,
+  `unitKilled`, `buildingDestroyed`, `objectiveState`; acciones `spawnWave`, `message`, `reward`,
+  `addObjective`, `completeObjective`, `endMission`). Evaluación determinista una vez por tick.
+
+## 11. Extensiones de motor necesarias o recomendadas
+
+| Necesidad del juego | Estado en el motor | Propuesta |
+|---|---|---|
+| Ratón (posición, botones, rueda) | ✅ `PointerState` en `Context.Pointer` | — |
+| Overlay UI y texto | ✅ `UiBatch`/`UiRenderer`/`BitmapFont` | — |
+| Orden por profundidad | ✅ `Sprite.Depth` + `SortSpritesByDepth` | — |
+| Captura de fotograma | ✅ `CaptureFramePath`/`WriteBmp` | — |
+| Modificadores de teclado (Shift/Ctrl/Alt) | ⬜ | Añadir modificadores a `KeyEventInfo` y al sondeo de la plataforma. |
+| Atajos con dígitos y teclado numérico | 🟡 (`allKeys` ampliado a D0–D9, F1–F4, flechas, Tab, +/−) | Verificar mapeo de dígitos en macOS/Windows/Linux. |
+| Subrects de textura / atlas / `Tint` | ⬜ | Añadir `Sprite` con rect de origen y color: permitiría animaciones, variantes de bando y efectos sin multiplicar BMP. |
+| Animaciones por frames eficientes | 🟡 (`Animator` del motor; `ViewSync` usa sprites estáticos) | Usar `Animator` para idle/walk/attack o un sistema de frames en el propio `ViewSync`; evitar recargar texturas por frame (el `Sprite.LoadTexture` actual no libera la anterior). |
+| `Tilemap` / render de terreno más rápido | ⬜ (30 sprites de chunk) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
+| Partículas/decals 2D | ⬜ | Suficiente con `UiBatch` (chispas, humo como rects) y sprites temporales. |
+| Audio | 🟡 `AudioSource` (WAV) en el motor | Verificar reproducción en macOS; crear pool y volumen por categoría. |
+| Niebla de guerra | ⬜ (no requiere motor: overlay con `UiBatch` o sprites negros por celda) | — |
+| `StartupHook` de `Alis.Core.Graphic.Test` | 🟡 falla al arrancar la suite en este entorno | Revisar `runsettings`/tipo `StartupHook` (fuera del alcance del juego). |
+
+## 12. Convenciones de código y pruebas
+
+- C# 13, `Nullable disable`, espacios de nombres con bloques, comentarios XML en lo público,
+  nombres de archivo = tipo principal. Licencia GPLv3 en la cabecera.
+- Documentación de los tipos y métodos relevantes; los comentarios de mecánicas viven en este
+  `docs/` y en `README.md`.
+- Pruebas xUnit en el proyecto hermano `test/` (no dentro de `src/`): `Should<Resultado>When<Condición>`,
+  sin `Thread.Sleep`/`DateTime.Now`, `[Theory]`/`[InlineData]` para fronteras, un comportamiento por
+  prueba. Los tests de simulación usan `TestWorld.FlatMission()`, `TestWorld.Create()`,
+  `TestWorld.AddUnit()`, `TestWorld.Run()`/`RunUntil()` y `TestWorld.Database()`.
+- Cada nuevo comando/sistema debe traer al menos: prueba unitaria del sistema, prueba de
+  integración headless cuando cruce varios sistemas y, si toca datos, validación en
+  `GameDataTests`.

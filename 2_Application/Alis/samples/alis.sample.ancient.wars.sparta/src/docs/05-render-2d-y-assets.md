@@ -1,0 +1,204 @@
+# 05 — Render 2D y assets
+
+El juego es **2D cenital ortográfico sobre rejilla de tiles**. Todo lo visible son sprites
+(`Transform + Sprite` del ECS de Alis) más el overlay inmediato `UiBatch`. No hay modelos, altura
+ni iluminación 3D.
+
+## 1. Sistema de coordenadas y cámara
+
+| Concepto | Valor |
+|---|---|
+| Unidad de simulación | 1 tile = 1 unidad de mundo. Origen arriba-izquierda, **Y hacia abajo** (como la rejilla). |
+| Mundo del motor | X igual; **Y invertida**: `engineY = MapHeight − simY`. |
+| Arte | 32 px por tile (un sprite de 32×32 px cubre 1×1 tile). Escala de los sprites de mundo: `1.0`. |
+| Cámara | Centro `(CenterX, CenterY)` en coordenadas de simulación y `Zoom ∈ [0,6 … 2,6]` (defecto 1,25; la misión arranca a 1,6 sobre la Acrópolis). |
+| Píxeles por tile | `32 × Zoom` lógicos. A zoom 1 el arte se ve 1:1; a 2 se ve al doble. |
+| Vista visible | `ViewportWidth / (32·Zoom)` × `ViewportHeight / (32·Zoom)` tiles. A 1280×720 y zoom 1,25 → 32 × 18 tiles. |
+| `Camera.Resolution` | `(ViewportWidth / Zoom, ViewportHeight / Zoom)`; el motor dibuja `32 px` de arte como `32·Zoom` px lógicos. |
+| Zoom anclado | `ZoomAt(sx, sy, delta)`: el punto de simulación bajo el cursor no se mueve. |
+| Límites | Si la vista es menor que el mapa, el centro se limita a `[halfW, MapW−halfW]`; si es mayor, se centra. |
+| Paneo | WASD/flechas (15/Zoom tiles/s), arrastre con botón central (delta del puntero / píxeles por tile), clic/arrastre en minimapa. |
+
+Conversiones (`CameraRig`): `ScreenToSim(sx, sy) = centro + (sx − vw/2, sy − vh/2) / (32·Zoom)`;
+`SimToScreen` es la inversa.
+
+## 2. Capas y orden de dibujado
+
+El motor ordena los sprites por `Sprite.Depth` ascendente con orden estable (menor profundidad se dibuja
+antes). Convención actual:
+
+| Capa | `Depth` | Ejemplos |
+|---|---|---|
+| Terreno | `-100000 + índice` | 30 chunks de 8×8 tiles (256×256 px) |
+| Cadáveres | `int(y·100) − 3` | `p_cadaver.bmp` |
+| Escombros | `int(y·100) − 4` | `p_rubble.bmp` |
+| Nodos y props | `int((fila+0,98)·100)` | `p_arbol.bmp`, `p_oro.bmp` |
+| Unidades | `int(simY·100)` | sprites `u_*.bmp` |
+| Edificios | `int((fila + alto)·100) − 1` | sprite de obra o `b_<id>.bmp` |
+| Proyectiles | `60000` | `p_flecha.bmp` |
+| Overlay UI (barras, selección, caja, fantasma, HUD, tooltips) | encima de todo | `UiBatch` tras la escena |
+
+Regla de Y-sort: una unidad por debajo (mayor `simY`) se dibuja después (encima) que una que
+esté por encima; los edificios usan su borde inferior para que una unidad en su lado cercano lo
+tape y una en el lado lejano quede detrás. El overlay dibuja las barras de vida/obra y los anillos
+de selección, de modo que no hace falta duplicar sprites para el feedback.
+
+## 3. Mapa, terreno y props
+
+- **Formato de mapa:** `MissionDef.Map` = `width`, `height`, `tileSize` (32), `chunkSize` (8) y
+  `tiles` (una cadena por fila). Símbolos: `.` hierba, `,` tierra/arena (camino), `f` suelo de
+  bosque, `#` roca (bloquea), `~` agua (bloquea salvo barcos en Fase 4). La misión actual es 48×40.
+- **Chunks:** `tools/generate_assets.py` pinta cada chunk de 8×8 tiles (256×256 BMP) con ruido por
+  subceldas y detalles (briznas, guijarros, ondas, rocas, sombra de acantilado en el borde
+  superior de las celdas que tocan roca).
+- **Props y nodos:** árbol (`p_arbol.bmp`), yacimiento de oro (`p_oro.bmp`), obra en construcción
+  (`p_obra.bmp`, 64×64 estirado a la huella), escombros (`p_rubble.bmp`), cadáver
+  (`p_cadaver.bmp`), flecha (`p_flecha.bmp`).
+- **Cómo pintar un mapa nuevo:** definir en `tools/generate_assets.py` (o a mano) la rejilla y los
+  nodos, escribir el JSON de misión y ejecutar el script para regenerar chunks. Alternativa futura:
+  editor de mapas 2D.
+- **Agua y barcos (Fase 4):** el agua ya es un tile; para naval se necesitará un `MapGrid` con
+  transitabilidad por dominio (tierra/agua) y sprites de barco con Y-sort sobre el agua.
+- **Animación de agua/terreno (opcional):** no hay animación de tiles; podría hacerse con 2–4
+  frames por chunk o descartarse por coste.
+
+## 4. Unidades y edificios
+
+### 4.1 Estado actual
+
+- **Unidades:** un sprite de 32×32 px (`u_<id>.bmp`) centrado en la posición de simulación. La
+  orientación se representa **volteando horizontalmente** (`scale.X = ±1`) según `cos(facing) < 0`.
+  No hay hojas de animación: el movimiento añade un pequeño balanceo vertical (`sin(fase·14)·0,035`)
+  y el ataque una embestida (`AttackWindup`). La fase (`AnimPhase`) avanza en la simulación.
+- **Edificios:** sprite `b_<id>.bmp` del tamaño de su huella (2×2 → 64×64; 3×3 → 96×96;
+  4×4 → 128×128) centrado en la huella. Mientras está en obra se muestra `p_obra.bmp` escalado a
+  la huella (escala `0,5·w × 0,5·h`); al completarse se sustituye el componente `Sprite` por el
+  sprite final y se restaura la escala 1:1. Los destruidos dejan escombros y desaparecen.
+- **Proyectiles:** `p_flecha.bmp` (16×6 px) rota hacia su dirección de vuelo y avanza en línea recta
+  durante 0,08–0,45 s; no hay proyectiles de catapulta todavía.
+- **Colores por bando:** los sprites de tropas persas usan azul y los lacedemonios rojo; no hay
+  tintado dinámico. Con el arte actual cada facción tiene sus propios BMP.
+
+### 4.2 Objetivo 2D (Fase 4–5)
+
+- **Direcciones:** mantener 1 orientación espejada para la mayoría de unidades (barato) u 8
+  direcciones solo para héroes/unidades clave. La rotación de sprites ya está soportada por el
+  motor (`Transform.Rotation` en grados) para proyectiles.
+- **Animaciones por frames:** clips `idle`, `walk`, `attack`, `gather`, `build`, `die`, `carry` en
+  BMP individuales o en una hoja con subrect (requiere extender `Sprite` con rect de origen, tarea
+  de motor F4). Mientras no exista subrect, usar BMP por frame con un `Animator` propio o el del
+  motor, vigilando la fuga de texturas al cambiar de frame (ver riesgos).
+- **Silueta y legibilidad:** cada clase debe leerse por silueta (pelta/escudo redondo, lanza larga,
+  arco, cresta del héroe, aura del flautista). Tamaño mínimo de unidad 32×32 px; héroes y máquinas
+  pueden ocupar 1,5–2 tiles.
+- **Efectos visuales 2D:** destellos de golpe (rectángulo/estrella breve sobre el objetivo), arcos
+  de ataque cuerpo a cuerpo (sprite o línea en overlay), números de daño opcionales, aura del
+  flautista (círculo tenue en overlay), círculo de Arenga, humo de obra, polvo al caminar, sangre
+  estilizada o chispas al morir, salpicaduras de agua, olas en la orilla, trayectoria parabólica de
+  piedras de catapulta (`offsetY = −h·4t(1−t)`), flechas de fuego, nubes de veneno (círculo verde),
+  destello de curación. Todo con `UiBatch` (rects/líneas) o sprites temporales de `ViewSync`.
+- **Retratos 2D:** imágenes de 64×64 o 96×96 px para el panel de selección y los diálogos (un
+  retrato por unidad/héroe/edificio). Hoy el panel es solo texto.
+- **Iconos de comandos:** botones de 32×32/40×40 px por orden, edificio, tecnología y equipo (hoy
+  la tarjeta de comandos es texto con costes).
+
+### 4.3 Inventario de arte que falta (Fase 4)
+
+| Categoría | Necesario |
+|---|---|
+| Unidades Lacedemonios | ✅ ilota, psilo, perieco, hoplita, leónidas, flautista, ariete · ⬜ misterio, carro, carro de batalla, torre de asedio, catapulta, caballo montado |
+| Unidades Persas | ✅ arquero, lancero, inmortal · ⬜ esclavo, acólito de fuego, sanador, portador de estandarte/aura, camello, elefante, elefante de guerra, ariete persa, máquinas |
+| Unidades Egipcios | ⬜ todas: esclavo, mercenario nubio, Mighty Nadsez, guardia del Faraón, tres sacerdotes, caballo, carro pesado, ariete, máquina de lanzamiento |
+| Edificios | ✅ los 10 actuales · ⬜ Palacio, Gimnasio, Oráculo, Establos, Puerto, murallas (madera/piedra), trampas, y los ~30 edificios persas/egipcios del diseño |
+| Barcos | ⬜ birreme, trirreme, barcaza (sprites 48×48/64×64) y restos/abordaje |
+| Efectos y proyectiles | ⬜ piedra de catapulta, flecha de fuego, aura de Arenga, círculo de curación, tienda, pantera, humo, polvo |
+| Retratos e iconos | ⬜ todos |
+| UI / pantallas | ⬜ marco de retrato, iconos de recursos (hoy texto), botones con icono, pantalla de título, selección de misión, carga, opciones |
+| Minimapa | ✅ se dibuja con rectángulos; ⬜ máscara de niebla y marcadores de eventos/objetivos |
+
+> **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
+> (`UI/`, `Enemys/`, `Town/`, `Dungeons/`, `Items/`, `NPCs/`, `Pets/`, `Places/`, `Players/`,
+> `Projectiles/`, `Company/`, `Lights/`, ~580 BMP) y `src/Assets/Sounds/{Effect,Extra,MainMenu,PauseMenu}`.
+> No están referenciados por código ni datos. Antes de la Fase 4 hay que decidir si se reutilizan
+> como base de UI/iconos/efectos (revisando estilo y licencia) o se retiran del sample. Quedan
+> listados en la tabla de riesgos y decisión D-07.
+
+## 5. HUD 2D y pantallas
+
+- **Sistema:** `UiBatch` con coordenadas en píxeles lógicos, origen arriba-izquierda. Primitivas:
+  `Rect`, `Panel(fill+borde)`, `Outline`, `Line`, `Text` (fuente bitmap 6 px de avance por
+  carácter, altura 13/14 px, escalas enteras, alineación izquierda/centro/derecha, sombra,
+  multilínea). Paleta: paneles azul-gris oscuro, borde bronce, dorado para títulos/énfasis, texto
+  crema, verde/ámbar/rojo para estados, rojo lacedemonio y azul persa para bando.
+- **Layout actual (1280×720):** barra superior 32 px; panel de objetivos (304 px de ancho) arriba a
+  la izquierda; notificaciones (286 px) arriba a la derecha; barra inferior 152 px con minimapa
+  (132 px), panel de selección (hasta ~834 px) y tarjeta de comandos (282 px); overlays modales
+  (ayuda, depuración, pausa, fin de misión).
+- **Regiones clicables:** cada botón/panel registra rect + callback + tooltip durante `Build`; el
+  clic se resuelve en el `OnUpdate` siguiente (regiones del último frame construido).
+- **Pantallas pendientes:** título con fondo, selección de campaña/misión (mapa de progreso),
+  configuración de escaramuza, carga, opciones (audio, vídeo, teclas), pausa con menú, resultados
+  con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
+  `Screen` que lo use) sin tocar GL.
+- **Internacionalización:** hecha en F4-66. Los textos de UI, avisos, ayuda y tooltips están en
+  `Assets/Data/strings-en.json` y `strings-es.json` (238 claves idénticas en ambos) y se resuelven
+  con `Loc.T(clave, args)`; los textos de datos y misión son `LocalizedText` (`{ "en": …, "es": … }`).
+  Inglés por defecto y español; cambio en caliente con botón `ES`/`EN`, tecla `L` o variable
+  `ALIS_RTS_LANG`. La persistencia del idioma en una pantalla de opciones queda para Fase 5 (F5-02).
+
+## 6. Niebla de guerra 2D (Fase 4)
+
+- **Simulación:** `VisibilityGrid` por jugador (matriz `width×height` de bytes con
+  `Unknown/Explored/Visible`). Cada tick (o cada 6 ticks) se limpia lo visible y se marcan discos
+  de radio `sight` para unidades y edificios del jugador. Salida: `byte[,]` consultable por
+  `SimWorld` (adquisición de objetivos) y por la presentación.
+- **Render del mundo:** opción A: rectángulos negros (alpha 230) y grises (alpha 130) por celda en
+  `UiBatch` solo en las celdas visibles en pantalla (coste bajo con recorte a la vista); opción B:
+  sprite negro por chunk regenerado. La opción A no requiere assets ni cambios de motor.
+  Alternativa: textura de máscara generada en CPU (`Image.FromRgba`) y un shader 2D que multiplique
+  → más eficiente, requiere extensión de motor.
+- **Visibilidad de entidades:** `ViewSync` oculta (borra o desactiva) las vistas de unidades y
+  edificios enemigos en celdas no visibles; las estructuras en zona explorada se muestran
+  atenuadas/recuerdo. Minimapa: terreno no explorado en negro; enemigos solo en zonas visibles.
+- **Unidades que atraviesan la niebla:** Misterios, Sanadores con halcón, etc., amplían visión;
+  edificios como el Oráculo/atalaya podrían aportar visión extra.
+
+## 7. Pipeline de assets
+
+- **Formato:** BMP sin comprimir de 32 bits (BGRA con canal alfa, filas de abajo arriba). El motor
+  (`Image.LoadFromStream`) admite BMP 24/32 bits, RLE8/RLE4 y paleta. Los sprites actuales se
+  generan como BMP 32bpp estándar.
+- **Carga:** los archivos de `Assets/` se empaquetan en `obj/assets.pack` al compilar y se embeben;
+  `Sprite` carga la textura perezosamente la primera vez que se dibuja (`Image.LoadImageFromResources`).
+  Se identifican por nombre de archivo (`u_hoplita.bmp`, `b_tacara.bmp`…), sin rutas.
+- **Convenciones de nombre:** `chunk_r<fila>_c<col>.bmp` (terreno), `b_<defId>.bmp` (edificios),
+  `u_<defId>.bmp` (unidades), `p_<nombre>.bmp` (props/efectos: `p_arbol`, `p_oro`, `p_obra`,
+  `p_rubble`, `p_cadaver`, `p_flecha`). Los nuevos assets deben seguir `<prefijo>_<id>.bmp` y ser
+  referenciados desde datos (campo `sprite` de `UnitDef`, convención `b_<id>` para edificios).
+- **Generador `tools/generate_assets.py`:** Python 3 sin dependencias. Contiene una mini-librería
+  RGBA (`Img`: rect, disc, ellipse, line, poly, save_bmp), la definición del mapa de la misión
+  (límites de acantilado/costa, caminos, bosques, yacimientos), el pintado de chunks y sprites de
+  unidades/edificios/props y la escritura de `mission_termopilas.json`. Es determinista (semillas
+  fijas). Al añadir arte procedural, ampliar el script (nuevas funciones de pintado y entradas en
+  `build_unit_sprites`, `build_building_sprites`, `build_props`).
+- **Fuentes:** el HUD usa el `BitmapFont` embebido en el motor (glifos 7×13, 115 caracteres con
+  acentos y signos `¿¡`). El archivo `Assets/font/mono.bmp` heredado del motor ya no lo usa el
+  juego (se puede mantener por compatibilidad o retirar).
+- **Sonidos:** WAV en `Assets/Sounds/` (hoy no usados). El `AudioSource` del motor se probará en
+  Fase 4–5 antes de construir el sistema de audio.
+
+## 8. Rendimiento visual y limitaciones conocidas
+
+- Un `glDrawArrays` por sprite (sin instancing ni atlas): cientos de sprites por frame son
+  asumibles en GPU, pero conviene reducir el arte de gran tamaño (chunks de 256×256) a un tilemap o
+  atlas si se sube a mapas 96×96+.
+- El culling del motor es conservador (dibuja sprites fuera de pantalla); `Sprite.Render` aun así
+  recorta. Se corrigió el semiextenso para no perder sprites en los bordes.
+- Cambiar el `Sprite` de un edificio al completarse deja la textura antigua sin liberar (fuga
+  menor: una por edificio y partida); al reiniciar la misión las vistas se borran sin llamar a
+  `OnExit`. Anotado para Fase 5 (gestión de texturas).
+- Captura de fotograma (`CaptureFramePath`): lee el back buffer con `glReadPixels` y escribe BMP;
+  en pantallas Retina la captura sale con el tamaño real del framebuffer (p. ej. 2560×1440). Es una
+  herramienta de QA/documentación.
+- Animaciones fluidas y partículas densas quedan para Fase 4–5; el arte actual es funcional pero
+  deliberadamente sencillo.
