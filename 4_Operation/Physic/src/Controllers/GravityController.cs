@@ -217,7 +217,7 @@ namespace Alis.Core.Physic.Controllers
 
             foreach (Body controllerBody in Bodies)
             {
-                if (worldBody == controllerBody || ((worldBody.GetBodyType == BodyType.Static) && (controllerBody.GetBodyType == BodyType.Static)) || !controllerBody.Enabled)
+                if (ShouldSkipBodyGravity(worldBody, controllerBody))
                 {
                     continue;
                 }
@@ -225,22 +225,62 @@ namespace Alis.Core.Physic.Controllers
                 Vector2F d = controllerBody.Position - worldBody.Position;
                 float r2 = d.LengthSquared();
 
-                if (r2 <= SettingEnv.Epsilon || r2 > MaxRadius * MaxRadius || r2 < MinRadius * MinRadius)
+                if (IsOutsideGravityRange(r2))
                 {
                     continue;
                 }
 
-                switch (GravityType)
-                {
-                    case GravityType.DistanceSquared:
-                        f = Strength / r2 * worldBody.Mass * controllerBody.Mass * d;
-                        break;
-                    case GravityType.Linear:
-                        f = Strength / (float) Math.Sqrt(r2) * worldBody.Mass * controllerBody.Mass * d;
-                        break;
-                }
-
+                UpdateBodyGravityForce(ref f, worldBody, controllerBody, d, r2);
                 worldBody.ApplyForce(ref f);
+            }
+        }
+
+        /// <summary>
+        ///     Determines whether the gravity interaction between the affected body and a source body must be skipped.
+        /// </summary>
+        /// <param name="worldBody">The body receiving the force.</param>
+        /// <param name="controllerBody">The body exerting the force.</param>
+        /// <returns>
+        ///     <see langword="true" /> when the pair is the same body, both bodies are static, or the source is disabled;
+        ///     otherwise <see langword="false" />.
+        /// </returns>
+        private static bool ShouldSkipBodyGravity(Body worldBody, Body controllerBody)
+        {
+            return worldBody == controllerBody
+                   || ((worldBody.GetBodyType == BodyType.Static) && (controllerBody.GetBodyType == BodyType.Static))
+                   || !controllerBody.Enabled;
+        }
+
+        /// <summary>
+        ///     Determines whether a squared distance is outside the configured gravity radius limits.
+        /// </summary>
+        /// <param name="distanceSquared">The squared distance between the two bodies.</param>
+        /// <returns><see langword="true" /> when the distance is outside range; otherwise <see langword="false" />.</returns>
+        private bool IsOutsideGravityRange(float distanceSquared)
+        {
+            return distanceSquared <= SettingEnv.Epsilon
+                   || distanceSquared > MaxRadius * MaxRadius
+                   || distanceSquared < MinRadius * MinRadius;
+        }
+
+        /// <summary>
+        ///     Updates the accumulated gravity force for a body pair when the configured gravity type is supported.
+        /// </summary>
+        /// <param name="force">The force to update.</param>
+        /// <param name="worldBody">The body receiving the force.</param>
+        /// <param name="controllerBody">The body exerting the force.</param>
+        /// <param name="delta">The position delta from the affected body to the source body.</param>
+        /// <param name="distanceSquared">The squared distance between the two bodies.</param>
+        private void UpdateBodyGravityForce(ref Vector2F force, Body worldBody, Body controllerBody, Vector2F delta, float distanceSquared)
+        {
+            switch (GravityType)
+            {
+                case GravityType.DistanceSquared:
+                    force = Strength / distanceSquared * worldBody.Mass * controllerBody.Mass * delta;
+                    break;
+                case GravityType.Linear:
+                    force = Strength / (float) Math.Sqrt(distanceSquared) * worldBody.Mass * controllerBody.Mass * delta;
+                    break;
             }
         }
 
