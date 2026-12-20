@@ -3,8 +3,8 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **56 tareas hechas · 45 pendientes**
-(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 22/53 · F5: 0/10 · F6: 0/4).
+Progreso global a la última fecha: **62 tareas hechas · 39 pendientes**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 28/53 · F5: 0/10 · F6: 0/4).
 
 ---
 
@@ -169,6 +169,22 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Próximo paso:** Paso 0 de `11` (corregir plazas, reasignar apoyos, renombrar clases, registrar
   D-15), luego F4-07/F4-09/F4-01-03 y completar catálogos de Persia/Egipto antes de asedio/naval,
   campañas, IA y pantallas.
+
+## 2026-12-20 — Ejecución del plan ajustado: gestión fiel, equipo, veteranos, IA y órdenes
+
+- **Tareas completadas:** F4-07, F4-08, F4-09, F4-22, F4-52, F4-65 (F4-50/51/53 parciales; Paso 0 aplicado).
+- **Qué se hizo:**
+  - **Datos/enciclopedia:** granja 3 plazas y tamiz egipcio 4; Misterio movido al Oráculo lacedemonio, Sanador a la Choza del sanador persa y templo persa renombrado Salón ritual (sólo Acólito); clase media `perieco` renombrada Espartiata/Spartiate; añadido Mighty Nadsez egipcio con sprite.
+  - **Almacenes (F4-07/F4-08):** `storageResource` por recurso; Almacén espartano (oro/madera) + Granero (comida); Persia/Egipto con centro principal para oro (600) y almacenes separados de madera/alimento (+250); dropoff elegido según recurso; misiones persa/egipcia con almacenes iniciales; HUD con topes por recurso.
+  - **Mejoras y requisitos (F4-09):** `UpgradeBuildingCommand` con coste/tiempo, cambio de definición y sprite, `BaseDefId` para objetivos; cadenas Acrópolis→Palacio, Casa del Faraón→Palacio del Faraón, Altar de fuego→Santuario (aura 1,10→1,15), Corral de camellos→Granja de animales de guerra; `RequiresBuilding` (taller de asedio exige cuartel) y botón/progreso de mejora; paginación de paleta de construcción.
+  - **Equipo (F4-01/02/03):** `twoHanded` y `value` en equipo; armas a dos manos incompatibles con escudo (diseñador/equipar); `SellLootCommand` y botones x1/x5 en diseñador (mitad de valor).
+  - **Héroes/veteranos:** héroes hasta nivel 6 con elecciones de habilidad acotadas; veteranos 1–3 para guerreros ordinarios con +8 % vida/daño por rango y aviso.
+  - **IA (F4-50/52):** perfiles fácil/normal/difícil (ingresos, oleadas, cadencia, tope); modo económico opcional con trabajadores que entrenan, construyen almacenes/granja/mina/cuartel, asignan plazas y recolectan sin ingresos mágicos.
+  - **Órdenes/feedback (F4-65):** `PatrolCommand`/botón Patrullar; `MoveCommand.Queue` con Shift+clic derecho y destinos encolados; registro de eventos F12 clicable; teclas F5–F12 en el motor.
+  - **Motor:** añadidas F5–F12 a `GraphicManager.allKeys`.
+- **Pruebas:** 170 → **186** (Motivo: nuevas StorageTests 3, UpgradeTests 4, AiEconomyAndDifficultyTests 2, VeterancyTests 2, OrdersTests 2, UnitDesignerTests +2, MissionCatalogTests +1; ajustes de Economy/Data/Loc). En verde en `net10.0` y `net8.0`.
+- **Verificación:** compilación Debug 0 errores; suite sample 186/186 en ambos TFMs; pruebas de motor filtradas de teclas/modificadores en verde (pendiente repetir captura final tras estos cambios).
+- **Siguiente paso:** F4-35/F4-37/F4-38 (máquinas con tripulación, estacionarias, muros/puertas/trampas), F4-36/F4-39 (monturas y naval), F4-42…F4-45 + F4-63/F5-01 (campañas, escaramuza, mapas, pantallas, guardado), F4-50/51/53 (IA adaptativa y por defecto), audio/arte y release F5.
 
 ---
 

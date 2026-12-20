@@ -37,7 +37,7 @@ dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis
 dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net8.0
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 170 pruebas:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 186 pruebas:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.

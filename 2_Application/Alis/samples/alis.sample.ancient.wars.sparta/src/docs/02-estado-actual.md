@@ -16,15 +16,15 @@
 | Espacios de nombres | `Alis.Sample.Ancient.Wars.Sparta[.Game.*]` (juego) y `...Test.*` (pruebas) |
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0` |
-| Pruebas del sample | ✅ **170/170** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **186/186** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` (modificadores, puntero, overlay, orden/recorte) |
 | Ejecución real | ✅ Ventana 1280×720; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | 3: `termopilas` (Lacedemonios), `persia` (Persas), `egipto` (Egipcios); catálogo `MissionCatalog` |
-| Datos | 3 facciones · 10 equipos · 5 tecnologías · 21 edificios · 23 unidades · 3 misiones embebidas |
+| Datos | 3 facciones · 10 equipos · 5 tecnologías · 34 edificios · 24 unidades · 3 misiones embebidas |
 | Idiomas | Inglés (por defecto) y español; código y datos fuente en inglés, documentación en español |
 | Perfil | `ProfileStore` JSON: idioma, última misión, completadas, volúmenes (`ALIS_RTS_PROFILE`) |
-| Arte activo | 81 BMP procedurales generados (30 terreno + 21 edificios + 23 unidades + 7 props) + assets extra heredados sin integrar (661 BMP en total en `Assets/Sprites`) |
+| Arte activo | 95 BMP procedurales generados (30 terreno + 34 edificios + 24 unidades + 7 props) + assets extra heredados sin integrar (661 BMP en total en `Assets/Sprites`) |
 | Documentación | `src/README.md` + `src/docs/` (español) |
 | Referencias originales | manual PDF + **Enciclopedia documental PDF** + artículo de Wikipedia (en `original_game/` y `01`/`11`) |
 
@@ -64,18 +64,22 @@ src/
 - **Facciones:** Lacedemonios, Persas y Egipcios, con edificios construibles, centro principal,
   trabajador, clases de infantería, héroe y unidades de apoyo. Las descripciones, nombres y
   habilidades están en `gamedata.json` en inglés y español; los ids de datos son estables.
-- **Edificios (21):** Lacedemonios — Acrópolis, Almacén, Granja, Mina, Cuartel, Campo de tiro,
-  Taller, Taller de asedio; Persas — Tachara, Cuartel persa, Redil, Refinería, Sala de trazado,
-  Templo persa; Egipcios — Palacio del Faraón, Oasis, Tamiz de oro, Cuartel egipcio, Campo de tiro
-  egipcio, Casa del conocimiento, Templo egipcio. Cada uno con costes, vida, huella, armadura,
-  visión, plazas de trabajo, entrenamiento/investigación y validación.
-- **Unidades (23):** Lacedemonios — Ilota, Psilo, Perieco, Hoplita, Leónidas, Flautista, Sanador,
-  Ariete; Persas — Esclavo, Arquero persa, Lancero persa, Inmortal, Jerjes, Misterio, Acólito de
-  fuego; Egipcios — Nubio, Guardia del Faraón, Arquero egipcio, Inaros, Sacerdote de Horus,
-  Sacerdote de Anubis, Sacerdotisa de Bast, Pantera.
-- **Equipo (10), tecnologías (5), habilidades de héroe y de apoyo, estados y triggers** descritos en
-  `09-guia-de-datos.md` y en `11-enciclopedia-y-brecha.md` (donde se listan las diferencias con el
-  catálogo documentado del original).
+- **Edificios (34):** Lacedemonios — Acrópolis→Palacio, Almacén, Granero, Granja (3), Mina,
+  Cuartel, Campo de tiro, Taller (2 plazas), Taller de asedio (requiere cuartel), Oráculo; Persas —
+  Tachara, Cuartel persa, Redil (2), Refinería (3), Sala de trazado, Salón ritual, Choza del
+  sanador, Almacenes de madera y alimento, Altar de fuego→Santuario, Corral de camellos→Granja de
+  animales de guerra; Egipcios — Casa del Faraón→Palacio del Faraón, Oasis (4), Tamiz de oro (4),
+  Cuartel egipcio, Campo de tiro egipcio, Casa del conocimiento, Templo egipcio, Almacenes de
+  madera y alimento. Almacenes/capacidades por recurso y raza; mejoras temporizadas con coste.
+- **Unidades (24):** Lacedemonios — Ilota, Psilo, Espartiata (id `perieco`), Hoplita, Leónidas,
+  Flautista, Misterio, Ariete; Persas — Esclavo, Arquero persa, Lancero persa, Inmortal, Jerjes,
+  Sanador, Acólito de fuego; Egipcios — Nubio, Mighty Nadsez, Guardia del Faraón, Arquero egipcio,
+  Inaros (héroe propio D-15), Sacerdote de Horus, Sacerdote de Anubis, Sacerdotisa de Bast,
+  Pantera. Héroes a nivel 6 con habilidades; veteranos de 3 rangos para guerreros ordinarios.
+- **Equipo (10):** 3 ranuras, coste/tiempo variable, stock de botín limitado, venta de botín
+  individual o por lotes de 5 a mitad de valor, armas a dos manos incompatibles con escudo,
+  investigación/fabricación. **Tecnologías (5)**, habilidades de héroe/apoyo, estados y triggers
+  descritos en `09-guia-de-datos.md` y `11-enciclopedia-y-brecha.md`.
 - **Misiones (3):** `mission_termopilas.json`, `mission_persas.json`, `mission_egipcios.json`;
   mapa 48×40 con 8×8 tiles por chunk, 14 árboles, 3 yacimientos de oro y 5 nodos de caza; jugadores,
   edificios/unidades iniciales, objetivos primarios/secundarios y configuración de IA.
@@ -107,10 +111,11 @@ src/
   `Sequential`), dispara triggers (`time`, `areaEntered`, `unitKilled`, `buildingDestroyed`,
   `objectiveState`) con acciones (`spawnUnits`, `message`, `reward`, `addObjective`,
   `completeObjective`, `endMission`), otorga recompensas y decide victoria/derrota.
-- **IA (`AiDirector`):** por ahora ingresos guionizados por segundo, entrenamiento en el cuartel
-  configurado según composición, tope de unidades, guarnición y oleadas crecientes hacia la base
-  humana; funciona para las tres facciones con sus datos. **Pendiente:** IA económica por
-  trabajadores, IA militar adaptativa y dificultades.
+- **IA (`AiDirector`):** modo guionizado por defecto (ingresos por segundo, entrenamiento según
+  composición, oleadas); perfiles de dificultad fácil/normal/difícil; **modo económico opcional**
+  (`EconomicMode`) sin ingresos mágicos: entrena trabajadores, construye almacenes/granja/mina/
+  cuartel, asigna trabajadores y recolecta. **Pendiente:** activar economía en misiones por
+  defecto, IA militar adaptativa (F4-51) y validación de las 3 facciones (F4-53).
 
 ### 3.3 Presentación, HUD y experiencia
 
@@ -139,11 +144,12 @@ src/
 
 ## 4. Pruebas y verificación
 
-- **170/170** pruebas xUnit del sample en `net8.0` y `net10.0`:
+- **186/186** pruebas xUnit del sample en `net8.0` y `net10.0`:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
-  diseñador (7), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
-  héroe (3), grupos de selección (4), triggers/misiones (5), catálogo de misiones (2), cola/
-  feedback (3), perfil (3), economía (15), combate (24), cámara (10), UI (35) — total 170.
+  diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
+  héroe (3), grupos de selección (4), triggers/misiones (5), catálogo de misiones (3), cola/
+  feedback (3), perfil (3), economía (15), combate (24), cámara (10), UI (35), almacenes (3),
+  mejoras (4), veteranía (2), IA economía/dificultad (2), órdenes (2) — total 186.
 - **50 pruebas filtradas de motor** en `net8.0`: `KeyEventInfo`/`KeyModifiers`, `PointerState`,
   refresco de puntero, modificadores, overlay y orden/recorte de sprites.
 - **Capturas reales:** `ALIS_RTS_SHOT` + `ALIS_RTS_DEMO` en `termopilas`, `persia` y `egipto`
@@ -176,3 +182,12 @@ El listado exhaustivo de brecha frente al original está en
 - **Audio, animaciones por frames, retratos/iconos, clima/viento/fuego propagado** no existen.
 - **Pulido y release:** sin guardado, rendimiento/optimizaciones F4-92/93/F5-04, gestión de
   texturas, empaquetado, accesibilidad/remap completo ni multijugador/editor/mods (F6).
+
+### Actualización de cierre (misma fecha)
+
+Ya implementados desde la instantánea anterior: correcciones de plazas/apoyos/clases (F4-08/F4-33
+y Paso 0), almacenes por raza (F4-07), mejoras y requisitos de edificios (F4-09), venta de botín y
+armas a dos manos, veteranos de 3 rangos y héroes de nivel 6, IA económica opcional y perfiles de
+dificultad (F4-52), patrulla/cola con Shift/F12 (F4-65). Total actualizado: **62 tareas hechas ·
+39 pendientes** (F4 28/53), **186/186 pruebas**. Lo que sigue pendiente se lista en `11` §4 y en
+el backlog de `06`.
