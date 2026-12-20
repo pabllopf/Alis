@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <DOTNET_STARTUP_HOOKS>Alis.Extension.Graphic.Sfml.Test</DOTNET_STARTUP_HOOKS>
+      <ALIS_SFML_TEXTURE_HOOK>1</ALIS_SFML_TEXTURE_HOOK>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>
