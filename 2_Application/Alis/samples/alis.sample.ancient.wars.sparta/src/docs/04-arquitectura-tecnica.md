@@ -7,8 +7,8 @@
 ## 1. Principios
 
 1. **La simulación es C# puro.** `Game/Sim`, `Game/Ai` y `Game/Missions` no usan OpenGL ni el ECS
-   (solo `System.Numerics` y `System.Text.Json` en la capa de datos). Se ejecuta en headless en
-   microsegundos por tick y se prueba sin ventana.
+   (solo `System.Numerics`; la capa de datos usa `System.Text.Json.JsonDocument`/`Utf8JsonWriter`
+   sin reflexión). Se ejecuta en headless en microsegundos por tick y se prueba sin ventana.
 2. **Tick fijo de 30 Hz determinista.** `SimWorld.Step()` avanza 1/30 s. `RtsGame.OnUpdate` acumula
    tiempo real y ejecuta 0..16 ticks por fotograma según la velocidad (1×/2×/4×), con pausa.
    Un solo hilo, orden de iteración estable (listas + ids), RNG xorshift con semilla fija
@@ -175,20 +175,46 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
 
 ## 6. Datos
 
-- **`Assets/Data/gamedata.json`** (embebido como recurso) → `GameDatabase`. Validación e índices
-  en memoria; ver esquema completo en `09-guia-de-datos.md`.
-- **`Assets/Data/mission_termopilas.json`** → `MissionDef`. `ValidateMission()` cubre mapa
-  (dimensiones, filas, caracteres), nodos, jugadores, edificios/unidades iniciales, objetivos
-  (con texto bilingüe) y bloque `ai`.
+- **`Assets/Data/gamedata.json`** → `GameDatabase`. `GameDataJson` + `JsonRead` lo parsean con
+  `JsonDocument` (propiedades insensibles a mayúsculas, comentarios y comas finales tolerados) y
+  construyen los POCOs; nunca se usa `JsonSerializer` reflexivo. Validación e índices en memoria;
+  ver esquema completo en `09-guia-de-datos.md`.
+- **`Assets/Data/mission_*.json`** → `MissionDef` con el mismo parser AOT-safe.
+  `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
+  edificios/unidades iniciales, objetivos (con texto bilingüe), triggers y bloque `ai`.
 - **`Assets/Data/strings-en.json`** y **`strings-es.json`** → tablas de textos de UI, avisos,
-  tooltips y ayuda, cargadas por `Loc` (incrustadas como `EmbeddedResource`). Los textos de datos
-  y misión son `LocalizedText` (`{ "en": …, "es": … }`).
-- **Assets de arte** → `assets.pack` incrustado por el `.csproj` (carpeta `Assets`); se resuelven
-  por nombre de archivo con `AssetRegistry`/`Image.LoadImageFromResources`. Los JSON se excluyen
-  de `None` y se marcan como `EmbeddedResource` (no dependen del pack).
-- **`System.Text.Json`**: el proyecto se publica con reflexión de JSON deshabilitada; el
-  constructor estático de `GameDatabase` activa el switch `JsonSerializer.IsReflectionEnabledByDefault`
-  y usa `DefaultJsonTypeInfoResolver`. Los modelos son POCOs con propiedades `{ get; set; }`.
+  tooltips y ayuda, cargadas por `Loc` con `JsonDocument`. Los textos de datos y misión son
+  `LocalizedText` (`{ "en": …, "es": … }`).
+- **Assets y datos** → `assets.pack` generado por el target del `.csproj` e incrustado por el
+  generador de recursos; `AssetRegistry` resuelve los nombres (`gamedata.json`, misiones, strings,
+  iconos…) desde el pack. Los JSON se excluyen de `None` para no duplicarlos como recursos.
+- **Perfil de usuario** (`ProfileStore`): lectura con `JsonDocument` y escritura con
+  `Utf8JsonWriter` (formato JSON indentado, nombres de propiedad estables, normalización al cargar).
+
+### 6.1 Compatibilidad AOT (requisito obligatorio)
+
+El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`, `SelfContained`,
+`IlcDisableReflection`). Reglas para cualquier cambio futuro:
+
+1. **Sin serialización reflexiva.** Prohibidos `System.Text.Json.JsonSerializer`,
+   `Newtonsoft.Json`, `BinaryFormatter`, `XmlSerializer` o serializadores que resuelvan metadatos
+   por reflexión. Los JSON se leen con `JsonDocument`/`Utf8JsonReader` y se escriben con
+   `Utf8JsonWriter` (helpers en `Game/Core/JsonRead.cs` y `Game/Data/GameDataJson.cs`).
+2. **Sin reflexión dinámica.** No usar `Type.GetType`, `Assembly.Load/GetManifestResource*`,
+   `Activator.CreateInstance`, `MakeGenericType`, `MethodInfo.Invoke`, `dynamic`,
+   `Expression.Compile` ni `RuntimeHelpers` no soportados por AOT. Los recursos se leen del
+   `assets.pack` con `AssetRegistry` (el generador produce el cargador estático).
+3. **Analizadores activos y en cero.** El `.csproj` del juego fija
+   `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true`; los diagnósticos ALIS (`ALIS001`–
+   `ALIS010`; p. ej. `ALIS007` para serializadores reflexivos) y los avisos/errores `IL` de .NET
+   son errores de build.
+4. **Publicación nativa verificada.** Comando de referencia (macOS Apple Silicon):
+   `dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r osx-arm64`
+   y arranque del binario `publish/Alis.Sample.Ancient.Wars.Sparta` con captura `ALIS_RTS_SHOT`.
+5. **Motor:** las rutas de motor usadas por el juego también respetan AOT (sin `MakeGenericType`/
+   `Activator` en el registro de componentes; `Enum.GetValues<TEnum>()` en plataformas modernas;
+   bloques `unsafe` permitidos en el proyecto agregado para el interop COM generado de
+   `WindowsPlayer`).
 
 ## 7. Presentación y puente con el motor
 

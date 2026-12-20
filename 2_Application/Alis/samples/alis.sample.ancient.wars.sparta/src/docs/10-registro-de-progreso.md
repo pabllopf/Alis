@@ -210,6 +210,33 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   reales de `termopilas`, `persia` y `egipto` sin excepciones.
 - **Siguiente paso:** continúa el backlog de `11`/`06` (asedio, monturas, naval, campañas, pantallas y guardado).
 
+## 2026-12-20 — Requisito de compatibilidad AOT y carga de datos sin reflexión
+
+- **Requisito añadido (D-16):** el juego debe publicarse con `PublishAot` sin reflexión dinámica ni
+  serializadores reflexivos; los analizadores ALIS (`ALIS001`–`ALIS010`) y el analizador AOT de
+  .NET deben quedar en cero errores y cada release debe verificar el binario nativo.
+- **Qué se hizo:**
+  - **Sample:** nuevos `Game/Core/JsonRead.cs` y `Game/Data/GameDataJson.cs` basados en
+    `JsonDocument` para `GameDatabase` y misiones; `Loc` lee las tablas con `JsonDocument`;
+    `ProfileStore` lee con `JsonDocument` y escribe con `Utf8JsonWriter`; se eliminaron los switches
+    `JsonSerializer.IsReflectionEnabledByDefault` y `JsonOptions`/`DefaultJsonTypeInfoResolver`.
+  - **Recursos:** `GameDatabase.ReadEmbeddedResource` usa `AssetRegistry` desde el `assets.pack`
+    generado (sin `Assembly.GetManifestResource*`); se quitó el `EmbeddedResource` duplicado de
+    `Assets/Data/**/*.json`.
+  - **Proyecto del juego:** `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true` para que los
+    diagnósticos ALIS y AOT (`ALIS007`, etc.) sean errores de build.
+  - **Motor:** `Component.ResetForTests` recrea factorías con delegados genéricos guardados (sin
+    `MakeGenericType`/`Activator`), `WebAssemblyPlatform` usa `Enum.GetValues<TEnum>()` en .NET
+    moderno y el proyecto agregado `Alis.csproj` permite bloques `unsafe` para el interop COM
+    generado de `WindowsPlayer`.
+- **Verificación:** build Debug `net10.0` sin errores ALIS/IL; **186/186** pruebas del sample en
+  `net8.0` y `net10.0`; **84** pruebas filtradas de registro de componentes en `Alis.Core.Ecs.Test`
+  en verde; `dotnet publish -c Release -f net10.0 -r osx-arm64` completado; el binario nativo
+  `publish/Alis.Sample.Ancient.Wars.Sparta` arrancó con `ALIS_RTS_MISSION=egipto`, `ALIS_RTS_DEMO=1`
+  y generó una captura BMP de 14.745.654 bytes sin excepciones.
+- **Siguiente paso:** mantener las reglas AOT en todo contenido nuevo y continuar el backlog de
+  `11-enciclopedia-y-brecha.md`.
+
 ---
 
 ## Plantilla para nuevas entradas
