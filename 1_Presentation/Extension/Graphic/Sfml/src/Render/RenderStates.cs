@@ -138,7 +138,9 @@ namespace Alis.Extension.Graphic.Sfml.Render
         {
             MarshalData data = new MarshalData();
             data.blendMode = BlendMode;
+            data.stencilMode = StencilModeMarshalData.Default;
             data.transform = Transform;
+            data.coordinateType = CoordinateTypeMarshalData.Pixels;
             data.texture = Texture != null ? Texture.CPointer : IntPtr.Zero;
             data.shader = Shader != null ? Shader.CPointer : IntPtr.Zero;
 
@@ -146,7 +148,64 @@ namespace Alis.Extension.Graphic.Sfml.Render
         }
 
         /// <summary>
-        ///     The marshal data
+        ///     The native coordinate type values of CSFML 3.0.
+        /// </summary>
+        internal enum CoordinateTypeMarshalData
+        {
+            /// <summary>Texture coordinates in range [0 .. 1].</summary>
+            Normalized = 0,
+
+            /// <summary>Texture coordinates in range [0 .. size].</summary>
+            Pixels = 1
+        }
+
+        /// <summary>
+        ///     The native stencil value layout of CSFML 3.0.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct StencilValueMarshalData
+        {
+            /// <summary>The stored stencil value.</summary>
+            public uint value;
+        }
+
+        /// <summary>
+        ///     The native stencil mode layout of CSFML 3.0.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct StencilModeMarshalData
+        {
+            /// <summary>
+            ///     The default stencil mode of CSFML 3.0: always pass, keep the value, all mask bits set.
+            /// </summary>
+            internal static readonly StencilModeMarshalData Default = new StencilModeMarshalData
+            {
+                stencilComparison = 7,
+                stencilUpdateOperation = 0,
+                stencilReference = new StencilValueMarshalData { value = 0 },
+                stencilMask = new StencilValueMarshalData { value = uint.MaxValue },
+                stencilOnly = false
+            };
+
+            /// <summary>The stencil comparison operation.</summary>
+            public int stencilComparison;
+
+            /// <summary>The stencil update operation.</summary>
+            public int stencilUpdateOperation;
+
+            /// <summary>The stencil reference value.</summary>
+            public StencilValueMarshalData stencilReference;
+
+            /// <summary>The stencil mask.</summary>
+            public StencilValueMarshalData stencilMask;
+
+            /// <summary>Whether to update only the stencil buffer.</summary>
+            [MarshalAs(UnmanagedType.I1)]
+            public bool stencilOnly;
+        }
+
+        /// <summary>
+        ///     The marshal data matching the CSFML 3.0 sfRenderStates layout.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         internal struct MarshalData
@@ -157,9 +216,19 @@ namespace Alis.Extension.Graphic.Sfml.Render
             public BlendMode blendMode;
 
             /// <summary>
+            ///     The stencil mode
+            /// </summary>
+            public StencilModeMarshalData stencilMode;
+
+            /// <summary>
             ///     The transform
             /// </summary>
             public Transform transform;
+
+            /// <summary>
+            ///     The texture coordinate type
+            /// </summary>
+            public CoordinateTypeMarshalData coordinateType;
 
             /// <summary>
             ///     The texture
