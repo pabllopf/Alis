@@ -279,6 +279,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public int WaveSizeGrowth { get; set; } = 2;
         public float RallyX { get; set; }
         public float RallyY { get; set; }
+        public string Difficulty { get; set; } = "normal"; // easy | normal | hard
+        public bool EconomicMode { get; set; }
     }
 
     /// <summary>Raw mission descriptor loaded from JSON.</summary>

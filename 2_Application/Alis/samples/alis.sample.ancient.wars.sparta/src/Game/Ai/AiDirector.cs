@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
@@ -48,6 +49,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         /// The wave number
         /// </summary>
         private int _waveNumber;
+        private readonly float _incomeScale;
+        private readonly float _waveIntervalScale;
+        private readonly float _waveFirstScale;
+        private readonly float _waveSizeScale;
+        private readonly float _maxUnitsScale;
+        private readonly float _trainDelayScale;
+        private float _economyTimer;
+        private string _pendingBuildDef = string.Empty;
+        private float _pendingBuildTimeout;
 
         /// <summary>Seconds left until the next wave is launched.</summary>
         public float NextWaveIn => MathF.Max(0f, _waveTimer);
@@ -64,6 +74,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             _config = config;
             _waveTimer = config.WaveFirstSeconds;
             _rally = new Vector2(config.RallyX, config.RallyY);
+            switch (config.Difficulty)
+            {
+                case "easy":
+                    _incomeScale = 0.7f; _waveIntervalScale = 1.3f; _waveFirstScale = 1.25f; _waveSizeScale = 0.75f; _maxUnitsScale = 0.7f; _trainDelayScale = 1.4f;
+                    break;
+                case "hard":
+                    _incomeScale = 1.3f; _waveIntervalScale = 0.75f; _waveFirstScale = 0.75f; _waveSizeScale = 1.25f; _maxUnitsScale = 1.25f; _trainDelayScale = 0.7f;
+                    break;
+                default:
+                    _incomeScale = 1f; _waveIntervalScale = 1f; _waveFirstScale = 1f; _waveSizeScale = 1f; _maxUnitsScale = 1f; _trainDelayScale = 1f;
+                    break;
+            }
+
+            _waveTimer = config.WaveFirstSeconds * _waveFirstScale;
+            if (config.EconomicMode)
+            {
+                _economyTimer = 0.5f;
+            }
         }
 
         /// <summary>Advances AI income, training and wave timers.</summary>
@@ -77,17 +105,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
 
             PlayerState ai = _world.Player(_config.Owner);
 
-            // Scripted income: the AI camp does not run a full worker economy in the MVP.
-            foreach (KeyValuePair<string, float> income in _config.IncomePerSecond)
+            if (_pendingBuildTimeout > 0f)
             {
-                ResourceKind kind = income.Key == "wood" ? ResourceKind.Wood : income.Key == "food" ? ResourceKind.Food : ResourceKind.Gold;
-                _world.GrantResource(ai, kind, income.Value * dt);
+                _pendingBuildTimeout -= dt;
+                if (_pendingBuildTimeout <= 0f)
+                {
+                    _pendingBuildDef = string.Empty;
+                }
+            }
+
+            if (_config.EconomicMode)
+            {
+                _economyTimer -= dt;
+                if (_economyTimer <= 0f)
+                {
+                    _economyTimer = 1f;
+                    TickEconomy(ai);
+                }
+            }
+            else
+            {
+                foreach (KeyValuePair<string, float> income in _config.IncomePerSecond)
+                {
+                    ResourceKind kind = income.Key == "wood" ? ResourceKind.Wood : income.Key == "food" ? ResourceKind.Food : ResourceKind.Gold;
+                    _world.GrantResource(ai, kind, income.Value * _incomeScale * dt);
+                }
             }
 
             _trainTimer -= dt;
             if (_trainTimer <= 0f)
             {
-                _trainTimer = 2.5f;
+                _trainTimer = 2.5f * _trainDelayScale;
                 TryTrain(ai);
             }
 
@@ -100,7 +148,233 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 }
                 else
                 {
-                    _waveTimer = _config.WaveIntervalSeconds;
+                    _waveTimer = _config.WaveIntervalSeconds * _waveIntervalScale;
+                }
+            }
+        }
+
+        /// <summary>Advances the worker-based economic AI: workers, storage, farms, mines and barracks.</summary>
+        /// <param name="ai">AI player state.</param>
+        private void TickEconomy(PlayerState ai)
+        {
+            GameDatabase db = _world.Db;
+            List<BuildingDef> buildables = db.BuildableBuildings(ai.Faction).ToList();
+            BuildingDef woodStore = buildables.Find(b => b.IsDropoff && b.StorageBonus > 0 && SimWorld.StorageCovers(b, ResourceKind.Wood));
+            BuildingDef foodStore = buildables.Find(b => b.IsDropoff && b.StorageBonus > 0 && SimWorld.StorageCovers(b, ResourceKind.Food) && b.FoodPerWorkerSecond <= 0f);
+            BuildingDef foodProducer = buildables.Find(b => b.FoodPerWorkerSecond > 0f);
+            BuildingDef goldProducer = buildables.Find(b => b.GoldPerWorkerSecond > 0f);
+            BuildingDef barracksDef = null;
+            if (!string.IsNullOrEmpty(_config.Barracks)) db.TryBuilding(_config.Barracks, out barracksDef);
+
+            Building hq = null;
+            foreach (Building building in _world.Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == ai.Id && building.Complete && building.Def.PopCapBonus > 0)
+                {
+                    hq = building;
+                    break;
+                }
+            }
+
+            if (hq == null)
+            {
+                return;
+            }
+
+            UnitDef workerDef = null;
+            foreach (string unitId in hq.Def.Trains)
+            {
+                if (db.TryUnit(unitId, out UnitDef candidate) && candidate.IsWorker)
+                {
+                    workerDef = candidate;
+                    break;
+                }
+            }
+
+            if (workerDef != null)
+            {
+                int workerCount = 0;
+                foreach (Unit unit in _world.Units)
+                {
+                    if (!unit.IsDead && unit.OwnerId == ai.Id && unit.Def.IsWorker) workerCount++;
+                }
+
+                foreach (Building building in _world.Buildings)
+                {
+                    if (building.IsDead || building.OwnerId != ai.Id) continue;
+                    foreach (QueueItem item in building.Queue)
+                    {
+                        if (item.Kind == QueueKind.Unit && item.DefId == workerDef.Id) workerCount++;
+                    }
+                }
+
+                if (workerCount < 6 && hq.Queue.Count < 4 && _world.CanAfford(ai, workerDef.Gold, workerDef.Wood, workerDef.Food) &&
+                    _world.GetPopUsed(ai) + workerDef.Pop <= _world.GetPopCap(ai))
+                {
+                    _world.Enqueue(new TrainUnitCommand { PlayerId = ai.Id, BuildingId = hq.Id, UnitDefId = workerDef.Id });
+                }
+            }
+
+            if (string.IsNullOrEmpty(_pendingBuildDef))
+            {
+                BuildingDef need = null;
+                if (woodStore != null && CountOwned(ai, woodStore.Id) == 0) need = woodStore;
+                else if (foodStore != null && CountOwned(ai, foodStore.Id) == 0) need = foodStore;
+                else if (foodProducer != null && CountOwned(ai, foodProducer.Id) == 0) need = foodProducer;
+                else if (barracksDef != null && CountOwned(ai, barracksDef.Id) == 0) need = barracksDef;
+                else if (goldProducer != null && CountOwned(ai, goldProducer.Id) == 0) need = goldProducer;
+                if (need != null)
+                {
+                    TryStartAiBuild(ai, need, hq);
+                }
+            }
+
+            List<int> idle = new List<int>();
+            foreach (Unit unit in _world.Units)
+            {
+                if (!unit.IsDead && unit.OwnerId == ai.Id && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
+                {
+                    idle.Add(unit.Id);
+                }
+            }
+
+            if (idle.Count > 0)
+            {
+                foreach (Building building in _world.Buildings)
+                {
+                    if (building.IsDead || building.OwnerId != ai.Id || building.Complete) continue;
+                    bool hasBuilder = false;
+                    foreach (Unit unit in _world.Units)
+                    {
+                        if (!unit.IsDead && unit.Order == UnitOrder.Build && unit.TargetId == building.Id)
+                        {
+                            hasBuilder = true;
+                            break;
+                        }
+                    }
+
+                    if (!hasBuilder)
+                    {
+                        _world.Enqueue(new BuildCommand { PlayerId = ai.Id, UnitIds = new[] { idle[0] }, BuildingId = building.Id });
+                        idle.RemoveAt(0);
+                        if (idle.Count == 0) break;
+                    }
+                }
+            }
+
+            if (idle.Count > 0)
+            {
+                foreach (Building building in _world.Buildings)
+                {
+                    if (building.IsDead || building.OwnerId != ai.Id || !building.Complete || building.Def.WorkerSlots <= 0) continue;
+                    int free = building.Def.WorkerSlots - building.Workers.Count;
+                    if (free <= 0) continue;
+                    List<int> assign = new List<int>();
+                    while (free > 0 && idle.Count > 0)
+                    {
+                        assign.Add(idle[0]);
+                        idle.RemoveAt(0);
+                        free--;
+                    }
+
+                    if (assign.Count > 0)
+                    {
+                        _world.Enqueue(new AssignWorkerCommand { PlayerId = ai.Id, UnitIds = assign.ToArray(), BuildingId = building.Id });
+                    }
+
+                    if (idle.Count == 0) break;
+                }
+            }
+
+            if (idle.Count > 0)
+            {
+                int woodNode = FindAiNode(hq.Center, hunt: false);
+                int huntNode = FindAiNode(hq.Center, hunt: true);
+                int nodeId = woodNode >= 0 ? woodNode : huntNode;
+                if (nodeId >= 0)
+                {
+                    if (NodesByIdIsHunt(nodeId))
+                    {
+                        _world.Enqueue(new HuntCommand { PlayerId = ai.Id, UnitIds = idle.ToArray(), NodeId = nodeId });
+                    }
+                    else
+                    {
+                        _world.Enqueue(new GatherCommand { PlayerId = ai.Id, UnitIds = idle.ToArray(), NodeId = nodeId });
+                    }
+                }
+            }
+        }
+
+        private int CountOwned(PlayerState ai, string defId)
+        {
+            int count = 0;
+            foreach (Building building in _world.Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == ai.Id && building.DefId == defId) count++;
+            }
+
+            return count;
+        }
+
+        private int FindAiNode(Vector2 from, bool hunt)
+        {
+            int bestId = -1;
+            float best = float.MaxValue;
+            foreach (ResourceNode node in _world.Nodes)
+            {
+                if (node.Depleted || node.IsGold || node.IsHunt != hunt) continue;
+                float distance = Vector2.DistanceSquared(node.Center, from);
+                if (distance < best)
+                {
+                    best = distance;
+                    bestId = node.Id;
+                }
+            }
+
+            return bestId;
+        }
+
+        private bool NodesByIdIsHunt(int nodeId) => _world.NodesById.TryGetValue(nodeId, out ResourceNode node) && node.IsHunt;
+
+        private void TryStartAiBuild(PlayerState ai, BuildingDef def, Building hq)
+        {
+            if (!_world.CanAfford(ai, def.Gold, def.Wood, 0) || !string.IsNullOrEmpty(def.RequiresBuilding) && _world.CountBuildings(ai.Id, def.RequiresBuilding) == 0)
+            {
+                return;
+            }
+
+            if (def.RequiresGoldNode)
+            {
+                foreach (ResourceNode node in _world.Nodes)
+                {
+                    if (node.Depleted || !node.IsGold || node.Covered) continue;
+                    if (_world.Map.IsAreaFreeForBuilding(node.Col, node.Row, def.Width, def.Height, true, out _))
+                    {
+                        _world.Enqueue(new PlaceBuildingCommand { PlayerId = ai.Id, DefId = def.Id, Col = node.Col, Row = node.Row });
+                        _pendingBuildDef = def.Id;
+                        _pendingBuildTimeout = 2f;
+                        return;
+                    }
+                }
+
+                return;
+            }
+
+            int baseCol = (int) MathF.Floor(hq.Center.X);
+            int baseRow = (int) MathF.Floor(hq.Center.Y);
+            for (int radius = 3; radius <= 14; radius++)
+            {
+                for (int row = baseRow - radius; row <= baseRow + radius; row++)
+                {
+                    for (int col = baseCol - radius; col <= baseCol + radius; col++)
+                    {
+                        if (Math.Max(Math.Abs(col - baseCol), Math.Abs(row - baseRow)) != radius) continue;
+                        if (!_world.Map.IsAreaFreeForBuilding(col, row, def.Width, def.Height, false, out _)) continue;
+                        _world.Enqueue(new PlaceBuildingCommand { PlayerId = ai.Id, DefId = def.Id, Col = col, Row = row });
+                        _pendingBuildDef = def.Id;
+                        _pendingBuildTimeout = 2f;
+                        return;
+                    }
                 }
             }
         }
@@ -154,7 +428,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             }
 
             int effective = army + queued;
-            if (effective >= _config.MaxUnits || _world.GetPopUsed(ai) >= _world.GetPopCap(ai))
+            if (effective >= MathF.Max(1f, _config.MaxUnits * _maxUnitsScale) || _world.GetPopUsed(ai) >= _world.GetPopCap(ai))
             {
                 return;
             }
@@ -189,14 +463,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                     continue;
                 }
 
-                if (unit.Order == UnitOrder.None && unit.State == UnitState.Idle && Vector2.Distance(unit.Pos, _rally) <= 10f)
+                if (unit.Order == UnitOrder.None && unit.State == UnitState.Idle &&
+                    (_config.EconomicMode || Vector2.Distance(unit.Pos, _rally) <= 10f))
                 {
                     available.Add(unit.Id);
                 }
             }
 
-            int sendCount = _config.WaveBaseSize + _waveNumber * _config.WaveSizeGrowth;
-            sendCount = Math.Min(sendCount, available.Count - _config.Garrison);
+            int sendCount = Math.Max(1, (int) MathF.Ceiling((_config.WaveBaseSize + _waveNumber * _config.WaveSizeGrowth) * _waveSizeScale));
+            sendCount = Math.Min(sendCount, available.Count - (_config.EconomicMode ? 0 : _config.Garrison));
             if (sendCount <= 0)
             {
                 return false;
