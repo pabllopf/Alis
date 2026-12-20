@@ -121,25 +121,58 @@ namespace Alis.Extension.Graphic.Glfw.Test
         /// </summary>
         internal static void Initialize()
         {
-            if (Ready)
+            if (Ready || IsHeadlessEnvironment())
             {
                 return;
             }
 
-            GlfwNative.WindowHint(Hint.Visible, false);
-            GlfwNative.WindowHint(Hint.ContextVersionMajor, 3);
-            GlfwNative.WindowHint(Hint.ContextVersionMinor, 3);
-            GlfwNative.WindowHint(Hint.OpenglProfile, GlfwProfile.Core);
-            GlfwNative.WindowHint(Hint.OpenglForwardCompatible, true);
-            Window = new TestableNativeWindow(320, 200, "alis-coverage");
-            GameWindowInstance = new GameWindow();
-            GameWindowSizedInstance = new GameWindow(320, 200, "alis-sized");
-            GameWindowFullInstance = new GameWindow(320, 200, "alis-full", Alis.Extension.Graphic.Glfw.Structs.Monitor.None, Alis.Extension.Graphic.Glfw.Structs.Window.None);
-            PrimaryMonitor = GlfwNative.PrimaryMonitor;
-            HasMonitor = PrimaryMonitor != Monitor.None;
-            PreviousErrorCallback = GlfwNative.SetErrorCallback(SilentErrorCallback);
-            Ready = true;
+            try
+            {
+                // Replace the throwing callback registered by the GlfwNative static constructor before any
+                // native call that can fail, so a missing display or unsupported pixel format cannot let an
+                // exception escape through a native callback and abort the test host.
+                PreviousErrorCallback = GlfwNative.SetErrorCallback(SilentErrorCallback);
+                GlfwNative.WindowHint(Hint.Visible, false);
+                GlfwNative.WindowHint(Hint.ContextVersionMajor, 3);
+                GlfwNative.WindowHint(Hint.ContextVersionMinor, 3);
+                GlfwNative.WindowHint(Hint.OpenglProfile, GlfwProfile.Core);
+                GlfwNative.WindowHint(Hint.OpenglForwardCompatible, true);
+                Window = new TestableNativeWindow(320, 200, "alis-coverage");
+                if (Window.Handle == IntPtr.Zero)
+                {
+                    Ready = false;
+                    return;
+                }
+
+                GameWindowInstance = new GameWindow();
+                GameWindowSizedInstance = new GameWindow(320, 200, "alis-sized");
+                GameWindowFullInstance = new GameWindow(320, 200, "alis-full", Alis.Extension.Graphic.Glfw.Structs.Monitor.None, Alis.Extension.Graphic.Glfw.Structs.Window.None);
+                if (GameWindowInstance.Handle == IntPtr.Zero || GameWindowSizedInstance.Handle == IntPtr.Zero ||
+                    GameWindowFullInstance.Handle == IntPtr.Zero)
+                {
+                    Ready = false;
+                    return;
+                }
+
+                PrimaryMonitor = GlfwNative.PrimaryMonitor;
+                HasMonitor = PrimaryMonitor != Monitor.None;
+                Ready = true;
+            }
+            catch (Exception)
+            {
+                Ready = false;
+            }
         }
+
+        /// <summary>
+        ///     Indicates whether the current process runs in a headless CI or remote session where creating a
+        ///     native OpenGL window is unsupported. Tests then behave as harmless no-ops.
+        /// </summary>
+        private static bool IsHeadlessEnvironment() =>
+            Environment.GetEnvironmentVariable("CI") == "true" ||
+            Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" ||
+            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_CONNECTION")) ||
+            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_TTY"));
 
         /// <summary>
         ///     Ensures the bootstrap ran; throws a skip signal when GLFW could not be initialized on the main thread.
