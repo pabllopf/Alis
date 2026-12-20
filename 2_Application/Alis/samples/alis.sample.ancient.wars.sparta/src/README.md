@@ -35,7 +35,7 @@ dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis
 dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net8.0
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 125 pruebas:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 157 pruebas:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -145,6 +145,10 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | `A` / `S` | Atacar-mover / alto. |
 | `Q` `E` `R` `F` | Estancias: agresiva, defensiva, mantener, pasiva. |
 | `Z` `X` `C` | Formaciones: línea, columna, libre. |
+| `V` | Alterna preferencia de arma: automática, principal o secundaria. |
+| `Ctrl+1–9` / `1–9` | Asignar / seleccionar grupo (con `Mayús` para añadir; barra de grupos clicable). |
+| `Mayús` / `Ctrl` + clic | Selección aditiva/alternar y seleccionar mismo tipo; `Alt` muestra barras de vida de todo. |
+| `Tab` | Ciclar y enfocar trabajadores ociosos. |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
 | `L` | Cambiar entre inglés y español (también botón `ES`/`EN` en la barra superior). |
 | `F1` / `F3` | Ayuda / información de depuración (FPS, tick, SimHash, IA…). |

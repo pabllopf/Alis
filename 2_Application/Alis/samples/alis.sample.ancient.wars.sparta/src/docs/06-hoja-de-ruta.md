@@ -14,7 +14,7 @@
 | **F1** | Núcleo de simulación determinista headless | ✅ Completada | 100 % |
 | **F2** | Primer vertical slice jugable (mapa, cámara, selección, HUD, IA mínima) | ✅ Completada | 100 % |
 | **F3** | Combate y ejército base (clases, equipo, estancias, héroe, apoyo, asedio) | ✅ Completada | 100 % |
-| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.6 iniciada; resto pendiente) | ~2 % |
+| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1, 4.3 y parte de 4.6 y 4.9 hechas) | ~28 % |
 | **F5** | Guardado, opciones, balance, rendimiento, pulido y release | ⬜ Pendiente | 0 % |
 | **F6** | Post-1.0: multijugador, editor, más contenido | ⬜ Futuro | 0 % |
 
@@ -73,27 +73,31 @@
 > Esta es la fase grande pendiente. Se recomienda abordarla en el orden 4.1 → 4.2 → 4.3 → 4.4 →
 > 4.5 → 4.6 → 4.7 → 4.8, intercalando 4.9 (motor) cuando una tarea lo exija.
 
+> **Estado 2026-12-20:** hechas F4-01…F4-06, F4-10, F4-11, F4-30…F4-32, F4-34, F4-61, F4-66 y F4-90.
+> Parciales: F4-33 (sistema completo + Sanador lacedemonio), F4-62 (niebla y marcadores básicos).
+> Detalle de implementación y pruebas en `10-registro-de-progreso.md`.
+
 ### 4.1 Gestión fiel al original
 
-- [ ] **F4-01 Diseñador de unidad en el HUD.** Ventana/paso previo al entrenamiento: elegir clase y
+- [x] **F4-01 Diseñador de unidad en el HUD.** Ventana/paso previo al entrenamiento: elegir clase y
   3 ranuras (principal, secundaria, escudo) con el equipo disponible, coste total y stock; entrenar
   con ese loadout. Debe convivir con el cambio de equipo posterior. Pruebas: comandos + UI
   (lógica de opciones/costes testeable sin GL).
-- [ ] **F4-02 Coste y tiempo variables de entrenamiento.** `TrainUnitCommand` lleva el loadout
+- [x] **F4-02 Coste y tiempo variables de entrenamiento.** `TrainUnitCommand` lleva el loadout
   elegido; el coste/tiempo de la unidad depende del equipo (p. ej. multiplicador por pieza) y se
   cobra al encolar; el equipo se conserva al aparecer la unidad. Pruebas de economía.
-- [ ] **F4-03 Stock limitado de armas de botín.** Cambiar el modelo global por inventario por
+- [x] **F4-03 Stock limitado de armas de botín.** Cambiar el modelo global por inventario por
   arma (`PlayerState.LootStock[equipoId]`): el trabajador recoge el arma del cadáver y la lleva al
   edificio principal; el diseñador muestra el stock (verde/rojo); las piezas con stock abaratan la
   unidad; al agotarse solo se puede usar la versión investigada. Pruebas: recolección, transporte,
   gasto de stock, mezcla botín/investigado.
-- [ ] **F4-04 Trabajadores en talleres de investigación/fabricación.** Taller/Forja/Armería/
+- [x] **F4-04 Trabajadores en talleres de investigación/fabricación.** Taller/Forja/Armería/
   Fundiciones/Casa del Conocimiento requieren 1 trabajador asignado (2 para acelerar); sin él no
   avanza la cola. Pruebas de economía.
-- [ ] **F4-05 Reparación.** Orden `RepairCommand`: el trabajador repara edificios y máquinas
+- [x] **F4-05 Reparación.** Orden `RepairCommand`: el trabajador repara edificios y máquinas
   dañadas (coste/tiempo por definir); botón de auto-reparación para trabajadores ociosos cercanos.
   Pruebas de economía/combate.
-- [ ] **F4-06 Caza.** Nodos de animales 2D (`kind: "caza"`, sprite y cantidad) que los trabajadores
+- [x] **F4-06 Caza.** Nodos de animales 2D (`kind: "caza"`, sprite y cantidad) que los trabajadores
   recolectan como alimento; orden `HuntCommand` y render en `ViewSync`. Pruebas.
 - [ ] **F4-07 Almacenes por raza.** Lacedemonios: almacén global para los 3 recursos (actual).
   Persas y Egipcios: almacén de madera y almacén de alimento separados; la capacidad de oro depende
@@ -103,9 +107,9 @@
 - [ ] **F4-09 Mejoras y requisitos de edificios.** Cadena Acrópolis→Palacio (y equivalentes),
   Altar de fuego→Santuario, Pinfold→granja de animales; requisitos tecnológicos/de edificio para
   construir; coste/tiempo de mejora; `PlaceBuildingCommand`/nuevo `UpgradeBuildingCommand`. Pruebas.
-- [ ] **F4-10 Cambio manual de arma en combate.** Botón/atajo para alternar principal/secundaria en
+- [x] **F4-10 Cambio manual de arma en combate.** Botón/atajo para alternar principal/secundaria en
   unidades seleccionadas (además de la elección automática por alcance). Pruebas de combate.
-- [ ] **F4-11 Gestión de trabajadores ociosos.** Lista/botón de ociosos, Tab para ciclar, y
+- [x] **F4-11 Gestión de trabajadores ociosos.** Lista/botón de ociosos, Tab para ciclar, y
   prioridades de auto-asignación configurables. Pruebas de UI/lógica.
 
 ### 4.2 Facciones jugables
@@ -127,19 +131,19 @@
 
 ### 4.3 Sistemas de combate avanzados
 
-- [ ] **F4-30 Niebla de guerra 2D.** `VisibilityGrid` por jugador (desconocido/explorado/visible),
+- [x] **F4-30 Niebla de guerra 2D.** `VisibilityGrid` por jugador (desconocido/explorado/visible),
   radios de visión, render con overlay en `UiBatch` y minimapa, ocultar enemigos no visibles,
   adquisición de objetivos condicionada por visibilidad; pruebas de simulación y de render.
-- [ ] **F4-31 Habilidades de héroe.** Al subir de nivel, elegir 1 de 3 habilidades (datos
+- [x] **F4-31 Habilidades de héroe.** Al subir de nivel, elegir 1 de 3 habilidades (datos
   `HeroSkillDef`: id, nivel, nombre, descripción, efecto); UI de elección; efectos permanentes
   (p. ej. +10 % daño melee a tropas cercanas); comando `ChooseHeroSkillCommand`; pruebas.
-- [ ] **F4-32 Revivir héroes.** Coste en el edificio principal, reaparición; misión con «si muere
+- [x] **F4-32 Revivir héroes.** Coste en el edificio principal, reaparición; misión con «si muere
   el héroe, derrota»; pruebas de misión.
-- [ ] **F4-33 Unidades de apoyo y sus habilidades.** Misterio (cura + visión), Acólito de fuego
+- [ ] **F4-33 Unidades de apoyo y sus habilidades.** (parcial: sistema de habilidades, estados y Sanador lacedemonio implementados; faltan las unidades de apoyo de Persas/Egipto) Misterio (cura + visión), Acólito de fuego
   (orbe en área), Sanador (tienda de curación + halcón/visión), Sacerdote de Horus (cegar + quemar),
   Sacerdote de Anubis (reducir armadura + veneno), Sacerdotisa de Bast (curar + invocar pantera);
   comando de habilidad, objetivos, cooldowns, investigación de mejoras; pruebas.
-- [ ] **F4-34 Estados y daño en área.** `StatusEffect` (duración, tipo, magnitud): veneno, quemadura,
+- [x] **F4-34 Estados y daño en área.** `StatusEffect` (duración, tipo, magnitud): veneno, quemadura,
   ceguera, ralentización, buff/debuff de armadura/daño/velocidad; daño en área circular;
   `StatusAppliedEvent`/`AreaDamageEvent`; pruebas.
 - [ ] **F4-35 Máquinas de asedio con tripulación y captura.** Catapulta (2 operarios), máquina de
@@ -191,10 +195,10 @@
 
 - [ ] **F4-60 Retrato, iconos y ficha.** Retrato 2D de la unidad/edificio seleccionado, iconos de
   recursos, de equipo y de comandos; ficha con estadísticas y loadout.
-- [ ] **F4-61 Modificadores y grupos.** `KeyEventInfo` con Shift/Ctrl/Alt (tarea de motor F4-90);
+- [x] **F4-61 Modificadores y grupos.** `KeyEventInfo` con Shift/Ctrl/Alt (tarea de motor F4-90);
   selección aditiva (Shift), mismo tipo (Ctrl/doble clic), quitar (Shift+clic), grupos Ctrl+1–9 y
   selección 1–9, barra de grupos; Alt para ver barras de vida de todo; pruebas de lógica.
-- [ ] **F4-62 Minimapa completo.** Niebla de guerra, marcadores de objetivos (amarillo), eventos
+- [ ] **F4-62 Minimapa completo.** (parcial: niebla, ocultación y marcadores de nodos ya integrados) Niebla de guerra, marcadores de objetivos (amarillo), eventos
   (verde), ataques (rojo), clic en notificaciones para saltar al lugar del evento, ociosos.
 - [ ] **F4-63 Pantallas.** Menú principal, selección de campaña/misión, escaramuza, carga, opciones
   (audio/vídeo/teclas/idioma), pausa con menú, resultados con estadísticas.
@@ -235,7 +239,7 @@
 
 ### 4.9 Motor (soporte a la Fase 4)
 
-- [ ] **F4-90 Modificadores de teclado.** Añadir `Shift/Ctrl/Alt` a `KeyEventInfo` y al sondeo de
+- [x] **F4-90 Modificadores de teclado.** Añadir `Shift/Ctrl/Alt` a `KeyEventInfo` y al sondeo de
   plataformas; pruebas de motor.
 - [ ] **F4-91 `Sprite` con rect de origen y tinte.** Opcional (recomendado para animaciones, bandos
   y efectos); pruebas.

@@ -19,17 +19,24 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 125 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 157 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
 | `test/Localization/LocTests.cs` | 8 | Mismas claves EN/ES sin valores vacíos; cambio de idioma y formato de argumentos; clave desconocida (`!clave`) y código de idioma desconocido → inglés; `Toggle`; `LocalizedText` con fallback; `AlertEvent` resuelve al leerse; datos y misión con texto en ambos idiomas. |
+| `test/Sim/UnitDesignerTests.cs` | 7 | Coste/tiempo variable por loadout, recargo de piezas investigadas, stock de botín, consumo al encolar/equipar, validación y spawn con el loadout diseñado. |
+| `test/Sim/ManagementTests.cs` | 4 | Talleres con trabajadores (1×/1,5×), reparación con madera, auto-reparación y caza con depósito de alimento. |
+| `test/Sim/FogOfWarTests.cs` | 5 | Visión propia, celdas exploradas recordadas, ocultación de enemigos, adquisición condicionada, límites de rejilla. |
+| `test/Sim/HeroSkillTests.cs` | 3 | Elección de habilidades al subir nivel, efectos permanentes, aura de mando y validación de datos. |
+| `test/Sim/SupportAbilityTests.cs` | 5 | Sanador (cura/pulso de visión), daño en área + quemadura, ceguera/veneno/rotura de armadura, cura+invocación y estados/ralentización. |
+| `test/Sim/ReviveHeroTests.cs` | 3 | Caída del héroe, revivir con coste en edificio principal, rechazos y derrota al morir el héroe. |
+| `test/Presentation/SelectionGroupsTests.cs` | 4 | Grupos Ctrl+1-9, selección aditiva, poda de muertos/enemigos, alternar con Mayús. |
 | `test/Data/GameDataTests.cs` | 12 | Carga por defecto (2 facciones, 10 equipos, 5 tecnologías, 10 edificios, 10 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
 | `test/Ai/PathfinderTests.cs` | 10 | Ruta recta, rodeo sin cortar esquinas ni pisar bloqueos, meta inalcanzable, snapping de meta y de inicio bloqueados, misma celda → lista vacía, diagonal entre dos bloqueos prohibida, presupuesto de peticiones por llamada, duplicados/cancelación, reset. |
 | `test/Ai/FormationTests.cs` | 8 | Formación libre (todos al destino), unidad única en cualquier formación, línea (separación lateral), columna (detrás del destino), envoltura a segunda fila con >8, grupo vacío/nulo. |
 | `test/Ai/AiDirectorTests.cs` | 1 | Misión real en headless: la IA entrena refuerzos, lanza al menos una oleada en 100 s, emite `WaveEvent` y alerta, y sus unidades salen del campamento hacia la Acrópolis. |
 | `test/Sim/EconomyTests.cs` | 15 | Tala y depósito de madera, agotamiento de árbol y liberación de celda, granja solo produce con trabajador dentro, mina solo sobre yacimiento y produce con trabajador, límite de plazas, rechazo de colocación (solape, agua, fuera de mapa, recursos) sin cobrar, entrenamiento con coste/población/evento, tope de población, héroe único, investigación→fabricación→equipo (incluidas restricciones de arco/escudo y equipo no disponible), arqueros solo con arco disponible, efectos de tecnologías (recolección, armadura), hambruna hasta el 10 %, mantenimiento de alimento, botín de cadáver y auto-saqueo. |
-| `test/Sim/CombatTests.cs` | 23 | Matriz de daño completa (9 cases), daño con armadura/escudo/tecnología, tope de armadura y daño mínimo, mantener posición no persigue, agresiva persigue, defensiva vuelve a su ancla, pasiva no inicia pero contraataca, arquero ataca a distancia sin moverse, elección de arma secundaria por alcance, XP y subida de nivel del héroe, Arenga (radio, multiplicador, recarga, caducidad), aura del flautista, daño de asedio del ariete frente a hoplita, victoria al destruir el Tachara, derrota al perder la Acrópolis. |
+| `test/Sim/CombatTests.cs` | 24 | Matriz de daño completa (9 cases), daño con armadura/escudo/tecnología, tope de armadura y daño mínimo, mantener posición no persigue, agresiva persigue, defensiva vuelve a su ancla, pasiva no inicia pero contraataca, arquero ataca a distancia sin moverse, elección de arma secundaria por alcance, XP y subida de nivel del héroe, Arenga (radio, multiplicador, recarga, caducidad), aura del flautista, daño de asedio del ariete frente a hoplita, victoria al destruir el Tachara, derrota al perder la Acrópolis. |
 | `test/Sim/DeterminismTests.cs` | 3 | Replay de 3000 ticks de la misión real con comandos y IA → hashes iguales cada 300 ticks; comandos distintos → hashes distintos; RNG con semillas distintas. |
 | `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
 | `test/Ui/UiBatchTests.cs` | 35 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×112, glifos conocidos/desconocidos), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea). |
@@ -46,7 +53,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 35 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **125/125 en verde** en `net8.0` y `net10.0`. La suite del proyecto
+Estado de ejecución: **157/157 en verde** en `net8.0` y `net10.0`. La suite del proyecto
 `4_Operation/Graphic/test` compila pero **no arranca** en este entorno por un problema previo de su
 `StartupHook`/runsettings; no es un fallo de este juego.
 

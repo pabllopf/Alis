@@ -1,6 +1,6 @@
 # 02 — Estado actual del proyecto
 
-> Fecha de corte: **2026-12-20** (última actualización: textos bilingües EN/ES, código en inglés). Este documento describe lo que existe *hoy* en el repositorio,
+> Fecha de corte: **2026-12-20** (última actualización: gestión fiel, niebla de guerra, habilidades de héroe, estados y apoyo; textos bilingües EN/ES, código en inglés). Este documento describe lo que existe *hoy* en el repositorio,
 > no lo que se planea. Lo planificado está en `06-hoja-de-ruta.md`.
 
 ## 1. Instantánea
@@ -13,7 +13,7 @@
 | Espacios de nombres | `Alis.Sample.Ancient.Wars.Sparta` (juego) y `Alis.Sample.Ancient.Wars.Sparta.Test.*` (pruebas) |
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`) |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0` |
-| Pruebas del sample | ✅ **125/125** en `net8.0` y `net10.0` (117 originales + 8 de localización) |
+| Pruebas del sample | ✅ **157/157** en `net8.0` y `net10.0` (datos, simulación, presentación, localización, niebla, gestión, habilidades y estados) |
 | Ejecución real | ✅ Ventana 1280×720, partida jugable de principio a fin (capturas verificadas) |
 | Documentación | `src/README.md` + esta carpeta `src/docs/` (en español) |
 | Idiomas del juego | Inglés (por defecto) y español: botón `ES`/`EN` en la barra superior, tecla `L`, variable `ALIS_RTS_LANG=en|es`. El código, los identificadores y los comentarios están en inglés. |
@@ -51,6 +51,8 @@ archivos de prueba sin actualizar; se restauraron para volver a **117/117 en ver
 │  │  ├─ RtsGame.cs                 # Único componente guionado (input, ticks, eventos, cámara, HUD)
 │  │  ├─ Core/SimHash.cs            # Hash FNV-1a del estado de simulación
 │  │  ├─ Localization/Loc.cs · LocalizedText.cs   # Inglés/español: tablas, cambio de idioma, texto bilingüe
+│  │  ├─ Sim/VisibilityGrid.cs · StatusEffects.cs · UnitDesigner.cs # Niebla por jugador, estados, diseñador/costes/stock
+│  │  ├─ Presentation/SelectionGroups.cs # Grupos Ctrl+1-9
 │  │  ├─ Data/Definitions.cs · GameDatabase.cs
 │  │  ├─ Sim/                       # Simulación C# pura
 │  │  │  ├─ SimTypes.cs · SimEntities.cs · SimCommands.cs · SimEvents.cs
@@ -70,6 +72,9 @@ archivos de prueba sin actualizar; se restauraron para volver a **117/117 en ver
 └─ test/
    ├─ Alis.Sample.Ancient.Wars.Sparta.Test.csproj
    ├─ Localization/LocTests.cs       # 8 pruebas: claves EN=ES, cambio de idioma, fallback, datos y misión bilingües
+   ├─ Sim/UnitDesignerTests.cs · FogOfWarTests.cs · HeroSkillTests.cs · SupportAbilityTests.cs · ReviveHeroTests.cs · ManagementTests.cs
+   ├─ Presentation/SelectionGroupsTests.cs
+   ├─ Sim/EconomyTests.cs · CombatTests.cs  # gestión fiel, apoyo, estados, armas y reparación
    ├─ Data/GameDataTests.cs          # 12 pruebas: base, misión, validaciones
    ├─ Ai/PathfinderTests.cs          # 10 pruebas: A*, esquinas, snapping, presupuesto
    ├─ Ai/FormationTests.cs           # 8 pruebas: línea, columna, libre, envoltura
