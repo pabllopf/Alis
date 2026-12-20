@@ -14,7 +14,7 @@
 | **F1** | Núcleo de simulación determinista headless | ✅ Completada | 100 % |
 | **F2** | Primer vertical slice jugable (mapa, cámara, selección, HUD, IA mínima) | ✅ Completada | 100 % |
 | **F3** | Combate y ejército base (clases, equipo, estancias, héroe, apoyo, asedio) | ✅ Completada | 100 % |
-| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1, 4.3 y parte de 4.6 y 4.9 hechas) | ~28 % |
+| **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1, 4.3, 4.6 y parte de 4.2/4.4/4.9 hechas) | ~42 % |
 | **F5** | Guardado, opciones, balance, rendimiento, pulido y release | ⬜ Pendiente | 0 % |
 | **F6** | Post-1.0: multijugador, editor, más contenido | ⬜ Futuro | 0 % |
 
@@ -73,8 +73,8 @@
 > Esta es la fase grande pendiente. Se recomienda abordarla en el orden 4.1 → 4.2 → 4.3 → 4.4 →
 > 4.5 → 4.6 → 4.7 → 4.8, intercalando 4.9 (motor) cuando una tarea lo exija.
 
-> **Estado 2026-12-20:** hechas F4-01…F4-06, F4-10, F4-11, F4-30…F4-32, F4-34, F4-61, F4-66 y F4-90.
-> Parciales: F4-33 (sistema completo + Sanador lacedemonio), F4-62 (niebla y marcadores básicos).
+> **Estado 2026-12-20:** hechas F4-01…F4-06, F4-10, F4-11, F4-20, F4-21, F4-30…F4-34, F4-40, F4-41, F4-61, F4-62, F4-64, F4-66 y F4-90.
+> Parciales: F4-22, F4-23, F4-42, F4-43, F4-45, F4-63, F4-65, F5-02. Triggers, tres facciones jugables, apoyo egipcio/persa y perfil ya están integrados.
 > Detalle de implementación y pruebas en `10-registro-de-progreso.md`.
 
 ### 4.1 Gestión fiel al original
@@ -114,18 +114,18 @@
 
 ### 4.2 Facciones jugables
 
-- [ ] **F4-20 Persas jugables.** `PlayerState` con esclavos reclutables en el Tachara; edificios
+- [x] **F4-20 Persas jugables.** `PlayerState` con esclavos reclutables en el Tachara; edificios
   persas del diseño (redil, refinería, armería, fundiciones, sala de trazado, salón ritual, altar de
   fuego/santuario, pinfold/granja de animales, stud, choza de sanadores, casa de guerra, ballesta,
   escuela de guerra y campo de tiro); roster completo (Kara, Noble, Inmortal + apoyo + máquinas);
   sprites, datos, validación, pruebas y tutorial de facción.
-- [ ] **F4-21 Egipcios jugables.** Casa del Faraón, almacenes separados, tamiz de oro, oasis, templo,
+- [x] **F4-21 Egipcios jugables.** Casa del Faraón, almacenes separados, tamiz de oro, oasis, templo,
   casa de armas, casa del conocimiento, establo, cuartel, campo de tiro, campamento de asalto,
   taller de asedio, astillero y obelisco; unidades base (mercenario nubio, Mighty Nadsez, guardia
   del Faraón) + sacerdotes (Horus, Anubis, Bast) + máquinas; sprites, datos, pruebas.
-- [ ] **F4-22 Héroes de facción.** Héroes persas y egipcios con habilidades propias (Jerjes,
+- [ ] **F4-22 Héroes de facción.** (parcial: Jerjes e Inaros con habilidades propias; faltan Mardonio, Demarato y Megabizo) Héroes persas y egipcios con habilidades propias (Jerjes,
   Mardonio, Demarato; Inaros, Megabizo… nombres históricos), niveles y habilidades; pruebas.
-- [ ] **F4-23 Diferenciales de facción.** Auras de edificio (Santuario), Obelisco (ralentizar),
+- [ ] **F4-23 Diferenciales de facción.** (parcial: habilidades/plazas propias y datos por facción; almacenes por raza y auras de edificio pendientes) Auras de edificio (Santuario), Obelisco (ralentizar),
   bonificaciones de recolección/construcción, costes y tiempos propios; equilibrio entre las 3
   facciones; pruebas de comparación.
 
@@ -139,7 +139,7 @@
   (p. ej. +10 % daño melee a tropas cercanas); comando `ChooseHeroSkillCommand`; pruebas.
 - [x] **F4-32 Revivir héroes.** Coste en el edificio principal, reaparición; misión con «si muere
   el héroe, derrota»; pruebas de misión.
-- [ ] **F4-33 Unidades de apoyo y sus habilidades.** (parcial: sistema de habilidades, estados y Sanador lacedemonio implementados; faltan las unidades de apoyo de Persas/Egipto) Misterio (cura + visión), Acólito de fuego
+- [x] **F4-33 Unidades de apoyo y sus habilidades.** (parcial: sistema de habilidades, estados y Sanador lacedemonio implementados; faltan las unidades de apoyo de Persas/Egipto) Misterio (cura + visión), Acólito de fuego
   (orbe en área), Sanador (tienda de curación + halcón/visión), Sacerdote de Horus (cegar + quemar),
   Sacerdote de Anubis (reducir armadura + veneno), Sacerdotisa de Bast (curar + invocar pantera);
   comando de habilidad, objetivos, cooldowns, investigación de mejoras; pruebas.
@@ -164,20 +164,20 @@
 
 ### 4.4 Misiones, campañas y modos
 
-- [ ] **F4-40 Ampliar `MissionDef`.** Triggers (`time`, `areaEntered`, `unitKilled`,
+- [x] **F4-40 Ampliar `MissionDef`.** Triggers (`time`, `areaEntered`, `unitKilled`,
   `buildingDestroyed`, `objectiveState`), acciones (`spawnWave`, `message/dialogue`, `reward`,
   `addObjective`, `completeObjective`, `endMission`), objetivos nuevos (`KillHero`, `SurviveTime`,
   `Escort`, `CaptureArea`), objetivos secuenciales, oleadas/refuerzos por trigger, dificultad.
-- [ ] **F4-41 `MissionRuntime` con triggers y objetivos secuenciales.** Evaluación determinista,
+- [x] **F4-41 `MissionRuntime` con triggers y objetivos secuenciales.** Evaluación determinista,
   eventos y validación (`ValidateMission` ampliado) + pruebas.
-- [ ] **F4-42 Campañas.** 3 campañas independientes (Egipto, Persia, Esparta), mínimo 3–5 misiones
+- [ ] **F4-42 Campañas.** (parcial: 3 misiones jugables, una por facción, sobre el mismo mapa; faltan cadenas de campaña y más misiones) 3 campañas independientes (Egipto, Persia, Esparta), mínimo 3–5 misiones
   por facción (objetivo final 9/8/9); textos y diálogos propios inspirados en la historia; pruebas
   de misión para cada objetivo.
-- [ ] **F4-43 Selección de campaña/misión y perfil.** Pantalla de campañas, misiones bloqueadas/
+- [ ] **F4-43 Selección de campaña/misión y perfil.** (parcial: menú de misiones, misión recordada y completadas en perfil; desbloqueo y campañas pendientes) Pantalla de campañas, misiones bloqueadas/
   desbloqueadas, progreso guardado en perfil local; pruebas de lógica de desbloqueo.
 - [ ] **F4-44 Escaramuza configurable.** Mapa, facción, 0–4 jugadores (IA/humano/abierta), dificultad;
   reutiliza `SimWorld.Create(MissionDef)` con misión generada al vuelo; pruebas.
-- [ ] **F4-45 Mapas nuevos.** Al menos 3–5 mapas 2D jugables (incluido el actual) con nodos,
+- [ ] **F4-45 Mapas nuevos.** (parcial: 2 escenarios nuevos reutilizan el mapa del desfiladero; faltan mapas propios) Al menos 3–5 mapas 2D jugables (incluido el actual) con nodos,
   decorado y ajustes de IA; generados/validados con `tools/generate_assets.py`.
 
 ### 4.5 Inteligencia artificial
@@ -198,14 +198,14 @@
 - [x] **F4-61 Modificadores y grupos.** `KeyEventInfo` con Shift/Ctrl/Alt (tarea de motor F4-90);
   selección aditiva (Shift), mismo tipo (Ctrl/doble clic), quitar (Shift+clic), grupos Ctrl+1–9 y
   selección 1–9, barra de grupos; Alt para ver barras de vida de todo; pruebas de lógica.
-- [ ] **F4-62 Minimapa completo.** (parcial: niebla, ocultación y marcadores de nodos ya integrados) Niebla de guerra, marcadores de objetivos (amarillo), eventos
+- [x] **F4-62 Minimapa completo.** (parcial: niebla, ocultación y marcadores de nodos ya integrados) Niebla de guerra, marcadores de objetivos (amarillo), eventos
   (verde), ataques (rojo), clic en notificaciones para saltar al lugar del evento, ociosos.
-- [ ] **F4-63 Pantallas.** Menú principal, selección de campaña/misión, escaramuza, carga, opciones
+- [ ] **F4-63 Pantallas.** (parcial: menú de misiones, menú de pausa y fin de misión; faltan portada, campaña, escararamuza) Menú principal, selección de campaña/misión, escaramuza, carga, opciones
   (audio/vídeo/teclas/idioma), pausa con menú, resultados con estadísticas.
-- [ ] **F4-64 Árbol de tecnologías y colas.** Panel visual de tecnologías/equipo con estados
+- [x] **F4-64 Árbol de tecnologías y colas.** Panel visual de tecnologías/equipo con estados
   (disponible, investigando, investigada, fabricando, fabricada), cola completa con progreso y
   cancelación.
-- [ ] **F4-65 Feedback de órdenes.** Marcadores de destino/ataque/recolección/construcción en el
+- [ ] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda y tooltips fuera del código
   (`Assets/Data/strings-en.json` y `strings-es.json`, 238 claves cada uno); datos y misión con
@@ -254,7 +254,7 @@
 
 - [ ] **F5-01 Guardado y carga de partida** (JSON versionado, `SimWorld.FromSave`, roundtrip con
   `SimHash` igual y misma evolución posterior).
-- [ ] **F5-02 Opciones y perfil persistentes** (volumen, calidad, teclas, idioma, progreso de
+- [ ] **F5-02 Opciones y perfil persistentes** (parcial: perfil JSON con idioma, misión, completadas y volúmenes; falta pantalla de opciones/teclas) (volumen, calidad, teclas, idioma, progreso de
   campaña) en directorio de datos del usuario.
 - [ ] **F5-03 Equilibrio con telemetría** (simulaciones headless, veces de partida, composiciones
   dominantes, ajustes de costes/tiempos).

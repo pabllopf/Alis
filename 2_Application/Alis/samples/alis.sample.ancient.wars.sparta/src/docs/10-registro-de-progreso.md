@@ -3,8 +3,8 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **49 tareas hechas · 52 pendientes**
-(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 15/53 · F5: 0/10 · F6: 0/4).
+Progreso global a la última fecha: **56 tareas hechas · 45 pendientes**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 22/53 · F5: 0/10 · F6: 0/4).
 
 ---
 
@@ -122,6 +122,20 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Verificación manual:** compilación Debug del sample y capturas con `ALIS_RTS_DEMO=1`/`ALIS_RTS_SHOT` (pendiente revisión visual final de los nuevos overlays).
 - **Incidencias / decisiones:** los talleres exigen trabajador y la validación lo garantiza; los nodos de caza se añaden a la misión generada (5 nodos); el estado de héroe caído se guarda en `PlayerState.FallenHeroes` para hashes y misión.
 - **Siguiente paso:** añadir las unidades de apoyo de Persas/Egipto y facciones jugables (F4-20/F4-21), triggers/objetivos/campañas (F4-40…F4-45), IA económica/militar (F4-50…F4-53), UI completa (F4-60/F4-62…F4-65), audio y Fase 5.
+
+## 2026-12-20 — Triggers, facciones jugables, misiones, cola y perfil
+
+- **Tareas:** F4-20, F4-21, F4-33, F4-40, F4-41, F4-62 y F4-64 completadas (F4-34 y F4-32 ya estaban). Parciales: F4-22, F4-23, F4-42, F4-43, F4-45, F4-63, F4-65, F5-02.
+- **Qué se hizo:**
+  - **Misiones:** `TriggerDef` (time, areaEntered, unitKilled, buildingDestroyed, objectiveState; acciones spawnUnits, message, reward, addObjective, completeObjective, endMission), objetivos KillHero/SurviveTime/Escort/CaptureArea y cadenas secuenciales; contadores de bajas/destrucciones; validación completa.
+  - **Facciones:** Egipcios añadido; Persas y Egipcios jugables con edificios propios (redil, refinería, sala de trazado, templo persa; palacio del Faraón, oasis, tamiz de oro, cuartel/campo de tiro egipcios, casa del conocimiento, templo egipcio), héroes Jerjes e Inaros con habilidades, y todas las unidades de apoyo (Misterio, Acólito de fuego, Sanador, Horus, Anubis, Bastet) con sprites generados. Tres misiones (`termopilas`, `persia`, `egipto`), catálogo, menú de misiones (M) y `ALIS_RTS_MISSION`.
+  - **UI/feedback:** cancelación de cola con reembolso de recursos/stock y botones en panel de edificio; alertas con posición, pings de minimapa, marcadores de objetivos, puntos de ociosos, notificaciones clicables para saltar la cámara, marcadores de órdenes en el mundo y pistas contextuales de cursor.
+  - **Perfil:** `ProfileStore` JSON con idioma, última misión, misiones completadas y volúmenes; menú de pausa (Esc) con reanudar, misiones, idioma y salir; la misión ganada se marca como completada.
+- **Archivos clave:** `Game/Missions/{MissionRuntime,MissionCatalog}.cs`, `Game/Missions/*`, `Game/Persistence/ProfileStore.cs`, `Game/Data/{Definitions,GameDatabase}.cs`, `Game/Sim/*`, `Game/Presentation/HudController.cs`, `Game/RtsGame.cs`, `Assets/Data/{gamedata,mission_*.json,strings-*}.json`, `Assets/Sprites/*`, `tools/generate_assets.py`, `test/Sim/{MissionTriggerTests,QueueAndFeedbackTests}.cs`, `test/Missions/MissionCatalogTests.cs`, `test/Persistence/ProfileStoreTests.cs`.
+- **Pruebas:** 157 → **170** (13 nuevas) en `net10.0` y `net8.0`.
+- **Verificación manual:** compilación Debug y arranque real con captura para `ALIS_RTS_MISSION=persia` y `ALIS_RTS_MISSION=egipto` (sin errores); revisión visual final pendiente.
+- **Incidencias / decisiones:** la IA de las misiones nuevas reutiliza el director de oleadas con barracks de la facción enemiga; los objetivos secuenciales solo se encadenan con otros objetivos secuenciales previos; las misiones nuevas comparten el mapa del desfiladero (F4-45 parcial).
+- **Siguiente paso:** IA económica/militar por trabajadores (F4-50…F4-53), máquinas/monturas/muros/naval (F4-35…F4-39), campañas y mapas propios (F4-42/F4-45), pantallas completas (F4-60/F4-63), audio (F4-70…F4-72), guardado (F5-01), opciones (F5-02) y pulido de release (F5-03…F5-10).
 
 ---
 

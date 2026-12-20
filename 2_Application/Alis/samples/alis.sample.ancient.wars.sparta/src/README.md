@@ -35,7 +35,7 @@ dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis
 dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj -f net8.0
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 157 pruebas:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene 170 pruebas:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -47,7 +47,9 @@ determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen s
 | `ALIS_RTS_SHOT=/ruta/frame.bmp` | Al llegar el fotograma indicado captura el framebuffer (back buffer) a BMP y sale. |
 | `ALIS_RTS_SHOT_FRAME=120` | Fotograma en el que se captura (por defecto 90). |
 | `ALIS_RTS_DEMO=1` | Ejecuta un guion de demostración (recolecta madera, construye granja y cuartel, entrena un ilota, envía a los soldados al desfiladero a 4× de velocidad). |
-| `ALIS_RTS_LANG=en\|es` | Idioma inicial del juego (inglés por defecto). También se cambia en caliente con el botón `ES`/`EN` de la barra superior o con la tecla `L`. |
+| `ALIS_RTS_LANG=en\|es` | Idioma inicial del juego (inglés por defecto). También se cambia en caliente con el botón `ES`/`EN` de la barra superior o con la tecla `L`; se guarda en el perfil. |
+| `ALIS_RTS_MISSION=termopilas\|persia\|egipto` | Misión inicial (también se elige en el menú `M` o botón `MISSIONS`). |
+| `ALIS_RTS_PROFILE=/ruta/profile.json` | Ruta alternativa del perfil persistente (por defecto en datos de usuario). |
 
 Ejemplo para generar una captura de la batalla del desfiladero:
 
@@ -149,6 +151,7 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | `Ctrl+1–9` / `1–9` | Asignar / seleccionar grupo (con `Mayús` para añadir; barra de grupos clicable). |
 | `Mayús` / `Ctrl` + clic | Selección aditiva/alternar y seleccionar mismo tipo; `Alt` muestra barras de vida de todo. |
 | `Tab` | Ciclar y enfocar trabajadores ociosos. |
+| `M` / `Esc` | Menú de misiones / menú de pausa (reanudar, misiones, idioma, salir). |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
 | `L` | Cambiar entre inglés y español (también botón `ES`/`EN` en la barra superior). |
 | `F1` / `F3` | Ayuda / información de depuración (FPS, tick, SimHash, IA…). |

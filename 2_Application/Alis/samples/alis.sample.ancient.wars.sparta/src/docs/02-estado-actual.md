@@ -13,9 +13,11 @@
 | Espacios de nombres | `Alis.Sample.Ancient.Wars.Sparta` (juego) y `Alis.Sample.Ancient.Wars.Sparta.Test.*` (pruebas) |
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`) |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0` |
-| Pruebas del sample | ✅ **157/157** en `net8.0` y `net10.0` (datos, simulación, presentación, localización, niebla, gestión, habilidades y estados) |
+| Pruebas del sample | ✅ **170/170** en `net8.0` y `net10.0` (datos, simulación, presentación, localización, niebla, gestión, habilidades, estados, triggers, facciones, misiones y perfil) |
 | Ejecución real | ✅ Ventana 1280×720, partida jugable de principio a fin (capturas verificadas) |
 | Documentación | `src/README.md` + esta carpeta `src/docs/` (en español) |
+| Misiones jugables | Thermopylae (Lacedemonios), Persia (Persas) y Egipto (Egipcios); catálogo `MissionCatalog`, menú `M` y `ALIS_RTS_MISSION=termopilas\|persia\|egipto`. |
+| Perfil | `ProfileStore` JSON en datos de usuario (`ALIS_RTS_PROFILE`): idioma, última misión, completadas y volúmenes. |
 | Idiomas del juego | Inglés (por defecto) y español: botón `ES`/`EN` en la barra superior, tecla `L`, variable `ALIS_RTS_LANG=en|es`. El código, los identificadores y los comentarios están en inglés. |
 | Assets de arte usados | 56 BMP originales generados por `tools/generate_assets.py` (30 chunks de terreno, 10 edificios, 10 unidades, 6 props) |
 | Assets extra presentes sin integrar | Carpetas ajenas al juego actual en `Assets/Sprites/` (UI, Enemys, Town, Dungeons, Items, NPCs, Pets, Places, Players, Projectiles, Company, Lights) y `Assets/Sounds/` (Effect, Extra, MainMenu, PauseMenu). No las referencia el código ni los datos; se dejan intactas. |
