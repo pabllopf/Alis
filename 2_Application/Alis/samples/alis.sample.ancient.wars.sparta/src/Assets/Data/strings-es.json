@@ -314,5 +314,10 @@
  "alert.loot_sold": "Vendido {0} x{1} por {2} oro.",
  "tip.sell_loot": "Vende {0} por {1} oro.",
  "hud.veteran_level": "Veterano {0}",
- "alert.veteran_promoted": "{0} ascendido a rango de veterano {1}."
+ "alert.veteran_promoted": "{0} ascendido a rango de veterano {1}.",
+ "cmd.patrol": "Patrullar",
+ "tip.patrol": "Patrullar: el siguiente clic izquierdo envía a las unidades seleccionadas de ida y vuelta a ese punto.",
+ "hud.patrol_hint": "Haz clic en un destino para patrullar",
+ "hud.event_log_title": "REGISTRO DE EVENTOS (F12)",
+ "hud.event_log_empty": "Aún no hay eventos."
 }

@@ -51,6 +51,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The attack move armed
         /// </summary>
         public bool AttackMoveArmed;
+        /// <summary>True while the next left click will issue a patrol order.</summary>
+        public bool PatrolArmed;
         /// <summary>
         /// The help visible
         /// </summary>

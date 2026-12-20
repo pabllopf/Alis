@@ -171,6 +171,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private readonly List<Notification> _notifications = new List<Notification>();
         private readonly List<MinimapPing> _pings = new List<MinimapPing>();
         private readonly List<OrderMarker> _markers = new List<OrderMarker>();
+        private readonly List<EventLogEntry> _eventLog = new List<EventLogEntry>();
 
         /// <summary>
         /// The pointer
@@ -235,6 +236,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             _notifications.Add(new Notification { Resolve = () => text, Kind = kind, TimeLeft = 7.5f });
+            RecordEvent(() => text, kind, false, 0f, 0f);
             TrimNotifications();
         }
 
@@ -250,6 +252,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             _notifications.Add(new Notification { Resolve = () => Loc.T(key, args), Kind = kind, TimeLeft = 7.5f });
+            RecordEvent(() => Loc.T(key, args), kind, false, 0f, 0f);
             TrimNotifications();
         }
 
@@ -264,6 +267,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             _notifications.Add(new Notification { Resolve = () => Loc.T(text), Kind = kind, TimeLeft = 7.5f });
+            RecordEvent(() => Loc.T(text), kind, false, 0f, 0f);
             TrimNotifications();
         }
 
@@ -291,7 +295,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             _notifications.Add(notification);
+            RecordEvent(notification.Resolve, alert.Kind, notification.HasJump, notification.JumpX, notification.JumpY);
             TrimNotifications();
+        }
+
+        /// <summary>Records one entry in the F12 event log.</summary>
+        private void RecordEvent(Func<string> resolve, AlertKind kind, bool hasJump, float jumpX, float jumpY)
+        {
+            _eventLog.Add(new EventLogEntry { Resolve = resolve, Kind = kind, HasJump = hasJump, JumpX = jumpX, JumpY = jumpY });
+            if (_eventLog.Count > 40)
+            {
+                _eventLog.RemoveAt(0);
+            }
         }
 
         /// <summary>Adds a transient world-space order marker (0 move, 1 attack, 2 work).</summary>
@@ -329,6 +344,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _lastWaveNumber = 0;
             _pings.Clear();
             _markers.Clear();
+            _eventLog.Clear();
         }
 
         /// <summary>Updates timers and income rate estimates.</summary>
@@ -499,6 +515,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawEndOverlay(ui, frame, world);
             }
 
+            if (_game.EventLogVisible)
+            {
+                DrawEventLog(ui, frame);
+            }
+
             if (_game.MissionMenuVisible && !world.Ended)
             {
                 DrawMissionMenu(ui, frame);
@@ -657,6 +678,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (frame.AttackMoveArmed && frame.HasPointer)
             {
                 ui.Text(Loc.T("hud.attack_move_hint"), frame.PointerX + 16f, frame.PointerY + 10f, Gold, 1f, UiTextAlign.Left, true);
+            }
+            else if (frame.PatrolArmed && frame.HasPointer)
+            {
+                ui.Text(Loc.T("hud.patrol_hint"), frame.PointerX + 16f, frame.PointerY + 10f, Gold, 1f, UiTextAlign.Left, true);
             }
             else if (frame.HasPointer && !frame.BoxSelecting && !_game.MissionMenuVisible && string.IsNullOrEmpty(_game.DesignerUnitId))
             {
@@ -1778,12 +1803,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             rowY += 28f;
             Unit abilityUnit = ownUnits.Find(u => u.Def.IsHero || !string.IsNullOrEmpty(u.Def.AbilityEffect));
             bool hasAbilityButton = abilityUnit != null;
-            float attackWidth = hasAbilityButton ? 96f : 140f;
+            float attackWidth = hasAbilityButton ? 78f : 124f;
+            float patrolWidth = hasAbilityButton ? 56f : 82f;
+            float stopWidth = hasAbilityButton ? 40f : 62f;
             Button(ui, x, rowY, attackWidth, 24f, Loc.T("cmd.attack_move"), _game.ToggleAttackMove, Loc.T("tip.attack_move"), _game.AttackMoveArmed);
-            Button(ui, x + attackWidth + 2f, rowY, 58f, 24f, Loc.T("cmd.stop"), _game.IssueStop, Loc.T("tip.stop"));
+            Button(ui, x + attackWidth + 2f, rowY, patrolWidth, 24f, Loc.T("cmd.patrol"), _game.TogglePatrol, Loc.T("tip.patrol"), _game.PatrolArmed);
+            Button(ui, x + attackWidth + 2f + patrolWidth + 2f, rowY, stopWidth, 24f, Loc.T("cmd.stop"), _game.IssueStop, Loc.T("tip.stop"));
             if (hasAbilityButton)
             {
-                float bx = x + attackWidth + 2f + 58f + 2f;
+                float bx = x + attackWidth + 2f + patrolWidth + 2f + stopWidth + 2f;
                 float bw = CommandCardWidth - 8f - (bx - x);
                 bool ready = abilityUnit.AbilityCooldownLeft <= 0.01f;
                 string abilityName = Loc.T(abilityUnit.Def.AbilityName);
@@ -1947,6 +1975,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             else if (building.Def.IsDropoff)
             {
                 ui.Text(Loc.T("cmd.no_commands_dropoff"), x + 2f, y + 40f, TextDim, 1f);
+            }
+        }
+
+        /// <summary>Draws the F12 event log with clickable positioned entries.</summary>
+        /// <param name="ui">The ui batch.</param>
+        /// <param name="frame">Per-frame state.</param>
+        private void DrawEventLog(UiBatch ui, HudFrame frame)
+        {
+            int shown = Math.Min(12, _eventLog.Count);
+            float width = 430f;
+            float height = 34f + Math.Max(1, shown) * 15f;
+            float x = 8f;
+            float y = TopBarHeight + 8f;
+            ui.Panel(x, y, width, height, PanelSolid, PanelBorder, 1f);
+            _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
+            ui.Text(Loc.T("hud.event_log_title"), x + 8f, y + 5f, Gold, 1f, UiTextAlign.Left, false);
+            if (shown == 0)
+            {
+                ui.Text(Loc.T("hud.event_log_empty"), x + 8f, y + 23f, TextMuted, 1f, UiTextAlign.Left, false);
+                return;
+            }
+
+            for (int i = 0; i < shown; i++)
+            {
+                EventLogEntry entry = _eventLog[_eventLog.Count - 1 - i];
+                float rowY = y + 22f + i * 15f;
+                Color color = entry.Kind == AlertKind.Danger ? Bad : entry.Kind == AlertKind.Warning ? Warn : entry.Kind == AlertKind.Success ? Good : Info;
+                string text = entry.Resolve();
+                if (text.Length > 68) text = text.Substring(0, 67) + "...";
+                ui.Text(text, x + 8f, rowY, color, 1f, UiTextAlign.Left, false);
+                if (entry.HasJump)
+                {
+                    float jumpX = entry.JumpX;
+                    float jumpY = entry.JumpY;
+                    _regions.Add(new Region { X = x + 2f, Y = rowY - 1f, W = width - 4f, H = 14f, OnClick = () => _game.Camera.MoveTo(jumpX, jumpY) });
+                }
             }
         }
 
@@ -2627,6 +2691,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             public float Y;
             public Color Color;
             public float TimeLeft;
+        }
+
+        /// <summary>Entry of the F12 event history.</summary>
+        private sealed class EventLogEntry
+        {
+            public Func<string> Resolve;
+            public AlertKind Kind;
+            public bool HasJump;
+            public float JumpX;
+            public float JumpY;
         }
 
         /// <summary>Transient world-space marker showing the last issued order destination.</summary>

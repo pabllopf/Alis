@@ -154,7 +154,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Worker repairs a damaged building.</summary>
         Repair,
         /// <summary>Worker hunts animals for food.</summary>
-        Hunt
+        Hunt,
+        /// <summary>Unit patrols between its current position and a destination.</summary>
+        Patrol
     }
 
     /// <summary>Visual and logical severity of an alert sent to the HUD.</summary>
