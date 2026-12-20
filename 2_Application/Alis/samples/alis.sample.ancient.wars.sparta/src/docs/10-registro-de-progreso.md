@@ -3,8 +3,8 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **63 tareas hechas · 38 pendientes**
-(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 29/53 · F5: 0/10 · F6: 0/4).
+Progreso global a la última fecha: **66 tareas hechas · 35 pendientes**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 32/53 · F5: 0/10 · F6: 0/4).
 
 ---
 
@@ -248,6 +248,22 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   - **Textos:** 429 claves bilingües EN/ES (antes 300) con paridad comprobada por `LocTests`.
 - **Verificación:** build sin errores ALIS/IL; **190/190 pruebas del sample** en `net8.0` y `net10.0`; capturas reales de `main`, `profile`, `campaign`, `loading`, `custom`, `options`, `load`, `credits`, `multiplayer`, `game`, `pause` y `designer` (revisadas visualmente); publicación AOT `osx-arm64` sin diagnósticos ALIS/IL y arranque del binario nativo con captura de la pantalla de campaña (`ALIS_RTS_SCREEN=campaign`).
 - **Siguiente paso:** continuar sistemas del original (máquinas/tripulación, monturas, defensas/naval, campañas/mapas), guardado real F5-01, remap F5-07 y audio/animaciones.
+
+## 2026-12-20 — Banda sonora, SFX, voces, ambientes y sistema de audio reutilizable
+
+- **Tareas completadas:** F4-70, F4-71 y F4-72 (audio del original; sin copiar OST/voces).
+- **Qué se hizo:**
+  - **Motor (`Alis.Core.Audio`):** nuevos `AudioMixer` (buses maestro/música/ambiente/efectos/voces con volumen y *mute*), `AudioClip`, `AudioLibrary`, `AudioEngine` (pool de voces sobre `IPlayer`, handles, cooldowns, límite de instancias, robo por prioridad, atenuación posicional `smoothstep`, refresco de bucles, tolerancia a fallos) y `MusicDirector` (estados musicales con solape de 0,8 s y reintento). 10 pruebas nuevas en `4_Operation/Audio/test/AudioEngineTests.cs`; suite del módulo **691/691** en `net8.0`.
+  - **Arte sonoro propio:** `tools/generate_audio_assets.py` (Python estándar, determinista) sintetiza **99 WAV (~20,6 MB)** en `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 pistas (menú, campaña, 3 cargas por facción, calma, tensión, guerra, victoria, derrota), 3 ambientes (costa/desierto/Nilo) y 70 SFX + 16 voces formantes de facción. Síntesis Karplus-Strong, tablas aditivas de cuernos/aulos/flautas/coros/bajos, tambores de membrana, metales inarmónicos y voces por formantes; bucles circulares/sin costura.
+  - **Integración en el sample:** `Game/Audio/AudioCatalog.cs` (99 clips con bus/ganancia/cooldown/prioridad) y `Game/Audio/GameAudio.cs` (fachada). `RtsGame.UpdateAudio` adapta la música por pantalla y **calor de combate** (calma/tensión/guerra con histéresis), inicia ambientes por misión, para el ambiente en pausa y reproduce SFX de eventos de simulación (ataques, proyectiles, bajas, obras, destrucción, tecnología, fabricación, oleada, objetivos, alertas, saqueo). Sonidos de selección/órdenes/economía/combate, voces de confirmación/ataque/selección por facción y actividad visible (tala/mina/granja/martilleo/crepitar de fuego).
+  - **Interfaz y opciones:** pestaña **Audio** con 5 deslizadores (general/música/ambiente/efectos/voces), 5 silencios por categoría, «Probar audio» y nota; tecla `N` y botón de altavoz en la barra superior del HUD (iconos `ui_i_sound/mute/audio.bmp`, 122 BMP de UI); clics/confirmaciones/cancelaciones/pestañas/deslizadores en pantallas y HUD. `PlayerProfile` añade `MasterVolume`, `AmbienceVolume`, `VoicesVolume`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (más los previos), persistidos y normalizados en `ProfileStore` con compatibilidad de perfiles heredados.
+  - **Textos:** 439 claves bilingües EN/ES (+10) con paridad en `LocTests`.
+  - **Automatización:** `ALIS_RTS_NO_AUDIO=1` (modo silencioso sin reproductores) y `ALIS_RTS_OPTIONS_TAB=1` para capturar la pestaña Audio.
+- **Archivos clave:** `4_Operation/Audio/src/{AudioMixer,AudioClip,AudioLibrary,AudioEngine,MusicDirector}.cs`, `4_Operation/Audio/test/AudioEngineTests.cs`, `src/Game/Audio/{AudioCatalog,GameAudio}.cs`, `src/tools/generate_audio_assets.py`, `src/Assets/Audio/**`, `src/Game/Persistence/{PlayerProfile,ProfileStore}.cs`, `src/Game/RtsGame.cs`, `src/Game/Presentation/{HudController.FrontEnd,HudController.Skin,HudController.Overlays}.cs`, `test/Audio/GameAudioTests.cs`, `test/Persistence/ProfileStoreTests.cs`, `docs/13-audio.md`.
+- **Pruebas:** 190 → **194** en el sample (4 nuevas: perfil heredado + 3 de `GameAudioTests`), en verde en `net8.0` y `net10.0`; 681 → **691** en `Alis.Core.Audio.Test`.
+- **Verificación:** compilación sin errores ALIS/AOT; capturas revisadas de Opciones→Audio en inglés y español y del menú en español; publicación AOT `osx-arm64` (binario ~26 MB) y arranque nativo con audio activo capturando `main` y `options`; en ejecución real se observaron dos `afplay` simultáneos (música + ambiente) con volumen efectivo correcto y ninguno quedó vivo tras salir limpiamente.
+- **Incidencias / decisiones:** D-18 (audio propio + módulo reutilizable); los WAV heredados de `Assets/Sounds/` siguen sin usar; el backend por procesos se mantiene tras `IPlayer`; no hay doblaje hablado de narración.
+- **Siguiente paso:** continuar sistemas del original (máquinas/tripulación, monturas, defensas/naval, campañas/mapas propios), guardado real F5-01, remap F5-07 y arte/animaciones.
 
 ---
 

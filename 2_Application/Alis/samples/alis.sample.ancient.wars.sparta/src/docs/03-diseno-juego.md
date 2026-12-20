@@ -372,15 +372,19 @@ asedio, etc.) y mejoras de edificio.
 | Habilidades de héroe | Botón Arenga | + árbol de habilidades y teclas |
 | Patrullar, reparar, recoger armas, montar, embarcar, desembarcar, abordar | ⬜ | ⬜ Fase 4 |
 
-## 12. Audio (Fase 4–5)
+## 12. Audio (Fase 4–5) — implementado
 
-- **Música:** tema de menú, ambiente de campaña, tema de combate (transición por intensidad).
-- **Ambiente:** viento, mar, pájaros, cascos/forja en la base.
-- **SFX:** selección, órdenes (ack), espada, lanza, arco, impacto en escudo, muerte, construcción,
-  obra terminada, recolección, investigación completada, forja, trompa de oleada, alertas.
-- Implementación: `AudioSource` del motor (WAV en los samples); pool de reproductores, volúmenes por
-  categoría en opciones, sin reproducción en pausa. Assets en `Assets/Sounds/` (los sonidos
-  presentes hoy no están integrados ni verificados).
+- **Música adaptativa:** tema de menú, tema de campaña, carga narrativa por facción (Esparta, Persia,
+  Egipto), capas de partida calma/tensa/guerra según el calor de combate y temas de victoria/derrota.
+- **Ambiente por misión:** costa (Termópilas), desierto (Persia) y Nilo (Egipto), con olas, viento,
+  arena, agua, aves y ecos lejanos; actividad visible de trabajo, martilleo y fuego en edificios
+  dañados.
+- **SFX:** interfaz, selección, órdenes (ack de facción), espada/lanza/escudo/arco, muertes y héroe,
+  construcción, obra terminada, recolección de recursos, investigación/fabricación, venta/saqueo,
+  habilidad de héroe/apoyo, trompa de oleada, objetivos y alertas.
+- **Mezcla:** buses maestro/música/ambiente/efectos/voces con volumen y silencio propios; pausa sin
+  SFX de simulación; persistencia en el perfil; pestaña Audio y tecla `N`. Implementación en
+  `Alis.Core.Audio` + `Game/Audio` y detalle completo en [`13-audio.md`](13-audio.md).
 
 ## 13. Ritmo y balance: objetivos de aceptación
 

@@ -19,7 +19,7 @@
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **190/190 pruebas**, **63 tareas hechas · 38 pendientes** (F4 29/53). Las
+> Contadores actuales: **194/194 pruebas** (+691 del módulo de audio), **66 tareas hechas · 35 pendientes** (F4 32/53). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 
@@ -259,9 +259,15 @@
   Shift/Ctrl/Alt, Alt = barras de vida, Tab = ociosos, menú de misiones (`M`), menú de pausa
   (`Esc`), ayuda (`F1`), depuración (`F3`), perfil persistente (idioma, última misión, completadas,
   volúmenes), `ALIS_RTS_MISSION`, `ALIS_RTS_LANG`, `ALIS_RTS_PROFILE`.
-- **Arte/audio:** 56+ sprites BMP procedurales (unidades, edificios, terreno, props, icono);
-  **sin audio ni animaciones por frames** todavía; ver `05-render-2d-y-assets.md`.
-- **Pruebas:** 170 pruebas del sample en `net8.0` y `net10.0` + pruebas de motor.
+- **Audio:** **implementado (F4-70…F4-72)** — 99 WAV originales (~20,6 MB): 10 pistas con música
+  adaptativa (menú, campaña, carga por facción, calma/tensión/guerra, victoria/derrota), 3
+  ambientes por misión, 70 SFX y 16 voces formantes; mezclador de 5 buses con volúmenes/silencios
+  persistentes, pestaña Audio, tecla `N` y botón en HUD; módulo reutilizable `Alis.Core.Audio`
+  (ver `13-audio.md`).
+- **Arte:** 95 sprites de mundo + 122 BMP de interfaz procedurales; **sin animaciones por frames**
+  todavía; ver `05-render-2d-y-assets.md`.
+- **Pruebas:** 194 pruebas del sample en `net8.0` y `net10.0` + 691 del módulo de audio + pruebas
+  de motor.
 
 ### 2.1 Desviaciones y deuda detectadas al contrastar con la enciclopedia
 
@@ -286,7 +292,7 @@
 | Guardado/carga | Guardados por perfil, carga/borrado | Sólo perfil de opciones/progreso | Implementar `SaveGame` (F5-01) y pantalla de carga |
 | Pantallas/opciones | Menú principal, Single/Multiplayer, Load, Options, Credits, pausa con guardar/cargar | Clon completo de pantallas y HUD con arte propio; guardado real y remap pendientes | F5-01/F5-02/F5-07 |
 | Controles | Mapa completo documentado (A/M/P/S/K, B/V/N, C/R, E, G/U, F/T…); Shift+clic derecho encadena | Q/E/R/F estancias, Z/X/C formaciones, V arma, etc.; no cola con Shift ni patrullar | Añadir compatibilidad/remap y acciones restantes (F4-65/F4-61/F5-07) |
-| Audio/arte | Música propia de 27 pistas (no usar), voces/SFX, animaciones, clima, fuego, partículas | Sin audio; sprites estáticos | F4-70…72, F4-80…83, F5-06 |
+| Audio/arte | Música propia de 27 pistas (no usar), voces/SFX, animaciones, clima, fuego, partículas | **Audio completo** (música adaptativa, ambientes, SFX y voces propios, módulo reutilizable); sprites estáticos sin animaciones por frames | F4-80…83, F5-06 |
 | Entorno | Niebla, agua, clima (lluvia/nieve/viento/día-noche), fuego propagado por viento | Niebla y agua bloqueante; sin clima/fuego | Añadir clima/fuego 2D simple (F4-34/F4-38/F5-06) |
 | Rendimiento/escala | Mapas/objetivos mayores, 500 unidades + 200 edificios (nuestro presupuesto F5-04) | O(n²) en separación/aura; sin optimizar | F4-92/F4-93/F5-04 |
 
@@ -396,8 +402,8 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Animaciones por frames (idle/caminar/atacar/morir/recolectar/construir) | ⬜ | `F4-81` (F5-06 pulido) |
 | Efectos visuales (impactos, arcos, auras, humo, fuego, veneno, curación, proyectiles) | 🟡 | Ya hay proyectiles, barras, marcadores y selección; faltan efectos (`F4-82`) |
 | Clima/agua/nieve/día-noche/incendios | ⬜ | Adaptación 2D ligera (`F5-06`) |
-| Música original y SFX propios | ⬜ | `F4-70`…`F4-72`: pool de audio, categorías y volúmenes persistentes; **no copiar el OST original** |
-| Assets extra ajenos en `src/Assets/Sprites/{UI,Town,…}` y `Sounds` | 🟡 | `F4-83`: decidir reutilizar/retirar y documentar licencia |
+| Música original y SFX propios | ✅ | `F4-70`…`F4-72`: `Alis.Core.Audio` (mezclador, catálogo, pool de voces, director musical), 99 WAV propios, 5 buses persistentes, pestaña Audio, música adaptativa y ambientes por misión; **sin copiar el OST original** (`13-audio.md`) |
+| Assets extra ajenos en `src/Assets/Sprites/{UI,Town,…}` y `Sounds` | 🟡 | `F4-83`: decidir reutilizar/retirar y documentar licencia; el audio nuevo vive en `Assets/Audio/` y no usa `Assets/Sounds/` |
 | Bilingüe EN/ES | ✅ | Ampliar nuevos textos y mantener paridad de claves (`LocTests`) |
 
 ### 3.9 Motor, rendimiento, release y post-1.0
@@ -407,7 +413,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Modificadores de teclado y UI overlay | ✅ | `F4-91` opcional: `Sprite` rect de origen/tinte para animaciones/efectos |
 | Rendimiento/optimización | ⬜ | `F4-92/F4-93`, `F5-04` (presupuesto 500 unidades + 200 edificios, tick ≤ 4 ms, 60 FPS) |
 | Guardado/carga de partida | ⬜ | `F5-01` (JSON versionado, roundtrip con `SimHash` y misma evolución) |
-| Opciones y perfil | 🟡 | `F5-02` (volumen, calidad, teclas, idioma, progreso); persistencia base ya existe |
+| Opciones y perfil | 🟡 | `F5-02` (remap de teclas y más ajustes); audio/vídeo/juego/idioma/progreso ya persisten en el perfil |
 | Gestión de texturas/errores GL | ⬜ | `F5-05` |
 | Pulido visual/accesibilidad/calidad de vida | ⬜ | `F5-06/F5-07` |
 | Empaquetado/CI/docs finales/release | ⬜ | `F5-08/F5-09/F5-10` |
@@ -511,9 +517,10 @@ documentación actualizada.
 - **F4-64/F4-65**: árbol de tecnologías visual con estados/requisitos; cola Shift+clic derecho,
   patrullar (`P`), historial F12, feedback de órdenes y cursores contextuales; compatibilidad de
   atajos del manual y remap.
-- **F4-70…F4-72 Audio**: sistema de audio por categorías con volúmenes persistentes (música, voces
-  no necesarias o propias, ambiente, SFX), pool de reproductores, sin sonido en pausa; composición
-  y SFX **propios** (no copiar las 27 pistas del OST), con pruebas de lógica de colas/volumen.
+- **F4-70…F4-72 Audio**: ✅ implementado — sistema de audio por categorías con volúmenes
+  persistentes (música, voces propias, ambiente, SFX), pool de reproductores, sin SFX de simulación
+  en pausa; 10 pistas, 3 ambientes, 70 SFX y 16 voces **propios** (sin copiar las 27 pistas del
+  OST), pruebas de mezclador/colas/volumen y validación AOT nativa (`13-audio.md`).
 - **F4-80…F4-83 Arte**: sprites para todo el catálogo nuevo, animaciones por frames, efectos 2D,
   retratos/iconos y decisión final sobre los assets extra existentes.
 - **F5-06 / entorno**: clima 2D ligero (lluvia/nieve/viento/día-noche como estado de misión y

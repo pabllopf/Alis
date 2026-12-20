@@ -17,15 +17,15 @@
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **190/190** en `net8.0` y `net10.0` |
-| Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` (modificadores, puntero, overlay, orden/recorte) |
+| Pruebas del sample | ✅ **194/194** en `net8.0` y `net10.0` |
+| Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **691/691** del módulo `Alis.Core.Audio` |
 | Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | 3: `termopilas` (Lacedemonios), `persia` (Persas), `egipto` (Egipcios); catálogo `MissionCatalog` |
 | Datos | 3 facciones · 10 equipos · 5 tecnologías · 34 edificios · 24 unidades · 3 misiones embebidas |
 | Idiomas | Inglés (por defecto) y español; código y datos fuente en inglés, documentación en español |
-| Perfil | `ProfileStore` JSON: idioma, última misión, completadas, volúmenes (`ALIS_RTS_PROFILE`) |
-| Arte activo | 95 BMP procedurales generados (30 terreno + 34 edificios + 24 unidades + 7 props) + assets extra heredados sin integrar (661 BMP en total en `Assets/Sprites`) |
+| Perfil | `ProfileStore` JSON: idioma, última misión, completadas, mezclador (5 volúmenes + silencios), vídeo/juego (`ALIS_RTS_PROFILE`) |
+| Arte activo | 95 BMP de mundo + **122 BMP de interfaz** + **99 WAV originales de audio** (~20,6 MB) + assets extra heredados sin integrar |
 | Documentación | `src/README.md` + `src/docs/` (español) |
 | Referencias originales | manual PDF + **Enciclopedia documental PDF** + artículo de Wikipedia (en `original_game/` y `01`/`11`) |
 
@@ -36,13 +36,15 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es})
-│  ├─ Data/strings-en.json · strings-es.json  # 429 claves de UI, avisos, ayuda y tooltips
+│  ├─ Data/strings-en.json · strings-es.json  # 439 claves de UI, avisos, ayuda y tooltips
+│  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_termopilas.json · mission_persas.json · mission_egipcios.json
 │  ├─ Sprites/…                    # BMP generados + carpetas heredadas sin integrar
 │  ├─ font/ · Icon/
 │  └─ tools/generate_assets.py     # Genera misiones, mapa, sprites, nodos hunt y assets
 └─ Game/
-   ├─ RtsGame.cs                   # Director único: input con modificadores, ticks, eventos, cámara, HUD, perfil
+   ├─ RtsGame.cs                   # Director único: input con modificadores, ticks, eventos, cámara, HUD, audio, perfil
+   ├─ Audio/                       # AudioCatalog (99 clips), GameAudio (mezclador, música adaptativa, SFX, voces)
    ├─ Core/SimHash.cs              # Hash FNV-1a del estado (determinismo)
    ├─ Localization/                # Loc (EN/ES, fallback), LocalizedText
    ├─ Persistence/ProfileStore.cs  # Perfil JSON (opciones/progreso)
@@ -141,7 +143,7 @@ src/
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Bilingüe:** `Loc` con inglés por defecto y español; botón `ES`/`EN`, tecla `L`, variable
-  `ALIS_RTS_LANG`; eventos guardan clave + argumentos y resuelven al leerse; 429 claves de UI y
+  `ALIS_RTS_LANG`; eventos guardan clave + argumentos y resuelven al leerse; 439 claves de UI y
   todos los textos de datos/misión en ambos idiomas. `LocTests` exige mismas claves y sin huecos.
 - **Interfaz clonada del original:** menú principal con perfil y barra lateral de botones; selector
   de campaña/misiones con lista, ilustración, relato desplazable y dificultad; pantalla de carga
@@ -149,26 +151,39 @@ src/
   (vídeo/audio/juego/controles); cargar, créditos y sala multijugador; HUD con retrato de héroe,
   accesos rápidos, contadores de recursos, minimapa circular, panel de selección/equipo/cola,
   retratos de grupo y rejilla 4×3 de órdenes con iconos propios; diseñador inferior; pausa táctica,
-  ayuda, registro F12 y resultados. Arte procedural propio (119 BMP en `Assets/Sprites/UI/ui_*.bmp`)
+  ayuda, registro F12 y resultados. Arte procedural propio (122 BMP en `Assets/Sprites/UI/ui_*.bmp`)
   y render de imágenes en `UiBatch`/`UiRenderer`. Detalle en `12-interfaz-original.md`.
-- **Perfil:** `ProfileStore` guarda idioma, última misión, misiones completadas y volúmenes
-  (música/SFX/silencio) en JSON de usuario; se actualiza al cambiar idioma/misión o ganar.
+- **Audio:** módulo reutilizable `Alis.Core.Audio` (`AudioMixer`, `AudioLibrary`, `AudioEngine`,
+  `MusicDirector`) integrado con `GameAudio`/`AudioCatalog`: 10 pistas originales con música
+  adaptativa (menú, campaña, carga por facción, calma/tensión/guerra, victoria/derrota), 3
+  ambientes por misión, 70 SFX (interfaz, selección, órdenes, economía, construcción, combate,
+  alertas), 16 voces formantes por facción y sonidos de actividad visible (trabajo, martilleo,
+  fuego en edificios dañados). Pestaña Audio con 5 volúmenes + 5 silencios + prueba de audio,
+  tecla `N` y botón de altavoz en el HUD. Detalle en `13-audio.md`.
+- **Perfil:** `ProfileStore` guarda idioma, última misión, misiones completadas, opciones de
+  vídeo/juego y mezclador (`MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`,
+  `VoicesVolume`, `Muted` y silencios por categoría) en JSON de usuario; se actualiza al cambiar
+  idioma/misión/opciones o ganar.
 
 ## 4. Pruebas y verificación
 
-- **190/190** pruebas xUnit del sample en `net8.0` y `net10.0`:
+- **194/194** pruebas xUnit del sample en `net8.0` y `net10.0`:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
   héroe (3), grupos de selección (4), triggers/misiones (5), catálogo de misiones (3), cola/
-  feedback (3), perfil (3), economía (15), combate (24), cámara (10), UI (37), almacenes (3),
-  mejoras (4), veteranía (2), IA economía/dificultad (2), órdenes (2), catálogo front-end (2) —
-  total 190.
+  feedback (3), perfil (4), economía (15), combate (24), cámara (10), UI (37), almacenes (3),
+  mejoras (4), veteranía (2), IA economía/dificultad (2), órdenes (2), catálogo front-end (2),
+  audio del sample (3) — total 194. El módulo `Alis.Core.Audio` añade **691/691** pruebas
+  (incluidas 10 de `AudioEngineTests`).
 - **50 pruebas filtradas de motor** en `net8.0`: `KeyEventInfo`/`KeyModifiers`, `PointerState`,
   refresco de puntero, modificadores, overlay y orden/recorte de sprites.
 - **Capturas reales:** `ALIS_RTS_SHOT` + `ALIS_RTS_DEMO` en `termopilas`, `persia` y `egipto`
   (inglés y español), más capturas de todas las pantallas con `ALIS_RTS_SCREEN=main|profile|campaign|
-  loading|custom|options|load|credits|multiplayer|game|pause|designer`, revisadas sin excepciones;
-  `OpenGL error 0x502` inicial es un aviso conocido del entorno macOS.
+  loading|custom|options|load|credits|multiplayer|game|pause|designer` y de la pestaña Audio
+  (`ALIS_RTS_OPTIONS_TAB=1`) en EN/ES, revisadas sin excepciones; con audio activo se verificó la
+  reproducción simultánea de música/ambiente y la limpieza de procesos al salir; `OpenGL error
+  0x502` inicial es un aviso conocido del entorno macOS. `ALIS_RTS_NO_AUDIO=1` permite capturas
+  sin audio.
 - **Verificación AOT:** `dotnet publish -c Release -f net10.0 -r osx-arm64` con
   `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true` produce el binario nativo sin
   diagnósticos ALIS/IL; el binario `publish/Alis.Sample.Ancient.Wars.Sparta` arranca y genera una
@@ -202,7 +217,10 @@ El listado exhaustivo de brecha frente al original está en
   logística documentada (transporte/carros si aplica, captura, etc.).
 - **IA:** modo económico opcional de trabajadores y perfiles fácil/normal/difícil implementados;
   pendiente activar el modo económico por defecto en misiones nuevas e IA militar adaptativa.
-- **Audio, animaciones por frames, retratos/iconos, clima/viento/fuego propagado** no existen.
+- **Audio:** implementado (música adaptativa, ambientes, 70 SFX, 16 voces sintéticas y mezclador);
+  faltan doblaje hablado de narración, más variantes musicales y sonidos específicos de sistemas
+  futuros (clima, asedio/naval/monturas). **Animaciones por frames, retratos en diálogos y
+  clima/fuego propagado** siguen pendientes.
 - **Pulido y release:** sin guardado, rendimiento/optimizaciones F4-92/93/F5-04, gestión de
   texturas, empaquetado, accesibilidad/remap completo ni multijugador/editor/mods (F6).
 
@@ -217,6 +235,8 @@ botón/tecla; en el HUD los overlays bloquean clic derecho/minimapa y la ayuda s
 **Requisito AOT incorporado (D-16):** carga de datos/perfil sin reflexión, recursos vía
 `assets.pack`, analizadores ALIS/AOT activos en el proyecto y publicación nativa verificada.
 **Interfaz clonada (F4-63):** todas las pantallas y el HUD siguen el lenguaje visual original con
-arte procedural propio y navegación completa.
-Total actualizado: **63 tareas hechas · 38 pendientes** (F4 29/53), **190/190 pruebas**. Lo que
+arte procedural propio y navegación completa. **Audio (F4-70…F4-72):** motor reutilizable en
+`Alis.Core.Audio`, 99 WAV originales, música adaptativa, ambientes, SFX, voces y opciones de mezcla
+persistentes; validación AOT/nativa repetida con audio activo.
+Total actualizado: **66 tareas hechas · 35 pendientes** (F4 32/53), **194/194 pruebas**. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

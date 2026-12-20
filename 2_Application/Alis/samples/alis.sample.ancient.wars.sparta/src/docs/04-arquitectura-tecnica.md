@@ -65,7 +65,8 @@ Game/
    ├─ ViewSync.cs            # Vistas de terreno, nodos, unidades, edificios, cadáveres, proyectiles, escombros
    ├─ SelectionState.cs      # Unidades seleccionadas + edificio seleccionado, Prune(), OwnUnits/OwnUnitIds
    ├─ HudFrame.cs            # Snapshot por frame para el HUD
-   └─ HudController.cs       # Regiones clicables, notificaciones, tasas, Build(), overlays, minimapa, tooltips
+   ├─ UiBatch/UiTheme/UiAssets/FrontEndCatalog y HudController.* # clon de interfaz con arte propio
+   └─ Game/Audio/            # AudioCatalog (99 clips propios) + GameAudio (música adaptativa, SFX, voces)
 ```
 
 Dependencias permitidas: `Presentation → Sim/Data/Core` (lectura de estado, comandos); `Sim → Data/Core`;
@@ -84,11 +85,15 @@ RtsGame.OnUpdate (SceneManager.OnUpdate → Scene.Update):
   6. HandleMouse(): clic/arrastre HUD (regiones de HudController) o mundo (caja, clic simple/doble),
      colocación de edificios, atacar-mover, clic derecho contextual → comandos.
   7. StepSimulation(): acumulador += dt * Speed; mientras ≥ 1/30 → World.Step() (máx. 16).
-  8. DrainSimEvents(): Alert → notificación; Attack(ranged) → proyectil visual; BuildingDestroyed → escombros.
+  8. DrainSimEvents(): Alert → notificación/SFX; Attack → proyectil o impacto + SFX; bajas,
+     obras, tecnología, oleada, objetivos y fin de misión → SFX y calor de combate.
   9. PruneTransientState(): quita muertos de la selección, valida el edificio en colocación.
  10. _hud.Update(world, dt): expira notificaciones, estima tasas de ingresos cada 0,5 s.
- 11. UpdateDebug(): texto de F3 (cada 0,2 s). Demo/auto-captura si hay variables de entorno.
- 12. _heldNow.Clear().
+ 11. UpdateAudio(dt): AudioEngine.Update + MusicDirector.Update; calor de combate, banda
+     calma/tensa/guerra, estado musical según pantalla, ambiente por misión y vida del mundo
+     (trabajo/martilleo/fuego visibles).
+ 12. UpdateDebug(): texto de F3 (cada 0,2 s). Demo/auto-captura si hay variables de entorno.
+ 13. _heldNow.Clear().
 
 RtsGame.OnBeforeDraw (SceneManager.OnBeforeDraw, fuera de Scene.Update):
   1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites.
@@ -190,6 +195,13 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   iconos…) desde el pack. Los JSON se excluyen de `None` para no duplicarlos como recursos.
 - **Perfil de usuario** (`ProfileStore`): lectura con `JsonDocument` y escritura con
   `Utf8JsonWriter` (formato JSON indentado, nombres de propiedad estables, normalización al cargar).
+- **Audio:** el módulo reutilizable `Alis.Core.Audio` (`4_Operation/Audio/src`) añade
+  `AudioMixer` (buses maestro/música/ambiente/efectos/voces), `AudioClip`/`AudioLibrary`,
+  `AudioEngine` (pool de `IPlayer` inyectable, cooldowns, límites/prioridad, atenuación posicional,
+  handles y refresco de bucles) y `MusicDirector` (transiciones solapadas con reintento). El sample
+  los envuelve en `Game/Audio/AudioCatalog.cs` (99 clips propios) y `GameAudio.cs`, actualizados
+  cada fotograma desde `RtsGame.UpdateAudio` (música adaptativa por calor de combate, ambiente por
+  misión, SFX/voces/eventos y opciones persistentes). No usa reflexión; ver `13-audio.md`.
 
 ### 6.1 Compatibilidad AOT (requisito obligatorio)
 
@@ -306,7 +318,7 @@ No existe todavía. Diseño propuesto:
 | Animaciones por frames eficientes | 🟡 (`Animator` del motor; `ViewSync` usa sprites estáticos) | Usar `Animator` para idle/walk/attack o un sistema de frames en el propio `ViewSync`; evitar recargar texturas por frame (el `Sprite.LoadTexture` actual no libera la anterior). |
 | `Tilemap` / render de terreno más rápido | ⬜ (30 sprites de chunk) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
 | Partículas/decals 2D | ⬜ | Suficiente con `UiBatch` (chispas, humo como rects) y sprites temporales. |
-| Audio | 🟡 `AudioSource` (WAV) en el motor | Verificar reproducción en macOS; crear pool y volumen por categoría. |
+| Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 691 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
 | Niebla de guerra | ⬜ (no requiere motor: overlay con `UiBatch` o sprites negros por celda) | — |
 | `StartupHook` de `Alis.Core.Graphic.Test` | 🟡 falla al arrancar la suite en este entorno | Revisar `runsettings`/tipo `StartupHook` (fuera del alcance del juego). |
 

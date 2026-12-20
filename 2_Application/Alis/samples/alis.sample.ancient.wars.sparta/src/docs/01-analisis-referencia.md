@@ -266,9 +266,9 @@ de implementación, está en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-b
 | 3 facciones jugables | ✅ (Lacedemonios, Persas, Egipcios; catálogo de edificios/clases aún parcial) |
 | Campañas y progresión (26 posiciones documentadas) | 🟡 (3 misiones sobre un mapa; perfil de completadas) |
 | Escaramuza configurable y dificultad | ⬜ |
-| HUD tipo original (minimapa con marcadores, cola cancelable, grupos, Alt, notificaciones clicables, feedback) | 🟡–✅ (faltan retrato/iconos, F12, cola Shift, patrullar) |
-| Pantallas: menú principal, carga, opciones, créditos, resultados | 🟡 (menús de misión/pausa y fin de misión; faltan el resto) |
+| HUD tipo original (minimapa con marcadores, cola cancelable, grupos, Alt, notificaciones clicables, feedback) | ✅ (retrato/iconos, F12, cola Shift, patrullar y audio integrados) |
+| Pantallas: menú principal, carga, opciones, créditos, resultados | ✅ (clon completo con arte procedural propio; ver `12-interfaz-original.md`) |
 | Guardado/carga y opciones persistentes | 🟡 (perfil JSON de idioma/misión/completadas/volúmenes; falta guardado de partida) |
-| Audio y música | ⬜ |
+| Audio y música | ✅ (99 WAV propios: música adaptativa, 3 ambientes, 70 SFX, 16 voces; `Alis.Core.Audio` + opciones persistentes; ver `13-audio.md`) |
 | Animaciones y efectos 2D | 🟡 (sprites estáticos, marcadores/proyectiles; faltan frames y efectos) |
 | Multijugador y editor/mods | ⬜ (post-1.0) |
