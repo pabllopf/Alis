@@ -162,6 +162,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.Equal(3, mission.Objectives.Count);
             Assert.Equal(14, mission.Nodes.FindAll(n => n.Kind == "wood").Count);
             Assert.Equal(3, mission.Nodes.FindAll(n => n.Kind == "gold").Count);
+            Assert.Equal(5, mission.Nodes.FindAll(n => n.Kind == "hunt").Count);
             Assert.Equal("cuartel_persa", mission.Ai.Barracks);
         }
 

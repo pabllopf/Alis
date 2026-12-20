@@ -158,6 +158,36 @@
    "col": 8,
    "row": 32,
    "amount": 999999
+  },
+  {
+   "kind": "hunt",
+   "col": 12,
+   "row": 20,
+   "amount": 50
+  },
+  {
+   "kind": "hunt",
+   "col": 24,
+   "row": 12,
+   "amount": 50
+  },
+  {
+   "kind": "hunt",
+   "col": 28,
+   "row": 16,
+   "amount": 50
+  },
+  {
+   "kind": "hunt",
+   "col": 36,
+   "row": 34,
+   "amount": 50
+  },
+  {
+   "kind": "hunt",
+   "col": 38,
+   "row": 30,
+   "amount": 50
   }
  ],
  "players": [

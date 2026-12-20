@@ -357,7 +357,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                string spriteName = node.IsGold ? "p_oro.bmp" : "p_arbol.bmp";
+                string spriteName = node.IsGold ? "p_oro.bmp" : node.IsHunt ? "p_caza.bmp" : "p_arbol.bmp";
                 GameObject view = _scene.Create<Transform, Sprite>(
                     new Transform(new Vector2F(node.Center.X, _mapHeight - node.Center.Y), 0f, new Vector2F(SpriteScale, SpriteScale)),
                     new Sprite(_context, spriteName, (int) ((node.Row + 0.98f) * 100f)));

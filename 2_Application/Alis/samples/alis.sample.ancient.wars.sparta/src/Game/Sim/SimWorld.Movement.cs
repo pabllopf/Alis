@@ -329,6 +329,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     unit.State = UnitState.Building;
                     unit.BuildTimer = 0f;
                     break;
+                case UnitOrder.Repair:
+                    unit.State = UnitState.Building;
+                    unit.BuildTimer = 0f;
+                    break;
+                case UnitOrder.Hunt:
+                    if (unit.ReturningCargo)
+                    {
+                        DepositCargo(unit);
+                    }
+                    else if (TryGetNode(unit.TargetId, out ResourceNode huntNode) && huntNode.IsHunt)
+                    {
+                        unit.State = UnitState.Gathering;
+                        unit.GatherTimer = 0f;
+                    }
+                    else
+                    {
+                        unit.Order = UnitOrder.None;
+                        unit.TargetId = -1;
+                        unit.State = UnitState.Idle;
+                    }
+
+                    break;
                 case UnitOrder.Salvage:
                     unit.State = UnitState.Salvaging;
                     break;

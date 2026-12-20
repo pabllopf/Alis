@@ -51,7 +51,7 @@
  "hud.carry_empty": "empty",
  "hud.working_at": "Working at {0}",
  "hud.worker_job": "Cargo: {0} | {1}",
- "hud.worker_hint": "Right click a tree to chop, a site to build, a farm or mine to work.",
+ "hud.worker_hint": "Right click a tree to chop, an animal to hunt, a site to build, a damaged building to repair, or a farm/mine to work.",
  "hud.equipment_line": "Equipment: {0} | {1} | {2}",
  "hud.bow_no_shield": "A bow prevents carrying a shield.",
  "hud.enemy": " (enemy)",
@@ -167,7 +167,7 @@
  "help.l10": "Space or P: pause.  T: speed 1x/2x/4x.",
  "help.l11": "F1: this help.  F3: debug information.  Esc: cancel.",
  "help.l12": "Enter: restart after victory or defeat.",
- "help.l13": "L: switch language between English and Español.",
+ "help.l13": "L: language | Tab: idle worker | V: weapon | 1-9: groups | Ctrl+1-9: assign.",
  "help.tips_title": "TIPS",
  "help.tip1": "Assign helots to farms and mines with right click; they produce on their own.",
  "help.tip2": "Wood is chopped from trees and delivered to the Acropolis or storehouses.",
@@ -269,5 +269,14 @@
  "alert.hero_revive_needs_hq": "You need a completed main building to revive a hero.",
  "alert.hero_not_fallen": "That hero is still alive.",
  "alert.not_enough_resources_revive": "Not enough resources to revive the hero.",
- "end.hero_fallen_reason": "Your hero has fallen."
+ "end.hero_fallen_reason": "Your hero has fallen.",
+ "hud.building_hint_workshop": "Assign helots to work here to advance research and crafting.",
+ "cmd.auto_repair": "Auto-repair: {0}",
+ "tip.auto_repair": "When enabled, idle helots repair nearby damaged buildings using wood.",
+ "cmd.idle_workers": "Idle workers: {0} (Tab)",
+ "tip.idle_workers": "Select the next idle helot (Tab).",
+ "notify.auto_repair_on": "Auto-repair enabled: idle helots will repair nearby damaged buildings.",
+ "notify.auto_repair_off": "Auto-repair disabled.",
+ "notify.no_idle_workers": "There are no idle workers.",
+ "alert.building_not_damaged": "That building is not damaged."
 }

@@ -51,7 +51,7 @@
  "hud.carry_empty": "vacío",
  "hud.working_at": "Trabajando en {0}",
  "hud.worker_job": "Carga: {0} | {1}",
- "hud.worker_hint": "Clic derecho en un árbol para talar, en una obra para construir, en una granja/mina para trabajar.",
+ "hud.worker_hint": "Clic derecho en un árbol para talar, en un animal para cazar, en una obra para construir, en un edificio dañado para reparar, o en una granja/mina para trabajar.",
  "hud.equipment_line": "Equipo: {0} | {1} | {2}",
  "hud.bow_no_shield": "El arco impide llevar escudo.",
  "hud.enemy": " (enemigo)",
@@ -167,7 +167,7 @@
  "help.l10": "Espacio o P: pausa.  T: velocidad 1x/2x/4x.",
  "help.l11": "F1: esta ayuda.  F3: información de depuración.  Esc: cancelar.",
  "help.l12": "Intro: reiniciar tras victoria o derrota.",
- "help.l13": "L: cambiar idioma entre English y Español.",
+ "help.l13": "L: idioma | Tab: ocioso | V: arma | 1-9: grupos | Ctrl+1-9: asignar.",
  "help.tips_title": "CONSEJOS",
  "help.tip1": "Asigna ilotas a granjas y minas con clic derecho; producen solos.",
  "help.tip2": "La madera se tala en árboles y se descarga en la Acrópolis o almacenes.",
@@ -269,5 +269,14 @@
  "alert.hero_revive_needs_hq": "Necesitas un edificio principal completado para revivir a un héroe.",
  "alert.hero_not_fallen": "Ese héroe sigue vivo.",
  "alert.not_enough_resources_revive": "Recursos insuficientes para revivir al héroe.",
- "end.hero_fallen_reason": "Tu héroe ha caído."
+ "end.hero_fallen_reason": "Tu héroe ha caído.",
+ "hud.building_hint_workshop": "Asigna ilotas para trabajar aquí y avanzar la investigación y la fabricación.",
+ "cmd.auto_repair": "Auto-reparación: {0}",
+ "tip.auto_repair": "Si está activado, los ilotas inactivos reparan edificios dañados cercanos usando madera.",
+ "cmd.idle_workers": "Trabajadores ociosos: {0} (Tab)",
+ "tip.idle_workers": "Selecciona el siguiente ilota ocioso (Tab).",
+ "notify.auto_repair_on": "Auto-reparación activada: los ilotas inactivos repararán edificios dañados cercanos.",
+ "notify.auto_repair_off": "Auto-reparación desactivada.",
+ "notify.no_idle_workers": "No hay trabajadores ociosos.",
+ "alert.building_not_damaged": "Ese edificio no está dañado."
 }

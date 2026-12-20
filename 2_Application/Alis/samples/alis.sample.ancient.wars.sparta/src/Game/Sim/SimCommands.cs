@@ -84,6 +84,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public int BuildingId { get; set; }
     }
 
+    /// <summary>Orders workers to repair a damaged building with wood.</summary>
+    public sealed class RepairCommand : SimCommand
+    {
+        /// <summary>Worker unit ids.</summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>Damaged building id.</summary>
+        public int BuildingId { get; set; }
+    }
+
+    /// <summary>Orders workers to hunt an animal node for food.</summary>
+    public sealed class HuntCommand : SimCommand
+    {
+        /// <summary>Worker unit ids.</summary>
+        public int[] UnitIds { get; set; }
+        /// <summary>Hunt node id.</summary>
+        public int NodeId { get; set; }
+    }
+
     /// <summary>Orders workers to recover equipment from a corpse.</summary>
     public sealed class SalvageCommand : SimCommand
     {

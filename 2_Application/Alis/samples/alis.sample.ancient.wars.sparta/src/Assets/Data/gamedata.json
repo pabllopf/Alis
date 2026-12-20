@@ -597,7 +597,7 @@
       "width": 3,
       "height": 3,
       "armor": 0.1,
-      "workerSlots": 0,
+      "workerSlots": 2,
       "isDropoff": false,
       "storageBonus": 0,
       "popCapBonus": 0,

@@ -420,6 +420,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         /// <summary>True for gold deposits.</summary>
         public bool IsGold => Kind == "gold";
+
+        /// <summary>True for huntable animals that yield food.</summary>
+        public bool IsHunt => Kind == "hunt";
     }
 
     /// <summary>Equipment left behind by a dead unit, recoverable by workers.</summary>
@@ -564,6 +567,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         /// <summary>When true, idle workers automatically recover nearby corpses.</summary>
         public bool AutoSalvage;
+
+        /// <summary>When true, idle workers automatically repair nearby damaged buildings.</summary>
+        public bool AutoRepair;
 
         /// <summary>Available equipment for the given slot, in a stable display order.</summary>
         /// <param name="slot">primary, secondary or shield.</param>
