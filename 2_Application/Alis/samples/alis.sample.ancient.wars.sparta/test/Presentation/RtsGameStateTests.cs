@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using Alis.Sample.Ancient.Wars.Sparta.Game;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
@@ -37,7 +38,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Loc.SetLanguage("en");
                 RtsGame game = new RtsGame();
                 typeof(RtsGame).GetField("_hud", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(game, new HudController(game));
-                action(game);
+                try
+                {
+                    action(game);
+                }
+                finally
+                {
+                    game.GoToMainMenu();
+                }
             }
             finally
             {
@@ -45,6 +53,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Environment.SetEnvironmentVariable("ALIS_RTS_PROFILE", previousProfile);
                 try { if (Directory.Exists(directory)) Directory.Delete(directory, true); } catch (Exception) { }
             }
+        }
+
+        private static int FreePort()
+        {
+            using System.Net.Sockets.TcpListener listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            listener.Start();
+            int port = ((System.Net.IPEndPoint) listener.LocalEndpoint).Port;
+            listener.Stop();
+            return port;
+        }
+
+        private static void PumpGamesUntil(Func<bool> condition, int timeoutMs, params RtsGame[] games)
+        {
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+            while (DateTime.UtcNow < deadline)
+            {
+                for (int i = 0; i < games.Length; i++)
+                {
+                    games[i].UpdateMultiplayerNetwork();
+                }
+
+                if (condition())
+                {
+                    return;
+                }
+
+                Thread.Sleep(5);
+            }
+
+            for (int i = 0; i < games.Length; i++)
+            {
+                games[i].UpdateMultiplayerNetwork();
+            }
+
+            Assert.True(condition(), "Timed out waiting for RtsGame network state.");
         }
 
         /// <summary>Main menu, campaign selection, custom game setup and credits navigate and wrap safely.</summary>
@@ -332,20 +375,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.LobbyToggleReady();
                 Assert.Equal(LobbyMode.Browser, game.Lobby.Mode);
 
+                int port = FreePort();
                 game.OpenMultiplayer();
                 Assert.Equal(GameScreen.Multiplayer, game.Screen);
+                Assert.Contains("ws://0.0.0.0:", game.MultiplayerHostAddressInput.Text);
+                Assert.Contains("ws://127.0.0.1:", game.MultiplayerJoinAddressInput.Text);
                 game.LobbyOpenCreate();
                 Assert.Equal(LobbyMode.Create, game.Lobby.Mode);
                 game.MultiplayerNameInput.SetText("My Room");
+                game.MultiplayerHostAddressInput.SetText("ws://127.0.0.1:" + port);
                 game.LobbyCreateFromInput();
                 Assert.Equal(LobbyMode.Room, game.Lobby.Mode);
                 Assert.Equal("My Room", game.Lobby.GameName);
                 Assert.Single(game.Lobby.Players);
+                Assert.NotNull(game.NetworkSession);
+                Assert.True(game.NetworkSession.IsHost);
+                Assert.Equal(game.Lobby.Players[0].Id, game.NetworkSession.LocalPlayerId);
                 game.LobbyAddAi();
                 game.LobbyAddAi();
                 Assert.Equal(3, game.Lobby.Players.Count);
+                game.LobbyAddAi();
+                Assert.Equal(4, game.Lobby.Players.Count);
+                Assert.False(game.Lobby.AddAi(8));
                 game.LobbyRemoveAi();
-                Assert.Equal(2, game.Lobby.Players.Count);
+                Assert.Equal(3, game.Lobby.Players.Count);
                 game.LobbyCycleFaction(0, 1);
                 game.LobbyCycleColour(0, 1);
                 game.LobbyCycleTeam(0, 1);
@@ -358,15 +411,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.LobbySendChat();
                 Assert.True(game.MultiplayerChatInput.IsEmpty);
                 Assert.Contains("Hello room", game.Lobby.Chat.Last());
-                game.LobbyOpenJoin();
-                Assert.Equal(LobbyMode.Join, game.Lobby.Mode);
-                game.LobbySelectSession(1);
-                game.LobbyJoinSelected();
-                Assert.Equal(LobbyMode.Room, game.Lobby.Mode);
-                Assert.False(game.Lobby.IsHost);
+                game.LobbyToggleReady();
                 game.LobbyToggleReady();
                 game.LobbyBackToBrowser();
                 Assert.Equal(LobbyMode.Browser, game.Lobby.Mode);
+                Assert.Null(game.NetworkSession);
+                game.LobbyOpenJoin();
+                Assert.Equal(LobbyMode.Join, game.Lobby.Mode);
+                game.LobbyBackToBrowser();
                 game.GoBackFromFrontEnd();
                 Assert.Equal(GameScreen.MainMenu, game.Screen);
 
@@ -376,12 +428,117 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal("es", Loc.CurrentCode);
                 PlayerProfile persisted = ProfileStore.Load();
                 Assert.Equal("es", persisted.Language);
+                game.OpenMultiplayer();
                 game.LobbyOpenCreate();
+                game.MultiplayerHostAddressInput.SetText("ws://127.0.0.1:" + FreePort());
                 game.LobbyCreateFromInput();
                 Assert.Equal(LobbyMode.Room, game.Lobby.Mode);
                 game.GoToMainMenu();
                 Assert.Equal(GameScreen.MainMenu, game.Screen);
                 Assert.True(game.Paused);
+            });
+        }
+
+        /// <summary>Two game instances host and join a real loopback room through the lobby screens.</summary>
+        [Fact]
+        public void NetworkLobby_ShouldHostJoinChatReadyAndLeaveBetweenGames()
+        {
+            WithGame(host =>
+            {
+                int port = FreePort();
+                host.OpenMultiplayer();
+                host.Profile.ProfileName = "Host";
+                host.Lobby.SetLocalName("Host");
+                host.LobbyOpenCreate();
+                host.MultiplayerNameInput.SetText("Cross Room");
+                host.MultiplayerHostAddressInput.SetText("ws://127.0.0.1:" + port);
+                host.LobbyCreateFromInput();
+                Assert.Equal(LobbyMode.Room, host.Lobby.Mode);
+
+                WithGame(guest =>
+                {
+                    guest.Profile.ProfileName = "Guest";
+                    guest.Profile.NetworkPort = port;
+                    guest.OpenMultiplayer();
+                    guest.MultiplayerJoinAddressInput.SetText("ws://127.0.0.1:" + port);
+                    guest.LobbyOpenJoin();
+                    Assert.Equal(LobbyMode.Join, guest.Lobby.Mode);
+                    PumpGamesUntil(() => guest.Lobby.Sessions.Count == 1, 5000, host, guest);
+                    Assert.Equal("Cross Room", guest.Lobby.Sessions[0].Name);
+                    Assert.True(guest.Lobby.Sessions[0].CanJoin);
+                    guest.LobbySelectSession(0);
+                    guest.LobbyJoinSelected();
+                    PumpGamesUntil(() => guest.Lobby.Mode == LobbyMode.Room && host.Lobby.Players.Count == 2, 5000, host, guest);
+                    Assert.False(guest.Lobby.IsHost);
+                    Assert.Equal(1, guest.Lobby.LocalPlayerIndex);
+                    Assert.Equal("ws://127.0.0.1:" + port, guest.MultiplayerJoinAddressInput.Text);
+                    guest.LobbyCycleFaction(99, 1);
+                    guest.LobbyCycleFaction(1, 1);
+                    PumpGamesUntil(() => host.Lobby.Players[1].FactionIndex == 2, 5000, host, guest);
+                    guest.LobbyToggleReady();
+                    PumpGamesUntil(() => guest.Lobby.Players[1].Ready && host.Lobby.Players[1].Ready && host.Lobby.CanStart, 5000, host, guest);
+                    guest.MultiplayerChatInput.SetText("Hello host");
+                    guest.LobbySendChat();
+                    PumpGamesUntil(() => host.Lobby.Chat.Any(line => line.Contains("Guest: Hello host")) &&
+                                         guest.Lobby.Chat.Any(line => line.Contains("Guest: Hello host")), 5000, host, guest);
+                    host.MultiplayerChatInput.SetText("Hello guest");
+                    host.LobbySendChat();
+                    PumpGamesUntil(() => guest.Lobby.Chat.Any(line => line.Contains("Host: Hello guest")), 5000, host, guest);
+                    guest.LobbyAddAi();
+                    guest.LobbyRemoveAi();
+                    guest.LobbyBackToBrowser();
+                    Assert.Equal(LobbyMode.Browser, guest.Lobby.Mode);
+                    PumpGamesUntil(() => host.Lobby.Players.Count == 1, 5000, host);
+                    Assert.Contains(host.Lobby.Chat, line => line.Contains("Guest") && line.Contains("left"));
+                });
+            });
+        }
+
+        /// <summary>Invalid addresses, missing sessions and host disconnects update front-end status safely.</summary>
+        [Fact]
+        public void NetworkLobby_ShouldValidateAddressesAndReportHostDisconnect()
+        {
+            WithGame(host =>
+            {
+                int port = FreePort();
+                host.OpenMultiplayer();
+                host.LobbyOpenCreate();
+                host.MultiplayerHostAddressInput.SetText("ftp://invalid");
+                host.LobbyCreateFromInput();
+                Assert.Equal(LobbyMode.Create, host.Lobby.Mode);
+                Assert.Equal(Loc.T("mp.invalid_address"), host.FrontEndStatus);
+                Assert.Null(host.NetworkSession);
+                host.MultiplayerHostAddressInput.SetText("ws://127.0.0.1:" + port);
+                host.MultiplayerNameInput.SetText("Close Test");
+                host.LobbyCreateFromInput();
+                Assert.Equal(LobbyMode.Room, host.Lobby.Mode);
+                host.LobbyToggleReady();
+                host.LobbyStartGame();
+                Assert.Equal(LobbyMode.Room, host.Lobby.Mode);
+                Assert.Equal(Loc.T("mp.not_ready"), host.FrontEndStatus);
+                host.LobbyToggleReady();
+
+                WithGame(guest =>
+                {
+                    guest.Profile.NetworkPort = port;
+                    guest.OpenMultiplayer();
+                    guest.MultiplayerJoinAddressInput.SetText("ftp://invalid");
+                    guest.LobbyOpenJoin();
+                    Assert.Equal(LobbyMode.Join, guest.Lobby.Mode);
+                    Assert.Equal(Loc.T("mp.invalid_address"), guest.FrontEndStatus);
+                    Assert.Empty(guest.Lobby.Sessions);
+                    guest.LobbyJoinSelected();
+                    Assert.Equal(Loc.T("mp.no_games"), guest.FrontEndStatus);
+                    guest.MultiplayerJoinAddressInput.SetText("ws://127.0.0.1:" + port);
+                    guest.LobbyRefresh();
+                    PumpGamesUntil(() => guest.Lobby.Sessions.Count == 1, 5000, host, guest);
+                    guest.LobbySelectSession(0);
+                    guest.LobbyJoinSelected();
+                    PumpGamesUntil(() => guest.Lobby.Mode == LobbyMode.Room && host.Lobby.Players.Count == 2, 5000, host, guest);
+                    host.GoToMainMenu();
+                    PumpGamesUntil(() => guest.Lobby.Mode == LobbyMode.Browser && guest.NetworkSession == null, 5000, guest);
+                    Assert.Equal(Loc.T("mp.disconnected"), guest.FrontEndStatus);
+                });
             });
         }
 

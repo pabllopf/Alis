@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
@@ -186,6 +187,205 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.Null(sandbox.Ai);
             TestWorld.Run(sandbox, 3f);
             Assert.False(sandbox.Ended);
+        }
+
+        /// <summary>Multiplayer skirmishes place every human and AI seat on all maps with shared or hostile teams.</summary>
+        [Fact]
+        public void ShouldBuildMultiHumanSkirmishesForEveryMap()
+        {
+            GameDatabase db = TestWorld.Database();
+            string[] factions = { "lacedaemonians", "persians", "egyptians" };
+            for (int mapIndex = 0; mapIndex < FrontEndCatalog.Maps.Length; mapIndex++)
+            {
+                CustomMapInfo map = FrontEndCatalog.Maps[mapIndex];
+                int humans = Math.Min(4, map.Players);
+                int ai = map.Players >= 6 ? 2 : 0;
+                if (map.Players == 8)
+                {
+                    ai = 4;
+                }
+
+                List<SkirmishSeat> seats = new List<SkirmishSeat>();
+                for (int i = 0; i < humans; i++)
+                {
+                    seats.Add(new SkirmishSeat
+                    {
+                        OwnerId = i,
+                        Name = "Human " + (i + 1),
+                        FactionId = factions[i % factions.Length],
+                        Team = i < Math.Min(2, humans) ? 1 : 2,
+                        IsHuman = true
+                    });
+                }
+
+                for (int i = 0; i < ai; i++)
+                {
+                    int owner = humans + i;
+                    seats.Add(new SkirmishSeat
+                    {
+                        OwnerId = owner,
+                        FactionId = factions[(owner + 1) % factions.Length],
+                        Team = 2,
+                        IsAi = true
+                    });
+                }
+
+                MissionDef mission = SkirmishBuilder.BuildMultiplayer(db, map.MissionId, mapIndex % 2 == 0 ? "normal" : "hard", seats);
+                Assert.Empty(db.ValidateMission(mission));
+                Assert.Equal(seats.Count, mission.Players.Count);
+                Assert.Equal(ai, mission.Ais.Count);
+                Assert.Equal(ai, mission.Ais.Select(a => a.Owner).Distinct().Count());
+                Assert.Equal(Math.Min(2, humans), mission.Objectives.Count(o => o.Kind == "ProtectBuilding" && o.Primary));
+                Assert.Equal(seats.Count - Math.Min(2, humans), mission.Objectives.Count(o => o.Kind == "DestroyAll" && o.Primary));
+                Assert.Contains(mission.Objectives, o => !o.Primary && o.Kind == "CollectResource" && o.Resource == "gold");
+                Assert.Equal(seats.Count, mission.InitialBuildings
+                    .Where(b => b.Def == "acropolis" || b.Def == "tachara" || b.Def == "pharaohs_house")
+                    .Select(b => b.Owner).Distinct().Count());
+                for (int owner = 0; owner < seats.Count; owner++)
+                {
+                    Assert.Contains(mission.InitialBuildings, b => b.Owner == owner &&
+                        (b.Def == "barracks" || b.Def == "persian_barracks" || b.Def == "egyptian_barracks"));
+                }
+
+                SimWorld first = SimWorld.Create(db, mission, 777UL);
+                SimWorld second = SimWorld.Create(db, mission, 777UL);
+                Assert.Equal(seats.Count, first.Players.Count);
+                Assert.Equal(ai, first.Ais.Count);
+                first.SetLocalPlayer(seats[Math.Min(1, seats.Count - 1)].OwnerId);
+                Assert.Equal(seats[Math.Min(1, seats.Count - 1)].OwnerId, first.LocalPlayerId);
+                Assert.Equal(0, first.HumanPlayerId);
+                first.StepMany(3);
+                second.StepMany(3);
+                Assert.Equal(SimHash.ComputeHex(first), SimHash.ComputeHex(second));
+            }
+        }
+
+        /// <summary>Four humans and allied-only battles handle team objectives and local victory perspective.</summary>
+        [Fact]
+        public void ShouldBuildFourHumanBattleAndAlliedObjectives()
+        {
+            GameDatabase db = TestWorld.Database();
+            SkirmishSeat[] coOp =
+            {
+                new SkirmishSeat { OwnerId = 0, Name = "Host", FactionId = "lacedaemonians", Team = 1, IsHuman = true },
+                new SkirmishSeat { OwnerId = 1, Name = "Guest 1", FactionId = "persians", Team = 1, IsHuman = true },
+                new SkirmishSeat { OwnerId = 2, Name = "Guest 2", FactionId = "egyptians", Team = 1, IsHuman = true },
+                new SkirmishSeat { OwnerId = 3, Name = "Guest 3", FactionId = "lacedaemonians", Team = 1, IsHuman = true }
+            };
+            MissionDef coOpMission = SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", coOp);
+            Assert.Empty(db.ValidateMission(coOpMission));
+            Assert.Equal(4, coOpMission.Objectives.Count(o => o.Kind == "ProtectBuilding" && o.Primary));
+            Assert.Contains(coOpMission.Objectives, o => o.Kind == "SurviveTime" && o.Primary);
+            Assert.Empty(coOpMission.Ais);
+            SimWorld world = SimWorld.Create(db, coOpMission, 42UL);
+            for (int owner = 0; owner < 4; owner++)
+            {
+                Assert.True(world.Players[owner].IsHuman);
+                world.SetLocalPlayer(owner);
+                Assert.Equal(owner, world.LocalPlayerId);
+                Assert.False(world.LocalVictory);
+            }
+
+            world.SetLocalPlayer(1);
+            Assert.Throws<ArgumentOutOfRangeException>(() => world.SetLocalPlayer(-1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => world.SetLocalPlayer(99));
+            TestWorld.Run(world, 1f);
+            Assert.False(world.Ended);
+
+            SkirmishSeat[] duel =
+            {
+                new SkirmishSeat { OwnerId = 0, Name = "Host", FactionId = "lacedaemonians", Team = 1, IsHuman = true },
+                new SkirmishSeat { OwnerId = 1, Name = "Rival", FactionId = "persians", Team = 2, IsHuman = true }
+            };
+            MissionDef duelMission = SkirmishBuilder.BuildMultiplayer(db, "thermopylae", "easy", duel);
+            Assert.Empty(db.ValidateMission(duelMission));
+            Assert.Single(duelMission.Objectives.Where(o => o.Kind == "ProtectBuilding" && o.Primary));
+            Assert.Single(duelMission.Objectives.Where(o => o.Kind == "DestroyAll" && o.Primary));
+            Assert.DoesNotContain(duelMission.Objectives, o => o.Kind == "SurviveTime");
+
+            SkirmishSeat[] freeForAll =
+            {
+                new SkirmishSeat { OwnerId = 0, Name = "Host", FactionId = "egyptians", Team = 0, IsHuman = true },
+                new SkirmishSeat { OwnerId = 1, Name = "Guest", FactionId = "persians", Team = 0, IsHuman = true }
+            };
+            MissionDef freeMission = SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", freeForAll);
+            Assert.Empty(db.ValidateMission(freeMission));
+            Assert.Single(freeMission.Objectives.Where(o => o.Kind == "ProtectBuilding" && o.Primary));
+            Assert.Single(freeMission.Objectives.Where(o => o.Kind == "DestroyAll" && o.Primary));
+            Assert.DoesNotContain(freeMission.Objectives, o => o.Kind == "SurviveTime");
+        }
+
+        /// <summary>Multiplayer builder validates database, seats, owner ids, faction and human requirements.</summary>
+        [Fact]
+        public void ShouldValidateMultiplayerBuilderArguments()
+        {
+            GameDatabase db = TestWorld.Database();
+            SkirmishSeat human = new SkirmishSeat { OwnerId = 0, Name = "Host", FactionId = "lacedaemonians", IsHuman = true };
+            Assert.Throws<ArgumentNullException>(() => SkirmishBuilder.BuildMultiplayer(null, "sparta_islands", "normal", new[] { human }));
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", null));
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", Array.Empty<SkirmishSeat>()));
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", new SkirmishSeat[] { null }));
+            SkirmishSeat[] tooMany = new SkirmishSeat[SkirmishBuilder.MaxPlayers + 1];
+            for (int i = 0; i < tooMany.Length; i++)
+            {
+                tooMany[i] = new SkirmishSeat { OwnerId = i, FactionId = "lacedaemonians", IsHuman = i == 0 };
+            }
+
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", tooMany));
+            SkirmishSeat[] nonContiguous =
+            {
+                new SkirmishSeat { OwnerId = 0, FactionId = "lacedaemonians", IsHuman = true },
+                new SkirmishSeat { OwnerId = 2, FactionId = "persians", IsAi = true }
+            };
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", nonContiguous));
+            SkirmishSeat[] duplicateOwners =
+            {
+                new SkirmishSeat { OwnerId = 0, FactionId = "lacedaemonians", IsHuman = true },
+                new SkirmishSeat { OwnerId = 0, FactionId = "persians", IsAi = true }
+            };
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", duplicateOwners));
+            SkirmishSeat[] noHuman = { new SkirmishSeat { OwnerId = 0, FactionId = "persians", IsAi = true } };
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", noHuman));
+            SkirmishSeat[] badFaction =
+            {
+                new SkirmishSeat { OwnerId = 0, FactionId = "atlanteans", IsHuman = true }
+            };
+            Assert.Throws<ArgumentException>(() => SkirmishBuilder.BuildMultiplayer(db, "sparta_islands", "normal", badFaction));
+
+            // Unknown map template falls back to the default while difficulty normalizes.
+            SkirmishSeat[] defaults =
+            {
+                new SkirmishSeat { OwnerId = 0, FactionId = "", Team = -5, IsHuman = true },
+                new SkirmishSeat { OwnerId = 1, FactionId = "persians", Team = 2, IsAi = true }
+            };
+            MissionDef fallback = SkirmishBuilder.BuildMultiplayer(db, "unknown-map", "impossible", defaults);
+            Assert.Empty(db.ValidateMission(fallback));
+            Assert.Equal(1, fallback.Ais.Count);
+            Assert.Equal("normal", fallback.Ais[0].Difficulty);
+            Assert.Equal(0, fallback.Players[0].Team);
+            Assert.Equal("lacedaemonians", fallback.Players[0].Faction);
+            Assert.Equal("persians", fallback.Players[1].Faction);
+
+            // Maximum eight-seat mission fills a large map with one human and seven AI seats.
+            List<SkirmishSeat> full = new List<SkirmishSeat>();
+            for (int i = 0; i < SkirmishBuilder.MaxPlayers; i++)
+            {
+                full.Add(new SkirmishSeat
+                {
+                    OwnerId = i,
+                    Name = i == 0 ? "Host" : string.Empty,
+                    FactionId = i % 3 == 0 ? "lacedaemonians" : i % 3 == 1 ? "persians" : "egyptians",
+                    Team = i == 0 ? 1 : 2,
+                    IsHuman = i == 0,
+                    IsAi = i > 0
+                });
+            }
+
+            MissionDef eight = SkirmishBuilder.BuildMultiplayer(db, "egypt_desert", "hard", full);
+            Assert.Empty(db.ValidateMission(eight));
+            Assert.Equal(8, eight.Players.Count);
+            Assert.Equal(7, eight.Ais.Count);
+            Assert.Equal(7, eight.Objectives.Count(o => o.Kind == "DestroyAll"));
         }
 
         /// <summary>Front-end catalog maps every campaign mission to its campaign index.</summary>
