@@ -29,7 +29,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit unit = Units[i];
-                if (unit.IsDead || !unit.Def.IsWorker)
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || !unit.Def.IsWorker)
                 {
                     continue;
                 }
@@ -668,7 +668,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Vector2 spawnPoint = building.Center + new Vector2(0f, building.Height * 0.5f + 0.55f);
-            if (!Map.TryFindNearestFree(spawnPoint, 10, IsSpawnCellFree, out spawnPoint))
+            if (def.IsNaval)
+            {
+                if (!TryFindFreePositionForDef(def, player.Id, building.Center, 16, out spawnPoint))
+                {
+                    if (player.IsHuman)
+                    {
+                        Alert("alert.ship_needs_coast", AlertKind.Warning, def.Name);
+                    }
+
+                    return;
+                }
+            }
+            else if (!TryFindFreePositionForDef(def, player.Id, spawnPoint, 10, out spawnPoint))
             {
                 spawnPoint = FindSpotNearBuilding(building, building.Center);
             }

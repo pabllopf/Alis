@@ -4592,7 +4592,8 @@
       "sprite": "u_carro.bmp",
       "transportCapacity": 2,
       "chargeDamage": 18,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "carro_de_batalla",
@@ -4632,7 +4633,8 @@
       "sprite": "u_carro_de_batalla.bmp",
       "transportCapacity": 3,
       "chargeDamage": 30,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "torre_de_asedio",
@@ -4752,7 +4754,8 @@
       "sprite": "u_barcaza.bmp",
       "transportCapacity": 8,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "birreme",
@@ -4792,7 +4795,8 @@
       "sprite": "u_birreme.bmp",
       "transportCapacity": 5,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "trirreme",
@@ -4832,7 +4836,8 @@
       "sprite": "u_trirreme.bmp",
       "transportCapacity": 10,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "escalas_de_asedio",
@@ -5473,7 +5478,8 @@
       "sprite": "u_barcaza_persa.bmp",
       "transportCapacity": 8,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "nave_ligera_persa",
@@ -5513,7 +5519,8 @@
       "sprite": "u_nave_ligera_persa.bmp",
       "transportCapacity": 5,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "nave_pesada_persa",
@@ -5553,7 +5560,8 @@
       "sprite": "u_nave_pesada_persa.bmp",
       "transportCapacity": 10,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "caballo_egipcio",
@@ -5633,7 +5641,8 @@
       "sprite": "u_carro_de_batalla_pesado.bmp",
       "transportCapacity": 3,
       "chargeDamage": 32,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "maquina_lanzadora",
@@ -5873,7 +5882,8 @@
       "sprite": "u_barcaza_egipcia.bmp",
       "transportCapacity": 8,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "nave_ligera_egipcia",
@@ -5913,7 +5923,8 @@
       "sprite": "u_nave_ligera_egipcia.bmp",
       "transportCapacity": 5,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "nave_pesada_egipcia",
@@ -5953,7 +5964,8 @@
       "sprite": "u_nave_pesada_egipcia.bmp",
       "transportCapacity": 10,
       "isNaval": true,
-      "captureable": true
+      "captureable": true,
+      "crewRequired": 1
     },
     {
       "id": "caballo_persa",

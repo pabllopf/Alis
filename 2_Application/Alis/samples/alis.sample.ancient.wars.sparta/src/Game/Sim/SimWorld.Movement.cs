@@ -32,9 +32,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Pathfinder.Cancel(unit.Id);
 
             Map.ToCell(destination, out int col, out int row);
-            if (!Map.IsWalkable(col, row))
+            if (!IsCellWalkableFor(unit, col, row))
             {
-                if (Map.TryFindNearestWalkable(destination, 6, out Vector2 snapped))
+                if (TryFindNearestCellFor(unit, destination, 10, out Vector2 snapped))
                 {
                     destination = snapped;
                 }
@@ -47,13 +47,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (Map.IsLineWalkable(unit.Pos, destination))
+            if (IsLineWalkableFor(unit, unit.Pos, destination))
             {
                 unit.DirectMove = true;
             }
             else
             {
-                unit.PathPending = Pathfinder.Enqueue(unit.Id, unit.Pos, destination);
+                unit.PathPending = Pathfinder.Enqueue(unit.Id, unit.Pos, destination, unit.OwnerId, unit.Def.IsNaval, unit.Def.CanCrossWalls);
             }
         }
 
@@ -140,7 +140,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit unit = Units[i];
-                if (unit.IsDead || unit.State != UnitState.Moving)
+                if (unit.IsDead || unit.State != UnitState.Moving || !CanUnitAct(unit) || unit.Def.IsStationary)
                 {
                     continue;
                 }
@@ -168,6 +168,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Advances a unit along its current path or straight destination.</summary>
         private void MoveAlongPath(Unit unit, float dt)
         {
+            if (!CanUnitAct(unit) || unit.Def.IsStationary)
+            {
+                return;
+            }
+
+            Vector2 startPos = unit.Pos;
             float speed = unit.Def.Speed * (1f + MathF.Max(0f, Player(unit.OwnerId).SpeedBonus));
             if (TryGetStatusMagnitude(unit, StatusKind.Slow, out float slow))
             {
@@ -235,6 +241,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.Pos += direction * travel;
                 RotateFacing(unit, direction, dt);
             }
+
+            if (unit.Pos != startPos)
+            {
+                unit.ChargeTravel += Vector2.Distance(startPos, unit.Pos);
+            }
         }
 
         /// <summary>
@@ -253,7 +264,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 unit.HasPath = false;
                 // After the last waypoint, continue directly to the exact target if it is close and reachable.
-                if (Map.IsLineWalkable(unit.Pos, unit.PathTarget))
+                if (IsLineWalkableFor(unit, unit.Pos, unit.PathTarget))
                 {
                     unit.DirectMove = true;
                 }
@@ -402,7 +413,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < count; i++)
             {
                 Unit a = Units[i];
-                if (a.IsDead || a.State == UnitState.Working || a.State == UnitState.Building)
+                if (a.IsDead || a.State == UnitState.Working || a.State == UnitState.Building || !CanUnitAct(a) || a.Def.IsStationary)
                 {
                     continue;
                 }
@@ -410,7 +421,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int j = i + 1; j < count; j++)
                 {
                     Unit b = Units[j];
-                    if (b.IsDead || b.State == UnitState.Working || b.State == UnitState.Building)
+                    if (b.IsDead || b.State == UnitState.Working || b.State == UnitState.Building || !CanUnitAct(b) || b.Def.IsStationary)
                     {
                         continue;
                     }
@@ -450,7 +461,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             Vector2 candidate = unit.Pos + delta;
             Map.ToCell(candidate, out int col, out int row);
-            if (Map.IsWalkable(col, row))
+            if (IsCellWalkableFor(unit, col, row))
             {
                 unit.Pos = candidate;
             }

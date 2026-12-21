@@ -268,7 +268,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             MissionDef missionA = TestWorld.FlatMission();
             SimWorld worldA = TestWorld.Create(missionA);
             Building targetA = TestWorld.FindBuilding(worldA, 1, "tachara");
-            Unit ram = TestWorld.AddUnit(worldA, "ariete", 0, 12.5f, 2.5f);
+            Unit ram = TestWorld.AddCrewedUnit(worldA, "ariete", 0, 12.5f, 2.5f);
             worldA.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { ram.Id }, TargetId = targetA.Id });
 
             MissionDef missionB = TestWorld.FlatMission();
@@ -293,7 +293,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = NewWorld();
             Building palace = TestWorld.FindBuilding(world, 1, "tachara");
-            Unit ram = TestWorld.AddUnit(world, "ariete", 0, 12.5f, 2.5f);
+            Unit ram = TestWorld.AddCrewedUnit(world, "ariete", 0, 12.5f, 2.5f);
             world.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { ram.Id }, TargetId = palace.Id });
             world.DrainEvents();
 
@@ -310,7 +310,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = NewWorld();
             Building acropolis = TestWorld.FindBuilding(world, 0, "acropolis");
-            Unit enemyRam = TestWorld.AddUnit(world, "ariete", 1, 7.5f, 3.5f);
+            Unit enemyRam = TestWorld.AddCrewedUnit(world, "ariete", 1, 7.5f, 3.5f);
             world.Enqueue(new AttackCommand { PlayerId = 1, UnitIds = new[] { enemyRam.Id }, TargetId = acropolis.Id });
             world.DrainEvents();
 

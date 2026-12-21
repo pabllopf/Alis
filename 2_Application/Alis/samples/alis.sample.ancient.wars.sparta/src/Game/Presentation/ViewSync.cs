@@ -328,6 +328,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (KeyValuePair<int, AnimatedView> pair in _unitViews)
             {
                 if (!_world.UnitsById.TryGetValue(pair.Key, out Unit unit) || unit.IsDead ||
+                    unit.BoardedIn >= 0 || unit.CrewOf >= 0 ||
                     (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
                 {
                     _staleIds.Add(pair.Key);
@@ -344,7 +345,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Units.Count; i++)
             {
                 Unit unit = _world.Units[i];
-                if (unit.IsDead || (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 ||
+                    (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
                 {
                     continue;
                 }

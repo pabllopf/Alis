@@ -439,5 +439,12 @@
   "options.audio_note": "Music, ambience, effects and voices have independent channels. Master mute silences everything and every change is saved in the profile. Press N in game to toggle mute.",
   "tip.mute": "Mute / unmute all audio (N)",
   "alert.research_unavailable": "Your faction cannot research {0}.",
-  "alert.research_requires": "Research {1} before {0}."
+  "alert.research_requires": "Research {1} before {0}.",
+  "alert.crew_full": "{0} already has its full crew.",
+  "alert.transport_full": "{0} has no free seats.",
+  "alert.unit_captured": "Captured {0}.",
+  "alert.unit_lost_captured": "{0} was captured by the enemy.",
+  "alert.ship_needs_coast": "{0} needs open water near the shoreline.",
+  "place.requires_coast": "{0} must be placed next to water.",
+  "place.requires_tech": "{0} requires the technology {1}."
 }

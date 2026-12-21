@@ -227,6 +227,47 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// </summary>
         public bool IsDead;
 
+        /// <summary>Transport unit id carrying this unit, or -1 when on the map.</summary>
+        public int BoardedIn = -1;
+        /// <summary>Passengers or riders currently carried by this transport, mount or ship.</summary>
+        public List<int> Passengers = new List<int>();
+        /// <summary>Machine unit id this worker is crewing, or -1 when free.</summary>
+        public int CrewOf = -1;
+        /// <summary>Workers assigned as operators of this machine.</summary>
+        public List<int> CrewUnitIds = new List<int>();
+        /// <summary>Distance travelled since the last charge attack, used for charge damage.</summary>
+        public float ChargeTravel;
+
+        /// <summary>Number of workers currently operating this machine.</summary>
+        public int CrewCount => CrewUnitIds != null ? CrewUnitIds.Count : 0;
+
+        /// <summary>True when the unit has the operators or embarked passengers needed to operate.</summary>
+        public bool IsCrewed
+        {
+            get
+            {
+                if (Def == null || !Def.NeedsCrew || CrewRequiredSatisfied)
+                {
+                    return true;
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>Internal helper that counts embarked passengers as crew on ships.</summary>
+        private bool CrewRequiredSatisfied
+        {
+            get
+            {
+                int crew = CrewCount + (Def.IsNaval && Passengers != null ? Passengers.Count : 0);
+                return crew >= Def.CrewRequired;
+            }
+        }
+
+        /// <summary>True when the unit can receive orders, move, fight and be targeted.</summary>
+        public bool IsActive => !IsDead && BoardedIn < 0 && CrewOf < 0 && IsCrewed;
+
         /// <summary>Current health fraction in [0, 1].</summary>
         public float HealthFraction => MaxHp > 0 ? SimMath.Clamp(Hp / MaxHp, 0f, 1f) : 0f;
 

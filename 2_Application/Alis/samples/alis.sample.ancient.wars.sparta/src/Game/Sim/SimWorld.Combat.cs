@@ -42,7 +42,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit unit = Units[i];
-                if (unit.IsDead || !unit.IsCombatant)
+                if (unit.IsDead || !unit.Def.IsMilitary || !CanUnitAct(unit))
                 {
                     continue;
                 }
@@ -185,6 +185,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
+            if (!targetIsBuilding && TryGetUnit(targetId, out Unit capturable) && capturable.OwnerId != unit.OwnerId &&
+                CanBeCaptured(capturable) && (capturable.Def.NeedsCrew || unit.Def.IsWorker))
+            {
+                CaptureUnit(capturable, unit.OwnerId, unit);
+                return;
+            }
+
             ExecuteAttack(unit, weapon, targetId, targetIsBuilding, targetPos);
         }
 
@@ -212,6 +219,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Resolves one attack: damage, events, experience, deaths and corpse creation.</summary>
         private void ExecuteAttack(Unit attacker, EquipmentDef weapon, int targetId, bool targetIsBuilding, Vector2 targetPos)
         {
+            if (attacker.Def.WoodPerShot > 0)
+            {
+                PlayerState shooter = Player(attacker.OwnerId);
+                if (shooter.Wood < attacker.Def.WoodPerShot)
+                {
+                    attacker.AttackCooldown = 0.5f;
+                    return;
+                }
+
+                shooter.Wood = MathF.Max(0f, shooter.Wood - attacker.Def.WoodPerShot);
+            }
+
             attacker.AttackCooldown = MathF.Max(0.2f, weapon.Cooldown);
             attacker.AttackWindup = 0.28f;
 
@@ -250,6 +269,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     GrantHeroXp(attacker, damage * 0.4f);
                 }
 
+                if (attacker.Def.SplashDamage > 0f && attacker.Def.SplashRadius > 0f)
+                {
+                    ApplyAreaDamage(targetPos, attacker.Def.SplashRadius, attacker.Def.SplashDamage, attacker.OwnerId, attacker, affectAll: true, excludeUnitId: -1);
+                }
+
                 if (destroyed)
                 {
                     DestroyBuilding(building, attacker);
@@ -265,6 +289,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             float dealt = ComputeDamageAgainstUnit(attacker, weapon, target);
+            if (attacker.Def.ChargeDamage > 0f && attacker.ChargeTravel >= 1.0f)
+            {
+                dealt += MathF.Max(1f, attacker.Def.ChargeDamage * (1f - GetUnitArmor(target)));
+                attacker.ChargeTravel = 0f;
+            }
+
             target.Hp -= dealt;
             target.HitFlash = 0.18f;
             target.LastAttackerId = attacker.Id;
@@ -293,6 +323,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             else if (IsVeteranCandidate(attacker.Def))
             {
                 GrantVeterancyXp(attacker, dealt * 0.3f + (killed ? 12f : 0f));
+            }
+
+            if (attacker.Def.SplashDamage > 0f && attacker.Def.SplashRadius > 0f)
+            {
+                ApplyAreaDamage(target.Pos, attacker.Def.SplashRadius, attacker.Def.SplashDamage, attacker.OwnerId, attacker, affectAll: true, excludeUnitId: target.Id);
             }
 
             // A passive unit retaliates against whoever attacked it.
@@ -446,7 +481,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             foreach (Unit other in Units)
             {
-                if (other.IsDead || other.OwnerId == unit.OwnerId || !IsUnitVisibleTo(other, unit.OwnerId)) continue;
+                if (other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0 || other.OwnerId == unit.OwnerId ||
+                    !IsUnitVisibleTo(other, unit.OwnerId)) continue;
                 float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
                 if (distanceSq <= sight * sight && distanceSq < bestDistanceSq)
                 {
@@ -485,6 +521,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             victim.Hp = 0f;
             victim.State = UnitState.Dead;
             victim.TargetId = -1;
+            if (victim.BoardedIn >= 0)
+            {
+                if (TryGetUnit(victim.BoardedIn, out Unit carrying))
+                {
+                    carrying.Passengers.Remove(victim.Id);
+                }
+
+                victim.BoardedIn = -1;
+            }
+
+            if (victim.CrewOf >= 0)
+            {
+                if (TryGetUnit(victim.CrewOf, out Unit crewed))
+                {
+                    crewed.CrewUnitIds.Remove(victim.Id);
+                }
+
+                victim.CrewOf = -1;
+            }
             if (victim.Def.IsHero && victim.OwnerId >= 0 && victim.OwnerId < Players.Count && Players[victim.OwnerId] != null)
             {
                 Players[victim.OwnerId].FallenHeroes.Add(victim.DefId);
@@ -509,6 +564,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             if (victim.Def.IsHero && victim.OwnerId == HumanPlayerId)
             {
                 AlertAt(victim.Pos, "alert.hero_fallen", AlertKind.Danger, victim.Def.Name);
+            }
+
+            // Passengers and crew die with the transport or machine that carried them.
+            if (victim.Passengers.Count > 0)
+            {
+                int[] passengerIds = victim.Passengers.ToArray();
+                victim.Passengers.Clear();
+                for (int i = 0; i < passengerIds.Length; i++)
+                {
+                    if (TryGetUnit(passengerIds[i], out Unit passenger))
+                    {
+                        passenger.BoardedIn = -1;
+                        passenger.Pos = victim.Pos;
+                        KillUnit(passenger, killer);
+                    }
+                }
+            }
+
+            if (victim.CrewUnitIds.Count > 0)
+            {
+                int[] crewIds = victim.CrewUnitIds.ToArray();
+                victim.CrewUnitIds.Clear();
+                for (int i = 0; i < crewIds.Length; i++)
+                {
+                    if (TryGetUnit(crewIds[i], out Unit operatorUnit))
+                    {
+                        operatorUnit.CrewOf = -1;
+                        KillUnit(operatorUnit, killer);
+                    }
+                }
+            }
+
+            if (victim.Def.DeathSplashDamage > 0f && victim.Def.DeathSplashRadius > 0f)
+            {
+                ApplyAreaDamage(victim.Pos, victim.Def.DeathSplashRadius, victim.Def.DeathSplashDamage, victim.OwnerId, null, affectAll: true, excludeUnitId: victim.Id);
             }
 
             bool hasLoot = !victim.IsWorker && victim.Def.Class != "siege";

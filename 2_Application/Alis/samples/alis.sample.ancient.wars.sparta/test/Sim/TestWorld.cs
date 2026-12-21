@@ -76,6 +76,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             return world.SpawnUnit(def, ownerId, new Vector2(x, y), false, loadout);
         }
 
+        /// <summary>Spawns a machine with its required workers already attached as crew.</summary>
+        public static Unit AddCrewedUnit(SimWorld world, string defId, int ownerId, float x, float y, string crewDefId = null)
+        {
+            Unit machine = AddUnit(world, defId, ownerId, x, y);
+            if (machine.Def.CrewRequired > 0)
+            {
+                crewDefId ??= ownerId == 0 ? "ilota" : "esclavo";
+                int[] crew = new int[machine.Def.CrewRequired];
+                for (int i = 0; i < crew.Length; i++)
+                {
+                    Unit worker = AddUnit(world, crewDefId, ownerId, x + 0.45f + i * 0.3f, y + 0.4f);
+                    crew[i] = worker.Id;
+                }
+
+                world.Enqueue(new CrewCommand { PlayerId = ownerId, UnitIds = crew, TargetId = machine.Id });
+                world.Step();
+            }
+
+            return machine;
+        }
+
         /// <summary>Steps the world for the given number of simulated seconds.</summary>
         public static void Run(SimWorld world, float seconds)
         {

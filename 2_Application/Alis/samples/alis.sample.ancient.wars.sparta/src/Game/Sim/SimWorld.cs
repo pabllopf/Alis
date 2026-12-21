@@ -139,6 +139,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             Map.Load(MissionDef.Map.Width, MissionDef.Map.Height, MissionDef.Map.Tiles);
             Pathfinder = new Pathfinder(Map);
+            Pathfinder.SetPassability(IsCellPassable);
 
             foreach (NodeDef nodeDef in MissionDef.Nodes)
             {
@@ -297,7 +298,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             foreach (Unit unit in Units)
             {
-                if (unit.IsDead || unit.OwnerId < 0 || unit.OwnerId >= _visibility.Count)
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.OwnerId < 0 || unit.OwnerId >= _visibility.Count)
                 {
                     continue;
                 }
@@ -378,7 +379,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <returns>True when the viewer may see the unit.</returns>
         public bool IsUnitVisibleTo(Unit unit, int viewerId)
         {
-            if (unit == null || unit.OwnerId == viewerId)
+            if (unit == null)
+            {
+                return false;
+            }
+
+            if (unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+            {
+                return false;
+            }
+
+            if (unit.OwnerId == viewerId)
             {
                 return true;
             }
@@ -554,6 +565,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             ApplyCommands();
             ProcessPathQueue();
             UpdateMovement(dt);
+            SyncBoardedUnits();
+            UpdateTraps();
             Ai?.Tick(dt);
             UpdateEconomy(dt);
             UpdateStatuses(dt);
@@ -613,6 +626,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             if (TryGetUnit(id, out Unit unit))
             {
+                if (unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                {
+                    position = default;
+                    radius = 0f;
+                    ownerId = -1;
+                    isBuilding = false;
+                    return false;
+                }
+
                 position = unit.Pos;
                 radius = SimConstants.UnitRadius;
                 ownerId = unit.OwnerId;
@@ -1068,7 +1090,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             raw *= 1f - SimMath.Clamp(target.Def.Armor, 0f, 0.9f);
             raw *= GetUnitDamageMultiplier(attacker);
             raw *= GetWeaponMultiplier(attacker, weapon);
-            if (target.Def.FireVulnerable && weapon.DamageType == "fire")
+            if (target.Def.FireVulnerable &&
+                (weapon.DamageType == "fire" || (attacker.Def != null && (attacker.Def.AbilityEffect == "areaDamage" || attacker.Def.Id.Contains("fuego")))))
             {
                 raw *= 2f;
             }

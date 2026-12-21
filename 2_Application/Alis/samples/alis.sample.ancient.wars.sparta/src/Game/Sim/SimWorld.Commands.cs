@@ -120,6 +120,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case RallyCommand rally:
                         HandleRally(rally);
                         break;
+                    case CrewCommand crew:
+                        HandleCrew(crew);
+                        break;
+                    case MountCommand mount:
+                        HandleMountCommand(mount);
+                        break;
+                    case DismountCommand dismount:
+                        HandleDismountCommand(dismount);
+                        break;
+                    case EmbarkCommand embark:
+                        HandleEmbarkCommand(embark);
+                        break;
+                    case DisembarkCommand disembark:
+                        HandleDisembarkCommand(disembark);
+                        break;
                 }
             }
         }
@@ -145,7 +160,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         }
 
         /// <summary>Resolves the commands' unit ids into owned, alive units.</summary>
-        private List<Unit> ResolveOwnedUnits(int playerId, int[] unitIds, bool workersOnly = false, bool militaryOnly = false)
+        private List<Unit> ResolveOwnedUnits(int playerId, int[] unitIds, bool workersOnly = false, bool militaryOnly = false, bool includeInactive = false)
         {
             List<Unit> result = new List<Unit>();
             if (unitIds == null)
@@ -157,6 +172,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 if (TryGetUnit(unitIds[i], out Unit unit) && unit.OwnerId == playerId)
                 {
+                    if (!includeInactive && !CanUnitAct(unit)) continue;
                     if (workersOnly && !unit.Def.IsWorker) continue;
                     if (militaryOnly && !unit.Def.IsMilitary) continue;
                     result.Add(unit);
@@ -173,18 +189,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void HandleMove(MoveCommand command)
         {
             List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
+            units.RemoveAll(u => u.Def.IsStationary);
             if (units.Count == 0)
             {
                 return;
             }
 
             Vector2 target = command.Destination;
-            Map.ToCell(target, out int targetCol, out int targetRow);
-            if (!Map.IsWalkable(targetCol, targetRow) && Map.TryFindNearestWalkable(target, 8, out Vector2 snappedTarget))
-            {
-                target = snappedTarget;
-            }
-
             List<Vector2> slots = FormationLayouts.ComputeSlots(units, target, command.Formation);
             for (int i = 0; i < units.Count; i++)
             {
@@ -205,6 +216,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.State = UnitState.Moving;
                 unit.Formation = command.Formation;
                 unit.QueuedMoves.Clear();
+                unit.ChargeTravel = 0f;
                 RequestMoveTo(unit, slots[i]);
             }
         }
@@ -214,6 +226,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void HandlePatrol(PatrolCommand command)
         {
             List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
+            units.RemoveAll(u => u.Def.IsStationary);
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
@@ -225,6 +238,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.Destination = command.Destination;
                 unit.State = UnitState.Moving;
                 unit.QueuedMoves.Clear();
+                unit.ChargeTravel = 0f;
                 RequestMoveTo(unit, command.Destination);
             }
         }
@@ -271,6 +285,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.TargetId = -1;
                 unit.State = UnitState.Idle;
                 unit.QueuedMoves.Clear();
+                unit.ChargeTravel = 0f;
             }
         }
 
@@ -482,6 +497,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             if (!string.IsNullOrEmpty(def.RequiresBuilding) && CountBuildings(player.Id, def.RequiresBuilding) == 0)
             {
                 if (player.IsHuman) Alert("place.requires_building", AlertKind.Warning, Db.TryBuilding(def.RequiresBuilding, out BuildingDef required) ? required.Name : def.RequiresBuilding);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(def.RequiresTech) && !player.Techs.Contains(def.RequiresTech))
+            {
+                if (player.IsHuman)
+                {
+                    string techName = Db.TryTech(def.RequiresTech, out TechDef requiredTech) ? Localization.Loc.T(requiredTech.Name) : def.RequiresTech;
+                    Alert("place.requires_tech", AlertKind.Warning, def.Name, techName);
+                }
+
+                return;
+            }
+
+            if (def.RequiresCoast && !IsFootprintOnCoast(command.Col, command.Row, def.Width, def.Height))
+            {
+                if (player.IsHuman) Alert("place.requires_coast", AlertKind.Warning, def.Name);
                 return;
             }
 
@@ -1369,15 +1401,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public Unit SpawnUnit(UnitDef def, int ownerId, Vector2 position, bool fromQueue, Loadout loadout)
         {
             Map.ToCell(position, out int col, out int row);
-            if (!Map.IsWalkable(col, row) || !IsSpawnCellFree(position))
+            if (!IsCellPassable(col, row, ownerId, def.IsNaval, def.CanCrossWalls) || !IsSpawnCellFree(position))
             {
-                if (Map.TryFindNearestFree(position, 8, IsSpawnCellFree, out Vector2 free))
+                if (TryFindFreePositionForDef(def, ownerId, position, 8, out Vector2 free))
                 {
                     position = free;
                 }
-                else if (Map.TryFindNearestWalkable(position, 8, out Vector2 walkable))
+                else if (TryFindPassableCell(ownerId, def.IsNaval, def.CanCrossWalls, position, 8, out Vector2 passable))
                 {
-                    position = walkable;
+                    position = passable;
                 }
             }
 
@@ -1408,7 +1440,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             foreach (Unit unit in Units)
             {
-                if (!unit.IsDead && Vector2.DistanceSquared(unit.Pos, position) < 0.55f * 0.55f)
+                if (!unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && Vector2.DistanceSquared(unit.Pos, position) < 0.55f * 0.55f)
                 {
                     return false;
                 }

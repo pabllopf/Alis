@@ -85,6 +85,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return c != '~' && c != '#';
         }
 
+        /// <summary>True when the cell is water terrain ('~').</summary>
+        public bool IsWaterCell(int col, int row) => InBounds(col, row) && _terrain[row, col] == '~';
+
+        /// <summary>True when a resource node occupies the cell.</summary>
+        public bool HasNode(int col, int row) => _nodeAt.ContainsKey(CellKey(col, row));
+
         /// <summary>True when a unit can stand in the cell (terrain, no footprint and no blocking node).</summary>
         public bool IsWalkable(int col, int row) => IsTerrainWalkable(col, row) && !_buildingAt.ContainsKey(CellKey(col, row)) && !_nodeAt.ContainsKey(CellKey(col, row));
 
