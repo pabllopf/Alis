@@ -393,5 +393,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Equal(20f, text[48]);
             Assert.Equal(44f, text[49]);
         }
+        /// <summary>UiBatch.Scale multiplies geometry, stroke width and text scale for accessibility scaling.</summary>
+        [Fact]
+        public void ShouldScaleAllCommandsWhenUiScaleIsApplied()
+        {
+            UiBatch batch = new UiBatch();
+            batch.Rect(10f, 20f, 100f, 40f, White);
+            batch.Line(0f, 0f, 10f, 10f, 2f, White);
+            batch.Text("Hi", 30f, 40f, White, 1f, UiTextAlign.Left, false);
+
+            batch.Scale(1.5f);
+
+            Assert.Equal(15f, batch.Rects[0].X, 3);
+            Assert.Equal(150f, batch.Rects[0].Width, 3);
+            Assert.Equal(3f, batch.Lines[0].Thickness, 3);
+            Assert.Equal(45f, batch.Texts[0].X, 3);
+            Assert.Equal(1.5f, batch.Texts[0].Scale, 3);
+        }
     }
 }

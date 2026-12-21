@@ -117,6 +117,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.AmbienceMuted = JsonRead.BoolValue(root, "AmbienceMuted", profile.AmbienceMuted);
             profile.SfxMuted = JsonRead.BoolValue(root, "SfxMuted", profile.SfxMuted);
             profile.VoicesMuted = JsonRead.BoolValue(root, "VoicesMuted", profile.VoicesMuted);
+            profile.UiScale = JsonRead.FloatValue(root, "UiScale", profile.UiScale);
+            profile.ShowTutorialHints = JsonRead.BoolValue(root, "ShowTutorialHints", profile.ShowTutorialHints);
+            profile.AutoSaveOnVictory = JsonRead.BoolValue(root, "AutoSaveOnVictory", profile.AutoSaveOnVictory);
+            profile.PauseOnFocusLost = JsonRead.BoolValue(root, "PauseOnFocusLost", profile.PauseOnFocusLost);
+            profile.KeyBindings = KeyBindingCatalog.DefaultBindings();
+            if (JsonRead.TryGet(root, "KeyBindings", out JsonElement bindings) && bindings.ValueKind == JsonValueKind.Object)
+            {
+                foreach (JsonProperty pair in bindings.EnumerateObject())
+                {
+                    if (pair.Value.ValueKind == JsonValueKind.String)
+                    {
+                        profile.KeyBindings[pair.Name] = pair.Value.GetString();
+                    }
+                }
+            }
+
             return profile;
         }
 
@@ -154,6 +170,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 writer.WriteBoolean("AmbienceMuted", profile.AmbienceMuted);
                 writer.WriteBoolean("SfxMuted", profile.SfxMuted);
                 writer.WriteBoolean("VoicesMuted", profile.VoicesMuted);
+                writer.WriteNumber("UiScale", profile.UiScale);
+                writer.WriteBoolean("ShowTutorialHints", profile.ShowTutorialHints);
+                writer.WriteBoolean("AutoSaveOnVictory", profile.AutoSaveOnVictory);
+                writer.WriteBoolean("PauseOnFocusLost", profile.PauseOnFocusLost);
+                writer.WriteStartObject("KeyBindings");
+                if (profile.KeyBindings != null)
+                {
+                    foreach (string action in KeyBindingCatalog.Actions)
+                    {
+                        if (profile.KeyBindings.TryGetValue(action, out string key))
+                        {
+                            writer.WriteString(action, key ?? string.Empty);
+                        }
+                    }
+                }
+                writer.WriteEndObject();
                 writer.WriteEndObject();
             }
 
@@ -201,6 +233,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             {
                 profile.Quality = "high";
             }
+
+            profile.UiScale = Math.Clamp(profile.UiScale, 0.8f, 1.3f);
+            if (profile.KeyBindings == null)
+            {
+                profile.KeyBindings = KeyBindingCatalog.DefaultBindings();
+            }
+
+            KeyBindingCatalog.Normalize(profile.KeyBindings);
         }
     }
 }
