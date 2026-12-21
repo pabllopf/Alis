@@ -347,6 +347,7 @@
   ],
   "ai": {
     "owner": 1,
+    "economicMode": true,
     "incomePerSecond": {
       "gold": 1.6,
       "food": 3.2,

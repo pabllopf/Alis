@@ -205,3 +205,16 @@ dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Al
 cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
+
+
+---
+
+## Actualización v1.0 (2026-12-21)
+
+El catálogo ejecutable suma **240 pruebas del sample** en `net8.0` y `net10.0` (+41): incluye
+`FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
+`SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
+`PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
+`AnimationTests` (24 efectos) y `UiBatchTests.Scale`; el motor añade pruebas de tinte de `Sprite` y
+escalado de `UiBatch`, y el módulo `Alis.Core.Audio` mantiene 691/691. La publicación AOT nativa y
+las capturas de pantalla se validan en el job de CI y manualmente antes de cada release.

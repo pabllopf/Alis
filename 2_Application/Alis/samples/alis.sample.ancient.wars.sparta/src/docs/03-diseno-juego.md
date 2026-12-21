@@ -294,7 +294,8 @@ asedio, etc.) y mejoras de edificio.
 - **Ampliación Fase 4:** triggers por tiempo/zona/muerte/construcción/objetivo con acciones
   (oleada, mensaje/diálogo con retrato, recompensa, nuevo objetivo, victoria/derrota), objetivos
   secuenciales, `KillHero`, `SurviveTime`, `Escort`, `CaptureArea`.
-- **Campañas:** 3 campañas independientes entre sí (Egipto, Persia, Esparta), lineales por dentro:
+- **Campañas (v1.0):** 3 campañas independientes entre sí (Egipto, Persia, Esparta), **4 misiones jugables cada una (12 en total)** sobre 5 mapas propios y con desbloqueo secuencial; diseño previsto originalmente:
+- **Campañas (diseño base):** 3 campañas independientes entre sí (Egipto, Persia, Esparta), lineales por dentro:
   - **Plan mínimo v1.0:** 3–5 misiones por facción (9–15 en total).
   - **Objetivo final:** 9 egipcias, 8 persas, 9 espartanas (26, como el original).
   - Inspiración histórica: rebelión egipcia de Inaros; ascenso de Jerjes, Termópilas, Salamina y

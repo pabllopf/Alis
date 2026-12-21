@@ -35,7 +35,8 @@ a medida que se avanza**: cada tarea completada se marca en `06-hoja-de-ruta.md`
 | [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) | **Síntesis de la Enciclopedia documental, inventario de lo que tenemos, brecha detallada frente al original y siguientes pasos ajustados en 2D** (fuente de verdad para priorizar F4/F5). |
 | [`12-interfaz-original.md`](12-interfaz-original.md) | **Clon de la interfaz original**: inventario de pantallas, fidelidad visual, arte procedural propio, navegación y capturas automatizadas. |
 | [`13-audio.md`](13-audio.md) | **Audio**: módulo reutilizable `Alis.Core.Audio`, catálogo de 99 clips, música adaptativa, ambientes, SFX, voces, opciones de mezcla, arte sonoro procedural y validación. |
-| [`14-animaciones.md`](14-animaciones.md) | **Animaciones**: UV de sprites en el motor, hojas 6×6 de unidades, 4×2 de edificios, props/obra/agua, atlas de 21 efectos y herramientas, estados/adjuntos y validación. |
+| [`14-animaciones.md`](14-animaciones.md) | **Animaciones**: UV y tinte de sprites en el motor, hojas 6×6 de unidades, 4×2 de edificios, props/obra/agua, atlas de 24 efectos y herramientas, estados/adjuntos y validación. |
+| [`15-lanzamiento-v1.md`](15-lanzamiento-v1.md) | **Release v1.0**: manual resumido, checklist de criterios de éxito, telemetría de equilibrio, empaquetado/AOT/CI y deuda post-1.0. |
 
 Los documentos originales del juego de referencia están en `original_game/` y **no se modifican**.
 
@@ -60,7 +61,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 - **Compila** en `net8.0` y `net10.0` (Debug). El proyecto agregado `Alis.csproj` permite bloques
   `unsafe` para el interop COM generado de `WindowsPlayer`, de modo que `Release` y `PublishAot`
   compilan sin overrides manuales.
-- **Pruebas del sample: 199/199 en verde** en `net8.0` y `net10.0` (incluye localización, niebla, diseñador, gestión fiel, mejoras de edificios, IA económica/dificultad, veteranos, órdenes, perfil, catálogo de pantallas, comandos de imagen, audio y animaciones). El módulo `Alis.Core.Audio` suma **691/691** y las pruebas de UV de sprite están en `2_Application/Alis/test`.
+- **Pruebas del sample: 240/240 en verde** en `net8.0` y `net10.0` (incluye datos, localización, niebla, diseñador, economía fiel, IA económica/adaptativa y las 3 facciones, campañas/mapas/escaramuza, guardado/carga con `SimHash`, opciones/remap, audio, animaciones, clima/fuego y presupuesto de rendimiento). El módulo `Alis.Core.Audio` suma **691/691** y las pruebas de UI/UV/tinte de motor están en `2_Application/Alis/test` y `4_Operation/Graphic/test`.
 - **Compatibilidad AOT obligatoria:** analizadores ALIS/AOT activos en el proyecto del juego y
   publicación nativa `osx-arm64` (`dotnet publish -c Release -f net10.0 -r osx-arm64`) verificada
   sin diagnósticos ALIS/IL; binario nativo arrancado con captura real. Ver D-16 y `04` §6.1.
@@ -86,7 +87,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 - **Estado de Fase 4:** gestión fiel básica (diseñador de unidad, coste variable, stock de botín, talleres con trabajadores, reparación y caza), niebla de guerra 2D, habilidades de héroe, estados/daño en área, todas las unidades de apoyo, grupos/Modificadores de selección, modo de arma manual, **tres facciones jugables** (Lacedemonios, Persas, Egipcios) con misiones propias, triggers/objetivos nuevos, cola con cancelación/reembolso, minimapa con niebla/marcadores, perfil persistente y menús de misión/pausa. Tras la Enciclopedia documental, el orden ajustado (plazas/almacenes fieles, catálogos completos de facción, mejoras de edificio, máquinas/monturas/naval, campañas/mapas, IA por trabajadores, pantallas/guardado, audio/arte) está en `11-enciclopedia-y-brecha.md` §4 y en el backlog de `06`. El audio (F4-70…F4-72) ya está implementado y validado.
 - **Cobertura del diseño completo:** Fases 0–3 completas; Fase 4 (contenido y sistemas del original:
   3 facciones jugables, diseñador de unidad, niebla, apoyo completo, monturas, naval, campañas) y
-  Fase 5 (guardado, pulido, release) pendientes; audio y animaciones base están completados. Detalle en `06-hoja-de-ruta.md`.
+  **v1.0 completada** (97/101 tareas; las 4 restantes son F6 post-1.0): catálogo documentado de 3 facciones, asedio/tripulación/naval/monturas, campañas de 12 misiones, escaramuza 0–4 jugadores, IA económica/adaptativa, guardado/carga, opciones/remap, clima/fuego, rendimiento y release. Detalle en `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 
 ### Cómo ejecutar y probar
 

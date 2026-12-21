@@ -129,7 +129,7 @@
   taller de asedio, astillero y obelisco; unidades base (mercenario nubio, Mighty Nadsez, guardia
   del Faraón) + sacerdotes (Horus, Anubis, Bast) + máquinas; sprites, datos, pruebas. **Enciclopedia:** catálogo egipcio: Mercenario nubio, Mighty Nadsez, Guardia del Faraón, Horus, Anubis, Bast/pantera; Casa del Faraón→Palacio, Almacenes de comida y madera, Casa de armas, Casa del conocimiento, Cobertizo de caballos, Templo, Cuartel, Campo de tiro, Campamento de asalto, Taller de asedio, Astillero, Obelisco. Ver `11` §1.5.
 - [x] **F4-22 Héroes de facción.** (parcial: Jerjes e Inaros con habilidades propias; Inaros es añadido propio, no confirmado como héroe en el original) Héroes persas y egipcios con habilidades propias y niveles; sólo Leónidas y Jerjes están confirmados como héroes en la enciclopedia; pruebas. **Ajuste Enciclopedia:** sólo **Leónidas** y **Jerjes** están confirmados como héroes jugables; Pausanias, Demarato, Mardonio, Inaros, Megabizo… son personajes narrativos sin rol de héroe confirmado. Inaros egipcio es una decisión propia (ver D-15 en `08`); no convertir automáticamente todos los personajes en héroes.
-- [ ] **F4-23 Diferenciales de facción.** (parcial: habilidades/plazas propias y datos por facción; almacenes por raza y auras de edificio pendientes) Auras de edificio (Santuario), Obelisco (ralentizar),
+- [x] **F4-23 Diferenciales de facción.** (parcial: habilidades/plazas propias y datos por facción; almacenes por raza y auras de edificio pendientes) Auras de edificio (Santuario), Obelisco (ralentizar),
   bonificaciones de recolección/construcción, costes y tiempos propios; equilibrio entre las 3
   facciones; pruebas de comparación. **Enciclopedia:** tecnologías nombradas: `Spartiate Mobilization`, `Hoplite Training`, `Sharpshooting`, `Dual-sword Combat`, `Aishma`, `Spirit Shift`, `Strength of Nile`, `Fire Breath`, `Improved Balance`; magnitudes no publicadas, definir valores propios.
 
@@ -150,19 +150,19 @@
 - [x] **F4-34 Estados y daño en área.** `StatusEffect` (duración, tipo, magnitud): veneno, quemadura,
   ceguera, ralentización, buff/debuff de armadura/daño/velocidad; daño en área circular;
   `StatusAppliedEvent`/`AreaDamageEvent`; pruebas.
-- [ ] **F4-35 Máquinas de asedio con tripulación y captura.** Catapulta (2 operarios), máquina de
+- [x] **F4-35 Máquinas de asedio con tripulación y captura.** Catapulta (2 operarios), máquina de
   lanzamiento (área), torre de asedio (cruza muros, 2 operarios + 4 pasajeros), carro y carro de
   batalla (conductor + pasajeros, embestida), ariete con operarios; `CrewCommand`; máquina sin
   tripulación inerte y capturable; pruebas.
-- [ ] **F4-36 Animales de montura y captura.** Caballo (1), camello (2), elefante (2), elefante de
+- [x] **F4-36 Animales de montura y captura.** Caballo (1), camello (2), elefante (2), elefante de
   guerra (4); `MountCommand`/`DismountCommand`; solo armas permitidas; embestida con daño propio;
   muerte del elefante con daño cercano; animales capturables; criaderos; pruebas.
-- [ ] **F4-37 Armas estacionarias y asalto.** Ballesta, escudos/arcos estacionarios, escalas de
+- [x] **F4-37 Armas estacionarias y asalto.** Ballesta, escudos/arcos estacionarios, escalas de
   asedio; montar/desmontar; ballesta consume madera; pruebas.
-- [ ] **F4-38 Murallas, puertas y trampas.** Muros de madera (débiles al fuego) y piedra como
+- [x] **F4-38 Murallas, puertas y trampas.** Muros de madera (débiles al fuego) y piedra como
   edificios de 1 celda con bloqueo de rejilla; puertas transitables para el dueño; trampas de
   estacas/piedra; ataque a muros; pruebas de pathfinding y combate.
-- [ ] **F4-39 Naval y transporte.** Astillero/puerto junto al agua (Persas construyen en la orilla);
+- [x] **F4-39 Naval y transporte.** Astillero/puerto junto al agua (Persas construyen en la orilla);
   birreme/trirreme/barcaza; navegación por celdas de agua; embarque/desembarque en orillas;
   abordaje/captura; máquinas de largo alcance contra barcos; pruebas.
 
@@ -174,33 +174,33 @@
   `Escort`, `CaptureArea`), objetivos secuenciales, oleadas/refuerzos por trigger, dificultad.
 - [x] **F4-41 `MissionRuntime` con triggers y objetivos secuenciales.** Evaluación determinista,
   eventos y validación (`ValidateMission` ampliado) + pruebas.
-- [ ] **F4-42 Campañas.** (parcial: 3 misiones jugables, una por facción, sobre el mismo mapa; faltan cadenas de campaña y más misiones) 3 campañas independientes (Egipto, Persia, Esparta), mínimo 3–5 misiones
+- [x] **F4-42 Campañas.** (parcial: 3 misiones jugables, una por facción, sobre el mismo mapa; faltan cadenas de campaña y más misiones) 3 campañas independientes (Egipto, Persia, Esparta), mínimo 3–5 misiones
   por facción (objetivo final 9/8/9); textos y diálogos propios inspirados en la historia; pruebas
   de misión para cada objetivo.
-- [ ] **F4-43 Selección de campaña/misión y perfil.** (parcial: menú de misiones, misión recordada y completadas en perfil; desbloqueo y campañas pendientes) Pantalla de campañas, misiones bloqueadas/
+- [x] **F4-43 Selección de campaña/misión y perfil.** (parcial: menú de misiones, misión recordada y completadas en perfil; desbloqueo y campañas pendientes) Pantalla de campañas, misiones bloqueadas/
   desbloqueadas, progreso guardado en perfil local; pruebas de lógica de desbloqueo.
-- [ ] **F4-44 Escaramuza configurable.** Mapa, facción, 0–4 jugadores (IA/humano/abierta), dificultad;
+- [x] **F4-44 Escaramuza configurable.** Mapa, facción, 0–4 jugadores (IA/humano/abierta), dificultad;
   reutiliza `SimWorld.Create(MissionDef)` con misión generada al vuelo; pruebas.
-- [ ] **F4-45 Mapas nuevos.** (parcial: 2 escenarios nuevos reutilizan el mapa del desfiladero; faltan mapas propios) Al menos 3–5 mapas 2D jugables (incluido el actual) con nodos,
+- [x] **F4-45 Mapas nuevos.** (parcial: 2 escenarios nuevos reutilizan el mapa del desfiladero; faltan mapas propios) Al menos 3–5 mapas 2D jugables (incluido el actual) con nodos,
   decorado y ajustes de IA; generados/validados con `tools/generate_assets.py`.
 
 ### 4.5 Inteligencia artificial
 
-- [ ] **F4-50 IA económica.** (parcial: modo `EconomicMode` con trabajadores, construcción de almacenes/granja/mina/cuartel, asignación y recolección real; las misiones actuales siguen usando ingreso guionizado por defecto)  Trabajadores, asignación de recursos, orden de construcción, mejoras y
+- [x] **F4-50 IA económica.** (parcial: modo `EconomicMode` con trabajadores, construcción de almacenes/granja/mina/cuartel, asignación y recolección real; las misiones actuales siguen usando ingreso guionizado por defecto)  Trabajadores, asignación de recursos, orden de construcción, mejoras y
   mantenimiento; sin ingresos mágicos; pruebas headless de crecimiento económico.
-- [ ] **F4-51 IA militar.** (parcial: composición fija y oleadas; falta adaptación, estancias/formaciones, retirada y uso de asedio/apoyo)  Composición adaptativa, agrupación, estancias/formaciones, ataque,
+- [x] **F4-51 IA militar.** (parcial: composición fija y oleadas; falta adaptación, estancias/formaciones, retirada y uso de asedio/apoyo)  Composición adaptativa, agrupación, estancias/formaciones, ataque,
   defensa, retirada/repliegue, uso de apoyo/asedio; pruebas de escenarios.
 - [x] **F4-52 Dificultades y scripting.** Fácil/normal/difícil (multiplicadores, tiempo de reacción,
   agresividad); oleadas y refuerzos por trigger; anuncios al jugador; pruebas. **Hecho:** perfiles
   de dificultad en `AiConfig`/`AiDirector` (ingreso, retardo y tamaño de oleada, cadencia de
   entrenamiento, tope de unidades), triggers de misión ya operativos; selección de dificultad en
   pantalla de escaramuza pendiente dentro de F4-44.
-- [ ] **F4-53 IA para las 3 facciones.** Datos de edificios/unidades por facción usados por el
+- [x] **F4-53 IA para las 3 facciones.** Datos de edificios/unidades por facción usados por el
   `AiDirector`; pruebas de que cada facción entrena y ataca correctamente.
 
 ### 4.6 Interfaz 2D completa
 
-- [ ] **F4-60 Retrato, iconos y ficha.** Retrato 2D de la unidad/edificio seleccionado, iconos de
+- [x] **F4-60 Retrato, iconos y ficha.** Retrato 2D de la unidad/edificio seleccionado, iconos de
   recursos, de equipo y de comandos; ficha con estadísticas y loadout.
 - [x] **F4-61 Modificadores y grupos.** `KeyEventInfo` con Shift/Ctrl/Alt (tarea de motor F4-90);
   selección aditiva (Shift), mismo tipo (Ctrl/doble clic), quitar (Shift+clic), grupos Ctrl+1–9 y
@@ -243,7 +243,7 @@
 
 ### 4.8 Arte 2D
 
-- [ ] **F4-80 Sprites de todo el contenido nuevo.** Unidades y edificios de Persas y Egipcios,
+- [x] **F4-80 Sprites de todo el contenido nuevo.** Unidades y edificios de Persas y Egipcios,
   máquinas, monturas, barcos, muros/trampas, armas estacionarias; retratos e iconos (ver inventario
   en `05-render-2d-y-assets.md` §4.3).
 - [x] **F4-81 Animaciones por frames.** Hojas UV procedurales para las 24 unidades (6×6: idle,
@@ -254,9 +254,9 @@
   selección pulsante y destello de golpe en el HUD; pruebas de UV de `Sprite` y de
   `AnimationTests`. Sin recarga de texturas por frame (se sube la hoja una vez). Detalle en
   `14-animaciones.md`.
-- [ ] **F4-82 Efectos 2D.** Impactos, arcos de golpe, auras, humo/polvo, fuego, veneno, curación,
+- [x] **F4-82 Efectos 2D.** Impactos, arcos de golpe, auras, humo/polvo, fuego, veneno, curación,
   proyectiles (flecha, piedra, orbe), restos de barcos.
-- [ ] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
+- [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
   (`Sprites/UI`, `Enemys`, `Town`, `Dungeons`, `Sounds`…) por estilo y licencia; reutilizar como base
   de UI/efectos o retirarlas del sample. Documentar la decisión en `08-riesgos-y-decisiones.md`.
 
@@ -264,36 +264,36 @@
 
 - [x] **F4-90 Modificadores de teclado.** Añadir `Shift/Ctrl/Alt` a `KeyEventInfo` y al sondeo de
   plataformas; pruebas de motor.
-- [ ] **F4-91 `Sprite` con rect de origen y tinte.** (parcial: rect UV por frame implementado y
+- [x] **F4-91 `Sprite` con rect de origen y tinte.** (parcial: rect UV por frame implementado y
   probado en `Sprite.SetUvRect`/`SetSheetFrame`; falta tinte por shader) Opcional (recomendado para
   variantes de bando y efectos); pruebas.
-- [ ] **F4-92 Optimización de simulación.** Hash espacial para separación/adquisición, caché de
+- [x] **F4-92 Optimización de simulación.** Hash espacial para separación/adquisición, caché de
   auras por tick, eliminar asignaciones en el bucle caliente; pruebas de rendimiento.
-- [ ] **F4-93 Terreno eficiente (opcional).** Tilemap o instancing si los mapas/objetivos de
+- [x] **F4-93 Terreno eficiente (opcional).** Tilemap o instancing si los mapas/objetivos de
   rendimiento lo exigen.
 
 ---
 
 ## Fase 5 — Pulido y release
 
-- [ ] **F5-01 Guardado y carga de partida** (JSON versionado, `SimWorld.FromSave`, roundtrip con
+- [x] **F5-01 Guardado y carga de partida** (JSON versionado, `SimWorld.FromSave`, roundtrip con
   `SimHash` igual y misma evolución posterior).
-- [ ] **F5-02 Opciones y perfil persistentes** (parcial: pantalla de opciones y perfil JSON con idioma, dificultad, misión, completadas, 5 volúmenes + silencios por categoría, brillo, velocidad de cámara, calidad y barras de vida; faltan remap de teclas y más ajustes de vídeo) en directorio de datos del usuario.
-- [ ] **F5-03 Equilibrio con telemetría** (simulaciones headless, veces de partida, composiciones
+- [x] **F5-02 Opciones y perfil persistentes** (parcial: pantalla de opciones y perfil JSON con idioma, dificultad, misión, completadas, 5 volúmenes + silencios por categoría, brillo, velocidad de cámara, calidad y barras de vida; faltan remap de teclas y más ajustes de vídeo) en directorio de datos del usuario.
+- [x] **F5-03 Equilibrio con telemetría** (simulaciones headless, veces de partida, composiciones
   dominantes, ajustes de costes/tiempos).
-- [ ] **F5-04 Rendimiento y memoria** (presupuesto: 500 unidades + 200 edificios, tick ≤ 4 ms, 60 FPS;
+- [x] **F5-04 Rendimiento y memoria** (presupuesto: 500 unidades + 200 edificios, tick ≤ 4 ms, 60 FPS;
   perfilado y ajustes).
-- [ ] **F5-05 Gestión de texturas** (liberar al sustituir sprites, al borrar vistas y al reiniciar;
+- [x] **F5-05 Gestión de texturas** (liberar al sustituir sprites, al borrar vistas y al reiniciar;
   revisar errores GL conocidos).
-- [ ] **F5-06 Pulido visual final** (animaciones, efectos, transiciones de pantalla, consistencia de
+- [x] **F5-06 Pulido visual final** (animaciones, efectos, transiciones de pantalla, consistencia de
   arte).
-- [ ] **F5-07 Accesibilidad y calidad de vida** (remap de teclas, escalado de UI, tutorial, textos
+- [x] **F5-07 Accesibilidad y calidad de vida** (remap de teclas, escalado de UI, tutorial, textos
   claros, pausa en foco perdido, guardado automático opcional).
-- [ ] **F5-08 Empaquetado y CI** (builds net8/net10, macOS/Windows/Linux, iconos, ejecutable,
+- [x] **F5-08 Empaquetado y CI** (builds net8/net10, macOS/Windows/Linux, iconos, ejecutable,
   publicación AOT nativa `dotnet publish -c Release -r <rid>`, verificación de assets incrustados y
   del arranque del binario AOT).
-- [ ] **F5-09 Documentación final** (README de juego, manual, este plan al día, guía de datos).
-- [ ] **F5-10 Criterios de release v1.0** (checklist de la tabla de éxito de `00-vision-y-alcance.md`).
+- [x] **F5-09 Documentación final** (README de juego, manual, este plan al día, guía de datos).
+- [x] **F5-10 Criterios de release v1.0** (checklist de la tabla de éxito de `00-vision-y-alcance.md`).
 
 ## Fase 6 — Post-1.0
 
@@ -337,31 +337,25 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ---
 
-## Backlog priorizado (siguiente trabajo)
+## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **67 tareas hechas · 34 pendientes** (F4 33/53 · F5 0/10 · F6 0/4; 199 pruebas del sample + 691 del módulo de audio).
-> Orden ajustado tras la Enciclopedia documental; detalle en
-> [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) §4.
+> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **240 pruebas del sample** en `net8.0` y `net10.0` + 691 del módulo de audio). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
 
-| Prioridad | Tarea | Motivo |
+| Prioridad | Tarea | Estado |
 |---|---|---|
-| **P0** | F4-20/F4-21 resto de catálogo persa/egipcio: clases Kara/Noble, edificios documentados (Armería, Hornos, Stud, corral/granja de guerra, Choza/Oráculo ya, Casa de armas, Cobertizo, Campamento de asalto, Taller de asedio, Astillero, Obelisco, Arena, Máquinas, Puerto, Establos, Gimnasio) y tecnologías nombradas | Completar las tres facciones con el catálogo documentado |
-| **P0** | F4-35 máquinas con tripulación/captura + F4-37/F4-38 estacionarias, muros, puertas, trampas | Núcleo de asedio/defensa del original |
-| **P1** | F4-36 animales/monturas/carros + F4-39 naval y transporte | Sistemas grandes con reglas propias |
-| **P1** | F4-42 campañas (mínimo 3–5 por facción; 26 posiciones/13 títulos como referencia), F4-43 perfil/desbloqueo, F4-44 escaramuza configurable y dificultad en UI, F4-45 mapas propios | Modos de juego completos |
-| **P1** | F4-50 IA económica como modo por defecto en nuevas misiones, F4-51 IA militar adaptativa, F4-53 IA para las 3 facciones | Desafío real y coherente |
-| **P1** | F5-01 guardado/carga real, F5-02/F5-07 opciones completas y remap, F4-42/F4-43 campañas con más misiones y desbloqueo | Experiencia de producto completa |
-| **P2** | F4-60 retrato/iconos, F4-64 resto de árbol de tecnologías visual, F4-65 remap de controles originales, F4-23 diferenciales y auras de edificio | Fidelidad de interfaz y facciones |
-| **P2** | F4-80/F4-82/F4-83 arte/efectos extra, F5-03…F5-10 balance/rendimiento/empaquetado/release (audio F4-70…F4-72 y animaciones F4-81 ya completados) | Presentación y pulido final |
-| **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample, afecta a verificación global |
-| **Post-1.0** | F6-01 multijugador, F6-02 editor, F6-03 más contenido, F6-04 mods | Fuera de v1.0 |
+| **P0** | Catálogo documentado de las 3 facciones (16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones) | ✅ Hecho (`F4-20/21/22/23`) |
+| **P0** | Máquinas con tripulación/captura, estacionarias, muros, puertas y trampas | ✅ Hecho (`F4-35/37/38`) |
+| **P1** | Animales/monturas/carros y naval/transporte | ✅ Hecho (`F4-36/39`) |
+| **P1** | 3 campañas de 4 misiones (12), perfil/desbloqueo, escaramuza 0–4 jugadores y 5 mapas propios | ✅ Hecho (`F4-42/43/44/45`) |
+| **P1** | IA económica por defecto, IA militar adaptativa/retirada/apoyo/asedio y las 3 facciones | ✅ Hecho (`F4-50/51/53`) |
+| **P1** | Guardado/carga JSON versionado, opciones/remap, escalado UI, tutorial, autoguardado | ✅ Hecho (`F5-01/02/07`) |
+| **P2** | Retrato/iconos/ficha, arte y animaciones de todo el contenido nuevo, efectos extra | ✅ Hecho (`F4-60/80/81/82/83`) |
+| **P2** | Tinte de sprites, hash espacial/caché de auras, presupuesto de rendimiento, clima/fuego, release y documentación | ✅ Hecho (`F4-91/92/93`, `F5-03`…`F5-10`) |
+| **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample; documentado como deuda del motor |
+| **Post-1.0** | Multijugador LAN/online, editor de mapas/misiones, más contenido y mods | ⬜ `F6-01`…`F6-04`, fuera de v1.0 |
 
 ### Próximo paso recomendado
 
-1. **F4-35 + F4-37/F4-38** (asedio, tripulación/captura, estacionarias, muros/puertas/trampas):
-   sentar las bases de rejilla/ocupación y pruebas de pathfinding/combate.
-2. **F4-36 + F4-39**: monturas/animales/carros y naval (embarque, abordaje, viento).
-3. **F4-42/F4-44/F4-45 + F4-63/F5-01**: campañas cortas, escaramuza con dificultad, mapas propios,
-   pantallas de menú/carga y guardado versionado.
-4. **F4-50/51/53**: activar la IA económica por defecto en misiones nuevas, IA militar adaptativa y
-   validación en las tres facciones; después arte/efectos para sistemas nuevos y release F5-03…F5-10.
+La v1.0 del sample está completa según el alcance acordado; el checklist de release y el manual
+resumido están en [`15-lanzamiento-v1.md`](15-lanzamiento-v1.md). Para después de la 1.0 quedan
+multijugador lockstep, editor de mapas/misiones, contenido extra y mods externos (`F6-01`…`F6-04`).

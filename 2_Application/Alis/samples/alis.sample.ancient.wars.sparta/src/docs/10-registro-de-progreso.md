@@ -3,7 +3,7 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **67 tareas hechas · 34 pendientes**
+Progreso global a la última fecha: **97 tareas hechas · 4 pendientes (post-1.0)**
 (F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 33/53 · F5: 0/10 · F6: 0/4).
 
 ---
@@ -330,3 +330,52 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Incidencias / decisiones:** (enlazar con `08-riesgos-y-decisiones.md` si es una decisión).
 - **Siguiente paso:** …
 ```
+
+
+---
+
+## Iteración 2026-12-21 — cierre de Fase 4 y Fase 5 (v1.0)
+
+- **Datos y facciones (F4-20/21/22/23):** catálogo documentado completo: 3 facciones, **16 equipos**
+  (familias asta/espada/proyectil/escudo/hacha/asedio, armas a dos manos), **14 tecnologías**
+  (las 9 nombradas: `movilizacion_espartiata`, `instruccion_hoplita`, `tiro_de_precision`,
+  `combate_a_dos_espadas`, `aishma`, `cambio_de_espiritu`, `fuerza_del_nilo`, `aliento_de_fuego`,
+  `equilibrio_mejorado`), **67 edificios** y **61 unidades** con nombres/descripciones EN/ES y
+  validación estricta. Nuevos efectos de tecnología (daño a distancia, velocidad, visión,
+  habilidades, asedio, construcción, mantenimiento), pasivas de facción (Esparta +15 % obra;
+  Persia +10 % recolección; Egipto +5 % recolección y +5 % obra), aura de Santuario
+  (daño + curación) y ralentización del Obelisco.
+- **Asedio, animales, defensas y naval (F4-35…39):** tripulación (`CrewCommand`, máquinas
+  inertes/capturables sin operarios), captura de máquinas/barcos/animales heridos,
+  `MountCommand`/`DismountCommand`, `EmbarkCommand`/`DisembarkCommand`, capacidad de transporte,
+  embestida (`ChargeDamage`), muerte con daño en área (elefantes), máquinas estacionarias con
+  consumo de madera (ballesta), catapulta y máquina lanzadora con daño en área que afecta a
+  aliados, murallas de madera/piedra con vulnerabilidad al fuego, puertas transitables por el
+  dueño, trampas de estacas/piedra, pathfinding consciente de dueño/agua/muros, barcos sólo por
+  agua, construcción costera (Puerto/Astillero) y persa en costa (`sala_de_trazado`).
+- **Campañas, mapas y modos (F4-42…45):** **12 misiones** (4 por facción) en cadenas con
+  desbloqueo secuencial, **5 layouts propios** (desfiladero, costa, desierto, llanura, islas)
+  generados por `tools/generate_campaigns.py`, escaramuza configurable 0–4 jugadores
+  (`SkirmishBuilder`: facción, mapa, dificultad, rivales IA y plazas abiertas) y pantallas de
+  selección con bloqueo/progreso.
+- **IA (F4-50/51/53):** modo económico activado en las 12 misiones (sin ingreso mágico), reparto
+  racional de trabajadores entre producción/recolección, construcción de almacenes/granjas/minas/
+  cuarteles/apoyo/asedio, mejora del cuartel general, tripulación de máquinas, composición
+  adaptativa según armadura enemiga, uso de habilidades de apoyo, repliegue de heridos,
+  formaciones alternas y ataque a la sede enemiga para múltiples IA.
+- **Guardado y opciones (F5-01/02/07):** `SaveStore` JSON versionado v1 con 6 plazas, guardado
+  rápido en pausa, carga/borrado desde el menú y autoguardado opcional al ganar; roundtrip exacto
+  de `SimHash` y misma evolución. Perfil ampliado con remap de 20 acciones, escalado de UI
+  (0,8–1,3×, motor `UiBatch.Scale`), consejos de tutorial, pausa al perder foco y opciones de vídeo.
+- **Presentación y motor (F4-60/80/82/83/91/92/93, F5-05/06):** sprites/hojas/retratos procedurales
+  para todo el contenido nuevo (61 unidades, 67 edificios, 192 BMP de UI), atlas de efectos de
+  **24 filas** (`stone`, `orb`, `wreck`), clima lluvia/nieve/polvo + ciclo día-noche + viento,
+  incendio y propagación en madera, tinte multiplicativo en `Sprite`, `UiBatch.Scale`, retirada de
+  assets heredados sin licencia (D-20), `ClearAll` de vistas al salir, hash espacial para
+  separación/adquisición y caché de auras por tick.
+- **Calidad y release (F5-03/04/08/09/10):** `BalanceTelemetry` (partidas headless, CSV, espejos
+  por facción), prueba de presupuesto **500 unidades + 200 edificios con tick medio ≤ 4 ms**, CI
+  multiplataforma (`net8.0`/`net10.0` + AOT linux/windows/macos), icono de aplicación corregido,
+  manual/checklist en `15-lanzamiento-v1.md`.
+- **Pruebas:** **240/240** en `net8.0` y `net10.0` (+41 desde 199) y 691/691 de audio. Quedan
+  únicamente `F6-01`…`F6-04` (post-1.0).
