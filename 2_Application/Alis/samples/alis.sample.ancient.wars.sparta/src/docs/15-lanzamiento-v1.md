@@ -1,7 +1,7 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (97/101 tareas; las 4 restantes son
-> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 255/255 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
+> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 259/259 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
 > UV/tinte de `Sprite` y escalado de `UiBatch` en el motor · **Wiki trilingüe:** 7 capítulos,
 > 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 196 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
 

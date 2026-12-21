@@ -107,7 +107,7 @@ herramienta de imagen de `generate_assets.py` y escribe **134 hojas BMP** (~31 M
 
 ## 3. Validación
 
-- **Sample:** **255/255** pruebas en `net8.0` y `net10.0` (+5 de `test/Presentation/AnimationTests.cs`; incluye los efectos `stone`, `orb` y `wreck` y el tinte de `Sprite`:
+- **Sample:** **259/259** pruebas en `net8.0` y `net10.0` (+5 de `test/Presentation/AnimationTests.cs`; incluye los efectos `stone`, `orb` y `wreck` y el tinte de `Sprite`:
   nombres de hojas, clips de unidad, edificios/ambientes, atlas de 24 efectos y lógica de
   `SpriteAnimationPlayer` con UV; también `WikiCatalogTests` e `ImageLoadingTests`). La lectura de
   BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y efectos ya no

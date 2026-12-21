@@ -1955,6 +1955,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         else
                         {
                             _audio?.PlayAt(PickMeleeClip(attack), attack.To.X, attack.To.Y, listenerX, listenerY, 17f, 0.9f);
+                            bool heavy = World.TryGetUnit(attack.AttackerId, out Unit attacker) && attacker.Def != null &&
+                                         (attacker.Def.Class == "siege" || attacker.Def.IsAnimal);
+                            _views.AddAttackParticles(attack.To, attack.DamageType, attack.TargetIsBuilding, heavy);
                         }
 
                         _combatHeat = Math.Min(1f, _combatHeat + (attack.TargetIsBuilding ? 0.035f : 0.05f));
@@ -1962,6 +1965,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     case UnitSpawnedEvent spawned when spawned.FromQueue && spawned.OwnerId == humanId:
                         _audio?.PlayAt("train.complete", spawned.Pos.X, spawned.Pos.Y, listenerX, listenerY, 24f, 0.85f);
                         _views.AddEffect("dust", spawned.Pos, 0.8f, 0f, 0.5f);
+                        _views.AddDustParticles(spawned.Pos, 3);
                         break;
                     case UnitDiedEvent died:
                         _views.AddUnitDeath(died.DefId, died.Pos);
@@ -1985,6 +1989,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         if (World.TryGetBuilding(placed.BuildingId, out Building placedBuilding))
                         {
                             _views.AddEffect("dust", placedBuilding.Center, MathF.Max(1f, placedBuilding.Width * 0.55f), 0f, 0.6f);
+                            _views.AddDustParticles(placedBuilding.Center, Math.Min(12, 4 + placedBuilding.Width * 2));
                             if (placed.OwnerId == humanId)
                             {
                                 _audio?.PlayAt("build.place", placedBuilding.Center.X, placedBuilding.Center.Y, listenerX, listenerY, 24f, 0.9f);
@@ -2001,6 +2006,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         {
                             _views.AddEffect("dust", completedBuilding.Center + new Vector2(0f, completedBuilding.Height * 0.15f),
                                 MathF.Max(1f, completedBuilding.Width * 0.6f), 0f, 0.7f);
+                            _views.AddDustParticles(completedBuilding.Center + new Vector2(0f, completedBuilding.Height * 0.2f),
+                                5 + completedBuilding.Width * 2);
                             if (completed.OwnerId == humanId)
                             {
                                 _audio?.PlayAt("build.complete", completedBuilding.Center.X, completedBuilding.Center.Y, listenerX, listenerY, 26f, 0.9f);
@@ -2026,9 +2033,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                         break;
                     case AreaDamageEvent area:
+                    {
                         _views.AddEffect(area.Radius >= 1.6f ? "stone" : "impact", area.Center, MathF.Max(1f, area.Radius * 0.9f), 0f, 0.45f);
                         _views.AddEffect("dust", area.Center, MathF.Max(1f, area.Radius * 0.8f), 0f, 0.6f);
+                        bool fire = World.TryGetUnit(area.CasterId, out Unit areaCaster) && areaCaster.Def != null &&
+                                    (areaCaster.Def.AbilityEffect == "areaDamage" || areaCaster.Def.AbilityEffect == "blindBurn");
+                        _views.AddAreaParticles(area.Center, area.Radius, fire);
                         break;
+                    }
                     case TechResearchedEvent tech when tech.PlayerId == humanId:
                         _audio?.PlayUi("research.complete", 0.9f);
                         break;

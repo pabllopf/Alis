@@ -8,7 +8,7 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **255/255 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
+- **259/259 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
   151/151 de `Alis.Extension.Language.Dialogue`; 691/691 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
@@ -21,8 +21,8 @@
   hash espacial/caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
 - **Arte/audio:** sprites, hojas y retratos procedurales para todo el catálogo, **196 BMP de UI**
   (61 iconos 32×32 redibujados con supermuestreo, 128 retratos 96×96, fondos, emblema y anillo),
-  **134 hojas de animación** + atlas de 24 efectos, **102 chunks de terreno** específicos de los 5
-  mapas propios y 99 WAV propios; assets heredados sin licencia retirados del sample (D-20).
+  **134 hojas de animación** + atlas de 24 efectos, **partículas y sombras procedurales** del módulo
+  gráfico (`Effects/`), **102 chunks de terreno** específicos de los 5 mapas propios y 99 WAV propios; assets heredados sin licencia retirados del sample (D-20).
 - **Enciclopedia y corrección visual:** pantalla `GameScreen.Wiki` (F2, menú principal, pausa y HUD)
   con 7 capítulos y 184 entradas trilingües generadas desde datos (unidades, edificios, tecnologías,
   equipo, facciones, 12 misiones y 11 guías), búsqueda por lista desplazable, ficha con retrato,
@@ -44,7 +44,7 @@
 | Nombre visible del juego | «Alis: Wars of the Aegean» / «Alis: Guerras del Egeo» / «Alis : Les Guerres de l’Égée» (`Program.cs` en inglés; títulos localizados en créditos y menú); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **255/255** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **259/259** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **691/691** del módulo `Alis.Core.Audio` + 4 nuevas de UV de `Sprite` en `Alis.Test` |
 | Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas nativas verificadas de menú, wiki y carga narrativa (EN/ES/FR), `thermopylae`, `sparta_coast` y las 5 plantillas de mapa |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -199,6 +199,7 @@ y en inglés.
   vídeo/juego y mezclador (`MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`,
   `VoicesVolume`, `Muted` y silencios por categoría) en JSON de usuario; se actualiza al cambiar
   idioma/misión/opciones o ganar.
+- **Efectos, partículas y sombras:** `Alis.Core.Graphic.Effects` añade simulación determinista de partículas, sombras suaves y renderizado GL por lotes; `ViewSync`/`ParticleEffects` los usan para pasos, estelas, trabajo, impactos, áreas, humo/brasas, derrumbes, muertes, estados y habilidades sobre las hojas animadas. Detalle en `05-render-2d-y-assets.md` §7.1.
 - **Animaciones:** `Sprite` del motor admite región UV (`SetSheetFrame`/`SetUvRect`) y el sample usa
   `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para reproducir **134 hojas procedurales**
   (~31 MB): 61 unidades 6×6 (`idle`, `walk`, `attack`, `work`, `death`, `cast`, con ariete 48×32
@@ -212,7 +213,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **255/255** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye diálogos de campaña,
+- **259/259** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
   glyphs franceses y localización trilingüe); el desglose histórico de 199 pruebas era:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
@@ -291,5 +292,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **255/255 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **259/259 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

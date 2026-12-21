@@ -53,7 +53,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **255 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **259 pruebas**:
 reglas de datos, localización (EN/ES/FR), diálogos de campaña, misión embebida, pathfinding,
 economía, combate, IA, determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -259,6 +259,35 @@ El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
   `skirmish`), resuelve hablante/texto/opciones en el idioma activo y controla el diálogo mostrado
   en la pantalla de carga antes de empezar la batalla.
 
+## 2.5 Partículas y sombras procedurales (módulo gráfico)
+
+El módulo `Alis.Core.Graphic` (carpeta `4_Operation/Graphic/src/Effects/`) incorpora un sistema
+reutilizable de partículas y sombras 2D sin texturas adicionales ni reflexión:
+
+- **`ParticleSystem` / `ParticleEmitter` / `Particle`**: simulación determinista con RNG xorshift
+  propio (semilla fija), hasta 2048 partículas, velocidad/aceleración/arrastre exponencial,
+  rotación/velocidad angular, tamaño y color interpolados entre inicio y fin, capacidad limitada,
+  borrado de expiradas y `Clear()` que reinicia el flujo aleatorio. `ParticleShape` elige
+  `Soft`, `Spark`, `Smoke`, `Debris` o `Ring`.
+- **`WorldEffectsBatch`**: cola por fotograma (`Context.WorldEffects`) para sombras suaves
+  (`Shadow`: posición, tamaño, rotación, opacidad, suavidad y color) y partículas. El sample la
+  rellena en `ViewSync.Sync` y `GraphicManager.RenderScene` la vacía tras dibujar.
+- **`WorldEffectsRenderer`**: shaders GL 330 propios. Las sombras se dibujan por lotes entre los
+  sprites de fondo (`Depth < 0`: terreno/agua) y los sprites de primer plano (`Depth >= 0`); las
+  partículas se dibujan en un solo lote después de los sprites. Incluye constructores de vértices
+  puros (`BuildShadowVertexData` / `BuildParticleVertexData`) para pruebas sin OpenGL.
+- **Uso en el juego (`Game/Presentation/ParticleEffects.cs` + `ViewSync`)**:
+  - sombras bajo unidades, edificios, nodos y cadáveres visibles;
+  - polvo de pasos, estelas de barcos, virutas de madera, hojas y chispas doradas al recolectar;
+  - impactos cuerpo a cuerpo y a distancia (chispas, sangre, polvo, cascotes), estelas de flechas,
+    impactos de área de fuego/piedra con anillos expansivos y embers;
+  - humo y brasas continuos en edificios dañados/ardiendo, polvo de obra/mejora/derrumbe,
+    muertes (polvo, sangre, salpicaduras navales y estallido dorado de héroes);
+  - partículas temáticas de estados (veneno, quemadura, ceguera, rotura de armadura, regeneración,
+    bonificación) y de habilidades de héroe/apoyo (aura, curación, fuego, veneno).
+- **Pruebas:** `4_Operation/Graphic/test/Effects/WorldEffectsTests.cs` (8 casos) y
+  `test/Presentation/ParticlesAndShadowsTests.cs` (4 casos de integración con `ViewSync`).
+
 ---
 
 ## 3. Arquitectura
@@ -296,6 +325,10 @@ alis.sample.ancient.wars.sparta/
 │  └─ tools/generate_assets.py   # Genera mapa, misión y sprites; generate_ui_assets.py, generate_audio_assets.py y generate_animation_assets.py.
 └─ test/                         # Proyecto xUnit (Alis.Sample.Ancient.Wars.Sparta.Test, net8.0 + net10.0).
 ```
+
+El módulo gráfico del motor (`4_Operation/Graphic/src`) incluye `Ui/` (UI inmediata, fuente bitmap
+de 141 glifos) y `Effects/` (`ParticleSystem.cs`, `WorldEffectsBatch.cs`,
+`WorldEffectsRenderer.cs`). `GraphicManager` consulta `Context.WorldEffects` en cada fotograma.
 
 Módulos reutilizables usados por el sample (fuera de `samples/`):
 
@@ -460,6 +493,6 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   0–4 jugadores, guardado/carga JSON v1 (6 plazas), opciones/remap/escala UI/tutorial/autoguardado,
   clima y propagación de fuego, tinte de sprites, hash espacial/caché de auras y presupuesto de
   rendimiento (500 unidades + 200 edificios ≤ 4 ms/tick).
-- **Pruebas:** 255/255 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte y
+- **Pruebas:** 259/259 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte y
   `UiBatch.Scale` en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Pendiente post-1.0:** multijugador, editor de mapas/misiones, más contenido y mods (`F6-01`…`F6-04`).

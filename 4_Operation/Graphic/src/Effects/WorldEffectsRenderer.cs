@@ -1,0 +1,447 @@
+//  --------------------------------------------------------------------------
+//  File:WorldEffectsRenderer.cs
+//  Alis.Core.Graphic - OpenGL renderer for soft shadows and procedural particles
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Definition;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.OpenGL;
+using Alis.Core.Graphic.OpenGL.Enums;
+
+namespace Alis.Core.Graphic.Effects
+{
+    /// <summary>
+    ///     Draws <see cref="WorldEffectsBatch" /> content in world space using two small GPU
+    ///     programs: soft elliptical ground shadows and procedural particle sprites (soft discs,
+    ///     sparks, smoke puffs, hard debris and rings). No textures or reflection are required.
+    /// </summary>
+    public static class WorldEffectsRenderer
+    {
+        /// <summary>Floats per shadow vertex: pos(2), local(2), color(4), softness(1).</summary>
+        public const int ShadowFloatsPerVertex = 9;
+
+        /// <summary>Floats per particle vertex: pos(2), local(2), color(4), shape(1), seed(1).</summary>
+        public const int ParticleFloatsPerVertex = 10;
+
+        private const string ShadowVertexShader = @"
+            #version 330 core
+            layout (location = 0) in vec2 aPos;
+            layout (location = 1) in vec2 aLocal;
+            layout (location = 2) in vec4 aColor;
+            layout (location = 3) in float aSoftness;
+            out vec2 vLocal;
+            out vec4 vColor;
+            out float vSoftness;
+            void main()
+            {
+                gl_Position = vec4(aPos, 0.0, 1.0);
+                vLocal = aLocal;
+                vColor = aColor;
+                vSoftness = aSoftness;
+            }";
+
+        private const string ShadowFragmentShader = @"
+            #version 330 core
+            in vec2 vLocal;
+            in vec4 vColor;
+            in float vSoftness;
+            out vec4 FragColor;
+            void main()
+            {
+                float r = length(vLocal);
+                if (r >= 1.0) discard;
+                float soft = clamp(vSoftness, 0.02, 1.0);
+                float alpha = 1.0 - smoothstep(1.0 - soft, 1.0, r);
+                alpha *= alpha;
+                if (alpha <= 0.001) discard;
+                FragColor = vec4(vColor.rgb, vColor.a * alpha);
+            }";
+
+        private const string ParticleVertexShader = @"
+            #version 330 core
+            layout (location = 0) in vec2 aPos;
+            layout (location = 1) in vec2 aLocal;
+            layout (location = 2) in vec4 aColor;
+            layout (location = 3) in float aShape;
+            layout (location = 4) in float aSeed;
+            out vec2 vLocal;
+            out vec4 vColor;
+            flat out float vShape;
+            flat out float vSeed;
+            void main()
+            {
+                gl_Position = vec4(aPos, 0.0, 1.0);
+                vLocal = aLocal;
+                vColor = aColor;
+                vShape = aShape;
+                vSeed = aSeed;
+            }";
+
+        private const string ParticleFragmentShader = @"
+            #version 330 core
+            in vec2 vLocal;
+            in vec4 vColor;
+            flat in float vShape;
+            flat in float vSeed;
+            out vec4 FragColor;
+            void main()
+            {
+                float r = length(vLocal);
+                float alpha;
+                float shade = 1.0;
+                if (vShape < 0.5)
+                {
+                    alpha = 1.0 - smoothstep(0.2, 1.0, r);
+                    alpha *= alpha;
+                }
+                else if (vShape < 1.5)
+                {
+                    float glow = pow(max(0.0, 1.0 - r), 2.2);
+                    float core = 1.0 - smoothstep(0.0, 0.42, r);
+                    alpha = clamp(glow * 0.85 + core, 0.0, 1.0);
+                }
+                else if (vShape < 2.5)
+                {
+                    float angle = atan(vLocal.y, vLocal.x);
+                    float wobble = 0.10 * sin(angle * 3.0 + vSeed * 6.2831) + 0.05 * sin(angle * 5.0 - vSeed * 11.0);
+                    float rr = r + wobble * r;
+                    alpha = 1.0 - smoothstep(0.15, 1.0, rr);
+                    alpha *= alpha;
+                }
+                else if (vShape < 3.5)
+                {
+                    vec2 a = abs(vLocal);
+                    float m = max(a.x, a.y);
+                    alpha = 1.0 - smoothstep(0.76, 1.0, m);
+                    shade = 0.74 + 0.26 * clamp((vLocal.x + vLocal.y) * 0.5 + 0.5, 0.0, 1.0);
+                }
+                else
+                {
+                    float ring = abs(r - 0.72);
+                    alpha = 1.0 - smoothstep(0.06, 0.28, ring);
+                }
+
+                if (alpha <= 0.001) discard;
+                FragColor = vec4(vColor.rgb * shade, vColor.a * alpha);
+            }";
+
+        private static uint shadowProgram;
+        private static uint shadowVao;
+        private static uint shadowVbo;
+        private static uint particleProgram;
+        private static uint particleVao;
+        private static uint particleVbo;
+        private static bool initialized;
+        private static float[] shadowVertexBuffer = new float[ShadowFloatsPerVertex * 6 * 64];
+        private static float[] particleVertexBuffer = new float[ParticleFloatsPerVertex * 6 * 256];
+
+        /// <summary>
+        ///     Builds interleaved NDC vertex data for shadows (6 vertices per shadow, 9 floats each)
+        ///     without touching OpenGL, for diagnostics and tests.
+        /// </summary>
+        /// <param name="shadows">Queued shadows.</param>
+        /// <param name="cameraPosition">Camera position in world coordinates.</param>
+        /// <param name="cameraResolution">Camera view size used by the engine sprite shader.</param>
+        /// <param name="pixelsPerMeter">Pixels per world unit at zoom 1.</param>
+        /// <returns>Vertex floats or an empty array when inputs are invalid.</returns>
+        public static float[] BuildShadowVertexData(IReadOnlyList<ShadowEffect> shadows, Vector2F cameraPosition,
+            Vector2F cameraResolution, float pixelsPerMeter)
+        {
+            if (shadows == null || shadows.Count == 0 || !IsValidCamera(cameraResolution, pixelsPerMeter))
+            {
+                return Array.Empty<float>();
+            }
+
+            float[] data = new float[shadows.Count * 6 * ShadowFloatsPerVertex];
+            WriteShadowVertexData(shadows, cameraPosition, cameraResolution, pixelsPerMeter, data, 0);
+            return data;
+        }
+
+        /// <summary>
+        ///     Builds interleaved NDC vertex data for particles (6 vertices per particle, 10 floats
+        ///     each) without touching OpenGL, for diagnostics and tests.
+        /// </summary>
+        /// <param name="particles">Queued particles.</param>
+        /// <param name="cameraPosition">Camera position in world coordinates.</param>
+        /// <param name="cameraResolution">Camera view size used by the engine sprite shader.</param>
+        /// <param name="pixelsPerMeter">Pixels per world unit at zoom 1.</param>
+        /// <returns>Vertex floats or an empty array when inputs are invalid.</returns>
+        public static float[] BuildParticleVertexData(IReadOnlyList<ParticleEffect> particles, Vector2F cameraPosition,
+            Vector2F cameraResolution, float pixelsPerMeter)
+        {
+            if (particles == null || particles.Count == 0 || !IsValidCamera(cameraResolution, pixelsPerMeter))
+            {
+                return Array.Empty<float>();
+            }
+
+            float[] data = new float[particles.Count * 6 * ParticleFloatsPerVertex];
+            WriteParticleVertexData(particles, cameraPosition, cameraResolution, pixelsPerMeter, data, 0);
+            return data;
+        }
+
+        /// <summary>Draws every shadow in the batch as a batched procedural soft ellipse pass.</summary>
+        /// <param name="batch">Effects batch to read.</param>
+        /// <param name="cameraPosition">Camera position in world coordinates.</param>
+        /// <param name="cameraResolution">Camera view size used by the engine sprite shader.</param>
+        /// <param name="pixelsPerMeter">Pixels per world unit at zoom 1.</param>
+        public static void RenderShadows(WorldEffectsBatch batch, Vector2F cameraPosition, Vector2F cameraResolution, float pixelsPerMeter)
+        {
+            if (batch == null || batch.Shadows.Count == 0 || !IsValidCamera(cameraResolution, pixelsPerMeter))
+            {
+                return;
+            }
+
+            int required = batch.Shadows.Count * 6 * ShadowFloatsPerVertex;
+            if (shadowVertexBuffer.Length < required)
+            {
+                shadowVertexBuffer = new float[Math.Max(required, shadowVertexBuffer.Length * 2)];
+            }
+
+            WriteShadowVertexData(batch.Shadows, cameraPosition, cameraResolution, pixelsPerMeter, shadowVertexBuffer, 0);
+            EnsureInitialized();
+            Gl.GlEnable(EnableCap.Blend);
+            Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
+            Gl.GlDisable(EnableCap.DepthTest);
+            Gl.GlUseProgram(shadowProgram);
+            Gl.GlBindVertexArray(shadowVao);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, shadowVbo);
+            Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, new Span<float>(shadowVertexBuffer, 0, required), BufferUsageHint.DynamicDraw);
+            Gl.GlDrawArrays(PrimitiveType.Triangles, 0, required / ShadowFloatsPerVertex);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
+            Gl.GlBindVertexArray(0);
+            Gl.GlUseProgram(0);
+            Gl.GlDisable(EnableCap.Blend);
+        }
+
+        /// <summary>Draws every particle in the batch in one batched procedural shader pass.</summary>
+        /// <param name="batch">Effects batch to read.</param>
+        /// <param name="cameraPosition">Camera position in world coordinates.</param>
+        /// <param name="cameraResolution">Camera view size used by the engine sprite shader.</param>
+        /// <param name="pixelsPerMeter">Pixels per world unit at zoom 1.</param>
+        public static void RenderParticles(WorldEffectsBatch batch, Vector2F cameraPosition, Vector2F cameraResolution, float pixelsPerMeter)
+        {
+            if (batch == null || batch.Particles.Count == 0 || !IsValidCamera(cameraResolution, pixelsPerMeter))
+            {
+                return;
+            }
+
+            int required = batch.Particles.Count * 6 * ParticleFloatsPerVertex;
+            if (particleVertexBuffer.Length < required)
+            {
+                particleVertexBuffer = new float[Math.Max(required, particleVertexBuffer.Length * 2)];
+            }
+
+            WriteParticleVertexData(batch.Particles, cameraPosition, cameraResolution, pixelsPerMeter, particleVertexBuffer, 0);
+            EnsureInitialized();
+            Gl.GlEnable(EnableCap.Blend);
+            Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
+            Gl.GlDisable(EnableCap.DepthTest);
+            Gl.GlUseProgram(particleProgram);
+            Gl.GlBindVertexArray(particleVao);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, particleVbo);
+            Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, new Span<float>(particleVertexBuffer, 0, required), BufferUsageHint.DynamicDraw);
+            Gl.GlDrawArrays(PrimitiveType.Triangles, 0, required / ParticleFloatsPerVertex);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
+            Gl.GlBindVertexArray(0);
+            Gl.GlUseProgram(0);
+            Gl.GlDisable(EnableCap.Blend);
+        }
+
+        private static bool IsValidCamera(Vector2F cameraResolution, float pixelsPerMeter)
+        {
+            return pixelsPerMeter > 0f && cameraResolution.X > 0f && cameraResolution.Y > 0f &&
+                   float.IsFinite(pixelsPerMeter) && float.IsFinite(cameraResolution.X) && float.IsFinite(cameraResolution.Y);
+        }
+
+        private static void WriteShadowVertexData(IReadOnlyList<ShadowEffect> shadows, Vector2F cameraPosition,
+            Vector2F cameraResolution, float pixelsPerMeter, float[] destination, int offset)
+        {
+            float ndcScaleX = 2f * pixelsPerMeter / cameraResolution.X;
+            float ndcScaleY = 2f * pixelsPerMeter / cameraResolution.Y;
+            int write = offset;
+            for (int i = 0; i < shadows.Count; i++)
+            {
+                ShadowEffect shadow = shadows[i];
+                float cx = (shadow.Position.X - cameraPosition.X) * ndcScaleX;
+                float cy = (shadow.Position.Y - cameraPosition.Y) * ndcScaleY;
+                float radians = shadow.Rotation * (MathF.PI / 180f);
+                float cos = MathF.Cos(radians);
+                float sin = MathF.Sin(radians);
+                float halfW = shadow.Width * 0.5f;
+                float halfH = shadow.Height * 0.5f;
+                float r = shadow.Color.R / 255f;
+                float g = shadow.Color.G / 255f;
+                float b = shadow.Color.B / 255f;
+                float a = shadow.Opacity * (shadow.Color.A / 255f);
+                float softness = Math.Clamp(shadow.Softness, 0f, 1f);
+
+                WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, -1f, ndcScaleX, ndcScaleY), -1f, -1f, r, g, b, a, softness);
+                WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, -1f, ndcScaleX, ndcScaleY), 1f, -1f, r, g, b, a, softness);
+                WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, 1f, ndcScaleX, ndcScaleY), 1f, 1f, r, g, b, a, softness);
+                WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, -1f, ndcScaleX, ndcScaleY), -1f, -1f, r, g, b, a, softness);
+                WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, 1f, ndcScaleX, ndcScaleY), 1f, 1f, r, g, b, a, softness);
+                WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, 1f, ndcScaleX, ndcScaleY), -1f, 1f, r, g, b, a, softness);
+            }
+        }
+
+        private static void WriteParticleVertexData(IReadOnlyList<ParticleEffect> particles, Vector2F cameraPosition,
+            Vector2F cameraResolution, float pixelsPerMeter, float[] destination, int offset)
+        {
+            float ndcScaleX = 2f * pixelsPerMeter / cameraResolution.X;
+            float ndcScaleY = 2f * pixelsPerMeter / cameraResolution.Y;
+            int write = offset;
+            for (int i = 0; i < particles.Count; i++)
+            {
+                ParticleEffect particle = particles[i];
+                float cx = (particle.Position.X - cameraPosition.X) * ndcScaleX;
+                float cy = (particle.Position.Y - cameraPosition.Y) * ndcScaleY;
+                float radians = particle.Rotation * (MathF.PI / 180f);
+                float cos = MathF.Cos(radians);
+                float sin = MathF.Sin(radians);
+                float halfW = particle.Size * particle.Stretch * 0.5f;
+                float halfH = particle.Size * 0.5f;
+                float r = particle.Color.R / 255f;
+                float g = particle.Color.G / 255f;
+                float b = particle.Color.B / 255f;
+                float a = particle.Color.A / 255f;
+                float shape = (float) (int) particle.Shape;
+                float seed = Math.Clamp(particle.Seed, 0f, 1f);
+
+                WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, -1f, ndcScaleX, ndcScaleY), -1f, -1f, r, g, b, a, shape, seed);
+                WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, -1f, ndcScaleX, ndcScaleY), 1f, -1f, r, g, b, a, shape, seed);
+                WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, 1f, ndcScaleX, ndcScaleY), 1f, 1f, r, g, b, a, shape, seed);
+                WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, -1f, ndcScaleX, ndcScaleY), -1f, -1f, r, g, b, a, shape, seed);
+                WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, 1f, ndcScaleX, ndcScaleY), 1f, 1f, r, g, b, a, shape, seed);
+                WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, 1f, ndcScaleX, ndcScaleY), -1f, 1f, r, g, b, a, shape, seed);
+            }
+        }
+
+        private static Vector2F Corner(float centerX, float centerY, float cos, float sin, float halfW, float halfH,
+            float u, float v, float ndcScaleX, float ndcScaleY)
+        {
+            float lx = u * halfW;
+            float ly = v * halfH;
+            float rx = cos * lx - sin * ly;
+            float ry = sin * lx + cos * ly;
+            return new Vector2F(centerX + rx * ndcScaleX, centerY + ry * ndcScaleY);
+        }
+
+        private static void WriteShadowVertex(float[] data, ref int write, Vector2F position, float u, float v,
+            float r, float g, float b, float a, float softness)
+        {
+            data[write++] = position.X;
+            data[write++] = position.Y;
+            data[write++] = u;
+            data[write++] = v;
+            data[write++] = r;
+            data[write++] = g;
+            data[write++] = b;
+            data[write++] = a;
+            data[write++] = softness;
+        }
+
+        private static void WriteParticleVertex(float[] data, ref int write, Vector2F position, float u, float v,
+            float r, float g, float b, float a, float shape, float seed)
+        {
+            data[write++] = position.X;
+            data[write++] = position.Y;
+            data[write++] = u;
+            data[write++] = v;
+            data[write++] = r;
+            data[write++] = g;
+            data[write++] = b;
+            data[write++] = a;
+            data[write++] = shape;
+            data[write++] = seed;
+        }
+
+        private static void EnsureInitialized()
+        {
+            if (initialized)
+            {
+                return;
+            }
+
+            shadowProgram = CreateProgram(ShadowVertexShader, ShadowFragmentShader);
+            shadowVao = Gl.GenVertexArray();
+            shadowVbo = Gl.GenBuffer();
+            ConfigureShadowLayout();
+            particleProgram = CreateProgram(ParticleVertexShader, ParticleFragmentShader);
+            particleVao = Gl.GenVertexArray();
+            particleVbo = Gl.GenBuffer();
+            ConfigureParticleLayout();
+            initialized = true;
+        }
+
+        private static void ConfigureShadowLayout()
+        {
+            const int stride = ShadowFloatsPerVertex * sizeof(float);
+            Gl.GlBindVertexArray(shadowVao);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, shadowVbo);
+            Gl.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, stride, IntPtr.Zero);
+            Gl.EnableVertexAttribArray(0);
+            Gl.VertexAttribPointer(1, 2, VertexAttribPointerType.Float, false, stride, new IntPtr(2 * sizeof(float)));
+            Gl.EnableVertexAttribArray(1);
+            Gl.VertexAttribPointer(2, 4, VertexAttribPointerType.Float, false, stride, new IntPtr(4 * sizeof(float)));
+            Gl.EnableVertexAttribArray(2);
+            Gl.VertexAttribPointer(3, 1, VertexAttribPointerType.Float, false, stride, new IntPtr(8 * sizeof(float)));
+            Gl.EnableVertexAttribArray(3);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
+            Gl.GlBindVertexArray(0);
+        }
+
+        private static void ConfigureParticleLayout()
+        {
+            const int stride = ParticleFloatsPerVertex * sizeof(float);
+            Gl.GlBindVertexArray(particleVao);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, particleVbo);
+            Gl.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, stride, IntPtr.Zero);
+            Gl.EnableVertexAttribArray(0);
+            Gl.VertexAttribPointer(1, 2, VertexAttribPointerType.Float, false, stride, new IntPtr(2 * sizeof(float)));
+            Gl.EnableVertexAttribArray(1);
+            Gl.VertexAttribPointer(2, 4, VertexAttribPointerType.Float, false, stride, new IntPtr(4 * sizeof(float)));
+            Gl.EnableVertexAttribArray(2);
+            Gl.VertexAttribPointer(3, 1, VertexAttribPointerType.Float, false, stride, new IntPtr(8 * sizeof(float)));
+            Gl.EnableVertexAttribArray(3);
+            Gl.VertexAttribPointer(4, 1, VertexAttribPointerType.Float, false, stride, new IntPtr(9 * sizeof(float)));
+            Gl.EnableVertexAttribArray(4);
+            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
+            Gl.GlBindVertexArray(0);
+        }
+
+        private static uint CreateProgram(string vertexSource, string fragmentSource)
+        {
+            uint vertexShader = Gl.GlCreateShader(ShaderType.VertexShader);
+            Gl.ShaderSource(vertexShader, vertexSource);
+            Gl.GlCompileShader(vertexShader);
+            if (!Gl.GetShaderCompileStatus(vertexShader))
+            {
+                Console.WriteLine("[WorldEffectsRenderer] Vertex shader error: " + Gl.GetShaderInfoLog(vertexShader));
+            }
+
+            uint fragmentShader = Gl.GlCreateShader(ShaderType.FragmentShader);
+            Gl.ShaderSource(fragmentShader, fragmentSource);
+            Gl.GlCompileShader(fragmentShader);
+            if (!Gl.GetShaderCompileStatus(fragmentShader))
+            {
+                Console.WriteLine("[WorldEffectsRenderer] Fragment shader error: " + Gl.GetShaderInfoLog(fragmentShader));
+            }
+
+            uint program = Gl.GlCreateProgram();
+            Gl.GlAttachShader(program, vertexShader);
+            Gl.GlAttachShader(program, fragmentShader);
+            Gl.GlLinkProgram(program);
+            if (!Gl.GetProgramLinkStatus(program))
+            {
+                Console.WriteLine("[WorldEffectsRenderer] Program link error: " + Gl.GetProgramInfoLog(program));
+            }
+
+            Gl.GlDeleteShader(vertexShader);
+            Gl.GlDeleteShader(fragmentShader);
+            return program;
+        }
+    }
+}

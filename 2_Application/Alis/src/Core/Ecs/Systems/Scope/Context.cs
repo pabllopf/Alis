@@ -39,6 +39,7 @@ using Alis.Core.Ecs.Systems.Manager.Network;
 using Alis.Core.Ecs.Systems.Manager.Physic;
 using Alis.Core.Ecs.Systems.Manager.Scene;
 using Alis.Core.Ecs.Systems.Manager.Time;
+using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.Ui;
 
 namespace Alis.Core.Ecs.Systems.Scope
@@ -170,6 +171,13 @@ namespace Alis.Core.Ecs.Systems.Scope
         ///     Commands added during the frame are rendered and cleared after the scene pass.
         /// </summary>
         public UiBatch Ui { get; } = new UiBatch();
+
+        /// <summary>
+        ///     Gets the per-frame world-space effects batch for procedural shadows and particles.
+        ///     The graphic manager renders shadows between background sprites (negative depth) and
+        ///     foreground sprites, draws particles after the sprites, and clears the batch.
+        /// </summary>
+        public WorldEffectsBatch WorldEffects { get; } = new WorldEffectsBatch();
 
         /// <summary>
         ///     The settings

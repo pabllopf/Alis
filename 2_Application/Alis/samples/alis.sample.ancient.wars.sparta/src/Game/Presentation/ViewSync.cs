@@ -49,6 +49,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private readonly List<GameObject> _terrainViews = new List<GameObject>();
         private readonly List<AnimatedView> _waterViews = new List<AnimatedView>();
         private readonly List<int> _staleIds = new List<int>();
+        private readonly ParticleEffects _particles = new ParticleEffects();
 
         private SimWorld _world;
         private float _mapHeight;
@@ -74,6 +75,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Number of active transient world effects.</summary>
         public int TransientEffectCount => _transientViews.Count;
 
+        /// <summary>Number of currently live world particles.</summary>
+        public int ParticleCount => _particles.ActiveCount;
+
+        /// <summary>Particle helper used for bursts, trails and ambient emitters.</summary>
+        public ParticleEffects Particles => _particles;
+
         /// <summary>Binds a new simulation world, deleting every view of the previous one.</summary>
         /// <param name="world">Simulation world.</param>
         /// <param name="mapHeight">Map height in tiles for the simulation to engine Y conversion.</param>
@@ -82,6 +89,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ClearAll();
             _world = world;
             _mapHeight = mapHeight;
+            _particles.Bind(mapHeight);
             CreateTerrainViews();
             CreateWaterViews();
         }
@@ -179,6 +187,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _terrainViews.Clear();
             _waterViews.Clear();
             _staleIds.Clear();
+            _particles.Clear();
+            _context.WorldEffects.Clear();
         }
 
         /// <summary>Registers a ranged attack so an animated arrow flies between the two points.</summary>
@@ -243,6 +253,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             });
         }
 
+        /// <summary>Emits dust particles around a construction site or spawning point.</summary>
+        /// <param name="simPosition">Centre in simulation coordinates.</param>
+        /// <param name="count">Number of dust puffs.</param>
+        public void AddDustParticles(Vector2 simPosition, int count = 4)
+        {
+            _particles.EmitDust(simPosition, count);
+        }
+
+        /// <summary>Emits weapon impact particles at a melee or siege hit.</summary>
+        /// <param name="simPosition">Impact position in simulation coordinates.</param>
+        /// <param name="damageType">Damage type (slash, pierce, blunt or fire).</param>
+        /// <param name="targetBuilding">True when the hit target is a building.</param>
+        /// <param name="heavy">True for heavy impacts (siege, elephants or rams).</param>
+        public void AddAttackParticles(Vector2 simPosition, string damageType, bool targetBuilding, bool heavy = false)
+        {
+            _particles.EmitMeleeImpact(simPosition, damageType ?? string.Empty, targetBuilding, heavy);
+        }
+
+        /// <summary>Emits a large dust, debris, spark or fire burst for an area effect.</summary>
+        /// <param name="simPosition">Centre in simulation coordinates.</param>
+        /// <param name="radius">Area radius in tiles.</param>
+        /// <param name="fire">True for fire/orb effects, false for stone and dust.</param>
+        public void AddAreaParticles(Vector2 simPosition, float radius, bool fire = false)
+        {
+            _particles.EmitAreaImpact(simPosition, radius, fire);
+        }
+
         /// <summary>Adds dust, impact and smoke bursts where a building collapsed.</summary>
         /// <param name="center">Building centre in simulation coordinates.</param>
         /// <param name="width">Footprint width in tiles.</param>
@@ -256,6 +293,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             AddEffect("impact", basePos, size, 0f, 0.4f);
             AddEffect("smoke", basePos + new Vector2(-0.2f, -0.25f), size, 0f, 1.5f);
             AddEffect("fire", basePos + new Vector2(0.2f, -0.1f), size * 0.8f, 0f, 1.2f);
+            _particles.EmitBuildingCollapse(center, width, height);
         }
 
         /// <summary>Plays a cast/ability pose on a unit and a golden aura ring.</summary>
@@ -272,6 +310,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             Vector2 sim = new Vector2(position.X, _mapHeight - position.Y);
             AddEffect("aura", sim, 1.8f, 0f, 0.9f);
             AddEffect("orb", sim + new Vector2(0.2f, -0.3f), 1.1f, 0f, 0.7f);
+            string abilityEffect = _world.UnitsById.TryGetValue(unitId, out Unit caster) && caster.Def != null
+                ? caster.Def.AbilityEffect
+                : string.Empty;
+            _particles.EmitAbility(sim, abilityEffect);
         }
 
         /// <summary>Plays a short status burst at a unit position.</summary>
@@ -279,6 +321,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="kind">Applied status kind.</param>
         public void AddStatusEffect(Vector2 position, StatusKind kind)
         {
+            _particles.EmitStatus(position, kind);
             switch (kind)
             {
                 case StatusKind.Poison:
@@ -312,6 +355,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
+            _context.WorldEffects.Clear();
+            _particles.SetWind(_world.WindX, _world.WindY);
+            _particles.Update(dt);
             _attachmentSerial++;
             SyncUnits(dt);
             SyncBuildings(dt);
@@ -320,6 +366,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SyncProjectiles(dt);
             SyncTransientViews(dt);
             SyncWater(dt);
+            QueueWorldShadows();
+            _particles.Queue(_context.WorldEffects);
             CleanupAttachments();
         }
 
@@ -407,6 +455,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 string previousClip = view.ClipName;
                 view.Update(dt);
                 view.PrevAttackWindup = unit.AttackWindup;
+                view.FxTimer -= dt;
+                if (desired == "walk" && view.FxTimer <= 0f)
+                {
+                    bool heavy = unit.Def.Class == "heavy" || unit.Def.IsHero || unit.Def.Class == "siege" || unit.Def.IsAnimal;
+                    _particles.EmitFootstep(unit.Pos, unit.Def.IsNaval, heavy);
+                    view.FxTimer = unit.Def.IsNaval ? 0.2f + (unit.Id % 5) * 0.02f : (heavy ? 0.3f : 0.36f) + (unit.Id % 5) * 0.015f;
+                }
                 if (view.ClipName == "work" && view.Player.Frame == 2 && previousFrame != 2)
                 {
                     SpawnWorkEffect(unit);
@@ -499,6 +554,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 view.Update(dt);
+                view.FxTimer -= dt;
                 ref Transform transform = ref view.Transform;
                 transform.Position = new Vector2F(building.Center.X, _mapHeight - building.Center.Y);
                 float scaleXCurrent = building.Complete ? SpriteScale : SpriteScale * building.Width * 0.5f;
@@ -517,6 +573,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         Vector2 firePos = building.Center + new Vector2(building.Width * 0.16f, -building.Height * 0.1f);
                         TouchAttachment($"b{building.Id}:fire", "fire", firePos, MathF.Max(0.9f, building.Width * 0.38f),
                             baseDepth + 30, dt);
+                    }
+
+                    if (view.FxTimer <= 0f)
+                    {
+                        _particles.EmitBuildingDamage(smokePos, health < 0.28f);
+                        view.FxTimer = health < 0.28f ? 0.1f : 0.19f;
                     }
                 }
             }
@@ -609,12 +671,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (t >= 1f)
                 {
                     AddEffect("impact", projectile.To, 0.7f, 0f, 0.25f);
+                    _particles.EmitArrow(projectile.To, true);
                     DeleteView(projectile.View.GameObject);
                     _projectiles.RemoveAt(i);
                     continue;
                 }
 
                 Vector2 position = Vector2.Lerp(projectile.From, projectile.To, t);
+                projectile.TrailTimer -= dt;
+                if (projectile.TrailTimer <= 0f)
+                {
+                    _particles.EmitArrow(position, false);
+                    projectile.TrailTimer = 0.035f;
+                }
+
                 ref Transform transform = ref projectile.View.Transform;
                 transform.Position = new Vector2F(position.X, _mapHeight - position.Y + 0.35f);
                 float angle = MathF.Atan2(-(projectile.To.Y - projectile.From.Y), projectile.To.X - projectile.From.X) * (180f / MathF.PI);
@@ -724,6 +794,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (shown.HasValue)
             {
+                unitView.StatusFxTimer -= dt;
+                if (unitView.StatusFxTimer <= 0f)
+                {
+                    _particles.EmitStatus(unit.Pos, shown.Value);
+                    unitView.StatusFxTimer = 0.55f;
+                }
+
                 string effect;
                 switch (shown.Value)
                 {
@@ -778,6 +855,115 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 (int) (position.Y * 100f) + 2);
             _transientViews.Add(new TransientView { View = view, Duration = death.Duration, Life = death.Duration });
             AddEffect("dust", position, 0.9f, 0f, 0.55f);
+            bool naval = false;
+            bool heavy = false;
+            bool hero = false;
+            if (_world.Db.TryUnit(defId, out UnitDef unitDef))
+            {
+                naval = unitDef.IsNaval;
+                hero = unitDef.IsHero;
+                heavy = unitDef.Class == "siege" || unitDef.IsAnimal || unitDef.Id == "war_elephant";
+            }
+
+            _particles.EmitUnitDeath(position, naval, hero, heavy);
+        }
+
+        /// <summary>Queues soft procedural ground shadows for visible units, buildings, nodes and corpses.</summary>
+        private void QueueWorldShadows()
+        {
+            int humanId = _world.HumanPlayerId;
+            for (int i = 0; i < _world.Units.Count; i++)
+            {
+                Unit unit = _world.Units[i];
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.Def == null || unit.Def.IsNaval ||
+                    (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
+                {
+                    continue;
+                }
+
+                float width;
+                float height;
+                float opacity;
+                if (unit.Def.IsAnimal || unit.Def.Id == "elephant" || unit.Def.Id == "war_elephant")
+                {
+                    width = unit.Def.Id == "war_elephant" ? 1.25f : 1.05f;
+                    height = unit.Def.Id == "war_elephant" ? 0.42f : 0.34f;
+                    opacity = 0.36f;
+                }
+                else if (unit.Def.Class == "siege")
+                {
+                    width = 1.15f;
+                    height = 0.38f;
+                    opacity = 0.42f;
+                }
+                else if (unit.Def.IsHero)
+                {
+                    width = 0.9f;
+                    height = 0.32f;
+                    opacity = 0.42f;
+                }
+                else if (unit.Def.Class == "heavy")
+                {
+                    width = 0.84f;
+                    height = 0.3f;
+                    opacity = 0.42f;
+                }
+                else if (unit.Def.Class == "medium")
+                {
+                    width = 0.74f;
+                    height = 0.27f;
+                    opacity = 0.4f;
+                }
+                else
+                {
+                    width = 0.66f;
+                    height = 0.25f;
+                    opacity = 0.36f;
+                }
+
+                _context.WorldEffects.Shadow(new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y - 0.3f), width, height,
+                    0f, opacity, 0.92f, null, (int) (unit.Pos.Y * 100f) - 8);
+            }
+
+            for (int i = 0; i < _world.Buildings.Count; i++)
+            {
+                Building building = _world.Buildings[i];
+                if (building.IsDead || (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)))
+                {
+                    continue;
+                }
+
+                float width = MathF.Max(0.9f, building.Width * 1.08f);
+                float height = MathF.Max(0.4f, building.Height * 0.58f);
+                _context.WorldEffects.Shadow(new Vector2F(building.Center.X, _mapHeight - (building.Center.Y + building.Height * 0.36f)),
+                    width, height, 0f, 0.46f, 0.95f, null, (int) ((building.Row + building.Height) * 100f) - 6);
+            }
+
+            for (int i = 0; i < _world.Nodes.Count; i++)
+            {
+                ResourceNode node = _world.Nodes[i];
+                if (node.Depleted || node.Covered || (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
+                {
+                    continue;
+                }
+
+                float width = node.IsGold || node.IsHunt ? 0.52f : 0.66f;
+                float height = node.IsGold || node.IsHunt ? 0.2f : 0.24f;
+                _context.WorldEffects.Shadow(new Vector2F(node.Center.X, _mapHeight - node.Center.Y - 0.35f), width, height,
+                    0f, 0.32f, 0.92f, null, (int) ((node.Row + 0.98f) * 100f) - 8);
+            }
+
+            for (int i = 0; i < _world.Corpses.Count; i++)
+            {
+                Corpse corpse = _world.Corpses[i];
+                if (corpse.Removed)
+                {
+                    continue;
+                }
+
+                _context.WorldEffects.Shadow(new Vector2F(corpse.Pos.X, _mapHeight - corpse.Pos.Y - 0.18f), 0.52f, 0.18f,
+                    0f, 0.24f, 0.9f, null, (int) (corpse.Pos.Y * 100f) - 5);
+            }
         }
 
         /// <summary>Spawns the matching tool/impact effect at a worker's action point.</summary>
@@ -825,6 +1011,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             Vector2 forward = new Vector2(MathF.Cos(unit.Facing), MathF.Sin(unit.Facing));
             Vector2 pos = unit.Pos + forward * 0.62f;
             AddEffect(effect, pos, 0.9f, -unit.Facing * 180f / MathF.PI, 0f, MathF.Cos(unit.Facing) < -0.05f);
+            if (effect == "chop")
+            {
+                _particles.EmitGather(pos, false, true);
+            }
+            else if (effect == "mine")
+            {
+                _particles.EmitGather(pos, true, false);
+            }
+            else
+            {
+                _particles.EmitWorkDust(pos, effect == "hammer" ? 2 : 1);
+            }
         }
 
         private static string WorkEffectForKey(string defId)
@@ -912,6 +1110,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             public string ClipName = string.Empty;
             public float CastTimer;
             public float PrevAttackWindup;
+            public float FxTimer;
+            public float StatusFxTimer;
 
             public ref Transform Transform => ref GameObject.Get<Transform>();
 
@@ -989,6 +1189,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             public Vector2 To;
             public float Duration;
             public float Elapsed;
+            public float TrailTimer;
         }
     }
 }

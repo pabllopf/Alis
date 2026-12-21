@@ -41,6 +41,7 @@ using Alis.Core.Ecs.Kernel;
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Configuration.Physic;
 using Alis.Core.Ecs.Systems.Scope;
+using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.OpenGL;
 using Alis.Core.Graphic.OpenGL.Enums;
 using Alis.Core.Graphic.Platforms;
@@ -438,13 +439,16 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 .Query<With<BoxCollider>>()
                 .EnumerateWithEntities();
 
+            WorldEffectsBatch effects = Context.WorldEffects;
             foreach (RefTuple<Camera> camera in Context.SceneManager.CurrentWorld
                          .Query<With<Camera>>()
                          .Enumerate<Camera>())
             {
                 RenderBoxColliders(boxColliderGameObjects, physicSettings, camera, pixelsPerMeter);
-                RenderSprites(spriteGameObjects, camera, pixelsPerMeter);
+                RenderSprites(spriteGameObjects, effects, camera, pixelsPerMeter);
             }
+
+            effects.Clear();
         }
 
         /// <summary>
@@ -613,6 +617,21 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <param name="pixelsPerMeter">The pixels per meter</param>
         internal static void RenderSprites(GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects, RefTuple<Camera> camera, float pixelsPerMeter)
         {
+            RenderSprites(spriteGameObjects, null, camera, pixelsPerMeter);
+        }
+
+        /// <summary>
+        ///     Renders sprites together with the queued world effects. Sprites with negative depth
+        ///     form the background layer (terrain/water); soft shadows are drawn on top of that
+        ///     layer and below every foreground sprite, and particles are drawn after the sprites.
+        /// </summary>
+        /// <param name="spriteGameObjects">Sprite game objects.</param>
+        /// <param name="effects">Optional world effects batch; null keeps the plain sprite pass.</param>
+        /// <param name="camera">Camera query tuple.</param>
+        /// <param name="pixelsPerMeter">Pixels per world unit at zoom 1.</param>
+        internal static void RenderSprites(GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects, WorldEffectsBatch effects,
+            RefTuple<Camera> camera, float pixelsPerMeter)
+        {
             SpriteDrawBuffer.Clear();
             foreach (GameObject spriteGameobject in spriteGameObjects)
             {
@@ -633,11 +652,35 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 
             SortSpritesByDepth(SpriteDrawBuffer);
 
-            for (int i = 0; i < SpriteDrawBuffer.Count; i++)
+            if (effects == null || effects.Count == 0)
+            {
+                RenderSpriteRange(0, SpriteDrawBuffer.Count, camera, pixelsPerMeter);
+                return;
+            }
+
+            int split = 0;
+            while (split < SpriteDrawBuffer.Count && SpriteDrawBuffer[split].Get<Sprite>().Depth < 0)
+            {
+                split++;
+            }
+
+            RenderSpriteRange(0, split, camera, pixelsPerMeter);
+            Vector2F cameraPosition = camera.Item1.Value.Position;
+            Vector2F cameraResolution = camera.Item1.Value.Resolution;
+            WorldEffectsRenderer.RenderShadows(effects, cameraPosition, cameraResolution, pixelsPerMeter);
+            RenderSpriteRange(split, SpriteDrawBuffer.Count, camera, pixelsPerMeter);
+            WorldEffectsRenderer.RenderParticles(effects, cameraPosition, cameraResolution, pixelsPerMeter);
+        }
+
+        private static void RenderSpriteRange(int start, int end, RefTuple<Camera> camera, float pixelsPerMeter)
+        {
+            Vector2F cameraPosition = camera.Item1.Value.Position;
+            Vector2F cameraResolution = camera.Item1.Value.Resolution;
+            for (int i = start; i < end; i++)
             {
                 GameObject spriteGameobject = SpriteDrawBuffer[i];
                 ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
-                sprite.Render(spriteGameobject, camera.Item1.Value.Position, camera.Item1.Value.Resolution, pixelsPerMeter);
+                sprite.Render(spriteGameobject, cameraPosition, cameraResolution, pixelsPerMeter);
             }
         }
 
