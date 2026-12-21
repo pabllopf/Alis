@@ -45,11 +45,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldComputeDamageFromWeaponTypeArmorAndShield()
         {
             SimWorld world = NewWorld();
-            Unit attacker = TestWorld.AddUnit(world, "hoplita", 0, 10.5f, 8.5f);
-            Unit lightTarget = TestWorld.AddUnit(world, "arquero_persa", 1, 12.5f, 8.5f);   // light, armour 0, no shield
-            Unit mediumTarget = TestWorld.AddUnit(world, "lancero_persa", 1, 12.5f, 9.5f);  // medium, 0.05 + aspis 0.14
-            Unit heavyTarget = TestWorld.AddUnit(world, "inmortal", 1, 12.5f, 10.5f);      // heavy, 0.10 + aspis 0.14
-            EquipmentDef spear = world.Db.EquipmentById("lanza");
+            Unit attacker = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
+            Unit lightTarget = TestWorld.AddUnit(world, "persian_archer", 1, 12.5f, 8.5f);   // light, armour 0, no shield
+            Unit mediumTarget = TestWorld.AddUnit(world, "persian_spearman", 1, 12.5f, 9.5f);  // medium, 0.05 + aspis 0.14
+            Unit heavyTarget = TestWorld.AddUnit(world, "immortal", 1, 12.5f, 10.5f);      // heavy, 0.10 + aspis 0.14
+            EquipmentDef spear = world.Db.EquipmentById("long_spear");
 
             float vsLight = world.ComputeDamageAgainstUnit(attacker, spear, lightTarget);
             float vsMedium = world.ComputeDamageAgainstUnit(attacker, spear, mediumTarget);
@@ -59,7 +59,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal(16f * 1.5f * (1f - 0.19f), vsMedium, 2);
             Assert.Equal(16f * 1.0f * (1f - 0.24f), vsHeavy, 2);
 
-            EquipmentDef axe = world.Db.EquipmentById("hacha");
+            EquipmentDef axe = world.Db.EquipmentById("war_axe");
             float axeVsHeavy = world.ComputeDamageAgainstUnit(attacker, axe, heavyTarget);
             float spearVsHeavy = vsHeavy;
             Assert.True(axeVsHeavy > spearVsHeavy, "The blunt axe must outperform the spear against heavy armour.");
@@ -73,14 +73,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldClampArmorWhenBonusesExceedCap()
         {
             SimWorld world = NewWorld();
-            Unit hoplita = TestWorld.AddUnit(world, "hoplita", 0, 10.5f, 8.5f);
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
             world.Player(0).ArmorBonus = 10f;
 
-            Assert.Equal(0.75f, world.GetUnitArmor(hoplita), 3);
+            Assert.Equal(0.75f, world.GetUnitArmor(hoplite), 3);
 
-            EquipmentDef spear = world.Db.EquipmentById("lanza");
-            Unit victim = TestWorld.AddUnit(world, "arquero_persa", 1, 12.5f, 8.5f);
-            Assert.True(world.ComputeDamageAgainstUnit(hoplita, spear, victim) >= 1f);
+            EquipmentDef spear = world.Db.EquipmentById("long_spear");
+            Unit victim = TestWorld.AddUnit(world, "persian_archer", 1, 12.5f, 8.5f);
+            Assert.True(world.ComputeDamageAgainstUnit(hoplite, spear, victim) >= 1f);
         }
 
         /// <summary>A unit holding ground acquires targets in sight but never leaves its position.</summary>
@@ -88,8 +88,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldNotChaseWhenStanceIsHoldGround()
         {
             SimWorld world = NewWorld();
-            Unit holder = TestWorld.AddUnit(world, "hoplita", 0, 10.5f, 8.5f);
-            Unit enemy = TestWorld.AddUnit(world, "inmortal", 1, 14.5f, 8.5f);
+            Unit holder = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
+            Unit enemy = TestWorld.AddUnit(world, "immortal", 1, 14.5f, 8.5f);
             enemy.Stance = Stance.Passive;
             holder.Stance = Stance.HoldGround;
             Vector2 start = holder.Pos;
@@ -107,8 +107,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldChaseEnemyWhenStanceIsAggressive()
         {
             SimWorld world = NewWorld();
-            Unit chaser = TestWorld.AddUnit(world, "hoplita", 0, 7.5f, 8.5f);
-            Unit enemy = TestWorld.AddUnit(world, "inmortal", 1, 14.5f, 8.5f);
+            Unit chaser = TestWorld.AddUnit(world, "hoplite", 0, 7.5f, 8.5f);
+            Unit enemy = TestWorld.AddUnit(world, "immortal", 1, 14.5f, 8.5f);
             enemy.Stance = Stance.HoldGround;
             chaser.Stance = Stance.Aggressive;
             float startX = chaser.Pos.X;
@@ -124,11 +124,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldReturnToAnchorWhenDefensiveLeashIsBroken()
         {
             SimWorld world = NewWorld();
-            Unit defender = TestWorld.AddUnit(world, "hoplita", 0, 10.5f, 8.5f);
+            Unit defender = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
             defender.Stance = Stance.Defensive;
             defender.HasAnchor = true;
             defender.Anchor = new Vector2(5.5f, 8.5f); // anchor 5 tiles behind the unit
-            Unit enemy = TestWorld.AddUnit(world, "inmortal", 1, 15.5f, 8.5f);
+            Unit enemy = TestWorld.AddUnit(world, "immortal", 1, 15.5f, 8.5f);
             enemy.Stance = Stance.HoldGround;
 
             TestWorld.Run(world, 7f);
@@ -142,9 +142,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldIgnoreEnemiesUntilAttackedWhenStanceIsPassive()
         {
             SimWorld world = NewWorld();
-            Unit passive = TestWorld.AddUnit(world, "hoplita", 0, 10.5f, 8.5f);
+            Unit passive = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
             passive.Stance = Stance.Passive;
-            Unit enemy = TestWorld.AddUnit(world, "inmortal", 1, 12.5f, 8.5f);
+            Unit enemy = TestWorld.AddUnit(world, "immortal", 1, 12.5f, 8.5f);
             enemy.Stance = Stance.Passive;
 
             TestWorld.Run(world, 3f);
@@ -165,9 +165,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldAttackFromRangeWhenUnitCarriesBowAsPrimary()
         {
             SimWorld world = NewWorld();
-            Unit archer = TestWorld.AddUnit(world, "psilo", 0, 8.5f, 8.5f);
-            archer.Loadout = new Loadout("arco", string.Empty, string.Empty);
-            Unit target = TestWorld.AddUnit(world, "inmortal", 1, 13.5f, 8.5f);
+            Unit archer = TestWorld.AddUnit(world, "psiloi", 0, 8.5f, 8.5f);
+            archer.Loadout = new Loadout("short_bow", string.Empty, string.Empty);
+            Unit target = TestWorld.AddUnit(world, "immortal", 1, 13.5f, 8.5f);
             target.Stance = Stance.Passive;
             Vector2 archerStart = archer.Pos;
 
@@ -185,16 +185,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldChooseSecondaryWeaponWhenMainWeaponCannotReachTarget()
         {
             SimWorld world = NewWorld();
-            Unit hybrid = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
-            hybrid.Loadout = new Loadout("espada", "arco", string.Empty);
-            Unit farTarget = TestWorld.AddUnit(world, "inmortal", 1, 13.5f, 8.5f);
+            Unit hybrid = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
+            hybrid.Loadout = new Loadout("sword", "short_bow", string.Empty);
+            Unit farTarget = TestWorld.AddUnit(world, "immortal", 1, 13.5f, 8.5f);
             farTarget.Stance = Stance.HoldGround;
 
             EquipmentDef far = world.PickWeapon(hybrid, 4.5f);
             EquipmentDef near = world.PickWeapon(hybrid, 0.4f);
 
-            Assert.Equal("arco", far.Id);
-            Assert.Equal("espada", near.Id);
+            Assert.Equal("short_bow", far.Id);
+            Assert.Equal("sword", near.Id);
         }
 
         /// <summary>Killing enemies grants hero experience and levels up at the threshold.</summary>
@@ -203,8 +203,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = NewWorld();
             Unit hero = TestWorld.AddUnit(world, "leonidas", 0, 8.5f, 8.5f);
-            Unit first = TestWorld.AddUnit(world, "arquero_persa", 1, 10.5f, 8.5f);
-            Unit second = TestWorld.AddUnit(world, "arquero_persa", 1, 11.5f, 9.5f);
+            Unit first = TestWorld.AddUnit(world, "persian_archer", 1, 10.5f, 8.5f);
+            Unit second = TestWorld.AddUnit(world, "persian_archer", 1, 11.5f, 9.5f);
             first.Stance = Stance.Passive;
             second.Stance = Stance.Passive;
 
@@ -224,8 +224,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = NewWorld();
             Unit hero = TestWorld.AddUnit(world, "leonidas", 0, 8.5f, 8.5f);
-            Unit near = TestWorld.AddUnit(world, "hoplita", 0, 10.5f, 8.5f);
-            Unit far = TestWorld.AddUnit(world, "hoplita", 0, 18.5f, 8.5f);
+            Unit near = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
+            Unit far = TestWorld.AddUnit(world, "hoplite", 0, 18.5f, 8.5f);
             world.Enqueue(new HeroAbilityCommand { PlayerId = 0, UnitId = hero.Id });
             world.Step();
 
@@ -248,9 +248,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldBoostAlliesInsideAuraWhenFlutePlayerIsNear()
         {
             SimWorld world = NewWorld();
-            Unit musician = TestWorld.AddUnit(world, "flautista", 0, 8.5f, 8.5f);
-            Unit near = TestWorld.AddUnit(world, "hoplita", 0, 11.5f, 8.5f);
-            Unit far = TestWorld.AddUnit(world, "hoplita", 0, 16.5f, 8.5f);
+            Unit musician = TestWorld.AddUnit(world, "flute_player", 0, 8.5f, 8.5f);
+            Unit near = TestWorld.AddUnit(world, "hoplite", 0, 11.5f, 8.5f);
+            Unit far = TestWorld.AddUnit(world, "hoplite", 0, 16.5f, 8.5f);
 
             Assert.True(world.GetUnitDamageMultiplier(near) > 1.19f);
             Assert.Equal(1.2f, world.GetUnitDamageMultiplier(near), 3);
@@ -268,22 +268,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             MissionDef missionA = TestWorld.FlatMission();
             SimWorld worldA = TestWorld.Create(missionA);
             Building targetA = TestWorld.FindBuilding(worldA, 1, "tachara");
-            Unit ram = TestWorld.AddCrewedUnit(worldA, "ariete", 0, 12.5f, 2.5f);
+            Unit ram = TestWorld.AddCrewedUnit(worldA, "battering_ram", 0, 12.5f, 2.5f);
             worldA.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { ram.Id }, TargetId = targetA.Id });
 
             MissionDef missionB = TestWorld.FlatMission();
             SimWorld worldB = TestWorld.Create(missionB);
             Building targetB = TestWorld.FindBuilding(worldB, 1, "tachara");
-            Unit hoplita = TestWorld.AddUnit(worldB, "hoplita", 0, 12.5f, 2.5f);
-            worldB.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { hoplita.Id }, TargetId = targetB.Id });
+            Unit hoplite = TestWorld.AddUnit(worldB, "hoplite", 0, 12.5f, 2.5f);
+            worldB.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, TargetId = targetB.Id });
 
             TestWorld.Run(worldA, 10f);
             TestWorld.Run(worldB, 10f);
 
             float damageByRam = targetA.MaxHp - targetA.Hp;
-            float damageByHoplita = targetB.MaxHp - targetB.Hp;
+            float damageByHoplite = targetB.MaxHp - targetB.Hp;
             Assert.True(damageByRam > 300f, $"The ram should deal heavy damage to the building (damage {damageByRam:0}).");
-            Assert.True(damageByRam > damageByHoplita * 5f, $"Ram {damageByRam:0} vs hoplite {damageByHoplita:0}.");
+            Assert.True(damageByRam > damageByHoplite * 5f, $"Ram {damageByRam:0} vs hoplite {damageByHoplite:0}.");
             Assert.False(targetA.IsDead);
         }
 
@@ -293,7 +293,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = NewWorld();
             Building palace = TestWorld.FindBuilding(world, 1, "tachara");
-            Unit ram = TestWorld.AddCrewedUnit(world, "ariete", 0, 12.5f, 2.5f);
+            Unit ram = TestWorld.AddCrewedUnit(world, "battering_ram", 0, 12.5f, 2.5f);
             world.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { ram.Id }, TargetId = palace.Id });
             world.DrainEvents();
 
@@ -310,7 +310,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = NewWorld();
             Building acropolis = TestWorld.FindBuilding(world, 0, "acropolis");
-            Unit enemyRam = TestWorld.AddCrewedUnit(world, "ariete", 1, 7.5f, 3.5f);
+            Unit enemyRam = TestWorld.AddCrewedUnit(world, "battering_ram", 1, 7.5f, 3.5f);
             world.Enqueue(new AttackCommand { PlayerId = 1, UnitIds = new[] { enemyRam.Id }, TargetId = acropolis.Id });
             world.DrainEvents();
 
@@ -326,19 +326,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldRespectManualWeaponPreferenceWhenChoosingWeapon()
         {
             SimWorld world = TestWorld.Create();
-            Unit hoplite = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
-            hoplite.Loadout = new Loadout("espada", "hacha", "aspis");
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
+            hoplite.Loadout = new Loadout("sword", "war_axe", "aspis");
 
             EquipmentDef auto = world.PickWeapon(hoplite, 0.5f);
             world.Enqueue(new ToggleWeaponCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id } });
             world.Step();
             Assert.Equal(WeaponPreference.Primary, hoplite.WeaponPreference);
-            Assert.Equal("espada", world.PickWeapon(hoplite, 0.5f).Id);
+            Assert.Equal("sword", world.PickWeapon(hoplite, 0.5f).Id);
 
             world.Enqueue(new ToggleWeaponCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id } });
             world.Step();
             Assert.Equal(WeaponPreference.Secondary, hoplite.WeaponPreference);
-            Assert.Equal("hacha", world.PickWeapon(hoplite, 0.5f).Id);
+            Assert.Equal("war_axe", world.PickWeapon(hoplite, 0.5f).Id);
 
             world.Enqueue(new ToggleWeaponCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id } });
             world.Step();

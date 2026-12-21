@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:FrontEndCatalog.cs
-//  Alis: Guerras del Egeo — screens, campaigns and custom maps for the front-end
+//  Alis Sample RTS - screens, campaigns and custom maps for the front-end
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
@@ -69,7 +69,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public int SuggestedFaction { get; set; }
     }
 
-    /// <summary>Static catalog of front-end campaigns and custom maps (names from the documentary edition).</summary>
+    /// <summary>Static catalog of front-end campaigns and custom maps backed by translation keys.</summary>
     public static class FrontEndCatalog
     {
         /// <summary>Playable campaigns in display order.</summary>
@@ -77,69 +77,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             new CampaignInfo
             {
-                MissionId = "termopilas",
-                MissionIds = new[] { "termopilas", "esparta_costa", "esparta_llanura", "esparta_islas" },
-                Name = new LocalizedText("Lacedaemonian Campaign", "Campaña lacedemonia"),
-                Subtitle = new LocalizedText("The pass of Thermopylae", "La garganta de las Termópilas"),
-                Art = "ui_loading_termopilas.bmp",
-                Intro = new LocalizedText(
-                    "The Great King's envoys demand earth and water, but the pass remains sealed by bronze and discipline. The Lacedaemonians hold the narrow road while their allies gather. Farm the valley, raise storehouses, drill hoplites and set the phalanx before the Persian host pours through the mountains. The Acropolis must stand, and the Tachara beyond the pass must fall.",
-                    "Los enviados del Gran Rey exigen tierra y agua, pero el desfiladero sigue cerrado por el bronce y la disciplina. Los lacedemonios sostienen el camino estrecho mientras sus aliados se reúnen. Cultiva el valle, levanta almacenes, instruye hoplitas y forma la falange antes de que la hueste persa irrumpa entre las montañas. La Acrópolis debe resistir y el Tachara al otro lado del paso debe caer.")
+                MissionId = "thermopylae",
+                MissionIds = new[] { "thermopylae", "sparta_coast", "sparta_plain", "sparta_islands" },
+                Name = LocalizedText.FromKey("campaign.lacedaemonian.name"),
+                Subtitle = LocalizedText.FromKey("campaign.lacedaemonian.subtitle"),
+                Art = "ui_loading_thermopylae.bmp",
+                Intro = LocalizedText.FromKey("campaign.lacedaemonian.intro")
             },
             new CampaignInfo
             {
                 MissionId = "persia",
-                MissionIds = new[] { "persia", "persia_desierto", "persia_costa", "persia_llanura" },
-                Name = new LocalizedText("Persian Campaign", "Campaña persa"),
-                Subtitle = new LocalizedText("Revenge of the Great King", "La venganza del Gran Rey"),
+                MissionIds = new[] { "persia", "persia_desert", "persia_coast", "persia_plain" },
+                Name = LocalizedText.FromKey("campaign.persian.name"),
+                Subtitle = LocalizedText.FromKey("campaign.persian.subtitle"),
                 Art = "ui_loading_persia.bmp",
-                Intro = new LocalizedText(
-                    "From the terraces of the Tachara the Great King surveys a horizon of sand and banners. The defeat at the pass must be answered. Slaves draw water and timber, archers string their bows and Immortals take their places in the line. Guard the palace, gather the tribes and break the Lacedaemonian Acropolis so that the road west lies open.",
-                    "Desde las terrazas del Tachara el Gran Rey contempla un horizonte de arena y estandartes. La derrota del paso exige respuesta. Los esclavos acarrean agua y madera, los arqueros tensan sus arcos y los Inmortales ocupan su lugar en la línea. Protege el palacio, reúne a las tribus y rompe la Acrópolis lacedemonia para abrir el camino hacia el oeste.")
+                Intro = LocalizedText.FromKey("campaign.persian.intro")
             },
             new CampaignInfo
             {
-                MissionId = "egipto",
-                MissionIds = new[] { "egipto", "egipto_desierto", "egipto_costa", "egipto_islas" },
-                Name = new LocalizedText("Egyptian Campaign", "Campaña egipcia"),
-                Subtitle = new LocalizedText("The sands of the Nile", "Las arenas del Nilo"),
-                Art = "ui_loading_egipto.bmp",
-                Intro = new LocalizedText(
-                    "Hard times have fallen on the children of the Nile since Persian banners reached the river. Governors rule the towns and old temples wait in silence. Yet the sands remember their kings. Draw Nubian workers to the oasis, fill the granaries, teach the priests their rites and train the guards of the Pharaoh. Defend the palace and cast the Tachara from the eastern bank.",
-                    "Tiempos duros han caído sobre los hijos del Nilo desde que los estandartes persas alcanzaron el río. Gobernadores administran las ciudades y los viejos templos aguardan en silencio. Pero las arenas recuerdan a sus reyes. Lleva trabajadores nubios al oasis, llena los graneros, enseña a los sacerdotes sus ritos y adiestra a la guardia del Faraón. Defiende el palacio y expulsa el Tachara de la orilla oriental.")
+                MissionId = "egypt",
+                MissionIds = new[] { "egypt", "egypt_desert", "egypt_coast", "egypt_islands" },
+                Name = LocalizedText.FromKey("campaign.egyptian.name"),
+                Subtitle = LocalizedText.FromKey("campaign.egyptian.subtitle"),
+                Art = "ui_loading_egypt.bmp",
+                Intro = LocalizedText.FromKey("campaign.egyptian.intro")
             }
         };
 
         /// <summary>Nine custom maps documented by the reference edition, in display order.</summary>
         public static readonly CustomMapInfo[] Maps =
         {
-            Map("The Waterway", "La vía fluvial", 8, "esparta_islas", "ui_loading_termopilas.bmp", 0,
-                "River crossings and narrow banks split the battlefield into three fronts. Control the fords and keep your supply line dry.",
-                "Los cruces del río y las orillas estrechas dividen el campo en tres frentes. Controla los vados y mantén seca tu línea de suministro."),
-            Map("Thirst", "Sed", 8, "egipto_desierto", "ui_loading_egipto.bmp", 2,
-                "Scattered wells dot a scorched plain. Whoever holds the water decides how long the enemy army can march.",
-                "Pozos dispersos salpican una llanura abrasada. Quien controla el agua decide cuánto puede marchar el ejército enemigo."),
-            Map("Six Roads", "Seis caminos", 6, "persia_llanura", "ui_loading_persia.bmp", 1,
-                "Six ancient roads meet at a ruined caravanserai. Fast columns can strike any flank, but reinforcements are slow to arrive.",
-                "Seis caminos antiguos se cruzan en un caravasar en ruinas. Las columnas rápidas pueden golpear cualquier flanco, pero los refuerzos tardan en llegar."),
-            Map("The Oasis", "El oasis", 4, "egipto_desierto", "ui_loading_egipto.bmp", 2,
-                "Palms and a single spring sustain a small kingdom. Expand carefully before the desert closes around your walls.",
-                "Palmeras y un solo manantial sostienen un pequeño reino. Expándete con cuidado antes de que el desierto cierre el cerco sobre tus muros."),
-            Map("The Archipelago", "El archipiélago", 4, "esparta_islas", "ui_loading_termopilas.bmp", 0,
-                "Islands linked by shallow straits demand amphibious timing. Hold the beaches and never let your camp be cut off from the sea.",
-                "Islas unidas por estrechos poco profundos exigen una sincronización anfibia. Defiende las playas y no dejes que corten tu campamento del mar."),
-            Map("The Ancient Sign", "El signo antiguo", 4, "termopilas", "ui_loading_persia.bmp", 2,
-                "A weathered monument overlooks broken hills. Old paths cross at its base, offering ambush positions to a patient commander.",
-                "Un monumento erosionado domina colinas quebradas. Viejos senderos se cruzan a sus pies y ofrecen posiciones de emboscada al comandante paciente."),
-            Map("Over the River", "Al otro lado del río", 2, "egipto_costa", "ui_loading_persia.bmp", 1,
-                "It is just the river that separates you from the riches of the local lands. Hurry up and find the tents.",
-                "Solo el río te separa de las riquezas de estas tierras. Date prisa y encuentra las tiendas."),
-            Map("The Lake of War", "El lago de la guerra", 2, "esparta_costa", "ui_loading_termopilas.bmp", 0,
-                "A broad lake pins both armies against a narrow shore. Every push along the bank is decisive.",
-                "Un amplio lago arrincona a ambos ejércitos contra una orilla estrecha. Cada empuje a lo largo de la ribera es decisivo."),
-            Map("The Eternal Enmity", "Rivalidad eterna", 2, "persia_desierto", "ui_loading_egipto.bmp", 2,
-                "Two ancient rivals share one valley with no room for compromise. Build fast, strike early and leave no flank unguarded.",
-                "Dos rivales antiguos comparten un valle sin espacio para el acuerdo. Construye rápido, golpea temprano y no dejes un flanco desprotegido.")
+            Map("waterway", 8, "sparta_islands", "ui_loading_thermopylae.bmp", 0),
+            Map("thirst", 8, "egypt_desert", "ui_loading_egypt.bmp", 2),
+            Map("six_roads", 6, "persia_plain", "ui_loading_persia.bmp", 1),
+            Map("oasis", 4, "egypt_desert", "ui_loading_egypt.bmp", 2),
+            Map("archipelago", 4, "sparta_islands", "ui_loading_thermopylae.bmp", 0),
+            Map("ancient_sign", 4, "thermopylae", "ui_loading_persia.bmp", 2),
+            Map("over_the_river", 2, "egypt_coast", "ui_loading_persia.bmp", 1),
+            Map("lake_of_war", 2, "sparta_coast", "ui_loading_thermopylae.bmp", 0),
+            Map("eternal_enmity", 2, "persia_desert", "ui_loading_egypt.bmp", 2)
         };
 
         /// <summary>Difficulty identifiers in display order.</summary>
@@ -169,14 +145,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         /// <summary>Returns the faction id for a campaign index.</summary>
         /// <param name="campaignIndex">Zero-based campaign index.</param>
-        /// <returns>Faction id (lacedemonios, persas or egipcios).</returns>
+        /// <returns>Faction id (lacedaemonians, persians or egyptians).</returns>
         public static string FactionIdForCampaign(int campaignIndex)
         {
             switch (((campaignIndex % 3) + 3) % 3)
             {
-                case 1: return "persas";
-                case 2: return "egipcios";
-                default: return "lacedemonios";
+                case 1: return "persians";
+                case 2: return "egyptians";
+                default: return "lacedaemonians";
             }
         }
 
@@ -234,12 +210,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        private static CustomMapInfo Map(string en, string es, int players, string missionId, string art, int suggestedFaction, string descEn, string descEs)
+        private static CustomMapInfo Map(string key, int players, string missionId, string art, int suggestedFaction)
         {
             return new CustomMapInfo
             {
-                Name = new LocalizedText(en, es),
-                Description = new LocalizedText(descEn, descEs),
+                Name = LocalizedText.FromKey("map." + key + ".name"),
+                Description = LocalizedText.FromKey("map." + key + ".description"),
                 Players = players,
                 MissionId = missionId,
                 Art = art,

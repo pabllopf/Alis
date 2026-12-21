@@ -514,8 +514,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 ui.Text(Loc.T(first.Def.Name), infoX + 10f, infoY + 7f, UiTheme.Gold, 1.05f, UiTextAlign.Left, true);
                 EquipmentDef primary = world.Db.EquipmentById(first.Loadout.Primary);
-                ui.Text($"HP {first.Hp:0}/{first.MaxHp:0}  DMG {primary.Damage:0.#} ({DamageTypeName(primary.DamageType)})  RNG {primary.Range:0.#}", infoX + 10f, infoY + 24f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
-                ui.Text($"ARM {world.GetUnitArmor(first) * 100f:0}%  SPD {first.Def.Speed:0.#}  {StanceName(first.Stance)} / {FormationName(first.Formation)}", infoX + 10f, infoY + 38f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
+                ui.Text(Loc.T("hud.unit_stats_compact", first.Hp.ToString("0"), first.MaxHp.ToString("0"), primary.Damage.ToString("0.#"), DamageTypeName(primary.DamageType), primary.Range.ToString("0.#")), infoX + 10f, infoY + 24f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+                ui.Text(Loc.T("hud.unit_status_compact", (world.GetUnitArmor(first) * 100f).ToString("0"), first.Def.Speed.ToString("0.#"), StanceName(first.Stance), FormationName(first.Formation)), infoX + 10f, infoY + 38f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
                 if (first.Def.IsHero)
                 {
                     int xp = (int) MathF.Round(first.Xp);
@@ -557,7 +557,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 UiTheme.DrawPortrait(ui, UiAssets.Portrait("b_" + ownBuilding.DefId + ".bmp"), portraitX + 8f, portraitY + 8f, 80f, 80f, ownBuilding.Hp / MathF.Max(1f, ownBuilding.MaxHp), true);
                 ui.Text(Loc.T(ownBuilding.Def.Name), portraitX + 8f, portraitY + 98f, UiTheme.Gold, 1f, UiTextAlign.Center, true);
-                ui.Text(ownBuilding.Complete ? Loc.T("hud.health") : Loc.T("work_progress", (int) (ownBuilding.BuildProgress * 100f)), portraitX + 8f, portraitY + 114f, UiTheme.Dim, 1f, UiTextAlign.Center, false);
+                ui.Text(ownBuilding.Complete ? Loc.T("hud.health") : Loc.T("hud.work_progress", (int) (ownBuilding.BuildProgress * 100f)), portraitX + 8f, portraitY + 114f, UiTheme.Dim, 1f, UiTextAlign.Center, false);
 
                 ui.Text(Loc.T(ownBuilding.Def.Name), infoX + 10f, infoY + 7f, UiTheme.Gold, 1.05f, UiTextAlign.Left, true);
                 string health = ownBuilding.Complete
@@ -584,7 +584,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     for (int qi = 0; qi < rows; qi++)
                     {
                         int index = qi;
-                        ui.Text("#" + (qi + 1) + " " + QueueName(world, ownBuilding.Queue[qi]) + " (" + (int) MathF.Ceiling(ownBuilding.Queue[qi].Remaining) + "s)", infoX + 10f, qy, qi == 0 ? UiTheme.Parchment : UiTheme.Dim, 1f, UiTextAlign.Left, false);
+                        ui.Text(Loc.T("hud.queue_row", qi + 1, QueueName(world, ownBuilding.Queue[qi]), (int) MathF.Ceiling(ownBuilding.Queue[qi].Remaining)), infoX + 10f, qy, qi == 0 ? UiTheme.Parchment : UiTheme.Dim, 1f, UiTextAlign.Left, false);
                         MenuIconButton(ui, infoX + infoW - 32f, qy - 2f, 22f, 18f, "cross", () => _game.CancelQueue(ownBuilding.Id, index), Loc.T("tip.cancel_queue"));
                         qy += 17f;
                     }
@@ -849,7 +849,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     string techId = tech.Id;
                     int buildingId = building.Id;
                     string tooltip = Loc.T("cmd.tech_tip", tech.Name, tech.Description, CostFull(tech.CostGold, tech.CostWood, 0), tech.Seconds);
-                    add(cell++, "research", null, tooltip, () => _game.IssueResearch(buildingId, techId), done || queued, !done && affordable, -1f, done ? "OK" : CostShort(tech.CostGold, tech.CostWood, 0));
+                    add(cell++, "research", null, tooltip, () => _game.IssueResearch(buildingId, techId), done || queued, !done && affordable, -1f, done ? Loc.T("hud.cost_ok") : CostShort(tech.CostGold, tech.CostWood, 0));
                 }
 
                 foreach (EquipmentDef equipment in world.Db.Equipment)
@@ -868,7 +868,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     string tooltip = Loc.T("cmd.equip_tip", equipment.Name, equipment.Description,
                         string.IsNullOrEmpty(equipment.Tech) ? Loc.T("common.none") : Loc.T(world.Db.Tech(equipment.Tech).Name),
                         CostFull(equipment.CostGold, equipment.CostWood, 0), equipment.CraftSeconds);
-                    add(cell++, "craft", null, tooltip, () => _game.IssueCraft(buildingId, equipmentId), crafted || queued, !crafted && unlocked && affordable, -1f, crafted ? "OK" : !unlocked ? "LOCK" : CostShort(equipment.CostGold, equipment.CostWood, 0));
+                    add(cell++, "craft", null, tooltip, () => _game.IssueCraft(buildingId, equipmentId), crafted || queued, !crafted && unlocked && affordable, -1f, crafted ? Loc.T("hud.cost_ok") : !unlocked ? Loc.T("hud.cost_locked") : CostShort(equipment.CostGold, equipment.CostWood, 0));
                 }
 
                 return;

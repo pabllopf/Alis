@@ -151,7 +151,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             ui.Text("ALIS", 198f, 78f, UiTheme.GoldBright, 3f, UiTextAlign.Left, true);
             ui.Text(Loc.T("menu.subtitle").ToUpperInvariant(), 202f, 132f, UiTheme.Parchment, 1f, UiTextAlign.Left, true);
-            ui.Text("GUERRAS DEL EGEO", 200f, 156f, UiTheme.Gold, 1.4f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("menu.title_sub"), 200f, 156f, UiTheme.Gold, 1.4f, UiTextAlign.Left, true);
             UiTheme.DrawOrnament(ui, 64f, 210f, 430f, UiTheme.GoldDim);
 
             // Active profile strip above the menu panel.
@@ -181,7 +181,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             // Top-left quick language switch matching the small top-bar buttons.
             MenuButton(ui, 20f, 18f, 96f, 30f, Loc.T("menu.language"), _game.ToggleLanguage, "language", false, true, Loc.T("tip.language"));
-            ui.Text("v1.0  |  Alis Sample RTS 2D", 24f, h - 30f, UiTheme.Dim, 1f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("menu.tagline"), 24f, h - 30f, UiTheme.Dim, 1f, UiTextAlign.Left, true);
 
             if (_game.ProfilePanelVisible)
             {
@@ -216,7 +216,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int completed = _game.Profile.CompletedMissions != null ? _game.Profile.CompletedMissions.Count : 0;
             ui.Text(Loc.T("profile.progress_value", completed, MissionCatalog.Missions.Count), x + 174f, y + 134f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
             ui.Text(Loc.T("profile.difficulty", Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty))), x + 174f, y + 158f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
-            ui.Text(Loc.T("profile.language", Loc.CurrentCode == "es" ? "Español" : "English"), x + 174f, y + 182f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("profile.language", Loc.T("language." + Loc.CurrentCode)), x + 174f, y + 182f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
 
             UiTheme.DrawOrnament(ui, x + 40f, y + 234f, pw - 80f, UiTheme.GoldDim);
             ui.Text(Loc.T("profile.progress"), x + 44f, y + 252f, UiTheme.Gold, 1.05f, UiTextAlign.Left, false);
@@ -344,7 +344,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 _campaignScroll = Math.Min(maxScroll, _campaignScroll + 3);
                 _game.Audio?.PlayUi("ui.slider", 0.55f);
             }, Loc.T("tip.equip_next"), false, maxScroll > 0);
-            _regions.Add(new Region { X = 375f, Y = 166f, W = 28f, H = 24f, Tooltip = "Scroll", OnClick = () => { } });
+            _regions.Add(new Region { X = 375f, Y = 166f, W = 28f, H = 24f, Tooltip = Loc.T("wiki.scroll_hint"), OnClick = () => { } });
 
             // Difficulty selector.
             ui.Text(Loc.T("campaign.select_difficulty"), 84f, 574f, UiTheme.Parchment, 1f, UiTextAlign.Left, true);
@@ -385,10 +385,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(panelX, panelY + panelH - 2f, panelW, 2f, new Color(42, 36, 28, 240));
             ui.Rect(panelX, panelY, 2f, panelH, new Color(98, 82, 56, 240));
             ui.Rect(panelX + panelW - 2f, panelY, 2f, panelH, new Color(58, 48, 34, 240));
-            List<string> introLines = Wrap(Loc.T(campaign.Intro), 53).ToList();
-            for (int i = 0; i < introLines.Count && i < 29; i++)
+            CampaignDialogue dialogue = _game.Dialogue;
+            if (dialogue != null && dialogue.IsActive)
             {
-                ui.Text(introLines[i], panelX + 12f, panelY + 12f + i * 13f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+                ui.Text(dialogue.CurrentSpeaker.ToUpperInvariant(), panelX + 14f, panelY + 14f, UiTheme.Gold, 1.05f, UiTextAlign.Left, true);
+                UiTheme.DrawOrnament(ui, panelX + 14f, panelY + 36f, panelW - 28f, UiTheme.GoldDim);
+                List<string> dialogueLines = Wrap(dialogue.CurrentText, 50).ToList();
+                for (int i = 0; i < dialogueLines.Count && i < 17; i++)
+                {
+                    ui.Text(dialogueLines[i], panelX + 14f, panelY + 48f + i * 14f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+                }
+
+                IReadOnlyList<string> options = dialogue.CurrentOptions;
+                float optionH = 32f;
+                float optionY = panelY + panelH - 14f - options.Count * (optionH + 6f);
+                for (int i = 0; i < options.Count; i++)
+                {
+                    int optionIndex = i;
+                    MenuButton(ui, panelX + 16f, optionY + i * (optionH + 6f), panelW - 32f, optionH,
+                        options[i], () => _game.SelectDialogueOption(optionIndex), i == 0 ? "ok" : "arrow_right", i == 0, true);
+                }
+            }
+            else
+            {
+                List<string> introLines = Wrap(Loc.T(campaign.Intro), 53).ToList();
+                for (int i = 0; i < introLines.Count && i < 29; i++)
+                {
+                    ui.Text(introLines[i], panelX + 12f, panelY + 12f + i * 13f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+                }
             }
 
             // Bottom title strip and progress.
@@ -544,7 +568,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 case 2:
                     DrawOptionRow(ui, rowX, rowY, Loc.T("options.difficulty"), Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)), () => _game.CycleDifficulty(1), null);
                     rowY += 62f;
-                    DrawOptionRow(ui, rowX, rowY, Loc.T("options.language"), Loc.CurrentCode == "es" ? "Español" : "English", _game.ToggleLanguage, null);
+                    DrawOptionRow(ui, rowX, rowY, Loc.T("options.language"), Loc.T("language." + Loc.CurrentCode), _game.ToggleLanguage, null);
                     rowY += 62f;
                     DrawOptionRow(ui, rowX, rowY, Loc.T("options.health_bars"), Loc.T(_game.Profile.AlwaysShowHealthBars ? "options.on" : "options.off"), _game.ToggleHealthBars, null);
                     rowY += 62f;

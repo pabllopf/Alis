@@ -31,7 +31,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = TestWorld.Create();
             Building tachara = TestWorld.FindBuilding(world, 1, "tachara");
-            Unit catapult = TestWorld.AddUnit(world, "catapulta", 0, 10.5f, 6.5f);
+            Unit catapult = TestWorld.AddUnit(world, "catapult", 0, 10.5f, 6.5f);
             Assert.False(world.CanUnitAct(catapult));
             Assert.True(world.CanBeCaptured(catapult));
 
@@ -42,7 +42,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             int[] crew = new int[2];
             for (int i = 0; i < crew.Length; i++)
             {
-                crew[i] = TestWorld.AddUnit(world, "ilota", 0, 10.5f + i * 0.4f, 7.3f).Id;
+                crew[i] = TestWorld.AddUnit(world, "helot", 0, 10.5f + i * 0.4f, 7.3f).Id;
             }
 
             world.Enqueue(new CrewCommand { PlayerId = 0, UnitIds = crew, TargetId = catapult.Id });
@@ -62,9 +62,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldCaptureUnmannedMachineWhenAttacked()
         {
             SimWorld world = TestWorld.Create();
-            Unit enemyCatapult = TestWorld.AddUnit(world, "catapulta", 1, 10.5f, 7.5f);
-            Unit hoplita = TestWorld.AddUnit(world, "hoplita", 0, 9.5f, 7.5f);
-            world.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { hoplita.Id }, TargetId = enemyCatapult.Id });
+            Unit enemyCatapult = TestWorld.AddUnit(world, "catapult", 1, 10.5f, 7.5f);
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 9.5f, 7.5f);
+            world.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, TargetId = enemyCatapult.Id });
 
             bool captured = TestWorld.RunUntil(world, () => enemyCatapult.OwnerId == 0, 6f);
 
@@ -78,24 +78,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldEmbarkSailOnWaterAndDisembarkOnShore()
         {
             SimWorld world = TestWorld.Create(CoastalMission());
-            Unit barge = TestWorld.AddUnit(world, "barcaza", 0, 5.5f, 12.5f);
-            Unit hoplita = TestWorld.AddUnit(world, "hoplita", 0, 5.5f, 11.5f);
-            world.Enqueue(new EmbarkCommand { PlayerId = 0, UnitIds = new[] { hoplita.Id }, TargetId = barge.Id });
+            Unit barge = TestWorld.AddUnit(world, "barge", 0, 5.5f, 12.5f);
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 11.5f);
+            world.Enqueue(new EmbarkCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, TargetId = barge.Id });
             world.Step();
-            Assert.Equal(barge.Id, hoplita.BoardedIn);
-            Assert.Contains(hoplita.Id, barge.Passengers);
+            Assert.Equal(barge.Id, hoplite.BoardedIn);
+            Assert.Contains(hoplite.Id, barge.Passengers);
             Assert.True(world.CanUnitAct(barge));
 
             world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { barge.Id }, Destination = new Vector2(11.5f, 12.5f) });
             TestWorld.Run(world, 3f);
             Assert.True(barge.Pos.X > 8f, "Ship must sail across water cells.");
-            Assert.Equal(barge.Pos, hoplita.Pos);
+            Assert.Equal(barge.Pos, hoplite.Pos);
 
             world.Enqueue(new DisembarkCommand { PlayerId = 0, UnitIds = new[] { barge.Id } });
             world.Step();
-            Assert.Equal(-1, hoplita.BoardedIn);
-            Assert.DoesNotContain(hoplita.Id, barge.Passengers);
-            Assert.True(world.Map.IsTerrainWalkable((int) hoplita.Pos.X, (int) hoplita.Pos.Y), "Disembark must land on shore terrain.");
+            Assert.Equal(-1, hoplite.BoardedIn);
+            Assert.DoesNotContain(hoplite.Id, barge.Passengers);
+            Assert.True(world.Map.IsTerrainWalkable((int) hoplite.Pos.X, (int) hoplite.Pos.Y), "Disembark must land on shore terrain.");
         }
 
         /// <summary>Land units cannot walk on water and ships snap their destination to water.</summary>
@@ -103,15 +103,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldKeepShipsOnWaterAndLandUnitsOnLand()
         {
             SimWorld world = TestWorld.Create(CoastalMission());
-            Unit barge = TestWorld.AddUnit(world, "barcaza", 0, 5.5f, 12.5f);
+            Unit barge = TestWorld.AddUnit(world, "barge", 0, 5.5f, 12.5f);
             world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { barge.Id }, Destination = new Vector2(5.5f, 4.5f) });
             TestWorld.Run(world, 2f);
             Assert.True(world.Map.IsWaterCell((int) barge.Pos.X, (int) barge.Pos.Y), "A ship must never sail onto land.");
 
-            Unit hoplita = TestWorld.AddUnit(world, "hoplita", 0, 5.5f, 9.5f);
-            world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { hoplita.Id }, Destination = new Vector2(5.5f, 12.5f) });
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 9.5f);
+            world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, Destination = new Vector2(5.5f, 12.5f) });
             TestWorld.Run(world, 2f);
-            Assert.False(world.Map.IsWaterCell((int) hoplita.Pos.X, (int) hoplita.Pos.Y), "A land unit must not enter water cells.");
+            Assert.False(world.Map.IsWaterCell((int) hoplite.Pos.X, (int) hoplite.Pos.Y), "A land unit must not enter water cells.");
         }
 
         /// <summary>Mounts carry one rider and dismount them again.</summary>
@@ -119,7 +119,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldMountAndDismountRider()
         {
             SimWorld world = TestWorld.Create();
-            Unit horse = TestWorld.AddUnit(world, "caballo", 0, 10.5f, 8.5f);
+            Unit horse = TestWorld.AddUnit(world, "horse", 0, 10.5f, 8.5f);
             Unit noble = TestWorld.AddUnit(world, "noble", 0, 11.0f, 9.0f);
             world.Enqueue(new MountCommand { PlayerId = 0, UnitIds = new[] { noble.Id }, TargetId = horse.Id });
             world.Step();
@@ -138,10 +138,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld world = TestWorld.Create();
             PlayerState player = world.Player(0);
-            Unit ballista = TestWorld.AddCrewedUnit(world, "ballesta", 0, 10.5f, 8.5f, "ilota");
+            Unit ballista = TestWorld.AddCrewedUnit(world, "bolt_thrower", 0, 10.5f, 8.5f, "helot");
             Assert.True(world.CanUnitAct(ballista));
             Assert.Equal(1, ballista.CrewCount);
-            Unit target = TestWorld.AddUnit(world, "hoplita", 1, 15.5f, 8.5f);
+            Unit target = TestWorld.AddUnit(world, "hoplite", 1, 15.5f, 8.5f);
 
             player.Wood = 0f;
             world.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { ballista.Id }, TargetId = target.Id });
@@ -165,16 +165,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             {
                 if (row == 7)
                 {
-                    world.SpawnBuilding("puerta", 0, 10, row, true);
+                    world.SpawnBuilding("gate", 0, 10, row, true);
                 }
                 else
                 {
-                    world.SpawnBuilding("muralla_piedra", 0, 10, row, true);
+                    world.SpawnBuilding("stone_wall", 0, 10, row, true);
                 }
             }
 
-            Unit own = TestWorld.AddUnit(world, "hoplita", 0, 7.5f, 7.5f);
-            Unit enemy = TestWorld.AddUnit(world, "hoplita", 1, 8.5f, 7.5f);
+            Unit own = TestWorld.AddUnit(world, "hoplite", 0, 7.5f, 7.5f);
+            Unit enemy = TestWorld.AddUnit(world, "hoplite", 1, 8.5f, 7.5f);
             world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { own.Id }, Destination = new Vector2(13.5f, 7.5f) });
             world.Enqueue(new MoveCommand { PlayerId = 1, UnitIds = new[] { enemy.Id }, Destination = new Vector2(13.5f, 7.5f) });
             TestWorld.Run(world, 5f);
@@ -187,8 +187,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldTriggerTrapWhenEnemyWalksOverIt()
         {
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(20, 14));
-            Building trap = world.SpawnBuilding("trampa_piedra", 0, 10, 7, true);
-            Unit enemy = TestWorld.AddUnit(world, "hoplita", 1, 8.5f, 7.5f);
+            Building trap = world.SpawnBuilding("stone_trap", 0, 10, 7, true);
+            Unit enemy = TestWorld.AddUnit(world, "hoplite", 1, 8.5f, 7.5f);
             world.Enqueue(new MoveCommand { PlayerId = 1, UnitIds = new[] { enemy.Id }, Destination = new Vector2(12.5f, 7.5f) });
 
             bool triggered = TestWorld.RunUntil(world, () => trap.IsDead, 5f);
@@ -202,10 +202,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldApplyElephantDeathSplashAndChariotChargeDamage()
         {
             SimWorld world = TestWorld.Create();
-            Unit camel = TestWorld.AddUnit(world, "camello", 0, 5.5f, 8.5f);
-            Unit victim = TestWorld.AddUnit(world, "hoplita", 1, 12.5f, 8.5f);
+            Unit camel = TestWorld.AddUnit(world, "camel", 0, 5.5f, 8.5f);
+            Unit victim = TestWorld.AddUnit(world, "hoplite", 1, 12.5f, 8.5f);
             world.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { camel.Id }, TargetId = victim.Id });
-            EquipmentDef weapon = TestWorld.Database().EquipmentById("lanza_corta");
+            EquipmentDef weapon = TestWorld.Database().EquipmentById("short_spear");
             float normal = world.ComputeDamageAgainstUnit(camel, weapon, victim);
             float maxHit = 0f;
             for (int i = 0; i < 240 && victim.Hp > 0f; i++)
@@ -220,10 +220,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.True(maxHit > normal * 1.05f, $"Charging camel must deal extra damage (max {maxHit:0.0}, normal {normal:0.0}).");
 
             SimWorld world2 = TestWorld.Create();
-            Unit elephant = TestWorld.AddUnit(world2, "elefante", 0, 10.5f, 8.5f);
+            Unit elephant = TestWorld.AddUnit(world2, "elephant", 0, 10.5f, 8.5f);
             elephant.Hp = 1f;
-            Unit attacker = TestWorld.AddUnit(world2, "hoplita", 1, 9.5f, 8.5f);
-            Unit bystander = TestWorld.AddUnit(world2, "hoplita", 1, 11.5f, 8.5f);
+            Unit attacker = TestWorld.AddUnit(world2, "hoplite", 1, 9.5f, 8.5f);
+            Unit bystander = TestWorld.AddUnit(world2, "hoplite", 1, 11.5f, 8.5f);
             world2.Enqueue(new AttackCommand { PlayerId = 1, UnitIds = new[] { attacker.Id }, TargetId = elephant.Id });
             Assert.True(TestWorld.RunUntil(world2, () => elephant.IsDead, 6f));
             Assert.True(attacker.IsDead || attacker.Hp < attacker.MaxHp);
@@ -235,20 +235,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldDoubleDamageAgainstWoodenWallsAndSplashStoneThrower()
         {
             SimWorld world = TestWorld.Create();
-            Building woodWall = world.SpawnBuilding("muralla_madera", 0, 12, 6, true);
-            Building stoneWall = world.SpawnBuilding("muralla_piedra", 0, 12, 8, true);
-            EquipmentDef weapon = TestWorld.Database().EquipmentById("lanza_corta");
-            Unit acolyte = TestWorld.AddUnit(world, "acolito_de_fuego", 1, 5.5f, 9.5f);
-            Unit hoplita = TestWorld.AddUnit(world, "hoplita", 1, 5.5f, 9.5f + 1f);
+            Building woodWall = world.SpawnBuilding("wooden_wall", 0, 12, 6, true);
+            Building stoneWall = world.SpawnBuilding("stone_wall", 0, 12, 8, true);
+            EquipmentDef weapon = TestWorld.Database().EquipmentById("short_spear");
+            Unit acolyte = TestWorld.AddUnit(world, "fire_acolyte", 1, 5.5f, 9.5f);
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 1, 5.5f, 9.5f + 1f);
             float fireDamage = world.ComputeDamageAgainstBuilding(acolyte, weapon, woodWall);
-            float normalDamage = world.ComputeDamageAgainstBuilding(hoplita, weapon, woodWall);
+            float normalDamage = world.ComputeDamageAgainstBuilding(hoplite, weapon, woodWall);
             Assert.True(fireDamage > normalDamage * 1.5f, "Fire attacks must hurt wooden walls more.");
 
             SimWorld siege = TestWorld.Create();
-            Unit thrower = TestWorld.AddCrewedUnit(siege, "maquina_lanzadora", 0, 10.5f, 8.5f, "ilota");
-            Unit allyNear = TestWorld.AddUnit(siege, "hoplita", 0, 11.5f, 8.5f);
-            Unit enemyTarget = TestWorld.AddUnit(siege, "hoplita", 1, 15.5f, 8.5f);
-            Unit enemyNear = TestWorld.AddUnit(siege, "hoplita", 1, 16.1f, 8.5f);
+            Unit thrower = TestWorld.AddCrewedUnit(siege, "stone_thrower", 0, 10.5f, 8.5f, "helot");
+            Unit allyNear = TestWorld.AddUnit(siege, "hoplite", 0, 11.5f, 8.5f);
+            Unit enemyTarget = TestWorld.AddUnit(siege, "hoplite", 1, 15.5f, 8.5f);
+            Unit enemyNear = TestWorld.AddUnit(siege, "hoplite", 1, 16.1f, 8.5f);
             siege.Enqueue(new AttackCommand { PlayerId = 0, UnitIds = new[] { thrower.Id }, TargetId = enemyTarget.Id });
             TestWorld.Run(siege, 12f);
             Assert.True(enemyTarget.Hp < enemyTarget.MaxHp || enemyTarget.IsDead);

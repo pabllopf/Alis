@@ -17,7 +17,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldRevealAroundOwnEntitiesAndKeepFarCellsUnknown()
         {
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
-            Unit scout = TestWorld.AddUnit(world, "hoplita", 0, 25.5f, 20.5f);
+            Unit scout = TestWorld.AddUnit(world, "hoplite", 0, 25.5f, 20.5f);
             world.UpdateVisibility();
             VisibilityGrid human = world.VisibilityFor(0);
 
@@ -34,7 +34,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldRememberExploredCellsAfterUnitsLeave()
         {
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
-            Unit scout = TestWorld.AddUnit(world, "hoplita", 0, 25.5f, 20.5f);
+            Unit scout = TestWorld.AddUnit(world, "hoplite", 0, 25.5f, 20.5f);
             world.UpdateVisibility();
             Assert.True(world.IsCellVisibleTo(0, 25, 20));
 
@@ -53,8 +53,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldHideEnemyEntitiesUntilScoutedAndKeepPerPlayerVisibility()
         {
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
-            Unit watcher = TestWorld.AddUnit(world, "ilota", 0, 22.5f, 10.5f);
-            Unit enemy = TestWorld.AddUnit(world, "hoplita", 1, 35.5f, 15.5f);
+            Unit watcher = TestWorld.AddUnit(world, "helot", 0, 22.5f, 10.5f);
+            Unit enemy = TestWorld.AddUnit(world, "hoplite", 1, 35.5f, 15.5f);
             Building enemyPalace = TestWorld.FindBuilding(world, 1, "tachara");
             world.UpdateVisibility();
 
@@ -78,8 +78,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldIgnoreHiddenEnemyUntilItBecomesVisible()
         {
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
-            Unit hunter = TestWorld.AddUnit(world, "hoplita", 0, 22.5f, 10.5f);
-            Unit prey = TestWorld.AddUnit(world, "hoplita", 1, 32.5f, 10.5f);
+            Unit hunter = TestWorld.AddUnit(world, "hoplite", 0, 22.5f, 10.5f);
+            Unit prey = TestWorld.AddUnit(world, "hoplite", 1, 32.5f, 10.5f);
             world.UpdateVisibility();
 
             TestWorld.Run(world, 2f);

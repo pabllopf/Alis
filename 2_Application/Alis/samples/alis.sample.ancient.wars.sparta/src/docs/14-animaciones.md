@@ -40,10 +40,10 @@
     `attack` (4, 14 FPS), `work` (4, 9 FPS), `death` (5, 10 FPS, una vez) y `cast` (4, 10 FPS).
   - **Edificios:** hoja 4×2 (`b_<id>_sheet.bmp`), fila `idle` (4 frames, 4 FPS) y `active`
     (4 frames, 8 FPS).
-  - **Obra:** `p_obra_sheet.bmp` (4 frames, 6 FPS).
-  - **Props/proyectiles:** `p_arbol_sheet.bmp` (balanceo), `p_oro_sheet.bmp` (destellos),
-    `p_caza_sheet.bmp` (respiración/pasto), `p_agua_sheet.bmp` (ondas en orilla) y
-    `p_flecha_sheet.bmp` (vuelo, 16 FPS).
+  - **Obra:** `p_construction_sheet.bmp` (4 frames, 6 FPS).
+  - **Props/proyectiles:** `p_tree_sheet.bmp` (balanceo), `p_gold_sheet.bmp` (destellos),
+    `p_hunt_sheet.bmp` (respiración/pasto), `p_water_sheet.bmp` (ondas en orilla) y
+    `p_arrow_sheet.bmp` (vuelo, 16 FPS).
   - **Efectos:** atlas `fx_world.bmp` 4×24 (24 filas de 4 frames): `slash`, `thrust`, `chop`,
     `mine`, `hammer`, `hoe`, `block`, `impact`, `dust`, `smoke`, `fire`, `heal`, `poison`, `burn`,
     `stun`, `armor_break`, `aura`, `bow`, `carry_wood`, `carry_gold`, `carry_food`, `stone`, `orb` y `wreck`.
@@ -61,7 +61,7 @@
 | Unidad | `idle` | reposo |
 | Unidad (muerte) | `death` | al desaparecer una unidad muerta visible se crea una vista transitoria con su hoja y polvo |
 | Edificio completo | `idle` / `active` | `active` con cola de producción, trabajadores asignados o mejora en curso |
-| Edificio en obra | `construct` | hoja `p_obra_sheet.bmp`; al completar/mejorar se cambia de hoja |
+| Edificio en obra | `construct` | hoja `p_construction_sheet.bmp`; al completar/mejorar se cambia de hoja |
 | Nodos | `sway` / `glint` / `graze` | árboles, oro y caza |
 | Agua | `ripple` | celdas de agua en costa (una de cada dos, determinista) |
 | Proyectil | `fly` | `AddProjectile` (flechas a distancia) + `impact` al llegar |
@@ -86,7 +86,7 @@ selección y un destello expansivo cuando `Unit.HitFlash > 0`; esto no altera el
 `tools/generate_animation_assets.py` (Python estándar, determinista) reutiliza la paleta y la
 herramienta de imagen de `generate_assets.py` y escribe **134 hojas BMP** (~31 MB con las nuevas unidades/edificios y `fx_world.bmp`):
 
-- **61 hojas de unidades** (6×6; 32×32 por frame salvo `u_ariete_sheet.bmp` de 48×32 por frame):
+- **61 hojas de unidades** (6×6; 32×32 por frame salvo `u_battering_ram_sheet.bmp` de 48×32 por frame):
   - Humanoides: pose por frame (respiración, zancada, inclinación, escudo, lanza/espada/arco/flauta/
     bastón con gema, herramientas hacha/pico/martillo/azada, cresta y capa), ataque con windup/
     golpe/recuperación, trabajo con impacto y virutas/chispas, muerte en 5 fases y casteo con aura.
@@ -107,7 +107,7 @@ herramienta de imagen de `generate_assets.py` y escribe **134 hojas BMP** (~31 M
 
 ## 3. Validación
 
-- **Sample:** **246/246** pruebas en `net8.0` y `net10.0` (+5 de `test/Presentation/AnimationTests.cs`; incluye los efectos `stone`, `orb` y `wreck` y el tinte de `Sprite`:
+- **Sample:** **255/255** pruebas en `net8.0` y `net10.0` (+5 de `test/Presentation/AnimationTests.cs`; incluye los efectos `stone`, `orb` y `wreck` y el tinte de `Sprite`:
   nombres de hojas, clips de unidad, edificios/ambientes, atlas de 24 efectos y lógica de
   `SpriteAnimationPlayer` con UV; también `WikiCatalogTests` e `ImageLoadingTests`). La lectura de
   BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y efectos ya no

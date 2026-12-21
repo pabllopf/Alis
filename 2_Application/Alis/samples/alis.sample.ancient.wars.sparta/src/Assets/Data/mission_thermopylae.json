@@ -1,19 +1,21 @@
 {
-  "id": "persia",
+  "id": "thermopylae",
   "name": {
-    "en": "Revenge of the Great King",
-    "es": "La venganza del Gran Rey"
+    "en": "The Pass of Thermopylae",
+    "es": "La Garganta de las Termópilas",
+    "fr": "Le défilé des Thermopyles"
   },
   "briefing": {
-    "en": "The Lacedaemonians hold the pass. Raise a Persian host, defend your palace and destroy the enemy Acropolis to avenge the Great King.",
-    "es": "Los lacedemonios controlan el desfiladero. Levanta un ejército persa, defiende tu palacio y destruye la Acrópolis enemiga para vengar al Gran Rey."
+    "en": "The Persians have camped beyond the pass. Gather resources, raise your army and destroy the enemy palace before the Acropolis falls.",
+    "es": "Los persas han acampado al otro lado del desfiladero. Reúne recursos, levanta tu ejército y destruye el palacio enemigo antes de que caiga la Acrópolis.",
+    "fr": "Les Perses ont campé au-delà du défilé. Récoltez des ressources, levez votre armée et détruisez le palais ennemi avant la chute de l’Acropole."
   },
   "map": {
     "width": 48,
     "height": 40,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "desfiladero",
+    "mapId": "mountain_pass",
     "tiles": [
       "################################################",
       "################################################",
@@ -195,55 +197,45 @@
     {
       "id": 0,
       "name": {
-        "en": "Persians",
-        "es": "Persas"
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
       },
-      "faction": "persas",
+      "faction": "lacedaemonians",
       "human": true,
-      "gold": 180,
-      "wood": 220,
-      "food": 240
+      "gold": 140,
+      "wood": 190,
+      "food": 230
     },
     {
       "id": 1,
       "name": {
-        "en": "Lacedaemonians",
-        "es": "Lacedemonios"
+        "en": "Persians",
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "lacedemonios",
+      "faction": "persians",
       "human": false,
-      "gold": 500,
-      "wood": 500,
+      "gold": 400,
+      "wood": 400,
       "food": 3000
     }
   ],
   "initialBuildings": [
     {
-      "def": "tachara",
+      "def": "acropolis",
       "owner": 0,
       "col": 3,
       "row": 13
     },
     {
-      "def": "almacen_madera_persa",
-      "owner": 0,
-      "col": 3,
-      "row": 18
-    },
-    {
-      "def": "almacen_alimento_persa",
-      "owner": 0,
-      "col": 1,
-      "row": 18
-    },
-    {
-      "def": "acropolis",
+      "def": "tachara",
       "owner": 1,
       "col": 40,
       "row": 12
     },
     {
-      "def": "cuartel",
+      "def": "persian_barracks",
       "owner": 1,
       "col": 37,
       "row": 19
@@ -251,82 +243,108 @@
   ],
   "initialUnits": [
     {
-      "def": "esclavo",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 14.5
     },
     {
-      "def": "esclavo",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 15.5
     },
     {
-      "def": "esclavo",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 16.5
     },
     {
-      "def": "esclavo",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 17.5
     },
     {
-      "def": "lancero_persa",
+      "def": "hoplite",
       "owner": 0,
       "x": 10.5,
       "y": 16.5
     },
     {
-      "def": "arquero_persa",
+      "def": "hoplite",
+      "owner": 0,
+      "x": 10.5,
+      "y": 17.5
+    },
+    {
+      "def": "psiloi",
       "owner": 0,
       "x": 11.5,
       "y": 16.5
     },
     {
-      "def": "hoplita",
+      "def": "persian_archer",
       "owner": 1,
       "x": 40.5,
       "y": 17.5
     },
     {
-      "def": "hoplita",
+      "def": "persian_archer",
       "owner": 1,
       "x": 42.5,
       "y": 17.5
     },
     {
-      "def": "psilo",
+      "def": "persian_spearman",
       "owner": 1,
       "x": 41.5,
+      "y": 18.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 43.5,
+      "y": 18.5
+    },
+    {
+      "def": "immortal",
+      "owner": 1,
+      "x": 41.5,
+      "y": 20.5
+    },
+    {
+      "def": "immortal",
+      "owner": 1,
+      "x": 39.5,
       "y": 18.5
     }
   ],
   "objectives": [
     {
-      "id": "tomar_acropolis",
+      "id": "take_camp",
       "primary": true,
       "kind": "DestroyAll",
-      "building": "acropolis",
+      "building": "tachara",
       "owner": 1,
       "text": {
-        "en": "Destroy the Lacedaemonian Acropolis",
-        "es": "Destruye la Acrópolis lacedemonia"
+        "en": "Destroy the Persian palace (Tachara)",
+        "es": "Destruye el palacio persa (Tachara)",
+        "fr": "Détruire le palais perse (Tachara)"
       },
       "reward": null
     },
     {
-      "id": "recaudar_oro",
+      "id": "gather_gold",
       "primary": false,
       "kind": "CollectResource",
       "resource": "gold",
       "amount": 250,
       "text": {
         "en": "Gather 250 gold (optional)",
-        "es": "Recauda 250 de oro (opcional)"
+        "es": "Recauda 250 de oro (opcional)",
+        "fr": "Récolter 250 d’or (facultatif)"
       },
       "reward": {
         "food": 120,
@@ -334,14 +352,15 @@
       }
     },
     {
-      "id": "defender_tachara",
+      "id": "defend_acropolis",
       "primary": true,
       "kind": "ProtectBuilding",
-      "building": "tachara",
+      "building": "acropolis",
       "owner": 0,
       "text": {
-        "en": "Do not lose the Tachara palace",
-        "es": "No pierdas el palacio Tachara"
+        "en": "Do not lose the Acropolis",
+        "es": "No pierdas la Acrópolis",
+        "fr": "Ne perdez pas l’Acropole"
       },
       "reward": null
     }
@@ -354,12 +373,14 @@
       "food": 3.2,
       "wood": 0.5
     },
-    "barracks": "cuartel",
+    "barracks": "persian_barracks",
     "composition": [
-      "hoplita",
-      "psilo",
-      "hoplita",
-      "perieco"
+      "persian_archer",
+      "persian_archer",
+      "persian_spearman",
+      "immortal",
+      "persian_archer",
+      "immortal"
     ],
     "maxUnits": 26,
     "garrison": 3,

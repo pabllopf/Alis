@@ -25,7 +25,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
                 Owner = 1,
                 IncomePerSecond = new Dictionary<string, float>(),
                 Barracks = barracks,
-                Composition = new List<string> { "lancero_persa", "inmortal" },
+                Composition = new List<string> { "persian_spearman", "immortal" },
                 MaxUnits = 12,
                 Garrison = 1,
                 WaveFirstSeconds = 1000f,
@@ -44,9 +44,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
             mission.Players[1].Gold = 3000;
             mission.Players[1].Wood = 3000;
             mission.Players[1].Food = 3000;
-            mission.Ai = BaseConfig("cuartel_persa");
+            mission.Ai = BaseConfig("persian_barracks");
             SimWorld world = TestWorld.Create(mission);
-            Building barracks = world.SpawnBuilding("cuartel_persa", 1, 28, 8, true);
+            Building barracks = world.SpawnBuilding("persian_barracks", 1, 28, 8, true);
             for (int i = 0; i < 5; i++)
             {
                 Unit enemy = TestWorld.AddUnit(world, enemyDefId, 0, 4.5f + i * 0.8f, 24.5f);
@@ -62,10 +62,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
         [Fact]
         public void ShouldChooseAdaptiveCounterUnitsAgainstHeavyAndLightEnemies()
         {
-            string vsHeavy = FirstQueuedAiUnit("hoplita");
-            string vsLight = FirstQueuedAiUnit("psilo");
-            Assert.Equal("inmortal", vsHeavy);
-            Assert.Equal("lancero_persa", vsLight);
+            string vsHeavy = FirstQueuedAiUnit("hoplite");
+            string vsLight = FirstQueuedAiUnit("psiloi");
+            Assert.Equal("immortal", vsHeavy);
+            Assert.Equal("persian_spearman", vsLight);
             Assert.NotEqual(vsHeavy, vsLight);
         }
 
@@ -74,9 +74,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
         public void ShouldRetreatWoundedUnitsAndTriggerSupportAbilities()
         {
             MissionDef mission = TestWorld.FlatMission(40, 30);
-            mission.Ai = BaseConfig("cuartel_persa");
+            mission.Ai = BaseConfig("persian_barracks");
             SimWorld world = TestWorld.Create(mission);
-            Unit wounded = TestWorld.AddUnit(world, "hoplita", 1, 5.5f, 5.5f);
+            Unit wounded = TestWorld.AddUnit(world, "hoplite", 1, 5.5f, 5.5f);
             wounded.Hp = wounded.MaxHp * 0.2f;
 
             TestWorld.Run(world, 2.5f);
@@ -84,15 +84,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
                 $"Wounded unit should be ordered back to rally (order={wounded.Order}, destination={wounded.Destination}).");
 
             SimWorld abilityWorld = TestWorld.Create(TestWorld.FlatMission(30, 20));
-            Unit acolyte = TestWorld.AddUnit(abilityWorld, "acolito_de_fuego", 1, 15.5f, 10.5f);
-            Unit target = TestWorld.AddUnit(abilityWorld, "hoplita", 0, 17.0f, 10.5f);
+            Unit acolyte = TestWorld.AddUnit(abilityWorld, "fire_acolyte", 1, 15.5f, 10.5f);
+            Unit target = TestWorld.AddUnit(abilityWorld, "hoplite", 0, 17.0f, 10.5f);
             target.Stance = Stance.Passive;
             mission = TestWorld.FlatMission(30, 20);
             mission.Ai = new AiConfig
             {
                 Owner = 1,
-                Barracks = "cuartel_persa",
-                Composition = new List<string> { "lancero_persa" },
+                Barracks = "persian_barracks",
+                Composition = new List<string> { "persian_spearman" },
                 WaveFirstSeconds = 1000f,
                 WaveIntervalSeconds = 500f,
                 WaveBaseSize = 2,
@@ -102,8 +102,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
                 Difficulty = "normal"
             };
             SimWorld abilitySim = TestWorld.Create(mission);
-            acolyte = TestWorld.AddUnit(abilitySim, "acolito_de_fuego", 1, 15.5f, 10.5f);
-            target = TestWorld.AddUnit(abilitySim, "hoplita", 0, 17.0f, 10.5f);
+            acolyte = TestWorld.AddUnit(abilitySim, "fire_acolyte", 1, 15.5f, 10.5f);
+            target = TestWorld.AddUnit(abilitySim, "hoplite", 0, 17.0f, 10.5f);
             target.Stance = Stance.Passive;
             TestWorld.Run(abilitySim, 3f);
             Assert.True(acolyte.AbilityCooldownLeft > 0f || target.Hp < target.MaxHp || target.Statuses.Count > 0,
@@ -113,16 +113,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
         private static MissionDef EconomicFactionMission(string faction)
         {
             MissionDef mission = TestWorld.FlatMission(40, 30);
-            string mainDef = faction == "persas" ? "tachara" : faction == "egipcios" ? "casa_del_faraon" : "acropolis";
-            string barracks = faction == "persas" ? "cuartel_persa" : faction == "egipcios" ? "cuartel_egipcio" : "cuartel";
-            string worker = faction == "persas" ? "esclavo" : faction == "egipcios" ? "nubio" : "ilota";
-            string[] army = faction == "persas" ? new[] { "arquero_persa", "lancero_persa" } : faction == "egipcios" ? new[] { "guardia_del_faraon", "mighty_nadsez" } : new[] { "psilo", "hoplita" };
-            string supportBuilding = faction == "persas" ? "salon_ritual" : faction == "egipcios" ? "templo_egipcio" : "oraculo";
-            string[] supportUnits = faction == "persas" ? new[] { "acolito_de_fuego" } : faction == "egipcios" ? new[] { "sacerdote_de_horus" } : new[] { "misterio" };
-            string siegeBuilding = faction == "persas" ? "sala_de_trazado" : faction == "egipcios" ? "taller_de_asedio_egipcio" : "taller_de_asedio";
-            string[] siegeUnits = faction == "persas" ? new[] { "ariete_persa" } : faction == "egipcios" ? new[] { "ariete_egipcio" } : new[] { "ariete" };
+            string mainDef = faction == "persians" ? "tachara" : faction == "egyptians" ? "pharaohs_house" : "acropolis";
+            string barracks = faction == "persians" ? "persian_barracks" : faction == "egyptians" ? "egyptian_barracks" : "barracks";
+            string worker = faction == "persians" ? "persian_slave" : faction == "egyptians" ? "nubian_mercenary" : "helot";
+            string[] army = faction == "persians" ? new[] { "persian_archer", "persian_spearman" } : faction == "egyptians" ? new[] { "pharaohs_guard", "mighty_nadsez" } : new[] { "psiloi", "hoplite" };
+            string supportBuilding = faction == "persians" ? "ritual_hall" : faction == "egyptians" ? "egyptian_temple" : "oracle";
+            string[] supportUnits = faction == "persians" ? new[] { "fire_acolyte" } : faction == "egyptians" ? new[] { "priest_of_horus" } : new[] { "mystery" };
+            string siegeBuilding = faction == "persians" ? "hall_of_records" : faction == "egyptians" ? "egyptian_siege_workshop" : "siege_workshop";
+            string[] siegeUnits = faction == "persians" ? new[] { "persian_battering_ram" } : faction == "egyptians" ? new[] { "egyptian_battering_ram" } : new[] { "battering_ram" };
             mission.Players[1].Faction = faction;
-            mission.Players[1].Name = new Alis.Sample.Ancient.Wars.Sparta.Game.Localization.LocalizedText(faction, faction);
+            mission.Players[1].Name = new Alis.Sample.Ancient.Wars.Sparta.Game.Localization.LocalizedText(faction, faction, faction);
             mission.Players[1].Gold = 320;
             mission.Players[1].Wood = 320;
             mission.Players[1].Food = 360;
@@ -171,9 +171,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
 
         /// <summary>All three factions grow their economy, build extra structures and launch attacks with no magic income.</summary>
         [Theory]
-        [InlineData("lacedemonios", 0)]
-        [InlineData("persas", 1)]
-        [InlineData("egipcios", 2)]
+        [InlineData("lacedaemonians", 0)]
+        [InlineData("persians", 1)]
+        [InlineData("egyptians", 2)]
         public void ShouldGrowEconomyAndAttackWithEachFaction(string faction, int index)
         {
             GameDatabase db = TestWorld.Database();

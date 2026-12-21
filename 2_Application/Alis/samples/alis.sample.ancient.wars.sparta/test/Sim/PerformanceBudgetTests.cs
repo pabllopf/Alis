@@ -50,7 +50,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 {
                     if (Math.Abs(col - 2) < 5 && Math.Abs(row - 2) < 5) continue;
                     if (Math.Abs(col - 40) < 5 && Math.Abs(row - 2) < 5) continue;
-                    world.SpawnBuilding("almacen", buildingCount % 2, col, row, true);
+                    world.SpawnBuilding("storehouse", buildingCount % 2, col, row, true);
                     buildingCount++;
                 }
             }
@@ -61,8 +61,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             {
                 float x = 3.5f + (i % 25) * 1.6f;
                 float y = 12.5f + (i / 25) * 1.6f;
-                TestWorld.AddUnit(world, i % 2 == 0 ? "hoplita" : "psilo", 0, x, y);
-                TestWorld.AddUnit(world, i % 2 == 0 ? "inmortal" : "arquero_persa", 1, x + 0.6f, y + 0.6f);
+                TestWorld.AddUnit(world, i % 2 == 0 ? "hoplite" : "psiloi", 0, x, y);
+                TestWorld.AddUnit(world, i % 2 == 0 ? "immortal" : "persian_archer", 1, x + 0.6f, y + 0.6f);
                 unitCount += 2;
             }
 

@@ -85,7 +85,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
         public void ShouldBuildValidatedSkirmishMissionsWithZeroToFourPlayers()
         {
             GameDatabase db = TestWorld.Database();
-            string[] factions = { "lacedemonios", "persas", "egipcios" };
+            string[] factions = { "lacedaemonians", "persians", "egyptians" };
             string[] templates = FrontEndCatalog.Maps.Select(m => m.MissionId).Distinct().ToArray();
             Assert.True(templates.Length >= 5);
 
@@ -122,7 +122,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
         public void ShouldCreateWorldWithMultipleAiDirectorsForSkirmish()
         {
             GameDatabase db = TestWorld.Database();
-            MissionDef mission = SkirmishBuilder.Build(db, "persia_llanura", "egipcios", "normal", 2, 1);
+            MissionDef mission = SkirmishBuilder.Build(db, "persia_plain", "egyptians", "normal", 2, 1);
             SimWorld world = SimWorld.Create(db, mission, 99UL);
 
             Assert.Equal(4, world.Players.Count);
@@ -135,7 +135,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             TestWorld.Run(world, 3f);
             Assert.False(world.Ended);
 
-            MissionDef solo = SkirmishBuilder.Build(db, "termopilas", "lacedemonios", "easy", 0, 2);
+            MissionDef solo = SkirmishBuilder.Build(db, "thermopylae", "lacedaemonians", "easy", 0, 2);
             SimWorld sandbox = SimWorld.Create(db, solo, 7UL);
             Assert.Empty(sandbox.Ais);
             Assert.Null(sandbox.Ai);
@@ -147,13 +147,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
         [Fact]
         public void ShouldMapNewMissionsToTheirCampaignIndex()
         {
-            Assert.Equal(0, FrontEndCatalog.CampaignIndexForMission("esparta_costa"));
-            Assert.Equal(0, FrontEndCatalog.CampaignIndexForMission("esparta_islas"));
-            Assert.Equal(1, FrontEndCatalog.CampaignIndexForMission("persia_costa"));
-            Assert.Equal(2, FrontEndCatalog.CampaignIndexForMission("egipto_desierto"));
-            Assert.Equal("lacedemonios", FrontEndCatalog.FactionIdForCampaign(0));
-            Assert.Equal("persas", FrontEndCatalog.FactionIdForCampaign(1));
-            Assert.Equal("egipcios", FrontEndCatalog.FactionIdForCampaign(2));
+            Assert.Equal(0, FrontEndCatalog.CampaignIndexForMission("sparta_coast"));
+            Assert.Equal(0, FrontEndCatalog.CampaignIndexForMission("sparta_islands"));
+            Assert.Equal(1, FrontEndCatalog.CampaignIndexForMission("persia_coast"));
+            Assert.Equal(2, FrontEndCatalog.CampaignIndexForMission("egypt_desert"));
+            Assert.Equal("lacedaemonians", FrontEndCatalog.FactionIdForCampaign(0));
+            Assert.Equal("persians", FrontEndCatalog.FactionIdForCampaign(1));
+            Assert.Equal("egyptians", FrontEndCatalog.FactionIdForCampaign(2));
             foreach (CustomMapInfo map in FrontEndCatalog.Maps)
             {
                 Assert.False(string.IsNullOrEmpty(map.MissionId));

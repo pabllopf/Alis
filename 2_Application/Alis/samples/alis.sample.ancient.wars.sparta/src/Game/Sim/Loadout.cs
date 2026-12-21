@@ -37,7 +37,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <inheritdoc />
         public override int GetHashCode() => HashCode.Combine(Primary, Secondary, Shield);
 
-        /// <summary>Returns a readable summary such as "lanza + arco + aspis".</summary>
+        /// <summary>Returns a readable summary such as "long_spear + short_bow + aspis".</summary>
         public override string ToString()
         {
             string text = Primary ?? string.Empty;

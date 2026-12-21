@@ -214,14 +214,14 @@ se pueden atacar con máquinas de largo alcance.
 
 | Equipo | Tipo | Daño | Tipo de daño | Alcance | Cd | Vs edificio | Notas |
 |---|---|---|---|---|---|---|---|
-| Puños (`punos`, oculta) | arma | 4 | perforante | 0,9 | 1,2 | 0,1 | Solo trabajadores/apoyo |
+| Puños (`fists`, oculta) | arma | 4 | perforante | 0,9 | 1,2 | 0,1 | Solo trabajadores/apoyo |
 | Lanza corta | arma | 12 | perforante | 1,05 | 1,1 | 0,4 | Inicial (psilo) |
-| Espada (xiphos) | arma | 14 | cortante | 0,95 | 1,0 | 0,4 | Inicial (perieco/Leónidas) |
+| Espada (xiphos) | arma | 14 | cortante | 0,95 | 1,0 | 0,4 | Inicial (Espartiata/Leónidas) |
 | Lanza larga (dory) | arma | 16 | perforante | 1,35 | 1,25 | 0,45 | Inicial (hoplita) |
 | Arco corto | arma | 11 | perforante | 5,5 | 1,6 | 0,15 | Inicial, a distancia, sin escudo |
-| Hacha de guerra | arma | 19 | contundente | 0,95 | 1,5 | 0,8 | Requiere `forja_hachas`; fabricar 35 oro + 25 madera, 12 s |
-| Arco largo | arma | 15 | perforante | 6,5 | 1,65 | 0,15 | Requiere `arco_largo`; fabricar 30 oro + 40 madera, 14 s |
-| Ariete (oculta) | arma | 55 | contundente | 1,7 | 2,5 | 3,5 | Solo para la unidad ariete |
+| Hacha de guerra | arma | 19 | contundente | 0,95 | 1,5 | 0,8 | Requiere `axe_forge`; fabricar 35 oro + 25 madera, 12 s |
+| Arco largo | arma | 15 | perforante | 6,5 | 1,65 | 0,15 | Requiere `long_bow`; fabricar 30 oro + 40 madera, 14 s |
+| Ariete (oculta) | arma | 55 | contundente | 1,7 | 2,5 | 3,5 | Solo para la unidad `battering_ram` |
 | Pelta | escudo | — | — | — | — | — | +0,06 armadura, inicial |
 | Aspis | escudo | — | — | — | — | — | +0,14 armadura, inicial |
 
@@ -241,8 +241,8 @@ tecnología, tope 75 %. Contra edificios: daño × `vsBuilding` × (1 − armadu
 
 | Tecnología | Coste | Tiempo | Efecto |
 |---|---|---|---|
-| Forja de hachas | 40 oro, 25 madera | 14 s | Desbloquea la fabricación de `hacha` |
-| Arco largo | 45 oro, 35 madera | 16 s | Desbloquea la fabricación de `arco_largo` |
+| Forja de hachas | 40 oro, 25 madera | 14 s | Desbloquea la fabricación de `war_axe` |
+| Arco largo | 45 oro, 35 madera | 16 s | Desbloquea la fabricación de `long_bow` |
 | Coraza de bronce | 60 oro, 20 madera | 18 s | +8 % armadura para todas las unidades |
 | Logística de campaña | 50 oro, 40 madera | 16 s | +15 % recolección y producción de trabajadores |
 | Disciplina espartana | 70 oro, 30 madera | 20 s | +10 % daño para todas las unidades |
@@ -423,7 +423,7 @@ completo y las tareas están en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-
 
 - **Plazas documentadas:** Esparta Granja **3**; Persia Redil **2** y Refinería de oro **3**;
   Egipto Oasis **4** y Tamiz de oro **4**. La Mina de oro espartana no tiene cifra fijada en la
-  fuente. Nuestro dato actual debe corregirse: `granja` 2→3 y `tamiz_de_oro` 3→4.
+  fuente. Nuestro dato actual debe corregirse: `farm` 2→3 y `gold_sieve` 3→4.
 - **Almacenes por raza:** Esparta usa Almacén (oro/madera) + Granero; Persia y Egipto tienen
   Almacén de madera y Almacén de alimento separados, con la capacidad de oro dependiente del centro
   principal. Nuestro `storageBonus = 9999` en Tachara/Palacio es una simplificación a sustituir.

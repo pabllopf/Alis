@@ -39,8 +39,8 @@ Game/
 ├─ RtsGame.cs                # Director: IOnUpdate, IOnBeforeDraw, IOnPressKey/Hold/Release, IHasContext<Context>
 ├─ Core/SimHash.cs           # Hash FNV-1a del estado
 ├─ Localization/
-│  ├─ Loc.cs                # Tablas strings-en/es.json, idioma activo (EN por defecto), Loc.T(clave, args)
-│  └─ LocalizedText.cs      # Valor bilingüe { en, es } para datos y misión
+│  ├─ Loc.cs                # Fachada sobre Alis.Extension.Language.Translator (strings-en/es/fr.json, EN por defecto)
+│  ├─ LocalizedText.cs      # Valor { en, es, fr } o clave traducible (LocalizedText.FromKey) para datos y UI
 ├─ Data/
 │  ├─ Definitions.cs         # POCOs: FactionDef, EquipmentDef, TechDef, BuildingDef, UnitDef, MissionDef…
 │  └─ GameDatabase.cs        # Carga JSON embebido, índices por id, Validate(), ValidateMission()
@@ -59,7 +59,9 @@ Game/
 │  ├─ Pathfinder.cs          # A* 8-dir (sin cortar esquinas, octil), cola con presupuesto, snap de inicio/meta, contadores
 │  ├─ FormationLayouts.cs    # Slots de línea/columna/libre
 │  └─ AiDirector.cs          # Ingresos, entrenamiento, oleadas
-├─ Missions/MissionRuntime.cs # Objetivos, recompensas, Finish()
+├─ Missions/
+│  ├─ MissionRuntime.cs      # Objetivos, recompensas, Finish()
+│  └─ CampaignDialogue.cs    # Árboles de diálogo de campaña sobre Alis.Extension.Language.Dialogue
 └─ Presentation/
    ├─ CameraRig.cs           # Centro/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply al GameObject cámara
    ├─ ViewSync.cs            # Vistas animadas: terreno, agua, nodos, unidades, edificios, cadáveres, flechas, efectos y adjuntos
@@ -175,7 +177,7 @@ sin arco, población, máximo de héroe/edificio…).
 objetivo edificio/héroe, `DamageType`), `CorpseSpawnedEvent`, `CorpseRemovedEvent`,
 `EquipmentUnlockedEvent`, `TechResearchedEvent`, `AlertEvent` (clave + argumentos; `Text` se
 resuelve en el idioma activo, severidad, posición opcional), `WaveEvent`, `ObjectiveEvent`,
-`MissionEndedEvent` (clave de motivo bilingüe).
+`MissionEndedEvent` (clave de motivo traducible).
 
 Previstos: `ProjectileImpactEvent`/`AreaDamageEvent`, `StatusAppliedEvent` (veneno, ceguera,
 quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/barcos),
@@ -189,10 +191,18 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   ver esquema completo en `09-guia-de-datos.md`.
 - **`Assets/Data/mission_*.json`** → `MissionDef` con el mismo parser AOT-safe.
   `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
-  edificios/unidades iniciales, objetivos (con texto bilingüe), triggers y bloque `ai`.
-- **`Assets/Data/strings-en.json`** y **`strings-es.json`** → tablas de textos de UI, avisos,
-  tooltips y ayuda, cargadas por `Loc` con `JsonDocument`. Los textos de datos y misión son
-  `LocalizedText` (`{ "en": …, "es": … }`).
+  edificios/unidades iniciales, objetivos (con texto trilingüe o clave), triggers y bloque `ai`.
+- **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
+  de 800 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  `JsonDocument`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
+  `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
+  escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
+  `GameDatabase`/`LocTests`.
+- **`Assets/Data/campaign_dialogues.json`** → historias de diálogo (`lacedaemonian`, `persian`,
+  `egyptian`, `skirmish`) con nodos, hablante, texto, opciones y `next` (otro nodo o `end`). El
+  módulo reutilizable `Alis.Extension.Language.Dialogue` aporta `DialogManager.SetTextResolver`,
+  `CurrentText`, `GetAvailableOptionTexts`, `DialogOption.NextDialogId` y `Reset`; el sample lo
+  usa en `Game/Missions/CampaignDialogue.cs` y en la pantalla de carga.
 - **Assets y datos** → `assets.pack` generado por el target del `.csproj` e incrustado por el
   generador de recursos; `AssetRegistry` resuelve los nombres (`gamedata.json`, misiones, strings,
   iconos…) desde el pack. Los JSON se excluyen de `None` para no duplicarlos como recursos.

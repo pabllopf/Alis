@@ -17,7 +17,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `UiRenderer` + `Context.Ui`; orden de sprites por `Sprite.Depth`; corrección del culling de
   `Sprite`; captura de fotograma a BMP; teclas extra sondeadas. Pruebas nuevas en
   `2_Application/Alis/test` y `test/Ui/UiBatchTests.cs`; tests de culling actualizados.
-- **Fase 1 — Simulación:** `gamedata.json` + `mission_termopilas.json` con validación; `SimWorld`
+- **Fase 1 — Simulación:** `gamedata.json` + `mission_thermopylae.json` con validación; `SimWorld`
   con tick fijo, 16 comandos y 14 eventos; `MapGrid` + `Pathfinder` A* con presupuesto; movimiento
   y separación; economía (tala, granjas/minas con plazas, obra, colas); investigación, fabricación
   única y equipo; botín; combate (matriz de daño, estancias, leash, asedio); héroe con XP/niveles y
@@ -81,7 +81,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   - Tablas de UI en `Assets/Data/strings-en.json` y `strings-es.json` (238 claves cada una):
     HUD, tarjeta de comandos, equipamiento, ayuda, tips, avisos, costes, estados, estancias,
     formaciones, daños, armaduras, motivos de fin de misión.
-  - `gamedata.json` y `mission_termopilas.json` convertidos a textos bilingües (facciones, equipo,
+  - `gamedata.json` y `mission_thermopylae.json` convertidos a textos bilingües (facciones, equipo,
     tecnologías, edificios, unidades, misión, briefing, jugadores y objetivos).
     `tools/generate_assets.py` emite ya la misión con objetos `{ en, es }`.
   - Validación (`GameDatabase.Validate`/`ValidateMission`) con mensajes en inglés y exigencia de
@@ -94,7 +94,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   - Código, comentarios, mensajes de validación y de pruebas traducidos a inglés; la
     documentación (`src/docs/` y `src/README.md`) sigue en español.
 - **Archivos clave:** `Game/Localization/*`, `Assets/Data/strings-*.json`, `Assets/Data/gamedata.json`,
-  `Assets/Data/mission_termopilas.json`, `Game/Data/*`, `Game/Sim/*`, `Game/Ai/AiDirector.cs`,
+  `Assets/Data/mission_thermopylae.json`, `Game/Data/*`, `Game/Sim/*`, `Game/Ai/AiDirector.cs`,
   `Game/Missions/MissionRuntime.cs`, `Game/Presentation/HudController.cs`, `Game/RtsGame.cs`,
   `Program.cs`, `tools/generate_assets.py`, `test/Localization/LocTests.cs` y pruebas ajustadas.
 - **Pruebas:** 117 → **125** (8 nuevas en `LocTests`: claves EN=ES sin vacíos, cambio de idioma y
@@ -113,7 +113,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 - **Tareas:** F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-10, F4-11, F4-30, F4-31, F4-32, F4-34, F4-61 y F4-90 completadas. F4-33 y F4-62 parciales. F4-07/08/09/20/21 y resto de F4/F5/F6 pendientes.
 - **Qué se hizo:**
-  - **Gestión:** diseñador de unidad modal (3 ranuras, coste/tiempo variable, stock, validación); `LootStock` por equipo con salvamento/consumo y fallback investigado; talleres con trabajadores (1×/1,5×); reparación con madera + auto-reparación; nodos `hunt` con `HuntCommand`, depósito de alimento y sprite `p_caza.bmp`; Tab/contador de ociosos.
+  - **Gestión:** diseñador de unidad modal (3 ranuras, coste/tiempo variable, stock, validación); `LootStock` por equipo con salvamento/consumo y fallback investigado; talleres con trabajadores (1×/1,5×); reparación con madera + auto-reparación; nodos `hunt` con `HuntCommand`, depósito de alimento y sprite `p_hunt.bmp`; Tab/contador de ociosos.
   - **Combate avanzado:** preferencia manual de arma (V); `HeroSkillDef` con 6 habilidades y elección al subir nivel; revivir héroes con coste en edificio principal y `DefeatOnHeroDeath`; estados temporales (veneno, quemadura, ceguera, ralentización, rotura de armadura, buff de daño, regeneración); habilidades de apoyo genéricas (cura, área, ceguera/quemadura, armadura/veneno, cura+invocación, pulso de visión) y unidad `sanador` lacedemonia.
   - **Niebla y entrada:** `VisibilityGrid` por jugador, visión por unidades/edificios (`sight` en datos), adquisición/click limitados por visibilidad, overlay en mundo y minimapa; `KeyModifiers` en motor (macOS/Linux/Win32) y `Context.Modifiers`; selección con Shift/Ctrl, mismo tipo, Alt para barras de vida, grupos Ctrl+1-9 con barra clicable.
   - **Motor:** `KeyEventInfo.Modifiers`, `IModifierKeySource`, `Context.Modifiers`; pruebas de motor para modificadores.
@@ -128,7 +128,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Tareas:** F4-20, F4-21, F4-33, F4-40, F4-41, F4-62 y F4-64 completadas (F4-34 y F4-32 ya estaban). Parciales: F4-22, F4-23, F4-42, F4-43, F4-45, F4-63, F4-65, F5-02.
 - **Qué se hizo:**
   - **Misiones:** `TriggerDef` (time, areaEntered, unitKilled, buildingDestroyed, objectiveState; acciones spawnUnits, message, reward, addObjective, completeObjective, endMission), objetivos KillHero/SurviveTime/Escort/CaptureArea y cadenas secuenciales; contadores de bajas/destrucciones; validación completa.
-  - **Facciones:** Egipcios añadido; Persas y Egipcios jugables con edificios propios (redil, refinería, sala de trazado, templo persa; palacio del Faraón, oasis, tamiz de oro, cuartel/campo de tiro egipcios, casa del conocimiento, templo egipcio), héroes Jerjes e Inaros con habilidades, y todas las unidades de apoyo (Misterio, Acólito de fuego, Sanador, Horus, Anubis, Bastet) con sprites generados. Tres misiones (`termopilas`, `persia`, `egipto`), catálogo, menú de misiones (M) y `ALIS_RTS_MISSION`.
+  - **Facciones:** Egipcios añadido; Persas y Egipcios jugables con edificios propios (redil, refinería, sala de trazado, templo persa; palacio del Faraón, oasis, tamiz de oro, cuartel/campo de tiro egipcios, casa del conocimiento, templo egipcio), héroes Jerjes e Inaros con habilidades, y todas las unidades de apoyo (Misterio, Acólito de fuego, Sanador, Horus, Anubis, Bastet) con sprites generados. Tres misiones (`thermopylae`, `persia`, `egypt`), catálogo, menú de misiones (M) y `ALIS_RTS_MISSION`.
   - **UI/feedback:** cancelación de cola con reembolso de recursos/stock y botones en panel de edificio; alertas con posición, pings de minimapa, marcadores de objetivos, puntos de ociosos, notificaciones clicables para saltar la cámara, marcadores de órdenes en el mundo y pistas contextuales de cursor.
   - **Perfil:** `ProfileStore` JSON con idioma, última misión, misiones completadas y volúmenes; menú de pausa (Esc) con reanudar, misiones, idioma y salir; la misión ganada se marca como completada.
 - **Archivos clave:** `Game/Missions/{MissionRuntime,MissionCatalog}.cs`, `Game/Missions/*`, `Game/Persistence/ProfileStore.cs`, `Game/Data/{Definitions,GameDatabase}.cs`, `Game/Sim/*`, `Game/Presentation/HudController.cs`, `Game/RtsGame.cs`, `Assets/Data/{gamedata,mission_*.json,strings-*}.json`, `Assets/Sprites/*`, `tools/generate_assets.py`, `test/Sim/{MissionTriggerTests,QueueAndFeedbackTests}.cs`, `test/Missions/MissionCatalogTests.cs`, `test/Persistence/ProfileStoreTests.cs`.
@@ -207,7 +207,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   puntero sigue la coordenada de ventana correcta); compilación Debug sin errores; **186/186** pruebas
   del sample en `net10.0` y `net8.0`; **36** pruebas de motor de puntero/eventos; **41 + 23** pruebas
   de plataforma macOS (con runsettings sin hook por el fallo conocido de `StartupHook`); capturas
-  reales de `termopilas`, `persia` y `egipto` sin excepciones.
+  reales de `thermopylae`, `persia` y `egypt` sin excepciones.
 - **Siguiente paso:** continúa el backlog de `11`/`06` (asedio, monturas, naval, campañas, pantallas y guardado).
 
 ## 2026-12-20 — Requisito de compatibilidad AOT y carga de datos sin reflexión
@@ -282,7 +282,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
     24 unidades (humanoides con armas/herramientas/escudos/crestas, ariete 48×32 y pantera),
     34 edificios (estandarte de facción ondeante, antorchas/braseros, humo de chimenea, forja con
     chispas, cultivos/animales, oasis con ondas, minas con farol/destellos, flechas en campos de
-    tiro, cuarteles y santuarios), `p_obra_sheet`, `p_arbol/p_oro/p_caza/p_agua/p_flecha_sheet` y
+    tiro, cuarteles y santuarios), `p_construction_sheet`, `p_tree/p_gold/p_hunt/p_water/p_arrow_sheet` y
     `fx/fx_world.bmp` (slash, thrust, chop, mine, hammer, hoe, block, impact, dust, smoke, fire,
     heal, poison, burn, stun, armor_break, aura, bow y fardos carry_wood/gold/food).
   - **`ViewSync`:** vistas animadas para unidades, edificios, nodos, agua de costa y flechas;
@@ -338,8 +338,8 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 - **Datos y facciones (F4-20/21/22/23):** catálogo documentado completo: 3 facciones, **16 equipos**
   (familias asta/espada/proyectil/escudo/hacha/asedio, armas a dos manos), **14 tecnologías**
-  (las 9 nombradas: `movilizacion_espartiata`, `instruccion_hoplita`, `tiro_de_precision`,
-  `combate_a_dos_espadas`, `aishma`, `cambio_de_espiritu`, `fuerza_del_nilo`, `aliento_de_fuego`,
+  (las 9 nombradas: `spartiate_mobilization`, `hoplite_training`, `sharpshooting`,
+  `dual_sword_combat`, `aishma`, `cambio_de_espiritu`, `fuerza_del_nilo`, `fire_breath`,
   `equilibrio_mejorado`), **67 edificios** y **61 unidades** con nombres/descripciones EN/ES y
   validación estricta. Nuevos efectos de tecnología (daño a distancia, velocidad, visión,
   habilidades, asedio, construcción, mantenimiento), pasivas de facción (Esparta +15 % obra;
@@ -407,4 +407,42 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   12 llanura); se retiran los 30 chunks antiguos sin `mapId`.
 - **Pruebas:** 240 → **246** en `net8.0` y `net10.0` (+4 `WikiCatalogTests`, +2 `ImageLoadingTests`);
   691/691 audio; 5/5 UV/tinte de `Sprite` filtradas; AOT `osx-arm64` y capturas nativas de menú,
-  wiki EN/ES, `termopilas` y `esparta_costa` verificadas.
+  wiki EN/ES, `thermopylae` y `sparta_coast` verificadas.
+
+## 2026-12-21 — Tres idiomas (EN/ES/FR), ids/assets en inglés y diálogos de campaña
+
+- **English-only en código, ids y assets:** se renombraron **479 archivos** de `Assets/` (sprites,
+  hojas, retratos, UI, terreno, JSON de misión y audio según corresponda) y todos los ids de
+  facciones, unidades, edificios, tecnologías, equipo, habilidades, mapas, misiones, jugadores y
+  triggers a inglés (`lacedaemonians`, `persians`, `egyptians`, `thermopylae`, `mountain_pass`,
+  `spartiate`, `hoplite`, `barracks`, `siege_workshop`, `p_tree`, `p_gold`, `p_hunt`, etc.).
+  Se actualizaron referencias en `gamedata.json`, las 12 misiones, catálogos, HUD, IA, pruebas y
+  generadores; `Program.cs` pasa a nombres ingleses y la documentación conserva el español.
+- **Traducción EN/ES/FR:** `strings-fr.json` y campos `fr` en `gamedata.json` y las 12 misiones;
+  `LocalizedText` admite `{ en, es, fr }` o clave (`FromKey`) y la validación exige los tres
+  idiomas. `Loc` es ahora una fachada sobre `Alis.Extension.Language.Translator` con
+  `JsonTranslationProvider` (JSON plano AOT-safe con `JsonDocument`), fallback inglés, ciclo
+  EN→ES→FR, `HasKey`/`Table`/`Raw`; el perfil persiste `en`, `es` o `fr`. **800 claves idénticas**
+  en las tres tablas, incluidas las nuevas de misiones, campañas, mapas, escaramuza y diálogo.
+- **Módulos genéricos ampliados con pruebas:** `JsonTranslationProvider` y
+  `TranslationManager.GetKeys/HasLanguage` (Translator: **180/180** pruebas); `DialogManager`
+  con resolvedor de texto (`SetTextResolver`, `ResolveText`, `CurrentText`,
+  `GetAvailableOptionTexts`), `DialogOption.NextDialogId` (`end` cierra), `DialogManager.Reset`
+  (Dialogue: **151/151** pruebas). APIs retrocompatibles y sin reflexión.
+- **Diálogos de campaña:** `Assets/Data/campaign_dialogues.json` define las historias
+  `lacedaemonian`, `persian`, `egyptian` y `skirmish`; `Game/Missions/CampaignDialogue.cs` las
+  carga y las conduce con `DialogManager`. La pantalla de carga muestra hablante, texto y opciones
+  traducidas (clic, `Intro`/`Espacio` elige la primera; `Esc` entra en batalla). Pruebas nuevas en
+  `CampaignDialogueTests` (5 casos).
+- **Fuente bitmap:** `BitmapFontData` pasa de 115 a **141 glifos** para dibujar todo el francés
+  (`àâèêëîïôùûÿœÀÂÈÊËÎÏÔÙÛŸŒ`, apóstrofo tipográfico `’` y `°`) sin signos `?`; prueba de glifos
+  ampliada en `UiBatchTests`.
+- **Generadores deterministas:** `generate_assets.py` y `generate_campaigns.py` emiten misiones
+  trilingües con textos limpios, ids/nombres ingleses y sin chunks obsoletos; se corrigieron
+  `paint_archery_range`/`paint_siege_workshop`, los muros por facción (`b_persian_*`,
+  `b_egyptian_*`) y la animación de minas (`_building_kind`); el resto de generadores reproduce
+  byte a byte los assets actuales.
+- **Verificación:** **255/255** pruebas del sample en `net8.0` y `net10.0`; 180/180 Translator;
+  151/151 Dialogue; 691/691 audio; AOT `osx-arm64` publicada sin diagnósticos `ALIS`/`IL`; capturas
+  nativas del menú y de la carga narrativa en EN/ES/FR y de la campaña persa en francés, sin
+  caracteres sustituidos.

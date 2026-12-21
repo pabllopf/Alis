@@ -217,8 +217,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         };
 
         /// <summary>Returns the animation-sheet resource name for a unit sprite file.</summary>
-        /// <param name="spriteFile">Static sprite name such as <c>u_hoplita.bmp</c>.</param>
-        /// <returns>Sheet name such as <c>u_hoplita_sheet.bmp</c>.</returns>
+        /// <param name="spriteFile">Static sprite name such as <c>u_hoplite.bmp</c>.</param>
+        /// <returns>Sheet name such as <c>u_hoplite_sheet.bmp</c>.</returns>
         public static string UnitSheet(string spriteFile)
         {
             if (string.IsNullOrWhiteSpace(spriteFile))
@@ -279,7 +279,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         /// <returns>Clip definition.</returns>
         public static SpriteAnimationClip Construction()
         {
-            return new SpriteAnimationClip("construct", "p_obra_sheet.bmp", 4, 1, 0, 4, 6f, true);
+            return new SpriteAnimationClip("construct", "p_construction_sheet.bmp", 4, 1, 0, 4, 6f, true);
         }
 
         /// <summary>Returns the ambient sheet clip for a prop or projectile resource.</summary>
@@ -289,17 +289,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         {
             switch (resource)
             {
-                case "p_arbol_sheet.bmp":
+                case "p_tree_sheet.bmp":
                     return new SpriteAnimationClip("sway", resource, 4, 1, 0, 4, 4f, true);
-                case "p_oro_sheet.bmp":
+                case "p_gold_sheet.bmp":
                     return new SpriteAnimationClip("glint", resource, 4, 1, 0, 4, 5f, true);
-                case "p_caza_sheet.bmp":
+                case "p_hunt_sheet.bmp":
                     return new SpriteAnimationClip("graze", resource, 4, 1, 0, 4, 4f, true);
-                case "p_agua_sheet.bmp":
+                case "p_water_sheet.bmp":
                     return new SpriteAnimationClip("ripple", resource, 4, 1, 0, 4, 5f, true);
-                case "p_flecha_sheet.bmp":
+                case "p_arrow_sheet.bmp":
                     return new SpriteAnimationClip("fly", resource, 4, 1, 0, 4, 16f, true);
-                case "p_obra_sheet.bmp":
+                case "p_construction_sheet.bmp":
                     return Construction();
                 default:
                     return new SpriteAnimationClip("loop", resource, 4, 1, 0, 4, 6f, true);
@@ -310,7 +310,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         /// <returns>Clip definition.</returns>
         public static SpriteAnimationClip Projectile()
         {
-            return Ambient("p_flecha_sheet.bmp");
+            return Ambient("p_arrow_sheet.bmp");
         }
 
         /// <summary>Looks up a world effect clip in the <c>fx_world.bmp</c> atlas.</summary>

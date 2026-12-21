@@ -245,7 +245,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 float damage = ComputeDamageAgainstBuilding(attacker, weapon, building);
                 building.Hp -= damage;
                 if (building.Def.FireVulnerable &&
-                    (weapon.DamageType == "fire" || attacker.Def.AbilityEffect == "areaDamage" || attacker.Def.Id.Contains("fuego")))
+                    (weapon.DamageType == "fire" || attacker.Def.AbilityEffect == "areaDamage"))
                 {
                     IgniteBuilding(building, 4f);
                 }

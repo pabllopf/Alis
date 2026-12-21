@@ -43,15 +43,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
         /// <summary>Loads the default mission embedded in the sample assembly.</summary>
         /// <returns>The mission definition.</returns>
-        public static MissionDef LoadDefaultMission() => LoadMission("termopilas");
+        public static MissionDef LoadDefaultMission() => LoadMission("thermopylae");
 
-        /// <summary>Loads a mission by catalog id (termopilas, persia or egipto).</summary>
+        /// <summary>Loads a mission by catalog id (thermopylae, persia or egypt).</summary>
         /// <param name="missionId">Mission id from <see cref="Alis.Sample.Ancient.Wars.Sparta.Game.Missions.MissionCatalog" />.</param>
         /// <returns>The mission definition.</returns>
         public static MissionDef LoadMission(string missionId)
         {
             Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId);
-            string file = info != null && !string.IsNullOrEmpty(info.File) ? info.File : "mission_termopilas.json";
+            string file = info != null && !string.IsNullOrEmpty(info.File) ? info.File : "mission_thermopylae.json";
             return MissionFromJson(ReadEmbeddedResource(file));
         }
 
@@ -300,8 +300,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                     else if (trained.Faction != building.Faction) errors.Add($"Building {building.Id}: trains {unitId} from another faction.");
                 }
 
-                if (building.TrainingMode == "ranged" && (building.Trains?.Count ?? 0) > 0 && !_equipment.TryGetValue("arco", out _))
-                    errors.Add($"Building {building.Id}: ranged training mode without the ranged weapon 'arco'.");
+                if (building.TrainingMode == "ranged" && (building.Trains?.Count ?? 0) > 0 && !_equipment.TryGetValue("short_bow", out _))
+                    errors.Add($"Building {building.Id}: ranged training mode without the ranged weapon 'short_bow'.");
             }
 
             return errors;
@@ -634,7 +634,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         /// <param name="excludeUnarmed">True to hide innate weapons such as fists and the ram.</param>
         /// <returns>Visible equipment definitions.</returns>
         public IEnumerable<EquipmentDef> VisibleEquipment(string faction, bool excludeUnarmed = true)
-            => _equipment.Values.Where(e => !e.Hidden && (!excludeUnarmed || e.Id != "ariete"));
+            => _equipment.Values.Where(e => !e.Hidden && (!excludeUnarmed || e.Id != "battering_ram"));
 
         /// <summary>Reads an embedded JSON resource by file-name suffix.</summary>
         /// <param name="fileName">File name such as gamedata.json.</param>
@@ -655,6 +655,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
         private static void CheckLocalized(List<string> errors, string what, LocalizedText text)
         {
+            if (text != null && !string.IsNullOrEmpty(text.Key))
+            {
+                if (!Loc.HasKey(text.Key))
+                {
+                    errors.Add($"{what}: missing translation key '{text.Key}'.");
+                }
+
+                return;
+            }
+
             if (text == null || string.IsNullOrWhiteSpace(text.En))
             {
                 errors.Add($"{what}: missing English text.");
@@ -663,6 +673,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             if (text == null || string.IsNullOrWhiteSpace(text.Es))
             {
                 errors.Add($"{what}: missing Spanish text.");
+            }
+
+            if (text == null || string.IsNullOrWhiteSpace(text.Fr))
+            {
+                errors.Add($"{what}: missing French text.");
             }
         }
     }

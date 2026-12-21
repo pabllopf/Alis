@@ -9,7 +9,7 @@
 | **Integración headless** | Varios sistemas juntos (recolectar → construir → entrenar → combatir → ganar/perder; misión real de 100 s con IA). | `test/Sim/*`, `test/Ai/AiDirectorTests.cs` | Con cada flujo de juego. |
 | **Determinismo** | Replay de la misión real (3000 ticks con IA y comandos scriptados) comparando `SimHash`; secuencias RNG. | `test/Sim/DeterminismTests.cs` | Con cada cambio en la simulación. |
 | **Presentación sin GL** | Cámara (`CameraRig`), UI inmediata (`UiBatch`/`BitmapFont`/vértices de `UiRenderer`). | `test/Presentation/*`, `test/Ui/*` | Con cada cambio de cámara o HUD. |
-| **Localización** | Claves EN=ES sin vacíos, resolución en inglés/por defecto, cambio en caliente, fallback de clave y de traducción, textos bilingües de datos y misión. | `test/Localization/LocTests.cs` | Con cada texto, clave o dato nuevo. |
+| **Localización** | Claves EN=ES=FR sin vacíos y con los mismos marcadores `{n}`, resolución en inglés/por defecto, cambio en caliente, fallback de clave y de traducción, textos trilingües de datos/misión y diálogos de campaña. | `test/Localization/LocTests.cs`, `test/Missions/CampaignDialogueTests.cs`, módulos Translator/Dialogue | Con cada texto, clave o dato nuevo. |
 | **Motor (Fase 0)** | `PointerState`, refresco del puntero en `GraphicManager`, orden por `Depth`, `WriteBmp`, culling de `Sprite`. | `2_Application/Alis/test/...` | Con cada cambio en el motor. |
 | **Visual / manual automatizada** | Arranque real, captura de fotogramas con `ALIS_RTS_SHOT` y demo con `ALIS_RTS_DEMO`; revisión de capturas. | `src/` + variables de entorno | Al cerrar cada hito. |
 | **AOT y analizadores** | Cero diagnósticos `ALIS001`–`ALIS010` y `IL` de .NET con `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true`; `dotnet publish -c Release -f net10.0 -r <rid>` y arranque del binario nativo con captura. | `src/Alis.Sample.Ancient.Wars.Sparta.csproj` + comando `publish` | Cada cambio de datos, entrada/salida o release. |
@@ -20,11 +20,12 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 199 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 255 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
-| `test/Localization/LocTests.cs` | 8 | Mismas claves EN/ES sin valores vacíos; cambio de idioma y formato de argumentos; clave desconocida (`!clave`) y código de idioma desconocido → inglés; `Toggle`; `LocalizedText` con fallback; `AlertEvent` resuelve al leerse; datos y misión con texto en ambos idiomas. |
+| `test/Localization/LocTests.cs` | 9 | Mismas claves EN/ES/FR sin valores vacíos y mismos marcadores `{n}`; cambio de idioma (EN/ES/FR) y formato de argumentos; clave desconocida (`!clave`) y código de idioma desconocido → inglés; `Toggle` EN→ES→FR→EN; `LocalizedText` con fallback y `FromKey`; `AlertEvent` resuelve al leerse; datos y 12 misiones con texto en los tres idiomas. |
+| `test/Missions/CampaignDialogueTests.cs` | 5 | Historias de campaña y escaramuza cargadas, resolución de hablante/texto/opciones en EN/ES/FR, avance por `NextDialogId` hasta `end`, validación de opciones y cancelación. |
 | `test/Sim/UnitDesignerTests.cs` | 9 | Coste/tiempo variable por loadout, recargo de piezas investigadas, stock de botín, consumo al encolar/equipar, validación y spawn con el loadout diseñado. |
 | `test/Sim/ManagementTests.cs` | 4 | Talleres con trabajadores (1×/1,5×), reparación con madera, auto-reparación y caza con depósito de alimento. |
 | `test/Sim/FogOfWarTests.cs` | 5 | Visión propia, celdas exploradas recordadas, ocultación de enemigos, adquisición condicionada, límites de rejilla. |
@@ -43,7 +44,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
 | `test/Sim/VeterancyTests.cs` | 2 | Héroes a nivel 6 sin elecciones atascadas y veteranos de 3 rangos para guerreros. |
 | `test/Sim/OrdersTests.cs` | 2 | Patrulla ida/vuelta y destinos encolados con Shift. |
-| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
+| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades), resolución por id inglés de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
 | `test/Persistence/ProfileStoreTests.cs` + `LocTests` + `GameDataTests` | — | Cubren implícitamente la carga AOT-safe con `JsonDocument`/`Utf8JsonWriter` y `AssetRegistry` (datos, misiones, strings y perfil). |
 | `test/Ai/PathfinderTests.cs` | 10 | Ruta recta, rodeo sin cortar esquinas ni pisar bloqueos, meta inalcanzable, snapping de meta y de inicio bloqueados, misma celda → lista vacía, diagonal entre dos bloqueos prohibida, presupuesto de peticiones por llamada, duplicados/cancelación, reset. |
 | `test/Ai/FormationTests.cs` | 8 | Formación libre (todos al destino), unidad única en cualquier formación, línea (separación lateral), columna (detrás del destino), envoltura a segunda fila con >8, grupo vacío/nulo. |
@@ -52,10 +53,10 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/CombatTests.cs` | 24 | Matriz de daño completa (9 cases), daño con armadura/escudo/tecnología, tope de armadura y daño mínimo, mantener posición no persigue, agresiva persigue, defensiva vuelve a su ancla, pasiva no inicia pero contraataca, arquero ataca a distancia sin moverse, elección de arma secundaria por alcance, XP y subida de nivel del héroe, Arenga (radio, multiplicador, recarga, caducidad), aura del flautista, daño de asedio del ariete frente a hoplita, victoria al destruir el Tachara, derrota al perder la Acrópolis. |
 | `test/Sim/DeterminismTests.cs` | 3 | Replay de 3000 ticks de la misión real con comandos y IA → hashes iguales cada 300 ticks; comandos distintos → hashes distintos; RNG con semillas distintas. |
 | `test/Presentation/FrontEndCatalogTests.cs` | 2 | Campañas→misiones, nueve mapas documentados y ciclo de dificultad. |
-| `test/Presentation/WikiCatalogTests.cs` | 4 | Cobertura de los 7 capítulos y 184 entradas (61/67/14/16/3/12/11), textos sin claves sin resolver, descripciones/estadísticas/habilidades/objetivos/IA, cambio EN/ES e iconos/retratos existentes. |
+| `test/Presentation/WikiCatalogTests.cs` | 4 | Cobertura de los 7 capítulos y 184 entradas (61/67/14/16/3/12/11), textos sin claves sin resolver, descripciones/estadísticas/habilidades/objetivos/IA, cambio EN/ES/FR e iconos/retratos existentes. |
 | `test/Ui/ImageLoadingTests.cs` | 2 | Lectura BMP desde `pixelDataOffset` sin desplazamiento por fila, y carga de los iconos `guide`/`keys`/`tech`/`faction` desde `assets.pack`. |
 | `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
-| `test/Ui/UiBatchTests.cs` | 37 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×112, glifos conocidos/desconocidos), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea) y comandos de imagen en capas. |
+| `test/Ui/UiBatchTests.cs` | 37 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×126, glifos conocidos/desconocidos y glifos franceses `àâèêëîïôùûÿœŒ’°`), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea) y comandos de imagen en capas. |
 
 ### Pruebas de motor añadidas en la Fase 0
 
@@ -69,7 +70,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 37 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **199/199 en verde** en `net8.0` y `net10.0` para el sample, **691/691** para `4_Operation/Audio/test` (10 de `AudioEngineTests`) y **25/25** filtradas de sprites en `Alis.Test` (incluidas 4 nuevas de `SpriteUvAnimationTests`: UV por defecto/rect, frame de hoja top-down, clamp/validación y protección de escala cero). La suite del proyecto
+Estado de ejecución: **255/255 en verde** en `net8.0` y `net10.0` para el sample, **180/180** del módulo Translator, **151/151** del módulo Dialogue, **691/691** para `4_Operation/Audio/test` (10 de `AudioEngineTests`) y **25/25** filtradas de sprites en `Alis.Test` (incluidas 4 nuevas de `SpriteUvAnimationTests`: UV por defecto/rect, frame de hoja top-down, clamp/validación y protección de escala cero). La suite del proyecto
 `4_Operation/Graphic/test` compila pero **no arranca** en este entorno por un problema previo de su
 `StartupHook`/runsettings; no es un fallo de este juego.
 
@@ -154,7 +155,7 @@ Estado de ejecución: **199/199 en verde** en `net8.0` y `net10.0` para el sampl
   one-shot, y validación visual con capturas de demo en movimiento. **Audio ya cubierto:** mezclador
   de 5 buses, catálogo de 99 clips, música adaptativa con solape/reintento, ambientes por misión,
   SFX posicionales con cooldowns, voces de facción y perfil heredado; validación manual con capturas
-  de la pestaña Audio EN/ES y ejecución real con
+  de la pestaña Audio EN/ES/FR y ejecución real con
   `afplay` simultáneo y salida limpia.
 
 ## 4. Criterios de aceptación (Definition of Done)
@@ -213,7 +214,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **246 pruebas del sample** en `net8.0` y `net10.0`: incluye `WikiCatalogTests` (cobertura de las 184 entradas, paridad EN/ES, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **255 pruebas del sample** en `net8.0` y `net10.0`: incluye `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de

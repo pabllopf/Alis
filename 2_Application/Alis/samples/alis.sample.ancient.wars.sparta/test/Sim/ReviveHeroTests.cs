@@ -22,7 +22,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             player.Wood = 500;
             player.Food = 500;
             Unit hero = TestWorld.AddUnit(world, "leonidas", 0, 20.5f, 10.5f);
-            Unit killer = TestWorld.AddUnit(world, "inmortal", 1, 21.5f, 10.5f);
+            Unit killer = TestWorld.AddUnit(world, "immortal", 1, 21.5f, 10.5f);
             killer.AttackTimer = 0f;
             hero.Hp = 5f;
 
@@ -52,7 +52,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
             PlayerState player = world.Player(0);
             Unit hero = TestWorld.AddUnit(world, "leonidas", 0, 20.5f, 10.5f);
-            TestWorld.AddUnit(world, "inmortal", 1, 21.5f, 10.5f);
+            TestWorld.AddUnit(world, "immortal", 1, 21.5f, 10.5f);
             hero.Hp = 5f;
             Assert.True(TestWorld.RunUntil(world, () => player.FallenHeroes.Contains("leonidas"), 15f));
 
@@ -85,7 +85,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             SimWorld world = TestWorld.Create(mission);
             Unit hero = TestWorld.FindUnit(world, 0, "leonidas");
             hero.Hp = 5f;
-            TestWorld.AddUnit(world, "inmortal", 1, 21.5f, 10.5f);
+            TestWorld.AddUnit(world, "immortal", 1, 21.5f, 10.5f);
 
             Assert.True(TestWorld.RunUntil(world, () => world.Ended, 15f), "Losing the hero must end the mission.");
 

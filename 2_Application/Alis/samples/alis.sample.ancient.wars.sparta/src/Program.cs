@@ -52,7 +52,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
-                        .Name("Alis: Guerras del Egeo")
+                        .Name("Alis: Wars of the Aegean")
                         .Author("Pablo Perdomo Falcón")
                         .Description("Real-time strategy management game sample for the Alis engine")
                         .Debug(false)
@@ -78,7 +78,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Name("Batalla")
+                        .Name("Battle")
                         .Add<GameObject>(director => director
                             .Name("RtsGame")
                             .Tag("Director")

@@ -1,70 +1,100 @@
 {
-  "id": "esparta_llanura",
+  "id": "persia_desert",
   "name": {
-    "en": "The Broken Phalanx",
-    "es": "La falange rota"
+    "en": "The Southern Satrapy",
+    "es": "La satrapía del sur",
+    "fr": "La satrapie du Sud"
   },
   "briefing": {
-    "en": "On the open plain discipline alone is not enough. Rebuild the line, drill new hoplites and break the Persian centre.",
-    "es": "En la llanura abierta la disciplina no basta. Recompón la línea, instruye nuevos hoplitas y rompe el centro persa."
+    "en": "The southern oasis has withheld its tribute. March across the dunes, take the crossing and bring the Nile valley to terms.",
+    "es": "El oasis del sur ha negado su tributo. Marcha por las dunas, toma el cruce y somete el valle del Nilo.",
+    "fr": "L’oasis du sud a refusé son tribut. Marchez à travers les dunes, prenez le passage et soumettez la vallée du Nil."
   },
-  "weather": "clear",
+  "weather": "dust",
   "map": {
-    "width": 32,
-    "height": 24,
+    "width": 36,
+    "height": 28,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "llanura",
+    "mapId": "desert",
     "tiles": [
-      "#####......................#####",
-      "######....................######",
-      "#####......................#####",
-      "####........................####",
-      ".#............................#.",
-      "................................",
-      "................................",
-      "................................",
-      "................................",
-      "................................",
-      "...............f................",
-      ".............fffff..............",
-      "............fffffff......f......",
-      ".............fffff......fff.....",
-      "...............f.......fffff....",
-      "........................fff.....",
-      ".........................f......",
-      "................................",
-      "........~~~.....................",
-      "..#....~~~~~.................#..",
-      "#####...~~~................#####",
-      "######....................######",
-      "#######..................#######",
-      "######....................######"
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,#####,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,f,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,fffffff,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,fffffffff,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,fffffffffff,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,fffffffff,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,fffffff,,,,,,,,,,,,,fff,,,~~~~~",
+      ",,,,,,~~f~~,,,,,,,,,,,,,fffff,,~~~~~",
+      ",,,,,,,,~,,,,,,,,,,,,,,,,fff,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~"
     ]
   },
   "nodes": [
     {
       "kind": "wood",
-      "col": 14,
-      "row": 12,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 17,
-      "row": 12,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 23,
+      "col": 8,
       "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 11,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 20,
       "amount": 70
     },
     {
       "kind": "wood",
       "col": 26,
-      "row": 14,
+      "row": 20,
       "amount": 70
     },
     {
@@ -89,24 +119,6 @@
       "kind": "wood",
       "col": 20,
       "row": 4,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 8,
-      "row": 7,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 12,
-      "row": 7,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 16,
-      "row": 7,
       "amount": 70
     },
     {
@@ -117,38 +129,38 @@
     },
     {
       "kind": "gold",
-      "col": 22,
+      "col": 26,
       "row": 12,
       "amount": 999999
     },
     {
       "kind": "gold",
-      "col": 20,
+      "col": 24,
       "row": 8,
       "amount": 999999
     },
     {
       "kind": "gold",
-      "col": 16,
-      "row": 18,
+      "col": 18,
+      "row": 22,
       "amount": 999999
     },
     {
       "kind": "gold",
-      "col": 13,
+      "col": 15,
       "row": 7,
       "amount": 999999
     },
     {
       "kind": "hunt",
-      "col": 19,
+      "col": 23,
       "row": 16,
       "amount": 60
     },
     {
       "kind": "hunt",
-      "col": 16,
-      "row": 16,
+      "col": 18,
+      "row": 20,
       "amount": 60
     },
     {
@@ -159,7 +171,7 @@
     },
     {
       "kind": "hunt",
-      "col": 23,
+      "col": 27,
       "row": 18,
       "amount": 60
     },
@@ -174,10 +186,11 @@
     {
       "id": 0,
       "name": {
-        "en": "Lacedaemonians",
-        "es": "Lacedemonios"
+        "en": "Persians",
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "lacedemonios",
+      "faction": "persians",
       "human": true,
       "gold": 170,
       "wood": 220,
@@ -186,10 +199,11 @@
     {
       "id": 1,
       "name": {
-        "en": "Persians",
-        "es": "Persas"
+        "en": "Egyptians",
+        "es": "Egipcios",
+        "fr": "Égyptiens"
       },
-      "faction": "persas",
+      "faction": "egyptians",
       "human": false,
       "gold": 450,
       "wood": 450,
@@ -198,25 +212,25 @@
   ],
   "initialBuildings": [
     {
-      "def": "acropolis",
+      "def": "tachara",
       "owner": 0,
       "col": 3,
       "row": 4
     },
     {
-      "def": "tachara",
+      "def": "pharaohs_house",
       "owner": 1,
-      "col": 24,
+      "col": 28,
       "row": 4
     },
     {
-      "def": "cuartel_persa",
+      "def": "egyptian_barracks",
       "owner": 1,
-      "col": 24,
+      "col": 28,
       "row": 9
     },
     {
-      "def": "cuartel",
+      "def": "persian_barracks",
       "owner": 0,
       "col": 10,
       "row": 14
@@ -224,105 +238,105 @@
   ],
   "initialUnits": [
     {
-      "def": "ilota",
+      "def": "persian_slave",
       "owner": 0,
       "x": 8.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "persian_slave",
       "owner": 0,
       "x": 9.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "persian_slave",
       "owner": 0,
       "x": 8.5,
       "y": 9.5
     },
     {
-      "def": "ilota",
+      "def": "persian_slave",
       "owner": 0,
       "x": 9.5,
       "y": 9.5
     },
     {
-      "def": "psilo",
+      "def": "persian_archer",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "psilo",
+      "def": "persian_archer",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "psilo",
+      "def": "persian_archer",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "esclavo",
+      "def": "nubian_mercenary",
       "owner": 1,
-      "x": 21.5,
+      "x": 25.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "nubian_mercenary",
       "owner": 1,
-      "x": 22.5,
+      "x": 26.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "nubian_mercenary",
       "owner": 1,
-      "x": 21.5,
+      "x": 25.5,
       "y": 9.5
     },
     {
-      "def": "arquero_persa",
+      "def": "egyptian_archer",
       "owner": 1,
-      "x": 21.5,
+      "x": 25.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "egyptian_archer",
       "owner": 1,
-      "x": 22.5,
+      "x": 26.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "pharaohs_guard",
       "owner": 1,
-      "x": 21.5,
+      "x": 25.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "pharaohs_guard",
       "owner": 1,
-      "x": 22.5,
+      "x": 26.5,
       "y": 11.5
     }
   ],
@@ -331,22 +345,24 @@
       "id": "take_enemy_heart",
       "primary": true,
       "kind": "DestroyAll",
-      "building": "tachara",
+      "building": "pharaohs_house",
       "owner": 1,
       "text": {
-        "en": "Destroy the enemy tachara",
-        "es": "Destruye el edificio principal enemigo (tachara)"
+        "en": "Destroy the palace of the Pharaoh",
+        "es": "Destruye el palacio del Faraón",
+        "fr": "Détruire le palais du Pharaon"
       }
     },
     {
       "id": "hold_home",
       "primary": true,
       "kind": "ProtectBuilding",
-      "building": "acropolis",
+      "building": "tachara",
       "owner": 0,
       "text": {
         "en": "Keep your main building standing",
-        "es": "Mantén en pie tu edificio principal"
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
       }
     },
     {
@@ -357,7 +373,8 @@
       "amount": 220,
       "text": {
         "en": "Gather 220 gold (optional)",
-        "es": "Recauda 220 de oro (opcional)"
+        "es": "Recauda 220 de oro (opcional)",
+        "fr": "Récolter 220 d’or (facultatif)"
       },
       "reward": {
         "gold": 60,
@@ -374,8 +391,9 @@
       "time": 1.5,
       "action": "message",
       "message": {
-        "en": "The Broken Phalanx: secure the approaches and prepare the assault.",
-        "es": "La falange rota: asegura los accesos y prepara el asalto."
+        "en": "The Southern Satrapy: secure the approaches and prepare the assault.",
+        "es": "La satrapía del sur: asegura los accesos y prepara el asalto.",
+        "fr": "La satrapie du Sud: sécurisez les accès et préparez l’assaut."
       }
     },
     {
@@ -388,8 +406,8 @@
       "spawnX": 8.5,
       "spawnY": 13.5,
       "units": [
-        "hoplita",
-        "psilo"
+        "persian_spearman",
+        "persian_archer"
       ],
       "count": 2
     }
@@ -397,27 +415,26 @@
   "ai": {
     "owner": 1,
     "economicMode": true,
-    "difficulty": "hard",
+    "difficulty": "normal",
     "incomePerSecond": {
       "gold": 1.2,
       "food": 2.4,
       "wood": 0.4
     },
-    "barracks": "cuartel_persa",
+    "barracks": "egyptian_barracks",
     "composition": [
-      "arquero_persa",
-      "lancero_persa",
-      "arquero_persa",
-      "inmortal",
-      "arquero_persa"
+      "pharaohs_guard",
+      "mighty_nadsez",
+      "pharaohs_guard",
+      "mighty_nadsez"
     ],
-    "supportBuilding": "salon_ritual",
+    "supportBuilding": "egyptian_temple",
     "supportUnits": [
-      "acolito_de_fuego"
+      "priest_of_horus"
     ],
-    "siegeBuilding": "sala_de_trazado",
+    "siegeBuilding": "egyptian_siege_workshop",
     "siegeUnits": [
-      "ariete_persa"
+      "egyptian_battering_ram"
     ],
     "maxUnits": 24,
     "garrison": 3,
@@ -425,7 +442,7 @@
     "waveIntervalSeconds": 60,
     "waveBaseSize": 3,
     "waveSizeGrowth": 2,
-    "rallyX": 21.5,
+    "rallyX": 25.5,
     "rallyY": 12.5
   }
 }

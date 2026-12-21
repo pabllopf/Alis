@@ -518,7 +518,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             if (Try(root, "Metadata", out JsonElement metadata) && metadata.ValueKind == JsonValueKind.Object)
             {
                 SaveMetadata m = file.Metadata;
-                m.MissionId = Str(metadata, "MissionId", "termopilas");
+                m.MissionId = Str(metadata, "MissionId", "thermopylae");
                 m.SkirmishTemplate = Str(metadata, "SkirmishTemplate", string.Empty);
                 m.SkirmishFaction = Str(metadata, "SkirmishFaction", string.Empty);
                 m.SkirmishDifficulty = Str(metadata, "SkirmishDifficulty", "normal");

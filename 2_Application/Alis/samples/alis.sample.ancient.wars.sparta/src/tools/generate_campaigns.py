@@ -12,8 +12,8 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 DATA = os.path.join(ROOT, "Assets", "Data")
 
 
-def lt(en, es):
-    return {"en": en, "es": es}
+def lt(en, es, fr):
+    return {"en": en, "es": es, "fr": fr}
 
 
 def grid(w, h, fill="."):
@@ -38,7 +38,7 @@ def fill_ellipse(g, cx, cy, rx, ry, ch):
                 put(g, xx, yy, ch)
 
 
-def map_costa():
+def map_coast():
     w, h = 36, 28
     g = grid(w, h)
     fill_rect(g, 0, 22, w, 6, "~")
@@ -52,7 +52,7 @@ def map_costa():
     return w, h, g
 
 
-def map_desierto():
+def map_desert():
     w, h = 36, 28
     g = grid(w, h, ",")
     fill_rect(g, 31, 0, 5, h, "~")
@@ -66,7 +66,7 @@ def map_desierto():
     return w, h, g
 
 
-def map_llanura():
+def map_plain():
     w, h = 32, 24
     g = grid(w, h)
     fill_ellipse(g, 1, 1, 4, 3, "#")
@@ -79,7 +79,7 @@ def map_llanura():
     return w, h, g
 
 
-def map_islas():
+def map_islands():
     w, h = 36, 28
     g = grid(w, h, "~")
     fill_rect(g, 1, 2, 14, 24, ".")
@@ -96,7 +96,7 @@ def map_islas():
     return w, h, g
 
 
-MAPS = {"costa": map_costa, "desierto": map_desierto, "llanura": map_llanura, "islas": map_islas}
+MAPS = {"coast": map_coast, "desert": map_desert, "plain": map_plain, "islands": map_islands}
 
 
 def build_map(kind, bases):
@@ -127,41 +127,41 @@ def build_map(kind, bases):
 
 
 def faction_data(faction):
-    if faction == "lacedemonios":
+    if faction == "lacedaemonians":
         return {
-            "main": "acropolis", "barracks": "cuartel", "worker": "ilota",
-            "army": ["psilo", "hoplita"], "hero": "leonidas",
-            "composition": ["psilo", "hoplita", "perieco", "hoplita", "psilo", "hoplita"],
-            "supportBuilding": "oraculo", "supportUnits": ["misterio"],
-            "siegeBuilding": "taller_de_asedio", "siegeUnits": ["ariete"],
-            "name": lt("Lacedaemonians", "Lacedemonios"),
+            "main": "acropolis", "barracks": "barracks", "worker": "helot",
+            "army": ["psiloi", "hoplite"], "hero": "leonidas",
+            "composition": ["psiloi", "hoplite", "spartiate", "hoplite", "psiloi", "hoplite"],
+            "supportBuilding": "oracle", "supportUnits": ["mystery"],
+            "siegeBuilding": "siege_workshop", "siegeUnits": ["battering_ram"],
+            "name": lt("Lacedaemonians", "Lacedemonios", "Lacédémoniens"),
         }
-    if faction == "persas":
+    if faction == "persians":
         return {
-            "main": "tachara", "barracks": "cuartel_persa", "worker": "esclavo",
-            "army": ["arquero_persa", "lancero_persa"], "hero": "jerjes",
-            "composition": ["arquero_persa", "lancero_persa", "arquero_persa", "inmortal", "arquero_persa"],
-            "supportBuilding": "salon_ritual", "supportUnits": ["acolito_de_fuego"],
-            "siegeBuilding": "sala_de_trazado", "siegeUnits": ["ariete_persa"],
-            "name": lt("Persians", "Persas"),
+            "main": "tachara", "barracks": "persian_barracks", "worker": "persian_slave",
+            "army": ["persian_archer", "persian_spearman"], "hero": "xerxes",
+            "composition": ["persian_archer", "persian_spearman", "persian_archer", "immortal", "persian_archer"],
+            "supportBuilding": "ritual_hall", "supportUnits": ["fire_acolyte"],
+            "siegeBuilding": "hall_of_records", "siegeUnits": ["persian_battering_ram"],
+            "name": lt("Persians", "Persas", "Perses"),
         }
     return {
-        "main": "casa_del_faraon", "barracks": "cuartel_egipcio", "worker": "nubio",
-        "army": ["arquero_egipcio", "guardia_del_faraon"], "hero": "inaros",
-        "composition": ["guardia_del_faraon", "mighty_nadsez", "guardia_del_faraon", "mighty_nadsez"],
-        "supportBuilding": "templo_egipcio", "supportUnits": ["sacerdote_de_horus"],
-        "siegeBuilding": "taller_de_asedio_egipcio", "siegeUnits": ["ariete_egipcio"],
-        "name": lt("Egyptians", "Egipcios"),
+        "main": "pharaohs_house", "barracks": "egyptian_barracks", "worker": "nubian_mercenary",
+        "army": ["egyptian_archer", "pharaohs_guard"], "hero": "inaros",
+        "composition": ["pharaohs_guard", "mighty_nadsez", "pharaohs_guard", "mighty_nadsez"],
+        "supportBuilding": "egyptian_temple", "supportUnits": ["priest_of_horus"],
+        "siegeBuilding": "egyptian_siege_workshop", "siegeUnits": ["egyptian_battering_ram"],
+        "name": lt("Egyptians", "Egipcios", "Égyptiens"),
     }
 
 
-def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_en, name_es,
-                 brief_en, brief_es, difficulty="normal", optional="gold", weather="clear"):
+def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_en, name_es, name_fr,
+                 brief_en, brief_es, brief_fr, difficulty="normal", optional="gold", weather="clear"):
     p = faction_data(faction)
     e = faction_data(enemy_faction)
     kind = map_kind
     w, h, tiles, nodes = build_map(kind, [])
-    if kind == "islas":
+    if kind == "islands":
         p_main = (2, 4); e_main = (22, 4); p_barracks = (8, 15); e_barracks = (25, 14)
         p_base = (7, 10); e_base = (27, 10)
     else:
@@ -172,7 +172,7 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
                            (p_barracks[0], p_barracks[1], 3, 3), (e_barracks[0], e_barracks[1], 3, 3)]:
         for yy in range(by, by + bh):
             for xx in range(bx, bx + bw):
-                if kind != "islas" or True:
+                if kind != "islands" or True:
                     if 0 <= xx < w and 0 <= yy < h and tiles[yy][xx] in "~#":
                         row = list(tiles[yy]); row[xx] = "."; tiles[yy] = "".join(row)
     avoided = set()
@@ -192,7 +192,7 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
         {"def": e["main"], "owner": 1, "col": e_main[0], "row": e_main[1]},
         {"def": e["barracks"], "owner": 1, "col": e_barracks[0], "row": e_barracks[1]},
     ]
-    if kind != "islas":
+    if kind != "islands":
         initial_buildings.append({"def": p["barracks"], "owner": 0, "col": p_barracks[0], "row": p_barracks[1]})
 
     initial_units = []
@@ -215,40 +215,44 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
     place_units(e["army"][0], 1, e_base[0], e_base[1], 3, army_offsets)
     place_units(e["army"][1], 1, e_base[0], e_base[1], 3, army_offsets)
 
-    city = {"esparta": lt("Sparta", "Esparta"), "persia": lt("Persia", "Persia"), "egipto": lt("Egypt", "Egipto")}
+    target_text = {
+        "acropolis": lt("Destroy the Lacedaemonian Acropolis", "Destruye la Acrópolis lacedemonia", "Détruire l’Acropole lacédémonienne"),
+        "tachara": lt("Destroy the Tachara palace", "Destruye el palacio Tachara", "Détruire le palais Tachara"),
+        "pharaohs_house": lt("Destroy the palace of the Pharaoh", "Destruye el palacio del Faraón", "Détruire le palais du Pharaon"),
+    }
     objectives = [
         {"id": "take_enemy_heart", "primary": True, "kind": "DestroyAll", "building": e["main"], "owner": 1,
-         "text": lt(f"Destroy the enemy {e['main'].replace('_', ' ')}", f"Destruye el edificio principal enemigo ({e['main'].replace('_', ' ')})")},
+         "text": target_text[e["main"]]},
         {"id": "hold_home", "primary": True, "kind": "ProtectBuilding", "building": p["main"], "owner": 0,
-         "text": lt("Keep your main building standing", "Mantén en pie tu edificio principal")},
+         "text": lt("Keep your main building standing", "Mantén en pie tu edificio principal", "Garder votre bâtiment principal debout")},
     ]
     if optional == "gold":
         objectives.append({"id": "war_chest", "primary": False, "kind": "CollectResource", "resource": "gold", "amount": 220,
-                           "text": lt("Gather 220 gold (optional)", "Recauda 220 de oro (opcional)"),
+                           "text": lt("Gather 220 gold (optional)", "Recauda 220 de oro (opcional)", "Récolter 220 d’or (facultatif)"),
                            "reward": {"gold": 60, "wood": 80, "food": 100}})
     elif optional == "area":
-        ax, ay = (16, 10) if kind == "islas" else (w // 2, h // 2)
+        ax, ay = (16, 10) if kind == "islands" else (w // 2, h // 2)
         objectives.append({"id": "hold_crossing", "primary": False, "kind": "CaptureArea", "owner": 0, "col": ax, "row": ay,
                            "radius": 2.5, "amount": 12,
-                           "text": lt("Hold the crossing for 12 seconds (optional)", "Controla el cruce durante 12 segundos (opcional)"),
+                           "text": lt("Hold the crossing for 12 seconds (optional)", "Controla el cruce durante 12 segundos (opcional)", "Tenir le passage pendant 12 secondes (facultatif)"),
                            "reward": {"gold": 70, "wood": 70, "food": 120}})
     else:
         objectives.append({"id": "endure", "primary": False, "kind": "SurviveTime", "amount": 180,
-                           "text": lt("Endure for three minutes (optional)", "Resiste durante tres minutos (opcional)"),
+                           "text": lt("Endure for three minutes (optional)", "Resiste durante tres minutos (opcional)", "Tenir trois minutes (facultatif)"),
                            "reward": {"gold": 50, "wood": 50, "food": 90}})
 
     # Pick a valid node-free spawn location for triggers near player base.
     sx, sy = p_base[0] + 0.5, p_base[1] + 5.5
     triggers = [
         {"id": "opening_words", "once": True, "condition": "time", "time": 1.5, "action": "message",
-         "message": lt(f"{name_en}: secure the approaches and prepare the assault.", f"{name_es}: asegura los accesos y prepara el asalto.")},
+         "message": lt(f"{name_en}: secure the approaches and prepare the assault.", f"{name_es}: asegura los accesos y prepara el asalto.", f"{name_fr}: sécurisez les accès et préparez l’assaut.")},
         {"id": "reinforcements", "once": True, "condition": "time", "time": 100.0, "action": "spawnUnits",
          "spawnOwner": 0, "spawnX": sx, "spawnY": sy, "units": [p["army"][1], p["army"][0]], "count": 2},
     ]
     mission = {
         "id": mission_id,
-        "name": lt(name_en, name_es),
-        "briefing": lt(brief_en, brief_es),
+        "name": lt(name_en, name_es, name_fr),
+        "briefing": lt(brief_en, brief_es, brief_fr),
         "weather": weather,
         "map": {"width": w, "height": h, "tileSize": 32, "chunkSize": 8, "mapId": kind, "tiles": tiles},
         "nodes": nodes,
@@ -278,52 +282,61 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
 
 NEW_MISSIONS = [
     # Sparta
-    ("esparta_costa", "mission_esparta_costa.json", "lacedemonios", "persas", "costa",
-     "The Iron Coast", "La costa de hierro",
+    ("sparta_coast", "mission_sparta_coast.json", "lacedaemonians", "persians", "coast",
+     "The Iron Coast", "La costa de hierro", "La côte de fer",
      "Persian ships have landed on the iron coast. Hold the beachhead, gather timber, and throw their camp into the sea.",
      "Naves persas han desembarcado en la costa de hierro. Defiende la cabeza de playa, reúne madera y arroja su campamento al mar.",
+     "Des navires perses ont débarqué sur la côte de fer. Tenez la tête de pont, récoltez du bois et jetez leur camp à la mer.",
      "normal", "area", "rain"),
-    ("esparta_llanura", "mission_esparta_llanura.json", "lacedemonios", "persas", "llanura",
-     "The Broken Phalanx", "La falange rota",
+    ("sparta_plain", "mission_sparta_plain.json", "lacedaemonians", "persians", "plain",
+     "The Broken Phalanx", "La falange rota", "La phalange brisée",
      "On the open plain discipline alone is not enough. Rebuild the line, drill new hoplites and break the Persian centre.",
      "En la llanura abierta la disciplina no basta. Recompón la línea, instruye nuevos hoplitas y rompe el centro persa.",
+     "Dans la plaine ouverte, la discipline seule ne suffit pas. Reformez la ligne, entraînez de nouveaux hoplites et brisez le centre perse.",
      "hard", "gold", "clear"),
-    ("esparta_islas", "mission_esparta_islas.json", "lacedemonios", "persas", "islas",
-     "The Sea Road", "El camino del mar",
+    ("sparta_islands", "mission_sparta_islands.json", "lacedaemonians", "persians", "islands",
+     "The Sea Road", "El camino del mar", "La route des mers",
      "Two islands and one narrow causeway stand between the fleets. Take the crossing and burn the Persian anchorage.",
      "Dos islas y un estrecho paso separan a las flotas. Toma el cruce y quema el fondeadero persa.",
+     "Deux îles et une étroite chaussée séparent les flottes. Prenez le passage et brûlez le mouillage perse.",
      "normal", "area", "clear"),
     # Persia
-    ("persia_desierto", "mission_persia_desierto.json", "persas", "egipcios", "desierto",
-     "The Southern Satrapy", "La satrapía del sur",
+    ("persia_desert", "mission_persia_desert.json", "persians", "egyptians", "desert",
+     "The Southern Satrapy", "La satrapía del sur", "La satrapie du Sud",
      "The southern oasis has withheld its tribute. March across the dunes, take the crossing and bring the Nile valley to terms.",
      "El oasis del sur ha negado su tributo. Marcha por las dunas, toma el cruce y somete el valle del Nilo.",
+     "L’oasis du sud a refusé son tribut. Marchez à travers les dunes, prenez le passage et soumettez la vallée du Nil.",
      "normal", "gold", "dust"),
-    ("persia_costa", "mission_persia_costa.json", "persas", "lacedemonios", "costa",
-     "The Royal Fleet", "La flota real",
+    ("persia_coast", "mission_persia_coast.json", "persians", "lacedaemonians", "coast",
+     "The Royal Fleet", "La flota real", "La flotte royale",
      "The Great King's ships need a safe harbour. Secure the shoreline, gather timber and break the enemy camp above the bay.",
      "Las naves del Gran Rey necesitan un puerto seguro. Asegura la orilla, reúne madera y rompe el campamento enemigo sobre la bahía.",
+     "Les navires du Grand Roi ont besoin d’un port sûr. Sécurisez le rivage, récoltez du bois et brisez le camp ennemi au-dessus de la baie.",
      "easy", "area", "rain"),
-    ("persia_llanura", "mission_persia_llanura.json", "persas", "lacedemonios", "llanura",
-     "The March of the Immortals", "La marcha de los Inmortales",
+    ("persia_plain", "mission_persia_plain.json", "persians", "lacedaemonians", "plain",
+     "The March of the Immortals", "La marcha de los Inmortales", "La marche des Immortels",
      "Open ground favours numbers and horse. Advance the Immortals, screen them with archers and crush the Greek camp before dusk.",
      "El terreno abierto favorece al número y al caballo. Avanza con los Inmortales, cubre la línea con arqueros y aplasta el campamento griego antes del anochecer.",
+     "Le terrain ouvert favorise le nombre et la cavalerie. Avancez les Immortels, couvrez-les avec des archers et écrasez le camp grec avant la nuit.",
      "hard", "gold", "clear"),
     # Egypt
-    ("egipto_desierto", "mission_egipto_desierto.json", "egipcios", "persas", "desierto",
-     "The Oasis of Princes", "El oasis de los príncipes",
+    ("egypt_desert", "mission_egypt_desert.json", "egyptians", "persians", "desert",
+     "The Oasis of Princes", "El oasis de los príncipes", "L’oasis des princes",
      "The oasis is the last well before the desert sea. Tend its fields, guard the temple and drive the Persian raiders from the dunes.",
      "El oasis es el último pozo antes del mar de arena. Cultiva sus campos, protege el templo y expulsa a los saqueadores persas de las dunas.",
+     "L’oasis est le dernier puits avant la mer de sable. Cultivez ses champs, gardez le temple et chassez les pillards perses des dunes.",
      "normal", "area", "dust"),
-    ("egipto_costa", "mission_egipto_costa.json", "egipcios", "persas", "costa",
-     "The Mouths of the Nile", "Las bocas del Nilo",
+    ("egypt_coast", "mission_egypt_coast.json", "egyptians", "persians", "coast",
+     "The Mouths of the Nile", "Las bocas del Nilo", "Les bouches du Nil",
      "Where the river meets the sea, every harbour is a prize. Fortify the delta, man the walls and break the Persian landing.",
      "Donde el río encuentra el mar, cada puerto es un premio. Fortifica el delta, tripula las murallas y rompe el desembarco persa.",
+     "Là où le fleuve rejoint la mer, chaque port est un prix. Fortifiez le delta, garnissez les murs et repoussez le débarquement perse.",
      "easy", "gold", "rain"),
-    ("egipto_islas", "mission_egipto_islas.json", "egipcios", "persas", "islas",
-     "The Great Green Sea", "El Gran Mar Verde",
+    ("egypt_islands", "mission_egypt_islands.json", "egyptians", "persians", "islands",
+     "The Great Green Sea", "El Gran Mar Verde", "La Grande Mer Verte",
      "Beyond the delta lies the Great Green Sea. Hold the island causeway, shelter the priests and destroy the invaders' citadel.",
      "Más allá del delta yace el Gran Mar Verde. Defiende el paso de las islas, protege a los sacerdotes y destruye la ciudadela invasora.",
+     "Au-delà du delta s’étend la Grande Mer Verte. Tenez la chaussée des îles, abritez les prêtres et détruisez la citadelle des envahisseurs.",
      "hard", "area", "clear"),
 ]
 

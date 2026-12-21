@@ -50,8 +50,8 @@ y añade una fachada reutilizable por cualquier juego:
 - `Game/Audio/AudioCatalog.cs`: **99 clips** — 10 pistas (`music.*`), 3 ambientes (`amb.*`),
   70 efectos (`Audio/Sfx`) y 16 voces (`voice.*`). Cada clip declara bus, ganancia base, *cooldown*,
   máximo de instancias y prioridad. Utilidades: `LoadingMusicState(missionId)`,
-  `AmbienceForMission(missionId)` (`termopilas→amb.coast`, `persia→amb.desert`,
-  `egipto→amb.nile`) y `VoiceSuffix(factionIndex)` (`spartan`/`persian`/`egyptian`).
+  `AmbienceForMission(missionId)` (`thermopylae→amb.coast`, `persia→amb.desert`,
+  `egypt→amb.nile`) y `VoiceSuffix(factionIndex)` (`spartan`/`persian`/`egyptian`).
 - `Game/Audio/GameAudio.cs`: crea `AudioEngine` (pool de 28 voces) + `MusicDirector`, aplica el
   perfil con `ApplyProfile`, gestiona el bucle de ambiente, expone `PlayUi`, `PlayAt`,
   `PlayAck`/`PlaySelectVoice`/`PlayAttackVoice` y se libera en `Dispose`.
@@ -64,7 +64,7 @@ y añade una fachada reutilizable por cualquier juego:
 |---|---|---|
 | `menu` | Menú principal, perfil, créditos, cargar/multijugador | `music.menu` |
 | `campaign` | Selector de campaña, partida personalizada, opciones de menú | `music.campaign` |
-| `loading.termopilas` / `.persia` / `.egipto` | Carga narrativa según misión | `music.loading.sparta/persia/egypt` |
+| `loading.thermopylae` / `.persia` / `.egypt` | Carga narrativa según misión | `music.loading.sparta/persia/egypt` |
 | `calm` | Partida con poca presión de combate | `music.calm` |
 | `tense` | Calor de combate medio (`≥ 0,28`; vuelve a calma `< 0,16`) | `music.tense` |
 | `war` | Combate intenso (`≥ 0,62`; baja a tensa `< 0,46`) | `music.war` |
@@ -121,7 +121,7 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
   incluidas pestañas, deslizadores, scroll del relato, pausa, ayuda, F12 y diseñador.
 - **Voces sintéticas:** 16 cues no lingüísticos (5 espartanos, 4 persas, 4 egipcios, 3 de héroe)
   hechos con tabla de armónicos moldeada por formantes vocálicos (`ah`, `eh`, `oh`, `ee`) y
-  variación de tono; funcionan en ambos idiomas sin depender de TTS ni de voces externas.
+  variación de tono; funcionan en los tres idiomas sin depender de TTS ni de voces externas.
 
 ### 3.6 Opciones de audio y perfil
 
@@ -137,7 +137,7 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
 - Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (196 BMP de UI en
-  total); textos bilingües ampliados a **719 claves** EN/ES.
+  total); textos ampliados actualmente a **800 claves** EN/ES/FR.
 
 ## 4. Arte sonoro original
 
@@ -167,12 +167,11 @@ dependencias):
 
 Validación realizada:
 
-- **Sample:** 199/199 pruebas en `net8.0` y `net10.0` (194 al cerrar el audio: +4 de perfil
-  heredado y catálogo/fachada; después +5 de animaciones). `LocTests` exige paridad de las 439
-  claves.
+- **Sample:** **255/255** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 800 claves.
 - **Motor de audio:** 691/691 pruebas en `net8.0` (+10 de `AudioEngineTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.
-- **Capturas revisadas:** pestaña Audio de Opciones en inglés y español, menú principal en español.
+- **Capturas revisadas:** pestaña Audio de Opciones y menú principal en inglés, español y francés.
 - **AOT:** `dotnet publish -c Release -f net10.0 -r osx-arm64` correcto (binario ~26 MB) y
   arranque nativo con capturas de `main` y `options` (pestaña Audio) con audio activado, sin
   excepciones ni procesos `afplay` residuales tras salir.
@@ -182,8 +181,8 @@ Validación realizada:
 
 ## 6. Límites y siguientes pasos
 
-- Las voces son locuciones no lingüísticas sintéticas; no hay doblaje hablado EN/ES de narración
-  ni frases largas (se mantiene el texto bilingüe en pantalla).
+- Las voces son locuciones no lingüísticas sintéticas; no hay doblaje hablado EN/ES/FR de narración
+  ni frases largas (se mantiene el texto trilingüe en pantalla).
 - El backend por procesos (`afplay`/MCI) es el existente del motor; el motor ya abstrae el pool y
   el mezclador, por lo que un backend nativo de mezcla podría sustituirlo sin cambiar el juego.
 - Pendiente de otros sistemas: sonidos de clima/fuego más ricos ligados a mecánicas futuras

@@ -1,12 +1,14 @@
 {
-  "id": "esparta_islas",
+  "id": "sparta_islands",
   "name": {
     "en": "The Sea Road",
-    "es": "El camino del mar"
+    "es": "El camino del mar",
+    "fr": "La route des mers"
   },
   "briefing": {
     "en": "Two islands and one narrow causeway stand between the fleets. Take the crossing and burn the Persian anchorage.",
-    "es": "Dos islas y un estrecho paso separan a las flotas. Toma el cruce y quema el fondeadero persa."
+    "es": "Dos islas y un estrecho paso separan a las flotas. Toma el cruce y quema el fondeadero persa.",
+    "fr": "Deux îles et une étroite chaussée séparent les flottes. Prenez le passage et brûlez le mouillage perse."
   },
   "weather": "clear",
   "map": {
@@ -14,7 +16,7 @@
     "height": 28,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "islas",
+    "mapId": "islands",
     "tiles": [
       "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
       "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -155,9 +157,10 @@
       "id": 0,
       "name": {
         "en": "Lacedaemonians",
-        "es": "Lacedemonios"
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "human": true,
       "gold": 170,
       "wood": 220,
@@ -167,9 +170,10 @@
       "id": 1,
       "name": {
         "en": "Persians",
-        "es": "Persas"
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "persas",
+      "faction": "persians",
       "human": false,
       "gold": 450,
       "wood": 450,
@@ -190,7 +194,7 @@
       "row": 4
     },
     {
-      "def": "cuartel_persa",
+      "def": "persian_barracks",
       "owner": 1,
       "col": 25,
       "row": 14
@@ -198,91 +202,91 @@
   ],
   "initialUnits": [
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 7.5,
       "y": 10.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 10.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 7.5,
       "y": 11.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 0,
       "x": 7.5,
       "y": 13.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 0,
       "x": 8.5,
       "y": 13.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 0,
       "x": 9.5,
       "y": 13.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 0,
       "x": 7.5,
       "y": 13.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 0,
       "x": 8.5,
       "y": 13.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 0,
       "x": 9.5,
       "y": 13.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
       "x": 27.5,
       "y": 10.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
       "x": 28.5,
       "y": 10.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
       "x": 27.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 1,
       "x": 29.5,
       "y": 13.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 1,
       "x": 29.5,
       "y": 13.5
@@ -296,8 +300,9 @@
       "building": "tachara",
       "owner": 1,
       "text": {
-        "en": "Destroy the enemy tachara",
-        "es": "Destruye el edificio principal enemigo (tachara)"
+        "en": "Destroy the Tachara palace",
+        "es": "Destruye el palacio Tachara",
+        "fr": "Détruire le palais Tachara"
       }
     },
     {
@@ -308,7 +313,8 @@
       "owner": 0,
       "text": {
         "en": "Keep your main building standing",
-        "es": "Mantén en pie tu edificio principal"
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
       }
     },
     {
@@ -322,7 +328,8 @@
       "amount": 12,
       "text": {
         "en": "Hold the crossing for 12 seconds (optional)",
-        "es": "Controla el cruce durante 12 segundos (opcional)"
+        "es": "Controla el cruce durante 12 segundos (opcional)",
+        "fr": "Tenir le passage pendant 12 secondes (facultatif)"
       },
       "reward": {
         "gold": 70,
@@ -340,7 +347,8 @@
       "action": "message",
       "message": {
         "en": "The Sea Road: secure the approaches and prepare the assault.",
-        "es": "El camino del mar: asegura los accesos y prepara el asalto."
+        "es": "El camino del mar: asegura los accesos y prepara el asalto.",
+        "fr": "La route des mers: sécurisez les accès et préparez l’assaut."
       }
     },
     {
@@ -353,8 +361,8 @@
       "spawnX": 7.5,
       "spawnY": 15.5,
       "units": [
-        "hoplita",
-        "psilo"
+        "hoplite",
+        "psiloi"
       ],
       "count": 2
     }
@@ -368,21 +376,21 @@
       "food": 2.4,
       "wood": 0.4
     },
-    "barracks": "cuartel_persa",
+    "barracks": "persian_barracks",
     "composition": [
-      "arquero_persa",
-      "lancero_persa",
-      "arquero_persa",
-      "inmortal",
-      "arquero_persa"
+      "persian_archer",
+      "persian_spearman",
+      "persian_archer",
+      "immortal",
+      "persian_archer"
     ],
-    "supportBuilding": "salon_ritual",
+    "supportBuilding": "ritual_hall",
     "supportUnits": [
-      "acolito_de_fuego"
+      "fire_acolyte"
     ],
-    "siegeBuilding": "sala_de_trazado",
+    "siegeBuilding": "hall_of_records",
     "siegeUnits": [
-      "ariete_persa"
+      "persian_battering_ram"
     ],
     "maxUnits": 24,
     "garrison": 3,

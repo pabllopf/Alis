@@ -55,6 +55,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Current simulation world.</summary>
         public SimWorld World { get; private set; }
 
+        /// <summary>Campaign dialogue catalogue and active Alis dialog manager.</summary>
+        public CampaignDialogue Dialogue { get; private set; }
+
         /// <summary>Camera controller.</summary>
         public CameraRig Camera { get; private set; }
 
@@ -91,7 +94,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Building that will train the unit being configured, or -1.</summary>
         public int DesignerBuildingId { get; private set; } = -1;
 
-        /// <summary>Id of the loaded mission (termopilas, persia or egipto).</summary>
+        /// <summary>Id of the loaded mission (thermopylae, persia or egypt).</summary>
         public string CurrentMissionId { get; private set; } = Missions.MissionCatalog.DefaultId;
 
         /// <summary>True while the mission selection modal is visible.</summary>
@@ -137,7 +140,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public string SaveStatus { get; private set; } = string.Empty;
 
         private string _skirmishTemplate = MissionCatalog.DefaultId;
-        private string _skirmishFaction = "lacedemonios";
+        private string _skirmishFaction = "lacedaemonians";
         private string _skirmishDifficulty = "normal";
         private int _skirmishOpponents;
         private int _skirmishOpenSlots;
@@ -472,7 +475,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
             else if (_frameCounter == 12)
             {
-                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "granja", Col = 9, Row = 12 });
+                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "farm", Col = 9, Row = 12 });
             }
             else if (_frameCounter == 16)
             {
@@ -493,7 +496,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[2] }, BuildingId = site.Id });
                 }
 
-                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "cuartel", Col = 11, Row = 19 });
+                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "barracks", Col = 11, Row = 19 });
             }
             else if (_frameCounter == 20)
             {
@@ -522,14 +525,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (hq != null)
                 {
-                    World.Enqueue(new TrainUnitCommand { PlayerId = humanId, BuildingId = hq.Id, UnitDefId = "ilota" });
+                    World.Enqueue(new TrainUnitCommand { PlayerId = humanId, BuildingId = hq.Id, UnitDefId = "helot" });
                 }
             }
             else if (_frameCounter == 24)
             {
                 foreach (Unit unit in World.Units)
                 {
-                    if (unit.OwnerId == humanId && unit.DefId == "hoplita")
+                    if (unit.OwnerId == humanId && unit.DefId == "hoplite")
                     {
                         Selection.SetUnits(new[] { unit.Id }, false);
                         break;
@@ -688,6 +691,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _viewportH = windowSize.Y > 0 ? (int) windowSize.Y : 720;
 
             Database = GameDatabase.LoadDefault();
+            Dialogue = new CampaignDialogue();
             string missionId = Environment.GetEnvironmentVariable("ALIS_RTS_MISSION") ?? Profile.SelectedMission ?? Missions.MissionCatalog.DefaultId;
             if (Missions.MissionCatalog.Find(missionId) == null)
             {
@@ -747,6 +751,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 case "loading":
                     Screen = GameScreen.Loading;
                     LoadingTimer = 0f;
+                    Dialogue?.StartForMission(CurrentMissionId, CurrentIsSkirmish);
                     break;
                 case "custom":
                 case "customgame":
@@ -1081,7 +1086,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (Screen == GameScreen.Loading)
             {
-                if (pointer.LeftPressed || pointer.RightPressed)
+                if (pointer.LeftPressed && Dialogue != null && Dialogue.IsActive)
+                {
+                    _hud.HandleClick(_pointerX, _pointerY);
+                }
+                else if (pointer.LeftPressed || pointer.RightPressed)
                 {
                     FinishLoading();
                 }
@@ -1117,7 +1126,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (Screen == GameScreen.Loading)
             {
-                if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar || key == ConsoleKey.Escape)
+                if (Dialogue != null && Dialogue.IsActive)
+                {
+                    if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
+                    {
+                        SelectDialogueOption(0);
+                    }
+                    else if (key == ConsoleKey.Escape)
+                    {
+                        FinishLoading();
+                    }
+                }
+                else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar || key == ConsoleKey.Escape)
                 {
                     FinishLoading();
                 }
@@ -2319,12 +2339,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     clip = "work.farm";
                     if (unit.WorkBuildingId >= 0 && World.TryGetBuilding(unit.WorkBuildingId, out Building workplace) && workplace.Def != null)
                     {
-                        string id = workplace.Def.Id.ToLowerInvariant();
-                        if (id.Contains("mina") || id.Contains("gold") || id.Contains("or"))
+                        if (workplace.Def.GoldPerWorkerSecond > 0f)
                         {
                             clip = "work.mine";
                         }
-                        else if (!id.Contains("granja") && !id.Contains("oasis") && !id.Contains("farm") && !id.Contains("alimento"))
+                        else if (workplace.Def.FoodPerWorkerSecond <= 0f)
                         {
                             clip = "work.chop";
                         }
@@ -3390,6 +3409,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             StartMission();
             Screen = GameScreen.Loading;
             LoadingTimer = 0f;
+            Dialogue?.StartForMission("skirmish", true);
         }
 
         /// <summary>Opens the options screen from a front-end screen or from the pause menu.</summary>
@@ -3867,6 +3887,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             StartMission();
             Screen = GameScreen.Loading;
             LoadingTimer = 0f;
+            Dialogue?.StartForMission(info.Id, false);
+        }
+
+        /// <summary>Selects an option in the active campaign dialogue, starting the battle after the last one.</summary>
+        /// <param name="optionIndex">Zero-based option index.</param>
+        public void SelectDialogueOption(int optionIndex)
+        {
+            if (Dialogue == null || !Dialogue.IsActive)
+            {
+                return;
+            }
+
+            if (!Dialogue.SelectOption(optionIndex))
+            {
+                _audio?.PlayUi("ui.error", 0.7f);
+                return;
+            }
+
+            if (!Dialogue.IsActive)
+            {
+                FinishLoading();
+            }
+            else
+            {
+                _audio?.PlayUi("ui.tab", 0.75f);
+            }
         }
 
         /// <summary>Leaves the loading screen and starts playing the loaded mission.</summary>
@@ -3874,6 +3920,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (Screen == GameScreen.Loading)
             {
+                Dialogue?.Cancel();
                 Screen = GameScreen.InGame;
                 LoadingTimer = 0f;
                 Paused = false;
@@ -3983,7 +4030,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlaySelectSound(chosen, false);
         }
 
-        /// <summary>Switches the game language between English and Spanish.</summary>
+        /// <summary>Cycles the game language through English, Spanish and French.</summary>
         public void ToggleLanguage()
         {
             Loc.Toggle();

@@ -18,9 +18,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         public void ShouldAssignAndSelectAliveOwnedUnitsWhenRecallingGroup()
         {
             SimWorld world = TestWorld.Create();
-            Unit first = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
-            Unit second = TestWorld.AddUnit(world, "hoplita", 0, 9.5f, 8.5f);
-            Unit enemy = TestWorld.AddUnit(world, "inmortal", 1, 12.5f, 8.5f);
+            Unit first = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
+            Unit second = TestWorld.AddUnit(world, "hoplite", 0, 9.5f, 8.5f);
+            Unit enemy = TestWorld.AddUnit(world, "immortal", 1, 12.5f, 8.5f);
             SelectionGroups groups = new SelectionGroups();
             SelectionState selection = new SelectionState();
 
@@ -40,8 +40,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         public void ShouldKeepExistingSelectionWhenSelectingGroupAdditively()
         {
             SimWorld world = TestWorld.Create();
-            Unit first = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
-            Unit second = TestWorld.AddUnit(world, "hoplita", 0, 9.5f, 8.5f);
+            Unit first = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
+            Unit second = TestWorld.AddUnit(world, "hoplite", 0, 9.5f, 8.5f);
             SelectionGroups groups = new SelectionGroups();
             SelectionState selection = new SelectionState();
             selection.SetUnits(new[] { first.Id }, false);
@@ -58,9 +58,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         public void ShouldPruneDeadAndEnemyUnitsFromGroups()
         {
             SimWorld world = TestWorld.Create();
-            Unit alive = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
-            Unit dead = TestWorld.AddUnit(world, "hoplita", 0, 9.5f, 8.5f);
-            Unit enemy = TestWorld.AddUnit(world, "inmortal", 1, 12.5f, 8.5f);
+            Unit alive = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
+            Unit dead = TestWorld.AddUnit(world, "hoplite", 0, 9.5f, 8.5f);
+            Unit enemy = TestWorld.AddUnit(world, "immortal", 1, 12.5f, 8.5f);
             dead.IsDead = true;
             SelectionGroups groups = new SelectionGroups();
             groups.Assign(3, new[] { alive.Id, dead.Id, enemy.Id, 99999 });
@@ -76,7 +76,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         public void ShouldToggleUnitsAndHandleEmptyGroups()
         {
             SimWorld world = TestWorld.Create();
-            Unit first = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
+            Unit first = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
             SelectionState selection = new SelectionState();
             SelectionGroups groups = new SelectionGroups();
 

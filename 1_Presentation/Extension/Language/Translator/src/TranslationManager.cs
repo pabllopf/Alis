@@ -435,6 +435,34 @@ namespace Alis.Extension.Language.Translator
         public IReadOnlyList<ILanguage> GetAvailableLanguages() => languageProvider.GetAvailableLanguages();
 
         /// <summary>
+        ///     Determines whether a language with the specified code is registered.
+        /// </summary>
+        /// <param name="languageCode">The language code</param>
+        /// <returns>True when the language exists</returns>
+        public bool HasLanguage(string languageCode)
+        {
+            return !string.IsNullOrWhiteSpace(languageCode) && languageProvider.LanguageExists(languageCode);
+        }
+
+        /// <summary>
+        ///     Gets every translation key registered for a language in ordinal order.
+        /// </summary>
+        /// <param name="languageCode">The language code</param>
+        /// <returns>A read-only list of keys (empty when the language is unknown)</returns>
+        public IReadOnlyList<string> GetKeys(string languageCode)
+        {
+            if (string.IsNullOrWhiteSpace(languageCode))
+            {
+                return Array.Empty<string>();
+            }
+
+            Task<IEnumerable<string>> task = translationProvider.GetKeysAsync(languageCode);
+            task.Wait();
+            IEnumerable<string> keys = task.Result ?? Enumerable.Empty<string>();
+            return keys.OrderBy(key => key, StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>
         ///     Sets up fallback languages for missing translations
         /// </summary>
         /// <param name="fallbackCodes">Language codes to try in order</param>

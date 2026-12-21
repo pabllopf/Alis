@@ -22,15 +22,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             MissionDef snow = TestWorld.FlatMission();
             snow.Weather = "snow";
             SimWorld snowWorld = TestWorld.Create(snow);
-            Unit hoplita = TestWorld.AddUnit(snowWorld, "hoplita", 0, 5.5f, 5.5f);
-            Assert.Equal(0.9f, snowWorld.GetWeatherSpeedMultiplier(hoplita), 3);
+            Unit hoplite = TestWorld.AddUnit(snowWorld, "hoplite", 0, 5.5f, 5.5f);
+            Assert.Equal(0.9f, snowWorld.GetWeatherSpeedMultiplier(hoplite), 3);
             Assert.Equal("snow", snowWorld.Weather);
 
             MissionDef rain = TestWorld.FlatMission();
             rain.Weather = "rain";
             SimWorld rainWorld = TestWorld.Create(rain);
-            Unit ship = TestWorld.AddUnit(rainWorld, "barcaza", 0, 5.5f, 5.5f);
-            Unit land = TestWorld.AddUnit(rainWorld, "hoplita", 0, 6.5f, 6.5f);
+            Unit ship = TestWorld.AddUnit(rainWorld, "barge", 0, 5.5f, 5.5f);
+            Unit land = TestWorld.AddUnit(rainWorld, "hoplite", 0, 6.5f, 6.5f);
             Assert.Equal(0.95f, rainWorld.GetWeatherSpeedMultiplier(ship), 3);
             Assert.Equal(0.95f, rainWorld.GetWeatherSpeedMultiplier(land), 3);
         }
@@ -44,9 +44,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             mission.WindX = 1f;
             mission.WindY = 0f;
             SimWorld world = TestWorld.Create(mission);
-            Building first = world.SpawnBuilding("muralla_madera", 0, 10, 7, true);
-            Building second = world.SpawnBuilding("muralla_madera", 0, 11, 7, true);
-            Unit acolyte = TestWorld.AddUnit(world, "acolito_de_fuego", 1, 8.5f, 7.5f);
+            Building first = world.SpawnBuilding("wooden_wall", 0, 10, 7, true);
+            Building second = world.SpawnBuilding("wooden_wall", 0, 11, 7, true);
+            Unit acolyte = TestWorld.AddUnit(world, "fire_acolyte", 1, 8.5f, 7.5f);
             world.Enqueue(new AttackCommand { PlayerId = 1, UnitIds = new[] { acolyte.Id }, TargetId = first.Id });
 
             bool spread = TestWorld.RunUntil(world, () => second.BurnTime > 0f || second.IsDead, 18f);

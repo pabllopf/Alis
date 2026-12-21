@@ -3,8 +3,9 @@
 Sample oficial del motor **Alis** que implementa un RTS 2D de gestión y combate ambientado en la
 Antigüedad, inspirado en las mecánicas de *Ancient Wars: Sparta* pero con facciones, nombres,
 textos, mapas, arte y música/efectos **100 % originales** (Lacedemonios contra Persas en el
-desfiladero de las Termópilas). El juego es **bilingüe inglés/español** (inglés por defecto) y el
-código, los identificadores y los comentarios están en inglés; esta guía y `docs/` están en español.
+desfiladero de las Termópilas). El juego está traducido al **inglés (por defecto), español y francés**
+y el código, los identificadores, los nombres de assets y los comentarios están en inglés; esta guía
+y `docs/` están en español.
 
 > Proyecto: `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj`
 > Pruebas: `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj`
@@ -52,9 +53,9 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **246 pruebas**:
-reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
-determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **255 pruebas**:
+reglas de datos, localización (EN/ES/FR), diálogos de campaña, misión embebida, pathfinding,
+economía, combate, IA, determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
 
 ### Automatización visual (opcional)
@@ -64,8 +65,8 @@ determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen s
 | `ALIS_RTS_SHOT=/ruta/frame.bmp` | Al llegar el fotograma indicado captura el framebuffer (back buffer) a BMP y sale. |
 | `ALIS_RTS_SHOT_FRAME=120` | Fotograma en el que se captura (por defecto 90). |
 | `ALIS_RTS_DEMO=1` | Ejecuta un guion de demostración (recolecta madera, construye granja y cuartel, entrena un ilota, envía a los soldados al desfiladero a 4× de velocidad). |
-| `ALIS_RTS_LANG=en\|es` | Idioma inicial del juego (inglés por defecto). También se cambia en caliente con el botón `ES`/`EN` de la barra superior o con la tecla `L`; se guarda en el perfil. |
-| `ALIS_RTS_MISSION=<id>` | Misión inicial: `termopilas`, `persia`, `egipto` o cualquiera de las 9 nuevas (p. ej. `esparta_costa`, `persia_desierto`, `egipto_islas`). También se elige en el menú `M` / `MISSIONS`. |
+| `ALIS_RTS_LANG=en\|es\|fr` | Idioma inicial del juego (inglés por defecto). También se cambia en caliente con los botones `EN`/`ES`/`FR` de la barra superior o con la tecla `L` (ciclo inglés → español → francés); se guarda en el perfil. |
+| `ALIS_RTS_MISSION=<id>` | Misión inicial: `thermopylae`, `persia`, `egypt` o cualquiera de las 9 nuevas (p. ej. `sparta_coast`, `persia_desert`, `egypt_islands`). También se elige en el menú `M` / `MISSIONS`. |
 | `ALIS_RTS_SAVE_DIR=/ruta` | Directorio alternativo para las 6 plazas de guardado JSON. |
 | `ALIS_RTS_PROFILE=/ruta/profile.json` | Ruta alternativa del perfil persistente (por defecto en datos de usuario). |
 | `ALIS_RTS_SCREEN=main\|profile\|campaign\|loading\|custom\|options\|load\|credits\|multiplayer\|game\|pause\|designer\|wiki` | Pantalla inicial para capturas/validación de interfaces (incluye la wiki/enciclopedia). Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
@@ -76,7 +77,7 @@ determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen s
 Ejemplo para generar una captura de la batalla del desfiladero:
 
 ```bash
-ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/termopilas.bmp ALIS_RTS_SHOT_FRAME=226 \
+ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/thermopylae.bmp ALIS_RTS_SHOT_FRAME=226 \
   dotnet 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
 ```
 
@@ -85,7 +86,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/termopilas.bmp ALIS_RTS_SHOT_FRAME=226 \
 ## 1.5 Wiki / Enciclopedia (F2)
 
 Pulsa **F2** en cualquier pantalla (o abre **Wiki / Enciclopedia** desde el menú principal, la pausa
-o el botón de libro del HUD) para consultar 7 capítulos bilingües EN/ES con 184 entradas generadas
+o el botón de libro del HUD) para consultar 7 capítulos trilingües EN/ES/FR con 184 entradas generadas
 desde los datos del juego: **Unidades** (61), **Edificios** (67), **Tecnologías** (14), **Equipo**
 (16), **Facciones** (3), **Misiones** (12) y **Guía** (11). Cada ficha muestra retrato 96×96 o icono,
 descripción, costes/tiempos, estadísticas, armas/escudo, habilidades, requisitos, bonus de facción,
@@ -190,14 +191,14 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | `Mayús` / `Ctrl` + clic | Selección aditiva/alternar y seleccionar mismo tipo; `Alt` muestra barras de vida de todo. |
 | `Tab` | Ciclar y enfocar trabajadores ociosos. |
 | `M` / `Esc` | Selector de campaña y misiones / pausa táctica (reanudar, opciones, campaña, cargar, menú principal, salir). |
-| Menú principal | Un jugador (campaña), Partida personalizada, Multijugador (sala), Perfil, Cargar, Opciones, Créditos y Salir; selector de idioma `ES/EN`. |
+| Menú principal | Un jugador (campaña), Partida personalizada, Multijugador (sala), Perfil, Cargar, Opciones, Créditos y Salir; selector de idioma `EN / ES / FR`. |
 | Selector de campaña | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
-| Carga | Ilustración y narración de la facción; clic, `Intro`, `Espacio` o `Esc` continúa a la partida. |
+| Carga | Ilustración y diálogo narrativo de la campaña con hablante y opciones; clic, `Intro` o `Espacio` elige la opción (o avanza el diálogo) y `Esc` entra directamente en la batalla. |
 | Partida personalizada | Nueve mapas documentados, vista previa/descripción, tabla Jugador/Raza/Color/Equipo, dificultad, Iniciar/Volver. |
 | Opciones | Pestañas Vídeo/Audio/Juego/Controles: calidad, brillo, velocidad de cámara; volumen general, música, ambiente, efectos y voces, silencios por categoría y «Probar audio»; dificultad, idioma y barras de vida. Todo se guarda en el perfil. |
 | `N` | Silenciar / activar todo el audio (también botón de altavoz en la barra superior del HUD). |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
-| `L` | Cambiar entre inglés y español (también botón `ES`/`EN` en la barra superior). |
+| `L` | Ciclar el idioma inglés → español → francés (también botones `EN`/`ES`/`FR` en la barra superior y en el menú). |
 | `F1` / `F3` | Ayuda / información de depuración (FPS, tick, SimHash, IA…). |
 | `Esc` | Cancelar colocación, modo atacar-mover o selección. |
 | `Intro` | Reiniciar la misión tras victoria o derrota. |
@@ -239,6 +240,25 @@ props, agua y flechas usan hojas 4×1; y `fx_world.bmp` (4×24) contiene golpes,
 impactos, humo, fuego, estados, auras, fardos, piedra, orbe y restos navales. 134 hojas (~31 MB) y atlas de 24 efectos generados por
 `tools/generate_animation_assets.py`. Detalle en [`docs/14-animaciones.md`](docs/14-animaciones.md).
 
+## 2.4 Traducción y diálogos de campaña
+
+El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
+
+- **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
+  planas `{"clave":"texto"}` de forma AOT-safe con `JsonDocument` y expone CRUD/consulta;
+  `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
+  `strings-en.json`, `strings-es.json` y `strings-fr.json` (800 claves idénticas) con inglés como
+  reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
+  `LocalizedText.FromKey(...)` para que los textos de código, misiones, mapa y escaramuza vivan en
+  las tablas.
+- **Dialogue** (`Alis.Extension.Language.Dialogue`): `DialogManager` admite un resolvedor de texto
+  (`SetTextResolver`, `ResolveText`, `CurrentText`, `GetAvailableOptionTexts`) y cada
+  `DialogOption` puede declarar `NextDialogId` (otro nodo o `"end"` para cerrar), con `Reset()`
+  para limpiar el diálogo activo. `Game/Missions/CampaignDialogue.cs` carga
+  `Assets/Data/campaign_dialogues.json` (historias `lacedaemonian`, `persian`, `egyptian` y
+  `skirmish`), resuelve hablante/texto/opciones en el idioma activo y controla el diálogo mostrado
+  en la pantalla de carga antes de empezar la batalla.
+
 ---
 
 ## 3. Arquitectura
@@ -248,18 +268,19 @@ alis.sample.ancient.wars.sparta/
 ├─ src/                          # Proyecto de juego (Alis.Sample.Ancient.Wars.Sparta)
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
-│  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es}).
-│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (719 claves).
+│  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
+│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda y wiki (800 claves idénticas).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 99 WAV originales (música, ambientes, 70 SFX, 16 voces).
 │  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 134 hojas *_sheet.bmp / fx_world.bmp de animación (61 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
-│  │  ├─ Data/mission_termopilas.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
+│  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
+│  │  ├─ Data/campaign_dialogues.json  # Árboles de diálogo de las 3 campañas y de la escaramuza.
 │  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
 │  │  └─ font/ · Icon/           # Fuente heredada del motor e icono de la app.
 │  ├─ Game/
 │  │  ├─ RtsGame.cs              # Único componente con lógica: input, ticks, eventos, cámara y HUD.
 │  │  ├─ Core/SimHash.cs         # Hash FNV-1a estable del estado para pruebas de determinismo.
 │  │  ├─ Core/JsonRead.cs        # Helpers JSON AOT-safe sobre JsonDocument.
-│  │  ├─ Localization/           # Loc (tablas EN/ES, cambio de idioma) y LocalizedText ({en, es}).
+│  │  ├─ Localization/           # Loc sobre Alis.Extension.Language.Translator (EN/ES/FR) y LocalizedText ({en, es, fr} o clave).
 │  │  ├─ Data/                   # POCOs + GameDataJson (parser AOT-safe) + GameDatabase.
 │  │  ├─ Sim/                    # Simulación C# pura, sin dependencias de OpenGL/ECS.
 │  │  │  ├─ SimWorld*.cs         # Núcleo, comandos, movimiento, economía, combate.
@@ -268,12 +289,20 @@ alis.sample.ancient.wars.sparta/
 │  │  ├─ Ai/                     # Pathfinder A* con presupuesto, formaciones, AiDirector.
 │  │  ├─ Missions/MissionRuntime.cs  # Objetivos, recompensas, victoria/derrota.
 │  │  ├─ Audio/                  # AudioCatalog (99 clips) y GameAudio (mezclador, música adaptativa, SFX/voces).
+│  │  ├─ Missions/CampaignDialogue.cs  # Diálogos de campaña sobre Alis.Extension.Language.Dialogue.
 │  │  └─ Presentation/           # CameraRig, ViewSync (vistas animadas/efectos), Selection, HudController,
 │  │                             # Animation/SpriteAnimation.cs, FrontEndCatalog, UiTheme/UiAssets.
 │  ├─ docs/                      # Plan completo y vivo del juego 2D + original_game/ (manual PDF).
 │  └─ tools/generate_assets.py   # Genera mapa, misión y sprites; generate_ui_assets.py, generate_audio_assets.py y generate_animation_assets.py.
 └─ test/                         # Proyecto xUnit (Alis.Sample.Ancient.Wars.Sparta.Test, net8.0 + net10.0).
 ```
+
+Módulos reutilizables usados por el sample (fuera de `samples/`):
+
+- `1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj`
+  (proveedor JSON plano + manager de traducciones).
+- `1_Presentation/Extension/Language/Dialogue/src/Alis.Extension.Language.Dialogue.csproj`
+  (máquina de diálogos + resolvedor de textos y transiciones).
 
 ### Principios
 
@@ -335,22 +364,28 @@ Todo el contenido es datos:
   (los campos son los de `Game/Data/Definitions.cs`). `Validate()` avisa de referencias rotas.
   Añade un BMP con el nombre esperado (`b_<id>.bmp` para edificios, `u_…` para unidades) en
   `Assets/Sprites/…` o amplía `tools/generate_assets.py` y reejecútalo.
-- **Misión nueva:** crea otro JSON con la misma forma que `mission_termopilas.json` (rejilla de 48×40
+- **Misión nueva:** crea otro JSON con la misma forma que `mission_thermopylae.json` (rejilla de 48×40
   con `8×8` tiles por chunk, nodos, jugadores, edificios/unidades iniciales, objetivos y `ai`),
   incrusta el recurso en el `.csproj`, añade un test que llame a `ValidateMission()` y cárgalo desde
   `RtsGame`.
 - **Facción jugable nueva (Egipcios, Fase 4):** define su facción, edificios `buildable`, unidades y
   tecnología; el HUD y la simulación ya filtran por `faction` y `owner`.
 
-### Herramienta de assets
+### Herramientas de assets
 
-`tools/generate_assets.py` (Python 3, sin dependencias) regenera de forma determinista el mapa de la
-misión, `Assets/Data/mission_termopilas.json` y todos los BMP (chunks de terreno 256×256, edificios,
-unidades, árboles, oro, obra, escombros, cadáver y flecha, 32 bits BGRA estándar). Ejecutar desde la
-carpeta del sample:
+`tools/generate_assets.py` (Python 3, sin dependencias) regenera de forma determinista los mapas
+base y las misiones `mission_thermopylae.json`, `mission_persia.json` y `mission_egypt.json` (con
+textos `{ en, es, fr }`) y todos los BMP base (edificios, unidades, props, obra, escombros, cadáver
+y flecha, 32 bits BGRA estándar). `tools/generate_campaigns.py` genera las 9 misiones adicionales
+(también trilingües), `tools/generate_terrain_assets.py` los 102 chunks de terreno por mapa,
+`tools/generate_animation_assets.py` las hojas animadas, `tools/generate_ui_assets.py` fondos,
+retratos e iconos, y `tools/generate_audio_assets.py` los 99 WAV. Ejecutar desde la carpeta del
+sample:
 
 ```bash
 python3 tools/generate_assets.py
+python3 tools/generate_campaigns.py
+python3 tools/generate_terrain_assets.py
 ```
 
 ---
@@ -419,12 +454,12 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 ## Resumen v1.0 (2026-12-21)
 
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 719 claves bilingües EN/ES.
+  (4 por facción) en 5 mapas propios, 800 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–4 jugadores, guardado/carga JSON v1 (6 plazas), opciones/remap/escala UI/tutorial/autoguardado,
   clima y propagación de fuego, tinte de sprites, hash espacial/caché de auras y presupuesto de
   rendimiento (500 unidades + 200 edificios ≤ 4 ms/tick).
-- **Pruebas:** 246/246 del sample en `net8.0` y `net10.0`, 691/691 de `Alis.Core.Audio`, UV/tinte y
+- **Pruebas:** 255/255 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte y
   `UiBatch.Scale` en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Pendiente post-1.0:** multijugador, editor de mapas/misiones, más contenido y mods (`F6-01`…`F6-04`).

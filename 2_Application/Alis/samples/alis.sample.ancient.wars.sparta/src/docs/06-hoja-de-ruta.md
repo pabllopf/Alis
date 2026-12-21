@@ -38,7 +38,7 @@
 
 ## Fase 1 — Núcleo de simulación (headless) ✅
 
-- [x] F1-01 `gamedata.json` + `mission_termopilas.json` con carga, índices y validación + tests.
+- [x] F1-01 `gamedata.json` + `mission_thermopylae.json` con carga, índices y validación + tests.
 - [x] F1-02 `SimWorld` con tick fijo de 30 Hz, comandos (16) y eventos (14) + `SimHash`.
 - [x] F1-03 `MapGrid` (terreno, ocupación, nodos, validación de huella) y `Pathfinder` A* con presupuesto + tests.
 - [x] F1-04 Movimiento por waypoints, llegada, separación suave y formaciones (línea/columna/libre) + tests.
@@ -217,13 +217,16 @@
   cancelación.
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
-- [x] **F4-66 Localización.** Textos de UI, avisos, ayuda y tooltips fuera del código
-  (`Assets/Data/strings-en.json` y `strings-es.json`, 719 claves cada uno); datos y misión con
-  textos bilingües `{ "en": …, "es": … }` (`LocalizedText`); `Loc` con inglés por defecto y
-  español, cambio en caliente con botón `ES`/`EN` de la barra superior, tecla `L` o variable
-  `ALIS_RTS_LANG=es|en`; `AlertEvent`/`MissionEndedEvent` guardan clave + argumentos y resuelven en
-  el idioma activo; `HudController` sin literales de juego; 8 pruebas de localización (125 en total).
-  **Nota:** la persistencia del idioma en Opciones se resolvió en F4-63; F5-02 cubre remap y más ajustes.
+- [x] **F4-66 Localización.** Textos de UI, avisos, ayuda, tooltips y wiki fuera del código
+  (`Assets/Data/strings-{en,es,fr}.json`, 800 claves idénticas); datos y misión con textos
+  trilingües `{ "en": …, "es": …, "fr": … }` (`LocalizedText`) o claves `FromKey`; `Loc` sobre
+  `Alis.Extension.Language.Translator` (`JsonTranslationProvider` AOT-safe + `TranslationManager`)
+  con inglés por defecto y reserva, cambio en caliente con botones `EN`/`ES`/`FR`, tecla `L`
+  (ciclo) o `ALIS_RTS_LANG=en|es|fr`; `AlertEvent`/`MissionEndedEvent` guardan clave + argumentos
+  y resuelven en el idioma activo; `HudController` sin literales de juego. La persistencia del
+  idioma se guarda en el perfil. Los diálogos de campaña usan
+  `Alis.Extension.Language.Dialogue` y `campaign_dialogues.json`; la fuente bitmap cubre los
+  glifos franceses. **Nota:** F5-02 cubre remap y más ajustes.
 
 ### 4.7 Audio
 
@@ -257,10 +260,13 @@
 - [x] **F4-82 Efectos 2D.** Impactos, arcos de golpe, auras, humo/polvo, fuego, veneno, curación,
   proyectiles (flecha, piedra, orbe), restos de barcos.
 
-> **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 184 entradas bilingües
+> **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 184 entradas trilingües
 > (`GameScreen.Wiki`, F2/menú/pausa/HUD), 61 iconos 32×32 redibujados con supermuestreo y 128
 > retratos 96×96, 102 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
+> **Ampliación trilingüe:** inglés/español/francés (800 claves), ids/assets/datos con nombres
+> ingleses, `JsonTranslationProvider` + `DialogManager` (resolvedor de texto y `NextDialogId`),
+> diálogos de campaña en la pantalla de carga y 141 glifos en `BitmapFontData`.
 - [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
   (`Sprites/UI`, `Enemys`, `Town`, `Dungeons`, `Sounds`…) por estilo y licencia; reutilizar como base
   de UI/efectos o retirarlas del sample. Documentar la decisión en `08-riesgos-y-decisiones.md`.
@@ -317,7 +323,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 - **Capacidades exactas:** Granja espartana 3, Redil persa 2, Refinería persa 3, Oasis egipcio 4,
   Tamiz egipcio 4; la mina espartana no tiene cifra documentada. Corregir `granja` (2→3) y
-  `tamiz_de_oro` (3→4) dentro de F4-08.
+  `gold_sieve` (3→4) dentro de F4-08.
 - **Apoyos por facción:** Misterio → Oráculo (Esparta); Sanador y Acólito de fuego → Persia;
   Horus, Anubis y Bast → Egipto. Corregir datos de F4-33/F4-20/F4-21.
 - **Clases base documentadas:** Esparta Psiloi/**Spartiate**/Hoplita; Persia Kara/Noble/Inmortal;
@@ -344,7 +350,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **246 pruebas del sample** en `net8.0` y `net10.0` + 691 del módulo de audio). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
+> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **255 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 691 del módulo de audio). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|

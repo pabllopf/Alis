@@ -4,13 +4,21 @@ Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqu
 `assets.pack` (carga AOT-safe con `AssetRegistry` + `JsonDocument`, sin reflexión):
 
 - **`gamedata.json`** → `GameDatabase` (facciones, equipo, tecnologías, edificios, unidades).
-- **`mission_termopilas.json`** → `MissionDef` (una misión).
-- **`strings-en.json`** y **`strings-es.json`** → tablas planas `clave: texto` de la UI, avisos,
-  tooltips y ayuda (`Game/Localization/Loc.cs`). Ambas deben tener exactamente las mismas claves.
+- **`mission_thermopylae.json`** → `MissionDef` (una misión).
+- **`strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
+  `clave: texto` de la UI, avisos, tooltips, ayuda y wiki (`Game/Localization/Loc.cs`, fachada del
+  módulo `Alis.Extension.Language.Translator` con `JsonTranslationProvider`). Las tres deben tener
+  exactamente las mismas 800 claves y ningún valor vacío.
+- **`campaign_dialogues.json`** → historias `lacedaemonian`, `persian`, `egyptian` y `skirmish`,
+  cada una con `id`, `start` y `nodes[]` (`id`, `speaker` como clave, `text` como clave,
+  `options[]` con `text` y `next` = id de nodo o `end`). Se resuelve con
+  `Alis.Extension.Language.Dialogue` desde `Game/Missions/CampaignDialogue.cs`.
 
 Los textos visibles de datos (`name`, `description`, `motto`, `briefing`, `text`, `abilityName`)
-son objetos bilingües `{"en": "...", "es": "..."}` (`LocalizedText`); la validación exige ambos
-idiomas no vacíos. El inglés es el idioma por defecto y el idioma de reserva.
+son objetos trilingües `{"en": "...", "es": "...", "fr": "..."}` (`LocalizedText`) o textos
+respaldados por clave (`LocalizedText.FromKey("mission.…")`); la validación exige los tres idiomas
+no vacíos (o que la clave exista en las tres tablas). El inglés es el idioma por defecto y el de
+reserva.
 
 Los modelos C# están en `src/Game/Data/*Def.cs`; el parser AOT-safe está en
 `src/Game/Data/GameDataJson.cs` + `src/Game/Core/JsonRead.cs`, y la carga, los índices por id y la
@@ -29,7 +37,7 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 > `abilityStatusDuration`, `abilityRevealRadius`, `abilitySummon`); `sight` en edificios; nodos
 > `hunt`; `MissionDef.triggers[]` (`TriggerDef`), `defeatOnHeroDeath` y objetivos `KillHero`,
 > `SurviveTime`, `Escort`, `CaptureArea` (con `unit`, `col`, `row`, `radius`, `sequential`);
-> misiones embebidas `mission_persas.json` y `mission_egipcios.json`; y el perfil JSON de usuario
+> misiones embebidas `mission_persia.json` y `mission_egypt.json`; y el perfil JSON de usuario
 > (`ProfileStore`, fuera de `Assets/Data`). El estado real y la brecha frente a la Enciclopedia
 > documental están en `02-estado-actual.md` y `11-enciclopedia-y-brecha.md`.
 
@@ -41,8 +49,8 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 ### 1.1 Facción (`FactionDef`)
 
 ```json
-{ "id": "lacedemonios", "name": { "en": "Lacedaemonians", "es": "Lacedemonios" }, "color": "#C0392B",
-  "motto": { "en": "With the shield or on it", "es": "Con el escudo o sobre él" }, "description": { "en": "…", "es": "…" } }
+{ "id": "lacedaemonians", "name": { "en": "Lacedaemonians", "es": "Lacedemonios", "fr": "Lacédémoniens" }, "color": "#C0392B",
+  "motto": { "en": "With the shield or on it", "es": "Con el escudo o sobre él", "fr": "Avec le bouclier ou sur lui" }, "description": { "en": "…", "es": "…", "fr": "…" } }
 ```
 
 `color` es informativo (el render usa colores de los sprites; no hay tinte por bando todavía).
@@ -51,9 +59,9 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 
 ```json
 {
-  "id": "hacha", "name": { "en": "War axe", "es": "Hacha de guerra" }, "kind": "weapon", "description": { "en": "…", "es": "…" },
+  "id": "war_axe", "name": { "en": "War axe", "es": "Hacha de guerra", "fr": "Hache de guerre" }, "kind": "weapon", "description": { "en": "…", "es": "…", "fr": "…" },
   "damage": 19, "damageType": "blunt", "range": 0.95, "cooldown": 1.5, "vsBuilding": 0.8,
-  "ranged": false, "armorBonus": 0, "initial": false, "hidden": false, "tech": "forja_hachas",
+  "ranged": false, "armorBonus": 0, "initial": false, "hidden": false, "tech": "axe_forge",
   "costGold": 35, "costWood": 25, "craftSeconds": 12
 }
 ```
@@ -62,21 +70,21 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 |---|---|
 | `id` | Único; se usa en loadouts y en `tech.unlocks`. |
 | `kind` | `weapon` o `shield`. |
-| `damage`, `range`, `cooldown` | Obligatorios y > 0 en armas (salvo `hidden`, p. ej. `punos`). |
+| `damage`, `range`, `cooldown` | Obligatorios y > 0 en armas (salvo `hidden`, p. ej. `fists`). |
 | `damageType` | `slash` (cortante), `pierce` (perforante), `blunt` (contundente). |
 | `vsBuilding` | Multiplicador contra edificios (0–…); el daño a edificios = daño × `vsBuilding` × (1 − armadura del edificio). |
 | `ranged` | Arma a distancia: anula el escudo al ser primaria y crea proyectil visual. |
 | `armorBonus` | Solo escudos (fracción 0–1). |
 | `initial` | Disponible desde el inicio de la partida (no requiere investigación ni fabricación). |
-| `hidden` | No aparece en las listas de equipo (armas innatas: `punos`, `ariete`). |
-| `tech` | Tecnología que lo desbloquea para fabricar (`forja_hachas`, `arco_largo`). |
+| `hidden` | No aparece en las listas de equipo (armas innatas: `fists`, `battering_ram`). |
+| `tech` | Tecnología que lo desbloquea para fabricar (`axe_forge`, `long_bow`). |
 | `costGold`, `costWood`, `craftSeconds` | Coste/tiempo de la fabricación única en el Taller. |
 | `slot` | Deriva de `kind`: `weapon` se usa en `primary`/`secondary`, `shield` en `shield`. |
 
 ### 1.3 Tecnología (`TechDef`)
 
 ```json
-{ "id": "coraza_bronce", "name": { "en": "Bronze cuirass", "es": "Coraza de bronce" }, "description": { "en": "…", "es": "…" }, "costGold": 60, "costWood": 20,
+{ "id": "bronze_cuirass", "name": { "en": "Bronze cuirass", "es": "Coraza de bronce", "fr": "Cuirasse de bronze" }, "description": { "en": "…", "es": "…", "fr": "…" }, "costGold": 60, "costWood": 20,
   "seconds": 18, "unlocks": "", "effect": "armorBonus", "effectValue": 0.08 }
 ```
 
@@ -89,9 +97,9 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 
 ```json
 {
-  "id": "granja", "name": { "en": "Farm", "es": "Granja" }, "faction": "lacedemonios", "description": { "en": "…", "es": "…" },
+  "id": "farm", "name": { "en": "Farm", "es": "Granja", "fr": "Ferme" }, "faction": "lacedaemonians", "description": { "en": "…", "es": "…", "fr": "…" },
   "wood": 50, "gold": 0, "buildSeconds": 10, "hp": 260, "width": 2, "height": 2, "armor": 0.05,
-  "workerSlots": 2, "isDropoff": false, "storageBonus": 0, "popCapBonus": 0,
+  "workerSlots": 3, "isDropoff": false, "storageBonus": 0, "popCapBonus": 0,
   "trains": [], "trainingMode": "default", "research": false, "buildable": true, "maxCount": 0,
   "requiresGoldNode": false, "foodPerWorkerSecond": 0.95, "goldPerWorkerSecond": 0
 }
@@ -114,13 +122,13 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 
 ```json
 {
-  "id": "hoplita", "name": { "en": "Hoplite", "es": "Hoplita" }, "faction": "lacedemonios", "class": "heavy", "description": { "en": "…", "es": "…" },
+  "id": "hoplite", "name": { "en": "Hoplite", "es": "Hoplita", "fr": "Hoplite" }, "faction": "lacedaemonians", "class": "heavy", "description": { "en": "…", "es": "…", "fr": "…" },
   "food": 80, "gold": 35, "wood": 0, "trainSeconds": 20, "hp": 175, "speed": 2.35, "armor": 0.1,
   "armorType": "heavy", "sight": 7, "pop": 1, "upkeep": 5, "carryCapacity": 0, "gatherRate": 0,
-  "buildPower": 0, "defaultPrimaryWeapon": "lanza", "defaultSecondaryWeapon": "", "defaultShield": "aspis",
+  "buildPower": 0, "defaultPrimaryWeapon": "long_spear", "defaultSecondaryWeapon": "", "defaultShield": "aspis",
   "canEquipWeapons": true, "canEquipShield": true, "aura": 0, "auraDamageMultiplier": 1.0,
   "isHero": false, "abilityId": "", "abilityCooldown": 0, "abilityDuration": 0,
-  "abilityRadius": 0, "abilityMultiplier": 1.0, "sprite": "u_hoplita.bmp"
+  "abilityRadius": 0, "abilityMultiplier": 1.0, "sprite": "u_hoplite.bmp"
 }
 ```
 
@@ -134,7 +142,7 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 | `defaultPrimaryWeapon` / `defaultSecondaryWeapon` / `defaultShield` | Loadout inicial. Para trabajadores/apoyo con `canEquip* = false` son su equipo fijo. |
 | `canEquipWeapons`, `canEquipShield` | Habilitan las ranuras y el ciclo de equipo en el HUD. |
 | `aura`, `auraDamageMultiplier` | Aura de daño (Flautista: radio 5,5, ×1,2). |
-| `isHero`, `ability*` | Habilidad activa del héroe (Arenga: id `arenga`, radio 6, ×1,3, 10 s, 45 s). Un héroe debe tener `abilityId` y `abilityName` bilingüe. |
+| `isHero`, `ability*` | Habilidad activa del héroe (Arenga: id `warcry`, radio 6, ×1,3, 10 s, 45 s). Un héroe debe tener `abilityId` y `abilityName` trilingüe. |
 | `sprite` | Nombre de archivo BMP en `Assets/Sprites/units/` (por convención `u_<id>.bmp`). Su hoja animada es `u_<id>_sheet.bmp` (6 columnas × 6 filas: idle, walk, attack, work, death, cast), generada por `tools/generate_animation_assets.py`. |
 
 Las unidades que no aparecen en `trains` de ningún edificio no se pueden entrenar (hoy el flautista
@@ -149,44 +157,44 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
   vacía de ambos; `equipment.tech` debe existir.
 - Edificios: facción existente, vida/huella > 0, costes/tiempos ≥ 0, `workerSlots ≥ 0`; si produce
   con trabajadores debe tener plazas; `trains` debe referenciar unidades de su misma facción;
-  `trainingMode == "ranged"` exige que exista el equipo `arco`.
+  `trainingMode == "ranged"` exige que exista el equipo `short_bow`.
 - Unidades: facción existente, vida/velocidad/tiempo > 0, `armorType` válido, `pop ≥ 1`, costes
   ≥ 0, armas/escudo por defecto existentes y del tipo correcto, héroe con `abilityId` y
   `abilityName`.
 - Textos: todo `name`, `description`, `motto`, `abilityName`, `briefing` y `objectives[].text`
-  debe tener `en` y `es` no vacíos (`LocalizedText`).
+  debe tener `en`, `es` y `fr` no vacíos (o una clave válida en las tres tablas).
 - Los mensajes de error de validación están en inglés (son para desarrolladores); el texto de cada
   `AlertEvent`/`MissionEndedEvent` es una clave que se resuelve en el idioma activo.
 
-## 2. Esquema actual de misión (`mission_termopilas.json`)
+## 2. Esquema actual de misión (`mission_thermopylae.json`)
 
 ```json
 {
-  "id": "termopilas", "name": { "en": "The Pass of Thermopylae", "es": "La Garganta de las Termópilas" },
-  "briefing": { "en": "…", "es": "…" },
-  "map": { "width": 48, "height": 40, "tileSize": 32, "chunkSize": 8, "mapId": "desfiladero", "tiles": ["####…", "…"] },
+  "id": "thermopylae", "name": { "en": "The Pass of Thermopylae", "es": "La Garganta de las Termópilas", "fr": "Le défilé des Thermopyles" },
+  "briefing": { "en": "…", "es": "…", "fr": "…" },
+  "map": { "width": 48, "height": 40, "tileSize": 32, "chunkSize": 8, "mapId": "mountain_pass", "tiles": ["####…", "…"] },
   "nodes": [ { "kind": "wood", "col": 6, "row": 20, "amount": 70 }, { "kind": "gold", "col": 2, "row": 27, "amount": 999999 } ],
-  "players": [ { "id": 0, "name": { "en": "Lacedaemonians", "es": "Lacedemonios" }, "faction": "lacedemonios", "human": true, "gold": 140, "wood": 190, "food": 230 },
-               { "id": 1, "name": { "en": "Persians", "es": "Persas" }, "faction": "persas", "human": false, "gold": 400, "wood": 400, "food": 3000 } ],
+  "players": [ { "id": 0, "name": { "en": "Lacedaemonians", "es": "Lacedemonios", "fr": "Lacédémoniens" }, "faction": "lacedaemonians", "human": true, "gold": 140, "wood": 190, "food": 230 },
+               { "id": 1, "name": { "en": "Persians", "es": "Persas", "fr": "Perses" }, "faction": "persians", "human": false, "gold": 400, "wood": 400, "food": 3000 } ],
   "initialBuildings": [ { "def": "acropolis", "owner": 0, "col": 3, "row": 13 }, "…" ],
-  "initialUnits": [ { "def": "ilota", "owner": 0, "x": 8.5, "y": 14.5 }, "…" ],
+  "initialUnits": [ { "def": "helot", "owner": 0, "x": 8.5, "y": 14.5 }, "…" ],
   "objectives": [
-    { "id": "tomar_campamento", "primary": true, "kind": "DestroyAll", "building": "tachara", "owner": 1,
-      "text": { "en": "Destroy the Persian palace (Tachara)", "es": "Destruye el palacio persa (Tachara)" }, "reward": null },
-    { "id": "recaudar_oro", "primary": false, "kind": "CollectResource", "resource": "gold", "amount": 250,
-      "text": { "en": "Gather 250 gold (optional)", "es": "Recauda 250 de oro (opcional)" }, "reward": { "food": 120, "wood": 60 } },
-    { "id": "defender_acropolis", "primary": true, "kind": "ProtectBuilding", "building": "acropolis", "owner": 0,
-      "text": { "en": "Do not lose the Acropolis", "es": "No pierdas la Acrópolis" }, "reward": null }
+    { "id": "take_camp", "primary": true, "kind": "DestroyAll", "building": "tachara", "owner": 1,
+      "text": { "en": "Destroy the Persian palace (Tachara)", "es": "Destruye el palacio persa (Tachara)", "fr": "Détruire le palais perse (Tachara)" }, "reward": null },
+    { "id": "gather_gold", "primary": false, "kind": "CollectResource", "resource": "gold", "amount": 250,
+      "text": { "en": "Gather 250 gold (optional)", "es": "Recauda 250 de oro (opcional)", "fr": "Récolter 250 d’or (facultatif)" }, "reward": { "food": 120, "wood": 60 } },
+    { "id": "defend_acropolis", "primary": true, "kind": "ProtectBuilding", "building": "acropolis", "owner": 0,
+      "text": { "en": "Do not lose the Acropolis", "es": "No pierdas la Acrópolis", "fr": "Ne perdez pas l’Acropole" }, "reward": null }
   ],
-  "ai": { "owner": 1, "incomePerSecond": { "gold": 1.6, "food": 3.2, "wood": 0.5 }, "barracks": "cuartel_persa",
-          "composition": ["arquero_persa", "arquero_persa", "lancero_persa", "inmortal", "arquero_persa", "inmortal"],
+  "ai": { "owner": 1, "incomePerSecond": { "gold": 1.6, "food": 3.2, "wood": 0.5 }, "barracks": "persian_barracks",
+          "composition": ["persian_archer", "persian_archer", "persian_spearman", "immortal", "persian_archer", "immortal"],
           "maxUnits": 26, "garrison": 3, "waveFirstSeconds": 75, "waveIntervalSeconds": 55,
           "waveBaseSize": 4, "waveSizeGrowth": 2, "rallyX": 41.5, "rallyY": 23.5 }
 }
 ```
 
 - **`map.tiles`**: exactamente `height` cadenas de `width` caracteres del conjunto `. , f # ~`.
-  `mapId` identifica el layout de terreno (por defecto `desfiladero`) y selecciona los chunks
+  `mapId` identifica el layout de terreno (por defecto `mountain_pass`) y selecciona los chunks
   `chunk_{mapId}_r{fila}_c{col}.bmp`; `ViewSync` redondea hacia arriba (`ceil`) y los chunks de
   borde son transparentes fuera del mapa, por lo que `width`/`height` ya no necesitan ser
   múltiplos de `chunkSize` (los 5 layouts actuales son 48×40, 36×28 y 32×24).
@@ -217,8 +225,8 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 ### 3.2 Añadir una unidad
 
 1. Añade la entrada en `units` (ver §1.5) con un `sprite` existente o nuevo.
-2. Añádela a `trains` del edificio correspondiente (`cuartel`, `campo_de_tiro`, `acropolis`,
-   `taller_de_asedio`, etc.). Para arqueros, el edificio debe tener `trainingMode: "ranged"` y se
+2. Añádela a `trains` del edificio correspondiente (`barracks`, `archery_range`, `acropolis`,
+   `siege_workshop`, etc.). Para arqueros, el edificio debe tener `trainingMode: "ranged"` y se
    usará el mejor arco disponible; no pongas `defaultPrimaryWeapon` a un arma cuerpo a cuerpo si el
    edificio es de tiro (el loadout se calcula en `SimWorld.DefaultLoadout`).
 3. Si es héroe (`isHero: true`), define `abilityId`, `abilityName`, radios/tiempos/multiplicador;
@@ -263,7 +271,7 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
    (`chunk_{mapId}_r*_c*.bmp`, 256×256 para `chunkSize: 8`; 102 chunks en total para los 5 layouts).
 2. Añade el JSON en `Assets/Data/`: el target del `.csproj` lo incluye en `assets.pack` y el
    parser AOT-safe (`GameDataJson` + `JsonRead`) debe mapear sus campos (sin `JsonSerializer`).
-3. Carga la misión: hoy `GameDatabase.LoadDefaultMission()` lee `mission_termopilas.json`; para
+3. Carga la misión: hoy `GameDatabase.LoadDefaultMission()` lee `mission_thermopylae.json`; para
    soportar varias misiones, refactoriza a `LoadMission(id)` con un índice (Fase 4.4) y añade la
    pantalla de selección.
 4. Añade un test que llame a `ValidateMission()` sobre la nueva misión y, si puedes, un test
@@ -289,40 +297,41 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
 ## 4. Textos e idioma
 
 - **Datos:** nombres, descripciones, lemas, habilidad de héroe, nombre/briefing de misión y textos
-  de objetivos usan `LocalizedText` (`{"en": "...", "es": "..."}`) en `gamedata.json` y en la
-  misión. El código los resuelve con `Loc.T(texto)` en el idioma activo. `LocalizedText` acepta
-  también una cadena simple al deserializar (se usa como texto en ambos idiomas), pero la
-  validación exige `en` y `es`.
+  de objetivos usan `LocalizedText` (`{"en": "...", "es": "...", "fr": "..."}`) en `gamedata.json`
+  y en las misiones, o `LocalizedText.FromKey("clave")` para misiones, mapas, escaramuza y
+  código. El código los resuelve con `Loc.T(texto)` en el idioma activo. La validación exige los
+  tres campos (o la clave en las tres tablas).
 - **UI:** botones, paneles, tooltips, ayuda, avisos y motivos de victoria/derrota viven en
-  `Assets/Data/strings-en.json` y `Assets/Data/strings-es.json` (mismas claves en ambos). En el
-  código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra `!clave` (y las
-  pruebas vigilan que las tablas tengan las mismas claves y ningún valor vacío).
+  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (800 claves idénticas en los
+  tres). En el código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra
+  `!clave` (y las pruebas vigilan mismas claves, ningún valor vacío y mismos marcadores `{n}`).
 - **Alertas y eventos:** `AlertEvent` y `MissionEndedEvent` guardan la clave (y argumentos) y
   resuelven `Text`/`Reason` en el idioma activo al leerse; las notificaciones del HUD también.
   Así, cambiar de idioma actualiza incluso los avisos en pantalla.
-- **Cambio de idioma:** inglés por defecto; botón `ES`/`EN` en la barra superior, tecla `L` o
-  variable `ALIS_RTS_LANG=es|en` al arrancar (`Loc.SetLanguage`/`Loc.Toggle`). La persistencia en
-  opciones queda para F5-02.
-- **Código en inglés:** identificadores, comentarios, mensajes de validación y de pruebas están en
-  inglés; la documentación (`src/docs/`) se mantiene en español.
-- **Reglas de caracteres:** la fuente bitmap embebida cubre ASCII imprimible +
-  `áéíóúüñÁÉÍÓÚÜÑ¿¡ºªçÇ`. No uses `·`, `—`, `…`, `×` ni emojis en textos que pase al HUD (se
-  sustituyeron por `|` y `-`; los caracteres no soportados se dibujan como `?`). Si necesitas más
-  glifos, regenera `BitmapFontData.cs` con la herramienta usada o amplía `BitmapFont`.
+- **Cambio de idioma:** inglés por defecto; botones `EN`/`ES`/`FR` en la barra superior y el menú,
+  tecla `L` (ciclo inglés → español → francés) o variable `ALIS_RTS_LANG=en|es|fr` al arrancar
+  (`Loc.SetLanguage`/`Loc.Toggle`). El idioma se guarda en el perfil (`ProfileStore`).
+- **Código en inglés:** identificadores, comentarios, mensajes de validación, pruebas y nombres de
+  assets/ids están en inglés; la documentación (`src/docs/`) se mantiene en español.
+- **Reglas de caracteres:** la fuente bitmap embebida cubre ASCII imprimible, acentos españoles
+  (`áéíóúüñÁÉÍÓÚÜÑ¿¡ºªçÇ`) y franceses (`àâèêëîïôùûÿœÀÂÈÊËÎÏÔÙÛŸŒ`), apóstrofo tipográfico `’` y
+  `°` (141 glifos). Evita `·`, `—`, `…`, `×` y emojis en textos del HUD (se sustituyen por `|` y
+  `-`; los caracteres no soportados se dibujan como `?`). Si necesitas más glifos, amplía
+  `4_Operation/Graphic/src/Ui/BitmapFontData.cs`.
 
 ## 5. Herramienta de assets (`tools/generate_assets.py`)
 
 - Uso: `python3 tools/generate_assets.py` desde `src/`.
-- Genera: `Assets/Data/mission_termopilas.json`, `Assets/Sprites/units/*.bmp`,
-  `Assets/Sprites/buildings/*.bmp`, `Assets/Sprites/props/*.bmp` (`p_arbol`, `p_oro`, `p_obra`,
-  `p_rubble`, `p_cadaver`, `p_flecha`) y los chunks base del desfiladero
-  (`chunk_desfiladero_r{r}_c{c}.bmp`, 6×5). Los demás mapas salen de
-  `tools/generate_campaigns.py` y `tools/generate_terrain_assets.py` (102 chunks en total).
-  Las animaciones se generan aparte con `tools/generate_animation_assets.py`: 134 hojas
-  `u_*_sheet.bmp` (61), `b_*_sheet.bmp` (67) y `p_{arbol,oro,caza,agua,flecha,obra}_sheet.bmp`,
-  más `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (196 BMP, 61 iconos, 128 retratos y fondos)
-  y el audio (99 WAV) tienen sus propios scripts (`generate_ui_assets.py`,
-  `generate_audio_assets.py`).
+- Genera: `Assets/Data/mission_thermopylae.json`, `mission_persia.json` y `mission_egypt.json`
+  (con textos `{ en, es, fr }`), `Assets/Sprites/units/*.bmp`, `Assets/Sprites/buildings/*.bmp`
+  y `Assets/Sprites/props/*.bmp` (`p_tree`, `p_gold`, `p_hunt`, `p_water`, `p_construction`,
+  `p_rubble`, `p_corpse`, `p_arrow`). Las otras 9 misiones salen de
+  `tools/generate_campaigns.py` y los 102 chunks de los 5 mapas de
+  `tools/generate_terrain_assets.py` (`chunk_{mapId}_r{r}_c{c}.bmp`). Las animaciones se generan
+  aparte con `tools/generate_animation_assets.py`: 134 hojas `u_*_sheet.bmp` (61),
+  `b_*_sheet.bmp` (67) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
+  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (196 BMP, 61 iconos, 128 retratos y fondos) y el
+  audio (99 WAV) tienen sus propios scripts (`generate_ui_assets.py`, `generate_audio_assets.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
   nodos; ejecuta los tests de datos (la misión embebida cambia).
 - Para añadir arte: crear funciones `paint_*`/`sprite` siguiendo las existentes; usar la paleta ya
@@ -386,5 +395,5 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
   `SimWorld.CreateSaveState()/FromSave`; incluye jugadores, unidades (incluidas tripulación/
   pasajeros/estados/loadout), edificios (cola, `burnTime`, mejoras), nodos, cadáveres, visibilidad,
   peticiones de pathfinding, objetivos/triggers, contadores de bajas y estado de todas las IA.
-- **Mapas propios:** `costa`, `desierto`, `llanura` e `islas` (36×28 / 32×24) junto al
-  `desfiladero` 48×40 existente; cada uno con nodos `wood`/`gold`/`hunt` validados.
+- **Mapas propios:** `coast`, `desert`, `plain` e `islands` (36×28 / 32×24) junto al
+  `mountain_pass` 48×40 existente; cada uno con nodos `wood`/`gold`/`hunt` validados.

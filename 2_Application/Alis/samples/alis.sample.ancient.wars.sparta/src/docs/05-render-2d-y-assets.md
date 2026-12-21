@@ -30,12 +30,12 @@ antes). Convención actual:
 | Capa | `Depth` | Ejemplos |
 |---|---|---|
 | Terreno | `-100000 + índice` | 102 chunks de 8×8 tiles (256×256 px) |
-| Cadáveres | `int(y·100) − 3` | `p_cadaver.bmp` |
+| Cadáveres | `int(y·100) − 3` | `p_corpse.bmp` |
 | Escombros | `int(y·100) − 4` | `p_rubble.bmp` |
-| Nodos y props | `int((fila+0,98)·100)` | `p_arbol.bmp`, `p_oro.bmp` |
+| Nodos y props | `int((fila+0,98)·100)` | `p_tree.bmp`, `p_gold.bmp` |
 | Unidades | `int(simY·100)` | sprites `u_*.bmp` |
 | Edificios | `int((fila + alto)·100) − 1` | sprite de obra o `b_<id>.bmp` |
-| Proyectiles | `60000` | `p_flecha.bmp` |
+| Proyectiles | `60000` | `p_arrow.bmp` |
 | Overlay UI (barras, selección, caja, fantasma, HUD, tooltips) | encima de todo | `UiBatch` tras la escena |
 
 Regla de Y-sort: una unidad por debajo (mayor `simY`) se dibuja después (encima) que una que
@@ -48,21 +48,21 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 - **Formato de mapa:** `MissionDef.Map` = `width`, `height`, `tileSize` (32), `chunkSize` (8) y
   `tiles` (una cadena por fila). Símbolos: `.` hierba, `,` tierra/arena (camino), `f` suelo de
   bosque, `#` roca (bloquea), `~` agua (bloquea salvo barcos en Fase 4). La misión actual es 48×40.
-- **Chunks por mapa:** `tools/generate_assets.py` pinta el layout base (`desfiladero`) y
+- **Chunks por mapa:** `tools/generate_assets.py` pinta el layout base (`mountain_pass`) y
   `tools/generate_terrain_assets.py` recorre las misiones, deduplica sus rejillas y genera
   `chunk_{mapId}_r{fila}_c{col}.bmp` para los 5 mapas propios (**102 chunks**: 30 desfiladero,
   20 costa, 20 desierto, 20 islas y 12 llanura). Cada chunk mide 8×8 tiles (256×256 BMP) y los
   bordes parciales de mapas que no son múltiplo de 8 quedan transparentes fuera del mapa; el
   `mapId` viaja en el JSON de misión y `ViewSync` usa `ceil(width/chunk)` × `ceil(height/chunk)`.
-- **Props y nodos:** árbol (`p_arbol.bmp`), yacimiento de oro (`p_oro.bmp`), obra en construcción
-  (`p_obra.bmp`, 64×64 estirado a la huella), escombros (`p_rubble.bmp`), cadáver
-  (`p_cadaver.bmp`), flecha (`p_flecha.bmp`).
+- **Props y nodos:** árbol (`p_tree.bmp`), yacimiento de oro (`p_gold.bmp`), obra en construcción
+  (`p_construction.bmp`, 64×64 estirado a la huella), escombros (`p_rubble.bmp`), cadáver
+  (`p_corpse.bmp`), flecha (`p_arrow.bmp`).
 - **Cómo pintar un mapa nuevo:** definir la rejilla y los nodos (`tools/generate_campaigns.py` o a
   mano), escribir el JSON de misión con su `mapId` y ejecutar `generate_assets.py`,
   `generate_campaigns.py` y `generate_terrain_assets.py`. Alternativa futura: editor de mapas 2D.
 - **Agua y barcos (Fase 4):** el agua ya es un tile; para naval se necesitará un `MapGrid` con
   transitabilidad por dominio (tierra/agua) y sprites de barco con Y-sort sobre el agua.
-- **Animación de agua:** las celdas de agua en costa reciben un overlay animado (`p_agua_sheet.bmp`,
+- **Animación de agua:** las celdas de agua en costa reciben un overlay animado (`p_water_sheet.bmp`,
   4 frames de ondas/brillos); los chunks de terreno siguen estáticos (se descartan frames por chunk
   por coste).
 
@@ -77,10 +77,10 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   elige en `ViewSync` según estado/`AttackWindup`/casteo y se escribe la UV del frame con
   `Sprite.SetSheetFrame`. La orientación sigue siendo espejo horizontal (`scale.X = ±1`).
 - **Edificios:** sprite `b_<id>.bmp` del tamaño de su huella (2×2 → 64×64; 3×3 → 96×96;
-  4×4 → 128×128) centrado en la huella. Mientras está en obra se muestra `p_obra.bmp` escalado a
+  4×4 → 128×128) centrado en la huella. Mientras está en obra se muestra `p_construction.bmp` escalado a
   la huella (escala `0,5·w × 0,5·h`); al completarse se sustituye el componente `Sprite` por el
   sprite final y se restaura la escala 1:1. Los destruidos dejan escombros y desaparecen.
-- **Proyectiles:** `p_flecha.bmp` (16×6 px) rota hacia su dirección de vuelo y avanza en línea recta
+- **Proyectiles:** `p_arrow.bmp` (16×6 px) rota hacia su dirección de vuelo y avanza en línea recta
   durante 0,08–0,45 s; no hay proyectiles de catapulta todavía.
 - **Colores por bando:** los sprites de tropas persas usan azul y los lacedemonios rojo; no hay
   tintado dinámico. Con el arte actual cada facción tiene sus propios BMP.
@@ -149,11 +149,15 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   configuración de escaramuza, carga, opciones (audio, vídeo, teclas), pausa con menú, resultados
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
-- **Internacionalización:** hecha en F4-66. Los textos de UI, avisos, ayuda y tooltips están en
-  `Assets/Data/strings-en.json` y `strings-es.json` (719 claves idénticas en ambos) y se resuelven
-  con `Loc.T(clave, args)`; los textos de datos y misión son `LocalizedText` (`{ "en": …, "es": … }`).
-  Inglés por defecto y español; cambio en caliente con botón `ES`/`EN`, tecla `L` o variable
-  `ALIS_RTS_LANG`. La persistencia del idioma en una pantalla de opciones queda para Fase 5 (F5-02).
+- **Internacionalización:** hecha en F4-66 y ampliada a tres idiomas. Los textos de UI, avisos,
+  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (800 claves idénticas en los
+  tres) y se resuelven con `Loc.T(clave, args)` sobre el módulo
+  `Alis.Extension.Language.Translator` (`JsonTranslationProvider` + `TranslationManager`); los
+  textos de datos y misión son `LocalizedText` (`{ "en": …, "es": …, "fr": … }`) o
+  `LocalizedText.FromKey(clave)` para misiones, mapas, escaramuza y código. Inglés por defecto y
+  reserva; cambio en caliente con botones `EN`/`ES`/`FR`, tecla `L` (ciclo) o variable
+  `ALIS_RTS_LANG`; el idioma se persiste en el perfil. Los diálogos narrativos usan
+  `Alis.Extension.Language.Dialogue` y `campaign_dialogues.json`.
 
 ## 6. Niebla de guerra 2D (Fase 4)
 
@@ -183,25 +187,30 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   y `ImagePixelOffsetTests.Load_ShouldReadPixelsStartingAtDeclaredOffset`.
 - **Carga:** los archivos de `Assets/` se empaquetan en `obj/assets.pack` al compilar y se embeben;
   `Sprite` carga la textura perezosamente la primera vez que se dibuja (`Image.LoadImageFromResources`).
-  Se identifican por nombre de archivo (`u_hoplita.bmp`, `b_tacara.bmp`…), sin rutas.
+  Se identifican por nombre de archivo (`u_hoplite.bmp`, `b_tachara.bmp`…), sin rutas.
 - **Convenciones de nombre:** `chunk_{mapId}_r<fila>_c<col>.bmp` (terreno), `b_<defId>.bmp` (edificios),
-  `u_<defId>.bmp` (unidades), `p_<nombre>.bmp` (props/efectos: `p_arbol`, `p_oro`, `p_obra`,
-  `p_rubble`, `p_cadaver`, `p_flecha`). Los nuevos assets deben seguir `<prefijo>_<id>.bmp` y ser
+  `u_<defId>.bmp` (unidades), `p_<nombre>.bmp` (props/efectos: `p_tree`, `p_gold`, `p_construction`,
+  `p_rubble`, `p_corpse`, `p_arrow`). Los nuevos assets deben seguir `<prefijo>_<id>.bmp` y ser
   referenciados desde datos (campo `sprite` de `UnitDef`, convención `b_<id>` para edificios).
 - **Generador `tools/generate_animation_assets.py`:** importa la paleta y utilidades de
   `generate_assets.py` y genera de forma determinista las **134 hojas de animación (~31 MB)**:
-  61 de unidades (6×6, ariete 48×32 por frame), 67 de edificios (4×2), `p_obra_sheet` y props/agua/
-  flecha (`p_arbol/p_oro/p_caza/p_agua/p_flecha_*_sheet`, 4×1) más el atlas
+  61 de unidades (6×6, ariete 48×32 por frame), 67 de edificios (4×2), `p_construction_sheet` y props/agua/
+  flecha (`p_tree/p_gold/p_hunt/p_water/p_arrow_*_sheet`, 4×1) más el atlas
   `Assets/Sprites/fx/fx_world.bmp` (24 filas × 4 frames).
 - **Generador `tools/generate_assets.py`:** Python 3 sin dependencias. Contiene una mini-librería
   RGBA (`Img`: rect, disc, ellipse, line, poly, save_bmp), la definición del mapa de la misión
-  (límites de acantilado/costa, caminos, bosques, yacimientos), el pintado de chunks y sprites de
-  unidades/edificios/props y la escritura de `mission_termopilas.json`. Es determinista (semillas
-  fijas). Al añadir arte procedural, ampliar el script (nuevas funciones de pintado y entradas en
+  (límites de acantilado/costa, caminos, bosques, yacimientos), el pintado de sprites de
+  unidades/edificios/props y la escritura de `mission_thermopylae.json`, `mission_persia.json` y
+  `mission_egypt.json` con textos `{ en, es, fr }`. `tools/generate_campaigns.py` genera las otras
+  9 misiones (4 por facción) y `tools/generate_terrain_assets.py` los chunks por mapa. Son
+  deterministas (semillas fijas) y reproducen los nombres ingleses de assets, ids y datos. Al
+  añadir arte procedural, ampliar el script (nuevas funciones de pintado y entradas en
   `build_unit_sprites`, `build_building_sprites`, `build_props`).
-- **Fuentes:** el HUD usa el `BitmapFont` embebido en el motor (glifos 7×13, 115 caracteres con
-  acentos y signos `¿¡`). El archivo `Assets/font/mono.bmp` heredado del motor ya no lo usa el
-  juego (se puede mantener por compatibilidad o retirar).
+- **Fuentes:** el HUD usa el `BitmapFont` embebido en el motor (glifos 7×13, **141 caracteres**:
+  ASCII, acentos españoles y franceses, `ñÑ¿¡`, ligaduras `œŒ`, apóstrofo tipográfico `’` y `°`);
+  `BitmapFontData` se amplió para que el francés se dibuje sin signos de sustitución. El archivo
+  `Assets/font/mono.bmp` heredado del motor ya no lo usa el juego (se puede mantener por
+  compatibilidad o retirar).
 - **Audio:** **99 WAV originales (~20,6 MB) en `Assets/Audio/{Music,Ambience,Sfx,Voice}`**,
   generados por `tools/generate_audio_assets.py` (WAV PCM 16 bits 22.050 Hz; estéreo para música y
   ambientes, mono para SFX/voces) y cargados vía `AssetRegistry` por `Alis.Core.Audio`. El juego
@@ -235,4 +244,6 @@ de terreno (5 layouts), **196 BMP de interfaz** (61 iconos 32×32 + 128 retratos
 marcos/emblema) y 99 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets heredados sin origen/licencia (`Assets/Sounds`,
 `Sprites/{Company,Dungeons,Enemys,…}` y subcarpetas antiguas de `Sprites/UI`) se **retiraron**
 (D-20); todo el arte se genera con `tools/generate_assets.py`,
-`generate_animation_assets.py` y `generate_ui_assets.py`.
+`generate_animation_assets.py` y `generate_ui_assets.py`. **Actualización posterior:** la
+localización pasa a EN/ES/FR (800 claves), los ids/assets/datos usan nombres ingleses y los diálogos
+de campaña se resuelven con `Alis.Extension.Language.Dialogue`.

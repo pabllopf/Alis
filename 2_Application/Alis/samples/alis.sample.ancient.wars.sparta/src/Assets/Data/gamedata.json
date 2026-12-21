@@ -1,53 +1,62 @@
 {
   "factions": [
     {
-      "id": "lacedemonios",
+      "id": "lacedaemonians",
       "name": {
         "en": "Lacedaemonians",
-        "es": "Lacedemonios"
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
       },
       "color": "#C0392B",
       "motto": {
         "en": "With the shield or on it",
-        "es": "Con el escudo o sobre él"
+        "es": "Con el escudo o sobre él",
+        "fr": "Avec le bouclier ou sur lui"
       },
       "description": {
         "en": "Heavy, disciplined infantry. Their Acropolis trains citizens and heroes; the barracks forms hoplites and the archery range trains archers.",
-        "es": "Infantería pesada y disciplinada. Su acrópolis entrena ciudadanos y héroes; el cuartel forma hoplitas y el campo de tiro arqueros."
+        "es": "Infantería pesada y disciplinada. Su acrópolis entrena ciudadanos y héroes; el cuartel forma hoplitas y el campo de tiro arqueros.",
+        "fr": "Infanterie lourde et disciplinée. Leur Acropole forme citoyens et héros ; la caserne forme les hoplites et le stand de tir les archers."
       },
       "buildSpeedBonus": 0.15
     },
     {
-      "id": "persas",
+      "id": "persians",
       "name": {
         "en": "Persians",
-        "es": "Persas"
+        "es": "Persas",
+        "fr": "Perses"
       },
       "color": "#2E6DB4",
       "motto": {
         "en": "The immortal army of the King of Kings",
-        "es": "El ejército inmortal del Rey de Reyes"
+        "es": "El ejército inmortal del Rey de Reyes",
+        "fr": "L’armée immortelle du Roi des Rois"
       },
       "description": {
         "en": "A numerous and versatile army defending its camp beyond the pass.",
-        "es": "Ejército numeroso y versátil que defiende su campamento tras el desfiladero."
+        "es": "Ejército numeroso y versátil que defiende su campamento tras el desfiladero.",
+        "fr": "Une armée nombreuse et polyvalente qui défend son camp au-delà du défilé."
       },
       "gatherBonus": 0.1
     },
     {
-      "id": "egipcios",
+      "id": "egyptians",
       "name": {
         "en": "Egyptians",
-        "es": "Egipcios"
+        "es": "Egipcios",
+        "fr": "Égyptiens"
       },
       "color": "#D4AF37",
       "motto": {
         "en": "Gift of the Nile",
-        "es": "Regalo del Nilo"
+        "es": "Regalo del Nilo",
+        "fr": "Don du Nil"
       },
       "description": {
         "en": "Disciplined desert kingdom. Its palace trains Nubian workers and heroes; the temple forms priests and the barracks guards the Nile.",
-        "es": "Reino del desierto disciplinado. Su palacio entrena trabajadores nubios y héroes; el templo forma sacerdotes y el cuartel custodia el Nilo."
+        "es": "Reino del desierto disciplinado. Su palacio entrena trabajadores nubios y héroes; el templo forma sacerdotes y el cuartel custodia el Nilo.",
+        "fr": "Royaume du désert discipliné. Son palais forme ouvriers nubiens et héros ; le temple forme les prêtres et la caserne garde le Nil."
       },
       "gatherBonus": 0.05,
       "buildSpeedBonus": 0.05
@@ -55,15 +64,17 @@
   ],
   "equipment": [
     {
-      "id": "punos",
+      "id": "fists",
       "name": {
         "en": "Fists",
-        "es": "Puños"
+        "es": "Puños",
+        "fr": "Poings"
       },
       "kind": "weapon",
       "description": {
         "en": "Bare hands. Only workers and support units fight like this.",
-        "es": "Manos desnudas. Solo los trabajadores y las unidades de apoyo luchan así."
+        "es": "Manos desnudas. Solo los trabajadores y las unidades de apoyo luchan así.",
+        "fr": "Mains nues. Seuls les travailleurs et les unités de soutien combattent ainsi."
       },
       "damage": 4,
       "damageType": "pierce",
@@ -82,15 +93,17 @@
       "family": "unarmed"
     },
     {
-      "id": "lanza_corta",
+      "id": "short_spear",
       "name": {
         "en": "Short spear",
-        "es": "Lanza corta"
+        "es": "Lanza corta",
+        "fr": "Lance courte"
       },
       "kind": "weapon",
       "description": {
         "en": "Basic psiloi weapon. Piercing damage: effective against medium armour.",
-        "es": "Arma básica de los psiloi. Daño perforante: eficaz contra armaduras medias."
+        "es": "Arma básica de los psiloi. Daño perforante: eficaz contra armaduras medias.",
+        "fr": "Arme de base des psiloi. Dégâts perçants : efficaces contre les armures moyennes."
       },
       "damage": 12,
       "damageType": "pierce",
@@ -109,15 +122,17 @@
       "family": "spear"
     },
     {
-      "id": "espada",
+      "id": "sword",
       "name": {
         "en": "Sword (xiphos)",
-        "es": "Espada (xiphos)"
+        "es": "Espada (xiphos)",
+        "fr": "Épée (xiphos)"
       },
       "kind": "weapon",
       "description": {
         "en": "Short blade. Slashing damage: devastating against light troops.",
-        "es": "Hoja corta. Daño cortante: devastador contra tropas ligeras."
+        "es": "Hoja corta. Daño cortante: devastador contra tropas ligeras.",
+        "fr": "Lame courte. Dégâts tranchants : dévastateurs contre les troupes légères."
       },
       "damage": 14,
       "damageType": "slash",
@@ -136,15 +151,17 @@
       "family": "sword"
     },
     {
-      "id": "lanza",
+      "id": "long_spear",
       "name": {
         "en": "Long spear (dory)",
-        "es": "Lanza larga (dory)"
+        "es": "Lanza larga (dory)",
+        "fr": "Lance longue (dory)"
       },
       "kind": "weapon",
       "description": {
         "en": "Reach and piercing push. The hoplite's weapon.",
-        "es": "Alcance y empuje perforante. El arma del hoplita."
+        "es": "Alcance y empuje perforante. El arma del hoplita.",
+        "fr": "Allonge et poussée perçante. L’arme de l’hoplite."
       },
       "damage": 16,
       "damageType": "pierce",
@@ -163,15 +180,17 @@
       "family": "spear"
     },
     {
-      "id": "arco",
+      "id": "short_bow",
       "name": {
         "en": "Short bow",
-        "es": "Arco corto"
+        "es": "Arco corto",
+        "fr": "Arc court"
       },
       "kind": "weapon",
       "description": {
         "en": "Piercing ranged attack. Does not allow carrying a shield.",
-        "es": "Ataque a distancia perforante. No permite llevar escudo."
+        "es": "Ataque a distancia perforante. No permite llevar escudo.",
+        "fr": "Tir perçant à distance. Ne permet pas de porter un bouclier."
       },
       "damage": 11,
       "damageType": "pierce",
@@ -191,15 +210,17 @@
       "family": "projectile"
     },
     {
-      "id": "hacha",
+      "id": "war_axe",
       "name": {
         "en": "War axe",
-        "es": "Hacha de guerra"
+        "es": "Hacha de guerra",
+        "fr": "Hache de guerre"
       },
       "kind": "weapon",
       "description": {
         "en": "Blunt edge: breaks heavy armour and strikes buildings hard.",
-        "es": "Filo contundente: rompe armaduras pesadas y golpea edificios con fuerza."
+        "es": "Filo contundente: rompe armaduras pesadas y golpea edificios con fuerza.",
+        "fr": "Tranchant contondant : brise les armures lourdes et frappe fort les bâtiments."
       },
       "damage": 19,
       "damageType": "blunt",
@@ -210,7 +231,7 @@
       "armorBonus": 0,
       "initial": false,
       "hidden": false,
-      "tech": "forja_hachas",
+      "tech": "axe_forge",
       "costGold": 35,
       "costWood": 25,
       "craftSeconds": 12,
@@ -219,15 +240,17 @@
       "family": "axe"
     },
     {
-      "id": "arco_largo",
+      "id": "long_bow",
       "name": {
         "en": "Long bow",
-        "es": "Arco largo"
+        "es": "Arco largo",
+        "fr": "Arc long"
       },
       "kind": "weapon",
       "description": {
         "en": "Longer range and piercing damage for veteran archers.",
-        "es": "Mayor alcance y daño perforante para arqueros veteranos."
+        "es": "Mayor alcance y daño perforante para arqueros veteranos.",
+        "fr": "Portée accrue et dégâts perçants pour les archers vétérans."
       },
       "damage": 15,
       "damageType": "pierce",
@@ -238,7 +261,7 @@
       "armorBonus": 0,
       "initial": false,
       "hidden": false,
-      "tech": "arco_largo",
+      "tech": "long_bow",
       "costGold": 30,
       "costWood": 40,
       "craftSeconds": 14,
@@ -247,15 +270,17 @@
       "family": "projectile"
     },
     {
-      "id": "ariete",
+      "id": "battering_ram",
       "name": {
         "en": "Battering ram",
-        "es": "Ariete"
+        "es": "Ariete",
+        "fr": "Bélier"
       },
       "kind": "weapon",
       "description": {
         "en": "Reinforced log to bring down fortifications.",
-        "es": "Tronco reforzado para derribar fortificaciones."
+        "es": "Tronco reforzado para derribar fortificaciones.",
+        "fr": "Tronc renforcé pour abattre les fortifications."
       },
       "damage": 55,
       "damageType": "blunt",
@@ -274,15 +299,17 @@
       "family": "siege"
     },
     {
-      "id": "pelte",
+      "id": "pelta",
       "name": {
         "en": "Pelta",
-        "es": "Pelta"
+        "es": "Pelta",
+        "fr": "Pelta"
       },
       "kind": "shield",
       "description": {
         "en": "Light wicker shield. +6% armour.",
-        "es": "Escudo ligero de mimbre. +6 % de armadura."
+        "es": "Escudo ligero de mimbre. +6 % de armadura.",
+        "fr": "Bouclier léger en osier. +6 % d’armure."
       },
       "damage": 0,
       "damageType": "",
@@ -304,12 +331,14 @@
       "id": "aspis",
       "name": {
         "en": "Aspis",
-        "es": "Aspis"
+        "es": "Aspis",
+        "fr": "Aspis"
       },
       "kind": "shield",
       "description": {
         "en": "Large bronze hoplite shield. +14% armour.",
-        "es": "Gran escudo hoplita de bronce. +14 % de armadura."
+        "es": "Gran escudo hoplita de bronce. +14 % de armadura.",
+        "fr": "Grand bouclier hoplite en bronze. +14 % d’armure."
       },
       "damage": 0,
       "damageType": "",
@@ -333,20 +362,22 @@
       "armorBonus": 0,
       "initial": false,
       "hidden": false,
-      "tech": "combate_a_dos_espadas",
+      "tech": "dual_sword_combat",
       "costGold": 60,
       "costWood": 20,
       "craftSeconds": 7,
       "ranged": false,
       "twoHanded": false,
-      "id": "espada_doble",
+      "id": "dual_swords",
       "name": {
         "en": "Dual Swords",
-        "es": "Espadas dobles"
+        "es": "Espadas dobles",
+        "fr": "Épées jumelles"
       },
       "description": {
         "en": "Paired blades for close, relentless cuts. Unlocked by Dual-sword Combat.",
-        "es": "Pareja de hojas para cortes cercanos e implacables. Se desbloquea con Combate a dos espadas."
+        "es": "Pareja de hojas para cortes cercanos e implacables. Se desbloquea con Combate a dos espadas.",
+        "fr": "Lames jumelles pour des tailles rapprochées et implacables. Débloqué par Combat à deux épées."
       },
       "damage": 17,
       "damageType": "slash",
@@ -367,14 +398,16 @@
       "craftSeconds": 0,
       "ranged": true,
       "twoHanded": false,
-      "id": "piedra",
+      "id": "catapult_stone",
       "name": {
         "en": "Catapult Stone",
-        "es": "Piedra de catapulta"
+        "es": "Piedra de catapulta",
+        "fr": "Pierre de catapulte"
       },
       "description": {
         "en": "Heavy stone hurled by catapults and heavy ships.",
-        "es": "Piedra pesada lanzada por catapultas y naves pesadas."
+        "es": "Piedra pesada lanzada por catapultas y naves pesadas.",
+        "fr": "Lourde pierre projetée par les catapultes et les navires lourds."
       },
       "damage": 55,
       "damageType": "blunt",
@@ -395,14 +428,16 @@
       "craftSeconds": 0,
       "ranged": false,
       "twoHanded": false,
-      "id": "espiron",
+      "id": "naval_ram",
       "name": {
         "en": "Naval Ram",
-        "es": "Espolón naval"
+        "es": "Espolón naval",
+        "fr": "Éperon naval"
       },
       "description": {
         "en": "Bronze beak fitted to war galleys.",
-        "es": "Espolón de bronce montado en galeras de guerra."
+        "es": "Espolón de bronce montado en galeras de guerra.",
+        "fr": "Rostre en bronze monté sur les galères de guerre."
       },
       "damage": 30,
       "damageType": "blunt",
@@ -423,14 +458,16 @@
       "craftSeconds": 0,
       "ranged": false,
       "twoHanded": false,
-      "id": "colmillos",
+      "id": "tusks",
       "name": {
         "en": "Tusks",
-        "es": "Colmillos"
+        "es": "Colmillos",
+        "fr": "Défenses"
       },
       "description": {
         "en": "Crushing charge of a war elephant.",
-        "es": "Embestida aplastante de un elefante de guerra."
+        "es": "Embestida aplastante de un elefante de guerra.",
+        "fr": "Charge écrasante d’un éléphant de guerre."
       },
       "damage": 28,
       "damageType": "blunt",
@@ -451,14 +488,16 @@
       "craftSeconds": 0,
       "ranged": true,
       "twoHanded": false,
-      "id": "ballesta_arma",
+      "id": "bolt_thrower",
       "name": {
         "en": "Bolt Thrower",
-        "es": "Ballesta"
+        "es": "Ballesta",
+        "fr": "Baliste"
       },
       "description": {
         "en": "Heavy stationary crossbow that spends wood on every bolt.",
-        "es": "Ballesta estacionaria pesada que gasta madera en cada virote."
+        "es": "Ballesta estacionaria pesada que gasta madera en cada virote.",
+        "fr": "Arbalète fixe lourde qui consume du bois à chaque trait."
       },
       "damage": 42,
       "damageType": "pierce",
@@ -479,14 +518,16 @@
       "craftSeconds": 0,
       "ranged": false,
       "twoHanded": true,
-      "id": "lanza_pesada",
+      "id": "heavy_spear",
       "name": {
         "en": "Heavy Spear",
-        "es": "Lanza pesada"
+        "es": "Lanza pesada",
+        "fr": "Lance lourde"
       },
       "description": {
         "en": "Long two-handed spear for disciplined ranks.",
-        "es": "Lanza larga a dos manos para filas disciplinadas."
+        "es": "Lanza larga a dos manos para filas disciplinadas.",
+        "fr": "Longue lance à deux mains pour des rangs disciplinés."
       },
       "damage": 20,
       "damageType": "pierce",
@@ -498,48 +539,54 @@
   ],
   "techs": [
     {
-      "id": "forja_hachas",
+      "id": "axe_forge",
       "name": {
         "en": "Axe forge",
-        "es": "Forja de hachas"
+        "es": "Forja de hachas",
+        "fr": "Forge de haches"
       },
       "description": {
         "en": "Allows crafting the war axe (blunt damage) at the workshop.",
-        "es": "Permite fabricar el hacha de guerra (daño contundente) en el taller."
+        "es": "Permite fabricar el hacha de guerra (daño contundente) en el taller.",
+        "fr": "Permet de fabriquer la hache de guerre (dégâts contondants) à l’atelier."
       },
       "costGold": 40,
       "costWood": 25,
       "seconds": 14,
-      "unlocks": "hacha",
+      "unlocks": "war_axe",
       "effect": "",
       "effectValue": 0
     },
     {
-      "id": "arco_largo",
+      "id": "long_bow",
       "name": {
         "en": "Long bow",
-        "es": "Arco largo"
+        "es": "Arco largo",
+        "fr": "Arc long"
       },
       "description": {
         "en": "Allows crafting the long bow, with more range and damage.",
-        "es": "Permite fabricar el arco largo, con más alcance y daño."
+        "es": "Permite fabricar el arco largo, con más alcance y daño.",
+        "fr": "Permet de fabriquer l’arc long, avec plus de portée et de dégâts."
       },
       "costGold": 45,
       "costWood": 35,
       "seconds": 16,
-      "unlocks": "arco_largo",
+      "unlocks": "long_bow",
       "effect": "",
       "effectValue": 0
     },
     {
-      "id": "coraza_bronce",
+      "id": "bronze_cuirass",
       "name": {
         "en": "Bronze cuirass",
-        "es": "Coraza de bronce"
+        "es": "Coraza de bronce",
+        "fr": "Cuirasse de bronze"
       },
       "description": {
         "en": "All your units gain +8% armour.",
-        "es": "Todas tus unidades ganan +8 % de armadura."
+        "es": "Todas tus unidades ganan +8 % de armadura.",
+        "fr": "Toutes vos unités gagnent +8 % d’armure."
       },
       "costGold": 60,
       "costWood": 20,
@@ -549,14 +596,16 @@
       "effectValue": 0.08
     },
     {
-      "id": "logistica",
+      "id": "logistics",
       "name": {
         "en": "Campaign logistics",
-        "es": "Logística de campaña"
+        "es": "Logística de campaña",
+        "fr": "Logistique de campagne"
       },
       "description": {
         "en": "Workers gather and produce 15% more.",
-        "es": "Los trabajadores recolectan y producen un 15 % más."
+        "es": "Los trabajadores recolectan y producen un 15 % más.",
+        "fr": "Les travailleurs récoltent et produisent 15 % de plus."
       },
       "costGold": 50,
       "costWood": 40,
@@ -566,14 +615,16 @@
       "effectValue": 0.15
     },
     {
-      "id": "disciplina",
+      "id": "discipline",
       "name": {
         "en": "Spartan discipline",
-        "es": "Disciplina espartana"
+        "es": "Disciplina espartana",
+        "fr": "Discipline spartiate"
       },
       "description": {
         "en": "Your soldiers deal 10% more damage.",
-        "es": "Tus soldados infligen un 10 % más de daño."
+        "es": "Tus soldados infligen un 10 % más de daño.",
+        "fr": "Vos soldats infligent 10 % de dégâts en plus."
       },
       "costGold": 70,
       "costWood": 30,
@@ -583,160 +634,178 @@
       "effectValue": 0.1
     },
     {
-      "id": "movilizacion_espartiata",
+      "id": "spartiate_mobilization",
       "name": {
         "en": "Spartiate Mobilization",
-        "es": "Movilización espartiata"
+        "es": "Movilización espartiata",
+        "fr": "Mobilisation spartiate"
       },
       "description": {
         "en": "Citizen levies answer faster: construction and repair work speed increases.",
-        "es": "Los ciudadanos responden antes: aumenta la velocidad de construcción y reparación."
+        "es": "Los ciudadanos responden antes: aumenta la velocidad de construcción y reparación.",
+        "fr": "Les levées citoyennes répondent plus vite : la vitesse de construction et de réparation augmente."
       },
       "costGold": 80,
       "costWood": 40,
       "seconds": 25,
       "effect": "buildSpeedBonus",
       "effectValue": 0.15,
-      "faction": "lacedemonios"
+      "faction": "lacedaemonians"
     },
     {
-      "id": "instruccion_hoplita",
+      "id": "hoplite_training",
       "name": {
         "en": "Hoplite Training",
-        "es": "Instrucción hoplita"
+        "es": "Instrucción hoplita",
+        "fr": "Entraînement hoplite"
       },
       "description": {
         "en": "Drill with spear and shield grants every soldier extra armour.",
-        "es": "El adiestramiento con lanza y escudo concede armadura extra a los soldados."
+        "es": "El adiestramiento con lanza y escudo concede armadura extra a los soldados.",
+        "fr": "L’exercice à la lance et au bouclier accorde une armure supplémentaire à chaque soldat."
       },
       "costGold": 100,
       "costWood": 30,
       "seconds": 30,
       "effect": "armorBonus",
       "effectValue": 0.08,
-      "faction": "lacedemonios",
-      "requiresTech": "movilizacion_espartiata"
+      "faction": "lacedaemonians",
+      "requiresTech": "spartiate_mobilization"
     },
     {
-      "id": "tiro_de_precision",
+      "id": "sharpshooting",
       "name": {
         "en": "Sharpshooting",
-        "es": "Tiro de precisión"
+        "es": "Tiro de precisión",
+        "fr": "Tir de précision"
       },
       "description": {
         "en": "Persian marksmen aim for gaps in armour, increasing ranged damage.",
-        "es": "Los tiradores persas apuntan a los huecos de la armadura y aumentan el daño a distancia."
+        "es": "Los tiradores persas apuntan a los huecos de la armadura y aumentan el daño a distancia.",
+        "fr": "Les tireurs perses visent les interstices des armures, augmentant les dégâts à distance."
       },
       "costGold": 90,
       "costWood": 30,
       "seconds": 28,
       "effect": "rangedDamageMultiplier",
       "effectValue": 0.2,
-      "faction": "persas"
+      "faction": "persians"
     },
     {
-      "id": "combate_a_dos_espadas",
+      "id": "dual_sword_combat",
       "name": {
         "en": "Dual-sword Combat",
-        "es": "Combate a dos espadas"
+        "es": "Combate a dos espadas",
+        "fr": "Combat à deux épées"
       },
       "description": {
         "en": "Nobles learn to fight with a blade in each hand and unlock dual swords.",
-        "es": "Los nobles aprenden a luchar con una hoja en cada mano y desbloquean las espadas dobles."
+        "es": "Los nobles aprenden a luchar con una hoja en cada mano y desbloquean las espadas dobles.",
+        "fr": "Les nobles apprennent à combattre une lame dans chaque main et débloquent les épées jumelles."
       },
       "costGold": 100,
       "costWood": 40,
       "seconds": 32,
-      "unlocks": "espada_doble",
-      "faction": "persas"
+      "unlocks": "dual_swords",
+      "faction": "persians"
     },
     {
       "id": "aishma",
       "name": {
         "en": "Aishma",
-        "es": "Aishma"
+        "es": "Aishma",
+        "fr": "Aishma"
       },
       "description": {
         "en": "The martial code of the King's guard raises the damage of Persian troops.",
-        "es": "El código marcial de la guardia real eleva el daño de las tropas persas."
+        "es": "El código marcial de la guardia real eleva el daño de las tropas persas.",
+        "fr": "Le code martial de la garde royale augmente les dégâts des troupes perses."
       },
       "costGold": 110,
       "costWood": 40,
       "seconds": 35,
       "effect": "damageMultiplier",
       "effectValue": 0.1,
-      "faction": "persas",
-      "requiresTech": "tiro_de_precision"
+      "faction": "persians",
+      "requiresTech": "sharpshooting"
     },
     {
-      "id": "cambio_de_espiritu",
+      "id": "spirit_shift",
       "name": {
         "en": "Spirit Shift",
-        "es": "Cambio de espíritu"
+        "es": "Cambio de espíritu",
+        "fr": "Changement d’esprit"
       },
       "description": {
         "en": "Desert warriors quicken their pace across the battlefield.",
-        "es": "Los guerreros del desierto aceleran su paso por el campo de batalla."
+        "es": "Los guerreros del desierto aceleran su paso por el campo de batalla.",
+        "fr": "Les guerriers du désert accélèrent leur allure sur le champ de bataille."
       },
       "costGold": 80,
       "costWood": 30,
       "seconds": 25,
       "effect": "speedBonus",
       "effectValue": 0.1,
-      "faction": "egipcios"
+      "faction": "egyptians"
     },
     {
-      "id": "fuerza_del_nilo",
+      "id": "strength_of_the_nile",
       "name": {
         "en": "Strength of Nile",
-        "es": "Fuerza del Nilo"
+        "es": "Fuerza del Nilo",
+        "fr": "Force du Nil"
       },
       "description": {
         "en": "Faith in the river steels Egyptian armour.",
-        "es": "La fe en el río endurece la armadura egipcia."
+        "es": "La fe en el río endurece la armadura egipcia.",
+        "fr": "La foi dans le fleuve trempe l’armure égyptienne."
       },
       "costGold": 100,
       "costWood": 30,
       "seconds": 30,
       "effect": "armorBonus",
       "effectValue": 0.1,
-      "faction": "egipcios",
-      "requiresTech": "cambio_de_espiritu"
+      "faction": "egyptians",
+      "requiresTech": "spirit_shift"
     },
     {
-      "id": "aliento_de_fuego",
+      "id": "fire_breath",
       "name": {
         "en": "Fire Breath",
-        "es": "Aliento de fuego"
+        "es": "Aliento de fuego",
+        "fr": "Souffle de feu"
       },
       "description": {
         "en": "Priests channel hotter flames, strengthening their support abilities.",
-        "es": "Los sacerdotes canalizan llamas más intensas y potencian sus habilidades de apoyo."
+        "es": "Los sacerdotes canalizan llamas más intensas y potencian sus habilidades de apoyo.",
+        "fr": "Les prêtres canalisent des flammes plus ardentes et renforcent leurs capacités de soutien."
       },
       "costGold": 100,
       "costWood": 40,
       "seconds": 30,
       "effect": "abilityBonus",
       "effectValue": 0.25,
-      "faction": "egipcios"
+      "faction": "egyptians"
     },
     {
-      "id": "equilibrio_mejorado",
+      "id": "improved_balance",
       "name": {
         "en": "Improved Balance",
-        "es": "Equilibrio mejorado"
+        "es": "Equilibrio mejorado",
+        "fr": "Équilibre amélioré"
       },
       "description": {
         "en": "Counterweight beams make Egyptian siege engines hit harder.",
-        "es": "Los contrapesos hacen que las máquinas de asedio egipcias golpeen con más fuerza."
+        "es": "Los contrapesos hacen que las máquinas de asedio egipcias golpeen con más fuerza.",
+        "fr": "Les bras à contrepoids rendent les machines de siège égyptiennes plus puissantes."
       },
       "costGold": 110,
       "costWood": 50,
       "seconds": 34,
       "effect": "siegeDamageMultiplier",
       "effectValue": 0.25,
-      "faction": "egipcios",
-      "requiresTech": "fuerza_del_nilo"
+      "faction": "egyptians",
+      "requiresTech": "strength_of_the_nile"
     }
   ],
   "buildings": [
@@ -744,12 +813,14 @@
       "id": "acropolis",
       "name": {
         "en": "Acropolis",
-        "es": "Acrópolis"
+        "es": "Acrópolis",
+        "fr": "Acropole"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Heart of the polis. Trains helots, Leonidas and flute players, stores resources and sets the population cap.",
-        "es": "Corazón de la polis. Entrena ilotas y a Leónidas, almacena recursos y marca el límite de población."
+        "es": "Corazón de la polis. Entrena ilotas y a Leónidas, almacena recursos y marca el límite de población.",
+        "fr": "Cœur de la cité. Entraîne les hilotes, Léonidas et les joueurs de flûte, stocke les ressources et fixe le plafond de population."
       },
       "wood": 0,
       "gold": 0,
@@ -763,9 +834,9 @@
       "storageBonus": 200,
       "popCapBonus": 25,
       "trains": [
-        "ilota",
+        "helot",
         "leonidas",
-        "flautista"
+        "flute_player"
       ],
       "trainingMode": "default",
       "research": false,
@@ -776,22 +847,24 @@
       "goldPerWorkerSecond": 0,
       "sight": 9,
       "storageResource": "all",
-      "upgradesTo": "palacio",
+      "upgradesTo": "palace",
       "upgradeCostGold": 150,
       "upgradeCostWood": 100,
       "upgradeSeconds": 25
     },
     {
-      "id": "almacen",
+      "id": "storehouse",
       "name": {
         "en": "Storehouse",
-        "es": "Almacén"
+        "es": "Almacén",
+        "fr": "Entrepôt"
       },
       "kind": "almacen",
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Lacedaemonian storehouse for gold and wood. +150 storage for both resources.",
-        "es": "Almacén lacedemonio para oro y madera. +150 de capacidad para ambos recursos."
+        "es": "Almacén lacedemonio para oro y madera. +150 de capacidad para ambos recursos.",
+        "fr": "Entrepôt lacédémonien pour l’or et le bois. +150 de stockage pour les deux ressources."
       },
       "wood": 40,
       "gold": 0,
@@ -816,15 +889,17 @@
       "storageResource": "goldWood"
     },
     {
-      "id": "granja",
+      "id": "farm",
       "name": {
         "en": "Farm",
-        "es": "Granja"
+        "es": "Granja",
+        "fr": "Ferme"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Two workers grow food (+0.95 per second each).",
-        "es": "Dos trabajadores cultivan alimento (+0,95 por segundo cada uno)."
+        "es": "Dos trabajadores cultivan alimento (+0,95 por segundo cada uno).",
+        "fr": "Deux travailleurs cultivent la nourriture (+0,95 par seconde chacun)."
       },
       "wood": 50,
       "gold": 0,
@@ -848,15 +923,17 @@
       "sight": 4
     },
     {
-      "id": "mina",
+      "id": "gold_mine",
       "name": {
         "en": "Gold mine",
-        "es": "Mina de oro"
+        "es": "Mina de oro",
+        "fr": "Mine d'or"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Must be built on a gold deposit. Three workers extract +0.55 gold per second each.",
-        "es": "Debe construirse sobre un yacimiento dorado. Tres trabajadores extraen +0,55 de oro por segundo cada uno."
+        "es": "Debe construirse sobre un yacimiento dorado. Tres trabajadores extraen +0,55 de oro por segundo cada uno.",
+        "fr": "Doit être construite sur un gisement d’or. Trois travailleurs extraient +0,55 d’or par seconde chacun."
       },
       "wood": 60,
       "gold": 0,
@@ -880,15 +957,17 @@
       "sight": 4
     },
     {
-      "id": "cuartel",
+      "id": "barracks",
       "name": {
         "en": "Barracks",
-        "es": "Cuartel"
+        "es": "Cuartel",
+        "fr": "Caserne"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Trains psiloi, perioeci and hoplites with their default melee weapon.",
-        "es": "Entrena psiloi, periecos y hoplitas con su arma cuerpo a cuerpo predeterminada."
+        "es": "Entrena psiloi, periecos y hoplitas con su arma cuerpo a cuerpo predeterminada.",
+        "fr": "Entraîne psiloi, périèques et hoplites avec leur arme de mêlée par défaut."
       },
       "wood": 70,
       "gold": 20,
@@ -902,9 +981,9 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "psilo",
-        "perieco",
-        "hoplita"
+        "psiloi",
+        "spartiate",
+        "hoplite"
       ],
       "trainingMode": "melee",
       "research": false,
@@ -916,15 +995,17 @@
       "sight": 6
     },
     {
-      "id": "campo_de_tiro",
+      "id": "archery_range",
       "name": {
         "en": "Archery range",
-        "es": "Campo de tiro"
+        "es": "Campo de tiro",
+        "fr": "Stand de tir"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Trains psiloi, perioeci and hoplites as archers. Requires an available bow.",
-        "es": "Entrena psiloi, periecos y hoplitas como arqueros. Requiere tener un arco disponible."
+        "es": "Entrena psiloi, periecos y hoplitas como arqueros. Requiere tener un arco disponible.",
+        "fr": "Entraîne psiloi, périèques et hoplites comme archers. Nécessite un arc disponible."
       },
       "wood": 70,
       "gold": 20,
@@ -938,9 +1019,9 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "psilo",
-        "perieco",
-        "hoplita"
+        "psiloi",
+        "spartiate",
+        "hoplite"
       ],
       "trainingMode": "ranged",
       "research": false,
@@ -952,15 +1033,17 @@
       "sight": 6
     },
     {
-      "id": "taller",
+      "id": "workshop",
       "name": {
         "en": "Research workshop and forge",
-        "es": "Taller de investigación y forja"
+        "es": "Taller de investigación y forja",
+        "fr": "Atelier de recherche et forge"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Researches technologies and crafts equipment. Each piece of equipment is crafted once and becomes available to the whole army.",
-        "es": "Investiga tecnologías y fabrica equipo. Cada pieza de equipo se fabrica una sola vez y queda disponible para todo el ejército."
+        "es": "Investiga tecnologías y fabrica equipo. Cada pieza de equipo se fabrica una sola vez y queda disponible para todo el ejército.",
+        "fr": "Recherche des technologies et fabrique l’équipement. Chaque pièce est fabriquée une fois et devient disponible pour toute l’armée."
       },
       "wood": 90,
       "gold": 40,
@@ -984,15 +1067,17 @@
       "sight": 5
     },
     {
-      "id": "taller_de_asedio",
+      "id": "siege_workshop",
       "name": {
         "en": "Siege workshop",
-        "es": "Taller de asedio"
+        "es": "Taller de asedio",
+        "fr": "Atelier de siège"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Builds battering rams: slow, tough machines that tear buildings down in seconds.",
-        "es": "Construye arietes, máquinas lentas y resistentes que derriban edificios en segundos."
+        "es": "Construye arietes, máquinas lentas y resistentes que derriban edificios en segundos.",
+        "fr": "Construit des béliers : machines lentes et résistantes qui abattent les bâtiments en quelques secondes."
       },
       "wood": 100,
       "gold": 50,
@@ -1006,7 +1091,7 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "ariete"
+        "battering_ram"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1016,18 +1101,20 @@
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
       "sight": 6,
-      "requiresBuilding": "cuartel"
+      "requiresBuilding": "barracks"
     },
     {
       "id": "tachara",
       "name": {
         "en": "Tachara (Persian palace)",
-        "es": "Tachara (palacio persa)"
+        "es": "Tachara (palacio persa)",
+        "fr": "Tachara (palais perse)"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Enemy palace. Destroying it decides the mission.",
-        "es": "Palacio enemigo. Destruirlo decide la misión."
+        "es": "Palacio enemigo. Destruirlo decide la misión.",
+        "fr": "Palais ennemi. Sa destruction décide de la mission."
       },
       "wood": 0,
       "gold": 0,
@@ -1041,8 +1128,8 @@
       "storageBonus": 400,
       "popCapBonus": 40,
       "trains": [
-        "esclavo",
-        "jerjes"
+        "persian_slave",
+        "xerxes"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1055,15 +1142,17 @@
       "storageResource": "gold"
     },
     {
-      "id": "cuartel_persa",
+      "id": "persian_barracks",
       "name": {
         "en": "Persian barracks",
-        "es": "Cuartel persa"
+        "es": "Cuartel persa",
+        "fr": "Caserne perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian barracks: trains Persian archers, spearmen and Immortals.",
-        "es": "Cuartel persa: entrena arqueros, lanceros e Inmortales persas."
+        "es": "Cuartel persa: entrena arqueros, lanceros e Inmortales persas.",
+        "fr": "Caserne perse : entraîne archers, lanciers et Immortels perses."
       },
       "wood": 80,
       "gold": 30,
@@ -1077,9 +1166,9 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "arquero_persa",
-        "lancero_persa",
-        "inmortal"
+        "persian_archer",
+        "persian_spearman",
+        "immortal"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1091,15 +1180,17 @@
       "sight": 6
     },
     {
-      "id": "redil",
+      "id": "sheepfold",
       "name": {
         "en": "Sheepfold",
-        "es": "Redil"
+        "es": "Redil",
+        "fr": "Bergerie"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian food building. Two workers tend the flock to produce food.",
-        "es": "Edificio de alimento persa. Dos trabajadores cuidan el rebaño para producir alimento."
+        "es": "Edificio de alimento persa. Dos trabajadores cuidan el rebaño para producir alimento.",
+        "fr": "Bâtiment de nourriture perse. Deux travailleurs gardent le troupeau pour produire de la nourriture."
       },
       "wood": 50,
       "gold": 0,
@@ -1123,15 +1214,17 @@
       "sight": 5
     },
     {
-      "id": "refineria",
+      "id": "gold_refinery",
       "name": {
         "en": "Gold refinery",
-        "es": "Refinería de oro"
+        "es": "Refinería de oro",
+        "fr": "Raffinerie d'or"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian gold extractor that must be placed on a gold deposit. Three workers refine gold.",
-        "es": "Extractor de oro persa que debe colocarse sobre un yacimiento. Tres trabajadores refinan oro."
+        "es": "Extractor de oro persa que debe colocarse sobre un yacimiento. Tres trabajadores refinan oro.",
+        "fr": "Extracteur d’or perse à placer sur un gisement d’or. Trois travailleurs raffinent l’or."
       },
       "wood": 60,
       "gold": 0,
@@ -1155,15 +1248,17 @@
       "sight": 4
     },
     {
-      "id": "sala_de_trazado",
+      "id": "hall_of_records",
       "name": {
         "en": "Hall of Records",
-        "es": "Sala de trazado"
+        "es": "Sala de trazado",
+        "fr": "Salle des archives"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian research workshop. Assign one or two workers to research technologies and craft equipment.",
-        "es": "Taller de investigación persa. Asigna uno o dos trabajadores para investigar tecnologías y fabricar equipo."
+        "es": "Taller de investigación persa. Asigna uno o dos trabajadores para investigar tecnologías y fabricar equipo.",
+        "fr": "Atelier de recherche perse. Affectez un ou deux travailleurs pour rechercher des technologies et fabriquer l’équipement."
       },
       "wood": 90,
       "gold": 40,
@@ -1177,10 +1272,10 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "ariete_persa",
-        "barcaza_persa",
-        "nave_ligera_persa",
-        "nave_pesada_persa"
+        "persian_battering_ram",
+        "persian_barge",
+        "persian_light_ship",
+        "persian_heavy_ship"
       ],
       "trainingMode": "default",
       "research": true,
@@ -1193,15 +1288,17 @@
       "buildsShipsOnCoast": true
     },
     {
-      "id": "templo_persa",
+      "id": "persian_ritual_hall",
       "name": {
         "en": "Ritual Hall",
-        "es": "Salón ritual"
+        "es": "Salón ritual",
+        "fr": "Salle rituelle"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Trains Fire Acolytes and develops ritual upgrades for Persian troops.",
-        "es": "Entrena acólitos de fuego y desarrolla rituales y mejoras para las tropas persas."
+        "es": "Entrena acólitos de fuego y desarrolla rituales y mejoras para las tropas persas.",
+        "fr": "Entraîne les acolytes du feu et développe les améliorations rituelles des troupes perses."
       },
       "wood": 70,
       "gold": 40,
@@ -1215,7 +1312,7 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "acolito_de_fuego"
+        "fire_acolyte"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1227,15 +1324,17 @@
       "sight": 5
     },
     {
-      "id": "palacio_del_faraon",
+      "id": "palace_of_the_pharaoh",
       "name": {
         "en": "Palace of the Pharaoh",
-        "es": "Palacio del Faraón"
+        "es": "Palacio del Faraón",
+        "fr": "Palais du Pharaon"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Egyptian main building and drop-off. Trains Nubian workers and heroes and grants population capacity.",
-        "es": "Edificio principal y punto de descarga egipcio. Entrena trabajadores nubios y héroes y otorga capacidad de población."
+        "es": "Edificio principal y punto de descarga egipcio. Entrena trabajadores nubios y héroes y otorga capacidad de población.",
+        "fr": "Bâtiment principal et point de dépôt égyptien. Entraîne ouvriers nubiens et héros et accorde de la capacité de population."
       },
       "wood": 0,
       "gold": 0,
@@ -1249,7 +1348,7 @@
       "storageBonus": 400,
       "popCapBonus": 40,
       "trains": [
-        "nubio",
+        "nubian_mercenary",
         "inaros"
       ],
       "trainingMode": "default",
@@ -1266,12 +1365,14 @@
       "id": "oasis",
       "name": {
         "en": "Oasis",
-        "es": "Oasis"
+        "es": "Oasis",
+        "fr": "Oasis"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Egyptian food building. Four workers cultivate the oasis to produce food.",
-        "es": "Edificio de alimento egipcio. Cuatro trabajadores cultivan el oasis para producir alimento."
+        "es": "Edificio de alimento egipcio. Cuatro trabajadores cultivan el oasis para producir alimento.",
+        "fr": "Bâtiment de nourriture égyptien. Quatre travailleurs cultivent l’oasis pour produire de la nourriture."
       },
       "wood": 50,
       "gold": 0,
@@ -1295,15 +1396,17 @@
       "sight": 5
     },
     {
-      "id": "tamiz_de_oro",
+      "id": "gold_sieve",
       "name": {
         "en": "Gold sieve",
-        "es": "Tamiz de oro"
+        "es": "Tamiz de oro",
+        "fr": "Tamis à or"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Egyptian gold extractor placed on a gold deposit. Three workers sift gold.",
-        "es": "Extractor de oro egipcio colocado sobre un yacimiento. Tres trabajadores tamizan oro."
+        "es": "Extractor de oro egipcio colocado sobre un yacimiento. Tres trabajadores tamizan oro.",
+        "fr": "Extracteur d’or égyptien placé sur un gisement. Trois travailleurs tamisent l’or."
       },
       "wood": 60,
       "gold": 0,
@@ -1327,15 +1430,17 @@
       "sight": 4
     },
     {
-      "id": "cuartel_egipcio",
+      "id": "egyptian_barracks",
       "name": {
         "en": "Egyptian barracks",
-        "es": "Cuartel egipcio"
+        "es": "Cuartel egipcio",
+        "fr": "Caserne égyptienne"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Trains the Pharaoh's Guard, heavy Egyptian infantry.",
-        "es": "Entrena a la Guardia del Faraón, infantería pesada egipcia."
+        "es": "Entrena a la Guardia del Faraón, infantería pesada egipcia.",
+        "fr": "Entraîne la Garde du Pharaon, infanterie lourde égyptienne."
       },
       "wood": 80,
       "gold": 30,
@@ -1349,7 +1454,7 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "guardia_del_faraon",
+        "pharaohs_guard",
         "mighty_nadsez"
       ],
       "trainingMode": "default",
@@ -1362,15 +1467,17 @@
       "sight": 6
     },
     {
-      "id": "campo_de_tiro_egipcio",
+      "id": "egyptian_archery_range",
       "name": {
         "en": "Egyptian archery range",
-        "es": "Campo de tiro egipcio"
+        "es": "Campo de tiro egipcio",
+        "fr": "Stand de tir égyptien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Trains Egyptian archers with bows.",
-        "es": "Entrena arqueros egipcios con arco."
+        "es": "Entrena arqueros egipcios con arco.",
+        "fr": "Entraîne des archers égyptiens à l’arc."
       },
       "wood": 80,
       "gold": 30,
@@ -1384,7 +1491,7 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "arquero_egipcio"
+        "egyptian_archer"
       ],
       "trainingMode": "ranged",
       "research": false,
@@ -1396,15 +1503,17 @@
       "sight": 6
     },
     {
-      "id": "casa_del_conocimiento",
+      "id": "house_of_knowledge",
       "name": {
         "en": "House of Knowledge",
-        "es": "Casa del conocimiento"
+        "es": "Casa del conocimiento",
+        "fr": "Maison du savoir"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Egyptian research workshop. Assign one or two workers to research technologies and craft equipment.",
-        "es": "Taller de investigación egipcio. Asigna uno o dos trabajadores para investigar tecnologías y fabricar equipo."
+        "es": "Taller de investigación egipcio. Asigna uno o dos trabajadores para investigar tecnologías y fabricar equipo.",
+        "fr": "Atelier de recherche égyptien. Affectez un ou deux travailleurs pour rechercher des technologies et fabriquer l’équipement."
       },
       "wood": 90,
       "gold": 40,
@@ -1428,15 +1537,17 @@
       "sight": 5
     },
     {
-      "id": "templo_egipcio",
+      "id": "egyptian_temple",
       "name": {
         "en": "Egyptian temple",
-        "es": "Templo egipcio"
+        "es": "Templo egipcio",
+        "fr": "Temple égyptien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Trains the priests of Horus, Anubis and Bastet.",
-        "es": "Entrena a los sacerdotes de Horus, Anubis y Bastet."
+        "es": "Entrena a los sacerdotes de Horus, Anubis y Bastet.",
+        "fr": "Entraîne les prêtres d’Horus, d’Anubis et de Bastet."
       },
       "wood": 70,
       "gold": 40,
@@ -1450,9 +1561,9 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "sacerdote_de_horus",
-        "sacerdote_de_anubis",
-        "sacerdotisa_de_bast"
+        "priest_of_horus",
+        "priest_of_anubis",
+        "priestess_of_bastet"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1464,15 +1575,17 @@
       "sight": 5
     },
     {
-      "id": "oraculo",
+      "id": "oracle",
       "name": {
         "en": "Oracle",
-        "es": "Oráculo"
+        "es": "Oráculo",
+        "fr": "Oracle"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Trains Lacedaemonian priestesses (Mysteries) who heal and reveal the battlefield.",
-        "es": "Entrena sacerdotisas lacedemonias (Misterios) que sanan y revelan el campo de batalla."
+        "es": "Entrena sacerdotisas lacedemonias (Misterios) que sanan y revelan el campo de batalla.",
+        "fr": "Entraîne les prêtresses lacédémoniennes (Mystères) qui soignent et révèlent le champ de bataille."
       },
       "wood": 70,
       "gold": 40,
@@ -1486,7 +1599,7 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "misterio"
+        "mystery"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1498,15 +1611,17 @@
       "sight": 5
     },
     {
-      "id": "choza_del_sanador",
+      "id": "healers_hut",
       "name": {
         "en": "Healer's Hut",
-        "es": "Choza del sanador"
+        "es": "Choza del sanador",
+        "fr": "Hutte du guérisseur"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Trains Persian Healers who sustain the army and reveal ground.",
-        "es": "Entrena sanadores persas que sostienen al ejército y revelan el terreno."
+        "es": "Entrena sanadores persas que sostienen al ejército y revelan el terreno.",
+        "fr": "Entraîne les guérisseurs perses qui soutiennent l’armée et révèlent le terrain."
       },
       "wood": 60,
       "gold": 20,
@@ -1520,7 +1635,7 @@
       "storageBonus": 0,
       "popCapBonus": 0,
       "trains": [
-        "sanador"
+        "healer"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1532,15 +1647,17 @@
       "sight": 5
     },
     {
-      "id": "granero",
+      "id": "granary",
       "name": {
         "en": "Granary",
-        "es": "Granero"
+        "es": "Granero",
+        "fr": "Grenier"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Lacedaemonian food storehouse. +200 food storage and drop-off for food.",
-        "es": "Granero lacedemonio. +200 de almacenamiento y punto de descarga de alimento."
+        "es": "Granero lacedemonio. +200 de almacenamiento y punto de descarga de alimento.",
+        "fr": "Entrepôt de nourriture lacédémonien. +200 de stockage et point de dépôt pour la nourriture."
       },
       "wood": 50,
       "gold": 0,
@@ -1565,15 +1682,17 @@
       "sight": 4
     },
     {
-      "id": "almacen_madera_persa",
+      "id": "persian_wood_storehouse",
       "name": {
         "en": "Persian wood storehouse",
-        "es": "Almacén de madera persa"
+        "es": "Almacén de madera persa",
+        "fr": "Entrepôt de bois perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian wood storage and drop-off. +250 wood capacity.",
-        "es": "Almacén y punto de descarga de madera persa. +250 de capacidad de madera."
+        "es": "Almacén y punto de descarga de madera persa. +250 de capacidad de madera.",
+        "fr": "Stockage et point de dépôt de bois perses. +250 de capacité de bois."
       },
       "wood": 45,
       "gold": 0,
@@ -1598,15 +1717,17 @@
       "sight": 4
     },
     {
-      "id": "almacen_alimento_persa",
+      "id": "persian_food_storehouse",
       "name": {
         "en": "Persian food storehouse",
-        "es": "Almacén de alimento persa"
+        "es": "Almacén de alimento persa",
+        "fr": "Entrepôt de nourriture perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian food storage and drop-off. +250 food capacity.",
-        "es": "Almacén y punto de descarga de alimento persa. +250 de capacidad de alimento."
+        "es": "Almacén y punto de descarga de alimento persa. +250 de capacidad de alimento.",
+        "fr": "Stockage et point de dépôt de nourriture perses. +250 de capacité de nourriture."
       },
       "wood": 45,
       "gold": 0,
@@ -1631,15 +1752,17 @@
       "sight": 4
     },
     {
-      "id": "almacen_de_madera",
+      "id": "wood_storage",
       "name": {
         "en": "Wood storage",
-        "es": "Almacén de madera"
+        "es": "Almacén de madera",
+        "fr": "Stockage de bois"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Egyptian wood storage and drop-off. +250 wood capacity.",
-        "es": "Almacén y punto de descarga de madera egipcio. +250 de capacidad de madera."
+        "es": "Almacén y punto de descarga de madera egipcio. +250 de capacidad de madera.",
+        "fr": "Stockage et point de dépôt de bois égyptien. +250 de capacité de bois."
       },
       "wood": 45,
       "gold": 0,
@@ -1664,15 +1787,17 @@
       "sight": 4
     },
     {
-      "id": "almacen_de_alimento",
+      "id": "food_storage",
       "name": {
         "en": "Food storage",
-        "es": "Almacén de alimento"
+        "es": "Almacén de alimento",
+        "fr": "Stockage de nourriture"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Egyptian food storage and drop-off. +250 food capacity.",
-        "es": "Almacén y punto de descarga de alimento egipcio. +250 de capacidad de alimento."
+        "es": "Almacén y punto de descarga de alimento egipcio. +250 de capacidad de alimento.",
+        "fr": "Stockage et point de dépôt de nourriture égyptien. +250 de capacité de nourriture."
       },
       "wood": 45,
       "gold": 0,
@@ -1697,15 +1822,17 @@
       "sight": 4
     },
     {
-      "id": "palacio",
+      "id": "palace",
       "name": {
         "en": "Palace",
-        "es": "Palacio"
+        "es": "Palacio",
+        "fr": "Palais"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Upgraded Lacedaemonian seat of power. More health, population capacity and command presence.",
-        "es": "Sede de poder lacedemonia mejorada. Más vida, capacidad de población y presencia de mando."
+        "es": "Sede de poder lacedemonia mejorada. Más vida, capacidad de población y presencia de mando.",
+        "fr": "Siège du pouvoir lacédémonien amélioré. Plus de santé, de capacité de population et de présence de commandement."
       },
       "wood": 0,
       "gold": 0,
@@ -1720,9 +1847,9 @@
       "storageResource": "all",
       "popCapBonus": 40,
       "trains": [
-        "ilota",
+        "helot",
         "leonidas",
-        "flautista"
+        "flute_player"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1734,15 +1861,17 @@
       "sight": 9
     },
     {
-      "id": "casa_del_faraon",
+      "id": "pharaohs_house",
       "name": {
         "en": "Pharaoh House",
-        "es": "Casa del Faraón"
+        "es": "Casa del Faraón",
+        "fr": "Maison du Pharaon"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Egyptian main building. Trains Nubian workers and heroes; upgrades to the Palace of the Pharaoh.",
-        "es": "Edificio principal egipcio. Entrena trabajadores nubios y héroes; se mejora a Palacio del Faraón."
+        "es": "Edificio principal egipcio. Entrena trabajadores nubios y héroes; se mejora a Palacio del Faraón.",
+        "fr": "Bâtiment principal égyptien. Entraîne ouvriers nubiens et héros ; s’améliore en Palais du Pharaon."
       },
       "wood": 0,
       "gold": 0,
@@ -1757,7 +1886,7 @@
       "storageResource": "gold",
       "popCapBonus": 25,
       "trains": [
-        "nubio",
+        "nubian_mercenary",
         "inaros"
       ],
       "trainingMode": "default",
@@ -1768,21 +1897,23 @@
       "foodPerWorkerSecond": 0.0,
       "goldPerWorkerSecond": 0.0,
       "sight": 9,
-      "upgradesTo": "palacio_del_faraon",
+      "upgradesTo": "palace_of_the_pharaoh",
       "upgradeCostGold": 150,
       "upgradeCostWood": 100,
       "upgradeSeconds": 25
     },
     {
-      "id": "altar_de_fuego",
+      "id": "fire_altar",
       "name": {
         "en": "Fire Altar",
-        "es": "Altar de fuego"
+        "es": "Altar de fuego",
+        "fr": "Autel du feu"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian support structure whose aura strengthens nearby allied troops. Upgrades to the Sanctuary.",
-        "es": "Estructura de apoyo persa cuya aura fortalece a las tropas aliadas cercanas. Se mejora a Santuario."
+        "es": "Estructura de apoyo persa cuya aura fortalece a las tropas aliadas cercanas. Se mejora a Santuario.",
+        "fr": "Structure de soutien perse dont l’aura renforce les troupes alliées proches. S’améliore en Sanctuaire."
       },
       "wood": 60,
       "gold": 30,
@@ -1805,7 +1936,7 @@
       "foodPerWorkerSecond": 0.0,
       "goldPerWorkerSecond": 0.0,
       "sight": 5,
-      "upgradesTo": "santuario",
+      "upgradesTo": "sanctuary",
       "upgradeCostGold": 80,
       "upgradeCostWood": 50,
       "upgradeSeconds": 20,
@@ -1813,15 +1944,17 @@
       "auraDamageMultiplier": 1.1
     },
     {
-      "id": "santuario",
+      "id": "sanctuary",
       "name": {
         "en": "Sanctuary",
-        "es": "Santuario"
+        "es": "Santuario",
+        "fr": "Sanctuaire"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Sanctuary of fire: allied troops nearby fight harder and slowly recover health.",
-        "es": "Santuario del fuego: las tropas aliadas cercanas luchan con más brío y recuperan salud lentamente."
+        "es": "Santuario del fuego: las tropas aliadas cercanas luchan con más brío y recuperan salud lentamente.",
+        "fr": "Sanctuaire du feu : les troupes alliées proches combattent plus fort et récupèrent lentement de la santé."
       },
       "wood": 0,
       "gold": 0,
@@ -1849,15 +1982,17 @@
       "auraHealPerSecond": 1.5
     },
     {
-      "id": "pinfold_camellos",
+      "id": "camel_pinfold",
       "name": {
         "en": "Camel Pinfold",
-        "es": "Corral de camellos"
+        "es": "Corral de camellos",
+        "fr": "Enclos à chameaux"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian camel pen. Upgrades to the War Animal Farm.",
-        "es": "Corral persa de camellos. Se mejora a Granja de animales de guerra."
+        "es": "Corral persa de camellos. Se mejora a Granja de animales de guerra.",
+        "fr": "Enclos perse à chameaux. S’améliore en Ferme d’animaux de guerre."
       },
       "wood": 70,
       "gold": 20,
@@ -1872,7 +2007,7 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "camello"
+        "camel"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1882,21 +2017,23 @@
       "foodPerWorkerSecond": 0.0,
       "goldPerWorkerSecond": 0.0,
       "sight": 5,
-      "upgradesTo": "granja_de_animales_de_guerra",
+      "upgradesTo": "war_animal_farm",
       "upgradeCostGold": 80,
       "upgradeCostWood": 50,
       "upgradeSeconds": 20
     },
     {
-      "id": "granja_de_animales_de_guerra",
+      "id": "war_animal_farm",
       "name": {
         "en": "War Animal Farm",
-        "es": "Granja de animales de guerra"
+        "es": "Granja de animales de guerra",
+        "fr": "Ferme d'animaux de guerre"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Upgraded Persian animal farm for camels, elephants and war elephants (animal units arrive in F4-36).",
-        "es": "Granja persa mejorada para camellos, elefantes y elefantes de guerra (unidades animales en F4-36)."
+        "es": "Granja persa mejorada para camellos, elefantes y elefantes de guerra (unidades animales en F4-36).",
+        "fr": "Ferme perse améliorée pour chameaux, éléphants et éléphants de guerre (unités animales en F4-36)."
       },
       "wood": 0,
       "gold": 0,
@@ -1911,9 +2048,9 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "camello",
-        "elefante",
-        "elefante_de_guerra"
+        "camel",
+        "elephant",
+        "war_elephant"
       ],
       "trainingMode": "default",
       "research": false,
@@ -1925,15 +2062,17 @@
       "sight": 6
     },
     {
-      "id": "forja",
+      "id": "forge",
       "name": {
         "en": "Forge",
-        "es": "Forja"
+        "es": "Forja",
+        "fr": "Forge"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Lacedaemonian forge. A smith researches weapon and armour improvements and crafts equipment.",
-        "es": "Forja lacedemonia. Un herrero investiga mejoras de armas y armaduras y fabrica equipo."
+        "es": "Forja lacedemonia. Un herrero investiga mejoras de armas y armaduras y fabrica equipo.",
+        "fr": "Forge lacédémonienne. Un forgeron recherche des améliorations d’armes et d’armures et fabrique l’équipement."
       },
       "wood": 80,
       "gold": 40,
@@ -1968,12 +2107,14 @@
       "id": "arena",
       "name": {
         "en": "Arena",
-        "es": "Arena"
+        "es": "Arena",
+        "fr": "Arène"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Training arena for siege ladders and stationary shields and bows.",
-        "es": "Arena de instrucción para escalas de asedio y escudos y arcos estacionarios."
+        "es": "Arena de instrucción para escalas de asedio y escudos y arcos estacionarios.",
+        "fr": "Arène d’entraînement pour échelles de siège, boucliers et arcs fixes."
       },
       "wood": 110,
       "gold": 65,
@@ -1988,9 +2129,9 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "escalas_de_asedio",
-        "escudo_estacionario",
-        "arco_estacionario"
+        "siege_ladders",
+        "stationary_shield",
+        "stationary_bow"
       ],
       "trainingMode": "default",
       "research": true,
@@ -2009,15 +2150,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "taller_de_maquinas",
+      "id": "siege_machine_workshop",
       "name": {
         "en": "Siege Workshop",
-        "es": "Taller de máquinas"
+        "es": "Taller de máquinas",
+        "fr": "Atelier de siège"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Builds catapults, siege towers and chariots.",
-        "es": "Construye catapultas, torres de asedio y carros."
+        "es": "Construye catapultas, torres de asedio y carros.",
+        "fr": "Construit catapultes, tours de siège et chars."
       },
       "wood": 130,
       "gold": 90,
@@ -2032,10 +2175,10 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "catapulta",
-        "torre_de_asedio",
-        "carro",
-        "carro_de_batalla"
+        "catapult",
+        "siege_tower",
+        "chariot",
+        "battle_chariot"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2049,20 +2192,22 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "taller_de_asedio",
+      "requiresBuilding": "siege_workshop",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
-      "id": "puerto",
+      "id": "port",
       "name": {
         "en": "Port",
-        "es": "Puerto"
+        "es": "Puerto",
+        "fr": "Port"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Coastal harbour that builds barges, biremes and triremes.",
-        "es": "Puerto costero que construye barcazas, birremes y trirremes."
+        "es": "Puerto costero que construye barcazas, birremes y trirremes.",
+        "fr": "Port côtier qui construit barques, birèmes et trirèmes."
       },
       "wood": 120,
       "gold": 80,
@@ -2077,9 +2222,9 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "barcaza",
-        "birreme",
-        "trirreme"
+        "barge",
+        "bireme",
+        "trireme"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2099,15 +2244,17 @@
       "requiresCoast": true
     },
     {
-      "id": "establos",
+      "id": "stables",
       "name": {
         "en": "Stables",
-        "es": "Establos"
+        "es": "Establos",
+        "fr": "Écuries"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Breeds horses for chariots and riders.",
-        "es": "Cría caballos para carros y jinetes."
+        "es": "Cría caballos para carros y jinetes.",
+        "fr": "Élève des chevaux pour chars et cavaliers."
       },
       "wood": 90,
       "gold": 50,
@@ -2122,7 +2269,7 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "caballo"
+        "horse"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2141,15 +2288,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "gimnasio",
+      "id": "gymnasium",
       "name": {
         "en": "Gymnasium",
-        "es": "Gimnasio"
+        "es": "Gimnasio",
+        "fr": "Gymnase"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Gymnasium where flute players and military drill technologies are trained.",
-        "es": "Gimnasio donde se forman flautistas y tecnologías de instrucción militar."
+        "es": "Gimnasio donde se forman flautistas y tecnologías de instrucción militar.",
+        "fr": "Gymnase où sont formés les joueurs de flûte et les technologies d’exercice militaire."
       },
       "wood": 95,
       "gold": 55,
@@ -2164,7 +2313,7 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "flautista"
+        "flute_player"
       ],
       "trainingMode": "default",
       "research": true,
@@ -2183,15 +2332,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "muralla_madera",
+      "id": "wooden_wall",
       "name": {
         "en": "Wooden Wall",
-        "es": "Muralla de madera"
+        "es": "Muralla de madera",
+        "fr": "Mur en bois"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Cheap palisade wall. Blocks movement and burns easily.",
-        "es": "Empalizada barata. Bloquea el paso y arde con facilidad."
+        "es": "Empalizada barata. Bloquea el paso y arde con facilidad.",
+        "fr": "Palissade bon marché. Bloque le passage et brûle facilement."
       },
       "wood": 8,
       "gold": 0,
@@ -2225,15 +2376,17 @@
       "fireVulnerable": true
     },
     {
-      "id": "muralla_piedra",
+      "id": "stone_wall",
       "name": {
         "en": "Stone Wall",
-        "es": "Muralla de piedra"
+        "es": "Muralla de piedra",
+        "fr": "Mur en pierre"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Sturdy stone wall that blocks movement.",
-        "es": "Sólida muralla de piedra que bloquea el paso."
+        "es": "Sólida muralla de piedra que bloquea el paso.",
+        "fr": "Solide mur en pierre qui bloque le passage."
       },
       "wood": 18,
       "gold": 6,
@@ -2266,15 +2419,17 @@
       "isWall": true
     },
     {
-      "id": "puerta",
+      "id": "gate",
       "name": {
         "en": "Gate",
-        "es": "Puerta"
+        "es": "Puerta",
+        "fr": "Porte"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Reinforced gate. Blocks enemies while its owner passes freely.",
-        "es": "Puerta reforzada. Bloquea a los enemigos mientras su dueño pasa libremente."
+        "es": "Puerta reforzada. Bloquea a los enemigos mientras su dueño pasa libremente.",
+        "fr": "Porte renforcée. Bloque les ennemis tandis que son propriétaire passe librement."
       },
       "wood": 20,
       "gold": 5,
@@ -2307,15 +2462,17 @@
       "isGate": true
     },
     {
-      "id": "trampa_estacas",
+      "id": "stake_trap",
       "name": {
         "en": "Stake Trap",
-        "es": "Trampa de estacas"
+        "es": "Trampa de estacas",
+        "fr": "Piège à pieux"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Hidden stake pit that wounds enemy units walking over it.",
-        "es": "Foso de estacas oculto que hiere a las unidades enemigas que lo pisan."
+        "es": "Foso de estacas oculto que hiere a las unidades enemigas que lo pisan.",
+        "fr": "Fosse à pieux cachée qui blesse les unités ennemies qui marchent dessus."
       },
       "wood": 10,
       "gold": 0,
@@ -2350,15 +2507,17 @@
       "trapRadius": 1.2
     },
     {
-      "id": "trampa_piedra",
+      "id": "stone_trap",
       "name": {
         "en": "Stone Trap",
-        "es": "Trampa de piedra"
+        "es": "Trampa de piedra",
+        "fr": "Piège à pierres"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "description": {
         "en": "Falling rock trap that crushes enemies in a wider radius.",
-        "es": "Trampa de rocas que aplasta enemigos en un radio mayor."
+        "es": "Trampa de rocas que aplasta enemigos en un radio mayor.",
+        "fr": "Piège à chute de rochers qui écrase les ennemis dans un rayon plus large."
       },
       "wood": 15,
       "gold": 5,
@@ -2393,15 +2552,17 @@
       "trapRadius": 1.6
     },
     {
-      "id": "armeria",
+      "id": "armoury",
       "name": {
         "en": "Armoury",
-        "es": "Armería"
+        "es": "Armería",
+        "fr": "Armurerie"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Persian armoury where weapons and training are researched and crafted.",
-        "es": "Armería persa donde se investigan y fabrican armas y se estudia el adiestramiento."
+        "es": "Armería persa donde se investigan y fabrican armas y se estudia el adiestramiento.",
+        "fr": "Armurerie perse où armes et entraînement sont recherchés et fabriqués."
       },
       "wood": 100,
       "gold": 55,
@@ -2433,15 +2594,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "hornos_de_fundicion",
+      "id": "foundry_ovens",
       "name": {
         "en": "Foundry Ovens",
-        "es": "Hornos de fundición"
+        "es": "Hornos de fundición",
+        "fr": "Fours de fonderie"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Foundries that improve weapons and shields and craft metal equipment.",
-        "es": "Fundiciones que mejoran armas y escudos y fabrican equipo metálico."
+        "es": "Fundiciones que mejoran armas y escudos y fabrican equipo metálico.",
+        "fr": "Fonderies qui améliorent armes et boucliers et fabriquent l’équipement métallique."
       },
       "wood": 85,
       "gold": 45,
@@ -2476,12 +2639,14 @@
       "id": "stud",
       "name": {
         "en": "Stud",
-        "es": "Stud"
+        "es": "Stud",
+        "fr": "Haras"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Royal stud that breeds horses, racers and armoured racers.",
-        "es": "Criadero real que cría caballos, corredores y corredores blindados."
+        "es": "Criadero real que cría caballos, corredores y corredores blindados.",
+        "fr": "Haras royal qui élève chevaux, coureurs et coureurs blindés."
       },
       "wood": 80,
       "gold": 40,
@@ -2496,9 +2661,9 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "caballo_persa",
+        "persian_horse",
         "racer",
-        "racer_blindado"
+        "armoured_racer"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2517,15 +2682,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "escuela_de_guerra",
+      "id": "war_school",
       "name": {
         "en": "War School",
-        "es": "Escuela de guerra"
+        "es": "Escuela de guerra",
+        "fr": "École de guerre"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "War school that drills Kara warriors, Nobles and Immortals.",
-        "es": "Escuela de guerra que adiestra a guerreros Kara, Nobles e Inmortales."
+        "es": "Escuela de guerra que adiestra a guerreros Kara, Nobles e Inmortales.",
+        "fr": "École de guerre qui entraîne guerriers Kara, Nobles et Immortels."
       },
       "wood": 105,
       "gold": 65,
@@ -2542,7 +2709,7 @@
       "trains": [
         "kara",
         "noble",
-        "inmortal"
+        "immortal"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2556,20 +2723,22 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "cuartel_persa",
+      "requiresBuilding": "persian_barracks",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
-      "id": "salon_ritual",
+      "id": "ritual_hall",
       "name": {
         "en": "Ritual Hall",
-        "es": "Salón ritual"
+        "es": "Salón ritual",
+        "fr": "Salle rituelle"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Ritual hall where fire acolytes are initiated and their rites studied.",
-        "es": "Salón ritual donde se inician los acólitos de fuego y se estudian sus ritos."
+        "es": "Salón ritual donde se inician los acólitos de fuego y se estudian sus ritos.",
+        "fr": "Salle rituelle où les acolytes du feu sont initiés et leurs rites étudiés."
       },
       "wood": 75,
       "gold": 45,
@@ -2584,7 +2753,7 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "acolito_de_fuego"
+        "fire_acolyte"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2603,15 +2772,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "casa_de_guerra",
+      "id": "house_of_war",
       "name": {
         "en": "House of War",
-        "es": "Casa de guerra"
+        "es": "Casa de guerra",
+        "fr": "Maison de la guerre"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "House of War: bolt throwers, siege ladders and stationary shields and bows.",
-        "es": "Casa de guerra: ballestas, escalas de asedio y escudos y arcos estacionarios."
+        "es": "Casa de guerra: ballestas, escalas de asedio y escudos y arcos estacionarios.",
+        "fr": "Maison de la guerre : balistes, échelles de siège, boucliers et arcs fixes."
       },
       "wood": 110,
       "gold": 70,
@@ -2626,10 +2797,10 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "ballesta",
-        "escalas_de_asedio_persa",
-        "escudo_estacionario_persa",
-        "arco_estacionario_persa"
+        "bolt_thrower",
+        "persian_siege_ladders",
+        "persian_stationary_shield",
+        "persian_stationary_bow"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2643,20 +2814,22 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "escuela_de_guerra",
+      "requiresBuilding": "war_school",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
-      "id": "muralla_madera_persa",
+      "id": "persian_wooden_wall",
       "name": {
         "en": "Wooden Wall (Persia)",
-        "es": "Muralla de madera persa"
+        "es": "Muralla de madera persa",
+        "fr": "Mur en bois (Perse)"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Cheap palisade wall. Blocks movement and burns easily.",
-        "es": "Empalizada barata. Bloquea el paso y arde con facilidad."
+        "es": "Empalizada barata. Bloquea el paso y arde con facilidad.",
+        "fr": "Palissade bon marché. Bloque le passage et brûle facilement."
       },
       "wood": 8,
       "gold": 0,
@@ -2690,15 +2863,17 @@
       "fireVulnerable": true
     },
     {
-      "id": "muralla_piedra_persa",
+      "id": "persian_stone_wall",
       "name": {
         "en": "Stone Wall (Persia)",
-        "es": "Muralla de piedra persa"
+        "es": "Muralla de piedra persa",
+        "fr": "Mur en pierre (Perse)"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Sturdy stone wall that blocks movement.",
-        "es": "Sólida muralla de piedra que bloquea el paso."
+        "es": "Sólida muralla de piedra que bloquea el paso.",
+        "fr": "Solide mur en pierre qui bloque le passage."
       },
       "wood": 18,
       "gold": 6,
@@ -2731,15 +2906,17 @@
       "isWall": true
     },
     {
-      "id": "puerta_persa",
+      "id": "persian_gate",
       "name": {
         "en": "Gate (Persia)",
-        "es": "Puerta persa"
+        "es": "Puerta persa",
+        "fr": "Porte (Perse)"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Reinforced gate. Blocks enemies while its owner passes freely.",
-        "es": "Puerta reforzada. Bloquea a los enemigos mientras su dueño pasa libremente."
+        "es": "Puerta reforzada. Bloquea a los enemigos mientras su dueño pasa libremente.",
+        "fr": "Porte renforcée. Bloque les ennemis tandis que son propriétaire passe librement."
       },
       "wood": 20,
       "gold": 5,
@@ -2772,15 +2949,17 @@
       "isGate": true
     },
     {
-      "id": "trampa_estacas_persa",
+      "id": "persian_stake_trap",
       "name": {
         "en": "Stake Trap (Persia)",
-        "es": "Trampa de estacas persa"
+        "es": "Trampa de estacas persa",
+        "fr": "Piège à pieux (Perse)"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Hidden stake pit that wounds enemy units walking over it.",
-        "es": "Foso de estacas oculto que hiere a las unidades enemigas que lo pisan."
+        "es": "Foso de estacas oculto que hiere a las unidades enemigas que lo pisan.",
+        "fr": "Fosse à pieux cachée qui blesse les unités ennemies qui marchent dessus."
       },
       "wood": 10,
       "gold": 0,
@@ -2815,15 +2994,17 @@
       "trapRadius": 1.2
     },
     {
-      "id": "trampa_piedra_persa",
+      "id": "persian_stone_trap",
       "name": {
         "en": "Stone Trap (Persia)",
-        "es": "Trampa de piedra persa"
+        "es": "Trampa de piedra persa",
+        "fr": "Piège à pierres (Perse)"
       },
-      "faction": "persas",
+      "faction": "persians",
       "description": {
         "en": "Falling rock trap that crushes enemies in a wider radius.",
-        "es": "Trampa de rocas que aplasta enemigos en un radio mayor."
+        "es": "Trampa de rocas que aplasta enemigos en un radio mayor.",
+        "fr": "Piège à chute de rochers qui écrase les ennemis dans un rayon plus large."
       },
       "wood": 15,
       "gold": 5,
@@ -2858,15 +3039,17 @@
       "trapRadius": 1.6
     },
     {
-      "id": "casa_de_armas",
+      "id": "house_of_weapons",
       "name": {
         "en": "House of Weapons",
-        "es": "Casa de armas"
+        "es": "Casa de armas",
+        "fr": "Maison des armes"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "House of Weapons where Egyptian equipment is researched and crafted.",
-        "es": "Casa de armas donde se investiga y fabrica el equipo egipcio."
+        "es": "Casa de armas donde se investiga y fabrica el equipo egipcio.",
+        "fr": "Maison des armes où l’équipement égyptien est recherché et fabriqué."
       },
       "wood": 95,
       "gold": 50,
@@ -2898,15 +3081,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "cobertizo_de_caballos",
+      "id": "horse_shed",
       "name": {
         "en": "Horse Shed",
-        "es": "Cobertizo de caballos"
+        "es": "Cobertizo de caballos",
+        "fr": "Hangar à chevaux"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Horse shed that raises mounts for chariots.",
-        "es": "Cobertizo que cría caballos para los carros."
+        "es": "Cobertizo que cría caballos para los carros.",
+        "fr": "Hangar qui élève des montures pour les chars."
       },
       "wood": 85,
       "gold": 45,
@@ -2921,7 +3106,7 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "caballo_egipcio"
+        "egyptian_horse"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2940,15 +3125,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "campamento_de_asalto",
+      "id": "assault_camp",
       "name": {
         "en": "Assault Camp",
-        "es": "Campamento de asalto"
+        "es": "Campamento de asalto",
+        "fr": "Camp d'assaut"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Assault camp for ladders, stationary shields and stationary bows.",
-        "es": "Campamento de asalto para escalas, escudos y arcos estacionarios."
+        "es": "Campamento de asalto para escalas, escudos y arcos estacionarios.",
+        "fr": "Camp d’assaut pour échelles, boucliers fixes et arcs fixes."
       },
       "wood": 105,
       "gold": 60,
@@ -2963,9 +3150,9 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "escalas_de_asedio_egipcio",
-        "escudo_estacionario_egipcio",
-        "arco_estacionario_egipcio"
+        "egyptian_siege_ladders",
+        "egyptian_stationary_shield",
+        "egyptian_stationary_bow"
       ],
       "trainingMode": "default",
       "research": false,
@@ -2984,15 +3171,17 @@
       "auraDamageMultiplier": 1
     },
     {
-      "id": "taller_de_asedio_egipcio",
+      "id": "egyptian_siege_workshop",
       "name": {
         "en": "Siege Workshop",
-        "es": "Taller de asedio"
+        "es": "Taller de asedio",
+        "fr": "Atelier de siège"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Builds heavy war chariots, rams and stone-throwing engines.",
-        "es": "Construye carros de batalla pesados, arietes y máquinas lanzadoras."
+        "es": "Construye carros de batalla pesados, arietes y máquinas lanzadoras.",
+        "fr": "Construit chars de guerre lourds, béliers et engins lance-pierres."
       },
       "wood": 125,
       "gold": 85,
@@ -3007,9 +3196,9 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "ariete_egipcio",
-        "carro_de_batalla_pesado",
-        "maquina_lanzadora"
+        "egyptian_battering_ram",
+        "heavy_battle_chariot",
+        "stone_thrower"
       ],
       "trainingMode": "default",
       "research": false,
@@ -3023,20 +3212,22 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "cuartel_egipcio",
+      "requiresBuilding": "egyptian_barracks",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
-      "id": "astillero",
+      "id": "shipyard",
       "name": {
         "en": "Shipyard",
-        "es": "Astillero"
+        "es": "Astillero",
+        "fr": "Chantier naval"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Coastal shipyard for barges, light ships and heavy ships.",
-        "es": "Astillero costero para barcazas, naves ligeras y naves pesadas."
+        "es": "Astillero costero para barcazas, naves ligeras y naves pesadas.",
+        "fr": "Chantier naval côtier pour barques, navires légers et navires lourds."
       },
       "wood": 120,
       "gold": 80,
@@ -3051,9 +3242,9 @@
       "storageResource": "all",
       "popCapBonus": 0,
       "trains": [
-        "barcaza_egipcia",
-        "nave_ligera_egipcia",
-        "nave_pesada_egipcia"
+        "egyptian_barge",
+        "egyptian_light_ship",
+        "egyptian_heavy_ship"
       ],
       "trainingMode": "default",
       "research": false,
@@ -3073,15 +3264,17 @@
       "requiresCoast": true
     },
     {
-      "id": "obelisco",
+      "id": "obelisk",
       "name": {
         "en": "Obelisk",
-        "es": "Obelisco"
+        "es": "Obelisco",
+        "fr": "Obélisque"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Monument that slows enemy units moving within its shadow.",
-        "es": "Monumento que ralentiza a las unidades enemigas que se mueven bajo su sombra."
+        "es": "Monumento que ralentiza a las unidades enemigas que se mueven bajo su sombra.",
+        "fr": "Monument qui ralentit les unités ennemies se déplaçant dans son ombre."
       },
       "wood": 80,
       "gold": 40,
@@ -3114,15 +3307,17 @@
       "auraEnemySlow": 0.25
     },
     {
-      "id": "muralla_madera_egipcia",
+      "id": "egyptian_wooden_wall",
       "name": {
         "en": "Wooden Wall (Egypt)",
-        "es": "Muralla de madera egipcia"
+        "es": "Muralla de madera egipcia",
+        "fr": "Mur en bois (Égypte)"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Cheap palisade wall. Blocks movement and burns easily.",
-        "es": "Empalizada barata. Bloquea el paso y arde con facilidad."
+        "es": "Empalizada barata. Bloquea el paso y arde con facilidad.",
+        "fr": "Palissade bon marché. Bloque le passage et brûle facilement."
       },
       "wood": 8,
       "gold": 0,
@@ -3156,15 +3351,17 @@
       "fireVulnerable": true
     },
     {
-      "id": "muralla_piedra_egipcia",
+      "id": "egyptian_stone_wall",
       "name": {
         "en": "Stone Wall (Egypt)",
-        "es": "Muralla de piedra egipcia"
+        "es": "Muralla de piedra egipcia",
+        "fr": "Mur en pierre (Égypte)"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Sturdy stone wall that blocks movement.",
-        "es": "Sólida muralla de piedra que bloquea el paso."
+        "es": "Sólida muralla de piedra que bloquea el paso.",
+        "fr": "Solide mur en pierre qui bloque le passage."
       },
       "wood": 18,
       "gold": 6,
@@ -3197,15 +3394,17 @@
       "isWall": true
     },
     {
-      "id": "puerta_egipcia",
+      "id": "egyptian_gate",
       "name": {
         "en": "Gate (Egypt)",
-        "es": "Puerta egipcia"
+        "es": "Puerta egipcia",
+        "fr": "Porte (Égypte)"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Reinforced gate. Blocks enemies while its owner passes freely.",
-        "es": "Puerta reforzada. Bloquea a los enemigos mientras su dueño pasa libremente."
+        "es": "Puerta reforzada. Bloquea a los enemigos mientras su dueño pasa libremente.",
+        "fr": "Porte renforcée. Bloque les ennemis tandis que son propriétaire passe librement."
       },
       "wood": 20,
       "gold": 5,
@@ -3238,15 +3437,17 @@
       "isGate": true
     },
     {
-      "id": "trampa_estacas_egipcia",
+      "id": "egyptian_stake_trap",
       "name": {
         "en": "Stake Trap (Egypt)",
-        "es": "Trampa de estacas egipcia"
+        "es": "Trampa de estacas egipcia",
+        "fr": "Piège à pieux (Égypte)"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Hidden stake pit that wounds enemy units walking over it.",
-        "es": "Foso de estacas oculto que hiere a las unidades enemigas que lo pisan."
+        "es": "Foso de estacas oculto que hiere a las unidades enemigas que lo pisan.",
+        "fr": "Fosse à pieux cachée qui blesse les unités ennemies qui marchent dessus."
       },
       "wood": 10,
       "gold": 0,
@@ -3281,15 +3482,17 @@
       "trapRadius": 1.2
     },
     {
-      "id": "trampa_piedra_egipcia",
+      "id": "egyptian_stone_trap",
       "name": {
         "en": "Stone Trap (Egypt)",
-        "es": "Trampa de piedra egipcia"
+        "es": "Trampa de piedra egipcia",
+        "fr": "Piège à pierres (Égypte)"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "description": {
         "en": "Falling rock trap that crushes enemies in a wider radius.",
-        "es": "Trampa de rocas que aplasta enemigos en un radio mayor."
+        "es": "Trampa de rocas que aplasta enemigos en un radio mayor.",
+        "fr": "Piège à chute de rochers qui écrase les ennemis dans un rayon plus large."
       },
       "wood": 15,
       "gold": 5,
@@ -3326,16 +3529,18 @@
   ],
   "units": [
     {
-      "id": "ilota",
+      "id": "helot",
       "name": {
         "en": "Helot",
-        "es": "Ilota"
+        "es": "Ilota",
+        "fr": "Hilote"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "worker",
       "description": {
         "en": "Worker. Chops trees, builds structures and staffs farms and mines.",
-        "es": "Trabajador. Tala árboles, construye edificios y ocupa granjas y minas."
+        "es": "Trabajador. Tala árboles, construye edificios y ocupa granjas y minas.",
+        "fr": "Travailleur. Coupe les arbres, construit les structures et travaille dans les fermes et mines."
       },
       "food": 50,
       "gold": 0,
@@ -3351,7 +3556,7 @@
       "carryCapacity": 10,
       "gatherRate": 0.8,
       "buildPower": 1.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -3364,19 +3569,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_ilota.bmp"
+      "sprite": "u_helot.bmp"
     },
     {
-      "id": "psilo",
+      "id": "psiloi",
       "name": {
         "en": "Psiloi",
-        "es": "Psilo"
+        "es": "Psilo",
+        "fr": "Psiloi"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "light",
       "description": {
         "en": "Light, fast infantry. Balanced for harassing and flanking.",
-        "es": "Infantería ligera y rápida. Equilibrado para hostigar y rodear."
+        "es": "Infantería ligera y rápida. Equilibrado para hostigar y rodear.",
+        "fr": "Infanterie légère et rapide. Équilibrée pour harceler et contourner."
       },
       "food": 45,
       "gold": 15,
@@ -3392,9 +3599,9 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "lanza_corta",
+      "defaultPrimaryWeapon": "short_spear",
       "defaultSecondaryWeapon": "",
-      "defaultShield": "pelte",
+      "defaultShield": "pelta",
       "canEquipWeapons": true,
       "canEquipShield": true,
       "aura": 0,
@@ -3405,19 +3612,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_psilo.bmp"
+      "sprite": "u_psiloi.bmp"
     },
     {
-      "id": "perieco",
+      "id": "spartiate",
       "name": {
         "en": "Spartiate",
-        "es": "Espartiata"
+        "es": "Espartiata",
+        "fr": "Spartiate"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "medium",
       "description": {
         "en": "Medium Lacedaemonian class: flexible melee or ranged fighter equipped in the barracks or archery range.",
-        "es": "Clase media lacedemonia: combatiente flexible cuerpo a cuerpo o a distancia equipado en el cuartel o campo de tiro."
+        "es": "Clase media lacedemonia: combatiente flexible cuerpo a cuerpo o a distancia equipado en el cuartel o campo de tiro.",
+        "fr": "Classe moyenne lacédémonienne : combattant polyvalent de mêlée ou à distance équipé à la caserne ou au stand de tir."
       },
       "food": 60,
       "gold": 25,
@@ -3433,7 +3642,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espada",
+      "defaultPrimaryWeapon": "sword",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": true,
@@ -3446,19 +3655,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_perieco.bmp"
+      "sprite": "u_spartiate.bmp"
     },
     {
-      "id": "hoplita",
+      "id": "hoplite",
       "name": {
         "en": "Hoplite",
-        "es": "Hoplita"
+        "es": "Hoplita",
+        "fr": "Hoplite"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "heavy",
       "description": {
         "en": "Heavy infantry. A slow but very tough shield wall.",
-        "es": "Infantería pesada. Muro de escudos lento pero muy resistente."
+        "es": "Infantería pesada. Muro de escudos lento pero muy resistente.",
+        "fr": "Infanterie lourde. Un mur de boucliers lent mais très résistant."
       },
       "food": 80,
       "gold": 35,
@@ -3474,7 +3685,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "lanza",
+      "defaultPrimaryWeapon": "long_spear",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": true,
@@ -3487,19 +3698,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_hoplita.bmp"
+      "sprite": "u_hoplite.bmp"
     },
     {
       "id": "leonidas",
       "name": {
         "en": "Leonidas",
-        "es": "Leónidas"
+        "es": "Leónidas",
+        "fr": "Léonidas"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "hero",
       "description": {
         "en": "Unique hero. Gains experience in combat and unleashes the Battle Cry to boost nearby allies.",
-        "es": "Héroe único. Gana experiencia combatiendo y desata la Arenga para potenciar a los aliados cercanos."
+        "es": "Héroe único. Gana experiencia combatiendo y desata la Arenga para potenciar a los aliados cercanos.",
+        "fr": "Héros unique. Gagne de l’expérience au combat et déclenche le Cri de guerre pour renforcer les alliés proches."
       },
       "food": 100,
       "gold": 80,
@@ -3515,7 +3728,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espada",
+      "defaultPrimaryWeapon": "sword",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": true,
@@ -3523,10 +3736,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": true,
-      "abilityId": "arenga",
+      "abilityId": "warcry",
       "abilityName": {
         "en": "Battle Cry!",
-        "es": "¡Arenga!"
+        "es": "¡Arenga!",
+        "fr": "Cri de guerre !"
       },
       "abilityCooldown": 45,
       "abilityDuration": 10,
@@ -3535,43 +3749,49 @@
       "sprite": "u_leonidas.bmp",
       "heroSkills": [
         {
-          "id": "furia_hoplita",
+          "id": "hoplite_fury",
           "level": 2,
           "name": {
             "en": "Hoplite Fury",
-            "es": "Furia hoplita"
+            "es": "Furia hoplita",
+            "fr": "Furie hoplite"
           },
           "description": {
             "en": "The hero deals 15% more damage.",
-            "es": "El héroe inflige un 15% más de daño."
+            "es": "El héroe inflige un 15% más de daño.",
+            "fr": "Le héros inflige 15 % de dégâts en plus."
           },
           "effect": "heroDamage",
           "effectValue": 0.15
         },
         {
-          "id": "escudo_de_esparta",
+          "id": "shield_of_sparta",
           "level": 2,
           "name": {
             "en": "Shield of Sparta",
-            "es": "Escudo de Esparta"
+            "es": "Escudo de Esparta",
+            "fr": "Bouclier de Sparte"
           },
           "description": {
             "en": "The hero gains 15% more maximum health.",
-            "es": "El héroe gana un 15% más de vida máxima."
+            "es": "El héroe gana un 15% más de vida máxima.",
+            "fr": "Le héros gagne 15 % de santé maximale en plus."
           },
           "effect": "maxHealth",
           "effectValue": 0.15
         },
         {
-          "id": "voz_de_mando",
+          "id": "voice_of_command",
           "level": 2,
           "name": {
             "en": "Voice of Command",
-            "es": "Voz de mando"
+            "es": "Voz de mando",
+            "fr": "Voix de commandement"
           },
           "description": {
             "en": "Allies within 5.5 tiles deal 10% more damage.",
-            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño."
+            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño.",
+            "fr": "Les alliés dans un rayon de 5,5 cases infligent 10 % de dégâts en plus."
           },
           "effect": "commandAura",
           "effectValue": 0.1
@@ -3581,39 +3801,45 @@
           "level": 3,
           "name": {
             "en": "Arete",
-            "es": "Areté"
+            "es": "Areté",
+            "fr": "Arété"
           },
           "description": {
             "en": "The hero deals 20% more damage.",
-            "es": "El héroe inflige un 20% más de daño."
+            "es": "El héroe inflige un 20% más de daño.",
+            "fr": "Le héros inflige 20 % de dégâts en plus."
           },
           "effect": "heroDamage",
           "effectValue": 0.2
         },
         {
-          "id": "muralla_viva",
+          "id": "living_wall",
           "level": 3,
           "name": {
             "en": "Living Wall",
-            "es": "Muralla viva"
+            "es": "Muralla viva",
+            "fr": "Mur vivant"
           },
           "description": {
             "en": "The hero gains 25% more maximum health.",
-            "es": "El héroe gana un 25% más de vida máxima."
+            "es": "El héroe gana un 25% más de vida máxima.",
+            "fr": "Le héros gagne 25 % de santé maximale en plus."
           },
           "effect": "maxHealth",
           "effectValue": 0.25
         },
         {
-          "id": "grito_duradero",
+          "id": "enduring_cry",
           "level": 3,
           "name": {
             "en": "Enduring Cry",
-            "es": "Grito duradero"
+            "es": "Grito duradero",
+            "fr": "Cri tenace"
           },
           "description": {
             "en": "Allies within 6 tiles deal 15% more damage.",
-            "es": "Los aliados a 6 casillas infligen un 15% más de daño."
+            "es": "Los aliados a 6 casillas infligen un 15% más de daño.",
+            "fr": "Les alliés dans un rayon de 6 cases infligent 15 % de dégâts en plus."
           },
           "effect": "commandAura",
           "effectValue": 0.15
@@ -3621,16 +3847,18 @@
       ]
     },
     {
-      "id": "flautista",
+      "id": "flute_player",
       "name": {
         "en": "Flute player",
-        "es": "Flautista"
+        "es": "Flautista",
+        "fr": "Joueur de flûte"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "support",
       "description": {
         "en": "Support unit. Their music grants 20% more damage to allied soldiers within 5.5 tiles.",
-        "es": "Unidad de apoyo. Su música da un 20 % más de daño a los soldados aliados en 5,5 unidades a la redonda."
+        "es": "Unidad de apoyo. Su música da un 20 % más de daño a los soldados aliados en 5,5 unidades a la redonda.",
+        "fr": "Unité de soutien. Sa musique accorde 20 % de dégâts en plus aux soldats alliés dans un rayon de 5,5 cases."
       },
       "food": 50,
       "gold": 30,
@@ -3646,7 +3874,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -3659,19 +3887,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_flautista.bmp"
+      "sprite": "u_flute_player.bmp"
     },
     {
-      "id": "ariete",
+      "id": "battering_ram",
       "name": {
         "en": "Battering ram",
-        "es": "Ariete"
+        "es": "Ariete",
+        "fr": "Bélier"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Siege machine. Devastating against buildings, helpless against soldiers.",
-        "es": "Máquina de asedio. Devastadora contra edificios, indefensa frente a soldados."
+        "es": "Máquina de asedio. Devastadora contra edificios, indefensa frente a soldados.",
+        "fr": "Machine de siège. Dévastatrice contre les bâtiments, impuissante face aux soldats."
       },
       "food": 0,
       "gold": 40,
@@ -3687,7 +3917,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "ariete",
+      "defaultPrimaryWeapon": "battering_ram",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -3700,21 +3930,23 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_ariete.bmp",
+      "sprite": "u_battering_ram.bmp",
       "crewRequired": 2,
       "captureable": true
     },
     {
-      "id": "arquero_persa",
+      "id": "persian_archer",
       "name": {
         "en": "Persian archer",
-        "es": "Arquero persa"
+        "es": "Arquero persa",
+        "fr": "Archer perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "light",
       "description": {
         "en": "Light enemy archer.",
-        "es": "Arquero ligero enemigo."
+        "es": "Arquero ligero enemigo.",
+        "fr": "Archer ennemi léger."
       },
       "food": 40,
       "gold": 15,
@@ -3730,7 +3962,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "arco",
+      "defaultPrimaryWeapon": "short_bow",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -3743,19 +3975,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_arquero_persa.bmp"
+      "sprite": "u_persian_archer.bmp"
     },
     {
-      "id": "lancero_persa",
+      "id": "persian_spearman",
       "name": {
         "en": "Persian spearman",
-        "es": "Lancero persa"
+        "es": "Lancero persa",
+        "fr": "Lancier perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "medium",
       "description": {
         "en": "Medium enemy infantry with sword and shield.",
-        "es": "Infantería media enemiga con espada y escudo."
+        "es": "Infantería media enemiga con espada y escudo.",
+        "fr": "Infanterie ennemie moyenne avec épée et bouclier."
       },
       "food": 55,
       "gold": 20,
@@ -3771,7 +4005,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espada",
+      "defaultPrimaryWeapon": "sword",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": false,
@@ -3784,19 +4018,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_lancero_persa.bmp"
+      "sprite": "u_persian_spearman.bmp"
     },
     {
-      "id": "inmortal",
+      "id": "immortal",
       "name": {
         "en": "Immortal",
-        "es": "Inmortal"
+        "es": "Inmortal",
+        "fr": "Immortel"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "heavy",
       "description": {
         "en": "Elite heavy guard of the King of Kings.",
-        "es": "Guardia de élite pesada del Rey de Reyes."
+        "es": "Guardia de élite pesada del Rey de Reyes.",
+        "fr": "Garde lourde d’élite du Roi des Rois."
       },
       "food": 75,
       "gold": 30,
@@ -3812,7 +4048,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "lanza",
+      "defaultPrimaryWeapon": "long_spear",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": false,
@@ -3825,19 +4061,21 @@
       "abilityDuration": 0,
       "abilityRadius": 0,
       "abilityMultiplier": 1.0,
-      "sprite": "u_inmortal.bmp"
+      "sprite": "u_immortal.bmp"
     },
     {
-      "id": "sanador",
+      "id": "healer",
       "name": {
         "en": "Healer",
-        "es": "Sanador"
+        "es": "Sanador",
+        "fr": "Guérisseur"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "support",
       "description": {
         "en": "Persian support priest trained in the Healer's Hut. Heals nearby allies, reveals a wide area and can be upgraded with a healing tent or falcon.",
-        "es": "Sacerdote de apoyo persa entrenado en la Choza del sanador. Sana aliados cercanos, revela una amplia zona y puede mejorarse con tienda curativa o halcón."
+        "es": "Sacerdote de apoyo persa entrenado en la Choza del sanador. Sana aliados cercanos, revela una amplia zona y puede mejorarse con tienda curativa o halcón.",
+        "fr": "Prêtre de soutien perse formé à la Hutte du guérisseur. Soigne les alliés proches, révèle une large zone et peut être amélioré avec une tente de soin ou un faucon."
       },
       "food": 60,
       "gold": 40,
@@ -3853,7 +4091,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -3861,10 +4099,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "abilityId": "sanar",
+      "abilityId": "heal",
       "abilityName": {
         "en": "Field Healing",
-        "es": "Sanación de campaña"
+        "es": "Sanación de campaña",
+        "fr": "Soin de campagne"
       },
       "abilityCooldown": 24,
       "abilityDuration": 4,
@@ -3878,19 +4117,21 @@
       "abilityRevealRadius": 10,
       "abilitySummon": "",
       "heroSkills": [],
-      "sprite": "u_sanador.bmp"
+      "sprite": "u_healer.bmp"
     },
     {
-      "id": "esclavo",
+      "id": "persian_slave",
       "name": {
         "en": "Persian slave",
-        "es": "Esclavo persa"
+        "es": "Esclavo persa",
+        "fr": "Esclave perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "worker",
       "description": {
         "en": "Persian worker. Chops wood, hunts, constructs buildings and staffs the sheepfold and refinery.",
-        "es": "Trabajador persa. Tala madera, caza, construye edificios y trabaja en el redil y la refinería."
+        "es": "Trabajador persa. Tala madera, caza, construye edificios y trabaja en el redil y la refinería.",
+        "fr": "Travailleur perse. Coupe du bois, chasse, construit des bâtiments et travaille à la bergerie et à la raffinerie."
       },
       "food": 40,
       "gold": 0,
@@ -3906,7 +4147,7 @@
       "carryCapacity": 10,
       "gatherRate": 0.85,
       "buildPower": 1.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -3914,19 +4155,21 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "sprite": "u_esclavo.bmp"
+      "sprite": "u_persian_slave.bmp"
     },
     {
-      "id": "jerjes",
+      "id": "xerxes",
       "name": {
         "en": "Xerxes",
-        "es": "Jerjes"
+        "es": "Jerjes",
+        "fr": "Xerxès"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "hero",
       "description": {
         "en": "Persian hero. Gains experience in battle and rallies nearby troops with the Royal Decree.",
-        "es": "Héroe persa. Gana experiencia combatiendo y arenga a las tropas cercanas con el Decreto real."
+        "es": "Héroe persa. Gana experiencia combatiendo y arenga a las tropas cercanas con el Decreto real.",
+        "fr": "Héros perse. Gagne de l’expérience au combat et rallie les troupes proches avec le Décret royal."
       },
       "food": 100,
       "gold": 80,
@@ -3942,7 +4185,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "espada",
+      "defaultPrimaryWeapon": "sword",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": true,
@@ -3950,10 +4193,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": true,
-      "abilityId": "decreto_real",
+      "abilityId": "royal_decree",
       "abilityName": {
         "en": "Royal Decree",
-        "es": "Decreto real"
+        "es": "Decreto real",
+        "fr": "Décret royal"
       },
       "abilityCooldown": 45,
       "abilityDuration": 10,
@@ -3961,61 +4205,69 @@
       "abilityMultiplier": 1.0,
       "heroSkills": [
         {
-          "id": "furia_real",
+          "id": "royal_fury",
           "level": 2,
           "name": {
             "en": "Royal Fury",
-            "es": "Furia real"
+            "es": "Furia real",
+            "fr": "Furie royale"
           },
           "description": {
             "en": "Xerxes deals 15% more damage.",
-            "es": "Jerjes inflige un 15% más de daño."
+            "es": "Jerjes inflige un 15% más de daño.",
+            "fr": "Xerxès inflige 15 % de dégâts en plus."
           },
           "effect": "heroDamage",
           "effectValue": 0.15
         },
         {
-          "id": "guardia_inmortal",
+          "id": "immortal_guard",
           "level": 2,
           "name": {
             "en": "Immortal Guard",
-            "es": "Guardia inmortal"
+            "es": "Guardia inmortal",
+            "fr": "Garde immortelle"
           },
           "description": {
             "en": "Xerxes gains 15% more maximum health.",
-            "es": "Jerjes gana un 15% más de vida máxima."
+            "es": "Jerjes gana un 15% más de vida máxima.",
+            "fr": "Xerxès gagne 15 % de santé maximale en plus."
           },
           "effect": "maxHealth",
           "effectValue": 0.15
         },
         {
-          "id": "estandarte_persa",
+          "id": "persian_banner",
           "level": 2,
           "name": {
             "en": "Persian Banner",
-            "es": "Estandarte persa"
+            "es": "Estandarte persa",
+            "fr": "Bannière perse"
           },
           "description": {
             "en": "Allies within 5.5 tiles deal 10% more damage.",
-            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño."
+            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño.",
+            "fr": "Les alliés dans un rayon de 5,5 cases infligent 10 % de dégâts en plus."
           },
           "effect": "commandAura",
           "effectValue": 0.1
         }
       ],
-      "sprite": "u_jerjes.bmp"
+      "sprite": "u_xerxes.bmp"
     },
     {
-      "id": "misterio",
+      "id": "mystery",
       "name": {
         "en": "Mystery",
-        "es": "Misterio"
+        "es": "Misterio",
+        "fr": "Mystère"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "support",
       "description": {
         "en": "Lacedaemonian priestess trained in the Oracle. Heals nearby allies and reveals a wide area.",
-        "es": "Sacerdotisa lacedemonia entrenada en el Oráculo. Sana aliados cercanos y revela una amplia zona."
+        "es": "Sacerdotisa lacedemonia entrenada en el Oráculo. Sana aliados cercanos y revela una amplia zona.",
+        "fr": "Prêtresse lacédémonienne formée à l’Oracle. Soigne les alliés proches et révèle une large zone."
       },
       "food": 55,
       "gold": 35,
@@ -4031,7 +4283,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4039,10 +4291,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "abilityId": "misterio",
+      "abilityId": "mystery",
       "abilityName": {
         "en": "Mystery",
-        "es": "Misterio"
+        "es": "Misterio",
+        "fr": "Mystère"
       },
       "abilityCooldown": 22,
       "abilityDuration": 4,
@@ -4051,19 +4304,21 @@
       "abilityEffect": "heal",
       "abilityValue": 40,
       "abilityRevealRadius": 9,
-      "sprite": "u_misterio.bmp"
+      "sprite": "u_mystery.bmp"
     },
     {
-      "id": "acolito_de_fuego",
+      "id": "fire_acolyte",
       "name": {
         "en": "Fire Acolyte",
-        "es": "Acólito de fuego"
+        "es": "Acólito de fuego",
+        "fr": "Acolyte du feu"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "support",
       "description": {
         "en": "Persian support priest. Hurls a fire orb that damages and burns enemies in an area.",
-        "es": "Sacerdote de apoyo persa. Lanza un orbe de fuego que daña y quema a los enemigos en un área."
+        "es": "Sacerdote de apoyo persa. Lanza un orbe de fuego que daña y quema a los enemigos en un área.",
+        "fr": "Prêtre de soutien perse. Lance un orbe de feu qui blesse et brûle les ennemis en zone."
       },
       "food": 60,
       "gold": 45,
@@ -4079,7 +4334,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4087,10 +4342,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "abilityId": "orbe_de_fuego",
+      "abilityId": "fire_orb",
       "abilityName": {
         "en": "Fire Orb",
-        "es": "Orbe de fuego"
+        "es": "Orbe de fuego",
+        "fr": "Orbe de feu"
       },
       "abilityCooldown": 24,
       "abilityDuration": 4,
@@ -4101,19 +4357,21 @@
       "abilityStatus": "burn",
       "abilityStatusValue": 4,
       "abilityStatusDuration": 4,
-      "sprite": "u_acolito_de_fuego.bmp"
+      "sprite": "u_fire_acolyte.bmp"
     },
     {
-      "id": "nubio",
+      "id": "nubian_mercenary",
       "name": {
         "en": "Nubian mercenary",
-        "es": "Mercenario nubio"
+        "es": "Mercenario nubio",
+        "fr": "Mercenaire nubien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "worker",
       "description": {
         "en": "Egyptian worker. Chops wood, hunts, constructs buildings and staffs the oasis and gold sieve.",
-        "es": "Trabajador egipcio. Tala madera, caza, construye edificios y trabaja en el oasis y el tamiz de oro."
+        "es": "Trabajador egipcio. Tala madera, caza, construye edificios y trabaja en el oasis y el tamiz de oro.",
+        "fr": "Travailleur égyptien. Coupe du bois, chasse, construit des bâtiments et travaille à l’oasis et au tamis à or."
       },
       "food": 45,
       "gold": 0,
@@ -4129,7 +4387,7 @@
       "carryCapacity": 10,
       "gatherRate": 0.85,
       "buildPower": 1.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4137,19 +4395,21 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "sprite": "u_nubio.bmp"
+      "sprite": "u_nubian_mercenary.bmp"
     },
     {
       "id": "inaros",
       "name": {
         "en": "Inaros",
-        "es": "Inaros"
+        "es": "Inaros",
+        "fr": "Inaros"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "hero",
       "description": {
         "en": "Egyptian hero. Gains experience in battle and rallies nearby troops with Inaros' Rally.",
-        "es": "Héroe egipcio. Gana experiencia combatiendo y arenga a las tropas cercanas con la Arenga de Inaros."
+        "es": "Héroe egipcio. Gana experiencia combatiendo y arenga a las tropas cercanas con la Arenga de Inaros.",
+        "fr": "Héros égyptien. Gagne de l’expérience au combat et rallie les troupes proches avec le Ralliement d’Inaros."
       },
       "food": 100,
       "gold": 75,
@@ -4165,7 +4425,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "lanza",
+      "defaultPrimaryWeapon": "long_spear",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": true,
@@ -4173,10 +4433,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": true,
-      "abilityId": "arenga_de_inaros",
+      "abilityId": "inaros_warcry",
       "abilityName": {
         "en": "Inaros' Rally",
-        "es": "Arenga de Inaros"
+        "es": "Arenga de Inaros",
+        "fr": "Ralliement d'Inaros"
       },
       "abilityCooldown": 42,
       "abilityDuration": 10,
@@ -4184,43 +4445,49 @@
       "abilityMultiplier": 1.0,
       "heroSkills": [
         {
-          "id": "furia_del_nilo",
+          "id": "fury_of_the_nile",
           "level": 2,
           "name": {
             "en": "Fury of the Nile",
-            "es": "Furia del Nilo"
+            "es": "Furia del Nilo",
+            "fr": "Furie du Nil"
           },
           "description": {
             "en": "Inaros deals 15% more damage.",
-            "es": "Inaros inflige un 15% más de daño."
+            "es": "Inaros inflige un 15% más de daño.",
+            "fr": "Inaros inflige 15 % de dégâts en plus."
           },
           "effect": "heroDamage",
           "effectValue": 0.15
         },
         {
-          "id": "piel_del_desierto",
+          "id": "desert_skin",
           "level": 2,
           "name": {
             "en": "Desert Skin",
-            "es": "Piel del desierto"
+            "es": "Piel del desierto",
+            "fr": "Peau du désert"
           },
           "description": {
             "en": "Inaros gains 15% more maximum health.",
-            "es": "Inaros gana un 15% más de vida máxima."
+            "es": "Inaros gana un 15% más de vida máxima.",
+            "fr": "Inaros gagne 15 % de santé maximale en plus."
           },
           "effect": "maxHealth",
           "effectValue": 0.15
         },
         {
-          "id": "voz_de_inaros",
+          "id": "voice_of_inaros",
           "level": 2,
           "name": {
             "en": "Voice of Inaros",
-            "es": "Voz de Inaros"
+            "es": "Voz de Inaros",
+            "fr": "Voix d'Inaros"
           },
           "description": {
             "en": "Allies within 5.5 tiles deal 10% more damage.",
-            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño."
+            "es": "Los aliados a 5,5 casillas infligen un 10% más de daño.",
+            "fr": "Les alliés dans un rayon de 5,5 cases infligent 10 % de dégâts en plus."
           },
           "effect": "commandAura",
           "effectValue": 0.1
@@ -4229,16 +4496,18 @@
       "sprite": "u_inaros.bmp"
     },
     {
-      "id": "guardia_del_faraon",
+      "id": "pharaohs_guard",
       "name": {
         "en": "Pharaoh's Guard",
-        "es": "Guardia del Faraón"
+        "es": "Guardia del Faraón",
+        "fr": "Garde du Pharaon"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "heavy",
       "description": {
         "en": "Heavy Egyptian infantry loyal to the Pharaoh.",
-        "es": "Infantería pesada egipcia leal al Faraón."
+        "es": "Infantería pesada egipcia leal al Faraón.",
+        "fr": "Infanterie lourde égyptienne fidèle au Pharaon."
       },
       "food": 80,
       "gold": 30,
@@ -4254,7 +4523,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "espada",
+      "defaultPrimaryWeapon": "sword",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": false,
@@ -4262,19 +4531,21 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "sprite": "u_guardia_del_faraon.bmp"
+      "sprite": "u_pharaohs_guard.bmp"
     },
     {
-      "id": "arquero_egipcio",
+      "id": "egyptian_archer",
       "name": {
         "en": "Egyptian archer",
-        "es": "Arquero egipcio"
+        "es": "Arquero egipcio",
+        "fr": "Archer égyptien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "light",
       "description": {
         "en": "Light Egyptian ranged unit armed with a bow.",
-        "es": "Unidad a distancia ligera egipcia armada con arco."
+        "es": "Unidad a distancia ligera egipcia armada con arco.",
+        "fr": "Unité égyptienne légère à distance armée d’un arc."
       },
       "food": 42,
       "gold": 15,
@@ -4290,7 +4561,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "arco",
+      "defaultPrimaryWeapon": "short_bow",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4298,19 +4569,21 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "sprite": "u_arquero_egipcio.bmp"
+      "sprite": "u_egyptian_archer.bmp"
     },
     {
-      "id": "sacerdote_de_horus",
+      "id": "priest_of_horus",
       "name": {
         "en": "Priest of Horus",
-        "es": "Sacerdote de Horus"
+        "es": "Sacerdote de Horus",
+        "fr": "Prêtre d'Horus"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "support",
       "description": {
         "en": "Support priest. Blinds and burns enemies in an area.",
-        "es": "Sacerdote de apoyo. Ciega y quema a los enemigos en un área."
+        "es": "Sacerdote de apoyo. Ciega y quema a los enemigos en un área.",
+        "fr": "Prêtre de soutien. Aveugle et brûle les ennemis en zone."
       },
       "food": 60,
       "gold": 40,
@@ -4326,7 +4599,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4334,10 +4607,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "abilityId": "mirada_de_horus",
+      "abilityId": "horus_gaze",
       "abilityName": {
         "en": "Horus' Gaze",
-        "es": "Mirada de Horus"
+        "es": "Mirada de Horus",
+        "fr": "Regard d'Horus"
       },
       "abilityCooldown": 24,
       "abilityDuration": 5,
@@ -4345,19 +4619,21 @@
       "abilityMultiplier": 1.0,
       "abilityEffect": "blindBurn",
       "abilityValue": 5,
-      "sprite": "u_sacerdote_de_horus.bmp"
+      "sprite": "u_priest_of_horus.bmp"
     },
     {
-      "id": "sacerdote_de_anubis",
+      "id": "priest_of_anubis",
       "name": {
         "en": "Priest of Anubis",
-        "es": "Sacerdote de Anubis"
+        "es": "Sacerdote de Anubis",
+        "fr": "Prêtre d'Anubis"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "support",
       "description": {
         "en": "Support priest. Breaks armour and poisons enemies in an area.",
-        "es": "Sacerdote de apoyo. Rompe la armadura y envenena a los enemigos en un área."
+        "es": "Sacerdote de apoyo. Rompe la armadura y envenena a los enemigos en un área.",
+        "fr": "Prêtre de soutien. Brise l’armure et empoisonne les ennemis en zone."
       },
       "food": 60,
       "gold": 40,
@@ -4373,7 +4649,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4381,10 +4657,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "abilityId": "juicio_de_anubis",
+      "abilityId": "anubis_judgment",
       "abilityName": {
         "en": "Judgment of Anubis",
-        "es": "Juicio de Anubis"
+        "es": "Juicio de Anubis",
+        "fr": "Jugement d'Anubis"
       },
       "abilityCooldown": 26,
       "abilityDuration": 6,
@@ -4392,19 +4669,21 @@
       "abilityMultiplier": 1.0,
       "abilityEffect": "armorPoison",
       "abilityValue": 0.25,
-      "sprite": "u_sacerdote_de_anubis.bmp"
+      "sprite": "u_priest_of_anubis.bmp"
     },
     {
-      "id": "sacerdotisa_de_bast",
+      "id": "priestess_of_bastet",
       "name": {
         "en": "Priestess of Bastet",
-        "es": "Sacerdotisa de Bastet"
+        "es": "Sacerdotisa de Bastet",
+        "fr": "Prêtresse de Bastet"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "support",
       "description": {
         "en": "Support priestess. Heals allies and summons a sacred panther.",
-        "es": "Sacerdotisa de apoyo. Sana a los aliados e invoca una pantera sagrada."
+        "es": "Sacerdotisa de apoyo. Sana a los aliados e invoca una pantera sagrada.",
+        "fr": "Prêtresse de soutien. Soigne les alliés et invoque une panthère sacrée."
       },
       "food": 65,
       "gold": 45,
@@ -4420,7 +4699,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4428,10 +4707,11 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "abilityId": "bendicion_de_bast",
+      "abilityId": "bast_blessing",
       "abilityName": {
         "en": "Bastet's Blessing",
-        "es": "Bendición de Bastet"
+        "es": "Bendición de Bastet",
+        "fr": "Bénédiction de Bastet"
       },
       "abilityCooldown": 30,
       "abilityDuration": 4,
@@ -4439,20 +4719,22 @@
       "abilityMultiplier": 1.0,
       "abilityEffect": "healSummon",
       "abilityValue": 35,
-      "abilitySummon": "pantera",
-      "sprite": "u_sacerdotisa_de_bast.bmp"
+      "abilitySummon": "sacred_panther",
+      "sprite": "u_priestess_of_bastet.bmp"
     },
     {
-      "id": "pantera",
+      "id": "sacred_panther",
       "name": {
         "en": "Sacred panther",
-        "es": "Pantera sagrada"
+        "es": "Pantera sagrada",
+        "fr": "Panthère sacrée"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "light",
       "description": {
         "en": "Summoned beast that fights for the priestess of Bastet.",
-        "es": "Bestia invocada que lucha para la sacerdotisa de Bastet."
+        "es": "Bestia invocada que lucha para la sacerdotisa de Bastet.",
+        "fr": "Bête invoquée qui combat pour la prêtresse de Bastet."
       },
       "food": 0,
       "gold": 0,
@@ -4468,7 +4750,7 @@
       "carryCapacity": 0,
       "gatherRate": 0.0,
       "buildPower": 0.0,
-      "defaultPrimaryWeapon": "espada",
+      "defaultPrimaryWeapon": "sword",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4476,19 +4758,21 @@
       "aura": 0,
       "auraDamageMultiplier": 1.0,
       "isHero": false,
-      "sprite": "u_pantera.bmp"
+      "sprite": "u_sacred_panther.bmp"
     },
     {
       "id": "mighty_nadsez",
       "name": {
         "en": "Mighty Nadsez",
-        "es": "Poderoso Nadsez"
+        "es": "Poderoso Nadsez",
+        "fr": "Puissant Nadsez"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "medium",
       "description": {
         "en": "Medium Egyptian warrior with flexible melee or ranged equipment. Trained at the Egyptian barracks and armed through the unit designer.",
-        "es": "Guerrero egipcio de categoría media con equipo flexible cuerpo a cuerpo o a distancia. Se entrena en el cuartel egipcio y se arma en el diseñador de unidad."
+        "es": "Guerrero egipcio de categoría media con equipo flexible cuerpo a cuerpo o a distancia. Se entrena en el cuartel egipcio y se arma en el diseñador de unidad.",
+        "fr": "Guerrier égyptien moyen au matériel souple de mêlée ou à distance. Entraîné à la caserne égyptienne et équipé via le concepteur d’unité."
       },
       "food": 65,
       "gold": 25,
@@ -4504,7 +4788,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "lanza",
+      "defaultPrimaryWeapon": "long_spear",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": true,
@@ -4515,16 +4799,18 @@
       "sprite": "u_mighty_nadsez.bmp"
     },
     {
-      "id": "caballo",
+      "id": "horse",
       "name": {
         "en": "Horse",
-        "es": "Caballo"
+        "es": "Caballo",
+        "fr": "Cheval"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "light",
       "description": {
         "en": "A mount that carries one rider and extends their reach.",
-        "es": "Montura que lleva un jinete y amplía su alcance."
+        "es": "Montura que lleva un jinete y amplía su alcance.",
+        "fr": "Monture qui porte un cavalier et étend sa portée."
       },
       "food": 35,
       "gold": 0,
@@ -4540,7 +4826,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4549,22 +4835,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_caballo.bmp",
+      "sprite": "u_horse.bmp",
       "transportCapacity": 1,
       "isAnimal": true,
       "captureable": true
     },
     {
-      "id": "carro",
+      "id": "chariot",
       "name": {
         "en": "Chariot",
-        "es": "Carro"
+        "es": "Carro",
+        "fr": "Char"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Two-seat chariot: driver and ranged fighter with a charge attack.",
-        "es": "Carro de dos plazas: conductor y combatiente a distancia con embestida."
+        "es": "Carro de dos plazas: conductor y combatiente a distancia con embestida.",
+        "fr": "Char à deux places : conducteur et combattant à distance avec attaque de charge."
       },
       "food": 50,
       "gold": 25,
@@ -4580,32 +4868,34 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "lanza_corta",
+      "defaultPrimaryWeapon": "short_spear",
       "defaultSecondaryWeapon": "",
-      "defaultShield": "pelte",
+      "defaultShield": "pelta",
       "canEquipWeapons": true,
       "canEquipShield": true,
       "aura": 0,
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_carro.bmp",
+      "sprite": "u_chariot.bmp",
       "transportCapacity": 2,
       "chargeDamage": 18,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "carro_de_batalla",
+      "id": "battle_chariot",
       "name": {
         "en": "Battle Chariot",
-        "es": "Carro de batalla"
+        "es": "Carro de batalla",
+        "fr": "Char de bataille"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Reinforced scythed chariot with three seats and a heavy charge.",
-        "es": "Carro reforzado con guadañas, tres plazas y embestida pesada."
+        "es": "Carro reforzado con guadañas, tres plazas y embestida pesada.",
+        "fr": "Char renforcé à faux, trois places et charge lourde."
       },
       "food": 65,
       "gold": 45,
@@ -4621,7 +4911,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "lanza_corta",
+      "defaultPrimaryWeapon": "short_spear",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": true,
@@ -4630,23 +4920,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_carro_de_batalla.bmp",
+      "sprite": "u_battle_chariot.bmp",
       "transportCapacity": 3,
       "chargeDamage": 30,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "torre_de_asedio",
+      "id": "siege_tower",
       "name": {
         "en": "Siege Tower",
-        "es": "Torre de asedio"
+        "es": "Torre de asedio",
+        "fr": "Tour de siège"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Rolling tower with two operators and four passenger slots; crosses walls.",
-        "es": "Torre rodante con dos operarios y cuatro plazas; cruza murallas."
+        "es": "Torre rodante con dos operarios y cuatro plazas; cruza murallas.",
+        "fr": "Tour roulante avec deux opérateurs et quatre places ; franchit les murs."
       },
       "food": 0,
       "gold": 80,
@@ -4662,7 +4954,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "arco",
+      "defaultPrimaryWeapon": "short_bow",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4671,23 +4963,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_torre_de_asedio.bmp",
+      "sprite": "u_siege_tower.bmp",
       "crewRequired": 2,
       "transportCapacity": 4,
       "canCrossWalls": true,
       "captureable": true
     },
     {
-      "id": "catapulta",
+      "id": "catapult",
       "name": {
         "en": "Catapult",
-        "es": "Catapulta"
+        "es": "Catapulta",
+        "fr": "Catapulte"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Stone-throwing siege engine needing two operators.",
-        "es": "Máquina de asedio que lanza piedras y necesita dos operarios."
+        "es": "Máquina de asedio que lanza piedras y necesita dos operarios.",
+        "fr": "Engin de siège lance-pierres nécessitant deux opérateurs."
       },
       "food": 0,
       "gold": 70,
@@ -4703,7 +4997,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "piedra",
+      "defaultPrimaryWeapon": "catapult_stone",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4712,21 +5006,23 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_catapulta.bmp",
+      "sprite": "u_catapult.bmp",
       "crewRequired": 2,
       "captureable": true
     },
     {
-      "id": "barcaza",
+      "id": "barge",
       "name": {
         "en": "Barge",
-        "es": "Barcaza"
+        "es": "Barcaza",
+        "fr": "Barque"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Coastal transport ship carrying troops, animals and machines.",
-        "es": "Nave de transporte costera para tropas, animales y máquinas."
+        "es": "Nave de transporte costera para tropas, animales y máquinas.",
+        "fr": "Navire de transport côtier pour troupes, animaux et machines."
       },
       "food": 0,
       "gold": 30,
@@ -4742,7 +5038,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4751,23 +5047,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_barcaza.bmp",
+      "sprite": "u_barge.bmp",
       "transportCapacity": 8,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "birreme",
+      "id": "bireme",
       "name": {
         "en": "Bireme",
-        "es": "Birreme"
+        "es": "Birreme",
+        "fr": "Birème"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Fast war galley with five seats, a ram and deck bows.",
-        "es": "Galera de guerra rápida con cinco plazas, espolón y arcos en cubierta."
+        "es": "Galera de guerra rápida con cinco plazas, espolón y arcos en cubierta.",
+        "fr": "Galère de guerre rapide à cinq places, éperon et arcs de pont."
       },
       "food": 0,
       "gold": 50,
@@ -4783,8 +5081,8 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espiron",
-      "defaultSecondaryWeapon": "arco",
+      "defaultPrimaryWeapon": "naval_ram",
+      "defaultSecondaryWeapon": "short_bow",
       "defaultShield": "",
       "canEquipWeapons": false,
       "canEquipShield": false,
@@ -4792,23 +5090,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_birreme.bmp",
+      "sprite": "u_bireme.bmp",
       "transportCapacity": 5,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "trirreme",
+      "id": "trireme",
       "name": {
         "en": "Trireme",
-        "es": "Trirreme"
+        "es": "Trirreme",
+        "fr": "Trirème"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Heavy flagship with ten seats, ram and mounted catapult.",
-        "es": "Nave insignia pesada con diez plazas, espolón y catapulta montada."
+        "es": "Nave insignia pesada con diez plazas, espolón y catapulta montada.",
+        "fr": "Navire amiral lourd à dix places, éperon et catapulte montée."
       },
       "food": 0,
       "gold": 90,
@@ -4824,8 +5124,8 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espiron",
-      "defaultSecondaryWeapon": "piedra",
+      "defaultPrimaryWeapon": "naval_ram",
+      "defaultSecondaryWeapon": "catapult_stone",
       "defaultShield": "",
       "canEquipWeapons": false,
       "canEquipShield": false,
@@ -4833,23 +5133,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_trirreme.bmp",
+      "sprite": "u_trireme.bmp",
       "transportCapacity": 10,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "escalas_de_asedio",
+      "id": "siege_ladders",
       "name": {
         "en": "Siege Ladders",
-        "es": "Escalas de asedio"
+        "es": "Escalas de asedio",
+        "fr": "Échelles de siège"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Portable ladders that let assault troops cross walls. Need one operator.",
-        "es": "Escalas portátiles que permiten cruzar murallas. Necesitan un operario."
+        "es": "Escalas portátiles que permiten cruzar murallas. Necesitan un operario.",
+        "fr": "Échelles portables permettant aux troupes d’assaut de franchir les murs. Nécessitent un opérateur."
       },
       "food": 0,
       "gold": 0,
@@ -4865,7 +5167,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4874,22 +5176,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_escalas_de_asedio.bmp",
+      "sprite": "u_siege_ladders.bmp",
       "crewRequired": 1,
       "canCrossWalls": true,
       "captureable": true
     },
     {
-      "id": "escudo_estacionario",
+      "id": "stationary_shield",
       "name": {
         "en": "Stationary Shield",
-        "es": "Escudo estacionario"
+        "es": "Escudo estacionario",
+        "fr": "Bouclier fixe"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Heavy fixed shield that shelters nearby troops. Needs one operator.",
-        "es": "Escudo fijo pesado que cubre a las tropas cercanas. Necesita un operario."
+        "es": "Escudo fijo pesado que cubre a las tropas cercanas. Necesita un operario.",
+        "fr": "Bouclier fixe lourd qui abrite les troupes proches. Nécessite un opérateur."
       },
       "food": 0,
       "gold": 0,
@@ -4905,7 +5209,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": false,
@@ -4914,22 +5218,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_escudo_estacionario.bmp",
+      "sprite": "u_stationary_shield.bmp",
       "crewRequired": 1,
       "isStationary": true,
       "captureable": true
     },
     {
-      "id": "arco_estacionario",
+      "id": "stationary_bow",
       "name": {
         "en": "Stationary Bow",
-        "es": "Arco estacionario"
+        "es": "Arco estacionario",
+        "fr": "Arc fixe"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "class": "siege",
       "description": {
         "en": "Long ranged fixed bow on a swivel. Needs one operator.",
-        "es": "Arco fijo de largo alcance sobre pivote. Necesita un operario."
+        "es": "Arco fijo de largo alcance sobre pivote. Necesita un operario.",
+        "fr": "Arc fixe à longue portée sur pivot. Nécessite un opérateur."
       },
       "food": 0,
       "gold": 15,
@@ -4945,7 +5251,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "arco",
+      "defaultPrimaryWeapon": "short_bow",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -4954,7 +5260,7 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_arco_estacionario.bmp",
+      "sprite": "u_stationary_bow.bmp",
       "crewRequired": 1,
       "isStationary": true,
       "captureable": true
@@ -4963,13 +5269,15 @@
       "id": "kara",
       "name": {
         "en": "Kara Warrior",
-        "es": "Guerrero Kara"
+        "es": "Guerrero Kara",
+        "fr": "Guerrier Kara"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "light",
       "description": {
         "en": "Light Persian marksman trained in the war school.",
-        "es": "Tirador ligero persa instruido en la escuela de guerra."
+        "es": "Tirador ligero persa instruido en la escuela de guerra.",
+        "fr": "Tireur perse léger formé à l’école de guerre."
       },
       "food": 35,
       "gold": 0,
@@ -4985,7 +5293,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "arco",
+      "defaultPrimaryWeapon": "short_bow",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": true,
@@ -5000,13 +5308,15 @@
       "id": "noble",
       "name": {
         "en": "Noble",
-        "es": "Noble"
+        "es": "Noble",
+        "fr": "Noble"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "medium",
       "description": {
         "en": "Medium swordsman who unlocks dual-sword combat.",
-        "es": "Espadachín medio que desbloquea el combate a dos espadas."
+        "es": "Espadachín medio que desbloquea el combate a dos espadas.",
+        "fr": "Spadassin moyen qui débloque le combat à deux épées."
       },
       "food": 50,
       "gold": 20,
@@ -5022,9 +5332,9 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espada",
-      "defaultSecondaryWeapon": "espada_doble",
-      "defaultShield": "pelte",
+      "defaultPrimaryWeapon": "sword",
+      "defaultSecondaryWeapon": "dual_swords",
+      "defaultShield": "pelta",
       "canEquipWeapons": true,
       "canEquipShield": true,
       "aura": 0,
@@ -5037,13 +5347,15 @@
       "id": "racer",
       "name": {
         "en": "Racer",
-        "es": "Corredor"
+        "es": "Corredor",
+        "fr": "Coureur"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "light",
       "description": {
         "en": "Fast mount for one rider, bred at the Stud.",
-        "es": "Montura veloz para un jinete, criada en el Stud."
+        "es": "Montura veloz para un jinete, criada en el Stud.",
+        "fr": "Monture rapide pour un cavalier, élevée au haras."
       },
       "food": 45,
       "gold": 0,
@@ -5059,7 +5371,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5074,16 +5386,18 @@
       "captureable": true
     },
     {
-      "id": "racer_blindado",
+      "id": "armoured_racer",
       "name": {
         "en": "Armoured Racer",
-        "es": "Corredor blindado"
+        "es": "Corredor blindado",
+        "fr": "Coureur blindé"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "medium",
       "description": {
         "en": "Armour-plated racer bred for the royal stables.",
-        "es": "Corredor con armadura criado para las caballerizas reales."
+        "es": "Corredor con armadura criado para las caballerizas reales.",
+        "fr": "Coureur cuirassé élevé pour les écuries royales."
       },
       "food": 55,
       "gold": 20,
@@ -5099,31 +5413,33 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
-      "defaultShield": "pelte",
+      "defaultShield": "pelta",
       "canEquipWeapons": false,
       "canEquipShield": false,
       "aura": 0,
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_racer_blindado.bmp",
+      "sprite": "u_armoured_racer.bmp",
       "transportCapacity": 1,
       "isAnimal": true,
       "captureable": true
     },
     {
-      "id": "camello",
+      "id": "camel",
       "name": {
         "en": "Camel",
-        "es": "Camello"
+        "es": "Camello",
+        "fr": "Chameau"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Desert mount with two seats and a charging bite.",
-        "es": "Montura del desierto con dos plazas y embestida."
+        "es": "Montura del desierto con dos plazas y embestida.",
+        "fr": "Monture du désert à deux places avec morsure de charge."
       },
       "food": 40,
       "gold": 0,
@@ -5139,7 +5455,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "lanza_corta",
+      "defaultPrimaryWeapon": "short_spear",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": true,
@@ -5148,23 +5464,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_camello.bmp",
+      "sprite": "u_camel.bmp",
       "transportCapacity": 2,
       "isAnimal": true,
       "chargeDamage": 15,
       "captureable": true
     },
     {
-      "id": "elefante",
+      "id": "elephant",
       "name": {
         "en": "Elephant",
-        "es": "Elefante"
+        "es": "Elefante",
+        "fr": "Éléphant"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "heavy",
       "description": {
         "en": "Two-seat war beast whose charge and death crush nearby enemies.",
-        "es": "Bestia de guerra de dos plazas cuya embestida y muerte aplastan a los cercanos."
+        "es": "Bestia de guerra de dos plazas cuya embestida y muerte aplastan a los cercanos.",
+        "fr": "Bête de guerre à deux places dont la charge et la mort écrasent les ennemis proches."
       },
       "food": 80,
       "gold": 0,
@@ -5180,7 +5498,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "colmillos",
+      "defaultPrimaryWeapon": "tusks",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5189,7 +5507,7 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_elefante.bmp",
+      "sprite": "u_elephant.bmp",
       "transportCapacity": 2,
       "isAnimal": true,
       "chargeDamage": 35,
@@ -5198,16 +5516,18 @@
       "captureable": true
     },
     {
-      "id": "elefante_de_guerra",
+      "id": "war_elephant",
       "name": {
         "en": "War Elephant",
-        "es": "Elefante de guerra"
+        "es": "Elefante de guerra",
+        "fr": "Éléphant de guerre"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "heavy",
       "description": {
         "en": "Four-seat armoured elephant with a devastating charge.",
-        "es": "Elefante blindado de cuatro plazas con una embestida devastadora."
+        "es": "Elefante blindado de cuatro plazas con una embestida devastadora.",
+        "fr": "Éléphant blindé à quatre places avec une charge dévastatrice."
       },
       "food": 110,
       "gold": 30,
@@ -5223,7 +5543,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "colmillos",
+      "defaultPrimaryWeapon": "tusks",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5232,7 +5552,7 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_elefante_de_guerra.bmp",
+      "sprite": "u_war_elephant.bmp",
       "transportCapacity": 4,
       "isAnimal": true,
       "chargeDamage": 45,
@@ -5241,16 +5561,18 @@
       "captureable": true
     },
     {
-      "id": "ballesta",
+      "id": "bolt_thrower",
       "name": {
         "en": "Bolt Thrower",
-        "es": "Ballesta"
+        "es": "Ballesta",
+        "fr": "Baliste"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Stationary crossbow that consumes wood with every shot.",
-        "es": "Ballesta estacionaria que consume madera en cada disparo."
+        "es": "Ballesta estacionaria que consume madera en cada disparo.",
+        "fr": "Baliste fixe qui consomme du bois à chaque tir."
       },
       "food": 0,
       "gold": 20,
@@ -5266,7 +5588,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "ballesta_arma",
+      "defaultPrimaryWeapon": "bolt_thrower",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5275,23 +5597,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_ballesta.bmp",
+      "sprite": "u_bolt_thrower.bmp",
       "crewRequired": 1,
       "isStationary": true,
       "woodPerShot": 1,
       "captureable": true
     },
     {
-      "id": "escalas_de_asedio_persa",
+      "id": "persian_siege_ladders",
       "name": {
         "en": "Siege Ladders",
-        "es": "Escalas de asedio"
+        "es": "Escalas de asedio",
+        "fr": "Échelles de siège"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Persian assault ladders needing one operator.",
-        "es": "Escalas de asalto persas que necesitan un operario."
+        "es": "Escalas de asalto persas que necesitan un operario.",
+        "fr": "Échelles d’assaut perses nécessitant un opérateur."
       },
       "food": 0,
       "gold": 0,
@@ -5307,7 +5631,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5316,22 +5640,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_escalas_de_asedio_persa.bmp",
+      "sprite": "u_persian_siege_ladders.bmp",
       "crewRequired": 1,
       "canCrossWalls": true,
       "captureable": true
     },
     {
-      "id": "escudo_estacionario_persa",
+      "id": "persian_stationary_shield",
       "name": {
         "en": "Stationary Shield",
-        "es": "Escudo estacionario"
+        "es": "Escudo estacionario",
+        "fr": "Bouclier fixe"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Persian fixed shield needing one operator.",
-        "es": "Escudo fijo persa que necesita un operario."
+        "es": "Escudo fijo persa que necesita un operario.",
+        "fr": "Bouclier fixe perse nécessitant un opérateur."
       },
       "food": 0,
       "gold": 0,
@@ -5347,31 +5673,33 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
-      "defaultShield": "pelte",
+      "defaultShield": "pelta",
       "canEquipWeapons": false,
       "canEquipShield": false,
       "aura": 0,
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_escudo_estacionario_persa.bmp",
+      "sprite": "u_persian_stationary_shield.bmp",
       "crewRequired": 1,
       "isStationary": true,
       "captureable": true
     },
     {
-      "id": "arco_estacionario_persa",
+      "id": "persian_stationary_bow",
       "name": {
         "en": "Stationary Bow",
-        "es": "Arco estacionario"
+        "es": "Arco estacionario",
+        "fr": "Arc fixe"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Persian fixed bow needing one operator.",
-        "es": "Arco fijo persa que necesita un operario."
+        "es": "Arco fijo persa que necesita un operario.",
+        "fr": "Arc fixe perse nécessitant un opérateur."
       },
       "food": 0,
       "gold": 15,
@@ -5387,7 +5715,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "arco",
+      "defaultPrimaryWeapon": "short_bow",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5396,22 +5724,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_arco_estacionario_persa.bmp",
+      "sprite": "u_persian_stationary_bow.bmp",
       "crewRequired": 1,
       "isStationary": true,
       "captureable": true
     },
     {
-      "id": "ariete_persa",
+      "id": "persian_battering_ram",
       "name": {
         "en": "Battering Ram",
-        "es": "Ariete"
+        "es": "Ariete",
+        "fr": "Bélier"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Armoured ram built at the tracing hall and crewed by two workers.",
-        "es": "Ariete blindado construido en la sala de trazado y tripulado por dos operarios."
+        "es": "Ariete blindado construido en la sala de trazado y tripulado por dos operarios.",
+        "fr": "Bélier blindé construit à la salle des archives et servi par deux travailleurs."
       },
       "food": 0,
       "gold": 40,
@@ -5427,7 +5757,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5436,21 +5766,23 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_ariete_persa.bmp",
+      "sprite": "u_persian_battering_ram.bmp",
       "crewRequired": 2,
       "captureable": true
     },
     {
-      "id": "barcaza_persa",
+      "id": "persian_barge",
       "name": {
         "en": "Persian Barge",
-        "es": "Barcaza persa"
+        "es": "Barcaza persa",
+        "fr": "Barque perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Persian coastal transport built directly on the shore.",
-        "es": "Barcaza de transporte persa construida directamente en la orilla."
+        "es": "Barcaza de transporte persa construida directamente en la orilla.",
+        "fr": "Transport côtier perse construit directement sur la rive."
       },
       "food": 0,
       "gold": 30,
@@ -5466,7 +5798,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5475,23 +5807,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_barcaza_persa.bmp",
+      "sprite": "u_persian_barge.bmp",
       "transportCapacity": 8,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "nave_ligera_persa",
+      "id": "persian_light_ship",
       "name": {
         "en": "Persian Light Ship",
-        "es": "Nave ligera persa"
+        "es": "Nave ligera persa",
+        "fr": "Navire léger perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Persian galley with five seats and a deck weapon.",
-        "es": "Galera persa con cinco plazas y arma en cubierta."
+        "es": "Galera persa con cinco plazas y arma en cubierta.",
+        "fr": "Galère perse à cinq places avec une arme de pont."
       },
       "food": 0,
       "gold": 50,
@@ -5507,8 +5841,8 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espiron",
-      "defaultSecondaryWeapon": "arco",
+      "defaultPrimaryWeapon": "naval_ram",
+      "defaultSecondaryWeapon": "short_bow",
       "defaultShield": "",
       "canEquipWeapons": false,
       "canEquipShield": false,
@@ -5516,23 +5850,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_nave_ligera_persa.bmp",
+      "sprite": "u_persian_light_ship.bmp",
       "transportCapacity": 5,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "nave_pesada_persa",
+      "id": "persian_heavy_ship",
       "name": {
         "en": "Persian Heavy Ship",
-        "es": "Nave pesada persa"
+        "es": "Nave pesada persa",
+        "fr": "Navire lourd perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "siege",
       "description": {
         "en": "Persian flagship with ten seats and a mounted stone thrower.",
-        "es": "Nave insignia persa con diez plazas y lanzapiedras montado."
+        "es": "Nave insignia persa con diez plazas y lanzapiedras montado.",
+        "fr": "Navire amiral perse à dix places avec lance-pierres monté."
       },
       "food": 0,
       "gold": 90,
@@ -5548,8 +5884,8 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espiron",
-      "defaultSecondaryWeapon": "piedra",
+      "defaultPrimaryWeapon": "naval_ram",
+      "defaultSecondaryWeapon": "catapult_stone",
       "defaultShield": "",
       "canEquipWeapons": false,
       "canEquipShield": false,
@@ -5557,23 +5893,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_nave_pesada_persa.bmp",
+      "sprite": "u_persian_heavy_ship.bmp",
       "transportCapacity": 10,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "caballo_egipcio",
+      "id": "egyptian_horse",
       "name": {
         "en": "Egyptian Horse",
-        "es": "Caballo egipcio"
+        "es": "Caballo egipcio",
+        "fr": "Cheval égyptien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "light",
       "description": {
         "en": "Desert-bred horse for the Pharaoh's chariots.",
-        "es": "Caballo del desierto para los carros del Faraón."
+        "es": "Caballo del desierto para los carros del Faraón.",
+        "fr": "Cheval du désert pour les chars du Pharaon."
       },
       "food": 35,
       "gold": 0,
@@ -5589,7 +5927,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5598,22 +5936,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_caballo_egipcio.bmp",
+      "sprite": "u_egyptian_horse.bmp",
       "transportCapacity": 1,
       "isAnimal": true,
       "captureable": true
     },
     {
-      "id": "carro_de_batalla_pesado",
+      "id": "heavy_battle_chariot",
       "name": {
         "en": "Heavy Battle Chariot",
-        "es": "Carro de batalla pesado"
+        "es": "Carro de batalla pesado",
+        "fr": "Char de bataille lourd"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Three-seat armoured chariot with a driver and two ranged fighters.",
-        "es": "Carro blindado de tres plazas con conductor y dos combatientes a distancia."
+        "es": "Carro blindado de tres plazas con conductor y dos combatientes a distancia.",
+        "fr": "Char blindé à trois places avec un conducteur et deux combattants à distance."
       },
       "food": 70,
       "gold": 45,
@@ -5629,8 +5969,8 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "arco",
-      "defaultSecondaryWeapon": "lanza_corta",
+      "defaultPrimaryWeapon": "short_bow",
+      "defaultSecondaryWeapon": "short_spear",
       "defaultShield": "",
       "canEquipWeapons": true,
       "canEquipShield": true,
@@ -5638,23 +5978,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_carro_de_batalla_pesado.bmp",
+      "sprite": "u_heavy_battle_chariot.bmp",
       "transportCapacity": 3,
       "chargeDamage": 32,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "maquina_lanzadora",
+      "id": "stone_thrower",
       "name": {
         "en": "Stone Thrower",
-        "es": "Máquina lanzadora"
+        "es": "Máquina lanzadora",
+        "fr": "Lance-pierres"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Area stone thrower whose rocks can hurt friend or foe.",
-        "es": "Lanzapiedras de área cuyas rocas pueden herir a propios y extraños."
+        "es": "Lanzapiedras de área cuyas rocas pueden herir a propios y extraños.",
+        "fr": "Lance-pierres de zone dont les rochers peuvent blesser alliés et ennemis."
       },
       "food": 0,
       "gold": 60,
@@ -5670,7 +6012,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "piedra",
+      "defaultPrimaryWeapon": "catapult_stone",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5679,23 +6021,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_maquina_lanzadora.bmp",
+      "sprite": "u_stone_thrower.bmp",
       "crewRequired": 2,
       "captureable": true,
       "splashDamage": 32,
       "splashRadius": 1.8
     },
     {
-      "id": "ariete_egipcio",
+      "id": "egyptian_battering_ram",
       "name": {
         "en": "Egyptian Battering Ram",
-        "es": "Ariete egipcio"
+        "es": "Ariete egipcio",
+        "fr": "Bélier égyptien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Egyptian ram with two operators.",
-        "es": "Ariete egipcio con dos operarios."
+        "es": "Ariete egipcio con dos operarios.",
+        "fr": "Bélier égyptien avec deux opérateurs."
       },
       "food": 0,
       "gold": 40,
@@ -5711,7 +6055,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5720,21 +6064,23 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_ariete_egipcio.bmp",
+      "sprite": "u_egyptian_battering_ram.bmp",
       "crewRequired": 2,
       "captureable": true
     },
     {
-      "id": "escalas_de_asedio_egipcio",
+      "id": "egyptian_siege_ladders",
       "name": {
         "en": "Siege Ladders",
-        "es": "Escalas de asedio"
+        "es": "Escalas de asedio",
+        "fr": "Échelles de siège"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Egyptian assault ladders needing one operator.",
-        "es": "Escalas de asalto egipcias que necesitan un operario."
+        "es": "Escalas de asalto egipcias que necesitan un operario.",
+        "fr": "Échelles d’assaut égyptiennes nécessitant un opérateur."
       },
       "food": 0,
       "gold": 0,
@@ -5750,7 +6096,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5759,22 +6105,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_escalas_de_asedio_egipcio.bmp",
+      "sprite": "u_egyptian_siege_ladders.bmp",
       "crewRequired": 1,
       "canCrossWalls": true,
       "captureable": true
     },
     {
-      "id": "escudo_estacionario_egipcio",
+      "id": "egyptian_stationary_shield",
       "name": {
         "en": "Stationary Shield",
-        "es": "Escudo estacionario"
+        "es": "Escudo estacionario",
+        "fr": "Bouclier fixe"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Egyptian fixed shield needing one operator.",
-        "es": "Escudo fijo egipcio que necesita un operario."
+        "es": "Escudo fijo egipcio que necesita un operario.",
+        "fr": "Bouclier fixe égyptien nécessitant un opérateur."
       },
       "food": 0,
       "gold": 0,
@@ -5790,7 +6138,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "aspis",
       "canEquipWeapons": false,
@@ -5799,22 +6147,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_escudo_estacionario_egipcio.bmp",
+      "sprite": "u_egyptian_stationary_shield.bmp",
       "crewRequired": 1,
       "isStationary": true,
       "captureable": true
     },
     {
-      "id": "arco_estacionario_egipcio",
+      "id": "egyptian_stationary_bow",
       "name": {
         "en": "Stationary Bow",
-        "es": "Arco estacionario"
+        "es": "Arco estacionario",
+        "fr": "Arc fixe"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Egyptian fixed bow needing one operator.",
-        "es": "Arco fijo egipcio que necesita un operario."
+        "es": "Arco fijo egipcio que necesita un operario.",
+        "fr": "Arc fixe égyptien nécessitant un opérateur."
       },
       "food": 0,
       "gold": 15,
@@ -5830,7 +6180,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "arco",
+      "defaultPrimaryWeapon": "short_bow",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5839,22 +6189,24 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_arco_estacionario_egipcio.bmp",
+      "sprite": "u_egyptian_stationary_bow.bmp",
       "crewRequired": 1,
       "isStationary": true,
       "captureable": true
     },
     {
-      "id": "barcaza_egipcia",
+      "id": "egyptian_barge",
       "name": {
         "en": "Egyptian Barge",
-        "es": "Barcaza egipcia"
+        "es": "Barcaza egipcia",
+        "fr": "Barque égyptienne"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Nile transport barge carrying troops and machines.",
-        "es": "Barcaza de transporte del Nilo para tropas y máquinas."
+        "es": "Barcaza de transporte del Nilo para tropas y máquinas.",
+        "fr": "Barque de transport du Nil pour troupes et machines."
       },
       "food": 0,
       "gold": 30,
@@ -5870,7 +6222,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -5879,23 +6231,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_barcaza_egipcia.bmp",
+      "sprite": "u_egyptian_barge.bmp",
       "transportCapacity": 8,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "nave_ligera_egipcia",
+      "id": "egyptian_light_ship",
       "name": {
         "en": "Egyptian Light Ship",
-        "es": "Nave ligera egipcia"
+        "es": "Nave ligera egipcia",
+        "fr": "Navire léger égyptien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Egyptian galley with five seats and deck bows.",
-        "es": "Galera egipcia con cinco plazas y arcos en cubierta."
+        "es": "Galera egipcia con cinco plazas y arcos en cubierta.",
+        "fr": "Galère égyptienne à cinq places avec arcs de pont."
       },
       "food": 0,
       "gold": 50,
@@ -5911,8 +6265,8 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espiron",
-      "defaultSecondaryWeapon": "arco",
+      "defaultPrimaryWeapon": "naval_ram",
+      "defaultSecondaryWeapon": "short_bow",
       "defaultShield": "",
       "canEquipWeapons": false,
       "canEquipShield": false,
@@ -5920,23 +6274,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_nave_ligera_egipcia.bmp",
+      "sprite": "u_egyptian_light_ship.bmp",
       "transportCapacity": 5,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "nave_pesada_egipcia",
+      "id": "egyptian_heavy_ship",
       "name": {
         "en": "Egyptian Heavy Ship",
-        "es": "Nave pesada egipcia"
+        "es": "Nave pesada egipcia",
+        "fr": "Navire lourd égyptien"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "class": "siege",
       "description": {
         "en": "Egyptian flagship with ten seats and a stone thrower.",
-        "es": "Nave insignia egipcia con diez plazas y lanzapiedras."
+        "es": "Nave insignia egipcia con diez plazas y lanzapiedras.",
+        "fr": "Navire amiral égyptien à dix places avec lance-pierres."
       },
       "food": 0,
       "gold": 90,
@@ -5952,8 +6308,8 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "espiron",
-      "defaultSecondaryWeapon": "piedra",
+      "defaultPrimaryWeapon": "naval_ram",
+      "defaultSecondaryWeapon": "catapult_stone",
       "defaultShield": "",
       "canEquipWeapons": false,
       "canEquipShield": false,
@@ -5961,23 +6317,25 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_nave_pesada_egipcia.bmp",
+      "sprite": "u_egyptian_heavy_ship.bmp",
       "transportCapacity": 10,
       "isNaval": true,
       "captureable": true,
       "crewRequired": 1
     },
     {
-      "id": "caballo_persa",
+      "id": "persian_horse",
       "name": {
         "en": "Persian Horse",
-        "es": "Caballo persa"
+        "es": "Caballo persa",
+        "fr": "Cheval perse"
       },
-      "faction": "persas",
+      "faction": "persians",
       "class": "light",
       "description": {
         "en": "Hardy Persian mount bred for racers and couriers.",
-        "es": "Montura persa resistente criada para corredores y mensajeros."
+        "es": "Montura persa resistente criada para corredores y mensajeros.",
+        "fr": "Monture perse robuste élevée pour coureurs et messagers."
       },
       "food": 35,
       "gold": 0,
@@ -5993,7 +6351,7 @@
       "carryCapacity": 0,
       "gatherRate": 0,
       "buildPower": 0,
-      "defaultPrimaryWeapon": "punos",
+      "defaultPrimaryWeapon": "fists",
       "defaultSecondaryWeapon": "",
       "defaultShield": "",
       "canEquipWeapons": false,
@@ -6002,7 +6360,7 @@
       "auraDamageMultiplier": 1,
       "isHero": false,
       "heroSkills": [],
-      "sprite": "u_caballo_persa.bmp",
+      "sprite": "u_persian_horse.bmp",
       "transportCapacity": 1,
       "isAnimal": true,
       "captureable": true

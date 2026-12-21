@@ -1,12 +1,14 @@
 {
-  "id": "persia_llanura",
+  "id": "persia_plain",
   "name": {
     "en": "The March of the Immortals",
-    "es": "La marcha de los Inmortales"
+    "es": "La marcha de los Inmortales",
+    "fr": "La marche des Immortels"
   },
   "briefing": {
     "en": "Open ground favours numbers and horse. Advance the Immortals, screen them with archers and crush the Greek camp before dusk.",
-    "es": "El terreno abierto favorece al número y al caballo. Avanza con los Inmortales, cubre la línea con arqueros y aplasta el campamento griego antes del anochecer."
+    "es": "El terreno abierto favorece al número y al caballo. Avanza con los Inmortales, cubre la línea con arqueros y aplasta el campamento griego antes del anochecer.",
+    "fr": "Le terrain ouvert favorise le nombre et la cavalerie. Avancez les Immortels, couvrez-les avec des archers et écrasez le camp grec avant la nuit."
   },
   "weather": "clear",
   "map": {
@@ -14,7 +16,7 @@
     "height": 24,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "llanura",
+    "mapId": "plain",
     "tiles": [
       "#####......................#####",
       "######....................######",
@@ -175,9 +177,10 @@
       "id": 0,
       "name": {
         "en": "Persians",
-        "es": "Persas"
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "persas",
+      "faction": "persians",
       "human": true,
       "gold": 170,
       "wood": 220,
@@ -187,9 +190,10 @@
       "id": 1,
       "name": {
         "en": "Lacedaemonians",
-        "es": "Lacedemonios"
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "human": false,
       "gold": 450,
       "wood": 450,
@@ -210,13 +214,13 @@
       "row": 4
     },
     {
-      "def": "cuartel",
+      "def": "barracks",
       "owner": 1,
       "col": 24,
       "row": 9
     },
     {
-      "def": "cuartel_persa",
+      "def": "persian_barracks",
       "owner": 0,
       "col": 10,
       "row": 14
@@ -224,103 +228,103 @@
   ],
   "initialUnits": [
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 8.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 9.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 8.5,
       "y": 9.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 9.5,
       "y": 9.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 1,
       "x": 21.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 1,
       "x": 22.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 1,
       "x": 21.5,
       "y": 9.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 1,
       "x": 21.5,
       "y": 11.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 1,
       "x": 22.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 1,
       "x": 21.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 1,
       "x": 22.5,
       "y": 11.5
@@ -334,8 +338,9 @@
       "building": "acropolis",
       "owner": 1,
       "text": {
-        "en": "Destroy the enemy acropolis",
-        "es": "Destruye el edificio principal enemigo (acropolis)"
+        "en": "Destroy the Lacedaemonian Acropolis",
+        "es": "Destruye la Acrópolis lacedemonia",
+        "fr": "Détruire l’Acropole lacédémonienne"
       }
     },
     {
@@ -346,7 +351,8 @@
       "owner": 0,
       "text": {
         "en": "Keep your main building standing",
-        "es": "Mantén en pie tu edificio principal"
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
       }
     },
     {
@@ -357,7 +363,8 @@
       "amount": 220,
       "text": {
         "en": "Gather 220 gold (optional)",
-        "es": "Recauda 220 de oro (opcional)"
+        "es": "Recauda 220 de oro (opcional)",
+        "fr": "Récolter 220 d’or (facultatif)"
       },
       "reward": {
         "gold": 60,
@@ -375,7 +382,8 @@
       "action": "message",
       "message": {
         "en": "The March of the Immortals: secure the approaches and prepare the assault.",
-        "es": "La marcha de los Inmortales: asegura los accesos y prepara el asalto."
+        "es": "La marcha de los Inmortales: asegura los accesos y prepara el asalto.",
+        "fr": "La marche des Immortels: sécurisez les accès et préparez l’assaut."
       }
     },
     {
@@ -388,8 +396,8 @@
       "spawnX": 8.5,
       "spawnY": 13.5,
       "units": [
-        "lancero_persa",
-        "arquero_persa"
+        "persian_spearman",
+        "persian_archer"
       ],
       "count": 2
     }
@@ -403,22 +411,22 @@
       "food": 2.4,
       "wood": 0.4
     },
-    "barracks": "cuartel",
+    "barracks": "barracks",
     "composition": [
-      "psilo",
-      "hoplita",
-      "perieco",
-      "hoplita",
-      "psilo",
-      "hoplita"
+      "psiloi",
+      "hoplite",
+      "spartiate",
+      "hoplite",
+      "psiloi",
+      "hoplite"
     ],
-    "supportBuilding": "oraculo",
+    "supportBuilding": "oracle",
     "supportUnits": [
-      "misterio"
+      "mystery"
     ],
-    "siegeBuilding": "taller_de_asedio",
+    "siegeBuilding": "siege_workshop",
     "siegeUnits": [
-      "ariete"
+      "battering_ram"
     ],
     "maxUnits": 24,
     "garrison": 3,

@@ -15,13 +15,13 @@
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4).
 >
-> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **246/246 pruebas** del sample + 691 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
+> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **255/255 pruebas** del sample + 180 de Translator + 151 de Dialogue + 691 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 >
 > **Actualización anterior (2026-12-20):** ya ejecutados el Paso 0 y parte del Paso 1/IA:
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **199/199 pruebas** (+691 del módulo de audio), **67 tareas hechas · 34 pendientes** (F4 33/53). Las
+> Contadores actuales: **255/255 pruebas** (+180 de Translator + 151 de Dialogue + 691 del módulo de audio), **97 tareas hechas · 4 pendientes** (F6 post-1.0). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 
@@ -237,8 +237,8 @@
 
 ## 2. Qué ya tenemos en el juego (inventario actual)
 
-- **Motor:** simulación determinista a 30 Hz (`Game/Sim`), datos embebidos y validados, bilingüe
-  inglés/español estricto, HUD propio (`UiBatch`/`BitmapFont`), captura BMP, modificadores
+- **Motor:** simulación determinista a 30 Hz (`Game/Sim`), datos embebidos y validados, trilingüe
+  inglés/español/francés estricto, HUD propio (`UiBatch`/`BitmapFont`), captura BMP, modificadores
   Shift/Ctrl/Alt y `Context.Modifiers`.
 - **Gestión:** 3 recursos, mantenimiento y hambruna al 10 %, trabajadores con recolección de madera,
   comida y caza (`hunt`), carga/descarga, construcción con auto-asignación, **reparación con madera
@@ -279,7 +279,7 @@
 |---|---|---|---|
 | Plazas de alimento/oro | Granja espartana 3; oasis 4; tamiz egipcio 4; refinería persa 3; redil persa 2 | Granja 2; tamiz 3; oasis 4; refinería 3; redil 2 | Corregir datos y pruebas (F4-08) |
 | Almacenes por raza | Esparta: almacén oro/madera + granero; Persia/Egipto: almacén madera y alimento separados; capacidad de oro del edificio principal | Capacidad global por recurso; Tachara/Palacio con storage 9999 | Implementar F4-07 (almacenes por recurso/raza) y ajustar 9999 |
-| Apoyo por facción | Misterio→Oráculo espartano; Sanador y Acólito→Persia; Horus/Anubis/Bast→Egipto | `sanador` está en Lacedemonios; `misterio`/`acolito_de_fuego` en Persas | Reasignar y añadir edificios correctos (F4-20/F4-21/F4-33) |
+| Apoyo por facción | Misterio→Oráculo espartano; Sanador y Acólito→Persia; Horus/Anubis/Bast→Egipto | `healer` está en Lacedemonios; `mystery`/`fire_acolyte` en Persas | Reasignar y añadir edificios correctos (F4-20/F4-21/F4-33) |
 | Clases base | Esparta: Psiloi/Spartiate/Hoplita; Persia: Kara/Noble/Inmortal; Egipto: Nubio/Mighty Nadsez/Guardia del Faraón | Esparta: psilo/perieco/hoplita; Persia: arquero/lancero/inmortal; Egipto: nubio/guardia/arquero | Mapear/renombrar y completar clase media (F4-20/F4-21/F4-23) |
 | Edificios de facción | Catálogos amplios (talleres, forjas, armerías, stud, pinfold, establos, puerto/astillero, arena, etc.) | Subconjunto jugable: 1-2 edificios por rol | Completar catálogo por fases (F4-07/08/09/20/21/35/36/38/39) |
 | Mejoras de edificio | Acrópolis→Palacio; Casa del Faraón→Palacio; Altar→Santuario; Pinfold→granja de guerra | No existen mejoras | Implementar `UpgradeBuildingCommand` y requisitos (F4-09) |
@@ -408,7 +408,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Clima/agua/nieve/día-noche/incendios | ⬜ | Adaptación 2D ligera (`F5-06`) |
 | Música original y SFX propios | ✅ | `F4-70`…`F4-72`: `Alis.Core.Audio` (mezclador, catálogo, pool de voces, director musical), 99 WAV propios, 5 buses persistentes, pestaña Audio, música adaptativa y ambientes por misión; **sin copiar el OST original** (`13-audio.md`) |
 | Assets extra ajenos en `src/Assets/Sprites/{UI,Town,…}` y `Sounds` | 🟡 | `F4-83`: decidir reutilizar/retirar y documentar licencia; el audio nuevo vive en `Assets/Audio/` y no usa `Assets/Sounds/` |
-| Bilingüe EN/ES | ✅ | Ampliar nuevos textos y mantener paridad de claves (`LocTests`) |
+| Trilingüe EN/ES/FR | ✅ | Ampliar nuevos textos y mantener paridad de claves (`LocTests`) |
 
 ### 3.9 Motor, rendimiento, release y post-1.0
 
@@ -439,10 +439,9 @@ documentación actualizada.
    - Granja espartana a **3** plazas; Tamiz egipcio a **4** plazas.
    - Reasignar apoyos: **Misterio** → Esparta (Oráculo); **Sanador** y **Acólito de fuego** →
      Persia (Choza del sanador / Salón ritual); Egipto ya tiene Horus/Anubis/Bast.
-   - Renombrar la clase media espartana `perieco` → `Spartiate` (o dejarlo como alias propio
-     documentado) y añadir la clase media egipcia `Mighty Nadsez`; documentar que los arqueros
+   - Renombrar la clase media espartana `perieco` → `spartiate` (ya aplicado como id inglés) y añadir la clase media egipcia `Mighty Nadsez`; documentar que los arqueros
      persas son variantes de diseño de Kara/Noble/Inmortal y que Inaros es un héroe propio.
-   - Corregir pruebas de datos/conteos y mantener paridad EN/ES.
+   - Corregir pruebas de datos/conteos y mantener paridad EN/ES/FR.
 2. **Documentar decisiones propias en `08-riesgos-y-decisiones.md`**: Inaros como héroe egipcio
    (no confirmado en el original), nombres/ids de datos propios y simplificaciones 2D.
 

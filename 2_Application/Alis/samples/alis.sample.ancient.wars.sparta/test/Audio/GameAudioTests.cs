@@ -66,9 +66,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
             Assert.True(library.TryGet("sword.clash1", out _));
             Assert.True(library.TryGet("voice.hero.spartan", out _));
             Assert.Equal("loading.persia", AudioCatalog.LoadingMusicState("persia"));
-            Assert.Equal("loading.egipto", AudioCatalog.LoadingMusicState("egipto"));
+            Assert.Equal("loading.egypt", AudioCatalog.LoadingMusicState("egypt"));
             Assert.Equal("amb.desert", AudioCatalog.AmbienceForMission("persia"));
-            Assert.Equal("amb.nile", AudioCatalog.AmbienceForMission("egipto"));
+            Assert.Equal("amb.nile", AudioCatalog.AmbienceForMission("egypt"));
             Assert.Equal("persian", AudioCatalog.VoiceSuffix(1));
             Assert.Equal("egyptian", AudioCatalog.VoiceSuffix(2));
             Assert.Equal("spartan", AudioCatalog.VoiceSuffix(3));

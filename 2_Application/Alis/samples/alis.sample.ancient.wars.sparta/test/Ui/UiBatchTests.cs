@@ -227,8 +227,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             BitmapFont font = BitmapFont.Default;
 
             Assert.Equal(128, font.AtlasWidth);
-            Assert.Equal(112, font.AtlasHeight);
-            Assert.Equal(128 * 112 * 4, font.AtlasImage.Data.Length);
+            Assert.Equal(126, font.AtlasHeight);
+            Assert.Equal(128 * 126 * 4, font.AtlasImage.Data.Length);
             bool hasOpaquePixel = false;
             for (int i = 3; i < font.AtlasImage.Data.Length; i += 4)
             {
@@ -263,6 +263,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.True(enie.U0 >= 0f && enie.U1 <= 1f && enie.V1 <= 1f);
             Assert.Equal(question.U0, unknown.U0);
             Assert.Equal(question.V0, unknown.V0);
+
+            foreach (char extended in "°’àâèêëîïôùûÿœÀÂÈÊËÎÏÔÙÛŸŒ")
+            {
+                Assert.True(font.TryGetGlyph(extended, out BitmapFont.AtlasRect glyph));
+                Assert.True(glyph.U0 != question.U0 || glyph.V0 != question.V0, $"Extended glyph {extended} (U+{(int) extended:X4}) fell back to the question mark.");
+            }
         }
 
         /// <summary>

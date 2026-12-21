@@ -1,78 +1,56 @@
 {
-  "id": "egipto_costa",
+  "id": "egypt_desert",
   "name": {
-    "en": "The Mouths of the Nile",
-    "es": "Las bocas del Nilo"
+    "en": "The Oasis of Princes",
+    "es": "El oasis de los príncipes",
+    "fr": "L’oasis des princes"
   },
   "briefing": {
-    "en": "Where the river meets the sea, every harbour is a prize. Fortify the delta, man the walls and break the Persian landing.",
-    "es": "Donde el río encuentra el mar, cada puerto es un premio. Fortifica el delta, tripula las murallas y rompe el desembarco persa."
+    "en": "The oasis is the last well before the desert sea. Tend its fields, guard the temple and drive the Persian raiders from the dunes.",
+    "es": "El oasis es el último pozo antes del mar de arena. Cultiva sus campos, protege el templo y expulsa a los saqueadores persas de las dunas.",
+    "fr": "L’oasis est le dernier puits avant la mer de sable. Cultivez ses champs, gardez le temple et chassez les pillards perses des dunes."
   },
-  "weather": "rain",
+  "weather": "dust",
   "map": {
     "width": 36,
     "height": 28,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "costa",
+    "mapId": "desert",
     "tiles": [
-      ".............................#######",
-      ".............................#######",
-      ".............................#######",
-      ".............................#######",
-      "....................................",
-      "..............f.....................",
-      ".............fff....................",
-      "............fffff...................",
-      ".............fff....................",
-      "..............f.....................",
-      "..............................f.....",
-      ".............................fff....",
-      "............................fffff...",
-      "......f......................fff....",
-      "....fffff.....................f.....",
-      "...fffffff..........................",
-      "....fffff...........................",
-      "......f....................~........",
-      ".....,...................~~~~~......",
-      "...,,,,,................~~~~~~~.....",
-      "..,,,,,,,..............~~~~~~~~~....",
-      ",,,,,,,,,,,,,,,,,,,,,,,,~~~~~~~,,,,,",
-      "~~~~~,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,#####,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,f,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,fffffff,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,fffffffff,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,fffffffffff,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,fffffffff,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,fffffff,,,,,,,,,,,,,fff,,,~~~~~",
+      ",,,,,,~~f~~,,,,,,,,,,,,,fffff,,~~~~~",
+      ",,,,,,,,~,,,,,,,,,,,,,,,,fff,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~"
     ]
   },
   "nodes": [
     {
       "kind": "wood",
-      "col": 14,
-      "row": 6,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 14,
-      "row": 8,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 32,
-      "row": 12,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 5,
-      "row": 14,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
       "col": 8,
       "row": 14,
       "amount": 70
@@ -87,6 +65,36 @@
       "kind": "wood",
       "col": 8,
       "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 11,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 20,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 26,
+      "row": 20,
       "amount": 70
     },
     {
@@ -114,12 +122,6 @@
       "amount": 70
     },
     {
-      "kind": "wood",
-      "col": 24,
-      "row": 4,
-      "amount": 70
-    },
-    {
       "kind": "gold",
       "col": 8,
       "row": 10,
@@ -135,6 +137,12 @@
       "kind": "gold",
       "col": 24,
       "row": 8,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 18,
+      "row": 22,
       "amount": 999999
     },
     {
@@ -163,6 +171,12 @@
     },
     {
       "kind": "hunt",
+      "col": 27,
+      "row": 18,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
       "col": 6,
       "row": 18,
       "amount": 60
@@ -173,9 +187,10 @@
       "id": 0,
       "name": {
         "en": "Egyptians",
-        "es": "Egipcios"
+        "es": "Egipcios",
+        "fr": "Égyptiens"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "human": true,
       "gold": 170,
       "wood": 220,
@@ -185,9 +200,10 @@
       "id": 1,
       "name": {
         "en": "Persians",
-        "es": "Persas"
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "persas",
+      "faction": "persians",
       "human": false,
       "gold": 450,
       "wood": 450,
@@ -196,7 +212,7 @@
   ],
   "initialBuildings": [
     {
-      "def": "casa_del_faraon",
+      "def": "pharaohs_house",
       "owner": 0,
       "col": 3,
       "row": 4
@@ -208,13 +224,13 @@
       "row": 4
     },
     {
-      "def": "cuartel_persa",
+      "def": "persian_barracks",
       "owner": 1,
       "col": 28,
       "row": 9
     },
     {
-      "def": "cuartel_egipcio",
+      "def": "egyptian_barracks",
       "owner": 0,
       "col": 10,
       "row": 14
@@ -222,103 +238,103 @@
   ],
   "initialUnits": [
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 8.5,
       "y": 8.5
     },
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 9.5,
       "y": 8.5
     },
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 8.5,
       "y": 9.5
     },
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 9.5,
       "y": 9.5
     },
     {
-      "def": "arquero_egipcio",
+      "def": "egyptian_archer",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "arquero_egipcio",
+      "def": "egyptian_archer",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "arquero_egipcio",
+      "def": "egyptian_archer",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "guardia_del_faraon",
+      "def": "pharaohs_guard",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "guardia_del_faraon",
+      "def": "pharaohs_guard",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "guardia_del_faraon",
+      "def": "pharaohs_guard",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
       "x": 25.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
       "x": 26.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
       "x": 25.5,
       "y": 9.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 1,
       "x": 25.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 1,
       "x": 26.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 1,
       "x": 25.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 1,
       "x": 26.5,
       "y": 11.5
@@ -332,35 +348,41 @@
       "building": "tachara",
       "owner": 1,
       "text": {
-        "en": "Destroy the enemy tachara",
-        "es": "Destruye el edificio principal enemigo (tachara)"
+        "en": "Destroy the Tachara palace",
+        "es": "Destruye el palacio Tachara",
+        "fr": "Détruire le palais Tachara"
       }
     },
     {
       "id": "hold_home",
       "primary": true,
       "kind": "ProtectBuilding",
-      "building": "casa_del_faraon",
+      "building": "pharaohs_house",
       "owner": 0,
       "text": {
         "en": "Keep your main building standing",
-        "es": "Mantén en pie tu edificio principal"
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
       }
     },
     {
-      "id": "war_chest",
+      "id": "hold_crossing",
       "primary": false,
-      "kind": "CollectResource",
-      "resource": "gold",
-      "amount": 220,
+      "kind": "CaptureArea",
+      "owner": 0,
+      "col": 18,
+      "row": 14,
+      "radius": 2.5,
+      "amount": 12,
       "text": {
-        "en": "Gather 220 gold (optional)",
-        "es": "Recauda 220 de oro (opcional)"
+        "en": "Hold the crossing for 12 seconds (optional)",
+        "es": "Controla el cruce durante 12 segundos (opcional)",
+        "fr": "Tenir le passage pendant 12 secondes (facultatif)"
       },
       "reward": {
-        "gold": 60,
-        "wood": 80,
-        "food": 100
+        "gold": 70,
+        "wood": 70,
+        "food": 120
       }
     }
   ],
@@ -372,8 +394,9 @@
       "time": 1.5,
       "action": "message",
       "message": {
-        "en": "The Mouths of the Nile: secure the approaches and prepare the assault.",
-        "es": "Las bocas del Nilo: asegura los accesos y prepara el asalto."
+        "en": "The Oasis of Princes: secure the approaches and prepare the assault.",
+        "es": "El oasis de los príncipes: asegura los accesos y prepara el asalto.",
+        "fr": "L’oasis des princes: sécurisez les accès et préparez l’assaut."
       }
     },
     {
@@ -386,8 +409,8 @@
       "spawnX": 8.5,
       "spawnY": 13.5,
       "units": [
-        "guardia_del_faraon",
-        "arquero_egipcio"
+        "pharaohs_guard",
+        "egyptian_archer"
       ],
       "count": 2
     }
@@ -395,27 +418,27 @@
   "ai": {
     "owner": 1,
     "economicMode": true,
-    "difficulty": "easy",
+    "difficulty": "normal",
     "incomePerSecond": {
       "gold": 1.2,
       "food": 2.4,
       "wood": 0.4
     },
-    "barracks": "cuartel_persa",
+    "barracks": "persian_barracks",
     "composition": [
-      "arquero_persa",
-      "lancero_persa",
-      "arquero_persa",
-      "inmortal",
-      "arquero_persa"
+      "persian_archer",
+      "persian_spearman",
+      "persian_archer",
+      "immortal",
+      "persian_archer"
     ],
-    "supportBuilding": "salon_ritual",
+    "supportBuilding": "ritual_hall",
     "supportUnits": [
-      "acolito_de_fuego"
+      "fire_acolyte"
     ],
-    "siegeBuilding": "sala_de_trazado",
+    "siegeBuilding": "hall_of_records",
     "siegeUnits": [
-      "ariete_persa"
+      "persian_battering_ram"
     ],
     "maxUnits": 24,
     "garrison": 3,

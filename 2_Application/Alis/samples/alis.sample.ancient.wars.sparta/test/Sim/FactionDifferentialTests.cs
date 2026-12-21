@@ -22,8 +22,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             GameDatabase db = TestWorld.Database();
             foreach (string id in new[]
                      {
-                         "movilizacion_espartiata", "instruccion_hoplita", "tiro_de_precision", "combate_a_dos_espadas",
-                         "aishma", "cambio_de_espiritu", "fuerza_del_nilo", "aliento_de_fuego", "equilibrio_mejorado"
+                         "spartiate_mobilization", "hoplite_training", "sharpshooting", "dual_sword_combat",
+                         "aishma", "spirit_shift", "strength_of_the_nile", "fire_breath", "improved_balance"
                      })
             {
                 Assert.True(db.TryTech(id, out TechDef tech), id);
@@ -31,11 +31,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 Assert.NotEmpty(tech.Name.Es);
             }
 
-            Assert.Equal("lacedemonios", db.Tech("movilizacion_espartiata").Faction);
-            Assert.Equal("persas", db.Tech("aishma").Faction);
-            Assert.Equal("egipcios", db.Tech("equilibrio_mejorado").Faction);
-            Assert.Equal("cambio_de_espiritu", db.Tech("fuerza_del_nilo").RequiresTech);
-            Assert.Equal("espada_doble", db.Tech("combate_a_dos_espadas").Unlocks);
+            Assert.Equal("lacedaemonians", db.Tech("spartiate_mobilization").Faction);
+            Assert.Equal("persians", db.Tech("aishma").Faction);
+            Assert.Equal("egyptians", db.Tech("improved_balance").Faction);
+            Assert.Equal("spirit_shift", db.Tech("strength_of_the_nile").RequiresTech);
+            Assert.Equal("dual_swords", db.Tech("dual_sword_combat").Unlocks);
             Assert.Empty(db.Validate());
         }
 
@@ -44,8 +44,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldApplyFactionPassivesAndTechEffectsWhenResearched()
         {
             MissionDef mission = TestWorld.FlatMission();
-            mission.Players[0].Faction = "lacedemonios";
-            mission.Players[1].Faction = "persas";
+            mission.Players[0].Faction = "lacedaemonians";
+            mission.Players[1].Faction = "persians";
             SimWorld world = TestWorld.Create(mission);
 
             Assert.Equal(0.15f, world.Player(0).BuildSpeedBonus, 3);
@@ -54,26 +54,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
 
             world.Player(0).Wood = 500;
             world.Player(0).Gold = 500;
-            TestWorld.AddUnit(world, "ilota", 0, 8.5f, 4.5f);
-            Unit worker = TestWorld.AddUnit(world, "ilota", 0, 10.5f, 5.5f);
-            TestWorld.Place(world, "taller", 8, 4);
-            Building workshop = TestWorld.FindBuilding(world, 0, "taller");
+            TestWorld.AddUnit(world, "helot", 0, 8.5f, 4.5f);
+            Unit worker = TestWorld.AddUnit(world, "helot", 0, 10.5f, 5.5f);
+            TestWorld.Place(world, "workshop", 8, 4);
+            Building workshop = TestWorld.FindBuilding(world, 0, "workshop");
             Assert.True(TestWorld.RunUntil(world, () => workshop.Complete, 35f));
             world.Enqueue(new AssignWorkerCommand { PlayerId = 0, UnitIds = new[] { worker.Id }, BuildingId = workshop.Id });
             Assert.True(TestWorld.RunUntil(world, () => worker.State == UnitState.Working, 10f));
 
-            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = workshop.Id, TechId = "tiro_de_precision" });
+            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = workshop.Id, TechId = "sharpshooting" });
             world.Step();
-            Assert.DoesNotContain("tiro_de_precision", world.Player(0).Techs);
+            Assert.DoesNotContain("sharpshooting", world.Player(0).Techs);
 
-            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = workshop.Id, TechId = "instruccion_hoplita" });
+            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = workshop.Id, TechId = "hoplite_training" });
             world.Step();
             Assert.Empty(workshop.Queue);
-            Assert.DoesNotContain("instruccion_hoplita", world.Player(0).Techs);
+            Assert.DoesNotContain("hoplite_training", world.Player(0).Techs);
 
-            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = workshop.Id, TechId = "movilizacion_espartiata" });
+            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = workshop.Id, TechId = "spartiate_mobilization" });
             world.Step();
-            Assert.True(TestWorld.RunUntil(world, () => world.Player(0).Techs.Contains("movilizacion_espartiata"), 40f));
+            Assert.True(TestWorld.RunUntil(world, () => world.Player(0).Techs.Contains("spartiate_mobilization"), 40f));
             Assert.Equal(0.30f, world.Player(0).BuildSpeedBonus, 3);
         }
 
@@ -84,8 +84,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
             world.Player(1).Gold = 500;
             world.Player(1).Wood = 500;
-            Building sanctuary = world.SpawnBuilding("santuario", 1, 17, 9, true);
-            Unit ally = TestWorld.AddUnit(world, "lancero_persa", 1, 19.5f, 11.5f);
+            Building sanctuary = world.SpawnBuilding("sanctuary", 1, 17, 9, true);
+            Unit ally = TestWorld.AddUnit(world, "persian_spearman", 1, 19.5f, 11.5f);
             ally.Hp = ally.MaxHp - 50f;
             float before = ally.Hp;
 
@@ -93,12 +93,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.True(sanctuary.Complete);
             Assert.True(ally.Hp > before, "Sanctuary aura must slowly heal allies inside its radius.");
 
-            Building obelisk = world.SpawnBuilding("obelisco", 1, 30, 20, true);
-            Unit enemy = TestWorld.AddUnit(world, "hoplita", 0, 29.5f, 20.5f);
+            Building obelisk = world.SpawnBuilding("obelisk", 1, 30, 20, true);
+            Unit enemy = TestWorld.AddUnit(world, "hoplite", 0, 29.5f, 20.5f);
             Assert.True(obelisk.Def.AuraEnemySlow > 0f);
             Assert.Equal(0.25f, world.GetEnemyBuildingSlow(enemy), 3);
             float speedAtObelisk = MoveSpeedFor(world, enemy);
-            Unit far = TestWorld.AddUnit(world, "hoplita", 0, 5.5f, 25.5f);
+            Unit far = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 25.5f);
             float speedFar = MoveSpeedFor(world, far);
             Assert.True(speedAtObelisk < speedFar, "Obelisk slow must reduce enemy movement speed.");
         }
@@ -113,22 +113,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldExposeDocumentedBuildingRostersAndFireVulnerableWalls()
         {
             GameDatabase db = TestWorld.Database();
-            Assert.Equal(1.15f, db.Building("santuario").AuraDamageMultiplier, 3);
-            Assert.True(db.Building("santuario").AuraHealPerSecond > 0f);
-            Assert.True(db.Building("obelisco").AuraEnemySlow > 0f);
-            foreach (string suffix in new[] { "", "_persa", "_egipcia" })
+            Assert.Equal(1.15f, db.Building("sanctuary").AuraDamageMultiplier, 3);
+            Assert.True(db.Building("sanctuary").AuraHealPerSecond > 0f);
+            Assert.True(db.Building("obelisk").AuraEnemySlow > 0f);
+            foreach (string prefix in new[] { "", "persian_", "egyptian_" })
             {
-                Assert.True(db.Building("muralla_madera" + suffix).IsWall);
-                Assert.True(db.Building("muralla_madera" + suffix).FireVulnerable);
-                Assert.True(db.Building("muralla_piedra" + suffix).IsWall);
-                Assert.True(db.Building("puerta" + suffix).IsGate);
-                Assert.True(db.Building("trampa_estacas" + suffix).IsTrap);
-                Assert.True(db.Building("trampa_piedra" + suffix).IsTrap);
+                Assert.True(db.Building(prefix + "wooden_wall").IsWall);
+                Assert.True(db.Building(prefix + "wooden_wall").FireVulnerable);
+                Assert.True(db.Building(prefix + "stone_wall").IsWall);
+                Assert.True(db.Building(prefix + "gate").IsGate);
+                Assert.True(db.Building(prefix + "stake_trap").IsTrap);
+                Assert.True(db.Building(prefix + "stone_trap").IsTrap);
             }
 
-            Assert.True(db.Building("puerto").RequiresCoast);
-            Assert.True(db.Building("astillero").RequiresCoast);
-            Assert.True(db.Building("sala_de_trazado").BuildsShipsOnCoast);
+            Assert.True(db.Building("port").RequiresCoast);
+            Assert.True(db.Building("shipyard").RequiresCoast);
+            Assert.True(db.Building("hall_of_records").BuildsShipsOnCoast);
         }
     }
 }

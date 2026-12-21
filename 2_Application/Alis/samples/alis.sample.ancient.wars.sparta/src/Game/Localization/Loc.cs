@@ -1,55 +1,66 @@
 //  --------------------------------------------------------------------------
 //  File:Loc.cs
-//  Alis: Guerras del Egeo — runtime localization (English / Spanish)
+//  Alis: Guerras del Egeo — runtime localization (English / Spanish / French) on the Alis translator
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text.Json;
-using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
+using Alis.Extension.Language.Translator;
+using Alis.Extension.Language.Translator.Cache;
+using Alis.Extension.Language.Translator.Pluralization;
+using Alis.Extension.Language.Translator.Providers;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
 {
     /// <summary>
-    ///     Central localization table for UI strings and gameplay messages. Texts live in the
-    ///     embedded resources <c>strings-en.json</c> and <c>strings-es.json</c> as flat
-    ///     key/value dictionaries. The simulation only stores message keys in its events; the
-    ///     actual text is resolved when the presentation reads it, so switching language takes
-    ///     effect immediately.
+    ///     Localization facade backed by the Alis translator extension. Flat key/value tables
+    ///     (<c>strings-en.json</c>, <c>strings-es.json</c>, <c>strings-fr.json</c>) are loaded into
+    ///     a <see cref="JsonTranslationProvider" /> and resolved through <see cref="TranslationManager" />.
+    ///     The simulation stores message keys in its events; presentation resolves them on read so
+    ///     switching language updates every screen immediately.
     /// </summary>
     public static class Loc
     {
         private static readonly object Sync = new object();
-        private static readonly Dictionary<string, string> English = new Dictionary<string, string>();
-        private static readonly Dictionary<string, string> Spanish = new Dictionary<string, string>();
+        private static JsonTranslationProvider _provider;
+        private static TranslationManager _manager;
+        private static Language _current = Language.English;
         private static bool _loaded;
 
         /// <summary>Gets the active language.</summary>
-        public static Language Current { get; private set; } = Language.English;
-
-        /// <summary>Gets the two-letter code of the active language (“en” or “es”).</summary>
-        public static string CurrentCode => Current == Language.Spanish ? "es" : "en";
-
-        /// <summary>Gets the number of keys in the active language table.</summary>
-        public static int KeyCount
+        public static Language Current
         {
             get
             {
                 EnsureLoaded();
-                return Current == Language.Spanish ? Spanish.Count : English.Count;
+                return _current;
             }
         }
 
-        /// <summary>Selects the language from a two-letter code (“en” or “es”). Unknown codes fall back to English.</summary>
+        /// <summary>Gets the two-letter code of the active language (“en”, “es” or “fr”).</summary>
+        public static string CurrentCode => LanguageCatalog.ToCode(Current);
+
+        /// <summary>Gets the number of keys in the active language table.</summary>
+        public static int KeyCount => _provider != null ? _provider.GetTranslationCount(CurrentCode) : 0;
+
+        /// <summary>Exposes the underlying Alis translator manager for diagnostics and tests.</summary>
+        public static TranslationManager Manager
+        {
+            get
+            {
+                EnsureLoaded();
+                return _manager;
+            }
+        }
+
+        /// <summary>Selects the language from a code or locale (“en”, “es”, “fr”, “fr-FR”…). Unknown codes fall back to English.</summary>
         /// <param name="code">Language code.</param>
         public static void SetLanguage(string code)
         {
-            SetLanguage(string.Equals(code, "es", StringComparison.OrdinalIgnoreCase) || string.Equals(code, "es-ES", StringComparison.OrdinalIgnoreCase)
-                ? Language.Spanish
-                : Language.English);
+            SetLanguage(LanguageCatalog.FromCode(code));
         }
 
         /// <summary>Selects the active language.</summary>
@@ -57,16 +68,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
         public static void SetLanguage(Language language)
         {
             EnsureLoaded();
-            Current = language;
+            _current = language;
+            _manager.SetLanguage(LanguageCatalog.ToCode(language));
         }
 
-        /// <summary>Switches between English and Spanish and returns the new language.</summary>
+        /// <summary>Cycles English → Spanish → French and returns the new language.</summary>
         /// <returns>The language now active.</returns>
         public static Language Toggle()
         {
             EnsureLoaded();
-            Current = Current == Language.English ? Language.Spanish : Language.English;
-            return Current;
+            SetLanguage(LanguageCatalog.Next(_current));
+            return _current;
         }
 
         /// <summary>
@@ -82,10 +94,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
 
         /// <summary>
         ///     Resolves a key in the active language and formats it with <paramref name="args" />.
-        ///     Missing keys return <c>!key</c> so they are easy to spot; missing translations fall
-        ///     back to English and then to the key itself.
+        ///     Missing keys return <c>!key</c> so they are easy to spot.
         /// </summary>
-        /// <param name="key">Message key, e.g. <c>hud.pause</c>.</param>
+        /// <param name="key">Message key, e.g. <c>hud.pause_btn</c>.</param>
         /// <param name="args">Format arguments. <see cref="LocalizedText" /> values are resolved first.</param>
         /// <returns>The formatted message.</returns>
         public static string T(string key, params object[] args)
@@ -96,25 +107,52 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
             }
 
             EnsureLoaded();
-            string template = null;
-            if (Current == Language.Spanish && Spanish.TryGetValue(key, out string es) && !string.IsNullOrEmpty(es))
+            string template;
+            try
             {
-                template = es;
+                template = _manager.Translate(key);
             }
-            else if (English.TryGetValue(key, out string en) && !string.IsNullOrEmpty(en))
-            {
-                template = en;
-            }
-            else if (Spanish.TryGetValue(key, out es) && !string.IsNullOrEmpty(es))
-            {
-                template = es;
-            }
-
-            if (template == null)
+            catch (TranslationNotFoundException)
             {
                 return "!" + key;
             }
 
+            if (string.IsNullOrEmpty(template))
+            {
+                return "!" + key;
+            }
+
+            return Format(template, args);
+        }
+
+        /// <summary>Resolves a key using a specific language without changing the active language.</summary>
+        /// <param name="language">Target language.</param>
+        /// <param name="key">Message key.</param>
+        /// <param name="args">Format arguments.</param>
+        /// <returns>The formatted message, or <c>!key</c> when absent.</returns>
+        public static string TForLanguage(Language language, string key, params object[] args)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return string.Empty;
+            }
+
+            EnsureLoaded();
+            string value = Raw(LanguageCatalog.ToCode(language), key);
+            if (value == null)
+            {
+                value = Raw("en", key);
+            }
+
+            return value == null ? "!" + key : Format(value, args);
+        }
+
+        /// <summary>Formats a message template resolving localized arguments first.</summary>
+        /// <param name="template">Format template.</param>
+        /// <param name="args">Arguments.</param>
+        /// <returns>Formatted string.</returns>
+        public static string Format(string template, params object[] args)
+        {
             if (args == null || args.Length == 0)
             {
                 return template;
@@ -129,12 +167,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
             return string.Format(CultureInfo.InvariantCulture, template, resolved);
         }
 
-        /// <summary>Returns true when the key exists in both language tables.</summary>
+        /// <summary>Returns true when the key exists in every supported language table.</summary>
         /// <param name="key">Message key.</param>
         public static bool HasKey(string key)
         {
             EnsureLoaded();
-            return English.ContainsKey(key) && Spanish.ContainsKey(key);
+            if (string.IsNullOrEmpty(key))
+            {
+                return false;
+            }
+
+            for (int i = 0; i < LanguageCatalog.Codes.Length; i++)
+            {
+                if (!_provider.HasTranslation(LanguageCatalog.Codes[i], key))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>Returns the keys present in one language table (for diagnostics and tests).</summary>
@@ -142,10 +193,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
         public static IReadOnlyDictionary<string, string> Table(Language language)
         {
             EnsureLoaded();
-            return language == Language.Spanish ? Spanish : English;
+            string code = LanguageCatalog.ToCode(language);
+            Dictionary<string, string> copy = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string key in _manager.GetKeys(code))
+            {
+                copy[key] = _provider.GetTranslationAsync(code, key).Result;
+            }
+
+            return copy;
         }
 
-        /// <summary>Loads the embedded string tables once.</summary>
+        /// <summary>Returns the raw translation of a key in a language, or null when missing.</summary>
+        /// <param name="code">Language code.</param>
+        /// <param name="key">Message key.</param>
+        public static string Raw(string code, string key)
+        {
+            EnsureLoaded();
+            string normalized = LanguageCatalog.ToCode(LanguageCatalog.FromCode(code));
+            return _provider.HasTranslation(normalized, key)
+                ? _provider.GetTranslationAsync(normalized, key).Result
+                : null;
+        }
+
+        /// <summary>Loads the embedded string tables once into the Alis translator manager.</summary>
         public static void EnsureLoaded()
         {
             if (_loaded)
@@ -160,27 +230,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
                     return;
                 }
 
-                LoadTable("strings-en.json", English);
-                LoadTable("strings-es.json", Spanish);
+                JsonTranslationProvider provider = new JsonTranslationProvider();
+                provider.LoadJson("en", GameDatabase.ReadEmbeddedResource("strings-en.json"));
+                provider.LoadJson("es", GameDatabase.ReadEmbeddedResource("strings-es.json"));
+                provider.LoadJson("fr", GameDatabase.ReadEmbeddedResource("strings-fr.json"));
+
+                LanguageProvider languages = new LanguageProvider();
+                languages.AddLanguage(new Lang("en", "English", "English", "en-US", true));
+                languages.AddLanguage(new Lang("es", "Spanish", "Español", "es-ES", false));
+                languages.AddLanguage(new Lang("fr", "French", "Français", "fr-FR", false));
+
+                TranslationManager manager = new TranslationManager(languages, provider,
+                    new MemoryTranslationCache(), new PluralizationEngine());
+                manager.SetFallbackLanguages("en");
+                manager.SetLanguage("en");
+                _provider = provider;
+                _manager = manager;
+                _current = Language.English;
                 _loaded = true;
-            }
-        }
-
-        private static void LoadTable(string resourceSuffix, Dictionary<string, string> destination)
-        {
-            string json = GameDatabase.ReadEmbeddedResource(resourceSuffix);
-            using JsonDocument document = JsonDocument.Parse(json, JsonRead.DocumentOptions);
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                return;
-            }
-
-            foreach (JsonProperty pair in document.RootElement.EnumerateObject())
-            {
-                if (pair.Value.ValueKind == JsonValueKind.String)
-                {
-                    destination[pair.Name] = pair.Value.GetString() ?? string.Empty;
-                }
             }
         }
     }

@@ -72,6 +72,12 @@ namespace Alis.Extension.Language.Dialogue
         public List<IDialogAction> DialogActions { get; set; }
 
         /// <summary>
+        ///     Gets or sets the identifier of the dialog to open after this option is selected.
+        ///     Null or empty keeps the current dialog; <c>end</c> closes the active dialog.
+        /// </summary>
+        public string NextDialogId { get; set; }
+
+        /// <summary>
         ///     Adds a condition to this option
         /// </summary>
         /// <param name="condition">The condition to add</param>

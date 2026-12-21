@@ -189,8 +189,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPortrait(ui, UiAssets.Portrait(def.Sprite), x + 18f, y + 36f, 112f, 112f, -1f, true);
             float sx = x + 148f;
             ui.Text(Loc.T(def.Name), sx, y + 36f, UiTheme.Gold, 1.25f, UiTextAlign.Left, true);
-            ui.Text("HP " + def.Hp.ToString("0") + " | Armor " + (def.Armor * 100f).ToString("0") + "% | Speed " + def.Speed.ToString("0.#") + " | Sight " + def.Sight.ToString("0.#"), sx, y + 58f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
-            ui.Text("Pop " + def.Pop + " | Upkeep " + def.Upkeep.ToString("0.#") + " | Time " + def.TrainSeconds.ToString("0.#") + "s", sx, y + 74f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("hud.designer_unit_stats", def.Hp.ToString("0"), (def.Armor * 100f).ToString("0"), def.Speed.ToString("0.#"), def.Sight.ToString("0.#")), sx, y + 58f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("hud.designer_unit_costs", def.Pop, def.Upkeep.ToString("0.#"), def.TrainSeconds.ToString("0.#")), sx, y + 74f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
             if (!string.IsNullOrEmpty(def.AbilityId))
             {
                 ui.Text(Loc.T(def.AbilityName), sx, y + 90f, UiTheme.Info, 1f, UiTextAlign.Left, true);

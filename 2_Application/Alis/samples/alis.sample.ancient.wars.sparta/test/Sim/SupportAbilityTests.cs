@@ -22,10 +22,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             database.Units.Add(new UnitDef
             {
                 Id = id,
-                Name = new LocalizedText(id, id),
-                Faction = "lacedemonios",
+                Name = new LocalizedText(id, id, id),
+                Faction = "lacedaemonians",
                 Class = "support",
-                Description = new LocalizedText("test support", "apoyo de prueba"),
+                Description = new LocalizedText("test support", "apoyo de prueba", "soutien de test"),
                 Food = 10,
                 Gold = 10,
                 TrainSeconds = 5f,
@@ -34,9 +34,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 ArmorType = "light",
                 Sight = 7f,
                 Pop = 1,
-                DefaultPrimaryWeapon = "punos",
+                DefaultPrimaryWeapon = "fists",
                 AbilityId = "test_ability",
-                AbilityName = new LocalizedText("Test Ability", "Habilidad de prueba"),
+                AbilityName = new LocalizedText("Test Ability", "Habilidad de prueba", "Capacité de test"),
                 AbilityEffect = effect,
                 AbilityValue = value,
                 AbilityStatus = status,
@@ -46,17 +46,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 AbilityRadius = radius,
                 AbilityCooldown = 10f,
                 AbilitySummon = summon,
-                Sprite = "u_sanador.bmp"
+                Sprite = "u_healer.bmp"
             });
             if (!string.IsNullOrEmpty(summon) && !database.Units.Any(u => u.Id == summon))
             {
                 database.Units.Add(new UnitDef
                 {
                     Id = summon,
-                    Name = new LocalizedText("Summon", "Invocado"),
-                    Faction = "lacedemonios",
+                    Name = new LocalizedText("Summon", "Invocado", "Invoqué"),
+                    Faction = "lacedaemonians",
                     Class = "light",
-                    Description = new LocalizedText("summoned beast", "bestia invocada"),
+                    Description = new LocalizedText("summoned beast", "bestia invocada", "bête invoquée"),
                     Food = 0,
                     Gold = 0,
                     TrainSeconds = 5f,
@@ -65,8 +65,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                     ArmorType = "light",
                     Sight = 6f,
                     Pop = 1,
-                    DefaultPrimaryWeapon = "punos",
-                    Sprite = "u_sanador.bmp"
+                    DefaultPrimaryWeapon = "fists",
+                    Sprite = "u_healer.bmp"
                 });
             }
 
@@ -79,8 +79,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldHealAlliesAndRevealAreaWhenSupportHealerUsesAbility()
         {
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
-            Unit healer = TestWorld.AddUnit(world, "sanador", 0, 20.5f, 10.5f);
-            Unit ally = TestWorld.AddUnit(world, "hoplita", 0, 22.5f, 10.5f);
+            Unit healer = TestWorld.AddUnit(world, "healer", 0, 20.5f, 10.5f);
+            Unit ally = TestWorld.AddUnit(world, "hoplite", 0, 22.5f, 10.5f);
             ally.Hp = 30f;
             world.UpdateVisibility();
             Assert.False(world.IsCellVisibleTo(0, 30, 10));
@@ -102,11 +102,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         [Fact]
         public void ShouldDamageAndBurnEnemiesInAreaWhenUsingAreaDamageAbility()
         {
-            GameDatabase database = DatabaseWithAbilityUnit("acolito", "areaDamage", 30f, "burn", 4f);
+            GameDatabase database = DatabaseWithAbilityUnit("test_acolyte", "areaDamage", 30f, "burn", 4f);
             SimWorld world = SimWorld.Create(database, TestWorld.FlatMission(40, 30));
-            Unit caster = world.SpawnUnit(database.Unit("acolito"), 0, new Vector2(20.5f, 10.5f), false, new Loadout("punos", "", ""));
-            Unit inside = TestWorld.AddUnit(world, "inmortal", 1, 22.5f, 10.5f);
-            Unit outside = TestWorld.AddUnit(world, "inmortal", 1, 30.5f, 10.5f);
+            Unit caster = world.SpawnUnit(database.Unit("fire_acolyte"), 0, new Vector2(20.5f, 10.5f), false, new Loadout("fists", "", ""));
+            Unit inside = TestWorld.AddUnit(world, "immortal", 1, 22.5f, 10.5f);
+            Unit outside = TestWorld.AddUnit(world, "immortal", 1, 30.5f, 10.5f);
             float outsideHp = outside.Hp;
 
             world.Enqueue(new UseAbilityCommand { PlayerId = 0, UnitId = caster.Id });
@@ -133,10 +133,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             database.Units.Add(new UnitDef
             {
                 Id = "anubis",
-                Name = new LocalizedText("Anubis", "Anubis"),
-                Faction = "lacedemonios",
+                Name = new LocalizedText("Anubis", "Anubis", "Anubis"),
+                Faction = "lacedaemonians",
                 Class = "support",
-                Description = new LocalizedText("test", "prueba"),
+                Description = new LocalizedText("test", "prueba", "test"),
                 Food = 10,
                 Gold = 10,
                 TrainSeconds = 5f,
@@ -145,23 +145,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 ArmorType = "light",
                 Sight = 7f,
                 Pop = 1,
-                DefaultPrimaryWeapon = "punos",
+                DefaultPrimaryWeapon = "fists",
                 AbilityId = "anubis_test",
-                AbilityName = new LocalizedText("Test", "Prueba"),
+                AbilityName = new LocalizedText("Test", "Prueba", "Test"),
                 AbilityEffect = "armorPoison",
                 AbilityValue = 0.25f,
                 AbilityStatusValue = 4f,
                 AbilityDuration = 5f,
                 AbilityRadius = 4f,
                 AbilityCooldown = 10f,
-                Sprite = "u_sanador.bmp"
+                Sprite = "u_healer.bmp"
             });
             database.EnsureValid();
             SimWorld world = SimWorld.Create(database, TestWorld.FlatMission(40, 30));
-            Unit horus = world.SpawnUnit(database.Unit("horus"), 0, new Vector2(20.5f, 10.5f), false, new Loadout("punos", "", ""));
-            Unit anubis = world.SpawnUnit(database.Unit("anubis"), 0, new Vector2(16.5f, 10.5f), false, new Loadout("punos", "", ""));
-            Unit blinded = TestWorld.AddUnit(world, "hoplita", 1, 22.5f, 10.5f);
-            Unit weakened = TestWorld.AddUnit(world, "hoplita", 1, 14.5f, 10.5f);
+            Unit horus = world.SpawnUnit(database.Unit("horus"), 0, new Vector2(20.5f, 10.5f), false, new Loadout("fists", "", ""));
+            Unit anubis = world.SpawnUnit(database.Unit("anubis"), 0, new Vector2(16.5f, 10.5f), false, new Loadout("fists", "", ""));
+            Unit blinded = TestWorld.AddUnit(world, "hoplite", 1, 22.5f, 10.5f);
+            Unit weakened = TestWorld.AddUnit(world, "hoplite", 1, 14.5f, 10.5f);
             float armorBefore = world.GetUnitArmor(weakened);
             float hpBefore = weakened.Hp;
 
@@ -184,17 +184,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         [Fact]
         public void ShouldHealAndSummonWhenUsingHealSummonAbility()
         {
-            GameDatabase database = DatabaseWithAbilityUnit("bast", "healSummon", 30f, radius: 5f, summon: "pantera");
+            GameDatabase database = DatabaseWithAbilityUnit("bast", "healSummon", 30f, radius: 5f, summon: "sacred_panther");
             SimWorld world = SimWorld.Create(database, TestWorld.FlatMission(40, 30));
-            Unit caster = world.SpawnUnit(database.Unit("bast"), 0, new Vector2(20.5f, 10.5f), false, new Loadout("punos", "", ""));
-            Unit ally = TestWorld.AddUnit(world, "hoplita", 0, 22.5f, 10.5f);
+            Unit caster = world.SpawnUnit(database.Unit("bast"), 0, new Vector2(20.5f, 10.5f), false, new Loadout("fists", "", ""));
+            Unit ally = TestWorld.AddUnit(world, "hoplite", 0, 22.5f, 10.5f);
             ally.Hp = 30f;
 
             world.Enqueue(new UseAbilityCommand { PlayerId = 0, UnitId = caster.Id });
             world.Step();
 
             Assert.Equal(60f, ally.Hp, 2);
-            Assert.Equal(1, world.Units.Count(u => !u.IsDead && u.OwnerId == 0 && u.DefId == "pantera"));
+            Assert.Equal(1, world.Units.Count(u => !u.IsDead && u.OwnerId == 0 && u.DefId == "sacred_panther"));
         }
 
         /// <summary>Slow, poison, regen and damage buff statuses tick correctly and expire.</summary>
@@ -202,8 +202,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldTickStatusesAndSlowMovementWhenApplied()
         {
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
-            Unit fast = TestWorld.AddUnit(world, "hoplita", 0, 6.5f, 8.5f);
-            Unit slowed = TestWorld.AddUnit(world, "hoplita", 0, 6.5f, 12.5f);
+            Unit fast = TestWorld.AddUnit(world, "hoplite", 0, 6.5f, 8.5f);
+            Unit slowed = TestWorld.AddUnit(world, "hoplite", 0, 6.5f, 12.5f);
             float damageBefore = world.GetUnitDamageMultiplier(fast);
             world.ApplyStatus(slowed, StatusKind.Slow, 5f, 0.5f, 0);
             world.ApplyStatus(fast, StatusKind.Poison, 2f, 10f, 0);

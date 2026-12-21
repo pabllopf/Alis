@@ -337,14 +337,14 @@ def make_loading_missions():
     palm(img, 70, 620, 2.1)
     palm(img, 1170, 650, 2.4)
     palm(img, 1220, 590, 1.7)
-    for x, name, fl in [(360, "u_nubio.bmp", False), (460, "u_guardia_del_faraon.bmp", False),
-                        (560, "u_inaros.bmp", True), (660, "u_arquero_egipcio.bmp", False),
-                        (760, "u_sacerdote_de_horus.bmp", False), (980, "u_sacerdote_de_anubis.bmp", True)]:
+    for x, name, fl in [(360, "u_nubian_mercenary.bmp", False), (460, "u_pharaohs_guard.bmp", False),
+                        (560, "u_inaros.bmp", True), (660, "u_egyptian_archer.bmp", False),
+                        (760, "u_priest_of_horus.bmp", False), (980, "u_priest_of_anubis.bmp", True)]:
         unit_paste(img, name, x, 640, 3, fl)
     img.rect(0, 0, 1280, 60, (8, 9, 12, 255))
     img.rect(0, 660, 1280, 60, (8, 9, 12, 255))
     vignette(img, 150)
-    img.save_bmp(os.path.join(UI, "ui_loading_egipto.bmp"))
+    img.save_bmp(os.path.join(UI, "ui_loading_egypt.bmp"))
 
     # Persia: desert sunset with Tachara and Immortals
     img = Img(1280, 720)
@@ -357,10 +357,10 @@ def make_loading_missions():
     img.rect(760, 560, 290, 12, c("#6d5332"))
     palm(img, 120, 600, 1.8)
     palm(img, 1210, 620, 1.9)
-    for x, name, fl in [(120, "u_inmortal.bmp", False), (270, "u_lancero_persa.bmp", False),
-                        (430, "u_arquero_persa.bmp", True), (560, "u_jerjes.bmp", False),
-                        (890, "u_inmortal.bmp", True), (1030, "u_esclavo.bmp", False),
-                        (1150, "u_inmortal.bmp", False)]:
+    for x, name, fl in [(120, "u_immortal.bmp", False), (270, "u_persian_spearman.bmp", False),
+                        (430, "u_persian_archer.bmp", True), (560, "u_xerxes.bmp", False),
+                        (890, "u_immortal.bmp", True), (1030, "u_persian_slave.bmp", False),
+                        (1150, "u_immortal.bmp", False)]:
         unit_paste(img, name, x, 650, 3, fl)
     img.rect(0, 0, 1280, 64, (8, 9, 12, 255))
     img.rect(0, 662, 1280, 58, (8, 9, 12, 255))
@@ -386,14 +386,14 @@ def make_loading_missions():
         img.rect(x, y, 140, 9, c("#4d3b28"))
         img.rect(x + 15, y - 8, 8, 8, c("#ba5a31"))
         img.rect(x + 113, y - 8, 8, 8, c("#ba5a31"))
-    for x, name, fl in [(580, "u_hoplita.bmp", False), (700, "u_hoplita.bmp", True),
-                        (820, "u_leonidas.bmp", False), (940, "u_psilo.bmp", False),
-                        (1060, "u_perieco.bmp", True), (1170, "u_arquero_persa.bmp", False)]:
+    for x, name, fl in [(580, "u_hoplite.bmp", False), (700, "u_hoplite.bmp", True),
+                        (820, "u_leonidas.bmp", False), (940, "u_psiloi.bmp", False),
+                        (1060, "u_spartiate.bmp", True), (1170, "u_persian_archer.bmp", False)]:
         unit_paste(img, name, x, 650, 3, fl)
     img.rect(0, 0, 1280, 64, (8, 9, 12, 255))
     img.rect(0, 662, 1280, 58, (8, 9, 12, 255))
     vignette(img, 160)
-    img.save_bmp(os.path.join(UI, "ui_loading_termopilas.bmp"))
+    img.save_bmp(os.path.join(UI, "ui_loading_thermopylae.bmp"))
 
 
 def make_portraits():
