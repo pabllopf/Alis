@@ -87,6 +87,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Alerts the HUD once when the building is first damaged.</summary>
         public bool UnderAttackAlerted;
 
+        /// <summary>Seconds of active fire remaining (0 when not burning).</summary>
+        public float BurnTime;
+
         /// <summary>
         /// The is dead
         /// </summary>

@@ -32,7 +32,7 @@ FX_DIR = os.path.join(ASSETS, "Sprites", "fx")
 UNIT_COLS, UNIT_ROWS = 6, 6
 BUILD_COLS, BUILD_ROWS = 4, 2
 AMBIENT_COLS, AMBIENT_ROWS = 4, 1
-EFFECT_COLS, EFFECT_ROWS = 4, 21
+EFFECT_COLS, EFFECT_ROWS = 4, 24
 
 TAU = math.pi * 2.0
 Img = base.Img
@@ -1195,6 +1195,9 @@ EFFECT_ROWS = [
     ("carry_wood", 6, True),
     ("carry_gold", 6, True),
     ("carry_food", 6, True),
+    ("stone", 14, False),
+    ("orb", 12, False),
+    ("wreck", 8, False),
 ]
 
 
@@ -1355,6 +1358,31 @@ def _draw_effect_row(img, name, f):
         for k in range(4):
             img.disc(11 + k * 3, 15 + bob + (k % 2), 2, GOLD if k % 2 == 0 else rgba("#e6c36a"))
         img.rect(12, 18 + bob, 8, 2, WOOD_D)
+    elif name == "stone":
+        r = 3 + f * 2
+        img.disc(16, 16 + f, r, rgba("#8d8779", 235 - f * 45))
+        img.disc(14, 14 + f, max(1, r // 2), rgba("#b9b2a1", 235 - f * 45))
+        for k in range(5):
+            a = TAU * (f / 5.0 + k / 5.0)
+            blend_px(img, int(round(16 + math.cos(a) * (5 + f * 3))), int(round(16 + math.sin(a) * (5 + f * 3))),
+                     rgba("#d8d2c2", 210 - f * 40))
+    elif name == "orb":
+        rad = 5 + f * 2
+        blend_ellipse(img, 16, 16, rad + 3, rad + 3, rgba("#ff7b2a", 85 - f * 15))
+        img.disc(16, 16, rad, rgba("#ff9f1c", 240 - f * 35))
+        img.disc(15, 15, max(1, rad // 2), rgba("#ffe08a", 245 - f * 30))
+        for k in range(6):
+            a = TAU * (f / 4.0 + k / 6.0)
+            blend_px(img, int(round(16 + math.cos(a) * (rad + 3))), int(round(16 + math.sin(a) * (rad + 3))),
+                     rgba("#ffd166", 220 - f * 40))
+    elif name == "wreck":
+        fade = 245 - f * 45
+        img.poly([(4 + f, 20), (27 - f, 20), (22, 26), (9, 26)], rgba("#5f3c1c", fade))
+        img.line(6, 18 + f, 26, 12 + f, rgba("#8b5a2b", fade), 2)
+        img.line(10, 13, 22, 25, rgba("#b07a42", fade), 2)
+        img.rect(15, 6 + f * 2, 2, 10, rgba("#5f3c1c", fade))
+        for k in range(3):
+            img.rect(5 + k * 9, 27, 6, 1, rgba("#3f82b4", 160 - f * 30))
 
 
 def build_fx_sheet():

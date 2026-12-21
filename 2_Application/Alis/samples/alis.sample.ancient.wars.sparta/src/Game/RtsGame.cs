@@ -568,6 +568,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="self">The owning entity.</param>
         public void OnExit(IGameObject self)
         {
+            _views?.ClearAll();
             if (_audio != null)
             {
                 _audio.Dispose();
@@ -1838,6 +1839,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         break;
                     case UnitDiedEvent died:
                         _views.AddUnitDeath(died.DefId, died.Pos);
+                        if (World.Db.TryUnit(died.DefId, out UnitDef diedDef) && diedDef.IsNaval)
+                        {
+                            _views.AddEffect("wreck", died.Pos, 1.35f, 0f, 1.4f);
+                        }
                         if (died.WasHero)
                         {
                             _audio?.PlayAt("hero.death", died.Pos.X, died.Pos.Y, listenerX, listenerY, 26f, 0.92f);
@@ -1895,7 +1900,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                         break;
                     case AreaDamageEvent area:
-                        _views.AddEffect("impact", area.Center, MathF.Max(1f, area.Radius * 0.9f), 0f, 0.45f);
+                        _views.AddEffect(area.Radius >= 1.6f ? "stone" : "impact", area.Center, MathF.Max(1f, area.Radius * 0.9f), 0f, 0.45f);
                         _views.AddEffect("dust", area.Center, MathF.Max(1f, area.Radius * 0.8f), 0f, 0.6f);
                         break;
                     case TechResearchedEvent tech when tech.PlayerId == humanId:

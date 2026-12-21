@@ -111,6 +111,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(building.BuildProgress));
                 hash = Mix(hash, building.Queue.Count);
                 hash = Mix(hash, building.Workers.Count);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(building.BurnTime));
             }
 
             foreach (ResourceNode node in world.Nodes)

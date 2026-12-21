@@ -380,7 +380,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 }
                 w.WriteEndArray();
                 w.WriteBoolean("HasRally", b.HasRally); w.WriteNumber("RallyX", b.RallyX); w.WriteNumber("RallyY", b.RallyY);
-                w.WriteNumber("GoldNodeId", b.GoldNodeId); w.WriteBoolean("UnderAttackAlerted", b.UnderAttackAlerted); w.WriteBoolean("IsDead", b.IsDead);
+                w.WriteNumber("GoldNodeId", b.GoldNodeId); w.WriteBoolean("UnderAttackAlerted", b.UnderAttackAlerted);
+                w.WriteNumber("BurnTime", b.BurnTime); w.WriteBoolean("IsDead", b.IsDead);
                 w.WriteEndObject();
             }
             w.WriteEndArray();
@@ -637,7 +638,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                     b.Queue.Add(q);
                 }
                 b.HasRally = Bool(e, "HasRally", false); b.RallyX = Float(e, "RallyX", 0f); b.RallyY = Float(e, "RallyY", 0f);
-                b.GoldNodeId = Int(e, "GoldNodeId", -1); b.UnderAttackAlerted = Bool(e, "UnderAttackAlerted", false); b.IsDead = Bool(e, "IsDead", false);
+                b.GoldNodeId = Int(e, "GoldNodeId", -1); b.UnderAttackAlerted = Bool(e, "UnderAttackAlerted", false);
+                b.BurnTime = Float(e, "BurnTime", 0f); b.IsDead = Bool(e, "IsDead", false);
                 st.Buildings.Add(b);
             }
 
