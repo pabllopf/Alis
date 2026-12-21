@@ -170,6 +170,18 @@ namespace Alis.Core.Graphic.Platforms.Web
         public bool Initialize(int width, int height, string title) => Initialize(width, height, title, null);
 
         /// <summary>
+        ///     True when running inside a browser WebAssembly runtime.
+        /// </summary>
+        private static bool IsBrowserRuntime()
+        {
+#if NET5_0_OR_GREATER
+            return OperatingSystem.IsBrowser();
+#else
+            return false;
+#endif
+        }
+
+        /// <summary>
         ///     Initializes the window and EGL context with dimensions, title, and icon
         /// </summary>
         [ExcludeFromCodeCoverage]
@@ -181,8 +193,17 @@ namespace Alis.Core.Graphic.Platforms.Web
                 return true;
             }
 
-            _windowWidth = width;
-            _windowHeight = height;
+            if (IsBrowserRuntime())
+            {
+                EmscriptenWeb.SyncCanvasToViewport();
+                _windowWidth = Math.Max(1, EmscriptenWeb.GetViewportWidth());
+                _windowHeight = Math.Max(1, EmscriptenWeb.GetViewportHeight());
+            }
+            else
+            {
+                _windowWidth = width;
+                _windowHeight = height;
+            }
 
             InitializeEglContext();
             RegisterInputEvents();
@@ -504,6 +525,14 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         internal void OnWindowResize(int width, int height)
         {
+            if (IsBrowserRuntime())
+            {
+                EmscriptenWeb.SyncCanvasToViewport();
+                _windowWidth = Math.Max(1, EmscriptenWeb.GetViewportWidth());
+                _windowHeight = Math.Max(1, EmscriptenWeb.GetViewportHeight());
+                return;
+            }
+
             _windowWidth = width;
             _windowHeight = height;
         }
@@ -702,6 +731,14 @@ namespace Alis.Core.Graphic.Platforms.Web
         [ExcludeFromCodeCoverage]
         public void SetSize(int width, int height)
         {
+            if (IsBrowserRuntime())
+            {
+                EmscriptenWeb.SyncCanvasToViewport();
+                _windowWidth = Math.Max(1, EmscriptenWeb.GetViewportWidth());
+                _windowHeight = Math.Max(1, EmscriptenWeb.GetViewportHeight());
+                return;
+            }
+
             _windowWidth = width;
             _windowHeight = height;
             EmscriptenWeb.SetCanvasSize(width, height);
@@ -954,6 +991,20 @@ namespace Alis.Core.Graphic.Platforms.Web
         [ExcludeFromCodeCoverage]
         public void GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH)
         {
+            if (IsBrowserRuntime())
+            {
+                EmscriptenWeb.SyncCanvasToViewport();
+                winX = EmscriptenWeb.GetWindowPositionX();
+                winY = EmscriptenWeb.GetWindowPositionY();
+                winW = Math.Max(1, EmscriptenWeb.GetViewportWidth());
+                winH = Math.Max(1, EmscriptenWeb.GetViewportHeight());
+                _windowWidth = winW;
+                _windowHeight = winH;
+                fbW = Math.Max(1, EmscriptenWeb.GetCanvasPixelWidth());
+                fbH = Math.Max(1, EmscriptenWeb.GetCanvasPixelHeight());
+                return;
+            }
+
             winX = GetWindowPositionX();
             winY = GetWindowPositionY();
             winW = _windowWidth;

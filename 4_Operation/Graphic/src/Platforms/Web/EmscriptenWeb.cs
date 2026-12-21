@@ -223,6 +223,50 @@ namespace Alis.Core.Graphic.Platforms.Web
         private static extern void SetCanvasSizeNative(int width, int height);
 
         /// <summary>
+        ///     Resizes the canvas backing store to match the current browser viewport.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "syncCanvasToViewport", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void SyncCanvasToViewportNative();
+
+        /// <summary>
+        ///     Gets the viewport width native.
+        /// </summary>
+        /// <returns>The viewport width in CSS pixels.</returns>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "getViewportWidth", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int GetViewportWidthNative();
+
+        /// <summary>
+        ///     Gets the viewport height native.
+        /// </summary>
+        /// <returns>The viewport height in CSS pixels.</returns>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "getViewportHeight", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int GetViewportHeightNative();
+
+        /// <summary>
+        ///     Gets the canvas backing-store width native.
+        /// </summary>
+        /// <returns>The canvas width in physical pixels.</returns>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "getCanvasPixelWidth", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int GetCanvasPixelWidthNative();
+
+        /// <summary>
+        ///     Gets the canvas backing-store height native.
+        /// </summary>
+        /// <returns>The canvas height in physical pixels.</returns>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "getCanvasPixelHeight", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int GetCanvasPixelHeightNative();
+
+        /// <summary>
         /// Sets the window icon native using the specified icon path
         /// </summary>
         /// <param name="iconPath">The icon path</param>
@@ -724,6 +768,51 @@ namespace Alis.Core.Graphic.Platforms.Web
         public static void SetCanvasSize(int width, int height)
         {
             SetCanvasSizeNative(width, height);
+        }
+
+        /// <summary>
+        ///     Sizes the canvas backing store to the browser viewport and fits its CSS box to the
+        ///     viewport so the whole game remains visible.
+        /// </summary>
+        public static void SyncCanvasToViewport()
+        {
+            SyncCanvasToViewportNative();
+        }
+
+        /// <summary>
+        ///     Gets the browser viewport width in CSS pixels.
+        /// </summary>
+        /// <returns>The viewport width.</returns>
+        public static int GetViewportWidth()
+        {
+            return GetViewportWidthNative();
+        }
+
+        /// <summary>
+        ///     Gets the browser viewport height in CSS pixels.
+        /// </summary>
+        /// <returns>The viewport height.</returns>
+        public static int GetViewportHeight()
+        {
+            return GetViewportHeightNative();
+        }
+
+        /// <summary>
+        ///     Gets the canvas backing-store width in physical pixels.
+        /// </summary>
+        /// <returns>The canvas pixel width.</returns>
+        public static int GetCanvasPixelWidth()
+        {
+            return GetCanvasPixelWidthNative();
+        }
+
+        /// <summary>
+        ///     Gets the canvas backing-store height in physical pixels.
+        /// </summary>
+        /// <returns>The canvas pixel height.</returns>
+        public static int GetCanvasPixelHeight()
+        {
+            return GetCanvasPixelHeightNative();
         }
 
         /// <summary>
