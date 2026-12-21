@@ -20,7 +20,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 270 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 300 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -53,8 +53,11 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/CombatTests.cs` | 24 | Matriz de daño completa (9 cases), daño con armadura/escudo/tecnología, tope de armadura y daño mínimo, mantener posición no persigue, agresiva persigue, defensiva vuelve a su ancla, pasiva no inicia pero contraataca, arquero ataca a distancia sin moverse, elección de arma secundaria por alcance, XP y subida de nivel del héroe, Arenga (radio, multiplicador, recarga, caducidad), aura del flautista, daño de asedio del ariete frente a hoplita, victoria al destruir el Tachara, derrota al perder la Acrópolis. |
 | `test/Sim/DeterminismTests.cs` | 3 | Replay de 3000 ticks de la misión real con comandos y IA → hashes iguales cada 300 ticks; comandos distintos → hashes distintos; RNG con semillas distintas. |
 | `test/Presentation/FrontEndCatalogTests.cs` | 2 | Campañas→misiones, nueve mapas documentados y ciclo de dificultad. |
-| `test/Presentation/ParticlesAndShadowsTests.cs` | 5 | Emisores de partículas (polvo, trabajo, impactos, áreas, derrumbe, estados, habilidades, pasos), determinismo con semilla, colas de sombras/partículas de `ViewSync` y desactivación de partículas conservando sombras. |
-| `test/Persistence/MultiProfileAndOptionsTests.cs` | 3 | Roundtrip y normalización de las opciones ampliadas de vídeo/red/cámara y creación, listado, cambio y borrado de perfiles locales conservando progreso. |
+| `test/Presentation/ParticlesAndShadowsTests.cs` | 7 | Emisores de partículas (polvo, trabajo, impactos, áreas, derrumbe, estados, habilidades, pasos), determinismo con semilla, colas de sombras/partículas de `ViewSync`, desactivación de partículas conservando sombras, calidad de sombras (`low`/`medium`/`high`) y reflejos/refracción del agua (ocultación y vaivén). |
+| `test/Persistence/MultiProfileAndOptionsTests.cs` | 4 | Roundtrip y normalización de las opciones ampliadas de vídeo/red/cámara, resolución `2560x1440` y calidad `custom`, y creación, listado, cambio y borrado de perfiles locales conservando progreso. |
+| `test/Presentation/ScreenLayoutTests.cs` | 18 | Lienzo 16:9/4:3/ultrapanorámico, mínimos legibles con escala UI, letterbox de front-end, conversión de puntero ida y vuelta y parseo estricto de resoluciones. |
+| `test/Presentation/GraphicsOptionsTests.cs` | 6 | Preajustes `high`/`medium`/`low` sobre sombras, agua, luces, huellas, partículas y texturas; ciclos de calidad y resolución; escala de texturas por recurso (terreno/agua, actor, objeto). |
+| `test/Ui/TextureQualityTests.cs` | 2 | `TextureUploader.Downscale` con promedio ponderado por alfa y casos sin reducción/nulos. |
 | `test/Persistence/SaveMetadataUiTests.cs` | 1 | Nombre de guardado y facciones por oponente en metadatos/ranuras, reconstrucción de la escaramuza guardada. |
 | `test/Presentation/LocalLobbyTests.cs` | 2 | Sala anfitriona con plazas IA hasta capacidad, ciclos de raza/color/equipo/mapa; unión como invitado, chat, estado Listo y límites de capacidad LAN. |
 | `test/Sim/TransferResourcesTests.cs` | 2 | Transferencia válida de oro/madera/comida entre jugadores y rechazo seguro de transferencias inválidas o sin recursos. |
@@ -62,7 +65,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Presentation/WikiCatalogTests.cs` | 4 | Cobertura de los 7 capítulos y 184 entradas (61/67/14/16/3/12/11), textos sin claves sin resolver, descripciones/estadísticas/habilidades/objetivos/IA, cambio EN/ES/FR e iconos/retratos existentes. |
 | `test/Ui/ImageLoadingTests.cs` | 2 | Lectura BMP desde `pixelDataOffset` sin desplazamiento por fila, y carga de los iconos `guide`/`keys`/`tech`/`faction` desde `assets.pack`. |
 | `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
-| `test/Ui/UiBatchTests.cs` | 37 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×126, glifos conocidos/desconocidos y glifos franceses `àâèêëîïôùûÿœŒ’°`), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea) y comandos de imagen en capas. |
+| `test/Ui/UiBatchTests.cs` | 39 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `Scale`/`Transform` (escala y traslación de todos los comandos), `BitmapFont` (medidas, atlas 128×126, glifos conocidos/desconocidos y glifos franceses `àâèêëîïôùûÿœŒ’°`), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea) y comandos de imagen en capas. |
 
 ### Pruebas de motor añadidas en la Fase 0
 
@@ -72,13 +75,17 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `2_Application/Alis/test/.../Graphic/GraphicManagerPointerTests.cs` | `UpdatePointerState` con plataforma falsa: posición, botones, rueda, viewport, movimiento y flancos entre frames, caso sin plataforma. |
 | `2_Application/Alis/test/.../Graphic/GraphicManagerOverlaySupportTests.cs` | Orden estable por `Sprite.Depth` (incluidos empates y casos límite) y escritura de BMP válido con RGBA→BGRA. |
 | `2_Application/Alis/test/.../Render/SpriteCoverageTest.cs` y `SpriteEnhancedCoverageTests.cs` (actualizados) | Culling con el semiextenso correcto. |
+| `2_Application/Alis/test/.../Graphic/GraphicManagerViewportTests.cs` | Métricas de ventana/framebuffer y `ViewportChangeSerial`, `ResizeWindow` con plataforma falsa, clamp de tamaños y fallback al `WindowSize` configurado; `SpriteGlCoverageTests`/`SpriteIsSpriteVisibleTest` actualizados al tinte/contraste y a la resolución efectiva de cámara. |
 
-También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 37 casos)
+También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **270/270 en verde** en `net8.0` y `net10.0` para el sample, **8/8** nuevos `WorldEffectsTests` en `Alis.Core.Graphic.Test` (con `--settings` vacío en macOS por el `StartupHook` heredado), **180/180** del módulo Translator, **151/151** del módulo Dialogue, **691/691** para `4_Operation/Audio/test` (10 de `AudioEngineTests`) y **25/25** filtradas de sprites en `Alis.Test` (incluidas 4 nuevas de `SpriteUvAnimationTests`: UV por defecto/rect, frame de hoja top-down, clamp/validación y protección de escala cero). La suite del proyecto
-`4_Operation/Graphic/test` compila pero **no arranca** en este entorno por un problema previo de su
-`StartupHook`/runsettings; no es un fallo de este juego.
+Estado de ejecución: **300/300 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
+**1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
+**1578/2191** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
+`--settings /tmp/empty.runsettings` en macOS (el `StartupHook` heredado falla con el runsettings por
+defecto); **180/180** Translator, **151/151** Dialogue y **691/691** `4_Operation/Audio/test` (10 de
+`AudioEngineTests`).
 
 ## 3. Pruebas a añadir por fase
 
@@ -220,10 +227,13 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **270 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas y sombras procedurales), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **300 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
-`AnimationTests` (24 efectos) y `UiBatchTests.Scale`; el motor añade pruebas de tinte de `Sprite` y
-escalado de `UiBatch`, y el módulo `Alis.Core.Audio` mantiene 691/691. La publicación AOT nativa y
-las capturas de pantalla se validan en el job de CI y manualmente antes de cada release.
+`AnimationTests` (24 efectos), `UiBatchTests.Scale`/`Transform`, `ScreenLayoutTests` (18),
+`GraphicsOptionsTests` (6) y `TextureQualityTests` (2); el motor añade pruebas de tinte/contraste de
+`Sprite`, viewport/redimensionado (`GraphicManagerViewportTests`), `UiBatch.Transform`,
+`TextureUploader.Downscale` y contraste de `WorldEffectsRenderer`, y el módulo `Alis.Core.Audio`
+mantiene 691/691. La publicación AOT nativa y las capturas de pantalla (incluidas 1024×768,
+1280×720 y 1600×900) se validan en el job de CI y manualmente antes de cada release.

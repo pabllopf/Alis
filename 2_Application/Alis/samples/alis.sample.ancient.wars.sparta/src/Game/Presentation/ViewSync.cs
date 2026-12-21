@@ -48,6 +48,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private readonly List<GameObject> _rubble = new List<GameObject>();
         private readonly List<GameObject> _terrainViews = new List<GameObject>();
         private readonly List<AnimatedView> _waterViews = new List<AnimatedView>();
+        private readonly List<Vector2F> _waterBasePositions = new List<Vector2F>();
         private readonly List<int> _staleIds = new List<int>();
         private readonly ParticleEffects _particles = new ParticleEffects();
 
@@ -86,6 +87,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         /// <summary>True to emit footsteps, ship wakes and gathering dust.</summary>
         public bool FootprintsEnabled { get; set; } = true;
+
+        /// <summary>Shadow quality: "low" disables ground shadows, "medium" softens them, "high" is full.</summary>
+        public string ShadowsQuality { get; set; } = "high";
+
+        /// <summary>True to render animated water reflection overlays.</summary>
+        public bool WaterReflections { get; set; } = true;
+
+        /// <summary>True to animate shoreline refraction sway on water overlays.</summary>
+        public bool WaterRefraction { get; set; } = true;
+
+        /// <summary>Number of animated shoreline water overlays created for the bound map.</summary>
+        public int WaterViewCount => _waterViews.Count;
+
+        /// <summary>Number of ground shadows queued during the last sync.</summary>
+        public int LastShadowCount { get; private set; }
+
+        /// <summary>True when the first shore water overlay is currently rendered (diagnostics/tests).</summary>
+        public bool FirstWaterOverlayVisible
+        {
+            get
+            {
+                if (_waterViews.Count == 0)
+                {
+                    return false;
+                }
+
+                ref Transform transform = ref _waterViews[0].Transform;
+                return transform.Scale.X > 0.01f && transform.Scale.Y > 0.01f;
+            }
+        }
+
+        /// <summary>Rotation in degrees applied to the first water overlay by refraction sway.</summary>
+        public float FirstWaterOverlayRotation => _waterViews.Count > 0 ? _waterViews[0].Transform.Rotation : 0f;
 
         /// <summary>Binds a new simulation world, deleting every view of the previous one.</summary>
         /// <param name="world">Simulation world.</param>
@@ -160,9 +194,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                     float centerX = col + 0.5f;
                     float centerY = row + 0.5f;
+                    Vector2F waterPos = new Vector2F(centerX, _mapHeight - centerY);
                     AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
-                        new Vector2F(centerX, _mapHeight - centerY), 1f, 1f, -90000 + row * width + col);
+                        waterPos, 1f, 1f, -90000 + row * width + col);
                     _waterViews.Add(view);
+                    _waterBasePositions.Add(waterPos);
                 }
             }
         }
@@ -180,6 +216,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (GameObject go in _rubble) DeleteView(go);
             foreach (GameObject go in _terrainViews) DeleteView(go);
             foreach (AnimatedView water in _waterViews) DeleteView(water.GameObject);
+            _waterBasePositions.Clear();
             _unitViews.Clear();
             _buildingViews.Clear();
             _buildingSpriteName.Clear();
@@ -732,13 +769,64 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>Advances animated shoreline water overlays.</summary>
+        /// <summary>Advances animated shoreline water overlays and applies reflection/refraction settings.</summary>
         private void SyncWater(float dt)
         {
             for (int i = 0; i < _waterViews.Count; i++)
             {
-                _waterViews[i].Update(dt);
+                AnimatedView water = _waterViews[i];
+                ref Transform transform = ref water.Transform;
+                if (!WaterReflections)
+                {
+                    transform.Scale = new Vector2F(0f, 0f);
+                    continue;
+                }
+
+                water.Update(dt);
+                Vector2F basePos = i < _waterBasePositions.Count ? _waterBasePositions[i] : transform.Position;
+                if (WaterRefraction)
+                {
+                    float phase = i * 0.73f + _world.Time * 1.4f;
+                    transform.Position = new Vector2F(basePos.X + MathF.Sin(phase) * 0.03f, basePos.Y + MathF.Cos(phase * 0.8f) * 0.015f);
+                    transform.Scale = new Vector2F(1f + MathF.Sin(phase * 1.7f) * 0.025f, 1f + MathF.Cos(phase * 1.2f) * 0.02f);
+                    transform.Rotation = MathF.Sin(phase * 1.3f) * 2.4f;
+                }
+                else
+                {
+                    transform.Position = basePos;
+                    transform.Scale = new Vector2F(1f, 1f);
+                    transform.Rotation = 0f;
+                }
             }
+        }
+
+        /// <summary>
+        ///     Invalidates every cached sprite texture so the next render uploads it again using the
+        ///     current texture-quality provider. Called when texture quality options change.
+        /// </summary>
+        public void RefreshSpriteTextures()
+        {
+            foreach (AnimatedView view in _unitViews.Values) InvalidateSprite(view.GameObject);
+            foreach (AnimatedView view in _buildingViews.Values) InvalidateSprite(view.GameObject);
+            foreach (AnimatedView view in _nodeViews.Values) InvalidateSprite(view.GameObject);
+            foreach (AnimatedView view in _waterViews) InvalidateSprite(view.GameObject);
+            foreach (TransientView transient in _transientViews) InvalidateSprite(transient.View.GameObject);
+            foreach (AttachedEffect attached in _attachedEffects.Values) InvalidateSprite(attached.View.GameObject);
+            foreach (ProjectileView projectile in _projectiles) InvalidateSprite(projectile.View.GameObject);
+            foreach (GameObject go in _corpseViews.Values) InvalidateSprite(go);
+            foreach (GameObject go in _terrainViews) InvalidateSprite(go);
+            foreach (GameObject go in _rubble) InvalidateSprite(go);
+        }
+
+        private static void InvalidateSprite(GameObject gameObject)
+        {
+            if (gameObject.IsNull || !gameObject.IsAlive || !gameObject.Has<Sprite>())
+            {
+                return;
+            }
+
+            ref Sprite sprite = ref gameObject.Get<Sprite>();
+            sprite.InvalidateTexture();
         }
 
         /// <summary>Creates, updates or reuses an attached looping effect for the current frame.</summary>
@@ -893,6 +981,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Queues soft procedural ground shadows for visible units, buildings, nodes and corpses.</summary>
         private void QueueWorldShadows()
         {
+            LastShadowCount = 0;
+            int before = _context.WorldEffects.Shadows.Count;
+            bool medium = string.Equals(ShadowsQuality, "medium", StringComparison.OrdinalIgnoreCase);
+            bool high = string.Equals(ShadowsQuality, "high", StringComparison.OrdinalIgnoreCase);
+            if (!high && !medium)
+            {
+                return;
+            }
+
+            float opacityScale = medium ? 0.72f : 1f;
             int humanId = _world.HumanPlayerId;
             for (int i = 0; i < _world.Units.Count; i++)
             {
@@ -944,7 +1042,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 _context.WorldEffects.Shadow(new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y - 0.3f), width, height,
-                    0f, opacity, 0.92f, null, (int) (unit.Pos.Y * 100f) - 8);
+                    0f, opacity * opacityScale, 0.92f, null, (int) (unit.Pos.Y * 100f) - 8);
             }
 
             for (int i = 0; i < _world.Buildings.Count; i++)
@@ -958,7 +1056,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float width = MathF.Max(0.9f, building.Width * 1.08f);
                 float height = MathF.Max(0.4f, building.Height * 0.58f);
                 _context.WorldEffects.Shadow(new Vector2F(building.Center.X, _mapHeight - (building.Center.Y + building.Height * 0.36f)),
-                    width, height, 0f, 0.46f, 0.95f, null, (int) ((building.Row + building.Height) * 100f) - 6);
+                    width, height, 0f, 0.46f * opacityScale, 0.95f, null, (int) ((building.Row + building.Height) * 100f) - 6);
             }
 
             for (int i = 0; i < _world.Nodes.Count; i++)
@@ -972,20 +1070,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float width = node.IsGold || node.IsHunt ? 0.52f : 0.66f;
                 float height = node.IsGold || node.IsHunt ? 0.2f : 0.24f;
                 _context.WorldEffects.Shadow(new Vector2F(node.Center.X, _mapHeight - node.Center.Y - 0.35f), width, height,
-                    0f, 0.32f, 0.92f, null, (int) ((node.Row + 0.98f) * 100f) - 8);
+                    0f, 0.32f * opacityScale, 0.92f, null, (int) ((node.Row + 0.98f) * 100f) - 8);
             }
 
-            for (int i = 0; i < _world.Corpses.Count; i++)
+            if (high)
             {
-                Corpse corpse = _world.Corpses[i];
-                if (corpse.Removed)
+                for (int i = 0; i < _world.Corpses.Count; i++)
                 {
-                    continue;
-                }
+                    Corpse corpse = _world.Corpses[i];
+                    if (corpse.Removed)
+                    {
+                        continue;
+                    }
 
-                _context.WorldEffects.Shadow(new Vector2F(corpse.Pos.X, _mapHeight - corpse.Pos.Y - 0.18f), 0.52f, 0.18f,
-                    0f, 0.24f, 0.9f, null, (int) (corpse.Pos.Y * 100f) - 5);
+                    _context.WorldEffects.Shadow(new Vector2F(corpse.Pos.X, _mapHeight - corpse.Pos.Y - 0.18f), 0.52f, 0.18f,
+                        0f, 0.24f, 0.9f, null, (int) (corpse.Pos.Y * 100f) - 5);
+                }
             }
+
+            LastShadowCount = _context.WorldEffects.Shadows.Count - before;
         }
 
         /// <summary>Spawns the matching tool/impact effect at a worker's action point.</summary>

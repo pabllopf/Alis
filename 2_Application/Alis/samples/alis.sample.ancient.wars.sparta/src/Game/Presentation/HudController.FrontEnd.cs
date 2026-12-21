@@ -719,26 +719,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float h = frame.ViewportHeight;
             DrawScreenBackdrop(ui, frame, "ui_bg_campaign.bmp");
             DrawOriginalFrame(ui, frame);
-            ui.Text(Loc.T("options.title"), w * 0.5f, 28f, UiTheme.GoldBright, 1.35f, UiTextAlign.Center, true);
+            ui.Text(Loc.T("options.title"), w * 0.5f, 20f, UiTheme.GoldBright, 1.4f, UiTextAlign.Center, true);
+            ui.Text(Loc.T("options.profile_line", _game.Profile.ProfileName), w * 0.5f, 44f, UiTheme.Dim, 0.85f, UiTextAlign.Center, false);
 
             string[] tabs = { Loc.T("options.video"), Loc.T("options.audio"), Loc.T("options.game"), Loc.T("options.network"), Loc.T("options.controls") };
             string[] tabIcons = { "options", "audio", "soldier", "network", "keys" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int tab = i;
-                MenuButton(ui, 68f + i * 230f, 76f, 224f, 34f, tabs[i], () => _game.SetOptionsTab(tab), tabIcons[i], _game.OptionsTab == i, true, tabs[i], 0.95f);
+                MenuButton(ui, 68f + i * 230f, 62f, 224f, 34f, tabs[i], () => _game.SetOptionsTab(tab), tabIcons[i], _game.OptionsTab == i, true, tabs[i], 0.95f);
             }
 
-            UiTheme.DrawPanel(ui, 56f, 122f, 1168f, 466f, true);
-            _regions.Add(new Region { X = 56f, Y = 122f, W = 1168f, H = 466f, OnClick = () => { } });
-            float rowY = 142f;
+            UiTheme.DrawPanel(ui, 56f, 104f, 1168f, 466f, true);
+            _regions.Add(new Region { X = 56f, Y = 104f, W = 1168f, H = 466f, OnClick = () => { } });
             switch (_game.OptionsTab)
             {
                 case 0:
                     DrawVideoTab(ui);
                     break;
                 case 1:
-                    DrawAudioTab(ui, 88f, 148f);
+                    DrawAudioTab(ui);
                     break;
                 case 2:
                     DrawGameTab(ui);
@@ -751,139 +751,193 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     break;
             }
 
-            if (!string.IsNullOrEmpty(_game.FrontEndStatus))
+            string footer = !string.IsNullOrEmpty(_game.FrontEndStatus) ? _game.FrontEndStatus : Loc.T("options.auto_saved_hint");
+            ui.Text(footer, 86f, 576f, string.IsNullOrEmpty(_game.FrontEndStatus) ? UiTheme.Muted : UiTheme.Gold, 0.88f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("options.footer_esc"), 1280f - 86f, 576f, UiTheme.Muted, 0.85f, UiTextAlign.Right, false);
+
+            MenuButton(ui, 72f, 598f, 238f, 38f, Loc.T("options.reset"), _game.ResetOptions, "upgrade", false, true, Loc.T("options.reset"));
+            MenuButton(ui, 970f, 598f, 238f, 38f, Loc.T("options.back"), _game.GoBackFromFrontEnd, "back", false, true);
+        }
+
+        private void DrawOptionCard(UiBatch ui, float x, float y, float w, float h, string title, string icon)
+        {
+            ui.Rect(x + 3f, y + 4f, w, h, new Color(0, 0, 0, 80));
+            ui.Rect(x, y, w, h, new Color(15, 18, 22, 236));
+            ui.Rect(x, y, w, 2f, UiTheme.Bronze);
+            ui.Rect(x, y + h - 2f, w, 2f, UiTheme.SteelDeep);
+            ui.Rect(x, y, 2f, h, new Color(92, 78, 54, 255));
+            ui.Rect(x + w - 2f, y, 2f, h, new Color(30, 36, 42, 255));
+            ui.Rect(x + 4f, y + 4f, w - 8f, 1f, new Color(120, 102, 68, 110));
+            var iconImage = UiAssets.Icon(icon);
+            float textX = x + 16f;
+            if (iconImage != null)
             {
-                ui.Text(_game.FrontEndStatus, 76f, 594f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
+                ui.Image(iconImage, x + 12f, y + 8f, 18f, 18f);
+                textX = x + 36f;
             }
 
-            MenuButton(ui, 76f, 622f, 230f, 36f, Loc.T("options.reset"), _game.ResetOptions, "upgrade", false, true);
-            MenuButton(ui, 992f, 622f, 210f, 36f, Loc.T("options.back"), _game.GoBackFromFrontEnd, "back", false, true);
+            ui.Text(title, textX, y + 10f, UiTheme.Gold, 0.98f, UiTextAlign.Left, true);
+            ui.Rect(x + 14f, y + 32f, w - 28f, 1f, new Color(84, 72, 54, 180));
+        }
+
+        private void DrawOptionNote(UiBatch ui, float x, float y, float width, string text, int maxLines = 3)
+        {
+            int line = 0;
+            foreach (string wrapped in Wrap(text, Math.Max(24, (int) (width / 6.2f))).ToList())
+            {
+                if (line >= maxLines)
+                {
+                    break;
+                }
+
+                ui.Text(wrapped, x, y + line * 14f, UiTheme.Muted, 0.86f, UiTextAlign.Left, false);
+                line++;
+            }
+        }
+
+        private void DrawDisplayInfo(UiBatch ui, float x, float y, float width)
+        {
+            ui.Rect(x, y, width, 52f, new Color(10, 13, 16, 225));
+            ui.Rect(x, y, width, 1f, new Color(88, 74, 52, 200));
+            ui.Rect(x, y + 51f, width, 1f, UiTheme.SteelDeep);
+            var gm = _game.Context != null ? _game.Context.GraphicManager : null;
+            int windowW = gm != null ? gm.WindowWidth : _game.WindowLogicalWidth;
+            int windowH = gm != null ? gm.WindowHeight : _game.WindowLogicalHeight;
+            int fbW = gm != null ? gm.FramebufferWidth : windowW;
+            int fbH = gm != null ? gm.FramebufferHeight : windowH;
+            ui.Text(Loc.T("options.display_info", windowW, windowH, fbW, fbH, _game.RenderScale), x + 12f, y + 8f, UiTheme.Parchment, 0.86f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("options.resolution_hint"), x + 12f, y + 28f, UiTheme.Muted, 0.80f, UiTextAlign.Left, false);
         }
 
         private void DrawVideoTab(UiBatch ui)
         {
-            float leftX = 86f;
-            float rightX = 654f;
-            float y = 144f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.quality"), QualityLabel(_game.Profile.Quality), _game.CycleQuality, Loc.T("options.quality"));
+            DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.display"), "options");
+            float x = 94f;
+            float width = 512f;
+            float y = 160f;
+            DrawCycleRow(ui, x, y, width, Loc.T("options.quality"), QualityLabel(_game.Profile.Quality), _game.CycleQuality, Loc.T("options.quality"));
             y += 40f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.resolution"), ResolutionLabel(_game.Profile.Resolution), _game.CycleResolution, Loc.T("options.resolution"));
+            DrawCycleRow(ui, x, y, width, Loc.T("options.resolution"), ResolutionLabel(_game.Profile.Resolution), _game.CycleResolution, Loc.T("options.resolution"));
             y += 40f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.shadows"), QualityLabel(_game.Profile.ShadowsQuality), _game.CycleShadowsQuality, Loc.T("options.shadows"));
+            DrawCycleRow(ui, x, y, width, Loc.T("options.shadows"), QualityLabel(_game.Profile.ShadowsQuality), _game.CycleShadowsQuality, Loc.T("options.shadows"));
             y += 40f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.terrain_textures"), QualityLabel(_game.Profile.TerrainTextureQuality), _game.CycleTerrainTextureQuality, Loc.T("options.terrain_textures"));
+            DrawCycleRow(ui, x, y, width, Loc.T("options.terrain_textures"), QualityLabel(_game.Profile.TerrainTextureQuality), _game.CycleTerrainTextureQuality, Loc.T("options.terrain_textures"));
             y += 40f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.object_textures"), QualityLabel(_game.Profile.ObjectTextureQuality), _game.CycleObjectTextureQuality, Loc.T("options.object_textures"));
+            DrawCycleRow(ui, x, y, width, Loc.T("options.object_textures"), QualityLabel(_game.Profile.ObjectTextureQuality), _game.CycleObjectTextureQuality, Loc.T("options.object_textures"));
             y += 40f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.actor_textures"), QualityLabel(_game.Profile.ActorTextureQuality), _game.CycleActorTextureQuality, Loc.T("options.actor_textures"));
+            DrawCycleRow(ui, x, y, width, Loc.T("options.actor_textures"), QualityLabel(_game.Profile.ActorTextureQuality), _game.CycleActorTextureQuality, Loc.T("options.actor_textures"));
+            DrawDisplayInfo(ui, x, 468f, width);
 
-            float ry = 144f;
-            DrawCompactSliderRow(ui, rightX, ry, 520f, Loc.T("options.brightness"), _game.Profile.Brightness.ToString("0.00"), () => _game.AdjustBrightness(-0.05f), () => _game.AdjustBrightness(0.05f), (_game.Profile.Brightness - 0.6f) / 0.8f);
-            ry += 38f;
-            DrawCompactSliderRow(ui, rightX, ry, 520f, Loc.T("options.contrast"), _game.Profile.Contrast.ToString("0.00"), () => _game.AdjustContrast(-0.05f), () => _game.AdjustContrast(0.05f), (_game.Profile.Contrast - 0.7f) / 0.6f);
-            ry += 38f;
-            DrawToggleRow(ui, rightX, ry, 520f, Loc.T("options.reflections"), _game.Profile.WaterReflections, _game.ToggleWaterReflections);
-            ry += 38f;
-            DrawToggleRow(ui, rightX, ry, 520f, Loc.T("options.refraction"), _game.Profile.WaterRefraction, _game.ToggleWaterRefraction);
-            ry += 38f;
-            DrawToggleRow(ui, rightX, ry, 520f, Loc.T("options.lights"), _game.Profile.DynamicLights, _game.ToggleDynamicLights);
-            ry += 38f;
-            DrawToggleRow(ui, rightX, ry, 520f, Loc.T("options.footprints"), _game.Profile.Footprints, _game.ToggleFootprints);
-            ry += 38f;
-            DrawToggleRow(ui, rightX, ry, 520f, Loc.T("options.particles"), _game.Profile.ParticlesEnabled, _game.ToggleParticlesEnabled);
-
-            int line = 0;
-            foreach (string wrapped in Wrap(Loc.T("options.video_note"), 122).ToList())
-            {
-                if (line >= 3) break;
-                ui.Text(wrapped, leftX, 438f + line * 15f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
-                line++;
-            }
+            DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.visuals"), "speed");
+            x = 668f;
+            width = 518f;
+            y = 160f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.brightness"), _game.Profile.Brightness.ToString("0.00"), () => _game.AdjustBrightness(-0.05f), () => _game.AdjustBrightness(0.05f), (_game.Profile.Brightness - 0.6f) / 0.8f);
+            y += 38f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.contrast"), _game.Profile.Contrast.ToString("0.00"), () => _game.AdjustContrast(-0.05f), () => _game.AdjustContrast(0.05f), (_game.Profile.Contrast - 0.7f) / 0.6f);
+            y += 38f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.reflections"), _game.Profile.WaterReflections, _game.ToggleWaterReflections);
+            y += 38f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.refraction"), _game.Profile.WaterRefraction, _game.ToggleWaterRefraction);
+            y += 38f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.lights"), _game.Profile.DynamicLights, _game.ToggleDynamicLights);
+            y += 38f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.footprints"), _game.Profile.Footprints, _game.ToggleFootprints);
+            y += 38f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.particles"), _game.Profile.ParticlesEnabled, _game.ToggleParticlesEnabled);
+            DrawOptionNote(ui, x, 462f, width, Loc.T("options.video_note"), 4);
         }
 
         private void DrawGameTab(UiBatch ui)
         {
-            float leftX = 86f;
-            float rightX = 654f;
-            float y = 144f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.difficulty"), Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)), () => _game.CycleDifficulty(1), Loc.T("options.difficulty"));
-            y += 40f;
-            DrawCycleRow(ui, leftX, y, 520f, Loc.T("options.language"), Loc.T("language." + Loc.CurrentCode), _game.ToggleLanguage, Loc.T("options.language"));
-            y += 40f;
-            DrawToggleRow(ui, leftX, y, 520f, Loc.T("options.health_bars"), _game.Profile.AlwaysShowHealthBars, _game.ToggleHealthBars);
-            y += 40f;
-            DrawToggleRow(ui, leftX, y, 520f, Loc.T("options.tutorial_hints"), _game.Profile.ShowTutorialHints, _game.ToggleTutorialHints);
-            y += 40f;
-            DrawToggleRow(ui, leftX, y, 520f, Loc.T("options.autosave"), _game.Profile.AutoSaveOnVictory, _game.ToggleAutoSaveOnVictory);
-            y += 40f;
-            DrawToggleRow(ui, leftX, y, 520f, Loc.T("options.pause_focus"), _game.Profile.PauseOnFocusLost, _game.TogglePauseOnFocusLost);
+            DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.gameplay"), "soldier");
+            float x = 94f;
+            float width = 512f;
+            float y = 160f;
+            DrawCycleRow(ui, x, y, width, Loc.T("options.difficulty"), Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)), () => _game.CycleDifficulty(1), Loc.T("options.difficulty"));
+            y += 44f;
+            DrawCycleRow(ui, x, y, width, Loc.T("options.language"), Loc.T("language." + Loc.CurrentCode), _game.ToggleLanguage, Loc.T("options.language"));
+            y += 44f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.health_bars"), _game.Profile.AlwaysShowHealthBars, _game.ToggleHealthBars);
+            y += 44f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.tutorial_hints"), _game.Profile.ShowTutorialHints, _game.ToggleTutorialHints);
+            y += 44f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.autosave"), _game.Profile.AutoSaveOnVictory, _game.ToggleAutoSaveOnVictory);
+            y += 44f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.pause_focus"), _game.Profile.PauseOnFocusLost, _game.TogglePauseOnFocusLost);
 
-            float ry = 144f;
-            DrawCompactSliderRow(ui, rightX, ry, 520f, Loc.T("options.pan_speed"), _game.Profile.CameraPanSpeed.ToString("0.00") + "x", () => _game.AdjustCameraPanSpeed(-0.05f), () => _game.AdjustCameraPanSpeed(0.05f), (_game.Profile.CameraPanSpeed - 0.5f) / 1.5f);
-            ry += 40f;
-            DrawCompactSliderRow(ui, rightX, ry, 520f, Loc.T("options.camera_key_speed"), _game.Profile.CameraKeySpeed.ToString("0.00") + "x", () => _game.AdjustCameraKeySpeed(-0.05f), () => _game.AdjustCameraKeySpeed(0.05f), (_game.Profile.CameraKeySpeed - 0.5f) / 1.5f);
-            ry += 40f;
-            DrawCompactSliderRow(ui, rightX, ry, 520f, Loc.T("options.mouse_sensitivity"), _game.Profile.MouseSensitivity.ToString("0.00") + "x", () => _game.AdjustMouseSensitivity(-0.05f), () => _game.AdjustMouseSensitivity(0.05f), (_game.Profile.MouseSensitivity - 0.5f) / 1.5f);
-            ry += 40f;
-            DrawCompactSliderRow(ui, rightX, ry, 520f, Loc.T("options.ui_scale"), _game.Profile.UiScale.ToString("0.00") + "x", () => _game.AdjustUiScale(-0.05f), () => _game.AdjustUiScale(0.05f), (_game.Profile.UiScale - 0.8f) / 0.5f);
-
-            List<string> note = Wrap(Loc.T("options.gameplay_note"), 122).ToList();
-            for (int i = 0; i < note.Count && i < 3; i++)
-            {
-                ui.Text(note[i], leftX, 460f + i * 15f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
-            }
+            DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.camera"), "options");
+            x = 668f;
+            width = 518f;
+            y = 160f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.pan_speed"), _game.Profile.CameraPanSpeed.ToString("0.00") + "x", () => _game.AdjustCameraPanSpeed(-0.05f), () => _game.AdjustCameraPanSpeed(0.05f), (_game.Profile.CameraPanSpeed - 0.5f) / 1.5f);
+            y += 42f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.camera_key_speed"), _game.Profile.CameraKeySpeed.ToString("0.00") + "x", () => _game.AdjustCameraKeySpeed(-0.05f), () => _game.AdjustCameraKeySpeed(0.05f), (_game.Profile.CameraKeySpeed - 0.5f) / 1.5f);
+            y += 42f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.mouse_sensitivity"), _game.Profile.MouseSensitivity.ToString("0.00") + "x", () => _game.AdjustMouseSensitivity(-0.05f), () => _game.AdjustMouseSensitivity(0.05f), (_game.Profile.MouseSensitivity - 0.5f) / 1.5f);
+            y += 42f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.ui_scale"), _game.Profile.UiScale.ToString("0.00") + "x", () => _game.AdjustUiScale(-0.05f), () => _game.AdjustUiScale(0.05f), (_game.Profile.UiScale - 0.8f) / 0.5f);
+            DrawOptionNote(ui, x, 352f, width, Loc.T("options.gameplay_note"), 3);
+            DrawDisplayInfo(ui, x, 424f, width);
         }
 
         private void DrawNetworkTab(UiBatch ui)
         {
-            float x = 86f;
-            float y = 148f;
-            DrawCycleRow(ui, x, y, 560f, Loc.T("options.adapter"), _game.Profile.NetworkAdapter ?? "Auto", _game.CycleNetworkAdapter, Loc.T("options.adapter"));
-            y += 42f;
-            DrawCycleRow(ui, x, y, 560f, Loc.T("options.port"), _game.Profile.NetworkPort.ToString(), _game.CycleNetworkPort, Loc.T("options.port"));
-            y += 54f;
-            MenuButton(ui, x, y, 270f, 36f, Loc.T("menu.multiplayer"), _game.OpenMultiplayer, "network", false, true, Loc.T("mp.browser_note"));
-            y += 56f;
-            int line = 0;
-            foreach (string wrapped in Wrap(Loc.T("options.network_note"), 124).ToList())
-            {
-                if (line >= 3) break;
-                ui.Text(wrapped, x, y + line * 15f, UiTheme.Dim, 0.92f, UiTextAlign.Left, false);
-                line++;
-            }
+            DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.network"), "network");
+            float x = 94f;
+            float width = 512f;
+            float y = 164f;
+            DrawCycleRow(ui, x, y, width, Loc.T("options.adapter"), _game.Profile.NetworkAdapter ?? "Auto", _game.CycleNetworkAdapter, Loc.T("options.adapter"));
+            y += 48f;
+            DrawCycleRow(ui, x, y, width, Loc.T("options.port"), _game.Profile.NetworkPort.ToString(), _game.CycleNetworkPort, Loc.T("options.port"));
+            DrawOptionNote(ui, x, 286f, width, Loc.T("options.network_note"), 5);
 
-            int noteLine = 0;
-            foreach (string wrapped in Wrap(Loc.T("mp.browser_note"), 110).ToList())
-            {
-                if (noteLine >= 2) break;
-                ui.Text(wrapped, x, y + 58f + noteLine * 15f, UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
-                noteLine++;
-            }
+            DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.session"), "faction");
+            x = 668f;
+            width = 518f;
+            ui.Text(Loc.T("profile.local") + ": " + _game.Profile.ProfileName, x, 164f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("options.adapter") + ": " + (_game.Profile.NetworkAdapter ?? "Auto"), x, 192f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("options.port") + ": " + _game.Profile.NetworkPort, x, 220f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, false);
+            string lobbyState = _game.Lobby != null ? _game.Lobby.Mode.ToString() : "Browser";
+            ui.Text(Loc.T("mp.title") + ": " + lobbyState, x, 248f, UiTheme.Dim, 0.92f, UiTextAlign.Left, false);
+            DrawOptionNote(ui, x, 286f, width, Loc.T("mp.browser_note"), 4);
+            MenuButton(ui, x, 378f, 280f, 38f, Loc.T("menu.multiplayer"), _game.OpenMultiplayer, "network", false, true, Loc.T("mp.browser_note"));
+            DrawOptionNote(ui, x, 438f, width, Loc.T("mp.offline_note"), 3);
         }
 
         private void DrawControlsTab(UiBatch ui)
         {
+            DrawOptionCard(ui, 72f, 116f, 1136f, 442f, Loc.T("options.section.bindings"), "keys");
             int half = (KeyBindingCatalog.Actions.Length + 1) / 2;
+            ui.Rect(628f, 160f, 1f, 332f, new Color(74, 66, 54, 160));
             for (int i = 0; i < KeyBindingCatalog.Actions.Length; i++)
             {
                 int column = i / half;
                 int row = i % half;
-                DrawKeyBindingRow(ui, 86f + column * 574f, 140f + row * 32f, KeyBindingCatalog.Actions[i]);
+                bool alternate = row % 2 == 1;
+                float rowX = column == 0 ? 92f : 640f;
+                float rowY = 164f + row * 33f;
+                if (alternate)
+                {
+                    ui.Rect(rowX - 6f, rowY - 2f, 524f, 28f, new Color(22, 26, 31, 150));
+                }
+
+                DrawKeyBindingRow(ui, rowX, rowY, KeyBindingCatalog.Actions[i]);
             }
 
-            ui.Text(Loc.T("options.controls_remap"), 86f, 474f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
-            string[] extra =
-            {
-                "help.l9", "help.l10", "help.l11", "help.l13"
-            };
-            int line = 0;
-            foreach (string key in extra)
+            ui.Text(Loc.T("options.controls_remap"), 94f, 512f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+            int infoLine = 0;
+            foreach (string key in new[] { "help.l9", "help.l10", "help.l11", "help.l13" })
             {
                 foreach (string wrapped in Wrap(Loc.T(key), 120).ToList())
                 {
-                    if (line >= 2) break;
-                    ui.Text(wrapped, 86f, 496f + line * 15f, UiTheme.Muted, 0.85f, UiTextAlign.Left, false);
-                    line++;
+                    if (infoLine >= 2)
+                    {
+                        break;
+                    }
+
+                    ui.Text(wrapped, 94f, 530f + infoLine * 14f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
+                    infoLine++;
                 }
             }
         }
@@ -894,87 +948,134 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 case "low": return Loc.T("options.quality_low");
                 case "medium": return Loc.T("options.quality_medium");
+                case "custom": return Loc.T("options.quality_custom");
                 default: return Loc.T("options.quality_high");
             }
         }
 
         private void DrawCycleRow(UiBatch ui, float x, float y, float width, string label, string value, Action cycle, string tooltip)
         {
+            bool hovered = _pointerX >= x && _pointerX <= x + width && _pointerY >= y && _pointerY <= y + 34f;
+            if (hovered)
+            {
+                ui.Rect(x - 6f, y - 2f, width + 12f, 34f, new Color(30, 36, 42, 130));
+            }
+
             ui.Text(label, x, y + 8f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-            MenuButton(ui, x + width - 210f, y, 206f, 30f, value, cycle, "arrow_right", false, true, tooltip, 0.88f);
-            ui.Rect(x, y + 35f, width, 1f, new Color(76, 68, 54, 160));
+            MenuButton(ui, x + width - 220f, y, 216f, 30f, value, cycle, "arrow_right", false, true, tooltip, 0.88f);
+            ui.Rect(x, y + 35f, width, 1f, new Color(70, 64, 52, 120));
         }
 
         private void DrawToggleRow(UiBatch ui, float x, float y, float width, string label, bool active, Action toggle)
         {
+            bool hovered = _pointerX >= x && _pointerX <= x + width && _pointerY >= y && _pointerY <= y + 34f;
+            if (hovered)
+            {
+                ui.Rect(x - 6f, y - 2f, width + 12f, 34f, new Color(30, 36, 42, 130));
+            }
+
             ui.Text(label, x, y + 8f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-            MenuButton(ui, x + width - 190f, y, 186f, 30f, Loc.T(active ? "options.on" : "options.off"), toggle, active ? "check" : "cross", active, true, label, 0.88f);
-            ui.Rect(x, y + 35f, width, 1f, new Color(76, 68, 54, 160));
+            float bx = x + width - 136f;
+            float by = y;
+            bool buttonHover = _pointerX >= bx && _pointerX <= bx + 132f && _pointerY >= by && _pointerY <= by + 30f;
+            ui.Rect(bx + 2f, by + 2f, 132f, 30f, new Color(0, 0, 0, 110));
+            ui.Rect(bx, by, 132f, 30f, active ? new Color(58, 76, 44, 242) : new Color(28, 32, 38, 242));
+            ui.Rect(bx, by, 132f, 2f, active ? UiTheme.Good : new Color(80, 78, 72, 255));
+            ui.Rect(bx, by + 28f, 132f, 2f, active ? new Color(26, 52, 26, 255) : UiTheme.SteelDeep);
+            ui.Rect(bx, by, 2f, 30f, active ? UiTheme.Good : new Color(74, 72, 66, 255));
+            ui.Rect(bx + 130f, by, 2f, 30f, UiTheme.SteelDeep);
+            ui.Rect(bx + 10f, by + 10f, 10f, 10f, active ? UiTheme.GoldBright : new Color(72, 76, 82, 255));
+            ui.Rect(bx + 10f, by + 10f, 10f, 1f, active ? UiTheme.Gold : new Color(100, 104, 110, 255));
+            var icon = UiAssets.Icon(active ? "check" : "cross");
+            if (icon != null)
+            {
+                ui.Image(icon, bx + 26f, by + 6f, 18f, 18f);
+            }
+
+            ui.Text(Loc.T(active ? "options.on" : "options.off"), bx + 64f, by + 8f, active ? UiTheme.GoldBright : UiTheme.Dim, 0.9f, UiTextAlign.Center, true);
+            _regions.Add(new Region { X = bx, Y = by, W = 132f, H = 30f, Tooltip = label, OnClick = toggle });
+            ui.Rect(x, y + 35f, width, 1f, new Color(70, 64, 52, 120));
         }
 
         private void DrawCompactSliderRow(UiBatch ui, float x, float y, float width, string label, string value, Action lower, Action higher, float fraction)
         {
+            bool hovered = _pointerX >= x && _pointerX <= x + width && _pointerY >= y && _pointerY <= y + 34f;
+            if (hovered)
+            {
+                ui.Rect(x - 6f, y - 2f, width + 12f, 34f, new Color(30, 36, 42, 130));
+            }
+
             ui.Text(label, x, y + 8f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-            MenuIconButton(ui, x + width - 258f, y, 28f, 28f, "arrow_left", lower, Loc.T("tip.equip_prev"));
-            UiTheme.DrawBar(ui, x + width - 224f, y + 11f, 74f, 8f, Math.Clamp(fraction, 0f, 1f), UiTheme.Gold);
-            ui.Text(value, x + width - 106f, y + 8f, UiTheme.GoldBright, 0.85f, UiTextAlign.Center, true);
-            MenuIconButton(ui, x + width - 34f, y, 28f, 28f, "arrow_right", higher, Loc.T("tip.equip_next"));
-            ui.Rect(x, y + 35f, width, 1f, new Color(76, 68, 54, 160));
+            float controlX = x + width - 240f;
+            MenuIconButton(ui, controlX, y, 28f, 28f, "arrow_left", lower, Loc.T("tip.equip_prev"));
+            float trackX = controlX + 36f;
+            float trackW = 104f;
+            ui.Rect(trackX, y + 8f, trackW, 12f, new Color(8, 10, 13, 240));
+            ui.Rect(trackX, y + 8f, trackW, 1f, new Color(60, 56, 48, 220));
+            float clamped = Math.Clamp(fraction, 0f, 1f);
+            ui.Rect(trackX + 1f, y + 10f, (trackW - 2f) * clamped, 8f, UiTheme.Gold);
+            ui.Rect(trackX + 1f, y + 10f, (trackW - 2f) * clamped, 1f, UiTheme.GoldBright);
+            ui.Rect(trackX + 1f + (trackW - 6f) * clamped, y + 6f, 4f, 16f, UiTheme.Parchment);
+            ui.Rect(x + width - 104f, y + 2f, 68f, 24f, new Color(14, 17, 21, 235));
+            ui.Rect(x + width - 104f, y + 2f, 68f, 1f, new Color(84, 74, 54, 220));
+            ui.Text(value, x + width - 70f, y + 8f, UiTheme.GoldBright, 0.88f, UiTextAlign.Center, true);
+            MenuIconButton(ui, x + width - 32f, y, 28f, 28f, "arrow_right", higher, Loc.T("tip.equip_next"));
+            ui.Rect(x, y + 35f, width, 1f, new Color(70, 64, 52, 120));
         }
 
         private void DrawAudioSlider(UiBatch ui, float x, float y, float width, string label, string value, Action lower, Action higher, float fraction)
         {
-            ui.Text(label, x, y + 5f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-            MenuIconButton(ui, x + width - 168f, y, 28f, 28f, "arrow_left", lower, Loc.T("tip.equip_prev"));
-            UiTheme.DrawBar(ui, x + width - 136f, y + 10f, 76f, 8f, Math.Clamp(fraction, 0f, 1f), UiTheme.Gold);
-            ui.Text(value, x + width - 44f, y + 5f, UiTheme.GoldBright, 0.9f, UiTextAlign.Center, true);
-            MenuIconButton(ui, x + width - 30f, y, 28f, 28f, "arrow_right", higher, Loc.T("tip.equip_next"));
+            DrawCompactSliderRow(ui, x, y, width, label, value, lower, higher, fraction);
         }
 
         private void DrawKeyBindingRow(UiBatch ui, float x, float y, string action)
         {
             ui.Text(Loc.T("controls." + action), x, y + 6f, UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
-            MenuButton(ui, x + 292f, y, 150f, 26f, KeyBindingCatalog.Label(_game.GetKeyBinding(action)), () => _game.CycleKeyBinding(action), "keys", false, true, Loc.T("options.controls_remap"), 0.85f);
-            ui.Rect(x, y + 29f, 500f, 1f, new Color(76, 68, 54, 130));
+            bool hovered = _pointerX >= x + 352f && _pointerX <= x + 514f && _pointerY >= y && _pointerY <= y + 26f;
+            MenuButton(ui, x + 352f, y, 162f, 26f, KeyBindingCatalog.Label(_game.GetKeyBinding(action)), () => _game.CycleKeyBinding(action), "keys", hovered, true, Loc.T("options.controls_remap"), 0.84f);
         }
 
-        private void DrawAudioTab(UiBatch ui, float x, float y)
+        private void DrawAudioTab(UiBatch ui)
         {
-            float colW = 470f;
-            float col2 = x + 540f;
-            DrawAudioSlider(ui, x, y, colW, Loc.T("options.master"), (int) MathF.Round(_game.Profile.MasterVolume * 100f) + "%",
+            DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.volumes"), "audio");
+            float x = 94f;
+            float width = 512f;
+            float y = 164f;
+            DrawAudioSlider(ui, x, y, width, Loc.T("options.master"), (int) MathF.Round(_game.Profile.MasterVolume * 100f) + "%",
                 () => _game.AdjustMasterVolume(-0.1f), () => _game.AdjustMasterVolume(0.1f), _game.Profile.MasterVolume);
-            DrawAudioSlider(ui, x, y + 42f, colW, Loc.T("options.music"), (int) MathF.Round(_game.Profile.MusicVolume * 100f) + "%",
+            y += 48f;
+            DrawAudioSlider(ui, x, y, width, Loc.T("options.music"), (int) MathF.Round(_game.Profile.MusicVolume * 100f) + "%",
                 () => _game.AdjustMusicVolume(-0.1f), () => _game.AdjustMusicVolume(0.1f), _game.Profile.MusicVolume);
-            DrawAudioSlider(ui, x, y + 84f, colW, Loc.T("options.ambience"), (int) MathF.Round(_game.Profile.AmbienceVolume * 100f) + "%",
+            y += 48f;
+            DrawAudioSlider(ui, x, y, width, Loc.T("options.ambience"), (int) MathF.Round(_game.Profile.AmbienceVolume * 100f) + "%",
                 () => _game.AdjustAmbienceVolume(-0.1f), () => _game.AdjustAmbienceVolume(0.1f), _game.Profile.AmbienceVolume);
-            DrawAudioSlider(ui, x, y + 126f, colW, Loc.T("options.sfx"), (int) MathF.Round(_game.Profile.SfxVolume * 100f) + "%",
+            y += 48f;
+            DrawAudioSlider(ui, x, y, width, Loc.T("options.sfx"), (int) MathF.Round(_game.Profile.SfxVolume * 100f) + "%",
                 () => _game.AdjustSfxVolume(-0.1f), () => _game.AdjustSfxVolume(0.1f), _game.Profile.SfxVolume);
-            DrawAudioSlider(ui, x, y + 168f, colW, Loc.T("options.voices"), (int) MathF.Round(_game.Profile.VoicesVolume * 100f) + "%",
+            y += 48f;
+            DrawAudioSlider(ui, x, y, width, Loc.T("options.voices"), (int) MathF.Round(_game.Profile.VoicesVolume * 100f) + "%",
                 () => _game.AdjustVoicesVolume(-0.1f), () => _game.AdjustVoicesVolume(0.1f), _game.Profile.VoicesVolume);
+            DrawOptionNote(ui, x, 456f, width, Loc.T("options.audio_note"), 3);
 
+            DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.channels"), "sound");
+            x = 668f;
+            width = 518f;
+            y = 164f;
             string[] muteKeys = { "options.mute", "options.music_mute", "options.ambience_mute", "options.sfx_mute", "options.voices_mute" };
             bool[] muteFlags = { _game.Profile.Muted, _game.Profile.MusicMuted, _game.Profile.AmbienceMuted, _game.Profile.SfxMuted, _game.Profile.VoicesMuted };
             Action[] muteActions = { _game.ToggleMute, _game.ToggleMusicMute, _game.ToggleAmbienceMute, _game.ToggleSfxMute, _game.ToggleVoicesMute };
             for (int i = 0; i < muteKeys.Length; i++)
             {
-                float ry = y + i * 42f;
                 string key = muteKeys[i];
                 bool active = muteFlags[i];
                 Action action = muteActions[i];
-                ui.Text(Loc.T(key), col2, ry + 6f, active ? UiTheme.Danger : UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-                MenuButton(ui, col2 + 230f, ry, 220f, 30f, Loc.T(active ? "options.on" : "options.off"), action, active ? "mute" : "sound", active, true, Loc.T(key), 0.88f);
+                DrawToggleRow(ui, x, y, width, Loc.T(key), active, action);
+                y += 44f;
             }
 
-            int line = 0;
-            foreach (string wrapped in Wrap(Loc.T("options.audio_note"), 118).ToList())
-            {
-                if (line >= 3) break;
-                ui.Text(wrapped, x, y + 242f + line * 15f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
-                line++;
-            }
-
-            MenuButton(ui, x, y + 308f, 250f, 34f, Loc.T("options.test_audio"), _game.TestAudioPreview, "sound", false, true, Loc.T("options.test_audio"));
+            ui.Rect(x, y + 6f, width, 1f, new Color(70, 64, 52, 140));
+            MenuButton(ui, x, y + 22f, 270f, 38f, Loc.T("options.test_audio"), _game.TestAudioPreview, "sound", false, true, Loc.T("options.test_audio"));
+            DrawOptionNote(ui, x, y + 78f, width, Loc.T("options.audio_note"), 3);
         }
 
         // ------------------------------------------------------------------
@@ -1172,7 +1273,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private void DrawLobbyBrowser(UiBatch ui, LocalLobby lobby)
         {
-            float w = 1280f;
             UiTheme.DrawPanel(ui, 120f, 82f, 1040f, 486f, true);
             _regions.Add(new Region { X = 120f, Y = 82f, W = 1040f, H = 486f, OnClick = () => { } });
             ui.Text(Loc.T("mp.browser_title"), 640f, 98f, UiTheme.Gold, 1.1f, UiTextAlign.Center, true);

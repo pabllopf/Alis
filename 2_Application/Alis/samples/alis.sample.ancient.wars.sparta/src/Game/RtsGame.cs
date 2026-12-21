@@ -18,6 +18,8 @@ using Alis.Core.Ecs.Components;
 using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Ecs.Systems.Scope;
+using Alis.Core.Graphic.Effects;
+using Alis.Core.Graphic.OpenGL;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Audio;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
@@ -300,11 +302,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Control groups 1-9.</summary>
         public SelectionGroups Groups => _groups;
 
-        /// <summary>Logical viewport width in pixels.</summary>
+        /// <summary>Logical viewport width in pixels (design coordinates used by HUD and camera).</summary>
         public int ViewportWidth => _viewportW;
 
-        /// <summary>Logical viewport height in pixels.</summary>
+        /// <summary>Logical viewport height in pixels (design coordinates used by HUD and camera).</summary>
         public int ViewportHeight => _viewportH;
+
+        /// <summary>Active logical-to-window layout transform (scale and letterbox offsets).</summary>
+        public ScreenLayout Layout => _layout;
+
+        /// <summary>Actual window logical width in pixels (content area, before UI scaling).</summary>
+        public int WindowLogicalWidth => _windowLogicalWidth;
+
+        /// <summary>Actual window logical height in pixels.</summary>
+        public int WindowLogicalHeight => _windowLogicalHeight;
+
+        /// <summary>Framebuffer width in physical pixels reported by the engine graphic manager.</summary>
+        public int FramebufferWidth => Context?.GraphicManager?.FramebufferWidth ?? _windowLogicalWidth;
+
+        /// <summary>Framebuffer height in physical pixels reported by the engine graphic manager.</summary>
+        public int FramebufferHeight => Context?.GraphicManager?.FramebufferHeight ?? _windowLogicalHeight;
+
+        /// <summary>Current uniform UI/render scale applied to logical coordinates.</summary>
+        public float RenderScale => _layout.Scale;
 
         /// <summary>Real elapsed time in seconds (presentation pulses and HUD animation).</summary>
         public float RealTime => _realTime;
@@ -335,13 +355,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private readonly HudFrame _frame = new HudFrame();
 
         /// <summary>
-        /// The viewport
+        /// The logical viewport width used by the HUD and camera.
         /// </summary>
         private int _viewportW = 1280;
         /// <summary>
-        /// The viewport
+        /// The logical viewport height used by the HUD and camera.
         /// </summary>
         private int _viewportH = 720;
+        private ScreenLayout _layout = new ScreenLayout(1f, 0f, 0f, 1280, 720);
+        private int _windowLogicalWidth = 1280;
+        private int _windowLogicalHeight = 720;
         /// <summary>
         /// The map height
         /// </summary>
@@ -476,6 +499,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _realTime += dt;
             _fpsSmooth = _fpsSmooth * 0.92f + (1f / dt) * 0.08f;
 
+            UpdateLayout();
             UpdatePointer();
             ProcessPressedKeys();
             if (Screen == GameScreen.Loading)
@@ -682,15 +706,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+            UpdateLayout();
             _views.Sync(_lastRealDt);
             Camera.Apply(_cameraEntity);
 
-            float uiScale = Math.Clamp(Profile?.UiScale ?? 1f, 0.8f, 1.3f);
-            float invUiScale = 1f / uiScale;
-            _frame.ViewportWidth = (int) MathF.Round(_viewportW * invUiScale);
-            _frame.ViewportHeight = (int) MathF.Round(_viewportH * invUiScale);
-            _frame.PointerX = _pointerX * invUiScale;
-            _frame.PointerY = _pointerY * invUiScale;
+            _frame.ViewportWidth = _viewportW;
+            _frame.ViewportHeight = _viewportH;
+            _frame.WindowLeft = -_layout.OffsetX / MathF.Max(0.0001f, _layout.Scale);
+            _frame.WindowTop = -_layout.OffsetY / MathF.Max(0.0001f, _layout.Scale);
+            _frame.WindowWidth = _windowLogicalWidth / MathF.Max(0.0001f, _layout.Scale);
+            _frame.WindowHeight = _windowLogicalHeight / MathF.Max(0.0001f, _layout.Scale);
+            _frame.PointerX = _pointerX;
+            _frame.PointerY = _pointerY;
             _frame.HasPointer = _hasPointer;
             _frame.PointerSim = _pointerSim;
             _frame.Paused = Paused;
@@ -704,15 +731,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _frame.DebugText = _debugText;
             _frame.RealFps = _fpsSmooth;
             _frame.BoxSelecting = _leftDownOnWorld && Vector2.Distance(_dragStartScreen, _dragCurrentScreen) > 6f;
-            _frame.BoxStartX = _dragStartScreen.X * invUiScale;
-            _frame.BoxStartY = _dragStartScreen.Y * invUiScale;
-            _frame.BoxCurrentX = _dragCurrentScreen.X * invUiScale;
-            _frame.BoxCurrentY = _dragCurrentScreen.Y * invUiScale;
+            _frame.BoxStartX = _dragStartScreen.X;
+            _frame.BoxStartY = _dragStartScreen.Y;
+            _frame.BoxCurrentX = _dragCurrentScreen.X;
+            _frame.BoxCurrentY = _dragCurrentScreen.Y;
             _hud.Build(Context.Ui, _frame);
-            if (uiScale != 1f)
-            {
-                Context.Ui.Scale(uiScale);
-            }
+            Context.Ui.Transform(_layout.Scale, _layout.OffsetX, _layout.OffsetY);
         }
 
         /// <summary>Buffers a key press for the next update.</summary>
@@ -747,6 +771,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             ProfileNameInput.SetText(Profile.ProfileName);
             Lobby = new LocalLobby(Profile.ProfileName);
             MultiplayerNameInput.SetText(Lobby.GameName);
+            TextureUploader.ResourceScaleProvider = ResolveTextureScale;
+            string resolutionEnv = Environment.GetEnvironmentVariable("ALIS_RTS_RESOLUTION");
+            if (!string.IsNullOrWhiteSpace(resolutionEnv) && GraphicsOptions.IsSupportedResolution(resolutionEnv.Trim()))
+            {
+                Profile.Resolution = resolutionEnv.Trim().ToLowerInvariant();
+            }
+
+            ApplyResolutionFromProfile(false);
             string envLanguage = Environment.GetEnvironmentVariable("ALIS_RTS_LANG");
             Loc.SetLanguage(!string.IsNullOrWhiteSpace(envLanguage) ? envLanguage : Profile.Language);
             _audio = new GameAudio(Profile, null, Environment.GetEnvironmentVariable("ALIS_RTS_NO_AUDIO") != "1");
@@ -759,9 +791,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 _autoShotFrame = parsedFrame;
             }
 
-            Vector2F windowSize = Context.Setting.Graphic.WindowSize;
-            _viewportW = windowSize.X > 0 ? (int) windowSize.X : 1280;
-            _viewportH = windowSize.Y > 0 ? (int) windowSize.Y : 720;
+            UpdateLayout(true);
 
             Database = GameDatabase.LoadDefault();
             Dialogue = new CampaignDialogue();
@@ -784,6 +814,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             _views = new ViewSync(Context, _scene, Database);
             _hud = new HudController(this);
+            ApplyGraphicsProfile(false);
             _initialized = true;
             SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
             SelectedMissionId = CurrentMissionId;
@@ -801,6 +832,129 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             else
             {
                 Screen = GameScreen.MainMenu;
+            }
+
+            UpdateLayout(true);
+        }
+
+        private void UpdateLayout(bool force = false)
+        {
+            int windowWidth = 1280;
+            int windowHeight = 720;
+            if (Context?.GraphicManager != null)
+            {
+                windowWidth = Context.GraphicManager.WindowWidth;
+                windowHeight = Context.GraphicManager.WindowHeight;
+            }
+
+            if (windowWidth <= 0 || windowHeight <= 0)
+            {
+                Vector2F configured = Context?.Setting.Graphic.WindowSize ?? new Vector2F(1280, 720);
+                windowWidth = configured.X > 0 ? (int) configured.X : 1280;
+                windowHeight = configured.Y > 0 ? (int) configured.Y : 720;
+            }
+
+            windowWidth = Math.Max(1, windowWidth);
+            windowHeight = Math.Max(1, windowHeight);
+            _windowLogicalWidth = windowWidth;
+            _windowLogicalHeight = windowHeight;
+            ScreenLayout next = Screen == GameScreen.InGame
+                ? ScreenLayoutCalculator.Gameplay(windowWidth, windowHeight, Profile?.UiScale ?? 1f)
+                : ScreenLayoutCalculator.FrontEnd(windowWidth, windowHeight);
+            bool changed = force || MathF.Abs(next.Scale - _layout.Scale) > 0.0001f ||
+                           MathF.Abs(next.OffsetX - _layout.OffsetX) > 0.01f ||
+                           MathF.Abs(next.OffsetY - _layout.OffsetY) > 0.01f ||
+                           next.LogicalWidth != _layout.LogicalWidth || next.LogicalHeight != _layout.LogicalHeight;
+            if (!changed)
+            {
+                return;
+            }
+
+            int previousWidth = _viewportW;
+            int previousHeight = _viewportH;
+            _layout = next;
+            _viewportW = next.LogicalWidth;
+            _viewportH = next.LogicalHeight;
+            if (Camera != null && (previousWidth != _viewportW || previousHeight != _viewportH))
+            {
+                Camera.SetViewportSize(_viewportW, _viewportH);
+            }
+        }
+
+        /// <summary>Applies the resolution stored in the active profile to the native window.</summary>
+        /// <param name="announce">True to publish a status message in the options screen.</param>
+        public void ApplyResolutionFromProfile(bool announce)
+        {
+            string resolution = Profile?.Resolution ?? "1280x720";
+            if (!ScreenLayoutCalculator.TryParseResolution(resolution, out int width, out int height))
+            {
+                width = 1280;
+                height = 720;
+            }
+
+            if (Context?.GraphicManager != null)
+            {
+                Context.GraphicManager.ResizeWindow(width, height);
+            }
+
+            UpdateLayout(true);
+            if (announce)
+            {
+                FrontEndStatus = Loc.T("options.resolution_applied", resolution);
+            }
+        }
+
+        /// <summary>
+        ///     Pushes the active profile's graphics options into the renderer: contrast uniforms,
+        ///     texture quality scale, shadows, water reflections/refraction, particles, footprints
+        ///     and dynamic lights.
+        /// </summary>
+        /// <param name="reloadTextures">True to invalidate existing sprite textures for the new quality scale.</param>
+        public void ApplyGraphicsProfile(bool reloadTextures)
+        {
+            if (Profile == null)
+            {
+                return;
+            }
+
+            float contrast = Math.Clamp(Profile.Contrast, 0.7f, 1.3f);
+            Sprite.GlobalContrast = contrast;
+            WorldEffectsRenderer.GlobalContrast = contrast;
+            TextureUploader.ResourceScaleProvider = ResolveTextureScale;
+            if (_views != null)
+            {
+                _views.ParticlesEnabled = Profile.ParticlesEnabled;
+                _views.FootprintsEnabled = Profile.Footprints;
+                _views.ShadowsQuality = Profile.ShadowsQuality;
+                _views.WaterReflections = Profile.WaterReflections;
+                _views.WaterRefraction = Profile.WaterRefraction;
+                if (reloadTextures)
+                {
+                    _views.RefreshSpriteTextures();
+                }
+            }
+        }
+
+        private float ResolveTextureScale(string resourceName)
+        {
+            return GraphicsOptions.TextureScaleForResource(resourceName, Profile);
+        }
+
+        private static string QualityPresetLabel(string quality)
+        {
+            switch (quality)
+            {
+                case "low": return Loc.T("options.quality_low");
+                case "medium": return Loc.T("options.quality_medium");
+                default: return Loc.T("options.quality_high");
+            }
+        }
+
+        private void MarkCustomQuality()
+        {
+            if (Profile != null)
+            {
+                Profile.Quality = "custom";
             }
         }
 
@@ -959,8 +1113,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             World.DrainEvents(); // discard initial spawn events; views are built by diffing state
             _mapHeight = _missionDef.Map.Height;
             _views.Bind(World, _mapHeight);
-            _views.ParticlesEnabled = Profile == null || Profile.ParticlesEnabled;
-            _views.FootprintsEnabled = Profile == null || Profile.Footprints;
+            ApplyGraphicsProfile(false);
             Camera.Resize(_missionDef.Map.Width, _missionDef.Map.Height);
             Camera.SetZoom(1.6f);
             Building home = null;
@@ -1034,10 +1187,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            _pointerX = pointer.NormalizedX * _viewportW;
-            _pointerY = pointer.NormalizedY * _viewportH;
-            _pointerX = SimMath.Clamp(_pointerX, 0f, _viewportW);
-            _pointerY = SimMath.Clamp(_pointerY, 0f, _viewportH);
+            int pointerWindowWidth = pointer.ViewportWidth > 0 ? pointer.ViewportWidth : Context.GraphicManager.WindowWidth;
+            int pointerWindowHeight = pointer.ViewportHeight > 0 ? pointer.ViewportHeight : Context.GraphicManager.WindowHeight;
+            Vector2 logicalPointer = _layout.ToLogical(pointer.NormalizedX * pointerWindowWidth, pointer.NormalizedY * pointerWindowHeight);
+            _pointerX = logicalPointer.X;
+            _pointerY = logicalPointer.Y;
             _pointerSim = Camera.ScreenToSim(_pointerX, _pointerY);
         }
 
@@ -3595,11 +3749,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Loc.SetLanguage(Profile.Language);
             _audio?.ApplyProfile(Profile);
             Lobby?.SetLocalName(Profile.ProfileName);
-            if (_views != null)
-            {
-                _views.ParticlesEnabled = Profile.ParticlesEnabled;
-                _views.FootprintsEnabled = Profile.Footprints;
-            }
+            ApplyResolutionFromProfile(false);
+            ApplyGraphicsProfile(true);
+            UpdateLayout(true);
         }
 
         /// <summary>Opens the in-game encyclopedia from any screen, pausing live battles.</summary>
@@ -4344,109 +4496,117 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(false);
             _audio?.PlayUi("ui.slider", 0.7f);
         }
 
-        /// <summary>Cycles graphics quality label.</summary>
+        /// <summary>Cycles the master graphics preset and applies every dependent option.</summary>
         public void CycleQuality()
         {
-            Profile.Quality = Profile.Quality == "high" ? "medium" : Profile.Quality == "medium" ? "low" : "high";
+            string next = GraphicsOptions.NextQuality(Profile.Quality);
+            GraphicsOptions.ApplyQualityPreset(Profile, next);
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(true);
+            FrontEndStatus = Loc.T("options.quality_preset", QualityPresetLabel(next));
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles the display resolution label.</summary>
+        /// <summary>Cycles the display resolution and resizes the native window immediately.</summary>
         public void CycleResolution()
         {
-            Profile.Resolution = Profile.Resolution == "1280x720" ? "1600x900" : Profile.Resolution == "1600x900" ? "1920x1080" : "1280x720";
+            Profile.Resolution = GraphicsOptions.CycleResolution(Profile.Resolution, 1);
             Persistence.ProfileStore.Save(Profile);
+            ApplyResolutionFromProfile(true);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles shadow quality.</summary>
+        /// <summary>Cycles shadow quality (disables, softens or enables procedural ground shadows).</summary>
         public void CycleShadowsQuality()
         {
-            Profile.ShadowsQuality = Profile.ShadowsQuality == "high" ? "medium" : Profile.ShadowsQuality == "medium" ? "low" : "high";
+            Profile.ShadowsQuality = GraphicsOptions.NextTextureQuality(Profile.ShadowsQuality);
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(false);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles terrain texture quality.</summary>
+        /// <summary>Cycles terrain texture quality and reloads terrain/water textures.</summary>
         public void CycleTerrainTextureQuality()
         {
-            Profile.TerrainTextureQuality = CycleQualityLabel(Profile.TerrainTextureQuality);
+            Profile.TerrainTextureQuality = GraphicsOptions.NextTextureQuality(Profile.TerrainTextureQuality);
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(true);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles object and building texture quality.</summary>
+        /// <summary>Cycles object and building texture quality and reloads their textures.</summary>
         public void CycleObjectTextureQuality()
         {
-            Profile.ObjectTextureQuality = CycleQualityLabel(Profile.ObjectTextureQuality);
+            Profile.ObjectTextureQuality = GraphicsOptions.NextTextureQuality(Profile.ObjectTextureQuality);
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(true);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles unit and actor texture quality.</summary>
+        /// <summary>Cycles unit and actor texture quality and reloads their textures.</summary>
         public void CycleActorTextureQuality()
         {
-            Profile.ActorTextureQuality = CycleQualityLabel(Profile.ActorTextureQuality);
+            Profile.ActorTextureQuality = GraphicsOptions.NextTextureQuality(Profile.ActorTextureQuality);
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(true);
             _audio?.PlayUi("ui.toggle");
         }
 
-        private static string CycleQualityLabel(string current)
-        {
-            return current == "high" ? "medium" : current == "medium" ? "low" : "high";
-        }
-
-        /// <summary>Toggles water reflections in the profile.</summary>
+        /// <summary>Toggles water reflection overlays in the live renderer.</summary>
         public void ToggleWaterReflections()
         {
             Profile.WaterReflections = !Profile.WaterReflections;
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(false);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Toggles water refraction in the profile.</summary>
+        /// <summary>Toggles water refraction sway in the live renderer.</summary>
         public void ToggleWaterRefraction()
         {
             Profile.WaterRefraction = !Profile.WaterRefraction;
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(false);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Toggles dynamic light rendering in the profile.</summary>
+        /// <summary>Toggles dynamic light glows in the live renderer.</summary>
         public void ToggleDynamicLights()
         {
             Profile.DynamicLights = !Profile.DynamicLights;
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(false);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Toggles footprints and wakes in the profile.</summary>
+        /// <summary>Toggles footprints and wakes in the live renderer.</summary>
         public void ToggleFootprints()
         {
             Profile.Footprints = !Profile.Footprints;
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
-            if (_views != null)
-            {
-                _views.FootprintsEnabled = Profile.Footprints;
-            }
-
+            ApplyGraphicsProfile(false);
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Toggles procedural particles in the profile.</summary>
+        /// <summary>Toggles procedural particles and weather particles in the live renderer.</summary>
         public void ToggleParticlesEnabled()
         {
             Profile.ParticlesEnabled = !Profile.ParticlesEnabled;
+            MarkCustomQuality();
             Persistence.ProfileStore.Save(Profile);
-            if (_views != null)
-            {
-                _views.ParticlesEnabled = Profile.ParticlesEnabled;
-            }
-
+            ApplyGraphicsProfile(false);
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -4506,6 +4666,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             Persistence.ProfileStore.Save(Profile);
+            UpdateLayout(true);
             _audio?.PlayUi("ui.slider", 0.7f);
         }
 
@@ -4575,6 +4736,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Loc.SetLanguage(Profile.Language);
             Persistence.ProfileStore.Save(Profile);
             _audio?.ApplyProfile(Profile);
+            ApplyResolutionFromProfile(false);
+            ApplyGraphicsProfile(true);
+            UpdateLayout(true);
             FrontEndStatus = Loc.T("options.reset_done");
             _audio?.PlayUi("ui.confirm");
         }
@@ -4726,8 +4890,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             _mapHeight = loaded.Mission.Map.Height;
             _views.Bind(World, _mapHeight);
-            _views.ParticlesEnabled = Profile == null || Profile.ParticlesEnabled;
-            _views.FootprintsEnabled = Profile == null || Profile.Footprints;
+            ApplyGraphicsProfile(false);
             Camera.Resize(loaded.Mission.Map.Width, loaded.Mission.Map.Height);
             Camera.SetZoom(1.6f);
             Building home = null;

@@ -198,7 +198,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
   edificios/unidades iniciales, objetivos (con texto trilingüe o clave), triggers y bloque `ai`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 929 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 946 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonDocument`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
@@ -336,13 +336,15 @@ No existe todavía. Diseño propuesto:
 | Captura de fotograma | ✅ `CaptureFramePath`/`WriteBmp` | — |
 | Modificadores de teclado (Shift/Ctrl/Alt) | ⬜ | Añadir modificadores a `KeyEventInfo` y al sondeo de la plataforma. |
 | Atajos con dígitos y teclado numérico | 🟡 (`allKeys` ampliado a D0–D9, F1–F4, flechas, Tab, +/−) | Verificar mapeo de dígitos en macOS/Windows/Linux. |
-| Subrects de textura / atlas / `Tint` | 🟡 UV por frame ✅ (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`); tinte pendiente | Añadir tinte por shader para variantes de bando/feedback sin nuevos BMP. |
+| Subrects de textura / atlas / `Tint` | ✅ UV por frame (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`) y tinte multiplicativo por shader (`Sprite.Tint`/`TintR,G,B,A`, uniforme `tint`) | — |
 | Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (134 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
 | `Tilemap` / render de terreno más rápido | ⬜ (30 sprites de chunk) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
 | Partículas/decals 2D | ✅ `Alis.Core.Graphic.Effects`: `ParticleSystem`, `WorldEffectsBatch`, `WorldEffectsRenderer` (formas procedurales, sombras suaves y lotes GL) | — |
 | Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 691 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
-| Niebla de guerra | ⬜ (no requiere motor: overlay con `UiBatch` o sprites negros por celda) | — |
-| `StartupHook` de `Alis.Core.Graphic.Test` | 🟡 falla al arrancar la suite en este entorno | Revisar `runsettings`/tipo `StartupHook` (fuera del alcance del juego). |
+| Niebla de guerra | ✅ `VisibilityGrid` en simulación + overlay de niebla en `HudController` (sin cambios de motor) | — |
+| Resolución adaptable y ventana redimensionable | ✅ `GraphicManager` expone `WindowWidth/Height`, `FramebufferWidth/Height`, `ViewportChangeSerial`, `ResizeWindow` y refresca el viewport GL; `MacWindow.SetSize`/`RefreshSize` leen `setContentSize:` y el `frame` de la vista; `UiBatch.Transform(scale, offsetX, offsetY)` | El sample añade `ScreenLayout`/`ScreenLayoutCalculator` (lienzo 1280×720 con letterbox en front-end y viewport lógico con escala UI en partida), `CameraRig.SetViewportSize` y conversión de puntero a coordenadas lógicas. |
+| Opciones gráficas aplicadas al render | ✅ contraste global en shaders (`Sprite.GlobalContrast`, `WorldEffectsRenderer.GlobalContrast`); `TextureUploader.ResourceScaleProvider` + `Downscale` para calibrar texturas por nombre de recurso; `Sprite.InvalidateTexture`/`ViewSync.RefreshSpriteTextures` recargan texturas al cambiar calidad | El sample conecta calidad de sombras, reflejos/refracción del agua, luces dinámicas, huellas y partículas en `ViewSync`/`HudController`; los preajustes y la UI viven en `GraphicsOptions`/`HudController.FrontEnd.cs`. |
+| `StartupHook` de `Alis.Core.Graphic.Test` | 🟡 la suite exige `--settings` vacío en macOS (el `StartupHook` heredado falla con el runsettings por defecto) | Ejecutar con `dotnet test 4_Operation/Graphic/test/Alis.Core.Graphic.Test.csproj -f net8.0 --settings /tmp/empty.runsettings`; revisar el hook en otra tarea. |
 
 ## 12. Convenciones de código y pruebas
 

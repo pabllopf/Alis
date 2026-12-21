@@ -154,5 +154,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 try { if (Directory.Exists(directory)) Directory.Delete(directory, true); } catch (Exception) { }
             }
         }
+        /// <summary>New widescreen resolutions and the custom quality label normalize and persist.</summary>
+        [Fact]
+        public void ShouldAcceptExpandedResolutionsAndCustomQuality()
+        {
+            string path = TempProfile();
+            try
+            {
+                PlayerProfile profile = new PlayerProfile
+                {
+                    Resolution = "2560x1440",
+                    Quality = "custom"
+                };
+                ProfileStore.Save(profile, path);
+                PlayerProfile loaded = ProfileStore.Load(path);
+                Assert.Equal("2560x1440", loaded.Resolution);
+                Assert.Equal("custom", loaded.Quality);
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
     }
 }

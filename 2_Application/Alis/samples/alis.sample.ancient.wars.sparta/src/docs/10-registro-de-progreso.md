@@ -517,3 +517,43 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   **270/270** en `net8.0` y `net10.0`, Translator 180/180, Dialogue 151/151, Audio 691/691,
   `WorldEffectsTests` 8/8, AOT `osx-arm64` sin diagnósticos ALIS/IL y capturas nativas de todas
   las pantallas nuevas.
+
+## 2026-12-21 — Resolución adaptable, opciones gráficas reales y pulido técnico
+
+- **Layout independiente de resolución:** nuevo `Game/Presentation/ScreenLayout.cs`
+  (`ScreenLayout`, `ScreenLayoutCalculator.FrontEnd/Gameplay/TryParseResolution`): front-end sobre
+  lienzo lógico 1280×720 centrado con letterbox; partida llenando la ventana con viewport lógico
+  derivado de la altura y `UiScale` (mínimos legibles 1000×620). `RtsGame` actualiza layout y
+  cámara (`CameraRig.SetViewportSize`), mapea el puntero de ventana a coordenadas lógicas y aplica
+  `UiBatch.Transform(scale, offsetX, offsetY)` al HUD. `HudFrame` añade límites de ventana y el
+  HUD pinta bandas de letterbox del color de fondo.
+- **Ventana/métricas de motor:** `GraphicManager` expone `WindowWidth/Height`,
+  `FramebufferWidth/Height`, `ViewportChangeSerial`, `RefreshViewportMetrics`, `ResizeWindow` y
+  aplica `GlViewport` con el framebuffer real; `MacWindow.SetSize` usa `setContentSize:` y
+  `RefreshSize` lee el `frame` de la vista. `GraphicManagerViewportTests` (3 casos) cubre métricas,
+  redimensionado, clamps y fallback. Corregidos también los tests de `SpriteGlCoverageTests`
+  (falta `glUniform4f` en la tabla falsa) y `SpriteIsSpriteVisibleTest` (posición fuera del
+  semiextenso real de cámara).
+- **Opciones gráficas conectadas al render:** `Sprite.GlobalContrast` y
+  `WorldEffectsRenderer.GlobalContrast` se envían como uniforme `contrast` en sus shaders;
+  `TextureUploader.ResourceScaleProvider` + `Downscale` reducen texturas por nombre de recurso
+  (`chunk_`/agua → terreno, `u_` → actores, resto → objetos) y `Sprite.InvalidateTexture` +
+  `ViewSync.RefreshSpriteTextures` recargan las texturas al cambiar calidad. `ViewSync` gobierna
+  calidad de sombras, reflejos/refracción del agua; `HudController.DrawDynamicLights` dibuja halos
+  con `ui_light_glow.bmp` (208 BMP de UI, generado por `tools/generate_ui_assets.py`);
+  huellas/partículas se apagan en sus emisores. `GraphicsOptions` define preajustes
+  `high`/`medium`/`low`/`custom`, ciclos y 6 resoluciones (1024×768, 1280×720, 1366×768,
+  1600×900, 1920×1080, 2560×1440); `ProfileStore` normaliza las nuevas resoluciones/`custom` y
+  `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
+- **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
+  cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **946 claves idénticas**) y sin
+  glifos no soportados por la fuente bitmap en las etiquetas.
+- **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
+  `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
+  `ParticlesAndShadowsTests` sombras/agua +2, `MultiProfileAndOptionsTests` custom/2560x1440 +1)
+  → **300/300** en `net8.0` y `net10.0`; `Alis.Test` **1010/1014** (4 omitidas),
+  `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test` **1578/2191** (613 omitidas) con
+  `--settings` vacío y `WorldEffectsTests` 9/9. Validación nativa con `ALIS_RTS_RESOLUTION` en
+  1024×768 y 1600×900 (capturas de menú y partida, framebuffer Retina 2×) y comparación de perfiles
+  `low`/`high`; publicación AOT `osx-arm64` sin diagnósticos ALIS/IL.

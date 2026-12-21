@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using Alis.Core.Aspect.Math.Definition;
+using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
 using Xunit;
 
@@ -415,6 +416,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Equal(3f, batch.Lines[0].Thickness, 3);
             Assert.Equal(45f, batch.Texts[0].X, 3);
             Assert.Equal(1.5f, batch.Texts[0].Scale, 3);
+        }
+
+        /// <summary>UiBatch.Transform scales and offsets rectangles, lines, text and images.</summary>
+        [Fact]
+        public void ShouldScaleAndTranslateAllCommandsWhenTransformIsApplied()
+        {
+            UiBatch batch = new UiBatch();
+            Image image = Image.FromRgba(1, 1, new byte[] { 255, 255, 255, 255 });
+            batch.Rect(10f, 20f, 100f, 40f, White);
+            batch.Line(1f, 2f, 3f, 4f, 2f, White);
+            batch.Text("Hi", 30f, 40f, White, 1f, UiTextAlign.Left, false);
+            batch.Image(image, 5f, 6f, 7f, 8f);
+
+            batch.Transform(2f, 10f, 20f);
+
+            Assert.Equal(30f, batch.Rects[0].X, 3);
+            Assert.Equal(60f, batch.Rects[0].Y, 3);
+            Assert.Equal(200f, batch.Rects[0].Width, 3);
+            Assert.Equal(80f, batch.Rects[0].Height, 3);
+            Assert.Equal(12f, batch.Lines[0].X1, 3);
+            Assert.Equal(24f, batch.Lines[0].Y1, 3);
+            Assert.Equal(16f, batch.Lines[0].X2, 3);
+            Assert.Equal(28f, batch.Lines[0].Y2, 3);
+            Assert.Equal(4f, batch.Lines[0].Thickness, 3);
+            Assert.Equal(70f, batch.Texts[0].X, 3);
+            Assert.Equal(100f, batch.Texts[0].Y, 3);
+            Assert.Equal(2f, batch.Texts[0].Scale, 3);
+            Assert.Equal(20f, batch.Images[0].X, 3);
+            Assert.Equal(32f, batch.Images[0].Y, 3);
+            Assert.Equal(14f, batch.Images[0].Width, 3);
+            Assert.Equal(16f, batch.Images[0].Height, 3);
         }
     }
 }

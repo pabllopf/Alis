@@ -511,6 +511,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (_game.Screen != GameScreen.InGame)
             {
+                float windowRight = frame.WindowLeft + frame.WindowWidth;
+                float windowBottom = frame.WindowTop + frame.WindowHeight;
+                if (frame.WindowLeft < -0.5f)
+                {
+                    ui.Rect(frame.WindowLeft, frame.WindowTop, -frame.WindowLeft, frame.WindowHeight, UiTheme.InkSolid);
+                }
+
+                if (windowRight > frame.ViewportWidth + 0.5f)
+                {
+                    ui.Rect(frame.ViewportWidth, frame.WindowTop, windowRight - frame.ViewportWidth, frame.WindowHeight, UiTheme.InkSolid);
+                }
+
+                if (frame.WindowTop < -0.5f)
+                {
+                    ui.Rect(0f, frame.WindowTop, frame.ViewportWidth, -frame.WindowTop, UiTheme.InkSolid);
+                }
+
+                if (windowBottom > frame.ViewportHeight + 0.5f)
+                {
+                    ui.Rect(0f, frame.ViewportHeight, frame.ViewportWidth, windowBottom - frame.ViewportHeight, UiTheme.InkSolid);
+                }
+
                 DrawFrontEnd(ui, frame);
                 DrawTooltip(ui, frame);
                 return;
@@ -582,11 +604,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
             float t = world.Time;
-            float cycle = (t % 180f) / 180f;
-            float night = cycle < 0.5f ? 0f : MathF.Sin((cycle - 0.5f) * 2f * MathF.PI);
+            float night = NightStrength(t);
             if (night > 0.05f)
             {
                 ui.Rect(0f, 0f, w, h, new Color(18, 26, 58, (int) Math.Clamp(night * 34f, 0f, 34f)));
+            }
+
+            if (_game.Profile != null && !_game.Profile.ParticlesEnabled)
+            {
+                return;
             }
 
             if (weather == "rain")
@@ -640,11 +666,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             string text = Loc.T(key);
             if (text.Length > 110) text = text.Substring(0, 109) + "...";
             float width = MathF.Min(frame.ViewportWidth - 80f, 700f);
-            float x = (frame.ViewportWidth - width) * 0.5f;
+            float x = MathF.Max((frame.ViewportWidth - width) * 0.5f, 374f);
+            width = MathF.Min(width, frame.ViewportWidth - x - 20f);
+            if (width < 220f)
+            {
+                return;
+            }
+
             float y = 72f;
             ui.Rect(x, y, width, 22f, new Color(10, 12, 15, 168));
             ui.Outline(x, y, width, 22f, 1f, new Color(120, 100, 64, 190));
-            ui.Text(text, frame.ViewportWidth * 0.5f, y + 5f, UiTheme.GoldBright, 0.92f, UiTextAlign.Center, false);
+            ui.Text(text, x + width * 0.5f, y + 5f, UiTheme.GoldBright, 0.88f, UiTextAlign.Center, false);
         }
 
         // ----------------------------------------------------------------------
@@ -664,6 +696,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int humanId = world.HumanPlayerId;
 
             DrawWorldFog(ui, frame, world, camera, humanId);
+            DrawDynamicLights(ui, frame, world);
 
             foreach (OrderMarker marker in _markers)
             {
@@ -846,6 +879,93 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     ui.Text(cursorHint, frame.PointerX + 18f, frame.PointerY + 26f, TextDim, 1f, UiTextAlign.Left, true);
                 }
+            }
+        }
+
+        /// <summary>Returns the deterministic night strength in [0, 1] for a day cycle of 180 seconds.</summary>
+        private static float NightStrength(float time)
+        {
+            float cycle = (time % 180f) / 180f;
+            return cycle < 0.5f ? 0f : Math.Clamp(MathF.Sin((cycle - 0.5f) * 2f * MathF.PI), 0f, 1f);
+        }
+
+        /// <summary>
+        ///     Draws warm dynamic light glows for burning/damaged structures and lit buildings at night.
+        ///     Controlled live by the Video → Dynamic lights option.
+        /// </summary>
+        private void DrawDynamicLights(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            if (_game.Profile == null || !_game.Profile.DynamicLights)
+            {
+                return;
+            }
+
+            var glow = UiAssets.Load("ui_light_glow.bmp");
+            if (glow == null || world == null)
+            {
+                return;
+            }
+
+            CameraRig camera = _game.Camera;
+            int humanId = world.HumanPlayerId;
+            float time = world.Time;
+            float pulse = 0.85f + MathF.Sin(time * 7.5f) * 0.12f;
+            float night = NightStrength(time);
+            foreach (Building building in world.Buildings)
+            {
+                if (building.IsDead || (building.OwnerId != humanId && !world.IsBuildingVisibleTo(building, humanId)))
+                {
+                    continue;
+                }
+
+                bool burning = building.BurnTime > 0f || (building.Complete && building.Hp < building.MaxHp * 0.28f);
+                if (!burning && night < 0.08f)
+                {
+                    continue;
+                }
+
+                Vector2 center = camera.SimToScreen(building.Center + new Vector2(0f, -building.Height * 0.15f));
+                float baseSize = MathF.Max(32f, MathF.Max(building.Width, building.Height) * camera.PixelsPerTile);
+                if (burning)
+                {
+                    float size = baseSize * 1.75f * pulse;
+                    int alpha = (int) Math.Clamp(150f * pulse, 0f, 255f);
+                    ui.Image(glow, center.X - size * 0.5f, center.Y - size * 0.5f, size, size, new Color(255, 142, 62, alpha));
+                }
+                else
+                {
+                    float size = baseSize * 0.78f * (0.75f + night * 0.55f) * pulse;
+                    int alpha = (int) Math.Clamp(62f * night, 0f, 255f);
+                    ui.Image(glow, center.X - size * 0.5f, center.Y - size * 0.5f, size, size, new Color(255, 214, 142, alpha));
+                }
+            }
+
+            foreach (Unit unit in world.Units)
+            {
+                if (unit.IsDead || (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId)))
+                {
+                    continue;
+                }
+
+                bool burning = false;
+                for (int i = 0; i < unit.Statuses.Count; i++)
+                {
+                    if (unit.Statuses[i].Kind == StatusKind.Burn)
+                    {
+                        burning = true;
+                        break;
+                    }
+                }
+
+                if (!burning)
+                {
+                    continue;
+                }
+
+                Vector2 center = camera.SimToScreen(unit.Pos);
+                float size = camera.PixelsPerTile * 1.55f * pulse;
+                ui.Image(glow, center.X - size * 0.5f, center.Y - size * 0.5f, size, size,
+                    new Color(255, 150, 66, (int) Math.Clamp(145f * pulse, 0f, 255f)));
             }
         }
 

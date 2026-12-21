@@ -16,6 +16,7 @@ using Xunit;
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
 {
     /// <summary>Tests named save slots and per-opponent skirmish factions in metadata.</summary>
+    [Collection("SaveStoreEnvironment")]
     public class SaveMetadataUiTests
     {
         /// <summary>Save names and custom opponent factions survive a slot roundtrip.</summary>

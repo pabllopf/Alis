@@ -1379,6 +1379,27 @@ def make_emblem():
     img.save_bmp(os.path.join(UI, "ui_emblem.bmp"))
 
 
+def make_light_glow():
+    size = 96
+    img = Img(size, size)
+    cx = cy = size / 2.0
+    for y in range(size):
+        for x in range(size):
+            dx = (x + 0.5 - cx) / (size * 0.5)
+            dy = (y + 0.5 - cy) / (size * 0.5)
+            d = math.sqrt(dx * dx + dy * dy)
+            if d >= 1.0:
+                continue
+            falloff = (1.0 - d) ** 2.2
+            core = max(0.0, 1.0 - d * 2.2) ** 2.0
+            a = int(min(255, 235 * falloff + 120 * core))
+            r = int(255)
+            g = int(208 + 36 * core)
+            b = int(138 + 80 * core)
+            img.px[y][x] = (r, g, b, a)
+    img.save_bmp(os.path.join(UI, "ui_light_glow.bmp"))
+
+
 def main():
     os.makedirs(UI, exist_ok=True)
     make_main_background()
@@ -1388,6 +1409,7 @@ def main():
     make_icons()
     make_minimap_ring()
     make_emblem()
+    make_light_glow()
     print("UI assets generated under", UI)
 
 
