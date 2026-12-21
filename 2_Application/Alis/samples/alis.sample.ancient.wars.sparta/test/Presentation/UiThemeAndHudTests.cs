@@ -44,6 +44,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Null(UiAssets.Icon("missing_icon_name"));
         }
 
+        /// <summary>FitText keeps labels inside fixed-width buttons and truncates long strings with an ellipsis.</summary>
+        [Fact]
+        public void UiTheme_FitText_ShouldTruncateToAvailableWidth()
+        {
+            Assert.Equal(string.Empty, UiTheme.FitText(null, 100f));
+            Assert.Equal(string.Empty, UiTheme.FitText(string.Empty, 100f));
+            Assert.Equal(string.Empty, UiTheme.FitText("abc", 0f));
+            Assert.Equal("abcdef", UiTheme.FitText("abcdef", 36f, 1f));
+            Assert.Equal("abc...", UiTheme.FitText("abcdefgh", 36f, 1f));
+            Assert.Equal("abc", UiTheme.FitText("abcdef", 18f, 1f));
+            Assert.Equal("ab", UiTheme.FitText("abcdef", 12f, 1f));
+            Assert.Equal("abc...", UiTheme.FitText("abcdefgh", 18f, 0.5f));
+            Assert.Equal("abcdefgh", UiTheme.FitText("abcdefgh", 24f, 0.5f));
+            Assert.Equal("Nivel", UiTheme.FitText("Nivel", 200f, 0.8f));
+        }
+
         /// <summary>All skin primitives queue valid rectangles/images without requiring an OpenGL context.</summary>
         [Fact]
         public void UiTheme_ShouldQueuePanelButtonsIconsBarsPortraitsAndOrnaments()
