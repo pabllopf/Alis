@@ -410,6 +410,14 @@
       "inmortal",
       "arquero_persa"
     ],
+    "supportBuilding": "salon_ritual",
+    "supportUnits": [
+      "acolito_de_fuego"
+    ],
+    "siegeBuilding": "sala_de_trazado",
+    "siegeUnits": [
+      "ariete_persa"
+    ],
     "maxUnits": 24,
     "garrison": 3,
     "waveFirstSeconds": 95,

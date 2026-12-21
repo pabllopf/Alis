@@ -413,6 +413,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.RallyY = JsonRead.FloatValue(element, "rallyY", def.RallyY);
             def.Difficulty = JsonRead.StringValue(element, "difficulty", def.Difficulty);
             def.EconomicMode = JsonRead.BoolValue(element, "economicMode", def.EconomicMode);
+            def.SupportBuilding = JsonRead.StringValue(element, "supportBuilding", def.SupportBuilding);
+            def.SupportUnits = JsonRead.StringList(element, "supportUnits");
+            def.SiegeBuilding = JsonRead.StringValue(element, "siegeBuilding", def.SiegeBuilding);
+            def.SiegeUnits = JsonRead.StringList(element, "siegeUnits");
             return def;
         }
 
