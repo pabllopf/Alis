@@ -74,5 +74,21 @@ namespace Alis.Test.Core.Ecs.Components.Render
             Assert.Equal(1f, sprite.UvScaleX);
             Assert.Equal(1f, sprite.UvScaleY);
         }
+        /// <summary>Sprites expose a multiplicative shader tint that can be set and reset.</summary>
+        [Fact]
+        public void ShouldSetAndResetTint()
+        {
+            Sprite sprite = new Sprite(new Context(), "unit.bmp", 0);
+            Assert.Equal(1f, sprite.TintR);
+            Assert.Equal(1f, sprite.TintA);
+            sprite.SetTint(1f, 0.5f, 0.25f, 0.8f);
+            Assert.Equal(1f, sprite.TintR);
+            Assert.Equal(0.5f, sprite.TintG);
+            Assert.Equal(0.25f, sprite.TintB);
+            Assert.Equal(0.8f, sprite.TintA);
+            sprite.ResetTint();
+            Assert.Equal(1f, sprite.TintG);
+            Assert.Equal(1f, sprite.TintA);
+        }
     }
 }
