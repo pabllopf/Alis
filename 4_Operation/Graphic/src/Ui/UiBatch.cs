@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using GameImage = Alis.Core.Graphic.Image;
@@ -370,6 +371,44 @@ namespace Alis.Core.Graphic.Ui
             }
 
             _images.Add(new UiImage(image, x, y, width, height, tint, background));
+        }
+
+        /// <summary>
+        ///     Scales every queued command (positions, sizes, stroke widths and text scale) around
+        ///     the top-left origin. Used by the sample for accessible UI scaling without rebuilding
+        ///     layout code; a logical viewport of size / factor fills the physical viewport.
+        /// </summary>
+        /// <param name="factor">Positive scale factor (1 leaves commands unchanged).</param>
+        public void Scale(float factor)
+        {
+            if (factor <= 0f || MathF.Abs(factor - 1f) < 0.0001f)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _rects.Count; i++)
+            {
+                UiRect r = _rects[i];
+                _rects[i] = new UiRect(r.X * factor, r.Y * factor, r.Width * factor, r.Height * factor, r.Color);
+            }
+
+            for (int i = 0; i < _lines.Count; i++)
+            {
+                UiLine l = _lines[i];
+                _lines[i] = new UiLine(l.X1 * factor, l.Y1 * factor, l.X2 * factor, l.Y2 * factor, l.Thickness * factor, l.Color);
+            }
+
+            for (int i = 0; i < _texts.Count; i++)
+            {
+                UiText t = _texts[i];
+                _texts[i] = new UiText(t.Text, t.X * factor, t.Y * factor, t.Scale * factor, t.Color, t.Align, t.Shadow);
+            }
+
+            for (int i = 0; i < _images.Count; i++)
+            {
+                UiImage im = _images[i];
+                _images[i] = new UiImage(im.Image, im.X * factor, im.Y * factor, im.Width * factor, im.Height * factor, im.Tint, im.Background);
+            }
         }
 
         /// <summary>Removes every queued command.</summary>
