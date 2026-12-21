@@ -1,7 +1,7 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (97/101 tareas; las 4 restantes son
-> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 416/416 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 693/693 audio,
+> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 418/418 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
 > 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 208 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
 > **Arte:** pase pixel-art con 61 unidades de 48/56/64 px, 67 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
@@ -35,9 +35,13 @@ Variables de automatización principales: `ALIS_RTS_SCREEN=main|profile|campaign
   misión está disponible; cada victoria desbloquea la siguiente y se guarda en el perfil. La
   pantalla de selección muestra bloqueo (`[Locked]`/`[Bloqueada]`) y completadas (`[OK]`).
 - **Escaramuza (Custom Game):** elige mapa (9 variantes sobre las 5 plantillas), facción,
-  dificultad (fácil/normal/difícil), **número de rivales IA (0–3)** y **plazas abiertas (0–3)**
-  respetando el máximo de 4 jugadores. Con 0 rivales se juega un escenario de resistencia de dos
-  minutos; con 1–3 IA se genera una misión validada al vuelo (`SkirmishBuilder`).
+  dificultad (fácil/normal/difícil), **número de rivales IA (0 a capacidad−1, hasta 7)** y
+  **plazas abiertas** respetando la capacidad original de cada mapa: 8 plazas en Waterway y
+  Thirst, 6 en Six Roads, 4 en Oasis/Archipelago/Ancient Sign y 2 en Over the River/Lake of
+  War/Eternal Enmity. La tabla muestra fila humana y hasta siete filas de IA/plazas con raza,
+  color y equipo (1–4). Con 0 rivales se juega un escenario de resistencia de dos minutos; con
+  1–7 IA se genera una misión validada al vuelo (`SkirmishBuilder`), con base y cuartel para cada
+  jugador y un director de IA por oponente.
 - **Cargar:** 6 plazas JSON versionadas; muestra misión, tiempo y `SimHash`. En pausa táctica se
   guarda en la primera plaza libre (o en la 1 si están llenas); opcionalmente se autoguarda en la
   plaza 6 al ganar (`Opciones → Juego → Autoguardado`).
@@ -142,7 +146,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | Combate, estancias, formaciones, veteranos, héroes, apoyo, estados/área | Sim + `CombatTests`, `SupportAbilityTests`, `HeroSkillTests`, `VeterancyTests`, `ReviveHeroTests` | ✅ |
 | Asedio con tripulación/captura, estacionarias, muros/puertas/trampas, monturas y naval | `SimWorld.Transport`, `SimWorld.Weather`, `TransportAndSiegeTests` | ✅ |
 | IA económica por defecto, militar adaptativa, retirada, apoyo/asedio, 3 facciones | `AiDirector`, `AiAdaptiveTests`, `BalanceTelemetryTests` | ✅ |
-| Escaramuza 0–4 jugadores y progresión de campañas | `SkirmishBuilder`, `MissionCatalog`, `CampaignTests` | ✅ |
+| Escaramuza configurable 0–8 jugadores según mapa y progresión de campañas | `SkirmishBuilder`, `MissionCatalog`, `CampaignTests` | ✅ |
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
 | Audio y animaciones completos | 99 WAV/693 pruebas audio; 134 hojas de animación y atlas de 24 efectos | ✅ |
 | Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 184 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
