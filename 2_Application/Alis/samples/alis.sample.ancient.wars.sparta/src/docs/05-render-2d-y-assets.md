@@ -236,6 +236,32 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 ---
 
+## 7.1 Partículas y sombras procedurales (módulo `Alis.Core.Graphic`)
+
+El motor incorpora en `4_Operation/Graphic/src/Effects/` un sistema reutilizable de efectos 2D
+sin nuevas texturas:
+
+- **`ParticleSystem` + `ParticleEmitter`**: simulación determinista con xorshift y semilla fija,
+  hasta 2048 partículas, velocidad/aceleración/arrastre exponencial, rotación/velocidad angular,
+  tamaño/color interpolados, capacidad limitada y `Clear()` que reinicia el flujo. Formas:
+  `Soft`, `Spark`, `Smoke`, `Debris` y `Ring`.
+- **`WorldEffectsBatch` (`Context.WorldEffects`)**: cola por fotograma con `Shadow` (centro,
+  ancho/alto en unidades de mundo, rotación, color, opacidad, `Softness` y `Depth`) y `ParticleEffect`.
+- **`WorldEffectsRenderer`**: shaders GL 330 para sombras elípticas suaves y partículas; una llamada
+  por lote de sombras y otra para todas las partículas, sin reflexión ni recursos externos. Las
+  sombras se dibujan entre los sprites de fondo (`Depth < 0`: terreno/agua) y los de primer plano;
+  las partículas, encima de los sprites. Expone `BuildShadowVertexData` y
+  `BuildParticleVertexData` para pruebas sin GL.
+- **Integración en el sample:** `ViewSync` encola sombras de unidades, edificios, nodos y cadáveres
+  visibles; `ParticleEffects` define emisores de polvo de pasos, estelas de barcos, virutas/hierba/
+  oro al recolectar, impactos (chispas, sangre, polvo, cascotes), flechas, áreas de fuego/piedra,
+  humo/brasas de edificios dañados, derrumbes, muertes, estados y habilidades. Todo es presentación:
+  no toca `SimHash` ni el determinismo de la simulación.
+- **Pruebas:** `4_Operation/Graphic/test/Effects/WorldEffectsTests.cs` (8) y
+  `test/Presentation/ParticlesAndShadowsTests.cs` (4) en el sample.
+
+---
+
 ## Nota v1.0 (2026-12-21)
 
 Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas

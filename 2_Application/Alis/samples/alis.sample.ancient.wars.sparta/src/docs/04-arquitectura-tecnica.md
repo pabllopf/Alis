@@ -64,7 +64,8 @@ Game/
 │  └─ CampaignDialogue.cs    # Árboles de diálogo de campaña sobre Alis.Extension.Language.Dialogue
 └─ Presentation/
    ├─ CameraRig.cs           # Centro/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply al GameObject cámara
-   ├─ ViewSync.cs            # Vistas animadas: terreno, agua, nodos, unidades, edificios, cadáveres, flechas, efectos y adjuntos
+   ├─ ViewSync.cs            # Vistas animadas: terreno, agua, nodos, unidades, edificios, cadáveres, flechas, efectos y adjuntos; encola sombras y partículas
+   ├─ ParticleEffects.cs     # Emisores de polvo, humo, chispas, madera, hojas, sangre, agua y magia sobre el módulo Graphic
    ├─ Animation/SpriteAnimation.cs # Clips de hojas, reproductor y atlas fx_world
    ├─ SelectionState.cs      # Unidades seleccionadas + edificio seleccionado, Prune(), OwnUnits/OwnUnitIds
    ├─ HudFrame.cs            # Snapshot por frame para el HUD
@@ -100,15 +101,19 @@ RtsGame.OnUpdate (SceneManager.OnUpdate → Scene.Update):
 
 RtsGame.OnBeforeDraw (SceneManager.OnBeforeDraw, fuera de Scene.Update):
   1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites animados por hojas (unidades,
-     edificios, agua, nodos), avanza flechas/efectos transitorios, adjunta estados/auras/humo/fuego
-     y sincroniza efectos de golpe/trabajo con el frame de impacto.
+     edificios, agua, nodos), avanza flechas/efectos transitorios, adjunta estados/auras/humo/fuego,
+     sincroniza efectos de golpe/trabajo con el frame de impacto, emite partículas (pasos, trabajo,
+     daño, estados, clima/eventos) y encola sombras + partículas en `Context.WorldEffects`.
   2. Camera.Apply(_cameraEntity): Transform y Camera.Resolution = viewport / zoom.
   3. _hud.Build(Context.Ui, frame): overlays de mundo (anillo de selección pulsante, destello de
      golpe, barras, niebla) + paneles + overlays modales + tooltips; reconstruye regiones clicables.
 
 GraphicManager.OnDraw (4_Operation/Graphic):
   1. platform.PollEvents(); UpdatePointerState(); reparto de teclas (OnPress/OnHold/OnRelease) → RtsGame.
-  2. RenderScene(): sprites ordenados por Depth (SortSpritesByDepth) + colliders si Debug.
+  2. RenderScene(): sprites ordenados por Depth (SortSpritesByDepth) + colliders si Debug;
+     `WorldEffectsRenderer` dibuja las sombras por lotes entre los sprites de fondo (`Depth < 0`) y
+     los de primer plano (`Depth >= 0`), dibuja las partículas después de todos los sprites y
+     `GraphicManager` vacía `Context.WorldEffects`.
   3. RenderUiOverlay(): UiRenderer dibuja solid + texto del UiBatch (y lo vacía).
   4. Captura de fotograma si está pedida; SwapBuffers.
 ```
@@ -330,7 +335,7 @@ No existe todavía. Diseño propuesto:
 | Subrects de textura / atlas / `Tint` | 🟡 UV por frame ✅ (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`); tinte pendiente | Añadir tinte por shader para variantes de bando/feedback sin nuevos BMP. |
 | Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (134 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
 | `Tilemap` / render de terreno más rápido | ⬜ (30 sprites de chunk) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
-| Partículas/decals 2D | ⬜ | Suficiente con `UiBatch` (chispas, humo como rects) y sprites temporales. |
+| Partículas/decals 2D | ✅ `Alis.Core.Graphic.Effects`: `ParticleSystem`, `WorldEffectsBatch`, `WorldEffectsRenderer` (formas procedurales, sombras suaves y lotes GL) | — |
 | Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 691 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
 | Niebla de guerra | ⬜ (no requiere motor: overlay con `UiBatch` o sprites negros por celda) | — |
 | `StartupHook` de `Alis.Core.Graphic.Test` | 🟡 falla al arrancar la suite en este entorno | Revisar `runsettings`/tipo `StartupHook` (fuera del alcance del juego). |

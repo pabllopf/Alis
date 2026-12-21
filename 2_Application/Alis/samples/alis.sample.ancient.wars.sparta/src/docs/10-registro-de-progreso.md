@@ -446,3 +446,26 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   151/151 Dialogue; 691/691 audio; AOT `osx-arm64` publicada sin diagnósticos `ALIS`/`IL`; capturas
   nativas del menú y de la carga narrativa en EN/ES/FR y de la campaña persa en francés, sin
   caracteres sustituidos.
+
+## 2026-12-21 — Partículas y sombras procedurales en el módulo gráfico
+
+- **Módulo `Alis.Core.Graphic` (`4_Operation/Graphic/src/Effects/`):**
+  - `ParticleSystem`, `ParticleEmitter`, `Particle` y `ParticleShape` (`Soft`, `Spark`, `Smoke`,
+    `Debris`, `Ring`): simulación determinista con xorshift y semilla, aceleración, arrastre
+    exponencial, rotación/velocidad angular, interpolación de tamaño/color, capacidad limitada y
+    `Clear()` que reinicia el flujo aleatorio.
+  - `WorldEffectsBatch` y `Context.WorldEffects`: cola de sombras suaves y partículas por fotograma.
+  - `WorldEffectsRenderer`: shaders GL 330 para sombras elípticas con opacidad/suavidad/rotación y
+    partículas procedurales, dibujadas por lotes; constructores de vértices sin GL para pruebas.
+- **Motor:** `GraphicManager` renderiza las sombras entre sprites de fondo (`Depth < 0`) y de primer
+  plano (`Depth >= 0`), las partículas después de los sprites y vacía el batch.
+- **Juego:** `Game/Presentation/ParticleEffects.cs` define emisores propios (polvo de pasos, estela
+  de barcos, virutas/hojas/oro, chispas/sangre/cascotes, flechas, área de fuego/piedra, humo/brasas,
+  derrumbes, muertes, estados y habilidades); `ViewSync` encola sombras de unidades, edificios,
+  nodos y cadáveres visibles y dispara partículas desde eventos, trabajo, movimiento y estados.
+  `RtsGame` conecta impactos melee, áreas, apariciones, obra y recolección. Todo es presentación
+  (sin cambios en `SimHash`).
+- **Pruebas:** 8 nuevas en `4_Operation/Graphic/test/Effects/WorldEffectsTests.cs` y 4 en
+  `test/Presentation/ParticlesAndShadowsTests.cs`; sample **259/259** (`net8.0` y `net10.0`).
+  Capturas nativas de demo verificadas con sombras bajo unidades/edificios y partículas de combate/
+  construcción.

@@ -167,7 +167,7 @@ dependencias):
 
 Validación realizada:
 
-- **Sample:** **255/255** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+- **Sample:** **259/259** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
   localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 800 claves.
 - **Motor de audio:** 691/691 pruebas en `net8.0` (+10 de `AudioEngineTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.
