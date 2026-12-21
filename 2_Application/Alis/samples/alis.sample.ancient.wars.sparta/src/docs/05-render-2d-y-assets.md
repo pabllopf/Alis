@@ -122,7 +122,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 | Barcos | ⬜ birreme, trirreme, barcaza (sprites 48×48/64×64) y restos/abordaje |
 | Efectos y proyectiles | ⬜ piedra de catapulta, flecha de fuego, aura de Arenga, círculo de curación, tienda, pantera, humo, polvo |
 | Retratos e iconos | ⬜ todos |
-| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (207 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
+| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (208 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
 | Minimapa | ✅ se dibuja con rectángulos; ⬜ máscara de niebla y marcadores de eventos/objetivos |
 
 > **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
@@ -150,7 +150,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66 y ampliada a tres idiomas. Los textos de UI, avisos,
-  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (929 claves idénticas en los
+  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (946 claves idénticas en los
   tres) y se resuelven con `Loc.T(clave, args)` sobre el módulo
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` + `TranslationManager`); los
   textos de datos y misión son `LocalizedText` (`{ "en": …, "es": …, "fr": … }`) o
@@ -256,21 +256,46 @@ sin nuevas texturas:
   visibles; `ParticleEffects` define emisores de polvo de pasos, estelas de barcos, virutas/hierba/
   oro al recolectar, impactos (chispas, sangre, polvo, cascotes), flechas, áreas de fuego/piedra,
   humo/brasas de edificios dañados, derrumbes, muertes, estados y habilidades. Todo es presentación:
-  no toca `SimHash` ni el determinismo de la simulación.
-- **Pruebas:** `4_Operation/Graphic/test/Effects/WorldEffectsTests.cs` (8) y
-  `test/Presentation/ParticlesAndShadowsTests.cs` (4) en el sample.
+  no toca `SimHash` ni el determinismo de la simulación. `GlobalContrast` se aplica como uniforme
+  en ambos shaders; la calidad de sombras (`low` las omite, `medium` las suaviza) y los interruptores
+  de reflejos/refracción del agua, luces dinámicas, huellas y partículas se aplican en el render.
+- **Pruebas:** `4_Operation/Graphic/test/Effects/WorldEffectsTests.cs` (9) y
+  `test/Presentation/ParticlesAndShadowsTests.cs` (7) en el sample.
 
 ---
 
 ## 7.2 Interfaz completa y assets de UI
 
-La interfaz se dibuja con `UiBatch`/`UiRenderer` usando **207 BMP propios** en
+La interfaz se dibuja con `UiBatch`/`UiRenderer` usando **208 BMP propios** en
 `Assets/Sprites/UI/ui_*.bmp`: 72 iconos 32×32 supermuestreados 4× (se añadieron `chat`,
 `diplomacy`, `home`, `map`, `color`, `panel_hide`, `panel_show`, `wind`, `network`, `profile` y
-`team`), 128 retratos 96×96, fondos de menú/campaña/carga, emblema y anillo de minimapa. Las nuevas
-pantallas y superposiciones (perfiles, guardar con nombre, opciones de cinco pestañas,
-multijugador local, chat, diplomacia, pausa ampliada, minimapa con trapecio y botones de anillo)
-están documentadas en `12-interfaz-original.md`.
+`team`), 128 retratos 96×96, fondos de menú/campaña/carga, emblema, anillo de minimapa y
+`ui_light_glow.bmp` (halo suave para luces dinámicas). Las nuevas pantallas y superposiciones
+(perfiles, guardar con nombre, opciones de cinco pestañas, multijugador local, chat, diplomacia,
+pausa ampliada, minimapa con trapecio y botones de anillo) están documentadas en
+`12-interfaz-original.md`.
+
+---
+
+## 7.3 Resolución adaptable y opciones gráficas
+
+- **Lienzo lógico y viewport:** `ScreenLayout`/`ScreenLayoutCalculator` (en el sample) convierten
+  tamaño de ventana ↔ coordenadas lógicas. En pantallas frontales el diseño 1280×720 se centra con
+  bandas de letterbox (`OffsetX/OffsetY`); en partida el viewport lógico se deriva de la altura y de
+  `Profile.UiScale` con mínimos legibles (1000×620). `RtsGame` aplica `UiBatch.Transform` al lote del
+  HUD, llama a `CameraRig.SetViewportSize` y mapea el puntero con `ScreenLayout.ToLogical`.
+- **Ventana real:** `GraphicManager` lee métricas de ventana y framebuffer (`GetWindowMetrics`),
+  incrementa `ViewportChangeSerial`, actualiza `GlViewport` y permite `ResizeWindow`; en macOS
+  `MacWindow.SetSize` usa `setContentSize:` y `RefreshSize` consulta el `frame` real de la vista
+  (detecta redimensionados manuales y escalado Retina).
+- **Efectos conectados a opciones:** contraste global (`Sprite.GlobalContrast`,
+  `WorldEffectsRenderer.GlobalContrast`), calidad de sombras, reflejos/refracción del agua
+  (`ViewSync`), luces dinámicas (`HudController.DrawDynamicLights` con `ui_light_glow.bmp`),
+  huellas/partículas (`ParticleEffects`) y calidad de texturas (`TextureUploader.Downscale` con
+  `ResourceScaleProvider` por prefijo `chunk_`/agua, `u_`, `b_`/`p_`/efectos) con recarga bajo
+  demanda mediante `Sprite.InvalidateTexture`/`ViewSync.RefreshSpriteTextures`. Los preajustes
+  `high`/`medium`/`low` de `GraphicsOptions` fijan todas las opciones dependientes y el perfil
+  conserva `custom` si se edita una por separado.
 
 ---
 
@@ -278,10 +303,12 @@ están documentadas en `12-interfaz-original.md`.
 
 Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas
 de props/obra/agua/flecha, `fx_world.bmp` 4×24 (incluye `stone`, `orb`, `wreck`), **102 chunks**
-de terreno (5 layouts), **207 BMP de interfaz** (72 iconos 32×32 + 128 retratos 96×96 + 7 fondos/
-marcos/emblema) y 99 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets heredados sin origen/licencia (`Assets/Sounds`,
+de terreno (5 layouts), **208 BMP de interfaz** (72 iconos 32×32 + 128 retratos 96×96 + 8 fondos/
+marcos/emblema/halo) y 99 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets heredados sin origen/licencia (`Assets/Sounds`,
 `Sprites/{Company,Dungeons,Enemys,…}` y subcarpetas antiguas de `Sprites/UI`) se **retiraron**
 (D-20); todo el arte se genera con `tools/generate_assets.py`,
 `generate_animation_assets.py` y `generate_ui_assets.py`. **Actualización posterior:** la
-localización pasa a EN/ES/FR (929 claves), los ids/assets/datos usan nombres ingleses y los diálogos
-de campaña se resuelven con `Alis.Extension.Language.Dialogue`.
+localización pasa a EN/ES/FR (946 claves), los ids/assets/datos usan nombres ingleses y los diálogos
+de campaña se resuelven con `Alis.Extension.Language.Dialogue`. El pase técnico añade 208 BMP de UI
+(con `ui_light_glow.bmp`), 6 resoluciones soportadas, opciones gráficas conectadas al render y 300
+pruebas del sample en verde.

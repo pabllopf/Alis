@@ -29,7 +29,9 @@ dotnet 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Debug/
 ```
 
 Requisitos: .NET 8 o .NET 10 y OpenGL 3.3 (macOS, Windows o Linux). En macOS se ejecuta desde la
-terminal y abre una ventana Cocoa de 1280×720.
+terminal y abre una ventana Cocoa redimensionable (por defecto 1280×720). El tamaño se toma del
+perfil guardado o de `ALIS_RTS_RESOLUTION`; las pantallas frontales conservan un lienzo lógico
+1280×720 centrado con bandas de letterbox y la partida reescala HUD, cámara y mundo a la ventana.
 
 ### Pruebas
 
@@ -53,7 +55,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **270 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **300 pruebas**:
 reglas de datos, localización (EN/ES/FR), diálogos de campaña, misión embebida, pathfinding,
 economía, combate, IA, determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -69,6 +71,7 @@ economía, combate, IA, determinismo, cámara y UI inmediata. Los cambios de mot
 | `ALIS_RTS_MISSION=<id>` | Misión inicial: `thermopylae`, `persia`, `egypt` o cualquiera de las 9 nuevas (p. ej. `sparta_coast`, `persia_desert`, `egypt_islands`). También se elige en el menú `M` / `MISSIONS`. |
 | `ALIS_RTS_SAVE_DIR=/ruta` | Directorio alternativo para las 6 plazas de guardado JSON. |
 | `ALIS_RTS_PROFILE=/ruta/profile.json` | Ruta alternativa del perfil persistente (por defecto en datos de usuario). |
+| `ALIS_RTS_RESOLUTION=1024x768\|1280x720\|1366x768\|1600x900\|1920x1080\|2560x1440` | Fuerza el tamaño de la ventana al arrancar sin modificar el perfil; útil para comprobar distintas resoluciones y relaciones de aspecto. |
 | `ALIS_RTS_SCREEN=main\|profile\|campaign\|loading\|custom\|options\|load\|save\|credits\|multiplayer\|mp-create\|mp-join\|mp-room\|game\|pause\|designer\|wiki\|chat\|diplomacy\|hidden` | Pantalla inicial para capturas/validación de interfaces (incluye perfiles, guardado, multijugador local, chat, diplomacia, HUD oculto y wiki). Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
 | `ALIS_RTS_OPTIONS_TAB=0\|1\|2\|3\|4` | Pestaña inicial de Opciones con `ALIS_RTS_SCREEN=options` (`0` Vídeo, `1` Audio, `2` Juego, `3` Red, `4` Controles). |
 | `ALIS_RTS_WIKI_CAT=0..6` · `ALIS_RTS_WIKI_ENTRY=<índice>` | Capítulo y entrada iniciales con `ALIS_RTS_SCREEN=wiki` (Unidades, Edificios, Tecnologías, Equipo, Facciones, Misiones, Guía). |
@@ -195,7 +198,7 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | Selector de campaña | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
 | Carga | Ilustración y diálogo narrativo de la campaña con hablante y opciones; clic, `Intro` o `Espacio` elige la opción (o avanza el diálogo) y `Esc` entra directamente en la batalla. |
 | Partida personalizada | Nueve mapas documentados, vista previa/descripción, tabla Jugador/Raza/Color/Equipo, dificultad, Iniciar/Volver. |
-| Opciones | Pestañas Vídeo/Audio/Juego/Controles: calidad, brillo, velocidad de cámara; volumen general, música, ambiente, efectos y voces, silencios por categoría y «Probar audio»; dificultad, idioma y barras de vida. Todo se guarda en el perfil. |
+| Opciones | Pestañas Vídeo/Audio/Juego/Red/Controles en tarjetas agrupadas: calidad (preajustes que activan todos los efectos), resolución (redimensiona la ventana al instante), sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas, partículas, volúmenes y silencios, cámara/escala UI, red y remap. Todo se aplica en vivo y se guarda en el perfil. |
 | `N` | Silenciar / activar todo el audio (también botón de altavoz en la barra superior del HUD). |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
 | `L` | Ciclar el idioma inglés → español → francés (también botones `EN`/`ES`/`FR` en la barra superior y en el menú). |
@@ -247,7 +250,7 @@ El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
 - **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
   planas `{"clave":"texto"}` de forma AOT-safe con `JsonDocument` y expone CRUD/consulta;
   `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
-  `strings-en.json`, `strings-es.json` y `strings-fr.json` (929 claves idénticas) con inglés como
+  `strings-en.json`, `strings-es.json` y `strings-fr.json` (946 claves idénticas) con inglés como
   reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
   `LocalizedText.FromKey(...)` para que los textos de código, misiones, mapa y escaramuza vivan en
   las tablas.
@@ -285,8 +288,13 @@ reutilizable de partículas y sombras 2D sin texturas adicionales ni reflexión:
     muertes (polvo, sangre, salpicaduras navales y estallido dorado de héroes);
   - partículas temáticas de estados (veneno, quemadura, ceguera, rotura de armadura, regeneración,
     bonificación) y de habilidades de héroe/apoyo (aura, curación, fuego, veneno).
+- **Opciones aplicadas al render:** el contraste global entra como uniforme en los shaders de
+  `Sprite` y `WorldEffectsRenderer`; `ViewSync` multiplica/atenúa o desactiva sombras según
+  `ShadowsQuality`, oculta los reflejos o anima la refracción del agua, y `HudController` dibuja
+  halos de luz (`ui_light_glow.bmp`) solo si `DynamicLights` está activo. Huellas y partículas se
+  apagan en sus emisores.
 - **Pruebas:** `4_Operation/Graphic/test/Effects/WorldEffectsTests.cs` (8 casos) y
-  `test/Presentation/ParticlesAndShadowsTests.cs` (4 casos de integración con `ViewSync`).
+  `test/Presentation/ParticlesAndShadowsTests.cs` (7 casos de integración con `ViewSync`).
 
 ---
 
@@ -304,10 +312,12 @@ procedural propio y navegación real:
 - **Partida personalizada:** nueve mapas con plazas `(8) The Waterway`…, vista previa y tabla
   Jugador/Raza/Color/Equipo con fila humana y filas IA cíclicas, contadores de IA/plazas abiertas y
   dificultad; facciones por oponente pasan a `SkirmishBuilder` y al guardado.
-- **Opciones:** pestañas Vídeo/Audio/Juego/Red/Controles; resolución, sombras, texturas, reflejos,
-  refracción, luces, huellas/partículas, contraste, cámara/ratón, adaptador/puerto y remap de 20
-  teclas. Todo persiste en `PlayerProfile`; brillo/contraste, velocidades, partículas/huellas y
-  audio se aplican en vivo.
+- **Opciones:** pestañas Vídeo/Audio/Juego/Red/Controles con cabecera de perfil, tarjetas por
+  sección y pie de estado/ayuda; resolución (6 tamaños 4:3 y 16:9), sombras, texturas de
+  terreno/objetos/actores, reflejos, refracción, luces dinámicas, huellas/partículas, contraste,
+  cámara/ratón, adaptador/puerto y remap de 20 teclas. Todo persiste en `PlayerProfile` y se aplica
+  al instante en el render: resolución (redimensiona la ventana), contraste (shaders), calidad de
+  sombras, agua, luces, texturas (reescalado de texturas subidas), partículas/huellas y audio.
 - **Guardar/cargar:** pantalla de guardado con seis ranuras y nombre editable (`GameScreen.SaveGame`),
   eliminar, `F5` rápido y pausa con Guardar/Reiniciar; la carga muestra nombre, misión, tiempo y
   `SimHash`.
@@ -322,10 +332,35 @@ procedural propio y navegación real:
 - **Entrada de texto:** `TextInputBuffer` AOT-safe para nombres de perfil/guardado y chat de sala o
   partida.
 
-Pruebas nuevas: `MultiProfileAndOptionsTests` (3), `SaveMetadataUiTests` (1), `LocalLobbyTests` (2),
-`TransferResourcesTests` (2), `TextInputBufferTests` (2) y un caso añadido a
-`ParticlesAndShadowsTests` (5). Capturas automatizadas de todas las pantallas con
+Pruebas nuevas: `MultiProfileAndOptionsTests` (4), `SaveMetadataUiTests` (1), `LocalLobbyTests` (2),
+`TransferResourcesTests` (2), `TextInputBufferTests` (2), `ScreenLayoutTests` (18),
+`GraphicsOptionsTests` (6), `TextureQualityTests` (2) y dos casos nuevos en
+`ParticlesAndShadowsTests` (7). Capturas automatizadas de todas las pantallas con
 `ALIS_RTS_SCREEN=...` (ver `docs/12-interfaz-original.md`).
+
+---
+
+## 2.7 Resolución adaptable y opciones gráficas reales
+
+- **Sistema de coordenadas lógico:** `ScreenLayoutCalculator` (en `Game/Presentation/ScreenLayout.cs`)
+  calcula escala y offsets. Las pantallas frontales usan un lienzo fijo 1280×720 centrado con
+  letterbox; la partida ocupa toda la ventana con un viewport lógico derivado de la altura y de
+  `Profile.UiScale` (mínimo legible 1000×620 lógico). `RtsGame` aplica la transformación con
+  `UiBatch.Transform(scale, offsetX, offsetY)`, ajusta la cámara con `CameraRig.SetViewportSize` y
+  convierte el puntero de ventana a coordenadas lógicas con `ScreenLayout.ToLogical`.
+- **Métricas reales de ventana:** `GraphicManager` consulta `GetWindowMetrics`, expone
+  `WindowWidth/Height`, `FramebufferWidth/Height` y `ViewportChangeSerial`, actualiza el viewport GL
+  y ofrece `ResizeWindow`. En macOS `MacWindow.SetSize` usa `setContentSize:` y `RefreshSize` lee el
+  `frame` real de la vista para detectar redimensionados manuales y pantallas Retina.
+- **Opciones conectadas al render:** contraste global en los shaders de `Sprite` y
+  `WorldEffectsRenderer`; `TextureUploader.ResourceScaleProvider` + `Downscale` reducen las texturas
+  subidas según la calidad de terreno/objetos/actores (con recarga bajo demanda vía
+  `Sprite.InvalidateTexture`/`ViewSync.RefreshSpriteTextures`); sombras, reflejos/refracción del
+  agua, luces dinámicas, huellas y partículas gobiernan el render real; los preajustes aplican el
+  conjunto completo. El panel de Vídeo muestra ventana, framebuffer y escala de render actuales.
+- **Pruebas de motor:** `GraphicManagerViewportTests` (métricas, redimensionado y fallback),
+  `TextureUploader.Downscale`, `UiBatch.Transform`, `WorldEffectsRenderer.GlobalContrast` y las
+  suites del motor (`Alis.Test`, `Alis.Core.Ecs.Test`, `Alis.Core.Graphic.Test`).
 
 ---
 
@@ -337,7 +372,7 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
-│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (929 claves idénticas).
+│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (946 claves idénticas).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 99 WAV originales (música, ambientes, 70 SFX, 16 voces).
 │  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 134 hojas *_sheet.bmp / fx_world.bmp de animación (61 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
@@ -475,6 +510,9 @@ python3 tools/generate_terrain_assets.py
 | **Culling de sprites**: la comprobación de visibilidad usa el semiextenso real de la cámara (antes descartaba la mitad exterior de la pantalla). | `2_Application/Alis/src/Core/Ecs/Components/Render/Sprite.cs` | `SpriteCoverageTest`, `SpriteEnhancedCoverageTests` actualizados |
 | **Captura de fotograma** a BMP (`CaptureFramePath`, `Request` vía propiedades + `GraphicManager.WriteBmp`). | `GraphicManager.cs` | `GraphicManagerOverlaySupportTests`, `tools` + `ALIS_RTS_SHOT` |
 | **Teclas adicionales** sondeadas: dígitos, flechas, F1–F4, Tab, `+`/`-`. | `GraphicManager.allKeys` | — |
+| **Ventana redimensionable y métricas reales**: `WindowWidth/Height`, `FramebufferWidth/Height`, `ViewportChangeSerial`, `ResizeWindow`, viewport GL y `MacWindow.SetSize`/`RefreshSize`. | `GraphicManager.cs`, `Platforms/Osx/{MacNativePlatform,MacWindow,ObjectiveCInterop}.cs` | `GraphicManagerViewportTests` |
+| **Canvas lógico transformable**: `UiBatch.Transform(scale, offsetX, offsetY)`; `ScreenLayout`/`CameraRig.SetViewportSize` en el sample. | `UiBatch.cs`, sample `ScreenLayout.cs`, `CameraRig.cs` | `UiBatchTests`, `ScreenLayoutTests` |
+| **Calidad gráfica real**: contraste en shaders (`Sprite.GlobalContrast`, `WorldEffectsRenderer.GlobalContrast`), `TextureUploader.ResourceScaleProvider`/`Downscale` y recarga de texturas. | `Sprite.cs`, `WorldEffectsRenderer.cs`, `TextureUploader.cs`, `ViewSync.cs` | `TextureQualityTests`, `GraphicsOptionsTests`, `ParticlesAndShadowsTests` |
 
 Convención de coordenadas del sample: 1 tile = 1 unidad de mundo de la simulación (Y hacia abajo).
 La cámara del motor usa `Camera.Resolution = viewport / zoom`; en pantalla un tile mide `32 × zoom`
@@ -528,13 +566,18 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 ## Resumen v1.0 (2026-12-21)
 
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 929 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
+  (4 por facción) en 5 mapas propios, 946 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–4 jugadores, guardado/carga JSON v1 con nombre (6 plazas), perfiles locales múltiples,
   opciones completas (Vídeo/Audio/Juego/Red/Controles), multijugador local tipo LAN, chat,
   diplomacia con transferencia de recursos, clima y propagación de fuego, tinte de sprites, hash
   espacial/caché de auras y presupuesto de rendimiento (500 unidades + 200 edificios ≤ 4 ms/tick).
-- **Pruebas:** 270/270 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte y
-  `UiBatch.Scale` en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
+- **Adaptabilidad y gráficos:** ventana redimensionable con resolución persistente y 6 tamaños
+  4:3/16:9, layout lógico con letterbox en front-end y viewport dinámico en partida, puntero
+  convertido a coordenadas lógicas, contraste/calidad de sombras/texturas/agua/luces/huellas/
+  partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
+  pantalla.
+- **Pruebas:** 300/300 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte,
+  `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Pendiente post-1.0:** multijugador, editor de mapas/misiones, más contenido y mods (`F6-01`…`F6-04`).

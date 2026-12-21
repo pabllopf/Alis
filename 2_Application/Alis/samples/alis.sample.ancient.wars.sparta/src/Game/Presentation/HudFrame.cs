@@ -19,6 +19,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The viewport height
         /// </summary>
         public int ViewportHeight;
+        /// <summary>Left edge of the full physical window in logical HUD coordinates (negative when letterboxed).</summary>
+        public float WindowLeft;
+        /// <summary>Top edge of the full physical window in logical HUD coordinates.</summary>
+        public float WindowTop;
+        /// <summary>Width of the full physical window in logical HUD coordinates (covers letterbox bars).</summary>
+        public float WindowWidth = 1280f;
+        /// <summary>Height of the full physical window in logical HUD coordinates.</summary>
+        public float WindowHeight = 720f;
         /// <summary>
         /// The pointer
         /// </summary>

@@ -1,9 +1,9 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (97/101 tareas; las 4 restantes son
-> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 270/270 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
-> UV/tinte de `Sprite` y escalado de `UiBatch` en el motor · **Wiki trilingüe:** 7 capítulos,
-> 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 207 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
+> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 300/300 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
+> UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
+> 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 208 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
 
 ---
 
@@ -19,8 +19,12 @@ Requisitos: .NET 8 o 10 y OpenGL 3.3 en macOS, Windows o Linux. El ejecutable ll
 (`Assets/Icon/app.ico`), datos y assets incrustados en `assets.pack` y perfil en el directorio de
 datos del usuario (`ALIS_RTS_PROFILE` lo cambia; `ALIS_RTS_SAVE_DIR` cambia las partidas).
 
+El tamaño de ventana se guarda en el perfil (6 resoluciones entre 1024×768 y 2560×1440) y puede
+forzarse al arrancar con `ALIS_RTS_RESOLUTION=WxH`; las pantallas frontales mantienen 1280×720 con
+letterbox y la partida adapta HUD, cámara, mundo y puntero a la ventana.
+
 Variables de automatización principales: `ALIS_RTS_SCREEN=main|profile|campaign|loading|custom|options|load|credits|multiplayer|game|pause|designer|wiki`,
-`ALIS_RTS_OPTIONS_TAB=0..3`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_MISSION=<id>`,
+`ALIS_RTS_RESOLUTION=1024x768|1280x720|1366x768|1600x900|1920x1080|2560x1440`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_MISSION=<id>`,
 `ALIS_RTS_LANG=en|es|fr`, `ALIS_RTS_PROFILE`, `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_DEMO=1`, `ALIS_RTS_NO_AUDIO=1`.
 
 ### 1.2 Modos de juego
@@ -141,7 +145,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
 | Audio y animaciones completos | 99 WAV/691 pruebas audio; 134 hojas de animación y atlas de 24 efectos | ✅ |
 | Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 184 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
-| Interfaz trilingüe EN/ES/FR con paridad | 929 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
+| Interfaz trilingüe EN/ES/FR con paridad | 946 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
 | Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (hash espacial + caché de auras) | ✅ |
 | AOT nativo sin diagnósticos ALIS/IL | `dotnet publish -c Release -f net10.0 -r osx-arm64` + arranque/captura | ✅ |
 | CI multiplataforma net8/net10 + AOT | `.github/workflows/[ALIS][SAMPLE][ANCIENT_WARS][CI].yml` | ✅ |

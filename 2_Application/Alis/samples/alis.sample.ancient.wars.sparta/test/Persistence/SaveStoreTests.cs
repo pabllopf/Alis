@@ -17,6 +17,7 @@ using Xunit;
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
 {
     /// <summary>Verifies deterministic full-state save and load.</summary>
+    [Collection("SaveStoreEnvironment")]
     public class SaveStoreTests
     {
         /// <summary>A running mission saved mid-battle restores the same SimHash and evolves identically.</summary>

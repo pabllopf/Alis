@@ -186,5 +186,63 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             views.Sync(0.016f);
             Assert.NotEmpty(context.WorldEffects.Particles);
         }
+        /// <summary>Shadow quality disables shadows on low and softens them on medium.</summary>
+        [Fact]
+        public void ViewSync_ShouldRespectShadowQualitySetting()
+        {
+            MissionDef mission = TestWorld.FlatMission(40, 30);
+            SimWorld world = TestWorld.Create(mission);
+            TestWorld.AddUnit(world, "hoplite", 0, 6.5f, 8.5f);
+            world.UpdateVisibility();
+            Context context = new Context();
+            Scene scene = new Scene();
+            ViewSync views = new ViewSync(context, scene, world.Db);
+            views.Bind(world, mission.Map.Height);
+
+            views.ShadowsQuality = "low";
+            views.Sync(0.016f);
+            Assert.Equal(0, context.WorldEffects.Shadows.Count);
+            Assert.Equal(0, views.LastShadowCount);
+
+            views.ShadowsQuality = "high";
+            views.Sync(0.016f);
+            Assert.True(context.WorldEffects.Shadows.Count > 0);
+            float highOpacity = context.WorldEffects.Shadows[0].Opacity;
+
+            views.ShadowsQuality = "medium";
+            views.Sync(0.016f);
+            Assert.True(context.WorldEffects.Shadows.Count > 0);
+            Assert.True(context.WorldEffects.Shadows[0].Opacity < highOpacity);
+        }
+
+        /// <summary>Water reflections hide shoreline overlays and refraction adds a live sway.</summary>
+        [Fact]
+        public void ViewSync_ShouldToggleWaterReflectionsAndRefraction()
+        {
+            MissionDef mission = TestWorld.FlatMission(20, 14);
+            mission.Map.Tiles[0] = "~" + new string('.', 19);
+            SimWorld world = TestWorld.Create(mission);
+            Context context = new Context();
+            Scene scene = new Scene();
+            ViewSync views = new ViewSync(context, scene, world.Db);
+            views.Bind(world, mission.Map.Height);
+            Assert.True(views.WaterViewCount > 0);
+
+            views.WaterReflections = false;
+            views.Sync(0.016f);
+            Assert.False(views.FirstWaterOverlayVisible);
+
+            views.WaterReflections = true;
+            views.WaterRefraction = false;
+            views.Sync(0.016f);
+            Assert.True(views.FirstWaterOverlayVisible);
+            Assert.Equal(0f, views.FirstWaterOverlayRotation, 3);
+
+            TestWorld.Run(world, 0.5f);
+            views.WaterRefraction = true;
+            views.Sync(0.016f);
+            Assert.True(views.FirstWaterOverlayVisible);
+            Assert.NotEqual(0f, views.FirstWaterOverlayRotation);
+        }
     }
 }

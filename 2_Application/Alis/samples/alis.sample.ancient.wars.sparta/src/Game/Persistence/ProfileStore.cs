@@ -489,6 +489,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return Encoding.UTF8.GetString(stream.ToArray());
         }
 
+        private static bool IsSupportedResolution(string resolution)
+        {
+            return resolution == "1024x768" || resolution == "1280x720" || resolution == "1366x768" ||
+                   resolution == "1600x900" || resolution == "1920x1080" || resolution == "2560x1440";
+        }
+
         private static void Normalize(PlayerProfile profile)
         {
             if (string.IsNullOrWhiteSpace(profile.ProfileName))
@@ -529,12 +535,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.CameraKeySpeed = Math.Clamp(profile.CameraKeySpeed, 0.5f, 2f);
             profile.MouseSensitivity = Math.Clamp(profile.MouseSensitivity, 0.5f, 2f);
             profile.Contrast = Math.Clamp(profile.Contrast, 0.7f, 1.3f);
-            if (profile.Quality != "low" && profile.Quality != "medium" && profile.Quality != "high")
+            if (profile.Quality != "low" && profile.Quality != "medium" && profile.Quality != "high" && profile.Quality != "custom")
             {
                 profile.Quality = "high";
             }
 
-            if (profile.Resolution != "1280x720" && profile.Resolution != "1600x900" && profile.Resolution != "1920x1080")
+            if (!IsSupportedResolution(profile.Resolution))
             {
                 profile.Resolution = "1280x720";
             }

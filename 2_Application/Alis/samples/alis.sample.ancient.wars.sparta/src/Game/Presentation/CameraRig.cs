@@ -173,6 +173,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             camera.Resolution = new Vector2F(ViewportWidth / Zoom, ViewportHeight / Zoom);
         }
 
+        /// <summary>
+        ///     Updates the logical viewport size after a window/resolution change while preserving
+        ///     the camera centre and zoom, then clamps to the map bounds.
+        /// </summary>
+        /// <param name="width">New logical viewport width.</param>
+        /// <param name="height">New logical viewport height.</param>
+        public void SetViewportSize(int width, int height)
+        {
+            if (width <= 0 || height <= 0)
+            {
+                return;
+            }
+
+            ViewportWidth = width;
+            ViewportHeight = height;
+            Clamp();
+        }
+
         /// <summary>Updates map height after a mission reload.</summary>
         /// <param name="mapHeight">New map height in tiles.</param>
         public void Resize(int mapWidth, int mapHeight)
