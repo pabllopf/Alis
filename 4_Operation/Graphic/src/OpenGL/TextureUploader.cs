@@ -27,21 +27,73 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Runtime.InteropServices;
+using Alis.Core.Aspect.Math;
 using Alis.Core.Graphic.OpenGL.Enums;
 
 namespace Alis.Core.Graphic.OpenGL
 {
     /// <summary>
-    ///     Uploads images as OpenGL textures.
+    ///     Uploads images as OpenGL textures and supports optional runtime texture-quality
+    ///     downscaling for sprites whose resources come from the game asset pack.
     /// </summary>
     public static class TextureUploader
     {
         /// <summary>
-        ///     Creates an OpenGL texture from the given image.
+        ///     Optional resolver returning a texture scale in (0, 1] for a resource name. The sample
+        ///     sets this to apply the terrain/object/actor texture quality options without replacing
+        ///     the original image data. Null or invalid results upload the texture at full size.
         /// </summary>
+        public static Func<string, float> ResourceScaleProvider { get; set; }
+
+        /// <summary>
+        ///     Creates an OpenGL texture from the given image at full resolution.
+        /// </summary>
+        /// <param name="image">Image to upload.</param>
+        /// <returns>The OpenGL texture handle.</returns>
         public static uint CreateTexture(Image image)
         {
+            return CreateTexture(image, null);
+        }
+
+        /// <summary>
+        ///     Creates an OpenGL texture from the given image, optionally downscaling it according
+        ///     to <see cref="ResourceScaleProvider"/> and the resource name.
+        /// </summary>
+        /// <param name="image">Image to upload.</param>
+        /// <param name="resourceName">Resource name used to resolve a quality scale, or null.</param>
+        /// <returns>The OpenGL texture handle.</returns>
+        public static uint CreateTexture(Image image, string resourceName)
+        {
+            if (image == null)
+            {
+                return 0;
+            }
+
+            float scale = 1f;
+            if (!string.IsNullOrEmpty(resourceName) && ResourceScaleProvider != null)
+            {
+                try
+                {
+                    scale = ResourceScaleProvider(resourceName);
+                }
+                catch (Exception)
+                {
+                    scale = 1f;
+                }
+            }
+
+            if (float.IsNaN(scale) || scale <= 0f)
+            {
+                scale = 1f;
+            }
+            else if (scale > 1f)
+            {
+                scale = 1f;
+            }
+
+            Image upload = scale < 0.999f ? Downscale(image, scale) : image;
             uint texture = Gl.GenTexture();
             Gl.GlBindTexture(TextureTarget.Texture2D, texture);
 
@@ -50,10 +102,10 @@ namespace Alis.Core.Graphic.OpenGL
             Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, TextureParameter.Nearest);
             Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, TextureParameter.Nearest);
 
-            GCHandle imageHandle = GCHandle.Alloc(image.Data, GCHandleType.Pinned);
+            GCHandle imageHandle = GCHandle.Alloc(upload.Data, GCHandleType.Pinned);
             try
             {
-                Gl.GlTexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, image.Width, image.Height, 0,
+                Gl.GlTexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, upload.Width, upload.Height, 0,
                     PixelFormat.Rgba, PixelType.UnsignedByte, imageHandle.AddrOfPinnedObject());
             }
             finally
@@ -62,6 +114,72 @@ namespace Alis.Core.Graphic.OpenGL
             }
 
             return texture;
+        }
+
+        /// <summary>
+        ///     Downsamples an RGBA image using alpha-weighted box filtering. Pure CPU code so it can
+        ///     be tested without an OpenGL context.
+        /// </summary>
+        /// <param name="source">Source image.</param>
+        /// <param name="scale">Target scale in (0, 1]; values >= 1 return the source image.</param>
+        /// <returns>A new downscaled image, or the source when no downscale is needed.</returns>
+        public static Image Downscale(Image source, float scale)
+        {
+            if (source == null || float.IsNaN(scale) || scale >= 0.999f || scale <= 0f)
+            {
+                return source;
+            }
+
+            int sw = source.Width;
+            int sh = source.Height;
+            int dw = Math.Max(1, (int) Math.Round(sw * scale, MidpointRounding.AwayFromZero));
+            int dh = Math.Max(1, (int) Math.Round(sh * scale, MidpointRounding.AwayFromZero));
+            if (dw >= sw && dh >= sh)
+            {
+                return source;
+            }
+
+            byte[] src = source.Data;
+            byte[] dst = new byte[dw * dh * 4];
+            for (int dy = 0; dy < dh; dy++)
+            {
+                int y0 = dy * sh / dh;
+                int y1 = Math.Max(y0 + 1, (dy + 1) * sh / dh);
+                for (int dx = 0; dx < dw; dx++)
+                {
+                    int x0 = dx * sw / dw;
+                    int x1 = Math.Max(x0 + 1, (dx + 1) * sw / dw);
+                    float sumR = 0f, sumG = 0f, sumB = 0f, sumA = 0f;
+                    int samples = 0;
+                    for (int sy = y0; sy < y1 && sy < sh; sy++)
+                    {
+                        int row = sy * sw * 4;
+                        for (int sx = x0; sx < x1 && sx < sw; sx++)
+                        {
+                            int p = row + sx * 4;
+                            int alpha = src[p + 3];
+                            float weight = alpha;
+                            sumR += src[p] * weight;
+                            sumG += src[p + 1] * weight;
+                            sumB += src[p + 2] * weight;
+                            sumA += alpha;
+                            samples++;
+                        }
+                    }
+
+                    int outIndex = (dy * dw + dx) * 4;
+                    if (sumA > 0.0001f)
+                    {
+                        dst[outIndex] = (byte) CustomMathF.Clamp((int) Math.Round(sumR / sumA), 0, 255);
+                        dst[outIndex + 1] = (byte) CustomMathF.Clamp((int) Math.Round(sumG / sumA), 0, 255);
+                        dst[outIndex + 2] = (byte) CustomMathF.Clamp((int) Math.Round(sumB / sumA), 0, 255);
+                    }
+
+                    dst[outIndex + 3] = (byte) CustomMathF.Clamp((int) Math.Round(samples > 0 ? sumA / samples : 0f), 0, 255);
+                }
+            }
+
+            return Image.FromRgba(dw, dh, dst);
         }
     }
 }

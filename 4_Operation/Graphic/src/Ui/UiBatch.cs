@@ -382,7 +382,27 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="factor">Positive scale factor (1 leaves commands unchanged).</param>
         public void Scale(float factor)
         {
-            if (factor <= 0f || CustomMathF.Abs(factor - 1f) < 0.0001f)
+            Transform(factor, 0f, 0f);
+        }
+
+        /// <summary>
+        ///     Applies a uniform scale and a viewport offset to every queued command. This lets the
+        ///     sample render a fixed logical design canvas (1280×720) inside any window size or
+        ///     aspect ratio, centered with letterboxing when the aspect differs.
+        /// </summary>
+        /// <param name="factor">Positive uniform scale factor.</param>
+        /// <param name="offsetX">Horizontal translation applied after scaling.</param>
+        /// <param name="offsetY">Vertical translation applied after scaling.</param>
+        public void Transform(float factor, float offsetX, float offsetY)
+        {
+            if (factor <= 0f)
+            {
+                return;
+            }
+
+            bool scaled = CustomMathF.Abs(factor - 1f) >= 0.0001f;
+            bool translated = CustomMathF.Abs(offsetX) >= 0.0001f || CustomMathF.Abs(offsetY) >= 0.0001f;
+            if (!scaled && !translated)
             {
                 return;
             }
@@ -390,25 +410,27 @@ namespace Alis.Core.Graphic.Ui
             for (int i = 0; i < _rects.Count; i++)
             {
                 UiRect r = _rects[i];
-                _rects[i] = new UiRect(r.X * factor, r.Y * factor, r.Width * factor, r.Height * factor, r.Color);
+                _rects[i] = new UiRect(r.X * factor + offsetX, r.Y * factor + offsetY, r.Width * factor, r.Height * factor, r.Color);
             }
 
             for (int i = 0; i < _lines.Count; i++)
             {
                 UiLine l = _lines[i];
-                _lines[i] = new UiLine(l.X1 * factor, l.Y1 * factor, l.X2 * factor, l.Y2 * factor, l.Thickness * factor, l.Color);
+                _lines[i] = new UiLine(l.X1 * factor + offsetX, l.Y1 * factor + offsetY,
+                    l.X2 * factor + offsetX, l.Y2 * factor + offsetY, l.Thickness * factor, l.Color);
             }
 
             for (int i = 0; i < _texts.Count; i++)
             {
                 UiText t = _texts[i];
-                _texts[i] = new UiText(t.Text, t.X * factor, t.Y * factor, t.Scale * factor, t.Color, t.Align, t.Shadow);
+                _texts[i] = new UiText(t.Text, t.X * factor + offsetX, t.Y * factor + offsetY, t.Scale * factor, t.Color, t.Align, t.Shadow);
             }
 
             for (int i = 0; i < _images.Count; i++)
             {
                 UiImage im = _images[i];
-                _images[i] = new UiImage(im.Image, im.X * factor, im.Y * factor, im.Width * factor, im.Height * factor, im.Tint, im.Background);
+                _images[i] = new UiImage(im.Image, im.X * factor + offsetX, im.Y * factor + offsetY,
+                    im.Width * factor, im.Height * factor, im.Tint, im.Background);
             }
         }
 

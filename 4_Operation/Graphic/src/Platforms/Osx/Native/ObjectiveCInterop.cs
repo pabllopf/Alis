@@ -195,6 +195,17 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         public static extern void objc_msgSend_void_IntPtr(IntPtr recv, IntPtr sel, IntPtr arg1);
 
         /// <summary>
+        ///     Calls an Objective-C method that takes a struct of two doubles (NSSize) as its only argument.
+        /// </summary>
+        /// <param name="recv">The receiver.</param>
+        /// <param name="sel">The selector.</param>
+        /// <param name="width">The width component.</param>
+        /// <param name="height">The height component.</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport(Objc, EntryPoint = "objc_msgSend", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void objc_msgSend_void_Double_Double(IntPtr recv, IntPtr sel, double width, double height);
+
+        /// <summary>
         ///     Objcs the msg send void bool using the specified recv
         /// </summary>
         /// <param name="recv">The recv</param>

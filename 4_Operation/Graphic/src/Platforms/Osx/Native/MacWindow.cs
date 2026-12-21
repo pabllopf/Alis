@@ -109,15 +109,50 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         }
 
         /// <summary>
-        ///     Sets the size using the specified width
+        ///     Sets the content size of the window and updates the cached dimensions.
         /// </summary>
-        /// <param name="width">The width</param>
-        /// <param name="height">The height</param>
+        /// <param name="width">The content width in points.</param>
+        /// <param name="height">The content height in points.</param>
         public void SetSize(int width, int height)
         {
+            if (width < 1 || height < 1)
+            {
+                return;
+            }
+
             Width = width;
             Height = height;
-            ObjectiveCInterop.objc_msgSend_void_IntPtr(Handle, ObjectiveCInterop.Sel("setContentSize:"), Marshal.AllocHGlobal(sizeof(double) * 2));
+            if (Handle != IntPtr.Zero)
+            {
+                ObjectiveCInterop.objc_msgSend_void_Double_Double(Handle, ObjectiveCInterop.Sel("setContentSize:"), width, height);
+            }
+        }
+
+        /// <summary>
+        ///     Reads the current content-view size from AppKit so user window resizes are observed
+        ///     by the engine. Falls back to the cached dimensions when no view is available.
+        /// </summary>
+        public void RefreshSize()
+        {
+            if (Handle == IntPtr.Zero)
+            {
+                return;
+            }
+
+            IntPtr contentView = ObjectiveCInterop.objc_msgSend(Handle, ObjectiveCInterop.Sel("contentView"));
+            if (contentView == IntPtr.Zero)
+            {
+                return;
+            }
+
+            NsRect frame = ObjectiveCInterop.NSViewGetFrame(contentView);
+            int width = (int) Math.Round(frame.width);
+            int height = (int) Math.Round(frame.height);
+            if (width > 0 && height > 0)
+            {
+                Width = width;
+                Height = height;
+            }
         }
 
         /// <summary>

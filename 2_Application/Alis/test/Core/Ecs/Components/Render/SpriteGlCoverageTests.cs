@@ -222,6 +222,11 @@ namespace Alis.Test.Core.Ecs.Components.Render
         private static readonly Uniform1F FakeUniform1F = (_, _) => { };
 
         /// <summary>
+        /// The uniform4f delegate.
+        /// </summary>
+        private static readonly Uniform4F FakeUniform4F = (_, _, _, _, _) => { };
+
+        /// <summary>
         /// The 
         /// </summary>
         private static readonly Enable FakeEnable = _ => { };
@@ -317,6 +322,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
             "glUseProgram" => Marshal.GetFunctionPointerForDelegate(FakeUseProgram),
             "glUniform2f" => Marshal.GetFunctionPointerForDelegate(FakeUniform2F),
             "glUniform1f" => Marshal.GetFunctionPointerForDelegate(FakeUniform1F),
+            "glUniform4f" => Marshal.GetFunctionPointerForDelegate(FakeUniform4F),
             "glEnable" => Marshal.GetFunctionPointerForDelegate(FakeEnable),
             "glBlendFunc" => Marshal.GetFunctionPointerForDelegate(FakeBlendFunc),
             "glDrawElements" => Marshal.GetFunctionPointerForDelegate(FakeDrawElements),
