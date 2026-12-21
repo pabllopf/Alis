@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 325 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 415 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -69,6 +69,34 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
 | `test/Ui/UiBatchTests.cs` | 39 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `Scale`/`Transform` (escala y traslación de todos los comandos), `BitmapFont` (medidas, atlas 128×126, glifos conocidos/desconocidos y glifos franceses `àâèêëîïôùûÿœŒ’°`), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea) y comandos de imagen en capas. |
 
+### Ampliación de cobertura del sample (2026-12-21)
+
+Se añadieron **90 casos** (71 métodos, incluidas teorías) en 13 archivos para cubrir ramas de error,
+fronteras y estados sin renderizado:
+
+| Archivo | Qué cubre |
+|---|---|
+| `test/Core/JsonReadTests.cs` | Helpers JSON AOT-safe: búsqueda exacta/case-insensitive y rechazo de no-objetos, lectura de string/bool/int/float con fallback, listas de strings, valores localizados, comentarios/fin de coma y enumeración de propiedades. |
+| `test/Data/GameDataValidationTests.cs` | Validación de `GameDatabase` y misiones: facciones/equipo/tecnologías, edificios, unidades, mapa/nodos/jugadores/inicio, objetivos, triggers/clima/IA y edificios de IA; consultas con fallback y errores. |
+| `test/Persistence/PersistenceEdgeTests.cs` | Fronteras de `PersistentStorage` (operaciones vacías y patrones comodín), `ProfileStore` (campos ausentes/heredados) y `SaveStore` (plazas libres, metadatos cacheados/corruptos, versiones inválidas y reconstrucción de escaramuza). |
+| `test/Presentation/LocalLobbyEdgeTests.cs` | Normalización de selecciones/nombres/ciclos, restricciones de acciones de anfitrión, conteo de plazas de inicio, recorte del chat y mensajes vacíos. |
+| `test/Presentation/RtsGameStateTests.cs` | Navegación headless de menús, campaña, escaramuza, créditos/carga, pestañas y opciones (volúmenes, vídeo, calidad, red, teclas, reset persistido), lobby, cambio de idioma y wiki con enlaces/historial. |
+| `test/Presentation/SelectionStateTests.cs` | Selección simple/aditiva/alterna, limpieza y poda de muertos, filtrado por propietario/rol y edificios destruidos. |
+| `test/Presentation/UiThemeAndHudTests.cs` | Carga/caché de arte UI y rechazo de recursos ausentes, cola de paneles/botones/iconos/barras/retratos, temporizadores/minimapa del HUD, nombres cortos de edificios y ajuste de líneas/enlaces de la wiki. |
+| `test/Presentation/ViewSyncEventsTests.cs` | Traducción determinista de eventos de simulación a efectos, proyectiles, casteos, estados y muertes. |
+| `test/Sim/MapGridAndVisibilityTests.cs` | `MapGrid` (filas mal formadas, terreno/ocupación, celdas/centros, celda libre más cercana y colocación), `VisibilityGrid` (revelar/limpiar/restaurar) y `SpatialGrid` (inserción/consulta/limpieza). |
+| `test/Sim/SimModelHelpersTests.cs` | `SimMath` (distancias, clamp, movimiento, normalización/rotación y triángulo de daño), `Rng` determinista con estado, `Loadout` (normalización/formato), `UnitTrainPlan` y reglas/consultas de estados. |
+| `test/Sim/SimWorldAuraAndStatsTests.cs` | Aura más fuerte independiente del orden, aura de guardia con escuderos aliados, elección de arma por alcance, multiplicadores de daño a distancia/asedio/fuego y validación de loadout/diseñador. |
+| `test/Sim/SimWorldQueryEdgeTests.cs` | Contadores con claves mal formadas, visibilidad aliada/explorada/edificios/unidades embarcadas, resolución de entidades, recursos con topes, almacenes, afiliación y fabricación/equipo. |
+| `test/Sim/SimWorldStatusEffectsTests.cs` | Aplicación/renovación/evento de estados, daño/curación/caducidad, pulso de visión temporal, aura curativa de edificio y ralentización enemiga por radio. |
+
+Defectos de producción corregidos al añadir estas pruebas: la selección de aura más fuerte ya no se
+pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
+calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
+`PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **415/415** en `net8.0` y `net10.0`,
+Debug y Release.
+
 ### Pruebas de motor añadidas en la Fase 0
 
 | Archivo | Qué cubre |
@@ -82,7 +110,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **325/325 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
+Estado de ejecución: **415/415 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
 `--settings /tmp/empty.runsettings` en macOS (el `StartupHook` heredado falla con el runsettings por
@@ -232,7 +260,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **325 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **415 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
