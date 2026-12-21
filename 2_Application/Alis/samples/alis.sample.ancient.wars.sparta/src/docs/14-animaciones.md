@@ -117,7 +117,7 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 
 ## 3. Validación
 
-- **Sample:** **319/319** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con efectos
+- **Sample:** **321/321** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con efectos
   `stone`, `orb` y `wreck`, `ArtScaleTests` con 3 casos nuevos que verifican celdas y escala de las
   61 unidades, 67 edificios, 134 hojas y props, `WikiCatalogTests` e `ImageLoadingTests`). La
   lectura de BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y

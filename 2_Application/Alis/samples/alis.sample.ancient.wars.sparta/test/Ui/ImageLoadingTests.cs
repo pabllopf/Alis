@@ -96,6 +96,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.NotNull(faction);
         }
 
+        /// <summary>The refined Spartan emblem, backgrounds and minimap ring decode with updated sizes.</summary>
+        [Fact]
+        public void ShouldLoadRefinedSpartanEmblemBackgroundsAndMinimapRing()
+        {
+            Image emblem = Image.LoadImageFromResources("ui_emblem.bmp");
+            Assert.NotNull(emblem);
+            Assert.Equal(160, emblem.Width);
+            Assert.Equal(160, emblem.Height);
+            Image main = Image.LoadImageFromResources("ui_bg_main.bmp");
+            Assert.NotNull(main);
+            Assert.Equal(1280, main.Width);
+            Assert.Equal(720, main.Height);
+            Image campaign = Image.LoadImageFromResources("ui_bg_campaign.bmp");
+            Assert.NotNull(campaign);
+            Assert.Equal(1280, campaign.Width);
+            Assert.Equal(720, campaign.Height);
+            Image ring = Image.LoadImageFromResources("ui_minimap_ring.bmp");
+            Assert.NotNull(ring);
+            Assert.Equal(152, ring.Width);
+            Assert.Equal(152, ring.Height);
+        }
+
         private static void WriteInt(byte[] data, int offset, int value)
         {
             data[offset] = (byte) (value & 0xFF);

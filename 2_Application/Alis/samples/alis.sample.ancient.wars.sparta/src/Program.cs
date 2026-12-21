@@ -31,11 +31,12 @@ using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 using Alis.Sample.Ancient.Wars.Sparta.Game;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 
 namespace Alis.Sample.Ancient.Wars.Sparta
 {
     /// <summary>
-    ///     Entry point of the real-time strategy management sample "Alis: Guerras del Egeo".
+    ///     Entry point of the real-time strategy game "Ancient Wars: Sparta".
     ///     The program only composes the engine settings and a bootstrap scene holding the
     ///     <see cref="RtsGame" /> director; everything else (map, units, HUD, camera) is created
     ///     at runtime from the data-driven simulation.
@@ -53,12 +54,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta
                 .Settings(setting => setting
                     .General(general => general
 #if DEBUG
-                        .Name("Alis: Wars of the Aegean [DEBUG]")
+                        .Name(GameBuild.GameTitle + " [DEBUG]")
 #else
-                        .Name("Alis: Wars of the Aegean")
+                        .Name(GameBuild.GameTitle)
 #endif
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Real-time strategy management game sample for the Alis engine")
+                        .Description(GameBuild.GameTitle + " - real-time strategy in the ancient Aegean")
                         .Debug(false)
                         .License("GNU General Public License v3.0")
                         .Icon("app.ico")

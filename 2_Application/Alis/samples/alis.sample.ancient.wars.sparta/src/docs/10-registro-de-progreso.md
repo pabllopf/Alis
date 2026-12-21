@@ -547,7 +547,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **952 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **953 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -586,7 +586,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   134 hojas usan el tamaño del sprite base (48/56/64 px) y `build_generic_unit_sheets` ya no fuerza
   32×32. Las hojas de props usan las nuevas dimensiones (árbol 192×56, oro/caza 192×40).
 - **Pruebas y verificación:** `test/Presentation/ArtScaleTests.cs` (3 casos) valida 61 unidades,
-  67 edificios, 134 hojas y props → sample **319/319** en `net8.0` y `net10.0`; capturas reales de
+  67 edificios, 134 hojas y props → sample **321/321** en `net8.0` y `net10.0`; capturas reales de
   `thermopylae`, demo, `persia` y `egypt`, retratos y cargas revisadas visualmente; el pipeline
   `generate_assets.py` → `generate_animation_assets.py` → `generate_ui_assets.py` se ejecutó sin
   cambios en datos/misiones.
@@ -621,7 +621,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   con recursos y cuartel principal, con temporizador persistido.
 - **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
   `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
-  `SaveStoreTests` +1) → sample **319/319** en `net8.0` y `net10.0`; 952 claves EN/ES/FR idénticas;
+  `SaveStoreTests` +1) → sample **321/321** en `net8.0` y `net10.0`; 953 claves EN/ES/FR idénticas;
   actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
 
 
@@ -636,7 +636,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   disponibles sin completar la anterior. Al iniciar o cargar una partida, el jugador humano
   recibe todas las tecnologías y equipos mediante `SimWorld.UnlockAllContentForTesting` (idempotente:
   aplica cada bonificación pasiva de tecnología una sola vez y marca el equipo como fabricado);
-  la UI muestra el rótulo trilingüe `debug.build_banner` y el título `Alis: Wars of the Aegean [DEBUG]`.
+  la UI muestra el rótulo trilingüe `debug.build_banner` y el título `Ancient Wars: Sparta [DEBUG]`.
 - **Trazas especiales Debug:** `[ALIS-DEBUG]` en el log para arranque/entorno, perfiles, selección
   y carga de misiones, override de desbloqueo, inicio de partida, guardado/carga/borrado, eventos
   clave (objetivos, oleadas, tecnología, equipo, capturas, fin de misión) y snapshots cada 5 s con
@@ -646,6 +646,33 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `Program.cs` cambia el título de ventana según `#if DEBUG` y no usa reflexión ni APIs no AOT-safe.
 - **Pruebas y verificación:** `test/Sim/DebugBuildTests.cs` (3 casos) cubre el override de selección
   y las banderas por configuración, el desbloqueo idempotente de tecnologías/equipos con bonos
-  pasivos y el buffer de trazas condicional. Sample **319/319** en `net8.0` y `net10.0` tanto en
-  `Debug` como en `Release`; 952 claves EN/ES/FR idénticas; verificación visual Debug/Release y
+  pasivos y el buffer de trazas condicional. Sample **321/321** en `net8.0` y `net10.0` tanto en
+  `Debug` como en `Release`; 953 claves EN/ES/FR idénticas; verificación visual Debug/Release y
   publicación AOT final.
+
+
+## 2026-12-21 — Identidad Ancient Wars: Sparta y nuevo arte de interfaz
+
+- **Nombre público:** `Program.cs`, menú, pantalla de carga, créditos, metadatos del ensamblado y
+  bundle macOS usan **Ancient Wars: Sparta**; se elimina «Alis» del título y del tagline. El menú
+  muestra `ANCIENT WARS` + `SPARTA` con el nuevo emblema; el bundle macOS se publica como
+  `AncientWarsSparta.app` (display name `Ancient Wars: Sparta`).
+- **Créditos y motor:** los créditos trilingües indican **ALIS Engine - https://www.alisengine.com**
+  y la pila técnica (ECS de Alis, OpenGL 3.3, UI inmediata, assets empaquetados); el resto de la
+  interfaz no usa la marca Alis como título del juego.
+- **Icono y emblema propios:** `tools/generate_ui_assets.py` genera `Assets/Icon/app.bmp` y
+  `Assets/Icon/app.ico` (PNG RGBA 256×256 incrustado) con un diseño original: marco de bronce con
+  remaches, escudo espartano rojo con lambda dorada, casco corintio con penacho carmesí y lanzas
+  cruzadas; `ui_emblem.bmp` es el nuevo escudo circular con lambda y remaches (sustituye el
+  emblema anterior). El diseño no reutiliza ningún píxel del icono previo ni del juego original.
+- **Interfaz más fiel al original:** `UiTheme` pasa a una paleta de piedra oscura, bronce, oro
+  antiguo y carmesí; los **72 iconos** `ui_i_*.bmp` se redibujan sobre placas biseladas de
+  obsidiana con marco de bronce y nuevos glifos clásicos (moneda con lambda, ánfora y espigas,
+  casco corintio de población, martillo y cincel, pergamino con pluma, busto heroico, etc.).
+  Se regeneran los **128 retratos** con fondo carmesí/ámbar y marco de bronce, los fondos de menú
+  (templo, hoplitas, naves, estandartes) y campaña (columnata, grecas, estandartes, medallones),
+  el anillo de minimapa con remaches y puntos cardinales, y las pantallas de carga existentes.
+- **Pruebas y verificación:** 2 pruebas nuevas (`LocTests` de marca/créditos y URL;
+  `ImageLoadingTests` de emblema, fondos y anillo) → sample **321/321** en `net8.0` y `net10.0`;
+  **953 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
+  publicación AOT `osx-arm64` con bundle `AncientWarsSparta.app` y nuevo icono `.icns`.

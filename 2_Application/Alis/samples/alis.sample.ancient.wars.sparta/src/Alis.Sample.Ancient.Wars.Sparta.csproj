@@ -9,6 +9,13 @@
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
         <SonarQubeExclude>true</SonarQubeExclude>
         <ApplicationIcon Condition="Exists('$(ProjectDir)Assets/Icon/app.ico')">Assets/Icon/app.ico</ApplicationIcon>
+        <AssemblyTitle>Ancient Wars: Sparta</AssemblyTitle>
+        <Product>Ancient Wars: Sparta</Product>
+        <ApplicationTitle>Ancient Wars: Sparta</ApplicationTitle>
+        <Description>Ancient Wars: Sparta - real-time strategy in the ancient Aegean</Description>
+        <Company>Pablo Perdomo Falcón</Company>
+        <BundleName>AncientWarsSparta</BundleName>
+        <BundleDisplayName>Ancient Wars: Sparta</BundleDisplayName>
         <!-- The game must stay compatible with PublishAot: keep Alis AOT analyzers and the .NET AOT analyzer active. -->
         <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
         <EnableAotAnalyzer>true</EnableAotAnalyzer>
@@ -435,7 +442,7 @@
     <Target Name="CreateMacAppBundle" AfterTargets="Publish" Condition=" '$(RuntimeIdentifier)' == 'osx-x64' OR '$(RuntimeIdentifier)' == 'osx-arm64' ">
         <PropertyGroup>
             <!-- App name and paths -->
-            <AppName>$(AssemblyName)</AppName>
+            <AppName>$(BundleName)</AppName>
             <AppBundleDir>$(PublishDir)$(AppName).app/Contents</AppBundleDir>
             <AppMacOSDir>$(AppBundleDir)/MacOS</AppMacOSDir>
             <AppResourcesDir>$(AppBundleDir)/Resources</AppResourcesDir>
@@ -448,8 +455,8 @@
         <!-- Create folder structure -->
         <MakeDir Directories="$(AppMacOSDir);$(AppResourcesDir)"/>
 
-        <!-- Copy the executable -->
-        <Copy SourceFiles="$(PublishDir)$(AppName)" DestinationFolder="$(AppMacOSDir)"/>
+        <!-- Copy the executable under the public app name -->
+        <Copy SourceFiles="$(PublishDir)$(AssemblyName)" DestinationFiles="$(AppMacOSDir)/$(AppName)"/>
 
         <!-- Copy content files (adjust pattern if you have more content) -->
         <Copy SourceFiles="@(Content)" DestinationFolder="$(AppResourcesDir)" SkipUnchangedFiles="true" Condition="@(Content->Count()) &gt; 0"/>
@@ -472,11 +479,11 @@
 &lt;plist version="1.0"&gt;
  &lt;dict&gt;
  &lt;key&gt;CFBundleName&lt;/key&gt;
- &lt;string&gt;$(AssemblyName)&lt;/string&gt;
+ &lt;string&gt;$(BundleName)&lt;/string&gt;
  &lt;key&gt;CFBundleDisplayName&lt;/key&gt;
- &lt;string&gt;$(AssemblyName)&lt;/string&gt;
+ &lt;string&gt;$(BundleDisplayName)&lt;/string&gt;
  &lt;key&gt;CFBundleExecutable&lt;/key&gt;
- &lt;string&gt;$(AssemblyName)&lt;/string&gt;
+ &lt;string&gt;$(BundleName)&lt;/string&gt;
  &lt;key&gt;CFBundleIdentifier&lt;/key&gt;
  &lt;string&gt;$(ApplicationId)&lt;/string&gt;
  &lt;key&gt;CFBundleVersion&lt;/key&gt;

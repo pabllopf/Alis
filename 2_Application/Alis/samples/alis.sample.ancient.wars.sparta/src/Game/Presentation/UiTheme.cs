@@ -15,27 +15,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     /// </summary>
     internal static class UiTheme
     {
-        internal static readonly Color Ink = new Color(10, 12, 15, 232);
-        internal static readonly Color InkSolid = new Color(15, 17, 21, 248);
-        internal static readonly Color Panel = new Color(25, 27, 31, 238);
-        internal static readonly Color PanelLight = new Color(40, 43, 47, 240);
-        internal static readonly Color Steel = new Color(103, 119, 132, 255);
-        internal static readonly Color SteelLight = new Color(174, 190, 201, 255);
-        internal static readonly Color SteelDark = new Color(42, 51, 59, 255);
-        internal static readonly Color SteelDeep = new Color(20, 25, 30, 255);
-        internal static readonly Color Bronze = new Color(133, 105, 63, 255);
-        internal static readonly Color Gold = new Color(224, 184, 98, 255);
-        internal static readonly Color GoldBright = new Color(250, 222, 148, 255);
-        internal static readonly Color GoldDim = new Color(150, 120, 62, 255);
-        internal static readonly Color Parchment = new Color(230, 220, 198, 255);
-        internal static readonly Color Dim = new Color(168, 164, 150, 255);
-        internal static readonly Color Muted = new Color(112, 110, 104, 255);
-        internal static readonly Color Good = new Color(112, 191, 104, 255);
-        internal static readonly Color Danger = new Color(212, 82, 69, 255);
-        internal static readonly Color Warning = new Color(226, 164, 76, 255);
-        internal static readonly Color Info = new Color(126, 176, 222, 255);
-        internal static readonly Color Selection = new Color(80, 230, 110, 255);
-        internal static readonly Color Shadow = new Color(0, 0, 0, 150);
+        internal static readonly Color Ink = new Color(12, 9, 7, 236);
+        internal static readonly Color InkSolid = new Color(16, 12, 9, 250);
+        internal static readonly Color Panel = new Color(29, 22, 17, 242);
+        internal static readonly Color PanelLight = new Color(47, 36, 26, 244);
+        internal static readonly Color Steel = new Color(128, 108, 80, 255);
+        internal static readonly Color SteelLight = new Color(208, 184, 138, 255);
+        internal static readonly Color SteelDark = new Color(41, 32, 24, 255);
+        internal static readonly Color SteelDeep = new Color(20, 15, 11, 255);
+        internal static readonly Color Bronze = new Color(158, 114, 53, 255);
+        internal static readonly Color Gold = new Color(233, 188, 87, 255);
+        internal static readonly Color GoldBright = new Color(255, 230, 153, 255);
+        internal static readonly Color GoldDim = new Color(159, 123, 63, 255);
+        internal static readonly Color Parchment = new Color(238, 223, 189, 255);
+        internal static readonly Color Dim = new Color(181, 166, 139, 255);
+        internal static readonly Color Muted = new Color(123, 109, 91, 255);
+        internal static readonly Color Good = new Color(119, 193, 104, 255);
+        internal static readonly Color Danger = new Color(207, 67, 48, 255);
+        internal static readonly Color Warning = new Color(232, 164, 74, 255);
+        internal static readonly Color Info = new Color(130, 181, 224, 255);
+        internal static readonly Color Selection = new Color(104, 228, 115, 255);
+        internal static readonly Color Shadow = new Color(0, 0, 0, 165);
 
         /// <summary>Draws a dark bevelled panel with bronze outer rim, steel highlights and rivets.</summary>
         internal static void DrawPanel(UiBatch ui, float x, float y, float w, float h, bool solid = false)
@@ -46,10 +46,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x, y + h - 2f, w, 2f, SteelDeep);
             ui.Rect(x, y, 2f, h, new Color(96, 78, 48, 255));
             ui.Rect(x + w - 2f, y, 2f, h, new Color(24, 28, 32, 255));
-            ui.Rect(x + 3f, y + 3f, w - 6f, 1f, new Color(145, 124, 80, 190));
-            ui.Rect(x + 3f, y + h - 4f, w - 6f, 1f, new Color(60, 67, 74, 200));
-            ui.Rect(x + 3f, y + 3f, 1f, h - 6f, new Color(112, 98, 68, 160));
-            ui.Rect(x + w - 4f, y + 3f, 1f, h - 6f, new Color(64, 72, 80, 160));
+            ui.Rect(x + 3f, y + 3f, w - 6f, 1f, new Color(196, 156, 88, 190));
+            ui.Rect(x + 3f, y + h - 4f, w - 6f, 1f, new Color(76, 55, 31, 210));
+            ui.Rect(x + 3f, y + 3f, 1f, h - 6f, new Color(150, 121, 72, 175));
+            ui.Rect(x + w - 4f, y + 3f, 1f, h - 6f, new Color(76, 55, 31, 190));
             DrawRivet(ui, x + 5f, y + 5f);
             DrawRivet(ui, x + w - 9f, y + 5f);
             DrawRivet(ui, x + 5f, y + h - 9f);
@@ -80,9 +80,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Draws a beveled steel button in the style of the original menus.</summary>
         internal static void DrawButton(UiBatch ui, float x, float y, float w, float h, string label, bool hovered, bool active, bool enabled, float scale = 1f, string icon = null)
         {
-            Color fill = active ? new Color(132, 92, 40, 245) : hovered && enabled ? new Color(91, 109, 122, 248) : SteelDark;
-            Color top = active ? new Color(238, 196, 108, 220) : hovered && enabled ? new Color(190, 210, 222, 220) : Steel;
-            Color bottom = active ? new Color(72, 47, 22, 255) : new Color(24, 31, 38, 255);
+            Color fill = active ? new Color(117, 34, 26, 246) : hovered && enabled ? new Color(82, 67, 50, 248) : new Color(49, 38, 28, 248);
+            Color top = active ? GoldBright : hovered && enabled ? new Color(220, 192, 135, 230) : Bronze;
+            Color bottom = active ? new Color(57, 17, 13, 255) : new Color(20, 15, 11, 255);
             ui.Rect(x + 2f, y + 3f, w, h, Shadow);
             ui.Rect(x, y, w, h, fill);
             ui.Rect(x, y, w, 2f, top);
@@ -117,9 +117,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Draws a square icon cell with hover/active feedback and optional cooldown overlay.</summary>
         internal static void DrawIconCell(UiBatch ui, float x, float y, float w, float h, string icon, bool hovered, bool active, bool enabled, float fillAmount = -1f)
         {
-            Color fill = active ? new Color(112, 80, 40, 246) : hovered && enabled ? new Color(76, 91, 102, 246) : new Color(31, 35, 40, 242);
+            Color fill = active ? new Color(117, 36, 27, 246) : hovered && enabled ? new Color(78, 64, 47, 246) : new Color(35, 27, 20, 242);
             ui.Rect(x, y, w, h, fill);
-            ui.Rect(x, y, w, 1f, active ? GoldBright : hovered ? SteelLight : Bronze);
+            ui.Rect(x, y, w, 1f, active ? GoldBright : hovered ? Gold : Bronze);
             ui.Rect(x, y + h - 1f, w, 1f, SteelDeep);
             ui.Rect(x, y, 1f, h, hovered ? SteelLight : new Color(84, 75, 57, 220));
             ui.Rect(x + w - 1f, y, 1f, h, SteelDeep);

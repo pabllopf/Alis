@@ -252,6 +252,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Localization
             }
         }
 
+        /// <summary>The public title is Ancient Wars: Sparta and only the credits mention the Alis engine with its URL.</summary>
+        [Fact]
+        public void ShouldBrandGameAsAncientWarsSpartaAndCreditAlisEngine()
+        {
+            Assert.Equal("Ancient Wars: Sparta", Alis.Sample.Ancient.Wars.Sparta.Game.Core.GameBuild.GameTitle);
+            Language previous = Loc.Current;
+            try
+            {
+                foreach (Language language in LanguageCatalog.All)
+                {
+                    Loc.SetLanguage(language);
+                    Assert.Equal("ANCIENT WARS", Loc.T("menu.title_main"));
+                    Assert.Equal("SPARTA", Loc.T("menu.title_sub"));
+                    string tagline = Loc.T("menu.tagline");
+                    Assert.Contains("Ancient Wars: Sparta", tagline);
+                    Assert.DoesNotContain("Alis", tagline);
+                    string credits = Loc.T("credits.body");
+                    Assert.StartsWith("ANCIENT WARS: SPARTA", credits);
+                    Assert.Contains("ALIS Engine", credits);
+                    Assert.Contains("https://www.alisengine.com", credits);
+                    Assert.DoesNotContain("ALIS:", credits);
+                }
+            }
+            finally
+            {
+                Loc.SetLanguage(previous);
+            }
+        }
+
         /// <summary>The game starts in English so the fallback language always has a complete table.</summary>
         [Fact]
         public void ShouldStartInEnglishWhenProcessIsLaunched()

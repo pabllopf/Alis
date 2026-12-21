@@ -320,7 +320,7 @@
   "hud.patrol_hint": "Cliquez une destination à patrouiller",
   "hud.event_log_title": "JOURNAL D'ÉVÉNEMENTS (F12)",
   "hud.event_log_empty": "Aucun événement pour l'instant.",
-  "menu.subtitle": "Stratégie en temps réel dans l'Égée antique",
+  "menu.subtitle": "Stratégie en temps réel dans la Grèce antique",
   "menu.single_player": "Solo",
   "menu.custom_game": "Partie personnalisée",
   "menu.multiplayer": "Multijoueur",
@@ -398,7 +398,7 @@
   "load.delete": "Supprimer",
   "load.back": "Retour",
   "credits.title": "Crédits",
-  "credits.body": "ALIS : LES GUERRES DE L’ÉGÉE\n\nUne démo de stratégie en temps réel 2D construite sur le moteur Alis.\nConception, programmation, art procédural et documentation : Pablo Perdomo Falcón.\n\nRéférence documentaire : édition encyclopédique d'Ancient Wars: Sparta (48 p.) utilisée pour l'étude des mécanismes, des catalogues, des campagnes et de l'interface. Tous les noms, textes, cartes, images et le code de ce jeu sont originaux.\n\nMoteur : ECS Alis, moteur de rendu OpenGL 3.3, interface en mode immédiat et pack de ressources intégré.\n\nMerci d'avoir joué.",
+  "credits.body": "ANCIENT WARS: SPARTA\n\nJeu de stratégie en temps réel 2D inspiré du classique Ancient Wars: Sparta.\nConception, programmation, art procédural et documentation : Pablo Perdomo Falcón.\n\nRéférence documentaire : manuel et édition encyclopédique d'Ancient Wars: Sparta (48 p.) utilisés pour l'étude des mécanismes, du catalogue, de la campagne et de l'interface. Tous les noms, textes, cartes, images et le code de ce jeu sont originaux.\n\nMoteur graphique : ALIS Engine - https://www.alisengine.com\nTechnologie : ECS Alis, moteur de rendu OpenGL 3.3, interface en mode immédiat et pack de ressources intégré.\n\nMerci d'avoir joué.",
   "credits.back": "Retour",
   "mp.title": "Multijoueur",
   "mp.create": "Créer une partie",
@@ -791,8 +791,8 @@
   "dialogue.egyptian.2": "Le Nil se souvient de ses rois même sous des bannières étrangères. Remplissez les greniers, élevez les temples et repoussez l’ennemi sur la rive orientale.",
   "dialogue.skirmish.1": "Choisissez votre terrain et votre bannière. Le champ est ouvert ; seule la victoire écrira la chronique.",
   "dialogue.skirmish.2": "Vos officiers attendent vos ordres. Déployez le camp et préparez le premier choc.",
-  "menu.title_sub": "LES GUERRES DE L’ÉGÉE",
-  "menu.tagline": "v1.0  |  Démo RTS Alis 2D",
+  "menu.title_sub": "SPARTA",
+  "menu.tagline": "v1.0  |  Ancient Wars: Sparta",
   "hud.unit_stats_compact": "PV {0}/{1}  DGT {2} ({3})  PRT {4}",
   "hud.unit_status_compact": "ARM {0}%  VIT {1}  {2} / {3}",
   "hud.designer_unit_stats": "PV {0} | Armure {1}% | Vitesse {2} | Vue {3}",
@@ -950,5 +950,6 @@
   "wiki.effect.abilityCooldown": "Recharge des capacités de soutien",
   "alert.boarding_captured": "Vous avez abordé et capturé {0}.",
   "alert.boarding_lost": "L’ennemi a abordé et capturé {0}.",
-  "debug.build_banner": "BUILD DEBUG | TOUT DÉBLOQUÉ | TRACES SUPPLÉMENTAIRES"
+  "debug.build_banner": "BUILD DEBUG | TOUT DÉBLOQUÉ | TRACES SUPPLÉMENTAIRES",
+  "menu.title_main": "ANCIENT WARS"
 }
