@@ -144,6 +144,18 @@ namespace Alis.Core.Graphic
                     reader.BaseStream.Seek(pixelDataOffset, SeekOrigin.Begin);
                 }
 
+                if (compression == 3)
+                {
+                    reader.BaseStream.Seek(pixelDataOffset, SeekOrigin.Begin);
+                }
+
+                // Uncompressed and RLE pixel streams begin at the file's declared pixel-data offset;
+                // reading straight after the header (offset 34) shifted every row by header bytes.
+                if (compression == 0 || compression == 1 || compression == 2)
+                {
+                    reader.BaseStream.Seek(pixelDataOffset, SeekOrigin.Begin);
+                }
+
                 if (compression == 0 || compression == 3)
                 {
                     LoadBmpRgb(reader, width, height, bitsPerPixel, rawData, palette, rowPadded, bytesPerPixel);
