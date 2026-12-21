@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 
@@ -120,8 +121,8 @@ namespace Alis.Core.Graphic.Effects
                 Height = height,
                 Rotation = rotation,
                 Color = shadowColor,
-                Opacity = Math.Clamp(opacity, 0f, 1f),
-                Softness = Math.Clamp(softness, 0f, 1f),
+                Opacity = CustomMathF.Clamp(opacity, 0f, 1f),
+                Softness = CustomMathF.Clamp(softness, 0f, 1f),
                 Depth = depth
             });
         }
