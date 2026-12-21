@@ -104,6 +104,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.CycleCustomTeam();
                 Assert.Equal(2, game.CustomTeam);
                 game.CycleCustomTeam();
+                Assert.Equal(3, game.CustomTeam);
+                game.CycleCustomTeam();
+                Assert.Equal(4, game.CustomTeam);
+                game.CycleCustomTeam();
                 Assert.Equal(1, game.CustomTeam);
                 game.CycleCustomColor();
                 Assert.Equal(1, game.CustomColorIndex);
@@ -118,9 +122,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.CycleCustomOpponentColour(0, 1);
                 Assert.Equal(2, game.CustomOpponentColour(0));
                 game.CycleCustomOpponentTeam(0, 1);
-                Assert.Equal(1, game.CustomOpponentTeam(0));
+                Assert.Equal(3, game.CustomOpponentTeam(0));
+                game.CycleCustomOpponentTeam(6, 1);
+                Assert.Equal(3, game.CustomOpponentTeam(6));
                 Assert.InRange(game.CustomOpponentColour(-1), 0, 2);
-                Assert.InRange(game.CustomOpponentTeam(99), 1, 2);
+                Assert.InRange(game.CustomOpponentTeam(99), 1, 4);
 
                 game.OpenCredits();
                 Assert.Equal(GameScreen.Credits, game.Screen);
@@ -376,6 +382,57 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.GoToMainMenu();
                 Assert.Equal(GameScreen.MainMenu, game.Screen);
                 Assert.True(game.Paused);
+            });
+        }
+
+        /// <summary>Custom game setup allows up to the documented map capacity (eight players on Waterway/Thirst).</summary>
+        [Fact]
+        public void CustomGame_ShouldAllowUpToMapCapacityAndClampOnMapChange()
+        {
+            WithGame(game =>
+            {
+                game.OpenCustomGame();
+                Assert.Equal(0, game.SelectedMap);
+                Assert.Equal(1, game.CustomOpponentCount);
+                Assert.Equal(0, game.CustomOpenSlots);
+                for (int i = 0; i < 6; i++)
+                {
+                    game.CycleCustomOpponents(1);
+                }
+
+                Assert.Equal(7, game.CustomOpponentCount);
+                Assert.Equal(0, game.CustomOpenSlots);
+                game.CycleCustomOpponents(1);
+                Assert.Equal(0, game.CustomOpponentCount);
+                game.CycleCustomOpenSlots(-1);
+                Assert.Equal(7, game.CustomOpenSlots);
+                game.CycleCustomOpenSlots(1);
+                Assert.Equal(0, game.CustomOpenSlots);
+                game.CycleCustomOpponents(-1);
+                Assert.Equal(7, game.CustomOpponentCount);
+                game.CycleCustomOpponentFaction(6, 1);
+                game.CycleCustomOpponentColour(6, 1);
+                game.CycleCustomOpponentTeam(6, 1);
+                Assert.InRange(game.CustomOpponentFaction(6), 0, 2);
+                Assert.InRange(game.CustomOpponentColour(6), 0, 2);
+                Assert.InRange(game.CustomOpponentTeam(6), 1, 4);
+
+                game.SelectCustomMap(2); // Six Roads has six seats (five AI opponents).
+                Assert.Equal(5, game.CustomOpponentCount);
+                game.CycleCustomOpponents(1);
+                Assert.Equal(0, game.CustomOpponentCount);
+                game.CycleCustomOpenSlots(-1);
+                Assert.Equal(5, game.CustomOpenSlots);
+
+                game.SelectCustomMap(6); // Over the River has two seats (one AI opponent).
+                Assert.Equal(0, game.CustomOpponentCount);
+                Assert.Equal(1, game.CustomOpenSlots);
+                game.CycleCustomOpenSlots(1);
+                Assert.Equal(0, game.CustomOpenSlots);
+                game.CycleCustomOpponents(1);
+                Assert.Equal(1, game.CustomOpponentCount);
+                game.CycleCustomOpenSlots(1);
+                Assert.Equal(0, game.CustomOpenSlots);
             });
         }
 
