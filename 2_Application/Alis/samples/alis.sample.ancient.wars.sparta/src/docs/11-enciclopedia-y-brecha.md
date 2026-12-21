@@ -15,19 +15,19 @@
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4).
 >
-> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **325/325 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
+> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **415/415 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 >
 > **Ampliación de mecánicas originales (mismo día):** equipos/alianzas con visión, auras,
 > objetivos, IA y minimapa compartidos; abordaje naval con superioridad de marines y tripulación
 > de presa; aura de armadura de escudos estacionarios; habilidades de héroe de niveles 4–6
 > (potencia/radio/recarga/armadura); campamento de curación persistente del sanador; IA que usa
-> habilidades de héroe y revive caídos. 956 claves trilingües y **325/325 pruebas** del sample.
+> habilidades de héroe y revive caídos. 956 claves trilingües y **415/415 pruebas** del sample.
 >
 > **Actualización anterior (2026-12-20):** ya ejecutados el Paso 0 y parte del Paso 1/IA:
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **325/325 pruebas** (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **97 tareas hechas · 4 pendientes** (F6 post-1.0). Las
+> Contadores actuales: **415/415 pruebas** (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **97 tareas hechas · 4 pendientes** (F6 post-1.0). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 

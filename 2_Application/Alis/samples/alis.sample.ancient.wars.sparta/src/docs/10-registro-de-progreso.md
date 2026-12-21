@@ -746,7 +746,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **325/325** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **415/415** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -758,3 +758,22 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Siguiente paso:** mantener la compatibilidad web al añadir sistemas (probar cambios de input,
   audio y persistencia con el bundle `browser-wasm`) y conservar la publicación AOT nativa como
   compuerta de release en escritorio.
+
+
+## 2026-12-21 — Ampliación de pruebas unitarias del sample y correcciones de ramas límite
+
+- **90 casos nuevos en 13 archivos** (`test/Core/JsonReadTests.cs`, `test/Data/GameDataValidationTests.cs`,
+  `test/Persistence/PersistenceEdgeTests.cs`, `test/Presentation/{LocalLobbyEdgeTests,RtsGameStateTests,SelectionStateTests,UiThemeAndHudTests,ViewSyncEventsTests}.cs`
+  y `test/Sim/{MapGridAndVisibilityTests,SimModelHelpersTests,SimWorldAuraAndStatsTests,SimWorldQueryEdgeTests,SimWorldStatusEffectsTests}.cs`):
+  cubren validación de datos y misiones, lectura JSON AOT-safe, niebla/`MapGrid`/`SpatialGrid`,
+  economía/recursos/entidades, auras y estadísticas, estados y pulsos, selección/grupos, lobby,
+  HUD/tema/UI sin GL, navegación de menús/opciones/wiki, eventos de `ViewSync` y persistencia con
+  casos corruptos o vacíos. Detalle en `07-plan-de-pruebas.md`.
+- **Defectos corregidos:** `SimWorld.GetAuraMultiplier`/`RefreshCombatCaches` conservan el aura más
+  fuerte aunque antes aparezca otra más débil de mayor radio; `LocalLobby.SetLocalName` calcula el
+  índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
+  rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
+  `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
+- **Verificación:** suite del sample **415/415** en `net8.0` y `net10.0`, Debug y Release (con
+  `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
+  `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
