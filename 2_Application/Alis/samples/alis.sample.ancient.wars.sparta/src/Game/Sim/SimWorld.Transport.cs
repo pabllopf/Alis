@@ -54,7 +54,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             if (building.Def.IsGate)
             {
-                return ownerId >= 0 && building.OwnerId == ownerId;
+                return ownerId >= 0 && AreAllied(building.OwnerId, ownerId);
             }
 
             if (building.Def.IsWall)
@@ -313,13 +313,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return unit.CrewCount == 0 && unit.Hp <= unit.MaxHp * 0.35f;
         }
 
-        /// <summary>Transfers an unmanned unit to a new owner.</summary>
+        /// <summary>Transfers a unit to a new owner through capture or boarding.</summary>
         /// <param name="target">Captured unit.</param>
         /// <param name="newOwner">New owner id.</param>
         /// <param name="capturer">Capturing unit (optional).</param>
-        private void CaptureUnit(Unit target, int newOwner, Unit capturer)
+        /// <param name="force">True when boarding overrides the normal unmanned capture rule.</param>
+        /// <param name="boarding">True when the capture is the result of a naval boarding action.</param>
+        private void CaptureUnit(Unit target, int newOwner, Unit capturer, bool force = false, bool boarding = false)
         {
-            if (!CanBeCaptured(target) || target.OwnerId == newOwner)
+            if ((!force && !CanBeCaptured(target)) || AreAllied(target.OwnerId, newOwner))
             {
                 return;
             }
@@ -346,11 +348,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             });
             if (newOwner == HumanPlayerId)
             {
-                Alert("alert.unit_captured", AlertKind.Success, target.Def.Name);
+                Alert(boarding ? "alert.boarding_captured" : "alert.unit_captured", AlertKind.Success, target.Def.Name);
             }
             else if (oldOwner == HumanPlayerId)
             {
-                AlertAt(target.Pos, "alert.unit_lost_captured", AlertKind.Danger, target.Def.Name);
+                AlertAt(target.Pos, boarding ? "alert.boarding_lost" : "alert.unit_lost_captured", AlertKind.Danger, target.Def.Name);
             }
 
             if (capturer != null)
@@ -490,6 +492,155 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             passenger.Order = UnitOrder.None;
             passenger.TargetId = -1;
             passenger.State = UnitState.Idle;
+        }
+
+        // ------------------------------------------------------------------
+        // Naval boarding
+        // ------------------------------------------------------------------
+
+        /// <summary>Counts living military passengers that can fight in a boarding action.</summary>
+        /// <param name="ship">Ship to inspect.</param>
+        /// <returns>Number of marines aboard.</returns>
+        public int CountBoardingParty(Unit ship)
+        {
+            if (ship == null || ship.IsDead || ship.Def == null || !ship.Def.IsNaval)
+            {
+                return 0;
+            }
+
+            int count = 0;
+            for (int i = 0; i < ship.Passengers.Count; i++)
+            {
+                if (TryGetUnit(ship.Passengers[i], out Unit passenger) && !passenger.IsDead &&
+                    passenger.Def != null && passenger.Def.IsMilitary)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>Counts living defenders aboard a ship (marines plus rowers/crew).</summary>
+        /// <param name="ship">Ship to inspect.</param>
+        /// <returns>Number of defenders.</returns>
+        public int CountShipDefenders(Unit ship)
+        {
+            if (ship == null || ship.IsDead || ship.Def == null || !ship.Def.IsNaval)
+            {
+                return 0;
+            }
+
+            int count = CountBoardingParty(ship);
+            for (int i = 0; i < ship.CrewUnitIds.Count; i++)
+            {
+                if (TryGetUnit(ship.CrewUnitIds[i], out Unit sailor) && !sailor.IsDead)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>True when a ship can grapple and board an adjacent enemy ship.</summary>
+        /// <param name="attacker">Boarding ship with at least one marine passenger.</param>
+        /// <param name="target">Enemy ship within grapple range.</param>
+        /// <returns>True when boarding would capture the target.</returns>
+        public bool CanBoardShip(Unit attacker, Unit target)
+        {
+            if (attacker == null || target == null || attacker.IsDead || target.IsDead || attacker.Def == null || target.Def == null ||
+                !attacker.Def.IsNaval || !target.Def.IsNaval || attacker.Def.TransportCapacity <= 0 || target.Def.TransportCapacity <= 0 ||
+                attacker.Def.DefaultPrimaryWeapon == "fists" || !AreHostile(attacker.OwnerId, target.OwnerId) ||
+                target.BoardedIn >= 0 || !HasEnoughCrew(attacker))
+            {
+                return false;
+            }
+
+            if (Vector2.Distance(attacker.Pos, target.Pos) > 2.6f)
+            {
+                return false;
+            }
+
+            int marines = CountBoardingParty(attacker);
+            int defenders = CountShipDefenders(target);
+            if (marines < 1)
+            {
+                return false;
+            }
+
+            return marines > defenders || (marines == defenders && target.Hp <= target.MaxHp * 0.45f);
+        }
+
+        /// <summary>Resolves a boarding action: superior marines overwhelm the crew and take the ship.</summary>
+        /// <param name="attacker">Boarding ship.</param>
+        /// <param name="target">Enemy ship to capture.</param>
+        /// <returns>True when the target was boarded and captured.</returns>
+        private bool TryBoardShip(Unit attacker, Unit target)
+        {
+            if (!CanBoardShip(attacker, target))
+            {
+                return false;
+            }
+
+            // Defenders are overwhelmed; their crew and embarked troops are lost in the grapple.
+            int[] defenders = target.Passengers.ToArray();
+            for (int i = 0; i < defenders.Length; i++)
+            {
+                if (TryGetUnit(defenders[i], out Unit defender))
+                {
+                    KillUnit(defender, attacker);
+                }
+            }
+
+            int[] crew = target.CrewUnitIds.ToArray();
+            for (int i = 0; i < crew.Length; i++)
+            {
+                if (TryGetUnit(crew[i], out Unit sailor))
+                {
+                    KillUnit(sailor, attacker);
+                }
+            }
+
+            target.Passengers.Clear();
+            target.CrewUnitIds.Clear();
+            CaptureUnit(target, attacker.OwnerId, attacker, force: true, boarding: true);
+            if (target.OwnerId != attacker.OwnerId)
+            {
+                return false;
+            }
+
+            // Keep one marine aboard as the prize crew so the captured ship can act.
+            for (int i = 0; i < attacker.Passengers.Count; i++)
+            {
+                if (!TryGetUnit(attacker.Passengers[i], out Unit marine) || marine.Def == null || !marine.Def.IsMilitary)
+                {
+                    continue;
+                }
+
+                if (target.Passengers.Count >= target.Def.TransportCapacity)
+                {
+                    break;
+                }
+
+                attacker.Passengers.RemoveAt(i);
+                marine.BoardedIn = target.Id;
+                marine.Pos = target.Pos;
+                marine.PrevPos = target.Pos;
+                marine.OwnerId = attacker.OwnerId;
+                target.Passengers.Add(marine.Id);
+                break;
+            }
+
+            Emit(new AreaDamageEvent
+            {
+                CasterId = attacker.Id,
+                Center = target.Pos,
+                Radius = 1.2f,
+                Damage = 0f,
+                AffectedCount = 1
+            });
+            return true;
         }
 
         // ------------------------------------------------------------------
@@ -673,7 +824,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int j = 0; j < Units.Count; j++)
                 {
                     Unit unit = Units[j];
-                    if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.OwnerId == trap.OwnerId || unit.Def.IsNaval)
+                    if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || AreAllied(unit.OwnerId, trap.OwnerId) || unit.Def.IsNaval)
                     {
                         continue;
                     }
@@ -725,7 +876,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     continue;
                 }
 
-                if (!affectAll && target.OwnerId == sourceOwner)
+                if (!affectAll && AreAllied(target.OwnerId, sourceOwner))
                 {
                     continue;
                 }

@@ -22,6 +22,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The is human
         /// </summary>
         public bool IsHuman;
+        /// <summary>Alliance team number; 0 means no allies, matching positive teams are allied.</summary>
+        public int Team;
 
         /// <summary>
         /// The gold

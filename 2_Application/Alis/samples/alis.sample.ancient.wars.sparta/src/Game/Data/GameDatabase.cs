@@ -246,7 +246,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                     if (string.IsNullOrWhiteSpace(skill.Id)) { errors.Add($"Unit {unit.Id}: hero skill without id."); continue; }
                     if (!heroSkillIds.Add(skill.Id)) errors.Add($"Unit {unit.Id}: duplicate hero skill '{skill.Id}'.");
                     if (skill.Level < 2) errors.Add($"Unit {unit.Id}: hero skill {skill.Id} must require level 2 or more.");
-                    if (skill.Effect != "heroDamage" && skill.Effect != "commandAura" && skill.Effect != "maxHealth")
+                    if (skill.Effect != "heroDamage" && skill.Effect != "commandAura" && skill.Effect != "maxHealth" &&
+                        skill.Effect != "abilityPower" && skill.Effect != "abilityRadius" && skill.Effect != "abilityCooldown" &&
+                        skill.Effect != "armorBonus")
                         errors.Add($"Unit {unit.Id}: hero skill {skill.Id} has unknown effect '{skill.Effect}'.");
                     if (skill.EffectValue <= 0f) errors.Add($"Unit {unit.Id}: hero skill {skill.Id} needs a positive value.");
                     CheckLocalized(errors, $"Hero skill {skill.Id} name", skill.Name);
@@ -255,8 +257,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
                 if ((unit.HeroSkills?.Count ?? 0) > 0 && !unit.IsHero) errors.Add($"Unit {unit.Id}: only heroes can have hero skills.");
                 if (unit.CrewRequired < 0 || unit.TransportCapacity < 0 || unit.WoodPerShot < 0 ||
-                    unit.ChargeDamage < 0f || unit.DeathSplashDamage < 0f || unit.DeathSplashRadius < 0f)
-                    errors.Add($"Unit {unit.Id}: negative crew, transport, charge or splash values.");
+                    unit.ChargeDamage < 0f || unit.DeathSplashDamage < 0f || unit.DeathSplashRadius < 0f ||
+                    unit.GuardAuraRadius < 0f || unit.GuardAuraArmorBonus < 0f ||
+                    unit.AbilityZoneRadius < 0f || unit.AbilityZoneDuration < 0f || unit.AbilityZoneHealPerSecond < 0f)
+                    errors.Add($"Unit {unit.Id}: negative crew, transport, charge, splash, guard aura or healing zone values.");
                 if (unit.DeathSplashDamage > 0f && unit.DeathSplashRadius <= 0f)
                     errors.Add($"Unit {unit.Id}: death splash needs a positive radius.");
                 if (unit.SplashDamage < 0f || unit.SplashRadius < 0f)

@@ -107,7 +107,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             int targetId = unit.TargetId;
             if (!TryGetEntity(targetId, out Vector2 targetPos, out float targetRadius, out int targetOwner, out bool targetIsBuilding) ||
-                targetOwner == unit.OwnerId)
+                AreAllied(targetOwner, unit.OwnerId))
             {
                 ReleaseTarget(unit);
                 return;
@@ -186,7 +186,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (!targetIsBuilding && TryGetUnit(targetId, out Unit capturable) && capturable.OwnerId != unit.OwnerId &&
+            if (!targetIsBuilding && TryGetUnit(targetId, out Unit capturable) && !AreAllied(capturable.OwnerId, unit.OwnerId) &&
                 CanBeCaptured(capturable) && (capturable.Def.NeedsCrew || unit.Def.IsWorker))
             {
                 CaptureUnit(capturable, unit.OwnerId, unit);
@@ -291,6 +291,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             if (!TryGetUnit(targetId, out Unit target))
             {
+                return;
+            }
+
+            if (attacker.Def.IsNaval && target.Def.IsNaval && TryBoardShip(attacker, target))
+            {
+                ReleaseTarget(attacker);
                 return;
             }
 
@@ -452,7 +458,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 if (unit.RetaliateTimer > 0f && unit.LastAttackerId >= 0 &&
                     TryGetEntity(unit.LastAttackerId, out Vector2 attackerPos, out _, out int attackerOwner, out _) &&
-                    attackerOwner != unit.OwnerId && Vector2.Distance(attackerPos, unit.Pos) <= 12f &&
+                    !AreAllied(attackerOwner, unit.OwnerId) && Vector2.Distance(attackerPos, unit.Pos) <= 12f &&
                     IsPositionVisibleTo(attackerPos, unit.OwnerId))
                 {
                     return unit.LastAttackerId;
@@ -470,7 +476,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 // Siege units prefer buildings.
                 foreach (Building building in Buildings)
                 {
-                    if (building.IsDead || building.OwnerId == unit.OwnerId || !IsBuildingVisibleTo(building, unit.OwnerId)) continue;
+                    if (building.IsDead || AreAllied(building.OwnerId, unit.OwnerId) || !IsBuildingVisibleTo(building, unit.OwnerId)) continue;
                     float distance = Vector2.Distance(building.Center, unit.Pos) - MathF.Max(building.Width, building.Height) * 0.5f;
                     if (distance <= sight && distance * distance < bestDistanceSq)
                     {
@@ -491,7 +497,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int k = 0; k < _queryScratch.Count; k++)
                 {
                     if (!UnitsById.TryGetValue(_queryScratch[k], out Unit other) || other.IsDead || other.BoardedIn >= 0 ||
-                        other.CrewOf >= 0 || other.OwnerId == unit.OwnerId || !IsUnitVisibleTo(other, unit.OwnerId))
+                        other.CrewOf >= 0 || AreAllied(other.OwnerId, unit.OwnerId) || !IsUnitVisibleTo(other, unit.OwnerId))
                     {
                         continue;
                     }
@@ -508,7 +514,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 foreach (Unit other in Units)
                 {
-                    if (other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0 || other.OwnerId == unit.OwnerId ||
+                    if (other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0 || AreAllied(other.OwnerId, unit.OwnerId) ||
                         !IsUnitVisibleTo(other, unit.OwnerId)) continue;
                     float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
                     if (distanceSq <= sight * sight && (distanceSq < bestDistanceSq || (distanceSq == bestDistanceSq && targetId >= 0 && other.Id < targetId)))
@@ -523,7 +529,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 foreach (Building building in Buildings)
                 {
-                    if (building.IsDead || building.OwnerId == unit.OwnerId || !IsBuildingVisibleTo(building, unit.OwnerId)) continue;
+                    if (building.IsDead || AreAllied(building.OwnerId, unit.OwnerId) || !IsBuildingVisibleTo(building, unit.OwnerId)) continue;
                     float distance = Vector2.Distance(building.Center, unit.Pos) - MathF.Max(building.Width, building.Height) * 0.5f;
                     float effective = MathF.Max(0.1f, distance);
                     if (distance <= sight && effective * effective < bestDistanceSq)

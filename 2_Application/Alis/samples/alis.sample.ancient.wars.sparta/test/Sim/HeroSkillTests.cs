@@ -79,7 +79,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             GameDatabase database = GameDatabase.LoadDefault();
             UnitDef hero = database.Unit("leonidas");
-            Assert.Equal(6, hero.HeroSkills.Count);
+            Assert.Equal(9, hero.HeroSkills.Count);
             hero.HeroSkills.Add(new HeroSkillDef
             {
                 Id = "hoplite_fury",
@@ -96,6 +96,61 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Contains(errors, e => e.Contains("level 2 or more"));
             Assert.Contains(errors, e => e.Contains("unknown effect"));
             Assert.Contains(errors, e => e.Contains("positive value"));
+        }
+
+        /// <summary>Levels 4 to 6 unlock ability power, ability radius and armour skills that alter combat stats.</summary>
+        [Fact]
+        public void ShouldApplyLevelFourToSixAbilityPowerRadiusAndArmorSkills()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
+            Unit hero = TestWorld.AddUnit(world, "leonidas", 0, 20.5f, 10.5f);
+            Unit nearAlly = TestWorld.AddUnit(world, "hoplite", 0, 24.5f, 10.5f);
+            Unit extendedAlly = TestWorld.AddUnit(world, "hoplite", 0, 27.5f, 10.5f);
+            float baseArmor = world.GetUnitArmor(hero);
+            world.GrantHeroXp(hero, 2000f);
+            Assert.Equal(6, hero.Level);
+            Assert.Equal(5, hero.PendingSkillPicks);
+
+            world.Enqueue(new ChooseHeroSkillCommand { PlayerId = 0, UnitId = hero.Id, SkillId = "spartan_standard" });
+            world.Enqueue(new ChooseHeroSkillCommand { PlayerId = 0, UnitId = hero.Id, SkillId = "wide_cry" });
+            world.Enqueue(new ChooseHeroSkillCommand { PlayerId = 0, UnitId = hero.Id, SkillId = "bronze_will" });
+            world.Step();
+            world.Step();
+            world.Step();
+
+            Assert.Contains("spartan_standard", hero.LearnedHeroSkills);
+            Assert.Contains("wide_cry", hero.LearnedHeroSkills);
+            Assert.Contains("bronze_will", hero.LearnedHeroSkills);
+            Assert.Equal(0.15f, hero.SkillAbilityPowerBonus, 3);
+            Assert.Equal(1.5f, hero.SkillAbilityRadiusBonus, 3);
+            Assert.Equal(0.08f, hero.SkillArmorBonus, 3);
+            Assert.Equal(baseArmor + 0.08f, world.GetUnitArmor(hero), 3);
+
+            world.Enqueue(new HeroAbilityCommand { PlayerId = 0, UnitId = hero.Id });
+            world.Step();
+
+            Assert.True(hero.AbilityCooldownLeft > 0f);
+            Assert.Equal(hero.Def.AbilityMultiplier + 0.15f, nearAlly.AbilityBuffMultiplier, 3);
+            Assert.True(nearAlly.AbilityBuffUntil > world.Time);
+            Assert.Equal(hero.Def.AbilityMultiplier + 0.15f, extendedAlly.AbilityBuffMultiplier, 3);
+            Assert.True(extendedAlly.AbilityBuffUntil > world.Time);
+        }
+
+        /// <summary>Cooldown reduction skills shorten the next hero ability cooldown by their percentage.</summary>
+        [Fact]
+        public void ShouldReduceHeroAbilityCooldownWithLevelFiveSkill()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
+            Unit hero = TestWorld.AddUnit(world, "xerxes", 0, 20.5f, 10.5f);
+            world.GrantHeroXp(hero, 2000f);
+            world.Enqueue(new ChooseHeroSkillCommand { PlayerId = 0, UnitId = hero.Id, SkillId = "royal_ring" });
+            world.Step();
+
+            Assert.Equal(0.2f, hero.SkillCooldownReduction, 3);
+            world.Enqueue(new HeroAbilityCommand { PlayerId = 0, UnitId = hero.Id });
+            world.Step();
+
+            Assert.InRange(hero.AbilityCooldownLeft, hero.Def.AbilityCooldown * 0.8f - 0.1f, hero.Def.AbilityCooldown * 0.8f);
         }
     }
 }

@@ -75,6 +75,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public bool CanCrossWalls { get; set; }
         /// <summary>True when the unit can be captured by the enemy while unmanned.</summary>
         public bool Captureable { get; set; }
+        /// <summary>Radius in tiles of a passive armour aura projected by a crewed station (stationary shields).</summary>
+        public float GuardAuraRadius { get; set; }
+        /// <summary>Extra armour fraction granted to allied units inside <see cref="GuardAuraRadius" />.</summary>
+        public float GuardAuraArmorBonus { get; set; }
+        /// <summary>Optional radius in tiles of a temporary healing camp placed by a support ability (0 disables).</summary>
+        public float AbilityZoneRadius { get; set; }
+        /// <summary>Lifetime in seconds of the deployed healing camp.</summary>
+        public float AbilityZoneDuration { get; set; }
+        /// <summary>Health restored per second by the deployed healing camp.</summary>
+        public float AbilityZoneHealPerSecond { get; set; }
 
         /// <summary>True when the unit is a machine or ship that needs a crew to operate.</summary>
         public bool NeedsCrew => CrewRequired > 0;

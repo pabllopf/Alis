@@ -198,7 +198,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
   edificios/unidades iniciales, objetivos (con texto trilingüe o clave), triggers y bloque `ai`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 946 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 951 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonDocument`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en

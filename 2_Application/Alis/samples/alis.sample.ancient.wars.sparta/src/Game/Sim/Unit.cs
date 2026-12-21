@@ -212,6 +212,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public float SkillAuraBonus;
         /// <summary>Radius in tiles of the command aura (0 when the hero has none).</summary>
         public float SkillAuraRadius;
+        /// <summary>Extra armour fraction granted by learned hero skills.</summary>
+        public float SkillArmorBonus;
+        /// <summary>Extra tiles added to the hero ability radius by learned skills.</summary>
+        public float SkillAbilityRadiusBonus;
+        /// <summary>Fractional reduction of the hero ability cooldown granted by learned skills.</summary>
+        public float SkillCooldownReduction;
+        /// <summary>Extra ability multiplier granted by learned hero skills.</summary>
+        public float SkillAbilityPowerBonus;
 
         // Presentation helpers kept by the simulation for determinism
         /// <summary>

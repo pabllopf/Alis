@@ -22,9 +22,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             world.GrantHeroXp(hero, 2000f);
 
             Assert.Equal(6, hero.Level);
-            Assert.Equal(3, hero.PendingSkillPicks);
-            Assert.Equal(3, world.GetHeroSkillChoices(hero).Count);
-            foreach (string skillId in new[] { "royal_fury", "immortal_guard", "persian_banner" })
+            Assert.Equal(5, hero.PendingSkillPicks);
+            Assert.Equal(6, world.GetHeroSkillChoices(hero).Count);
+            foreach (string skillId in new[] { "royal_fury", "immortal_guard", "persian_banner", "king_of_kings", "royal_ring" })
             {
                 world.Enqueue(new ChooseHeroSkillCommand { PlayerId = 0, UnitId = hero.Id, SkillId = skillId });
                 world.Step();
@@ -32,7 +32,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
 
             Assert.Equal(0, hero.PendingSkillPicks);
             Assert.Empty(world.GetHeroSkillChoices(hero));
-            Assert.Equal(3, hero.LearnedHeroSkills.Count);
+            Assert.Equal(5, hero.LearnedHeroSkills.Count);
         }
 
         /// <summary>Ordinary warriors earn up to three veteran ranks with health and damage bonuses.</summary>

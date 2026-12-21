@@ -41,6 +41,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             {
                 if (player == null) continue;
                 hash = Mix(hash, player.Id);
+                hash = Mix(hash, player.Team);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(player.Gold));
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(player.Wood));
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(player.Food));
@@ -87,6 +88,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, unit.QueuedMoves != null ? unit.QueuedMoves.Count : 0);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillDamageBonus));
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillAuraBonus));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillAuraRadius));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillArmorBonus));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillAbilityRadiusBonus));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillCooldownReduction));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.SkillAbilityPowerBonus));
                 hash = MixString(hash, unit.Loadout.Primary);
                 hash = MixString(hash, unit.Loadout.Secondary);
                 hash = MixString(hash, unit.Loadout.Shield);
@@ -126,6 +132,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, corpse.Id);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(corpse.Pos.X));
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(corpse.Pos.Y));
+            }
+
+            foreach (HealingZone zone in world.HealingZones)
+            {
+                hash = Mix(hash, zone.Id);
+                hash = Mix(hash, zone.OwnerId);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(zone.Pos.X));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(zone.Pos.Y));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(zone.Radius));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(zone.TimeLeft));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(zone.HealPerSecond));
             }
 
             return hash;

@@ -3843,6 +3843,54 @@
           },
           "effect": "commandAura",
           "effectValue": 0.15
+        },
+        {
+          "id": "spartan_standard",
+          "level": 4,
+          "name": {
+            "en": "Spartan Standard",
+            "es": "Estandarte espartano",
+            "fr": "Étendard spartiate"
+          },
+          "description": {
+            "en": "Battle Cry grants an extra 15% damage.",
+            "es": "La Arenga concede un 15 % más de daño.",
+            "fr": "Le Cri de guerre accorde 15 % de dégâts supplémentaires."
+          },
+          "effect": "abilityPower",
+          "effectValue": 0.15
+        },
+        {
+          "id": "wide_cry",
+          "level": 5,
+          "name": {
+            "en": "Wide Cry",
+            "es": "Grito extenso",
+            "fr": "Cri étendu"
+          },
+          "description": {
+            "en": "Battle Cry reaches 1.5 tiles farther.",
+            "es": "La Arenga alcanza 1,5 casillas más.",
+            "fr": "Le Cri de guerre porte 1,5 case plus loin."
+          },
+          "effect": "abilityRadius",
+          "effectValue": 1.5
+        },
+        {
+          "id": "bronze_will",
+          "level": 6,
+          "name": {
+            "en": "Bronze Will",
+            "es": "Voluntad de bronce",
+            "fr": "Volonté de bronze"
+          },
+          "description": {
+            "en": "The hero gains 8% more armour.",
+            "es": "El héroe gana un 8 % más de armadura.",
+            "fr": "Le héros gagne 8 % d’armure en plus."
+          },
+          "effect": "armorBonus",
+          "effectValue": 0.08
         }
       ]
     },
@@ -4117,7 +4165,10 @@
       "abilityRevealRadius": 10,
       "abilitySummon": "",
       "heroSkills": [],
-      "sprite": "u_healer.bmp"
+      "sprite": "u_healer.bmp",
+      "abilityZoneRadius": 4.5,
+      "abilityZoneDuration": 8.0,
+      "abilityZoneHealPerSecond": 5.0
     },
     {
       "id": "persian_slave",
@@ -4202,7 +4253,7 @@
       "abilityCooldown": 45,
       "abilityDuration": 10,
       "abilityRadius": 6,
-      "abilityMultiplier": 1.0,
+      "abilityMultiplier": 1.25,
       "heroSkills": [
         {
           "id": "royal_fury",
@@ -4251,6 +4302,54 @@
           },
           "effect": "commandAura",
           "effectValue": 0.1
+        },
+        {
+          "id": "king_of_kings",
+          "level": 4,
+          "name": {
+            "en": "King of Kings",
+            "es": "Rey de reyes",
+            "fr": "Roi des rois"
+          },
+          "description": {
+            "en": "Royal Decree grants an extra 15% damage.",
+            "es": "El Decreto real concede un 15 % más de daño.",
+            "fr": "Le Décret royal accorde 15 % de dégâts supplémentaires."
+          },
+          "effect": "abilityPower",
+          "effectValue": 0.15
+        },
+        {
+          "id": "royal_ring",
+          "level": 5,
+          "name": {
+            "en": "Royal Ring",
+            "es": "Anillo real",
+            "fr": "Anneau royal"
+          },
+          "description": {
+            "en": "Royal Decree recovers 20% faster.",
+            "es": "El Decreto real se recupera un 20 % más rápido.",
+            "fr": "Le Décret royal se recharge 20 % plus vite."
+          },
+          "effect": "abilityCooldown",
+          "effectValue": 0.2
+        },
+        {
+          "id": "immortal_armor",
+          "level": 6,
+          "name": {
+            "en": "Immortal Armour",
+            "es": "Armadura inmortal",
+            "fr": "Armure immortelle"
+          },
+          "description": {
+            "en": "Xerxes gains 8% more armour.",
+            "es": "Jerjes gana un 8 % más de armadura.",
+            "fr": "Xerxès gagne 8 % d’armure en plus."
+          },
+          "effect": "armorBonus",
+          "effectValue": 0.08
         }
       ],
       "sprite": "u_xerxes.bmp"
@@ -4442,7 +4541,7 @@
       "abilityCooldown": 42,
       "abilityDuration": 10,
       "abilityRadius": 6,
-      "abilityMultiplier": 1.0,
+      "abilityMultiplier": 1.25,
       "heroSkills": [
         {
           "id": "fury_of_the_nile",
@@ -4491,6 +4590,54 @@
           },
           "effect": "commandAura",
           "effectValue": 0.1
+        },
+        {
+          "id": "nile_surge",
+          "level": 4,
+          "name": {
+            "en": "Nile Surge",
+            "es": "Oleada del Nilo",
+            "fr": "Débordement du Nil"
+          },
+          "description": {
+            "en": "Inaros' Rally grants an extra 15% damage.",
+            "es": "La Arenga de Inaros concede un 15 % más de daño.",
+            "fr": "Le Ralliement d’Inaros accorde 15 % de dégâts supplémentaires."
+          },
+          "effect": "abilityPower",
+          "effectValue": 0.15
+        },
+        {
+          "id": "rebel_ring",
+          "level": 5,
+          "name": {
+            "en": "Rebel Ring",
+            "es": "Anillo rebelde",
+            "fr": "Anneau rebelle"
+          },
+          "description": {
+            "en": "Inaros' Rally reaches 1.5 tiles farther.",
+            "es": "La Arenga de Inaros alcanza 1,5 casillas más.",
+            "fr": "Le Ralliement d’Inaros porte 1,5 case plus loin."
+          },
+          "effect": "abilityRadius",
+          "effectValue": 1.5
+        },
+        {
+          "id": "desert_bulwark",
+          "level": 6,
+          "name": {
+            "en": "Desert Bulwark",
+            "es": "Baluarte del desierto",
+            "fr": "Rempart du désert"
+          },
+          "description": {
+            "en": "Inaros gains 8% more armour.",
+            "es": "Inaros gana un 8 % más de armadura.",
+            "fr": "Inaros gagne 8 % d’armure en plus."
+          },
+          "effect": "armorBonus",
+          "effectValue": 0.08
         }
       ],
       "sprite": "u_inaros.bmp"
@@ -5221,7 +5368,9 @@
       "sprite": "u_stationary_shield.bmp",
       "crewRequired": 1,
       "isStationary": true,
-      "captureable": true
+      "captureable": true,
+      "guardAuraRadius": 4.0,
+      "guardAuraArmorBonus": 0.08
     },
     {
       "id": "stationary_bow",
@@ -5685,7 +5834,9 @@
       "sprite": "u_persian_stationary_shield.bmp",
       "crewRequired": 1,
       "isStationary": true,
-      "captureable": true
+      "captureable": true,
+      "guardAuraRadius": 4.0,
+      "guardAuraArmorBonus": 0.08
     },
     {
       "id": "persian_stationary_bow",
@@ -6150,7 +6301,9 @@
       "sprite": "u_egyptian_stationary_shield.bmp",
       "crewRequired": 1,
       "isStationary": true,
-      "captureable": true
+      "captureable": true,
+      "guardAuraRadius": 4.0,
+      "guardAuraArmorBonus": 0.08
     },
     {
       "id": "egyptian_stationary_bow",

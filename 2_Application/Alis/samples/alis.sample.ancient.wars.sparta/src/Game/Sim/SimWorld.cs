@@ -71,6 +71,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Corpse lookup by id.</summary>
         public Dictionary<int, Corpse> CorpsesById { get; } = new Dictionary<int, Corpse>();
 
+        /// <summary>Active temporary healing camps deployed by support units.</summary>
+        public List<HealingZone> HealingZones { get; } = new List<HealingZone>();
+
         /// <summary>Events emitted since the presentation last drained them.</summary>
         public List<SimEvent> Events { get; } = new List<SimEvent>();
 
@@ -180,6 +183,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     Name = Localization.Loc.T(playerDef.Name),
                     Faction = playerDef.Faction,
                     IsHuman = playerDef.Human,
+                    Team = playerDef.Team,
                     Gold = playerDef.Gold,
                     Wood = playerDef.Wood,
                     Food = playerDef.Food
@@ -384,8 +388,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <returns>True when visible.</returns>
         public bool IsCellVisibleTo(int playerId, int col, int row)
         {
-            VisibilityGrid grid = VisibilityFor(playerId);
-            return grid == null || grid.IsVisible(col, row);
+            if (playerId < 0 || playerId >= Players.Count || Players[playerId] == null)
+            {
+                return true;
+            }
+
+            for (int p = 0; p < _visibility.Count; p++)
+            {
+                if (!AreAllied(playerId, p) || _visibility[p] == null)
+                {
+                    continue;
+                }
+
+                if (_visibility[p].IsVisible(col, row))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>True when the cell is visible or explored by the player.</summary>
@@ -395,8 +416,60 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <returns>True when visible or explored.</returns>
         public bool IsCellExploredTo(int playerId, int col, int row)
         {
-            VisibilityGrid grid = VisibilityFor(playerId);
-            return grid == null || grid.IsExplored(col, row);
+            if (playerId < 0 || playerId >= Players.Count || Players[playerId] == null)
+            {
+                return true;
+            }
+
+            for (int p = 0; p < _visibility.Count; p++)
+            {
+                if (!AreAllied(playerId, p) || _visibility[p] == null)
+                {
+                    continue;
+                }
+
+                if (_visibility[p].IsExplored(col, row))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Combined fog state for a viewer and all its teammates.</summary>
+        /// <param name="playerId">Viewer player id.</param>
+        /// <param name="col">Cell column.</param>
+        /// <param name="row">Cell row.</param>
+        /// <returns>Visible when any teammate sees the cell, Explored when only remembered, otherwise Unknown.</returns>
+        public VisibilityState GetVisibilityState(int playerId, int col, int row)
+        {
+            if (playerId < 0 || playerId >= Players.Count || Players[playerId] == null)
+            {
+                return VisibilityState.Visible;
+            }
+
+            bool explored = false;
+            for (int p = 0; p < _visibility.Count; p++)
+            {
+                if (!AreAllied(playerId, p) || _visibility[p] == null)
+                {
+                    continue;
+                }
+
+                VisibilityState state = _visibility[p].StateAt(col, row);
+                if (state == VisibilityState.Visible)
+                {
+                    return VisibilityState.Visible;
+                }
+
+                if (state == VisibilityState.Explored)
+                {
+                    explored = true;
+                }
+            }
+
+            return explored ? VisibilityState.Explored : VisibilityState.Unknown;
         }
 
         /// <summary>True when an enemy unit is visible to the viewer; own units are always visible.</summary>
@@ -415,13 +488,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return false;
             }
 
-            if (unit.OwnerId == viewerId)
+            if (AreAllied(unit.OwnerId, viewerId))
             {
                 return true;
             }
 
-            VisibilityGrid grid = VisibilityFor(viewerId);
-            return grid == null || grid.IsPositionVisible(unit.Pos);
+            for (int p = 0; p < _visibility.Count; p++)
+            {
+                if (!AreAllied(viewerId, p) || _visibility[p] == null)
+                {
+                    continue;
+                }
+
+                if (_visibility[p].IsPositionVisible(unit.Pos))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>True when an enemy building is visible to the viewer; own buildings are always visible.</summary>
@@ -430,31 +515,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <returns>True when any footprint cell is visible to the viewer.</returns>
         public bool IsBuildingVisibleTo(Building building, int viewerId)
         {
-            if (building == null || building.OwnerId == viewerId)
+            if (building == null || AreAllied(building.OwnerId, viewerId))
             {
                 return true;
             }
 
-            VisibilityGrid grid = VisibilityFor(viewerId);
-            if (grid == null)
+            if (viewerId < 0 || viewerId >= Players.Count || Players[viewerId] == null)
             {
                 return true;
             }
 
             int cellCol = (int) MathF.Floor(building.Center.X);
             int cellRow = (int) MathF.Floor(building.Center.Y);
-            if (grid.IsVisible(cellCol, cellRow))
+            for (int p = 0; p < _visibility.Count; p++)
             {
-                return true;
-            }
-
-            for (int row = building.Row; row < building.Row + building.Height; row++)
-            {
-                for (int col = building.Col; col < building.Col + building.Width; col++)
+                if (!AreAllied(viewerId, p) || _visibility[p] == null)
                 {
-                    if (grid.IsVisible(col, row))
+                    continue;
+                }
+
+                VisibilityGrid grid = _visibility[p];
+                if (grid.IsVisible(cellCol, cellRow))
+                {
+                    return true;
+                }
+
+                for (int row = building.Row; row < building.Row + building.Height; row++)
+                {
+                    for (int col = building.Col; col < building.Col + building.Width; col++)
                     {
-                        return true;
+                        if (grid.IsVisible(col, row))
+                        {
+                            return true;
+                        }
                     }
                 }
             }
@@ -468,8 +561,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <returns>True when visible.</returns>
         public bool IsPositionVisibleTo(Vector2 position, int viewerId)
         {
-            VisibilityGrid grid = VisibilityFor(viewerId);
-            return grid == null || grid.IsPositionVisible(position);
+            if (viewerId < 0 || viewerId >= Players.Count || Players[viewerId] == null)
+            {
+                return true;
+            }
+
+            for (int p = 0; p < _visibility.Count; p++)
+            {
+                if (!AreAllied(viewerId, p) || _visibility[p] == null)
+                {
+                    continue;
+                }
+
+                if (_visibility[p].IsPositionVisible(position))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Computes the default loadout of a unit, optionally trained at a specific building.</summary>
@@ -599,6 +709,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
             UpdateEconomy(dt);
             UpdateStatuses(dt);
+            UpdateHealingZones(dt);
             UpdateFires(dt);
             UpdateBuildingAuras(dt);
             UpdateCombat(dt);
@@ -822,6 +933,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return count;
         }
 
+        /// <summary>True when two players are allies (same id or sharing a positive team number).</summary>
+        /// <param name="playerA">First player id.</param>
+        /// <param name="playerB">Second player id.</param>
+        /// <returns>True for the same player or teammates.</returns>
+        public bool AreAllied(int playerA, int playerB)
+        {
+            if (playerA < 0 || playerB < 0)
+            {
+                return false;
+            }
+
+            if (playerA == playerB)
+            {
+                return true;
+            }
+
+            if (playerA >= Players.Count || playerB >= Players.Count)
+            {
+                return false;
+            }
+
+            PlayerState a = Players[playerA];
+            PlayerState b = Players[playerB];
+            return a != null && b != null && a.Team > 0 && a.Team == b.Team;
+        }
+
+        /// <summary>True when two owners are hostile (neither identical nor teammates).</summary>
+        /// <param name="ownerA">First owner id.</param>
+        /// <param name="ownerB">Second owner id.</param>
+        /// <returns>True when the players may attack each other.</returns>
+        public bool AreHostile(int ownerA, int ownerB) => ownerA >= 0 && ownerB >= 0 && !AreAllied(ownerA, ownerB);
+
         /// <summary>True when the player can pay the given amounts.</summary>
         public bool CanAfford(PlayerState player, int gold, int wood, int food)
             => player.Gold >= gold && player.Wood >= wood && player.Food >= food;
@@ -973,18 +1116,47 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Effective armour fraction (0..0.75) of a unit including shield and technologies.</summary>
         public float GetUnitArmor(Unit unit)
         {
-            float armor = unit.Def.Armor + Player(unit.OwnerId).ArmorBonus;
+            float armor = unit.Def.Armor + Player(unit.OwnerId).ArmorBonus + unit.SkillArmorBonus;
             if (unit.Loadout.HasShield && Db.TryEquipment(unit.Loadout.Shield, out EquipmentDef shield))
             {
                 armor += shield.ArmorBonus;
             }
 
+            armor += GetGuardAuraArmorBonus(unit);
             if (TryGetStatusMagnitude(unit, StatusKind.ArmorBreak, out float armorBreak))
             {
                 armor -= armorBreak;
             }
 
             return SimMath.Clamp(armor, 0f, 0.75f);
+        }
+
+        /// <summary>Best passive armour bonus from nearby crewed allied stationary shields.</summary>
+        public float GetGuardAuraArmorBonus(Unit unit)
+        {
+            if (unit == null || unit.IsDead || unit.Def == null)
+            {
+                return 0f;
+            }
+
+            float best = 0f;
+            foreach (Unit other in Units)
+            {
+                if (other == null || other.IsDead || other.Id == unit.Id || other.Def == null ||
+                    other.Def.GuardAuraRadius <= 0f || other.Def.GuardAuraArmorBonus <= 0f ||
+                    !AreAllied(other.OwnerId, unit.OwnerId) || !HasEnoughCrew(other))
+                {
+                    continue;
+                }
+
+                if (Vector2.DistanceSquared(other.Pos, unit.Pos) <= other.Def.GuardAuraRadius * other.Def.GuardAuraRadius &&
+                    other.Def.GuardAuraArmorBonus > best)
+                {
+                    best = other.Def.GuardAuraArmorBonus;
+                }
+            }
+
+            return best;
         }
 
         /// <summary>Total damage multiplier of an attacker: techs, auras, hero level and timed buffs.</summary>
@@ -1044,7 +1216,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float commandBonus = 0f;
             foreach (Unit other in Units)
             {
-                if (other.IsDead || other.OwnerId != attacker.OwnerId || other.SkillAuraBonus <= 0f)
+                if (other.IsDead || !AreAllied(other.OwnerId, attacker.OwnerId) || other.SkillAuraBonus <= 0f)
                 {
                     continue;
                 }
@@ -1063,7 +1235,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float buildingAura = 1f;
             foreach (Building building in Buildings)
             {
-                if (building.IsDead || !building.Complete || building.OwnerId != attacker.OwnerId ||
+                if (building.IsDead || !building.Complete || !AreAllied(building.OwnerId, attacker.OwnerId) ||
                     building.Def.AuraRadius <= 0f || building.Def.AuraDamageMultiplier <= 1f)
                 {
                     continue;
@@ -1091,7 +1263,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float radius = 0f;
             foreach (Unit other in Units)
             {
-                if (other.IsDead || other.OwnerId != unit.OwnerId || other.Def == null || other.Def.Aura <= 0f)
+                if (other.IsDead || !AreAllied(other.OwnerId, unit.OwnerId) || other.Def == null || other.Def.Aura <= 0f)
                 {
                     continue;
                 }
@@ -1155,7 +1327,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                         continue;
                     }
 
-                    if (other.OwnerId != unit.OwnerId)
+                    if (!AreAllied(other.OwnerId, unit.OwnerId))
                     {
                         continue;
                     }
@@ -1179,7 +1351,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int b = 0; b < Buildings.Count; b++)
                 {
                     Building building = Buildings[b];
-                    if (building.IsDead || !building.Complete || building.OwnerId != unit.OwnerId ||
+                    if (building.IsDead || !building.Complete || !AreAllied(building.OwnerId, unit.OwnerId) ||
                         building.Def.AuraRadius <= 0f || building.Def.AuraDamageMultiplier <= 1f)
                     {
                         continue;

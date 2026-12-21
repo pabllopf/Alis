@@ -666,7 +666,7 @@
   "wiki.guide.mounts.title": "Mounts, chariots and war beasts",
   "wiki.guide.mounts.body": "Horses, racers, camels and elephants are raised at stables, studs, corrals and war-animal farms.\nUse Mount to place riders onto an owned animal; Dismount unloads them. Camels carry two occupants and elephants up to four.\nChariots and rams are transports too: passengers can shoot from chariots while the crew drives.\nBeasts have a charge attack after moving; elephants deal area damage to everything nearby when they die.\nWounded riderless animals can be captured by workers.",
   "wiki.guide.naval.title": "Naval warfare and transport",
-  "wiki.guide.naval.body": "Ships move only on water cells. Build a Port or Shipyard on the coast; Persia builds ships and rams from the coast after the Tracing Hall.\nUse Embark to load troops, animals and machines and Disembark to land them on a free shore cell. A ship needs at least one occupant to move.\nBarges carry many passengers; light ships have five seats and deck weapons; heavy ships have ten seats and a mounted stone thrower.\nWarships ram with a bronze beak. An empty ship can be captured by an enemy attack.",
+  "wiki.guide.naval.body": "Ships move only on water cells. Build a Port or Shipyard on the coast; Persia builds ships and rams from the coast after the Tracing Hall.\nUse Embark to load troops, animals and machines and Disembark to land them on a free shore cell. A ship needs at least one occupant to move.\nBarges carry many passengers; light ships have five seats and deck weapons; heavy ships have ten seats and a mounted stone thrower.\nWarships ram with a bronze beak. A warship carrying soldiers can grapple an adjacent enemy ship and board it when its marines outnumber the defenders, seizing the vessel with a prize crew. An empty ship can be captured by an enemy attack.",
   "wiki.guide.support.title": "Support units, statuses and auras",
   "wiki.guide.support.body": "Support units use active abilities with cooldowns: Misterio heals and reveals, the Healer restores allies, the Fire Acolyte hurls an area fire orb, Horus blinds and burns, Anubis breaks armour and poisons, Bast heals and summons a panther.\nStatuses include poison, burn, blindness, slow, armour break, damage buff and regeneration.\nBuilding auras: the Sanctuary boosts allied damage and heals nearby troops; the Obelisk slows nearby enemies.\nResearch technologies to improve armour, damage, ranged and siege power, speed, sight, abilities, construction and upkeep.",
   "wiki.guide.ai.title": "Enemy AI and difficulty",
@@ -944,5 +944,10 @@
   "options.display_info": "Window {0}x{1}  |  Framebuffer {2}x{3}  |  Render scale {4:0.00}x",
   "options.resolution_hint": "Changing resolution resizes the window immediately; UI and world rescale without distortion.",
   "options.resolution_applied": "Display set to {0}.",
-  "options.quality_preset": "Graphics preset: {0}"
+  "options.quality_preset": "Graphics preset: {0}",
+  "wiki.effect.abilityPower": "Support ability power",
+  "wiki.effect.abilityRadius": "Support ability radius",
+  "wiki.effect.abilityCooldown": "Support ability cooldown",
+  "alert.boarding_captured": "Boarded and seized {0}.",
+  "alert.boarding_lost": "{0} was boarded and seized by the enemy."
 }

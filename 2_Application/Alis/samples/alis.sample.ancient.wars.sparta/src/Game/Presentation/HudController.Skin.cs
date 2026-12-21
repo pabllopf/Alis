@@ -469,7 +469,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 if (building.IsDead || !world.IsBuildingVisibleTo(building, humanId)) continue;
                 Color color = _game.MinimapAllyColors
-                    ? building.OwnerId == humanId ? UiTheme.Good : UiTheme.Danger
+                    ? world.AreAllied(building.OwnerId, humanId) ? UiTheme.Good : UiTheme.Danger
                     : MinimapArmyColor(building.OwnerId);
                 ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, building.Height * cellH, color);
             }
@@ -479,7 +479,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (unit.IsDead || !world.IsUnitVisibleTo(unit, humanId)) continue;
                 bool idleWorker = unit.OwnerId == humanId && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle;
                 Color color = idleWorker ? UiTheme.GoldBright
-                    : _game.MinimapAllyColors ? unit.OwnerId == humanId ? UiTheme.Good : UiTheme.Danger
+                    : _game.MinimapAllyColors ? world.AreAllied(unit.OwnerId, humanId) ? UiTheme.Good : UiTheme.Danger
                     : MinimapArmyColor(unit.OwnerId);
                 float size = unit.Def.IsHero || idleWorker ? 3.4f : 2.5f;
                 ui.Rect(mx + unit.Pos.X * cellW - size * 0.5f, my + unit.Pos.Y * cellH - size * 0.5f, size, size, color);
@@ -495,7 +495,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     int col = 0;
                     while (col < fog.Width)
                     {
-                        VisibilityState state = fog.StateAt(col, row);
+                        VisibilityState state = world.GetVisibilityState(humanId, col, row);
                         if (state == VisibilityState.Visible)
                         {
                             col++;
@@ -503,7 +503,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         }
 
                         int runStart = col;
-                        while (col + 1 < fog.Width && fog.StateAt(col + 1, row) == state) col++;
+                        while (col + 1 < fog.Width && world.GetVisibilityState(humanId, col + 1, row) == state) col++;
                         ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart + 1) * cellW + 0.6f, cellH + 0.6f, state == VisibilityState.Unknown ? unknown : explored);
                         col++;
                     }

@@ -29,12 +29,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int j = 0; j < Units.Count; j++)
                 {
                     Unit unit = Units[j];
-                    if (unit.IsDead || unit.OwnerId != building.OwnerId || unit.Hp >= unit.MaxHp)
+                    if (unit.IsDead || !AreAllied(unit.OwnerId, building.OwnerId) || unit.Hp >= unit.MaxHp)
                     {
                         continue;
                     }
 
                     if (Vector2.DistanceSquared(unit.Pos, building.Center) <= radiusSq)
+                    {
+                        unit.Hp = MathF.Min(unit.MaxHp, unit.Hp + amount);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Heals allied units inside deployed field healing camps and expires finished camps.</summary>
+        /// <param name="dt">Tick duration in seconds.</param>
+        private void UpdateHealingZones(float dt)
+        {
+            for (int i = HealingZones.Count - 1; i >= 0; i--)
+            {
+                HealingZone zone = HealingZones[i];
+                zone.TimeLeft -= dt;
+                if (zone.TimeLeft <= 0f)
+                {
+                    HealingZones.RemoveAt(i);
+                    continue;
+                }
+
+                float radiusSq = zone.Radius * zone.Radius;
+                float amount = zone.HealPerSecond * dt;
+                for (int j = 0; j < Units.Count; j++)
+                {
+                    Unit unit = Units[j];
+                    if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || !AreAllied(unit.OwnerId, zone.OwnerId) ||
+                        unit.Hp >= unit.MaxHp)
+                    {
+                        continue;
+                    }
+
+                    if (Vector2.DistanceSquared(unit.Pos, zone.Pos) <= radiusSq)
                     {
                         unit.Hp = MathF.Min(unit.MaxHp, unit.Hp + amount);
                     }
@@ -56,7 +89,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Buildings.Count; i++)
             {
                 Building building = Buildings[i];
-                if (building.IsDead || !building.Complete || building.OwnerId == unit.OwnerId || building.Def == null ||
+                if (building.IsDead || !building.Complete || AreAllied(building.OwnerId, unit.OwnerId) || building.Def == null ||
                     building.Def.AuraEnemySlow <= 0f || building.Def.AuraRadius <= 0f)
                 {
                     continue;

@@ -75,6 +75,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public List<NodeSave> Nodes { get; set; } = new List<NodeSave>();
         public List<CorpseSave> Corpses { get; set; } = new List<CorpseSave>();
         public List<PulseSave> Pulses { get; set; } = new List<PulseSave>();
+        public List<HealingZoneSave> HealingZones { get; set; } = new List<HealingZoneSave>();
         /// <summary>Base64 raw visibility grids indexed by player id.</summary>
         public List<string> VisibilityData { get; set; } = new List<string>();
         public List<PathRequestSnapshot> PathRequests { get; set; } = new List<PathRequestSnapshot>();
@@ -91,6 +92,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public string Name { get; set; } = string.Empty;
         public string Faction { get; set; } = string.Empty;
         public bool IsHuman { get; set; }
+        public int Team { get; set; }
         public float Gold { get; set; }
         public float Wood { get; set; }
         public float Food { get; set; }
@@ -194,6 +196,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public float SkillDamageBonus { get; set; }
         public float SkillAuraBonus { get; set; }
         public float SkillAuraRadius { get; set; }
+        public float SkillArmorBonus { get; set; }
+        public float SkillAbilityRadiusBonus { get; set; }
+        public float SkillCooldownReduction { get; set; }
+        public float SkillAbilityPowerBonus { get; set; }
         public float AnimPhase { get; set; }
         public float HitFlash { get; set; }
         public bool IsDead { get; set; }
@@ -274,6 +280,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public string LoadoutShield { get; set; } = string.Empty;
         public float TimeLeft { get; set; }
         public bool Removed { get; set; }
+    }
+
+    /// <summary>Serialized temporary healing camp.</summary>
+    public sealed class HealingZoneSave
+    {
+        public int Id { get; set; }
+        public int OwnerId { get; set; }
+        public float PosX { get; set; }
+        public float PosY { get; set; }
+        public float Radius { get; set; }
+        public float TimeLeft { get; set; }
+        public float HealPerSecond { get; set; }
     }
 
     /// <summary>Serialized visibility pulse.</summary>

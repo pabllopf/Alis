@@ -38,7 +38,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 PlayerSave save = new PlayerSave
                 {
                     Id = player.Id, Name = player.Name, Faction = player.Faction, IsHuman = player.IsHuman,
-                    Gold = player.Gold, Wood = player.Wood, Food = player.Food,
+                    Team = player.Team, Gold = player.Gold, Wood = player.Wood, Food = player.Food,
                     TotalGoldCollected = player.TotalGoldCollected, TotalWoodCollected = player.TotalWoodCollected,
                     TotalFoodCollected = player.TotalFoodCollected, StarvationTimer = player.StarvationTimer,
                     Starving = player.Starving, HungerAlerted = player.HungerAlerted, Defeated = player.Defeated,
@@ -84,6 +84,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     AbilityBuffMultiplier = unit.AbilityBuffMultiplier, Xp = unit.Xp, Level = unit.Level,
                     VeteranLevel = unit.VeteranLevel, VeterancyXp = unit.VeterancyXp, PendingSkillPicks = unit.PendingSkillPicks,
                     SkillDamageBonus = unit.SkillDamageBonus, SkillAuraBonus = unit.SkillAuraBonus, SkillAuraRadius = unit.SkillAuraRadius,
+                    SkillArmorBonus = unit.SkillArmorBonus, SkillAbilityRadiusBonus = unit.SkillAbilityRadiusBonus,
+                    SkillCooldownReduction = unit.SkillCooldownReduction, SkillAbilityPowerBonus = unit.SkillAbilityPowerBonus,
                     AnimPhase = unit.AnimPhase, HitFlash = unit.HitFlash, IsDead = unit.IsDead, BoardedIn = unit.BoardedIn,
                     CrewOf = unit.CrewOf, ChargeTravel = unit.ChargeTravel
                 };
@@ -174,6 +176,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 });
             }
 
+            foreach (HealingZone zone in HealingZones)
+            {
+                state.HealingZones.Add(new HealingZoneSave
+                {
+                    Id = zone.Id, OwnerId = zone.OwnerId, PosX = zone.Pos.X, PosY = zone.Pos.Y,
+                    Radius = zone.Radius, TimeLeft = zone.TimeLeft, HealPerSecond = zone.HealPerSecond
+                });
+            }
+
             for (int i = 0; i < _visibility.Count; i++)
             {
                 state.VisibilityData.Add(_visibility[i] != null ? Convert.ToBase64String(_visibility[i].CaptureStates()) : string.Empty);
@@ -239,7 +250,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 PlayerState player = new PlayerState
                 {
                     Id = save.Id, Name = save.Name, Faction = save.Faction, IsHuman = save.IsHuman,
-                    Gold = save.Gold, Wood = save.Wood, Food = save.Food, TotalGoldCollected = save.TotalGoldCollected,
+                    Team = save.Team, Gold = save.Gold, Wood = save.Wood, Food = save.Food, TotalGoldCollected = save.TotalGoldCollected,
                     TotalWoodCollected = save.TotalWoodCollected, TotalFoodCollected = save.TotalFoodCollected,
                     StarvationTimer = save.StarvationTimer, Starving = save.Starving, HungerAlerted = save.HungerAlerted,
                     Defeated = save.Defeated, LastStorageWarningTime = save.LastStorageWarningTime,
@@ -345,6 +356,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     VeteranLevel = save.VeteranLevel, VeterancyXp = save.VeterancyXp,
                     PendingSkillPicks = save.PendingSkillPicks, SkillDamageBonus = save.SkillDamageBonus,
                     SkillAuraBonus = save.SkillAuraBonus, SkillAuraRadius = save.SkillAuraRadius,
+                    SkillArmorBonus = save.SkillArmorBonus, SkillAbilityRadiusBonus = save.SkillAbilityRadiusBonus,
+                    SkillCooldownReduction = save.SkillCooldownReduction, SkillAbilityPowerBonus = save.SkillAbilityPowerBonus,
                     AnimPhase = save.AnimPhase, HitFlash = save.HitFlash, IsDead = save.IsDead,
                     BoardedIn = save.BoardedIn, CrewOf = save.CrewOf, ChargeTravel = save.ChargeTravel
                 };
@@ -396,6 +409,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 {
                     OwnerId = save.OwnerId, Center = new Vector2(save.CenterX, save.CenterY),
                     Radius = save.Radius, ExpireTime = save.ExpireTime
+                });
+            }
+
+            world.HealingZones.Clear();
+            foreach (HealingZoneSave save in state.HealingZones)
+            {
+                world.HealingZones.Add(new HealingZone
+                {
+                    Id = save.Id, OwnerId = save.OwnerId, Pos = new Vector2(save.PosX, save.PosY),
+                    Radius = save.Radius, TimeLeft = save.TimeLeft, HealPerSecond = save.HealPerSecond
                 });
             }
 

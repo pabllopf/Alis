@@ -62,6 +62,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         private float _siegeTrainTimer = 5f;
         private float _abilityTimer = 1.5f;
         private float _retreatTimer = 1f;
+        private float _reviveTimer = 4f;
         private int _supportIndex;
         private int _siegeIndex;
 
@@ -166,6 +167,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             if (_abilityTimer <= 0f)
             {
                 _abilityTimer = 1.5f;
+                TryLearnHeroSkills(ai);
                 TryUseSupportAbilities(ai);
             }
 
@@ -174,6 +176,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             {
                 _retreatTimer = 1f;
                 TryRetreatWounded(ai);
+            }
+
+            _reviveTimer -= dt;
+            if (_reviveTimer <= 0f)
+            {
+                _reviveTimer = 5f;
+                TryReviveFallenHero(ai);
             }
 
             _waveTimer -= dt;
@@ -610,17 +619,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 return false;
             }
 
-            int targetOwner = _world.HumanPlayerId >= 0 && _world.HumanPlayerId != ai.Id ? _world.HumanPlayerId : -1;
-            if (targetOwner < 0)
+            int targetOwner = -1;
+            if (_world.HumanPlayerId >= 0 && _world.Players[_world.HumanPlayerId] != null &&
+                _world.AreHostile(ai.Id, _world.HumanPlayerId))
+            {
+                targetOwner = _world.HumanPlayerId;
+            }
+            else
             {
                 for (int p = 0; p < _world.Players.Count; p++)
                 {
-                    if (p != ai.Id && _world.Players[p] != null)
+                    if (_world.Players[p] != null && _world.AreHostile(ai.Id, p))
                     {
                         targetOwner = p;
                         break;
                     }
                 }
+            }
+
+            if (targetOwner < 0)
+            {
+                return false;
             }
 
             Vector2 target = default;
@@ -725,6 +744,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 SiegeTrainTimer = _siegeTrainTimer,
                 AbilityTimer = _abilityTimer,
                 RetreatTimer = _retreatTimer,
+                ReviveTimer = _reviveTimer,
                 SupportIndex = _supportIndex,
                 SiegeIndex = _siegeIndex
             };
@@ -750,6 +770,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             _siegeTrainTimer = state.SiegeTrainTimer;
             _abilityTimer = state.AbilityTimer;
             _retreatTimer = state.RetreatTimer;
+            _reviveTimer = state.ReviveTimer > 0f ? state.ReviveTimer : 4f;
             _supportIndex = state.SupportIndex;
             _siegeIndex = state.SiegeIndex;
         }
@@ -799,7 +820,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             int enemyCount = 0;
             foreach (Unit unit in _world.Units)
             {
-                if (unit.IsDead || unit.OwnerId != _world.HumanPlayerId || unit.Def == null || unit.Def.IsWorker)
+                if (unit.IsDead || _world.AreAllied(unit.OwnerId, ai.Id) || unit.Def == null || unit.Def.IsWorker)
                 {
                     continue;
                 }
@@ -905,23 +926,65 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             _world.Enqueue(new TrainUnitCommand { PlayerId = ai.Id, BuildingId = producer.Id, UnitDefId = unitId });
         }
 
-        private void TryUseSupportAbilities(PlayerState ai)
+        private void TryLearnHeroSkills(PlayerState ai)
         {
-            foreach (Unit caster in _world.Units)
+            foreach (Unit hero in _world.Units)
             {
-                if (caster.IsDead || caster.OwnerId != ai.Id || caster.Def == null || caster.BoardedIn >= 0 || caster.CrewOf >= 0 ||
-                    string.IsNullOrEmpty(caster.Def.AbilityEffect) || caster.AbilityCooldownLeft > 0f || !_world.CanUnitAct(caster))
+                if (hero.IsDead || hero.OwnerId != ai.Id || hero.Def == null || !hero.Def.IsHero ||
+                    hero.BoardedIn >= 0 || hero.CrewOf >= 0 || hero.PendingSkillPicks <= 0)
                 {
                     continue;
                 }
 
-                float radius = MathF.Max(0.5f, caster.Def.AbilityRadius);
+                List<HeroSkillDef> choices = _world.GetHeroSkillChoices(hero);
+                int picks = Math.Min(hero.PendingSkillPicks, choices.Count);
+                for (int i = 0; i < picks; i++)
+                {
+                    _world.Enqueue(new ChooseHeroSkillCommand { PlayerId = ai.Id, UnitId = hero.Id, SkillId = choices[i].Id });
+                }
+            }
+        }
+
+        private void TryUseSupportAbilities(PlayerState ai)
+        {
+            foreach (Unit caster in _world.Units)
+            {
+                bool isHero = caster.Def != null && caster.Def.IsHero && !string.IsNullOrEmpty(caster.Def.AbilityId);
+                if (caster.IsDead || caster.OwnerId != ai.Id || caster.Def == null || caster.BoardedIn >= 0 || caster.CrewOf >= 0 ||
+                    (!isHero && string.IsNullOrEmpty(caster.Def.AbilityEffect)) || caster.AbilityCooldownLeft > 0f || !_world.CanUnitAct(caster))
+                {
+                    continue;
+                }
+
+                float radius = MathF.Max(0.5f, caster.Def.AbilityRadius + caster.SkillAbilityRadiusBonus);
                 bool useful = false;
-                if (caster.Def.AbilityEffect == "heal" || caster.Def.AbilityEffect == "healSummon")
+                if (isHero)
+                {
+                    int nearbyAllies = 0;
+                    foreach (Unit ally in _world.Units)
+                    {
+                        if (!ally.IsDead && _world.AreAllied(ally.OwnerId, ai.Id) && ally.Def.IsMilitary &&
+                            Vector2.Distance(ally.Pos, caster.Pos) <= radius)
+                        {
+                            nearbyAllies++;
+                        }
+                    }
+
+                    foreach (Unit target in _world.Units)
+                    {
+                        if (!target.IsDead && _world.AreHostile(target.OwnerId, ai.Id) && target.BoardedIn < 0 && target.CrewOf < 0 &&
+                            Vector2.Distance(target.Pos, caster.Pos) <= radius + 3.5f)
+                        {
+                            useful = nearbyAllies > 1;
+                            break;
+                        }
+                    }
+                }
+                else if (caster.Def.AbilityEffect == "heal" || caster.Def.AbilityEffect == "healSummon")
                 {
                     foreach (Unit ally in _world.Units)
                     {
-                        if (!ally.IsDead && ally.OwnerId == ai.Id && ally.Hp < ally.MaxHp &&
+                        if (!ally.IsDead && _world.AreAllied(ally.OwnerId, ai.Id) && ally.Hp < ally.MaxHp &&
                             Vector2.Distance(ally.Pos, caster.Pos) <= radius)
                         {
                             useful = true;
@@ -930,11 +993,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                     }
                 }
 
-                if (!useful)
+                if (!useful && !isHero)
                 {
                     foreach (Unit target in _world.Units)
                     {
-                        if (!target.IsDead && target.OwnerId != ai.Id && target.BoardedIn < 0 && target.CrewOf < 0 &&
+                        if (!target.IsDead && _world.AreHostile(target.OwnerId, ai.Id) && target.BoardedIn < 0 && target.CrewOf < 0 &&
                             Vector2.Distance(target.Pos, caster.Pos) <= radius)
                         {
                             useful = true;
@@ -954,6 +1017,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                         _world.Enqueue(new UseAbilityCommand { PlayerId = ai.Id, UnitId = caster.Id });
                     }
                 }
+            }
+        }
+
+        private void TryReviveFallenHero(PlayerState ai)
+        {
+            if (ai.FallenHeroes.Count == 0)
+            {
+                return;
+            }
+
+            Building hq = null;
+            foreach (Building building in _world.Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == ai.Id && building.Complete && building.Def.PopCapBonus > 0)
+                {
+                    hq = building;
+                    break;
+                }
+            }
+
+            if (hq == null)
+            {
+                return;
+            }
+
+            foreach (UnitDef def in _world.Db.Units)
+            {
+                if (!def.IsHero || def.Faction != ai.Faction || !ai.FallenHeroes.Contains(def.Id))
+                {
+                    continue;
+                }
+
+                if (!_world.CanAfford(ai, SimWorld.HeroReviveGold(def), SimWorld.HeroReviveWood(def), SimWorld.HeroReviveFood(def)))
+                {
+                    continue;
+                }
+
+                _world.Enqueue(new ReviveHeroCommand { PlayerId = ai.Id, UnitDefId = def.Id });
+                return;
             }
         }
 
@@ -1009,6 +1111,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         public float AbilityTimer { get; set; }
         /// <summary>Retreat check timer.</summary>
         public float RetreatTimer { get; set; }
+        /// <summary>Fallen hero revival check timer.</summary>
+        public float ReviveTimer { get; set; }
         /// <summary>Support unit rotation index.</summary>
         public int SupportIndex { get; set; }
         /// <summary>Siege unit rotation index.</summary>

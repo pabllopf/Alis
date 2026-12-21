@@ -6,8 +6,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
@@ -106,6 +108,62 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Environment.SetEnvironmentVariable("ALIS_RTS_SAVE_DIR", previous);
                 try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception) { }
             }
+        }
+
+        /// <summary>Teams, learned skill bonuses and active healing camps survive a full save/load roundtrip.</summary>
+        [Fact]
+        public void ShouldPersistTeamsSkillsAndHealingZonesAcrossSave()
+        {
+            GameDatabase db = TestWorld.Database();
+            MissionDef mission = TestWorld.FlatMission(40, 30);
+            mission.Players[0].Team = 1;
+            mission.Players[1].Team = 1;
+            mission.Players.Add(new PlayerDef
+            {
+                Id = 2,
+                Name = new LocalizedText("Egyptians", "Egipcios", "Égyptiens"),
+                Faction = "egyptians",
+                Human = false,
+                Team = 2,
+                Gold = 500,
+                Wood = 500,
+                Food = 500
+            });
+            SimWorld world = SimWorld.Create(db, mission, 77UL);
+            world.Player(0).Gold = 1000;
+            world.Player(0).Wood = 1000;
+            world.Player(0).Food = 1000;
+            Unit hero = TestWorld.AddUnit(world, "leonidas", 0, 20.5f, 10.5f);
+            world.GrantHeroXp(hero, 2000f);
+            foreach (string skillId in new[] { "spartan_standard", "wide_cry", "bronze_will" })
+            {
+                world.Enqueue(new ChooseHeroSkillCommand { PlayerId = 0, UnitId = hero.Id, SkillId = skillId });
+                world.Step();
+            }
+
+            Unit healer = TestWorld.AddUnit(world, "healer", 0, 24.5f, 10.5f);
+            Unit ally = TestWorld.AddUnit(world, "hoplite", 0, 25.5f, 10.5f);
+            healer.Stance = Stance.Passive;
+            ally.Stance = Stance.Passive;
+            ally.Hp = 30f;
+            world.Enqueue(new UseAbilityCommand { PlayerId = 0, UnitId = healer.Id });
+            world.Step();
+            Assert.Single(world.HealingZones);
+
+            string json = SaveStore.SaveToJson(world, new SaveMetadata { MissionId = "test" }, out string hash);
+            SimWorld loaded = SaveStore.LoadFromJson(json, db, out _);
+
+            Assert.Equal(hash, SimHash.ComputeHex(loaded));
+            Assert.Equal(1, loaded.Player(0).Team);
+            Assert.Equal(1, loaded.Player(1).Team);
+            Assert.Equal(2, loaded.Player(2).Team);
+            Unit loadedHero = loaded.Units.Single(u => u.DefId == "leonidas");
+            Assert.Contains("spartan_standard", loadedHero.LearnedHeroSkills);
+            Assert.Equal(hero.SkillAbilityPowerBonus, loadedHero.SkillAbilityPowerBonus, 3);
+            Assert.Equal(hero.SkillAbilityRadiusBonus, loadedHero.SkillAbilityRadiusBonus, 3);
+            Assert.Equal(hero.SkillArmorBonus, loadedHero.SkillArmorBonus, 3);
+            Assert.Single(loaded.HealingZones);
+            Assert.Equal(world.HealingZones[0].TimeLeft, loaded.HealingZones[0].TimeLeft, 3);
         }
 
         /// <summary>Malformed or unknown saves fail safely without throwing.</summary>

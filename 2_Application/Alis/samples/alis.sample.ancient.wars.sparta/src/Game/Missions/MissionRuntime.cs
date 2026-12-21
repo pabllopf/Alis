@@ -384,7 +384,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             float radiusSq = radius * radius;
             foreach (Unit unit in _world.Units)
             {
-                if (unit.IsDead || (ownerId >= 0 && unit.OwnerId != ownerId))
+                if (unit.IsDead || (ownerId >= 0 && !_world.AreAllied(unit.OwnerId, ownerId)))
                 {
                     continue;
                 }

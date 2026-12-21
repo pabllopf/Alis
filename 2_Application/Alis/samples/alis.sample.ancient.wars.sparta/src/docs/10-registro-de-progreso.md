@@ -547,7 +547,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **946 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **951 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -586,7 +586,40 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   134 hojas usan el tamaño del sprite base (48/56/64 px) y `build_generic_unit_sheets` ya no fuerza
   32×32. Las hojas de props usan las nuevas dimensiones (árbol 192×56, oro/caza 192×40).
 - **Pruebas y verificación:** `test/Presentation/ArtScaleTests.cs` (3 casos) valida 61 unidades,
-  67 edificios, 134 hojas y props → sample **303/303** en `net8.0` y `net10.0`; capturas reales de
+  67 edificios, 134 hojas y props → sample **316/316** en `net8.0` y `net10.0`; capturas reales de
   `thermopylae`, demo, `persia` y `egypt`, retratos y cargas revisadas visualmente; el pipeline
   `generate_assets.py` → `generate_animation_assets.py` → `generate_ui_assets.py` se ejecutó sin
   cambios en datos/misiones.
+
+
+## 2026-12-21 — Mecánicas originales: equipos, abordaje, auras y progresión
+
+- **Equipos y alianzas:** `PlayerDef.Team`/`PlayerState.Team` (0 = todos contra todos; equipos
+  positivos iguales = aliados), persistido en guardado y pasado desde `SkirmishBuilder`,
+  `RtsGame` (batalla personalizada) y `LocalLobby`. `SimWorld.AreAllied`/`AreHostile` gobiernan
+  adquisición y ataque, visibilidad y niebla compartidas (incluido minimapa y cursor), captura,
+  trampas, puertas, auras de mando/edificio/sanador/ralentización, objetivos de misión e IA;
+  `SkirmishBuilder` omite objetivos contra oponentes aliados. Color de minimapa aliado y pruebas
+  de visión, ataque aliado, trampas y objetivos.
+- **Abordaje naval:** una nave de guerra con infantería embarcada puede enganchar y abordar una
+  nave enemiga adyacente si sus marines superan a los defensores (o igualan con la nave al 45 % o
+  menos), eliminando tripulación/pasajeros enemigos y capturando el casco con un marine de presa;
+  barcazas sin arma y condiciones inválidas no abordan. Avisos trilingües propios
+  (`alert.boarding_captured`/`alert.boarding_lost`) y guía naval de la wiki actualizada.
+- **Escudos estacionarios:** `GuardAuraRadius`/`GuardAuraArmorBonus` en `UnitDef` y datos; un
+  escudo con tripulación concede +8 % de armadura a aliados en 4 casillas (no a enemigos); el
+  bonus entra en `GetUnitArmor` y se refleja en la wiki y la ficha.
+- **Héroes niveles 4–6:** nuevas habilidades por nivel (Leónidas 9 en total; Jerjes e Inaros 6)
+  con efectos `abilityPower`, `abilityRadius`, `abilityCooldown` y `armorBonus`, aplicadas a la
+  habilidad activa, radio/recarga, armadura y persistidas en guardado; la wiki las muestra con
+  claves de efecto trilingües.
+- **Curación persistente:** `HealingZone` + `UnitDef.AbilityZone*`; el sanador despliega un
+  campamento temporal de 4,5 casillas, 8 s y 5 PV/s que cura aliados (no enemigos), se dibuja en
+  el HUD y se guarda/restaura con `HealingZoneSave`.
+- **IA:** `TryUseSupportAbilities` usa también habilidades activas de héroe (sin depender de
+  `AbilityEffect`) cuando hay tropas y enemigos cerca; `TryReviveFallenHero` revive héroes caídos
+  con recursos y cuartel principal, con temporizador persistido.
+- **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
+  `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
+  `SaveStoreTests` +1) → sample **316/316** en `net8.0` y `net10.0`; 951 claves EN/ES/FR idénticas;
+  actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
