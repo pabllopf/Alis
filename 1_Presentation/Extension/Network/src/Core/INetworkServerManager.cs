@@ -31,6 +31,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Alis.Core.Aspect.Data.Json;
 
 namespace Alis.Extension.Network.Core
 {
@@ -78,6 +79,27 @@ namespace Alis.Extension.Network.Core
         ///     Kicks player from session
         /// </summary>
         Task KickPlayerAsync(string playerId, string sessionId, string reason = null, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        ///     Adds a connected player to a waiting session.
+        /// </summary>
+        Task<NetworkPlayer> JoinSessionAsync(string sessionId, string playerId, string playerName, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        ///     Removes a player from a session.
+        /// </summary>
+        /// <returns>True when the player was removed.</returns>
+        Task<bool> LeaveSessionAsync(string sessionId, string playerId, CancellationToken cancellationToken = default(CancellationToken));
+
+        /// <summary>
+        ///     Gets the players currently registered in a session.
+        /// </summary>
+        IReadOnlyList<NetworkPlayer> GetSessionPlayers(string sessionId);
+
+        /// <summary>
+        ///     Broadcasts a message to every connected player in a session.
+        /// </summary>
+        Task BroadcastToSessionAsync<T>(string sessionId, string channel, T message, bool reliable = true, string exceptPlayerId = null, CancellationToken cancellationToken = default(CancellationToken)) where T : IJsonSerializable;
 
         /// <summary>
         ///     Occurs when client connects

@@ -81,6 +81,11 @@ namespace Alis.Extension.Network.Core
         private bool _isDisposed;
 
         /// <summary>
+        ///     Serializes sends across all sockets of the transport
+        /// </summary>
+        private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
+
+        /// <summary>
         ///     The disconnected
         /// </summary>
         private NetworkTransportState _state = NetworkTransportState.Disconnected;
@@ -134,7 +139,25 @@ namespace Alis.Extension.Network.Core
             string json = _serializer.SerializeEnvelope(message);
             byte[] buffer = Encoding.UTF8.GetBytes(json);
 
-            await socket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, cancellationToken);
+            await _sendLock.WaitAsync(cancellationToken);
+            try
+            {
+                if (!_clientSockets.TryGetValue(clientId, out socket))
+                {
+                    throw new InvalidOperationException($"Client {clientId} not found");
+                }
+
+                if (socket.State != WebSocketState.Open)
+                {
+                    throw new InvalidOperationException($"Client {clientId} connection not open");
+                }
+
+                await socket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, cancellationToken);
+            }
+            finally
+            {
+                _sendLock.Release();
+            }
         }
 
         /// <summary>
@@ -145,19 +168,27 @@ namespace Alis.Extension.Network.Core
             string json = _serializer.SerializeEnvelope(message);
             byte[] buffer = Encoding.UTF8.GetBytes(json);
 
-            List<Task> tasks = new List<Task>();
-
-            foreach (KeyValuePair<string, WebSocket> kvp in _clientSockets)
+            await _sendLock.WaitAsync(cancellationToken);
+            try
             {
-                if (kvp.Key == exceptClientId || kvp.Value.State != WebSocketState.Open)
+                List<Task> tasks = new List<Task>();
+
+                foreach (KeyValuePair<string, WebSocket> kvp in _clientSockets)
                 {
-                    continue;
+                    if (kvp.Key == exceptClientId || kvp.Value.State != WebSocketState.Open)
+                    {
+                        continue;
+                    }
+
+                    tasks.Add(kvp.Value.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, cancellationToken));
                 }
 
-                tasks.Add(kvp.Value.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, cancellationToken));
+                await Task.WhenAll(tasks);
             }
-
-            await Task.WhenAll(tasks);
+            finally
+            {
+                _sendLock.Release();
+            }
         }
 
         /// <summary>
@@ -195,7 +226,7 @@ namespace Alis.Extension.Network.Core
 
             try
             {
-                IPAddress ipAddress = IPAddress.Parse(_host);
+                IPAddress ipAddress = ResolveListenAddress(_host);
                 _tcpListener = new TcpListener(ipAddress, _port);
                 _tcpListener.Start();
                 _state = NetworkTransportState.Connected;
@@ -208,6 +239,68 @@ namespace Alis.Extension.Network.Core
                 _state = NetworkTransportState.Disconnected;
                 throw;
             }
+        }
+
+        /// <summary>
+        ///     Resolves an IP literal or host name to a bindable address. IPv4 is preferred for listeners.
+        /// </summary>
+        internal static IPAddress ResolveListenAddress(string host) => ResolveListenAddress(host, Dns.GetHostAddresses);
+
+        /// <summary>
+        ///     Resolves a host using the supplied resolver (used by deterministic unit tests).
+        /// </summary>
+        internal static IPAddress ResolveListenAddress(string host, Func<string, IPAddress[]> resolver)
+        {
+            if (string.IsNullOrWhiteSpace(host))
+            {
+                return IPAddress.Loopback;
+            }
+
+            if (IPAddress.TryParse(host, out IPAddress parsed))
+            {
+                return parsed;
+            }
+
+            bool numericDotsOnly = true;
+            for (int i = 0; i < host.Length; i++)
+            {
+                if (host[i] != '.' && (host[i] < '0' || host[i] > '9'))
+                {
+                    numericDotsOnly = false;
+                    break;
+                }
+            }
+
+            if (numericDotsOnly)
+            {
+                throw new FormatException("Invalid IP address: " + host);
+            }
+
+            try
+            {
+                IPAddress[] addresses = (resolver ?? Dns.GetHostAddresses)(host);
+                if (addresses != null)
+                {
+                    for (int i = 0; i < addresses.Length; i++)
+                    {
+                        if (addresses[i] != null && addresses[i].AddressFamily == AddressFamily.InterNetwork)
+                        {
+                            return addresses[i];
+                        }
+                    }
+
+                    if (addresses.Length > 0 && addresses[0] != null)
+                    {
+                        return addresses[0];
+                    }
+                }
+            }
+            catch (Exception ex) when (!(ex is FormatException))
+            {
+                throw new FormatException("Unable to resolve listen host: " + host, ex);
+            }
+
+            throw new FormatException("Unable to resolve listen host: " + host);
         }
 
         /// <summary>
@@ -276,6 +369,7 @@ namespace Alis.Extension.Network.Core
 
                 _clientSockets.Clear();
                 GC.SuppressFinalize(this);
+                _sendLock.Dispose();
             }
         }
 
@@ -284,10 +378,16 @@ namespace Alis.Extension.Network.Core
         /// </summary>
         private async Task AcceptConnectionsAsync(CancellationToken cancellationToken)
         {
-            while (!cancellationToken.IsCancellationRequested && (_state == NetworkTransportState.Connected))
+            try
             {
-                TcpClient tcpClient = await _tcpListener.AcceptTcpClientAsync();
-                _ = HandleClientAsync(tcpClient, cancellationToken);
+                while (!cancellationToken.IsCancellationRequested && (_state == NetworkTransportState.Connected) && _tcpListener != null)
+                {
+                    TcpClient tcpClient = await _tcpListener.AcceptTcpClientAsync();
+                    _ = HandleClientAsync(tcpClient, cancellationToken);
+                }
+            }
+            catch (Exception ex) when (ex is ObjectDisposedException || ex is SocketException || ex is OperationCanceledException)
+            {
             }
         }
 
@@ -351,6 +451,15 @@ namespace Alis.Extension.Network.Core
             {
                 _clientSockets.TryRemove(clientId, out _);
                 socket?.Dispose();
+                _messageQueue.Enqueue((clientId, new NetworkMessageEnvelope
+                {
+                    MessageId = Guid.NewGuid().ToString(),
+                    MessageType = "system",
+                    SenderId = clientId,
+                    Channel = "system.disconnect",
+                    Payload = string.Empty,
+                    ServerTimestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                }));
             }
         }
     }
