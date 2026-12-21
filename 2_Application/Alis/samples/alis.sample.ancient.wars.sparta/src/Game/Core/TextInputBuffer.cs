@@ -44,10 +44,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 return;
             }
 
-            int length = Math.Min(MaxLength, text.Trim().Length);
-            for (int i = 0; i < length; i++)
+            string trimmed = text.Trim();
+            for (int i = 0; i < trimmed.Length && _builder.Length < MaxLength; i++)
             {
-                char c = text[i];
+                char c = trimmed[i];
                 if (!char.IsControl(c))
                 {
                     _builder.Append(c);

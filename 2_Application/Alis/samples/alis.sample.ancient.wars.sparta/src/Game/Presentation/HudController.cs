@@ -793,7 +793,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 bool rallySelected = selection.BuildingId == building.Id;
                 Color flagColor = rallySelected ? Gold : new Color(210, 76, 62, 255);
                 ui.Line(rally.X, rally.Y, rally.X, rally.Y - 22f, 2f, new Color(24, 20, 15, 235));
-                ui.Line(rally.X, rally.Y, rally.X, rally.Y - 22f, 1f, Parchment);
+                ui.Line(rally.X, rally.Y, rally.X, rally.Y - 22f, 1f, UiTheme.Parchment);
                 ui.Rect(rally.X + 1f, rally.Y - 22f, 11f, 3f, flagColor);
                 ui.Rect(rally.X + 1f, rally.Y - 19f, 8f, 3f, flagColor);
                 ui.Rect(rally.X + 1f, rally.Y - 16f, 5f, 3f, flagColor);

@@ -107,7 +107,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 - **Retratos 2D:** imágenes de 96×96 px (`ui_p_*.bmp`) con fondo, rayos, sombra y marco metálico
   para el panel de selección, grupo, diseñador, HUD y wiki (un retrato por unidad/héroe/edificio).
   El panel de selección y la ficha ya los muestran en v1.0.
-- **Iconos de comandos:** 61 iconos 32×32 (`ui_i_*.bmp`) redibujados con supermuestreo 4× y
+- **Iconos de comandos:** 72 iconos 32×32 (`ui_i_*.bmp`) redibujados con supermuestreo 4× y
   contorno/sombra para recursos, órdenes, estancias, formaciones, equipo, sistema y wiki. La
   tarjeta de comandos y la wiki ya los usan en v1.0.
 
@@ -122,7 +122,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 | Barcos | ⬜ birreme, trirreme, barcaza (sprites 48×48/64×64) y restos/abordaje |
 | Efectos y proyectiles | ⬜ piedra de catapulta, flecha de fuego, aura de Arenga, círculo de curación, tienda, pantera, humo, polvo |
 | Retratos e iconos | ⬜ todos |
-| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (196 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
+| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (207 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
 | Minimapa | ✅ se dibuja con rectángulos; ⬜ máscara de niebla y marcadores de eventos/objetivos |
 
 > **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
@@ -150,7 +150,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66 y ampliada a tres idiomas. Los textos de UI, avisos,
-  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (800 claves idénticas en los
+  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (929 claves idénticas en los
   tres) y se resuelven con `Loc.T(clave, args)` sobre el módulo
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` + `TranslationManager`); los
   textos de datos y misión son `LocalizedText` (`{ "en": …, "es": …, "fr": … }`) o
@@ -262,14 +262,26 @@ sin nuevas texturas:
 
 ---
 
+## 7.2 Interfaz completa y assets de UI
+
+La interfaz se dibuja con `UiBatch`/`UiRenderer` usando **207 BMP propios** en
+`Assets/Sprites/UI/ui_*.bmp`: 72 iconos 32×32 supermuestreados 4× (se añadieron `chat`,
+`diplomacy`, `home`, `map`, `color`, `panel_hide`, `panel_show`, `wind`, `network`, `profile` y
+`team`), 128 retratos 96×96, fondos de menú/campaña/carga, emblema y anillo de minimapa. Las nuevas
+pantallas y superposiciones (perfiles, guardar con nombre, opciones de cinco pestañas,
+multijugador local, chat, diplomacia, pausa ampliada, minimapa con trapecio y botones de anillo)
+están documentadas en `12-interfaz-original.md`.
+
+---
+
 ## Nota v1.0 (2026-12-21)
 
 Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas
 de props/obra/agua/flecha, `fx_world.bmp` 4×24 (incluye `stone`, `orb`, `wreck`), **102 chunks**
-de terreno (5 layouts), **196 BMP de interfaz** (61 iconos 32×32 + 128 retratos 96×96 + 7 fondos/
+de terreno (5 layouts), **207 BMP de interfaz** (72 iconos 32×32 + 128 retratos 96×96 + 7 fondos/
 marcos/emblema) y 99 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets heredados sin origen/licencia (`Assets/Sounds`,
 `Sprites/{Company,Dungeons,Enemys,…}` y subcarpetas antiguas de `Sprites/UI`) se **retiraron**
 (D-20); todo el arte se genera con `tools/generate_assets.py`,
 `generate_animation_assets.py` y `generate_ui_assets.py`. **Actualización posterior:** la
-localización pasa a EN/ES/FR (800 claves), los ids/assets/datos usan nombres ingleses y los diálogos
+localización pasa a EN/ES/FR (929 claves), los ids/assets/datos usan nombres ingleses y los diálogos
 de campaña se resuelven con `Alis.Extension.Language.Dialogue`.

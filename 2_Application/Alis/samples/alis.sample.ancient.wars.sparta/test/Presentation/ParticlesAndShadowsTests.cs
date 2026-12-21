@@ -161,5 +161,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.True(views.ParticleCount > 0);
             Assert.True(context.WorldEffects.Particles.Count > 0);
         }
+        /// <summary>Disabling particles in the options removes queued particle work while shadows remain.</summary>
+        [Fact]
+        public void ViewSync_ShouldSkipParticlesWhenDisabledButKeepShadows()
+        {
+            MissionDef mission = TestWorld.FlatMission(40, 30);
+            SimWorld world = TestWorld.Create(mission);
+            TestWorld.AddUnit(world, "hoplite", 0, 6.5f, 8.5f);
+            world.UpdateVisibility();
+            Context context = new Context();
+            Scene scene = new Scene();
+            ViewSync views = new ViewSync(context, scene, world.Db);
+            views.Bind(world, mission.Map.Height);
+            views.ParticlesEnabled = false;
+            views.AddDustParticles(new Vector2(6.5f, 8.5f), 5);
+            views.Sync(0.016f);
+
+            Assert.True(context.WorldEffects.Shadows.Count > 0);
+            Assert.Empty(context.WorldEffects.Particles);
+            Assert.Equal(0, views.ParticleCount);
+
+            views.ParticlesEnabled = true;
+            views.AddDustParticles(new Vector2(6.5f, 8.5f), 5);
+            views.Sync(0.016f);
+            Assert.NotEmpty(context.WorldEffects.Particles);
+        }
     }
 }

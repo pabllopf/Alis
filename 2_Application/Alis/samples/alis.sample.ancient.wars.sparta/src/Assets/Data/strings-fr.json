@@ -926,5 +926,6 @@
   "hud.unit_level": "Niveau d’unité {0}",
   "hud.hero_label": "Héros",
   "hud.rally_point": "Point de rassemblement",
-  "hud.workers_pips": "Équipage"
+  "hud.workers_pips": "Équipage",
+  "custom.note": "Choisissez la carte, les joueurs, factions et équipes ; Lancer démarre la bataille personnalisée configurée."
 }

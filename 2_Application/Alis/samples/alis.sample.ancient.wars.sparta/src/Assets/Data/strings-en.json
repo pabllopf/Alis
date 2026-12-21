@@ -926,5 +926,6 @@
   "hud.unit_level": "Unit Level {0}",
   "hud.hero_label": "Hero",
   "hud.rally_point": "Rally point",
-  "hud.workers_pips": "Crew"
+  "hud.workers_pips": "Crew",
+  "custom.note": "Choose the map, players, factions and teams; Start launches the configured custom battle."
 }
