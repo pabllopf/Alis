@@ -660,13 +660,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _regions.Add(new Region { X = 86f, Y = 94f, W = 810f, H = 500f, OnClick = () => { } });
             for (int i = 0; i < 6; i++)
             {
+                int slot = i + 1;
                 float rowY = 114f + i * 76f;
+                Persistence.SaveSlotInfo slotInfo = Persistence.SaveStore.SlotInfo(slot);
                 ui.Rect(106f, rowY, 770f, 64f, new Color(26, 30, 34, 232));
                 ui.Rect(106f, rowY, 770f, 1f, new Color(92, 82, 62, 220));
-                ui.Text(Loc.T("load.slot", i + 1), 126f, rowY + 10f, UiTheme.Gold, 1.1f, UiTextAlign.Left, true);
-                ui.Text(Loc.T("load.empty"), 126f, rowY + 32f, UiTheme.Muted, 1f, UiTextAlign.Left, false);
-                MenuButton(ui, 650f, rowY + 16f, 96f, 30f, Loc.T("load.load"), () => { }, "load", false, false);
-                MenuButton(ui, 754f, rowY + 16f, 104f, 30f, Loc.T("load.delete"), () => { }, "cross", false, false);
+                MissionInfo slotMission = slotInfo.Exists && !slotInfo.IsSkirmish ? MissionCatalog.Find(slotInfo.MissionId) : null;
+                string title = slotInfo.Exists ? (slotInfo.IsSkirmish ? Loc.T("custom.title") : Loc.T((slotMission ?? MissionCatalog.Missions[0]).Name)) : Loc.T("load.empty");
+                ui.Text(Loc.T("load.slot", slot), 126f, rowY + 10f, UiTheme.Gold, 1.1f, UiTextAlign.Left, true);
+                ui.Text(slotInfo.Exists ? title + "  |  " + FormatTime(slotInfo.WorldTime) + "  |  " + slotInfo.SimHash : Loc.T("load.empty"),
+                    126f, rowY + 32f, slotInfo.Exists ? UiTheme.Parchment : UiTheme.Muted, 1f, UiTextAlign.Left, false);
+                MenuButton(ui, 650f, rowY + 16f, 96f, 30f, Loc.T("load.load"), () => _game.LoadGameSlot(slot), "load", false, slotInfo.Exists);
+                MenuButton(ui, 754f, rowY + 16f, 104f, 30f, Loc.T("load.delete"), () => _game.DeleteSaveSlot(slot), "cross", false, slotInfo.Exists);
             }
 
             UiTheme.DrawPanel(ui, 920f, 94f, 280f, 250f, true);

@@ -393,7 +393,7 @@
   "load.title": "Load Game",
   "load.empty": "Empty slot",
   "load.slot": "Slot {0}",
-  "load.note": "No saved battles yet. Saving and loading arrive with F5-01.",
+  "load.note": "Saved battles store the full map, army, economy and mission progress and can be resumed at any time.",
   "load.load": "Load",
   "load.delete": "Delete",
   "load.back": "Back",
@@ -451,5 +451,11 @@
   "custom.opponents": "AI opponents",
   "custom.opponents_value": "AI opponents: {0}",
   "custom.open_slots": "Open slots",
-  "custom.open_slots_value": "Open slots: {0}"
+  "custom.open_slots_value": "Open slots: {0}",
+  "pause.save_game": "Save Game",
+  "tip.save": "Quick-save to the first free slot",
+  "save.quick_done": "Battle saved in slot {0}.",
+  "save.failed": "Save failed.",
+  "load.failed": "Could not load that save.",
+  "load.loaded": "Battle loaded."
 }

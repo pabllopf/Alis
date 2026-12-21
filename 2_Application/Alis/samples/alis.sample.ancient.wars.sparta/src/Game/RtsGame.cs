@@ -22,6 +22,8 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Audio;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
@@ -129,6 +131,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         /// <summary>Campaign index whose art/faction represents the current skirmish.</summary>
         public int SkirmishFactionIndex { get; private set; }
+
+        /// <summary>Short feedback line shown in the tactical pause menu after saving.</summary>
+        public string SaveStatus { get; private set; } = string.Empty;
+
+        private string _skirmishTemplate = MissionCatalog.DefaultId;
+        private string _skirmishFaction = "lacedemonios";
+        private string _skirmishDifficulty = "normal";
+        private int _skirmishOpponents;
+        private int _skirmishOpenSlots;
 
         /// <summary>Custom game team index (1 or 2).</summary>
         public int CustomTeam { get; private set; } = 1;
@@ -3085,8 +3096,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void ConfirmCustomGame()
         {
             string factionId = FrontEndCatalog.FactionIdForCampaign(CustomFactionIndex);
-            _missionDef = Missions.SkirmishBuilder.Build(Database, FrontEndCatalog.Maps[SelectedMap].MissionId, factionId,
-                Profile.Difficulty, CustomOpponentCount, CustomOpenSlots);
+            _skirmishTemplate = FrontEndCatalog.Maps[SelectedMap].MissionId;
+            _skirmishFaction = factionId;
+            _skirmishDifficulty = string.IsNullOrEmpty(Profile.Difficulty) ? "normal" : Profile.Difficulty;
+            _skirmishOpponents = CustomOpponentCount;
+            _skirmishOpenSlots = CustomOpenSlots;
+            _missionDef = Missions.SkirmishBuilder.Build(Database, _skirmishTemplate, factionId,
+                _skirmishDifficulty, CustomOpponentCount, CustomOpenSlots);
             CurrentMissionId = "skirmish";
             CurrentIsSkirmish = true;
             SkirmishFactionIndex = CustomFactionIndex;
@@ -3348,6 +3364,107 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.ApplyProfile(Profile);
             FrontEndStatus = Loc.T("options.reset_done");
             _audio?.PlayUi("ui.confirm");
+        }
+
+        /// <summary>Quick-saves the running battle into the first empty slot (or slot 1).</summary>
+        public void QuickSaveGame()
+        {
+            if (World == null || Screen != GameScreen.InGame && Screen != GameScreen.LoadGame)
+            {
+                return;
+            }
+
+            SaveMetadata metadata = new SaveMetadata
+            {
+                MissionId = CurrentIsSkirmish ? "skirmish" : CurrentMissionId,
+                SkirmishTemplate = _skirmishTemplate,
+                SkirmishFaction = _skirmishFaction,
+                SkirmishDifficulty = _skirmishDifficulty,
+                SkirmishOpponents = _skirmishOpponents,
+                SkirmishOpenSlots = _skirmishOpenSlots
+            };
+            int slot = SaveStore.FirstEmptyOrFirstSlot();
+            bool ok = SaveStore.Save(slot, World, metadata, out string error);
+            SaveStatus = ok ? Loc.T("save.quick_done", slot) : Loc.T("save.failed");
+            FrontEndStatus = SaveStatus;
+            if (!ok && !string.IsNullOrEmpty(error))
+            {
+                SaveStatus += " " + error;
+            }
+
+            _audio?.PlayUi(ok ? "ui.confirm" : "ui.cancel", 0.8f);
+        }
+
+        /// <summary>Deletes a save slot from the load browser.</summary>
+        /// <param name="slot">One-based slot number.</param>
+        public void DeleteSaveSlot(int slot)
+        {
+            SaveStore.DeleteSlot(slot);
+            _audio?.PlayUi("ui.cancel", 0.75f);
+        }
+
+        /// <summary>Loads a save slot and resumes the battle immediately.</summary>
+        /// <param name="slot">One-based slot number.</param>
+        public bool LoadGameSlot(int slot)
+        {
+            LoadedSave loaded = SaveStore.LoadSlot(slot, Database);
+            if (loaded == null)
+            {
+                FrontEndStatus = Loc.T("load.failed");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return false;
+            }
+
+            _missionDef = loaded.Mission;
+            World = loaded.World;
+            CurrentMissionId = loaded.Metadata.MissionId;
+            CurrentIsSkirmish = loaded.Metadata.IsSkirmish;
+            if (CurrentIsSkirmish)
+            {
+                _skirmishTemplate = loaded.Metadata.SkirmishTemplate;
+                _skirmishFaction = loaded.Metadata.SkirmishFaction;
+                _skirmishDifficulty = loaded.Metadata.SkirmishDifficulty;
+                _skirmishOpponents = loaded.Metadata.SkirmishOpponents;
+                _skirmishOpenSlots = loaded.Metadata.SkirmishOpenSlots;
+                SkirmishFactionIndex = FrontEndCatalog.CampaignIndexForMission(_skirmishTemplate);
+            }
+            else
+            {
+                SelectedMissionId = CurrentMissionId;
+                SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+            }
+
+            _mapHeight = loaded.Mission.Map.Height;
+            _views.Bind(World, _mapHeight);
+            Camera.Resize(loaded.Mission.Map.Width, loaded.Mission.Map.Height);
+            Camera.SetZoom(1.6f);
+            Building home = null;
+            foreach (Building building in World.Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == World.HumanPlayerId && building.Def.PopCapBonus > 0)
+                {
+                    home = building;
+                    break;
+                }
+            }
+
+            if (home != null)
+            {
+                Camera.MoveTo(home.Center.X + 2.0f, home.Center.Y + 0.8f);
+            }
+
+            Selection.Clear();
+            PlacingDefId = null;
+            AttackMoveArmed = false;
+            PatrolArmed = false;
+            PauseMenuVisible = false;
+            Paused = false;
+            Speed = 1;
+            SaveStatus = string.Empty;
+            FrontEndStatus = string.Empty;
+            Screen = GameScreen.InGame;
+            _audio?.PlayUi("ui.confirm");
+            return true;
         }
 
         /// <summary>Opens the saved-game browser.</summary>
