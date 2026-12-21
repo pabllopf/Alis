@@ -145,9 +145,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <returns>Matching logical file paths.</returns>
         internal static string[] GetFiles(string folder, string searchPattern)
         {
+            string pattern = string.IsNullOrEmpty(searchPattern) ? "*" : searchPattern;
             if (!IsBrowser)
             {
-                return Directory.GetFiles(folder, searchPattern);
+                return Directory.GetFiles(folder, pattern);
             }
 
             string prefix = folder.TrimEnd('/') + "/";
@@ -175,7 +176,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                     }
 
                     string fileName = key.Substring(prefix.Length);
-                    if (fileName.IndexOf('/') >= 0 || !MatchesSimplePattern(fileName, searchPattern))
+                    if (fileName.IndexOf('/') >= 0 || !MatchesSimplePattern(fileName, pattern))
                     {
                         continue;
                     }

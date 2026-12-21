@@ -294,13 +294,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         private static bool MatchCounterKey(string key, int playerId, string defId)
         {
+            if (string.IsNullOrEmpty(key))
+            {
+                return false;
+            }
+
             int separator = key.IndexOf(':');
             if (separator <= 0)
             {
                 return false;
             }
 
-            int owner = int.Parse(key.Substring(0, separator), System.Globalization.CultureInfo.InvariantCulture);
+            if (!int.TryParse(key.Substring(0, separator), System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int owner))
+            {
+                return false;
+            }
+
             string id = key.Substring(separator + 1);
             return (playerId < 0 || owner == playerId) && (string.IsNullOrEmpty(defId) || id == defId);
         }
@@ -1296,7 +1306,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             float best = 1f;
-            float radius = 0f;
             foreach (Unit other in Units)
             {
                 if (other.IsDead || !AreAllied(other.OwnerId, unit.OwnerId) || other.Def == null || other.Def.Aura <= 0f)
@@ -1305,10 +1314,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 float distance = Vector2.Distance(other.Pos, unit.Pos);
-                if (distance <= other.Def.Aura && other.Def.AuraDamageMultiplier > best && other.Def.Aura >= radius)
+                if (distance <= other.Def.Aura && other.Def.AuraDamageMultiplier > best)
                 {
                     best = other.Def.AuraDamageMultiplier;
-                    radius = other.Def.Aura;
                 }
             }
 
@@ -1346,7 +1354,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 float bestAura = 1f;
-                float auraRadius = 0f;
                 float commandBonus = 0f;
                 float buildingAura = 1f;
                 float maxRadius = 0f;
@@ -1371,10 +1378,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     if (other.Def != null && other.Def.Aura > 0f)
                     {
                         float distance = Vector2.Distance(other.Pos, unit.Pos);
-                        if (distance <= other.Def.Aura && other.Def.AuraDamageMultiplier > bestAura && other.Def.Aura >= auraRadius)
+                        if (distance <= other.Def.Aura && other.Def.AuraDamageMultiplier > bestAura)
                         {
                             bestAura = other.Def.AuraDamageMultiplier;
-                            auraRadius = other.Def.Aura;
                         }
                     }
 
