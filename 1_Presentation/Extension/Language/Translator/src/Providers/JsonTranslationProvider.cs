@@ -7,15 +7,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
+using Alis.Core.Aspect.Data.Json;
 using Alis.Extension.Language.Translator.Abstractions;
 
 namespace Alis.Extension.Language.Translator.Providers
 {
     /// <summary>
     ///     Translation provider able to import flat <c>{ "key": "value" }</c> JSON documents per
-    ///     language. It is AOT-safe (uses <see cref="JsonDocument" />) and keeps the imported
+    ///     language. It is AOT-safe (uses <see cref="JsonNativeAot" />) and keeps the imported
     ///     translations in memory alongside any entries added through the regular provider API.
     /// </summary>
     public class JsonTranslationProvider : ITranslationProvider
@@ -63,11 +63,7 @@ namespace Alis.Extension.Language.Translator.Providers
             }
 
             int imported = 0;
-            using JsonDocument document = JsonDocument.Parse(json);
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                return 0;
-            }
+            Dictionary<string, string> parsed = JsonNativeAot.ParseStringDictionary(json);
 
             if (!translations.TryGetValue(languageCode, out Dictionary<string, string> table))
             {
@@ -75,13 +71,10 @@ namespace Alis.Extension.Language.Translator.Providers
                 translations[languageCode] = table;
             }
 
-            foreach (JsonProperty property in document.RootElement.EnumerateObject())
+            foreach (KeyValuePair<string, string> pair in parsed)
             {
-                if (property.Value.ValueKind == JsonValueKind.String)
-                {
-                    table[property.Name] = property.Value.GetString() ?? string.Empty;
-                    imported++;
-                }
+                table[pair.Key] = pair.Value ?? string.Empty;
+                imported++;
             }
 
             return imported;

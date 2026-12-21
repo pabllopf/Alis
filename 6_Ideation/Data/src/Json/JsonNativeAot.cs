@@ -163,6 +163,20 @@ namespace Alis.Core.Aspect.Data.Json
         public static Dictionary<string, string> ParseJsonToDictionary(string json) => _jsonParser.Value.ParseToDictionary(json);
 
         /// <summary>
+        ///     Parses a flat JSON object and returns only the properties whose values are JSON strings.
+        ///     Non-string values (numbers, booleans, null, objects and arrays) are ignored.
+        /// </summary>
+        /// <param name="json">The JSON string to parse. Must not be null.</param>
+        /// <returns>
+        ///     A dictionary where each key is a property name whose value is a JSON string and each value
+        ///     is the unescaped string content. Returns an empty dictionary for empty, whitespace-only input
+        ///     or when the root value is not an object.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="json" /> is null.</exception>
+        /// <exception cref="Exceptions.JsonParsingException">Thrown when JSON parsing fails due to malformed input.</exception>
+        public static Dictionary<string, string> ParseStringDictionary(string json) => _jsonParser.Value.ParseStringDictionary(json);
+
+        /// <summary>
         ///     Deserializes a JSON file from disk into a new instance of type <typeparamref name="T" />.
         /// </summary>
         /// <typeparam name="T">
