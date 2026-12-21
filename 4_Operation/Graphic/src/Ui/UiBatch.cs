@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Definition;
 using GameImage = Alis.Core.Graphic.Image;
 
@@ -381,7 +382,7 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="factor">Positive scale factor (1 leaves commands unchanged).</param>
         public void Scale(float factor)
         {
-            if (factor <= 0f || MathF.Abs(factor - 1f) < 0.0001f)
+            if (factor <= 0f || CustomMathF.Abs(factor - 1f) < 0.0001f)
             {
                 return;
             }
