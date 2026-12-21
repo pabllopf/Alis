@@ -197,8 +197,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Image(emblem, 42f, 48f, 100f, 100f);
             }
 
-            ui.Text("ALIS", 156f, 52f, UiTheme.GoldBright, 2.9f, UiTextAlign.Left, true);
-            ui.Text(Loc.T("menu.title_sub"), 158f, 112f, UiTheme.Parchment, 1.3f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("menu.title_main"), 156f, 48f, UiTheme.GoldBright, 2.3f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("menu.title_sub"), 158f, 102f, UiTheme.Gold, 1.8f, UiTextAlign.Left, true);
             ui.Text(Loc.T("menu.subtitle"), 158f, 136f, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
             UiTheme.DrawOrnament(ui, 40f, 172f, 430f, UiTheme.GoldDim);
 
@@ -1226,11 +1226,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawScreenBackdrop(ui, frame, "ui_bg_campaign.bmp");
             DrawOriginalFrame(ui, frame);
             ui.Text(Loc.T("credits.title"), w * 0.5f, 28f, UiTheme.GoldBright, 1.35f, UiTextAlign.Center, true);
-            UiTheme.DrawPanel(ui, 240f, 84f, 800f, 520f, true);
+            UiTheme.DrawPanel(ui, 240f, 84f, 800f, 430f, true);
             float y = 112f;
             foreach (string raw in Loc.T("credits.body").Split('\n'))
             {
-                bool header = raw.StartsWith("ALIS", StringComparison.Ordinal);
+                bool header = raw.StartsWith("ANCIENT WARS", StringComparison.Ordinal);
                 foreach (string line in Wrap(raw, 90).ToList())
                 {
                     ui.Text(line, w * 0.5f, y, header ? UiTheme.GoldBright : UiTheme.Parchment, header ? 1.2f : 0.95f, UiTextAlign.Center, header);
@@ -1240,7 +1240,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 y += 4f;
             }
 
-            MenuButton(ui, w * 0.5f - 100f, 630f, 200f, 38f, Loc.T("credits.back"), _game.GoBackFromFrontEnd, "back", false, true);
+            MenuButton(ui, w * 0.5f - 100f, 548f, 200f, 38f, Loc.T("credits.back"), _game.GoBackFromFrontEnd, "back", false, true);
         }
 
         // ------------------------------------------------------------------

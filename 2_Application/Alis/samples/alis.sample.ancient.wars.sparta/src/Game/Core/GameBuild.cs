@@ -18,6 +18,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
     /// </summary>
     public static class GameBuild
     {
+        /// <summary>Public display title used by the window, metadata and credits.</summary>
+        public const string GameTitle = "Ancient Wars: Sparta";
+
 #if DEBUG
         /// <summary>True for Debug configuration builds used to test without progression locks.</summary>
         public const bool IsDebug = true;

@@ -9,6 +9,7 @@ import os
 import random
 import struct
 import sys
+import zlib
 
 sys.dont_write_bytecode = True
 
@@ -33,6 +34,11 @@ class Img:
 
     def rect(self, x, y, w, h, c):
         c = norm(c)
+        if c[3] < 255:
+            for yy in range(max(0, int(y)), min(self.h, int(y + h))):
+                for xx in range(max(0, int(x)), min(self.w, int(x + w))):
+                    self.blend(xx, yy, c, c[3])
+            return
         for yy in range(max(0, int(y)), min(self.h, int(y + h) + 1)):
             row = self.px[yy]
             for xx in range(max(0, int(x)), min(self.w, int(x + w) + 1)):
@@ -83,6 +89,8 @@ class Img:
 
     def poly(self, pts, c, a=255):
         c = norm(c)
+        if a > c[3]:
+            a = c[3]
         ys = [p[1] for p in pts]
         for y in range(max(0, int(min(ys))), min(self.h - 1, int(max(ys))) + 1):
             xs = []
@@ -123,6 +131,36 @@ class Img:
             f.write(out)
 
 
+def png_bytes(img):
+    """Encodes an Img as an RGBA PNG (used for the multi-platform app icon)."""
+    w, h = img.w, img.h
+    raw = bytearray()
+    for y in range(h):
+        raw.append(0)
+        for x in range(w):
+            r, g, b, a = img.px[y][x]
+            raw += bytes((r, g, b, a))
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    out = b"\x89PNG\r\n\x1a\n"
+    out += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+    out += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+    out += chunk(b"IEND", b"")
+    return out
+
+
+def save_ico(path, img):
+    """Writes a 32-bit ICO containing a PNG-compressed 256x256 image."""
+    data = png_bytes(img)
+    header = struct.pack("<HHH", 0, 1, 1)
+    entry = struct.pack("<BBBBHHII", 0, 0, 0, 0, 1, 32, len(data), 22)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(header + entry + data)
+
+
 def load_bmp(path):
     data = open(path, "rb").read()
     off = struct.unpack("<I", data[10:14])[0]
@@ -155,6 +193,15 @@ def vgrad(img, x, y, w, h, top, bottom):
         col = (int(top[0] + (bottom[0] - top[0]) * f), int(top[1] + (bottom[1] - top[1]) * f),
                int(top[2] + (bottom[2] - top[2]) * f), 255)
         img.rect(x, yy, w, 0, col)
+
+
+def soft_glow(img, cx, cy, rx, ry, col, strength=80, steps=10):
+    """Draws a smooth radial glow from nested translucent ellipses."""
+    col = norm(col)
+    per = int(round(255.0 * (1.0 - (1.0 - min(245, strength) / 255.0) ** (1.0 / max(1, steps)))))
+    for i in range(steps, 0, -1):
+        f = i / float(steps)
+        img.disc(cx, cy, max(0.5, rx * f), max(0.5, ry * f), (col[0], col[1], col[2], per), per)
 
 
 def vignette(img, strength=160):
@@ -248,44 +295,154 @@ def ship(img, x, y, s, hull=(74, 48, 30), sail=(218, 208, 184), stripe=(170, 48,
 
 
 def make_main_background():
+    """Epic bronze-age battlefield menu backdrop in the spirit of Ancient Wars: Sparta."""
     img = Img(1280, 720)
-    vgrad(img, 0, 0, 1280, 470, c("#11202e"), c("#d79a55"))
-    img.disc(980, 250, 110, 110, c("#ffd58a", 90), 70)
-    img.disc(980, 250, 54, 54, c("#ffe8ad", 200), 180)
-    mountains(img, 420, 190, c("#364a55"), 11)
-    mountains(img, 470, 120, c("#4f5e5b"), 17)
-    img.rect(0, 470, 1280, 90, c("#315d7a"))
-    for i in range(28):
-        y = 476 + (i % 5) * 14
-        img.line(40 + (i * 97) % 1200, y, 100 + (i * 97) % 1200, y, c("#8bb8cf", 100), 2)
-    noise_surface(img, 0, 550, 1280, 170, c("#5f7440"), 16, 4)
-    img.poly([(0, 560), (520, 515), (900, 590), (1280, 540), (1280, 720), (0, 720)], c("#4e6537"))
-    img.poly([(0, 620), (380, 560), (660, 650), (980, 610), (1280, 660), (1280, 720), (0, 720)], c("#6e7d47"))
-    temple(img, 330, 390, 1.55, lit=True)
-    img.rect(100, 520, 500, 14, c("#8c7d61"))
-    for x in [90, 540]:
-        tree(img, x, 560, 2.6, c("#2f4c2b"))
-    for x in [1210, 1170]:
-        tree(img, x, 600, 2.2, c("#2f4c2b"))
-    vignette(img, 180)
+    # Dramatic dusk sky: deep Aegean slate fading to burning bronze.
+    vgrad(img, 0, 0, 1280, 260, c("#07111d"), c("#23384a"))
+    vgrad(img, 0, 260, 1280, 225, c("#23384a"), c("#c96f39"))
+    soft_glow(img, 690, 246, 155, 155, c("#ffd18a"), 118, 14)
+    img.disc(690, 246, 60, 60, c("#ffe0a6", 165), 140)
+    img.disc(690, 246, 48, 48, c("#fff0c4", 220), 205)
+    # Wind-blown cloud bands.
+    for cx, cy, rx, ry, col, a in (
+            (180, 150, 230, 34, c("#0c1824"), 150),
+            (420, 205, 190, 30, c("#d98c54"), 55),
+            (830, 120, 240, 36, c("#09131e"), 150),
+            (1020, 235, 210, 34, c("#f0a45f"), 55),
+            (620, 310, 270, 26, c("#ffb36f"), 45)):
+        soft_glow(img, cx, cy, rx, ry, col, a, 6)
+    # Layered mountains and the pass.
+    mountains(img, 425, 195, c("#293b47"), 11)
+    mountains(img, 462, 145, c("#394b4c"), 17)
+    mountains(img, 500, 95, c("#4b5b4d"), 23)
+    img.poly([(0, 470), (300, 430), (520, 455), (760, 420), (1000, 460), (1280, 430), (1280, 505), (0, 505)], c("#233c43"))
+    # Sea with sun path and waves.
+    vgrad(img, 0, 485, 1280, 150, c("#24526b"), c("#0c2535"))
+    for i in range(16):
+        y = 492 + i * 8
+        half = 26 + i * 11
+        img.line(690 - half * 0.45, y, 690 + half * 0.45, y, c("#ffd28a", 55), 2)
+    for i in range(36):
+        y = 500 + (i % 8) * 14
+        x = (i * 113 + 40) % 1160
+        img.line(x, y, x + 70 + (i % 4) * 15, y, c("#a8d3df", 78), 2)
+    # Greek warships crossing the bay.
+    ship(img, 520, 540, 1.15, hull=c("#3f2a1b"), sail=c("#ecdfc1"), stripe=c("#b23a2b"))
+    ship(img, 255, 562, 0.85, hull=c("#332317"), sail=c("#e2d2b0"), stripe=c("#a62f23"))
+    ship(img, 765, 512, 0.62, hull=c("#3b281a"), sail=c("#eadec4"), stripe=c("#9c2d22"))
+    # Foreground hills, rocks and the acropolis shelf.
+    noise_surface(img, 0, 560, 1280, 160, c("#3d3a29"), 13, 4)
+    img.poly([(0, 565), (310, 535), (620, 575), (900, 548), (1280, 575), (1280, 720), (0, 720)], c("#343623"))
+    img.poly([(0, 625), (360, 570), (660, 640), (1030, 605), (1280, 650), (1280, 720), (0, 720)], c("#4c472d"))
+    img.poly([(55, 585), (68, 486), (110, 468), (548, 468), (588, 488), (600, 585)], c("#5b5341"))
+    img.rect(68, 468, 520, 14, c("#9a8a6a"))
+    img.rect(64, 486, 528, 8, c("#74684f"))
+    for i in range(7):
+        x = 96 + i * 78
+        img.rect(x, 500, 9, 72, c("#83745a"))
+        img.rect(x + 2, 500, 3, 72, c("#b5a17c"))
+        img.rect(x - 4, 494, 17, 7, c("#9d8b68"))
+        img.rect(x - 4, 570, 17, 8, c("#72664f"))
+    # Great temple on the acropolis.
+    temple(img, 316, 360, 1.46, stone=c("#d3c4a0"), shade=c("#897a5d"), roof=c("#a5382b"), columns_count=6, lit=True)
+    # Crimson Spartan banners with gold lambdas.
+    for bx in (78, 560):
+        img.rect(bx, 332, 9, 148, c("#5d4226"))
+        img.rect(bx - 15, 350, 39, 92, c("#8e241c"))
+        img.rect(bx - 15, 350, 39, 4, c("#e0b357"))
+        img.rect(bx - 15, 438, 39, 4, c("#e0b357"))
+        img.line(bx - 9, 425, bx + 4, 372, c("#e8bd5c"), 3)
+        img.line(bx + 4, 372, bx + 17, 425, c("#e8bd5c"), 3)
+        img.disc(bx + 4, 340, 3, 3, c("#f4d27b"))
+    # Torches and warm glow.
+    for tx, ty in ((130, 512), (520, 512)):
+        img.rect(tx - 2, ty, 4, 32, c("#4e3720"))
+        soft_glow(img, tx, ty - 5, 26, 34, c("#ffb04e"), 150, 8)
+        img.disc(tx, ty - 4, 5, 8, c("#ffe29a", 210), 200)
+    # Foreground hoplites guarding the pass.
+    for x, y, name, scale, flip in (
+            (172, 692, "u_hoplite.bmp", 2.6, False),
+            (286, 680, "u_spartiate.bmp", 2.5, True),
+            (406, 704, "u_leonidas.bmp", 2.9, False),
+            (538, 684, "u_psiloi.bmp", 2.3, False),
+            (642, 694, "u_hoplite.bmp", 2.4, True),
+            (768, 682, "u_spartiate.bmp", 2.4, False)):
+        img.disc(x, y - 8, 34, 10, (0, 0, 0, 95), 95)
+        unit_paste(img, name, x, y, scale, flip)
+    # Framing olive trees and rocks.
+    tree(img, 26, 610, 3.0, c("#2e4a2b"))
+    tree(img, 870, 625, 2.6, c("#2c4629"))
+    tree(img, 1238, 620, 2.3, c("#2a4227"))
+    img.poly([(0, 690), (150, 655), (290, 720), (0, 720)], c("#25261b"))
+    img.poly([(850, 720), (1040, 655), (1280, 700), (1280, 720)], c("#23241a"))
+    vignette(img, 185)
     img.save_bmp(os.path.join(UI, "ui_bg_main.bmp"))
 
 
 def make_campaign_background():
+    """Bronze-and-stone campaign hall with meander friezes and Spartan banners."""
     img = Img(1280, 720)
-    vgrad(img, 0, 0, 1280, 720, c("#171b1c"), c("#3f3a2d"))
-    noise_surface(img, 0, 360, 1280, 360, c("#4a4437"), 12, 8)
-    # receding temple hall
-    for i, x in enumerate([120, 300, 470, 810, 980, 1160]):
-        column(img, x, 120, 58, 430, c("#5f594b"), c("#37322a"))
-    img.poly([(0, 120), (640, 20), (1280, 120), (1280, 160), (640, 70), (0, 160)], c("#5a2d25"))
-    img.rect(180, 520, 920, 28, c("#2a2822"))
-    img.rect(0, 548, 1280, 172, c("#26241e", 210))
-    # distant arch and warm fire glow
-    img.rect(560, 220, 160, 330, c("#201e1a"))
-    img.disc(640, 330, 150, 210, c("#ffbd6b", 35), 50)
-    noise_surface(img, 0, 0, 1280, 720, (0, 0, 0, 0), 0, 2)
-    vignette(img, 220)
+    vgrad(img, 0, 0, 1280, 720, c("#100d0b"), c("#342b20"))
+    # Stone block wall texture.
+    for row in range(0, 720, 46):
+        img.rect(0, row, 1280, 2, (10, 8, 7, 90))
+        offset = 0 if (row // 46) % 2 == 0 else 48
+        for x in range(offset, 1280, 96):
+            img.rect(x, row, 2, 46, (10, 8, 7, 70))
+    noise_surface(img, 0, 0, 1280, 720, c("#4a3d2c", 38), 38, 8)
+    # Warm torch pools and deep vignette walls.
+    soft_glow(img, 210, 250, 380, 320, c("#ff9c45"), 55, 8)
+    soft_glow(img, 1070, 250, 380, 320, c("#ff9c45"), 55, 8)
+    # Top and bottom meander friezes.
+    for band_y in (34, 664):
+        img.rect(0, band_y, 1280, 22, c("#1b1611"))
+        img.rect(0, band_y, 1280, 3, c("#b48645"))
+        img.rect(0, band_y + 19, 1280, 3, c("#4f3b22"))
+        for x in range(12, 1260, 34):
+            img.rect(x, band_y + 6, 18, 2, c("#c79b55"))
+            img.rect(x + 16, band_y + 6, 2, 10, c("#c79b55"))
+            img.rect(x + 4, band_y + 14, 14, 2, c("#c79b55"))
+            img.rect(x - 4, band_y + 6, 2, 10, c("#7c5a30"))
+    # Receding colonnade.
+    for i, x in enumerate((70, 230, 390, 760, 920, 1080)):
+        shade = 0.82 + (i % 3) * 0.08
+        stone = (int(118 * shade), int(103 * shade), int(80 * shade))
+        dark = (int(66 * shade), int(56 * shade), int(42 * shade))
+        column(img, x, 96, 62, 500, stone, dark)
+        img.rect(x - 10, 88, 82, 14, (154, 132, 91))
+        img.rect(x - 10, 88, 82, 3, (205, 176, 113))
+        img.rect(x - 10, 586, 82, 16, (85, 70, 50))
+    # Crimson banners with gold lambdas between columns.
+    for bx in (318, 836):
+        img.rect(bx, 120, 74, 300, c("#701b16"))
+        img.rect(bx, 120, 74, 8, c("#d4a654"))
+        img.rect(bx, 412, 74, 8, c("#d4a654"))
+        img.rect(bx + 4, 130, 3, 282, c("#9f2c22"))
+        img.poly([(bx + 37, 182), (bx + 65, 400), (bx + 49, 400), (bx + 37, 276), (bx + 25, 400), (bx + 9, 400)], c("#d9ad58"))
+        img.line(bx + 34, 202, bx + 14, 388, c("#f3d486"), 3)
+        img.disc(bx + 37, 152, 6, 6, c("#efc66d"))
+    # Central dark arch and brazier glow.
+    img.rect(548, 190, 184, 410, c("#17130f"))
+    img.poly([(548, 190), (640, 112), (732, 190)], c("#241c14"))
+    img.poly([(566, 194), (640, 132), (714, 194)], c("#2e2318"))
+    soft_glow(img, 640, 350, 130, 195, c("#ffad55"), 68, 10)
+    img.rect(618, 412, 44, 188, c("#3a2b1b"))
+    soft_glow(img, 640, 398, 64, 42, c("#ffb756"), 120, 8)
+    img.disc(640, 390, 22, 20, c("#ffe19a", 190), 175)
+    # Polished dark floor.
+    img.rect(0, 606, 1280, 114, c("#1a1612"))
+    img.rect(0, 606, 1280, 3, c("#86683d"))
+    for x in range(0, 1280, 160):
+        img.line(x, 610, x - 190, 720, c("#2d241a"), 2)
+    for x in range(80, 1280, 160):
+        img.line(x, 610, x + 190, 720, c("#2d241a"), 2)
+    # Side bronze shields as wall medallions.
+    for sx in (80, 1200):
+        img.disc(sx, 310, 58, 58, c("#0f0c09"))
+        img.disc(sx, 308, 53, 53, c("#b0803a"))
+        img.disc(sx, 308, 45, 45, c("#7a1e18"))
+        img.poly([(sx, 268), (sx + 24, 354), (sx + 8, 354), (sx, 306), (sx - 8, 354), (sx - 24, 354)], c("#d9ad58"))
+    vignette(img, 225)
     img.save_bmp(os.path.join(UI, "ui_bg_campaign.bmp"))
 
 
@@ -294,8 +451,10 @@ def unit_paste(img, name, x, y, scale=3, flip=False):
     if not os.path.exists(path):
         return
     src = load_bmp(path)
-    temp = Img(src.w * scale, src.h * scale)
-    temp.paste_scaled(src, 0, 0, temp.w, temp.h)
+    tw = max(1, int(round(src.w * scale)))
+    th = max(1, int(round(src.h * scale)))
+    temp = Img(tw, th)
+    temp.paste_scaled(src, 0, 0, tw, th)
     if flip:
         temp.px = [list(reversed(row)) for row in temp.px]
     for yy in range(temp.h):
@@ -406,58 +565,68 @@ def make_portraits():
             src = load_bmp(os.path.join(base, fn))
             size = 96
             img = Img(size, size)
-            # Deep slate gradient with a subtle warm sunburst behind the portrait.
-            vgrad(img, 0, 0, size, size, c("#24364a"), c("#0b1017"))
+            # Deep umber-crimson gradient with a bronze sunburst behind the subject.
+            vgrad(img, 0, 0, size, size, c("#3b2019"), c("#0d0a08"))
             cx = cy = size / 2.0
-            for i in range(16):
-                ang = i * math.pi / 8.0
-                ex = cx + math.cos(ang) * 90
-                ey = cy + math.sin(ang) * 90
-                img.poly([(cx, cy), (cx + math.cos(ang - 0.11) * 90, cy + math.sin(ang - 0.11) * 90), (ex, ey)], c("#e0b45a", 16), 16)
-            img.disc(cx, cy + 2, 45, 45, c("#101a24", 190), 190)
+            for i in range(18):
+                ang = i * math.pi / 9.0
+                ex = cx + math.cos(ang) * 92
+                ey = cy + math.sin(ang) * 92
+                img.poly([(cx, cy), (cx + math.cos(ang - 0.10) * 92, cy + math.sin(ang - 0.10) * 92), (ex, ey)], c("#e3b45c", 18), 18)
+            img.disc(cx, cy + 2, 46, 46, c("#120d0b", 200), 200)
             for y in range(size):
                 for x in range(size):
                     d = math.sqrt((x - cx + 0.5) ** 2 + (y - cy + 0.5) ** 2)
-                    if d <= 41:
-                        img.blend(x, y, c("#315a72", 90), int(90 * (1 - d / 41.0)))
-                    elif 43.5 <= d <= 45.0:
-                        img.blend(x, y, c("#c69a52", 120), 120)
-            img.rect(8, 78, size - 16, 14, c("#0a0f14", 120))
+                    if d <= 40:
+                        img.blend(x, y, c("#7a2319", 95), int(95 * (1 - d / 40.0)))
+                    elif 42.0 <= d <= 44.5:
+                        img.blend(x, y, c("#d9aa52", 165), 165)
+                    elif 44.5 < d <= 46.5:
+                        img.blend(x, y, c("#5e3d1d", 180), 180)
+            # Subtle marble floor band under the subject.
+            img.rect(8, 78, size - 16, 14, c("#100b08", 155))
+            img.rect(8, 78, size - 16, 1, c("#8a6535", 150))
             fit = 72
             ratio = fit / float(max(src.w, src.h))
             dw, dh = max(1, int(round(src.w * ratio))), max(1, int(round(src.h * ratio)))
             dx, dy = (size - dw) // 2, (size - dh) // 2
-            # Soft drop shadow behind the sprite.
+            # Drop shadow behind the sprite.
             for y in range(dh):
                 for x in range(dw):
                     csrc = src.px[min(src.h - 1, int(y * src.h / dh))][min(src.w - 1, int(x * src.w / dw))]
                     if csrc[3] > 0:
-                        img.blend(dx + x + 2, dy + y + 2, (0, 0, 0, 95), 95)
+                        img.blend(dx + x + 2, dy + y + 2, (0, 0, 0, 105), 105)
             img.paste_scaled(src, dx, dy, dw, dh)
-            # Layered metal frame with rivets and corner highlights.
-            img.rect(0, 0, size, 4, c("#b08d57"))
-            img.rect(0, 0, size, 1, c("#ecd39a"))
-            img.rect(0, size - 4, size, 4, c("#3a3024"))
-            img.rect(0, size - 1, size, 1, c("#14100c"))
-            img.rect(0, 0, 4, size, c("#94794e"))
-            img.rect(0, 0, 1, size, c("#d8b878"))
-            img.rect(size - 4, 0, 4, size, c("#33291f"))
-            img.rect(size - 1, 0, 1, size, c("#14100c"))
-            img.rect(4, 4, size - 8, 1, c("#0b0f14", 150))
+            # Layered bronze/gold frame with corner rivets and a crimson inner bevel.
+            img.rect(0, 0, size, 5, c("#5b3c1d"))
+            img.rect(0, 1, size, 3, c("#c8964a"))
+            img.rect(1, 1, size - 2, 1, c("#f4d896"))
+            img.rect(0, size - 5, size, 5, c("#2a1c0f"))
+            img.rect(0, size - 3, size, 2, c("#735126"))
+            img.rect(0, 0, 5, size, c("#6b4823"))
+            img.rect(1, 1, 3, size - 2, c("#b88743"))
+            img.rect(1, 1, 1, size - 2, c("#e4c17c"))
+            img.rect(size - 5, 0, 5, size, c("#2c1e10"))
+            img.rect(size - 3, 0, 2, size, c("#755226"))
+            img.rect(size - 1, 0, 1, size, c("#120d08"))
+            img.rect(5, 4, size - 10, 1, c("#0b0705", 175))
+            img.rect(5, size - 6, size - 10, 1, c("#c28d43", 160))
+            img.rect(4, 5, 1, size - 10, c("#0b0705", 150))
+            img.rect(size - 6, 5, 1, size - 10, c("#d7a75b", 130))
             for rx, ry in ((2, 2), (size - 6, 2), (2, size - 6), (size - 6, size - 6)):
-                img.rect(rx, ry, 4, 4, c("#e8c77e"))
-                img.rect(rx + 1, ry + 1, 2, 2, c("#7b5a2c"))
+                img.rect(rx, ry, 4, 4, c("#3a2713"))
+                img.rect(rx, ry, 3, 3, c("#f0ce84"))
+                img.rect(rx + 1, ry + 1, 1, 1, c("#7b5628"))
             img.save_bmp(os.path.join(UI, "ui_p_" + fn))
 
 
 class IconPen:
-    """Supersampled vector-style drawing surface for 32x32 procedural icons."""
+    """Supersampled vector-style drawing surface for procedural icons and emblems."""
 
-    SIZE = 32
-    SCALE = 4
-
-    def __init__(self):
-        self.size = self.SIZE * self.SCALE
+    def __init__(self, logical_size=32, scale=4):
+        self.logical_size = logical_size
+        self.SCALE = scale
+        self.size = self.logical_size * self.SCALE
         self.img = Img(self.size, self.size)
 
     def _color(self, col, a=255):
@@ -601,10 +770,10 @@ class IconPen:
         self.shape(pts, col, outline, 1.0 if outline else 0.0)
 
     def finish(self):
-        out = Img(self.SIZE, self.SIZE)
+        out = Img(self.logical_size, self.logical_size)
         s = self.SCALE
-        for by in range(self.SIZE):
-            for bx in range(self.SIZE):
+        for by in range(self.logical_size):
+            for bx in range(self.logical_size):
                 ra = ga = ba = aa = 0.0
                 for yy in range(s):
                     row = self.img.px[by * s + yy]
@@ -624,16 +793,16 @@ class IconPen:
 
 
 def draw_icon(name, p):
-    # Shared palette: warm bronze/gold, cold steel, parchment cream and faction colours.
-    gold = c("#f0c04a"); gold_hi = c("#fff0a6"); gold_dk = c("#9c6a1c"); gold_sh = c("#4a300c")
-    bronze = c("#b58a4d"); bronze_dk = c("#6b4b28"); bronze_hi = c("#e2c187")
-    wood = c("#b97a3c"); wood_dk = c("#6b411e"); wood_hi = c("#e0a564")
-    steel = c("#d7e0e6"); steel_hi = c("#f7fbfd"); steel_dk = c("#748490"); steel_sh = c("#2a343d")
-    cream = c("#f3ead4"); parchment = c("#e3d4b2"); parch_dk = c("#ad9a72")
-    blue = c("#3f7fc2"); blue_hi = c("#8ac4f2"); blue_dk = c("#214a77"); blue_sh = c("#122840")
-    red = c("#cc4a3d"); red_hi = c("#f58a78"); red_dk = c("#83271f"); red_sh = c("#42130f")
-    green = c("#62b05c"); green_hi = c("#a3dd8f"); green_dk = c("#356e35")
-    ink = c("#17130f"); shadow = (0, 0, 0, 120)
+    # Ancient Wars palette: antique gold/bronze, crimson lacquer, dark iron and parchment.
+    gold = c("#f5c84f"); gold_hi = c("#fff2b2"); gold_dk = c("#a9701b"); gold_sh = c("#4a2e0a")
+    bronze = c("#c18e47"); bronze_dk = c("#735023"); bronze_hi = c("#f0cb88")
+    wood = c("#b97838"); wood_dk = c("#673c18"); wood_hi = c("#e6ad6c")
+    steel = c("#d3dce2"); steel_hi = c("#f8fcff"); steel_dk = c("#6d7d88"); steel_sh = c("#252e36")
+    cream = c("#f7eed9"); parchment = c("#e7d6b2"); parch_dk = c("#ac966d")
+    blue = c("#3d78b8"); blue_hi = c("#92c8f4"); blue_dk = c("#1e426b"); blue_sh = c("#102338")
+    red = c("#c93629"); red_hi = c("#ff8464"); red_dk = c("#741c16"); red_sh = c("#3b0e0b")
+    green = c("#64ad55"); green_hi = c("#b7e69b"); green_dk = c("#346a30")
+    ink = c("#17110c"); shadow = (0, 0, 0, 140)
 
     def sword(cx, cy, length=19.0, angle=-45.0, blade_w=3.4, guard=7.0, grip=6.0, blade=steel, hilt=gold, outline=steel_sh):
         a = math.radians(angle)
@@ -685,11 +854,16 @@ def draw_icon(name, p):
 
     # ---- Resources -------------------------------------------------------
     if name == "gold":
-        filled_disc_badge(16, 16, 11.2, gold, gold_sh, gold_hi, gold_dk)
-        p.ring(16, 16, 8.4, 1.1, gold_dk, 220)
-        p.rect(13.4, 10.5, 5.2, 11.0, gold_hi, 1.5)
-        p.rect(15.0, 10.5, 2.0, 11.0, gold_dk, 0.4)
-        p.disc(12.3, 11.8, 1.3, 1.0, (255, 255, 255, 170))
+        # Struck Spartan gold coin with embossed lambda and beaded rim.
+        filled_disc_badge(16, 16, 12.8, gold, gold_sh, gold_hi, gold_dk)
+        p.ring(16, 16, 10.9, 1.1, gold_dk, 235)
+        p.ring(16, 16, 9.0, 0.6, gold_hi, 185, 200, 340)
+        p.poly([(16.0, 10.2), (19.8, 21.6), (17.7, 21.6), (16.0, 15.8), (14.3, 21.6), (12.2, 21.6)], gold_dk)
+        p.polyline([(15.6, 11.8), (12.7, 20.4)], 0.8, gold_hi)
+        p.polyline([(16.4, 11.8), (18.9, 20.0)], 0.7, c("#7b4e12"))
+        for a in range(0, 360, 45):
+            ang = math.radians(a + 22.5)
+            p.disc(16 + math.cos(ang) * 11.9, 16 + math.sin(ang) * 11.9, 0.75, 0.75, gold_hi, 220)
     elif name == "wood":
         # Stacked logs with end rings.
         for yy, off in ((22.0, 0.0), (16.4, 1.2), (20.0, -7.0)):
@@ -700,26 +874,48 @@ def draw_icon(name, p):
             p.disc(6.9 + off, yy, 2.3, 2.3, wood_hi)
             p.ring(6.9 + off, yy, 1.1, 0.55, wood_dk)
     elif name == "food":
-        # Bread loaf and a bowl of grain.
-        p.disc(16, 21.5, 11.5, 5.2, ink)
-        p.poly([(5.0, 20.0), (27.0, 20.0), (24.0, 27.0), (8.0, 27.0)], bronze_dk)
-        p.poly([(6.2, 20.5), (25.8, 20.5), (23.4, 25.8), (8.6, 25.8)], wood)
-        p.disc(16, 15.0, 8.6, 6.6, gold_sh)
-        p.disc(16, 14.2, 8.0, 6.0, c("#cf8c42"))
-        p.disc(16, 12.9, 6.5, 4.2, c("#efb66f"))
-        p.disc(12.5, 12.0, 2.8, 1.5, c("#ffe0a8"), 180)
-        for sx in (11.5, 16.0, 20.5):
-            p.line(sx - 1.5, 11.0, sx + 1.2, 16.0, 0.9, wood_dk)
-        p.line(9.0, 22.8, 23.0, 22.8, 0.8, gold_hi, )
+        # Terracotta amphora with golden wheat sprigs.
+        p.line(24.0, 27.0, 22.2, 7.0, 1.3, gold_sh)
+        p.line(24.0, 27.0, 22.2, 7.0, 0.8, gold_dk)
+        for i in range(5):
+            yy = 9.5 + i * 3.2
+            p.disc(20.8 - i * 0.15, yy, 1.6, 0.9, gold)
+            p.disc(23.4 - i * 0.15, yy + 1.4, 1.6, 0.9, gold_hi)
+        p.disc(22.2, 6.0, 1.1, 1.7, gold_hi)
+        body = [(10.0, 11.0), (20.0, 11.0), (21.6, 13.8), (20.2, 16.6), (22.0, 22.0),
+                (20.0, 26.4), (17.4, 28.0), (12.6, 28.0), (10.0, 26.4), (8.0, 22.0),
+                (9.8, 16.6), (8.4, 13.8)]
+        p.shape(body, c("#b85d35"), ink, 1.1)
+        p.poly([(10.8, 12.5), (13.2, 12.5), (12.2, 25.4), (10.4, 25.2), (9.3, 21.4), (11.0, 16.5)], c("#e28d5b"), 160)
+        p.poly([(17.6, 12.8), (20.0, 14.4), (19.2, 21.4), (17.4, 25.6), (15.4, 25.6), (18.0, 18.2)], c("#7b331b"), 135)
+        p.rect(8.6, 8.8, 12.8, 3.0, ink, 1.1)
+        p.rect(9.5, 9.2, 11.0, 1.9, bronze_hi, 0.8)
+        p.rect(10.0, 26.4, 12.0, 2.8, ink, 0.9)
+        p.rect(10.9, 26.7, 10.2, 1.8, bronze, 0.6)
+        p.ring(8.4, 15.4, 3.0, 1.5, ink, 255, 115, 265)
+        p.ring(8.4, 15.4, 3.0, 0.8, bronze, 255, 115, 265)
+        p.ring(21.6, 15.4, 3.0, 1.5, ink, 255, 275, 425)
+        p.ring(21.6, 15.4, 3.0, 0.8, bronze, 255, 275, 425)
+        p.line(10.2, 20.0, 19.8, 20.0, 0.9, gold)
     elif name == "pop":
-        filled_disc_badge(16, 16, 12.2, blue_dk, blue_sh, None, None)
-        p.disc(16, 11.0, 5.2, 5.2, ink)
-        p.disc(16, 10.7, 4.5, 4.5, c("#e8b98e"))
-        p.disc(14.7, 9.8, 1.8, 1.4, c("#ffe0bd"), 170)
-        p.poly([(6.0, 28.0), (9.4, 17.5), (22.6, 17.5), (26.0, 28.0)], ink)
-        p.poly([(7.5, 27.2), (10.2, 18.6), (21.8, 18.6), (24.5, 27.2)], blue)
-        p.poly([(16.0, 18.6), (12.0, 27.2), (20.0, 27.2)], blue_hi, 150)
-        p.line(10.2, 18.6, 21.8, 18.6, 1.2, gold)
+        # Crested hoplite helmet badge for population.
+        filled_disc_badge(16, 16, 12.7, blue_dk, blue_sh, None, blue_sh)
+        p.ring(16, 16, 10.6, 0.8, bronze)
+        p.shape([(13.6, 5.0), (17.0, 3.8), (20.5, 5.4), (22.0, 9.0), (20.0, 11.0),
+                 (18.0, 8.0), (13.6, 8.0), (10.5, 10.6), (9.0, 8.4), (10.5, 6.0)], red, red_sh, 0.8)
+        p.polyline([(11.4, 7.6), (14.0, 5.6), (18.0, 5.2), (20.5, 8.0)], 0.9, red_hi)
+        p.shape([(10.0, 12.0), (16.0, 8.0), (22.0, 12.0), (24.2, 17.0), (22.5, 23.0),
+                 (19.0, 26.0), (17.5, 21.0), (16.0, 19.0), (14.5, 21.0), (13.0, 26.0),
+                 (9.5, 23.0), (7.8, 17.0)], ink, ink, 1.0)
+        p.shape([(11.0, 12.4), (16.0, 9.0), (21.0, 12.4), (22.9, 17.0), (21.5, 22.0),
+                 (19.3, 24.2), (18.0, 19.5), (16.0, 17.3), (14.0, 19.5), (12.7, 24.2),
+                 (10.5, 22.0), (9.1, 17.0)], bronze, bronze_dk, 0.8)
+        p.poly([(11.5, 12.5), (16.0, 9.5), (15.0, 15.5), (10.4, 16.5)], bronze_hi, 160)
+        p.poly([(20.0, 13.0), (22.0, 17.5), (21.0, 22.0), (18.5, 18.5)], bronze_dk, 110)
+        p.poly([(12.4, 15.3), (15.0, 15.8), (14.2, 17.8), (11.0, 17.0)], ink)
+        p.poly([(19.6, 15.3), (17.0, 15.8), (17.8, 17.8), (21.0, 17.0)], ink)
+        p.line(16.0, 15.8, 16.0, 21.0, 1.5, ink)
+        p.line(15.0, 10.0, 15.8, 15.0, 0.7, gold_hi, 150)
 
     # ---- Combat and orders ----------------------------------------------
     elif name == "attack":
@@ -812,16 +1008,25 @@ def draw_icon(name, p):
         p.rect(11.0, 20.0, 8.0, 3.2, ink, 0.9)
         p.rect(11.8, 19.2, 6.4, 2.3, bronze_hi)
     elif name == "repair":
-        # Wrench with a green plus badge.
-        p.line(9.0, 22.5, 20.5, 10.5, 4.6, ink)
-        p.line(9.0, 22.5, 20.5, 10.5, 3.0, steel)
-        p.ring(22.5, 8.5, 5.2, 3.0, steel_sh)
-        p.ring(22.5, 8.5, 4.2, 2.0, steel)
-        p.poly([(19.5, 6.0), (23.0, 4.0), (25.0, 7.0), (22.0, 9.0)], (0, 0, 0, 0))
-        p.disc(8.5, 23.5, 4.2, 4.2, ink)
-        p.disc(8.5, 23.5, 3.4, 3.4, green)
-        p.rect(7.5, 20.7, 2.0, 5.6, cream, 0.4)
-        p.rect(6.0, 22.2, 5.0, 2.0, cream, 0.4)
+        # Stone block, wooden mallet, iron chisel and green repair plus.
+        p.shape([(5.0, 21.8), (18.0, 19.4), (27.0, 21.4), (15.0, 24.4)], ink, ink, 0.8)
+        p.poly([(6.5, 21.8), (18.0, 20.2), (25.5, 21.6), (15.0, 23.7)], parchment)
+        p.poly([(6.5, 21.8), (15.0, 23.7), (15.0, 27.0), (6.5, 25.0)], parch_dk)
+        p.poly([(15.0, 23.7), (25.5, 21.6), (25.5, 25.0), (15.0, 27.0)], bronze_dk)
+        p.line(6.5, 25.0, 15.0, 27.0, 0.7, cream, 170)
+        p.line(15.0, 27.0, 25.5, 25.0, 0.7, cream, 120)
+        p.line(10.0, 22.0, 20.5, 5.0, 3.2, ink)
+        p.line(10.0, 22.0, 20.5, 5.0, 1.8, wood)
+        p.line(10.4, 21.2, 20.4, 5.6, 0.6, wood_hi, 170)
+        p.shape([(17.5, 3.5), (24.5, 2.0), (27.0, 7.5), (20.5, 10.5)], steel, steel_sh, 1.0)
+        p.line(19.0, 5.0, 24.5, 3.8, 0.7, steel_hi)
+        p.line(7.0, 16.0, 16.5, 25.0, 3.0, ink)
+        p.line(7.0, 16.0, 16.5, 25.0, 1.6, steel)
+        p.shape([(14.0, 23.0), (18.0, 27.0), (20.0, 25.0), (16.0, 21.0)], gold, gold_sh, 0.8)
+        p.disc(7.5, 10.0, 5.0, 5.0, ink)
+        p.disc(7.5, 10.0, 4.2, 4.2, green)
+        p.rect(6.7, 7.7, 1.8, 4.6, cream, 0.4)
+        p.rect(5.3, 9.1, 4.6, 1.8, cream, 0.4)
     elif name == "gather":
         # Sickle and wheat bundle.
         p.line(7.0, 26.0, 13.0, 20.0, 3.4, ink)
@@ -866,11 +1071,22 @@ def draw_icon(name, p):
         p.disc(14.0, 26.0, 1.6, 1.6, ink)
         p.disc(14.0, 26.0, 1.0, 1.0, cream)
     elif name == "research":
-        filled_disc_badge(13.0, 13.0, 9.0, blue, blue_sh, blue_hi, None)
-        p.star(13.0, 13.0, 4, 5.2, 1.8, cream, -90)
-        p.line(19.0, 19.0, 26.0, 26.0, 4.0, ink)
-        p.line(19.0, 19.0, 26.0, 26.0, 2.4, gold)
-        p.line(20.0, 19.6, 25.2, 24.8, 0.8, gold_hi)
+        # Parchment scroll with a glowing blue star and quill.
+        p.shape([(5.0, 9.0), (20.0, 7.0), (22.0, 24.0), (7.0, 26.0)], parch_dk, ink, 1.1)
+        p.shape([(6.5, 10.0), (19.0, 8.2), (20.6, 22.8), (8.2, 24.6)], parchment)
+        for yy in (13.0, 16.5, 20.0):
+            p.line(9.0, yy, 17.5, yy - 1.0, 0.7, parch_dk)
+        p.rect(4.5, 7.8, 16.0, 2.2, ink, 1.0)
+        p.rect(5.2, 8.0, 14.6, 1.4, bronze)
+        p.rect(6.5, 24.2, 16.0, 2.2, ink, 1.0)
+        p.rect(7.2, 24.4, 14.6, 1.4, bronze)
+        p.disc(14.5, 15.5, 4.2, 4.2, blue_sh)
+        p.ring(14.5, 15.5, 4.2, 0.8, gold)
+        p.star(14.5, 15.5, 4, 3.4, 1.2, blue_hi, -90)
+        p.line(19.5, 23.5, 27.0, 6.0, 2.6, ink)
+        p.line(19.5, 23.5, 27.0, 6.0, 1.4, cream)
+        p.shape([(24.0, 6.0), (28.5, 2.5), (29.5, 8.0), (25.0, 11.0)], cream, ink, 0.7)
+        p.line(23.8, 10.0, 27.0, 12.0, 0.8, parch_dk)
     elif name == "craft":
         # Anvil with hammer and golden spark.
         p.shape([(6.0, 21.0), (24.0, 21.0), (22.0, 25.5), (16.5, 25.5), (15.0, 29.0), (10.0, 29.0), (11.0, 24.0), (5.0, 23.0)], steel_dk, ink, 1.0)
@@ -1277,13 +1493,26 @@ def draw_icon(name, p):
         p.disc(22.0, 10.0, 3.0, 3.0, gold)
         p.disc(21.4, 9.4, 1.0, 1.0, gold_hi)
     elif name == "profile":
-        p.shape([(5.0, 5.0), (27.0, 5.0), (27.0, 27.0), (5.0, 27.0)], ink, ink, 1.0)
-        p.rect(6.8, 6.8, 18.4, 18.4, steel_dk, 1.4)
-        p.rect(8.5, 8.5, 15.0, 6.0, blue_dk)
-        p.rect(8.5, 8.5, 15.0, 1.2, blue_hi)
-        p.disc(16.0, 14.2, 3.0, 3.0, cream)
-        p.rect(11.5, 17.5, 9.0, 4.8, bronze, 2.0)
-        p.rect(12.5, 18.5, 7.0, 2.8, blue)
+        # Framed classical hero bust with bronze helmet crest.
+        p.rect(4.0, 4.0, 24.0, 24.0, ink, 4.0)
+        p.rect(5.5, 5.5, 21.0, 21.0, bronze_dk, 3.0)
+        p.rect(7.0, 7.0, 18.0, 18.0, blue_dk, 2.0)
+        p.poly([(8.5, 24.0), (11.0, 17.5), (21.0, 17.5), (23.5, 24.0)], ink)
+        p.poly([(9.5, 23.2), (11.6, 18.3), (20.4, 18.3), (22.5, 23.2)], red)
+        p.poly([(16.0, 18.3), (13.0, 23.2), (19.0, 23.2)], red_hi, 120)
+        p.disc(16.0, 12.6, 4.0, 4.4, ink)
+        p.disc(16.0, 12.6, 3.4, 3.8, bronze)
+        p.poly([(12.5, 12.2), (16.0, 7.6), (19.5, 12.2), (20.0, 16.0), (17.8, 14.6),
+                (16.0, 16.4), (14.2, 14.6), (12.0, 16.0)], bronze_hi)
+        p.poly([(12.8, 12.4), (16.0, 8.6), (19.2, 12.4), (18.0, 13.8), (16.0, 12.2), (14.0, 13.8)], gold)
+        p.line(13.0, 9.2, 16.0, 5.8, 1.5, red)
+        p.line(16.0, 5.8, 19.0, 9.2, 1.5, red)
+        p.line(13.6, 9.4, 16.0, 6.5, 0.8, red_hi)
+        p.disc(14.4, 14.0, 0.7, 0.6, ink)
+        p.disc(17.6, 14.0, 0.7, 0.6, ink)
+        p.line(16.0, 14.8, 16.0, 18.0, 0.9, ink)
+        for rx, ry in ((6.0, 6.0), (26.0, 6.0), (6.0, 26.0), (26.0, 26.0)):
+            p.disc(rx, ry, 1.0, 1.0, gold)
     elif name == "team":
         shield(10.0, 15.5, 13.0, 15.5, red, bronze, gold)
         shield(22.0, 15.5, 13.0, 15.5, blue, bronze, gold)
@@ -1292,6 +1521,60 @@ def draw_icon(name, p):
     else:
         filled_disc_badge(16, 16, 11.0, gold, gold_sh, gold_hi, gold_dk)
         p.ring(16, 16, 7.5, 1.0, gold_dk, 220)
+
+
+def _icon_inside_tile(x, y):
+    if x < 0 or y < 0 or x > 31 or y > 31:
+        return False
+    r = 3.8
+    x0, y0, x1, y1 = 1.0, 1.0, 31.0, 31.0
+    qx = min(max(x + 0.5, x0 + r), x1 - r)
+    qy = min(max(y + 0.5, y0 + r), y1 - r)
+    return (x + 0.5 - qx) ** 2 + (y + 0.5 - qy) ** 2 <= r * r or (x0 + r <= x + 0.5 <= x1 - r and y0 <= y + 0.5 <= y1) or (y0 + r <= y + 0.5 <= y1 - r and x0 <= x + 0.5 <= x1)
+
+
+def style_icon(name, icon):
+    """Sets the icon on a beveled obsidian/crimson tile with antique bronze rim."""
+    out = Img(32, 32)
+    seed = sum(ord(ch) for ch in name)
+    mask = [[_icon_inside_tile(x, y) for x in range(32)] for y in range(32)]
+    for y in range(32):
+        for x in range(32):
+            if not mask[y][x]:
+                continue
+            edge = any(not (0 <= x + dx < 32 and 0 <= y + dy < 32 and mask[y + dy][x + dx]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            inner = any(not (0 <= x + dx < 32 and 0 <= y + dy < 32 and mask[y + dy][x + dx]) for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)))
+            if edge:
+                col = (255, 205, 120, 255) if (x <= 1 or y <= 1) else (86, 59, 29, 255)
+            elif inner:
+                col = (172, 125, 60, 255) if (x <= 2 or y <= 2) else (49, 34, 18, 255)
+            else:
+                dx = (x + 0.5 - 16.0) / 16.0
+                dy = (y + 0.5 - 16.0) / 16.0
+                d = min(1.0, math.sqrt(dx * dx + dy * dy))
+                glow = max(0.0, 1.0 - d * 1.12) ** 1.5
+                noise = ((x * 37 + y * 17 + seed * 13) % 9) - 4
+                r = int(12 + glow * 39 + noise * 0.7)
+                g = int(10 + glow * 22 + noise * 0.5)
+                b = int(9 + glow * 14 + noise * 0.4)
+                col = (r, g, b, 255)
+            out.px[y][x] = col
+    # Paste the original icon over the tile interior.
+    for y in range(32):
+        for x in range(32):
+            if not mask[y][x]:
+                continue
+            edge = any(not (0 <= x + dx < 32 and 0 <= y + dy < 32 and mask[y + dy][x + dx]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            inner = any(not (0 <= x + dx < 32 and 0 <= y + dy < 32 and mask[y + dy][x + dx]) for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)))
+            if edge or inner:
+                continue
+            sr, sg, sb, sa = icon.px[y][x]
+            if sa <= 0:
+                continue
+            dr, dg, db, _ = out.px[y][x]
+            f = sa / 255.0
+            out.px[y][x] = (int(dr * (1 - f) + sr * f), int(dg * (1 - f) + sg * f), int(db * (1 - f) + sb * f), 255)
+    return out
 
 
 def make_icons():
@@ -1306,72 +1589,261 @@ def make_icons():
     for name in names:
         pen = IconPen()
         draw_icon(name, pen)
-        pen.finish().save_bmp(os.path.join(UI, "ui_i_" + name + ".bmp"))
+        style_icon(name, pen.finish()).save_bmp(os.path.join(UI, "ui_i_" + name + ".bmp"))
+
+
+class ScaledPen:
+    """Wraps IconPen with a logical coordinate scale (lets emblems be drawn in 0..100 space)."""
+
+    def __init__(self, pen, scale):
+        self.pen = pen
+        self.s = scale
+
+    def rect(self, x, y, w, h, col, radius=0.0):
+        self.pen.rect(x * self.s, y * self.s, w * self.s, h * self.s, col, radius * self.s)
+
+    def disc(self, cx, cy, rx, ry, col, a=255):
+        self.pen.disc(cx * self.s, cy * self.s, rx * self.s, ry * self.s, col, a)
+
+    def ring(self, cx, cy, r, thick, col, a=255, start=0.0, end=360.0):
+        self.pen.ring(cx * self.s, cy * self.s, r * self.s, thick * self.s, col, a, start, end)
+
+    def line(self, x0, y0, x1, y1, width, col, a=255):
+        self.pen.line(x0 * self.s, y0 * self.s, x1 * self.s, y1 * self.s, width * self.s, col, a)
+
+    def polyline(self, pts, width, col):
+        self.pen.polyline([(x * self.s, y * self.s) for x, y in pts], width * self.s, col)
+
+    def poly(self, pts, col, a=255):
+        self.pen.poly([(x * self.s, y * self.s) for x, y in pts], col, a)
+
+    def shape(self, pts, fill, outline=None, outline_width=1.0):
+        self.pen.shape([(x * self.s, y * self.s) for x, y in pts], fill, outline, outline_width * self.s)
+
+    def star(self, cx, cy, points, outer, inner, col, rotation=-90.0, outline=None):
+        self.pen.star(cx * self.s, cy * self.s, points, outer * self.s, inner * self.s, col, rotation, outline)
+
+
+def draw_spear(q, x0, y0, x1, y1):
+    """Draws a bronze-tipped spear in 0..100 emblem space."""
+    dx, dy = x1 - x0, y1 - y0
+    length = max(0.001, math.hypot(dx, dy))
+    ux, uy = dx / length, dy / length
+    nx, ny = -uy, ux
+    q.line(x0, y0, x1, y1, 1.55, c("#120b07"))
+    q.line(x0, y0, x1, y1, 0.85, c("#8a5a2b"))
+    q.line(x0 + nx * 0.25, y0 + ny * 0.25, x1 + nx * 0.25, y1 + ny * 0.25, 0.28, c("#dfa95e", 180))
+    tip = (x1 + ux * 4.2, y1 + uy * 4.2)
+    shaft_end = (x1 + ux * 0.5, y1 + uy * 0.5)
+    base = (x1 - ux * 0.8, y1 - uy * 0.8)
+    w = 1.35
+    pts = [tip, (base[0] + nx * w, base[1] + ny * w), shaft_end, (base[0] - nx * w, base[1] - ny * w)]
+    q.shape(pts, c("#c8d2da"), c("#171d22"), 0.38)
+    q.line(base[0] + nx * 0.4, base[1] + ny * 0.4, tip[0] - ux * 1.2, tip[1] - uy * 1.2, 0.3, c("#f8fcff"))
+    q.line(base[0] - nx * 0.5, base[1] - ny * 0.5, tip[0] - ux * 1.0, tip[1] - uy * 1.0, 0.25, c("#6e521f"))
+    q.disc(x1 - ux * 0.2, y1 - uy * 0.2, 0.85, 0.85, c("#3a230c"))
+    q.disc(x1 - ux * 0.25, y1 - uy * 0.25, 0.55, 0.55, c("#f0c25a"))
+
+
+def draw_spartan_shield(q, cx, cy, r, laurel=True, lambda_top=-0.32):
+    """Draws the red-and-gold Spartan lambda aspis in 0..100 emblem space."""
+    q.disc(cx + r * 0.035, cy + r * 0.07, r + r * 0.075, r + r * 0.075, (0, 0, 0, 155), 155)
+    q.disc(cx, cy, r + r * 0.055, r + r * 0.055, c("#120b07"))
+    q.disc(cx, cy - r * 0.015, r, r, c("#6f4c26"))
+    q.disc(cx, cy - r * 0.035, r * 0.955, r * 0.955, c("#bb8a3f"))
+    q.disc(cx, cy - r * 0.055, r * 0.89, r * 0.89, c("#e8bd62"))
+    q.disc(cx, cy - r * 0.06, r * 0.80, r * 0.80, c("#57140f"))
+    q.disc(cx, cy - r * 0.07, r * 0.735, r * 0.735, c("#a82a20"))
+    q.disc(cx - r * 0.12, cy - r * 0.20, r * 0.55, r * 0.55, c("#c33a2c", 55), 55)
+    q.ring(cx, cy - r * 0.07, r * 0.68, r * 0.035, c("#6f1711"), 230, 5, 175)
+    q.ring(cx, cy - r * 0.07, r * 0.68, r * 0.025, c("#ff8c68"), 135, 190, 345)
+    q.ring(cx, cy - r * 0.07, r * 0.56, r * 0.022, c("#6a471c"), 210)
+    # Studded bronze rim.
+    for a in range(0, 360, 30):
+        ang = math.radians(a + 15)
+        sx = cx + math.cos(ang) * (r * 0.885)
+        sy = cy - r * 0.045 + math.sin(ang) * (r * 0.885)
+        q.disc(sx, sy, r * 0.050, r * 0.050, c("#3a230d"))
+        q.disc(sx - r * 0.008, sy - r * 0.008, r * 0.030, r * 0.030, c("#f7da93"))
+    if laurel:
+        for side in (-1, 1):
+            branch = []
+            for i in range(7):
+                ang = math.radians(90 + side * (16 + i * 14))
+                rr = r * 0.615
+                branch.append((cx + math.cos(ang) * rr, cy - r * 0.06 + math.sin(ang) * rr))
+            q.polyline(branch, max(0.45, r * 0.026), c("#c39342"))
+            for i, (bx, by) in enumerate(branch):
+                ang = math.radians(90 + side * (16 + i * 14))
+                tx, ty = -math.sin(ang), math.cos(ang)
+                rx, ry = math.cos(ang), math.sin(ang)
+                L = r * 0.085
+                W = r * 0.032
+                leaf = [
+                    (bx - tx * L, by - ty * L),
+                    (bx + rx * W - tx * L * 0.2, by + ry * W - ty * L * 0.2),
+                    (bx + tx * L, by + ty * L),
+                    (bx - rx * W - tx * L * 0.2, by - ry * W - ty * L * 0.2),
+                ]
+                q.poly(leaf, c("#d9ad55") if i % 2 == 0 else c("#b88538"))
+    apex_y = cy + r * lambda_top
+    foot = cy + r * 0.58
+    ow = r * 0.445
+    iw = r * 0.255
+    inner_apex_y = apex_y + r * 0.40
+    pts = [
+        (cx, apex_y),
+        (cx + ow, foot),
+        (cx + iw, foot),
+        (cx, inner_apex_y),
+        (cx - iw, foot),
+        (cx - ow, foot),
+    ]
+    shadow = [(x + r * 0.032, y + r * 0.050) for x, y in pts]
+    q.poly(shadow, (0, 0, 0, 130), 130)
+    q.shape(pts, c("#e7ba52"), c("#2a1908"), max(0.55, r * 0.040))
+    q.line(pts[0][0] + r * 0.010, pts[0][1] + r * 0.050, pts[5][0] + r * 0.030, pts[5][1] - r * 0.030, max(0.45, r * 0.022), c("#fff0b0"))
+    q.line(pts[0][0] - r * 0.010, pts[0][1] + r * 0.050, pts[1][0] - r * 0.025, pts[1][1] - r * 0.030, max(0.45, r * 0.022), c("#a66e1c"))
+    q.line(pts[3][0] + r * 0.02, pts[3][1] + r * 0.02, pts[2][0] + r * 0.03, pts[2][1], max(0.35, r * 0.015), c("#7a4d13"))
+
+
+def draw_app_helmet(q):
+    """Draws the front-facing bronze Corinthian helmet with crimson horsehair crest."""
+    ink = c("#1a100a")
+    crest = [(34.5, 32.5), (30.0, 27.0), (32.0, 20.5), (37.5, 15.0), (44.0, 11.5), (50.0, 10.2),
+             (56.0, 11.5), (62.5, 15.0), (68.0, 20.5), (70.0, 27.0), (65.5, 32.5), (62.0, 30.0),
+             (59.0, 24.5), (54.0, 21.5), (50.0, 20.5), (46.0, 21.5), (41.0, 24.5), (38.0, 30.0)]
+    q.shape(crest, c("#9f251c"), c("#2a0c09"), 0.9)
+    for i, a in enumerate(range(198, 350, 16)):
+        ang = math.radians(a)
+        r0 = 10.8
+        r1 = 14.2 + (i % 2) * 0.55
+        x0 = 50.0 + math.cos(ang) * r0
+        y0 = 30.6 + math.sin(ang) * r0 * 0.92
+        x1 = 50.0 + math.cos(ang) * r1
+        y1 = 30.6 + math.sin(ang) * r1 * 0.92
+        q.line(x0, y0, x1, y1, 0.55, c("#e35c43") if i % 2 == 0 else c("#5c1510"))
+    q.polyline([(35.0, 32.0), (32.5, 26.5), (36.0, 18.8), (42.5, 13.6), (50.0, 11.4)], 0.75, c("#f08262", 155))
+    holder = [(34.0, 33.5), (38.0, 27.8), (44.0, 24.2), (50.0, 22.8), (56.0, 24.2), (62.0, 27.8),
+              (66.0, 33.5), (63.3, 35.8), (58.3, 30.8), (50.0, 27.8), (41.7, 30.8), (36.7, 35.8)]
+    q.shape(holder, c("#a97528"), ink, 0.65)
+    q.polyline([(36.0, 33.8), (42.0, 29.6), (50.0, 27.0), (58.0, 29.6), (64.0, 33.8)], 0.68, c("#ffe8a4"))
+    dome = [(34.0, 34.0), (35.5, 28.8), (39.5, 24.2), (45.0, 21.7), (50.0, 21.0), (55.0, 21.7),
+            (60.5, 24.2), (64.5, 28.8), (66.0, 34.0), (64.0, 37.8), (59.0, 40.0), (50.0, 41.0),
+            (41.0, 40.0), (36.0, 37.8)]
+    q.shape(dome, c("#bf8e49"), ink, 0.85)
+    q.poly([(36.5, 34.0), (37.5, 29.0), (42.0, 24.8), (49.0, 22.4), (45.0, 27.8), (41.0, 32.5), (40.0, 37.5)], c("#f1ce8a"), 170)
+    q.poly([(56.0, 22.8), (61.5, 26.8), (63.5, 32.5), (62.0, 37.5), (58.5, 38.0), (58.0, 31.5), (52.5, 23.2)], c("#7a5024"), 150)
+    brow = [(34.0, 34.8), (40.0, 38.2), (50.0, 40.2), (60.0, 38.2), (66.0, 34.8),
+            (65.5, 38.7), (60.0, 41.8), (50.0, 43.8), (40.0, 41.8), (34.5, 38.7)]
+    q.shape(brow, c("#a26e21"), ink, 0.65)
+    q.polyline([(35.5, 36.2), (42.0, 39.8), (50.0, 41.8), (58.0, 39.8), (64.5, 36.2)], 0.7, c("#ffe8a8"))
+    # Dark eye slots and mouth opening.
+    q.poly([(36.5, 37.9), (47.0, 41.2), (46.0, 44.0), (39.0, 42.2), (35.5, 40.2)], c("#0b0705"))
+    q.poly([(63.5, 37.9), (53.0, 41.2), (54.0, 44.0), (61.0, 42.2), (64.5, 40.2)], c("#0b0705"))
+    q.poly([(46.2, 46.5), (53.8, 46.5), (53.0, 52.5), (50.0, 55.0), (47.0, 52.5)], c("#0b0705"))
+    # Cheek guards.
+    left = [(34.5, 39.2), (46.5, 43.0), (46.0, 47.6), (43.0, 51.8), (39.0, 50.8), (35.0, 46.6), (33.0, 41.6)]
+    q.shape(left, c("#bb8843"), ink, 0.78)
+    q.polyline([(35.5, 41.2), (37.5, 46.4), (41.0, 50.0), (44.0, 50.2)], 0.8, c("#f1cf8e", 175))
+    q.poly([(34.0, 41.8), (37.0, 42.4), (38.8, 47.5), (36.8, 45.8)], c("#7a5227"), 140)
+    right = [(65.5, 39.2), (53.5, 43.0), (54.0, 47.6), (57.0, 51.8), (61.0, 50.8), (65.0, 46.6), (67.0, 41.6)]
+    q.shape(right, c("#946a31"), ink, 0.78)
+    q.polyline([(64.5, 41.2), (62.5, 46.4), (59.0, 50.0), (56.0, 50.2)], 0.8, c("#c79c54", 160))
+    # Nasal guard.
+    nasal = [(48.0, 39.5), (52.0, 39.5), (52.6, 49.5), (50.0, 54.0), (47.4, 49.5)]
+    q.shape(nasal, c("#a67326"), ink, 0.78)
+    q.polyline([(49.0, 41.2), (49.2, 49.5), (50.0, 52.2)], 0.7, c("#ffeaaa"))
+    q.poly([(50.8, 40.5), (51.7, 40.5), (51.9, 49.5), (50.0, 53.0)], c("#6e491e"), 150)
+    for rx, ry, rr in ((39.5, 45.0, 0.8), (60.5, 45.0, 0.8), (35.8, 35.5, 0.72), (64.2, 35.5, 0.72)):
+        q.disc(rx, ry, rr, rr, c("#3a2410"))
+        q.disc(rx - 0.14, ry - 0.14, rr * 0.58, rr * 0.58, c("#ffe6a2"))
+
+
+def make_app_icon():
+    """Generates the original Ancient Wars: Sparta app icon (BMP + multi-platform ICO)."""
+    pen = IconPen(256, 2)
+    q = ScaledPen(pen, 2.56)
+    q.rect(2.4, 3.4, 95.2, 95.2, (0, 0, 0, 125), 15.5)
+    q.rect(1.8, 1.8, 96.4, 96.4, c("#100b07"), 15.5)
+    q.rect(3.2, 3.2, 93.6, 93.6, c("#4f351a"), 14.2)
+    q.rect(4.8, 4.8, 90.4, 90.4, c("#b78742"), 12.6)
+    q.rect(6.2, 6.2, 87.6, 87.6, c("#e9c16a"), 11.4)
+    q.rect(8.2, 8.2, 83.6, 83.6, c("#5c3d1d"), 10.0)
+    q.rect(9.6, 9.6, 80.8, 80.8, c("#18120d"), 9.0)
+    q.rect(10.6, 10.6, 78.8, 78.8, c("#241811"), 8.2)
+    q.disc(50.0, 58.0, 40.0, 40.0, c("#6d1e17", 55), 55)
+    q.disc(50.0, 58.0, 31.0, 31.0, c("#952a1d", 42), 42)
+    q.ring(50.0, 50.0, 46.4, 0.55, c("#8f6b36"), 170)
+    q.ring(50.0, 50.0, 43.2, 0.35, c("#d6ad5c"), 150)
+    # Corner meander brackets and bronze rivets.
+    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        ox = 50.0 + sx * 36.5
+        oy = 50.0 + sy * 36.5
+        pts = [(ox, oy + sy * 4.6), (ox, oy), (ox + sx * 4.6, oy)]
+        q.polyline(pts, 0.62, c("#f3d078"))
+        q.polyline([(ox + sx * 1.4, oy + sy * 2.2), (ox + sx * 2.2, oy + sy * 2.2)], 0.4, c("#b88c43"))
+    for cx, cy in ((8.1, 8.1), (91.9, 8.1), (8.1, 91.9), (91.9, 91.9)):
+        q.disc(cx, cy, 1.55, 1.55, c("#38230f"))
+        q.disc(cx, cy, 1.05, 1.05, c("#f7d88d"))
+        q.disc(cx - 0.35, cy - 0.35, 0.36, 0.36, c("#fff4cb"))
+    # Crossed spears behind the shield.
+    draw_spear(q, 20.0, 84.0, 80.5, 15.5)
+    draw_spear(q, 80.0, 84.0, 19.5, 15.5)
+    # Red lambda shield and bronze Corinthian helmet.
+    draw_spartan_shield(q, 50.0, 63.0, 25.0, False, lambda_top=-0.27)
+    draw_app_helmet(q)
+    img = pen.finish()
+    img.save_bmp(os.path.join(ASSETS, "Icon", "app.bmp"))
+    save_ico(os.path.join(ASSETS, "Icon", "app.ico"), img)
 
 
 def make_minimap_ring():
     size = 152
-    img = Img(size, size, (22, 25, 29, 255))
-    cx = cy = size / 2.0
+    bg = (18, 15, 12, 255)
+    img = Img(size, size, bg)
+    cx = cy = 76.0
     for y in range(size):
         for x in range(size):
             d = math.sqrt((x - cx + 0.5) ** 2 + (y - cy + 0.5) ** 2)
-            if d < 64:
+            if d < 62.5:
                 img.px[y][x] = (0, 0, 0, 0)
-            elif d < 68:
-                img.px[y][x] = (34, 39, 45, 255)
-            elif d < 72:
-                shade = 0.65 + 0.35 * math.sin(math.atan2(y - cy, x - cx) * 18.0)
-                img.px[y][x] = (int(178 * shade), int(146 * shade), int(88 * shade), 255)
-            elif d < 75:
-                img.px[y][x] = (46, 52, 58, 255)
-    # small rivets around the ring
+            elif d < 64.0:
+                img.px[y][x] = (16, 11, 7, 255)
+            elif d < 68.0:
+                shade = 0.62 + 0.38 * math.sin(math.atan2(y - cy, x - cx) * 18.0)
+                img.px[y][x] = (int(150 * shade), int(109 * shade), int(56 * shade), 255)
+            elif d < 72.5:
+                shade = 0.76 + 0.24 * math.sin(math.atan2(y - cy, x - cx) * 11.0)
+                img.px[y][x] = (int(232 * shade), int(190 * shade), int(102 * shade), 255)
+            elif d < 74.2:
+                img.px[y][x] = (74, 49, 23, 255)
+            else:
+                img.px[y][x] = bg
+    # Meander-like gold studs and four cardinal points.
     for a in range(0, 360, 30):
+        r = math.radians(a + 15)
+        px = int(round(cx + math.cos(r) * 70.2 - 0.5))
+        py = int(round(cy + math.sin(r) * 70.2 - 0.5))
+        img.disc(px, py, 1.6, 1.6, (48, 31, 14, 255))
+        img.disc(px, py, 1.0, 1.0, (244, 211, 131, 255))
+    for a in (0, 90, 180, 270):
         r = math.radians(a)
-        px = int(cx + math.cos(r) * 70)
-        py = int(cy + math.sin(r) * 70)
-        img.disc(px, py, 2.4, 2.4, (235, 205, 130, 255))
+        px = int(round(cx + math.cos(r) * 70.5))
+        py = int(round(cy + math.sin(r) * 70.5))
+        img.disc(px, py, 2.8, 2.8, (36, 22, 10, 255))
+        img.disc(px, py, 1.9, 1.9, (205, 157, 77, 255))
+        img.disc(px - 0.5, py - 0.5, 0.9, 0.9, (255, 229, 158, 255))
     img.save_bmp(os.path.join(UI, "ui_minimap_ring.bmp"))
 
 
 def make_emblem():
+    """Generates the circular Spartan lambda-shield emblem used across menus and loading screens."""
     size = 160
-    img = Img(size, size)
-    cx = cy = size / 2.0
-    # Outer bronze ring and dark field.
-    for yy in range(size):
-        for xx in range(size):
-            d = math.sqrt((xx - cx + 0.5) ** 2 + (yy - cy + 0.5) ** 2)
-            if d > 77:
-                continue
-            if d > 71:
-                col = c("#5d4524")
-                if abs(d - 74) < 0.8:
-                    col = c("#f1d38f")
-            elif d > 67:
-                col = c("#8e241d")
-            elif d > 63:
-                col = c("#d8aa4b")
-            elif d > 58:
-                col = c("#7b1f19")
-            else:
-                col = c("#9f2f25")
-            img.px[yy][xx] = (col[0], col[1], col[2], 255)
-    # Subtle inner rim and rim studs.
-    for i in range(24):
-        ang = i * math.pi / 12.0
-        sx = int(round(cx + math.cos(ang) * 74 - 2))
-        sy = int(round(cy + math.sin(ang) * 74 - 2))
-        img.rect(sx, sy, 4, 4, c("#4a3518"))
-        img.rect(sx + 1, sy + 1, 2, 2, c("#f4d995"))
-    # Bronze lambda with a bright edge and cast shadow.
-    lam = [(84, 25), (110, 132), (91, 132), (82, 88), (73, 132), (52, 132)]
-    shadow_lam = [(x + 3, y + 4) for x, y in lam]
-    img.poly(shadow_lam, (0, 0, 0, 130), 130)
-    img.poly(lam, c("#7b521c"))
-    inner = [(80, 34), (101, 122), (94, 122), (80, 72), (66, 122), (59, 122)]
-    img.poly(inner, c("#e2b453"))
-    img.poly([(80, 34), (85, 52), (78, 72), (73, 60)], c("#f9e3a4"), 190)
+    pen = IconPen(size, 3)
+    q = ScaledPen(pen, size / 100.0)
+    draw_spartan_shield(q, 50.0, 50.0, 43.5, False, lambda_top=-0.33)
+    img = pen.finish()
     img.save_bmp(os.path.join(UI, "ui_emblem.bmp"))
 
 
@@ -1405,6 +1877,7 @@ def main():
     make_icons()
     make_minimap_ring()
     make_emblem()
+    make_app_icon()
     make_light_glow()
     print("UI assets generated under", UI)
 

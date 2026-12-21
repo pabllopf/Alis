@@ -2,7 +2,7 @@
 
 ## 1. Visión
 
-**Alis: Guerras del Egeo** es un RTS **2D** de gestión y combate en tiempo real ambientado en el
+**Ancient Wars: Sparta** es un RTS **2D** de gestión y combate en tiempo real ambientado en el
 Mediterráneo oriental de la Antigüedad (siglo V a. C.). El jugador dirige una facción histórica
 (Lacedemonios, Persas o Egipcios): recluta trabajadores, construye una base, administra tres
 recursos, investiga y fabrica equipo, diseña a sus propios soldados combinando armas y escudos,
@@ -76,7 +76,7 @@ más unas pocas extensiones mínimas de motor documentadas en `02-estado-actual.
 
 - El proyecto y su espacio de nombres usan `Ancient.Wars.Sparta` como identificación del sample de
   referencia (`Alis.Sample.Ancient.Wars.Sparta`). El nombre visible del juego en `Program.cs` es
-  **«Alis: Guerras del Egeo»**.
+  **«Ancient Wars: Sparta»**.
 - Antes de una publicación externa conviene revisar que el nombre del ejecutable/ventana no use la
   marca «Ancient Wars: Sparta» y que todos los nombres propios de unidades, héroes y misiones sean
   históricos genéricos o propios (los actuales ya lo son: Ilota, Psilo, Perieco, Hoplita, Leónidas,

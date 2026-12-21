@@ -320,7 +320,7 @@
   "hud.patrol_hint": "Click a destination to patrol",
   "hud.event_log_title": "EVENT LOG (F12)",
   "hud.event_log_empty": "No events yet.",
-  "menu.subtitle": "Real-time strategy in the ancient Aegean",
+  "menu.subtitle": "Real-time strategy in ancient Greece",
   "menu.single_player": "Single Player",
   "menu.custom_game": "Custom Game",
   "menu.multiplayer": "Multiplayer",
@@ -398,7 +398,7 @@
   "load.delete": "Delete",
   "load.back": "Back",
   "credits.title": "Credits",
-  "credits.body": "ALIS: WARS OF THE AEGEAN\n\nA 2D real-time strategy sample built on the Alis engine.\nDesign, programming, procedural art and documentation: Pablo Perdomo Falcón.\n\nDocumentary reference: Ancient Wars: Sparta encyclopedia edition (48 pp.) used for mechanics, catalogues, campaigns and interface study. All names, texts, maps, artwork and code in this game are original.\n\nEngine: Alis ECS, OpenGL 3.3 renderer, immediate-mode UI overlay and embedded asset pack.\n\nThank you for playing.",
+  "credits.body": "ANCIENT WARS: SPARTA\n\nA 2D real-time strategy game inspired by the classic Ancient Wars: Sparta.\nDesign, programming, procedural art and documentation: Pablo Perdomo Falcón.\n\nDocumentary reference: Ancient Wars: Sparta manual and encyclopedia edition (48 pp.) used for mechanics, catalogue, campaign and interface study. All names, texts, maps, artwork and code in this game are original.\n\nGraphics engine: ALIS Engine - https://www.alisengine.com\nEngine stack: Alis ECS, OpenGL 3.3 renderer, immediate-mode UI overlay and embedded asset pack.\n\nThank you for playing.",
   "credits.back": "Back",
   "mp.title": "Multiplayer",
   "mp.create": "Create Game",
@@ -791,8 +791,8 @@
   "dialogue.egyptian.2": "The Nile remembers its kings even under foreign banners. Fill the granaries, raise the temples, and return the enemy to the eastern bank.",
   "dialogue.skirmish.1": "Choose your ground and your banner. The field is open; only victory will write the chronicle.",
   "dialogue.skirmish.2": "Your officers await orders. Deploy the camp and prepare for the first clash.",
-  "menu.title_sub": "WARS OF THE AEGEAN",
-  "menu.tagline": "v1.0  |  Alis Sample RTS 2D",
+  "menu.title_sub": "SPARTA",
+  "menu.tagline": "v1.0  |  Ancient Wars: Sparta",
   "hud.unit_stats_compact": "HP {0}/{1}  DMG {2} ({3})  RNG {4}",
   "hud.unit_status_compact": "ARM {0}%  SPD {1}  {2} / {3}",
   "hud.designer_unit_stats": "HP {0} | Armor {1}% | Speed {2} | Sight {3}",
@@ -950,5 +950,6 @@
   "wiki.effect.abilityCooldown": "Support ability cooldown",
   "alert.boarding_captured": "Boarded and seized {0}.",
   "alert.boarding_lost": "{0} was boarded and seized by the enemy.",
-  "debug.build_banner": "DEBUG BUILD | ALL UNLOCKED | EXTRA TRACES"
+  "debug.build_banner": "DEBUG BUILD | ALL UNLOCKED | EXTRA TRACES",
+  "menu.title_main": "ANCIENT WARS"
 }
