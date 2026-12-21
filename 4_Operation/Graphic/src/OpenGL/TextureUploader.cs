@@ -61,7 +61,6 @@ namespace Alis.Core.Graphic.OpenGL
                 imageHandle.Free();
             }
 
-            Gl.GenerateMipmap(TextureTarget.Texture2D);
             return texture;
         }
     }

@@ -106,6 +106,9 @@ namespace Alis.Core.Ecs.Components.Render
         /// </summary>
         private static uint LastBoundTexture = 0;
 
+        /// <summary>True once the sprite texture has been loaded (prevents per-frame reloads/leaks).</summary>
+        private bool TextureLoaded;
+
         /// <summary>
         /// Binds the texture using the specified texture
         /// </summary>
@@ -281,6 +284,7 @@ namespace Alis.Core.Ecs.Components.Render
             }
 
             Path = string.Empty;
+            TextureLoaded = false;
             Logger.Info("Sprite instance resources have been released.");
         }
 
@@ -450,11 +454,12 @@ namespace Alis.Core.Ecs.Components.Render
         /// <param name="pixelsPerMeter">The pixels per meter</param>
         public void Render(GameObject gameobject, Vector2F cameraPosition, Vector2F cameraResolution, float pixelsPerMeter)
         {
-            if (!string.IsNullOrEmpty(NameFile) && (Path == string.Empty))
+            if (!string.IsNullOrEmpty(NameFile) && !TextureLoaded)
             {
-                Path = "";
                 InitializeSharedResources(Context);
-                LoadTexture(Path);
+                LoadTexture(NameFile);
+                Path = NameFile;
+                TextureLoaded = true;
             }
 
             Vector2F position = gameobject.Get<Transform>().Position;
@@ -494,10 +499,7 @@ namespace Alis.Core.Ecs.Components.Render
             Gl.GlUniform4F(TintLocation, TintR, TintG, TintB, TintA);
             Gl.GlUniform1I(TextureLocation, 0); // textura en unidad 0
 
-            if (Texture != LastBoundTexture)
-            {
-                BindTexture(Texture);
-            }
+            BindTexture(Texture);
 
             Gl.GlEnable(EnableCap.Blend);
             Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
