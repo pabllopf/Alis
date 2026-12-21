@@ -64,9 +64,12 @@
   `BrowserPlayer` comparte contexto OpenAL y aplica ganancia mediante `alisSetSourceGain`;
   `PersistentStorage` mapea perfiles y partidas a `localStorage` (`alis:`) manteniendo archivos
   normales en escritorio. `Debug` conserva el desbloqueo y trazas `[ALIS-DEBUG]` en navegador;
-  `Release` mantiene la progresión normal. Verificado en Chrome headless con capturas de menú,
-  partida y wiki, entrada, audio, persistencia, `F5` y arranque Debug/Release (`net10.0` y
-  `net8.0`).
+  `Release` mantiene la progresión normal. El canvas ocupa el viewport del navegador y sincroniza
+  el *backing store* con `devicePixelRatio` (tope 2×), de modo que la resolución GL, el layout y
+  los clics coinciden en cualquier tamaño de ventana y al redimensionar/pasar a pantalla completa.
+  Verificado en Chrome headless con capturas de menú, campaña, partida y wiki en 900×600, 1920×1080
+  y 1280×720 a DPR 2×, redimensionado en vivo, entrada, audio, persistencia, `F5` y arranque
+  Debug/Release (`net10.0` y `net8.0`).
 - **Enciclopedia y corrección visual:** pantalla `GameScreen.Wiki` (F2, menú principal, pausa y HUD)
   con 7 capítulos y 184 entradas trilingües generadas desde datos (unidades, edificios, tecnologías,
   equipo, facciones, 12 misiones y 11 guías), búsqueda por lista desplazable, ficha con retrato,
@@ -90,7 +93,7 @@
 | Nombre visible del juego | **Ancient Wars: Sparta** (título único en ventana, menú, diálogo, bundle macOS y créditos; sin «Alis» en el título); sample `Ancient.Wars.Sparta`; créditos con **ALIS Engine - https://www.alisengine.com** |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; probado en Chrome headless con menú, partida, wiki, input, audio, `F5` y `localStorage`; también `net8.0` y `Debug` |
+| Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; canvas ajustado al viewport del navegador con DPR 1×/2×, resize en vivo, clics escalados, menú, partida, wiki, audio, `F5` y `localStorage` verificados en Chrome headless (900×600, 1920×1080 y 1280×720); también `net8.0` y `Debug` |
 | Pruebas del sample | ✅ **415/415** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |

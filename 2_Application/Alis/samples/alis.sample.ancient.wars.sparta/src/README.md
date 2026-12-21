@@ -103,6 +103,14 @@ Arquitectura y decisiones de la exportación web:
   `Gl.WebGLMode` y `Gl.AdaptShaderForWebGL` convierten los shaders GLSL 330/150 en GLSL ES 3.00
   (`#version 300 es` en la primera línea y precisión `highp`), y `Sprite`/`BoxCollider` generan
   los suyos para WebGL2. La captura a BMP sigue disponible desde el render.
+- **Ventana, resolución y puntero:** `index.html` hace que `#canvas` ocupe `100vw×100vh` y
+  `alis_web.c` sincroniza el *backing store* con `window.innerWidth/innerHeight × devicePixelRatio`
+  (limitado a 2×) mediante `syncCanvasToViewport`, `getViewportWidth/Height` y
+  `getCanvasPixelWidth/Height`. `WebAssemblyPlatform.GetWindowMetrics` devuelve esas métricas CSS
+  y físicas, por lo que el viewport GL, `ScreenLayout` (letterbox 1280×720 en front-end y viewport
+  dinámico en partida) y los clics/rueda a coordenadas lógicas se mantienen alineados en DPR 1×/2×,
+  redimensionado y pantalla completa; los presets de resolución del perfil no fuerzan un canvas más
+  grande que la ventana del navegador.
 - **Audio:** `Player.CheckOs()` usa `BrowserPlayer` en navegador; comparte un único dispositivo y
   contexto OpenAL, crea y libera *source*/*buffer* por voz, soporta pausa/reanudación, bucle,
   volumen y consulta de estado real. La ganancia usa el puente entero `alisSetSourceGain` para
