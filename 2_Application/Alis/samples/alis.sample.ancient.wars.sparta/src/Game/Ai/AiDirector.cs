@@ -610,21 +610,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 return false;
             }
 
+            int targetOwner = _world.HumanPlayerId >= 0 && _world.HumanPlayerId != ai.Id ? _world.HumanPlayerId : -1;
+            if (targetOwner < 0)
+            {
+                for (int p = 0; p < _world.Players.Count; p++)
+                {
+                    if (p != ai.Id && _world.Players[p] != null)
+                    {
+                        targetOwner = p;
+                        break;
+                    }
+                }
+            }
+
             Vector2 target = default;
             bool hasTarget = false;
-            Building humanHQ = null;
+            Building enemyHQ = null;
             foreach (Building building in _world.Buildings)
             {
-                if (!building.IsDead && building.OwnerId == _world.HumanPlayerId && building.Def.PopCapBonus > 0)
+                if (!building.IsDead && building.OwnerId == targetOwner && building.Def.PopCapBonus > 0)
                 {
-                    humanHQ = building;
+                    enemyHQ = building;
                     break;
                 }
             }
 
-            if (humanHQ != null)
+            if (enemyHQ != null)
             {
-                target = humanHQ.Center;
+                target = enemyHQ.Center;
                 hasTarget = true;
             }
             else
@@ -632,7 +645,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 float best = float.MaxValue;
                 foreach (Building building in _world.Buildings)
                 {
-                    if (building.IsDead || building.OwnerId != _world.HumanPlayerId) continue;
+                    if (building.IsDead || building.OwnerId != targetOwner) continue;
                     float distance = Vector2.DistanceSquared(building.Center, _rally);
                     if (distance < best)
                     {
@@ -646,7 +659,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 {
                     foreach (Unit unit in _world.Units)
                     {
-                        if (!unit.IsDead && unit.OwnerId == _world.HumanPlayerId)
+                        if (!unit.IsDead && unit.OwnerId == targetOwner)
                         {
                             target = unit.Pos;
                             hasTarget = true;
@@ -687,7 +700,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 Formation = _waveNumber % 2 == 0 ? Formation.Column : Formation.Line
             });
             _world.Emit(new WaveEvent { Size = sendCount, WaveNumber = _waveNumber });
-            _world.Alert("alert.wave_incoming", AlertKind.Danger, _waveNumber, sendCount);
+            if (ai.Id != _world.HumanPlayerId)
+            {
+                _world.Alert("alert.wave_incoming", AlertKind.Danger, _waveNumber, sendCount);
+            }
             return true;
         }
 
