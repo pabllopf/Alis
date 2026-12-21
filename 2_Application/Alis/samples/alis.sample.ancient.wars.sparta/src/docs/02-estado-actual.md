@@ -8,17 +8,19 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **418/418 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
-  151/151 de `Alis.Extension.Language.Dialogue`; 693/693 del módulo de audio; AOT `osx-arm64`
-  verificado con captura nativa.
+- **444/444 pruebas** del sample en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network`;
+  180/180 de `Alis.Extension.Language.Translator`; 151/151 de `Alis.Extension.Language.Dialogue`;
+  693/693 del módulo de audio; AOT `osx-arm64` verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) sobre 5 mapas propios, 956 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
+  (4 por facción) sobre 5 mapas propios, 975 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
   `Dialogue` y una fuente bitmap ampliada con los acentos franceses y el apóstrofo tipográfico.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto + adaptativa/retirada/apoyo/asedio para las 3
   facciones, escaramuza configurable de 0–8 jugadores según la capacidad original de cada mapa
   (Waterway/Thirst 8, Six Roads 6, Oasis/Archipelago/Ancient Sign 4, Over the River/Lake of
-  War/Eternal Enmity 2), guardado/carga JSON versionado con roundtrip exacto de
+  War/Eternal Enmity 2), **multijugador en red para hasta 4 jugadores** sobre `Alis.Extension.Network`
+  (anfitrión/invitado WebSocket, sondeo de salas, lobby/chat sincronizados y lockstep determinista
+  de comandos con chat Todos/Aliados), guardado/carga JSON versionado con roundtrip exacto de
   `SimHash`, opciones/remap/escala UI/tutorial/autoguardado, clima/incendios, tinte de sprites,
   hash espacial/caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
 - **Perfiles de compilación Debug/Release:** en `Debug`, `GameBuild` desbloquea todas las
@@ -88,8 +90,9 @@
   al `pixelDataOffset` del BMP (antes leía 20 bytes de cabecera y desplazaba cada fila 5 px con
   wrap), eliminando el recorte torcido de sprites, iconos y texto de terreno; los chunks usan
   `chunk_{mapId}_r{fila}_c{col}.bmp`.
-- **Pendiente:** sólo `F6-01`…`F6-04` (multijugador, editor, más contenido y mods), post-1.0.
-  Detalle y checklist en `15-lanzamiento-v1.md` y `06-hoja-de-ruta.md`.
+- **Pendiente:** sólo `F6-02`…`F6-04` (editor, más contenido y mods), post-1.0; `F6-01`
+  (multijugador en red) está completado. Detalle y checklist en `15-lanzamiento-v1.md` y
+  `06-hoja-de-ruta.md`.
 
 ## 1. Instantánea
 
@@ -103,7 +106,7 @@
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
 | Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; canvas ajustado al viewport del navegador con DPR 1×/2×, resize en vivo, clics escalados, menú, partida, wiki, audio, `F5` y `localStorage` verificados en Chrome headless (900×600, 1920×1080 y 1280×720); también `net8.0` y `Debug` |
-| Pruebas del sample | ✅ **418/418** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **444/444** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -122,7 +125,7 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es,fr})
-│  ├─ Data/strings-{en,es,fr}.json  # 956 claves idénticas de UI, avisos, ayuda, tooltips y wiki
+│  ├─ Data/strings-{en,es,fr}.json  # 975 claves idénticas de UI, avisos, ayuda, tooltips y wiki
 │  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_thermopylae.json · mission_persia.json · mission_egypt.json · mission_*.json (9 campañas)
 │  ├─ Data/campaign_dialogues.json # Árboles de diálogo de las 3 campañas y la escaramuza
@@ -236,7 +239,7 @@ y en inglés.
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Trilingüe:** `Loc` es una fachada sobre `Alis.Extension.Language.Translator` con tablas
-  `strings-{en,es,fr}.json` (956 claves idénticas, inglés por defecto y reserva); botones
+  `strings-{en,es,fr}.json` (975 claves idénticas, inglés por defecto y reserva); botones
   `EN`/`ES`/`FR`, tecla `L` (ciclo inglés → español → francés) y variable `ALIS_RTS_LANG`; eventos
   guardan clave + argumentos y resuelven al leerse; todos los textos de datos/misión y los diálogos
   están en los tres idiomas. `LocTests` exige mismas claves, sin huecos y mismos marcadores de
@@ -277,7 +280,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **418/418** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
+- **444/444** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye multijugador en red con sesiones WebSocket reales y lockstep de 4 jugadores, partículas/sombras, diálogos de campaña,
   glyphs franceses, localización trilingüe, validación de datos/misiones, JSON AOT-safe,
   aura/estadísticas/estados, niebla/entidades, HUD sin GL, selección, lobby, opciones, wiki y
   `PersistentStorageTests`; 93 casos nuevos sobre el desglose histórico de 199 y el pase de arte);
@@ -325,7 +328,7 @@ El listado exhaustivo de brecha frente al original está en
   escaramuza configurable, dificultad y desbloqueo persistente de campaña.
 - **Guardado/carga de partida** (`F5-01`): sólo hay perfil de opciones/progreso.
 - **Pantallas completas:** ya existen y son navegables (menú principal, perfil, campaña/misiones,
-  carga, partida personalizada, opciones, cargar, créditos, sala multijugador, pausa, ayuda, F12,
+  carga, partida personalizada, opciones, cargar, créditos, multijugador en red, pausa, ayuda, F12,
   diseñador y resultados); faltan el guardado real de partidas (F5-01), remap de teclas (F5-07) y
   contenido de los nueve mapas personalizados sobre mapas propios (hoy reutilizan las 3 plantillas).
 - **Catálogo fiel de facciones:** ya están Oráculo, Choza del sanador, Salón ritual, Altar/Santuario,
@@ -350,7 +353,8 @@ El listado exhaustivo de brecha frente al original está en
   con tripulación, monturas y naval (aún no existen), tinte por shader (F4-91) y retratos animados
   en diálogos. **Clima/fuego propagado** siguen pendientes.
 - **Pulido y release:** sin guardado, rendimiento/optimizaciones F4-92/93/F5-04, gestión de
-  texturas, empaquetado, accesibilidad/remap completo ni multijugador/editor/mods (F6).
+  texturas, empaquetado, accesibilidad/remap completo ni editor/mods (F6-02…F6-04); el multijugador
+  en red (`F6-01`) sí está implementado y probado con `Alis.Extension.Network`.
 
 ### Actualización de cierre (misma fecha)
 
@@ -369,5 +373,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **418/418 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **444/444 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

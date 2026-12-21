@@ -60,7 +60,7 @@ más unas pocas extensiones mínimas de motor documentadas en `02-estado-actual.
 | **v0.1 — Vertical slice (actual)** | 1 misión jugable («La Garganta de las Termópilas»), Lacedemonios jugable, Persas como enemigo con IA por oleadas, economía de 3 recursos, 8 edificios construibles, 7 unidades propias + 3 persas, equipo de 3 ranuras con investigación y fabricación, botín, estancias, formaciones, Leónidas, flautista, ariete, objetivos, victoria/derrota, HUD completo, determinismo. | ✅ Implementado (Fases 0–3) |
 | **v0.5 — Gestión fiel al original** | Diseñador de unidad en el HUD (coste variable y stock de armas de botín), trabajadores necesarios en talleres para investigar/fabricar, reparar, cazar, almacenes específicos por raza, mejoras de edificio (Acrópolis→Palacio, etc.), niebla de guerra 2D, habilidades de héroe (elegir 1 de 3 al subir de nivel), revivir héroes, armas estacionarias, máquinas con tripulación y captura. | ⬜ Planificado (Fase 4) |
 | **v1.0 — Juego completo acotado** | 3 facciones jugables (Lacedemonios, Persas, Egipcios) con su roster completo de edificios, unidades, apoyo, héroes, asedio, monturas; naval y transporte; 3 campañas cortas (mínimo 3 misiones por facción, objetivo final 9/8/9 como el original); escaramuza configurable; selección de misión y progreso persistente; IA económica/militar completa; audio; guardado y opciones. | ⬜ Planificado (Fases 4–5) |
-| **Post-1.0** | Multijugador LAN/online (hasta 4 jugadores), más misiones, editor de mapas, mods. | ⬜ Futuro (Fase 6) |
+| **Post-1.0** | Multijugador LAN/online (hasta 4 jugadores), más misiones, editor de mapas, mods. | 🟡 Multijugador en red completado (`F6-01`); resto pendiente (Fase 6) |
 
 ## 5. Fuera de alcance
 

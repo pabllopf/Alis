@@ -16,7 +16,7 @@
 | **F3** | Combate y ejército base (clases, equipo, estancias, héroe, apoyo, asedio) | ✅ Completada | 100 % |
 | **F4** | Contenido y sistemas del original (gestión fiel, 2 facciones más, niebla, apoyo, asedio, monturas, naval, campañas, IA, UI, audio, arte) | 🟡 Parcial (4.1/4.7 completas, 4.3/4.6 avanzadas, 4.5 y 4.4 parciales) | ~60 % |
 | **F5** | Guardado, opciones, balance, rendimiento, pulido y release | ⬜ Pendiente | 0 % |
-| **F6** | Post-1.0: multijugador, editor, más contenido | ⬜ Futuro | 0 % |
+| **F6** | Post-1.0: multijugador en red, editor, más contenido | 🟡 Parcial (`F6-01` hecho; `F6-02`…`F6-04` pendientes) | 25 % |
 
 > **Requisito transversal — compatibilidad AOT:** el juego debe compilar con `PublishAot` sin
 > reflexión dinámica ni serializadores reflexivos (`ALIS001`–`ALIS010` y analizador AOT de .NET en
@@ -209,7 +209,7 @@
   (verde), ataques (rojo), clic en notificaciones para saltar al lugar del evento, ociosos.
 - [x] **F4-63 Pantallas.** Menú principal con perfil, selección de campaña/misión con ilustración y
   relato, carga narrativa, partida personalizada con los 9 mapas documentados, opciones
-  (vídeo/audio/juego/controles), cargar, créditos, sala multijugador, pausa táctica, ayuda/F12 y
+  (vídeo/audio/juego/controles), cargar, créditos, multijugador en red de hasta 4 jugadores, pausa táctica, ayuda/F12 y
   resultados; arte procedural propio y capturas automatizadas por pantalla (ver `12-interfaz-original.md`).
   **Nota:** el guardado real de partidas sigue en F5-01 y el remap de teclas en F5-07.
 - [x] **F4-64 Árbol de tecnologías y colas.** Panel visual de tecnologías/equipo con estados
@@ -218,7 +218,7 @@
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda, tooltips y wiki fuera del código
-  (`Assets/Data/strings-{en,es,fr}.json`, 956 claves idénticas); datos y misión con textos
+  (`Assets/Data/strings-{en,es,fr}.json`, 975 claves idénticas); datos y misión con textos
   trilingües `{ "en": …, "es": …, "fr": … }` (`LocalizedText`) o claves `FromKey`; `Loc` sobre
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` AOT-safe + `TranslationManager`)
   con inglés por defecto y reserva, cambio en caliente con botones `EN`/`ES`/`FR`, tecla `L`
@@ -264,7 +264,7 @@
 > (`GameScreen.Wiki`, F2/menú/pausa/HUD), 72 iconos 32×32 redibujados con supermuestreo y 128
 > retratos 96×96, 102 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
-> **Ampliación trilingüe:** inglés/español/francés (956 claves), ids/assets/datos con nombres
+> **Ampliación trilingüe:** inglés/español/francés (975 claves), ids/assets/datos con nombres
 > ingleses, `JsonTranslationProvider` + `DialogManager` (resolvedor de texto y `NextDialogId`),
 > diálogos de campaña en la pantalla de carga y 141 glifos en `BitmapFontData`.
 - [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
@@ -308,7 +308,7 @@
 
 ## Fase 6 — Post-1.0
 
-- [ ] **F6-01 Multijugador** LAN/online (lobby, lockstep determinista o sincronización de comandos).
+- [x] **F6-01 Multijugador en red** (salas WebSocket anfitrión/invitado con `Alis.Extension.Network`, lobby/chat sincronizados y lockstep determinista para hasta 4 jugadores; pruebas reales de loopback y capturas de `mp-create`/`mp-join`/`mp-room`).
 - [ ] **F6-02 Editor de mapas y misiones** (pintar terreno, nodos, edificios, objetivos, triggers).
 - [ ] **F6-03 Más contenido** (misiones extra, facciones/unidades opcionales).
 - [ ] **F6-04 Mods** (datos externos al ejecutable).
@@ -350,7 +350,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **418 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` verificada). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **444 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
@@ -363,10 +363,10 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 | **P2** | Retrato/iconos/ficha, arte y animaciones de todo el contenido nuevo, efectos extra | ✅ Hecho (`F4-60/80/81/82/83`) |
 | **P2** | Tinte de sprites, hash espacial/caché de auras, presupuesto de rendimiento, clima/fuego, release y documentación | ✅ Hecho (`F4-91/92/93`, `F5-03`…`F5-10`) |
 | **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample; documentado como deuda del motor |
-| **Post-1.0** | Multijugador LAN/online, editor de mapas/misiones, más contenido y mods | ⬜ `F6-01`…`F6-04`, fuera de v1.0 |
+| **Post-1.0** | Multijugador en red (hecho), editor de mapas/misiones, más contenido y mods | 🟡 `F6-01` ✅; `F6-02`…`F6-04` pendientes |
 
 ### Próximo paso recomendado
 
 La v1.0 del sample está completa según el alcance acordado; el checklist de release y el manual
 resumido están en [`15-lanzamiento-v1.md`](15-lanzamiento-v1.md). Para después de la 1.0 quedan
-multijugador lockstep, editor de mapas/misiones, contenido extra y mods externos (`F6-01`…`F6-04`).
+editor de mapas/misiones, contenido extra y mods externos (`F6-02`…`F6-04`); el multijugador en red (`F6-01`) ya está implementado.

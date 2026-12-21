@@ -1,7 +1,7 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
-> **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (97/101 tareas; las 4 restantes son
-> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 418/418 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 693/693 audio,
+> **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (98/101 tareas; las 3 restantes son
+> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 444/444 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
 > 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 208 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
 > **Arte:** pase pixel-art con 61 unidades de 48/56/64 px, 67 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
@@ -45,7 +45,7 @@ Variables de automatización principales: `ALIS_RTS_SCREEN=main|profile|campaign
 - **Cargar:** 6 plazas JSON versionadas; muestra misión, tiempo y `SimHash`. En pausa táctica se
   guarda en la primera plaza libre (o en la 1 si están llenas); opcionalmente se autoguarda en la
   plaza 6 al ganar (`Opciones → Juego → Autoguardado`).
-- **Multijugador:** pantalla de sala informativa; LAN/online queda en post-1.0 (`F6-01`).
+- **Multijugador en red:** sala WebSocket real sobre `Alis.Extension.Network` para hasta **4 jugadores** (anfitrión/invitados + IA): dirección de escucha/servidor editable, sondeo de salas, lobby/Listo/equipos/chat sincronizados, inicio de batalla con misión multijugador validada y lockstep determinista de comandos; chat de partida Todos/Aliados y desconexión detectada. En navegador se avisa de la limitación de sockets de escucha.
 
 ### 1.3 Controles por defecto (todos reasignables en `Opciones → Controles`)
 
@@ -150,12 +150,12 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
 | Audio y animaciones completos | 99 WAV/693 pruebas audio; 134 hojas de animación y atlas de 24 efectos | ✅ |
 | Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 184 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
-| Interfaz trilingüe EN/ES/FR con paridad | 956 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
+| Interfaz trilingüe EN/ES/FR con paridad | 975 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
 | Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (hash espacial + caché de auras) | ✅ |
 | AOT nativo sin diagnósticos ALIS/IL | `dotnet publish -c Release -f net10.0 -r osx-arm64` + arranque/captura | ✅ |
 | CI multiplataforma net8/net10 + AOT | `.github/workflows/[ALIS][SAMPLE][ANCIENT_WARS][CI].yml` | ✅ |
 | Documentación viva y manual | `docs/00`…`15`, README del sample y del plan | ✅ |
-| Post-1.0: multijugador, editor, más contenido, mods | `F6-01`…`F6-04` | ⬜ fuera de v1.0 |
+| Post-1.0: multijugador en red, editor, más contenido, mods | `F6-01` completado; `F6-02`…`F6-04` pendientes | 🟡 parcial |
 
 ---
 
@@ -214,8 +214,10 @@ ALIS_RTS_DEMO=1 ALIS_RTS_NO_AUDIO=1 ALIS_RTS_SHOT=/tmp/alis_v1.bmp ALIS_RTS_SHOT
 
 ## 5. Deuda post-1.0 (`F6`)
 
-1. **F6-01 Multijugador LAN/online:** lockstep determinista usando comandos `SimCommand` y
-   `SimHash`; la simulación ya es determinista y el guardado versionado facilita sincronización.
+1. **F6-01 Multijugador en red — ✅ completado:** salas WebSocket reales con `Alis.Extension.Network`
+   para hasta 4 jugadores, mensajes genéricos de sesión y `NetworkPayloadMessage`, lobby/chat
+   sincronizados, misiones multijugador por equipos y lockstep determinista de comandos con
+   `SimHash`; pruebas de loopback con 4 mundos, desconexión y capturas nativas.
 2. **F6-02 Editor de mapas/misiones:** pintar terreno/nodos/edificios y exportar JSON validado con
    `GameDatabase.ValidateMission`; los generadores actuales sirven de base.
 3. **F6-03 Más contenido:** ampliar las cadenas hacia las 26 posiciones documentadas (9/8/9) y

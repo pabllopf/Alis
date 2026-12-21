@@ -29,7 +29,7 @@ Fuentes estudiadas:
 |---|---|---|
 | **Campaña** | 26 misiones en total: 9 egipcia, 8 persa, 9 espartana. Campañas independientes entre sí (jugables en cualquier orden); dentro de cada una las misiones son lineales y se desbloquean al completar la anterior. Objetivos primarios (a veces secuenciales) y secundarios opcionales que dan tropas o recursos. | 3 campañas de 3–5 misiones inicialmente (objetivo final: 9/8/9), con objetivos primarios/secundarios y recompensas, selección de misión y progreso persistente. Fase 4. |
 | **Escaramuza** | Se elige mapa y tipo: «No other players» (sin oposición), «AI» (solo contra la IA) u «Open» (combinación de humanos e IA). | Escaramuza configurable: mapa, facción, 1–4 jugadores, dificultad de IA, sin humanos (0–N IAs). Fase 4. |
-| **Multijugador** | Hasta 4 jugadores por LAN o internet (GameSpy). | Post-1.0 (la simulación determinista y los comandos como datos allanan el camino). |
+| **Multijugador** | Hasta 4 jugadores por LAN o internet (GameSpy). | ✅ Implementado con `Alis.Extension.Network` (salas WebSocket anfitrión/invitado, lobby/chat sincronizados y lockstep determinista; `F6-01`). |
 
 ## 2. Recursos, economía y trabajadores
 
@@ -271,4 +271,4 @@ de implementación, está en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-b
 | Guardado/carga y opciones persistentes | 🟡 (perfil JSON de idioma/misión/completadas/volúmenes; falta guardado de partida) |
 | Audio y música | ✅ (99 WAV propios: música adaptativa, 3 ambientes, 70 SFX, 16 voces; `Alis.Core.Audio` + opciones persistentes; ver `13-audio.md`) |
 | Animaciones y efectos 2D | 🟡 (sprites estáticos, marcadores/proyectiles; faltan frames y efectos) |
-| Multijugador y editor/mods | ⬜ (post-1.0) |
+| Multijugador y editor/mods | 🟡 Multijugador en red ✅ (`F6-01`); editor/mods pendientes (`F6-02`…`F6-04`) |

@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 418 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 444 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -61,9 +61,16 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Ui/TextureQualityTests.cs` | 2 | `TextureUploader.Downscale` con promedio ponderado por alfa y casos sin reducción/nulos. |
 | `test/Presentation/ArtScaleTests.cs` | 3 | Cada una de las 61 unidades tiene sprite base ≥48 px y hoja 6×6 con celdas de su tamaño; elefante de guerra, caballo y trirreme mantienen su escala relativa; los 67 edificios ocupan exactamente su huella (32/64/96/128 px) con hojas 4×2 coherentes; props refinados (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_construction` 64×64, `p_arrow` 16×6) y hojas ambientales coincidentes. |
 | `test/Persistence/SaveMetadataUiTests.cs` | 1 | Nombre de guardado y facciones por oponente en metadatos/ranuras, reconstrucción de la escaramuza guardada. |
-| `test/Presentation/LocalLobbyTests.cs` | 2 | Sala anfitriona con plazas IA hasta capacidad, ciclos de raza/color/equipo/mapa; unión como invitado, chat, estado Listo y límites de capacidad LAN. |
+| `test/Presentation/LocalLobbyTests.cs` | 4 | Sala anfitriona con plazas IA hasta capacidad 4, ciclos de raza/color/equipo/mapa; invitados, snapshots `LobbyRoomState`, índice local por id, equipos, estado Listo, chat, recorte y límites de capacidad. |
 | `test/Sim/TransferResourcesTests.cs` | 2 | Transferencia válida de oro/madera/comida entre jugadores y rechazo seguro de transferencias inválidas o sin recursos. |
-| `test/Ui/TextInputBufferTests.cs` | 2 | Edición por teclado (letras, dígitos, espacio, borrar/retroceso), Mayús, límite de longitud y espacios iniciales para nombres/chat. |
+| `test/Ui/TextInputBufferTests.cs` | 3 | Edición por teclado (letras, dígitos, espacio, borrar/retroceso), Mayús, límite de longitud, espacios iniciales y puntuación `:`, `/`, `?`, `+`, `=`, `;` para direcciones WebSocket. |
+| `test/Missions/CampaignTests.cs` (ampliado) | 10 | Misiones de 1–4 humanos y hasta 8 asientos (humanos + IA) sobre los 9 mapas, objetivos ProtectBuilding/DestroyAll/SurviveTime por equipos, bases/cuarteles y simulaciones deterministas; validación de argumentos. |
+| `test/Multiplayer/NetworkProtocolTests.cs` | 4 | Roundtrip AOT-safe de solicitudes, estados de sala, resúmenes, acciones, chat, errores y configuración de partida; los 33 comandos `SimCommand` (incluido `Loadout`), entradas malformadas/desconocidas y `NetworkSerializer`. |
+| `test/Multiplayer/NetworkAddressTests.cs` | 10 | Formas válidas (`host:puerto`, `ws`, `wss`, `http(s)`) y rechazo de vacíos, esquemas no soportados, hosts/URLs y puertos inválidos. |
+| `test/Multiplayer/NetworkMultiplayerSessionTests.cs` | 3 | Loopback real con 4 jugadores: sondeo, unión, quinto jugador rechazado, mutaciones propias de invitado, Listo, chat, inicio de partida, capacidad de mapa 2, desconexión/reingreso y errores de sondeo/unión. |
+| `test/Multiplayer/NetworkLockstepMatchTests.cs` | 1 | Cuatro mundos deterministas reales por WebSocket: comandos de cada dueño, hashes `SimHash` idénticos, chat Todos/Aliados, salida de invitado y continuación del lockstep. |
+| `test/Multiplayer/NetworkSessionRobustnessTests.cs` | 1 | Peticiones de unión inválidas/duplicadas/fuera de sesión, acciones suplantadas o desconocidas, chat malformado/vacío y clientes sin unir bloqueados. |
+| `test/Multiplayer/NetworkSessionBranchTests.cs` | 1 | Guardas de `AttachMatchWorld`/avance/turnos, dueño local validado, mensajes de invitado malformados/duplicados/antiguos y chat de remitente desconocido. |
 | `test/Presentation/WikiCatalogTests.cs` | 4 | Cobertura de los 7 capítulos y 184 entradas (61/67/14/16/3/12/11), textos sin claves sin resolver, descripciones/estadísticas/habilidades/objetivos/IA, cambio EN/ES/FR e iconos/retratos existentes. |
 | `test/Ui/ImageLoadingTests.cs` | 2 | Lectura BMP desde `pixelDataOffset` sin desplazamiento por fila, y carga de los iconos `guide`/`keys`/`tech`/`faction` desde `assets.pack`. |
 | `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
@@ -79,8 +86,8 @@ fronteras y estados sin renderizado:
 | `test/Core/JsonReadTests.cs` | Helpers JSON AOT-safe: búsqueda exacta/case-insensitive y rechazo de no-objetos, lectura de string/bool/int/float con fallback, listas de strings, valores localizados, comentarios/fin de coma y enumeración de propiedades. |
 | `test/Data/GameDataValidationTests.cs` | Validación de `GameDatabase` y misiones: facciones/equipo/tecnologías, edificios, unidades, mapa/nodos/jugadores/inicio, objetivos, triggers/clima/IA y edificios de IA; consultas con fallback y errores. |
 | `test/Persistence/PersistenceEdgeTests.cs` | Fronteras de `PersistentStorage` (operaciones vacías y patrones comodín), `ProfileStore` (campos ausentes/heredados) y `SaveStore` (plazas libres, metadatos cacheados/corruptos, versiones inválidas y reconstrucción de escaramuza). |
-| `test/Presentation/LocalLobbyEdgeTests.cs` | Normalización de selecciones/nombres/ciclos, restricciones de acciones de anfitrión, conteo de plazas de inicio, recorte del chat y mensajes vacíos. |
-| `test/Presentation/RtsGameStateTests.cs` | Navegación headless de menús, campaña, escaramuza (capacidades 2–8, ciclos de rivales IA/plazas abiertas y equipos 1–4), créditos/carga, pestañas y opciones (volúmenes, vídeo, calidad, red, teclas, reset persistido), lobby, cambio de idioma y wiki con enlaces/historial. |
+| `test/Presentation/LocalLobbyEdgeTests.cs` | 1 | Color/facción de respaldo del cuarto humano, capacidades de mapa 2/8, transiciones crear/browser y reset de sala. |
+| `test/Presentation/RtsGameStateTests.cs` | Navegación headless de menús, campaña, escaramuza (capacidades 2–8, ciclos de rivales IA/plazas abiertas y equipos 1–4), créditos/carga, pestañas y opciones (volúmenes, vídeo, calidad, red, teclas, reset persistido), salas reales anfitrión/invitado por loopback (crear/unirse/Listo/chat/salida), validación de direcciones, desconexión y wiki con enlaces/historial. |
 | `test/Presentation/SelectionStateTests.cs` | Selección simple/aditiva/alterna, limpieza y poda de muertos, filtrado por propietario/rol y edificios destruidos. |
 | `test/Presentation/UiThemeAndHudTests.cs` | Carga/caché de arte UI y rechazo de recursos ausentes, cola de paneles/botones/iconos/barras/retratos, `UiTheme.FitText` con truncado por ancho/escala, temporizadores/minimapa del HUD, nombres cortos de edificios y ajuste de líneas/enlaces de la wiki. |
 | `test/Presentation/ViewSyncEventsTests.cs` | Traducción determinista de eventos de simulación a efectos, proyectiles, casteos, estados y muertes. |
@@ -94,7 +101,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **418/418** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **444/444** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -110,7 +117,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **418/418 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
+Estado de ejecución: **444/444 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
 `--settings /tmp/empty.runsettings` en macOS (el `StartupHook` heredado falla con el runsettings por
@@ -260,7 +267,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **418 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **444 pruebas del sample** en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión): incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de

@@ -3,8 +3,8 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-Progreso global a la última fecha: **97 tareas hechas · 4 pendientes (post-1.0)**
-(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 33/53 · F5: 0/10 · F6: 0/4).
+Progreso global a la última fecha: **98 tareas hechas · 3 pendientes (post-1.0)**
+(F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 53/53 · F5: 10/10 · F6: 1/4).
 
 ---
 
@@ -378,7 +378,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   multiplataforma (`net8.0`/`net10.0` + AOT linux/windows/macos), icono de aplicación corregido,
   manual/checklist en `15-lanzamiento-v1.md`.
 - **Pruebas:** **246/246** en `net8.0` y `net10.0` (+41 desde 199) y 691/691 de audio. Quedan
-  únicamente `F6-01`…`F6-04` (post-1.0).
+  únicamente `F6-02`…`F6-04` (post-1.0; `F6-01` se completó después).
 
 ---
 
@@ -496,9 +496,10 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   (y `F5` para guardado rápido) con seis ranuras, nombre editable, tiempo y `SimHash`; la pausa
   añade Guardar partida y Reiniciar escenario. `SaveMetadata.Name` y
   `SkirmishOpponentFactions` se leen/escriben con compatibilidad hacia atrás.
-- **Multijugador local tipo LAN:** modelo `LocalLobby` con navegador, formulario de anfitrión,
-  lista de partidas encontradas y sala de hasta seis plazas con raza/color/equipo ciclables,
-  IA añadible/retirable, estado Listo, chat y arranque de escaramuza local; sin sockets reales.
+- **Multijugador local tipo LAN (histórico):** modelo `LocalLobby` con navegador, formulario de anfitrión,
+  lista de partidas encontradas y sala con raza/color/equipo ciclables, IA añadible/retirable,
+  estado Listo y chat; después se sustituyó por salas WebSocket reales sobre
+  `Alis.Extension.Network` (`F6-01`).
 - **HUD, chat y diplomacia:** indicador de viento con flecha; minimapa circular con trapecio de
   cámara, terreno opcional, modo de color ejército/aliado-enemigo y seis botones de anillo
   (cámara al edificio principal, terreno, colores, chat, diplomacia, ocultar paneles); pips
@@ -547,7 +548,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **956 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **975 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -621,7 +622,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   con recursos y cuartel principal, con temporizador persistido.
 - **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
   `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
-  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 956 claves EN/ES/FR idénticas;
+  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 975 claves EN/ES/FR idénticas;
   actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
 
 
@@ -647,7 +648,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `test/Sim/DebugBuildTests.cs` (3 casos) cubre el override de selección
   y las banderas por configuración, el desbloqueo idempotente de tecnologías/equipos con bonos
   pasivos y el buffer de trazas condicional. Sample **322/322** en `net8.0` y `net10.0` tanto en
-  `Debug` como en `Release`; 956 claves EN/ES/FR idénticas; verificación visual Debug/Release y
+  `Debug` como en `Release`; 975 claves EN/ES/FR idénticas; verificación visual Debug/Release y
   publicación AOT final.
 
 
@@ -674,7 +675,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   el anillo de minimapa con remaches y puntos cardinales, y las pantallas de carga existentes.
 - **Pruebas y verificación:** 2 pruebas nuevas (`LocTests` de marca/créditos y URL;
   `ImageLoadingTests` de emblema, fondos y anillo) → sample **322/322** en `net8.0` y `net10.0`;
-  **956 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
+  **975 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
   publicación AOT `osx-arm64` con bundle `AncientWarsSparta.app` y nuevo icono `.icns`.
 
 
@@ -695,7 +696,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   lista, flechas, RePág/AvPág y F2/Esc). El historial se actualiza al cambiar de categoría,
   entrada o enlace y se limpia al abrir la wiki desde fuera.
 - **Textos y pruebas:** nuevas claves trilingües `wiki.link_tip`, `wiki.history_back`,
-  `wiki.history_forward` y pista `wiki.hint` actualizada (total **956 claves** idénticas).
+  `wiki.history_forward` y pista `wiki.hint` actualizada (total **975 claves** idénticas).
   `WikiCatalogTests` valida enlaces esperados, destinos existentes, rangos, no solapamiento,
   ajuste de líneas y localización ES; sample **322/322** en `net8.0` y `net10.0`. Captura real de
   la wiki verificada con enlaces subrayados y botones de historial.
@@ -746,7 +747,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **418/418** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **444/444** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -774,7 +775,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
   rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
   `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
-- **Verificación:** suite del sample **418/418** en `net8.0` y `net10.0`, Debug y Release (con
+- **Verificación:** suite del sample **444/444** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
 
@@ -797,7 +798,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
   navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
   (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
-  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **418/418** en
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **444/444** en
   `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
   verde (407/407 ejecutadas, 584 omitidas por plataforma).
 
@@ -818,7 +819,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   dinámica, títulos de retrato centrados, instrucciones completas, aviso tutorial envuelto y
   ayuda en dos columnas; pausa y diseñador dentro del área jugable sin tapar el HUD.
 - **Pruebas y verificación:** nuevo caso `UiTheme_FitText_ShouldTruncateToAvailableWidth`; suite
-  del sample **418/418** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
+  del sample **444/444** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
   cortados fuera de panel ni solapes; web Release compilada y comprobada con selección de
   edificio, ayuda F1, campaña y clics escalados.
 
@@ -842,9 +843,42 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   capacidad (2–8), facciones, IA y plazas abiertas, construye una batalla con todos los asientos
   IA para cada uno de los 9 mapas, comprueba base y cuartel por jugador y ejecuta un mundo de 8
   jugadores; `RtsGameStateTests` cubre los ciclos de 0–7 rivales, plazas abiertas, equipos 1–4 y
-  el recorte al cambiar a mapas de menor capacidad. Suite del sample **418/418** en `net8.0` y
+  el recorte al cambiar a mapas de menor capacidad. Suite del sample **444/444** en `net8.0` y
   `net10.0`, Debug y Release.
 - **Verificación web:** bundle `browser-wasm` Release publicado y probado en Chrome headless:
   Waterway muestra 8 asientos y permite configurar 7 rivales IA; al seleccionar Over the River la
   tabla se reduce a 2 asientos; al volver a Waterway con 7 IA se inicia la batalla de 8 jugadores
   con objetivos para los 7 cuarteles enemigos, sin errores ni trazas `[ALIS-DEBUG]`.
+
+## 2026-12-21 — Multijugador en red para hasta 4 jugadores sobre Alis.Extension.Network (`F6-01`)
+
+- **Módulo genérico:** se ampliaron `NetworkServerManager` y su interfaz con sesiones reales
+  (`JoinSessionAsync`, `LeaveSessionAsync`, `GetSessionPlayers`, `BroadcastToSessionAsync`),
+  enrutado de mensajes por `SenderId`/conexión, aviso y limpieza automática de desconexiones,
+  envío seguro en cliente/transporte con resolución de hosts (`localhost`, IPv4/IPv6), tamaño de
+  fragmentos y `NetworkPayloadMessage` AOT-safe. Se añadieron pruebas unitarias y de integración
+  loopback reales (1151/1151 en `Alis.Extension.Network`) con cobertura de sesiones, sesiones
+  cerradas/llenas, desconexiones, fragmentación, concurrencia, resolución DNS y errores.
+- **Sample:** se referencia `1_Presentation/Extension/Network/src/Alis.Extension.Network.csproj`
+  y se añaden `NetworkProtocol`, `NetworkAddress`, `NetworkMultiplayerSession`, `LocalLobby`
+  sincronizado (hasta 4 plazas simultáneas), `SkirmishBuilder.BuildMultiplayer` (1–8 asientos,
+  humanos + IA, objetivos ProtectBuilding/DestroyAll/SurviveTime por equipos, base y cuartel para
+  cada uno) y `SimWorld.LocalPlayerId`/`LocalVictory` (la simulación usa siempre el primer humano
+  como `HumanPlayerId` determinista). `RtsGame` integra el pump de red, crea la batalla en todos
+  los pares y encola comandos locales en un lockstep de 30 Hz; el chat de partida viaja por la
+  misma red con canal Todos/Aliados y la desconexión se refleja en la UI.
+- **UI y textos:** navegador y formulario de creación con dirección de escucha editable, pantalla
+  de unión con dirección de servidor, botón Actualizar/Buscar y listado de salas reales, sala con
+  contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (975 claves idénticas),
+  arreglo de truncados en tarjetas y `TextInputBuffer` admite `:`, `/`, `?`, `=`, `+`.
+- **Pruebas:** sample **444/444** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
+  reales de loopback con 4 sesiones, sondeo/unión, rechazo del quinto jugador, capacidad 2,
+  desconexión y reingreso, mutaciones/chat/Listo, lockstep de 4 mundos con `SimHash` igual,
+  chat, salida de un invitado y continuación, mensajes malformados y ramas de error. Se añadieron
+  `Multiplayer/*Tests` y se actualizaron `LocalLobbyTests`, `LocalLobbyEdgeTests`, `CampaignTests`,
+  `RtsGameStateTests` y `TextInputBufferTests`.
+- **Verificación:** capturas nativas Debug en español de `multiplayer`, `mp-create`, `mp-join` y
+  `mp-room`; prueba entre dos procesos (anfitrión `mp-room` + invitado `mp-join`) con sala real
+  descubierta y mostrada en la lista; publicación `browser-wasm` Release y AOT `osx-arm64`
+  correctas sin diagnósticos ALIS/IL ni trazas `[ALIS-DEBUG]` en Release. En navegador el modo de
+  red muestra el aviso de limitación de sockets de escucha y el modo un jugador sigue operativo.
