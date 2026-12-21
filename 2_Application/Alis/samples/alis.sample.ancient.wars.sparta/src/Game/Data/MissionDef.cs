@@ -18,6 +18,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public bool DefeatOnHeroDeath { get; set; }
         public List<TriggerDef> Triggers { get; set; } = new List<TriggerDef>();
         public AiConfig Ai { get; set; } = new AiConfig();
+        /// <summary>Additional AI players used by skirmish battles; may be empty for campaign missions.</summary>
+        public List<AiConfig> Ais { get; set; } = new List<AiConfig>();
         /// <summary>Optional weather state: clear, rain, snow or dust.</summary>
         public string Weather { get; set; } = "clear";
         /// <summary>Normalized wind vector used by fire spread and ship drift helpers.</summary>

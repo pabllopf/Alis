@@ -1,0 +1,422 @@
+{
+  "id": "esparta_llanura",
+  "name": {
+    "en": "The Broken Phalanx",
+    "es": "La falange rota"
+  },
+  "briefing": {
+    "en": "On the open plain discipline alone is not enough. Rebuild the line, drill new hoplites and break the Persian centre.",
+    "es": "En la llanura abierta la disciplina no basta. Recompón la línea, instruye nuevos hoplitas y rompe el centro persa."
+  },
+  "weather": "clear",
+  "map": {
+    "width": 32,
+    "height": 24,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "tiles": [
+      "#####......................#####",
+      "######....................######",
+      "#####......................#####",
+      "####........................####",
+      ".#............................#.",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "...............f................",
+      ".............fffff..............",
+      "............fffffff......f......",
+      ".............fffff......fff.....",
+      "...............f.......fffff....",
+      "........................fff.....",
+      ".........................f......",
+      "................................",
+      "........~~~.....................",
+      "..#....~~~~~.................#..",
+      "#####...~~~................#####",
+      "######....................######",
+      "#######..................#######",
+      "######....................######"
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 14,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 17,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 23,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 26,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 16,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 20,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 7,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 7,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 16,
+      "row": 7,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 8,
+      "row": 10,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 22,
+      "row": 12,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 20,
+      "row": 8,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 16,
+      "row": 18,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 13,
+      "row": 7,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 19,
+      "row": 16,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 16,
+      "row": 16,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 11,
+      "row": 11,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 23,
+      "row": 18,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 6,
+      "row": 18,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios"
+      },
+      "faction": "lacedemonios",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Persians",
+        "es": "Persas"
+      },
+      "faction": "persas",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "acropolis",
+      "owner": 0,
+      "col": 3,
+      "row": 4
+    },
+    {
+      "def": "tachara",
+      "owner": 1,
+      "col": 24,
+      "row": 4
+    },
+    {
+      "def": "cuartel_persa",
+      "owner": 1,
+      "col": 24,
+      "row": 9
+    },
+    {
+      "def": "cuartel",
+      "owner": 0,
+      "col": 10,
+      "row": 14
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "ilota",
+      "owner": 0,
+      "x": 8.5,
+      "y": 8.5
+    },
+    {
+      "def": "ilota",
+      "owner": 0,
+      "x": 9.5,
+      "y": 8.5
+    },
+    {
+      "def": "ilota",
+      "owner": 0,
+      "x": 8.5,
+      "y": 9.5
+    },
+    {
+      "def": "ilota",
+      "owner": 0,
+      "x": 9.5,
+      "y": 9.5
+    },
+    {
+      "def": "psilo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "psilo",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "psilo",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplita",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplita",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplita",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 1,
+      "x": 21.5,
+      "y": 8.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 1,
+      "x": 22.5,
+      "y": 8.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 1,
+      "x": 21.5,
+      "y": 9.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 1,
+      "x": 21.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 1,
+      "x": 22.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 1,
+      "x": 21.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 1,
+      "x": 22.5,
+      "y": 11.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "tachara",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the enemy tachara",
+        "es": "Destruye el edificio principal enemigo (tachara)"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "acropolis",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal"
+      }
+    },
+    {
+      "id": "war_chest",
+      "primary": false,
+      "kind": "CollectResource",
+      "resource": "gold",
+      "amount": 220,
+      "text": {
+        "en": "Gather 220 gold (optional)",
+        "es": "Recauda 220 de oro (opcional)"
+      },
+      "reward": {
+        "gold": 60,
+        "wood": 80,
+        "food": 100
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "The Broken Phalanx: secure the approaches and prepare the assault.",
+        "es": "La falange rota: asegura los accesos y prepara el asalto."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 8.5,
+      "spawnY": 13.5,
+      "units": [
+        "hoplita",
+        "psilo"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "hard",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "cuartel_persa",
+    "composition": [
+      "arquero_persa",
+      "lancero_persa",
+      "arquero_persa",
+      "inmortal",
+      "arquero_persa"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 21.5,
+    "rallyY": 12.5
+  }
+}

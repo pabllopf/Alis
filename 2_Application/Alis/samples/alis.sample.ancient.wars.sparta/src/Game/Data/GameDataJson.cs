@@ -73,6 +73,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 mission.Ai = ParseAi(ai);
             }
 
+            mission.Ais = ParseList(root, "ais", ParseAi);
             return mission;
         }
 

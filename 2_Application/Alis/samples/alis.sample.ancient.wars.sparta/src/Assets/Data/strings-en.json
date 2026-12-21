@@ -446,5 +446,10 @@
   "alert.unit_lost_captured": "{0} was captured by the enemy.",
   "alert.ship_needs_coast": "{0} needs open water near the shoreline.",
   "place.requires_coast": "{0} must be placed next to water.",
-  "place.requires_tech": "{0} requires the technology {1}."
+  "place.requires_tech": "{0} requires the technology {1}.",
+  "campaign.locked_status": "Locked: complete {0} first.",
+  "custom.opponents": "AI opponents",
+  "custom.opponents_value": "AI opponents: {0}",
+  "custom.open_slots": "Open slots",
+  "custom.open_slots_value": "Open slots: {0}"
 }

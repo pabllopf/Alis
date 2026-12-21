@@ -77,8 +77,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Mission runtime: objectives, rewards and end state.</summary>
         public MissionRuntime Mission { get; private set; }
 
-        /// <summary>Enemy AI director (null when the mission has no AI player).</summary>
-        public AiDirector Ai { get; private set; }
+        /// <summary>Enemy AI directors (one per configured AI player).</summary>
+        public List<AiDirector> Ais { get; } = new List<AiDirector>();
+
+        /// <summary>Primary enemy AI director (null when the mission has no AI player).</summary>
+        public AiDirector Ai => Ais.Count > 0 ? Ais[0] : null;
 
         /// <summary>Id of the human player (0 in the MVP).</summary>
         public int HumanPlayerId { get; private set; }
@@ -216,9 +219,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             UpdateVisibility();
 
             Mission = new MissionRuntime(this, MissionDef);
-            if (MissionDef.Ai != null && MissionDef.Players.Any(p => p.Id == MissionDef.Ai.Owner))
+            Ais.Clear();
+            List<AiConfig> extraConfigs = MissionDef.Ais ?? new List<AiConfig>();
+            foreach (AiConfig config in extraConfigs)
             {
-                Ai = new AiDirector(this, MissionDef.Ai);
+                if (config != null && !string.IsNullOrEmpty(config.Barracks) && MissionDef.Players.Any(p => p.Id == config.Owner))
+                {
+                    Ais.Add(new AiDirector(this, config));
+                }
+            }
+
+            if (MissionDef.Ai != null && !string.IsNullOrEmpty(MissionDef.Ai.Barracks) &&
+                MissionDef.Players.Any(p => p.Id == MissionDef.Ai.Owner) &&
+                !Ais.Exists(ai => ai.OwnerId == MissionDef.Ai.Owner))
+            {
+                Ais.Add(new AiDirector(this, MissionDef.Ai));
             }
         }
 
@@ -567,7 +582,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             UpdateMovement(dt);
             SyncBoardedUnits();
             UpdateTraps();
-            Ai?.Tick(dt);
+            for (int i = 0; i < Ais.Count; i++)
+            {
+                Ais[i].Tick(dt);
+            }
             UpdateEconomy(dt);
             UpdateStatuses(dt);
             UpdateBuildingAuras(dt);

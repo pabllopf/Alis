@@ -1,0 +1,511 @@
+//  --------------------------------------------------------------------------
+//  File:SkirmishBuilder.cs
+//  Alis Sample RTS - configurable skirmish mission generator (0-4 players)
+//  Copyright (c) 2021 GNU General Public License v3.0
+//  --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
+
+namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
+{
+    /// <summary>Builds a validated custom battle mission on the fly from a map template.</summary>
+    public static class SkirmishBuilder
+    {
+        /// <summary>Maximum number of players in a custom battle (one human plus three slots).</summary>
+        public const int MaxPlayers = 4;
+
+        /// <summary>Builds a skirmish mission definition.</summary>
+        /// <param name="db">Validated game database.</param>
+        /// <param name="templateMissionId">Mission id whose map and nodes are reused.</param>
+        /// <param name="factionId">Human player faction id.</param>
+        /// <param name="difficulty">easy, normal or hard.</param>
+        /// <param name="opponents">Number of AI opponents (0-3).</param>
+        /// <param name="openSlots">Number of open/closed player slots without AI (0 to remaining seats).</param>
+        /// <returns>A mission definition ready for <c>SimWorld.Create</c>.</returns>
+        public static MissionDef Build(GameDatabase db, string templateMissionId, string factionId, string difficulty,
+            int opponents, int openSlots = 0)
+        {
+            if (db == null)
+            {
+                throw new ArgumentNullException(nameof(db));
+            }
+
+            MissionDef template = GameDatabase.LoadMission(string.IsNullOrEmpty(templateMissionId) ? MissionCatalog.DefaultId : templateMissionId);
+            if (string.IsNullOrEmpty(templateMissionId) || MissionCatalog.Find(templateMissionId) == null)
+            {
+                template = GameDatabase.LoadMission(MissionCatalog.DefaultId);
+            }
+
+            if (!db.TryFaction(factionId, out FactionDef humanFaction))
+            {
+                humanFaction = db.Faction("lacedemonios");
+            }
+
+            difficulty = difficulty == "easy" || difficulty == "hard" ? difficulty : "normal";
+            opponents = Math.Clamp(opponents, 0, MaxPlayers - 1);
+            openSlots = Math.Clamp(openSlots, 0, MaxPlayers - 1 - opponents);
+
+            List<string> opponentFactions = new List<string>();
+            for (int i = 0; i < opponents; i++)
+            {
+                string candidate;
+                switch (humanFaction.Id)
+                {
+                    case "lacedemonios": candidate = i % 2 == 0 ? "persas" : "egipcios"; break;
+                    case "persas": candidate = i % 2 == 0 ? "lacedemonios" : "egipcios"; break;
+                    default: candidate = i % 2 == 0 ? "persas" : "lacedemonios"; break;
+                }
+
+                while (opponentFactions.Contains(candidate))
+                {
+                    candidate = candidate == "persas" ? "egipcios" : candidate == "egipcios" ? "lacedemonios" : "persas";
+                }
+
+                opponentFactions.Add(candidate);
+            }
+
+            MissionDef mission = new MissionDef
+            {
+                Id = "skirmish",
+                Name = new LocalizedText("Custom Battle", "Batalla personalizada"),
+                Briefing = new LocalizedText("A configurable skirmish battle.", "Una batalla de escaramuza configurable."),
+                Weather = template.Weather,
+                WindX = template.WindX,
+                WindY = template.WindY,
+                Map = new MapDef
+                {
+                    Width = template.Map.Width,
+                    Height = template.Map.Height,
+                    TileSize = template.Map.TileSize,
+                    ChunkSize = template.Map.ChunkSize,
+                    Tiles = new List<string>(template.Map.Tiles)
+                },
+                Nodes = new List<NodeDef>()
+            };
+            foreach (NodeDef node in template.Nodes)
+            {
+                mission.Nodes.Add(new NodeDef { Kind = node.Kind, Col = node.Col, Row = node.Row, Amount = node.Amount });
+            }
+
+            int width = mission.Map.Width;
+            int height = mission.Map.Height;
+            List<string> tiles = mission.Map.Tiles;
+            bool[,] used = new bool[width, height];
+            foreach (NodeDef node in mission.Nodes)
+            {
+                if (node.Col >= 0 && node.Row >= 0 && node.Col < width && node.Row < height)
+                {
+                    used[node.Col, node.Row] = true;
+                }
+            }
+
+            mission.Players.Add(new PlayerDef
+            {
+                Id = 0,
+                Name = humanFaction.Name,
+                Faction = humanFaction.Id,
+                Human = true,
+                Gold = 180,
+                Wood = 220,
+                Food = 260
+            });
+
+            List<(int Col, int Row)> corners = new List<(int, int)>
+            {
+                (2, 2), (width - 7, 2), (2, height - 7), (width - 7, height - 7)
+            };
+            int humanCol = 2, humanRow = 2;
+            if (!TryPlaceBase(tiles, width, height, used, corners[0].Col, corners[0].Row, out humanCol, out humanRow))
+            {
+                throw new InvalidOperationException("The map has no free 4x4 area for the player's main building.");
+            }
+
+            string humanMain = MainBuilding(humanFaction.Id);
+            string humanBarracks = Barracks(humanFaction.Id);
+            mission.InitialBuildings.Add(new StartBuildingDef { Def = humanMain, Owner = 0, Col = humanCol, Row = humanRow });
+            int barracksCol = 0, barracksRow = 0;
+            bool hasHumanBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 6, out barracksCol, out barracksRow);
+            if (hasHumanBarracks)
+            {
+                mission.InitialBuildings.Add(new StartBuildingDef { Def = humanBarracks, Owner = 0, Col = barracksCol, Row = barracksRow });
+            }
+
+            AddStartingUnits(mission, db, humanFaction.Id, 0, humanCol, humanRow, used, width, height, 3, 2);
+
+            for (int i = 0; i < opponents; i++)
+            {
+                int owner = i + 1;
+                string enemyFactionId = opponentFactions[i];
+                FactionDef enemyFaction = db.Faction(enemyFactionId);
+                mission.Players.Add(new PlayerDef
+                {
+                    Id = owner,
+                    Name = enemyFaction.Name,
+                    Faction = enemyFactionId,
+                    Human = false,
+                    Gold = 320,
+                    Wood = 320,
+                    Food = 1600
+                });
+
+                int preferred = i % corners.Count;
+                int mainCol, mainRow;
+                if (!TryPlaceBase(tiles, width, height, used, corners[(preferred + 1) % corners.Count].Col,
+                        corners[(preferred + 1) % corners.Count].Row, out mainCol, out mainRow))
+                {
+                    throw new InvalidOperationException("The map has no free 4x4 area for an opponent base.");
+                }
+
+                string enemyMain = MainBuilding(enemyFactionId);
+                string enemyBarracks = Barracks(enemyFactionId);
+                mission.InitialBuildings.Add(new StartBuildingDef { Def = enemyMain, Owner = owner, Col = mainCol, Row = mainRow });
+                int enemyBarracksCol = 0, enemyBarracksRow = 0;
+                bool hasBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 6, out enemyBarracksCol, out enemyBarracksRow);
+                if (hasBarracks)
+                {
+                    mission.InitialBuildings.Add(new StartBuildingDef { Def = enemyBarracks, Owner = owner, Col = enemyBarracksCol, Row = enemyBarracksRow });
+                }
+
+                AddStartingUnits(mission, db, enemyFactionId, owner, mainCol, mainRow, used, width, height, 2, 3);
+
+                AiConfig ai = new AiConfig
+                {
+                    Owner = owner,
+                    EconomicMode = true,
+                    Difficulty = difficulty,
+                    Barracks = enemyBarracks,
+                    Composition = CompositionFor(enemyFactionId),
+                    MaxUnits = 24,
+                    Garrison = 3,
+                    WaveFirstSeconds = 95 + i * 15,
+                    WaveIntervalSeconds = 60,
+                    WaveBaseSize = 3,
+                    WaveSizeGrowth = 2,
+                    RallyX = mainCol + 2.5f,
+                    RallyY = mainRow + 6.5f
+                };
+                mission.Ais.Add(ai);
+            }
+
+            for (int i = 0; i < openSlots; i++)
+            {
+                int owner = 1 + opponents + i;
+                mission.Players.Add(new PlayerDef
+                {
+                    Id = owner,
+                    Name = new LocalizedText("Open Slot " + (owner + 1), "Plaza abierta " + (owner + 1)),
+                    Faction = humanFaction.Id,
+                    Human = false,
+                    Gold = 150,
+                    Wood = 150,
+                    Food = 200
+                });
+            }
+
+            if (mission.Ais.Count > 0)
+            {
+                mission.Ai = mission.Ais[0];
+            }
+
+            mission.Objectives.Add(new ObjectiveDef
+            {
+                Id = "hold_home",
+                Primary = true,
+                Kind = "ProtectBuilding",
+                Building = humanMain,
+                Owner = 0,
+                Text = new LocalizedText("Keep your headquarters standing", "Mantén en pie tu cuartel general")
+            });
+
+            if (opponents == 0)
+            {
+                mission.Objectives.Add(new ObjectiveDef
+                {
+                    Id = "sandbox_endure",
+                    Primary = true,
+                    Kind = "SurviveTime",
+                    Amount = 120f,
+                    Text = new LocalizedText("Endure for two minutes (no opponent)", "Resiste dos minutos (sin oponente)")
+                });
+            }
+            else
+            {
+                for (int i = 0; i < opponents; i++)
+                {
+                    int owner = i + 1;
+                    string enemyMain = MainBuilding(opponentFactions[i]);
+                    mission.Objectives.Add(new ObjectiveDef
+                    {
+                        Id = "destroy_" + owner,
+                        Primary = true,
+                        Kind = "DestroyAll",
+                        Building = enemyMain,
+                        Owner = owner,
+                        Text = new LocalizedText("Destroy enemy headquarters " + (owner + 1), "Destruye el cuartel enemigo " + (owner + 1))
+                    });
+                }
+            }
+
+            mission.Objectives.Add(new ObjectiveDef
+            {
+                Id = "skirmish_treasury",
+                Primary = false,
+                Kind = "CollectResource",
+                Resource = "gold",
+                Amount = 300f,
+                Reward = new RewardDef { Gold = 80, Wood = 80, Food = 120 },
+                Text = new LocalizedText("Gather 300 gold (optional)", "Recauda 300 de oro (opcional)")
+            });
+            return mission;
+        }
+
+        private static string MainBuilding(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return "tachara";
+                case "egipcios": return "casa_del_faraon";
+                default: return "acropolis";
+            }
+        }
+
+        private static string Barracks(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return "cuartel_persa";
+                case "egipcios": return "cuartel_egipcio";
+                default: return "cuartel";
+            }
+        }
+
+        private static string Worker(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return "esclavo";
+                case "egipcios": return "nubio";
+                default: return "ilota";
+            }
+        }
+
+        private static string[] Army(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return new[] { "arquero_persa", "lancero_persa" };
+                case "egipcios": return new[] { "arquero_egipcio", "guardia_del_faraon" };
+                default: return new[] { "psilo", "hoplita" };
+            }
+        }
+
+        private static List<string> CompositionFor(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return new List<string> { "arquero_persa", "lancero_persa", "arquero_persa", "inmortal" };
+                case "egipcios": return new List<string> { "guardia_del_faraon", "mighty_nadsez", "guardia_del_faraon", "mighty_nadsez" };
+                default: return new List<string> { "psilo", "hoplita", "perieco", "hoplita" };
+            }
+        }
+
+        private static bool TerrainOk(string tileRow, int col, int row, int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= tileRow.Length || y >= 1)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool CellLand(List<string> tiles, int width, int height, int col, int row)
+        {
+            if (col < 0 || row < 0 || col >= width || row >= height)
+            {
+                return false;
+            }
+
+            char c = tiles[row][col];
+            return c == '.' || c == ',' || c == 'f';
+        }
+
+        private static bool RectFree(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
+            int col, int row, int sizeW, int sizeH)
+        {
+            for (int y = row; y < row + sizeH; y++)
+            {
+                for (int x = col; x < col + sizeW; x++)
+                {
+                    if (!CellLand(tiles, width, height, x, y) || used[x, y])
+                    {
+                        return false;
+                    }
+
+                    for (int n = 0; n < nodes.Count; n++)
+                    {
+                        if (nodes[n].Col == x && nodes[n].Row == y)
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static int DistanceToCorner(int col, int row, int prefCol, int prefRow)
+        {
+            return Math.Abs(col - prefCol) + Math.Abs(row - prefRow);
+        }
+
+        private static bool TryPlaceBase(List<string> tiles, int width, int height, bool[,] used, int prefCol, int prefRow,
+            out int col, out int row)
+        {
+            return TryPlaceRect(tiles, width, height, new List<NodeDef>(), used, 4, 4, prefCol, prefRow, 1000, out col, out row, true);
+        }
+
+        private static bool TryPlaceBuilding(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
+            int baseCol, int baseRow, int sizeW, int sizeH, int radius, out int col, out int row)
+        {
+            return TryPlaceRect(tiles, width, height, nodes, used, sizeW, sizeH, baseCol + 2, baseRow + 5, radius, out col, out row, false);
+        }
+
+        private static bool TryPlaceRect(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
+            int sizeW, int sizeH, int prefCol, int prefRow, int maxDistance, out int bestCol, out int bestRow, bool reserveMargin)
+        {
+            bestCol = -1;
+            bestRow = -1;
+            int bestDistance = int.MaxValue;
+            for (int row = 0; row + sizeH <= height; row++)
+            {
+                for (int col = 0; col + sizeW <= width; col++)
+                {
+                    int distance = DistanceToCorner(col, row, prefCol, prefRow);
+                    if (distance > maxDistance || distance >= bestDistance)
+                    {
+                        continue;
+                    }
+
+                    if (!RectFree(tiles, width, height, nodes, used, col, row, sizeW, sizeH))
+                    {
+                        continue;
+                    }
+
+                    bestDistance = distance;
+                    bestCol = col;
+                    bestRow = row;
+                }
+            }
+
+            if (bestCol < 0)
+            {
+                return false;
+            }
+
+            int margin = reserveMargin ? 1 : 1;
+            for (int y = Math.Max(0, bestRow - margin); y < Math.Min(height, bestRow + sizeH + margin); y++)
+            {
+                for (int x = Math.Max(0, bestCol - margin); x < Math.Min(width, bestCol + sizeW + margin); x++)
+                {
+                    used[x, y] = true;
+                }
+            }
+
+            return true;
+        }
+
+        private static void AddStartingUnits(MissionDef mission, GameDatabase db, string factionId, int owner,
+            int baseCol, int baseRow, bool[,] used, int width, int height, int workers, int soldiers)
+        {
+            string workerDef = Worker(factionId);
+            string[] army = Army(factionId);
+            int index = 0;
+            for (int i = 0; i < workers; i++)
+            {
+                if (FindUnitSpot(mission.Map.Tiles, width, height, mission.Nodes, used, baseCol, baseRow, ref index, out float x, out float y))
+                {
+                    mission.InitialUnits.Add(new StartUnitDef { Def = workerDef, Owner = owner, X = x, Y = y });
+                }
+            }
+
+            for (int i = 0; i < soldiers; i++)
+            {
+                if (FindUnitSpot(mission.Map.Tiles, width, height, mission.Nodes, used, baseCol, baseRow, ref index, out float x, out float y))
+                {
+                    mission.InitialUnits.Add(new StartUnitDef { Def = army[i % army.Length], Owner = owner, X = x, Y = y });
+                }
+            }
+        }
+
+        private static bool FindUnitSpot(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
+            int baseCol, int baseRow, ref int index, out float x, out float y)
+        {
+            x = 0f;
+            y = 0f;
+            int start = index;
+            for (int step = 0; step < width * height; step++)
+            {
+                int attempt = (start + step) % (width * height);
+                int ring = 1 + (attempt % 5);
+                int slots = ring * 8;
+                int slot = (attempt / 5) % slots;
+                int dx;
+                int dy;
+                if (slot < ring * 2)
+                {
+                    dx = slot - ring;
+                    dy = -ring;
+                }
+                else if (slot < ring * 4)
+                {
+                    dx = ring;
+                    dy = slot - ring * 3;
+                }
+                else if (slot < ring * 6)
+                {
+                    dx = ring - (slot - ring * 4);
+                    dy = ring;
+                }
+                else
+                {
+                    dx = -ring;
+                    dy = ring - (slot - ring * 6);
+                }
+
+                int col = baseCol + dx;
+                int row = baseRow + dy;
+                if (!CellLand(tiles, width, height, col, row) || used[col, row])
+                {
+                    continue;
+                }
+
+                bool onNode = false;
+                for (int n = 0; n < nodes.Count; n++)
+                {
+                    if (nodes[n].Col == col && nodes[n].Row == row)
+                    {
+                        onNode = true;
+                        break;
+                    }
+                }
+
+                if (onNode)
+                {
+                    continue;
+                }
+
+                x = col + 0.5f;
+                y = row + 0.5f;
+                index = (attempt + 1) % (width * height);
+                return true;
+            }
+
+            return false;
+        }
+    }
+}

@@ -19,7 +19,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
         public void ShouldLoadAndValidateEveryCatalogMissionWhenEmbedded()
         {
             GameDatabase database = TestWorld.Database();
-            Assert.Equal(3, MissionCatalog.Missions.Count);
+            Assert.Equal(12, MissionCatalog.Missions.Count);
 
             foreach (MissionInfo info in MissionCatalog.Missions)
             {
