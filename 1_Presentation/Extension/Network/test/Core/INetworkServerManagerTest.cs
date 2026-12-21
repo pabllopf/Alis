@@ -223,6 +223,29 @@ namespace Alis.Extension.Network.Test.Core
             /// <param name="cancellationToken">The cancellation token</param>
             public Task KickPlayerAsync(string playerId, string sessionId, string reason = null, CancellationToken cancellationToken = default)
                 => Task.CompletedTask;
+
+            /// <summary>
+            ///     Adds a player to a session.
+            /// </summary>
+            public Task<NetworkPlayer> JoinSessionAsync(string sessionId, string playerId, string playerName, CancellationToken cancellationToken = default)
+                => Task.FromResult(new NetworkPlayer { PlayerId = playerId, PlayerName = playerName });
+
+            /// <summary>
+            ///     Removes a player from a session.
+            /// </summary>
+            public Task<bool> LeaveSessionAsync(string sessionId, string playerId, CancellationToken cancellationToken = default)
+                => Task.FromResult(true);
+
+            /// <summary>
+            ///     Gets the players of a session.
+            /// </summary>
+            public IReadOnlyList<NetworkPlayer> GetSessionPlayers(string sessionId) => new List<NetworkPlayer>();
+
+            /// <summary>
+            ///     Broadcasts a message to a session.
+            /// </summary>
+            public Task BroadcastToSessionAsync<T>(string sessionId, string channel, T message, bool reliable = true, string exceptPlayerId = null, CancellationToken cancellationToken = default)
+                where T : IJsonSerializable => Task.CompletedTask;
             
             /// <summary>
             ///     Occurs when a client connects
