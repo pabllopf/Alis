@@ -213,3 +213,15 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   herramienta de QA/documentación.
 - Animaciones fluidas y partículas densas quedan para Fase 4–5; el arte actual es funcional pero
   deliberadamente sencillo.
+
+
+---
+
+## Nota v1.0 (2026-12-21)
+
+Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, props y
+obra animados, `fx_world.bmp` 4×24 (incluye `stone`, `orb`, `wreck`) y 192 BMP de interfaz
+(122 base + 70 retratos nuevos). Los assets heredados sin origen/licencia (`Assets/Sounds`,
+`Sprites/{Company,Dungeons,Enemys,…}` y subcarpetas antiguas de `Sprites/UI`) se **retiraron**
+(D-20); todo el arte se genera con `tools/generate_assets.py`,
+`generate_animation_assets.py` y `generate_ui_assets.py`.

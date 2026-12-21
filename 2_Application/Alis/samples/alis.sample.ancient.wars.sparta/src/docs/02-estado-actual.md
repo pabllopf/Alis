@@ -1,10 +1,26 @@
 # 02 — Estado actual del proyecto
 
-> Fecha de corte: **2026-12-20**. Este documento describe lo que existe *hoy* en el repositorio, no
+> Fecha de corte: **2026-12-21** (actualización v1.0; el inventario detallado inferior se conserva como histórico y el estado vigente está resumido en la §0). Este documento describe lo que existe *hoy* en el repositorio, no
 > lo que se planea. El plan está en `06-hoja-de-ruta.md`; la **brecha detallada frente a la
 > Enciclopedia documental** (y los siguientes pasos ajustados) está en
 > [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md). Antes de esta última iteración el
 > inventario ampliado se mantuvo en `10-registro-de-progreso.md`.
+
+## 0. Actualización v1.0 (2026-12-21)
+
+- **240/240 pruebas** del sample en `net8.0` y `net10.0`; 691/691 del módulo de audio; AOT
+  `osx-arm64` verificado con captura nativa.
+- **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
+  (4 por facción) sobre 5 mapas propios, 487 claves bilingües EN/ES.
+- **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
+  trampas, naval/costas, IA económica por defecto + adaptativa/retirada/apoyo/asedio para las 3
+  facciones, escaramuza 0–4 jugadores, guardado/carga JSON versionado con roundtrip exacto de
+  `SimHash`, opciones/remap/escala UI/tutorial/autoguardado, clima/incendios, tinte de sprites,
+  hash espacial/caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
+- **Arte/audio:** sprites, hojas y retratos procedurales para todo el catálogo nuevo, atlas de 24
+  efectos, 99 WAV propios; assets heredados sin licencia retirados del sample (D-20).
+- **Pendiente:** sólo `F6-01`…`F6-04` (multijugador, editor, más contenido y mods), post-1.0.
+  Detalle y checklist en `15-lanzamiento-v1.md` y `06-hoja-de-ruta.md`.
 
 ## 1. Instantánea
 
@@ -17,15 +33,15 @@
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **199/199** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **240/240** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **691/691** del módulo `Alis.Core.Audio` + 4 nuevas de UV de `Sprite` en `Alis.Test` |
 | Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
-| Misiones jugables | 3: `termopilas` (Lacedemonios), `persia` (Persas), `egipto` (Egipcios); catálogo `MissionCatalog` |
-| Datos | 3 facciones · 10 equipos · 5 tecnologías · 34 edificios · 24 unidades · 3 misiones embebidas |
+| Misiones jugables | **12** (4 por facción) en 5 mapas propios; catálogo `MissionCatalog` con desbloqueo y campañas |
+| Datos | 3 facciones · 16 equipos · 14 tecnologías · 67 edificios · 61 unidades · 12 misiones |
 | Idiomas | Inglés (por defecto) y español; código y datos fuente en inglés, documentación en español |
-| Perfil | `ProfileStore` JSON: idioma, última misión, completadas, mezclador (5 volúmenes + silencios), vídeo/juego (`ALIS_RTS_PROFILE`) |
-| Arte activo | 95 BMP base de mundo + **65 hojas de animación** (~10,8 MB) + **122 BMP de interfaz** + **99 WAV de audio** (~20,6 MB) + assets extra heredados sin integrar |
+| Perfil | `ProfileStore` JSON: idioma, última misión, completadas, mezclador, vídeo/juego, **remap de 20 teclas, escala UI, tutorial, autoguardado, pausa por foco**; **guardado/carga v1 en 6 plazas (`SaveStore`)** |
+| Arte activo | 61 BMP de unidades + 67 de edificios + props/terreno + **128 hojas de animación** + **192 BMP de interfaz** + **99 WAV de audio** (~20,6 MB); assets heredados retirados (D-20) |
 | Documentación | `src/README.md` + `src/docs/` (español) |
 | Referencias originales | manual PDF + **Enciclopedia documental PDF** + artículo de Wikipedia (en `original_game/` y `01`/`11`) |
 
@@ -256,5 +272,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 65 hojas originales (unidades, edificios, obra, props, agua, flechas y 21
 efectos), estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **67 tareas hechas · 34 pendientes** (F4 33/53), **199/199 pruebas**. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **240/240 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

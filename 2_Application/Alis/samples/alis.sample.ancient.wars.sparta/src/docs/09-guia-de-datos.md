@@ -352,3 +352,33 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
 | Misiones | `triggers[]` ampliados (diálogo con retrato, oleada por trigger, condiciones de héroe), `campaignId`/`order`, `difficulty`, `weather`/`wind`, `allowsNoBaseStart` |
 | Perfil/guardado | `SaveGame` versionado (`F5-01`) con estado completo de `SimWorld`, misión y perfil; opciones de vídeo/audio/teclas persistentes (`F5-02`). Perfil actual (`profile.json`): `ProfileName`, `Language`, `Difficulty`, `AlwaysShowHealthBars`, `Brightness`, `CameraPanSpeed`, `Quality`, `SelectedMission`, `CompletedMissions[]`, `MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`, `VoicesVolume`, `Muted`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (volúmenes en `[0,1]`, normalizados al cargar; claves ausentes toman el valor por defecto) |
 | Campañas | 3 campañas × 9/8/9 posiciones (26) y 13 títulos documentados como referencia; datos de mapas propios (`F4-45`) |
+
+
+---
+
+## 7. Esquema ampliado v1.0 (2026-12-21)
+
+- **Facción:** `gatherBonus`, `buildSpeedBonus` (fracciones pasivas).
+- **Equipo:** `family` (`spear|sword|projectile|shield|axe|blunt|siege|unarmed`); tipos de daño
+  `slash|pierce|blunt` (+ `fire` reservado a efectos); `twoHanded` incompatible con escudo.
+- **Tecnología:** `faction`, `requiresTech`, `unlocks` (equipo) o `effect`
+  (`armorBonus|gatherMultiplier|damageMultiplier|rangedDamageMultiplier|speedBonus|sightBonus|abilityBonus|siegeDamageMultiplier|buildSpeedBonus|upkeepReduction`) + `effectValue`.
+- **Edificio:** `requiresTech`, `requiresCoast`, `buildsShipsOnCoast`, `isWall`, `isGate`,
+  `isTrap`, `trapDamage`, `trapRadius`, `fireVulnerable`, `auraEnemySlow`, `auraHealPerSecond`
+  (además de `auraRadius`, `auraDamageMultiplier`).
+- **Unidad:** `crewRequired`, `transportCapacity`, `isNaval`, `isStationary`, `isAnimal`,
+  `woodPerShot`, `chargeDamage`, `splashDamage`, `splashRadius`, `deathSplashDamage`,
+  `deathSplashRadius`, `canCrossWalls`, `captureable`.
+- **Misión:** `weather` (`clear|rain|snow|dust`), `windX`, `windY`, `ais[]` (varias IA con
+  `owner`, `composition`, `supportBuilding/supportUnits`, `siegeBuilding/siegeUnits`,
+  `economicMode`, `difficulty`). Las misiones se registran en `MissionCatalog` (`File`, `Campaign`,
+  `Order`) y nuevas misiones se generan con `tools/generate_campaigns.py`.
+- **Perfil (`ProfileStore`):** añade `UiScale`, `ShowTutorialHints`, `AutoSaveOnVictory`,
+  `PauseOnFocusLost` y `KeyBindings` (acción → nombre de `ConsoleKey`; catálogo en
+  `KeyBindingCatalog`).
+- **Guardado (`SaveStore`, versión 1):** archivo `{"Version":1,"Metadata":{…},"State":{…}}` con
+  `SimWorld.CreateSaveState()/FromSave`; incluye jugadores, unidades (incluidas tripulación/
+  pasajeros/estados/loadout), edificios (cola, `burnTime`, mejoras), nodos, cadáveres, visibilidad,
+  peticiones de pathfinding, objetivos/triggers, contadores de bajas y estado de todas las IA.
+- **Mapas propios:** `costa`, `desierto`, `llanura` e `islas` (36×28 / 32×24) junto al
+  `desfiladero` 48×40 existente; cada uno con nodos `wood`/`gold`/`hunt` validados.

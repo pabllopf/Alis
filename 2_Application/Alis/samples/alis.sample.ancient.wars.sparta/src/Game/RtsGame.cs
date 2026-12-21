@@ -3732,6 +3732,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             BeginMissionWithLoading(missionId);
         }
 
+        /// <summary>Pauses the battle when the window loses focus if the player enabled that option.</summary>
+        public void NotifyFocusLost()
+        {
+            if (Profile == null || !Profile.PauseOnFocusLost || Screen != GameScreen.InGame || World == null || World.Ended || Paused || PauseMenuVisible)
+            {
+                return;
+            }
+
+            OpenPauseMenu();
+        }
+
         /// <summary>Opens the pause menu and pauses the simulation.</summary>
         public void OpenPauseMenu()
         {

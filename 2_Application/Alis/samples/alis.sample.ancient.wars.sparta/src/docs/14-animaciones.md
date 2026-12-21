@@ -44,9 +44,9 @@
   - **Props/proyectiles:** `p_arbol_sheet.bmp` (balanceo), `p_oro_sheet.bmp` (destellos),
     `p_caza_sheet.bmp` (respiración/pasto), `p_agua_sheet.bmp` (ondas en orilla) y
     `p_flecha_sheet.bmp` (vuelo, 16 FPS).
-  - **Efectos:** atlas `fx_world.bmp` 4×21 (21 filas de 4 frames): `slash`, `thrust`, `chop`,
+  - **Efectos:** atlas `fx_world.bmp` 4×24 (24 filas de 4 frames): `slash`, `thrust`, `chop`,
     `mine`, `hammer`, `hoe`, `block`, `impact`, `dust`, `smoke`, `fire`, `heal`, `poison`, `burn`,
-    `stun`, `armor_break`, `aura`, `bow`, `carry_wood`, `carry_gold`, `carry_food`.
+    `stun`, `armor_break`, `aura`, `bow`, `carry_wood`, `carry_gold`, `carry_food`, `stone`, `orb` y `wreck`.
 
 ### 1.3 `ViewSync`: qué se anima y cuándo
 
@@ -84,7 +84,7 @@ selección y un destello expansivo cuando `Unit.HitFlash > 0`; esto no altera el
 ## 2. Arte procedural generado
 
 `tools/generate_animation_assets.py` (Python estándar, determinista) reutiliza la paleta y la
-herramienta de imagen de `generate_assets.py` y escribe **65 hojas BMP** (~10,8 MB):
+herramienta de imagen de `generate_assets.py` y escribe **128 hojas BMP** (~31 MB con las nuevas unidades/edificios y `fx_world.bmp`):
 
 - **24 hojas de unidades** (24×32×32 salvo `u_ariete_sheet.bmp` de 48×32 por frame):
   - Humanoides: pose por frame (respiración, zancada, inclinación, escudo, lanza/espada/arco/flauta/
@@ -106,7 +106,7 @@ herramienta de imagen de `generate_assets.py` y escribe **65 hojas BMP** (~10,8 
 
 ## 3. Validación
 
-- **Sample:** **199/199** pruebas en `net8.0` y `net10.0` (+5 de `test/Presentation/AnimationTests.cs`:
+- **Sample:** **240/240** pruebas en `net8.0` y `net10.0` (+5 de `test/Presentation/AnimationTests.cs`; incluye los efectos `stone`, `orb` y `wreck` y el tinte de `Sprite`:
   nombres de hojas, clips de unidad, edificios/ambientes, atlas de 21 efectos y lógica de
   `SpriteAnimationPlayer` con UV).
 - **Motor:** pruebas de UV de `Sprite` en `Alis.Core.Test` (4 casos nuevos) y suites del módulo de

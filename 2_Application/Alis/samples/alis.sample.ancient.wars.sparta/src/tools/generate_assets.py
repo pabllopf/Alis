@@ -842,6 +842,7 @@ def build_mission(tiles, nodes):
         ],
         "ai": {
             "owner": 1,
+            "economicMode": True,
             "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5},
             "barracks": "cuartel_persa",
             "composition": ["arquero_persa", "arquero_persa", "lancero_persa", "inmortal", "arquero_persa", "inmortal"],
@@ -903,7 +904,7 @@ def build_extra_missions(tiles, nodes):
             {"id": "defender_tachara", "primary": True, "kind": "ProtectBuilding", "building": "tachara", "owner": 0,
              "text": {"en": "Do not lose the Tachara palace", "es": "No pierdas el palacio Tachara"}, "reward": None}
         ],
-        "ai": {"owner": 1, "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5}, "barracks": "cuartel",
+        "ai": {"owner": 1, "economicMode": True, "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5}, "barracks": "cuartel",
                "composition": ["hoplita", "psilo", "hoplita", "perieco"], "maxUnits": 26, "garrison": 3,
                "waveFirstSeconds": 75, "waveIntervalSeconds": 55, "waveBaseSize": 4, "waveSizeGrowth": 2,
                "rallyX": 41.5, "rallyY": 23.5}
@@ -945,7 +946,7 @@ def build_extra_missions(tiles, nodes):
             {"id": "defender_palacio", "primary": True, "kind": "ProtectBuilding", "building": "casa_del_faraon", "owner": 0,
              "text": {"en": "Do not lose the palace of the Pharaoh", "es": "No pierdas el palacio del Faraón"}, "reward": None}
         ],
-        "ai": {"owner": 1, "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5}, "barracks": "cuartel_persa",
+        "ai": {"owner": 1, "economicMode": True, "incomePerSecond": {"gold": 1.6, "food": 3.2, "wood": 0.5}, "barracks": "cuartel_persa",
                "composition": ["arquero_persa", "lancero_persa", "arquero_persa", "inmortal", "arquero_persa", "inmortal"],
                "maxUnits": 26, "garrison": 3, "waveFirstSeconds": 80, "waveIntervalSeconds": 55,
                "waveBaseSize": 4, "waveSizeGrowth": 2, "rallyX": 41.5, "rallyY": 23.5}
