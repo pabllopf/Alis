@@ -135,6 +135,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case DisembarkCommand disembark:
                         HandleDisembarkCommand(disembark);
                         break;
+                    case TransferCommand transfer:
+                        HandleTransferResources(transfer);
+                        break;
                 }
             }
         }
@@ -1371,6 +1374,40 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Alert("alert.ability_used", AlertKind.Success, hero.Def.AbilityName, affected, MathF.Round((hero.Def.AbilityMultiplier - 1f) * 100f), hero.Def.AbilityDuration);
+        }
+
+        /// <summary>Applies a validated resource transfer between two players.</summary>
+        /// <param name="command">Transfer command.</param>
+        private void HandleTransferResources(TransferCommand command)
+        {
+            if (command == null || command.TargetPlayerId == command.PlayerId ||
+                command.TargetPlayerId < 0 || command.TargetPlayerId >= Players.Count ||
+                command.Gold < 0 || command.Wood < 0 || command.Food < 0 ||
+                (command.Gold == 0 && command.Wood == 0 && command.Food == 0))
+            {
+                return;
+            }
+
+            PlayerState sender = Player(command.PlayerId);
+            PlayerState target = Player(command.TargetPlayerId);
+            if (sender == null || target == null || sender == target)
+            {
+                return;
+            }
+
+            if (sender.Gold < command.Gold || sender.Wood < command.Wood || sender.Food < command.Food)
+            {
+                Alert("alert.diplomacy_insufficient", AlertKind.Warning);
+                return;
+            }
+
+            sender.Gold -= command.Gold;
+            sender.Wood -= command.Wood;
+            sender.Food -= command.Food;
+            target.Gold = MathF.Min(target.Gold + command.Gold, MathF.Max(target.Gold, GetStorageCap(target, ResourceKind.Gold)));
+            target.Wood = MathF.Min(target.Wood + command.Wood, MathF.Max(target.Wood, GetStorageCap(target, ResourceKind.Wood)));
+            target.Food = MathF.Min(target.Food + command.Food, MathF.Max(target.Food, GetStorageCap(target, ResourceKind.Food)));
+            Alert("alert.resources_sent", AlertKind.Success, target.Name, command.Gold, command.Wood, command.Food);
         }
 
         /// <summary>

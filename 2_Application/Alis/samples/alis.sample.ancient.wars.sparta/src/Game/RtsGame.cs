@@ -23,6 +23,7 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
@@ -144,6 +145,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private string _skirmishDifficulty = "normal";
         private int _skirmishOpponents;
         private int _skirmishOpenSlots;
+        private string _skirmishOpponentFactions = string.Empty;
+        private readonly int[] _customOpponentFactions = { 1, 2, 0 };
+        private readonly int[] _customOpponentColours = { 1, 2, 0 };
+        private readonly int[] _customOpponentTeams = { 2, 2, 2 };
 
         /// <summary>Custom game team index (1 or 2).</summary>
         public int CustomTeam { get; private set; } = 1;
@@ -218,6 +223,70 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         /// <summary>Persistent player profile (options and campaign progress).</summary>
         public Persistence.PlayerProfile Profile { get; private set; } = new Persistence.PlayerProfile();
+
+        /// <summary>Editable name buffer used when creating a local profile.</summary>
+        public Core.TextInputBuffer ProfileNameInput { get; } = new Core.TextInputBuffer(20);
+
+        /// <summary>Profile row highlighted in the players panel.</summary>
+        public string SelectedProfileName { get; private set; } = "Player";
+
+        /// <summary>Editable save name buffer shown on the Save Game screen.</summary>
+        public Core.TextInputBuffer SaveNameInput { get; } = new Core.TextInputBuffer(24);
+
+        /// <summary>Selected one-based save slot on the Save Game screen.</summary>
+        public int SaveSlotIndex { get; private set; } = 1;
+
+        /// <summary>Offline LAN-style lobby used by the multiplayer screen.</summary>
+        public LocalLobby Lobby { get; private set; } = new LocalLobby();
+
+        /// <summary>Editable hosted-game name buffer on the multiplayer create form.</summary>
+        public Core.TextInputBuffer MultiplayerNameInput { get; } = new Core.TextInputBuffer(24);
+
+        /// <summary>Editable lobby chat buffer on the multiplayer screen.</summary>
+        public Core.TextInputBuffer MultiplayerChatInput { get; } = new Core.TextInputBuffer(48);
+
+        /// <summary>Editable in-game chat line buffer.</summary>
+        public Core.TextInputBuffer ChatInput { get; } = new Core.TextInputBuffer(60);
+
+        /// <summary>True when the in-game chat panel receives keyboard input.</summary>
+        public bool ChatVisible { get; private set; }
+
+        /// <summary>True when in-game chat sends to allies instead of all players.</summary>
+        public bool ChatAlliesOnly { get; private set; }
+
+        /// <summary>True when the in-game diplomacy panel is open.</summary>
+        public bool DiplomacyVisible { get; private set; }
+
+        /// <summary>True when the minimap draws terrain colours.</summary>
+        public bool MinimapShowTerrain { get; private set; } = true;
+
+        /// <summary>True when the minimap colours units ally/enemy instead of by army colour.</summary>
+        public bool MinimapAllyColors { get; private set; }
+
+        /// <summary>True when the lower selection and command panels are hidden.</summary>
+        public bool BottomHudHidden { get; private set; }
+
+        /// <summary>Local chat history shown by the in-game chat panel.</summary>
+        private readonly List<string> _chatLog = new List<string>();
+        private int _diplomacyTargetIndex;
+        private int _diplomacyGold;
+        private int _diplomacyWood;
+        private int _diplomacyFood;
+
+        /// <summary>In-game chat history.</summary>
+        public IReadOnlyList<string> ChatLog => _chatLog;
+
+        /// <summary>Selected recipient index for diplomacy transfers.</summary>
+        public int DiplomacyTargetIndex => _diplomacyTargetIndex;
+
+        /// <summary>Gold amount staged in the diplomacy panel.</summary>
+        public int DiplomacyGold => _diplomacyGold;
+
+        /// <summary>Wood amount staged in the diplomacy panel.</summary>
+        public int DiplomacyWood => _diplomacyWood;
+
+        /// <summary>Food amount staged in the diplomacy panel.</summary>
+        public int DiplomacyFood => _diplomacyFood;
 
         /// <summary>Current loadout selected in the unit designer.</summary>
         public Loadout DesignerLoadout { get; private set; }
@@ -674,6 +743,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _scene = gameObject.Scene;
 
             Profile = Persistence.ProfileStore.Load();
+            SelectedProfileName = Profile.ProfileName;
+            ProfileNameInput.SetText(Profile.ProfileName);
+            Lobby = new LocalLobby(Profile.ProfileName);
+            MultiplayerNameInput.SetText(Lobby.GameName);
             string envLanguage = Environment.GetEnvironmentVariable("ALIS_RTS_LANG");
             Loc.SetLanguage(!string.IsNullOrWhiteSpace(envLanguage) ? envLanguage : Profile.Language);
             _audio = new GameAudio(Profile, null, Environment.GetEnvironmentVariable("ALIS_RTS_NO_AUDIO") != "1");
@@ -762,13 +835,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     OptionsTab = 0;
                     if (int.TryParse(Environment.GetEnvironmentVariable("ALIS_RTS_OPTIONS_TAB"), out int requestedTab))
                     {
-                        OptionsTab = ((requestedTab % 4) + 4) % 4;
+                        OptionsTab = ((requestedTab % 5) + 5) % 5;
                     }
 
                     break;
                 case "load":
                 case "loadgame":
                     Screen = GameScreen.LoadGame;
+                    break;
+                case "save":
+                case "savegame":
+                    Screen = GameScreen.InGame;
+                    OpenSaveGame();
                     break;
                 case "credits":
                     Screen = GameScreen.Credits;
@@ -885,6 +963,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             DesignerBuildingId = -1;
             MissionMenuVisible = false;
             PauseMenuVisible = false;
+            ChatVisible = false;
+            DiplomacyVisible = false;
+            ChatAlliesOnly = false;
+            BottomHudHidden = false;
+            ChatInput.Clear();
+            _chatLog.Clear();
+            _diplomacyGold = 0;
+            _diplomacyWood = 0;
+            _diplomacyFood = 0;
             BuildPalettePage = 0;
             _groups.Clear();
             _idleWorkerCursor = 0;
@@ -959,7 +1046,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (Screen != GameScreen.InGame)
             {
-                HandleFrontEndKey(key);
+                HandleFrontEndKey(info);
+                return;
+            }
+
+            if (ChatVisible && World != null && !World.Ended)
+            {
+                if (key == ConsoleKey.Escape)
+                {
+                    CloseChat();
+                    return;
+                }
+
+                if (key == ConsoleKey.Enter)
+                {
+                    SendChatMessage();
+                    return;
+                }
+
+                if (ChatInput.HandleKey(key, info.Shift))
+                {
+                    return;
+                }
+            }
+
+            if (key == ConsoleKey.F5)
+            {
+                QuickSaveGame();
                 return;
             }
 
@@ -1038,20 +1151,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (_heldNow.Contains(ConsoleKey.W) || _heldNow.Contains(ConsoleKey.UpArrow)) panY -= 1f;
             if (_heldNow.Contains(ConsoleKey.S) || _heldNow.Contains(ConsoleKey.DownArrow)) panY += 1f;
             float panMultiplier = Profile != null ? Profile.CameraPanSpeed : 1f;
+            float keyMultiplier = panMultiplier * (Profile != null ? Profile.CameraKeySpeed : 1f);
+            float mouseMultiplier = Profile != null ? Profile.MouseSensitivity : 1f;
             if (panX != 0f || panY != 0f)
             {
-                float panSpeed = 15f * panMultiplier / Camera.Zoom;
+                float panSpeed = 15f * keyMultiplier / Camera.Zoom;
                 Camera.Pan(panX * panSpeed * dt, panY * panSpeed * dt);
             }
 
             if (_hasPointer && pointer.Middle && (pointer.DeltaX != 0f || pointer.DeltaY != 0f))
             {
-                Camera.Pan(-pointer.DeltaX * panMultiplier / Camera.PixelsPerTile, -pointer.DeltaY * panMultiplier / Camera.PixelsPerTile);
+                Camera.Pan(-pointer.DeltaX * panMultiplier * mouseMultiplier / Camera.PixelsPerTile,
+                    -pointer.DeltaY * panMultiplier * mouseMultiplier / Camera.PixelsPerTile);
             }
 
             if (_hasPointer && pointer.Wheel != 0f && pointer.Y > 2f)
             {
-                Camera.ZoomAt(_pointerX, _pointerY, pointer.Wheel * 0.2f);
+                Camera.ZoomAt(_pointerX, _pointerY, pointer.Wheel * 0.2f * mouseMultiplier);
             }
 
             // Minimap drag: while the left button is held over the minimap the camera follows the cursor.
@@ -1108,10 +1224,114 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
-        /// <summary>Handles keyboard shortcuts on front-end screens.</summary>
-        /// <param name="key">Pressed console key.</param>
-        private void HandleFrontEndKey(ConsoleKey key)
+        /// <summary>Handles keyboard shortcuts and text entry on front-end screens.</summary>
+        /// <param name="info">Key event metadata.</param>
+        private void HandleFrontEndKey(KeyEventInfo info)
         {
+            ConsoleKey key = info.Key;
+            if (Screen == GameScreen.MainMenu && ProfilePanelVisible)
+            {
+                if (key == ConsoleKey.Escape)
+                {
+                    ProfilePanelVisible = false;
+                    _audio?.PlayUi("ui.close", 0.75f);
+                    return;
+                }
+
+                if (key == ConsoleKey.Enter)
+                {
+                    CreateProfileFromInput();
+                    return;
+                }
+
+                ProfileNameInput.HandleKey(key, info.Shift);
+                return;
+            }
+
+            if (Screen == GameScreen.SaveGame)
+            {
+                if (key == ConsoleKey.Escape)
+                {
+                    GoBackFromFrontEnd();
+                    return;
+                }
+
+                if (key == ConsoleKey.Enter)
+                {
+                    SaveCurrentGame();
+                    return;
+                }
+
+                if (key >= ConsoleKey.D1 && key <= ConsoleKey.D6)
+                {
+                    SelectSaveSlot((key - ConsoleKey.D1) + 1);
+                    _audio?.PlayUi("ui.tab", 0.7f);
+                    return;
+                }
+
+                if (key == ConsoleKey.UpArrow)
+                {
+                    SelectSaveSlot(SaveSlotIndex == 1 ? SaveStore.SlotCount : SaveSlotIndex - 1);
+                    return;
+                }
+
+                if (key == ConsoleKey.DownArrow)
+                {
+                    SelectSaveSlot(SaveSlotIndex == SaveStore.SlotCount ? 1 : SaveSlotIndex + 1);
+                    return;
+                }
+
+                SaveNameInput.HandleKey(key, info.Shift);
+                return;
+            }
+
+            if (Screen == GameScreen.Multiplayer)
+            {
+                if (key == ConsoleKey.Escape)
+                {
+                    if (Lobby != null && Lobby.Mode != LobbyMode.Browser)
+                    {
+                        LobbyBackToBrowser();
+                    }
+                    else
+                    {
+                        GoBackFromFrontEnd();
+                    }
+
+                    return;
+                }
+
+                if (key == ConsoleKey.Enter)
+                {
+                    if (Lobby.Mode == LobbyMode.Create)
+                    {
+                        LobbyCreateFromInput();
+                    }
+                    else if (Lobby.Mode == LobbyMode.Join)
+                    {
+                        LobbyJoinSelected();
+                    }
+                    else if (Lobby.Mode == LobbyMode.Room)
+                    {
+                        LobbySendChat();
+                    }
+
+                    return;
+                }
+
+                if (Lobby.Mode == LobbyMode.Create)
+                {
+                    MultiplayerNameInput.HandleKey(key, info.Shift);
+                    return;
+                }
+
+                if (Lobby.Mode == LobbyMode.Room)
+                {
+                    MultiplayerChatInput.HandleKey(key, info.Shift);
+                    return;
+                }
+            }
+
             if (key == GetKeyBinding("language"))
             {
                 ToggleLanguage();
@@ -2926,6 +3146,225 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi(EventLogVisible ? "ui.open" : "ui.close", 0.75f);
         }
 
+        /// <summary>Opens or closes the in-game chat panel.</summary>
+        public void ToggleChat()
+        {
+            if (Screen != GameScreen.InGame || World == null || World.Ended)
+            {
+                return;
+            }
+
+            ChatVisible = !ChatVisible;
+            if (ChatVisible)
+            {
+                DiplomacyVisible = false;
+                ChatInput.Clear();
+                if (_chatLog.Count == 0)
+                {
+                    _chatLog.Add(Loc.T("chat.welcome"));
+                }
+            }
+
+            _audio?.PlayUi(ChatVisible ? "ui.open" : "ui.close", 0.8f);
+        }
+
+        /// <summary>Closes the in-game chat panel.</summary>
+        public void CloseChat()
+        {
+            if (ChatVisible)
+            {
+                ChatVisible = false;
+                _audio?.PlayUi("ui.close", 0.75f);
+            }
+        }
+
+        /// <summary>Switches in-game chat between all players and allies only.</summary>
+        public void ToggleChatChannel()
+        {
+            ChatAlliesOnly = !ChatAlliesOnly;
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Appends the typed in-game chat line to the local chat log.</summary>
+        public void SendChatMessage()
+        {
+            if (ChatInput.IsEmpty || World == null)
+            {
+                return;
+            }
+
+            string prefix = ChatAlliesOnly ? "[" + Loc.T("chat.allies") + "] " : string.Empty;
+            _chatLog.Add(prefix + Profile.ProfileName + ": " + ChatInput.Text.Trim());
+            if (_chatLog.Count > 30)
+            {
+                _chatLog.RemoveAt(0);
+            }
+
+            ChatInput.Clear();
+            _audio?.PlayUi("ui.click", 0.65f);
+        }
+
+        /// <summary>Opens or closes the in-game diplomacy transfer panel.</summary>
+        public void ToggleDiplomacy()
+        {
+            if (Screen != GameScreen.InGame || World == null || World.Ended)
+            {
+                return;
+            }
+
+            DiplomacyVisible = !DiplomacyVisible;
+            if (DiplomacyVisible)
+            {
+                ChatVisible = false;
+                _diplomacyGold = 0;
+                _diplomacyWood = 0;
+                _diplomacyFood = 0;
+                _diplomacyTargetIndex = FindNextDiplomacyTarget(World.HumanPlayerId, -1);
+            }
+
+            _audio?.PlayUi(DiplomacyVisible ? "ui.open" : "ui.close", 0.8f);
+        }
+
+        /// <summary>Cycles the diplomacy recipient to the next non-human player.</summary>
+        /// <param name="direction">+1 or -1.</param>
+        public void CycleDiplomacyTarget(int direction)
+        {
+            if (World == null || World.Players.Count <= 1)
+            {
+                _diplomacyTargetIndex = 0;
+                return;
+            }
+
+            int humanId = World.HumanPlayerId;
+            int current = _diplomacyTargetIndex;
+            for (int step = 0; step < World.Players.Count; step++)
+            {
+                int candidate = ((current + direction * (step + 1)) % World.Players.Count + World.Players.Count) % World.Players.Count;
+                if (World.Players[candidate].Id != humanId)
+                {
+                    _diplomacyTargetIndex = candidate;
+                    break;
+                }
+            }
+
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        private int FindNextDiplomacyTarget(int humanId, int current)
+        {
+            if (World == null || World.Players.Count == 0)
+            {
+                return 0;
+            }
+
+            for (int i = 0; i < World.Players.Count; i++)
+            {
+                if (i != current && World.Players[i].Id != humanId)
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>Adjusts one staged diplomacy resource amount.</summary>
+        /// <param name="resource">0 gold, 1 wood, 2 food.</param>
+        /// <param name="delta">Amount delta (for example +/-50).</param>
+        public void AdjustDiplomacyAmount(int resource, int delta)
+        {
+            if (resource == 0)
+            {
+                _diplomacyGold = Math.Clamp(_diplomacyGold + delta, 0, 9999);
+            }
+            else if (resource == 1)
+            {
+                _diplomacyWood = Math.Clamp(_diplomacyWood + delta, 0, 9999);
+            }
+            else
+            {
+                _diplomacyFood = Math.Clamp(_diplomacyFood + delta, 0, 9999);
+            }
+
+            _audio?.PlayUi("ui.slider", 0.6f);
+        }
+
+        /// <summary>Enqueues the staged resource transfer to the selected player.</summary>
+        public void ConfirmDiplomacyTransfer()
+        {
+            if (World == null || World.Players.Count <= 1 || _diplomacyTargetIndex < 0 || _diplomacyTargetIndex >= World.Players.Count)
+            {
+                _audio?.PlayUi("ui.cancel", 0.7f);
+                return;
+            }
+
+            PlayerState target = World.Players[_diplomacyTargetIndex];
+            if (target.Id == World.HumanPlayerId || (_diplomacyGold == 0 && _diplomacyWood == 0 && _diplomacyFood == 0))
+            {
+                _audio?.PlayUi("ui.cancel", 0.7f);
+                return;
+            }
+
+            World.Enqueue(new TransferCommand
+            {
+                PlayerId = World.HumanPlayerId,
+                TargetPlayerId = target.Id,
+                Gold = _diplomacyGold,
+                Wood = _diplomacyWood,
+                Food = _diplomacyFood
+            });
+            _diplomacyGold = 0;
+            _diplomacyWood = 0;
+            _diplomacyFood = 0;
+            _audio?.PlayUi("ui.confirm");
+        }
+
+        /// <summary>Shows or hides battlefield terrain colours on the minimap.</summary>
+        public void ToggleMinimapTerrain()
+        {
+            MinimapShowTerrain = !MinimapShowTerrain;
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Switches minimap unit colours between army colours and ally/enemy.</summary>
+        public void ToggleMinimapColorMode()
+        {
+            MinimapAllyColors = !MinimapAllyColors;
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Hides or restores the lower selection and command panels.</summary>
+        public void ToggleBottomHud()
+        {
+            BottomHudHidden = !BottomHudHidden;
+            _audio?.PlayUi(BottomHudHidden ? "ui.close" : "ui.open", 0.75f);
+        }
+
+        /// <summary>Centres the camera on the human player's main building.</summary>
+        public void ResetCameraToBase()
+        {
+            if (World == null || Camera == null)
+            {
+                return;
+            }
+
+            Building home = null;
+            foreach (Building building in World.Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == World.HumanPlayerId && building.Def.PopCapBonus > 0)
+                {
+                    home = building;
+                    break;
+                }
+            }
+
+            if (home != null)
+            {
+                Camera.MoveTo(home.Center.X + 2.0f, home.Center.Y + 0.8f);
+                _audio?.PlayUi("minimap.ping", 0.65f);
+            }
+        }
+
         /// <summary>Opens the main menu.</summary>
         public void GoToMainMenu()
         {
@@ -2933,6 +3372,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PauseMenuVisible = false;
             MissionMenuVisible = false;
             ProfilePanelVisible = false;
+            ChatVisible = false;
+            DiplomacyVisible = false;
             Paused = true;
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.close");
@@ -2992,6 +3433,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 case GameScreen.Wiki:
                     CloseWiki(false);
                     break;
+                case GameScreen.SaveGame:
+                    Screen = GameScreen.InGame;
+                    PauseMenuVisible = true;
+                    Paused = true;
+                    break;
+                case GameScreen.Multiplayer:
+                    if (Lobby != null && Lobby.Mode != LobbyMode.Browser)
+                    {
+                        Lobby.BackToBrowser();
+                    }
+                    else
+                    {
+                        Screen = GameScreen.MainMenu;
+                    }
+
+                    break;
                 case GameScreen.Loading:
                     FinishLoading();
                     break;
@@ -3021,6 +3478,75 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Persistence.ProfileStore.Save(Profile);
             FrontEndStatus = Loc.T("profile.reset_done");
             _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Highlights a profile row in the players panel.</summary>
+        /// <param name="name">Profile display name.</param>
+        public void SelectProfileRow(string name)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                SelectedProfileName = name.Trim();
+                ProfileNameInput.SetText(SelectedProfileName);
+            }
+        }
+
+        /// <summary>Creates a local profile from the editable name buffer and activates it.</summary>
+        public void CreateProfileFromInput()
+        {
+            string requested = ProfileNameInput.Text;
+            Persistence.PlayerProfile created = Persistence.ProfileStore.CreateProfile(requested);
+            ApplyActiveProfile(created);
+            FrontEndStatus = Loc.T("profile.created", created.ProfileName);
+            _audio?.PlayUi("ui.confirm");
+        }
+
+        /// <summary>Switches the active profile to a saved identity.</summary>
+        /// <param name="name">Profile display name.</param>
+        /// <returns>True when the profile existed and is now active.</returns>
+        public bool SelectProfileByName(string name)
+        {
+            Persistence.PlayerProfile loaded = Persistence.ProfileStore.SelectProfile(name);
+            if (loaded == null)
+            {
+                FrontEndStatus = Loc.T("profile.missing");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return false;
+            }
+
+            ApplyActiveProfile(loaded);
+            FrontEndStatus = Loc.T("profile.selected", loaded.ProfileName);
+            _audio?.PlayUi("ui.confirm");
+            return true;
+        }
+
+        /// <summary>Deletes a local profile when another identity remains.</summary>
+        /// <param name="name">Profile display name.</param>
+        /// <returns>True when the profile was removed.</returns>
+        public bool DeleteProfileByName(string name)
+        {
+            bool removed = Persistence.ProfileStore.DeleteProfile(name);
+            if (!removed)
+            {
+                FrontEndStatus = Loc.T("profile.delete_last");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return false;
+            }
+
+            ApplyActiveProfile(Persistence.ProfileStore.Load());
+            FrontEndStatus = Loc.T("profile.deleted", name);
+            _audio?.PlayUi("ui.cancel", 0.75f);
+            return true;
+        }
+
+        private void ApplyActiveProfile(Persistence.PlayerProfile profile)
+        {
+            Profile = profile ?? new Persistence.PlayerProfile();
+            SelectedProfileName = Profile.ProfileName;
+            ProfileNameInput.SetText(Profile.ProfileName);
+            Loc.SetLanguage(Profile.Language);
+            _audio?.ApplyProfile(Profile);
+            Lobby?.SetLocalName(Profile.ProfileName);
         }
 
         /// <summary>Opens the in-game encyclopedia from any screen, pausing live battles.</summary>
@@ -3327,6 +3853,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             CustomFactionIndex = FrontEndCatalog.Maps[0].SuggestedFaction;
             CustomOpponentCount = 1;
             CustomOpenSlots = 0;
+            CustomColorIndex = 0;
+            CustomTeam = 1;
+            ResetCustomOpponentSlots();
             _audio?.PlayUi("ui.open");
             Screen = GameScreen.CustomGame;
         }
@@ -3344,6 +3873,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             CustomOpenSlots = System.Math.Min(CustomOpenSlots, System.Math.Max(0, System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1) - CustomOpponentCount));
             if (changed)
             {
+                ResetCustomOpponentSlots();
                 _audio?.PlayUi("ui.tab");
             }
         }
@@ -3403,6 +3933,74 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        private void ResetCustomOpponentSlots()
+        {
+            _customOpponentFactions[0] = 1;
+            _customOpponentFactions[1] = 2;
+            _customOpponentFactions[2] = 0;
+            _customOpponentColours[0] = 1;
+            _customOpponentColours[1] = 2;
+            _customOpponentColours[2] = 0;
+            for (int i = 0; i < _customOpponentTeams.Length; i++)
+            {
+                _customOpponentTeams[i] = 2;
+            }
+        }
+
+        /// <summary>Returns the faction index configured for an AI opponent row.</summary>
+        /// <param name="index">Zero-based opponent index (0-2).</param>
+        /// <returns>Faction index (0-2).</returns>
+        public int CustomOpponentFaction(int index)
+        {
+            return _customOpponentFactions[Math.Clamp(index, 0, 2)];
+        }
+
+        /// <summary>Returns the colour index configured for an AI opponent row.</summary>
+        /// <param name="index">Zero-based opponent index (0-2).</param>
+        /// <returns>Colour index (0-2).</returns>
+        public int CustomOpponentColour(int index)
+        {
+            return _customOpponentColours[Math.Clamp(index, 0, 2)];
+        }
+
+        /// <summary>Returns the team configured for an AI opponent row.</summary>
+        /// <param name="index">Zero-based opponent index (0-2).</param>
+        /// <returns>Team number (1-2).</returns>
+        public int CustomOpponentTeam(int index)
+        {
+            return _customOpponentTeams[Math.Clamp(index, 0, 2)];
+        }
+
+        /// <summary>Cycles the faction of an AI opponent row in the custom game table.</summary>
+        /// <param name="index">Zero-based opponent index.</param>
+        /// <param name="direction">+1 or -1.</param>
+        public void CycleCustomOpponentFaction(int index, int direction)
+        {
+            int slot = Math.Clamp(index, 0, 2);
+            _customOpponentFactions[slot] = ((_customOpponentFactions[slot] + direction) % 3 + 3) % 3;
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles the colour of an AI opponent row in the custom game table.</summary>
+        /// <param name="index">Zero-based opponent index.</param>
+        /// <param name="direction">+1 or -1.</param>
+        public void CycleCustomOpponentColour(int index, int direction)
+        {
+            int slot = Math.Clamp(index, 0, 2);
+            _customOpponentColours[slot] = ((_customOpponentColours[slot] + direction) % 3 + 3) % 3;
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles the team of an AI opponent row in the custom game table.</summary>
+        /// <param name="index">Zero-based opponent index.</param>
+        /// <param name="direction">+1 or -1.</param>
+        public void CycleCustomOpponentTeam(int index, int direction)
+        {
+            int slot = Math.Clamp(index, 0, 2);
+            _customOpponentTeams[slot] = _customOpponentTeams[slot] == 1 ? 2 : 1;
+            _audio?.PlayUi("ui.toggle");
+        }
+
         /// <summary>Starts the configured custom battle from a generated skirmish mission.</summary>
         public void ConfirmCustomGame()
         {
@@ -3412,8 +4010,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _skirmishDifficulty = string.IsNullOrEmpty(Profile.Difficulty) ? "normal" : Profile.Difficulty;
             _skirmishOpponents = CustomOpponentCount;
             _skirmishOpenSlots = CustomOpenSlots;
+            string[] opponentFactions = new string[CustomOpponentCount];
+            for (int i = 0; i < CustomOpponentCount; i++)
+            {
+                opponentFactions[i] = FrontEndCatalog.FactionIdForCampaign(_customOpponentFactions[Math.Clamp(i, 0, 2)]);
+            }
+
+            _skirmishOpponentFactions = string.Join(",", opponentFactions);
             _missionDef = Missions.SkirmishBuilder.Build(Database, _skirmishTemplate, factionId,
-                _skirmishDifficulty, CustomOpponentCount, CustomOpenSlots);
+                _skirmishDifficulty, CustomOpponentCount, CustomOpenSlots, opponentFactions);
             CurrentMissionId = "skirmish";
             CurrentIsSkirmish = true;
             SkirmishFactionIndex = CustomFactionIndex;
@@ -3436,10 +4041,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         }
 
         /// <summary>Selects an options tab.</summary>
-        /// <param name="tab">0 Video, 1 Audio, 2 Game, 3 Controls.</param>
+        /// <param name="tab">0 Video, 1 Audio, 2 Game, 3 Network, 4 Controls.</param>
         public void SetOptionsTab(int tab)
         {
-            int next = ((tab % 4) + 4) % 4;
+            int next = ((tab % 5) + 5) % 5;
             bool changed = next != OptionsTab;
             OptionsTab = next;
             FrontEndStatus = string.Empty;
@@ -3644,10 +4249,156 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.slider", 0.7f);
         }
 
+        /// <summary>Adjusts keyboard camera speed multiplier.</summary>
+        /// <param name="delta">Speed delta.</param>
+        public void AdjustCameraKeySpeed(float delta)
+        {
+            float before = Profile.CameraKeySpeed;
+            Profile.CameraKeySpeed = Math.Clamp(Profile.CameraKeySpeed + delta, 0.5f, 2f);
+            if (Math.Abs(before - Profile.CameraKeySpeed) < 0.0001f)
+            {
+                return;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.slider", 0.7f);
+        }
+
+        /// <summary>Adjusts mouse camera sensitivity multiplier.</summary>
+        /// <param name="delta">Sensitivity delta.</param>
+        public void AdjustMouseSensitivity(float delta)
+        {
+            float before = Profile.MouseSensitivity;
+            Profile.MouseSensitivity = Math.Clamp(Profile.MouseSensitivity + delta, 0.5f, 2f);
+            if (Math.Abs(before - Profile.MouseSensitivity) < 0.0001f)
+            {
+                return;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.slider", 0.7f);
+        }
+
+        /// <summary>Adjusts visual contrast multiplier.</summary>
+        /// <param name="delta">Contrast delta.</param>
+        public void AdjustContrast(float delta)
+        {
+            float before = Profile.Contrast;
+            Profile.Contrast = Math.Clamp(Profile.Contrast + delta, 0.7f, 1.3f);
+            if (Math.Abs(before - Profile.Contrast) < 0.0001f)
+            {
+                return;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.slider", 0.7f);
+        }
+
         /// <summary>Cycles graphics quality label.</summary>
         public void CycleQuality()
         {
             Profile.Quality = Profile.Quality == "high" ? "medium" : Profile.Quality == "medium" ? "low" : "high";
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles the display resolution label.</summary>
+        public void CycleResolution()
+        {
+            Profile.Resolution = Profile.Resolution == "1280x720" ? "1600x900" : Profile.Resolution == "1600x900" ? "1920x1080" : "1280x720";
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles shadow quality.</summary>
+        public void CycleShadowsQuality()
+        {
+            Profile.ShadowsQuality = Profile.ShadowsQuality == "high" ? "medium" : Profile.ShadowsQuality == "medium" ? "low" : "high";
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles terrain texture quality.</summary>
+        public void CycleTerrainTextureQuality()
+        {
+            Profile.TerrainTextureQuality = CycleQualityLabel(Profile.TerrainTextureQuality);
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles object and building texture quality.</summary>
+        public void CycleObjectTextureQuality()
+        {
+            Profile.ObjectTextureQuality = CycleQualityLabel(Profile.ObjectTextureQuality);
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles unit and actor texture quality.</summary>
+        public void CycleActorTextureQuality()
+        {
+            Profile.ActorTextureQuality = CycleQualityLabel(Profile.ActorTextureQuality);
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        private static string CycleQualityLabel(string current)
+        {
+            return current == "high" ? "medium" : current == "medium" ? "low" : "high";
+        }
+
+        /// <summary>Toggles water reflections in the profile.</summary>
+        public void ToggleWaterReflections()
+        {
+            Profile.WaterReflections = !Profile.WaterReflections;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles water refraction in the profile.</summary>
+        public void ToggleWaterRefraction()
+        {
+            Profile.WaterRefraction = !Profile.WaterRefraction;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles dynamic light rendering in the profile.</summary>
+        public void ToggleDynamicLights()
+        {
+            Profile.DynamicLights = !Profile.DynamicLights;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles footprints and wakes in the profile.</summary>
+        public void ToggleFootprints()
+        {
+            Profile.Footprints = !Profile.Footprints;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles procedural particles in the profile.</summary>
+        public void ToggleParticlesEnabled()
+        {
+            Profile.ParticlesEnabled = !Profile.ParticlesEnabled;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles the LAN adapter selection.</summary>
+        public void CycleNetworkAdapter()
+        {
+            Profile.NetworkAdapter = Profile.NetworkAdapter == "Auto" ? "Ethernet" : Profile.NetworkAdapter == "Ethernet" ? "Wi-Fi" : "Auto";
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles the LAN port selection.</summary>
+        public void CycleNetworkPort()
+        {
+            Profile.NetworkPort = Profile.NetworkPort == 47624 ? 2302 : Profile.NetworkPort == 2302 ? 7777 : 47624;
             Persistence.ProfileStore.Save(Profile);
             _audio?.PlayUi("ui.toggle");
         }
@@ -3726,8 +4477,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.Difficulty = "normal";
             Profile.AlwaysShowHealthBars = false;
             Profile.Brightness = 1f;
+            Profile.Contrast = 1f;
             Profile.CameraPanSpeed = 1f;
+            Profile.CameraKeySpeed = 1f;
+            Profile.MouseSensitivity = 1f;
             Profile.Quality = "high";
+            Profile.Resolution = "1280x720";
+            Profile.ShadowsQuality = "high";
+            Profile.WaterReflections = true;
+            Profile.WaterRefraction = true;
+            Profile.DynamicLights = true;
+            Profile.Footprints = true;
+            Profile.ParticlesEnabled = true;
+            Profile.TerrainTextureQuality = "high";
+            Profile.ObjectTextureQuality = "high";
+            Profile.ActorTextureQuality = "high";
+            Profile.NetworkAdapter = "Auto";
+            Profile.NetworkPort = 47624;
             Profile.MasterVolume = 0.9f;
             Profile.MusicVolume = 0.8f;
             Profile.AmbienceVolume = 0.75f;
@@ -3753,12 +4519,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Quick-saves the running battle into the first empty slot (or slot 1).</summary>
         public void QuickSaveGame()
         {
-            if (World == null || Screen != GameScreen.InGame && Screen != GameScreen.LoadGame)
+            if (World == null || Screen != GameScreen.InGame && Screen != GameScreen.LoadGame && Screen != GameScreen.SaveGame)
             {
                 return;
             }
 
             SaveMetadata metadata = CreateSaveMetadata();
+            metadata.Name = Loc.T("save.quick_name", CurrentMissionDisplayName());
             int slot = SaveStore.FirstEmptyOrFirstSlot();
             bool ok = SaveStore.Save(slot, World, metadata, out string error);
             SaveStatus = ok ? Loc.T("save.quick_done", slot) : Loc.T("save.failed");
@@ -3771,6 +4538,75 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi(ok ? "ui.confirm" : "ui.cancel", 0.8f);
         }
 
+        /// <summary>Opens the Save Game screen from the tactical pause menu.</summary>
+        public void OpenSaveGame()
+        {
+            if (World == null || Screen != GameScreen.InGame)
+            {
+                return;
+            }
+
+            PauseMenuVisible = false;
+            Paused = true;
+            SaveSlotIndex = SaveStore.FirstEmptyOrFirstSlot();
+            SaveNameInput.SetText(Loc.T("save.default_name", CurrentMissionDisplayName()));
+            FrontEndStatus = string.Empty;
+            SaveStatus = string.Empty;
+            _audio?.PlayUi("ui.open");
+            Screen = GameScreen.SaveGame;
+        }
+
+        /// <summary>Selects a slot on the Save Game screen.</summary>
+        /// <param name="slot">One-based slot number.</param>
+        public void SelectSaveSlot(int slot)
+        {
+            SaveSlotIndex = Math.Clamp(slot, 1, SaveStore.SlotCount);
+        }
+
+        /// <summary>Saves the running battle into a specific slot using the typed name.</summary>
+        /// <param name="slot">One-based slot number.</param>
+        /// <returns>True when the save succeeded.</returns>
+        public bool SaveGameToSlot(int slot)
+        {
+            if (World == null)
+            {
+                return false;
+            }
+
+            int index = Math.Clamp(slot, 1, SaveStore.SlotCount);
+            SaveMetadata metadata = CreateSaveMetadata();
+            string typed = SaveNameInput.Text.Trim();
+            metadata.Name = string.IsNullOrEmpty(typed) ? Loc.T("save.default_name", CurrentMissionDisplayName()) : typed;
+            SaveSlotIndex = index;
+            bool ok = SaveStore.Save(index, World, metadata, out string error);
+            SaveStatus = ok ? Loc.T("save.slot_done", index) : Loc.T("save.failed");
+            FrontEndStatus = SaveStatus;
+            if (!ok && !string.IsNullOrEmpty(error))
+            {
+                SaveStatus += " " + error;
+            }
+
+            _audio?.PlayUi(ok ? "ui.confirm" : "ui.cancel", 0.8f);
+            return ok;
+        }
+
+        /// <summary>Saves the battle into the selected slot.</summary>
+        public void SaveCurrentGame()
+        {
+            SaveGameToSlot(SaveSlotIndex);
+        }
+
+        private string CurrentMissionDisplayName()
+        {
+            if (CurrentIsSkirmish)
+            {
+                return Loc.T("custom.title");
+            }
+
+            Missions.MissionInfo info = Missions.MissionCatalog.Find(CurrentMissionId);
+            return info != null ? Loc.T(info.Name) : Loc.T("custom.title");
+        }
+
         private SaveMetadata CreateSaveMetadata()
         {
             return new SaveMetadata
@@ -3780,7 +4616,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 SkirmishFaction = _skirmishFaction,
                 SkirmishDifficulty = _skirmishDifficulty,
                 SkirmishOpponents = _skirmishOpponents,
-                SkirmishOpenSlots = _skirmishOpenSlots
+                SkirmishOpenSlots = _skirmishOpenSlots,
+                SkirmishOpponentFactions = _skirmishOpponentFactions
             };
         }
 
@@ -3815,6 +4652,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 _skirmishDifficulty = loaded.Metadata.SkirmishDifficulty;
                 _skirmishOpponents = loaded.Metadata.SkirmishOpponents;
                 _skirmishOpenSlots = loaded.Metadata.SkirmishOpenSlots;
+                _skirmishOpponentFactions = loaded.Metadata.SkirmishOpponentFactions ?? string.Empty;
                 SkirmishFactionIndex = FrontEndCatalog.CampaignIndexForMission(_skirmishTemplate);
             }
             else
@@ -3881,8 +4719,186 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
+            Lobby ??= new LocalLobby(Profile.ProfileName);
+            Lobby.SetLocalName(Profile.ProfileName);
+            Lobby.BackToBrowser();
+            MultiplayerNameInput.SetText(Lobby.GameName);
             _audio?.PlayUi("ui.open");
             Screen = GameScreen.Multiplayer;
+        }
+
+        /// <summary>Opens the host-game form in the multiplayer screen.</summary>
+        public void LobbyOpenCreate()
+        {
+            Lobby.OpenCreate();
+            MultiplayerNameInput.SetText(Lobby.GameName);
+            FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.tab");
+        }
+
+        /// <summary>Opens the found-games browser in the multiplayer screen.</summary>
+        public void LobbyOpenJoin()
+        {
+            Lobby.OpenJoin();
+            FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.tab");
+        }
+
+        /// <summary>Returns to the multiplayer browser.</summary>
+        public void LobbyBackToBrowser()
+        {
+            Lobby.BackToBrowser();
+            FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.close", 0.75f);
+        }
+
+        /// <summary>Selects a found game in the join browser.</summary>
+        /// <param name="index">Zero-based session index.</param>
+        public void LobbySelectSession(int index)
+        {
+            Lobby.SelectSession(index);
+            _audio?.PlayUi("ui.tab", 0.7f);
+        }
+
+        /// <summary>Joins the selected session as a guest.</summary>
+        public void LobbyJoinSelected()
+        {
+            if (!Lobby.JoinSelectedSession())
+            {
+                FrontEndStatus = Loc.T("mp.no_games");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            MultiplayerChatInput.Clear();
+            FrontEndStatus = Loc.T("mp.joined", Lobby.GameName);
+            _audio?.PlayUi("ui.confirm");
+        }
+
+        /// <summary>Creates a hosted room from the create form.</summary>
+        public void LobbyCreateFromInput()
+        {
+            string name = MultiplayerNameInput.Text.Trim();
+            if (string.IsNullOrEmpty(name))
+            {
+                name = "Aegean Host";
+            }
+
+            Lobby.CreateGame(name, Lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length), 0);
+            MultiplayerNameInput.SetText(Lobby.GameName);
+            MultiplayerChatInput.Clear();
+            FrontEndStatus = Loc.T("mp.created", Lobby.GameName);
+            _audio?.PlayUi("ui.confirm");
+        }
+
+        /// <summary>Cycles the selected map on the create form.</summary>
+        /// <param name="direction">+1 or -1.</param>
+        public void LobbyCycleMap(int direction)
+        {
+            Lobby.CycleMap(direction, FrontEndCatalog.Maps.Length);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Adds an AI slot to the hosted room.</summary>
+        public void LobbyAddAi()
+        {
+            int capacity = FrontEndCatalog.Maps[Lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length)].Players;
+            if (Lobby.AddAi(capacity))
+            {
+                _audio?.PlayUi("ui.toggle");
+            }
+        }
+
+        /// <summary>Removes the last AI slot from the hosted room.</summary>
+        public void LobbyRemoveAi()
+        {
+            if (Lobby.RemoveAi())
+            {
+                _audio?.PlayUi("ui.toggle");
+            }
+        }
+
+        /// <summary>Cycles a participant's faction inside the room.</summary>
+        /// <param name="index">Participant index.</param>
+        /// <param name="direction">+1 or -1.</param>
+        public void LobbyCycleFaction(int index, int direction)
+        {
+            Lobby.CycleFaction(index, direction);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles a participant's army colour inside the room.</summary>
+        /// <param name="index">Participant index.</param>
+        /// <param name="direction">+1 or -1.</param>
+        public void LobbyCycleColour(int index, int direction)
+        {
+            Lobby.CycleColour(index, direction);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Cycles a participant's team inside the room.</summary>
+        /// <param name="index">Participant index.</param>
+        /// <param name="direction">+1 or -1.</param>
+        public void LobbyCycleTeam(int index, int direction)
+        {
+            Lobby.CycleTeam(index, direction);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles the local participant's ready state in the room.</summary>
+        public void LobbyToggleReady()
+        {
+            Lobby.ToggleLocalReady();
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Sends the typed lobby chat message.</summary>
+        public void LobbySendChat()
+        {
+            if (MultiplayerChatInput.IsEmpty)
+            {
+                return;
+            }
+
+            if (Lobby.SendLocalChat(MultiplayerChatInput.Text))
+            {
+                MultiplayerChatInput.Clear();
+                _audio?.PlayUi("ui.click", 0.65f);
+            }
+        }
+
+        /// <summary>Starts the local skirmish configured by the host room.</summary>
+        public void LobbyStartGame()
+        {
+            if (Lobby == null || !Lobby.CanStart)
+            {
+                FrontEndStatus = Loc.T("mp.not_ready");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            int mapIndex = Lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length);
+            CustomMapInfo map = FrontEndCatalog.Maps[mapIndex];
+            int localIndex = Lobby.LocalPlayerIndex;
+            int factionIndex = localIndex >= 0 ? Lobby.Players[localIndex].FactionIndex : 0;
+            Lobby.CountStartSlots(out int aiCount, out int guests);
+            _skirmishTemplate = map.MissionId;
+            _skirmishFaction = FrontEndCatalog.FactionIdForCampaign(factionIndex);
+            _skirmishDifficulty = string.IsNullOrEmpty(Profile.Difficulty) ? "normal" : Profile.Difficulty;
+            _skirmishOpponents = Math.Clamp(aiCount, 0, 3);
+            _skirmishOpenSlots = Math.Clamp(guests, 0, 3 - _skirmishOpponents);
+            _skirmishOpponentFactions = string.Empty;
+            _missionDef = Missions.SkirmishBuilder.Build(Database, _skirmishTemplate, _skirmishFaction,
+                _skirmishDifficulty, _skirmishOpponents, _skirmishOpenSlots);
+            CurrentMissionId = "skirmish";
+            CurrentIsSkirmish = true;
+            SkirmishFactionIndex = factionIndex;
+            FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.confirm");
+            StartMission();
+            Screen = GameScreen.Loading;
+            LoadingTimer = 0f;
+            Dialogue?.StartForMission("skirmish", true);
         }
 
         /// <summary>Loads a mission and enters the narrative loading screen.</summary>

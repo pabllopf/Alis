@@ -24,8 +24,53 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Camera pan speed multiplier in [0.5, 2].</summary>
         public float CameraPanSpeed { get; set; } = 1f;
 
+        /// <summary>Keyboard and edge-scroll camera speed multiplier in [0.5, 2].</summary>
+        public float CameraKeySpeed { get; set; } = 1f;
+
+        /// <summary>Mouse drag and wheel camera sensitivity multiplier in [0.5, 2].</summary>
+        public float MouseSensitivity { get; set; } = 1f;
+
+        /// <summary>Selected LAN adapter label ("Auto", "Ethernet" or "Wi-Fi").</summary>
+        public string NetworkAdapter { get; set; } = "Auto";
+
+        /// <summary>Selected LAN port (47624, 2302 or 7777).</summary>
+        public int NetworkPort { get; set; } = 47624;
+
         /// <summary>Graphics quality label ("low", "medium" or "high").</summary>
         public string Quality { get; set; } = "high";
+
+        /// <summary>Display resolution label ("1280x720", "1600x900" or "1920x1080").</summary>
+        public string Resolution { get; set; } = "1280x720";
+
+        /// <summary>Visual contrast multiplier in [0.7, 1.3].</summary>
+        public float Contrast { get; set; } = 1f;
+
+        /// <summary>Shadow quality label ("low", "medium" or "high").</summary>
+        public string ShadowsQuality { get; set; } = "high";
+
+        /// <summary>True to draw water reflections.</summary>
+        public bool WaterReflections { get; set; } = true;
+
+        /// <summary>True to draw water refraction.</summary>
+        public bool WaterRefraction { get; set; } = true;
+
+        /// <summary>True to draw dynamic lights and building glow.</summary>
+        public bool DynamicLights { get; set; } = true;
+
+        /// <summary>True to draw footprints and wakes.</summary>
+        public bool Footprints { get; set; } = true;
+
+        /// <summary>True to emit procedural particles and weather effects.</summary>
+        public bool ParticlesEnabled { get; set; } = true;
+
+        /// <summary>Terrain texture quality ("low", "medium" or "high").</summary>
+        public string TerrainTextureQuality { get; set; } = "high";
+
+        /// <summary>Object and building texture quality ("low", "medium" or "high").</summary>
+        public string ObjectTextureQuality { get; set; } = "high";
+
+        /// <summary>Actor and unit texture quality ("low", "medium" or "high").</summary>
+        public string ActorTextureQuality { get; set; } = "high";
 
         /// <summary>Last selected mission id.</summary>
         public string SelectedMission { get; set; } = MissionCatalog.DefaultId;

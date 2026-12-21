@@ -560,6 +560,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawDesignerOverlay(ui, frame, world);
             }
 
+            if (!_game.PauseMenuVisible && !world.Ended)
+            {
+                if (_game.ChatVisible)
+                {
+                    DrawChatOverlay(ui, frame);
+                }
+                else if (_game.DiplomacyVisible)
+                {
+                    DrawDiplomacyOverlay(ui, frame, world);
+                }
+            }
+
             DrawTooltip(ui, frame);
         }
 
@@ -712,6 +724,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     ui.Text(Loc.T("hud.hero_level", unit.Level), screen.X, top - 14f, Gold, 1f, UiTextAlign.Center, true);
                 }
+
+                if (unit.VeteranLevel > 1)
+                {
+                    int stars = Math.Min(3, unit.VeteranLevel - 1);
+                    for (int si = 0; si < stars; si++)
+                    {
+                        float sx = screen.X - (stars - 1) * 4f + si * 8f;
+                        UiTheme.DrawDiamond(ui, sx, top - 5f, 2.5f, Gold);
+                    }
+                }
             }
 
             foreach (Building building in world.Buildings)
@@ -753,6 +775,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     float topY = screen.Y - building.Height * pixels * 0.5f;
                     ui.Outline(left, topY, building.Width * pixels, building.Height * pixels, 2f, building.OwnerId == humanId ? UiTheme.Selection : Bad);
                 }
+            }
+
+            foreach (Building building in world.Buildings)
+            {
+                if (building.IsDead || building.OwnerId != humanId || !building.HasRally)
+                {
+                    continue;
+                }
+
+                Vector2 rally = camera.SimToScreen(new Vector2(building.RallyX, building.RallyY));
+                if (rally.X < -20f || rally.Y < -20f || rally.X > frame.ViewportWidth + 20f || rally.Y > frame.ViewportHeight + 20f)
+                {
+                    continue;
+                }
+
+                bool rallySelected = selection.BuildingId == building.Id;
+                Color flagColor = rallySelected ? Gold : new Color(210, 76, 62, 255);
+                ui.Line(rally.X, rally.Y, rally.X, rally.Y - 22f, 2f, new Color(24, 20, 15, 235));
+                ui.Line(rally.X, rally.Y, rally.X, rally.Y - 22f, 1f, Parchment);
+                ui.Rect(rally.X + 1f, rally.Y - 22f, 11f, 3f, flagColor);
+                ui.Rect(rally.X + 1f, rally.Y - 19f, 8f, 3f, flagColor);
+                ui.Rect(rally.X + 1f, rally.Y - 16f, 5f, 3f, flagColor);
+                UiTheme.DrawDiamond(ui, rally.X, rally.Y + 2f, 3f, flagColor);
             }
 
             if (frame.BoxSelecting)

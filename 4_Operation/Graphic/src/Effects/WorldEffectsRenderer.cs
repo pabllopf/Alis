@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.OpenGL;
@@ -253,7 +254,12 @@ namespace Alis.Core.Graphic.Effects
         private static bool IsValidCamera(Vector2F cameraResolution, float pixelsPerMeter)
         {
             return pixelsPerMeter > 0f && cameraResolution.X > 0f && cameraResolution.Y > 0f &&
-                   float.IsFinite(pixelsPerMeter) && float.IsFinite(cameraResolution.X) && float.IsFinite(cameraResolution.Y);
+                   IsFinite(pixelsPerMeter) && IsFinite(cameraResolution.X) && IsFinite(cameraResolution.Y);
+        }
+
+        private static bool IsFinite(float pixelsPerMeter)
+        {
+            return !float.IsNaN(pixelsPerMeter) && !float.IsInfinity(pixelsPerMeter);
         }
 
         private static void WriteShadowVertexData(IReadOnlyList<ShadowEffect> shadows, Vector2F cameraPosition,
@@ -267,16 +273,16 @@ namespace Alis.Core.Graphic.Effects
                 ShadowEffect shadow = shadows[i];
                 float cx = (shadow.Position.X - cameraPosition.X) * ndcScaleX;
                 float cy = (shadow.Position.Y - cameraPosition.Y) * ndcScaleY;
-                float radians = shadow.Rotation * (MathF.PI / 180f);
-                float cos = MathF.Cos(radians);
-                float sin = MathF.Sin(radians);
+                float radians = shadow.Rotation * (CustomMathF.Pi / 180f);
+                float cos = CustomMathF.Cos(radians);
+                float sin = CustomMathF.Sin(radians);
                 float halfW = shadow.Width * 0.5f;
                 float halfH = shadow.Height * 0.5f;
                 float r = shadow.Color.R / 255f;
                 float g = shadow.Color.G / 255f;
                 float b = shadow.Color.B / 255f;
                 float a = shadow.Opacity * (shadow.Color.A / 255f);
-                float softness = Math.Clamp(shadow.Softness, 0f, 1f);
+                float softness = CustomMathF.Clamp(shadow.Softness, 0f, 1f);
 
                 WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, -1f, ndcScaleX, ndcScaleY), -1f, -1f, r, g, b, a, softness);
                 WriteShadowVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, -1f, ndcScaleX, ndcScaleY), 1f, -1f, r, g, b, a, softness);
@@ -298,9 +304,9 @@ namespace Alis.Core.Graphic.Effects
                 ParticleEffect particle = particles[i];
                 float cx = (particle.Position.X - cameraPosition.X) * ndcScaleX;
                 float cy = (particle.Position.Y - cameraPosition.Y) * ndcScaleY;
-                float radians = particle.Rotation * (MathF.PI / 180f);
-                float cos = MathF.Cos(radians);
-                float sin = MathF.Sin(radians);
+                float radians = particle.Rotation * (CustomMathF.Pi / 180f);
+                float cos = CustomMathF.Cos(radians);
+                float sin = CustomMathF.Sin(radians);
                 float halfW = particle.Size * particle.Stretch * 0.5f;
                 float halfH = particle.Size * 0.5f;
                 float r = particle.Color.R / 255f;
@@ -308,7 +314,7 @@ namespace Alis.Core.Graphic.Effects
                 float b = particle.Color.B / 255f;
                 float a = particle.Color.A / 255f;
                 float shape = (float) (int) particle.Shape;
-                float seed = Math.Clamp(particle.Seed, 0f, 1f);
+                float seed = CustomMathF.Clamp(particle.Seed, 0f, 1f);
 
                 WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, -1f, -1f, ndcScaleX, ndcScaleY), -1f, -1f, r, g, b, a, shape, seed);
                 WriteParticleVertex(destination, ref write, Corner(cx, cy, cos, sin, halfW, halfH, 1f, -1f, ndcScaleX, ndcScaleY), 1f, -1f, r, g, b, a, shape, seed);

@@ -93,6 +93,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuIconButton(ui, 218f, 7f, 26f, 26f, _game.Profile.Muted ? "mute" : "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
             MenuIconButton(ui, 246f, 7f, 26f, 26f, "guide", _game.OpenWiki, Loc.T("wiki.open_tip"));
 
+            // Wind direction indicator left of the centre controls.
+            DrawWindIndicator(ui, frame, world);
+
             // Speed controls in the upper centre.
             float speedX = w * 0.5f - 86f;
             MenuIconButton(ui, speedX, 7f, 28f, 26f, _game.Paused ? "play" : "pause", _game.TogglePause, Loc.T("tip.pause"), _game.Paused);
@@ -168,6 +171,49 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 ui.Text(idleWorkers.ToString(), 189f, frame.ViewportHeight - HudBarHeight + 30f, UiTheme.GoldBright, 1f, UiTextAlign.Center, true);
             }
+        }
+
+        private void DrawWindIndicator(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            float panelW = 132f;
+            float x = frame.ViewportWidth * 0.5f - 224f;
+            float y = 5f;
+            ui.Rect(x, y, panelW, 32f, new Color(20, 24, 28, 232));
+            ui.Rect(x, y, panelW, 1f, new Color(102, 88, 60, 220));
+            ui.Rect(x, y + 31f, panelW, 1f, UiTheme.SteelDeep);
+            var icon = UiAssets.Icon("wind");
+            if (icon != null)
+            {
+                ui.Image(icon, x + 4f, y + 4f, 24f, 24f);
+            }
+
+            ui.Text(Loc.T("hud.wind"), x + 32f, y + 3f, UiTheme.Gold, 0.78f, UiTextAlign.Left, true);
+            float wx = world.WindX;
+            float wy = world.WindY;
+            float length = MathF.Sqrt(wx * wx + wy * wy);
+            if (length < 0.05f)
+            {
+                ui.Text(Loc.T("hud.calm"), x + 32f, y + 16f, UiTheme.Dim, 0.78f, UiTextAlign.Left, false);
+            }
+            else
+            {
+                float nx = wx / length;
+                float ny = wy / length;
+                float cx = x + 100f;
+                float cy = y + 17f;
+                float half = 10f;
+                float sx = cx - nx * half;
+                float sy = cy - ny * half;
+                float ex = cx + nx * half;
+                float ey = cy + ny * half;
+                ui.Line(sx, sy, ex, ey, 2f, UiTheme.GoldBright);
+                float head = 5f;
+                ui.Line(ex, ey, ex - nx * head - ny * head * 0.6f, ey - ny * head + nx * head * 0.6f, 2f, UiTheme.GoldBright);
+                ui.Line(ex, ey, ex - nx * head + ny * head * 0.6f, ey - ny * head - nx * head * 0.6f, 2f, UiTheme.GoldBright);
+                ui.Rect(sx - 1.5f, sy - 1.5f, 3f, 3f, UiTheme.Bronze);
+            }
+
+            _regions.Add(new Region { X = x, Y = y, W = panelW, H = 32f, Tooltip = Loc.T("hud.wind_tip"), OnClick = () => { } });
         }
 
         private void DrawResourceBox(UiBatch ui, float x, float y, float w, string icon, Color accent, string value, string extra)
@@ -301,6 +347,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
             float bottom = h - HudBarHeight;
+            if (_game.BottomHudHidden)
+            {
+                ui.Rect(0f, bottom + HudBarHeight - 8f, w, 12f, new Color(12, 15, 18, 190));
+                DrawMinimapHud(ui, frame, world, bottom);
+                MenuButton(ui, w - 178f, bottom + 104f, 164f, 32f, Loc.T("hud.show_panels"), _game.ToggleBottomHud, "panel_show", false, true, Loc.T("hud.show_panels_tip"), 0.82f);
+                return;
+            }
+
             ui.Rect(0f, bottom, w, HudBarHeight + 4f, new Color(22, 25, 29, 245));
             ui.Rect(0f, bottom, w, 2f, UiTheme.Bronze);
             ui.Rect(0f, bottom + 2f, w, 1f, UiTheme.SteelDeep);
@@ -380,34 +434,43 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float cellH = mh / map.Height;
             ui.Rect(22f, bottom + 4f, 148f, 144f, new Color(8, 10, 12, 240));
 
-            for (int row = 0; row < map.Height; row++)
+            int humanId = world.HumanPlayerId;
+            if (_game.MinimapShowTerrain)
             {
-                int runStart = 0;
-                Color runColor = MinimapTerrainColor(map.TerrainAt(0, row));
-                for (int col = 1; col <= map.Width; col++)
+                for (int row = 0; row < map.Height; row++)
                 {
-                    Color current = col < map.Width ? MinimapTerrainColor(map.TerrainAt(col, row)) : new Color(0, 0, 0, 0);
-                    if (col == map.Width || current.R != runColor.R || current.G != runColor.G || current.B != runColor.B)
+                    int runStart = 0;
+                    Color runColor = MinimapTerrainColor(map.TerrainAt(0, row));
+                    for (int col = 1; col <= map.Width; col++)
                     {
-                        ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart) * cellW + 0.6f, cellH + 0.6f, runColor);
-                        runStart = col;
-                        runColor = current;
+                        Color current = col < map.Width ? MinimapTerrainColor(map.TerrainAt(col, row)) : new Color(0, 0, 0, 0);
+                        if (col == map.Width || current.R != runColor.R || current.G != runColor.G || current.B != runColor.B)
+                        {
+                            ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart) * cellW + 0.6f, cellH + 0.6f, runColor);
+                            runStart = col;
+                            runColor = current;
+                        }
                     }
                 }
             }
+            else
+            {
+                ui.Rect(mx, my, mw, mh, new Color(26, 31, 36, 255));
+            }
 
-            int humanId = world.HumanPlayerId;
             foreach (ResourceNode node in world.Nodes)
             {
                 if (node.Depleted || node.Covered || !world.IsCellExploredTo(humanId, node.Col, node.Row)) continue;
-                Color nodeColor = node.IsGold ? UiTheme.Gold : node.IsHunt ? new Color(206, 132, 74, 255) : new Color(44, 98, 44, 255);
-                ui.Rect(mx + node.Col * cellW, my + node.Row * cellH, 1.4f, 1.4f, nodeColor);
+                Color nodeColor = node.IsGold ? UiTheme.Gold : node.IsHunt ? new Color(206, 132, 74, 255) : new Color(60, 116, 58, 255);
+                ui.Rect(mx + node.Col * cellW, my + node.Row * cellH, 1.6f, 1.6f, nodeColor);
             }
 
             foreach (Building building in world.Buildings)
             {
                 if (building.IsDead || !world.IsBuildingVisibleTo(building, humanId)) continue;
-                Color color = building.OwnerId == humanId ? new Color(255, 235, 200, 255) : UiTheme.Danger;
+                Color color = _game.MinimapAllyColors
+                    ? building.OwnerId == humanId ? UiTheme.Good : UiTheme.Danger
+                    : MinimapArmyColor(building.OwnerId);
                 ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, building.Height * cellH, color);
             }
 
@@ -415,8 +478,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 if (unit.IsDead || !world.IsUnitVisibleTo(unit, humanId)) continue;
                 bool idleWorker = unit.OwnerId == humanId && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle;
-                Color color = idleWorker ? UiTheme.GoldBright : unit.OwnerId == humanId ? UiTheme.Good : UiTheme.Info;
-                float size = unit.Def.IsHero || idleWorker ? 3.2f : 2.4f;
+                Color color = idleWorker ? UiTheme.GoldBright
+                    : _game.MinimapAllyColors ? unit.OwnerId == humanId ? UiTheme.Good : UiTheme.Danger
+                    : MinimapArmyColor(unit.OwnerId);
+                float size = unit.Def.IsHero || idleWorker ? 3.4f : 2.5f;
                 ui.Rect(mx + unit.Pos.X * cellW - size * 0.5f, my + unit.Pos.Y * cellH - size * 0.5f, size, size, color);
             }
 
@@ -455,9 +520,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             CameraRig camera = _game.Camera;
             float vx = (camera.CenterX - camera.VisibleWidth * 0.5f) / map.Width * mw;
             float vy = (camera.CenterY - camera.VisibleHeight * 0.5f) / map.Height * mh;
-            float vw = camera.VisibleWidth / map.Width * mw;
-            float vh = camera.VisibleHeight / map.Height * mh;
-            ui.Outline(mx + Math.Clamp(vx, 0f, mw - 1f), my + Math.Clamp(vy, 0f, mh - 1f), MathF.Max(4f, vw), MathF.Max(4f, vh), 1f, new Color(245, 238, 210, 220));
+            float vw = MathF.Max(4f, camera.VisibleWidth / map.Width * mw);
+            float vh = MathF.Max(4f, camera.VisibleHeight / map.Height * mh);
+            vx = Math.Clamp(vx, 0f, mw - 1f);
+            vy = Math.Clamp(vy, 0f, mh - 1f);
+            float topLeftX = mx + vx + vw * 0.08f;
+            float topRightX = mx + vx + vw * 0.92f;
+            float bottomLeftX = mx + vx;
+            float bottomRightX = mx + vx + vw;
+            float topY = my + vy;
+            float bottomY = my + vy + vh;
+            Color frustum = new Color(245, 238, 210, 230);
+            ui.Line(topLeftX, topY, topRightX, topY, 1.4f, frustum);
+            ui.Line(topRightX, topY, bottomRightX, bottomY, 1.4f, frustum);
+            ui.Line(bottomRightX, bottomY, bottomLeftX, bottomY, 1.4f, frustum);
+            ui.Line(bottomLeftX, bottomY, topLeftX, topY, 1.4f, frustum);
 
             var ring = UiAssets.Load("ui_minimap_ring.bmp");
             if (ring != null)
@@ -481,6 +558,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     }
                 }
             });
+
+            float bx = 178f;
+            float bh = 24f;
+            MenuIconButton(ui, bx, bottom + 3f, 24f, bh, "home", _game.ResetCameraToBase, Loc.T("hud.home_tip"));
+            MenuIconButton(ui, bx, bottom + 28f, 24f, bh, "map", _game.ToggleMinimapTerrain, Loc.T("hud.minimap_terrain_tip"), _game.MinimapShowTerrain);
+            MenuIconButton(ui, bx, bottom + 53f, 24f, bh, "color", _game.ToggleMinimapColorMode, Loc.T("hud.minimap_color_tip"), _game.MinimapAllyColors);
+            MenuIconButton(ui, bx, bottom + 78f, 24f, bh, "chat", _game.ToggleChat, Loc.T("hud.chat_tip"), _game.ChatVisible);
+            MenuIconButton(ui, bx, bottom + 103f, 24f, bh, "diplomacy", _game.ToggleDiplomacy, Loc.T("hud.diplomacy_tip"), _game.DiplomacyVisible);
+            MenuIconButton(ui, bx, bottom + 128f, 24f, bh, "panel_hide", _game.ToggleBottomHud, Loc.T("hud.hide_panels_tip"), false);
+        }
+
+        private static Color MinimapArmyColor(int playerId)
+        {
+            switch (((playerId % 3) + 3) % 3)
+            {
+                case 1: return new Color(98, 148, 224, 255);
+                case 2: return new Color(224, 190, 98, 255);
+                default: return new Color(226, 96, 78, 255);
+            }
         }
 
         private static Color MinimapTerrainColor(char terrain)
@@ -510,7 +606,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 UiTheme.DrawPortrait(ui, UiAssets.Portrait(first.Def.Sprite), portraitX + 8f, portraitY + 8f, 80f, 80f, first.Hp / MathF.Max(1f, first.MaxHp), true);
                 string title = ownUnits.Count > 1 ? Loc.T("hud.selected_forces") + " x" + ownUnits.Count : Loc.T(first.Def.Name);
                 ui.Text(title, portraitX + 8f, portraitY + 96f, UiTheme.Gold, 1f, UiTextAlign.Center, true);
-                ui.Text(Loc.T("hud.level") + " " + first.Level + (first.VeteranLevel > 1 ? " V" + first.VeteranLevel : ""), portraitX + 8f, portraitY + 114f, UiTheme.Dim, 1f, UiTextAlign.Center, false);
+                ui.Text(Loc.T("hud.unit_level", first.Level) + (first.VeteranLevel > 1 ? "  V" + first.VeteranLevel : ""), portraitX + 8f, portraitY + 114f, UiTheme.Dim, 0.9f, UiTextAlign.Center, false);
 
                 ui.Text(Loc.T(first.Def.Name), infoX + 10f, infoY + 7f, UiTheme.Gold, 1.05f, UiTextAlign.Left, true);
                 EquipmentDef primary = world.Db.EquipmentById(first.Loadout.Primary);
@@ -568,6 +664,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     string workers = Loc.T("hud.workers_label") + " " + ownBuilding.Workers.Count + "/" + ownBuilding.Def.WorkerSlots;
                     ui.Text(workers, infoX + 10f, infoY + 38f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
+                    int slots = Math.Min(8, ownBuilding.Def.WorkerSlots);
+                    for (int wi = 0; wi < slots; wi++)
+                    {
+                        float px = infoX + infoW - 12f - (slots - wi) * 11f;
+                        bool occupied = wi < ownBuilding.Workers.Count;
+                        ui.Rect(px, infoY + 39f, 8f, 8f, occupied ? UiTheme.GoldBright : new Color(22, 26, 30, 240));
+                        ui.Rect(px, infoY + 39f, 8f, 1f, occupied ? UiTheme.Gold : UiTheme.Bronze);
+                        ui.Rect(px, infoY + 46f, 8f, 1f, UiTheme.SteelDeep);
+                    }
                 }
 
                 if (!string.IsNullOrEmpty(ownBuilding.UpgradingTo))

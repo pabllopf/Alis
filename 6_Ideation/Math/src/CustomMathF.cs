@@ -274,5 +274,20 @@ namespace Alis.Core.Aspect.Math
 
             return Sin(pi) / Cos(pi);
         }
+
+        /// <summary>
+        ///     Rounds a single-precision floating-point value to the nearest integer.
+        /// </summary>
+        /// <param name="fromR">The value to round.</param>
+        /// <returns>The rounded integer.</returns>
+        public static int Round(float fromR)
+        {
+            return (int)(fromR + 0.5f);
+        }
+        
+        public static float Exp(float fromR)
+        {
+            return (float)System.Math.Exp(fromR);
+        }
     }
 }

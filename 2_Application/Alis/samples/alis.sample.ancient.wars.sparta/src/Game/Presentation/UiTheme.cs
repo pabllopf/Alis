@@ -175,7 +175,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x + w - 2f, y, 2f, h, SteelDeep);
             if (healthFraction >= 0f)
             {
-                DrawBar(ui, x + 4f, y + h - 7f, w - 8f, 4f, healthFraction, healthFraction > 0.5f ? Good : healthFraction > 0.25f ? Warning : Danger);
+                DrawBar(ui, x + 4f, y + h - 7f, w - 8f, 4f, healthFraction, healthFraction > 0.6f ? Good : healthFraction > 0.3f ? Warning : Danger);
             }
         }
 
