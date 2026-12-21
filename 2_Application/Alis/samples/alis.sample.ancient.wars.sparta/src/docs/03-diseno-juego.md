@@ -395,7 +395,7 @@ asedio, etc.) y mejoras de edificio.
 - **Edificios:** hojas 4×2 idle/activa con estandartes de facción, antorchas, humo, forja, cultivos,
   animales, agua del oasis, flechas de campo de tiro y orbes de santuario; obra en construcción
   animada; humo/fuego en edificios dañados.
-- **Herramientas y efectos:** atlas `fx_world.bmp` 4×21 (golpes de espada/lanza/hacha/pico/martillo/
+- **Herramientas y efectos:** atlas `fx_world.bmp` 4×24 (golpes de espada/lanza/hacha/pico/martillo/
   azada/arco/escudo, impactos, polvo, humo, fuego, curación, veneno, quemadura, aturdimiento, rotura
   de armadura, aura y fardos de recursos) sincronizado con el frame de impacto; selección pulsante
   y destello de golpe en HUD. Implementación en `Game/Presentation/Animation/SpriteAnimation.cs`,

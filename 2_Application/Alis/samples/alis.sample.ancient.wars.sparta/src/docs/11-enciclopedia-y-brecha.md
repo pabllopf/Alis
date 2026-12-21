@@ -15,7 +15,7 @@
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4).
 >
-> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **240/240 pruebas** del sample + 691 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
+> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **246/246 pruebas** del sample + 691 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 >
 > **Actualización anterior (2026-12-20):** ya ejecutados el Paso 0 y parte del Paso 1/IA:
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
@@ -266,9 +266,9 @@
   ambientes por misión, 70 SFX y 16 voces formantes; mezclador de 5 buses con volúmenes/silencios
   persistentes, pestaña Audio, tecla `N` y botón en HUD; módulo reutilizable `Alis.Core.Audio`
   (ver `13-audio.md`).
-- **Arte/animaciones:** 95 sprites base de mundo + **65 hojas de animación procedurales**
-  (~10,8 MB): unidades 6×6, edificios 4×2, obra/props/agua/flecha y `fx_world.bmp` 4×21 para
-  herramientas/efectos/estados; 122 BMP de interfaz; ver `05-render-2d-y-assets.md` y
+- **Arte/animaciones:** 95 sprites base de mundo + **134 hojas de animación procedurales**
+  (~31 MB): unidades 6×6, edificios 4×2, obra/props/agua/flecha y `fx_world.bmp` 4×24 para
+  herramientas/efectos/estados; 196 BMP de interfaz; ver `05-render-2d-y-assets.md` y
   `14-animaciones.md`.
 - **Pruebas:** 199 pruebas del sample en `net8.0` y `net10.0` + 691 del módulo de audio + pruebas
   de motor (incluidas UV de `Sprite`).
@@ -403,7 +403,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Elemento | Estado 2D | Brecha / tarea |
 |---|---|---|
 | Sprites e icono propios; 56+ BMP procedurales | ✅ | Arte definitivo y retratos/iconos (`F4-60/F4-80`) |
-| Animaciones por frames (idle/caminar/atacar/morir/recolectar/construir) | ✅ | `F4-81`: 65 hojas UV procedurales (unidades, edificios, obra, props, agua, flechas y 21 efectos/herramientas/estados); `14-animaciones.md` |
+| Animaciones por frames (idle/caminar/atacar/morir/recolectar/construir) | ✅ | `F4-81`: 134 hojas UV procedurales (unidades, edificios, obra, props, agua, flechas y 24 efectos/herramientas/estados); `14-animaciones.md` |
 | Efectos visuales (impactos, arcos, auras, humo, fuego, veneno, curación, proyectiles) | 🟡 | Implementados impactos, arcos, auras, humo, fuego, veneno, curación, flecha animada y colapso; faltan piedra/orbe/restos navales y clima (`F4-82`) |
 | Clima/agua/nieve/día-noche/incendios | ⬜ | Adaptación 2D ligera (`F5-06`) |
 | Música original y SFX propios | ✅ | `F4-70`…`F4-72`: `Alis.Core.Audio` (mezclador, catálogo, pool de voces, director musical), 99 WAV propios, 5 buses persistentes, pestaña Audio, música adaptativa y ambientes por misión; **sin copiar el OST original** (`13-audio.md`) |
@@ -526,7 +526,7 @@ documentación actualizada.
   en pausa; 10 pistas, 3 ambientes, 70 SFX y 16 voces **propios** (sin copiar las 27 pistas del
   OST), pruebas de mezclador/colas/volumen y validación AOT nativa (`13-audio.md`).
 - **F4-80…F4-83 Arte**: sprites para todo el catálogo nuevo, animaciones por frames (**F4-81 ✅
-  implementado**: 65 hojas procedurales para unidades/edificios/herramientas/props/efectos), efectos
+  implementado**: 134 hojas procedurales para unidades/edificios/herramientas/props/efectos), efectos
   2D (parcial), retratos/iconos y decisión final sobre los assets extra existentes.
 - **F5-06 / entorno**: clima 2D ligero (lluvia/nieve/viento/día-noche como estado de misión y
   overlay), incendio/propagación por viento, agua/reflejos simples, pulido visual.

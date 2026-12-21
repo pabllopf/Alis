@@ -8,17 +8,26 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **240/240 pruebas** del sample en `net8.0` y `net10.0`; 691/691 del módulo de audio; AOT
+- **246/246 pruebas** del sample en `net8.0` y `net10.0`; 691/691 del módulo de audio; AOT
   `osx-arm64` verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) sobre 5 mapas propios, 487 claves bilingües EN/ES.
+  (4 por facción) sobre 5 mapas propios, 719 claves bilingües EN/ES.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto + adaptativa/retirada/apoyo/asedio para las 3
   facciones, escaramuza 0–4 jugadores, guardado/carga JSON versionado con roundtrip exacto de
   `SimHash`, opciones/remap/escala UI/tutorial/autoguardado, clima/incendios, tinte de sprites,
   hash espacial/caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
-- **Arte/audio:** sprites, hojas y retratos procedurales para todo el catálogo nuevo, atlas de 24
-  efectos, 99 WAV propios; assets heredados sin licencia retirados del sample (D-20).
+- **Arte/audio:** sprites, hojas y retratos procedurales para todo el catálogo, **196 BMP de UI**
+  (61 iconos 32×32 redibujados con supermuestreo, 128 retratos 96×96, fondos, emblema y anillo),
+  **134 hojas de animación** + atlas de 24 efectos, **102 chunks de terreno** específicos de los 5
+  mapas propios y 99 WAV propios; assets heredados sin licencia retirados del sample (D-20).
+- **Enciclopedia y corrección visual:** pantalla `GameScreen.Wiki` (F2, menú principal, pausa y HUD)
+  con 7 capítulos y 184 entradas bilingües generadas desde datos (unidades, edificios, tecnologías,
+  equipo, facciones, 12 misiones y 11 guías), búsqueda por lista desplazable, ficha con retrato,
+  estadísticas/requisitos/recompensas y navegación por teclado/ratón. `Image.LoadFromStream` salta
+  al `pixelDataOffset` del BMP (antes leía 20 bytes de cabecera y desplazaba cada fila 5 px con
+  wrap), eliminando el recorte torcido de sprites, iconos y texto de terreno; los chunks usan
+  `chunk_{mapId}_r{fila}_c{col}.bmp`.
 - **Pendiente:** sólo `F6-01`…`F6-04` (multijugador, editor, más contenido y mods), post-1.0.
   Detalle y checklist en `15-lanzamiento-v1.md` y `06-hoja-de-ruta.md`.
 
@@ -33,15 +42,15 @@
 | Nombre visible del juego | «Alis: Guerras del Egeo» (`Program.cs`); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **240/240** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **246/246** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **691/691** del módulo `Alis.Core.Audio` + 4 nuevas de UV de `Sprite` en `Alis.Test` |
-| Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas verificadas de `termopilas`, `persia` y `egipto` (EN/ES) |
+| Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas nativas verificadas de menú, wiki (EN/ES), `termopilas`, `esparta_costa` y las 5 plantillas de mapa |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | **12** (4 por facción) en 5 mapas propios; catálogo `MissionCatalog` con desbloqueo y campañas |
 | Datos | 3 facciones · 16 equipos · 14 tecnologías · 67 edificios · 61 unidades · 12 misiones |
 | Idiomas | Inglés (por defecto) y español; código y datos fuente en inglés, documentación en español |
 | Perfil | `ProfileStore` JSON: idioma, última misión, completadas, mezclador, vídeo/juego, **remap de 20 teclas, escala UI, tutorial, autoguardado, pausa por foco**; **guardado/carga v1 en 6 plazas (`SaveStore`)** |
-| Arte activo | 61 BMP de unidades + 67 de edificios + props/terreno + **128 hojas de animación** + **192 BMP de interfaz** + **99 WAV de audio** (~20,6 MB); assets heredados retirados (D-20) |
+| Arte activo | 61 BMP de unidades + 67 de edificios + props + **102 chunks de terreno** + **134 hojas de animación** + atlas `fx_world.bmp` 4×24 + **196 BMP de interfaz** (61 iconos, 128 retratos, 7 fondos/marcos) + **99 WAV de audio**; assets heredados retirados (D-20) |
 | Documentación | `src/README.md` + `src/docs/` (español) |
 | Referencias originales | manual PDF + **Enciclopedia documental PDF** + artículo de Wikipedia (en `original_game/` y `01`/`11`) |
 
@@ -52,10 +61,10 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es})
-│  ├─ Data/strings-en.json · strings-es.json  # 439 claves de UI, avisos, ayuda y tooltips
+│  ├─ Data/strings-en.json · strings-es.json  # 719 claves de UI, avisos, ayuda y tooltips
 │  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_termopilas.json · mission_persas.json · mission_egipcios.json
-│  ├─ Sprites/…                    # BMP base, 65 hojas *_sheet.bmp/fx_world.bmp + carpetas heredadas
+│  ├─ Sprites/…                    # BMP base, 102 chunks de terreno, 134 hojas *_sheet.bmp y fx_world.bmp 4×24
 │  ├─ font/ · Icon/
 │  └─ tools/generate_assets.py     # Genera misiones, mapa, sprites, nodos hunt y assets
 └─ Game/
@@ -160,7 +169,7 @@ src/
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Bilingüe:** `Loc` con inglés por defecto y español; botón `ES`/`EN`, tecla `L`, variable
-  `ALIS_RTS_LANG`; eventos guardan clave + argumentos y resuelven al leerse; 439 claves de UI y
+  `ALIS_RTS_LANG`; eventos guardan clave + argumentos y resuelven al leerse; 719 claves de UI y
   todos los textos de datos/misión en ambos idiomas. `LocTests` exige mismas claves y sin huecos.
 - **Interfaz clonada del original:** menú principal con perfil y barra lateral de botones; selector
   de campaña/misiones con lista, ilustración, relato desplazable y dificultad; pantalla de carga
@@ -168,8 +177,10 @@ src/
   (vídeo/audio/juego/controles); cargar, créditos y sala multijugador; HUD con retrato de héroe,
   accesos rápidos, contadores de recursos, minimapa circular, panel de selección/equipo/cola,
   retratos de grupo y rejilla 4×3 de órdenes con iconos propios; diseñador inferior; pausa táctica,
-  ayuda, registro F12 y resultados. Arte procedural propio (122 BMP en `Assets/Sprites/UI/ui_*.bmp`)
-  y render de imágenes en `UiBatch`/`UiRenderer`. Detalle en `12-interfaz-original.md`.
+  ayuda, registro F12, resultados y **Wiki/Enciclopedia** (7 capítulos, 184 entradas, F2, retratos
+  y fichas completas EN/ES). Arte procedural propio (196 BMP en `Assets/Sprites/UI/ui_*.bmp`, 61
+  iconos 32×32, 128 retratos 96×96) y render de imágenes en `UiBatch`/`UiRenderer`. Detalle en
+  `12-interfaz-original.md`.
 - **Audio:** módulo reutilizable `Alis.Core.Audio` (`AudioMixer`, `AudioLibrary`, `AudioEngine`,
   `MusicDirector`) integrado con `GameAudio`/`AudioCatalog`: 10 pistas originales con música
   adaptativa (menú, campaña, carga por facción, calma/tensión/guerra, victoria/derrota), 3
@@ -182,13 +193,13 @@ src/
   `VoicesVolume`, `Muted` y silencios por categoría) en JSON de usuario; se actualiza al cambiar
   idioma/misión/opciones o ganar.
 - **Animaciones:** `Sprite` del motor admite región UV (`SetSheetFrame`/`SetUvRect`) y el sample usa
-  `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para reproducir **65 hojas procedurales**
-  (~10,8 MB): 24 unidades 6×6 (`idle`, `walk`, `attack`, `work`, `death`, `cast`, con ariete 48×32
-  y pantera), 34 edificios 4×2 (`idle`/`active` con estandartes, antorchas, humo, forja, cultivos,
+  `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para reproducir **134 hojas procedurales**
+  (~31 MB): 61 unidades 6×6 (`idle`, `walk`, `attack`, `work`, `death`, `cast`, con ariete 48×32
+  y pantera), 67 edificios 4×2 (`idle`/`active` con estandartes, antorchas, humo, forja, cultivos,
   oasis, flechas…), obra, árboles, oro, caza, agua y flecha en hojas 4×1, y atlas `fx_world.bmp`
-  4×21 con golpes, herramientas (`slash`, `thrust`, `chop`, `mine`, `hammer`, `hoe`, `bow`,
+  4×24 con golpes, herramientas (`slash`, `thrust`, `chop`, `mine`, `hammer`, `hoe`, `bow`,
   `block`), impactos, polvo, humo, fuego, estados (`heal`, `poison`, `burn`, `stun`,
-  `armor_break`, `aura`) y fardos (`carry_*`). `ViewSync` elige clip por estado de simulacion,
+  `armor_break`, `aura`), fardos (`carry_*`), `stone`, `orb` y `wreck`. `ViewSync` elige clip por estado de simulacion,
   sincroniza efectos con el frame de impacto, anima muerte/casteo, adjunta estados/auras/humo/fuego
   a entidades y el HUD dibuja selección pulsante y destello de golpe. Detalle en `14-animaciones.md`.
 
@@ -269,8 +280,8 @@ botón/tecla; en el HUD los overlays bloquean clic derecho/minimapa y la ayuda s
 arte procedural propio y navegación completa. **Audio (F4-70…F4-72):** motor reutilizable en
 `Alis.Core.Audio`, 99 WAV originales, música adaptativa, ambientes, SFX, voces y opciones de mezcla
 persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F4-81):** UV de
-sprite en el motor, 65 hojas originales (unidades, edificios, obra, props, agua, flechas y 21
-efectos), estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
+sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
+de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **240/240 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **246/246 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

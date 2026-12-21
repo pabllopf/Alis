@@ -218,7 +218,7 @@
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda y tooltips fuera del código
-  (`Assets/Data/strings-en.json` y `strings-es.json`, 439 claves cada uno); datos y misión con
+  (`Assets/Data/strings-en.json` y `strings-es.json`, 719 claves cada uno); datos y misión con
   textos bilingües `{ "en": …, "es": … }` (`LocalizedText`); `Loc` con inglés por defecto y
   español, cambio en caliente con botón `ES`/`EN` de la barra superior, tecla `L` o variable
   `ALIS_RTS_LANG=es|en`; `AlertEvent`/`MissionEndedEvent` guardan clave + argumentos y resuelven en
@@ -246,16 +246,21 @@
 - [x] **F4-80 Sprites de todo el contenido nuevo.** Unidades y edificios de Persas y Egipcios,
   máquinas, monturas, barcos, muros/trampas, armas estacionarias; retratos e iconos (ver inventario
   en `05-render-2d-y-assets.md` §4.3).
-- [x] **F4-81 Animaciones por frames.** Hojas UV procedurales para las 24 unidades (6×6: idle,
-  caminar, atacar, trabajar/recolectar/construir, morir, castear; ariete y pantera incluidos), los 34
+- [x] **F4-81 Animaciones por frames.** Hojas UV procedurales para las 61 unidades (6×6: idle,
+  caminar, atacar, trabajar/recolectar/construir, morir, castear; ariete y pantera incluidos), los 67
   edificios (4×2 idle/active con estandartes, antorchas, humo, forja, cultivos, oasis, flechas…),
-  obra en construcción, árboles/oro/caza/agua/flecha y 21 efectos/herramientas/estados en
-  `fx_world.bmp`; `ViewSync` sincroniza impactos con frames y adjunta estados/auras/humo/fuego;
+  obra en construcción, árboles/oro/caza/agua/flecha y 24 efectos/herramientas/estados en
+  `fx_world.bmp` (134 hojas + atlas 4×24); `ViewSync` sincroniza impactos con frames y adjunta estados/auras/humo/fuego;
   selección pulsante y destello de golpe en el HUD; pruebas de UV de `Sprite` y de
   `AnimationTests`. Sin recarga de texturas por frame (se sube la hoja una vez). Detalle en
   `14-animaciones.md`.
 - [x] **F4-82 Efectos 2D.** Impactos, arcos de golpe, auras, humo/polvo, fuego, veneno, curación,
   proyectiles (flecha, piedra, orbe), restos de barcos.
+
+> **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 184 entradas bilingües
+> (`GameScreen.Wiki`, F2/menú/pausa/HUD), 61 iconos 32×32 redibujados con supermuestreo y 128
+> retratos 96×96, 102 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
+> `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
 - [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
   (`Sprites/UI`, `Enemys`, `Town`, `Dungeons`, `Sounds`…) por estilo y licencia; reutilizar como base
   de UI/efectos o retirarlas del sample. Documentar la decisión en `08-riesgos-y-decisiones.md`.
@@ -339,7 +344,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **240 pruebas del sample** en `net8.0` y `net10.0` + 691 del módulo de audio). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
+> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **246 pruebas del sample** en `net8.0` y `net10.0` + 691 del módulo de audio). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
