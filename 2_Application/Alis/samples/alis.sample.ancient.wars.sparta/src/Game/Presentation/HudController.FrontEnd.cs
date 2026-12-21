@@ -47,6 +47,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 case GameScreen.Multiplayer:
                     DrawMultiplayer(ui, frame);
                     break;
+                case GameScreen.Wiki:
+                    DrawWiki(ui, frame);
+                    break;
                 default:
                     DrawMainMenu(ui, frame);
                     break;
@@ -154,7 +157,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             // Active profile strip above the menu panel.
             MenuButton(ui, w - 386f, 44f, 330f, 34f, Loc.T("menu.profile_prefix", _game.Profile.ProfileName), _game.ToggleProfilePanel, "hero", false, true, Loc.T("profile.title"));
 
-            UiTheme.DrawPanel(ui, w - 398f, 92f, 356f, 478f);
+            UiTheme.DrawPanel(ui, w - 398f, 92f, 356f, 490f);
             ui.Text(Loc.T("menu.campaign"), w - 220f, 104f, UiTheme.Gold, 1.15f, UiTextAlign.Center, false);
             UiTheme.DrawOrnament(ui, w - 370f, 126f, 300f, UiTheme.GoldDim);
 
@@ -162,18 +165,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 Loc.T("menu.single_player"), Loc.T("menu.custom_game"), Loc.T("menu.multiplayer"),
                 Loc.T("menu.profile"), Loc.T("menu.load_game"), Loc.T("menu.options"),
-                Loc.T("menu.credits"), Loc.T("menu.exit")
+                Loc.T("menu.wiki"), Loc.T("menu.credits"), Loc.T("menu.exit")
             };
-            string[] icons = { "missions", "soldier", "pop", "hero", "load", "options", "skill", "exit" };
+            string[] icons = { "missions", "soldier", "pop", "hero", "load", "options", "guide", "skill", "exit" };
             Action[] actions =
             {
                 _game.OpenCampaignSelect, _game.OpenCustomGame, _game.OpenMultiplayer,
                 _game.ToggleProfilePanel, _game.OpenLoadGame, _game.OpenOptions,
-                _game.OpenCredits, _game.ExitGame
+                _game.OpenWiki, _game.OpenCredits, _game.ExitGame
             };
             for (int i = 0; i < labels.Length; i++)
             {
-                MenuButton(ui, w - 378f, 138f + i * 49f, 316f, 38f, labels[i], actions[i], icons[i], false, true, labels[i]);
+                MenuButton(ui, w - 378f, 136f + i * 43f, 316f, 36f, labels[i], actions[i], icons[i], false, true, labels[i], 0.95f);
             }
 
             // Top-left quick language switch matching the small top-bar buttons.

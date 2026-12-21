@@ -96,8 +96,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             MapDef map = _world.MissionDef.Map;
             int chunk = Math.Max(1, map.ChunkSize);
-            int columns = map.Width / chunk;
-            int rows = map.Height / chunk;
+            int columns = (map.Width + chunk - 1) / chunk;
+            int rows = (map.Height + chunk - 1) / chunk;
+            string mapId = string.IsNullOrWhiteSpace(map.MapId) ? "desfiladero" : map.MapId;
             int index = 0;
             for (int cr = 0; cr < rows; cr++)
             {
@@ -107,7 +108,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     float centerY = cr * chunk + chunk * 0.5f;
                     GameObject view = _scene.Create<Transform, Sprite>(
                         new Transform(new Vector2F(centerX, _mapHeight - centerY), 0f, new Vector2F(SpriteScale, SpriteScale)),
-                        new Sprite(_context, $"chunk_r{cr}_c{cc}.bmp", -100000 + index));
+                        new Sprite(_context, $"chunk_{mapId}_r{cr}_c{cc}.bmp", -100000 + index));
                     _terrainViews.Add(view);
                     index++;
                 }

@@ -26,6 +26,7 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Wiki;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game
 {
@@ -165,6 +166,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private bool _campaignOpenedFromGame;
         private GameScreen _optionsReturnScreen = GameScreen.MainMenu;
         private GameScreen _loadReturnScreen = GameScreen.MainMenu;
+        private GameScreen _wikiReturnScreen = GameScreen.MainMenu;
+        private bool _wikiOpenedFromGame;
+        private readonly List<WikiEntry> _wikiEntries = new List<WikiEntry>();
+        private int _wikiCachedCategory = -1;
+        private string _wikiCachedLanguage = string.Empty;
+
+        /// <summary>Active encyclopedia category index (0 units .. 6 guide).</summary>
+        public int WikiCategoryIndex { get; private set; }
+
+        /// <summary>Selected entry index inside the active encyclopedia category.</summary>
+        public int WikiEntryIndex { get; private set; }
+
+        /// <summary>First line offset of the detail pane scroll.</summary>
+        public int WikiScroll { get; private set; }
+
+        /// <summary>Entries of the active encyclopedia category in the current language.</summary>
+        public IReadOnlyList<WikiEntry> WikiEntries
+        {
+            get
+            {
+                EnsureWikiEntries();
+                return _wikiEntries;
+            }
+        }
 
         /// <summary>Game audio facade (music, ambience, effects and voices).</summary>
         private GameAudio _audio;
@@ -746,6 +771,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 case "multiplayer":
                     Screen = GameScreen.Multiplayer;
                     break;
+                case "wiki":
+                case "encyclopedia":
+                    Screen = GameScreen.Wiki;
+                    _wikiReturnScreen = GameScreen.MainMenu;
+                    _wikiOpenedFromGame = false;
+                    if (int.TryParse(Environment.GetEnvironmentVariable("ALIS_RTS_WIKI_CAT"), out int wikiCat))
+                    {
+                        WikiCategoryIndex = Math.Clamp(wikiCat, 0, WikiCatalog.CategoryCount - 1);
+                    }
+
+                    if (int.TryParse(Environment.GetEnvironmentVariable("ALIS_RTS_WIKI_ENTRY"), out int wikiEntry))
+                    {
+                        WikiEntryIndex = Math.Max(0, wikiEntry);
+                    }
+
+                    break;
                 case "pause":
                     Screen = GameScreen.InGame;
                     OpenPauseMenu();
@@ -899,6 +940,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void HandleKey(KeyEventInfo info)
         {
             ConsoleKey key = info.Key;
+            if (key == ConsoleKey.F2)
+            {
+                ToggleWiki();
+                return;
+            }
+
+            if (Screen == GameScreen.Wiki)
+            {
+                HandleWikiKey(key);
+                return;
+            }
+
             if (Screen != GameScreen.InGame)
             {
                 HandleFrontEndKey(key);
@@ -1021,6 +1074,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PointerState pointer = Context.Pointer;
+            if (Screen == GameScreen.Wiki && pointer.Wheel != 0f)
+            {
+                ScrollWiki(pointer.Wheel > 0f ? -3 : 3);
+            }
+
             if (Screen == GameScreen.Loading)
             {
                 if (pointer.LeftPressed || pointer.RightPressed)
@@ -1081,6 +1139,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 {
                     GoBackFromFrontEnd();
                 }
+            }
+        }
+
+        /// <summary>Handles keyboard navigation on the in-game encyclopedia screen.</summary>
+        /// <param name="key">Pressed console key.</param>
+        private void HandleWikiKey(ConsoleKey key)
+        {
+            if (key == GetKeyBinding("language"))
+            {
+                ToggleLanguage();
+                return;
+            }
+
+            if (key == GetKeyBinding("mute"))
+            {
+                ToggleMute();
+                return;
+            }
+
+            switch (key)
+            {
+                case ConsoleKey.Escape:
+                    CloseWiki();
+                    break;
+                case ConsoleKey.LeftArrow:
+                    CycleWikiCategory(-1);
+                    break;
+                case ConsoleKey.RightArrow:
+                    CycleWikiCategory(1);
+                    break;
+                case ConsoleKey.UpArrow:
+                    CycleWikiEntry(-1);
+                    break;
+                case ConsoleKey.DownArrow:
+                    CycleWikiEntry(1);
+                    break;
+                case ConsoleKey.PageUp:
+                    ScrollWiki(-14);
+                    break;
+                case ConsoleKey.PageDown:
+                    ScrollWiki(14);
+                    break;
+                case ConsoleKey.Home:
+                    SetWikiScroll(0);
+                    break;
+                case ConsoleKey.End:
+                    SetWikiScroll(int.MaxValue / 2);
+                    break;
             }
         }
 
@@ -2058,6 +2164,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return _loadReturnScreen == GameScreen.InGame ? InGameMusicState() : AudioCatalog.StateMenu;
             }
 
+            if (Screen == GameScreen.Wiki)
+            {
+                return _wikiOpenedFromGame ? InGameMusicState() : AudioCatalog.StateMenu;
+            }
+
             if (Screen == GameScreen.InGame)
             {
                 return InGameMusicState();
@@ -2847,6 +2958,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     }
 
                     break;
+                case GameScreen.Wiki:
+                    CloseWiki(false);
+                    break;
                 case GameScreen.Loading:
                     FinishLoading();
                     break;
@@ -2876,6 +2990,192 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Persistence.ProfileStore.Save(Profile);
             FrontEndStatus = Loc.T("profile.reset_done");
             _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Opens the in-game encyclopedia from any screen, pausing live battles.</summary>
+        public void OpenWiki()
+        {
+            if (Screen == GameScreen.Wiki)
+            {
+                return;
+            }
+
+            _wikiReturnScreen = Screen;
+            _wikiOpenedFromGame = Screen == GameScreen.InGame;
+            if (_wikiOpenedFromGame)
+            {
+                PauseMenuVisible = false;
+                MissionMenuVisible = false;
+                Paused = true;
+                PlacingDefId = null;
+                AttackMoveArmed = false;
+                PatrolArmed = false;
+            }
+
+            ProfilePanelVisible = false;
+            FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.open");
+            Screen = GameScreen.Wiki;
+        }
+
+        /// <summary>Closes the encyclopedia and returns to the screen that opened it.</summary>
+        public void CloseWiki()
+        {
+            CloseWiki(true);
+        }
+
+        private void CloseWiki(bool sound)
+        {
+            if (Screen != GameScreen.Wiki)
+            {
+                return;
+            }
+
+            FrontEndStatus = string.Empty;
+            if (sound)
+            {
+                _audio?.PlayUi("ui.close");
+            }
+
+            if (_wikiOpenedFromGame)
+            {
+                _wikiOpenedFromGame = false;
+                Screen = GameScreen.InGame;
+                PauseMenuVisible = true;
+                Paused = true;
+            }
+            else
+            {
+                Screen = _wikiReturnScreen == GameScreen.Wiki ? GameScreen.MainMenu : _wikiReturnScreen;
+            }
+        }
+
+        /// <summary>Opens the encyclopedia or closes it when already visible (F2).</summary>
+        public void ToggleWiki()
+        {
+            if (Screen == GameScreen.Wiki)
+            {
+                CloseWiki();
+            }
+            else
+            {
+                OpenWiki();
+            }
+        }
+
+        /// <summary>Switches to a specific encyclopedia category (0..6).</summary>
+        /// <param name="category">Category index.</param>
+        public void SetWikiCategory(int category)
+        {
+            int count = WikiCatalog.CategoryCount;
+            int next = ((category % count) + count) % count;
+            if (next == WikiCategoryIndex && Screen == GameScreen.Wiki)
+            {
+                return;
+            }
+
+            WikiCategoryIndex = next;
+            WikiEntryIndex = 0;
+            WikiScroll = 0;
+            EnsureWikiEntries();
+            _audio?.PlayUi("ui.tab");
+        }
+
+        /// <summary>Cycles to the previous or next encyclopedia category.</summary>
+        /// <param name="delta">Number of categories to move.</param>
+        public void CycleWikiCategory(int delta)
+        {
+            SetWikiCategory(WikiCategoryIndex + delta);
+        }
+
+        /// <summary>Selects an entry of the active encyclopedia category, clamped to its range.</summary>
+        /// <param name="index">Zero-based entry index.</param>
+        public void SelectWikiEntry(int index)
+        {
+            EnsureWikiEntries();
+            if (_wikiEntries.Count == 0)
+            {
+                WikiEntryIndex = 0;
+                WikiScroll = 0;
+                return;
+            }
+
+            int next = Math.Clamp(index, 0, _wikiEntries.Count - 1);
+            if (next == WikiEntryIndex && WikiScroll == 0)
+            {
+                return;
+            }
+
+            WikiEntryIndex = next;
+            WikiScroll = 0;
+            _audio?.PlayUi("ui.click", 0.55f);
+        }
+
+        /// <summary>Cycles the selected entry inside the active encyclopedia category.</summary>
+        /// <param name="delta">Entry step (+1 or -1).</param>
+        public void CycleWikiEntry(int delta)
+        {
+            EnsureWikiEntries();
+            int count = _wikiEntries.Count;
+            if (count == 0)
+            {
+                return;
+            }
+
+            int next = ((WikiEntryIndex + delta) % count + count) % count;
+            WikiEntryIndex = next;
+            WikiScroll = 0;
+            _audio?.PlayUi("ui.click", 0.55f);
+        }
+
+        /// <summary>Adjusts the detail scroll offset, clamped to a non-negative value.</summary>
+        /// <param name="delta">Line delta.</param>
+        public void ScrollWiki(int delta)
+        {
+            SetWikiScroll(WikiScroll + delta);
+        }
+
+        /// <summary>Sets the detail scroll offset, clamped at the current content end.</summary>
+        /// <param name="scroll">Requested first line.</param>
+        public void SetWikiScroll(int scroll)
+        {
+            EnsureWikiEntries();
+            int total = 0;
+            if (_wikiEntries.Count > 0)
+            {
+                WikiEntry entry = _wikiEntries[Math.Clamp(WikiEntryIndex, 0, _wikiEntries.Count - 1)];
+                total = HudController.CountWikiVisualLines(entry);
+            }
+
+            int max = Math.Max(0, total - HudController.WikiDetailVisibleLines);
+            int clamped = Math.Clamp(scroll, 0, max);
+            if (clamped != WikiScroll)
+            {
+                WikiScroll = clamped;
+            }
+        }
+
+        private void EnsureWikiEntries()
+        {
+            if (_wikiCachedCategory == WikiCategoryIndex && _wikiCachedLanguage == Loc.CurrentCode)
+            {
+                return;
+            }
+
+            _wikiCachedCategory = WikiCategoryIndex;
+            _wikiCachedLanguage = Loc.CurrentCode;
+            _wikiEntries.Clear();
+            _wikiEntries.AddRange(WikiCatalog.Build(Database, WikiCategoryIndex));
+            if (_wikiEntries.Count == 0)
+            {
+                WikiEntryIndex = 0;
+            }
+            else
+            {
+                WikiEntryIndex = Math.Clamp(WikiEntryIndex, 0, _wikiEntries.Count - 1);
+            }
+
+            WikiScroll = 0;
         }
 
         /// <summary>Opens the campaign mission selector from the main menu.</summary>

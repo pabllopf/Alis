@@ -81,6 +81,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     Height = template.Map.Height,
                     TileSize = template.Map.TileSize,
                     ChunkSize = template.Map.ChunkSize,
+                    MapId = template.Map.MapId,
                     Tiles = new List<string>(template.Map.Tiles)
                 },
                 Nodes = new List<NodeDef>()

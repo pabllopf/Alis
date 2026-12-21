@@ -806,7 +806,7 @@ def build_mission(tiles, nodes):
             "en": "The Persians have camped beyond the pass. Gather resources, raise your army and destroy the enemy palace before the Acropolis falls.",
             "es": "Los persas han acampado al otro lado del desfiladero. Reúne recursos, levanta tu ejército y destruye el palacio enemigo antes de que caiga la Acrópolis."
         },
-        "map": {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "tiles": ["".join(row) for row in tiles]},
+        "map": {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "desfiladero", "tiles": ["".join(row) for row in tiles]},
         "nodes": nodes,
         "players": [
             {"id": 0, "name": {"en": "Lacedaemonians", "es": "Lacedemonios"}, "faction": "lacedemonios", "human": True, "gold": 140, "wood": 190, "food": 230},
@@ -864,7 +864,7 @@ def build_mission(tiles, nodes):
 
 
 def build_extra_missions(tiles, nodes):
-    map_def = {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "tiles": ["".join(row) for row in tiles]}
+    map_def = {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "desfiladero", "tiles": ["".join(row) for row in tiles]}
     shared_reward = {"food": 120, "wood": 60}
     shared_nodes = [dict(n) for n in nodes]
     persia = {
