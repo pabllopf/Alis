@@ -168,8 +168,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         public void SetLocalName(string localName)
         {
             string clean = string.IsNullOrWhiteSpace(localName) ? "Player" : localName.Trim();
-            _localName = clean;
             int index = LocalPlayerIndex;
+            _localName = clean;
             if (index >= 0)
             {
                 Players[index].Name = clean;

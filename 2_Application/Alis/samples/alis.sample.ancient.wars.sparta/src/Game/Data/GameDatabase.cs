@@ -616,16 +616,52 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         }
 
         /// <summary>Tries to get a building definition.</summary>
-        public bool TryBuilding(string id, out BuildingDef def) => _buildings.TryGetValue(id, out def);
+        public bool TryBuilding(string id, out BuildingDef def)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                def = null;
+                return false;
+            }
+
+            return _buildings.TryGetValue(id, out def);
+        }
 
         /// <summary>Tries to get a unit definition.</summary>
-        public bool TryUnit(string id, out UnitDef def) => _units.TryGetValue(id, out def);
+        public bool TryUnit(string id, out UnitDef def)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                def = null;
+                return false;
+            }
+
+            return _units.TryGetValue(id, out def);
+        }
 
         /// <summary>Tries to get an equipment definition.</summary>
-        public bool TryEquipment(string id, out EquipmentDef def) => _equipment.TryGetValue(id, out def);
+        public bool TryEquipment(string id, out EquipmentDef def)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                def = null;
+                return false;
+            }
+
+            return _equipment.TryGetValue(id, out def);
+        }
 
         /// <summary>Tries to get a technology definition.</summary>
-        public bool TryTech(string id, out TechDef def) => _techs.TryGetValue(id, out def);
+        public bool TryTech(string id, out TechDef def)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                def = null;
+                return false;
+            }
+
+            return _techs.TryGetValue(id, out def);
+        }
 
         /// <summary>Returns the buildable buildings available to a faction, in data order.</summary>
         /// <param name="faction">Faction id.</param>
