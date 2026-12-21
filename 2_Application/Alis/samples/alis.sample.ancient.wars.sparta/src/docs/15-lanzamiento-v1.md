@@ -1,7 +1,7 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (97/101 tareas; las 4 restantes son
-> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 316/316 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
+> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 319/319 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
 > 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 208 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
 > **Arte:** pase pixel-art con 61 unidades de 48/56/64 px, 67 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
@@ -146,7 +146,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
 | Audio y animaciones completos | 99 WAV/691 pruebas audio; 134 hojas de animación y atlas de 24 efectos | ✅ |
 | Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 184 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
-| Interfaz trilingüe EN/ES/FR con paridad | 951 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
+| Interfaz trilingüe EN/ES/FR con paridad | 952 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
 | Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (hash espacial + caché de auras) | ✅ |
 | AOT nativo sin diagnósticos ALIS/IL | `dotnet publish -c Release -f net10.0 -r osx-arm64` + arranque/captura | ✅ |
 | CI multiplataforma net8/net10 + AOT | `.github/workflows/[ALIS][SAMPLE][ANCIENT_WARS][CI].yml` | ✅ |

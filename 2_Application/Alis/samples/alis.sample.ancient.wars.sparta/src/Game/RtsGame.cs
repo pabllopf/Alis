@@ -397,6 +397,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The debug timer
         /// </summary>
         private float _debugTimer;
+#if DEBUG
+        private float _debugTraceTimer;
+#endif
 
         // Input buffering (key events are dispatched during GraphicManager.OnDraw, consumed next OnUpdate).
         /// <summary>
@@ -835,6 +838,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             UpdateLayout(true);
+            GameBuild.Trace($"startup mode={GameBuild.ModeLabel} unlockAll={GameBuild.UnlockAllContent} profile={Profile.ProfileName} language={Loc.CurrentCode} difficulty={Profile.Difficulty} resolution={Profile.Resolution} window={_windowLogicalWidth}x{_windowLogicalHeight} framebuffer={FramebufferWidth}x{FramebufferHeight} mission={CurrentMissionId} screen={Screen} demo={_demoMode} autoshot={!string.IsNullOrEmpty(_autoShotPath)}");
         }
 
         private void UpdateLayout(bool force = false)
@@ -960,6 +964,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         private void ApplyStartupScreen(string screen)
         {
+            GameBuild.Trace($"startup_screen requested={screen}");
             switch (screen)
             {
                 case "main":
@@ -1110,6 +1115,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             World = SimWorld.Create(Database, _missionDef, MissionSeed);
+#if DEBUG
+            ApplyDebugUnlocks();
+#endif
             World.DrainEvents(); // discard initial spawn events; views are built by diffing state
             _mapHeight = _missionDef.Map.Height;
             _views.Bind(World, _mapHeight);
@@ -1166,6 +1174,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _hud.Reset();
             _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
             _hud.AddLocalizedNotification("notify.main_objective", AlertKind.Info);
+            GameBuild.Trace($"mission_start mission={(CurrentIsSkirmish ? "skirmish" : CurrentMissionId)} template={_skirmishTemplate} faction={_skirmishFaction} difficulty={(CurrentIsSkirmish ? _skirmishDifficulty : Profile?.Difficulty)} seed={MissionSeed} human={World.HumanPlayerId} players={World.Players.Count} ais={World.Ais.Count} units={World.Units.Count} buildings={World.Buildings.Count} nodes={World.Nodes.Count} hash={SimHash.ComputeHex(World)}");
             Screen = GameScreen.InGame;
         }
 
@@ -2450,16 +2459,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         break;
                     }
                     case TechResearchedEvent tech when tech.PlayerId == humanId:
+                        GameBuild.Trace($"event tech_researched player={tech.PlayerId} tech={tech.TechId}");
                         _audio?.PlayUi("research.complete", 0.9f);
                         break;
                     case EquipmentUnlockedEvent equipment when equipment.PlayerId == humanId && equipment.Source == "crafted":
+                        GameBuild.Trace($"event equipment_unlocked player={equipment.PlayerId} equipment={equipment.EquipmentId}");
                         _audio?.PlayUi("craft.complete", 0.9f);
                         break;
+                    case UnitCapturedEvent captured:
+                        GameBuild.Trace($"event unit_captured unit={captured.UnitId} def={captured.DefId} from={captured.FromOwnerId} to={captured.ToOwnerId}");
+                        break;
                     case WaveEvent wave:
+                        GameBuild.Trace($"event wave number={wave.WaveNumber} size={wave.Size}");
                         _audio?.PlayUi("wave.horn", 0.9f);
                         _combatHeat = Math.Max(_combatHeat, 0.78f);
                         break;
                     case ObjectiveEvent objective:
+                        GameBuild.Trace($"event objective id={objective.ObjectiveId} state={objective.State} primary={objective.Primary}");
                         if (objective.State == ObjectiveState.Completed)
                         {
                             _audio?.PlayUi("objective.complete", 0.9f);
@@ -2474,6 +2490,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         _audio?.PlayUi("salvage", 0.75f);
                         break;
                     case MissionEndedEvent ended:
+                        GameBuild.Trace($"event mission_end victory={ended.Victory} reason={ended.ReasonKey} time={World.Time:0.0} tick={World.Tick} hash={SimHash.ComputeHex(World)}");
                         if (ended.Victory)
                         {
                             if (Profile.CompletedMissions == null)
@@ -2865,6 +2882,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         // Debug info
         // ------------------------------------------------------------------
 
+#if DEBUG
+        /// <summary>Debug-build helper: unlocks every technology and equipment piece for the human player.</summary>
+        private void ApplyDebugUnlocks()
+        {
+            if (World == null || World.HumanPlayerId < 0)
+            {
+                return;
+            }
+
+            PlayerState human = World.Player(World.HumanPlayerId);
+            int added = World.UnlockAllContentForTesting(human);
+            GameBuild.Trace($"unlock-all human={human.Id} faction={human.Faction} added={added} techs={human.Techs.Count}/{Database.Techs.Count} equipment={human.AvailableEquipment.Count}/{Database.Equipment.Count}");
+        }
+#endif
+
         /// <summary>
         /// Updates the debug using the specified dt
         /// </summary>
@@ -2877,6 +2909,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+#if DEBUG
+            _debugTraceTimer -= dt;
+            if (_debugTraceTimer <= 0f)
+            {
+                _debugTraceTimer = 5f;
+                GameBuild.Trace($"overlay tick={World.Tick} fps={_fpsSmooth:0} units={World.Units.Count} buildings={World.Buildings.Count} nodes={World.Nodes.Count} selection={Selection.UnitIds.Count} speed={Speed} paused={Paused} hash={SimHash.ComputeHex(World)}");
+            }
+#endif
             _debugTimer -= dt;
             if (_debugTimer > 0f && _debugText.Length > 0)
             {
@@ -2895,6 +2935,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             sb.Append($"Camera ({Camera.CenterX:0.0}, {Camera.CenterY:0.0}) zoom {Camera.Zoom:0.00} | pointer ({_pointerX:0}, {_pointerY:0}) sim ({_pointerSim.X:0.0}, {_pointerSim.Y:0.0})\n");
             sb.Append($"Selection {Selection.UnitIds.Count} units | building {Selection.BuildingId} | SimHash {SimHash.ComputeHex(World)}");
+#if DEBUG
+            sb.Append($"\nBUILD {GameBuild.ModeLabel} | unlockAll {GameBuild.UnlockAllContent} | progress {Profile?.CompletedMissions?.Count ?? 0}/{MissionCatalog.Missions.Count} | mission {CurrentMissionId} | screen {Screen}");
+            string recentTrace = GameBuild.RecentTraceText(3);
+            if (!string.IsNullOrEmpty(recentTrace))
+            {
+                sb.Append("\nTRACE " + recentTrace);
+            }
+#endif
             _debugText = sb.ToString();
         }
 
@@ -3678,6 +3726,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             Profile.CompletedMissions = new List<string>();
             Persistence.ProfileStore.Save(Profile);
+            GameBuild.Trace($"profile_reset profile={Profile.ProfileName}");
             FrontEndStatus = Loc.T("profile.reset_done");
             _audio?.PlayUi("ui.toggle");
         }
@@ -3699,6 +3748,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             string requested = ProfileNameInput.Text;
             Persistence.PlayerProfile created = Persistence.ProfileStore.CreateProfile(requested);
             ApplyActiveProfile(created);
+            GameBuild.Trace($"profile_created profile={created.ProfileName}");
             FrontEndStatus = Loc.T("profile.created", created.ProfileName);
             _audio?.PlayUi("ui.confirm");
         }
@@ -3711,12 +3761,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Persistence.PlayerProfile loaded = Persistence.ProfileStore.SelectProfile(name);
             if (loaded == null)
             {
+                GameBuild.TraceWarning($"profile_select_failed name={name}");
                 FrontEndStatus = Loc.T("profile.missing");
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return false;
             }
 
             ApplyActiveProfile(loaded);
+            GameBuild.Trace($"profile_selected profile={loaded.ProfileName}");
             FrontEndStatus = Loc.T("profile.selected", loaded.ProfileName);
             _audio?.PlayUi("ui.confirm");
             return true;
@@ -3730,12 +3782,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             bool removed = Persistence.ProfileStore.DeleteProfile(name);
             if (!removed)
             {
+                GameBuild.TraceWarning($"profile_delete_rejected name={name}");
                 FrontEndStatus = Loc.T("profile.delete_last");
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return false;
             }
 
             ApplyActiveProfile(Persistence.ProfileStore.Load());
+            GameBuild.Trace($"profile_deleted name={name}");
             FrontEndStatus = Loc.T("profile.deleted", name);
             _audio?.PlayUi("ui.cancel", 0.75f);
             return true;
@@ -3752,6 +3806,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             ApplyResolutionFromProfile(false);
             ApplyGraphicsProfile(true);
             UpdateLayout(true);
+            GameBuild.Trace($"profile_active profile={Profile.ProfileName} progress={Profile.CompletedMissions?.Count ?? 0}/{MissionCatalog.Missions.Count} language={Loc.CurrentCode} difficulty={Profile.Difficulty} resolution={Profile.Resolution}");
         }
 
         /// <summary>Opens the in-game encyclopedia from any screen, pausing live battles.</summary>
@@ -3991,7 +4046,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <returns>True when selectable.</returns>
         public bool IsMissionUnlocked(string missionId)
         {
-            return Missions.MissionCatalog.IsUnlocked(Profile?.CompletedMissions, missionId);
+#if DEBUG
+            return Missions.MissionCatalog.IsSelectable(true, Profile?.CompletedMissions, missionId);
+#else
+            return Missions.MissionCatalog.IsSelectable(false, Profile?.CompletedMissions, missionId);
+#endif
         }
 
         /// <summary>Selects a mission row inside the campaign screen, respecting unlocks.</summary>
@@ -4004,8 +4063,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+            bool normallyUnlocked = Missions.MissionCatalog.IsUnlocked(Profile?.CompletedMissions, missionId);
             if (!IsMissionUnlocked(missionId))
             {
+                GameBuild.TraceWarning($"campaign_mission_locked mission={missionId}");
                 FrontEndStatus = Loc.T("campaign.locked_status", info.Name);
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return;
@@ -4014,6 +4075,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             bool changed = SelectedMissionId != missionId;
             SelectedMissionId = missionId;
             FrontEndStatus = string.Empty;
+            if (GameBuild.UnlockAllContent && !normallyUnlocked)
+            {
+                GameBuild.Trace($"debug_unlock_override mission={missionId} campaign={info.Campaign}");
+            }
+
+            GameBuild.Trace($"campaign_mission_selected mission={missionId} campaign={SelectedCampaign} normallyUnlocked={normallyUnlocked}");
             if (changed)
             {
                 _audio?.PlayUi("ui.tab");
@@ -4040,11 +4107,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId);
             if (info == null || !IsMissionUnlocked(info.Id))
             {
+                GameBuild.TraceWarning($"campaign_confirm_locked mission={missionId}");
                 FrontEndStatus = Loc.T("campaign.locked_status", info != null ? info.Name : missionId);
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return;
             }
 
+            if (GameBuild.UnlockAllContent && !Missions.MissionCatalog.IsUnlocked(Profile?.CompletedMissions, info.Id))
+            {
+                GameBuild.Trace($"debug_unlock_override mission={info.Id} source=confirm");
+            }
+
+            GameBuild.Trace($"campaign_confirm mission={info.Id} campaign={info.Campaign}");
             _audio?.PlayUi("ui.confirm");
             BeginMissionWithLoading(info.Id);
         }
@@ -4225,6 +4299,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _missionDef = Missions.SkirmishBuilder.Build(Database, _skirmishTemplate, factionId,
                 _skirmishDifficulty, CustomOpponentCount, CustomOpenSlots, opponentFactions,
                 CustomTeam, _customOpponentTeams);
+            GameBuild.Trace($"custom_start template={_skirmishTemplate} faction={factionId} difficulty={_skirmishDifficulty} opponents={_skirmishOpponents} open={_skirmishOpenSlots} team={CustomTeam} opponentTeams={string.Join(",", _customOpponentTeams)}");
             CurrentMissionId = "skirmish";
             CurrentIsSkirmish = true;
             SkirmishFactionIndex = CustomFactionIndex;
@@ -4761,6 +4836,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (!ok && !string.IsNullOrEmpty(error))
             {
                 SaveStatus += " " + error;
+                GameBuild.TraceWarning($"quicksave_failed slot={slot} error={error}");
+            }
+            else
+            {
+                GameBuild.Trace($"quicksave_ok slot={slot} mission={CurrentMissionId} skirmish={CurrentIsSkirmish} hash={SimHash.ComputeHex(World)}");
             }
 
             _audio?.PlayUi(ok ? "ui.confirm" : "ui.cancel", 0.8f);
@@ -4812,6 +4892,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (!ok && !string.IsNullOrEmpty(error))
             {
                 SaveStatus += " " + error;
+                GameBuild.TraceWarning($"save_failed slot={index} error={error}");
+            }
+            else
+            {
+                GameBuild.Trace($"save_ok slot={index} mission={CurrentMissionId} skirmish={CurrentIsSkirmish} hash={SimHash.ComputeHex(World)}");
             }
 
             _audio?.PlayUi(ok ? "ui.confirm" : "ui.cancel", 0.8f);
@@ -4853,7 +4938,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="slot">One-based slot number.</param>
         public void DeleteSaveSlot(int slot)
         {
-            SaveStore.DeleteSlot(slot);
+            bool deleted = SaveStore.DeleteSlot(slot);
+            GameBuild.Trace($"save_delete slot={slot} deleted={deleted}");
             _audio?.PlayUi("ui.cancel", 0.75f);
         }
 
@@ -4864,6 +4950,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             LoadedSave loaded = SaveStore.LoadSlot(slot, Database);
             if (loaded == null)
             {
+                GameBuild.TraceWarning($"load_failed slot={slot}");
                 FrontEndStatus = Loc.T("load.failed");
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return false;
@@ -4871,6 +4958,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             _missionDef = loaded.Mission;
             World = loaded.World;
+#if DEBUG
+            ApplyDebugUnlocks();
+#endif
             CurrentMissionId = loaded.Metadata.MissionId;
             CurrentIsSkirmish = loaded.Metadata.IsSkirmish;
             if (CurrentIsSkirmish)
@@ -4918,6 +5008,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Speed = 1;
             SaveStatus = string.Empty;
             FrontEndStatus = string.Empty;
+            GameBuild.Trace($"load_ok slot={slot} mission={CurrentMissionId} skirmish={CurrentIsSkirmish} time={World.Time:0.0} hash={SimHash.ComputeHex(World)}");
             Screen = GameScreen.InGame;
             _audio?.PlayUi("ui.confirm");
             return true;
@@ -5136,6 +5227,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _missionDef = Missions.SkirmishBuilder.Build(Database, _skirmishTemplate, _skirmishFaction,
                 _skirmishDifficulty, _skirmishOpponents, _skirmishOpenSlots, lobbyAiIndex > 0 ? lobbyOpponentFactions : null,
                 lobbyHumanTeam, lobbyAiIndex > 0 ? lobbyOpponentTeams : null);
+            GameBuild.Trace($"lobby_start template={_skirmishTemplate} faction={_skirmishFaction} difficulty={_skirmishDifficulty} opponents={_skirmishOpponents} guests={_skirmishOpenSlots} players={Lobby.Players.Count} team={lobbyHumanTeam}");
             CurrentMissionId = "skirmish";
             CurrentIsSkirmish = true;
             SkirmishFactionIndex = factionIndex;
@@ -5158,6 +5250,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.SelectedMission = info.Id;
             Persistence.ProfileStore.Save(Profile);
             _missionDef = GameDatabase.LoadMission(info.Id);
+            GameBuild.Trace($"mission_load mission={info.Id}");
             StartMission();
             Screen = GameScreen.Loading;
             LoadingTimer = 0f;
@@ -5349,6 +5442,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="missionId">Mission catalog id.</param>
         public void StartMissionById(string missionId)
         {
+            GameBuild.Trace($"mission_start_requested mission={missionId}");
             _audio?.PlayUi("ui.confirm");
             BeginMissionWithLoading(missionId);
         }
@@ -5414,6 +5508,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void ToggleDebug()
         {
             DebugVisible = !DebugVisible;
+#if DEBUG
+            _debugTraceTimer = 0f;
+#endif
+            GameBuild.Trace($"overlay_visible={DebugVisible} mode={GameBuild.ModeLabel} unlockAll={GameBuild.UnlockAllContent}");
             _audio?.PlayUi("ui.tab", 0.65f);
         }
 

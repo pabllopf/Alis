@@ -547,7 +547,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **951 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **952 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -586,7 +586,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   134 hojas usan el tamaño del sprite base (48/56/64 px) y `build_generic_unit_sheets` ya no fuerza
   32×32. Las hojas de props usan las nuevas dimensiones (árbol 192×56, oro/caza 192×40).
 - **Pruebas y verificación:** `test/Presentation/ArtScaleTests.cs` (3 casos) valida 61 unidades,
-  67 edificios, 134 hojas y props → sample **316/316** en `net8.0` y `net10.0`; capturas reales de
+  67 edificios, 134 hojas y props → sample **319/319** en `net8.0` y `net10.0`; capturas reales de
   `thermopylae`, demo, `persia` y `egypt`, retratos y cargas revisadas visualmente; el pipeline
   `generate_assets.py` → `generate_animation_assets.py` → `generate_ui_assets.py` se ejecutó sin
   cambios en datos/misiones.
@@ -621,5 +621,31 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   con recursos y cuartel principal, con temporizador persistido.
 - **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
   `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
-  `SaveStoreTests` +1) → sample **316/316** en `net8.0` y `net10.0`; 951 claves EN/ES/FR idénticas;
+  `SaveStoreTests` +1) → sample **319/319** en `net8.0` y `net10.0`; 952 claves EN/ES/FR idénticas;
   actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
+
+
+## 2026-12-21 — Perfiles de compilación: Debug desbloqueado con trazas, Release normal
+
+- **`Game/Core/GameBuild.cs`:** bandera de compilación `IsDebug`/`UnlockAllContent` (`true` en
+  `Debug`, `false` en `Release`), buffer de trazas recientes y `Trace`/`TraceWarning` con
+  `[Conditional("DEBUG")]` (en `Release` el compilador elimina las llamadas; el log y el overlay
+  no reciben trazas de desarrollo).
+- **Debug desbloqueado:** `RtsGame.IsMissionUnlocked` y el selector de campaña usan
+  `MissionCatalog.IsSelectable(unlockAll, ...)`; en `Debug` todas las misiones y campañas están
+  disponibles sin completar la anterior. Al iniciar o cargar una partida, el jugador humano
+  recibe todas las tecnologías y equipos mediante `SimWorld.UnlockAllContentForTesting` (idempotente:
+  aplica cada bonificación pasiva de tecnología una sola vez y marca el equipo como fabricado);
+  la UI muestra el rótulo trilingüe `debug.build_banner` y el título `Alis: Wars of the Aegean [DEBUG]`.
+- **Trazas especiales Debug:** `[ALIS-DEBUG]` en el log para arranque/entorno, perfiles, selección
+  y carga de misiones, override de desbloqueo, inicio de partida, guardado/carga/borrado, eventos
+  clave (objetivos, oleadas, tecnología, equipo, capturas, fin de misión) y snapshots cada 5 s con
+  el overlay F3 visible; las últimas 12 trazas se muestran también dentro del overlay de depuración.
+- **Release listo para publicar:** sin override de misiones, sin tecnologías/equipos regalados,
+  sin rótulo/trazas Debug y con el título normal; el progreso secuencial y la economía se conservan.
+  `Program.cs` cambia el título de ventana según `#if DEBUG` y no usa reflexión ni APIs no AOT-safe.
+- **Pruebas y verificación:** `test/Sim/DebugBuildTests.cs` (3 casos) cubre el override de selección
+  y las banderas por configuración, el desbloqueo idempotente de tecnologías/equipos con bonos
+  pasivos y el buffer de trazas condicional. Sample **319/319** en `net8.0` y `net10.0` tanto en
+  `Debug` como en `Release`; 952 claves EN/ES/FR idénticas; verificación visual Debug/Release y
+  publicación AOT final.

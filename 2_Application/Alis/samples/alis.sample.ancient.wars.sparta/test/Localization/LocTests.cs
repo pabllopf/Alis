@@ -14,6 +14,7 @@ using Xunit;
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Localization
 {
     /// <summary>Tests the English, Spanish and French string tables and localized data values.</summary>
+    [Collection("Localization")]
     public class LocTests
     {
         /// <summary>All three language tables expose exactly the same keys and none of them is empty.</summary>

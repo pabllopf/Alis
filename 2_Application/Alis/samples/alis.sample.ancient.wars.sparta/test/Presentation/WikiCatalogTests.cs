@@ -16,6 +16,7 @@ using Xunit;
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
 {
     /// <summary>Tests the data-driven in-game encyclopedia catalogue and its bilingual output.</summary>
+    [Collection("Localization")]
     public class WikiCatalogTests
     {
         /// <summary>Every category enumerates all gameplay data in deterministic order without gaps.</summary>

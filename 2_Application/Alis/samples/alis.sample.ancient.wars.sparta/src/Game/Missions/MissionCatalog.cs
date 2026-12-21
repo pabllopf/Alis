@@ -185,6 +185,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return previous == null || (completedMissions != null && completedMissions.Contains(previous.Id));
         }
 
+        /// <summary>True when a mission can be selected, optionally ignoring normal campaign locks.</summary>
+        /// <param name="unlockAll">True to ignore progression locks (debug builds).</param>
+        /// <param name="completedMissions">Completed mission ids from the profile.</param>
+        /// <param name="missionId">Mission id to check.</param>
+        /// <returns>True when the mission exists and may be selected.</returns>
+        public static bool IsSelectable(bool unlockAll, IReadOnlyCollection<string> completedMissions, string missionId)
+        {
+            return Find(missionId) != null && (unlockAll || IsUnlocked(completedMissions, missionId));
+        }
+
         /// <summary>Finds a mission entry by id, or null when unknown.</summary>
         /// <param name="id">Mission id.</param>
         /// <returns>The catalog entry or null.</returns>
