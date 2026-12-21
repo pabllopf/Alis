@@ -179,7 +179,7 @@
   de misión para cada objetivo.
 - [x] **F4-43 Selección de campaña/misión y perfil.** (parcial: menú de misiones, misión recordada y completadas en perfil; desbloqueo y campañas pendientes) Pantalla de campañas, misiones bloqueadas/
   desbloqueadas, progreso guardado en perfil local; pruebas de lógica de desbloqueo.
-- [x] **F4-44 Escaramuza configurable.** Mapa, facción, 0–4 jugadores (IA/humano/abierta), dificultad;
+- [x] **F4-44 Escaramuza configurable.** Mapa, facción, 0–8 jugadores según capacidad (IA/abierta), equipos 1–4 y dificultad;
   reutiliza `SimWorld.Create(MissionDef)` con misión generada al vuelo; pruebas.
 - [x] **F4-45 Mapas nuevos.** (parcial: 2 escenarios nuevos reutilizan el mapa del desfiladero; faltan mapas propios) Al menos 3–5 mapas 2D jugables (incluido el actual) con nodos,
   decorado y ajustes de IA; generados/validados con `tools/generate_assets.py`.
@@ -350,14 +350,14 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **416 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` verificada). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
+> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **418 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` verificada). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
 | **P0** | Catálogo documentado de las 3 facciones (16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones) | ✅ Hecho (`F4-20/21/22/23`) |
 | **P0** | Máquinas con tripulación/captura, estacionarias, muros, puertas y trampas | ✅ Hecho (`F4-35/37/38`) |
 | **P1** | Animales/monturas/carros y naval/transporte | ✅ Hecho (`F4-36/39`) |
-| **P1** | 3 campañas de 4 misiones (12), perfil/desbloqueo, escaramuza 0–4 jugadores y 5 mapas propios | ✅ Hecho (`F4-42/43/44/45`) |
+| **P1** | 3 campañas de 4 misiones (12), perfil/desbloqueo, escaramuza 0–8 jugadores según mapa y 5 mapas propios | ✅ Hecho (`F4-42/43/44/45`) |
 | **P1** | IA económica por defecto, IA militar adaptativa/retirada/apoyo/asedio y las 3 facciones | ✅ Hecho (`F4-50/51/53`) |
 | **P1** | Guardado/carga JSON versionado, opciones/remap, escalado UI, tutorial, autoguardado | ✅ Hecho (`F5-01/02/07`) |
 | **P2** | Retrato/iconos/ficha, arte y animaciones de todo el contenido nuevo, efectos extra | ✅ Hecho (`F4-60/80/81/82/83`) |

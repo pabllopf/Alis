@@ -15,19 +15,19 @@
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4).
 >
-> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **416/416 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
+> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **418/418 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **97/101 tareas** hechas (sólo quedan F6 post-1.0). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 >
 > **Ampliación de mecánicas originales (mismo día):** equipos/alianzas con visión, auras,
 > objetivos, IA y minimapa compartidos; abordaje naval con superioridad de marines y tripulación
 > de presa; aura de armadura de escudos estacionarios; habilidades de héroe de niveles 4–6
 > (potencia/radio/recarga/armadura); campamento de curación persistente del sanador; IA que usa
-> habilidades de héroe y revive caídos. 956 claves trilingües y **416/416 pruebas** del sample.
+> habilidades de héroe y revive caídos. 956 claves trilingües y **418/418 pruebas** del sample.
 >
 > **Actualización anterior (2026-12-20):** ya ejecutados el Paso 0 y parte del Paso 1/IA:
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **416/416 pruebas** (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **97 tareas hechas · 4 pendientes** (F6 post-1.0). Las
+> Contadores actuales: **418/418 pruebas** (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **97 tareas hechas · 4 pendientes** (F6 post-1.0). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 
@@ -298,7 +298,7 @@
 | Armas estacionarias | Ballesta persa (madera por disparo), escudos/arcos fijos, escalas, puertas | No existen | Implementar F4-37/F4-38 |
 | Naval | Barcaza, nave ligera (5), pesada (10), puerto/astillero/costa persa, abordaje/embestida | ✅ Implementado (`F4-39`): embarque/desembarque, embestida, captura de naves vacías y abordaje con superioridad de marines + tripulación de presa | Mantener y añadir clima/fuego naval si se amplía |
 | Campañas | 26 posiciones (9/8/9), 13 títulos documentados | 3 misiones sueltas sobre el mismo mapa | Diseñar campañas por facción (F4-42) y mapas propios (F4-45) |
-| Escaramuza y modos | Batalla personalizada, mapas, plazas IA/humano, alianzas, dificultad | ✅ Pantalla Custom Game con 9 mapas, IA y dificultad; equipos/alianzas aplicados a jugadores, IA, visión, objetivos y minimapa; multijugador local tipo LAN | Red real post-1.0 (`F6-01`) |
+| Escaramuza y modos | Batalla personalizada, mapas con capacidad original 2–8 jugadores, plazas IA/abiertas, equipos 1–4, alianzas, dificultad | ✅ Pantalla Custom Game con 9 mapas, hasta 7 rivales IA y dificultad; equipos/alianzas aplicados a jugadores, IA, visión, objetivos y minimapa; multijugador local tipo LAN | Red real post-1.0 (`F6-01`) |
 | Guardado/carga | Guardados por perfil, carga/borrado | Sólo perfil de opciones/progreso | Implementar `SaveGame` (F5-01) y pantalla de carga |
 | Pantallas/opciones | Menú principal, Single/Multiplayer, Load, Options, Credits, pausa con guardar/cargar | Clon completo de pantallas y HUD con arte propio; guardado real y remap pendientes | F5-01/F5-02/F5-07 |
 | Controles | Mapa completo documentado (A/M/P/S/K, B/V/N, C/R, E, G/U, F/T…); Shift+clic derecho encadena | Q/E/R/F estancias, Z/X/C formaciones, V arma, etc.; no cola con Shift ni patrullar | Añadir compatibilidad/remap y acciones restantes (F4-65/F4-61/F5-07) |
@@ -497,7 +497,7 @@ documentación actualizada.
 - **F4-43 Perfil/progreso**: desbloqueo secuencial por campaña, estadísticas, perfil persistente
   (ampliar `ProfileStore`), y **F5-01 guardar/cargar** partidas versionadas con `SimHash`
   roundtrip.
-- **F4-44 Escaramuza configurable**: mapa, facción, color, 0–4 plazas (humano/IA/cerrada), equipos,
+- **F4-44 Escaramuza configurable**: mapa, facción, color, 0–8 plazas según capacidad del mapa (IA/abierta), equipos 1–4,
   dificultad; `MissionDef` generada en tiempo de ejecución y validada.
 - **F4-45 Mapas**: 3–5 mapas 2D propios (desfiladero actual, campamento persa/costa, desierto del
   Nilo con agua y oasis, etc.) generados con `tools/generate_assets.py` o JSON, con nodos de

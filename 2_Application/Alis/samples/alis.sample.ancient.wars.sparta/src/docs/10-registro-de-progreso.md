@@ -746,7 +746,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **416/416** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **418/418** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -762,7 +762,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 ## 2026-12-21 — Ampliación de pruebas unitarias del sample y correcciones de ramas límite
 
-- **91 casos nuevos en 13 archivos** (`test/Core/JsonReadTests.cs`, `test/Data/GameDataValidationTests.cs`,
+- **93 casos nuevos en 13 archivos** (`test/Core/JsonReadTests.cs`, `test/Data/GameDataValidationTests.cs`,
   `test/Persistence/PersistenceEdgeTests.cs`, `test/Presentation/{LocalLobbyEdgeTests,RtsGameStateTests,SelectionStateTests,UiThemeAndHudTests,ViewSyncEventsTests}.cs`
   y `test/Sim/{MapGridAndVisibilityTests,SimModelHelpersTests,SimWorldAuraAndStatsTests,SimWorldQueryEdgeTests,SimWorldStatusEffectsTests}.cs`):
   cubren validación de datos y misiones, lectura JSON AOT-safe, niebla/`MapGrid`/`SpatialGrid`,
@@ -774,7 +774,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
   rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
   `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
-- **Verificación:** suite del sample **416/416** en `net8.0` y `net10.0`, Debug y Release (con
+- **Verificación:** suite del sample **418/418** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
 
@@ -797,7 +797,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
   navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
   (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
-  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **416/416** en
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **418/418** en
   `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
   verde (407/407 ejecutadas, 584 omitidas por plataforma).
 
@@ -818,6 +818,33 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   dinámica, títulos de retrato centrados, instrucciones completas, aviso tutorial envuelto y
   ayuda en dos columnas; pausa y diseñador dentro del área jugable sin tapar el HUD.
 - **Pruebas y verificación:** nuevo caso `UiTheme_FitText_ShouldTruncateToAvailableWidth`; suite
-  del sample **416/416** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
+  del sample **418/418** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
   cortados fuera de panel ni solapes; web Release compilada y comprobada con selección de
   edificio, ayuda F1, campaña y clics escalados.
+
+
+## 2026-12-21 — Partida personalizada de hasta 8 jugadores según la capacidad original del mapa
+
+- **Análisis de mapas:** se mantuvieron las capacidades documentadas en el PDF original:
+  `waterway`/The Waterway 8, `thirst`/Thirst 8, `six_roads`/Six Roads 6, `oasis`/Oasis 4,
+  `archipelago`/Archipelago 4, `ancient_sign`/Ancient Sign 4, `over_the_river`/Over the River 2,
+  `lake_of_war`/Lake of War 2 y `eternal_enmity`/Eternal Enmity 2. La pantalla de Partida
+  personalizada limita ahora los rivales IA y plazas abiertas a `capacidad − 1` (hasta 7) y
+  muestra una fila por asiento del mapa (1 humana + hasta 7 de IA/abiertas), en lugar de quedarse
+  en 4 jugadores.
+- **Generador de escaramuzas:** `SkirmishBuilder.MaxPlayers` pasa a 8; los contendientes se
+  reparten sobre 8 anclas alrededor del mapa (esquinas, lados medios y ejes), con reserva de
+  espacio, base y cuartel garantizados para todos los jugadores activos y búsqueda ampliada del
+  cuartel si el radio corto está ocupado. Se corrigió además el selector de facción por defecto
+  para que no entre en bucle al superar tres oponentes (se permiten facciones repetidas cuando ya
+  están las tres presentes). Los equipos del modo personalizado ciclan 1–4.
+- **Pruebas nuevas/actualizadas:** `CampaignTests` valida misiones de todas las combinaciones de
+  capacidad (2–8), facciones, IA y plazas abiertas, construye una batalla con todos los asientos
+  IA para cada uno de los 9 mapas, comprueba base y cuartel por jugador y ejecuta un mundo de 8
+  jugadores; `RtsGameStateTests` cubre los ciclos de 0–7 rivales, plazas abiertas, equipos 1–4 y
+  el recorte al cambiar a mapas de menor capacidad. Suite del sample **418/418** en `net8.0` y
+  `net10.0`, Debug y Release.
+- **Verificación web:** bundle `browser-wasm` Release publicado y probado en Chrome headless:
+  Waterway muestra 8 asientos y permite configurar 7 rivales IA; al seleccionar Over the River la
+  tabla se reduce a 2 asientos; al volver a Waterway con 7 IA se inicia la batalla de 8 jugadores
+  con objetivos para los 7 cuarteles enemigos, sin errores ni trazas `[ALIS-DEBUG]`.
