@@ -17,11 +17,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     public sealed partial class HudController
     {
         private const float WikiLeftX = 44f;
-        private const float WikiLeftY = 94f;
+        private const float WikiLeftY = 96f;
         private const float WikiLeftW = 356f;
-        private const float WikiLeftH = 548f;
+        private const float WikiLeftH = 508f;
         private const float WikiDetailX = 412f;
-        private const float WikiDetailH = 548f;
+        private const float WikiDetailH = 508f;
         private const float WikiRowHeight = 24f;
         private const float WikiLineHeight = 16f;
         private const int WikiWrapColumns = 116;
@@ -30,7 +30,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private static readonly Color WikiLinkUnderline = new Color(193, 147, 68, 235);
 
         /// <summary>Number of wrapped detail lines visible in the encyclopedia detail pane.</summary>
-        internal const int WikiDetailVisibleLines = 23;
+        internal const int WikiDetailVisibleLines = 22;
 
         /// <summary>Counts the wrapped visual lines of one encyclopedia entry, including spacing blanks.</summary>
         /// <param name="entry">Entry to measure.</param>
@@ -182,15 +182,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             IReadOnlyList<WikiEntry> entries = _game.WikiEntries;
             int category = _game.WikiCategoryIndex;
 
-            ui.Text(Loc.T("wiki.title"), w * 0.5f, 20f, UiTheme.Gold, 1.25f, UiTextAlign.Center, true);
-            MenuButton(ui, w - 166f, 18f, 122f, 28f, Loc.T("menu.language"), _game.ToggleLanguage, "language", false, true, Loc.T("tip.language"));
+            DrawScreenTitle(ui, w, Loc.T("wiki.title"), 1.25f);
+            MenuButton(ui, w - 166f, 4f, 122f, 26f, Loc.T("menu.language"), _game.ToggleLanguage, "language", false, true, Loc.T("tip.language"));
 
             float tabGap = 6f;
             float tabW = (w - WikiLeftX * 2f - tabGap * (WikiCatalog.CategoryCount - 1)) / WikiCatalog.CategoryCount;
             for (int i = 0; i < WikiCatalog.CategoryCount; i++)
             {
                 int index = i;
-                MenuButton(ui, WikiLeftX + i * (tabW + tabGap), 54f, tabW, 30f,
+                MenuButton(ui, WikiLeftX + i * (tabW + tabGap), 62f, tabW, 30f,
                     Loc.T(WikiCatalog.CategoryLabelKeys[i]), () => _game.SetWikiCategory(index),
                     WikiCatalog.CategoryIcons[i], index == category, true, Loc.T(WikiCatalog.CategoryLabelKeys[i]), 0.95f);
             }
@@ -246,7 +246,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     }
                 }
 
-                ui.Text(entry.Name, rowX + 32f, rowY + 5f, isSelected ? UiTheme.GoldBright : UiTheme.Parchment, 0.92f, UiTextAlign.Left, isSelected);
+                ui.Text(UiTheme.FitText(entry.Name, rowW - 38f, 0.92f), rowX + 32f, rowY + 5f, isSelected ? UiTheme.GoldBright : UiTheme.Parchment, 0.92f, UiTextAlign.Left, isSelected);
                 _regions.Add(new Region { X = rowX, Y = rowY, W = rowW, H = rowH, Tooltip = entry.Name, OnClick = () => _game.SelectWikiEntry(index) });
             }
 
@@ -274,11 +274,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawWikiDetail(ui, entries[selected], selected, count, WikiDetailX, WikiLeftY, detailW);
             }
 
-            ui.Text(Loc.T("wiki.hint"), WikiLeftX, h - 59f, UiTheme.Dim, 0.88f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(Loc.T("wiki.hint"), 960f, 0.86f), WikiLeftX, 620f, UiTheme.Dim, 0.86f, UiTextAlign.Left, true);
             float wikiBackX = w - WikiLeftX - 172f;
-            MenuIconButton(ui, wikiBackX - 84f, h - 63f, 36f, 32f, "arrow_left", _game.WikiGoBack, Loc.T("wiki.history_back"), false, _game.CanWikiGoBack);
-            MenuIconButton(ui, wikiBackX - 44f, h - 63f, 36f, 32f, "arrow_right", _game.WikiGoForward, Loc.T("wiki.history_forward"), false, _game.CanWikiGoForward);
-            MenuButton(ui, wikiBackX, h - 63f, 172f, 32f, Loc.T("wiki.back"), _game.CloseWiki, "back", false, true, Loc.T("wiki.back"));
+            MenuIconButton(ui, wikiBackX - 84f, 610f, 36f, 30f, "arrow_left", _game.WikiGoBack, Loc.T("wiki.history_back"), false, _game.CanWikiGoBack);
+            MenuIconButton(ui, wikiBackX - 44f, 610f, 36f, 30f, "arrow_right", _game.WikiGoForward, Loc.T("wiki.history_forward"), false, _game.CanWikiGoForward);
+            MenuButton(ui, wikiBackX, 610f, 172f, 30f, Loc.T("wiki.back"), _game.CloseWiki, "back", false, true, Loc.T("wiki.back"));
         }
 
         private void DrawWikiDetail(UiBatch ui, WikiEntry entry, int index, int count, float x, float y, float width)
@@ -312,7 +312,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float textX = x + 140f;
             float textW = width - 158f;
-            ui.Text(entry.Name, textX, y + 22f, UiTheme.GoldBright, 1.35f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(entry.Name, textW, 1.35f), textX, y + 22f, UiTheme.GoldBright, 1.35f, UiTextAlign.Left, true);
             float subtitleY = y + 52f;
             int subtitleIndex = 0;
             if (!string.IsNullOrEmpty(entry.Subtitle))

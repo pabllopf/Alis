@@ -77,7 +77,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
         public const int CategoryCount = 7;
 
         /// <summary>Number of list rows visible in the wiki list panel.</summary>
-        public const int ListVisibleRows = 21;
+        public const int ListVisibleRows = 19;
 
         /// <summary>Localization keys of category tab labels in enum order.</summary>
         public static readonly string[] CategoryLabelKeys =

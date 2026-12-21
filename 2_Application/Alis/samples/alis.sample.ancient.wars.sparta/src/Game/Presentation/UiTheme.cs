@@ -4,6 +4,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic.Ui;
 
@@ -77,6 +78,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>Truncates a single-line label with an ellipsis so it stays inside the given width.</summary>
+        /// <param name="text">Source label.</param>
+        /// <param name="maxWidth">Available width in logical pixels.</param>
+        /// <param name="scale">Text scale applied to the 6px-wide bitmap font.</param>
+        /// <returns>The original text or a truncated version ending in "...".</returns>
+        internal static string FitText(string text, float maxWidth, float scale = 1f)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+
+            float advance = 6f * (scale <= 0f ? 1f : scale);
+            int maxChars = (int) MathF.Floor(maxWidth / advance);
+            if (maxChars <= 0)
+            {
+                return string.Empty;
+            }
+
+            if (text.Length <= maxChars)
+            {
+                return text;
+            }
+
+            if (maxChars <= 3)
+            {
+                return text.Substring(0, maxChars);
+            }
+
+            return text.Substring(0, maxChars - 3) + "...";
+        }
+
         /// <summary>Draws a beveled steel button in the style of the original menus.</summary>
         internal static void DrawButton(UiBatch ui, float x, float y, float w, float h, string label, bool hovered, bool active, bool enabled, float scale = 1f, string icon = null)
         {
@@ -106,11 +139,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (!string.IsNullOrEmpty(icon))
             {
                 tx = x + 10f + (h - 8f);
-                ui.Text(label, tx, ty, textColor, scale, UiTextAlign.Left, true);
+                float available = x + w - tx - 8f;
+                ui.Text(FitText(label, available, scale), tx, ty, textColor, scale, UiTextAlign.Left, true);
             }
             else
             {
-                ui.Text(label, tx, ty, textColor, scale, UiTextAlign.Center, true);
+                ui.Text(FitText(label, w - 10f, scale), tx, ty, textColor, scale, UiTextAlign.Center, true);
             }
         }
 
