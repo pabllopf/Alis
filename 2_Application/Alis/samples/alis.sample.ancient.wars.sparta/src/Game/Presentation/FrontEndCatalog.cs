@@ -25,6 +25,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         Options,
         /// <summary>Saved game browser.</summary>
         LoadGame,
+        /// <summary>Save-slot browser with a name field.</summary>
+        SaveGame,
         /// <summary>Credits screen.</summary>
         Credits,
         /// <summary>LAN/online placeholder screen.</summary>

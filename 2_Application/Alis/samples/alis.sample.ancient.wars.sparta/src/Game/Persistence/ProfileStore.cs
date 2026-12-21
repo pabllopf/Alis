@@ -72,6 +72,273 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
 
             Normalize(profile);
             string file = string.IsNullOrEmpty(path) ? DefaultPath() : path;
+            WriteProfileFile(file, profile);
+            if (string.IsNullOrEmpty(path))
+            {
+                // Keep a per-identity archive beside the active profile so several local players coexist.
+                WriteProfileFile(ArchivePath(profile.ProfileName, path), profile);
+            }
+        }
+
+        /// <summary>Lists the local profiles known to the active profile directory (active identity first).</summary>
+        /// <param name="path">Optional explicit active profile path.</param>
+        /// <returns>Distinct display names; never empty.</returns>
+        public static List<string> ListProfiles(string path = null)
+        {
+            List<string> names = new List<string>();
+            PlayerProfile active = Load(path);
+            AddUniqueName(names, active.ProfileName);
+            string folder = ProfilesFolder(path);
+            try
+            {
+                if (Directory.Exists(folder))
+                {
+                    foreach (string file in Directory.GetFiles(folder, "profile_*.json"))
+                    {
+                        AddUniqueName(names, ReadProfileFile(file).ProfileName);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // An unreadable archive directory falls back to the active identity.
+            }
+
+            return names;
+        }
+
+        /// <summary>Creates a new local profile (or selects an existing one with the same name).</summary>
+        /// <param name="name">Requested display name; trimmed to 20 characters.</param>
+        /// <param name="path">Optional explicit active profile path.</param>
+        /// <returns>The newly created or selected profile.</returns>
+        public static PlayerProfile CreateProfile(string name, string path = null)
+        {
+            string clean = CleanProfileName(name);
+            PlayerProfile active = Load(path);
+            if (string.Equals(active.ProfileName, clean, StringComparison.OrdinalIgnoreCase))
+            {
+                return active;
+            }
+
+            List<string> existing = ListProfiles(path);
+            for (int i = 0; i < existing.Count; i++)
+            {
+                if (string.Equals(existing[i], clean, StringComparison.OrdinalIgnoreCase))
+                {
+                    return SelectProfile(existing[i], path);
+                }
+            }
+
+            WriteProfileFile(ArchivePath(active.ProfileName, path), active);
+            PlayerProfile created = new PlayerProfile
+            {
+                ProfileName = clean,
+                Language = active.Language,
+                Difficulty = active.Difficulty
+            };
+            Normalize(created);
+            WriteProfileFile(ResolveProfileFile(path), created);
+            WriteProfileFile(ArchivePath(created.ProfileName, path), created);
+            return created;
+        }
+
+        /// <summary>Switches the active local profile to an archived identity.</summary>
+        /// <param name="name">Profile display name.</param>
+        /// <param name="path">Optional explicit active profile path.</param>
+        /// <returns>The loaded profile, or null when it does not exist.</returns>
+        public static PlayerProfile SelectProfile(string name, string path = null)
+        {
+            PlayerProfile active = Load(path);
+            if (!string.IsNullOrEmpty(name) && string.Equals(active.ProfileName, name.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return active;
+            }
+
+            string archive = FindArchive(name, path);
+            if (string.IsNullOrEmpty(archive))
+            {
+                return null;
+            }
+
+            PlayerProfile target = ReadProfileFile(archive);
+            WriteProfileFile(ArchivePath(active.ProfileName, path), active);
+            WriteProfileFile(ResolveProfileFile(path), target);
+            return target;
+        }
+
+        /// <summary>Deletes a local profile when more than one identity exists.</summary>
+        /// <param name="name">Profile display name.</param>
+        /// <param name="path">Optional explicit active profile path.</param>
+        /// <returns>True when the profile was removed.</returns>
+        public static bool DeleteProfile(string name, string path = null)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return false;
+            }
+
+            List<string> names = ListProfiles(path);
+            if (names.Count <= 1)
+            {
+                return false;
+            }
+
+            string archive = FindArchive(name, path);
+            if (string.IsNullOrEmpty(archive))
+            {
+                return false;
+            }
+
+            PlayerProfile active = Load(path);
+            bool wasActive = string.Equals(active.ProfileName, name.Trim(), StringComparison.OrdinalIgnoreCase);
+            try
+            {
+                File.Delete(archive);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            if (wasActive)
+            {
+                for (int i = 0; i < names.Count; i++)
+                {
+                    if (string.Equals(names[i], active.ProfileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    string fallback = FindArchive(names[i], path);
+                    if (!string.IsNullOrEmpty(fallback))
+                    {
+                        WriteProfileFile(ResolveProfileFile(path), ReadProfileFile(fallback));
+                        break;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static string ResolveProfileFile(string path) => string.IsNullOrEmpty(path) ? DefaultPath() : path;
+
+        private static string ProfilesFolder(string path)
+        {
+            string file = ResolveProfileFile(path);
+            string directory = Path.GetDirectoryName(file);
+            if (string.IsNullOrEmpty(directory))
+            {
+                directory = Path.Combine(Path.GetTempPath(), "AlisSample");
+            }
+
+            return Path.Combine(directory, "profiles");
+        }
+
+        private static string ArchivePath(string name, string path)
+        {
+            return Path.Combine(ProfilesFolder(path), "profile_" + ProfileSlug(name) + ".json");
+        }
+
+        private static string FindArchive(string name, string path)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return string.Empty;
+            }
+
+            string direct = ArchivePath(name, path);
+            if (File.Exists(direct))
+            {
+                PlayerProfile candidate = ReadProfileFile(direct);
+                if (string.Equals(candidate.ProfileName, name.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    return direct;
+                }
+            }
+
+            string folder = ProfilesFolder(path);
+            try
+            {
+                if (Directory.Exists(folder))
+                {
+                    foreach (string file in Directory.GetFiles(folder, "profile_*.json"))
+                    {
+                        PlayerProfile candidate = ReadProfileFile(file);
+                        if (string.Equals(candidate.ProfileName, name.Trim(), StringComparison.OrdinalIgnoreCase))
+                        {
+                            return file;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+
+            return string.Empty;
+        }
+
+        private static string ProfileSlug(string name)
+        {
+            string clean = CleanProfileName(name).ToLowerInvariant();
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < clean.Length; i++)
+            {
+                char c = clean[i];
+                builder.Append(char.IsLetterOrDigit(c) ? c : '_');
+            }
+
+            return builder.Length == 0 ? "player" : builder.ToString();
+        }
+
+        private static string CleanProfileName(string name)
+        {
+            string clean = string.IsNullOrWhiteSpace(name) ? "Player" : name.Trim();
+            return clean.Length > 20 ? clean.Substring(0, 20) : clean;
+        }
+
+        private static void AddUniqueName(List<string> names, string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return;
+            }
+
+            for (int i = 0; i < names.Count; i++)
+            {
+                if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+            }
+
+            names.Add(name);
+        }
+
+        private static PlayerProfile ReadProfileFile(string file)
+        {
+            try
+            {
+                if (File.Exists(file))
+                {
+                    PlayerProfile parsed = ProfileFromJson(File.ReadAllText(file)) ?? new PlayerProfile();
+                    Normalize(parsed);
+                    return parsed;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            PlayerProfile profile = new PlayerProfile();
+            Normalize(profile);
+            return profile;
+        }
+
+        private static void WriteProfileFile(string file, PlayerProfile profile)
+        {
             try
             {
                 string directory = Path.GetDirectoryName(file);
@@ -104,7 +371,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.AlwaysShowHealthBars = JsonRead.BoolValue(root, "AlwaysShowHealthBars", profile.AlwaysShowHealthBars);
             profile.Brightness = JsonRead.FloatValue(root, "Brightness", profile.Brightness);
             profile.CameraPanSpeed = JsonRead.FloatValue(root, "CameraPanSpeed", profile.CameraPanSpeed);
+            profile.CameraKeySpeed = JsonRead.FloatValue(root, "CameraKeySpeed", profile.CameraKeySpeed);
+            profile.MouseSensitivity = JsonRead.FloatValue(root, "MouseSensitivity", profile.MouseSensitivity);
+            profile.NetworkAdapter = JsonRead.StringValue(root, "NetworkAdapter", profile.NetworkAdapter);
+            profile.NetworkPort = JsonRead.IntValue(root, "NetworkPort", profile.NetworkPort);
             profile.Quality = JsonRead.StringValue(root, "Quality", profile.Quality);
+            profile.Resolution = JsonRead.StringValue(root, "Resolution", profile.Resolution);
+            profile.Contrast = JsonRead.FloatValue(root, "Contrast", profile.Contrast);
+            profile.ShadowsQuality = JsonRead.StringValue(root, "ShadowsQuality", profile.ShadowsQuality);
+            profile.WaterReflections = JsonRead.BoolValue(root, "WaterReflections", profile.WaterReflections);
+            profile.WaterRefraction = JsonRead.BoolValue(root, "WaterRefraction", profile.WaterRefraction);
+            profile.DynamicLights = JsonRead.BoolValue(root, "DynamicLights", profile.DynamicLights);
+            profile.Footprints = JsonRead.BoolValue(root, "Footprints", profile.Footprints);
+            profile.ParticlesEnabled = JsonRead.BoolValue(root, "ParticlesEnabled", profile.ParticlesEnabled);
+            profile.TerrainTextureQuality = JsonRead.StringValue(root, "TerrainTextureQuality", profile.TerrainTextureQuality);
+            profile.ObjectTextureQuality = JsonRead.StringValue(root, "ObjectTextureQuality", profile.ObjectTextureQuality);
+            profile.ActorTextureQuality = JsonRead.StringValue(root, "ActorTextureQuality", profile.ActorTextureQuality);
             profile.SelectedMission = JsonRead.StringValue(root, "SelectedMission", profile.SelectedMission);
             profile.CompletedMissions = JsonRead.StringList(root, "CompletedMissions");
             profile.MasterVolume = JsonRead.FloatValue(root, "MasterVolume", profile.MasterVolume);
@@ -148,7 +430,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 writer.WriteBoolean("AlwaysShowHealthBars", profile.AlwaysShowHealthBars);
                 writer.WriteNumber("Brightness", profile.Brightness);
                 writer.WriteNumber("CameraPanSpeed", profile.CameraPanSpeed);
+                writer.WriteNumber("CameraKeySpeed", profile.CameraKeySpeed);
+                writer.WriteNumber("MouseSensitivity", profile.MouseSensitivity);
+                writer.WriteString("NetworkAdapter", profile.NetworkAdapter ?? "Auto");
+                writer.WriteNumber("NetworkPort", profile.NetworkPort);
                 writer.WriteString("Quality", profile.Quality ?? "high");
+                writer.WriteString("Resolution", profile.Resolution ?? "1280x720");
+                writer.WriteNumber("Contrast", profile.Contrast);
+                writer.WriteString("ShadowsQuality", profile.ShadowsQuality ?? "high");
+                writer.WriteBoolean("WaterReflections", profile.WaterReflections);
+                writer.WriteBoolean("WaterRefraction", profile.WaterRefraction);
+                writer.WriteBoolean("DynamicLights", profile.DynamicLights);
+                writer.WriteBoolean("Footprints", profile.Footprints);
+                writer.WriteBoolean("ParticlesEnabled", profile.ParticlesEnabled);
+                writer.WriteString("TerrainTextureQuality", profile.TerrainTextureQuality ?? "high");
+                writer.WriteString("ObjectTextureQuality", profile.ObjectTextureQuality ?? "high");
+                writer.WriteString("ActorTextureQuality", profile.ActorTextureQuality ?? "high");
                 writer.WriteString("SelectedMission", profile.SelectedMission ?? MissionCatalog.DefaultId);
                 writer.WriteStartArray("CompletedMissions");
                 if (profile.CompletedMissions != null)
@@ -229,9 +526,47 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.VoicesVolume = Math.Clamp(profile.VoicesVolume, 0f, 1f);
             profile.Brightness = Math.Clamp(profile.Brightness, 0.6f, 1.4f);
             profile.CameraPanSpeed = Math.Clamp(profile.CameraPanSpeed, 0.5f, 2f);
+            profile.CameraKeySpeed = Math.Clamp(profile.CameraKeySpeed, 0.5f, 2f);
+            profile.MouseSensitivity = Math.Clamp(profile.MouseSensitivity, 0.5f, 2f);
+            profile.Contrast = Math.Clamp(profile.Contrast, 0.7f, 1.3f);
             if (profile.Quality != "low" && profile.Quality != "medium" && profile.Quality != "high")
             {
                 profile.Quality = "high";
+            }
+
+            if (profile.Resolution != "1280x720" && profile.Resolution != "1600x900" && profile.Resolution != "1920x1080")
+            {
+                profile.Resolution = "1280x720";
+            }
+
+            if (profile.ShadowsQuality != "low" && profile.ShadowsQuality != "medium" && profile.ShadowsQuality != "high")
+            {
+                profile.ShadowsQuality = "high";
+            }
+
+            if (profile.TerrainTextureQuality != "low" && profile.TerrainTextureQuality != "medium" && profile.TerrainTextureQuality != "high")
+            {
+                profile.TerrainTextureQuality = "high";
+            }
+
+            if (profile.ObjectTextureQuality != "low" && profile.ObjectTextureQuality != "medium" && profile.ObjectTextureQuality != "high")
+            {
+                profile.ObjectTextureQuality = "high";
+            }
+
+            if (profile.ActorTextureQuality != "low" && profile.ActorTextureQuality != "medium" && profile.ActorTextureQuality != "high")
+            {
+                profile.ActorTextureQuality = "high";
+            }
+
+            if (profile.NetworkAdapter != "Auto" && profile.NetworkAdapter != "Ethernet" && profile.NetworkAdapter != "Wi-Fi")
+            {
+                profile.NetworkAdapter = "Auto";
+            }
+
+            if (profile.NetworkPort != 47624 && profile.NetworkPort != 2302 && profile.NetworkPort != 7777)
+            {
+                profile.NetworkPort = 47624;
             }
 
             profile.UiScale = Math.Clamp(profile.UiScale, 0.8f, 1.3f);

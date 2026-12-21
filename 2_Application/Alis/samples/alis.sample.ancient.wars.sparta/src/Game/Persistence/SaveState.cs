@@ -44,12 +44,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public int SkirmishOpponents { get; set; }
         /// <summary>Open slot count for skirmishes.</summary>
         public int SkirmishOpenSlots { get; set; }
+        /// <summary>Comma-separated per-opponent faction ids for skirmishes (empty for defaults).</summary>
+        public string SkirmishOpponentFactions { get; set; } = string.Empty;
         /// <summary>Simulated world time in seconds.</summary>
         public float WorldTime { get; set; }
         /// <summary>Stable simulation hash when saved.</summary>
         public string SimHash { get; set; } = string.Empty;
         /// <summary>UTC timestamp when saved.</summary>
         public string SavedAt { get; set; } = string.Empty;
+        /// <summary>Player-assigned display name for the save slot.</summary>
+        public string Name { get; set; } = string.Empty;
         /// <summary>True for generated skirmish battles.</summary>
         public bool IsSkirmish => MissionId == "skirmish";
     }

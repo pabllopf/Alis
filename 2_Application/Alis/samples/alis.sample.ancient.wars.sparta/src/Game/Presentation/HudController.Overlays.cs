@@ -24,32 +24,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float h = frame.ViewportHeight;
             ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 176));
             BlockRegion(w, h, () => { });
-            float pw = 380f;
-            float ph = 478f;
+            float pw = 384f;
+            float ph = 524f;
             float x = (w - pw) * 0.5f;
             float y = (h - ph) * 0.5f;
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
-            ui.Text(Loc.T("pause.title"), x + pw * 0.5f, y + 20f, UiTheme.GoldBright, 1.5f, UiTextAlign.Center, true);
-            UiTheme.DrawOrnament(ui, x + 36f, y + 50f, pw - 72f, UiTheme.GoldDim);
+            ui.Text(Loc.T("pause.title"), x + pw * 0.5f, y + 18f, UiTheme.GoldBright, 1.45f, UiTextAlign.Center, true);
+            UiTheme.DrawOrnament(ui, x + 36f, y + 46f, pw - 72f, UiTheme.GoldDim);
 
             float bx = x + 42f;
-            float sx = x + 42f;
             float bw = pw - 84f;
-            float by = y + 72f;
+            float by = y + 64f;
             MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.resume"), _game.ResumeFromPauseMenu, "play", false, true, Loc.T("tip.pause"));
-            by += 46f;
-            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.options"), _game.OpenOptions, "options", false, true);
-            by += 46f;
-            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.missions"), _game.OpenCampaignSelectFromGame, "missions", false, true);
-            by += 46f;
-            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.wiki"), _game.OpenWiki, "guide", false, true, Loc.T("wiki.open_tip"));
-            by += 46f;
+            by += 44f;
+            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.save_game"), _game.OpenSaveGame, "save", false, true, Loc.T("save.info"));
+            by += 44f;
             MenuButton(ui, bx, by, bw, 36f, Loc.T("menu.load_game"), _game.OpenLoadGame, "load", false, true);
-            by += 46f;
+            by += 44f;
+            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.restart"), _game.RestartMission, "upgrade", false, true);
+            by += 44f;
+            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.options"), _game.OpenOptions, "options", false, true);
+            by += 44f;
+            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.missions"), _game.OpenCampaignSelectFromGame, "missions", false, true);
+            by += 44f;
+            MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.wiki"), _game.OpenWiki, "guide", false, true, Loc.T("wiki.open_tip"));
+            by += 44f;
             MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.main_menu"), _game.ReturnToMainMenu, "back", false, true);
-            by += 46f;
+            by += 44f;
             MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.exit"), _game.ExitGame, "exit", false, true);
+            ui.Text(Loc.T("pause.quick_hint"), x + pw * 0.5f, y + ph - 28f, UiTheme.Muted, 0.88f, UiTextAlign.Center, true);
+            string status = !string.IsNullOrEmpty(_game.SaveStatus) ? _game.SaveStatus : _game.FrontEndStatus;
+            if (!string.IsNullOrEmpty(status))
+            {
+                ui.Text(status, x + pw * 0.5f, y + ph - 46f, UiTheme.Gold, 0.88f, UiTextAlign.Center, true);
+            }
         }
 
         private void DrawEndOverlayHud(UiBatch ui, HudFrame frame, SimWorld world)
@@ -267,6 +276,110 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             MenuIconButton(ui, prevX, y, 24f, 24f, "arrow_left", () => _game.CycleDesignerSlot(slot, -1), Loc.T("tip.equip_prev"));
             MenuIconButton(ui, nextX, y, 24f, 24f, "arrow_right", () => _game.CycleDesignerSlot(slot, 1), Loc.T("tip.equip_next"));
+        }
+
+        private void DrawChatOverlay(UiBatch ui, HudFrame frame)
+        {
+            float h = frame.ViewportHeight;
+            float panelW = 372f;
+            float panelH = 218f;
+            float x = 212f;
+            float y = MathF.Max(54f, h - BottomBarHeight - panelH - 8f);
+            UiTheme.DrawPanel(ui, x, y, panelW, panelH, true);
+            _regions.Add(new Region { X = x, Y = y, W = panelW, H = panelH, OnClick = () => { } });
+            ui.Text(Loc.T("chat.title"), x + 14f, y + 10f, UiTheme.GoldBright, 1.1f, UiTextAlign.Left, true);
+            MenuButton(ui, x + 96f, y + 7f, 112f, 24f, Loc.T(_game.ChatAlliesOnly ? "chat.allies" : "chat.all"), _game.ToggleChatChannel, "chat", _game.ChatAlliesOnly, true, Loc.T("chat.all"), 0.78f);
+            MenuIconButton(ui, x + panelW - 34f, y + 7f, 24f, 24f, "cross", _game.CloseChat, Loc.T("chat.hint"));
+
+            ui.Rect(x + 12f, y + 38f, panelW - 24f, 112f, new Color(10, 13, 16, 240));
+            IReadOnlyList<string> log = _game.ChatLog;
+            if (log.Count == 0)
+            {
+                ui.Text(Loc.T("chat.empty"), x + 20f, y + 46f, UiTheme.Muted, 0.9f, UiTextAlign.Left, false);
+            }
+            else
+            {
+                int shown = Math.Min(7, log.Count);
+                for (int i = 0; i < shown; i++)
+                {
+                    string line = log[log.Count - shown + i];
+                    if (line.Length > 52) line = line.Substring(0, 51) + "...";
+                    ui.Text(line, x + 20f, y + 44f + i * 15f, UiTheme.Parchment, 0.88f, UiTextAlign.Left, false);
+                }
+            }
+
+            DrawTextInput(ui, x + 12f, y + 158f, panelW - 98f, 32f, _game.ChatInput.Text, true);
+            _regions.Add(new Region { X = x + 12f, Y = y + 158f, W = panelW - 98f, H = 32f, OnClick = () => { } });
+            MenuButton(ui, x + panelW - 80f, y + 158f, 68f, 32f, Loc.T("chat.send"), _game.SendChatMessage, "ok", false, true, Loc.T("chat.hint"), 0.8f);
+            ui.Text(Loc.T("chat.hint"), x + 14f, y + panelH - 22f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
+        }
+
+        private void DrawDiplomacyOverlay(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            if (world == null)
+            {
+                return;
+            }
+
+            float w = frame.ViewportWidth;
+            float h = frame.ViewportHeight;
+            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 120));
+            float pw = 580f;
+            float ph = 410f;
+            float x = (w - pw) * 0.5f;
+            float y = (h - ph) * 0.5f;
+            UiTheme.DrawPanel(ui, x, y, pw, ph, true);
+            BlockRegion(w, h, _game.ToggleDiplomacy);
+            _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
+            ui.Text(Loc.T("diplo.title"), x + pw * 0.5f, y + 16f, UiTheme.GoldBright, 1.4f, UiTextAlign.Center, true);
+            UiTheme.DrawOrnament(ui, x + 36f, y + 44f, pw - 72f, UiTheme.GoldDim);
+
+            int humanId = world.HumanPlayerId;
+            if (humanId < 0 || world.Players.Count <= 1)
+            {
+                ui.Text(Loc.T("diplo.no_targets"), x + pw * 0.5f, y + 120f, UiTheme.Dim, 1f, UiTextAlign.Center, false);
+                MenuButton(ui, x + pw * 0.5f - 100f, y + ph - 58f, 200f, 36f, Loc.T("diplo.close"), _game.ToggleDiplomacy, "back", false, true);
+                return;
+            }
+
+            int targetIndex = Math.Clamp(_game.DiplomacyTargetIndex, 0, world.Players.Count - 1);
+            if (targetIndex == humanId)
+            {
+                targetIndex = (humanId + 1) % world.Players.Count;
+            }
+
+            PlayerState recipient = world.Players[targetIndex];
+            PlayerState human = world.Players[humanId];
+            ui.Text(Loc.T("diplo.recipient"), x + 34f, y + 66f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
+            MenuIconButton(ui, x + 34f, y + 90f, 30f, 30f, "arrow_left", () => _game.CycleDiplomacyTarget(-1), Loc.T("campaign.campaign_prev"));
+            ui.Rect(x + 70f, y + 90f, 440f, 30f, new Color(18, 22, 26, 245));
+            string faction = Loc.T(world.Db.Faction(recipient.Faction).Name);
+            ui.Text(Loc.T("diplo.recipient_line", Loc.T(recipient.Name), faction), x + 82f, y + 97f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
+            MenuIconButton(ui, x + pw - 64f, y + 90f, 30f, 30f, "arrow_right", () => _game.CycleDiplomacyTarget(1), Loc.T("campaign.campaign_next"));
+            ui.Text(Loc.T("diplo.resources", MathF.Floor(human.Gold).ToString("0"), MathF.Floor(human.Wood).ToString("0"), MathF.Floor(human.Food).ToString("0")), x + 34f, y + 134f, UiTheme.Info, 0.9f, UiTextAlign.Left, false);
+
+            DrawDiplomacyResource(ui, x + 34f, y + 168f, Loc.T("hud.gold"), _game.DiplomacyGold, 0);
+            DrawDiplomacyResource(ui, x + 34f, y + 208f, Loc.T("hud.wood"), _game.DiplomacyWood, 1);
+            DrawDiplomacyResource(ui, x + 34f, y + 248f, Loc.T("hud.food"), _game.DiplomacyFood, 2);
+            int noteLine = 0;
+            foreach (string wrapped in Wrap(Loc.T("diplo.note"), 76))
+            {
+                if (noteLine >= 2) break;
+                ui.Text(wrapped, x + 34f, y + 286f + noteLine * 14f, UiTheme.Dim, 0.85f, UiTextAlign.Left, false);
+                noteLine++;
+            }
+
+            MenuButton(ui, x + 34f, y + ph - 58f, 260f, 36f, Loc.T("diplo.send"), _game.ConfirmDiplomacyTransfer, "ok", false, true);
+            MenuButton(ui, x + pw - 194f, y + ph - 58f, 160f, 36f, Loc.T("diplo.close"), _game.ToggleDiplomacy, "back", false, true);
+        }
+
+        private void DrawDiplomacyResource(UiBatch ui, float x, float y, string label, int value, int resource)
+        {
+            ui.Text(label, x, y + 8f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
+            MenuButton(ui, x + 132f, y, 62f, 30f, "-50", () => _game.AdjustDiplomacyAmount(resource, -50), null, false, true, label, 0.8f);
+            ui.Rect(x + 202f, y, 104f, 30f, new Color(14, 18, 22, 245));
+            ui.Text(value.ToString(), x + 254f, y + 8f, UiTheme.GoldBright, 1f, UiTextAlign.Center, true);
+            MenuButton(ui, x + 314f, y, 62f, 30f, "+50", () => _game.AdjustDiplomacyAmount(resource, 50), null, false, true, label, 0.8f);
         }
     }
 }

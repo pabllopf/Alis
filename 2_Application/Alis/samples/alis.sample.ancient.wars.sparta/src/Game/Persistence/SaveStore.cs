@@ -27,6 +27,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public float WorldTime { get; set; }
         public string SimHash { get; set; } = string.Empty;
         public string SavedAt { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public bool IsSkirmish { get; set; }
     }
 
@@ -114,7 +115,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 {
                     Exists = true, Slot = slot, MissionId = save.Metadata.MissionId,
                     WorldTime = save.Metadata.WorldTime, SimHash = save.Metadata.SimHash,
-                    SavedAt = save.Metadata.SavedAt, IsSkirmish = save.Metadata.IsSkirmish
+                    SavedAt = save.Metadata.SavedAt, Name = save.Metadata.Name ?? string.Empty, IsSkirmish = save.Metadata.IsSkirmish
                 };
                 Cache[path] = new CachedInfo { WriteTime = write, Length = length, Info = info };
                 return info;
@@ -239,8 +240,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         {
             if (metadata != null && metadata.IsSkirmish)
             {
+                string[] factions = string.IsNullOrEmpty(metadata.SkirmishOpponentFactions)
+                    ? null
+                    : metadata.SkirmishOpponentFactions.Split(',');
                 return SkirmishBuilder.Build(db, metadata.SkirmishTemplate, metadata.SkirmishFaction,
-                    metadata.SkirmishDifficulty, metadata.SkirmishOpponents, metadata.SkirmishOpenSlots);
+                    metadata.SkirmishDifficulty, metadata.SkirmishOpponents, metadata.SkirmishOpenSlots, factions);
             }
 
             return GameDatabase.LoadMission(string.IsNullOrEmpty(missionId) || MissionCatalog.Find(missionId) == null ? MissionCatalog.DefaultId : missionId);
@@ -265,9 +269,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteString("SkirmishDifficulty", m.SkirmishDifficulty ?? "normal");
                 w.WriteNumber("SkirmishOpponents", m.SkirmishOpponents);
                 w.WriteNumber("SkirmishOpenSlots", m.SkirmishOpenSlots);
+                w.WriteString("SkirmishOpponentFactions", m.SkirmishOpponentFactions ?? string.Empty);
                 w.WriteNumber("WorldTime", m.WorldTime);
                 w.WriteString("SimHash", m.SimHash ?? string.Empty);
                 w.WriteString("SavedAt", m.SavedAt ?? string.Empty);
+                w.WriteString("Name", m.Name ?? string.Empty);
                 w.WriteEndObject();
                 WriteState(w, file.State ?? new SaveState());
                 w.WriteEndObject();
@@ -524,9 +530,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 m.SkirmishDifficulty = Str(metadata, "SkirmishDifficulty", "normal");
                 m.SkirmishOpponents = Int(metadata, "SkirmishOpponents", 0);
                 m.SkirmishOpenSlots = Int(metadata, "SkirmishOpenSlots", 0);
+                m.SkirmishOpponentFactions = Str(metadata, "SkirmishOpponentFactions", string.Empty);
                 m.WorldTime = Float(metadata, "WorldTime", 0f);
                 m.SimHash = Str(metadata, "SimHash", string.Empty);
                 m.SavedAt = Str(metadata, "SavedAt", string.Empty);
+                m.Name = Str(metadata, "Name", string.Empty);
             }
 
             if (Try(root, "State", out JsonElement state) && state.ValueKind == JsonValueKind.Object)

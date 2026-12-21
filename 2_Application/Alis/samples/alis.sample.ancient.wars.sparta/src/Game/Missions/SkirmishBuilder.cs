@@ -28,6 +28,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         public static MissionDef Build(GameDatabase db, string templateMissionId, string factionId, string difficulty,
             int opponents, int openSlots = 0)
         {
+            return Build(db, templateMissionId, factionId, difficulty, opponents, openSlots, null);
+        }
+
+        /// <summary>Builds a skirmish mission definition with optional per-opponent faction choices.</summary>
+        /// <param name="db">Validated game database.</param>
+        /// <param name="templateMissionId">Mission id whose map and nodes are reused.</param>
+        /// <param name="factionId">Human player faction id.</param>
+        /// <param name="difficulty">easy, normal or hard.</param>
+        /// <param name="opponents">Number of AI opponents (0-3).</param>
+        /// <param name="openSlots">Number of open/closed player slots without AI.</param>
+        /// <param name="opponentFactionIds">Optional faction id for each AI opponent, or null.</param>
+        /// <returns>A mission definition ready for <c>SimWorld.Create</c>.</returns>
+        public static MissionDef Build(GameDatabase db, string templateMissionId, string factionId, string difficulty,
+            int opponents, int openSlots, string[] opponentFactionIds)
+        {
             if (db == null)
             {
                 throw new ArgumentNullException(nameof(db));
@@ -51,6 +66,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             List<string> opponentFactions = new List<string>();
             for (int i = 0; i < opponents; i++)
             {
+                if (opponentFactionIds != null && i < opponentFactionIds.Length &&
+                    !string.IsNullOrEmpty(opponentFactionIds[i]) && db.TryFaction(opponentFactionIds[i], out FactionDef chosen))
+                {
+                    opponentFactions.Add(chosen.Id);
+                    continue;
+                }
+
                 string candidate;
                 switch (humanFaction.Id)
                 {

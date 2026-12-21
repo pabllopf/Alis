@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 
@@ -85,7 +86,7 @@ namespace Alis.Core.Graphic.Effects
         public int Depth { get; set; }
 
         /// <summary>Normalized age in [0, 1] (0 at spawn, 1 at the end of life).</summary>
-        public float NormalizedAge => MaxLife <= 0f ? 1f : Math.Clamp(1f - Life / MaxLife, 0f, 1f);
+        public float NormalizedAge => MaxLife <= 0f ? 1f : CustomMathF.Clamp(1f - Life / MaxLife, 0f, 1f);
 
         /// <summary>Interpolated diameter in world units.</summary>
         public float CurrentSize => SizeStart + (SizeEnd - SizeStart) * NormalizedAge;
@@ -254,35 +255,35 @@ namespace Alis.Core.Graphic.Effects
                 }
                 else
                 {
-                    float half = MathF.Max(0f, emitter.SpreadDegrees) * 0.5f;
+                    float half = CustomMathF.Max(0f, emitter.SpreadDegrees) * 0.5f;
                     angleDegrees = emitter.DirectionDegrees + (NextFloat() * 2f - 1f) * half;
                 }
 
-                float angle = angleDegrees * (MathF.PI / 180f);
+                float angle = angleDegrees * (CustomMathF.Pi / 180f);
                 float speed = Range(emitter.SpeedMin, emitter.SpeedMax);
-                Vector2F velocity = new Vector2F(MathF.Cos(angle) * speed, MathF.Sin(angle) * speed);
+                Vector2F velocity = new Vector2F(CustomMathF.Cos(angle) * speed, CustomMathF.Sin(angle) * speed);
 
-                float spawnRadius = MathF.Max(0f, emitter.SpawnRadius);
+                float spawnRadius = CustomMathF.Max(0f, emitter.SpawnRadius);
                 Vector2F position = emitter.Position;
                 if (spawnRadius > 0f)
                 {
-                    float spawnAngle = NextFloat() * MathF.PI * 2f;
-                    float radius = MathF.Sqrt(NextFloat()) * spawnRadius;
-                    position += new Vector2F(MathF.Cos(spawnAngle) * radius, MathF.Sin(spawnAngle) * radius);
+                    float spawnAngle = NextFloat() * CustomMathF.Pi * 2f;
+                    float radius = CustomMathF.Sqrt(NextFloat()) * spawnRadius;
+                    position += new Vector2F(CustomMathF.Cos(spawnAngle) * radius, CustomMathF.Sin(spawnAngle) * radius);
                 }
 
-                float life = MathF.Max(0.0001f, Range(emitter.LifeMin, emitter.LifeMax));
+                float life = CustomMathF.Max(0.0001f, Range(emitter.LifeMin, emitter.LifeMax));
                 Particle particle = new Particle
                 {
                     Position = position,
                     Velocity = velocity,
                     Acceleration = emitter.Acceleration,
-                    Drag = MathF.Max(0f, emitter.Drag),
+                    Drag = CustomMathF.Max(0f, emitter.Drag),
                     Rotation = Range(emitter.RotationMin, emitter.RotationMax),
                     AngularVelocity = Range(emitter.AngularVelocityMin, emitter.AngularVelocityMax),
-                    SizeStart = MathF.Max(0f, Range(emitter.SizeStartMin, emitter.SizeStartMax)),
-                    SizeEnd = MathF.Max(0f, Range(emitter.SizeEndMin, emitter.SizeEndMax)),
-                    Stretch = MathF.Max(0.05f, emitter.Stretch),
+                    SizeStart = CustomMathF.Max(0f, Range(emitter.SizeStartMin, emitter.SizeStartMax)),
+                    SizeEnd = CustomMathF.Max(0f, Range(emitter.SizeEndMin, emitter.SizeEndMax)),
+                    Stretch = CustomMathF.Max(0.05f, emitter.Stretch),
                     Life = life,
                     MaxLife = life,
                     StartColor = emitter.StartColor,
@@ -303,7 +304,7 @@ namespace Alis.Core.Graphic.Effects
         /// <param name="dt">Elapsed time in seconds; non-positive or non-finite values are ignored.</param>
         public void Update(float dt)
         {
-            if (dt <= 0f || !float.IsFinite(dt))
+            if (dt <= 0f || !IsFinite(dt))
             {
                 return;
             }
@@ -321,7 +322,7 @@ namespace Alis.Core.Graphic.Effects
                 Vector2F velocity = particle.Velocity + particle.Acceleration * dt;
                 if (particle.Drag > 0f)
                 {
-                    velocity = velocity * MathF.Exp(-particle.Drag * dt);
+                    velocity = velocity * CustomMathF.Exp(-particle.Drag * dt);
                 }
 
                 particle.Velocity = velocity;
@@ -334,6 +335,11 @@ namespace Alis.Core.Graphic.Effects
             {
                 particles.RemoveRange(write, particles.Count - write);
             }
+        }
+
+        private bool IsFinite(float dt)
+        {
+            return !float.IsNaN(dt) && !float.IsInfinity(dt);
         }
 
         /// <summary>Removes every particle and resets the RNG stream to the initial seed.</summary>
@@ -352,12 +358,12 @@ namespace Alis.Core.Graphic.Effects
         /// <returns>Interpolated color.</returns>
         internal static Color LerpColor(Color from, Color to, float amount)
         {
-            float t = Math.Clamp(amount, 0f, 1f);
+            float t = CustomMathF.Clamp(amount, 0f, 1f);
             return new Color(
-                (int) MathF.Round(from.R + (to.R - from.R) * t),
-                (int) MathF.Round(from.G + (to.G - from.G) * t),
-                (int) MathF.Round(from.B + (to.B - from.B) * t),
-                (int) MathF.Round(from.A + (to.A - from.A) * t));
+                (int) CustomMathF.Round(from.R + (to.R - from.R) * t),
+                (int) CustomMathF.Round(from.G + (to.G - from.G) * t),
+                (int) CustomMathF.Round(from.B + (to.B - from.B) * t),
+                (int) CustomMathF.Round(from.A + (to.A - from.A) * t));
         }
 
         private float Range(float min, float max)

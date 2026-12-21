@@ -1208,6 +1208,91 @@ def draw_icon(name, p):
         p.shape([(16.0, 11.0), (20.0, 16.0), (16.0, 21.5), (12.0, 16.0)], blue_hi, blue_sh, 0.8)
         p.poly([(16.0, 12.6), (18.4, 16.0), (16.0, 16.0)], cream, 180)
         p.star(23.0, 7.5, 4, 2.6, 0.8, cream)
+    elif name == "chat":
+        p.shape([(4.5, 6.5), (27.5, 6.5), (27.5, 21.0), (16.5, 21.0), (11.0, 27.0), (12.0, 21.0), (4.5, 21.0)], blue_dk, ink, 1.2)
+        p.shape([(6.0, 8.0), (26.0, 8.0), (26.0, 19.5), (15.8, 19.5), (13.4, 22.4), (13.6, 19.5), (6.0, 19.5)], blue)
+        p.poly([(6.5, 8.5), (25.5, 8.5), (25.5, 11.0), (6.5, 11.0)], blue_hi, 100)
+        for cx in (11.0, 16.0, 21.0):
+            p.disc(cx, 15.0, 1.9, 1.9, cream)
+        p.disc(10.2, 14.2, 0.7, 0.7, (255, 255, 255, 180))
+    elif name == "diplomacy":
+        shield(10.5, 15.5, 12.5, 15.0, red, bronze, gold)
+        shield(21.5, 15.5, 12.5, 15.0, blue, bronze, gold)
+        p.ring(16.0, 16.0, 5.0, 1.7, ink)
+        p.ring(16.0, 16.0, 5.0, 0.9, gold)
+        p.disc(16.0, 16.0, 2.0, 2.0, gold_hi)
+    elif name == "home":
+        p.shape([(3.5, 15.0), (16.0, 5.0), (28.5, 15.0), (26.0, 15.0), (26.0, 27.0), (6.0, 27.0), (6.0, 15.0)], ink, ink, 1.0)
+        p.poly([(5.5, 14.6), (16.0, 6.8), (26.5, 14.6), (24.4, 14.6), (24.4, 25.6), (7.6, 25.6), (7.6, 14.6)], parchment)
+        p.poly([(3.5, 15.0), (16.0, 4.5), (28.5, 15.0), (25.5, 15.0), (16.0, 7.5), (6.5, 15.0)], red)
+        p.rect(13.8, 18.0, 4.4, 7.6, ink, 1.0)
+        p.rect(14.5, 18.7, 3.0, 6.9, wood_dk, 0.6)
+        p.rect(9.0, 16.0, 2.8, 2.8, blue, 0.5)
+        p.rect(20.2, 16.0, 2.8, 2.8, blue, 0.5)
+    elif name == "map":
+        p.shape([(4.0, 8.0), (12.0, 5.5), (20.0, 8.0), (28.0, 5.5), (28.0, 24.0), (20.0, 26.5), (12.0, 24.0), (4.0, 26.5)], ink, ink, 1.0)
+        p.shape([(5.4, 9.0), (11.6, 7.2), (12.6, 22.8), (6.4, 24.6)], parch_dk)
+        p.shape([(12.6, 7.2), (19.4, 9.0), (20.4, 24.6), (13.6, 22.8)], c("#6f8e55"))
+        p.shape([(20.4, 9.0), (26.6, 7.2), (26.6, 22.8), (21.4, 24.6)], c("#c39a59"))
+        p.line(15.0, 10.5, 18.0, 20.5, 1.0, blue)
+        p.disc(22.5, 15.0, 2.0, 2.0, red)
+    elif name == "color":
+        filled_disc_badge(10.5, 10.0, 6.5, red, red_sh, red_hi, red_dk)
+        filled_disc_badge(21.5, 10.0, 6.5, blue, blue_sh, blue_hi, blue_dk)
+        filled_disc_badge(16.0, 21.0, 6.5, gold, gold_sh, gold_hi, gold_dk)
+        p.ring(16.0, 14.0, 12.5, 0.7, cream, 150)
+    elif name == "panel_hide":
+        p.rect(4.5, 6.5, 23.0, 19.0, ink, 2.0)
+        p.rect(6.2, 8.2, 19.6, 15.6, steel_dk, 1.2)
+        p.rect(8.0, 10.0, 16.0, 3.0, bronze)
+        for yy in (15.0, 18.0):
+            p.rect(8.0, yy, 16.0, 1.8, steel_dk, 0.5)
+        p.shape([(16.0, 12.8), (22.0, 19.0), (16.0, 19.0), (10.0, 19.0)], gold, gold_sh, 0.9)
+        p.line(16.0, 14.8, 16.0, 21.6, 1.6, gold_hi)
+        p.shape([(16.0, 24.6), (13.0, 21.0), (19.0, 21.0)], gold_hi, gold_sh, 0.7)
+    elif name == "panel_show":
+        p.rect(4.5, 6.5, 23.0, 19.0, ink, 2.0)
+        p.rect(6.2, 8.2, 19.6, 15.6, steel_dk, 1.2)
+        p.rect(8.0, 10.0, 16.0, 3.0, bronze)
+        for yy in (15.0, 18.0):
+            p.rect(8.0, yy, 16.0, 1.8, steel_dk, 0.5)
+        p.shape([(16.0, 22.6), (10.0, 14.8), (22.0, 14.8)], gold, gold_sh, 0.9)
+        p.line(16.0, 16.5, 16.0, 21.0, 1.6, gold_hi)
+    elif name == "wind":
+        p.line(4.0, 12.0, 21.0, 12.0, 2.6, ink)
+        p.line(4.0, 12.0, 21.0, 12.0, 1.5, cream)
+        p.ring(21.0, 9.0, 3.2, 2.4, ink, 255, 270, 450)
+        p.ring(21.0, 9.0, 3.2, 1.3, steel_hi, 255, 270, 450)
+        p.line(6.0, 17.5, 25.0, 17.5, 2.4, ink)
+        p.line(6.0, 17.5, 25.0, 17.5, 1.3, gold)
+        p.ring(25.0, 20.6, 3.0, 2.2, ink, 255, 90, 270)
+        p.ring(25.0, 20.6, 3.0, 1.2, gold_hi, 255, 90, 270)
+        p.line(4.0, 23.0, 17.0, 23.0, 2.2, ink)
+        p.line(4.0, 23.0, 17.0, 23.0, 1.1, cream)
+    elif name == "network":
+        p.disc(16.0, 16.0, 11.2, 11.2, ink)
+        p.disc(16.0, 16.0, 10.0, 10.0, blue_dk)
+        p.disc(16.0, 16.0, 9.2, 9.2, blue)
+        p.ring(16.0, 16.0, 9.2, 0.9, blue_hi)
+        p.ring(16.0, 16.0, 4.6, 0.8, cream)
+        p.line(16.0, 6.8, 16.0, 25.2, 0.8, cream)
+        p.line(6.8, 16.0, 25.2, 16.0, 0.8, cream)
+        p.ring(16.0, 16.0, 8.6, 0.9, cream, 170, 300, 420)
+        p.disc(22.0, 10.0, 3.0, 3.0, gold)
+        p.disc(21.4, 9.4, 1.0, 1.0, gold_hi)
+    elif name == "profile":
+        p.shape([(5.0, 5.0), (27.0, 5.0), (27.0, 27.0), (5.0, 27.0)], ink, ink, 1.0)
+        p.rect(6.8, 6.8, 18.4, 18.4, steel_dk, 1.4)
+        p.rect(8.5, 8.5, 15.0, 6.0, blue_dk)
+        p.rect(8.5, 8.5, 15.0, 1.2, blue_hi)
+        p.disc(16.0, 14.2, 3.0, 3.0, cream)
+        p.rect(11.5, 17.5, 9.0, 4.8, bronze, 2.0)
+        p.rect(12.5, 18.5, 7.0, 2.8, blue)
+    elif name == "team":
+        shield(10.0, 15.5, 13.0, 15.5, red, bronze, gold)
+        shield(22.0, 15.5, 13.0, 15.5, blue, bronze, gold)
+        p.line(14.0, 10.0, 18.0, 10.0, 1.6, cream)
+        p.line(14.0, 21.0, 18.0, 21.0, 1.6, cream)
     else:
         filled_disc_badge(16, 16, 11.0, gold, gold_sh, gold_hi, gold_dk)
         p.ring(16, 16, 7.5, 1.0, gold_dk, 220)
@@ -1220,7 +1305,8 @@ def make_icons():
              "train", "upgrade", "sell", "ability", "skill", "weapon", "shield", "pause", "play", "speed",
              "help", "debug", "missions", "save", "load", "language", "exit", "options", "back", "ok", "lock",
              "hero", "worker", "soldier", "building", "check", "cross", "arrow_left", "arrow_right",
-             "scroll_up", "scroll_down", "sound", "mute", "audio", "keys", "faction", "tech", "guide"]
+             "scroll_up", "scroll_down", "sound", "mute", "audio", "keys", "faction", "tech", "guide",
+             "chat", "diplomacy", "home", "map", "color", "panel_hide", "panel_show", "wind", "network", "profile", "team"]
     for name in names:
         pen = IconPen()
         draw_icon(name, pen)
