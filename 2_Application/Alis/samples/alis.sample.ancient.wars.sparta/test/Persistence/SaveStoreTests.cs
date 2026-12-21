@@ -24,16 +24,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
         public void ShouldRestoreExactHashAndSameEvolutionAfterLoad()
         {
             GameDatabase db = TestWorld.Database();
-            MissionDef mission = GameDatabase.LoadMission("termopilas");
+            MissionDef mission = GameDatabase.LoadMission("thermopylae");
             SimWorld world = SimWorld.Create(db, mission, 987654UL);
             TestWorld.Run(world, 18f);
 
-            SaveMetadata metadata = new SaveMetadata { MissionId = "termopilas" };
+            SaveMetadata metadata = new SaveMetadata { MissionId = "thermopylae" };
             string json = SaveStore.SaveToJson(world, metadata, out string hash);
             SimWorld loaded = SaveStore.LoadFromJson(json, db, out SaveMetadata readMetadata);
 
             Assert.Equal(1, readMetadata.Version);
-            Assert.Equal("termopilas", readMetadata.MissionId);
+            Assert.Equal("thermopylae", readMetadata.MissionId);
             Assert.Equal(hash, SimHash.ComputeHex(loaded));
             Assert.Equal(world.Tick, loaded.Tick);
             Assert.Equal(world.Units.Count, loaded.Units.Count);
@@ -63,14 +63,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
             try
             {
                 GameDatabase db = TestWorld.Database();
-                MissionDef mission = SkirmishBuilder.Build(db, "persia_llanura", "egipcios", "hard", 2, 1);
+                MissionDef mission = SkirmishBuilder.Build(db, "persia_plain", "egyptians", "hard", 2, 1);
                 SimWorld world = SimWorld.Create(db, mission, 44UL);
                 TestWorld.Run(world, 9f);
                 SaveMetadata metadata = new SaveMetadata
                 {
                     MissionId = "skirmish",
-                    SkirmishTemplate = "persia_llanura",
-                    SkirmishFaction = "egipcios",
+                    SkirmishTemplate = "persia_plain",
+                    SkirmishFaction = "egyptians",
                     SkirmishDifficulty = "hard",
                     SkirmishOpponents = 2,
                     SkirmishOpenSlots = 1
@@ -86,7 +86,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 LoadedSave loaded = SaveStore.LoadSlot(2, db);
                 Assert.NotNull(loaded);
                 Assert.True(loaded.Metadata.IsSkirmish);
-                Assert.Equal("persia_llanura", loaded.Metadata.SkirmishTemplate);
+                Assert.Equal("persia_plain", loaded.Metadata.SkirmishTemplate);
                 Assert.Equal(2, loaded.Metadata.SkirmishOpponents);
                 Assert.Equal(4, loaded.World.Players.Count);
                 Assert.Equal(2, loaded.World.Ais.Count);

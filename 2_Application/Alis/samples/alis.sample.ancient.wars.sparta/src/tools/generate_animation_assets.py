@@ -4,9 +4,9 @@
 Outputs:
   Assets/Sprites/units/u_<id>_sheet.bmp      6 columns x 6 rows (idle, walk, attack, work, death, cast)
   Assets/Sprites/buildings/b_<id>_sheet.bmp  4 columns x 2 rows (idle, active)
-  Assets/Sprites/buildings/p_obra_sheet.bmp  4 columns x 1 row (construction loop)
+  Assets/Sprites/buildings/p_construction_sheet.bmp  4 columns x 1 row (construction loop)
   Assets/Sprites/props/p_*_sheet.bmp         4 columns x 1 row (tree/gold/hunt/water)
-  Assets/Sprites/props/p_flecha_sheet.bmp    4 columns x 1 row (arrow flight)
+  Assets/Sprites/props/p_arrow_sheet.bmp    4 columns x 1 row (arrow flight)
   Assets/Sprites/fx/fx_world.bmp             4 columns x 21 rows (tools, impacts, statuses, carry)
 
 Every pixel is drawn procedurally from the palette and the existing base sprites; no third-party
@@ -63,9 +63,9 @@ SAND_C = base.SAND_C
 GREEN_FIELD = base.GREEN_FIELD
 
 FACTION_COLORS = {
-    "lacedemonios": (RED, RED_L, GOLD),
-    "persas": (BLUE, BLUE_L, GOLD),
-    "egipcios": (GOLD, rgba("#f2d48a"), BLUE),
+    "lacedaemonians": (RED, RED_L, GOLD),
+    "persians": (BLUE, BLUE_L, GOLD),
+    "egyptians": (GOLD, rgba("#f2d48a"), BLUE),
 }
 
 
@@ -176,47 +176,47 @@ def top_opaque_y(img):
 # ---------------------------------------------------------------------------
 def specs():
     return {
-        "u_ilota": dict(body=rgba("#9c7a4c"), cloak=rgba("#7a5c36"), shield=None, shield_rim=None,
+        "u_helot": dict(body=rgba("#9c7a4c"), cloak=rgba("#7a5c36"), shield=None, shield_rim=None,
                         helmet=rgba("#8a6a3f"), tool="axe"),
-        "u_psilo": dict(body=RED_L, cloak=RED_D, shield=base.PELTE_COL, shield_rim=WOOD_D, helmet=BRONZE,
+        "u_psiloi": dict(body=RED_L, cloak=RED_D, shield=base.PELTE_COL, shield_rim=WOOD_D, helmet=BRONZE,
                         weapon="shield"),
-        "u_perieco": dict(body=RED, cloak=RED_D, shield=RED, shield_rim=GOLD_D, helmet=BRONZE, weapon="sword"),
-        "u_hoplita": dict(body=RED_D, cloak=RED, shield=RED, shield_rim=GOLD, helmet=BRONZE, crest=RED_L,
+        "u_spartiate": dict(body=RED, cloak=RED_D, shield=RED, shield_rim=GOLD_D, helmet=BRONZE, weapon="sword"),
+        "u_hoplite": dict(body=RED_D, cloak=RED, shield=RED, shield_rim=GOLD, helmet=BRONZE, crest=RED_L,
                           weapon="spear"),
         "u_leonidas": dict(body=RED_D, cloak=RED_L, shield=GOLD, shield_rim=RED_D, helmet=GOLD, crest=RED_L,
                            weapon="sword", hero=True),
-        "u_flautista": dict(body=CREAM, cloak=RED, shield=None, shield_rim=None, helmet=BRONZE, weapon="flute"),
-        "u_sanador": dict(body=CREAM, cloak=rgba("#3f7f66"), shield=None, shield_rim=None, helmet=BRONZE,
+        "u_flute_player": dict(body=CREAM, cloak=RED, shield=None, shield_rim=None, helmet=BRONZE, weapon="flute"),
+        "u_healer": dict(body=CREAM, cloak=rgba("#3f7f66"), shield=None, shield_rim=None, helmet=BRONZE,
                           weapon="staff", staff_gem=rgba("#7ee08a")),
-        "u_esclavo": dict(body=rgba("#9c7a4c"), cloak=BLUE_D, shield=None, shield_rim=None,
+        "u_persian_slave": dict(body=rgba("#9c7a4c"), cloak=BLUE_D, shield=None, shield_rim=None,
                           helmet=rgba("#8a6a3f"), tool="pick"),
-        "u_jerjes": dict(body=BLUE_D, cloak=BLUE, shield=GOLD_D, shield_rim=BLUE_D, helmet=GOLD, crest=GOLD,
+        "u_xerxes": dict(body=BLUE_D, cloak=BLUE, shield=GOLD_D, shield_rim=BLUE_D, helmet=GOLD, crest=GOLD,
                          weapon="sword", hero=True),
-        "u_misterio": dict(body=CREAM, cloak=BLUE, shield=None, shield_rim=None, helmet=BRONZE, weapon="staff",
+        "u_mystery": dict(body=CREAM, cloak=BLUE, shield=None, shield_rim=None, helmet=BRONZE, weapon="staff",
                            staff_gem=rgba("#8fd0ff")),
-        "u_acolito_de_fuego": dict(body=rgba("#c96a2f"), cloak=RED_D, shield=None, shield_rim=None, helmet=BRONZE,
+        "u_fire_acolyte": dict(body=rgba("#c96a2f"), cloak=RED_D, shield=None, shield_rim=None, helmet=BRONZE,
                                    weapon="staff", staff_gem=rgba("#ffb347")),
-        "u_nubio": dict(body=rgba("#6b4a26"), cloak=rgba("#a8894f"), shield=None, shield_rim=None,
+        "u_nubian_mercenary": dict(body=rgba("#6b4a26"), cloak=rgba("#a8894f"), shield=None, shield_rim=None,
                         helmet=rgba("#c9b07a"), tool="hoe"),
-        "u_guardia_del_faraon": dict(body=rgba("#d9b24a"), cloak=BLUE, shield=GOLD_D, shield_rim=BLUE_D,
+        "u_pharaohs_guard": dict(body=rgba("#d9b24a"), cloak=BLUE, shield=GOLD_D, shield_rim=BLUE_D,
                                      helmet=GOLD, crest=GOLD, weapon="sword"),
-        "u_arquero_egipcio": dict(body=rgba("#d9b24a"), cloak=BLUE, shield=None, shield_rim=None,
+        "u_egyptian_archer": dict(body=rgba("#d9b24a"), cloak=BLUE, shield=None, shield_rim=None,
                                   helmet=BLUE_D, weapon="bow"),
-        "u_sacerdote_de_horus": dict(body=CREAM, cloak=BLUE, shield=None, shield_rim=None, helmet=GOLD,
+        "u_priest_of_horus": dict(body=CREAM, cloak=BLUE, shield=None, shield_rim=None, helmet=GOLD,
                                      weapon="staff", staff_gem=GOLD),
-        "u_sacerdote_de_anubis": dict(body=rgba("#2b2b33"), cloak=BLUE_D, shield=None, shield_rim=None,
+        "u_priest_of_anubis": dict(body=rgba("#2b2b33"), cloak=BLUE_D, shield=None, shield_rim=None,
                                       helmet=GOLD_D, weapon="staff", staff_gem=rgba("#8fd0ff")),
-        "u_sacerdotisa_de_bast": dict(body=CREAM, cloak=GOLD_D, shield=None, shield_rim=None, helmet=GOLD,
+        "u_priestess_of_bastet": dict(body=CREAM, cloak=GOLD_D, shield=None, shield_rim=None, helmet=GOLD,
                                       weapon="staff", staff_gem=rgba("#ffd166")),
         "u_inaros": dict(body=GOLD_D, cloak=BLUE, shield=GOLD, shield_rim=BLUE_D, helmet=GOLD, crest=GOLD,
                          weapon="spear", hero=True),
         "u_mighty_nadsez": dict(body=rgba("#c9a24a"), cloak=BLUE, shield=BLUE, shield_rim=GOLD,
                                 helmet=GOLD_D, crest=BLUE, weapon="spear"),
-        "u_arquero_persa": dict(body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D,
+        "u_persian_archer": dict(body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D,
                                 weapon="bow"),
-        "u_lancero_persa": dict(body=BLUE, cloak=BLUE_D, shield=BLUE, shield_rim=GOLD, helmet=GOLD_D,
+        "u_persian_spearman": dict(body=BLUE, cloak=BLUE_D, shield=BLUE, shield_rim=GOLD, helmet=GOLD_D,
                                 weapon="sword"),
-        "u_inmortal": dict(body=BLUE_D, cloak=BLUE, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD_D, crest=GOLD,
+        "u_immortal": dict(body=BLUE_D, cloak=BLUE, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD_D, crest=GOLD,
                            weapon="spear"),
         "u_kara": dict(body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D, weapon="bow"),
         "u_noble": dict(body=BLUE, cloak=GOLD_D, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD, weapon="sword"),
@@ -803,7 +803,7 @@ def build_unit_sheets():
             cell = Img(48, 32)
             draw_ram(cell, clip, f)
             paste_cell(ram, cell, f * 48, row * 32)
-    ram.save_bmp(os.path.join(UNIT_DIR, "u_ariete_sheet.bmp"))
+    ram.save_bmp(os.path.join(UNIT_DIR, "u_battering_ram_sheet.bmp"))
 
     # Sacred panther
     panther = Img(32 * UNIT_COLS, 32 * UNIT_ROWS)
@@ -813,7 +813,7 @@ def build_unit_sheets():
             cell = Img(32, 32)
             draw_panther(cell, clip, f)
             paste_cell(panther, cell, f * 32, row * 32)
-    panther.save_bmp(os.path.join(UNIT_DIR, "u_pantera_sheet.bmp"))
+    panther.save_bmp(os.path.join(UNIT_DIR, "u_sacred_panther_sheet.bmp"))
     print("  unit sheets:", len(spec_map) + 2)
 
 
@@ -890,22 +890,22 @@ def _water_ripple(img, cx, cy, w, phase, active=False):
 
 
 def _building_kind(bid):
-    if "granja_de_animales" in bid or "pinfold" in bid or bid in ("granja", "redil", "choza_del_sanador"):
+    if "war_animal_farm" in bid or "pinfold" in bid or bid in ("farm", "sheepfold", "healers_hut"):
         return "farm"
     if bid == "oasis":
         return "oasis"
-    if bid in ("mina", "refineria", "tamiz_de_oro"):
+    if bid in ("gold_mine", "gold_refinery", "gold_sieve"):
         return "mine"
-    if bid in ("taller", "taller_de_asedio", "sala_de_trazado", "casa_del_conocimiento"):
+    if bid in ("workshop", "siege_workshop", "hall_of_records", "house_of_knowledge"):
         return "workshop"
-    if bid in ("campo_de_tiro", "campo_de_tiro_egipcio"):
+    if bid in ("archery_range", "egyptian_archery_range"):
         return "range"
-    if bid in ("cuartel", "cuartel_persa", "cuartel_egipcio"):
+    if bid in ("barracks", "persian_barracks", "egyptian_barracks"):
         return "barracks"
-    if bid in ("almacen", "granero", "almacen_madera_persa", "almacen_alimento_persa",
-               "almacen_de_madera", "almacen_de_alimento"):
+    if bid in ("storehouse", "granary", "persian_wood_storehouse", "persian_food_storehouse",
+               "wood_storage", "food_storage"):
         return "storehouse"
-    if bid in ("templo_persa", "templo_egipcio", "oraculo", "santuario", "altar_de_fuego"):
+    if bid in ("persian_ritual_hall", "egyptian_temple", "oracle", "sanctuary", "fire_altar"):
         return "sanctuary"
     return "temple"
 
@@ -916,8 +916,8 @@ def build_building_sheets():
     buildings = data["buildings"]
     for bdef in buildings:
         bid = bdef["id"]
-        faction = bdef.get("faction", "lacedemonios")
-        color, bright, trim = FACTION_COLORS.get(faction, FACTION_COLORS["lacedemonios"])
+        faction = bdef.get("faction", "lacedaemonians")
+        color, bright, trim = FACTION_COLORS.get(faction, FACTION_COLORS["lacedaemonians"])
         base_path = os.path.join(BUILDING_DIR, "b_" + bid + ".bmp")
         base_img = load_bmp(base_path)
         w, h = base_img.w, base_img.h
@@ -939,12 +939,12 @@ def build_building_sheets():
                 if kind == "farm":
                     # swaying crops in the lower field band
                     _crop_row(img, 5, w - 5, h - 24, h - 5, ph, active, GREEN_FIELD, 7 if w >= 64 else 5)
-                    if bid != "choza_del_sanador":
+                    if bid != "healers_hut":
                         # tiny grazing animal / sheep or camel shadow bobbing
                         ax = 12 + int(round(math.sin(ph * TAU) * (w * 0.25)))
                         ay = h - 16 + (1 if active and col % 2 == 0 else 0)
-                        img.ellipse(ax, ay, 4, 2.3, rgba("#e8e0d0") if bid != "pinfold_camellos" else rgba("#b98a52"))
-                        img.disc(ax + 3, ay - 2, 1.8, rgba("#d8d0c0") if bid != "pinfold_camellos" else rgba("#a67842"))
+                        img.ellipse(ax, ay, 4, 2.3, rgba("#e8e0d0") if bid != "camel_pinfold" else rgba("#b98a52"))
+                        img.disc(ax + 3, ay - 2, 1.8, rgba("#d8d0c0") if bid != "camel_pinfold" else rgba("#a67842"))
                         img.set(ax + 4, ay - 2, BLACK)
                 elif kind == "oasis":
                     _water_ripple(img, w // 2, h - 14, w - 16, ph, active)
@@ -972,7 +972,7 @@ def build_building_sheets():
                     _flame(img, 23, h - 24, ph, 1.0, active)
                     cx = w - 24
                     cy = h - 78
-                    if bid == "taller_de_asedio":
+                    if bid == "siege_workshop":
                         # wobbling siege arm / wheel highlight
                         wob = int(round(math.sin(ph * TAU) * (2.0 if active else 0.8)))
                         blend_line(img, 30, h - 16, 52, h - 48 + wob, rgba("#ffd166", 170), 1)
@@ -1045,7 +1045,7 @@ def base_math_hash(text, k):
 # Construction, props, arrow, world FX
 # ---------------------------------------------------------------------------
 def build_construction_sheet():
-    base_img = load_bmp(os.path.join(PROP_DIR, "p_obra.bmp"))
+    base_img = load_bmp(os.path.join(PROP_DIR, "p_construction.bmp"))
     w, h = base_img.w, base_img.h
     sheet = Img(w * 4, h)
     for f in range(4):
@@ -1069,12 +1069,12 @@ def build_construction_sheet():
             py = 46 - ((f * 2 + k * 5) % 18)
             blend_px(img, px, py, rgba("#e6dcc6", 110))
         paste_cell(sheet, img, f * w, 0)
-    sheet.save_bmp(os.path.join(PROP_DIR, "p_obra_sheet.bmp"))
+    sheet.save_bmp(os.path.join(PROP_DIR, "p_construction_sheet.bmp"))
 
 
 def build_prop_sheets():
     # Tree: gentle canopy sway through row shifting.
-    tree = load_bmp(os.path.join(PROP_DIR, "p_arbol.bmp"))
+    tree = load_bmp(os.path.join(PROP_DIR, "p_tree.bmp"))
     sheet = Img(tree.w * 4, tree.h)
     for f in range(4):
         ph = f / 4.0
@@ -1100,10 +1100,10 @@ def build_prop_sheets():
         ly = 18 + int(round(ph * 6))
         cell.set(lx, ly, rgba("#8fd16a"))
         paste_cell(sheet, cell, f * tree.w, 0)
-    sheet.save_bmp(os.path.join(PROP_DIR, "p_arbol_sheet.bmp"))
+    sheet.save_bmp(os.path.join(PROP_DIR, "p_tree_sheet.bmp"))
 
     # Gold deposit: twinkling veins.
-    gold = load_bmp(os.path.join(PROP_DIR, "p_oro.bmp"))
+    gold = load_bmp(os.path.join(PROP_DIR, "p_gold.bmp"))
     sheet = Img(gold.w * 4, gold.h)
     for f in range(4):
         cell = copy_img(gold)
@@ -1113,10 +1113,10 @@ def build_prop_sheets():
             elif (f + k) % 4 == 2:
                 cell.set(gx, gy, CREAM)
         paste_cell(sheet, cell, f * gold.w, 0)
-    sheet.save_bmp(os.path.join(PROP_DIR, "p_oro_sheet.bmp"))
+    sheet.save_bmp(os.path.join(PROP_DIR, "p_gold_sheet.bmp"))
 
     # Hunting animal: breathing bob and grass sway.
-    hunt = load_bmp(os.path.join(PROP_DIR, "p_caza.bmp"))
+    hunt = load_bmp(os.path.join(PROP_DIR, "p_hunt.bmp"))
     sheet = Img(hunt.w * 4, hunt.h)
     for f in range(4):
         cell = Img(hunt.w, hunt.h)
@@ -1131,7 +1131,7 @@ def build_prop_sheets():
         cell.line(3 + (f % 2), 29, 4 + (f % 2), 24, rgba("#5d8a3c"), 1)
         cell.line(28 - (f % 2), 29, 27 - (f % 2), 25, rgba("#5d8a3c"), 1)
         paste_cell(sheet, cell, f * hunt.w, 0)
-    sheet.save_bmp(os.path.join(PROP_DIR, "p_caza_sheet.bmp"))
+    sheet.save_bmp(os.path.join(PROP_DIR, "p_hunt_sheet.bmp"))
 
     # Water shoreline sheet (overlay frames, transparent background).
     water = Img(32 * 4, 32)
@@ -1152,10 +1152,10 @@ def build_prop_sheets():
             else:
                 cell.set(gx, gy, rgba("#d9f2ff", 170))
         paste_cell(water, cell, f * 32, 0)
-    water.save_bmp(os.path.join(PROP_DIR, "p_agua_sheet.bmp"))
+    water.save_bmp(os.path.join(PROP_DIR, "p_water_sheet.bmp"))
 
     # Arrow flight sheet 16x6 (lightly glowing trail).
-    arrow = load_bmp(os.path.join(PROP_DIR, "p_flecha.bmp"))
+    arrow = load_bmp(os.path.join(PROP_DIR, "p_arrow.bmp"))
     sheet = Img(arrow.w * 4, arrow.h)
     for f in range(4):
         cell = copy_img(arrow)
@@ -1168,7 +1168,7 @@ def build_prop_sheets():
             cell.set(0, 3, rgba("#e6dcc6", 140))
         cell.set(14 - (f % 2), 3, rgba("#fff2b0"))
         paste_cell(sheet, cell, f * arrow.w, 0)
-    sheet.save_bmp(os.path.join(PROP_DIR, "p_flecha_sheet.bmp"))
+    sheet.save_bmp(os.path.join(PROP_DIR, "p_arrow_sheet.bmp"))
     print("  prop/construction sheets: 7")
 
 
@@ -1423,7 +1423,7 @@ def _copy_sprite_frame(cell, base, dx, dy, scale_y=1.0, alpha=255, glow=None):
 def build_generic_unit_sheets():
     """Builds procedural 6x6 sheets for every non-humanoid unit using its base sprite."""
     data = json.load(open(os.path.join(ASSETS, "Data", "gamedata.json"), encoding="utf-8"))
-    covered = {name[2:] if name.startswith("u_") else name for name in specs().keys()} | {"ariete", "pantera"}
+    covered = {name[2:] if name.startswith("u_") else name for name in specs().keys()} | {"battering_ram", "sacred_panther"}
     built = 0
     for u in data["units"]:
         uid = u["id"]

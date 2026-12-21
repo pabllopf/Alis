@@ -17,14 +17,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldReachLevelSixAndAvoidStuckSkillPicks()
         {
             SimWorld world = TestWorld.Create();
-            Unit hero = TestWorld.AddUnit(world, "jerjes", 0, 8.5f, 8.5f);
+            Unit hero = TestWorld.AddUnit(world, "xerxes", 0, 8.5f, 8.5f);
 
             world.GrantHeroXp(hero, 2000f);
 
             Assert.Equal(6, hero.Level);
             Assert.Equal(3, hero.PendingSkillPicks);
             Assert.Equal(3, world.GetHeroSkillChoices(hero).Count);
-            foreach (string skillId in new[] { "furia_real", "guardia_inmortal", "estandarte_persa" })
+            foreach (string skillId in new[] { "royal_fury", "immortal_guard", "persian_banner" })
             {
                 world.Enqueue(new ChooseHeroSkillCommand { PlayerId = 0, UnitId = hero.Id, SkillId = skillId });
                 world.Step();
@@ -40,7 +40,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         public void ShouldPromoteOrdinaryWarriorThroughThreeVeteranRanks()
         {
             SimWorld world = TestWorld.Create();
-            Unit hoplite = TestWorld.AddUnit(world, "hoplita", 0, 8.5f, 8.5f);
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
             float hpBefore = hoplite.MaxHp;
             world.DrainEvents();
 

@@ -205,7 +205,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 profile.ProfileName = profile.ProfileName.Substring(0, 20);
             }
 
-            if (profile.Language != "es")
+            if (profile.Language != "es" && profile.Language != "fr")
             {
                 profile.Language = "en";
             }

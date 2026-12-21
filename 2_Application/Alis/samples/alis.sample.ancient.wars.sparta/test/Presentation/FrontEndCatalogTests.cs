@@ -16,11 +16,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         public void ShouldMapEachCampaignToItsMission()
         {
             Assert.Equal(3, FrontEndCatalog.Campaigns.Length);
-            Assert.Equal("termopilas", FrontEndCatalog.Campaigns[0].MissionId);
+            Assert.Equal("thermopylae", FrontEndCatalog.Campaigns[0].MissionId);
             Assert.Equal("persia", FrontEndCatalog.Campaigns[1].MissionId);
-            Assert.Equal("egipto", FrontEndCatalog.Campaigns[2].MissionId);
+            Assert.Equal("egypt", FrontEndCatalog.Campaigns[2].MissionId);
             Assert.Equal(1, FrontEndCatalog.CampaignIndexForMission("persia"));
-            Assert.Equal(2, FrontEndCatalog.CampaignIndexForMission("egipto"));
+            Assert.Equal(2, FrontEndCatalog.CampaignIndexForMission("egypt"));
         }
 
         /// <summary>The custom map list exposes the nine documented maps and cycles difficulties.</summary>

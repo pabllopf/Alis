@@ -101,6 +101,8 @@
    <ItemGroup>
         <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation')) OR $(ProjectDir.Contains('2_Application'))"
                           Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
+        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj"/>
+        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Dialogue/src/Alis.Extension.Language.Dialogue.csproj"/>
     </ItemGroup>
 
            <!-- ========== PROPIEDADES DE ASSETS ========== -->

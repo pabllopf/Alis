@@ -847,7 +847,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 switch (slot)
                 {
                     case "primary":
-                        if (!unit.Def.CanEquipWeapons || equipment == null || equipment.Kind != "weapon" || equipment.Id == "punos")
+                        if (!unit.Def.CanEquipWeapons || equipment == null || equipment.Kind != "weapon" || equipment.Id == "fists")
                         {
                             continue;
                         }
@@ -857,7 +857,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                         if (equipment.Ranged || equipment.TwoHanded) loadout.Shield = string.Empty;
                         break;
                     case "secondary":
-                        if (!unit.Def.CanEquipWeapons || (equipment != null && equipment.Kind != "weapon" || equipmentId == "punos"))
+                        if (!unit.Def.CanEquipWeapons || (equipment != null && equipment.Kind != "weapon" || equipmentId == "fists"))
                         {
                             continue;
                         }

@@ -137,7 +137,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return result;
         }
 
-        /// <summary>Reads a bilingual <c>{ en, es }</c> object.</summary>
+        /// <summary>Reads a localized <c>{ en, es, fr }</c> object.</summary>
         /// <param name="element">Object element to inspect.</param>
         /// <param name="name">Property name.</param>
         /// <returns>The parsed localized text (empty when absent).</returns>
@@ -148,7 +148,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 return new LocalizedText();
             }
 
-            return new LocalizedText(StringValue(value, "en"), StringValue(value, "es"));
+            return new LocalizedText(StringValue(value, "en"), StringValue(value, "es"), StringValue(value, "fr"));
         }
 
         /// <summary>Returns an object property when present and non-null.</summary>

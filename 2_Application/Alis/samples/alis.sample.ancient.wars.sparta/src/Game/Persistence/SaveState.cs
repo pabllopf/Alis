@@ -33,7 +33,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Format version recorded in metadata.</summary>
         public int Version { get; set; } = SaveFormat.Version;
         /// <summary>Mission catalog id, or "skirmish" for generated battles.</summary>
-        public string MissionId { get; set; } = "termopilas";
+        public string MissionId { get; set; } = "thermopylae";
         /// <summary>Template map mission id for skirmishes.</summary>
         public string SkirmishTemplate { get; set; } = string.Empty;
         /// <summary>Human faction id for skirmishes.</summary>

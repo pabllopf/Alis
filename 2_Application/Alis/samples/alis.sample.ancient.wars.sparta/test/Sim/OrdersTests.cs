@@ -19,7 +19,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
             Vector2 start = new Vector2(10.5f, 10.5f);
             Vector2 destination = new Vector2(14.5f, 10.5f);
-            Unit unit = TestWorld.AddUnit(world, "hoplita", 0, start.X, start.Y);
+            Unit unit = TestWorld.AddUnit(world, "hoplite", 0, start.X, start.Y);
             world.Enqueue(new PatrolCommand { PlayerId = 0, UnitIds = new[] { unit.Id }, Destination = destination });
             world.Step();
             Assert.Equal(UnitOrder.Patrol, unit.Order);
@@ -42,7 +42,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
             Vector2 first = new Vector2(14.5f, 10.5f);
             Vector2 second = new Vector2(14.5f, 14.5f);
-            Unit unit = TestWorld.AddUnit(world, "hoplita", 0, 10.5f, 10.5f);
+            Unit unit = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 10.5f);
             world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { unit.Id }, Destination = first, Formation = Formation.Free });
             world.Step();
             world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { unit.Id }, Destination = second, Formation = Formation.Free, Queue = true });

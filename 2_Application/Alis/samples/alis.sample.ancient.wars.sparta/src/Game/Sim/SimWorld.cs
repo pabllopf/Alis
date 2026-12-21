@@ -506,10 +506,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return new Loadout(primary, secondary, shield);
         }
 
-        /// <summary>Returns the best ranged weapon the player has available, or "arco" as fallback.</summary>
+        /// <summary>Returns the best ranged weapon the player has available, or "short_bow" as fallback.</summary>
         private string PickBestRangedWeapon(PlayerState player)
         {
-            string best = "arco";
+            string best = "short_bow";
             float bestDamage = 0f;
             foreach (EquipmentDef equipment in Db.Equipment)
             {
@@ -1242,7 +1242,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             raw *= GetUnitDamageMultiplier(attacker);
             raw *= GetWeaponMultiplier(attacker, weapon);
             if (target.Def.FireVulnerable &&
-                (weapon.DamageType == "fire" || (attacker.Def != null && (attacker.Def.AbilityEffect == "areaDamage" || attacker.Def.Id.Contains("fuego")))))
+                (weapon.DamageType == "fire" || (attacker.Def != null && attacker.Def.AbilityEffect == "areaDamage")))
             {
                 raw *= 2f;
             }

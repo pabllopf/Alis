@@ -98,7 +98,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int chunk = Math.Max(1, map.ChunkSize);
             int columns = (map.Width + chunk - 1) / chunk;
             int rows = (map.Height + chunk - 1) / chunk;
-            string mapId = string.IsNullOrWhiteSpace(map.MapId) ? "desfiladero" : map.MapId;
+            string mapId = string.IsNullOrWhiteSpace(map.MapId) ? "mountain_pass" : map.MapId;
             int index = 0;
             for (int cr = 0; cr < rows; cr++)
             {
@@ -123,7 +123,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            SpriteAnimationClip clip = AnimationLibrary.Ambient("p_agua_sheet.bmp");
+            SpriteAnimationClip clip = AnimationLibrary.Ambient("p_water_sheet.bmp");
             int width = _world.Map.Width;
             int height = _world.Map.Height;
             for (int row = 0; row < height; row++)
@@ -470,7 +470,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                string desiredSheet = building.Complete ? AnimationLibrary.BuildingSheet(building.DefId) : "p_obra_sheet.bmp";
+                string desiredSheet = building.Complete ? AnimationLibrary.BuildingSheet(building.DefId) : "p_construction_sheet.bmp";
                 int baseDepth = (int) ((building.Row + building.Height) * 100f) - 1;
                 if (_buildingViews.TryGetValue(building.Id, out AnimatedView view) &&
                     _buildingSpriteName.TryGetValue(building.Id, out string currentSheet) && currentSheet != desiredSheet)
@@ -552,7 +552,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (!_nodeViews.TryGetValue(node.Id, out AnimatedView view))
                 {
-                    string resource = node.IsGold ? "p_oro_sheet.bmp" : node.IsHunt ? "p_caza_sheet.bmp" : "p_arbol_sheet.bmp";
+                    string resource = node.IsGold ? "p_gold_sheet.bmp" : node.IsHunt ? "p_hunt_sheet.bmp" : "p_tree_sheet.bmp";
                     SpriteAnimationClip clip = AnimationLibrary.Ambient(resource);
                     view = AnimatedView.Create(_scene, _context, resource, clip.Name, clip,
                         new Vector2F(node.Center.X, _mapHeight - node.Center.Y), SpriteScale, SpriteScale,
@@ -592,7 +592,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 GameObject view = _scene.Create<Transform, Sprite>(
                     new Transform(new Vector2F(corpse.Pos.X, _mapHeight - corpse.Pos.Y), 0f, new Vector2F(SpriteScale, SpriteScale)),
-                    new Sprite(_context, "p_cadaver.bmp", (int) (corpse.Pos.Y * 100f) - 3));
+                    new Sprite(_context, "p_corpse.bmp", (int) (corpse.Pos.Y * 100f) - 3));
                 _corpseViews[corpse.Id] = view;
             }
         }
@@ -812,11 +812,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     effect = WorkEffectForKey(target.Def.Id);
                 }
-                else if (unit.Def.Id == "esclavo")
+                else if (unit.Def.Id == "persian_slave")
                 {
                     effect = "mine";
                 }
-                else if (unit.Def.Id == "nubio")
+                else if (unit.Def.Id == "nubian_mercenary")
                 {
                     effect = "hoe";
                 }
@@ -830,21 +830,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private static string WorkEffectForKey(string defId)
         {
             string lower = (defId ?? string.Empty).ToLowerInvariant();
-            if (lower.Contains("granja") || lower.Contains("oasis") || lower.Contains("redil") || lower.Contains("pinfold"))
+            if (lower.Contains("farm") || lower.Contains("oasis") || lower.Contains("sheepfold") || lower.Contains("pinfold") ||
+                lower.Contains("healers_hut"))
             {
                 return "hoe";
             }
 
-            if (lower.Contains("mina") || lower.Contains("refineria") || lower.Contains("tamiz"))
+            if (lower.Contains("gold_mine") || lower.Contains("gold_refinery") || lower.Contains("gold_sieve"))
             {
                 return "mine";
             }
 
-            if (lower.Contains("taller") || lower.Contains("sala") || lower.Contains("conocimiento") ||
-                lower.Contains("cuartel") || lower.Contains("acropolis") || lower.Contains("palacio") ||
-                lower.Contains("templo") || lower.Contains("oraculo") || lower.Contains("santuario") ||
-                lower.Contains("altar") || lower.Contains("almacen") || lower.Contains("granero") ||
-                lower.Contains("choza"))
+            if (lower.Contains("workshop") || lower.Contains("hall_of_records") || lower.Contains("house_of_knowledge") ||
+                lower.Contains("barracks") || lower.Contains("acropolis") || lower.Contains("palace") ||
+                lower.Contains("temple") || lower.Contains("oracle") || lower.Contains("sanctuary") ||
+                lower.Contains("altar") || lower.Contains("storehouse") || lower.Contains("granary") ||
+                lower.Contains("ritual_hall"))
             {
                 return "hammer";
             }
@@ -858,7 +859,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             string effect;
             Vector2 forward = new Vector2(MathF.Cos(unit.Facing), MathF.Sin(unit.Facing));
             string primary = unit.Loadout.Primary ?? string.Empty;
-            if (unit.Def.Id == "ariete")
+            if (unit.Def.Id == "battering_ram")
             {
                 effect = "impact";
             }
@@ -874,7 +875,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
                 else if (equipment.DamageType == "blunt")
                 {
-                    effect = equipment.Id == "hacha" ? "chop" : "impact";
+                    effect = equipment.Id == "war_axe" ? "chop" : "impact";
                 }
                 else
                 {
@@ -889,7 +890,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float reach = effect == "bow" ? 0.85f : 1.0f;
             Vector2 pos = unit.Pos + forward * reach;
             float rotation = -unit.Facing * 180f / MathF.PI;
-            float scale = unit.Def.IsHero ? 1.2f : unit.DefId == "ariete" ? 1.4f : 0.95f;
+            float scale = unit.Def.IsHero ? 1.2f : unit.DefId == "battering_ram" ? 1.4f : 0.95f;
             AddEffect(effect, pos, scale, rotation, effect == "impact" ? 0.35f : 0f, MathF.Cos(unit.Facing) < -0.05f);
         }
 

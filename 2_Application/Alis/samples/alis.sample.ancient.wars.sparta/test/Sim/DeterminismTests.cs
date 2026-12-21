@@ -56,8 +56,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
         {
             SimWorld a = TestWorld.Create();
             SimWorld b = TestWorld.Create();
-            Unit workerA = TestWorld.AddUnit(a, "ilota", 0, 8.5f, 6.5f);
-            Unit workerB = TestWorld.AddUnit(b, "ilota", 0, 8.5f, 6.5f);
+            Unit workerA = TestWorld.AddUnit(a, "helot", 0, 8.5f, 6.5f);
+            Unit workerB = TestWorld.AddUnit(b, "helot", 0, 8.5f, 6.5f);
 
             a.Step();
             b.Step();
@@ -106,7 +106,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 List<int> workers = new List<int>();
                 foreach (Unit unit in world.Units)
                 {
-                    if (unit.OwnerId == 0 && unit.DefId == "ilota")
+                    if (unit.OwnerId == 0 && unit.DefId == "helot")
                     {
                         workers.Add(unit.Id);
                     }
@@ -122,7 +122,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 Building hq = FindBuilding(world, 0, "acropolis");
                 if (hq != null)
                 {
-                    world.Enqueue(new TrainUnitCommand { PlayerId = 0, BuildingId = hq.Id, UnitDefId = "ilota" });
+                    world.Enqueue(new TrainUnitCommand { PlayerId = 0, BuildingId = hq.Id, UnitDefId = "helot" });
                 }
             }
             else if (tick == 90)
@@ -130,12 +130,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 Building hq = FindBuilding(world, 0, "acropolis");
                 if (hq != null)
                 {
-                    world.Enqueue(new TrainUnitCommand { PlayerId = 0, BuildingId = hq.Id, UnitDefId = "ilota" });
+                    world.Enqueue(new TrainUnitCommand { PlayerId = 0, BuildingId = hq.Id, UnitDefId = "helot" });
                 }
             }
             else if (tick == 140)
             {
-                world.Enqueue(new PlaceBuildingCommand { PlayerId = 0, DefId = "granja", Col = 9, Row = 9 });
+                world.Enqueue(new PlaceBuildingCommand { PlayerId = 0, DefId = "farm", Col = 9, Row = 9 });
             }
             else if (tick == 200)
             {

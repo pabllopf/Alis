@@ -24,12 +24,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal(400f, world.GetStorageCap(player, ResourceKind.Wood));
             Assert.Equal(400f, world.GetStorageCap(player, ResourceKind.Food));
 
-            world.SpawnBuilding("almacen", 0, 10, 4, true);
+            world.SpawnBuilding("storehouse", 0, 10, 4, true);
             Assert.Equal(550f, world.GetStorageCap(player, ResourceKind.Gold));
             Assert.Equal(550f, world.GetStorageCap(player, ResourceKind.Wood));
             Assert.Equal(400f, world.GetStorageCap(player, ResourceKind.Food));
 
-            world.SpawnBuilding("granero", 0, 14, 4, true);
+            world.SpawnBuilding("granary", 0, 14, 4, true);
             Assert.Equal(550f, world.GetStorageCap(player, ResourceKind.Gold));
             Assert.Equal(600f, world.GetStorageCap(player, ResourceKind.Food));
 
@@ -51,8 +51,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal(200f, persian.GetStorageCap(persianPlayer, ResourceKind.Wood));
             Assert.Equal(200f, persian.GetStorageCap(persianPlayer, ResourceKind.Food));
 
-            persian.SpawnBuilding("almacen_madera_persa", 1, 20, 15, true);
-            persian.SpawnBuilding("almacen_alimento_persa", 1, 24, 15, true);
+            persian.SpawnBuilding("persian_wood_storehouse", 1, 20, 15, true);
+            persian.SpawnBuilding("persian_food_storehouse", 1, 24, 15, true);
             Assert.Equal(600f, persian.GetStorageCap(persianPlayer, ResourceKind.Gold));
             Assert.Equal(450f, persian.GetStorageCap(persianPlayer, ResourceKind.Wood));
             Assert.Equal(450f, persian.GetStorageCap(persianPlayer, ResourceKind.Food));
@@ -61,9 +61,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             egyptianMission.InitialBuildings.Clear();
             SimWorld egyptian = TestWorld.Create(egyptianMission);
             PlayerState egyptianPlayer = egyptian.Player(0);
-            egyptian.SpawnBuilding("palacio_del_faraon", 0, 10, 8, true);
-            egyptian.SpawnBuilding("almacen_de_madera", 0, 10, 13, true);
-            egyptian.SpawnBuilding("almacen_de_alimento", 0, 14, 13, true);
+            egyptian.SpawnBuilding("palace_of_the_pharaoh", 0, 10, 8, true);
+            egyptian.SpawnBuilding("wood_storage", 0, 10, 13, true);
+            egyptian.SpawnBuilding("food_storage", 0, 14, 13, true);
             Assert.Equal(600f, egyptian.GetStorageCap(egyptianPlayer, ResourceKind.Gold));
             Assert.Equal(450f, egyptian.GetStorageCap(egyptianPlayer, ResourceKind.Wood));
             Assert.Equal(450f, egyptian.GetStorageCap(egyptianPlayer, ResourceKind.Food));
@@ -76,8 +76,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
             PlayerState player = world.Player(1);
             Building tachara = world.SpawnBuilding("tachara", 1, 20, 10, true);
-            Building woodStore = world.SpawnBuilding("almacen_madera_persa", 1, 25, 10, true);
-            Building foodStore = world.SpawnBuilding("almacen_alimento_persa", 1, 28, 10, true);
+            Building woodStore = world.SpawnBuilding("persian_wood_storehouse", 1, 25, 10, true);
+            Building foodStore = world.SpawnBuilding("persian_food_storehouse", 1, 28, 10, true);
 
             Assert.Same(tachara, world.FindNearestDropoff(player, new Vector2(22f, 12f), ResourceKind.Gold));
             Assert.Same(woodStore, world.FindNearestDropoff(player, new Vector2(22f, 12f), ResourceKind.Wood));

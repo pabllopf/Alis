@@ -14,7 +14,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
     public static class MissionCatalog
     {
         /// <summary>Id of the default Thermopylae mission.</summary>
-        public const string DefaultId = "termopilas";
+        public const string DefaultId = "thermopylae";
 
         /// <summary>All selectable missions in display order.</summary>
         public static readonly IReadOnlyList<MissionInfo> Missions = new[]
@@ -24,81 +24,81 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Id = DefaultId,
                 Campaign = 0,
                 Order = 0,
-                File = "mission_termopilas.json",
-                Name = new LocalizedText("The Pass of Thermopylae", "La Garganta de las Termópilas"),
-                Description = new LocalizedText("Lead the Lacedaemonians against the Persian invasion at the pass.", "Dirige a los Lacedemonios contra la invasión persa en el desfiladero.")
+                File = "mission_thermopylae.json",
+                Name = LocalizedText.FromKey("mission.thermopylae.name"),
+                Description = LocalizedText.FromKey("mission.thermopylae.description")
             },
             new MissionInfo
             {
                 Id = "persia",
                 Campaign = 1,
                 Order = 0,
-                File = "mission_persas.json",
-                Name = new LocalizedText("Revenge of the Great King", "La venganza del Gran Rey"),
-                Description = new LocalizedText("Command the Persians, defend the Tachara and destroy the Lacedaemonian Acropolis.", "Comanda a los Persas, defiende el Tachara y destruye la Acrópolis lacedemonia.")
+                File = "mission_persia.json",
+                Name = LocalizedText.FromKey("mission.persia.name"),
+                Description = LocalizedText.FromKey("mission.persia.description")
             },
             new MissionInfo
             {
-                Id = "egipto",
+                Id = "egypt",
                 Campaign = 2,
                 Order = 0,
-                File = "mission_egipcios.json",
-                Name = new LocalizedText("The Sands of the Nile", "Las arenas del Nilo"),
-                Description = new LocalizedText("Lead the Egyptians, protect the palace of the Pharaoh and destroy the Persian Tachara.", "Dirige a los Egipcios, protege el palacio del Faraón y destruye el Tachara persa.")
+                File = "mission_egypt.json",
+                Name = LocalizedText.FromKey("mission.egypt.name"),
+                Description = LocalizedText.FromKey("mission.egypt.description")
             },
             new MissionInfo
             {
-                Id = "esparta_costa", Campaign = 0, Order = 1, File = "mission_esparta_costa.json",
-                Name = new LocalizedText("The Iron Coast", "La costa de hierro"),
-                Description = new LocalizedText("Hold the beachhead against a Persian landing and break their camp.", "Defiende la cabeza de playa frente al desembarco persa y rompe su campamento.")
+                Id = "sparta_coast", Campaign = 0, Order = 1, File = "mission_sparta_coast.json",
+                Name = LocalizedText.FromKey("mission.sparta_coast.name"),
+                Description = LocalizedText.FromKey("mission.sparta_coast.description")
             },
             new MissionInfo
             {
-                Id = "esparta_llanura", Campaign = 0, Order = 2, File = "mission_esparta_llanura.json",
-                Name = new LocalizedText("The Broken Phalanx", "La falange rota"),
-                Description = new LocalizedText("Rebuild the line on the open plain and break the Persian centre.", "Recompón la línea en la llanura y rompe el centro persa.")
+                Id = "sparta_plain", Campaign = 0, Order = 2, File = "mission_sparta_plain.json",
+                Name = LocalizedText.FromKey("mission.sparta_plain.name"),
+                Description = LocalizedText.FromKey("mission.sparta_plain.description")
             },
             new MissionInfo
             {
-                Id = "esparta_islas", Campaign = 0, Order = 3, File = "mission_esparta_islas.json",
-                Name = new LocalizedText("The Sea Road", "El camino del mar"),
-                Description = new LocalizedText("Take the island crossing and wipe out the Persian anchorage.", "Toma el cruce de las islas y arrasa el fondeadero persa.")
+                Id = "sparta_islands", Campaign = 0, Order = 3, File = "mission_sparta_islands.json",
+                Name = LocalizedText.FromKey("mission.sparta_islands.name"),
+                Description = LocalizedText.FromKey("mission.sparta_islands.description")
             },
             new MissionInfo
             {
-                Id = "persia_desierto", Campaign = 1, Order = 1, File = "mission_persia_desierto.json",
-                Name = new LocalizedText("The Southern Satrapy", "La satrapía del sur"),
-                Description = new LocalizedText("Cross the dunes and bring the rebel oasis to terms.", "Cruza las dunas y somete el oasis rebelde.")
+                Id = "persia_desert", Campaign = 1, Order = 1, File = "mission_persia_desert.json",
+                Name = LocalizedText.FromKey("mission.persia_desert.name"),
+                Description = LocalizedText.FromKey("mission.persia_desert.description")
             },
             new MissionInfo
             {
-                Id = "persia_costa", Campaign = 1, Order = 2, File = "mission_persia_costa.json",
-                Name = new LocalizedText("The Royal Fleet", "La flota real"),
-                Description = new LocalizedText("Secure a royal harbour and destroy the enemy camp above the bay.", "Asegura un puerto real y destruye el campamento enemigo sobre la bahía.")
+                Id = "persia_coast", Campaign = 1, Order = 2, File = "mission_persia_coast.json",
+                Name = LocalizedText.FromKey("mission.persia_coast.name"),
+                Description = LocalizedText.FromKey("mission.persia_coast.description")
             },
             new MissionInfo
             {
-                Id = "persia_llanura", Campaign = 1, Order = 3, File = "mission_persia_llanura.json",
-                Name = new LocalizedText("The March of the Immortals", "La marcha de los Inmortales"),
-                Description = new LocalizedText("Advance across the plain and crush the Greek camp before dusk.", "Avanza por la llanura y aplasta el campamento griego antes del anochecer.")
+                Id = "persia_plain", Campaign = 1, Order = 3, File = "mission_persia_plain.json",
+                Name = LocalizedText.FromKey("mission.persia_plain.name"),
+                Description = LocalizedText.FromKey("mission.persia_plain.description")
             },
             new MissionInfo
             {
-                Id = "egipto_desierto", Campaign = 2, Order = 1, File = "mission_egipto_desierto.json",
-                Name = new LocalizedText("The Oasis of Princes", "El oasis de los príncipes"),
-                Description = new LocalizedText("Guard the last well before the desert sea and expel the Persian raiders.", "Protege el último pozo antes del mar de arena y expulsa a los saqueadores persas.")
+                Id = "egypt_desert", Campaign = 2, Order = 1, File = "mission_egypt_desert.json",
+                Name = LocalizedText.FromKey("mission.egypt_desert.name"),
+                Description = LocalizedText.FromKey("mission.egypt_desert.description")
             },
             new MissionInfo
             {
-                Id = "egipto_costa", Campaign = 2, Order = 2, File = "mission_egipto_costa.json",
-                Name = new LocalizedText("The Mouths of the Nile", "Las bocas del Nilo"),
-                Description = new LocalizedText("Fortify the delta, man the walls and repel the Persian landing.", "Fortifica el delta, tripula las murallas y rechaza el desembarco persa.")
+                Id = "egypt_coast", Campaign = 2, Order = 2, File = "mission_egypt_coast.json",
+                Name = LocalizedText.FromKey("mission.egypt_coast.name"),
+                Description = LocalizedText.FromKey("mission.egypt_coast.description")
             },
             new MissionInfo
             {
-                Id = "egipto_islas", Campaign = 2, Order = 3, File = "mission_egipto_islas.json",
-                Name = new LocalizedText("The Great Green Sea", "El Gran Mar Verde"),
-                Description = new LocalizedText("Hold the island causeway and destroy the invaders' citadel.", "Defiende el paso de las islas y destruye la ciudadela invasora.")
+                Id = "egypt_islands", Campaign = 2, Order = 3, File = "mission_egypt_islands.json",
+                Name = LocalizedText.FromKey("mission.egypt_islands.name"),
+                Description = LocalizedText.FromKey("mission.egypt_islands.description")
             }
         };
 

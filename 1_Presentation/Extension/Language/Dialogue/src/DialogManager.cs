@@ -59,10 +59,75 @@ namespace Alis.Extension.Language.Dialogue
         /// </summary>
         private DialogStateType _lastState = DialogStateType.Idle;
 
+        /// <summary>Optional resolver applied to dialog and option texts when they are read for display.</summary>
+        private Func<string, string> _textResolver;
+
         /// <summary>
         ///     Gets the current state
         /// </summary>
         public DialogStateType CurrentState => _currentContext?.State ?? _lastState;
+
+        /// <summary>
+        ///     Ends any active dialog without publishing completion events and returns the manager
+        ///     to the idle state. Registered dialogs, observers and text resolver are preserved.
+        /// </summary>
+        public void Reset()
+        {
+            _currentContext = null;
+            _lastState = DialogStateType.Idle;
+        }
+
+        /// <summary>
+        ///     Sets an optional text resolver (for example a localization function) used by
+        ///     <see cref="ResolveText" /> and <see cref="CurrentText" />.
+        /// </summary>
+        /// <param name="resolver">Resolver transforming raw dialog text, or null to keep raw text.</param>
+        public void SetTextResolver(Func<string, string> resolver)
+        {
+            _textResolver = resolver;
+        }
+
+        /// <summary>
+        ///     Resolves a raw dialog or option text through the configured text resolver.
+        /// </summary>
+        /// <param name="text">Raw text or localization key.</param>
+        /// <returns>The resolved text, or an empty string when null.</returns>
+        public string ResolveText(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+
+            return _textResolver != null ? _textResolver(text) ?? text : text;
+        }
+
+        /// <summary>
+        ///     Gets the resolved text of the currently active dialog, or an empty string when idle.
+        /// </summary>
+        public string CurrentText
+        {
+            get
+            {
+                Dialog dialog = GetCurrentDialog();
+                return dialog != null ? ResolveText(dialog.Text) : string.Empty;
+            }
+        }
+
+        /// <summary>
+        ///     Gets the available options of the current dialog with their texts resolved.
+        /// </summary>
+        /// <returns>List of resolved option texts in display order.</returns>
+        public List<string> GetAvailableOptionTexts()
+        {
+            List<string> result = new List<string>();
+            foreach (DialogOption option in GetAvailableOptions())
+            {
+                result.Add(ResolveText(option.Text));
+            }
+
+            return result;
+        }
 
         /// <summary>
         ///     Registers a dialog observer
@@ -233,15 +298,29 @@ namespace Alis.Extension.Language.Dialogue
                 return;
             }
 
+            string currentDialogId = _currentContext.DialogId;
             DialogActionExecutor.ExecuteActions(option.DialogActions, _currentContext);
 
-            DialogEvent @event = new DialogEvent(DialogEventType.OnOptionSelected, _currentContext.DialogId)
+            DialogEvent @event = new DialogEvent(DialogEventType.OnOptionSelected, currentDialogId)
             {
                 Data = option
             };
             _eventPublisher.Publish(@event);
 
             option.Action?.Invoke();
+
+            if (!string.IsNullOrEmpty(option.NextDialogId) && _currentContext != null &&
+                string.Equals(_currentContext.DialogId, currentDialogId, StringComparison.Ordinal))
+            {
+                if (string.Equals(option.NextDialogId, "end", StringComparison.OrdinalIgnoreCase))
+                {
+                    EndDialog();
+                }
+                else if (GetDialog(option.NextDialogId) != null)
+                {
+                    StartDialog(option.NextDialogId);
+                }
+            }
         }
 
         /// <summary>

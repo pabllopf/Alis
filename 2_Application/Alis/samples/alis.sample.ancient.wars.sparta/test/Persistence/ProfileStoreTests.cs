@@ -36,7 +36,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     CameraPanSpeed = 1.25f,
                     Quality = "medium",
                     SelectedMission = "persia",
-                    CompletedMissions = { "termopilas", "egipto" },
+                    CompletedMissions = { "thermopylae", "egypt" },
                     MasterVolume = 0.75f,
                     MusicVolume = 0.35f,
                     AmbienceVolume = 0.45f,
@@ -61,7 +61,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal(1.25f, loaded.CameraPanSpeed, 3);
                 Assert.Equal("medium", loaded.Quality);
                 Assert.Equal("persia", loaded.SelectedMission);
-                Assert.Equal(new[] { "termopilas", "egipto" }, loaded.CompletedMissions);
+                Assert.Equal(new[] { "thermopylae", "egypt" }, loaded.CompletedMissions);
                 Assert.Equal(0.75f, loaded.MasterVolume, 3);
                 Assert.Equal(0.35f, loaded.MusicVolume, 3);
                 Assert.Equal(0.45f, loaded.AmbienceVolume, 3);
@@ -72,6 +72,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.False(loaded.AmbienceMuted);
                 Assert.True(loaded.SfxMuted);
                 Assert.False(loaded.VoicesMuted);
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+
+        /// <summary>All three supported language codes survive normalization.</summary>
+        [Theory]
+        [InlineData("en")]
+        [InlineData("es")]
+        [InlineData("fr")]
+        public void ShouldKeepSupportedLanguageCodesWhenNormalizing(string language)
+        {
+            string path = TempFile();
+            try
+            {
+                ProfileStore.Save(new PlayerProfile { Language = language }, path);
+                PlayerProfile loaded = ProfileStore.Load(path);
+                Assert.Equal(language, loaded.Language);
             }
             finally
             {
@@ -138,9 +159,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
             {
                 PlayerProfile invalid = new PlayerProfile
                 {
-                    Language = "fr",
+                    Language = "de",
                     SelectedMission = "unknown",
-                    CompletedMissions = { "termopilas", "bogus" },
+                    CompletedMissions = { "thermopylae", "bogus" },
                     MasterVolume = 9f,
                     MusicVolume = 4f,
                     AmbienceVolume = -1f,
@@ -152,7 +173,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
 
                 Assert.Equal("en", loaded.Language);
                 Assert.Equal(MissionCatalog.DefaultId, loaded.SelectedMission);
-                Assert.Equal(new[] { "termopilas" }, loaded.CompletedMissions);
+                Assert.Equal(new[] { "thermopylae" }, loaded.CompletedMissions);
                 Assert.Equal(1f, loaded.MasterVolume, 3);
                 Assert.Equal(1f, loaded.MusicVolume, 3);
                 Assert.Equal(0f, loaded.AmbienceVolume, 3);

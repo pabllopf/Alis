@@ -53,7 +53,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         internal static Image Icon(string name) => Load("ui_i_" + name + ".bmp");
 
         /// <summary>Returns the portrait card generated for a unit or building sprite.</summary>
-        /// <param name="spriteFile">Sprite file name such as u_hoplita.bmp.</param>
+        /// <param name="spriteFile">Sprite file name such as u_hoplite.bmp.</param>
         /// <returns>The portrait image or null.</returns>
         internal static Image Portrait(string spriteFile)
         {

@@ -20,8 +20,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
             {
                 Owner = 1,
                 IncomePerSecond = new Dictionary<string, float> { { "gold", 1f }, { "food", 1f }, { "wood", 1f } },
-                Barracks = "cuartel_persa",
-                Composition = new List<string> { "lancero_persa" },
+                Barracks = "persian_barracks",
+                Composition = new List<string> { "persian_spearman" },
                 MaxUnits = 10,
                 Garrison = 1,
                 WaveFirstSeconds = 1000f,
@@ -66,8 +66,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
             {
                 Owner = 1,
                 EconomicMode = true,
-                Barracks = "cuartel_persa",
-                Composition = new List<string> { "lancero_persa" },
+                Barracks = "persian_barracks",
+                Composition = new List<string> { "persian_spearman" },
                 MaxUnits = 8,
                 Garrison = 1,
                 WaveFirstSeconds = 1000f,
@@ -83,11 +83,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
 
             TestWorld.Run(world, 80f);
 
-            Assert.True(TestWorld.CountUnits(world, 1, "esclavo") >= 2, "AI must train workers at its main building.");
-            Assert.NotNull(TestWorld.FindBuilding(world, 1, "almacen_madera_persa"));
-            Assert.NotNull(TestWorld.FindBuilding(world, 1, "almacen_alimento_persa"));
-            Assert.NotNull(TestWorld.FindBuilding(world, 1, "redil"));
-            Assert.NotNull(TestWorld.FindBuilding(world, 1, "cuartel_persa"));
+            Assert.True(TestWorld.CountUnits(world, 1, "persian_slave") >= 2, "AI must train workers at its main building.");
+            Assert.NotNull(TestWorld.FindBuilding(world, 1, "persian_wood_storehouse"));
+            Assert.NotNull(TestWorld.FindBuilding(world, 1, "persian_food_storehouse"));
+            Assert.NotNull(TestWorld.FindBuilding(world, 1, "sheepfold"));
+            Assert.NotNull(TestWorld.FindBuilding(world, 1, "persian_barracks"));
             Assert.True(world.Player(1).Gold < 700f, "Economic mode must not receive the scripted 1000 gold/s income.");
             Assert.True(world.Player(1).TotalWoodCollected > 0f || world.Player(1).TotalFoodCollected > 0f,
                 "Workers must deliver real gathered resources.");

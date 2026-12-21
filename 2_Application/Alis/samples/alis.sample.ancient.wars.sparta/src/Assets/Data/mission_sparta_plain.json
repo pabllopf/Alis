@@ -1,92 +1,72 @@
 {
-  "id": "esparta_costa",
+  "id": "sparta_plain",
   "name": {
-    "en": "The Iron Coast",
-    "es": "La costa de hierro"
+    "en": "The Broken Phalanx",
+    "es": "La falange rota",
+    "fr": "La phalange brisée"
   },
   "briefing": {
-    "en": "Persian ships have landed on the iron coast. Hold the beachhead, gather timber, and throw their camp into the sea.",
-    "es": "Naves persas han desembarcado en la costa de hierro. Defiende la cabeza de playa, reúne madera y arroja su campamento al mar."
+    "en": "On the open plain discipline alone is not enough. Rebuild the line, drill new hoplites and break the Persian centre.",
+    "es": "En la llanura abierta la disciplina no basta. Recompón la línea, instruye nuevos hoplitas y rompe el centro persa.",
+    "fr": "Dans la plaine ouverte, la discipline seule ne suffit pas. Reformez la ligne, entraînez de nouveaux hoplites et brisez le centre perse."
   },
-  "weather": "rain",
+  "weather": "clear",
   "map": {
-    "width": 36,
-    "height": 28,
+    "width": 32,
+    "height": 24,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "costa",
+    "mapId": "plain",
     "tiles": [
-      ".............................#######",
-      ".............................#######",
-      ".............................#######",
-      ".............................#######",
-      "....................................",
-      "..............f.....................",
-      ".............fff....................",
-      "............fffff...................",
-      ".............fff....................",
-      "..............f.....................",
-      "..............................f.....",
-      ".............................fff....",
-      "............................fffff...",
-      "......f......................fff....",
-      "....fffff.....................f.....",
-      "...fffffff..........................",
-      "....fffff...........................",
-      "......f....................~........",
-      ".....,...................~~~~~......",
-      "...,,,,,................~~~~~~~.....",
-      "..,,,,,,,..............~~~~~~~~~....",
-      ",,,,,,,,,,,,,,,,,,,,,,,,~~~~~~~,,,,,",
-      "~~~~~,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+      "#####......................#####",
+      "######....................######",
+      "#####......................#####",
+      "####........................####",
+      ".#............................#.",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "...............f................",
+      ".............fffff..............",
+      "............fffffff......f......",
+      ".............fffff......fff.....",
+      "...............f.......fffff....",
+      "........................fff.....",
+      ".........................f......",
+      "................................",
+      "........~~~.....................",
+      "..#....~~~~~.................#..",
+      "#####...~~~................#####",
+      "######....................######",
+      "#######..................#######",
+      "######....................######"
     ]
   },
   "nodes": [
     {
       "kind": "wood",
       "col": 14,
-      "row": 6,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 14,
-      "row": 8,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 32,
       "row": 12,
       "amount": 70
     },
     {
       "kind": "wood",
-      "col": 5,
+      "col": 17,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 23,
       "row": 14,
       "amount": 70
     },
     {
       "kind": "wood",
-      "col": 8,
+      "col": 26,
       "row": 14,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 5,
-      "row": 16,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 8,
-      "row": 16,
       "amount": 70
     },
     {
@@ -115,8 +95,20 @@
     },
     {
       "kind": "wood",
-      "col": 24,
-      "row": 4,
+      "col": 8,
+      "row": 7,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 7,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 16,
+      "row": 7,
       "amount": 70
     },
     {
@@ -127,38 +119,50 @@
     },
     {
       "kind": "gold",
-      "col": 26,
+      "col": 22,
       "row": 12,
       "amount": 999999
     },
     {
       "kind": "gold",
-      "col": 24,
+      "col": 20,
       "row": 8,
       "amount": 999999
     },
     {
       "kind": "gold",
-      "col": 15,
+      "col": 16,
+      "row": 18,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 13,
       "row": 7,
       "amount": 999999
     },
     {
       "kind": "hunt",
-      "col": 23,
+      "col": 19,
       "row": 16,
       "amount": 60
     },
     {
       "kind": "hunt",
-      "col": 18,
-      "row": 20,
+      "col": 16,
+      "row": 16,
       "amount": 60
     },
     {
       "kind": "hunt",
       "col": 11,
       "row": 11,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 23,
+      "row": 18,
       "amount": 60
     },
     {
@@ -173,9 +177,10 @@
       "id": 0,
       "name": {
         "en": "Lacedaemonians",
-        "es": "Lacedemonios"
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "human": true,
       "gold": 170,
       "wood": 220,
@@ -185,9 +190,10 @@
       "id": 1,
       "name": {
         "en": "Persians",
-        "es": "Persas"
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "persas",
+      "faction": "persians",
       "human": false,
       "gold": 450,
       "wood": 450,
@@ -204,17 +210,17 @@
     {
       "def": "tachara",
       "owner": 1,
-      "col": 28,
+      "col": 24,
       "row": 4
     },
     {
-      "def": "cuartel_persa",
+      "def": "persian_barracks",
       "owner": 1,
-      "col": 28,
+      "col": 24,
       "row": 9
     },
     {
-      "def": "cuartel",
+      "def": "barracks",
       "owner": 0,
       "col": 10,
       "row": 14
@@ -222,105 +228,105 @@
   ],
   "initialUnits": [
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 9.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 8.5,
       "y": 9.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 0,
       "x": 9.5,
       "y": 9.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
-      "x": 25.5,
+      "x": 21.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
-      "x": 26.5,
+      "x": 22.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 1,
-      "x": 25.5,
+      "x": 21.5,
       "y": 9.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 1,
-      "x": 25.5,
+      "x": 21.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 1,
-      "x": 26.5,
+      "x": 22.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 1,
-      "x": 25.5,
+      "x": 21.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 1,
-      "x": 26.5,
+      "x": 22.5,
       "y": 11.5
     }
   ],
@@ -332,8 +338,9 @@
       "building": "tachara",
       "owner": 1,
       "text": {
-        "en": "Destroy the enemy tachara",
-        "es": "Destruye el edificio principal enemigo (tachara)"
+        "en": "Destroy the Tachara palace",
+        "es": "Destruye el palacio Tachara",
+        "fr": "Détruire le palais Tachara"
       }
     },
     {
@@ -344,26 +351,25 @@
       "owner": 0,
       "text": {
         "en": "Keep your main building standing",
-        "es": "Mantén en pie tu edificio principal"
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
       }
     },
     {
-      "id": "hold_crossing",
+      "id": "war_chest",
       "primary": false,
-      "kind": "CaptureArea",
-      "owner": 0,
-      "col": 18,
-      "row": 14,
-      "radius": 2.5,
-      "amount": 12,
+      "kind": "CollectResource",
+      "resource": "gold",
+      "amount": 220,
       "text": {
-        "en": "Hold the crossing for 12 seconds (optional)",
-        "es": "Controla el cruce durante 12 segundos (opcional)"
+        "en": "Gather 220 gold (optional)",
+        "es": "Recauda 220 de oro (opcional)",
+        "fr": "Récolter 220 d’or (facultatif)"
       },
       "reward": {
-        "gold": 70,
-        "wood": 70,
-        "food": 120
+        "gold": 60,
+        "wood": 80,
+        "food": 100
       }
     }
   ],
@@ -375,8 +381,9 @@
       "time": 1.5,
       "action": "message",
       "message": {
-        "en": "The Iron Coast: secure the approaches and prepare the assault.",
-        "es": "La costa de hierro: asegura los accesos y prepara el asalto."
+        "en": "The Broken Phalanx: secure the approaches and prepare the assault.",
+        "es": "La falange rota: asegura los accesos y prepara el asalto.",
+        "fr": "La phalange brisée: sécurisez les accès et préparez l’assaut."
       }
     },
     {
@@ -389,8 +396,8 @@
       "spawnX": 8.5,
       "spawnY": 13.5,
       "units": [
-        "hoplita",
-        "psilo"
+        "hoplite",
+        "psiloi"
       ],
       "count": 2
     }
@@ -398,27 +405,27 @@
   "ai": {
     "owner": 1,
     "economicMode": true,
-    "difficulty": "normal",
+    "difficulty": "hard",
     "incomePerSecond": {
       "gold": 1.2,
       "food": 2.4,
       "wood": 0.4
     },
-    "barracks": "cuartel_persa",
+    "barracks": "persian_barracks",
     "composition": [
-      "arquero_persa",
-      "lancero_persa",
-      "arquero_persa",
-      "inmortal",
-      "arquero_persa"
+      "persian_archer",
+      "persian_spearman",
+      "persian_archer",
+      "immortal",
+      "persian_archer"
     ],
-    "supportBuilding": "salon_ritual",
+    "supportBuilding": "ritual_hall",
     "supportUnits": [
-      "acolito_de_fuego"
+      "fire_acolyte"
     ],
-    "siegeBuilding": "sala_de_trazado",
+    "siegeBuilding": "hall_of_records",
     "siegeUnits": [
-      "ariete_persa"
+      "persian_battering_ram"
     ],
     "maxUnits": 24,
     "garrison": 3,
@@ -426,7 +433,7 @@
     "waveIntervalSeconds": 60,
     "waveBaseSize": 3,
     "waveSizeGrowth": 2,
-    "rallyX": 25.5,
+    "rallyX": 21.5,
     "rallyY": 12.5
   }
 }

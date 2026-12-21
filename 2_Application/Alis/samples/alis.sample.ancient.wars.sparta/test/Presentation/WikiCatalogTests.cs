@@ -89,13 +89,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             {
                 Loc.SetLanguage("en");
                 GameDatabase db = GameDatabase.LoadDefault();
-                WikiEntry hoplite = WikiCatalog.Build(db, (int) WikiCategory.Units).Single(e => e.Id == "hoplita");
-                Assert.Equal("u_hoplita.bmp", hoplite.PortraitSprite);
+                WikiEntry hoplite = WikiCatalog.Build(db, (int) WikiCategory.Units).Single(e => e.Id == "hoplite");
+                Assert.Equal("u_hoplite.bmp", hoplite.PortraitSprite);
                 Assert.Contains(hoplite.Lines, l => l.Text.Contains("Cost:", StringComparison.Ordinal));
                 Assert.Contains(hoplite.Lines, l => l.Text.Contains("Health:", StringComparison.Ordinal) && l.Text.Contains("Armour:", StringComparison.Ordinal));
                 Assert.Contains(hoplite.Lines, l => l.Text.Contains("Primary weapon:", StringComparison.Ordinal));
                 Assert.Contains(hoplite.Lines, l => l.Text.Contains("Trained at:", StringComparison.Ordinal));
-                string unitDescription = Loc.T(db.Units.Single(u => u.Id == "hoplita").Description);
+                string unitDescription = Loc.T(db.Units.Single(u => u.Id == "hoplite").Description);
                 Assert.Contains(hoplite.Lines, l => l.Text == unitDescription);
 
                 WikiEntry acropolis = WikiCatalog.Build(db, (int) WikiCategory.Buildings).Single(e => e.Id == "acropolis");
@@ -104,20 +104,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Contains(acropolis.Lines, l => l.Text.Contains("Starting", StringComparison.Ordinal) || l.Text.Contains("Train", StringComparison.Ordinal) || l.Text.Contains("Population cap:", StringComparison.Ordinal) || l.Text.Contains("Population", StringComparison.Ordinal) || l.Text.Length > 0);
                 Assert.Contains(acropolis.Lines, l => l.Text.Contains("Train", StringComparison.Ordinal) || l.Text.Contains("Trains", StringComparison.Ordinal) || l.Text.Contains("Storage", StringComparison.Ordinal));
 
-                WikiEntry tech = WikiCatalog.Build(db, (int) WikiCategory.Technologies).Single(e => e.Id == "disciplina");
+                WikiEntry tech = WikiCatalog.Build(db, (int) WikiCategory.Technologies).Single(e => e.Id == "discipline");
                 Assert.Contains(tech.Lines, l => l.Text.Contains("Damage bonus", StringComparison.Ordinal));
-                WikiEntry unlocks = WikiCatalog.Build(db, (int) WikiCategory.Technologies).Single(e => e.Id == "forja_hachas");
+                WikiEntry unlocks = WikiCatalog.Build(db, (int) WikiCategory.Technologies).Single(e => e.Id == "axe_forge");
                 Assert.Contains(unlocks.Lines, l => l.Text.Contains("War axe", StringComparison.Ordinal));
 
-                WikiEntry equipment = WikiCatalog.Build(db, (int) WikiCategory.Equipment).Single(e => e.Id == "espada_doble");
+                WikiEntry equipment = WikiCatalog.Build(db, (int) WikiCategory.Equipment).Single(e => e.Id == "dual_swords");
                 Assert.Contains(equipment.Lines, l => l.Text.Contains("Two-handed:", StringComparison.Ordinal));
 
-                WikiEntry sparta = WikiCatalog.Build(db, (int) WikiCategory.Factions).Single(e => e.Id == "lacedemonios");
+                WikiEntry sparta = WikiCatalog.Build(db, (int) WikiCategory.Factions).Single(e => e.Id == "lacedaemonians");
                 Assert.Contains(sparta.Lines, l => l.Text.Contains("Construction bonus: +15%", StringComparison.Ordinal));
                 Assert.Contains(sparta.Lines, l => l.Text.Contains("Hoplite", StringComparison.Ordinal));
 
                 List<WikiEntry> missions = WikiCatalog.Build(db, (int) WikiCategory.Missions);
-                WikiEntry thermopylae = missions.Single(e => e.Id == "termopilas");
+                WikiEntry thermopylae = missions.Single(e => e.Id == "thermopylae");
                 Assert.Contains(thermopylae.Lines, l => l.Text.Contains("Destroy the Persian palace (Tachara)", StringComparison.Ordinal));
                 Assert.Contains(thermopylae.Lines, l => l.Text.Contains("Tachara", StringComparison.Ordinal) && l.Text.Contains("Persians", StringComparison.Ordinal));
                 Assert.Contains(thermopylae.Lines, l => l.Text.Contains("Starting forces", StringComparison.Ordinal));

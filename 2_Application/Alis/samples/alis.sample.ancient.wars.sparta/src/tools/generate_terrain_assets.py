@@ -56,7 +56,7 @@ def main():
         mission = json.load(open(path, encoding="utf-8"))
         map_def = mission["map"]
         tiles = map_def["tiles"]
-        map_id = map_def.get("mapId", "desfiladero")
+        map_id = map_def.get("mapId", "mountain_pass")
         signature = "|".join(tiles)
         if map_id in seen:
             if seen[map_id] != signature:

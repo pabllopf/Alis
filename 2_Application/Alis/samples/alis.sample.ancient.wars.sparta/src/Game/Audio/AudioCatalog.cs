@@ -20,11 +20,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         /// <summary>Campaign, custom game and front-end options theme.</summary>
         public const string StateCampaign = "campaign";
         /// <summary>Narrative loading theme for the Spartan campaign.</summary>
-        public const string StateLoadingSparta = "loading.termopilas";
+        public const string StateLoadingSparta = "loading.thermopylae";
         /// <summary>Narrative loading theme for the Persian campaign.</summary>
         public const string StateLoadingPersia = "loading.persia";
         /// <summary>Narrative loading theme for the Egyptian campaign.</summary>
-        public const string StateLoadingEgypt = "loading.egipto";
+        public const string StateLoadingEgypt = "loading.egypt";
         /// <summary>Calm exploration/economy battle music.</summary>
         public const string StateCalm = "calm";
         /// <summary>Tense skirmish battle music.</summary>
@@ -182,7 +182,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
             switch (missionId)
             {
                 case "persia": return StateLoadingPersia;
-                case "egipto": return StateLoadingEgypt;
+                case "egypt": return StateLoadingEgypt;
                 default: return StateLoadingSparta;
             }
         }
@@ -195,7 +195,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
             switch (missionId)
             {
                 case "persia": return "amb.desert";
-                case "egipto": return "amb.nile";
+                case "egypt": return "amb.nile";
                 default: return "amb.coast";
             }
         }

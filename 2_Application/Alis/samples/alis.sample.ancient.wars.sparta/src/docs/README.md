@@ -61,13 +61,14 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 - **Compila** en `net8.0` y `net10.0` (Debug). El proyecto agregado `Alis.csproj` permite bloques
   `unsafe` para el interop COM generado de `WindowsPlayer`, de modo que `Release` y `PublishAot`
   compilan sin overrides manuales.
-- **Wiki/Enciclopedia (extra v1.0):** `GameScreen.Wiki` (F2, menú, pausa y HUD) con 7 capítulos y 184 entradas bilingües, retratos 96×96 e iconos 32×32 redibujados (196 BMP de UI); 102 chunks de terreno por mapa y decodificador BMP corregido (`pixelDataOffset`).
-- **Pruebas del sample: 246/246 en verde** en `net8.0` y `net10.0` (incluye datos, localización, niebla, diseñador, economía fiel, IA económica/adaptativa y las 3 facciones, campañas/mapas/escaramuza, guardado/carga con `SimHash`, opciones/remap, audio, animaciones, clima/fuego y presupuesto de rendimiento). El módulo `Alis.Core.Audio` suma **691/691** y las pruebas de UI/UV/tinte de motor están en `2_Application/Alis/test` y `4_Operation/Graphic/test`.
+- **Wiki/Enciclopedia:** `GameScreen.Wiki` (F2, menú, pausa y HUD) con 7 capítulos y 184 entradas trilingües, retratos 96×96 e iconos 32×32 redibujados (196 BMP de UI); 102 chunks de terreno por mapa y decodificador BMP corregido (`pixelDataOffset`).
+- **Traducción y diálogos:** tres idiomas EN/ES/FR (800 claves idénticas) sobre `Alis.Extension.Language.Translator` y diálogos de campaña en la carga narrativa sobre `Alis.Extension.Language.Dialogue` (`campaign_dialogues.json`, `CampaignDialogue`).
+- **Pruebas del sample: 255/255 en verde** en `net8.0` y `net10.0` (incluye datos, localización trilingüe, diálogos, niebla, diseñador, economía fiel, IA económica/adaptativa y las 3 facciones, campañas/mapas/escaramuza, guardado/carga con `SimHash`, opciones/remap, audio, animaciones, clima/fuego y presupuesto de rendimiento). Los módulos Translator (**180/180**), Dialogue (**151/151**) y `Alis.Core.Audio` (**691/691**) suman sus propias suites; las pruebas de UI/UV/tinte de motor están en `2_Application/Alis/test` y `4_Operation/Graphic/test`.
 - **Compatibilidad AOT obligatoria:** analizadores ALIS/AOT activos en el proyecto del juego y
   publicación nativa `osx-arm64` (`dotnet publish -c Release -f net10.0 -r osx-arm64`) verificada
   sin diagnósticos ALIS/IL; binario nativo arrancado con captura real. Ver D-16 y `04` §6.1.
 - **Jugable:** tres facciones (Lacedemonios, Persas y Egipcios) y tres misiones completas
-  (`termopilas`, `persia`, `egipto`) con victoria/derrota/reinicio, economía, construcción,
+  (`thermopylae`, `persia`, `egypt`) con victoria/derrota/reinicio, economía, construcción,
   diseñador de unidad con coste variable y stock de botín, entrenamiento, investigación/fabricación,
   reparación, caza, talleres con trabajadores, estancias, formaciones, héroes con habilidades y
   revivir, unidades de apoyo con estados/área, niebla de guerra, triggers/objetivos, cola
@@ -80,11 +81,13 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
   partidas ni doblaje hablado; la brecha completa está en `11-enciclopedia-y-brecha.md`, el detalle
   de pantallas en `12-interfaz-original.md`, el de audio en `13-audio.md` y el de animaciones en
   `14-animaciones.md`.
-- **Idiomas:** el juego está en **inglés y español** (inglés por defecto; botón `ES`/`EN` en la barra
-  superior, tecla `L` o variable `ALIS_RTS_LANG=es|en`). El código y los datos fuente están en
-  inglés; la documentación (este `docs/`) está en español. Los textos viven en
-  `src/Assets/Data/strings-en.json`, `strings-es.json` y en los campos bilingües `{ "en": …, "es": … }`
-  de `gamedata.json` / misión.
+- **Idiomas:** el juego está en **inglés (por defecto), español y francés**; botones `EN`/`ES`/`FR`
+  en la barra superior y el menú, tecla `L` (ciclo inglés → español → francés) o variable
+  `ALIS_RTS_LANG=en|es|fr`. El código, los identificadores y los assets están en inglés; la
+  documentación (este `docs/`) está en español. Los textos viven en
+  `src/Assets/Data/strings-{en,es,fr}.json` (800 claves) y en los campos trilingües
+  `{ "en": …, "es": …, "fr": … }` de `gamedata.json`/misiones; los diálogos en
+  `campaign_dialogues.json`.
 - **Estado de Fase 4:** gestión fiel básica (diseñador de unidad, coste variable, stock de botín, talleres con trabajadores, reparación y caza), niebla de guerra 2D, habilidades de héroe, estados/daño en área, todas las unidades de apoyo, grupos/Modificadores de selección, modo de arma manual, **tres facciones jugables** (Lacedemonios, Persas, Egipcios) con misiones propias, triggers/objetivos nuevos, cola con cancelación/reembolso, minimapa con niebla/marcadores, perfil persistente y menús de misión/pausa. Tras la Enciclopedia documental, el orden ajustado (plazas/almacenes fieles, catálogos completos de facción, mejoras de edificio, máquinas/monturas/naval, campañas/mapas, IA por trabajadores, pantallas/guardado, audio/arte) está en `11-enciclopedia-y-brecha.md` §4 y en el backlog de `06`. El audio (F4-70…F4-72) ya está implementado y validado.
 - **Cobertura del diseño completo:** Fases 0–3 completas; Fase 4 (contenido y sistemas del original:
   3 facciones jugables, diseñador de unidad, niebla, apoyo completo, monturas, naval, campañas) y
@@ -120,4 +123,4 @@ Guía de juego, controles y arquitectura resumida: [`../README.md`](../README.md
 > **Notas de estado:** el sample se renombró y movió a `alis.sample.ancient.wars.sparta/src`
 > (espacio de nombres `Alis.Sample.Ancient.Wars.Sparta`); los `using` que quedaron sin actualizar
 > en `test/` se restauraron. El nombre visible del juego en `Program.cs` es **«Alis: Guerras del
-> Egeo»**. El código está en inglés y el juego es bilingüe inglés/español (ver `10-registro-de-progreso.md`).
+> Egeo»** (título localizado en créditos/menú). El código, ids y assets están en inglés y el juego es trilingüe inglés/español/francés (ver `10-registro-de-progreso.md`).

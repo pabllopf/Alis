@@ -36,25 +36,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
 
             Assert.Equal("Acropolis", database.Building("acropolis").Name.En);
             Assert.Equal("Acrópolis", database.Building("acropolis").Name.Es);
-            Assert.Equal("Spartiate", database.Unit("perieco").Name.En);
-            Assert.Equal("Espartiata", database.Unit("perieco").Name.Es);
-            Assert.Equal("Hoplite", database.Unit("hoplita").Name.En);
-            Assert.Equal("Hoplita", database.Unit("hoplita").Name.Es);
+            Assert.Equal("Spartiate", database.Unit("spartiate").Name.En);
+            Assert.Equal("Espartiata", database.Unit("spartiate").Name.Es);
+            Assert.Equal("Hoplite", database.Unit("hoplite").Name.En);
+            Assert.Equal("Hoplita", database.Unit("hoplite").Name.Es);
             Assert.Equal("Battle Cry!", database.Unit("leonidas").AbilityName.En);
             Assert.Equal("¡Arenga!", database.Unit("leonidas").AbilityName.Es);
             Assert.Equal(4, database.Building("acropolis").Width);
-            Assert.True(database.Building("mina").RequiresGoldNode);
-            Assert.Equal(3, database.Building("mina").WorkerSlots);
-            Assert.Equal("lacedemonios", database.Unit("hoplita").Faction);
+            Assert.True(database.Building("gold_mine").RequiresGoldNode);
+            Assert.Equal(3, database.Building("gold_mine").WorkerSlots);
+            Assert.Equal("lacedaemonians", database.Unit("hoplite").Faction);
             Assert.True(database.Unit("leonidas").IsHero);
-            Assert.Equal("arenga", database.Unit("leonidas").AbilityId);
-            Assert.Equal("arco", database.Unit("arquero_persa").DefaultPrimaryWeapon);
-            Assert.Equal("hacha", database.Tech("forja_hachas").Unlocks);
-            Assert.Equal("blunt", database.EquipmentById("hacha").DamageType);
-            Assert.False(database.EquipmentById("hacha").Initial);
-            Assert.True(database.EquipmentById("hacha").NeedsCrafting);
-            Assert.True(database.EquipmentById("lanza").Initial);
-            Assert.False(database.EquipmentById("lanza").NeedsCrafting);
+            Assert.Equal("warcry", database.Unit("leonidas").AbilityId);
+            Assert.Equal("short_bow", database.Unit("persian_archer").DefaultPrimaryWeapon);
+            Assert.Equal("war_axe", database.Tech("axe_forge").Unlocks);
+            Assert.Equal("blunt", database.EquipmentById("war_axe").DamageType);
+            Assert.False(database.EquipmentById("war_axe").Initial);
+            Assert.True(database.EquipmentById("war_axe").NeedsCrafting);
+            Assert.True(database.EquipmentById("long_spear").Initial);
+            Assert.False(database.EquipmentById("long_spear").NeedsCrafting);
         }
 
         /// <summary>Every building trains only units of its own faction and every unit has a valid weapon.</summary>
@@ -86,12 +86,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
         {
             GameDatabase database = GameDatabase.LoadDefault();
 
-            List<BuildingDef> lacedemonian = database.BuildableBuildings("lacedemonios").ToList();
+            List<BuildingDef> lacedemonian = database.BuildableBuildings("lacedaemonians").ToList();
 
             Assert.Equal(20, lacedemonian.Count);
             Assert.DoesNotContain(lacedemonian, b => b.Id == "acropolis");
             Assert.DoesNotContain(lacedemonian, b => b.Id == "tachara");
-            Assert.All(lacedemonian, b => Assert.Equal("lacedemonios", b.Faction));
+            Assert.All(lacedemonian, b => Assert.Equal("lacedaemonians", b.Faction));
         }
 
         /// <summary>Validation reports duplicate ids instead of silently overwriting them.</summary>
@@ -99,7 +99,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
         public void ShouldReportDuplicateFactionWhenValidating()
         {
             GameDatabase database = GameDatabase.LoadDefault();
-            database.Factions.Add(new FactionDef { Id = "persas", Name = new LocalizedText("Copy", "Copia") });
+            database.Factions.Add(new FactionDef { Id = "persians", Name = new LocalizedText("Copy", "Copia") });
 
             List<string> errors = database.Validate();
 
@@ -111,7 +111,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
         public void ShouldReportUnknownTrainedUnitWhenValidating()
         {
             GameDatabase database = GameDatabase.LoadDefault();
-            database.Buildings.Single(b => b.Id == "cuartel").Trains.Add("unidad_fantasma");
+            database.Buildings.Single(b => b.Id == "barracks").Trains.Add("ghost_unit");
 
             List<string> errors = database.Validate();
 
@@ -121,11 +121,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
         /// <summary>Validation reports invalid combat values and unknown damage types.</summary>
         [Theory]
         [InlineData(0f, "slash")]
-        [InlineData(10f, "fuego")]
+        [InlineData(10f, "fire")]
         public void ShouldReportInvalidWeaponWhenValidating(float damage, string damageType)
         {
             GameDatabase database = GameDatabase.LoadDefault();
-            EquipmentDef weapon = database.Equipment.Single(e => e.Id == "espada");
+            EquipmentDef weapon = database.Equipment.Single(e => e.Id == "sword");
             weapon.Damage = damage;
             weapon.DamageType = damageType;
 
@@ -139,7 +139,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
         public void ShouldReportEmptyTechWhenValidating()
         {
             GameDatabase database = GameDatabase.LoadDefault();
-            TechDef tech = database.Techs.Single(t => t.Id == "logistica");
+            TechDef tech = database.Techs.Single(t => t.Id == "logistics");
             tech.Effect = string.Empty;
 
             List<string> errors = database.Validate();
@@ -165,7 +165,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.Equal(14, mission.Nodes.FindAll(n => n.Kind == "wood").Count);
             Assert.Equal(3, mission.Nodes.FindAll(n => n.Kind == "gold").Count);
             Assert.Equal(5, mission.Nodes.FindAll(n => n.Kind == "hunt").Count);
-            Assert.Equal("cuartel_persa", mission.Ai.Barracks);
+            Assert.Equal("persian_barracks", mission.Ai.Barracks);
         }
 
         /// <summary>The mission validation reports objective and map problems.</summary>
@@ -175,9 +175,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             GameDatabase database = GameDatabase.LoadDefault();
             MissionDef mission = GameDatabase.LoadDefaultMission();
             mission.InitialBuildings.Clear();
-            mission.Objectives.Add(new ObjectiveDef { Id = "mala", Kind = "Unknown", Text = new LocalizedText("x", "x") });
+            mission.Objectives.Add(new ObjectiveDef { Id = "bad", Kind = "Unknown", Text = new LocalizedText("x", "x") });
             mission.Nodes.Add(new NodeDef { Kind = "wood", Col = 500, Row = 500, Amount = 10 });
-            mission.Players[0].Faction = "desconocida";
+            mission.Players[0].Faction = "unknown_faction";
 
             List<string> errors = database.ValidateMission(mission);
 
@@ -191,7 +191,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
         public void ShouldReportNegativeCostWhenValidating()
         {
             GameDatabase database = GameDatabase.LoadDefault();
-            database.Units.Single(u => u.Id == "hoplita").Food = -5;
+            database.Units.Single(u => u.Id == "hoplite").Food = -5;
 
             List<string> errors = database.Validate();
 

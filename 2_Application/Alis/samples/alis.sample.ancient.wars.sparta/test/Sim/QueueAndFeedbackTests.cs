@@ -22,18 +22,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             player.Gold = 500;
             player.Wood = 500;
             player.Food = 500;
-            player.AvailableEquipment.Add("hacha");
-            UnitDesigner.AddStock(player, "hacha");
-            Building barracks = world.SpawnBuilding("cuartel", 0, 8, 4, true);
+            player.AvailableEquipment.Add("war_axe");
+            UnitDesigner.AddStock(player, "war_axe");
+            Building barracks = world.SpawnBuilding("barracks", 0, 8, 4, true);
             world.Enqueue(new TrainUnitCommand
             {
                 PlayerId = 0,
                 BuildingId = barracks.Id,
-                UnitDefId = "hoplita",
-                Loadout = new Loadout("hacha", string.Empty, string.Empty)
+                UnitDefId = "hoplite",
+                Loadout = new Loadout("war_axe", string.Empty, string.Empty)
             });
             world.Step();
-            Assert.Equal(0, player.LootStockOf("hacha"));
+            Assert.Equal(0, player.LootStockOf("war_axe"));
             Assert.Equal(465f, player.Gold, 2);
             Assert.Equal(420f, player.Food, 2);
 
@@ -41,7 +41,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             world.Step();
 
             Assert.Empty(barracks.Queue);
-            Assert.Equal(1, player.LootStockOf("hacha"));
+            Assert.Equal(1, player.LootStockOf("war_axe"));
             Assert.Equal(500f, player.Gold, 1);
             Assert.Equal(500f, player.Food, 1);
             Assert.Equal(500f, player.Wood, 1);
@@ -57,21 +57,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             player.Gold = 500;
             player.Wood = 500;
             player.Food = 500;
-            Building taller = world.SpawnBuilding("taller", 0, 8, 4, true);
-            Unit worker = TestWorld.AddUnit(world, "ilota", 0, 10.5f, 5.5f);
-            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = taller.Id, TechId = "forja_hachas" });
-            world.Enqueue(new AssignWorkerCommand { PlayerId = 0, UnitIds = new[] { worker.Id }, BuildingId = taller.Id });
+            Building workshop = world.SpawnBuilding("workshop", 0, 8, 4, true);
+            Unit worker = TestWorld.AddUnit(world, "helot", 0, 10.5f, 5.5f);
+            world.Enqueue(new ResearchCommand { PlayerId = 0, BuildingId = workshop.Id, TechId = "axe_forge" });
+            world.Enqueue(new AssignWorkerCommand { PlayerId = 0, UnitIds = new[] { worker.Id }, BuildingId = workshop.Id });
             Assert.True(TestWorld.RunUntil(world, () => worker.State == UnitState.Working, 10f));
             TestWorld.Run(world, 1f);
             int spentGold = (int) (500f - player.Gold);
             int spentWood = (int) (500f - player.Wood);
             Assert.True(spentGold >= 40 && spentWood >= 25);
 
-            world.Enqueue(new CancelQueueCommand { PlayerId = 0, BuildingId = taller.Id, QueueIndex = 0 });
+            world.Enqueue(new CancelQueueCommand { PlayerId = 0, BuildingId = workshop.Id, QueueIndex = 0 });
             world.Step();
 
-            Assert.Empty(taller.Queue);
-            Assert.False(player.Techs.Contains("forja_hachas"));
+            Assert.Empty(workshop.Queue);
+            Assert.False(player.Techs.Contains("axe_forge"));
             Assert.Equal(500f, player.Gold, 1);
             Assert.Equal(500f, player.Wood, 1);
         }

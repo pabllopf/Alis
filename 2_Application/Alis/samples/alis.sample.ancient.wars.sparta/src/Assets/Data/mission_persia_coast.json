@@ -1,12 +1,14 @@
 {
-  "id": "persia_costa",
+  "id": "persia_coast",
   "name": {
     "en": "The Royal Fleet",
-    "es": "La flota real"
+    "es": "La flota real",
+    "fr": "La flotte royale"
   },
   "briefing": {
     "en": "The Great King's ships need a safe harbour. Secure the shoreline, gather timber and break the enemy camp above the bay.",
-    "es": "Las naves del Gran Rey necesitan un puerto seguro. Asegura la orilla, reúne madera y rompe el campamento enemigo sobre la bahía."
+    "es": "Las naves del Gran Rey necesitan un puerto seguro. Asegura la orilla, reúne madera y rompe el campamento enemigo sobre la bahía.",
+    "fr": "Les navires du Grand Roi ont besoin d’un port sûr. Sécurisez le rivage, récoltez du bois et brisez le camp ennemi au-dessus de la baie."
   },
   "weather": "rain",
   "map": {
@@ -14,7 +16,7 @@
     "height": 28,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "costa",
+    "mapId": "coast",
     "tiles": [
       ".............................#######",
       ".............................#######",
@@ -173,9 +175,10 @@
       "id": 0,
       "name": {
         "en": "Persians",
-        "es": "Persas"
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "persas",
+      "faction": "persians",
       "human": true,
       "gold": 170,
       "wood": 220,
@@ -185,9 +188,10 @@
       "id": 1,
       "name": {
         "en": "Lacedaemonians",
-        "es": "Lacedemonios"
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
       },
-      "faction": "lacedemonios",
+      "faction": "lacedaemonians",
       "human": false,
       "gold": 450,
       "wood": 450,
@@ -208,13 +212,13 @@
       "row": 4
     },
     {
-      "def": "cuartel",
+      "def": "barracks",
       "owner": 1,
       "col": 28,
       "row": 9
     },
     {
-      "def": "cuartel_persa",
+      "def": "persian_barracks",
       "owner": 0,
       "col": 10,
       "row": 14
@@ -222,103 +226,103 @@
   ],
   "initialUnits": [
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 8.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 9.5,
       "y": 8.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 8.5,
       "y": 9.5
     },
     {
-      "def": "esclavo",
+      "def": "persian_slave",
       "owner": 0,
       "x": 9.5,
       "y": 9.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 8.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 9.5,
       "y": 11.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 0,
       "x": 10.5,
       "y": 11.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 1,
       "x": 25.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 1,
       "x": 26.5,
       "y": 8.5
     },
     {
-      "def": "ilota",
+      "def": "helot",
       "owner": 1,
       "x": 25.5,
       "y": 9.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 1,
       "x": 25.5,
       "y": 11.5
     },
     {
-      "def": "psilo",
+      "def": "psiloi",
       "owner": 1,
       "x": 26.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 1,
       "x": 25.5,
       "y": 11.5
     },
     {
-      "def": "hoplita",
+      "def": "hoplite",
       "owner": 1,
       "x": 26.5,
       "y": 11.5
@@ -332,8 +336,9 @@
       "building": "acropolis",
       "owner": 1,
       "text": {
-        "en": "Destroy the enemy acropolis",
-        "es": "Destruye el edificio principal enemigo (acropolis)"
+        "en": "Destroy the Lacedaemonian Acropolis",
+        "es": "Destruye la Acrópolis lacedemonia",
+        "fr": "Détruire l’Acropole lacédémonienne"
       }
     },
     {
@@ -344,7 +349,8 @@
       "owner": 0,
       "text": {
         "en": "Keep your main building standing",
-        "es": "Mantén en pie tu edificio principal"
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
       }
     },
     {
@@ -358,7 +364,8 @@
       "amount": 12,
       "text": {
         "en": "Hold the crossing for 12 seconds (optional)",
-        "es": "Controla el cruce durante 12 segundos (opcional)"
+        "es": "Controla el cruce durante 12 segundos (opcional)",
+        "fr": "Tenir le passage pendant 12 secondes (facultatif)"
       },
       "reward": {
         "gold": 70,
@@ -376,7 +383,8 @@
       "action": "message",
       "message": {
         "en": "The Royal Fleet: secure the approaches and prepare the assault.",
-        "es": "La flota real: asegura los accesos y prepara el asalto."
+        "es": "La flota real: asegura los accesos y prepara el asalto.",
+        "fr": "La flotte royale: sécurisez les accès et préparez l’assaut."
       }
     },
     {
@@ -389,8 +397,8 @@
       "spawnX": 8.5,
       "spawnY": 13.5,
       "units": [
-        "lancero_persa",
-        "arquero_persa"
+        "persian_spearman",
+        "persian_archer"
       ],
       "count": 2
     }
@@ -404,22 +412,22 @@
       "food": 2.4,
       "wood": 0.4
     },
-    "barracks": "cuartel",
+    "barracks": "barracks",
     "composition": [
-      "psilo",
-      "hoplita",
-      "perieco",
-      "hoplita",
-      "psilo",
-      "hoplita"
+      "psiloi",
+      "hoplite",
+      "spartiate",
+      "hoplite",
+      "psiloi",
+      "hoplite"
     ],
-    "supportBuilding": "oraculo",
+    "supportBuilding": "oracle",
     "supportUnits": [
-      "misterio"
+      "mystery"
     ],
-    "siegeBuilding": "taller_de_asedio",
+    "siegeBuilding": "siege_workshop",
     "siegeUnits": [
-      "ariete"
+      "battering_ram"
     ],
     "maxUnits": 24,
     "garrison": 3,

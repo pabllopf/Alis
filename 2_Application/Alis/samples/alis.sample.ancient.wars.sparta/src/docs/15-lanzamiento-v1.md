@@ -1,9 +1,9 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (97/101 tareas; las 4 restantes son
-> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 246/246 sample (`net8.0` y `net10.0`), 691/691 audio,
-> UV/tinte de `Sprite` y escalado de `UiBatch` en el motor · **Wiki bilingüe:** 7 capítulos,
-> 184 entradas, F2/menú/pausa/HUD; 196 BMP de UI, 102 chunks de terreno y 134 hojas de animación.
+> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 255/255 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
+> UV/tinte de `Sprite` y escalado de `UiBatch` en el motor · **Wiki trilingüe:** 7 capítulos,
+> 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 196 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
 
 ---
 
@@ -21,7 +21,7 @@ datos del usuario (`ALIS_RTS_PROFILE` lo cambia; `ALIS_RTS_SAVE_DIR` cambia las 
 
 Variables de automatización principales: `ALIS_RTS_SCREEN=main|profile|campaign|loading|custom|options|load|credits|multiplayer|game|pause|designer|wiki`,
 `ALIS_RTS_OPTIONS_TAB=0..3`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_MISSION=<id>`,
-`ALIS_RTS_LANG=es|en`, `ALIS_RTS_PROFILE`, `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_DEMO=1`, `ALIS_RTS_NO_AUDIO=1`.
+`ALIS_RTS_LANG=en|es|fr`, `ALIS_RTS_PROFILE`, `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_DEMO=1`, `ALIS_RTS_NO_AUDIO=1`.
 
 ### 1.2 Modos de juego
 
@@ -62,7 +62,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 - **Lacedemonios:** Acrópolis→Palacio, Almacén, Granero, Granja (3 plazas), Mina, Cuartel, Campo de
   tiro, Taller, Forja, Arena, Gimnasio, Taller de asedio→Taller de máquinas, Establos, Oráculo,
   Puerto (costa), murallas de madera/piedra, puerta y trampas. Unidades: Ilota, Psilo, Espartiata
-  (`perieco`), Hoplita, Flautista, Misterio, Leónidas, Caballo, Carro, Carro de batalla, Ariete,
+  (`spartiate`), Hoplita, Flautista, Misterio, Leónidas, Caballo, Carro, Carro de batalla, Ariete,
   Catapulta, Torre de asedio, Escalas, Escudo/Arco estacionarios, Barcaza, Birreme y Trirreme.
 - **Persas:** Tachara, Cuartel persa, Redil, Refinería, Sala de trazado (barcos/ariete en costa),
   Armería, Hornos de fundición, Stud, Corral de camellos→Granja de animales de guerra, Escuela de
@@ -119,7 +119,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 - **Tutorial:** consejos contextuales durante los primeros 110 s (desactivables).
 - **Wiki / Enciclopedia (`GameScreen.Wiki`):** 7 capítulos (Unidades, Edificios, Tecnologías,
   Equipo, Facciones, Misiones, Guía) con 184 entradas generadas desde los JSON y las tablas
-  bilingües: descripciones, costes/tiempos, estadísticas, armas/escudos, habilidades y efectos,
+  trilingües: descripciones, costes/tiempos, estadísticas, armas/escudos, habilidades y efectos,
   requisitos, bonus de facción, fuerzas iniciales, objetivos con recompensas, composición/oleadas
   de la IA y 11 guías de sistemas. Lista desplazable con miniaturas, ficha con retrato 96×96 o
   icono, desplazamiento del detalle, navegación por teclado/ratón y acceso desde el menú
@@ -140,8 +140,8 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | Escaramuza 0–4 jugadores y progresión de campañas | `SkirmishBuilder`, `MissionCatalog`, `CampaignTests` | ✅ |
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
 | Audio y animaciones completos | 99 WAV/691 pruebas audio; 134 hojas de animación y atlas de 24 efectos | ✅ |
-| Wiki / enciclopedia completa y bilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 184 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
-| Interfaz bilingüe EN/ES con paridad | 719 claves EN/ES, `LocTests` | ✅ |
+| Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 184 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
+| Interfaz trilingüe EN/ES/FR con paridad | 800 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
 | Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (hash espacial + caché de auras) | ✅ |
 | AOT nativo sin diagnósticos ALIS/IL | `dotnet publish -c Release -f net10.0 -r osx-arm64` + arranque/captura | ✅ |
 | CI multiplataforma net8/net10 + AOT | `.github/workflows/[ALIS][SAMPLE][ANCIENT_WARS][CI].yml` | ✅ |
@@ -162,7 +162,7 @@ una línea estable con cabecera:
 scenario,seconds,ended,victory,p0_dominant,p0_losses,p0_gold_wood_food,p1_dominant,p1_losses,p1_gold_wood_food
 ```
 
-Las pruebas `BalanceTelemetryTests` ejecutan `termopilas` y espejos de las tres facciones con
+Las pruebas `BalanceTelemetryTests` ejecutan `thermopylae` y espejos de las tres facciones con
 semilla fija y comprueban reproducibilidad bit a bit de la línea CSV; cualquier ajuste de
 costes/tiempos debe compararse con esta herramienta antes de cambiarse.
 
@@ -201,6 +201,6 @@ ALIS_RTS_DEMO=1 ALIS_RTS_NO_AUDIO=1 ALIS_RTS_SHOT=/tmp/alis_v1.bmp ALIS_RTS_SHOT
 2. **F6-02 Editor de mapas/misiones:** pintar terreno/nodos/edificios y exportar JSON validado con
    `GameDatabase.ValidateMission`; los generadores actuales sirven de base.
 3. **F6-03 Más contenido:** ampliar las cadenas hacia las 26 posiciones documentadas (9/8/9) y
-   facciones/unidades opcionales manteniendo paridad EN/ES y assets procedurales.
+   facciones/unidades opcionales manteniendo paridad EN/ES/FR y assets procedurales.
 4. **F6-04 Mods:** externalizar datos/JSON fuera del `assets.pack` con carga validada y rutas de
    usuario, sin romper AOT (`JsonDocument`, sin reflexión).

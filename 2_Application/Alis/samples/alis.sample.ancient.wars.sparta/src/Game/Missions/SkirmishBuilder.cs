@@ -41,7 +41,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 
             if (!db.TryFaction(factionId, out FactionDef humanFaction))
             {
-                humanFaction = db.Faction("lacedemonios");
+                humanFaction = db.Faction("lacedaemonians");
             }
 
             difficulty = difficulty == "easy" || difficulty == "hard" ? difficulty : "normal";
@@ -54,14 +54,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 string candidate;
                 switch (humanFaction.Id)
                 {
-                    case "lacedemonios": candidate = i % 2 == 0 ? "persas" : "egipcios"; break;
-                    case "persas": candidate = i % 2 == 0 ? "lacedemonios" : "egipcios"; break;
-                    default: candidate = i % 2 == 0 ? "persas" : "lacedemonios"; break;
+                    case "lacedaemonians": candidate = i % 2 == 0 ? "persians" : "egyptians"; break;
+                    case "persians": candidate = i % 2 == 0 ? "lacedaemonians" : "egyptians"; break;
+                    default: candidate = i % 2 == 0 ? "persians" : "lacedaemonians"; break;
                 }
 
                 while (opponentFactions.Contains(candidate))
                 {
-                    candidate = candidate == "persas" ? "egipcios" : candidate == "egipcios" ? "lacedemonios" : "persas";
+                    candidate = candidate == "persians" ? "egyptians" : candidate == "egyptians" ? "lacedaemonians" : "persians";
                 }
 
                 opponentFactions.Add(candidate);
@@ -70,8 +70,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             MissionDef mission = new MissionDef
             {
                 Id = "skirmish",
-                Name = new LocalizedText("Custom Battle", "Batalla personalizada"),
-                Briefing = new LocalizedText("A configurable skirmish battle.", "Una batalla de escaramuza configurable."),
+                Name = LocalizedText.FromKey("skirmish.name"),
+                Briefing = LocalizedText.FromKey("skirmish.briefing"),
                 Weather = template.Weather,
                 WindX = template.WindX,
                 WindY = template.WindY,
@@ -181,7 +181,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 mission.Players.Add(new PlayerDef
                 {
                     Id = owner,
-                    Name = new LocalizedText("Open Slot " + (owner + 1), "Plaza abierta " + (owner + 1)),
+                    Name = LocalizedText.FromKey("skirmish.open_slot", owner + 1),
                     Faction = humanFaction.Id,
                     Human = false,
                     Gold = 150,
@@ -202,7 +202,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Kind = "ProtectBuilding",
                 Building = humanMain,
                 Owner = 0,
-                Text = new LocalizedText("Keep your headquarters standing", "Mantén en pie tu cuartel general")
+                Text = LocalizedText.FromKey("skirmish.objective.hold_home")
             });
 
             if (opponents == 0)
@@ -213,7 +213,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     Primary = true,
                     Kind = "SurviveTime",
                     Amount = 120f,
-                    Text = new LocalizedText("Endure for two minutes (no opponent)", "Resiste dos minutos (sin oponente)")
+                    Text = LocalizedText.FromKey("skirmish.objective.survive")
                 });
             }
             else
@@ -229,7 +229,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                         Kind = "DestroyAll",
                         Building = enemyMain,
                         Owner = owner,
-                        Text = new LocalizedText("Destroy enemy headquarters " + (owner + 1), "Destruye el cuartel enemigo " + (owner + 1))
+                        Text = LocalizedText.FromKey("skirmish.objective.destroy_hq", owner + 1)
                     });
                 }
             }
@@ -242,7 +242,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Resource = "gold",
                 Amount = 300f,
                 Reward = new RewardDef { Gold = 80, Wood = 80, Food = 120 },
-                Text = new LocalizedText("Gather 300 gold (optional)", "Recauda 300 de oro (opcional)")
+                Text = LocalizedText.FromKey("skirmish.objective.gather_gold")
             });
             return mission;
         }
@@ -285,8 +285,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return "tachara";
-                case "egipcios": return "casa_del_faraon";
+                case "persians": return "tachara";
+                case "egyptians": return "pharaohs_house";
                 default: return "acropolis";
             }
         }
@@ -295,9 +295,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return "cuartel_persa";
-                case "egipcios": return "cuartel_egipcio";
-                default: return "cuartel";
+                case "persians": return "persian_barracks";
+                case "egyptians": return "egyptian_barracks";
+                default: return "barracks";
             }
         }
 
@@ -305,9 +305,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return "esclavo";
-                case "egipcios": return "nubio";
-                default: return "ilota";
+                case "persians": return "persian_slave";
+                case "egyptians": return "nubian_mercenary";
+                default: return "helot";
             }
         }
 
@@ -315,9 +315,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return new[] { "arquero_persa", "lancero_persa" };
-                case "egipcios": return new[] { "arquero_egipcio", "guardia_del_faraon" };
-                default: return new[] { "psilo", "hoplita" };
+                case "persians": return new[] { "persian_archer", "persian_spearman" };
+                case "egyptians": return new[] { "egyptian_archer", "pharaohs_guard" };
+                default: return new[] { "psiloi", "hoplite" };
             }
         }
 
@@ -325,9 +325,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return "salon_ritual";
-                case "egipcios": return "templo_egipcio";
-                default: return "oraculo";
+                case "persians": return "ritual_hall";
+                case "egyptians": return "egyptian_temple";
+                default: return "oracle";
             }
         }
 
@@ -335,9 +335,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return new List<string> { "acolito_de_fuego" };
-                case "egipcios": return new List<string> { "sacerdote_de_horus" };
-                default: return new List<string> { "misterio" };
+                case "persians": return new List<string> { "fire_acolyte" };
+                case "egyptians": return new List<string> { "priest_of_horus" };
+                default: return new List<string> { "mystery" };
             }
         }
 
@@ -345,9 +345,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return "sala_de_trazado";
-                case "egipcios": return "taller_de_asedio_egipcio";
-                default: return "taller_de_asedio";
+                case "persians": return "hall_of_records";
+                case "egyptians": return "egyptian_siege_workshop";
+                default: return "siege_workshop";
             }
         }
 
@@ -355,9 +355,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return new List<string> { "ariete_persa" };
-                case "egipcios": return new List<string> { "ariete_egipcio" };
-                default: return new List<string> { "ariete" };
+                case "persians": return new List<string> { "persian_battering_ram" };
+                case "egyptians": return new List<string> { "egyptian_battering_ram" };
+                default: return new List<string> { "battering_ram" };
             }
         }
 
@@ -365,9 +365,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             switch (faction)
             {
-                case "persas": return new List<string> { "arquero_persa", "lancero_persa", "arquero_persa", "inmortal" };
-                case "egipcios": return new List<string> { "guardia_del_faraon", "mighty_nadsez", "guardia_del_faraon", "mighty_nadsez" };
-                default: return new List<string> { "psilo", "hoplita", "perieco", "hoplita" };
+                case "persians": return new List<string> { "persian_archer", "persian_spearman", "persian_archer", "immortal" };
+                case "egyptians": return new List<string> { "pharaohs_guard", "mighty_nadsez", "pharaohs_guard", "mighty_nadsez" };
+                default: return new List<string> { "psiloi", "hoplite", "spartiate", "hoplite" };
             }
         }
 

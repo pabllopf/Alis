@@ -154,7 +154,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
                 else if (slot != "shield" && item.Kind == "weapon")
                 {
-                    if (slot == "primary" || item.Id != "punos")
+                    if (slot == "primary" || item.Id != "fists")
                     {
                         result.Add(item.Id);
                     }

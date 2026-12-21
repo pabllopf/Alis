@@ -32,8 +32,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             MissionDef mission = new MissionDef
             {
                 Id = "test",
-                Name = new LocalizedText("Test", "Prueba"),
-                Briefing = new LocalizedText("Test briefing", "Informe de prueba"),
+                Name = new LocalizedText("Test", "Prueba", "Test"),
+                Briefing = new LocalizedText("Test briefing", "Informe de prueba", "Briefing de test"),
                 Map = new MapDef { Width = width, Height = height, TileSize = 32, ChunkSize = 8 }
             };
             for (int row = 0; row < height; row++)
@@ -41,12 +41,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 mission.Map.Tiles.Add(new string('.', width));
             }
 
-            mission.Players.Add(new PlayerDef { Id = 0, Name = new LocalizedText("Lacedaemonians", "Lacedemonios"), Faction = "lacedemonios", Human = true, Gold = 100, Wood = 100, Food = 150 });
-            mission.Players.Add(new PlayerDef { Id = 1, Name = new LocalizedText("Persians", "Persas"), Faction = "persas", Human = false, Gold = 500, Wood = 500, Food = 500 });
+            mission.Players.Add(new PlayerDef { Id = 0, Name = new LocalizedText("Lacedaemonians", "Lacedemonios", "Lacédémoniens"), Faction = "lacedaemonians", Human = true, Gold = 100, Wood = 100, Food = 150 });
+            mission.Players.Add(new PlayerDef { Id = 1, Name = new LocalizedText("Persians", "Persas", "Perses"), Faction = "persians", Human = false, Gold = 500, Wood = 500, Food = 500 });
             mission.InitialBuildings.Add(new StartBuildingDef { Def = "acropolis", Owner = 0, Col = 1, Row = 1 });
             mission.InitialBuildings.Add(new StartBuildingDef { Def = "tachara", Owner = 1, Col = width - 5, Row = 1 });
-            mission.Objectives.Add(new ObjectiveDef { Id = "win", Primary = true, Kind = "DestroyAll", Building = "tachara", Owner = 1, Text = new LocalizedText("Destroy the Tachara", "Destruye el Tachara") });
-            mission.Objectives.Add(new ObjectiveDef { Id = "lose", Primary = true, Kind = "ProtectBuilding", Building = "acropolis", Owner = 0, Text = new LocalizedText("Protect the Acropolis", "Protege la Acrópolis") });
+            mission.Objectives.Add(new ObjectiveDef { Id = "win", Primary = true, Kind = "DestroyAll", Building = "tachara", Owner = 1, Text = new LocalizedText("Destroy the Tachara", "Destruye el Tachara", "Détruire le Tachara") });
+            mission.Objectives.Add(new ObjectiveDef { Id = "lose", Primary = true, Kind = "ProtectBuilding", Building = "acropolis", Owner = 0, Text = new LocalizedText("Protect the Acropolis", "Protege la Acrópolis", "Protéger l’Acropole") });
             return mission;
         }
 
@@ -82,7 +82,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Unit machine = AddUnit(world, defId, ownerId, x, y);
             if (machine.Def.CrewRequired > 0)
             {
-                crewDefId ??= ownerId == 0 ? "ilota" : "esclavo";
+                crewDefId ??= ownerId == 0 ? "helot" : "persian_slave";
                 int[] crew = new int[machine.Def.CrewRequired];
                 for (int i = 0; i < crew.Length; i++)
                 {

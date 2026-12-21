@@ -1,0 +1,76 @@
+{
+  "stories": [
+    {
+      "id": "lacedaemonian",
+      "start": "lacedaemonian_1",
+      "nodes": [
+        {
+          "id": "lacedaemonian_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "campaign.lacedaemonian.intro",
+          "options": [ { "text": "dialogue.option.continue", "next": "lacedaemonian_2" } ]
+        },
+        {
+          "id": "lacedaemonian_2",
+          "speaker": "dialogue.speaker.leonidas",
+          "text": "dialogue.lacedaemonian.2",
+          "options": [ { "text": "dialogue.option.to_arms", "next": "end" } ]
+        }
+      ]
+    },
+    {
+      "id": "persian",
+      "start": "persian_1",
+      "nodes": [
+        {
+          "id": "persian_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "campaign.persian.intro",
+          "options": [ { "text": "dialogue.option.continue", "next": "persian_2" } ]
+        },
+        {
+          "id": "persian_2",
+          "speaker": "dialogue.speaker.xerxes",
+          "text": "dialogue.persian.2",
+          "options": [ { "text": "dialogue.option.to_arms", "next": "end" } ]
+        }
+      ]
+    },
+    {
+      "id": "egyptian",
+      "start": "egyptian_1",
+      "nodes": [
+        {
+          "id": "egyptian_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "campaign.egyptian.intro",
+          "options": [ { "text": "dialogue.option.continue", "next": "egyptian_2" } ]
+        },
+        {
+          "id": "egyptian_2",
+          "speaker": "dialogue.speaker.pharaoh",
+          "text": "dialogue.egyptian.2",
+          "options": [ { "text": "dialogue.option.to_arms", "next": "end" } ]
+        }
+      ]
+    },
+    {
+      "id": "skirmish",
+      "start": "skirmish_1",
+      "nodes": [
+        {
+          "id": "skirmish_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "dialogue.skirmish.1",
+          "options": [ { "text": "dialogue.option.continue", "next": "skirmish_2" } ]
+        },
+        {
+          "id": "skirmish_2",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "dialogue.skirmish.2",
+          "options": [ { "text": "dialogue.option.begin_battle", "next": "end" } ]
+        }
+      ]
+    }
+  ]
+}

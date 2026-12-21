@@ -99,7 +99,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             EquipmentDef primaryDef = null;
             if (!string.IsNullOrEmpty(primary))
             {
-                if (!TryValidPiece(db, primary, "weapon", out primaryDef) || primary == "punos")
+                if (!TryValidPiece(db, primary, "weapon", out primaryDef) || primary == "fists")
                 {
                     plan.ErrorKey = "alert.equipment_not_available";
                     return plan;
@@ -127,7 +127,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             EquipmentDef secondaryDef = null;
             if (!string.IsNullOrEmpty(secondary))
             {
-                if (!TryValidPiece(db, secondary, "weapon", out secondaryDef) || secondary == "punos")
+                if (!TryValidPiece(db, secondary, "weapon", out secondaryDef) || secondary == "fists")
                 {
                     plan.ErrorKey = "alert.equipment_not_available";
                     return plan;

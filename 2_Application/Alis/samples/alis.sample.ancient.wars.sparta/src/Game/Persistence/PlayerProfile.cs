@@ -9,7 +9,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Display name of the active local profile.</summary>
         public string ProfileName { get; set; } = "Player";
 
-        /// <summary>Language code ("en" or "es").</summary>
+        /// <summary>Language code ("en", "es" or "fr").</summary>
         public string Language { get; set; } = "en";
 
         /// <summary>Default AI difficulty ("easy", "normal" or "hard").</summary>

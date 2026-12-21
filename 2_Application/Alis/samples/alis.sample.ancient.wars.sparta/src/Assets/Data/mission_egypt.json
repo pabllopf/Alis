@@ -1,19 +1,21 @@
 {
-  "id": "egipto",
+  "id": "egypt",
   "name": {
     "en": "The Sands of the Nile",
-    "es": "Las arenas del Nilo"
+    "es": "Las arenas del Nilo",
+    "fr": "Les sables du Nil"
   },
   "briefing": {
     "en": "The Persians march on the Nile. Grow your kingdom with Nubian workers and priests, defend the palace of the Pharaoh and destroy the enemy Tachara.",
-    "es": "Los persas marchan sobre el Nilo. Haz crecer tu reino con trabajadores nubios y sacerdotes, defiende el palacio del Faraón y destruye el Tachara enemigo."
+    "es": "Los persas marchan sobre el Nilo. Haz crecer tu reino con trabajadores nubios y sacerdotes, defiende el palacio del Faraón y destruye el Tachara enemigo.",
+    "fr": "Les Perses marchent sur le Nil. Développez votre royaume avec ouvriers nubiens et prêtres, défendez le palais du Pharaon et détruisez le Tachara ennemi."
   },
   "map": {
     "width": 48,
     "height": 40,
     "tileSize": 32,
     "chunkSize": 8,
-    "mapId": "desfiladero",
+    "mapId": "mountain_pass",
     "tiles": [
       "################################################",
       "################################################",
@@ -196,9 +198,10 @@
       "id": 0,
       "name": {
         "en": "Egyptians",
-        "es": "Egipcios"
+        "es": "Egipcios",
+        "fr": "Égyptiens"
       },
-      "faction": "egipcios",
+      "faction": "egyptians",
       "human": true,
       "gold": 200,
       "wood": 230,
@@ -208,9 +211,10 @@
       "id": 1,
       "name": {
         "en": "Persians",
-        "es": "Persas"
+        "es": "Persas",
+        "fr": "Perses"
       },
-      "faction": "persas",
+      "faction": "persians",
       "human": false,
       "gold": 500,
       "wood": 500,
@@ -219,19 +223,19 @@
   ],
   "initialBuildings": [
     {
-      "def": "casa_del_faraon",
+      "def": "pharaohs_house",
       "owner": 0,
       "col": 3,
       "row": 13
     },
     {
-      "def": "almacen_de_madera",
+      "def": "wood_storage",
       "owner": 0,
       "col": 3,
       "row": 18
     },
     {
-      "def": "almacen_de_alimento",
+      "def": "food_storage",
       "owner": 0,
       "col": 1,
       "row": 18
@@ -243,7 +247,7 @@
       "row": 12
     },
     {
-      "def": "cuartel_persa",
+      "def": "persian_barracks",
       "owner": 1,
       "col": 37,
       "row": 19
@@ -251,55 +255,55 @@
   ],
   "initialUnits": [
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 8.5,
       "y": 14.5
     },
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 8.5,
       "y": 15.5
     },
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 8.5,
       "y": 16.5
     },
     {
-      "def": "nubio",
+      "def": "nubian_mercenary",
       "owner": 0,
       "x": 8.5,
       "y": 17.5
     },
     {
-      "def": "guardia_del_faraon",
+      "def": "pharaohs_guard",
       "owner": 0,
       "x": 10.5,
       "y": 16.5
     },
     {
-      "def": "arquero_egipcio",
+      "def": "egyptian_archer",
       "owner": 0,
       "x": 11.5,
       "y": 16.5
     },
     {
-      "def": "arquero_persa",
+      "def": "persian_archer",
       "owner": 1,
       "x": 40.5,
       "y": 17.5
     },
     {
-      "def": "lancero_persa",
+      "def": "persian_spearman",
       "owner": 1,
       "x": 42.5,
       "y": 17.5
     },
     {
-      "def": "inmortal",
+      "def": "immortal",
       "owner": 1,
       "x": 41.5,
       "y": 18.5
@@ -307,26 +311,28 @@
   ],
   "objectives": [
     {
-      "id": "tomar_tachara",
+      "id": "take_tachara",
       "primary": true,
       "kind": "DestroyAll",
       "building": "tachara",
       "owner": 1,
       "text": {
         "en": "Destroy the Persian palace (Tachara)",
-        "es": "Destruye el palacio persa (Tachara)"
+        "es": "Destruye el palacio persa (Tachara)",
+        "fr": "Détruire le palais perse (Tachara)"
       },
       "reward": null
     },
     {
-      "id": "recaudar_oro",
+      "id": "gather_gold",
       "primary": false,
       "kind": "CollectResource",
       "resource": "gold",
       "amount": 250,
       "text": {
         "en": "Gather 250 gold (optional)",
-        "es": "Recauda 250 de oro (opcional)"
+        "es": "Recauda 250 de oro (opcional)",
+        "fr": "Récolter 250 d’or (facultatif)"
       },
       "reward": {
         "food": 120,
@@ -334,14 +340,15 @@
       }
     },
     {
-      "id": "defender_palacio",
+      "id": "defend_palace",
       "primary": true,
       "kind": "ProtectBuilding",
-      "building": "casa_del_faraon",
+      "building": "pharaohs_house",
       "owner": 0,
       "text": {
         "en": "Do not lose the palace of the Pharaoh",
-        "es": "No pierdas el palacio del Faraón"
+        "es": "No pierdas el palacio del Faraón",
+        "fr": "Ne perdez pas le palais du Pharaon"
       },
       "reward": null
     }
@@ -354,14 +361,14 @@
       "food": 3.2,
       "wood": 0.5
     },
-    "barracks": "cuartel_persa",
+    "barracks": "persian_barracks",
     "composition": [
-      "arquero_persa",
-      "lancero_persa",
-      "arquero_persa",
-      "inmortal",
-      "arquero_persa",
-      "inmortal"
+      "persian_archer",
+      "persian_spearman",
+      "persian_archer",
+      "immortal",
+      "persian_archer",
+      "immortal"
     ],
     "maxUnits": 26,
     "garrison": 3,

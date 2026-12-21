@@ -19,8 +19,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         [Fact]
         public void SheetNamesShouldFollowConvention()
         {
-            Assert.Equal("u_hoplita_sheet.bmp", AnimationLibrary.UnitSheet("u_hoplita.bmp"));
-            Assert.Equal("u_pantera_sheet.bmp", AnimationLibrary.UnitSheet("u_pantera"));
+            Assert.Equal("u_hoplite_sheet.bmp", AnimationLibrary.UnitSheet("u_hoplite.bmp"));
+            Assert.Equal("u_sacred_panther_sheet.bmp", AnimationLibrary.UnitSheet("u_sacred_panther"));
             Assert.Equal(string.Empty, AnimationLibrary.UnitSheet(""));
             Assert.Equal("b_acropolis_sheet.bmp", AnimationLibrary.BuildingSheet("acropolis"));
             Assert.Equal(string.Empty, AnimationLibrary.BuildingSheet(null));
@@ -33,9 +33,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             HashSet<int> rows = new HashSet<int>();
             foreach (string clipName in AnimationLibrary.UnitClipNames)
             {
-                SpriteAnimationClip clip = AnimationLibrary.UnitClip("u_hoplita_sheet.bmp", clipName);
+                SpriteAnimationClip clip = AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", clipName);
                 Assert.Equal(clipName, clip.Name);
-                Assert.Equal("u_hoplita_sheet.bmp", clip.Resource);
+                Assert.Equal("u_hoplite_sheet.bmp", clip.Resource);
                 Assert.Equal(AnimationLibrary.UnitColumns, clip.Columns);
                 Assert.Equal(AnimationLibrary.UnitRows, clip.Rows);
                 Assert.True(clip.StartFrame >= 0);
@@ -69,8 +69,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
 
             foreach (string resource in new[]
                      {
-                         "p_arbol_sheet.bmp", "p_oro_sheet.bmp", "p_caza_sheet.bmp", "p_agua_sheet.bmp",
-                         "p_flecha_sheet.bmp", "p_obra_sheet.bmp"
+                         "p_tree_sheet.bmp", "p_gold_sheet.bmp", "p_hunt_sheet.bmp", "p_water_sheet.bmp",
+                         "p_arrow_sheet.bmp", "p_construction_sheet.bmp"
                      })
             {
                 SpriteAnimationClip clip = AnimationLibrary.Ambient(resource);
@@ -81,7 +81,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.True(clip.Loop);
             }
 
-            Assert.Equal("p_flecha_sheet.bmp", AnimationLibrary.Projectile().Resource);
+            Assert.Equal("p_arrow_sheet.bmp", AnimationLibrary.Projectile().Resource);
             Assert.Equal("construct", AnimationLibrary.Construction().Name);
         }
 
@@ -124,8 +124,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         [Fact]
         public void PlayerShouldAdvanceLoopAndOneShotClips()
         {
-            SpriteAnimationClip idle = AnimationLibrary.UnitClip("u_hoplita_sheet.bmp", "idle");
-            SpriteAnimationClip death = AnimationLibrary.UnitClip("u_hoplita_sheet.bmp", "death");
+            SpriteAnimationClip idle = AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "idle");
+            SpriteAnimationClip death = AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "death");
             SpriteAnimationPlayer player = new SpriteAnimationPlayer();
             Assert.False(player.HasClip);
             Assert.False(player.Play(null));
@@ -146,7 +146,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.True(player.Finished);
             Assert.Equal(4, player.Frame);
 
-            Sprite sprite = new Sprite(new Context(), "u_hoplita_sheet.bmp", 0);
+            Sprite sprite = new Sprite(new Context(), "u_hoplite_sheet.bmp", 0);
             player.Apply(ref sprite);
             Assert.Equal(1f / 6f, sprite.UvScaleX, 4);
             Assert.Equal(1f / 6f, sprite.UvScaleY, 4);

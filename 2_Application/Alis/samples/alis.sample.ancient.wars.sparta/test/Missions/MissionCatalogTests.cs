@@ -5,6 +5,7 @@
 
 using System.Linq;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 using Alis.Sample.Ancient.Wars.Sparta.Test.Sim;
 using Xunit;
@@ -26,10 +27,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 MissionDef mission = GameDatabase.LoadMission(info.Id);
                 Assert.Empty(database.ValidateMission(mission));
                 Assert.True(mission.Players[0].Human);
-                Assert.NotEmpty(mission.Players[0].Name.En);
-                Assert.NotEmpty(mission.Players[0].Name.Es);
-                Assert.NotEmpty(info.Name.En);
-                Assert.NotEmpty(info.Name.Es);
+                Assert.NotEmpty(mission.Players[0].Name.Resolve(Language.English));
+                Assert.NotEmpty(mission.Players[0].Name.Resolve(Language.Spanish));
+                Assert.NotEmpty(mission.Players[0].Name.Resolve(Language.French));
+                Assert.True(info.Name.HasAllTranslations);
+                Assert.NotEmpty(info.Name.Resolve(Language.English));
+                Assert.NotEmpty(info.Name.Resolve(Language.Spanish));
+                Assert.NotEmpty(info.Name.Resolve(Language.French));
                 StartBuildingDef main = mission.InitialBuildings.First(b => b.Owner == 0);
                 BuildingDef mainDef = database.Building(main.Def);
                 Assert.False(mainDef.Buildable);
@@ -44,7 +48,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
         public void ShouldExposePlayableRostersForAllThreeFactions()
         {
             GameDatabase database = TestWorld.Database();
-            foreach (string faction in new[] { "lacedemonios", "persas", "egipcios" })
+            foreach (string faction in new[] { "lacedaemonians", "persians", "egyptians" })
             {
                 Assert.NotEmpty(database.BuildableBuildings(faction));
                 Assert.Contains(database.Units, u => u.Faction == faction && u.IsWorker);
@@ -53,12 +57,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 Assert.Equal(1, database.Buildings.Count(b => b.Faction == faction && b.Research && b.WorkerSlots >= 2));
             }
 
-            Assert.Equal(3, database.Faction("egipcios").Name.En == "Egyptians" ? 3 : 0);
+            Assert.Equal(3, database.Faction("egyptians").Name.En == "Egyptians" ? 3 : 0);
             Assert.Equal(4, database.Building("oasis").WorkerSlots);
-            Assert.Equal(2, database.Building("redil").WorkerSlots);
-            Assert.Equal(3, database.Building("refineria").WorkerSlots);
-            Assert.True(database.Building("cuartel_persa").Buildable);
-            Assert.Equal("pantera", database.Unit("sacerdotisa_de_bast").AbilitySummon);
+            Assert.Equal(2, database.Building("sheepfold").WorkerSlots);
+            Assert.Equal(3, database.Building("gold_refinery").WorkerSlots);
+            Assert.True(database.Building("persian_barracks").Buildable);
+            Assert.Equal("sacred_panther", database.Unit("priestess_of_bastet").AbilitySummon);
         }
         /// <summary>Documented worker slots, support assignments and base classes match the encyclopedia.</summary>
         [Fact]
@@ -66,22 +70,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
         {
             GameDatabase database = TestWorld.Database();
 
-            Assert.Equal(3, database.Building("granja").WorkerSlots);
-            Assert.Equal(4, database.Building("tamiz_de_oro").WorkerSlots);
-            Assert.Equal(2, database.Building("redil").WorkerSlots);
-            Assert.Equal(3, database.Building("refineria").WorkerSlots);
+            Assert.Equal(3, database.Building("farm").WorkerSlots);
+            Assert.Equal(4, database.Building("gold_sieve").WorkerSlots);
+            Assert.Equal(2, database.Building("sheepfold").WorkerSlots);
+            Assert.Equal(3, database.Building("gold_refinery").WorkerSlots);
             Assert.Equal(4, database.Building("oasis").WorkerSlots);
 
-            Assert.Equal("lacedemonios", database.Unit("misterio").Faction);
-            Assert.Contains("misterio", database.Building("oraculo").Trains);
-            Assert.Equal("persas", database.Unit("sanador").Faction);
-            Assert.Contains("sanador", database.Building("choza_del_sanador").Trains);
-            Assert.Equal(new[] { "acolito_de_fuego" }, database.Building("templo_persa").Trains);
+            Assert.Equal("lacedaemonians", database.Unit("mystery").Faction);
+            Assert.Contains("mystery", database.Building("oracle").Trains);
+            Assert.Equal("persians", database.Unit("healer").Faction);
+            Assert.Contains("healer", database.Building("healers_hut").Trains);
+            Assert.Equal(new[] { "fire_acolyte" }, database.Building("persian_ritual_hall").Trains);
 
-            Assert.Equal("Spartiate", database.Unit("perieco").Name.En);
-            Assert.Equal("Espartiata", database.Unit("perieco").Name.Es);
-            Assert.Equal("egipcios", database.Unit("mighty_nadsez").Faction);
-            Assert.Contains("mighty_nadsez", database.Building("cuartel_egipcio").Trains);
+            Assert.Equal("Spartiate", database.Unit("spartiate").Name.En);
+            Assert.Equal("Espartiata", database.Unit("spartiate").Name.Es);
+            Assert.Equal("egyptians", database.Unit("mighty_nadsez").Faction);
+            Assert.Contains("mighty_nadsez", database.Building("egyptian_barracks").Trains);
         }
 
     }

@@ -17,24 +17,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Balance
         [Fact]
         public void ShouldProduceTelemetryForCampaignMission()
         {
-            BalanceReport report = BalanceTelemetry.RunMission(TestWorld.Database(), "termopilas", 25f, 99UL);
-            Assert.Equal("termopilas", report.Scenario);
+            BalanceReport report = BalanceTelemetry.RunMission(TestWorld.Database(), "thermopylae", 25f, 99UL);
+            Assert.Equal("thermopylae", report.Scenario);
             Assert.InRange(report.SimulatedSeconds, 0.1f, 25.1f);
             Assert.True(report.Collected.ContainsKey(0));
             string csv = report.ToCsv();
-            Assert.StartsWith("termopilas,", csv);
+            Assert.StartsWith("thermopylae,", csv);
             Assert.Equal(10, csv.Split(',').Length);
         }
 
         /// <summary>Mirror matches for all three factions run economically and deterministically.</summary>
         [Theory]
-        [InlineData("lacedemonios")]
-        [InlineData("persas")]
-        [InlineData("egipcios")]
+        [InlineData("lacedaemonians")]
+        [InlineData("persians")]
+        [InlineData("egyptians")]
         public void ShouldRunAiMirrorMatchForEachFaction(string faction)
         {
-            BalanceReport first = BalanceTelemetry.RunMirror(TestWorld.Database(), "persia_llanura", faction, "normal", 50f, 1234UL);
-            BalanceReport second = BalanceTelemetry.RunMirror(TestWorld.Database(), "persia_llanura", faction, "normal", 50f, 1234UL);
+            BalanceReport first = BalanceTelemetry.RunMirror(TestWorld.Database(), "persia_plain", faction, "normal", 50f, 1234UL);
+            BalanceReport second = BalanceTelemetry.RunMirror(TestWorld.Database(), "persia_plain", faction, "normal", 50f, 1234UL);
             Assert.Equal(first.ToCsv(), second.ToCsv());
             Assert.Equal(first.SimulatedSeconds, second.SimulatedSeconds, 3);
             Assert.True(first.UnitsAlive.ContainsKey(0));
