@@ -34,6 +34,11 @@ namespace Alis.Extension.Network.Test.Core
             public bool StopThrows { get; set; }
 
             /// <summary>
+            ///     Exposes the non-managed disposal path.
+            /// </summary>
+            public void DisposeWithoutManaged() => Dispose(false);
+
+            /// <summary>
             /// Stops the on dispose
             /// </summary>
             /// <exception cref="System.InvalidOperationException">stop failed</exception>
@@ -99,6 +104,16 @@ namespace Alis.Extension.Network.Test.Core
 
             Assert.Throws<System.InvalidOperationException>(() => manager.Dispose());
             Assert.Equal(1, manager.CleanupCalls);
+        }
+
+        /// <summary>Non-managed disposal marks the manager disposed without running hooks.</summary>
+        [Fact]
+        public void DisposeWithoutManaged_ShouldSkipCleanupHooks()
+        {
+            TestNetworkManager manager = new TestNetworkManager();
+            manager.DisposeWithoutManaged();
+            Assert.Equal(0, manager.StopCalls);
+            Assert.Equal(0, manager.CleanupCalls);
         }
     }
 }
