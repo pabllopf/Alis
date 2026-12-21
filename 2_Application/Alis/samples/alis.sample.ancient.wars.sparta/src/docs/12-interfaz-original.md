@@ -44,6 +44,44 @@
 - **Minimapa:** mapa circular con terreno opcional, niebla desconocida/explorada, nodos, edificios, unidades, colores por ejército o aliado/enemigo, pings de alertas, trapecio de cámara y botones de anillo.
 - **Diálogos y estados:** `UiTheme.DrawPortrait` colorea salud (verde >60 %, ámbar >30 %, rojo), pips amarillos de trabajadores en edificios, selección de habilidad de héroe, tooltips con costes/requisitos y cola cancelable.
 
+### 2.1 Mejoras de legibilidad y jerarquía (2026-12-21)
+
+Revisión de todas las pantallas frente a las capturas de referencia del PDF (pp. 49–64) para que
+ningún texto se salga de su panel ni se superponga con el marco, el friso griego, el HUD o los
+avisos:
+
+- **Cabecera segura:** todas las pantallas enmarcadas usan `DrawScreenTitle` (placa oscura con
+  filete bronceada) en la banda superior libre por encima del friso; los pies de ayuda, estado y
+  botones quedan por encima del friso inferior (`y <= 652` en el lienzo lógico 1280×720).
+- **Texto que nunca desborda:** `UiTheme.FitText` recorta cualquier etiqueta con `...` según el
+  ancho real del botón; `DrawButton` lo aplica a todos los botones (incluidos iconos) y
+  `DrawTextInput` muestra la cola del campo para mantener visible el cursor. Las descripciones se
+  envuelven con `Wrap` y las líneas largas de opciones, perfil, guardado, wiki y HUD usan
+  `FitText` dentro de su celda.
+- **Campaña y partida personalizada:** selector de campaña con título/placa, subtítulo en la
+  cabecera del panel de misiones, lista y relato dentro de sus paneles con barra de scroll
+  interior, y botones Aceptar/Volver separados del friso. En Partida personalizada se reorganizó
+  la tabla de jugadores, los controles de rivales/plazas y el resumen para que los textos largos
+  (especialmente en francés) no se salgan de la tabla ni del pie.
+- **Opciones, carga/guardado y créditos:** pestañas y tarjetas sin solaparse con el friso;
+  información de ventana/framebuffer con la nota de resolución en dos líneas dentro de su caja;
+  ranuras de guardado con etiqueta y título separados; créditos centrados verticalmente en una
+  tarjeta ajustada a su contenido con Volver justo debajo.
+- **Multijugador y wiki:** título de sala dentro de la franja libre, tabla de sala con hasta 8
+  plazas sin invadir los botones, chat con entrada y notas dentro del panel, y wiki con 19 filas
+  visibles, 22 líneas de detalle y pie (ayuda + historial + Volver) sobre el friso inferior.
+- **HUD de partida:** el panel de selección/información ocupa todo el ancho disponible entre el
+  retrato y la rejilla de órdenes (con columna de grupo dinámica al seleccionar varios); los
+  títulos de retrato se centran de verdad sobre su panel y se ajustan al ancho; las instrucciones
+  de «sin selección» se muestran completas; la columna lateral de minimapa cabe con margen; el
+  aviso tutorial se envuelve en dos líneas sin truncar; y las pausas, ayuda (dos columnas
+  CONTROLES/CONSEJOS), diseñador, chat y diplomacia se colocan dentro del área jugable sobre el
+  HUD inferior sin taparlo.
+- **Verificación visual:** capturas nativas de todas las pantallas en EN/ES/FR a 1280×720 y de
+  partida/pausa/diseñador a 1024×768 y 1920×1080; prueba web en Chrome headless a 900×600,
+  1920×1080 y 1280×720 a DPR 2× con selección de edificio, ayuda F1 y clics escalados. Suite del
+  sample: **416/416** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
+
 ## 3. Navegación y automatización
 
 - Inicio normal: `MainMenu` (salvo `ALIS_RTS_DEMO=1` o captura sin pantalla explícita, que entran directo a partida).
@@ -51,4 +89,4 @@
 - `Esc` en partida abre Pausa táctica; en pantallas frontales vuelve atrás; en el panel de jugadores cierra; en chat cierra el chat; en multijugador vuelve al navegador o al menú. En campos de texto (perfil, guardar, nombre de sala, chat) las teclas imprimibles editan el campo, `Intro` confirma/envía y `Esc` cancela.
 - `L` cicla idioma EN→ES→FR y persiste; `N` silencia/activa todo; `F1`/`F3`/`F12` en partida; **`F2`** abre/cierra la wiki; **`F5`** guardado rápido; `1`–`6` y flechas seleccionan ranura en Guardar.
 - Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|campaign|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|wiki|chat|diplomacy|hidden` con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`.
-- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests` y el resto (**415/415** en `net8.0` y `net10.0`). Módulos: Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
+- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests` y el resto (**416/416** en `net8.0` y `net10.0`). Módulos: Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
