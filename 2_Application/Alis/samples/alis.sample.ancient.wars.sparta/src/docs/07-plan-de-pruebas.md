@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 415 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 416 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -71,7 +71,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 
 ### Ampliación de cobertura del sample (2026-12-21)
 
-Se añadieron **90 casos** (71 métodos, incluidas teorías) en 13 archivos para cubrir ramas de error,
+Se añadieron **91 casos** (72 métodos, incluidas teorías) en 13 archivos para cubrir ramas de error,
 fronteras y estados sin renderizado:
 
 | Archivo | Qué cubre |
@@ -82,7 +82,7 @@ fronteras y estados sin renderizado:
 | `test/Presentation/LocalLobbyEdgeTests.cs` | Normalización de selecciones/nombres/ciclos, restricciones de acciones de anfitrión, conteo de plazas de inicio, recorte del chat y mensajes vacíos. |
 | `test/Presentation/RtsGameStateTests.cs` | Navegación headless de menús, campaña, escaramuza, créditos/carga, pestañas y opciones (volúmenes, vídeo, calidad, red, teclas, reset persistido), lobby, cambio de idioma y wiki con enlaces/historial. |
 | `test/Presentation/SelectionStateTests.cs` | Selección simple/aditiva/alterna, limpieza y poda de muertos, filtrado por propietario/rol y edificios destruidos. |
-| `test/Presentation/UiThemeAndHudTests.cs` | Carga/caché de arte UI y rechazo de recursos ausentes, cola de paneles/botones/iconos/barras/retratos, temporizadores/minimapa del HUD, nombres cortos de edificios y ajuste de líneas/enlaces de la wiki. |
+| `test/Presentation/UiThemeAndHudTests.cs` | Carga/caché de arte UI y rechazo de recursos ausentes, cola de paneles/botones/iconos/barras/retratos, `UiTheme.FitText` con truncado por ancho/escala, temporizadores/minimapa del HUD, nombres cortos de edificios y ajuste de líneas/enlaces de la wiki. |
 | `test/Presentation/ViewSyncEventsTests.cs` | Traducción determinista de eventos de simulación a efectos, proyectiles, casteos, estados y muertes. |
 | `test/Sim/MapGridAndVisibilityTests.cs` | `MapGrid` (filas mal formadas, terreno/ocupación, celdas/centros, celda libre más cercana y colocación), `VisibilityGrid` (revelar/limpiar/restaurar) y `SpatialGrid` (inserción/consulta/limpieza). |
 | `test/Sim/SimModelHelpersTests.cs` | `SimMath` (distancias, clamp, movimiento, normalización/rotación y triángulo de daño), `Rng` determinista con estado, `Loadout` (normalización/formato), `UnitTrainPlan` y reglas/consultas de estados. |
@@ -94,7 +94,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **415/415** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **416/416** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -110,7 +110,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **415/415 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
+Estado de ejecución: **416/416 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
 `--settings /tmp/empty.runsettings` en macOS (el `StartupHook` heredado falla con el runsettings por
@@ -260,7 +260,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **415 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **416 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de

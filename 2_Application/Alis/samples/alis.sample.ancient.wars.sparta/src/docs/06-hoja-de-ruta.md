@@ -350,7 +350,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **415 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` verificada). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
+> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **416 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` verificada). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|

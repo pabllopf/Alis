@@ -746,7 +746,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **415/415** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **416/416** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -762,7 +762,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 ## 2026-12-21 — Ampliación de pruebas unitarias del sample y correcciones de ramas límite
 
-- **90 casos nuevos en 13 archivos** (`test/Core/JsonReadTests.cs`, `test/Data/GameDataValidationTests.cs`,
+- **91 casos nuevos en 13 archivos** (`test/Core/JsonReadTests.cs`, `test/Data/GameDataValidationTests.cs`,
   `test/Persistence/PersistenceEdgeTests.cs`, `test/Presentation/{LocalLobbyEdgeTests,RtsGameStateTests,SelectionStateTests,UiThemeAndHudTests,ViewSyncEventsTests}.cs`
   y `test/Sim/{MapGridAndVisibilityTests,SimModelHelpersTests,SimWorldAuraAndStatsTests,SimWorldQueryEdgeTests,SimWorldStatusEffectsTests}.cs`):
   cubren validación de datos y misiones, lectura JSON AOT-safe, niebla/`MapGrid`/`SpatialGrid`,
@@ -774,7 +774,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
   rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
   `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
-- **Verificación:** suite del sample **415/415** en `net8.0` y `net10.0`, Debug y Release (con
+- **Verificación:** suite del sample **416/416** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
 
@@ -797,6 +797,27 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
   navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
   (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
-  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **415/415** en
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **416/416** en
   `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
   verde (407/407 ejecutadas, 584 omitidas por plataforma).
+
+
+## 2026-12-21 — Pulido de interfaz intuitiva y sin solapes (referencia PDF pp. 49–64)
+
+- **Revisión visual completa:** se capturaron y revisaron todas las pantallas (`main`, `profile`,
+  `campaign`, `loading`, `custom`, `options`, `load`, `save`, `credits`, `multiplayer`,
+  `mp-create`, `mp-join`, `mp-room`, `game`, `pause`, `designer`, `wiki`, `chat`, `diplomacy`,
+  `hidden`) en español, inglés y francés, más partida/pausa/diseñador a 1024×768 y 1920×1080, y
+  se validó el bundle web en Chrome headless (900×600 y 1280×720 a DPR 2×).
+- **Correcciones de composición:** placa de título segura por encima del friso; pies y botones
+  por encima del friso inferior; `UiTheme.FitText` aplicado a botones y celdas; `DrawTextInput`
+  con desplazamiento horizontal de la cola; campaña con subtítulo en su panel y scroll interior;
+  partida personalizada con tabla, controles y resumen sin desbordes en francés; opciones con
+  pestañas y nota de resolución en dos líneas; guardado/carga con columnas separadas; créditos
+  centrados; multijugador y wiki con filas/paneles ajustados; HUD inferior ampliado de forma
+  dinámica, títulos de retrato centrados, instrucciones completas, aviso tutorial envuelto y
+  ayuda en dos columnas; pausa y diseñador dentro del área jugable sin tapar el HUD.
+- **Pruebas y verificación:** nuevo caso `UiTheme_FitText_ShouldTruncateToAvailableWidth`; suite
+  del sample **416/416** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
+  cortados fuera de panel ni solapes; web Release compilada y comprobada con selección de
+  edificio, ayuda F1, campaña y clics escalados.

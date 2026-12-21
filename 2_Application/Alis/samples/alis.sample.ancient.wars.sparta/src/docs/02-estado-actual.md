@@ -8,7 +8,7 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **415/415 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
+- **416/416 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
   151/151 de `Alis.Extension.Language.Dialogue`; 693/693 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
@@ -56,6 +56,13 @@
   `TextureUploader.ResourceScaleProvider`/`Downscale` y recarga de sprites, sombras/agua/luces/
   huellas/partículas gobernadas por `ViewSync`/`HudController`, y panel de Opciones reorganizado en
   tarjetas con información de ventana/framebuffer/escala.
+- **Interfaz y navegación:** todas las pantallas enmarcadas usan placa de título sobre el friso y
+  contenido dentro de los márgenes; `UiTheme.FitText` evita que etiquetas y botones se salgan de
+  su caja (también en francés), las descripciones se envuelven y los campos de texto muestran el
+  cursor al final. El HUD ocupa el ancho disponible entre retrato y rejilla de órdenes, centra los
+  títulos de retrato, muestra completas las instrucciones, envuelve el consejo tutorial y coloca
+  pausa/ayuda/diseñador/chat/diplomacia por encima del HUD sin taparlo. Referencia y detalle en
+  `12-interfaz-original.md`.
 - **Exportación Web (`browser-wasm`):** el sample se publica también como bundle estático
   (`index.html`, `main.js`, `_framework/`, `app.ico` y `app.bmp`) con Mono + Emscripten/WebGL2 y
   OpenAL. El perfil `browser-wasm` solo se activa con `RuntimeIdentifier=browser-wasm` y no toca
@@ -94,7 +101,7 @@
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
 | Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; canvas ajustado al viewport del navegador con DPR 1×/2×, resize en vivo, clics escalados, menú, partida, wiki, audio, `F5` y `localStorage` verificados en Chrome headless (900×600, 1920×1080 y 1280×720); también `net8.0` y `Debug` |
-| Pruebas del sample | ✅ **415/415** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **416/416** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -268,10 +275,10 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **415/415** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
+- **416/416** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
   glyphs franceses, localización trilingüe, validación de datos/misiones, JSON AOT-safe,
   aura/estadísticas/estados, niebla/entidades, HUD sin GL, selección, lobby, opciones, wiki y
-  `PersistentStorageTests`; 90 casos nuevos sobre el desglose histórico de 199 y el pase de arte);
+  `PersistentStorageTests`; 91 casos nuevos sobre el desglose histórico de 199 y el pase de arte);
   el desglose histórico de 199 pruebas era:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
@@ -360,5 +367,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **415/415 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **416/416 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.
