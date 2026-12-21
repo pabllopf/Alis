@@ -374,7 +374,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            float step = unit.Def.BuildPower * dt / MathF.Max(0.5f, building.Def.BuildSeconds);
+            PlayerState builder = Player(unit.OwnerId);
+            float buildBonus = 1f + MathF.Max(0f, builder.BuildSpeedBonus);
+            float step = unit.Def.BuildPower * buildBonus * dt / MathF.Max(0.5f, building.Def.BuildSeconds);
             building.BuildProgress = MathF.Min(1f, building.BuildProgress + step);
             building.Hp = MathF.Min(building.MaxHp, building.Hp + building.MaxHp * 0.65f * step);
             if (building.BuildProgress >= 1f)
@@ -402,7 +404,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             PlayerState player = Player(unit.OwnerId);
-            float wanted = building.MaxHp * 0.06f * MathF.Max(0.25f, unit.Def.BuildPower) * dt;
+            float wanted = building.MaxHp * 0.06f * MathF.Max(0.25f, unit.Def.BuildPower) * (1f + MathF.Max(0f, player.BuildSpeedBonus)) * dt;
             float missing = building.MaxHp - building.Hp;
             float step = MathF.Min(wanted, missing);
             float woodCost = step * RepairWoodPerHp;
@@ -715,6 +717,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case "damageMultiplier":
                         player.DamageMultiplier += tech.EffectValue;
                         break;
+                    case "rangedDamageMultiplier":
+                        player.RangedDamageMultiplier += tech.EffectValue;
+                        break;
+                    case "speedBonus":
+                        player.SpeedBonus += tech.EffectValue;
+                        break;
+                    case "sightBonus":
+                        player.SightBonus += tech.EffectValue;
+                        break;
+                    case "abilityBonus":
+                        player.AbilityBonus += tech.EffectValue;
+                        break;
+                    case "siegeDamageMultiplier":
+                        player.SiegeDamageMultiplier += tech.EffectValue;
+                        break;
+                    case "buildSpeedBonus":
+                        player.BuildSpeedBonus += tech.EffectValue;
+                        break;
+                    case "upkeepReduction":
+                        player.UpkeepReduction = MathF.Min(0.8f, player.UpkeepReduction + tech.EffectValue);
+                        break;
                 }
             }
 
@@ -763,11 +786,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 float upkeepPerSecond = 0f;
+                float upkeepFactor = 1f - MathF.Max(0f, player.UpkeepReduction);
                 foreach (Unit unit in Units)
                 {
                     if (!unit.IsDead && unit.OwnerId == player.Id)
                     {
-                        upkeepPerSecond += unit.Def.Upkeep / 60f;
+                        upkeepPerSecond += unit.Def.Upkeep * upkeepFactor / 60f;
                     }
                 }
 

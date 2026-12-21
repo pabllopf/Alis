@@ -169,6 +169,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     Wood = playerDef.Wood,
                     Food = playerDef.Food
                 };
+                if (Db.TryFaction(playerDef.Faction, out FactionDef factionDef))
+                {
+                    player.GatherMultiplier += factionDef.GatherBonus;
+                    player.BuildSpeedBonus += factionDef.BuildSpeedBonus;
+                }
+
                 foreach (EquipmentDef equipment in Db.Equipment)
                 {
                     if (equipment.Initial)
@@ -296,10 +302,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     continue;
                 }
 
+                float playerSight = 0f;
                 VisibilityGrid grid = _visibility[unit.OwnerId];
                 if (grid != null && unit.Def.Sight > 0f)
                 {
-                    grid.Reveal(unit.Pos, unit.Def.Sight);
+                    float sight = unit.Def.Sight;
+                    playerSight = Players[unit.OwnerId] != null ? Players[unit.OwnerId].SightBonus : 0f;
+                    if (playerSight != 0f)
+                    {
+                        sight *= MathF.Max(0.1f, 1f + playerSight);
+                    }
+
+                    grid.Reveal(unit.Pos, sight);
                 }
             }
 
@@ -462,7 +476,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float bestDamage = 0f;
             foreach (EquipmentDef equipment in Db.Equipment)
             {
-                if (equipment.Kind == "weapon" && equipment.Ranged && player.AvailableEquipment.Contains(equipment.Id) && equipment.Damage > bestDamage)
+                if (equipment.Kind == "weapon" && equipment.Ranged && !equipment.Hidden && equipment.Family != "siege" &&
+                    player.AvailableEquipment.Contains(equipment.Id) && equipment.Damage > bestDamage)
                 {
                     bestDamage = equipment.Damage;
                     best = equipment.Id;
@@ -542,6 +557,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Ai?.Tick(dt);
             UpdateEconomy(dt);
             UpdateStatuses(dt);
+            UpdateBuildingAuras(dt);
             UpdateCombat(dt);
             CleanupDead();
             UpdateUpkeepAndStarvation(dt);
@@ -1015,7 +1031,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float raw = weapon.Damage * SimMath.DamageTypeMultiplier(weapon.DamageType, target.Def.ArmorType);
             raw *= 1f - GetUnitArmor(target);
             raw *= GetUnitDamageMultiplier(attacker);
+            raw *= GetWeaponMultiplier(attacker, weapon);
             return MathF.Max(1f, raw);
+        }
+
+        /// <summary>Extra multiplier for a weapon from ranged and siege technologies.</summary>
+        /// <param name="attacker">Attacking unit.</param>
+        /// <param name="weapon">Weapon used for the hit.</param>
+        /// <returns>Combined multiplier.</returns>
+        public float GetWeaponMultiplier(Unit attacker, EquipmentDef weapon)
+        {
+            if (attacker == null || attacker.OwnerId < 0 || attacker.OwnerId >= Players.Count || Players[attacker.OwnerId] == null)
+            {
+                return 1f;
+            }
+
+            PlayerState player = Players[attacker.OwnerId];
+            float multiplier = 1f;
+            if (weapon != null && weapon.Ranged)
+            {
+                multiplier *= player.RangedDamageMultiplier;
+            }
+
+            if (attacker.Def != null && attacker.Def.Class == "siege")
+            {
+                multiplier *= player.SiegeDamageMultiplier;
+            }
+
+            return multiplier;
         }
 
         /// <summary>Computes the damage of one hit of a weapon against a building.</summary>
@@ -1024,6 +1067,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float raw = weapon.Damage * weapon.VsBuilding;
             raw *= 1f - SimMath.Clamp(target.Def.Armor, 0f, 0.9f);
             raw *= GetUnitDamageMultiplier(attacker);
+            raw *= GetWeaponMultiplier(attacker, weapon);
+            if (target.Def.FireVulnerable && weapon.DamageType == "fire")
+            {
+                raw *= 2f;
+            }
+
             return MathF.Max(1f, raw);
         }
 

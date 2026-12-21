@@ -24,6 +24,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public int CostGold { get; set; }
         public int CostWood { get; set; }
         public float CraftSeconds { get; set; }
+        /// <summary>Documented weapon family: spear, sword, projectile, axe, blunt, siege or shield.</summary>
+        public string Family { get; set; } = string.Empty;
 
         /// <summary>True when this piece must be unlocked by research and crafted once at the workshop.</summary>
         public bool NeedsCrafting => !Initial && !string.IsNullOrEmpty(Tech);

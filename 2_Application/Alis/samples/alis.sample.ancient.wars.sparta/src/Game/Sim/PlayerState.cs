@@ -113,6 +113,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The damage multiplier
         /// </summary>
         public float DamageMultiplier = 1f;
+        /// <summary>Extra damage multiplier applied to ranged weapons.</summary>
+        public float RangedDamageMultiplier = 1f;
+        /// <summary>Extra damage multiplier applied to siege machines.</summary>
+        public float SiegeDamageMultiplier = 1f;
+        /// <summary>Fractional movement speed bonus granted by technologies.</summary>
+        public float SpeedBonus;
+        /// <summary>Fractional sight radius bonus granted by technologies.</summary>
+        public float SightBonus;
+        /// <summary>Extra fraction applied to support ability values.</summary>
+        public float AbilityBonus;
+        /// <summary>Fractional construction and repair speed bonus.</summary>
+        public float BuildSpeedBonus;
+        /// <summary>Fraction of upkeep removed by technologies.</summary>
+        public float UpkeepReduction;
 
         /// <summary>When true, idle workers automatically recover nearby corpses.</summary>
         public bool AutoSalvage;

@@ -218,6 +218,8 @@ def specs():
                                 weapon="sword"),
         "u_inmortal": dict(body=BLUE_D, cloak=BLUE, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD_D, crest=GOLD,
                            weapon="spear"),
+        "u_kara": dict(body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D, weapon="bow"),
+        "u_noble": dict(body=BLUE, cloak=GOLD_D, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD, weapon="sword"),
     }
 
 
@@ -1366,8 +1368,73 @@ def build_fx_sheet():
     sheet.save_bmp(os.path.join(FX_DIR, "fx_world.bmp"))
 
 
+
+
+def _copy_sprite_frame(cell, base, dx, dy, scale_y=1.0, alpha=255, glow=None):
+    """Pastes a static unit sprite into a 32x32 animation frame with a small transform."""
+    src_h = max(1, int(round(base.h * scale_y)))
+    for y in range(src_h):
+        sy = min(base.h - 1, int(y / max(0.001, scale_y)))
+        ty = dy + y
+        if ty < 0 or ty >= cell.h:
+            continue
+        for x in range(base.w):
+            r, g, b, a = base.get(x, sy)
+            if a == 0:
+                continue
+            tx = dx + x
+            if tx < 0 or tx >= cell.w:
+                continue
+            if alpha < 255:
+                a = int(round(a * alpha / 255.0))
+            if glow is not None:
+                r = min(255, int(r * 0.75 + glow[0] * 0.25)); g = min(255, int(g * 0.75 + glow[1] * 0.25)); b = min(255, int(b * 0.75 + glow[2] * 0.25))
+            cell.px[ty][tx] = (r, g, b, a)
+
+
+def build_generic_unit_sheets():
+    """Builds procedural 6x6 sheets for every non-humanoid unit using its base sprite."""
+    data = json.load(open(os.path.join(ASSETS, "Data", "gamedata.json"), encoding="utf-8"))
+    covered = {name[2:] if name.startswith("u_") else name for name in specs().keys()} | {"ariete", "pantera"}
+    built = 0
+    for u in data["units"]:
+        uid = u["id"]
+        if uid in covered:
+            continue
+        base_path = os.path.join(UNIT_DIR, "u_" + uid + ".bmp")
+        if not os.path.exists(base_path):
+            continue
+        base = load_bmp(base_path)
+        sheet = Img(32 * UNIT_COLS, 32 * UNIT_ROWS)
+        for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
+            frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
+            for f in range(frames):
+                cell = Img(32, 32)
+                phase = TAU * f / frames
+                dx = 0; dy = 0; alpha = 255; sy = 1.0; glow = None
+                if clip == "idle":
+                    dy = int(round(0.6 * math.sin(phase)))
+                elif clip == "walk":
+                    dx = int(round(1.1 * math.sin(phase))); dy = -1 if f % 3 in (1, 2) else 0
+                elif clip == "attack":
+                    dx = (0, 2, 4, 1)[f]; dy = (1, 0, -1, 0)[f]; glow = (255, 120, 60)
+                elif clip == "work":
+                    dx = (0, 1, 2, 1)[f]; dy = (0, -1, 1, 0)[f]; glow = (255, 200, 90)
+                elif clip == "death":
+                    alpha = max(30, 255 - f * 50); sy = max(0.3, 1.0 - f * 0.17); dy = 2 + f * 2
+                elif clip == "cast":
+                    dy = int(round(0.5 * math.sin(phase))); glow = (140, 200, 255)
+                _copy_sprite_frame(cell, base, dx, dy, sy, alpha, glow)
+                paste_cell(sheet, cell, f * 32, row * 32)
+        sheet.save_bmp(os.path.join(UNIT_DIR, "u_" + uid + "_sheet.bmp"))
+        built += 1
+    print("  generic unit sheets:", built)
+
+
+
 def main():
     build_unit_sheets()
+    build_generic_unit_sheets()
     build_building_sheets()
     build_construction_sheet()
     build_prop_sheets()

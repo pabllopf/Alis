@@ -109,6 +109,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 if (string.IsNullOrWhiteSpace(faction.Id)) errors.Add("Faction without id.");
                 else if (!_factions.TryAdd(faction.Id, faction)) errors.Add($"Duplicate faction: {faction.Id}.");
                 else CheckLocalized(errors, $"Faction {faction.Id} name", faction.Name);
+                if (faction.GatherBonus < 0f || faction.BuildSpeedBonus < 0f)
+                    errors.Add($"Faction {faction.Id}: negative passive bonus.");
             }
 
             foreach (EquipmentDef item in Equipment ?? new List<EquipmentDef>())
@@ -130,6 +132,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 }
 
                 if (item.CostGold < 0 || item.CostWood < 0 || item.CraftSeconds < 0) errors.Add($"Equipment {item.Id}: negative cost or time.");
+                if (!string.IsNullOrEmpty(item.Family) && item.Family != "spear" && item.Family != "sword" &&
+                    item.Family != "projectile" && item.Family != "shield" && item.Family != "axe" &&
+                    item.Family != "blunt" && item.Family != "siege" && item.Family != "unarmed")
+                    errors.Add($"Equipment {item.Id}: unknown family '{item.Family}'.");
                 if (!item.Hidden) CheckLocalized(errors, $"Equipment {item.Id} name", item.Name);
             }
 
@@ -150,8 +156,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             {
                 if (!string.IsNullOrEmpty(tech.Unlocks) && !_equipment.ContainsKey(tech.Unlocks)) errors.Add($"Technology {tech.Id}: unlocks unknown equipment '{tech.Unlocks}'.");
                 if (string.IsNullOrEmpty(tech.Unlocks) && string.IsNullOrEmpty(tech.Effect)) errors.Add($"Technology {tech.Id}: neither unlocks equipment nor applies an effect.");
-                if (!string.IsNullOrEmpty(tech.Effect) && tech.Effect != "armorBonus" && tech.Effect != "gatherMultiplier" && tech.Effect != "damageMultiplier")
+                if (!string.IsNullOrEmpty(tech.Effect) && tech.Effect != "armorBonus" && tech.Effect != "gatherMultiplier" &&
+                    tech.Effect != "damageMultiplier" && tech.Effect != "rangedDamageMultiplier" && tech.Effect != "speedBonus" &&
+                    tech.Effect != "sightBonus" && tech.Effect != "abilityBonus" && tech.Effect != "siegeDamageMultiplier" &&
+                    tech.Effect != "buildSpeedBonus" && tech.Effect != "upkeepReduction")
                     errors.Add($"Technology {tech.Id}: unknown effect '{tech.Effect}'.");
+                if (!string.IsNullOrEmpty(tech.Faction) && !_factions.ContainsKey(tech.Faction))
+                    errors.Add($"Technology {tech.Id}: unknown faction '{tech.Faction}'.");
+                if (tech.RequiresTech == tech.Id)
+                    errors.Add($"Technology {tech.Id}: cannot require itself.");
+            }
+
+            foreach (TechDef tech in _techs.Values)
+            {
+                if (!string.IsNullOrEmpty(tech.RequiresTech) && !_techs.ContainsKey(tech.RequiresTech))
+                    errors.Add($"Technology {tech.Id}: unknown prerequisite technology '{tech.RequiresTech}'.");
             }
 
             foreach (BuildingDef building in Buildings ?? new List<BuildingDef>())
@@ -175,6 +194,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                     errors.Add($"Building {building.Id}: negative upgrade cost or time.");
                 if (building.AuraRadius < 0 || building.AuraDamageMultiplier < 1f)
                     errors.Add($"Building {building.Id}: invalid aura values.");
+                if (building.AuraEnemySlow < 0f || building.AuraEnemySlow >= 1f)
+                    errors.Add($"Building {building.Id}: enemy slow aura must be in [0, 1).");
+                if (building.AuraHealPerSecond < 0f)
+                    errors.Add($"Building {building.Id}: negative healing aura.");
+                if (building.TrapDamage < 0f || building.TrapRadius < 0f)
+                    errors.Add($"Building {building.Id}: negative trap values.");
+                if (building.IsTrap && (building.TrapDamage <= 0f || building.TrapRadius <= 0f))
+                    errors.Add($"Building {building.Id}: traps need damage and radius.");
+                if (building.IsWall && (building.Width != 1 || building.Height != 1))
+                    errors.Add($"Building {building.Id}: walls must occupy a single cell.");
+                if (building.IsGate && (building.IsWall || building.IsTrap))
+                    errors.Add($"Building {building.Id}: gates cannot be walls or traps.");
+                if (!string.IsNullOrEmpty(building.RequiresTech) && !_techs.ContainsKey(building.RequiresTech))
+                    errors.Add($"Building {building.Id}: unknown required technology '{building.RequiresTech}'.");
             }
 
             HashSet<string> heroSkillIds = new HashSet<string>();
@@ -227,6 +260,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 }
 
                 if ((unit.HeroSkills?.Count ?? 0) > 0 && !unit.IsHero) errors.Add($"Unit {unit.Id}: only heroes can have hero skills.");
+                if (unit.CrewRequired < 0 || unit.TransportCapacity < 0 || unit.WoodPerShot < 0 ||
+                    unit.ChargeDamage < 0f || unit.DeathSplashDamage < 0f || unit.DeathSplashRadius < 0f)
+                    errors.Add($"Unit {unit.Id}: negative crew, transport, charge or splash values.");
+                if (unit.DeathSplashDamage > 0f && unit.DeathSplashRadius <= 0f)
+                    errors.Add($"Unit {unit.Id}: death splash needs a positive radius.");
+                if (unit.SplashDamage < 0f || unit.SplashRadius < 0f)
+                    errors.Add($"Unit {unit.Id}: negative projectile splash values.");
+                if (unit.SplashDamage > 0f && unit.SplashRadius <= 0f)
+                    errors.Add($"Unit {unit.Id}: projectile splash needs a positive radius.");
+                if (unit.WoodPerShot > 0 && !unit.IsStationary)
+                    errors.Add($"Unit {unit.Id}: wood-consuming weapons must be stationary.");
+                if (unit.IsAnimal && unit.IsNaval)
+                    errors.Add($"Unit {unit.Id}: animals cannot be ships.");
             }
 
             foreach (UnitDef unit in _units.Values)
@@ -479,6 +525,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 }
             }
 
+            if (mission.Weather != "clear" && mission.Weather != "rain" && mission.Weather != "snow" && mission.Weather != "dust")
+            {
+                errors.Add($"Mission weather '{mission.Weather}' is unknown.");
+            }
+
             if (mission.Ai != null && mission.Ai.Barracks != null && mission.Ai.Barracks.Length > 0)
             {
                 if (!playerIds.Contains(mission.Ai.Owner)) errors.Add($"AI with non-existent owner {mission.Ai.Owner}.");
@@ -509,6 +560,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
 
         /// <summary>Gets a technology definition by id or throws.</summary>
         public TechDef Tech(string id) => _techs.TryGetValue(id, out TechDef value) ? value : throw new GameDataException($"Unknown technology: {id}.");
+
+        /// <summary>Tries to get a faction definition.</summary>
+        public bool TryFaction(string id, out FactionDef def)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                def = null;
+                return false;
+            }
+
+            return _factions.TryGetValue(id, out def);
+        }
 
         /// <summary>Tries to get a building definition.</summary>
         public bool TryBuilding(string id, out BuildingDef def) => _buildings.TryGetValue(id, out def);

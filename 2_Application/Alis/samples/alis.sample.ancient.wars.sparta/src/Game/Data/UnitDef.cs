@@ -49,6 +49,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public List<HeroSkillDef> HeroSkills { get; set; } = new List<HeroSkillDef>();
         public string Sprite { get; set; } = string.Empty;
 
+        /// <summary>Machine operators needed before the unit can move or fight (0 for ordinary units).</summary>
+        public int CrewRequired { get; set; }
+        /// <summary>Units that can ride inside this transport, mount, ship or siege tower.</summary>
+        public int TransportCapacity { get; set; }
+        /// <summary>True for ships that navigate water cells and can only be built on a coast.</summary>
+        public bool IsNaval { get; set; }
+        /// <summary>True for fixed weapons that cannot move and need a crew to fire.</summary>
+        public bool IsStationary { get; set; }
+        /// <summary>True for mounts and beasts of burden that carry riders.</summary>
+        public bool IsAnimal { get; set; }
+        /// <summary>Wood consumed per shot by stationary bolt throwers (0 for other units).</summary>
+        public int WoodPerShot { get; set; }
+        /// <summary>Damage dealt by a charge attack when the unit attacks after moving (0 disables).</summary>
+        public float ChargeDamage { get; set; }
+        /// <summary>Area damage applied around the impact of ranged siege projectiles (0 disables).</summary>
+        public float SplashDamage { get; set; }
+        /// <summary>Radius in tiles of the projectile splash, which may also hurt allies.</summary>
+        public float SplashRadius { get; set; }
+        /// <summary>Area damage applied to nearby units when this beast dies (elephants).</summary>
+        public float DeathSplashDamage { get; set; }
+        /// <summary>Radius in tiles of the death splash.</summary>
+        public float DeathSplashRadius { get; set; }
+        /// <summary>True for siege towers and ladders that ignore walls when moving.</summary>
+        public bool CanCrossWalls { get; set; }
+        /// <summary>True when the unit can be captured by the enemy while unmanned.</summary>
+        public bool Captureable { get; set; }
+
+        /// <summary>True when the unit is a machine or ship that needs a crew to operate.</summary>
+        public bool NeedsCrew => CrewRequired > 0;
+        /// <summary>True when the unit can transport other units.</summary>
+        public bool IsTransport => TransportCapacity > 0;
+
         /// <summary>True for workers that gather resources and construct buildings.</summary>
         public bool IsWorker => Class == "worker";
 
