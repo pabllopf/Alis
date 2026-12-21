@@ -691,6 +691,53 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             return true;
         }
 
+        /// <summary>Captures all AI timers and counters for save games.</summary>
+        /// <returns>Mutable snapshot of the director state.</returns>
+        public AiDirectorState CaptureState()
+        {
+            return new AiDirectorState
+            {
+                OwnerId = _config.Owner,
+                WaveTimer = _waveTimer,
+                TrainTimer = _trainTimer,
+                CompositionIndex = _compositionIndex,
+                WaveNumber = _waveNumber,
+                EconomyTimer = _economyTimer,
+                PendingBuildDef = _pendingBuildDef,
+                PendingBuildTimeout = _pendingBuildTimeout,
+                SupportTrainTimer = _supportTrainTimer,
+                SiegeTrainTimer = _siegeTrainTimer,
+                AbilityTimer = _abilityTimer,
+                RetreatTimer = _retreatTimer,
+                SupportIndex = _supportIndex,
+                SiegeIndex = _siegeIndex
+            };
+        }
+
+        /// <summary>Restores all AI timers and counters from a snapshot.</summary>
+        /// <param name="state">Saved state for this owner.</param>
+        public void RestoreState(AiDirectorState state)
+        {
+            if (state == null)
+            {
+                return;
+            }
+
+            _waveTimer = state.WaveTimer;
+            _trainTimer = state.TrainTimer;
+            _compositionIndex = state.CompositionIndex;
+            _waveNumber = state.WaveNumber;
+            _economyTimer = state.EconomyTimer;
+            _pendingBuildDef = state.PendingBuildDef ?? string.Empty;
+            _pendingBuildTimeout = state.PendingBuildTimeout;
+            _supportTrainTimer = state.SupportTrainTimer;
+            _siegeTrainTimer = state.SiegeTrainTimer;
+            _abilityTimer = state.AbilityTimer;
+            _retreatTimer = state.RetreatTimer;
+            _supportIndex = state.SupportIndex;
+            _siegeIndex = state.SiegeIndex;
+        }
+
         private bool ShouldSaveForExtraBuilding(PlayerState ai)
         {
             if (!string.IsNullOrEmpty(_config.SupportBuilding) && ClaimedBuilding(ai, _config.SupportBuilding) == 0 &&
@@ -917,5 +964,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 _world.Enqueue(new MoveCommand { PlayerId = ai.Id, UnitIds = new[] { unit.Id }, Destination = _rally, Formation = Formation.Free });
             }
         }
+    }
+
+    /// <summary>Serializable AI director state for save games.</summary>
+    public sealed class AiDirectorState
+    {
+        /// <summary>Player id controlled by the AI.</summary>
+        public int OwnerId { get; set; }
+        /// <summary>Seconds until the next wave.</summary>
+        public float WaveTimer { get; set; }
+        /// <summary>Seconds until the next military training attempt.</summary>
+        public float TrainTimer { get; set; }
+        /// <summary>Rotation index in the composition list.</summary>
+        public int CompositionIndex { get; set; }
+        /// <summary>Waves launched so far.</summary>
+        public int WaveNumber { get; set; }
+        /// <summary>Economy decision timer.</summary>
+        public float EconomyTimer { get; set; }
+        /// <summary>Building pending placement.</summary>
+        public string PendingBuildDef { get; set; } = string.Empty;
+        /// <summary>Pending build timeout.</summary>
+        public float PendingBuildTimeout { get; set; }
+        /// <summary>Support training timer.</summary>
+        public float SupportTrainTimer { get; set; }
+        /// <summary>Siege training timer.</summary>
+        public float SiegeTrainTimer { get; set; }
+        /// <summary>Support ability timer.</summary>
+        public float AbilityTimer { get; set; }
+        /// <summary>Retreat check timer.</summary>
+        public float RetreatTimer { get; set; }
+        /// <summary>Support unit rotation index.</summary>
+        public int SupportIndex { get; set; }
+        /// <summary>Siege unit rotation index.</summary>
+        public int SiegeIndex { get; set; }
     }
 }

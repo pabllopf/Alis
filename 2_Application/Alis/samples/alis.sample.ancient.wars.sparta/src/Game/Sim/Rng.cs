@@ -18,6 +18,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Gets the current state so it can be persisted or restored.</summary>
         public ulong State => _state;
 
+        /// <summary>Creates a generator from a previously persisted state.</summary>
+        /// <param name="state">Raw xorshift state.</param>
+        /// <returns>The restored generator.</returns>
+        public static Rng FromState(ulong state)
+        {
+            Rng rng = new Rng(1UL);
+            rng._state = state == 0UL ? 0x9E3779B97F4A7C15UL : state;
+            return rng;
+        }
+
         /// <summary>Returns a non-negative random integer.</summary>
         public ulong NextULong()
         {

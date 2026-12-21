@@ -393,7 +393,7 @@
   "load.title": "Cargar partida",
   "load.empty": "Ranura vacía",
   "load.slot": "Ranura {0}",
-  "load.note": "Aún no hay batallas guardadas. El guardado y la carga llegan con F5-01.",
+  "load.note": "Las partidas guardadas conservan el mapa, el ejército, la economía y el progreso de la misión, y pueden retomarse en cualquier momento.",
   "load.load": "Cargar",
   "load.delete": "Borrar",
   "load.back": "Volver",
@@ -451,5 +451,11 @@
   "custom.opponents": "Rivales IA",
   "custom.opponents_value": "Rivales IA: {0}",
   "custom.open_slots": "Plazas abiertas",
-  "custom.open_slots_value": "Plazas abiertas: {0}"
+  "custom.open_slots_value": "Plazas abiertas: {0}",
+  "pause.save_game": "Guardar partida",
+  "tip.save": "Guardado rápido en la primera plaza libre",
+  "save.quick_done": "Partida guardada en la plaza {0}.",
+  "save.failed": "No se pudo guardar.",
+  "load.failed": "No se pudo cargar esa partida.",
+  "load.loaded": "Partida cargada."
 }

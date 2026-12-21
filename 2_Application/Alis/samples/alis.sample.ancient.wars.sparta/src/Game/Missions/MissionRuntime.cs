@@ -4,6 +4,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
@@ -58,6 +59,98 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             {
                 _triggerFired.Add(false);
             }
+        }
+
+        /// <summary>Captures objective states, trigger flags and end state for saving.</summary>
+        /// <param name="objectiveIds">Receives runtime objective ids.</param>
+        /// <param name="objectiveStates">Receives objective state enum values.</param>
+        /// <param name="objectiveProgress">Receives objective progress values.</param>
+        /// <param name="triggerFired">Receives fired flags of mission triggers.</param>
+        public void CaptureState(List<string> objectiveIds, List<int> objectiveStates, List<float> objectiveProgress, List<bool> triggerFired)
+        {
+            foreach (ObjectiveRuntime objective in Objectives)
+            {
+                objectiveIds.Add(objective.Def.Id);
+                objectiveStates.Add((int) objective.State);
+                objectiveProgress.Add(objective.Progress);
+            }
+
+            int count = _definition.Triggers?.Count ?? 0;
+            for (int i = 0; i < count; i++)
+            {
+                triggerFired.Add(i < _triggerFired.Count && _triggerFired[i]);
+            }
+        }
+
+        /// <summary>Restores objective states, added objectives and end state from a save.</summary>
+        /// <param name="objectiveIds">Saved objective ids in save order.</param>
+        /// <param name="objectiveStates">Saved objective state enum values.</param>
+        /// <param name="objectiveProgress">Saved progress values.</param>
+        /// <param name="triggerFired">Saved trigger fired flags.</param>
+        /// <param name="finished">True when the mission already ended.</param>
+        /// <param name="victory">True when the saved end was a victory.</param>
+        /// <param name="reasonKey">Saved end reason key.</param>
+        public void RestoreState(List<string> objectiveIds, List<int> objectiveStates, List<float> objectiveProgress,
+            List<bool> triggerFired, bool finished, bool victory, string reasonKey)
+        {
+            Objectives.Clear();
+            int count = Math.Min(objectiveIds.Count, Math.Min(objectiveStates.Count, objectiveProgress.Count));
+            for (int i = 0; i < count; i++)
+            {
+                ObjectiveDef def = FindObjectiveDef(objectiveIds[i]);
+                if (def == null)
+                {
+                    continue;
+                }
+
+                Objectives.Add(new ObjectiveRuntime
+                {
+                    Def = def,
+                    State = (ObjectiveState) objectiveStates[i],
+                    Progress = objectiveProgress[i]
+                });
+            }
+
+            _triggerFired.Clear();
+            int triggerCount = _definition.Triggers?.Count ?? 0;
+            for (int i = 0; i < triggerCount; i++)
+            {
+                _triggerFired.Add(triggerFired != null && i < triggerFired.Count && triggerFired[i]);
+            }
+
+            IsFinished = finished;
+            Victory = victory && finished;
+            EndReasonKey = reasonKey ?? string.Empty;
+        }
+
+        private ObjectiveDef FindObjectiveDef(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return null;
+            }
+
+            for (int i = 0; i < _definition.Objectives.Count; i++)
+            {
+                if (_definition.Objectives[i].Id == id)
+                {
+                    return _definition.Objectives[i];
+                }
+            }
+
+            if (_definition.Triggers != null)
+            {
+                for (int i = 0; i < _definition.Triggers.Count; i++)
+                {
+                    TriggerDef trigger = _definition.Triggers[i];
+                    if (trigger.Objective != null && trigger.Objective.Id == id)
+                    {
+                        return trigger.Objective;
+                    }
+                }
+            }
+
+            return null;
         }
 
         /// <summary>Evaluates objectives and resolves the mission result when needed.</summary>

@@ -79,6 +79,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>Captures the raw per-cell visibility bytes for saving.</summary>
+        /// <returns>Copy of the state array.</returns>
+        public byte[] CaptureStates()
+        {
+            byte[] copy = new byte[_states.Length];
+            Array.Copy(_states, copy, _states.Length);
+            return copy;
+        }
+
+        /// <summary>Restores raw per-cell visibility bytes from a save.</summary>
+        /// <param name="states">State array of length width * height.</param>
+        public void RestoreStates(byte[] states)
+        {
+            if (states == null || states.Length != _states.Length)
+            {
+                return;
+            }
+
+            Array.Copy(states, _states, _states.Length);
+        }
+
         /// <summary>Checks whether a cell is inside the given bounds.</summary>
         /// <param name="col">Cell column.</param>
         /// <param name="row">Cell row.</param>

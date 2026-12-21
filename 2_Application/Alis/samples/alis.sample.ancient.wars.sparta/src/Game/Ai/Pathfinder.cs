@@ -104,6 +104,55 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         /// <summary>Gets the number of paths computed since the last reset.</summary>
         public int TotalPathsComputed { get; private set; }
 
+        /// <summary>Captures every queued path request for save games.</summary>
+        /// <returns>List of pending request snapshots.</returns>
+        public List<PathRequestSnapshot> CaptureRequests()
+        {
+            List<PathRequestSnapshot> result = new List<PathRequestSnapshot>();
+            foreach (PathRequest request in _requests)
+            {
+                result.Add(new PathRequestSnapshot
+                {
+                    EntityId = request.EntityId,
+                    FromX = request.From.X,
+                    FromY = request.From.Y,
+                    ToX = request.To.X,
+                    ToY = request.To.Y,
+                    OwnerId = request.OwnerId,
+                    Naval = request.Naval,
+                    CrossWalls = request.CrossWalls
+                });
+            }
+
+            return result;
+        }
+
+        /// <summary>Replaces the queued path requests with saved snapshots.</summary>
+        /// <param name="requests">Pending requests from a save.</param>
+        public void RestoreRequests(IEnumerable<PathRequestSnapshot> requests)
+        {
+            _requests.Clear();
+            _pendingEntities.Clear();
+            if (requests == null)
+            {
+                return;
+            }
+
+            foreach (PathRequestSnapshot snapshot in requests)
+            {
+                if (snapshot == null)
+                {
+                    continue;
+                }
+
+                if (_pendingEntities.Add(snapshot.EntityId))
+                {
+                    _requests.Enqueue(new PathRequest(snapshot.EntityId, new Vector2(snapshot.FromX, snapshot.FromY),
+                        new Vector2(snapshot.ToX, snapshot.ToY), snapshot.OwnerId, snapshot.Naval, snapshot.CrossWalls));
+                }
+            }
+        }
+
         /// <summary>Requests a path for an entity. Entities only have one pending request at a time.</summary>
         /// <param name="entityId">Unit id used to match the callback.</param>
         /// <param name="from">Start position in simulation coordinates.</param>
@@ -524,5 +573,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 CrossWalls = crossWalls;
             }
         }
+    }
+
+    /// <summary>Serializable snapshot of a queued path request.</summary>
+    public sealed class PathRequestSnapshot
+    {
+        /// <summary>Unit id waiting for a path.</summary>
+        public int EntityId { get; set; }
+        /// <summary>Start X coordinate.</summary>
+        public float FromX { get; set; }
+        /// <summary>Start Y coordinate.</summary>
+        public float FromY { get; set; }
+        /// <summary>Target X coordinate.</summary>
+        public float ToX { get; set; }
+        /// <summary>Target Y coordinate.</summary>
+        public float ToY { get; set; }
+        /// <summary>Owner id for gate passability.</summary>
+        public int OwnerId { get; set; }
+        /// <summary>True for naval pathing.</summary>
+        public bool Naval { get; set; }
+        /// <summary>True to cross walls.</summary>
+        public bool CrossWalls { get; set; }
     }
 }

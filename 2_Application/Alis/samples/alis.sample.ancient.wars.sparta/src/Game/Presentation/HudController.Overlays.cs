@@ -25,7 +25,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 176));
             BlockRegion(w, h, () => { });
             float pw = 380f;
-            float ph = 380f;
+            float ph = 432f;
             float x = (w - pw) * 0.5f;
             float y = (h - ph) * 0.5f;
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
@@ -34,6 +34,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawOrnament(ui, x + 36f, y + 50f, pw - 72f, UiTheme.GoldDim);
 
             float bx = x + 42f;
+            float sx = x + 42f;
             float bw = pw - 84f;
             float by = y + 72f;
             MenuButton(ui, bx, by, bw, 36f, Loc.T("pause.resume"), _game.ResumeFromPauseMenu, "play", false, true, Loc.T("tip.pause"));
