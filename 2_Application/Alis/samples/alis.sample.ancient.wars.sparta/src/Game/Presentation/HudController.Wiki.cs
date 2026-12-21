@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic.Ui;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
@@ -24,6 +25,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private const float WikiRowHeight = 24f;
         private const float WikiLineHeight = 16f;
         private const int WikiWrapColumns = 116;
+        private static readonly Color WikiLinkColor = new Color(255, 216, 126, 255);
+        private static readonly Color WikiLinkHoverColor = new Color(255, 243, 188, 255);
+        private static readonly Color WikiLinkUnderline = new Color(193, 147, 68, 235);
 
         /// <summary>Number of wrapped detail lines visible in the encyclopedia detail pane.</summary>
         internal const int WikiDetailVisibleLines = 23;
@@ -33,9 +37,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <returns>Total visual line count.</returns>
         internal static int CountWikiVisualLines(WikiEntry entry)
         {
+            return BuildWikiDisplayLines(entry).Count;
+        }
+
+        /// <summary>Builds the wrapped visual lines (with adjusted link offsets) for an entry.</summary>
+        /// <param name="entry">Entry to wrap.</param>
+        /// <returns>Wrapped lines ready for the detail pane.</returns>
+        public static List<WikiLine> BuildWikiDisplayLines(WikiEntry entry)
+        {
             List<WikiLine> lines = new List<WikiLine>();
             BuildWikiVisualLines(entry, lines);
-            return lines.Count;
+            return lines;
         }
 
         private static void BuildWikiVisualLines(WikiEntry entry, List<WikiLine> lines)
@@ -61,11 +73,103 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 string content = line.Kind == WikiLineKind.Heading ? line.Text.ToUpperInvariant() : line.Text;
-                foreach (string wrapped in Wrap(content, WikiWrapColumns))
+                AppendWrappedWikiLines(lines, line, content, WikiWrapColumns);
+            }
+        }
+
+        private static void AppendWrappedWikiLines(List<WikiLine> lines, WikiLine source, string content, int maxChars)
+        {
+            if (content == null || content.Length == 0)
+            {
+                return;
+            }
+
+            int paragraphStart = 0;
+            while (paragraphStart <= content.Length)
+            {
+                int newline = content.IndexOf('\n', paragraphStart);
+                int paragraphEnd = newline < 0 ? content.Length : newline;
+                string paragraph = content.Substring(paragraphStart, paragraphEnd - paragraphStart);
+                AppendWrappedParagraph(lines, source, paragraphStart, paragraph, maxChars);
+                if (newline < 0)
                 {
-                    lines.Add(new WikiLine { Kind = line.Kind, Text = wrapped });
+                    break;
+                }
+
+                paragraphStart = newline + 1;
+            }
+        }
+
+        private static void AppendWrappedParagraph(List<WikiLine> lines, WikiLine source, int paragraphStart, string paragraph, int maxChars)
+        {
+            if (maxChars < 8)
+            {
+                maxChars = 8;
+            }
+
+            if (paragraph.Length <= maxChars)
+            {
+                AddWrappedWikiLine(lines, source, paragraphStart, paragraph);
+                return;
+            }
+
+            string[] tokens = paragraph.Split(' ');
+            StringBuilder current = new StringBuilder();
+            int lineStart = paragraphStart;
+            int tokenStart = paragraphStart;
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                string token = tokens[i];
+                if (current.Length > 0 && current.Length + 1 + token.Length > maxChars)
+                {
+                    AddWrappedWikiLine(lines, source, lineStart, current.ToString());
+                    current.Clear();
+                    lineStart = tokenStart;
+                }
+
+                if (current.Length > 0)
+                {
+                    current.Append(' ');
+                }
+
+                current.Append(token);
+                tokenStart += token.Length + 1;
+            }
+
+            if (current.Length > 0)
+            {
+                AddWrappedWikiLine(lines, source, lineStart, current.ToString());
+            }
+        }
+
+        private static void AddWrappedWikiLine(List<WikiLine> lines, WikiLine source, int sourceStart, string text)
+        {
+            WikiLine wrapped = new WikiLine { Kind = source.Kind, Text = text };
+            if (source.Links != null && source.Links.Count > 0 && text.Length > 0)
+            {
+                int sourceEnd = sourceStart + text.Length;
+                for (int i = 0; i < source.Links.Count; i++)
+                {
+                    WikiLink link = source.Links[i];
+                    int start = Math.Max(link.Start, sourceStart);
+                    int end = Math.Min(link.Start + link.Length, sourceEnd);
+                    if (start >= end)
+                    {
+                        continue;
+                    }
+
+                    wrapped.Links.Add(new WikiLink
+                    {
+                        Category = link.Category,
+                        EntryId = link.EntryId,
+                        TargetName = link.TargetName,
+                        Start = start - sourceStart,
+                        Length = end - start
+                    });
                 }
             }
+
+            lines.Add(wrapped);
         }
 
         private void DrawWiki(UiBatch ui, HudFrame frame)
@@ -171,7 +275,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             ui.Text(Loc.T("wiki.hint"), WikiLeftX, h - 59f, UiTheme.Dim, 0.88f, UiTextAlign.Left, true);
-            MenuButton(ui, w - WikiLeftX - 172f, h - 63f, 172f, 32f, Loc.T("wiki.back"), _game.CloseWiki, "back", false, true, Loc.T("wiki.back"));
+            float wikiBackX = w - WikiLeftX - 172f;
+            MenuIconButton(ui, wikiBackX - 84f, h - 63f, 36f, 32f, "arrow_left", _game.WikiGoBack, Loc.T("wiki.history_back"), false, _game.CanWikiGoBack);
+            MenuIconButton(ui, wikiBackX - 44f, h - 63f, 36f, 32f, "arrow_right", _game.WikiGoForward, Loc.T("wiki.history_forward"), false, _game.CanWikiGoForward);
+            MenuButton(ui, wikiBackX, h - 63f, 172f, 32f, Loc.T("wiki.back"), _game.CloseWiki, "back", false, true, Loc.T("wiki.back"));
         }
 
         private void DrawWikiDetail(UiBatch ui, WikiEntry entry, int index, int count, float x, float y, float width)
@@ -268,7 +375,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         break;
                 }
 
-                ui.Text(line.Text, lineX, lineY + i * WikiLineHeight, color, scale, UiTextAlign.Left, shadow);
+                DrawWikiTextLine(ui, line, lineX, lineY + i * WikiLineHeight, color, scale, shadow);
             }
 
             if (maxScroll > 0)
@@ -286,6 +393,67 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float trackX = x + width - 13f;
                 float trackY = y + 144f;
                 ui.Rect(trackX, trackY, 4f, lineAreaH - 4f, new Color(8, 10, 12, 140));
+            }
+        }
+
+        private void DrawWikiTextLine(UiBatch ui, WikiLine line, float x, float y, Color color, float scale, bool shadow)
+        {
+            if (string.IsNullOrEmpty(line.Text))
+            {
+                return;
+            }
+
+            if (line.Links == null || line.Links.Count == 0)
+            {
+                ui.Text(line.Text, x, y, color, scale, UiTextAlign.Left, shadow);
+                return;
+            }
+
+            float advance = BitmapFont.Advance * scale;
+            int cursor = 0;
+            for (int i = 0; i < line.Links.Count; i++)
+            {
+                WikiLink link = line.Links[i];
+                if (link.Start < cursor || link.Start < 0 || link.Length <= 0 || link.Start + link.Length > line.Text.Length)
+                {
+                    continue;
+                }
+
+                if (link.Start > cursor)
+                {
+                    ui.Text(line.Text.Substring(cursor, link.Start - cursor), x + cursor * advance, y, color, scale, UiTextAlign.Left, shadow);
+                }
+
+                string label = line.Text.Substring(link.Start, link.Length);
+                float linkX = x + link.Start * advance;
+                float linkW = label.Length * advance;
+                float hitH = 15f * scale;
+                bool hovered = _pointerX >= linkX - 1f && _pointerX <= linkX + linkW + 1f &&
+                               _pointerY >= y - 1f && _pointerY <= y + hitH;
+                if (hovered)
+                {
+                    ui.Rect(linkX - 1f, y - 1f, linkW + 2f, hitH, new Color(255, 214, 110, 42));
+                }
+
+                ui.Text(label, linkX, y, hovered ? WikiLinkHoverColor : WikiLinkColor, scale, UiTextAlign.Left, shadow);
+                ui.Rect(linkX, y + 13f * scale, linkW, hovered ? 1.5f : 1f, hovered ? WikiLinkHoverColor : WikiLinkUnderline);
+                int category = link.Category;
+                string entryId = link.EntryId;
+                _regions.Add(new Region
+                {
+                    X = linkX - 1f,
+                    Y = y - 1f,
+                    W = linkW + 2f,
+                    H = hitH,
+                    Tooltip = Loc.T("wiki.link_tip", link.TargetName),
+                    OnClick = () => _game.NavigateWikiLink(category, entryId)
+                });
+                cursor = link.Start + link.Length;
+            }
+
+            if (cursor < line.Text.Length)
+            {
+                ui.Text(line.Text.Substring(cursor), x + cursor * advance, y, color, scale, UiTextAlign.Left, shadow);
             }
         }
     }

@@ -547,7 +547,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **953 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **956 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -586,7 +586,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   134 hojas usan el tamaño del sprite base (48/56/64 px) y `build_generic_unit_sheets` ya no fuerza
   32×32. Las hojas de props usan las nuevas dimensiones (árbol 192×56, oro/caza 192×40).
 - **Pruebas y verificación:** `test/Presentation/ArtScaleTests.cs` (3 casos) valida 61 unidades,
-  67 edificios, 134 hojas y props → sample **321/321** en `net8.0` y `net10.0`; capturas reales de
+  67 edificios, 134 hojas y props → sample **322/322** en `net8.0` y `net10.0`; capturas reales de
   `thermopylae`, demo, `persia` y `egypt`, retratos y cargas revisadas visualmente; el pipeline
   `generate_assets.py` → `generate_animation_assets.py` → `generate_ui_assets.py` se ejecutó sin
   cambios en datos/misiones.
@@ -621,7 +621,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   con recursos y cuartel principal, con temporizador persistido.
 - **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
   `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
-  `SaveStoreTests` +1) → sample **321/321** en `net8.0` y `net10.0`; 953 claves EN/ES/FR idénticas;
+  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 956 claves EN/ES/FR idénticas;
   actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
 
 
@@ -646,8 +646,8 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `Program.cs` cambia el título de ventana según `#if DEBUG` y no usa reflexión ni APIs no AOT-safe.
 - **Pruebas y verificación:** `test/Sim/DebugBuildTests.cs` (3 casos) cubre el override de selección
   y las banderas por configuración, el desbloqueo idempotente de tecnologías/equipos con bonos
-  pasivos y el buffer de trazas condicional. Sample **321/321** en `net8.0` y `net10.0` tanto en
-  `Debug` como en `Release`; 953 claves EN/ES/FR idénticas; verificación visual Debug/Release y
+  pasivos y el buffer de trazas condicional. Sample **322/322** en `net8.0` y `net10.0` tanto en
+  `Debug` como en `Release`; 956 claves EN/ES/FR idénticas; verificación visual Debug/Release y
   publicación AOT final.
 
 
@@ -673,6 +673,29 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   (templo, hoplitas, naves, estandartes) y campaña (columnata, grecas, estandartes, medallones),
   el anillo de minimapa con remaches y puntos cardinales, y las pantallas de carga existentes.
 - **Pruebas y verificación:** 2 pruebas nuevas (`LocTests` de marca/créditos y URL;
-  `ImageLoadingTests` de emblema, fondos y anillo) → sample **321/321** en `net8.0` y `net10.0`;
-  **953 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
+  `ImageLoadingTests` de emblema, fondos y anillo) → sample **322/322** en `net8.0` y `net10.0`;
+  **956 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
   publicación AOT `osx-arm64` con bundle `AncientWarsSparta.app` y nuevo icono `.icns`.
+
+
+## 2026-12-21 — Wiki navegable: enlaces cruzados e historial
+
+- **Enlaces cruzados automáticos:** `WikiCatalog` construye un índice localizado de entradas por
+  nombre y alias de facción (`Sparta`/`Esparta`/`Sparte`, `Persia`, `Egipto`…) y resalta las
+  menciones dentro de las líneas de todas las entradas (unidades, edificios, tecnologías, equipo,
+  facciones, misiones y guías). `WikiLine.Links` guarda posición, longitud, categoría, id y nombre
+  destino; los enlaces no se solapan, respetan límites de palabra, admiten plurales EN/ES/FR y
+  omiten autoenlaces.
+- **Render clicable:** `HudController.Wiki` dibuja cada segmento con fuente monoespaciada
+  (`BitmapFont.Advance`), subrayado dorado, resaltado al pasar el ratón y tooltip «Abrir: …»;
+  al hacer clic llama a `RtsGame.NavigateWikiLink(categoría, id)`. El ajuste de líneas conserva y
+  recorta los intervalos de enlace por línea visual (`BuildWikiDisplayLines`).
+- **Historial y navegación cómoda:** pilas Atrás/Adelante (hasta 64 posiciones) con botones en la
+  barra inferior, `Backspace` para volver y `Alt+Izquierda`/`Alt+Derecha` (además de pestañas,
+  lista, flechas, RePág/AvPág y F2/Esc). El historial se actualiza al cambiar de categoría,
+  entrada o enlace y se limpia al abrir la wiki desde fuera.
+- **Textos y pruebas:** nuevas claves trilingües `wiki.link_tip`, `wiki.history_back`,
+  `wiki.history_forward` y pista `wiki.hint` actualizada (total **956 claves** idénticas).
+  `WikiCatalogTests` valida enlaces esperados, destinos existentes, rangos, no solapamiento,
+  ajuste de líneas y localización ES; sample **322/322** en `net8.0` y `net10.0`. Captura real de
+  la wiki verificada con enlaces subrayados y botones de historial.

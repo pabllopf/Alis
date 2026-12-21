@@ -10,6 +10,7 @@ using Alis.Core.Graphic;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Wiki;
 using Xunit;
 
@@ -125,6 +126,92 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Contains(thermopylae.Lines, l => l.Text.Contains("Barracks:", StringComparison.Ordinal));
                 Assert.Contains(thermopylae.Lines, l => l.Text.Contains("Waves:", StringComparison.Ordinal));
                 Assert.DoesNotContain(thermopylae.Lines, l => l.Text.Contains("tachara", StringComparison.Ordinal) && l.Text.Contains("Composition:", StringComparison.Ordinal));
+            }
+            finally
+            {
+                Loc.SetLanguage(previous);
+            }
+        }
+
+        /// <summary>Mentions of other entries become valid, non-overlapping clickable links across categories.</summary>
+        [Fact]
+        public void ShouldCreateClickableCrossLinksBetweenMentionedEntries()
+        {
+            Language previous = Loc.Current;
+            try
+            {
+                Loc.SetLanguage("en");
+                GameDatabase db = GameDatabase.LoadDefault();
+                List<WikiEntry> units = WikiCatalog.Build(db, (int) WikiCategory.Units);
+                WikiEntry hoplite = units.Single(e => e.Id == "hoplite");
+                List<WikiLink> hopliteLinks = hoplite.Lines.SelectMany(l => l.Links).ToList();
+                Assert.Contains(hopliteLinks, l => l.Category == (int) WikiCategory.Equipment && l.EntryId == "long_spear");
+                Assert.Contains(hopliteLinks, l => l.Category == (int) WikiCategory.Equipment && l.EntryId == "aspis");
+                Assert.Contains(hopliteLinks, l => l.Category == (int) WikiCategory.Buildings && l.EntryId == "barracks");
+                Assert.Contains(hopliteLinks, l => l.Category == (int) WikiCategory.Factions && l.EntryId == "lacedaemonians");
+
+                WikiEntry axeForge = WikiCatalog.Build(db, (int) WikiCategory.Technologies).Single(e => e.Id == "axe_forge");
+                Assert.Contains(axeForge.Lines.SelectMany(l => l.Links), l => l.Category == (int) WikiCategory.Equipment && l.EntryId == "war_axe");
+
+                WikiEntry economyGuide = WikiCatalog.Build(db, (int) WikiCategory.Guide).Single(e => e.Id == "economy");
+                Assert.Contains(economyGuide.Lines.SelectMany(l => l.Links), l => l.Category == (int) WikiCategory.Factions && l.EntryId == "lacedaemonians");
+
+                WikiEntry thermopylae = WikiCatalog.Build(db, (int) WikiCategory.Missions).Single(e => e.Id == "thermopylae");
+                List<WikiLink> missionLinks = thermopylae.Lines.SelectMany(l => l.Links).ToList();
+                Assert.Contains(missionLinks, l => l.Category == (int) WikiCategory.Buildings && l.EntryId == "tachara");
+                Assert.Contains(missionLinks, l => l.Category == (int) WikiCategory.Factions && l.EntryId == "persians");
+
+                Dictionary<int, List<WikiEntry>> built = new Dictionary<int, List<WikiEntry>>();
+                for (int category = 0; category < WikiCatalog.CategoryCount; category++)
+                {
+                    built[category] = WikiCatalog.Build(db, category);
+                }
+
+                for (int category = 0; category < WikiCatalog.CategoryCount; category++)
+                {
+                    List<WikiEntry> entries = built[category];
+                    foreach (WikiEntry entry in entries)
+                    {
+                        foreach (WikiLine line in entry.Lines)
+                        {
+                            Assert.All(line.Links, link => Assert.False(string.IsNullOrWhiteSpace(link.TargetName)));
+                            Assert.True(line.Links.Count == 0 || line.Links.All(l => l.Length > 0));
+                            for (int i = 0; i < line.Links.Count; i++)
+                            {
+                                WikiLink link = line.Links[i];
+                                Assert.InRange(link.Start, 0, Math.Max(0, line.Text.Length - 1));
+                                Assert.True(link.Start + link.Length <= line.Text.Length, $"Out-of-range link {entry.Id}");
+                                Assert.Equal(link.TargetName, built[link.Category].Single(e => e.Id == link.EntryId).Name);
+                                Assert.False(link.Category == category && link.EntryId == entry.Id, "An entry must not link to itself.");
+                                if (i > 0)
+                                {
+                                    WikiLink previousLink = line.Links[i - 1];
+                                    Assert.True(previousLink.Start + previousLink.Length <= link.Start, $"Overlapping links in {entry.Id}");
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Wrapping keeps links aligned with the text fragments they belong to.
+                foreach (WikiEntry entry in built[(int) WikiCategory.Units])
+                {
+                    List<WikiLine> displayLines = HudController.BuildWikiDisplayLines(entry);
+                    foreach (WikiLine line in displayLines)
+                    {
+                        foreach (WikiLink link in line.Links)
+                        {
+                            Assert.InRange(link.Start, 0, Math.Max(0, line.Text.Length - 1));
+                            Assert.True(link.Start + link.Length <= line.Text.Length);
+                        }
+                    }
+                }
+
+                Loc.SetLanguage("es");
+                WikiEntry spanishHoplite = WikiCatalog.Build(db, (int) WikiCategory.Units).Single(e => e.Id == "hoplite");
+                Assert.Contains(spanishHoplite.Lines.SelectMany(l => l.Links), l => l.Category == (int) WikiCategory.Equipment && l.EntryId == "long_spear" && l.TargetName.Contains("Lanza larga"));
+                WikiEntry spanishGuide = WikiCatalog.Build(db, (int) WikiCategory.Guide).Single(e => e.Id == "economy");
+                Assert.Contains(spanishGuide.Lines.SelectMany(l => l.Links), l => l.Category == (int) WikiCategory.Factions && l.EntryId == "lacedaemonians");
             }
             finally
             {

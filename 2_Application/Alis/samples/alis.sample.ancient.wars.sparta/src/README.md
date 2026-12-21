@@ -55,7 +55,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **321 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **322 pruebas**:
 reglas de datos, localización (EN/ES/FR), diálogos de campaña, misión embebida, pathfinding,
 economía, combate, IA, determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -250,7 +250,7 @@ El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
 - **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
   planas `{"clave":"texto"}` de forma AOT-safe con `JsonDocument` y expone CRUD/consulta;
   `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
-  `strings-en.json`, `strings-es.json` y `strings-fr.json` (953 claves idénticas) con inglés como
+  `strings-en.json`, `strings-es.json` y `strings-fr.json` (956 claves idénticas) con inglés como
   reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
   `LocalizedText.FromKey(...)` para que los textos de código, misiones, mapa y escaramuza vivan en
   las tablas.
@@ -398,7 +398,7 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
-│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (953 claves idénticas).
+│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (956 claves idénticas).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 99 WAV originales (música, ambientes, 70 SFX, 16 voces).
 │  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 134 hojas *_sheet.bmp / fx_world.bmp de animación (61 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
@@ -592,7 +592,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 ## Resumen v1.0 (2026-12-21)
 
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 953 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
+  (4 por facción) en 5 mapas propios, 956 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–4 jugadores, guardado/carga JSON v1 con nombre (6 plazas), perfiles locales múltiples,
@@ -605,6 +605,6 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 61 unidades detalladas (48/56/64 px), 67 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 321/321 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 322/322 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Pendiente post-1.0:** multijugador, editor de mapas/misiones, más contenido y mods (`F6-01`…`F6-04`).

@@ -495,7 +495,7 @@
   "wiki.tab.factions": "Factions",
   "wiki.tab.missions": "Missions",
   "wiki.tab.guide": "Guide",
-  "wiki.hint": "Flèches : sélectionner | Gauche/Droite : chapitre | PgPréc/PgSuiv : défiler | F2 ou Échap : fermer",
+  "wiki.hint": "Cliquez les liens surlignés | Flèches sélectionnent | Gauche/Droite chapitre | PgPréc/PgSuiv défilement | Retour arrière, Alt+Droite avant | F2/Échap ferme",
   "wiki.count": "{0} / {1} entrées",
   "wiki.scroll_hint": "Défiler",
   "wiki.empty": "Aucune entrée dans ce chapitre.",
@@ -951,5 +951,8 @@
   "alert.boarding_captured": "Vous avez abordé et capturé {0}.",
   "alert.boarding_lost": "L’ennemi a abordé et capturé {0}.",
   "debug.build_banner": "BUILD DEBUG | TOUT DÉBLOQUÉ | TRACES SUPPLÉMENTAIRES",
-  "menu.title_main": "ANCIENT WARS"
+  "menu.title_main": "ANCIENT WARS",
+  "wiki.link_tip": "Ouvrir : {0}",
+  "wiki.history_back": "Page précédente (Retour arrière ou Alt+Gauche)",
+  "wiki.history_forward": "Page suivante (Alt+Droite)"
 }
