@@ -252,7 +252,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <param name="command">The command</param>
         private void HandleAttack(AttackCommand command)
         {
-            if (!TryGetEntity(command.TargetId, out _, out _, out int owner, out _) || owner == command.PlayerId)
+            if (!TryGetEntity(command.TargetId, out _, out _, out int owner, out _) || AreAllied(owner, command.PlayerId))
             {
                 return;
             }
@@ -1010,7 +1010,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 case "blindBurn":
                     foreach (Unit target in Units)
                     {
-                        if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
+                        if (target.IsDead || AreAllied(target.OwnerId, caster.OwnerId) || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
                         ApplyStatus(target, StatusKind.Blindness, duration, 1f, caster.OwnerId);
                         ApplyStatus(target, StatusKind.Burn, duration, statusValue, caster.OwnerId);
                         affected++;
@@ -1021,7 +1021,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 case "armorPoison":
                     foreach (Unit target in Units)
                     {
-                        if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
+                        if (target.IsDead || AreAllied(target.OwnerId, caster.OwnerId) || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
                         ApplyStatus(target, StatusKind.ArmorBreak, duration, def.AbilityValue, caster.OwnerId);
                         ApplyStatus(target, StatusKind.Poison, duration, statusValue, caster.OwnerId);
                         affected++;
@@ -1046,6 +1046,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 RevealPulse(caster.OwnerId, caster.Pos, def.AbilityRevealRadius, duration);
             }
 
+            if (def.AbilityZoneRadius > 0f && def.AbilityZoneDuration > 0f && def.AbilityZoneHealPerSecond > 0f)
+            {
+                HealingZones.Add(new HealingZone
+                {
+                    Id = NextId(),
+                    OwnerId = caster.OwnerId,
+                    Pos = caster.Pos,
+                    Radius = def.AbilityZoneRadius,
+                    TimeLeft = def.AbilityZoneDuration,
+                    HealPerSecond = def.AbilityZoneHealPerSecond * abilityPower
+                });
+            }
+
             if (player.IsHuman)
             {
                 Alert("alert.support_ability_used", AlertKind.Success, def.Name, def.AbilityName, affected);
@@ -1057,7 +1070,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             int healed = 0;
             foreach (Unit ally in Units)
             {
-                if (ally.IsDead || ally.OwnerId != caster.OwnerId || Vector2.Distance(ally.Pos, caster.Pos) > radius)
+                if (ally.IsDead || !AreAllied(ally.OwnerId, caster.OwnerId) || Vector2.Distance(ally.Pos, caster.Pos) > radius)
                 {
                     continue;
                 }
@@ -1078,7 +1091,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             int hit = 0;
             foreach (Unit target in Units)
             {
-                if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius)
+                if (target.IsDead || AreAllied(target.OwnerId, caster.OwnerId) || Vector2.Distance(target.Pos, caster.Pos) > radius)
                 {
                     continue;
                 }
@@ -1317,6 +1330,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     hero.SkillAuraBonus = MathF.Max(hero.SkillAuraBonus, chosen.EffectValue);
                     hero.SkillAuraRadius = MathF.Max(hero.SkillAuraRadius, chosen.EffectValue >= 0.15f ? 6f : 5.5f);
                     break;
+                case "abilityPower":
+                    hero.SkillAbilityPowerBonus += chosen.EffectValue;
+                    break;
+                case "abilityRadius":
+                    hero.SkillAbilityRadiusBonus += chosen.EffectValue;
+                    break;
+                case "abilityCooldown":
+                    hero.SkillCooldownReduction = MathF.Min(0.6f, hero.SkillCooldownReduction + chosen.EffectValue);
+                    break;
+                case "armorBonus":
+                    hero.SkillArmorBonus += chosen.EffectValue;
+                    break;
             }
 
             if (player.IsHuman) Alert("alert.hero_skill_chosen", AlertKind.Success, chosen.Name);
@@ -1356,24 +1381,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            hero.AbilityCooldownLeft = hero.Def.AbilityCooldown;
+            hero.AbilityCooldownLeft = hero.Def.AbilityCooldown * (1f - Math.Clamp(hero.SkillCooldownReduction, 0f, 0.6f));
+            float abilityRadius = hero.Def.AbilityRadius + MathF.Max(0f, hero.SkillAbilityRadiusBonus);
+            float abilityMultiplier = hero.Def.AbilityMultiplier + MathF.Max(0f, hero.SkillAbilityPowerBonus);
             int affected = 0;
             foreach (Unit unit in Units)
             {
-                if (unit.IsDead || unit.OwnerId != hero.OwnerId || !unit.Def.IsMilitary)
+                if (unit.IsDead || !AreAllied(unit.OwnerId, hero.OwnerId) || !unit.Def.IsMilitary)
                 {
                     continue;
                 }
 
-                if (Vector2.Distance(unit.Pos, hero.Pos) <= hero.Def.AbilityRadius)
+                if (Vector2.Distance(unit.Pos, hero.Pos) <= abilityRadius)
                 {
                     unit.AbilityBuffUntil = Time + hero.Def.AbilityDuration;
-                    unit.AbilityBuffMultiplier = MathF.Max(unit.AbilityBuffMultiplier, hero.Def.AbilityMultiplier);
+                    unit.AbilityBuffMultiplier = MathF.Max(unit.AbilityBuffMultiplier, abilityMultiplier);
                     affected++;
                 }
             }
 
-            Alert("alert.ability_used", AlertKind.Success, hero.Def.AbilityName, affected, MathF.Round((hero.Def.AbilityMultiplier - 1f) * 100f), hero.Def.AbilityDuration);
+            Alert("alert.ability_used", AlertKind.Success, hero.Def.AbilityName, affected, MathF.Round((abilityMultiplier - 1f) * 100f), hero.Def.AbilityDuration);
         }
 
         /// <summary>Applies a validated resource transfer between two players.</summary>

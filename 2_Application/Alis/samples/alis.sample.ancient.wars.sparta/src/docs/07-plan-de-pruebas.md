@@ -20,7 +20,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 303 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 316 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -81,7 +81,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **303/303 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
+Estado de ejecución: **316/316 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1578/2191** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
 `--settings /tmp/empty.runsettings` en macOS (el `StartupHook` heredado falla con el runsettings por
@@ -228,7 +228,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **303 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **316 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de

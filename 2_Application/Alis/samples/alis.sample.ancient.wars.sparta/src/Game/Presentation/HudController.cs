@@ -697,6 +697,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             DrawWorldFog(ui, frame, world, camera, humanId);
             DrawDynamicLights(ui, frame, world);
+            for (int i = 0; i < world.HealingZones.Count; i++)
+            {
+                HealingZone zone = world.HealingZones[i];
+                Vector2 center = camera.SimToScreen(zone.Pos);
+                float alpha = MathF.Min(1f, zone.TimeLeft / 1.5f);
+                Color color = new Color(120, 225, 145, (int) (180 * Math.Clamp(alpha, 0.25f, 1f)));
+                float radius = zone.Radius * camera.PixelsPerTile;
+                DrawSelectionRing(ui, center.X, center.Y, radius, radius * 0.68f, color, 1.5f);
+            }
 
             foreach (OrderMarker marker in _markers)
             {
@@ -1006,6 +1015,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     return string.Empty;
                 }
 
+                if (world.AreAllied(building.OwnerId, humanId)) return string.Empty;
+
                 if (world.IsBuildingVisibleTo(building, humanId)) return Loc.T("cursor.attack");
             }
 
@@ -1017,7 +1028,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             foreach (Unit unit in world.Units)
             {
-                if (!unit.IsDead && unit.OwnerId != humanId && world.IsUnitVisibleTo(unit, humanId) &&
+                if (!unit.IsDead && !world.AreAllied(unit.OwnerId, humanId) && world.IsUnitVisibleTo(unit, humanId) &&
                     Vector2.DistanceSquared(unit.Pos, sim) <= 0.6f * 0.6f)
                 {
                     return Loc.T("cursor.attack");
@@ -1061,7 +1072,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 int col = minCol;
                 while (col <= maxCol)
                 {
-                    VisibilityState state = fog.StateAt(col, row);
+                    VisibilityState state = world.GetVisibilityState(humanId, col, row);
                     if (state == VisibilityState.Visible)
                     {
                         col++;
@@ -1069,7 +1080,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     }
 
                     int runStart = col;
-                    while (col + 1 <= maxCol && fog.StateAt(col + 1, row) == state)
+                    while (col + 1 <= maxCol && world.GetVisibilityState(humanId, col + 1, row) == state)
                     {
                         col++;
                     }
@@ -1413,7 +1424,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (Building building in world.Buildings)
             {
                 if (building.IsDead || !world.IsBuildingVisibleTo(building, humanId)) continue;
-                Color color = building.OwnerId == humanId ? OwnColor : EnemyColor;
+                Color color = building.OwnerId == humanId ? OwnColor
+                    : world.AreAllied(building.OwnerId, humanId) ? new Color(110, 200, 130, 255) : EnemyColor;
                 ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, building.Height * cellH, color);
                 ui.Rect(mx + building.Col * cellW, my + building.Row * cellH, building.Width * cellW, 1.2f, new Color(255, 235, 200, 255));
             }
@@ -1422,7 +1434,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 if (unit.IsDead || !world.IsUnitVisibleTo(unit, humanId)) continue;
                 bool idleWorker = unit.OwnerId == humanId && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle;
-                Color color = idleWorker ? new Color(255, 210, 90, 255) : unit.OwnerId == humanId ? new Color(255, 120, 100, 255) : new Color(130, 180, 255, 255);
+                Color color = idleWorker ? new Color(255, 210, 90, 255)
+                    : unit.OwnerId == humanId ? new Color(255, 120, 100, 255)
+                    : world.AreAllied(unit.OwnerId, humanId) ? new Color(110, 200, 130, 255) : new Color(130, 180, 255, 255);
                 float size = unit.Def.IsHero || idleWorker ? 3f : 2.2f;
                 ui.Rect(mx + unit.Pos.X * cellW - size * 0.5f, my + unit.Pos.Y * cellH - size * 0.5f, size, size, color);
             }
@@ -1437,7 +1451,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     int col = 0;
                     while (col < fog.Width)
                     {
-                        VisibilityState state = fog.StateAt(col, row);
+                        VisibilityState state = world.GetVisibilityState(humanId, col, row);
                         if (state == VisibilityState.Visible)
                         {
                             col++;
@@ -1445,7 +1459,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         }
 
                         int runStart = col;
-                        while (col + 1 < fog.Width && fog.StateAt(col + 1, row) == state)
+                        while (col + 1 < fog.Width && world.GetVisibilityState(humanId, col + 1, row) == state)
                         {
                             col++;
                         }

@@ -299,7 +299,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             {
                 w.WriteStartObject();
                 w.WriteNumber("Id", p.Id); w.WriteString("Name", p.Name ?? string.Empty); w.WriteString("Faction", p.Faction ?? string.Empty);
-                w.WriteBoolean("IsHuman", p.IsHuman);
+                w.WriteBoolean("IsHuman", p.IsHuman); w.WriteNumber("Team", p.Team);
                 w.WriteNumber("Gold", p.Gold); w.WriteNumber("Wood", p.Wood); w.WriteNumber("Food", p.Food);
                 w.WriteNumber("TotalGoldCollected", p.TotalGoldCollected); w.WriteNumber("TotalWoodCollected", p.TotalWoodCollected);
                 w.WriteNumber("TotalFoodCollected", p.TotalFoodCollected); w.WriteNumber("StarvationTimer", p.StarvationTimer);
@@ -352,6 +352,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteNumber("VeteranLevel", u.VeteranLevel); w.WriteNumber("VeterancyXp", u.VeterancyXp); w.WriteNumber("PendingSkillPicks", u.PendingSkillPicks);
                 WriteStringArray(w, "LearnedHeroSkills", u.LearnedHeroSkills);
                 w.WriteNumber("SkillDamageBonus", u.SkillDamageBonus); w.WriteNumber("SkillAuraBonus", u.SkillAuraBonus); w.WriteNumber("SkillAuraRadius", u.SkillAuraRadius);
+                w.WriteNumber("SkillArmorBonus", u.SkillArmorBonus); w.WriteNumber("SkillAbilityRadiusBonus", u.SkillAbilityRadiusBonus);
+                w.WriteNumber("SkillCooldownReduction", u.SkillCooldownReduction); w.WriteNumber("SkillAbilityPowerBonus", u.SkillAbilityPowerBonus);
                 w.WriteNumber("AnimPhase", u.AnimPhase); w.WriteNumber("HitFlash", u.HitFlash); w.WriteBoolean("IsDead", u.IsDead);
                 w.WriteNumber("BoardedIn", u.BoardedIn); WriteIntArray(w, "Passengers", u.Passengers); w.WriteNumber("CrewOf", u.CrewOf);
                 WriteIntArray(w, "CrewUnitIds", u.CrewUnitIds); w.WriteNumber("ChargeTravel", u.ChargeTravel);
@@ -424,6 +426,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             }
             w.WriteEndArray();
 
+            w.WriteStartArray("HealingZones");
+            foreach (HealingZoneSave z in s.HealingZones)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("Id", z.Id); w.WriteNumber("OwnerId", z.OwnerId); w.WriteNumber("PosX", z.PosX); w.WriteNumber("PosY", z.PosY);
+                w.WriteNumber("Radius", z.Radius); w.WriteNumber("TimeLeft", z.TimeLeft); w.WriteNumber("HealPerSecond", z.HealPerSecond);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
             WriteStringArray(w, "VisibilityData", s.VisibilityData);
 
             w.WriteStartArray("PathRequests");
@@ -461,7 +473,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteNumber("EconomyTimer", ai.EconomyTimer); w.WriteString("PendingBuildDef", ai.PendingBuildDef ?? string.Empty);
                 w.WriteNumber("PendingBuildTimeout", ai.PendingBuildTimeout); w.WriteNumber("SupportTrainTimer", ai.SupportTrainTimer);
                 w.WriteNumber("SiegeTrainTimer", ai.SiegeTrainTimer); w.WriteNumber("AbilityTimer", ai.AbilityTimer);
-                w.WriteNumber("RetreatTimer", ai.RetreatTimer); w.WriteNumber("SupportIndex", ai.SupportIndex); w.WriteNumber("SiegeIndex", ai.SiegeIndex);
+                w.WriteNumber("RetreatTimer", ai.RetreatTimer); w.WriteNumber("ReviveTimer", ai.ReviveTimer); w.WriteNumber("SupportIndex", ai.SupportIndex); w.WriteNumber("SiegeIndex", ai.SiegeIndex);
                 w.WriteEndObject();
             }
             w.WriteEndArray();
@@ -561,7 +573,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             {
                 PlayerSave p = new PlayerSave();
                 p.Id = Int(e, "Id", 0); p.Name = Str(e, "Name", string.Empty); p.Faction = Str(e, "Faction", string.Empty);
-                p.IsHuman = Bool(e, "IsHuman", false);
+                p.IsHuman = Bool(e, "IsHuman", false); p.Team = Int(e, "Team", 0);
                 p.Gold = Float(e, "Gold", 0f); p.Wood = Float(e, "Wood", 0f); p.Food = Float(e, "Food", 0f);
                 p.TotalGoldCollected = Float(e, "TotalGoldCollected", 0f); p.TotalWoodCollected = Float(e, "TotalWoodCollected", 0f);
                 p.TotalFoodCollected = Float(e, "TotalFoodCollected", 0f); p.StarvationTimer = Float(e, "StarvationTimer", 0f);
@@ -614,6 +626,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 u.VeteranLevel = Int(e, "VeteranLevel", 1); u.VeterancyXp = Float(e, "VeterancyXp", 0f); u.PendingSkillPicks = Int(e, "PendingSkillPicks", 0);
                 u.LearnedHeroSkills = StrList(e, "LearnedHeroSkills"); u.SkillDamageBonus = Float(e, "SkillDamageBonus", 0f);
                 u.SkillAuraBonus = Float(e, "SkillAuraBonus", 0f); u.SkillAuraRadius = Float(e, "SkillAuraRadius", 0f);
+                u.SkillArmorBonus = Float(e, "SkillArmorBonus", 0f); u.SkillAbilityRadiusBonus = Float(e, "SkillAbilityRadiusBonus", 0f);
+                u.SkillCooldownReduction = Float(e, "SkillCooldownReduction", 0f); u.SkillAbilityPowerBonus = Float(e, "SkillAbilityPowerBonus", 0f);
                 u.AnimPhase = Float(e, "AnimPhase", 0f); u.HitFlash = Float(e, "HitFlash", 0f); u.IsDead = Bool(e, "IsDead", false);
                 u.BoardedIn = Int(e, "BoardedIn", -1); u.Passengers = IntList(e, "Passengers"); u.CrewOf = Int(e, "CrewOf", -1);
                 u.CrewUnitIds = IntList(e, "CrewUnitIds"); u.ChargeTravel = Float(e, "ChargeTravel", 0f);
@@ -680,6 +694,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 });
             }
 
+            foreach (JsonElement e in Arr(s, "HealingZones"))
+            {
+                st.HealingZones.Add(new HealingZoneSave
+                {
+                    Id = Int(e, "Id", 0), OwnerId = Int(e, "OwnerId", 0), PosX = Float(e, "PosX", 0f), PosY = Float(e, "PosY", 0f),
+                    Radius = Float(e, "Radius", 0f), TimeLeft = Float(e, "TimeLeft", 0f), HealPerSecond = Float(e, "HealPerSecond", 0f)
+                });
+            }
+
             st.VisibilityData = StrList(s, "VisibilityData");
 
             foreach (JsonElement e in Arr(s, "PathRequests"))
@@ -718,7 +741,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                     EconomyTimer = Float(e, "EconomyTimer", 0f), PendingBuildDef = Str(e, "PendingBuildDef", string.Empty),
                     PendingBuildTimeout = Float(e, "PendingBuildTimeout", 0f), SupportTrainTimer = Float(e, "SupportTrainTimer", 3f),
                     SiegeTrainTimer = Float(e, "SiegeTrainTimer", 5f), AbilityTimer = Float(e, "AbilityTimer", 1.5f),
-                    RetreatTimer = Float(e, "RetreatTimer", 1f), SupportIndex = Int(e, "SupportIndex", 0), SiegeIndex = Int(e, "SiegeIndex", 0)
+                    RetreatTimer = Float(e, "RetreatTimer", 1f), ReviveTimer = Float(e, "ReviveTimer", 4f),
+                    SupportIndex = Int(e, "SupportIndex", 0), SiegeIndex = Int(e, "SiegeIndex", 0)
                 });
             }
 

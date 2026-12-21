@@ -1871,12 +1871,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     continue;
                 }
 
-                if (enemyOnly ? unit.OwnerId == humanId : unit.OwnerId != humanId)
+                if (enemyOnly ? World.AreAllied(unit.OwnerId, humanId) : unit.OwnerId != humanId)
                 {
                     continue;
                 }
 
-                if (unit.OwnerId != humanId && !World.IsUnitVisibleTo(unit, humanId))
+                if (!World.AreAllied(unit.OwnerId, humanId) && !World.IsUnitVisibleTo(unit, humanId))
                 {
                     continue;
                 }
@@ -4223,7 +4223,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             _skirmishOpponentFactions = string.Join(",", opponentFactions);
             _missionDef = Missions.SkirmishBuilder.Build(Database, _skirmishTemplate, factionId,
-                _skirmishDifficulty, CustomOpponentCount, CustomOpenSlots, opponentFactions);
+                _skirmishDifficulty, CustomOpponentCount, CustomOpenSlots, opponentFactions,
+                CustomTeam, _customOpponentTeams);
             CurrentMissionId = "skirmish";
             CurrentIsSkirmish = true;
             SkirmishFactionIndex = CustomFactionIndex;
@@ -5115,9 +5116,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _skirmishDifficulty = string.IsNullOrEmpty(Profile.Difficulty) ? "normal" : Profile.Difficulty;
             _skirmishOpponents = Math.Clamp(aiCount, 0, 3);
             _skirmishOpenSlots = Math.Clamp(guests, 0, 3 - _skirmishOpponents);
-            _skirmishOpponentFactions = string.Empty;
+            string[] lobbyOpponentFactions = new string[_skirmishOpponents];
+            int[] lobbyOpponentTeams = new int[_skirmishOpponents];
+            int lobbyAiIndex = 0;
+            int lobbyHumanTeam = localIndex >= 0 ? Lobby.Players[localIndex].Team : 1;
+            for (int i = 0; i < Lobby.Players.Count && lobbyAiIndex < _skirmishOpponents; i++)
+            {
+                if (!Lobby.Players[i].IsAi)
+                {
+                    continue;
+                }
+
+                lobbyOpponentFactions[lobbyAiIndex] = FrontEndCatalog.FactionIdForCampaign(Lobby.Players[i].FactionIndex);
+                lobbyOpponentTeams[lobbyAiIndex] = Lobby.Players[i].Team;
+                lobbyAiIndex++;
+            }
+
+            _skirmishOpponentFactions = string.Join(",", lobbyOpponentFactions);
             _missionDef = Missions.SkirmishBuilder.Build(Database, _skirmishTemplate, _skirmishFaction,
-                _skirmishDifficulty, _skirmishOpponents, _skirmishOpenSlots);
+                _skirmishDifficulty, _skirmishOpponents, _skirmishOpenSlots, lobbyAiIndex > 0 ? lobbyOpponentFactions : null,
+                lobbyHumanTeam, lobbyAiIndex > 0 ? lobbyOpponentTeams : null);
             CurrentMissionId = "skirmish";
             CurrentIsSkirmish = true;
             SkirmishFactionIndex = factionIndex;

@@ -39,9 +39,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// <param name="opponents">Number of AI opponents (0-3).</param>
         /// <param name="openSlots">Number of open/closed player slots without AI.</param>
         /// <param name="opponentFactionIds">Optional faction id for each AI opponent, or null.</param>
+        /// <param name="humanTeam">Human alliance team number (0 for free-for-all).</param>
+        /// <param name="opponentTeams">Optional team number for each AI opponent.</param>
         /// <returns>A mission definition ready for <c>SimWorld.Create</c>.</returns>
         public static MissionDef Build(GameDatabase db, string templateMissionId, string factionId, string difficulty,
-            int opponents, int openSlots, string[] opponentFactionIds)
+            int opponents, int openSlots, string[] opponentFactionIds, int humanTeam = 0, int[] opponentTeams = null)
         {
             if (db == null)
             {
@@ -131,6 +133,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Name = humanFaction.Name,
                 Faction = humanFaction.Id,
                 Human = true,
+                Team = Math.Max(0, humanTeam),
                 Gold = 180,
                 Wood = 220,
                 Food = 260
@@ -169,6 +172,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     Name = enemyFaction.Name,
                     Faction = enemyFactionId,
                     Human = false,
+                    Team = opponentTeams != null && i < opponentTeams.Length ? Math.Max(0, opponentTeams[i]) : 0,
                     Gold = 320,
                     Wood = 320,
                     Food = 1600
@@ -227,7 +231,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Text = LocalizedText.FromKey("skirmish.objective.hold_home")
             });
 
-            if (opponents == 0)
+            int hostileOpponents = 0;
+            for (int i = 0; i < opponents; i++)
+            {
+                int owner = i + 1;
+                int enemyTeam = opponentTeams != null && i < opponentTeams.Length ? Math.Max(0, opponentTeams[i]) : 0;
+                if (humanTeam > 0 && enemyTeam == humanTeam)
+                {
+                    continue;
+                }
+
+                hostileOpponents++;
+                string enemyMain = MainBuilding(opponentFactions[i]);
+                mission.Objectives.Add(new ObjectiveDef
+                {
+                    Id = "destroy_" + owner,
+                    Primary = true,
+                    Kind = "DestroyAll",
+                    Building = enemyMain,
+                    Owner = owner,
+                    Text = LocalizedText.FromKey("skirmish.objective.destroy_hq", owner + 1)
+                });
+            }
+
+            if (hostileOpponents == 0)
             {
                 mission.Objectives.Add(new ObjectiveDef
                 {
@@ -237,23 +264,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     Amount = 120f,
                     Text = LocalizedText.FromKey("skirmish.objective.survive")
                 });
-            }
-            else
-            {
-                for (int i = 0; i < opponents; i++)
-                {
-                    int owner = i + 1;
-                    string enemyMain = MainBuilding(opponentFactions[i]);
-                    mission.Objectives.Add(new ObjectiveDef
-                    {
-                        Id = "destroy_" + owner,
-                        Primary = true,
-                        Kind = "DestroyAll",
-                        Building = enemyMain,
-                        Owner = owner,
-                        Text = LocalizedText.FromKey("skirmish.objective.destroy_hq", owner + 1)
-                    });
-                }
             }
 
             mission.Objectives.Add(new ObjectiveDef

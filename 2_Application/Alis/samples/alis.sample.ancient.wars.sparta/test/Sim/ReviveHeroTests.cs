@@ -3,6 +3,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using Alis.Sample.Ancient.Wars.Sparta.Game.Ai;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 using Xunit;
@@ -91,6 +92,62 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
 
             Assert.False(world.Victory);
             Assert.Equal("end.hero_fallen_reason", world.Mission.EndReasonKey);
+        }
+
+        /// <summary>The AI director queues revival for a fallen hero once its main building and resources allow it.</summary>
+        [Fact]
+        public void ShouldReviveFallenHeroThroughAiDirector()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
+            PlayerState ai = world.Player(1);
+            ai.Gold = 1000;
+            ai.Wood = 1000;
+            ai.Food = 1000;
+            ai.FallenHeroes.Add("xerxes");
+            var director = new AiDirector(world, new AiConfig
+            {
+                Owner = 1,
+                WaveFirstSeconds = 999f,
+                WaveIntervalSeconds = 999f
+            });
+
+            director.Tick(4.1f);
+            world.Step();
+
+            Assert.DoesNotContain("xerxes", ai.FallenHeroes);
+            Assert.NotNull(TestWorld.FindUnit(world, 1, "xerxes"));
+        }
+
+        /// <summary>The AI director rallies nearby allied troops with a hero ability when enemies approach.</summary>
+        [Fact]
+        public void ShouldUseHeroAbilityWhenAiHeroHasNearbyTroopsAndEnemies()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
+            Unit hero = TestWorld.AddUnit(world, "xerxes", 1, 20.5f, 10.5f);
+            Unit allyOne = TestWorld.AddUnit(world, "immortal", 1, 21.5f, 10.5f);
+            Unit allyTwo = TestWorld.AddUnit(world, "immortal", 1, 22.5f, 10.5f);
+            Unit enemy = TestWorld.AddUnit(world, "hoplite", 0, 23.5f, 10.5f);
+            world.GrantHeroXp(hero, 2000f);
+            Assert.Equal(5, hero.PendingSkillPicks);
+            hero.Stance = Stance.Passive;
+            allyOne.Stance = Stance.Passive;
+            allyTwo.Stance = Stance.Passive;
+            enemy.Stance = Stance.Passive;
+            var director = new AiDirector(world, new AiConfig
+            {
+                Owner = 1,
+                WaveFirstSeconds = 999f,
+                WaveIntervalSeconds = 999f
+            });
+
+            director.Tick(1.6f);
+            world.Step();
+
+            Assert.Equal(0, hero.PendingSkillPicks);
+            Assert.Equal(5, hero.LearnedHeroSkills.Count);
+            Assert.True(hero.AbilityCooldownLeft > 0f, "The AI hero must activate its ability.");
+            Assert.True(allyOne.AbilityBuffUntil > world.Time);
+            Assert.True(allyTwo.AbilityBuffUntil > world.Time);
         }
     }
 }

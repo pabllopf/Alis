@@ -259,6 +259,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.DeathSplashRadius = JsonRead.FloatValue(element, "deathSplashRadius", def.DeathSplashRadius);
             def.CanCrossWalls = JsonRead.BoolValue(element, "canCrossWalls", def.CanCrossWalls);
             def.Captureable = JsonRead.BoolValue(element, "captureable", def.Captureable);
+            def.GuardAuraRadius = JsonRead.FloatValue(element, "guardAuraRadius", def.GuardAuraRadius);
+            def.GuardAuraArmorBonus = JsonRead.FloatValue(element, "guardAuraArmorBonus", def.GuardAuraArmorBonus);
+            def.AbilityZoneRadius = JsonRead.FloatValue(element, "abilityZoneRadius", def.AbilityZoneRadius);
+            def.AbilityZoneDuration = JsonRead.FloatValue(element, "abilityZoneDuration", def.AbilityZoneDuration);
+            def.AbilityZoneHealPerSecond = JsonRead.FloatValue(element, "abilityZoneHealPerSecond", def.AbilityZoneHealPerSecond);
             return def;
         }
 
@@ -303,6 +308,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.Name = JsonRead.LocalizedValue(element, "name");
             def.Faction = JsonRead.StringValue(element, "faction", def.Faction);
             def.Human = JsonRead.BoolValue(element, "human", def.Human);
+            def.Team = JsonRead.IntValue(element, "team", def.Team);
             def.Gold = JsonRead.IntValue(element, "gold", def.Gold);
             def.Wood = JsonRead.IntValue(element, "wood", def.Wood);
             def.Food = JsonRead.IntValue(element, "food", def.Food);

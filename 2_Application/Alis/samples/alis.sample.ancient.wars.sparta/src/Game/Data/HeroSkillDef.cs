@@ -9,7 +9,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public int Level { get; set; } = 2;
         public LocalizedText Name { get; set; } = new LocalizedText();
         public LocalizedText Description { get; set; } = new LocalizedText();
-        public string Effect { get; set; } = string.Empty; // heroDamage | commandAura | maxHealth
+        public string Effect { get; set; } = string.Empty; // heroDamage | commandAura | maxHealth | abilityPower | abilityRadius | abilityCooldown | armorBonus
         public float EffectValue { get; set; }
     }
 }

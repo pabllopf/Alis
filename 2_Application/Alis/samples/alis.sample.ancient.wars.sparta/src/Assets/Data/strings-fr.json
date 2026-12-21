@@ -666,7 +666,7 @@
   "wiki.guide.mounts.title": "Montures, chars et bêtes de guerre",
   "wiki.guide.mounts.body": "Chevaux, coureurs, chameaux et éléphants s'élèvent dans les écuries, haras, enclos et fermes d'animaux de guerre.\nUtilisez Monter pour placer des cavaliers sur un animal possédé ; Démonter les fait descendre. Les chameaux portent deux occupants et les éléphants jusqu'à quatre.\nLes chars et béliers sont aussi des transports : les passagers peuvent tirer depuis les chars pendant que l'équipage conduit.\nLes bêtes disposent d'une attaque de charge après déplacement ; les éléphants infligent des dégâts de zone autour d'eux à leur mort.\nLes animaux blessés sans cavalier peuvent être capturés par des travailleurs.",
   "wiki.guide.naval.title": "Guerre navale et transport",
-  "wiki.guide.naval.body": "Les navires se déplacent uniquement sur les cases d'eau. Construisez un port ou un chantier naval sur la côte ; la Perse construit navires et béliers depuis la côte après la salle des archives.\nUtilisez Embarquer pour charger troupes, animaux et machines et Débarquer pour les déposer sur une case de rivage libre. Un navire a besoin d'au moins un occupant pour se déplacer.\nLes barques transportent de nombreux passagers ; les navires légers ont cinq places et des armes de pont ; les navires lourds ont dix places et un lance-pierres monté.\nLes navires de guerre éperonnent avec un rostre en bronze. Un navire vide peut être capturé par une attaque ennemie.",
+  "wiki.guide.naval.body": "Les navires ne se déplacent que sur les cases d’eau. Construisez un Port ou un Chantier naval sur la côte ; la Perse construit navires et béliers depuis la côte après la Salle de traçage.\nUtilisez Embarquer pour charger troupes, animaux et machines et Débarquer pour les déposer sur une case côtière libre. Un navire a besoin d’au moins un occupant pour se déplacer.\nLes barges transportent de nombreux passagers ; les navires légers ont cinq places et des armes de pont ; les navires lourds ont dix places et un lance-pierres.\nLes navires de guerre éperonnent avec un rostre de bronze. Un navire de guerre portant des soldats peut accrocher un navire ennemi adjacent et l’aborder si ses fantassins surpassent les défenseurs, s’emparant du vaisseau avec un équipage de prise. Un navire vide peut être capturé par une attaque ennemie.",
   "wiki.guide.support.title": "Unités de soutien, états et auras",
   "wiki.guide.support.body": "Les unités de soutien utilisent des capacités actives avec recharge : Misterio soigne et révèle, le Soigneur restaure les alliés, l'Acolyte du feu lance un orbe de feu en zone, Horus aveugle et brûle, Anubis brise l'armure et empoisonne, Bast soigne et invoque une panthère.\nLes états incluent poison, brûlure, cécité, ralentissement, rupture d'armure, bonus de dégâts et régénération.\nAuras des bâtiments : le sanctuaire augmente les dégâts alliés et soigne les troupes proches ; l'obélisque ralentit les ennemis proches.\nRecherchez des technologies pour améliorer armure, dégâts, puissance à distance et de siège, vitesse, vue, capacités, construction et entretien.",
   "wiki.guide.ai.title": "IA ennemie et difficulté",
@@ -944,5 +944,10 @@
   "options.display_info": "Fenêtre {0}x{1}  |  Framebuffer {2}x{3}  |  Échelle de rendu {4:0.00}x",
   "options.resolution_hint": "Changer la résolution redimensionne la fenêtre immédiatement ; interface et monde s’adaptent sans déformation.",
   "options.resolution_applied": "Affichage réglé sur {0}.",
-  "options.quality_preset": "Préréglage graphique : {0}"
+  "options.quality_preset": "Préréglage graphique : {0}",
+  "wiki.effect.abilityPower": "Puissance des capacités de soutien",
+  "wiki.effect.abilityRadius": "Rayon des capacités de soutien",
+  "wiki.effect.abilityCooldown": "Recharge des capacités de soutien",
+  "alert.boarding_captured": "Vous avez abordé et capturé {0}.",
+  "alert.boarding_lost": "L’ennemi a abordé et capturé {0}."
 }

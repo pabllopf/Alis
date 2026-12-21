@@ -258,10 +258,10 @@ de implementación, está en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-b
 | Unidades de apoyo (Misterio, Flautista, Sanador, Acólito, Horus, Anubis, Bast) | ✅ mecánicas; 🟡 reasignar Misterio/Sanador/Acólito a su facción documentada |
 | Estados y habilidades de área | ✅ |
 | Máquinas de asedio con tripulación y captura | 🟡 (ariete como unidad sin tripulación; faltan catapulta, torre, carro, máquina lanzadora) |
-| Animales de montura y captura (caballo, racer, camello, elefante...) | ⬜ |
-| Armamento estacionario (ballesta, escudos, arcos, escalas) | ⬜ |
-| Murallas, puertas, trampas | ⬜ |
-| Naval, embarque y abordaje | ⬜ |
+| Animales de montura y captura (caballo, racer, camello, elefante...) | ✅ |
+| Armamento estacionario (ballesta, escudos, arcos, escalas) | ✅ |
+| Murallas, puertas, trampas | ✅ |
+| Naval, embarque y abordaje | ✅ |
 | Niebla de guerra 2D | ✅ |
 | 3 facciones jugables | ✅ (Lacedemonios, Persas, Egipcios; catálogo de edificios/clases aún parcial) |
 | Campañas y progresión (26 posiciones documentadas) | 🟡 (3 misiones sobre un mapa; perfil de completadas) |

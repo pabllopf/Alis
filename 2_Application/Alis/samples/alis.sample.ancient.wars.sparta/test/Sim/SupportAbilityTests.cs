@@ -88,7 +88,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             world.Enqueue(new UseAbilityCommand { PlayerId = 0, UnitId = healer.Id });
             world.Step();
 
-            Assert.Equal(75f, ally.Hp, 2);
+            Assert.InRange(ally.Hp, 75f, 75.2f);
+            Assert.Single(world.HealingZones);
             Assert.True(world.IsCellVisibleTo(0, 30, 10));
             Assert.True(healer.AbilityCooldownLeft > 23f);
             Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.support_ability_used");
@@ -96,6 +97,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             TestWorld.Run(world, 4.2f);
             Assert.False(world.IsCellVisibleTo(0, 30, 10));
             Assert.True(world.IsCellExploredTo(0, 29, 10));
+        }
+
+        /// <summary>A healer deploys a persistent field camp that heals allies over time and expires.</summary>
+        [Fact]
+        public void ShouldDeployPersistentHealingZoneThatHealsAlliesAndExpires()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 30));
+            Unit healer = TestWorld.AddUnit(world, "healer", 0, 20.5f, 10.5f);
+            Unit ally = TestWorld.AddUnit(world, "hoplite", 0, 23.5f, 10.5f);
+            Unit enemy = TestWorld.AddUnit(world, "hoplite", 1, 21.5f, 10.5f);
+            healer.Stance = Stance.Passive;
+            ally.Stance = Stance.Passive;
+            enemy.Stance = Stance.Passive;
+            ally.Hp = 30f;
+            enemy.Hp = 30f;
+
+            world.Enqueue(new UseAbilityCommand { PlayerId = 0, UnitId = healer.Id });
+            world.Step();
+
+            Assert.Single(world.HealingZones);
+            HealingZone zone = world.HealingZones[0];
+            Assert.Equal(4.5f, zone.Radius, 3);
+            Assert.True(zone.TimeLeft > 7.5f);
+            float afterCast = ally.Hp;
+            float enemyAfterCast = enemy.Hp;
+
+            TestWorld.Run(world, 2f);
+            Assert.True(ally.Hp >= afterCast + 9f, $"The field camp must heal over time (hp={ally.Hp:0.0}).");
+            Assert.Equal(enemyAfterCast, enemy.Hp, 2);
+            Assert.Single(world.HealingZones);
+
+            TestWorld.Run(world, 8f);
+            Assert.Empty(world.HealingZones);
+            float afterExpiry = ally.Hp;
+            TestWorld.Run(world, 1f);
+            Assert.Equal(afterExpiry, ally.Hp, 2);
         }
 
         /// <summary>Area damage hits enemies inside the radius, applies burn and ignores enemies outside.</summary>

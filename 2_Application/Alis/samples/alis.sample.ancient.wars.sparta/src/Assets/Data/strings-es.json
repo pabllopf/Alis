@@ -666,7 +666,7 @@
   "wiki.guide.mounts.title": "Monturas, carros y bestias de guerra",
   "wiki.guide.mounts.body": "Caballos, corredores, camellos y elefantes se crían en establos, studs, corrales y granjas de animales de guerra.\nUsa Montar para subir jinetes a un animal propio; Desmontar los baja. Los camellos llevan dos ocupantes y los elefantes hasta cuatro.\nCarros y arietes también son transportes: los pasajeros pueden disparar desde el carro mientras la tripulación conduce.\nLas bestias tienen ataque de embestida tras moverse; los elefantes hacen daño en área a todo lo cercano al morir.\nLos animales heridos sin jinete pueden ser capturados por trabajadores.",
   "wiki.guide.naval.title": "Guerra naval y transporte",
-  "wiki.guide.naval.body": "Los barcos solo se mueven por casillas de agua. Construye un Puerto o Astillero en la costa; Persia construye barcos y arietes desde la costa tras la Sala de trazado.\nUsa Embarcar para cargar tropas, animales y máquinas y Desembarcar para bajarlos en una casilla libre de la orilla. Un barco necesita al menos un ocupante para moverse.\nLas barcazas llevan muchos pasajeros; las naves ligeras tienen cinco plazas y armas de cubierta; las pesadas tienen diez plazas y un lanzapiedras montado.\nLas naves de guerra embisten con espolón de bronce. Una nave vacía puede ser capturada con un ataque enemigo.",
+  "wiki.guide.naval.body": "Las naves solo se mueven por casillas de agua. Construye un Puerto o Astillero en la costa; Persia construye naves y arietes desde la costa tras el Salón de Trazado.\nUsa Embarcar para cargar tropas, animales y máquinas y Desembarcar para desembarcarlos en una casilla costera libre. Una nave necesita al menos un ocupante para moverse.\nLas barcas transportan muchos pasajeros; las naves ligeras tienen cinco plazas y armas de cubierta; las naves pesadas tienen diez plazas y una lanzadora de piedras.\nLas naves de guerra embisten con un espolón de bronce. Una nave de guerra con soldados puede enganchar una nave enemiga adyacente y abordarla si sus infantes superan a los defensores, apoderándose de la nave con una tripulación de presa. Una nave vacía puede ser capturada por un ataque enemigo.",
   "wiki.guide.support.title": "Unidades de apoyo, estados y auras",
   "wiki.guide.support.body": "Las unidades de apoyo usan habilidades activas con recarga: Misterio cura y revela, el Sanador restaura aliados, el Acólito de fuego lanza un orbe ígneo en área, Horus ciega y quema, Anubis rompe armadura y envenena, Bast cura e invoca una pantera.\nEstados: veneno, quemadura, ceguera, ralentización, rotura de armadura, bonificación de daño y regeneración.\nAuras de edificio: el Santuario potencia el daño aliado y cura a las tropas cercanas; el Obelisco ralentiza a los enemigos próximos.\nInvestiga tecnologías para mejorar armadura, daño, poder a distancia y de asedio, velocidad, visión, habilidades, construcción y mantenimiento.",
   "wiki.guide.ai.title": "IA enemiga y dificultad",
@@ -944,5 +944,10 @@
   "options.display_info": "Ventana {0}x{1}  |  Framebuffer {2}x{3}  |  Escala de render {4:0.00}x",
   "options.resolution_hint": "Cambiar la resolución redimensiona la ventana al instante; interfaz y mundo se reescalan sin deformarse.",
   "options.resolution_applied": "Pantalla ajustada a {0}.",
-  "options.quality_preset": "Preajuste gráfico: {0}"
+  "options.quality_preset": "Preajuste gráfico: {0}",
+  "wiki.effect.abilityPower": "Potencia de habilidad de apoyo",
+  "wiki.effect.abilityRadius": "Radio de habilidad de apoyo",
+  "wiki.effect.abilityCooldown": "Recarga de habilidad de apoyo",
+  "alert.boarding_captured": "Has abordado y capturado {0}.",
+  "alert.boarding_lost": "El enemigo ha abordado y capturado {0}."
 }
