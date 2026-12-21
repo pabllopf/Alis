@@ -101,6 +101,15 @@ namespace Alis.Core.Ecs.Components.Render
         /// <summary>Location of the multiplicative tint uniform.</summary>
         private static int TintLocation = -1;
 
+        /// <summary>Location of the global contrast uniform.</summary>
+        private static int ContrastLocation = -1;
+
+        /// <summary>
+        ///     Global sprite contrast multiplier (1 = unchanged). Values above 1 expand the colour
+        ///     range around mid-grey and values below 1 flatten it; driven by the sample's Video options.
+        /// </summary>
+        public static float GlobalContrast { get; set; } = 1f;
+
         /// <summary>
         ///     The last bound texture
         /// </summary>
@@ -326,8 +335,11 @@ namespace Alis.Core.Ecs.Components.Render
                                           "in vec2 TexCoord;\nout vec4 FragColor;\n" +
                                           "uniform sampler2D texture1;\n" +
                                           "uniform vec4 tint;\n" +
+                                          "uniform float contrast;\n" +
                                           "void main() {\n" +
-                                          "    FragColor = texture(texture1, TexCoord) * tint;\n" +
+                                          "    vec4 sampled = texture(texture1, TexCoord);\n" +
+                                          "    sampled.rgb = clamp((sampled.rgb - 0.5) * contrast + 0.5, 0.0, 1.0);\n" +
+                                          "    FragColor = sampled * tint;\n" +
                                           "}\n";
 
             uint vertexShader = Gl.GlCreateShader(ShaderType.VertexShader);
@@ -375,6 +387,7 @@ namespace Alis.Core.Ecs.Components.Render
             UvOffsetLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "uvOffset");
             UvScaleLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "uvScale");
             TintLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "tint");
+            ContrastLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "contrast");
             Gl.GlUniform1I(TextureLocation, 0);
 
             float[] vertices =
@@ -441,7 +454,32 @@ namespace Alis.Core.Ecs.Components.Render
 
 
             Size = new Vector2F(image.Width, image.Height);
-            Texture = TextureUploader.CreateTexture(image);
+            string resourceName = File.Exists(imagePath) ? imagePath : (!string.IsNullOrEmpty(imagePath) ? imagePath : NameFile);
+            Texture = TextureUploader.CreateTexture(image, resourceName);
+        }
+
+        /// <summary>
+        ///     Releases the current GPU texture so the next render reloads it at the current texture
+        ///     quality scale. Used when the Video options change terrain/object/actor detail.
+        /// </summary>
+        public void InvalidateTexture()
+        {
+            if (Texture != 0)
+            {
+                try
+                {
+                    Gl.DeleteTexture(Texture);
+                }
+                catch (Exception)
+                {
+                    // Ignore when no GL context is active (headless tests).
+                }
+
+                Texture = 0;
+            }
+
+            TextureLoaded = false;
+            Path = string.Empty;
         }
 
 
@@ -497,6 +535,7 @@ namespace Alis.Core.Ecs.Components.Render
             Gl.GlUniform2F(UvOffsetLocation, UvOffsetX, UvOffsetY);
             Gl.GlUniform2F(UvScaleLocation, UvScaleX == 0f ? 1f : UvScaleX, UvScaleY == 0f ? 1f : UvScaleY);
             Gl.GlUniform4F(TintLocation, TintR, TintG, TintB, TintA);
+            Gl.GlUniform1F(ContrastLocation, GlobalContrast);
             Gl.GlUniform1I(TextureLocation, 0); // textura en unidad 0
 
             BindTexture(Texture);

@@ -32,6 +32,7 @@ using System.Collections.Generic;
 using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Fluent.Components;
 using Alis.Core.Aspect.Logging;
+using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Aspect.Memory;
 using Alis.Core.Ecs.Components;
@@ -39,6 +40,7 @@ using Alis.Core.Ecs.Components.Collider;
 using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Kernel;
 using Alis.Core.Ecs.Systems.Configuration;
+using Alis.Core.Ecs.Systems.Configuration.Graphic;
 using Alis.Core.Ecs.Systems.Configuration.Physic;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic.Effects;
@@ -130,6 +132,162 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         public IntPtr Renderer { get; set; }
 
+        /// <summary>Window logical width in pixels (content-area points on Retina macOS), refreshed each frame.</summary>
+        public int WindowWidth => _viewportMetricsValid ? _windowWidth : FallbackWindowWidth();
+
+        /// <summary>Window logical height in pixels, refreshed each frame.</summary>
+        public int WindowHeight => _viewportMetricsValid ? _windowHeight : FallbackWindowHeight();
+
+        /// <summary>Framebuffer width in physical pixels (differs from <see cref="WindowWidth"/> on HiDPI displays).</summary>
+        public int FramebufferWidth => _viewportMetricsValid ? _framebufferWidth : FallbackWindowWidth();
+
+        /// <summary>Framebuffer height in physical pixels.</summary>
+        public int FramebufferHeight => _viewportMetricsValid ? _framebufferHeight : FallbackWindowHeight();
+
+        /// <summary>Increments whenever the window/framebuffer size changes; useful for layout caches.</summary>
+        public int ViewportChangeSerial { get; private set; }
+
+        private int _windowWidth;
+        private int _windowHeight;
+        private int _framebufferWidth;
+        private int _framebufferHeight;
+        private bool _viewportMetricsValid;
+
+        private int FallbackWindowWidth()
+        {
+            float configured = Context?.Setting.Graphic.WindowSize.X ?? 0f;
+            return configured > 0f ? (int) configured : 800;
+        }
+
+        private int FallbackWindowHeight()
+        {
+            float configured = Context?.Setting.Graphic.WindowSize.Y ?? 0f;
+            return configured > 0f ? (int) configured : 600;
+        }
+
+        /// <summary>
+        ///     Queries the native window for its logical size and framebuffer size and updates the
+        ///     OpenGL viewport when it changed. Called once per frame after native events are polled.
+        /// </summary>
+        /// <returns>True when the metrics changed during this refresh.</returns>
+        internal bool RefreshViewportMetrics()
+        {
+            if (platform == null)
+            {
+                return false;
+            }
+
+            int winX = 0, winY = 0, winW = 0, winH = 0, fbW = 0, fbH = 0;
+            try
+            {
+                platform.GetWindowMetrics(out winX, out winY, out winW, out winH, out fbW, out fbH);
+            }
+            catch (Exception)
+            {
+                winW = 0;
+                winH = 0;
+                fbW = 0;
+                fbH = 0;
+            }
+
+            if (winW <= 0 || winH <= 0)
+            {
+                try
+                {
+                    winW = platform.GetWindowWidth();
+                    winH = platform.GetWindowHeight();
+                }
+                catch (Exception)
+                {
+                    winW = 0;
+                    winH = 0;
+                }
+            }
+
+            if (winW <= 0)
+            {
+                winW = FallbackWindowWidth();
+            }
+
+            if (winH <= 0)
+            {
+                winH = FallbackWindowHeight();
+            }
+
+            if (fbW <= 0 || fbH <= 0)
+            {
+                fbW = winW;
+                fbH = winH;
+            }
+
+            bool changed = !_viewportMetricsValid || winW != _windowWidth || winH != _windowHeight ||
+                           fbW != _framebufferWidth || fbH != _framebufferHeight;
+            _windowWidth = winW;
+            _windowHeight = winH;
+            _framebufferWidth = fbW;
+            _framebufferHeight = fbH;
+            _viewportMetricsValid = true;
+            if (changed)
+            {
+                ViewportChangeSerial++;
+                GraphicSetting graphic = Context.Setting.Graphic;
+                graphic.WindowSize = new Vector2F(winW, winH);
+                Context.Setting.Graphic = graphic;
+                ApplyViewport();
+            }
+
+            return changed;
+        }
+
+        /// <summary>
+        ///     Requests a new logical window size and refreshes the viewport metrics. The window is
+        ///     resizable on all platforms, and the framebuffer viewport follows automatically.
+        /// </summary>
+        /// <param name="width">Requested width in window units (320–7680).</param>
+        /// <param name="height">Requested height in window units (240–4320).</param>
+        public void ResizeWindow(int width, int height)
+        {
+            if (platform == null)
+            {
+                return;
+            }
+
+            int clampedWidth = (int)CustomMathF.Clamp(width, 320, 7680);
+            int clampedHeight = (int)CustomMathF.Clamp(height, 240, 4320);
+            if (_viewportMetricsValid && clampedWidth == _windowWidth && clampedHeight == _windowHeight)
+            {
+                return;
+            }
+
+            try
+            {
+                platform.SetSize(clampedWidth, clampedHeight);
+            }
+            catch (Exception)
+            {
+                // A platform that cannot resize must not crash the game; metrics refresh on next frame.
+            }
+
+            RefreshViewportMetrics();
+        }
+
+        private void ApplyViewport()
+        {
+            if (_framebufferWidth <= 0 || _framebufferHeight <= 0)
+            {
+                return;
+            }
+
+            try
+            {
+                Gl.GlViewport(0, 0, _framebufferWidth, _framebufferHeight);
+            }
+            catch (Exception)
+            {
+                // Ignore when GL is unavailable (headless tests or preview mode).
+            }
+        }
+
         /// <summary>
         ///     Creates the native platform implementation for the current target operating system.
         /// </summary>
@@ -189,6 +347,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
 
             platform.ShowWindow();
+            RefreshViewportMetrics();
         }
 
 
@@ -226,6 +385,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 Context.Exit();
             }
 
+            RefreshViewportMetrics();
             UpdatePointerState();
             Context.Modifiers = ReadModifiers();
 
@@ -289,9 +449,8 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 return;
             }
 
-            Vector2F size = Context.Setting.Graphic.WindowSize;
-            int width = size.X > 0 ? (int) size.X : 800;
-            int height = size.Y > 0 ? (int) size.Y : 600;
+            int width = _viewportMetricsValid ? _windowWidth : FallbackWindowWidth();
+            int height = _viewportMetricsValid ? _windowHeight : FallbackWindowHeight();
             UiRenderer.Render(Context.Ui, width, height);
         }
 

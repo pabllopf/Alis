@@ -159,12 +159,20 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public int GetWindowWidth() => GetNativeWindowWidth(window);
+        public int GetWindowWidth()
+        {
+            window?.RefreshSize();
+            return GetNativeWindowWidth(window);
+        }
 
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public int GetWindowHeight() => GetNativeWindowHeight(window);
+        public int GetWindowHeight()
+        {
+            window?.RefreshSize();
+            return GetNativeWindowHeight(window);
+        }
 
         [ExcludeFromCodeCoverage]
         private static void ShowNativeWindow(MacWindow target) => target?.Show();
@@ -690,8 +698,8 @@ namespace Alis.Core.Graphic.Platforms.Osx
             if (contentView != IntPtr.Zero)
             {
                 NsRect viewFrame = ObjectiveCInterop.NSViewGetFrame(contentView);
-                winW = (int) viewFrame.width;
-                winH = (int) viewFrame.height;
+                winW = (int) Math.Round(viewFrame.width);
+                winH = (int) Math.Round(viewFrame.height);
                 double backingScale = ObjectiveCInterop.objc_msgSend_double(
                     window.Handle,
                     ObjectiveCInterop.Sel("backingScaleFactor"));

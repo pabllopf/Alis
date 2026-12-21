@@ -316,5 +316,22 @@ namespace Alis.Core.Graphic.Test.Effects
             WorldEffectsRenderer.RenderShadows(null, CameraPosition, CameraResolution, 32f);
             WorldEffectsRenderer.RenderParticles(new WorldEffectsBatch(), CameraPosition, CameraResolution, 32f);
         }
+
+        /// <summary>Global contrast defaults to neutral and accepts the values pushed by game options.</summary>
+        [Fact]
+        public void WorldEffectsRenderer_ShouldExposeAdjustableGlobalContrast()
+        {
+            float previous = WorldEffectsRenderer.GlobalContrast;
+            try
+            {
+                Assert.Equal(1f, previous);
+                WorldEffectsRenderer.GlobalContrast = 1.35f;
+                Assert.Equal(1.35f, WorldEffectsRenderer.GlobalContrast, 3);
+            }
+            finally
+            {
+                WorldEffectsRenderer.GlobalContrast = previous;
+            }
+        }
     }
 }

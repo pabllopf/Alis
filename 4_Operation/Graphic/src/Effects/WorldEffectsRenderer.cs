@@ -50,6 +50,7 @@ namespace Alis.Core.Graphic.Effects
             in vec4 vColor;
             in float vSoftness;
             out vec4 FragColor;
+            uniform float contrast;
             void main()
             {
                 float r = length(vLocal);
@@ -58,7 +59,8 @@ namespace Alis.Core.Graphic.Effects
                 float alpha = 1.0 - smoothstep(1.0 - soft, 1.0, r);
                 alpha *= alpha;
                 if (alpha <= 0.001) discard;
-                FragColor = vec4(vColor.rgb, vColor.a * alpha);
+                vec3 graded = clamp((vColor.rgb - 0.5) * contrast + 0.5, 0.0, 1.0);
+                FragColor = vec4(graded, vColor.a * alpha);
             }";
 
         private const string ParticleVertexShader = @"
@@ -88,6 +90,7 @@ namespace Alis.Core.Graphic.Effects
             flat in float vShape;
             flat in float vSeed;
             out vec4 FragColor;
+            uniform float contrast;
             void main()
             {
                 float r = length(vLocal);
@@ -126,7 +129,8 @@ namespace Alis.Core.Graphic.Effects
                 }
 
                 if (alpha <= 0.001) discard;
-                FragColor = vec4(vColor.rgb * shade, vColor.a * alpha);
+                vec3 rgb = clamp((vColor.rgb * shade - 0.5) * contrast + 0.5, 0.0, 1.0);
+                FragColor = vec4(rgb, vColor.a * alpha);
             }";
 
         private static uint shadowProgram;
@@ -138,6 +142,11 @@ namespace Alis.Core.Graphic.Effects
         private static bool initialized;
         private static float[] shadowVertexBuffer = new float[ShadowFloatsPerVertex * 6 * 64];
         private static float[] particleVertexBuffer = new float[ParticleFloatsPerVertex * 6 * 256];
+        private static int shadowContrastLocation = -1;
+        private static int particleContrastLocation = -1;
+
+        /// <summary>Global contrast multiplier applied to procedural shadow and particle colours (1 = unchanged).</summary>
+        public static float GlobalContrast { get; set; } = 1f;
 
         /// <summary>
         ///     Builds interleaved NDC vertex data for shadows (6 vertices per shadow, 9 floats each)
@@ -207,6 +216,7 @@ namespace Alis.Core.Graphic.Effects
             Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
             Gl.GlDisable(EnableCap.DepthTest);
             Gl.GlUseProgram(shadowProgram);
+            Gl.GlUniform1F(shadowContrastLocation, GlobalContrast);
             Gl.GlBindVertexArray(shadowVao);
             Gl.GlBindBuffer(BufferTarget.ArrayBuffer, shadowVbo);
             Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, new Span<float>(shadowVertexBuffer, 0, required), BufferUsageHint.DynamicDraw);
@@ -241,6 +251,7 @@ namespace Alis.Core.Graphic.Effects
             Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
             Gl.GlDisable(EnableCap.DepthTest);
             Gl.GlUseProgram(particleProgram);
+            Gl.GlUniform1F(particleContrastLocation, GlobalContrast);
             Gl.GlBindVertexArray(particleVao);
             Gl.GlBindBuffer(BufferTarget.ArrayBuffer, particleVbo);
             Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, new Span<float>(particleVertexBuffer, 0, required), BufferUsageHint.DynamicDraw);
@@ -372,10 +383,12 @@ namespace Alis.Core.Graphic.Effects
             }
 
             shadowProgram = CreateProgram(ShadowVertexShader, ShadowFragmentShader);
+            shadowContrastLocation = Gl.GlGetUniformLocation(shadowProgram, "contrast");
             shadowVao = Gl.GenVertexArray();
             shadowVbo = Gl.GenBuffer();
             ConfigureShadowLayout();
             particleProgram = CreateProgram(ParticleVertexShader, ParticleFragmentShader);
+            particleContrastLocation = Gl.GlGetUniformLocation(particleProgram, "contrast");
             particleVao = Gl.GenVertexArray();
             particleVbo = Gl.GenBuffer();
             ConfigureParticleLayout();

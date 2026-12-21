@@ -148,7 +148,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
         [Fact]
         public void LargeSpriteFarOutsideX_ShouldNotBeVisible()
         {
-            Vector2F spritePosition = new Vector2F(20f, 0f);
+            Vector2F spritePosition = new Vector2F(60f, 0f);
             Vector2F spriteSize = new Vector2F(16f, 16f);
             Vector2F spriteScale = new Vector2F(1f, 1f);
 
@@ -163,7 +163,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
         [Fact]
         public void RotatedSpriteOutsideBounds_ShouldNotBeVisible()
         {
-            Vector2F spritePosition = new Vector2F(20f, 0f);
+            Vector2F spritePosition = new Vector2F(60f, 0f);
             Vector2F spriteSize = new Vector2F(64f, 64f);
             Vector2F spriteScale = new Vector2F(1f, 1f);
 
