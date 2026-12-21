@@ -98,6 +98,9 @@ namespace Alis.Core.Ecs.Components.Render
         /// </summary>
         private static int UvScaleLocation = -1;
 
+        /// <summary>Location of the multiplicative tint uniform.</summary>
+        private static int TintLocation = -1;
+
         /// <summary>
         ///     The last bound texture
         /// </summary>
@@ -143,6 +146,37 @@ namespace Alis.Core.Ecs.Components.Render
 
         /// <summary>Vertical texture-coordinate scale; a sprite-sheet frame uses 1/rows.</summary>
         public float UvScaleY { get; set; } = 1f;
+
+        /// <summary>Red channel of the multiplicative sprite tint (1 = unchanged).</summary>
+        public float TintR { get; set; } = 1f;
+        /// <summary>Green channel of the multiplicative sprite tint (1 = unchanged).</summary>
+        public float TintG { get; set; } = 1f;
+        /// <summary>Blue channel of the multiplicative sprite tint (1 = unchanged).</summary>
+        public float TintB { get; set; } = 1f;
+        /// <summary>Alpha channel of the multiplicative sprite tint (1 = opaque).</summary>
+        public float TintA { get; set; } = 1f;
+
+        /// <summary>Sets the multiplicative tint applied by the sprite shader.</summary>
+        /// <param name="r">Red multiplier.</param>
+        /// <param name="g">Green multiplier.</param>
+        /// <param name="b">Blue multiplier.</param>
+        /// <param name="a">Alpha multiplier.</param>
+        public void SetTint(float r, float g, float b, float a = 1f)
+        {
+            TintR = r;
+            TintG = g;
+            TintB = b;
+            TintA = a;
+        }
+
+        /// <summary>Restores the neutral white tint.</summary>
+        public void ResetTint()
+        {
+            TintR = 1f;
+            TintG = 1f;
+            TintB = 1f;
+            TintA = 1f;
+        }
 
         /// <summary>
         ///     Selects a rectangular region of the texture in normalised coordinates and renders
@@ -287,8 +321,9 @@ namespace Alis.Core.Ecs.Components.Render
             string fragmentShaderSource = version + precision +
                                           "in vec2 TexCoord;\nout vec4 FragColor;\n" +
                                           "uniform sampler2D texture1;\n" +
+                                          "uniform vec4 tint;\n" +
                                           "void main() {\n" +
-                                          "    FragColor = texture(texture1, TexCoord);\n" +
+                                          "    FragColor = texture(texture1, TexCoord) * tint;\n" +
                                           "}\n";
 
             uint vertexShader = Gl.GlCreateShader(ShaderType.VertexShader);
@@ -335,6 +370,7 @@ namespace Alis.Core.Ecs.Components.Render
             TextureLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "texture1");
             UvOffsetLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "uvOffset");
             UvScaleLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "uvScale");
+            TintLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "tint");
             Gl.GlUniform1I(TextureLocation, 0);
 
             float[] vertices =
@@ -455,6 +491,7 @@ namespace Alis.Core.Ecs.Components.Render
             Gl.GlUniform1I(FlipLocation, Flip ? 1 : 0);
             Gl.GlUniform2F(UvOffsetLocation, UvOffsetX, UvOffsetY);
             Gl.GlUniform2F(UvScaleLocation, UvScaleX == 0f ? 1f : UvScaleX, UvScaleY == 0f ? 1f : UvScaleY);
+            Gl.GlUniform4F(TintLocation, TintR, TintG, TintB, TintA);
             Gl.GlUniform1I(TextureLocation, 0); // textura en unidad 0
 
             if (Texture != LastBoundTexture)
