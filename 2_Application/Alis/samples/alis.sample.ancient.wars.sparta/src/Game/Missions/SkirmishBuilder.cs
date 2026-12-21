@@ -171,27 +171,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 
                 AddStartingUnits(mission, db, enemyFactionId, owner, mainCol, mainRow, used, width, height, 2, 3);
 
-                AiConfig ai = new AiConfig
-                {
-                    Owner = owner,
-                    EconomicMode = true,
-                    Difficulty = difficulty,
-                    Barracks = enemyBarracks,
-                    Composition = CompositionFor(enemyFactionId),
-                    SupportBuilding = SupportBuildingFor(enemyFactionId),
-                    SupportUnits = SupportUnitsFor(enemyFactionId),
-                    SiegeBuilding = SiegeBuildingFor(enemyFactionId),
-                    SiegeUnits = SiegeUnitsFor(enemyFactionId),
-                    MaxUnits = 24,
-                    Garrison = 3,
-                    WaveFirstSeconds = 95 + i * 15,
-                    WaveIntervalSeconds = 60,
-                    WaveBaseSize = 3,
-                    WaveSizeGrowth = 2,
-                    RallyX = mainCol + 2.5f,
-                    RallyY = mainRow + 6.5f
-                };
-                mission.Ais.Add(ai);
+                mission.Ais.Add(CreateAiConfig(db, enemyFactionId, owner, difficulty, mainCol + 2.5f, mainRow + 6.5f, i));
             }
 
             for (int i = 0; i < openSlots; i++)
@@ -264,6 +244,40 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Text = new LocalizedText("Gather 300 gold (optional)", "Recauda 300 de oro (opcional)")
             });
             return mission;
+        }
+
+        /// <summary>Creates a standard economic/adaptive AI configuration for a faction and owner.</summary>
+        /// <param name="db">Game database.</param>
+        /// <param name="faction">AI faction id.</param>
+        /// <param name="owner">Player id controlled by the AI.</param>
+        /// <param name="difficulty">easy, normal or hard.</param>
+        /// <param name="rallyX">Rally X coordinate.</param>
+        /// <param name="rallyY">Rally Y coordinate.</param>
+        /// <param name="slot">Slot index used for wave timing staggering.</param>
+        /// <returns>AI configuration.</returns>
+        public static AiConfig CreateAiConfig(GameDatabase db, string faction, int owner, string difficulty,
+            float rallyX, float rallyY, int slot = 0)
+        {
+            return new AiConfig
+            {
+                Owner = owner,
+                EconomicMode = true,
+                Difficulty = difficulty,
+                Barracks = Barracks(faction),
+                Composition = CompositionFor(faction),
+                SupportBuilding = SupportBuildingFor(faction),
+                SupportUnits = SupportUnitsFor(faction),
+                SiegeBuilding = SiegeBuildingFor(faction),
+                SiegeUnits = SiegeUnitsFor(faction),
+                MaxUnits = 24,
+                Garrison = 3,
+                WaveFirstSeconds = 95 + slot * 15,
+                WaveIntervalSeconds = 60,
+                WaveBaseSize = 3,
+                WaveSizeGrowth = 2,
+                RallyX = rallyX,
+                RallyY = rallyY
+            };
         }
 
         private static string MainBuilding(string faction)
