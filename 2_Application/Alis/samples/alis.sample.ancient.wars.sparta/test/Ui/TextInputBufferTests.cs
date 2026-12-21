@@ -52,5 +52,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             buffer.Clear();
             Assert.True(buffer.IsEmpty);
         }
+
+        /// <summary>Punctuation keys allow typing WebSocket addresses into host and join fields.</summary>
+        [Fact]
+        public void ShouldAcceptAddressPunctuation()
+        {
+            TextInputBuffer buffer = new TextInputBuffer(32);
+            foreach ((ConsoleKey key, bool shift) in new[]
+                     {
+                         (ConsoleKey.W, false), (ConsoleKey.S, false), (ConsoleKey.Oem1, true), (ConsoleKey.Oem2, false),
+                         (ConsoleKey.Oem2, false), (ConsoleKey.D1, false), (ConsoleKey.D2, false), (ConsoleKey.D7, false),
+                         (ConsoleKey.OemPeriod, false), (ConsoleKey.D0, false), (ConsoleKey.OemPeriod, false),
+                         (ConsoleKey.D0, false), (ConsoleKey.OemPeriod, false), (ConsoleKey.D1, false), (ConsoleKey.Oem1, true), (ConsoleKey.D4, false), (ConsoleKey.D7, false),
+                         (ConsoleKey.D6, false), (ConsoleKey.D2, false), (ConsoleKey.D4, false), (ConsoleKey.OemPlus, true),
+                         (ConsoleKey.OemPeriod, true), (ConsoleKey.Oem1, false), (ConsoleKey.Oem2, true)
+                     })
+            {
+                Assert.True(buffer.HandleKey(key, shift));
+            }
+
+            Assert.Equal("ws://127.0.0.1:47624+>;?", buffer.Text);
+        }
     }
 }
