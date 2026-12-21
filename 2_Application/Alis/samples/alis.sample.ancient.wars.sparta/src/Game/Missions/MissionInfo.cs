@@ -13,5 +13,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 
         /// <summary>Localized one-line description shown in the mission menu.</summary>
         public LocalizedText Description { get; set; } = new LocalizedText();
+
+        /// <summary>Zero-based campaign index (0 Lacedaemonians, 1 Persians, 2 Egyptians).</summary>
+        public int Campaign { get; set; }
+
+        /// <summary>Zero-based position inside the campaign chain.</summary>
+        public int Order { get; set; }
+
+        /// <summary>Embedded JSON file name loaded by the database.</summary>
+        public string File { get; set; } = string.Empty;
     }
 }

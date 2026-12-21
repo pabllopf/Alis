@@ -109,11 +109,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Selected campaign index in the campaign mission selector.</summary>
         public int SelectedCampaign { get; private set; }
 
+        /// <summary>Mission id highlighted inside the selected campaign chain.</summary>
+        public string SelectedMissionId { get; private set; } = Missions.MissionCatalog.DefaultId;
+
         /// <summary>Selected custom map index.</summary>
         public int SelectedMap { get; private set; }
 
         /// <summary>Custom game faction index (0 Lacedaemonians, 1 Persians, 2 Egyptians).</summary>
         public int CustomFactionIndex { get; private set; }
+
+        /// <summary>Number of AI opponents in the custom battle (0-3).</summary>
+        public int CustomOpponentCount { get; private set; } = 1;
+
+        /// <summary>Number of open human slots without AI in the custom battle (0-3).</summary>
+        public int CustomOpenSlots { get; private set; }
+
+        /// <summary>True while a generated skirmish battle is loaded instead of a campaign mission.</summary>
+        public bool CurrentIsSkirmish { get; private set; }
+
+        /// <summary>Campaign index whose art/faction represents the current skirmish.</summary>
+        public int SkirmishFactionIndex { get; private set; }
 
         /// <summary>Custom game team index (1 or 2).</summary>
         public int CustomTeam { get; private set; } = 1;
@@ -637,6 +652,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             CurrentMissionId = missionId;
+            CurrentIsSkirmish = false;
             _missionDef = GameDatabase.LoadMission(missionId);
             _mapHeight = _missionDef.Map.Height;
 
@@ -650,6 +666,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _hud = new HudController(this);
             _initialized = true;
             SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+            SelectedMissionId = CurrentMissionId;
             CustomFactionIndex = SelectedCampaign;
             StartMission();
             string screenEnv = Environment.GetEnvironmentVariable("ALIS_RTS_SCREEN");
@@ -754,6 +771,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (_missionDef?.Ai != null)
             {
                 _missionDef.Ai.Difficulty = string.IsNullOrEmpty(Profile?.Difficulty) ? "normal" : Profile.Difficulty;
+            }
+
+            if (_missionDef?.Ais != null && !string.IsNullOrEmpty(Profile?.Difficulty))
+            {
+                for (int i = 0; i < _missionDef.Ais.Count; i++)
+                {
+                    _missionDef.Ais[i].Difficulty = Profile.Difficulty;
+                }
             }
 
             World = SimWorld.Create(Database, _missionDef, MissionSeed);
@@ -2866,7 +2891,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void OpenCampaignSelect()
         {
             _campaignOpenedFromGame = false;
-            SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(Profile?.SelectedMission ?? CurrentMissionId);
+            string preferred = Profile?.SelectedMission ?? CurrentMissionId;
+            SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(preferred);
+            SelectedMissionId = Missions.MissionCatalog.Find(preferred) != null ? preferred : Missions.MissionCatalog.DefaultId;
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
             _audio?.PlayUi("ui.open");
@@ -2878,6 +2905,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             _campaignOpenedFromGame = true;
             SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+            SelectedMissionId = Missions.MissionCatalog.Find(CurrentMissionId) != null ? CurrentMissionId : Missions.MissionCatalog.Missions[0].Id;
             PauseMenuVisible = false;
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.open");
@@ -2892,6 +2920,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             int next = ((index % count) + count) % count;
             bool changed = next != SelectedCampaign;
             SelectedCampaign = next;
+            System.Collections.Generic.List<Missions.MissionInfo> chain = FrontEndCatalog.MissionsForCampaign(next);
+            if (chain.Count > 0 && (Missions.MissionCatalog.Find(SelectedMissionId) == null || Missions.MissionCatalog.Find(SelectedMissionId).Campaign != next))
+            {
+                SelectedMissionId = chain[0].Id;
+            }
+
+            FrontEndStatus = string.Empty;
+            if (changed)
+            {
+                _audio?.PlayUi("ui.tab");
+            }
+        }
+
+        /// <summary>True when a campaign mission is unlocked for the current profile.</summary>
+        /// <param name="missionId">Mission id.</param>
+        /// <returns>True when selectable.</returns>
+        public bool IsMissionUnlocked(string missionId)
+        {
+            return Missions.MissionCatalog.IsUnlocked(Profile?.CompletedMissions, missionId);
+        }
+
+        /// <summary>Selects a mission row inside the campaign screen, respecting unlocks.</summary>
+        /// <param name="missionId">Mission id.</param>
+        public void SelectCampaignMission(string missionId)
+        {
+            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId);
+            if (info == null || info.Campaign != SelectedCampaign)
+            {
+                return;
+            }
+
+            if (!IsMissionUnlocked(missionId))
+            {
+                FrontEndStatus = Loc.T("campaign.locked_status", info.Name);
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            bool changed = SelectedMissionId != missionId;
+            SelectedMissionId = missionId;
             FrontEndStatus = string.Empty;
             if (changed)
             {
@@ -2915,9 +2983,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Starts the selected campaign mission through the narrative loading screen.</summary>
         public void ConfirmCampaign()
         {
-            CampaignInfo campaign = FrontEndCatalog.Campaigns[SelectedCampaign];
+            string missionId = string.IsNullOrEmpty(SelectedMissionId) ? FrontEndCatalog.Campaigns[SelectedCampaign].MissionId : SelectedMissionId;
+            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId);
+            if (info == null || !IsMissionUnlocked(info.Id))
+            {
+                FrontEndStatus = Loc.T("campaign.locked_status", info != null ? info.Name : missionId);
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
             _audio?.PlayUi("ui.confirm");
-            BeginMissionWithLoading(campaign.MissionId);
+            BeginMissionWithLoading(info.Id);
         }
 
         /// <summary>Opens the custom battle configuration screen.</summary>
@@ -2926,7 +3002,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
             SelectedMap = 0;
-            CustomFactionIndex = FrontEndCatalog.CampaignIndexForMission(FrontEndCatalog.Maps[0].MissionId);
+            CustomFactionIndex = FrontEndCatalog.Maps[0].SuggestedFaction;
+            CustomOpponentCount = 1;
+            CustomOpenSlots = 0;
             _audio?.PlayUi("ui.open");
             Screen = GameScreen.CustomGame;
         }
@@ -2939,7 +3017,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             int next = ((index % count) + count) % count;
             bool changed = next != SelectedMap;
             SelectedMap = next;
-            CustomFactionIndex = FrontEndCatalog.CampaignIndexForMission(FrontEndCatalog.Maps[SelectedMap].MissionId);
+            CustomFactionIndex = FrontEndCatalog.Maps[SelectedMap].SuggestedFaction;
+            CustomOpponentCount = System.Math.Min(CustomOpponentCount, System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1));
+            CustomOpenSlots = System.Math.Min(CustomOpenSlots, System.Math.Max(0, System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1) - CustomOpponentCount));
             if (changed)
             {
                 _audio?.PlayUi("ui.tab");
@@ -2969,12 +3049,51 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Starts the configured custom battle.</summary>
+        /// <summary>Cycles the number of AI opponents in the custom battle.</summary>
+        /// <param name="direction">+1 or -1.</param>
+        public void CycleCustomOpponents(int direction)
+        {
+            int maxOpponents = System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1);
+            int next = ((CustomOpponentCount + direction) % (maxOpponents + 1) + (maxOpponents + 1)) % (maxOpponents + 1);
+            if (next != CustomOpponentCount)
+            {
+                CustomOpponentCount = next;
+                int maxOpen = System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1) - CustomOpponentCount;
+                if (CustomOpenSlots > maxOpen)
+                {
+                    CustomOpenSlots = maxOpen;
+                }
+
+                _audio?.PlayUi("ui.toggle");
+            }
+        }
+
+        /// <summary>Cycles the number of open human slots in the custom battle.</summary>
+        /// <param name="direction">+1 or -1.</param>
+        public void CycleCustomOpenSlots(int direction)
+        {
+            int maxOpen = System.Math.Max(0, System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1) - CustomOpponentCount);
+            int next = ((CustomOpenSlots + direction) % (maxOpen + 1) + (maxOpen + 1)) % (maxOpen + 1);
+            if (next != CustomOpenSlots)
+            {
+                CustomOpenSlots = next;
+                _audio?.PlayUi("ui.toggle");
+            }
+        }
+
+        /// <summary>Starts the configured custom battle from a generated skirmish mission.</summary>
         public void ConfirmCustomGame()
         {
-            string missionId = FrontEndCatalog.Campaigns[CustomFactionIndex].MissionId;
+            string factionId = FrontEndCatalog.FactionIdForCampaign(CustomFactionIndex);
+            _missionDef = Missions.SkirmishBuilder.Build(Database, FrontEndCatalog.Maps[SelectedMap].MissionId, factionId,
+                Profile.Difficulty, CustomOpponentCount, CustomOpenSlots);
+            CurrentMissionId = "skirmish";
+            CurrentIsSkirmish = true;
+            SkirmishFactionIndex = CustomFactionIndex;
             _audio?.PlayUi("ui.confirm");
-            BeginMissionWithLoading(missionId);
+            StartMission();
+            Screen = GameScreen.Loading;
+            LoadingTimer = 0f;
         }
 
         /// <summary>Opens the options screen from a front-end screen or from the pause menu.</summary>
@@ -3266,6 +3385,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId) ?? Missions.MissionCatalog.Find(Missions.MissionCatalog.DefaultId);
             CurrentMissionId = info.Id;
+            CurrentIsSkirmish = false;
+            SelectedMissionId = info.Id;
             Profile.SelectedMission = info.Id;
             Persistence.ProfileStore.Save(Profile);
             _missionDef = GameDatabase.LoadMission(info.Id);

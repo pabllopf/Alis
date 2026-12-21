@@ -50,15 +50,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         /// <returns>The mission definition.</returns>
         public static MissionDef LoadMission(string missionId)
         {
-            switch (missionId)
-            {
-                case "persia":
-                    return MissionFromJson(ReadEmbeddedResource("mission_persas.json"));
-                case "egipto":
-                    return MissionFromJson(ReadEmbeddedResource("mission_egipcios.json"));
-                default:
-                    return MissionFromJson(ReadEmbeddedResource("mission_termopilas.json"));
-            }
+            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId);
+            string file = info != null && !string.IsNullOrEmpty(info.File) ? info.File : "mission_termopilas.json";
+            return MissionFromJson(ReadEmbeddedResource(file));
         }
 
         /// <summary>Parses a mission definition from JSON.</summary>
@@ -427,7 +421,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                         case "ProtectBuilding":
                             if (!_buildings.ContainsKey(objective.Building)) errors.Add($"Objective {objective.Id}: unknown building '{objective.Building}'.");
                             if (!playerIds.Contains(objective.Owner)) errors.Add($"Objective {objective.Id}: owner {objective.Owner} does not exist.");
-                            if (objective.Kind == "DestroyAll" && objective.Primary) hasWinningPrimary = true;
                             break;
                         case "CollectResource":
                             if (objective.Resource != "gold" && objective.Resource != "wood" && objective.Resource != "food") errors.Add($"Objective {objective.Id}: unknown resource '{objective.Resource}'.");
@@ -455,9 +448,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                             errors.Add($"Objective {objective.Id}: unknown kind '{objective.Kind}'.");
                             break;
                     }
+
+                    if (objective.Primary && objective.Kind != "ProtectBuilding")
+                    {
+                        hasWinningPrimary = true;
+                    }
                 }
 
-                if (!hasWinningPrimary) errors.Add("The mission needs at least one primary DestroyAll objective.");
+                if (!hasWinningPrimary) errors.Add("The mission needs at least one primary winning objective.");
                 if (!mission.Objectives.Exists(o => o.Kind == "ProtectBuilding")) errors.Add("The mission needs a ProtectBuilding objective to be able to lose.");
             }
 
@@ -530,17 +528,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 errors.Add($"Mission weather '{mission.Weather}' is unknown.");
             }
 
-            if (mission.Ai != null && mission.Ai.Barracks != null && mission.Ai.Barracks.Length > 0)
+            List<AiConfig> aiConfigs = new List<AiConfig>();
+            if (mission.Ai != null && !string.IsNullOrEmpty(mission.Ai.Barracks))
             {
-                if (!playerIds.Contains(mission.Ai.Owner)) errors.Add($"AI with non-existent owner {mission.Ai.Owner}.");
-                if (!_buildings.TryGetValue(mission.Ai.Barracks, out BuildingDef barracks)) errors.Add($"AI: unknown barracks '{mission.Ai.Barracks}'.");
-                foreach (string unitId in mission.Ai.Composition ?? new List<string>())
+                aiConfigs.Add(mission.Ai);
+            }
+
+            if (mission.Ais != null)
+            {
+                foreach (AiConfig extra in mission.Ais)
+                {
+                    if (extra != null && !string.IsNullOrEmpty(extra.Barracks) && !aiConfigs.Contains(extra))
+                    {
+                        aiConfigs.Add(extra);
+                    }
+                }
+            }
+
+            foreach (AiConfig ai in aiConfigs)
+            {
+                if (!playerIds.Contains(ai.Owner)) errors.Add($"AI with non-existent owner {ai.Owner}.");
+                if (!_buildings.TryGetValue(ai.Barracks, out BuildingDef barracks)) errors.Add($"AI: unknown barracks '{ai.Barracks}'.");
+                if (ai.WaveIntervalSeconds <= 0 || ai.WaveBaseSize <= 0) errors.Add("AI: invalid wave configuration.");
+                if (ai.Difficulty != "easy" && ai.Difficulty != "normal" && ai.Difficulty != "hard") errors.Add($"AI: unknown difficulty '{ai.Difficulty}'.");
+                foreach (string unitId in ai.Composition ?? new List<string>())
                 {
                     if (!_units.ContainsKey(unitId)) errors.Add($"AI: unknown unit '{unitId}'.");
                     else if (barracks != null && !barracks.Trains.Contains(unitId)) errors.Add($"AI: unit '{unitId}' is not trained at '{barracks.Id}'.");
                 }
-
-                if (mission.Ai.WaveIntervalSeconds <= 0 || mission.Ai.WaveBaseSize <= 0) errors.Add("AI: invalid wave configuration.");
             }
 
             return errors;

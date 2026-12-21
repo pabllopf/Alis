@@ -1,0 +1,431 @@
+{
+  "id": "persia_desierto",
+  "name": {
+    "en": "The Southern Satrapy",
+    "es": "La satrapía del sur"
+  },
+  "briefing": {
+    "en": "The southern oasis has withheld its tribute. March across the dunes, take the crossing and bring the Nile valley to terms.",
+    "es": "El oasis del sur ha negado su tributo. Marcha por las dunas, toma el cruce y somete el valle del Nilo."
+  },
+  "weather": "dust",
+  "map": {
+    "width": 36,
+    "height": 28,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "tiles": [
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,#####,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,f,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,fffffff,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,fffffffff,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,fffffffffff,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,fffffffff,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,fffffff,,,,,,,,,,,,,fff,,,~~~~~",
+      ",,,,,,~~f~~,,,,,,,,,,,,,fffff,,~~~~~",
+      ",,,,,,,,~,,,,,,,,,,,,,,,,fff,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      "#####,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~"
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 11,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 20,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 26,
+      "row": 20,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 16,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 20,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 8,
+      "row": 10,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 26,
+      "row": 12,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 24,
+      "row": 8,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 18,
+      "row": 22,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 15,
+      "row": 7,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 23,
+      "row": 16,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 18,
+      "row": 20,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 11,
+      "row": 11,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 27,
+      "row": 18,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 6,
+      "row": 18,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Persians",
+        "es": "Persas"
+      },
+      "faction": "persas",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Egyptians",
+        "es": "Egipcios"
+      },
+      "faction": "egipcios",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "tachara",
+      "owner": 0,
+      "col": 3,
+      "row": 4
+    },
+    {
+      "def": "casa_del_faraon",
+      "owner": 1,
+      "col": 28,
+      "row": 4
+    },
+    {
+      "def": "cuartel_egipcio",
+      "owner": 1,
+      "col": 28,
+      "row": 9
+    },
+    {
+      "def": "cuartel_persa",
+      "owner": 0,
+      "col": 10,
+      "row": 14
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 8.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 9.5,
+      "y": 8.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 9.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 9.5,
+      "y": 9.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "nubio",
+      "owner": 1,
+      "x": 25.5,
+      "y": 8.5
+    },
+    {
+      "def": "nubio",
+      "owner": 1,
+      "x": 26.5,
+      "y": 8.5
+    },
+    {
+      "def": "nubio",
+      "owner": 1,
+      "x": 25.5,
+      "y": 9.5
+    },
+    {
+      "def": "arquero_egipcio",
+      "owner": 1,
+      "x": 25.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_egipcio",
+      "owner": 1,
+      "x": 26.5,
+      "y": 11.5
+    },
+    {
+      "def": "guardia_del_faraon",
+      "owner": 1,
+      "x": 25.5,
+      "y": 11.5
+    },
+    {
+      "def": "guardia_del_faraon",
+      "owner": 1,
+      "x": 26.5,
+      "y": 11.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "casa_del_faraon",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the enemy casa del faraon",
+        "es": "Destruye el edificio principal enemigo (casa del faraon)"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "tachara",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal"
+      }
+    },
+    {
+      "id": "war_chest",
+      "primary": false,
+      "kind": "CollectResource",
+      "resource": "gold",
+      "amount": 220,
+      "text": {
+        "en": "Gather 220 gold (optional)",
+        "es": "Recauda 220 de oro (opcional)"
+      },
+      "reward": {
+        "gold": 60,
+        "wood": 80,
+        "food": 100
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "The Southern Satrapy: secure the approaches and prepare the assault.",
+        "es": "La satrapía del sur: asegura los accesos y prepara el asalto."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 8.5,
+      "spawnY": 13.5,
+      "units": [
+        "lancero_persa",
+        "arquero_persa"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "normal",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "cuartel_egipcio",
+    "composition": [
+      "guardia_del_faraon",
+      "mighty_nadsez",
+      "guardia_del_faraon",
+      "mighty_nadsez"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 25.5,
+    "rallyY": 12.5
+  }
+}

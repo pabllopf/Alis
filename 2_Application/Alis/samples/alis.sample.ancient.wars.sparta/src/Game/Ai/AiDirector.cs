@@ -59,6 +59,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         private string _pendingBuildDef = string.Empty;
         private float _pendingBuildTimeout;
 
+        /// <summary>Player id controlled by this AI.</summary>
+        public int OwnerId => _config.Owner;
+
         /// <summary>Seconds left until the next wave is launched.</summary>
         public float NextWaveIn => MathF.Max(0f, _waveTimer);
 

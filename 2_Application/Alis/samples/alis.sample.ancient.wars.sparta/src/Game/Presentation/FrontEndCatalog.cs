@@ -4,7 +4,9 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System.Collections.Generic;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
@@ -44,6 +46,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public string Art { get; set; } = string.Empty;
         /// <summary>Long narrative intro shown in the mission selector and loading screen.</summary>
         public LocalizedText Intro { get; set; } = new LocalizedText();
+        /// <summary>Campaign chain mission ids in unlock order (the first one is MissionId).</summary>
+        public string[] MissionIds { get; set; } = new string[0];
     }
 
     /// <summary>Custom map row in the battle setup screen.</summary>
@@ -59,6 +63,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public string MissionId { get; set; } = string.Empty;
         /// <summary>Preview/loading illustration resource.</summary>
         public string Art { get; set; } = string.Empty;
+        /// <summary>Campaign index suggested by default when this map is selected.</summary>
+        public int SuggestedFaction { get; set; }
     }
 
     /// <summary>Static catalog of front-end campaigns and custom maps (names from the documentary edition).</summary>
@@ -70,6 +76,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             new CampaignInfo
             {
                 MissionId = "termopilas",
+                MissionIds = new[] { "termopilas", "esparta_costa", "esparta_llanura", "esparta_islas" },
                 Name = new LocalizedText("Lacedaemonian Campaign", "Campaña lacedemonia"),
                 Subtitle = new LocalizedText("The pass of Thermopylae", "La garganta de las Termópilas"),
                 Art = "ui_loading_termopilas.bmp",
@@ -80,6 +87,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             new CampaignInfo
             {
                 MissionId = "persia",
+                MissionIds = new[] { "persia", "persia_desierto", "persia_costa", "persia_llanura" },
                 Name = new LocalizedText("Persian Campaign", "Campaña persa"),
                 Subtitle = new LocalizedText("Revenge of the Great King", "La venganza del Gran Rey"),
                 Art = "ui_loading_persia.bmp",
@@ -90,6 +98,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             new CampaignInfo
             {
                 MissionId = "egipto",
+                MissionIds = new[] { "egipto", "egipto_desierto", "egipto_costa", "egipto_islas" },
                 Name = new LocalizedText("Egyptian Campaign", "Campaña egipcia"),
                 Subtitle = new LocalizedText("The sands of the Nile", "Las arenas del Nilo"),
                 Art = "ui_loading_egipto.bmp",
@@ -102,31 +111,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Nine custom maps documented by the reference edition, in display order.</summary>
         public static readonly CustomMapInfo[] Maps =
         {
-            Map("The Waterway", "La vía fluvial", 8, "termopilas", "ui_loading_termopilas.bmp",
+            Map("The Waterway", "La vía fluvial", 8, "esparta_islas", "ui_loading_termopilas.bmp", 0,
                 "River crossings and narrow banks split the battlefield into three fronts. Control the fords and keep your supply line dry.",
                 "Los cruces del río y las orillas estrechas dividen el campo en tres frentes. Controla los vados y mantén seca tu línea de suministro."),
-            Map("Thirst", "Sed", 8, "egipto", "ui_loading_egipto.bmp",
+            Map("Thirst", "Sed", 8, "egipto_desierto", "ui_loading_egipto.bmp", 2,
                 "Scattered wells dot a scorched plain. Whoever holds the water decides how long the enemy army can march.",
                 "Pozos dispersos salpican una llanura abrasada. Quien controla el agua decide cuánto puede marchar el ejército enemigo."),
-            Map("Six Roads", "Seis caminos", 6, "persia", "ui_loading_persia.bmp",
+            Map("Six Roads", "Seis caminos", 6, "persia_llanura", "ui_loading_persia.bmp", 1,
                 "Six ancient roads meet at a ruined caravanserai. Fast columns can strike any flank, but reinforcements are slow to arrive.",
                 "Seis caminos antiguos se cruzan en un caravasar en ruinas. Las columnas rápidas pueden golpear cualquier flanco, pero los refuerzos tardan en llegar."),
-            Map("The Oasis", "El oasis", 4, "egipto", "ui_loading_egipto.bmp",
+            Map("The Oasis", "El oasis", 4, "egipto_desierto", "ui_loading_egipto.bmp", 2,
                 "Palms and a single spring sustain a small kingdom. Expand carefully before the desert closes around your walls.",
                 "Palmeras y un solo manantial sostienen un pequeño reino. Expándete con cuidado antes de que el desierto cierre el cerco sobre tus muros."),
-            Map("The Archipelago", "El archipiélago", 4, "termopilas", "ui_loading_termopilas.bmp",
+            Map("The Archipelago", "El archipiélago", 4, "esparta_islas", "ui_loading_termopilas.bmp", 0,
                 "Islands linked by shallow straits demand amphibious timing. Hold the beaches and never let your camp be cut off from the sea.",
                 "Islas unidas por estrechos poco profundos exigen una sincronización anfibia. Defiende las playas y no dejes que corten tu campamento del mar."),
-            Map("The Ancient Sign", "El signo antiguo", 4, "persia", "ui_loading_persia.bmp",
+            Map("The Ancient Sign", "El signo antiguo", 4, "termopilas", "ui_loading_persia.bmp", 2,
                 "A weathered monument overlooks broken hills. Old paths cross at its base, offering ambush positions to a patient commander.",
                 "Un monumento erosionado domina colinas quebradas. Viejos senderos se cruzan a sus pies y ofrecen posiciones de emboscada al comandante paciente."),
-            Map("Over the River", "Al otro lado del río", 2, "persia", "ui_loading_persia.bmp",
+            Map("Over the River", "Al otro lado del río", 2, "egipto_costa", "ui_loading_persia.bmp", 1,
                 "It is just the river that separates you from the riches of the local lands. Hurry up and find the tents.",
                 "Solo el río te separa de las riquezas de estas tierras. Date prisa y encuentra las tiendas."),
-            Map("The Lake of War", "El lago de la guerra", 2, "termopilas", "ui_loading_termopilas.bmp",
+            Map("The Lake of War", "El lago de la guerra", 2, "esparta_costa", "ui_loading_termopilas.bmp", 0,
                 "A broad lake pins both armies against a narrow shore. Every push along the bank is decisive.",
                 "Un amplio lago arrincona a ambos ejércitos contra una orilla estrecha. Cada empuje a lo largo de la ribera es decisivo."),
-            Map("The Eternal Enmity", "Rivalidad eterna", 2, "egipto", "ui_loading_egipto.bmp",
+            Map("The Eternal Enmity", "Rivalidad eterna", 2, "persia_desierto", "ui_loading_egipto.bmp", 2,
                 "Two ancient rivals share one valley with no room for compromise. Build fast, strike early and leave no flank unguarded.",
                 "Dos rivales antiguos comparten un valle sin espacio para el acuerdo. Construye rápido, golpea temprano y no dejes un flanco desprotegido.")
         };
@@ -139,15 +148,55 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <returns>Zero-based campaign index, defaulting to zero.</returns>
         public static int CampaignIndexForMission(string missionId)
         {
+            MissionInfo info = MissionCatalog.Find(missionId);
+            if (info != null && info.Campaign >= 0 && info.Campaign < Campaigns.Length)
+            {
+                return info.Campaign;
+            }
+
             for (int i = 0; i < Campaigns.Length; i++)
             {
-                if (Campaigns[i].MissionId == missionId)
+                if (Campaigns[i].MissionId == missionId || (Campaigns[i].MissionIds != null && System.Array.IndexOf(Campaigns[i].MissionIds, missionId) >= 0))
                 {
                     return i;
                 }
             }
 
             return 0;
+        }
+
+        /// <summary>Returns the faction id for a campaign index.</summary>
+        /// <param name="campaignIndex">Zero-based campaign index.</param>
+        /// <returns>Faction id (lacedemonios, persas or egipcios).</returns>
+        public static string FactionIdForCampaign(int campaignIndex)
+        {
+            switch (((campaignIndex % 3) + 3) % 3)
+            {
+                case 1: return "persas";
+                case 2: return "egipcios";
+                default: return "lacedemonios";
+            }
+        }
+
+        /// <summary>Returns the campaign chain missions in unlock order.</summary>
+        /// <param name="campaignIndex">Zero-based campaign index.</param>
+        /// <returns>Mission info list.</returns>
+        public static List<MissionInfo> MissionsForCampaign(int campaignIndex)
+        {
+            return MissionCatalog.MissionsForCampaign(campaignIndex);
+        }
+
+        /// <summary>Number of distinct map layouts used by the custom map catalogue.</summary>
+        /// <returns>Distinct template mission id count.</returns>
+        public static int DistinctCustomMapCount()
+        {
+            HashSet<string> ids = new HashSet<string>();
+            for (int i = 0; i < Maps.Length; i++)
+            {
+                ids.Add(Maps[i].MissionId);
+            }
+
+            return ids.Count;
         }
 
         /// <summary>Cycles a difficulty string forward/backward.</summary>
@@ -183,7 +232,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        private static CustomMapInfo Map(string en, string es, int players, string missionId, string art, string descEn, string descEs)
+        private static CustomMapInfo Map(string en, string es, int players, string missionId, string art, int suggestedFaction, string descEn, string descEs)
         {
             return new CustomMapInfo
             {
@@ -191,7 +240,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 Description = new LocalizedText(descEn, descEs),
                 Players = players,
                 MissionId = missionId,
-                Art = art
+                Art = art,
+                SuggestedFaction = suggestedFaction
             };
         }
     }

@@ -193,7 +193,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             BlockRegion(w, h, _game.ToggleProfilePanel);
 
             float pw = 590f;
-            float ph = 390f;
+            float ph = 500f;
             float x = (w - pw) * 0.5f;
             float y = (h - ph) * 0.5f;
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
@@ -220,7 +220,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 MissionInfo info = MissionCatalog.Missions[i];
                 bool done = _game.Profile.CompletedMissions != null && _game.Profile.CompletedMissions.Contains(info.Id);
-                ui.Text((done ? "[OK] " : "[  ] ") + Loc.T(info.Name), x + 60f, y + 276f + i * 18f, done ? UiTheme.Good : UiTheme.Dim, 1f, UiTextAlign.Left, false);
+                ui.Text((done ? "[OK] " : "[  ] ") + Loc.T(info.Name), x + 60f, y + 266f + i * 14f, done ? UiTheme.Good : UiTheme.Dim, 1f, UiTextAlign.Left, false);
             }
 
             if (!string.IsNullOrEmpty(_game.FrontEndStatus))
@@ -244,7 +244,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawOriginalFrame(ui, frame);
 
             CampaignInfo campaign = FrontEndCatalog.Campaigns[_game.SelectedCampaign];
-            MissionInfo mission = MissionCatalog.Find(campaign.MissionId) ?? MissionCatalog.Missions[0];
+            List<MissionInfo> chain = FrontEndCatalog.MissionsForCampaign(_game.SelectedCampaign);
             float cx = w * 0.5f;
             ui.Text(Loc.T(campaign.Name), cx, 36f, UiTheme.Gold, 1.35f, UiTextAlign.Center, true);
             MenuIconButton(ui, cx - 186f, 34f, 28f, 24f, "arrow_left", () => _game.CycleCampaign(-1), Loc.T("campaign.campaign_prev"));
@@ -254,16 +254,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPanel(ui, 66f, 102f, 424f, 456f, true);
             _regions.Add(new Region { X = 66f, Y = 102f, W = 424f, H = 456f, OnClick = () => { } });
 
-            // Mission list (one playable episode per campaign, matching the sample catalogue).
             float rowY = 112f;
-            ui.Rect(76f, rowY, 404f, 32f, new Color(64, 78, 92, 238));
-            ui.Rect(76f, rowY, 404f, 2f, UiTheme.SteelLight);
-            ui.Rect(76f, rowY + 30f, 404f, 2f, UiTheme.SteelDeep);
-            ui.Text("1. " + Loc.T(mission.Name), 88f, rowY + 9f, UiTheme.Parchment, 1.05f, UiTextAlign.Left, true);
-            _regions.Add(new Region { X = 76f, Y = rowY, W = 404f, H = 32f, Tooltip = Loc.T(mission.Name), OnClick = () => { } });
-            // Subtle divider and scrollable dark area echoing the original empty mission list.
-            ui.Text(Loc.T("campaign.episode", 1), 88f, rowY + 48f, UiTheme.Muted, 1f, UiTextAlign.Left, false);
-            ui.Rect(88f, rowY + 68f, 380f, 1f, new Color(70, 66, 56, 180));
+            MissionInfo selectedMission = MissionCatalog.Find(_game.SelectedMissionId) ?? (chain.Count > 0 ? chain[0] : MissionCatalog.Missions[0]);
+            for (int i = 0; i < chain.Count; i++)
+            {
+                MissionInfo info = chain[i];
+                bool selected = info.Id == _game.SelectedMissionId;
+                bool unlocked = MissionCatalog.IsUnlocked(_game.Profile.CompletedMissions, info.Id);
+                bool done = _game.Profile.CompletedMissions != null && _game.Profile.CompletedMissions.Contains(info.Id);
+                float y = rowY + i * 32f;
+                if (selected)
+                {
+                    ui.Rect(76f, y, 404f, 30f, new Color(64, 78, 92, 238));
+                    ui.Rect(76f, y, 404f, 2f, UiTheme.SteelLight);
+                    ui.Rect(76f, y + 28f, 404f, 2f, UiTheme.SteelDeep);
+                }
+                else if (_pointerX >= 76f && _pointerX <= 480f && _pointerY >= y && _pointerY <= y + 30f)
+                {
+                    ui.Rect(76f, y, 404f, 30f, new Color(42, 50, 58, 210));
+                }
+
+                string marker = !unlocked ? Loc.T("campaign.locked") : done ? "[OK]" : "[  ]";
+                ui.Text(marker + " " + (i + 1) + ". " + Loc.T(info.Name), 86f, y + 8f,
+                    selected ? UiTheme.GoldBright : (unlocked ? UiTheme.Parchment : UiTheme.Muted), 1f, UiTextAlign.Left, selected);
+                string missionId = info.Id;
+                _regions.Add(new Region { X = 76f, Y = y, W = 404f, H = 30f, Tooltip = Loc.T(info.Name), OnClick = () => _game.SelectCampaignMission(missionId) });
+            }
+
+            float descY = rowY + chain.Count * 32f + 12f;
+            ui.Rect(88f, descY, 380f, 1f, new Color(70, 66, 56, 180));
+            List<string> selectionLines = Wrap(Loc.T(selectedMission.Description), 54).ToList();
+            for (int i = 0; i < selectionLines.Count && i < 5; i++)
+            {
+                ui.Text(selectionLines[i], 88f, descY + 10f + i * 14f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+            }
+
+            if (!string.IsNullOrEmpty(_game.FrontEndStatus))
+            {
+                ui.Text(_game.FrontEndStatus, 80f, 532f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
+            }
 
             // Preview illustration.
             UiTheme.DrawPanel(ui, 510f, 102f, 704f, 270f, true);
@@ -330,7 +359,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
-            int campaignIndex = FrontEndCatalog.CampaignIndexForMission(_game.CurrentMissionId);
+            int campaignIndex = _game.CurrentIsSkirmish ? _game.SkirmishFactionIndex : FrontEndCatalog.CampaignIndexForMission(_game.CurrentMissionId);
             CampaignInfo campaign = FrontEndCatalog.Campaigns[campaignIndex];
             var image = UiAssets.Load(campaign.Art);
             if (image != null)
@@ -367,8 +396,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Image(emblem, w * 0.5f - 192f, h - 112f, 54f, 54f);
             }
 
-            MissionInfo mission = MissionCatalog.Find(_game.CurrentMissionId) ?? MissionCatalog.Missions[0];
-            ui.Text(Loc.T(mission.Name), w * 0.5f - 126f, h - 104f, UiTheme.GoldBright, 1.25f, UiTextAlign.Left, true);
+            MissionInfo mission = MissionCatalog.Find(_game.CurrentMissionId);
+            string loadingTitle = _game.CurrentIsSkirmish ? Loc.T("custom.title") : Loc.T((mission ?? MissionCatalog.Missions[0]).Name);
+            ui.Text(loadingTitle, w * 0.5f - 126f, h - 104f, UiTheme.GoldBright, 1.25f, UiTextAlign.Left, true);
             ui.Text(Loc.T("loading.loading"), w * 0.5f - 126f, h - 76f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
             float progress = _game.LoadingDuration > 0f ? Math.Clamp(_game.LoadingTimer / _game.LoadingDuration, 0f, 1f) : 1f;
             UiTheme.DrawBar(ui, w * 0.5f - 126f, h - 52f, 420f, 10f, progress, UiTheme.Gold);
@@ -455,7 +485,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(desc[i], 478f, 430f + i * 15f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
             }
 
-            ui.Text(_game.Profile.ProfileName + "  |  " + Loc.T(faction.Name) + "  |  " + Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)), 480f, 540f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
+            ui.Text(_game.Profile.ProfileName + "  |  " + Loc.T(faction.Name) + "  |  " + Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)), 480f, 528f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
+            MenuButton(ui, 478f, 548f, 190f, 26f, Loc.T("custom.opponents_value", _game.CustomOpponentCount), () => _game.CycleCustomOpponents(1), null, false, true, Loc.T("custom.opponents"));
+            MenuButton(ui, 678f, 548f, 190f, 26f, Loc.T("custom.open_slots_value", _game.CustomOpenSlots), () => _game.CycleCustomOpenSlots(1), null, false, true, Loc.T("custom.open_slots"));
 
             MenuButton(ui, 610f, 646f, 174f, 38f, Loc.T("custom.start"), _game.ConfirmCustomGame, "ok", false, true);
             MenuButton(ui, 802f, 646f, 174f, 38f, Loc.T("custom.back"), _game.GoBackFromFrontEnd, "back", false, true);

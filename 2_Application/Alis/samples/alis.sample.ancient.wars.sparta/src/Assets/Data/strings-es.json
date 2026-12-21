@@ -446,5 +446,10 @@
   "alert.unit_lost_captured": "El enemigo ha capturado {0}.",
   "alert.ship_needs_coast": "{0} necesita aguas abiertas junto a la orilla.",
   "place.requires_coast": "{0} debe colocarse junto al agua.",
-  "place.requires_tech": "{0} requiere la tecnología {1}."
+  "place.requires_tech": "{0} requiere la tecnología {1}.",
+  "campaign.locked_status": "Bloqueada: completa antes {0}.",
+  "custom.opponents": "Rivales IA",
+  "custom.opponents_value": "Rivales IA: {0}",
+  "custom.open_slots": "Plazas abiertas",
+  "custom.open_slots_value": "Plazas abiertas: {0}"
 }

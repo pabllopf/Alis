@@ -1,0 +1,424 @@
+{
+  "id": "persia_costa",
+  "name": {
+    "en": "The Royal Fleet",
+    "es": "La flota real"
+  },
+  "briefing": {
+    "en": "The Great King's ships need a safe harbour. Secure the shoreline, gather timber and break the enemy camp above the bay.",
+    "es": "Las naves del Gran Rey necesitan un puerto seguro. Asegura la orilla, reúne madera y rompe el campamento enemigo sobre la bahía."
+  },
+  "weather": "rain",
+  "map": {
+    "width": 36,
+    "height": 28,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "tiles": [
+      ".............................#######",
+      ".............................#######",
+      ".............................#######",
+      ".............................#######",
+      "....................................",
+      "..............f.....................",
+      ".............fff....................",
+      "............fffff...................",
+      ".............fff....................",
+      "..............f.....................",
+      "..............................f.....",
+      ".............................fff....",
+      "............................fffff...",
+      "......f......................fff....",
+      "....fffff.....................f.....",
+      "...fffffff..........................",
+      "....fffff...........................",
+      "......f....................~........",
+      ".....,...................~~~~~......",
+      "...,,,,,................~~~~~~~.....",
+      "..,,,,,,,..............~~~~~~~~~....",
+      ",,,,,,,,,,,,,,,,,,,,,,,,~~~~~~~,,,,,",
+      "~~~~~,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 14,
+      "row": 6,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 14,
+      "row": 8,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 32,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 16,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 20,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 24,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 8,
+      "row": 10,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 26,
+      "row": 12,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 24,
+      "row": 8,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 15,
+      "row": 7,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 23,
+      "row": 16,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 18,
+      "row": 20,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 11,
+      "row": 11,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 6,
+      "row": 18,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Persians",
+        "es": "Persas"
+      },
+      "faction": "persas",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios"
+      },
+      "faction": "lacedemonios",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "tachara",
+      "owner": 0,
+      "col": 3,
+      "row": 4
+    },
+    {
+      "def": "acropolis",
+      "owner": 1,
+      "col": 28,
+      "row": 4
+    },
+    {
+      "def": "cuartel",
+      "owner": 1,
+      "col": 28,
+      "row": 9
+    },
+    {
+      "def": "cuartel_persa",
+      "owner": 0,
+      "col": 10,
+      "row": 14
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 8.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 9.5,
+      "y": 8.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 8.5,
+      "y": 9.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 0,
+      "x": 9.5,
+      "y": 9.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "ilota",
+      "owner": 1,
+      "x": 25.5,
+      "y": 8.5
+    },
+    {
+      "def": "ilota",
+      "owner": 1,
+      "x": 26.5,
+      "y": 8.5
+    },
+    {
+      "def": "ilota",
+      "owner": 1,
+      "x": 25.5,
+      "y": 9.5
+    },
+    {
+      "def": "psilo",
+      "owner": 1,
+      "x": 25.5,
+      "y": 11.5
+    },
+    {
+      "def": "psilo",
+      "owner": 1,
+      "x": 26.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplita",
+      "owner": 1,
+      "x": 25.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplita",
+      "owner": 1,
+      "x": 26.5,
+      "y": 11.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "acropolis",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the enemy acropolis",
+        "es": "Destruye el edificio principal enemigo (acropolis)"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "tachara",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal"
+      }
+    },
+    {
+      "id": "hold_crossing",
+      "primary": false,
+      "kind": "CaptureArea",
+      "owner": 0,
+      "col": 18,
+      "row": 14,
+      "radius": 2.5,
+      "amount": 12,
+      "text": {
+        "en": "Hold the crossing for 12 seconds (optional)",
+        "es": "Controla el cruce durante 12 segundos (opcional)"
+      },
+      "reward": {
+        "gold": 70,
+        "wood": 70,
+        "food": 120
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "The Royal Fleet: secure the approaches and prepare the assault.",
+        "es": "La flota real: asegura los accesos y prepara el asalto."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 8.5,
+      "spawnY": 13.5,
+      "units": [
+        "lancero_persa",
+        "arquero_persa"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "easy",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "cuartel",
+    "composition": [
+      "psilo",
+      "hoplita",
+      "perieco",
+      "hoplita",
+      "psilo",
+      "hoplita"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 25.5,
+    "rallyY": 12.5
+  }
+}

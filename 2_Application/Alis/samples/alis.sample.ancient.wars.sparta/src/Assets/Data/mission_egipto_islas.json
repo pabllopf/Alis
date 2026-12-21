@@ -1,0 +1,387 @@
+{
+  "id": "egipto_islas",
+  "name": {
+    "en": "The Great Green Sea",
+    "es": "El Gran Mar Verde"
+  },
+  "briefing": {
+    "en": "Beyond the delta lies the Great Green Sea. Hold the island causeway, shelter the priests and destroy the invaders' citadel.",
+    "es": "Más allá del delta yace el Gran Mar Verde. Defiende el paso de las islas, protege a los sacerdotes y destruye la ciudadela invasora."
+  },
+  "weather": "clear",
+  "map": {
+    "width": 36,
+    "height": 28,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "tiles": [
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~.........###..~",
+      "~.....#...fff..~~~~~~........#####.~",
+      "~........fffff.~~~~~~.........###..~",
+      "~.........fff..~~~~~~.........fff..~",
+      "~..............~~~~~~........fffff.~",
+      "~..............~~~~~~.........fff..~",
+      "~..............~~~~~~..............~",
+      "~......f.......~~~~~~.....f........~",
+      "~....fffff.....~~~~~~...fffff......~",
+      "~....fffff.....~~~~~~...fffff......~",
+      "~....fffff.....~~~~~~...fffff......~",
+      "~......f.......~~~~~~.....f........~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..............,,,,,,..............~",
+      "~..,,,,,.......,,,,,,.......,,,,,..~",
+      "~.,,,,,,,......~~~~~~......,,,,,,,.~",
+      "~..,,,,,.......~~~~~~.......,,,,,..~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 11,
+      "row": 6,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 29,
+      "row": 8,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 32,
+      "row": 8,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 26,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 8,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 28,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 7,
+      "row": 8,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 8,
+      "row": 10,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 23,
+      "row": 16,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 18,
+      "row": 20,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 11,
+      "row": 11,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 27,
+      "row": 18,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 6,
+      "row": 18,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Egyptians",
+        "es": "Egipcios"
+      },
+      "faction": "egipcios",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Persians",
+        "es": "Persas"
+      },
+      "faction": "persas",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "casa_del_faraon",
+      "owner": 0,
+      "col": 2,
+      "row": 4
+    },
+    {
+      "def": "tachara",
+      "owner": 1,
+      "col": 22,
+      "row": 4
+    },
+    {
+      "def": "cuartel_persa",
+      "owner": 1,
+      "col": 25,
+      "row": 14
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "nubio",
+      "owner": 0,
+      "x": 7.5,
+      "y": 10.5
+    },
+    {
+      "def": "nubio",
+      "owner": 0,
+      "x": 8.5,
+      "y": 10.5
+    },
+    {
+      "def": "nubio",
+      "owner": 0,
+      "x": 7.5,
+      "y": 11.5
+    },
+    {
+      "def": "nubio",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_egipcio",
+      "owner": 0,
+      "x": 7.5,
+      "y": 13.5
+    },
+    {
+      "def": "arquero_egipcio",
+      "owner": 0,
+      "x": 8.5,
+      "y": 13.5
+    },
+    {
+      "def": "arquero_egipcio",
+      "owner": 0,
+      "x": 9.5,
+      "y": 13.5
+    },
+    {
+      "def": "guardia_del_faraon",
+      "owner": 0,
+      "x": 7.5,
+      "y": 13.5
+    },
+    {
+      "def": "guardia_del_faraon",
+      "owner": 0,
+      "x": 8.5,
+      "y": 13.5
+    },
+    {
+      "def": "guardia_del_faraon",
+      "owner": 0,
+      "x": 9.5,
+      "y": 13.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 1,
+      "x": 27.5,
+      "y": 10.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 1,
+      "x": 28.5,
+      "y": 10.5
+    },
+    {
+      "def": "esclavo",
+      "owner": 1,
+      "x": 27.5,
+      "y": 11.5
+    },
+    {
+      "def": "arquero_persa",
+      "owner": 1,
+      "x": 29.5,
+      "y": 13.5
+    },
+    {
+      "def": "lancero_persa",
+      "owner": 1,
+      "x": 29.5,
+      "y": 13.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "tachara",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the enemy tachara",
+        "es": "Destruye el edificio principal enemigo (tachara)"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "casa_del_faraon",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal"
+      }
+    },
+    {
+      "id": "hold_crossing",
+      "primary": false,
+      "kind": "CaptureArea",
+      "owner": 0,
+      "col": 16,
+      "row": 10,
+      "radius": 2.5,
+      "amount": 12,
+      "text": {
+        "en": "Hold the crossing for 12 seconds (optional)",
+        "es": "Controla el cruce durante 12 segundos (opcional)"
+      },
+      "reward": {
+        "gold": 70,
+        "wood": 70,
+        "food": 120
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "The Great Green Sea: secure the approaches and prepare the assault.",
+        "es": "El Gran Mar Verde: asegura los accesos y prepara el asalto."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 7.5,
+      "spawnY": 15.5,
+      "units": [
+        "guardia_del_faraon",
+        "arquero_egipcio"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "hard",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "cuartel_persa",
+    "composition": [
+      "arquero_persa",
+      "lancero_persa",
+      "arquero_persa",
+      "inmortal",
+      "arquero_persa"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 27.5,
+    "rallyY": 14.5
+  }
+}
