@@ -73,7 +73,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float ph = 330f;
             float x = (w - pw) * 0.5f;
             float y = (h - ph) * 0.5f - 10f;
-            bool victory = world.Mission.Victory;
+            bool victory = world.LocalVictory;
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
             ui.Text(Loc.T(victory ? "end.victory" : "end.defeat"), x + pw * 0.5f, y + 24f, victory ? UiTheme.GoldBright : UiTheme.Danger, 2.2f, UiTextAlign.Center, true);
@@ -220,13 +220,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private void DrawDesignerOverlay(UiBatch ui, HudFrame frame, SimWorld world)
         {
-            if (world.HumanPlayerId < 0 || !world.Db.TryUnit(_game.DesignerUnitId, out UnitDef def) ||
+            if (world.LocalPlayerId < 0 || !world.Db.TryUnit(_game.DesignerUnitId, out UnitDef def) ||
                 !world.TryGetBuilding(_game.DesignerBuildingId, out Building building))
             {
                 return;
             }
 
-            PlayerState player = world.Player(world.HumanPlayerId);
+            PlayerState player = world.Player(world.LocalPlayerId);
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
             float pw = 580f;
@@ -382,7 +382,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(Loc.T("diplo.title"), x + pw * 0.5f, y + 16f, UiTheme.GoldBright, 1.4f, UiTextAlign.Center, true);
             UiTheme.DrawOrnament(ui, x + 36f, y + 44f, pw - 72f, UiTheme.GoldDim);
 
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             if (humanId < 0 || world.Players.Count <= 1)
             {
                 ui.Text(Loc.T("diplo.no_targets"), x + pw * 0.5f, y + 120f, UiTheme.Dim, 1f, UiTextAlign.Center, false);

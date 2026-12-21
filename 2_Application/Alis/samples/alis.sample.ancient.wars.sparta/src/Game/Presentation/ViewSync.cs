@@ -429,7 +429,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Syncs and animates unit views, spawns death/work/attack effects and attachments.</summary>
         private void SyncUnits(float dt)
         {
-            int humanId = _world.HumanPlayerId;
+            int humanId = _world.LocalPlayerId;
             _staleIds.Clear();
             foreach (KeyValuePair<int, AnimatedView> pair in _unitViews)
             {
@@ -557,7 +557,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Syncs building views with idle/active sheet animations and damage overlays.</summary>
         private void SyncBuildings(float dt)
         {
-            int humanId = _world.HumanPlayerId;
+            int humanId = _world.LocalPlayerId;
             _staleIds.Clear();
             foreach (KeyValuePair<int, AnimatedView> pair in _buildingViews)
             {
@@ -646,7 +646,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Syncs animated resource nodes (trees swaying, gold glinting, animals grazing).</summary>
         private void SyncNodes(float dt)
         {
-            int humanId = _world.HumanPlayerId;
+            int humanId = _world.LocalPlayerId;
             _staleIds.Clear();
             foreach (KeyValuePair<int, AnimatedView> pair in _nodeViews)
             {
@@ -991,7 +991,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             float opacityScale = medium ? 0.72f : 1f;
-            int humanId = _world.HumanPlayerId;
+            int humanId = _world.LocalPlayerId;
             for (int i = 0; i < _world.Units.Count; i++)
             {
                 Unit unit = _world.Units[i];

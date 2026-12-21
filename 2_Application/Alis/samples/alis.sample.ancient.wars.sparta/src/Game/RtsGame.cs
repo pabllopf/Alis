@@ -254,14 +254,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Selected one-based save slot on the Save Game screen.</summary>
         public int SaveSlotIndex { get; private set; } = 1;
 
-        /// <summary>Offline LAN-style lobby used by the multiplayer screen.</summary>
+        /// <summary>Online lobby and room state used by the multiplayer screens.</summary>
         public LocalLobby Lobby { get; private set; } = new LocalLobby();
+
+        /// <summary>Active network host/guest session, or null when offline.</summary>
+        public NetworkMultiplayerSession NetworkSession => _network;
 
         /// <summary>Editable hosted-game name buffer on the multiplayer create form.</summary>
         public Core.TextInputBuffer MultiplayerNameInput { get; } = new Core.TextInputBuffer(24);
 
+        /// <summary>Editable host listen address buffer on the multiplayer create form.</summary>
+        public Core.TextInputBuffer MultiplayerHostAddressInput { get; } = new Core.TextInputBuffer(64);
+
+        /// <summary>Editable server address buffer on the multiplayer join form.</summary>
+        public Core.TextInputBuffer MultiplayerJoinAddressInput { get; } = new Core.TextInputBuffer(64);
+
+        /// <summary>Focused text field on the multiplayer forms (0 primary, 1 host address).</summary>
+        public int MultiplayerInputFocus { get; private set; }
+
         /// <summary>Editable lobby chat buffer on the multiplayer screen.</summary>
         public Core.TextInputBuffer MultiplayerChatInput { get; } = new Core.TextInputBuffer(48);
+
+        private NetworkMultiplayerSession _network;
+        private NetworkMatchConfig _networkMatchConfig;
+        private int _networkLocalOwnerId = -1;
+        private bool _networkAttachPending;
+        private bool _networkLostHandled;
 
         /// <summary>Editable in-game chat line buffer.</summary>
         public Core.TextInputBuffer ChatInput { get; } = new Core.TextInputBuffer(60);
@@ -310,10 +328,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public Loadout DesignerLoadout { get; private set; }
 
         /// <summary>True when idle workers automatically salvage nearby corpses.</summary>
-        public bool AutoSalvage => World != null && World.HumanPlayerId >= 0 && World.Player(World.HumanPlayerId).AutoSalvage;
+        public bool AutoSalvage => World != null && World.LocalPlayerId >= 0 && World.Player(World.LocalPlayerId).AutoSalvage;
 
         /// <summary>True when idle workers automatically repair nearby damaged buildings.</summary>
-        public bool AutoRepair => World != null && World.HumanPlayerId >= 0 && World.Player(World.HumanPlayerId).AutoRepair;
+        public bool AutoRepair => World != null && World.LocalPlayerId >= 0 && World.Player(World.LocalPlayerId).AutoRepair;
 
         /// <summary>Control groups 1-9.</summary>
         public SelectionGroups Groups => _groups;
@@ -520,6 +538,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             UpdateLayout();
             UpdatePointer();
+            UpdateMultiplayerNetwork();
             ProcessPressedKeys();
             if (Screen == GameScreen.Loading)
             {
@@ -558,7 +577,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private void RunDemoScript()
         {
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             if (_frameCounter == 10)
             {
                 List<int> workers = new List<int>();
@@ -582,12 +601,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (tree != null && workers.Count > 0)
                 {
-                    World.Enqueue(new GatherCommand { PlayerId = humanId, UnitIds = new[] { workers[0], workers[1] }, NodeId = tree.Id });
+                    QueueCommand(new GatherCommand { PlayerId = humanId, UnitIds = new[] { workers[0], workers[1] }, NodeId = tree.Id });
                 }
             }
             else if (_frameCounter == 12)
             {
-                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "farm", Col = 9, Row = 12 });
+                QueueCommand(new PlaceBuildingCommand { PlayerId = humanId, DefId = "farm", Col = 9, Row = 12 });
             }
             else if (_frameCounter == 16)
             {
@@ -605,10 +624,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (site != null && workers.Count > 2)
                 {
-                    World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[2] }, BuildingId = site.Id });
+                    QueueCommand(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[2] }, BuildingId = site.Id });
                 }
 
-                World.Enqueue(new PlaceBuildingCommand { PlayerId = humanId, DefId = "barracks", Col = 11, Row = 19 });
+                QueueCommand(new PlaceBuildingCommand { PlayerId = humanId, DefId = "barracks", Col = 11, Row = 19 });
             }
             else if (_frameCounter == 20)
             {
@@ -626,7 +645,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (site != null && workers.Count > 3)
                 {
-                    World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[3] }, BuildingId = site.Id });
+                    QueueCommand(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[3] }, BuildingId = site.Id });
                 }
 
                 Building hq = null;
@@ -637,7 +656,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (hq != null)
                 {
-                    World.Enqueue(new TrainUnitCommand { PlayerId = humanId, BuildingId = hq.Id, UnitDefId = "helot" });
+                    QueueCommand(new TrainUnitCommand { PlayerId = humanId, BuildingId = hq.Id, UnitDefId = "helot" });
                 }
             }
             else if (_frameCounter == 24)
@@ -673,7 +692,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (soldiers.Count > 0)
                 {
-                    World.Enqueue(new MoveCommand
+                    QueueCommand(new MoveCommand
                     {
                         PlayerId = humanId,
                         UnitIds = soldiers.ToArray(),
@@ -708,6 +727,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="self">The owning entity.</param>
         public void OnExit(IGameObject self)
         {
+            CloseNetworkSession();
             _views?.ClearAll();
             if (_audio != null)
             {
@@ -790,6 +810,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             ProfileNameInput.SetText(Profile.ProfileName);
             Lobby = new LocalLobby(Profile.ProfileName);
             MultiplayerNameInput.SetText(Lobby.GameName);
+            ResetMultiplayerAddressInputs();
             TextureUploader.ResourceScaleProvider = ResolveTextureScale;
             string resolutionEnv = Environment.GetEnvironmentVariable("ALIS_RTS_RESOLUTION");
             if (!string.IsNullOrWhiteSpace(resolutionEnv) && GraphicsOptions.IsSupportedResolution(resolutionEnv.Trim()))
@@ -1086,7 +1107,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     bool opened = false;
                     foreach (Building building in World.Buildings)
                     {
-                        if (building.IsDead || building.OwnerId != World.HumanPlayerId || !building.Complete)
+                        if (building.IsDead || building.OwnerId != World.LocalPlayerId || !building.Complete)
                         {
                             continue;
                         }
@@ -1117,20 +1138,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private void StartMission()
         {
-            if (_missionDef?.Ai != null)
+            if (!IsNetworkMatch)
             {
-                _missionDef.Ai.Difficulty = string.IsNullOrEmpty(Profile?.Difficulty) ? "normal" : Profile.Difficulty;
-            }
-
-            if (_missionDef?.Ais != null && !string.IsNullOrEmpty(Profile?.Difficulty))
-            {
-                for (int i = 0; i < _missionDef.Ais.Count; i++)
+                if (_missionDef?.Ai != null)
                 {
-                    _missionDef.Ais[i].Difficulty = Profile.Difficulty;
+                    _missionDef.Ai.Difficulty = string.IsNullOrEmpty(Profile?.Difficulty) ? "normal" : Profile.Difficulty;
+                }
+
+                if (_missionDef?.Ais != null && !string.IsNullOrEmpty(Profile?.Difficulty))
+                {
+                    for (int i = 0; i < _missionDef.Ais.Count; i++)
+                    {
+                        _missionDef.Ais[i].Difficulty = Profile.Difficulty;
+                    }
                 }
             }
 
             World = SimWorld.Create(Database, _missionDef, MissionSeed);
+            if (_networkAttachPending && _network != null)
+            {
+                World.SetLocalPlayer(_networkLocalOwnerId);
+            }
+
 #if DEBUG
             ApplyDebugUnlocks();
 #endif
@@ -1143,7 +1172,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Building home = null;
             foreach (Building building in World.Buildings)
             {
-                if (!building.IsDead && building.OwnerId == World.HumanPlayerId && building.DefId == "acropolis")
+                if (!building.IsDead && building.OwnerId == World.LocalPlayerId && building.DefId == "acropolis")
                 {
                     home = building;
                     break;
@@ -1190,7 +1219,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _hud.Reset();
             _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
             _hud.AddLocalizedNotification("notify.main_objective", AlertKind.Info);
-            GameBuild.Trace($"mission_start mission={(CurrentIsSkirmish ? "skirmish" : CurrentMissionId)} template={_skirmishTemplate} faction={_skirmishFaction} difficulty={(CurrentIsSkirmish ? _skirmishDifficulty : Profile?.Difficulty)} seed={MissionSeed} human={World.HumanPlayerId} players={World.Players.Count} ais={World.Ais.Count} units={World.Units.Count} buildings={World.Buildings.Count} nodes={World.Nodes.Count} hash={SimHash.ComputeHex(World)}");
+            if (_networkAttachPending && _network != null)
+            {
+                _networkAttachPending = false;
+                _network.AttachMatchWorld(World, _networkLocalOwnerId);
+            }
+
+            GameBuild.Trace($"mission_start mission={(CurrentIsSkirmish ? "skirmish" : CurrentMissionId)} template={_skirmishTemplate} faction={_skirmishFaction} difficulty={(CurrentIsSkirmish ? _skirmishDifficulty : Profile?.Difficulty)} seed={MissionSeed} human={World.LocalPlayerId} players={World.Players.Count} ais={World.Ais.Count} units={World.Units.Count} buildings={World.Buildings.Count} nodes={World.Nodes.Count} hash={SimHash.ComputeHex(World)}");
             Screen = GameScreen.InGame;
         }
 
@@ -1534,8 +1569,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (Lobby.Mode == LobbyMode.Create)
                 {
-                    MultiplayerNameInput.HandleKey(key, info.Shift);
+                    Core.TextInputBuffer active = MultiplayerInputFocus == 1 ? MultiplayerHostAddressInput : MultiplayerNameInput;
+                    active.HandleKey(key, info.Shift);
                     return;
+                }
+
+                if (Lobby.Mode == LobbyMode.Join && MultiplayerInputFocus == 0)
+                {
+                    if (MultiplayerJoinAddressInput.HandleKey(key, info.Shift))
+                    {
+                        return;
+                    }
                 }
 
                 if (Lobby.Mode == LobbyMode.Room)
@@ -1755,7 +1799,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private void DoClickSelect()
         {
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             bool shift = (Context.Modifiers & KeyModifiers.Shift) != 0;
             bool control = (Context.Modifiers & KeyModifiers.Control) != 0;
             int ownUnitId = PickUnitAt(_pointerSim, humanId, 0.55f);
@@ -1838,7 +1882,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             List<int> ids = new List<int>();
             foreach (Unit unit in World.Units)
             {
-                if (unit.IsDead || unit.OwnerId != World.HumanPlayerId || unit.DefId != defId)
+                if (unit.IsDead || unit.OwnerId != World.LocalPlayerId || unit.DefId != defId)
                 {
                     continue;
                 }
@@ -1872,7 +1916,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             List<int> ids = new List<int>();
             foreach (Unit unit in World.Units)
             {
-                if (unit.IsDead || unit.OwnerId != World.HumanPlayerId)
+                if (unit.IsDead || unit.OwnerId != World.LocalPlayerId)
                 {
                     continue;
                 }
@@ -1952,7 +1996,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             foreach (Building building in World.Buildings)
             {
                 if (!building.IsDead && building.ContainsCell(col, row) &&
-                    (building.OwnerId == World.HumanPlayerId || World.IsBuildingVisibleTo(building, World.HumanPlayerId)))
+                    (building.OwnerId == World.LocalPlayerId || World.IsBuildingVisibleTo(building, World.LocalPlayerId)))
                 {
                     return building.Id;
                 }
@@ -1970,7 +2014,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private void HandleRightClick()
         {
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             bool queueOrder = (Context.Modifiers & KeyModifiers.Shift) != 0;
             int[] allUnits = Selection.OwnUnitIds(World, humanId);
             int[] military = Selection.OwnUnitIds(World, humanId, militaryOnly: true);
@@ -1981,7 +2025,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 if (ownSelected != null && ownSelected.Complete)
                 {
-                    World.Enqueue(new RallyCommand { PlayerId = humanId, BuildingId = ownSelected.Id, Destination = _pointerSim });
+                    QueueCommand(new RallyCommand { PlayerId = humanId, BuildingId = ownSelected.Id, Destination = _pointerSim });
                     _hud.AddOrderMarker(_pointerSim, 0);
                     _hud.AddLocalizedNotification("notify.rally_set", AlertKind.Info, ownSelected.Def.Name);
                     _audio?.PlayUi("order.rally");
@@ -2002,7 +2046,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 if (military.Length > 0)
                 {
-                    World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = enemyUnit });
+                    QueueCommand(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = enemyUnit });
                     _hud.AddOrderMarker(_pointerSim, 1);
                     _audio?.PlayUi("order.attack");
                     PlaySelectionAck(true);
@@ -2019,7 +2063,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 if (!targetBuilding.Complete && workers.Length > 0)
                 {
-                    World.Enqueue(new BuildCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    QueueCommand(new BuildCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 2);
                     _audio?.PlayUi("order.build");
                     PlaySelectionAck();
@@ -2028,7 +2072,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (targetBuilding.Complete && targetBuilding.Hp < targetBuilding.MaxHp - 0.01f && workers.Length > 0)
                 {
-                    World.Enqueue(new RepairCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    QueueCommand(new RepairCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 2);
                     _audio?.PlayUi("order.build");
                     PlaySelectionAck();
@@ -2037,7 +2081,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (targetBuilding.Complete && targetBuilding.Def.WorkerSlots > 0 && workers.Length > 0)
                 {
-                    World.Enqueue(new AssignWorkerCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
+                    QueueCommand(new AssignWorkerCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 2);
                     _audio?.PlayUi("order.gather");
                     PlaySelectionAck();
@@ -2048,7 +2092,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 if (military.Length > 0)
                 {
-                    World.Enqueue(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = targetBuilding.Id });
+                    QueueCommand(new AttackCommand { PlayerId = humanId, UnitIds = military, TargetId = targetBuilding.Id });
                     _hud.AddOrderMarker(targetBuilding.Center, 1);
                     _audio?.PlayUi("order.attack");
                     PlaySelectionAck(true);
@@ -2064,7 +2108,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             int corpseId = PickCorpseAt(_pointerSim, 0.65f);
             if (corpseId >= 0 && workers.Length > 0)
             {
-                World.Enqueue(new SalvageCommand { PlayerId = humanId, UnitIds = workers, CorpseId = corpseId });
+                QueueCommand(new SalvageCommand { PlayerId = humanId, UnitIds = workers, CorpseId = corpseId });
                 _hud.AddOrderMarker(_pointerSim, 2);
                 _audio?.PlayUi("order.gather");
                 PlaySelectionAck();
@@ -2089,11 +2133,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (node.IsHunt)
                 {
-                    World.Enqueue(new HuntCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
+                    QueueCommand(new HuntCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
                 }
                 else
                 {
-                    World.Enqueue(new GatherCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
+                    QueueCommand(new GatherCommand { PlayerId = humanId, UnitIds = workers, NodeId = node.Id });
                 }
 
                 _hud.AddOrderMarker(node.Center, 2);
@@ -2118,9 +2162,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 formation = first.Formation;
             }
 
-            World.Enqueue(new MoveCommand
+            QueueCommand(new MoveCommand
             {
-                PlayerId = World.HumanPlayerId,
+                PlayerId = World.LocalPlayerId,
                 UnitIds = unitIds,
                 Destination = destination,
                 AttackMove = false,
@@ -2161,7 +2205,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private void IssueAttackMoveAtPointer()
         {
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             int[] ids = Selection.OwnUnitIds(World, humanId);
             if (ids.Length > 0)
             {
@@ -2171,7 +2215,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     formation = first.Formation;
                 }
 
-                World.Enqueue(new MoveCommand
+                QueueCommand(new MoveCommand
                 {
                     PlayerId = humanId,
                     UnitIds = ids,
@@ -2194,7 +2238,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Issues a patrol order at the pointer for the selected units.</summary>
         private void IssuePatrolAtPointer()
         {
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             int[] ids = Selection.OwnUnitIds(World, humanId, militaryOnly: true);
             if (ids.Length == 0)
             {
@@ -2203,7 +2247,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (ids.Length > 0)
             {
-                World.Enqueue(new PatrolCommand { PlayerId = humanId, UnitIds = ids, Destination = _pointerSim });
+                QueueCommand(new PatrolCommand { PlayerId = humanId, UnitIds = ids, Destination = _pointerSim });
                 _hud.AddOrderMarker(_pointerSim, 0);
                 _audio?.PlayUi("order.patrol");
                 PlaySelectionAck();
@@ -2253,13 +2297,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public bool IsPlacementValid(string defId, int col, int row, out string reason)
         {
             reason = string.Empty;
-            if (!Database.TryBuilding(defId, out BuildingDef def) || World.HumanPlayerId < 0)
+            if (!Database.TryBuilding(defId, out BuildingDef def) || World.LocalPlayerId < 0)
             {
                 reason = Loc.T("place.unknown_building");
                 return false;
             }
 
-            PlayerState player = World.Player(World.HumanPlayerId);
+            PlayerState player = World.Player(World.LocalPlayerId);
             if (def.MaxCount > 0 && World.CountBuildings(player.Id, def.Id) >= def.MaxCount)
             {
                 reason = Loc.T("place.max_reached");
@@ -2315,7 +2359,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            World.Enqueue(new PlaceBuildingCommand { PlayerId = World.HumanPlayerId, DefId = defId, Col = col, Row = row });
+            QueueCommand(new PlaceBuildingCommand { PlayerId = World.LocalPlayerId, DefId = defId, Col = col, Row = row });
             PlacingDefId = null;
         }
 
@@ -2329,6 +2373,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="dt">The dt</param>
         private void StepSimulation(float dt)
         {
+            if (IsNetworkMatch)
+            {
+                StepNetworkSimulation(dt);
+                return;
+            }
+
             if (Paused || World.Ended || MissionMenuVisible || PauseMenuVisible)
             {
                 return;
@@ -2354,6 +2404,78 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>True while a networked match is active.</summary>
+        public bool IsNetworkMatch => _network != null && _network.IsMatchActive && _network.MatchConfig != null;
+
+        /// <summary>Advances a networked battle: host paces ticks, guests follow received batches.</summary>
+        private void StepNetworkSimulation(float dt)
+        {
+            if (World == null || World.Ended || _network == null)
+            {
+                return;
+            }
+
+            if (_network.IsHost)
+            {
+                _accumulator += dt * Speed;
+                int ticks = 0;
+                while (_accumulator >= SimConstants.TickSeconds && ticks < 16)
+                {
+                    if (!_network.TryAdvanceHost(World))
+                    {
+                        break;
+                    }
+
+                    _accumulator -= SimConstants.TickSeconds;
+                    ticks++;
+                    if (World.Ended)
+                    {
+                        _accumulator = 0f;
+                        break;
+                    }
+                }
+
+                if (ticks >= 16)
+                {
+                    _accumulator = 0f;
+                }
+                else if (_accumulator > SimConstants.TickSeconds * 4f)
+                {
+                    _accumulator = SimConstants.TickSeconds * 4f;
+                }
+            }
+            else
+            {
+                int ticks = 0;
+                while (ticks < 16 && _network.TryAdvanceClient(World))
+                {
+                    ticks++;
+                    if (World.Ended)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Queues a player command locally or into the lockstep network turn buffer.</summary>
+        private void QueueCommand(SimCommand command)
+        {
+            if (command == null || World == null)
+            {
+                return;
+            }
+
+            if (IsNetworkMatch && _network != null && !World.Ended)
+            {
+                command.PlayerId = World.LocalPlayerId;
+                _network.QueueMatchCommand(command);
+                return;
+            }
+
+            World.Enqueue(command);
+        }
+
         /// <summary>
         /// Drains the sim events
         /// </summary>
@@ -2362,7 +2484,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             List<SimEvent> events = World.DrainEvents();
             float listenerX = Camera.CenterX;
             float listenerY = Camera.CenterY;
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             for (int i = 0; i < events.Count; i++)
             {
                 switch (events[i])
@@ -2525,8 +2647,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         _audio?.PlayUi("salvage", 0.75f);
                         break;
                     case MissionEndedEvent ended:
-                        GameBuild.Trace($"event mission_end victory={ended.Victory} reason={ended.ReasonKey} time={World.Time:0.0} tick={World.Tick} hash={SimHash.ComputeHex(World)}");
-                        if (ended.Victory)
+                        bool localVictory = World.LocalVictory;
+                        GameBuild.Trace($"event mission_end victory={localVictory} worldVictory={ended.Victory} reason={ended.ReasonKey} time={World.Time:0.0} tick={World.Tick} hash={SimHash.ComputeHex(World)}");
+                        if (localVictory)
                         {
                             if (Profile.CompletedMissions == null)
                             {
@@ -2673,7 +2796,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (World != null && World.Mission != null && World.Mission.IsFinished)
             {
-                return World.Mission.Victory ? AudioCatalog.StateVictory : AudioCatalog.StateDefeat;
+                return World.LocalVictory ? AudioCatalog.StateVictory : AudioCatalog.StateDefeat;
             }
 
             if (_audioMusicBand >= 2) return AudioCatalog.StateWar;
@@ -2698,12 +2821,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private bool HasEnemyNearOwnBuildings(out float threat)
         {
             threat = 0f;
-            if (World == null || World.HumanPlayerId < 0)
+            if (World == null || World.LocalPlayerId < 0)
             {
                 return false;
             }
 
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             foreach (Unit unit in World.Units)
             {
                 if (unit.IsDead || unit.OwnerId == humanId || !unit.Def.IsMilitary)
@@ -2742,7 +2865,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             _workSoundTimer = 1.15f;
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             if (humanId < 0)
             {
                 return;
@@ -2841,13 +2964,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Plays a selection/command acknowledgement for the first selected own unit.</summary>
         private void PlaySelectionAck(bool attack = false)
         {
-            if (_audio == null || World == null || World.HumanPlayerId < 0)
+            if (_audio == null || World == null || World.LocalPlayerId < 0)
             {
                 return;
             }
 
             Unit first = null;
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             foreach (Unit unit in World.Units)
             {
                 if (unit.IsDead || unit.OwnerId != humanId || !Selection.UnitIds.Contains(unit.Id))
@@ -2886,7 +3009,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             _audio.PlayUi(unit.Def != null && unit.Def.IsHero ? "select.hero" : "select.unit");
-            if (withVoice && unit.Def != null && unit.OwnerId == World.HumanPlayerId && !unit.Def.IsWorker)
+            if (withVoice && unit.Def != null && unit.OwnerId == World.LocalPlayerId && !unit.Def.IsWorker)
             {
                 int factionIndex = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
                 _audio.PlaySelectVoice(factionIndex, unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY);
@@ -2898,15 +3021,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private void PruneTransientState()
         {
-            Selection.Prune(World, World.HumanPlayerId);
-            _groups.Prune(World, World.HumanPlayerId);
+            Selection.Prune(World, World.LocalPlayerId);
+            _groups.Prune(World, World.LocalPlayerId);
             if (PlacingDefId != null && !Database.TryBuilding(PlacingDefId, out _))
             {
                 PlacingDefId = null;
             }
 
             if (DesignerUnitId != null && (World.Ended || !World.TryGetBuilding(DesignerBuildingId, out Building designerBuilding) ||
-                                           designerBuilding.OwnerId != World.HumanPlayerId || designerBuilding.IsDead ||
+                                           designerBuilding.OwnerId != World.LocalPlayerId || designerBuilding.IsDead ||
                                            !designerBuilding.Complete || !designerBuilding.Def.Trains.Contains(DesignerUnitId)))
             {
                 CloseUnitDesigner();
@@ -2921,12 +3044,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Debug-build helper: unlocks every technology and equipment piece for the human player.</summary>
         private void ApplyDebugUnlocks()
         {
-            if (World == null || World.HumanPlayerId < 0)
+            if (World == null || World.LocalPlayerId < 0)
             {
                 return;
             }
 
-            PlayerState human = World.Player(World.HumanPlayerId);
+            if (IsNetworkMatch)
+            {
+                int addedTotal = 0;
+                for (int i = 0; i < World.Players.Count; i++)
+                {
+                    PlayerState player = World.Players[i];
+                    if (player != null && player.IsHuman)
+                    {
+                        addedTotal += World.UnlockAllContentForTesting(player);
+                    }
+                }
+
+                GameBuild.Trace($"unlock-all network players={World.Players.Count} added={addedTotal}");
+                return;
+            }
+
+            PlayerState human = World.Player(World.LocalPlayerId);
             int added = World.UnlockAllContentForTesting(human);
             GameBuild.Trace($"unlock-all human={human.Id} faction={human.Faction} added={added} techs={human.Techs.Count}/{Database.Techs.Count} equipment={human.AvailableEquipment.Count}/{Database.Equipment.Count}");
         }
@@ -3002,21 +3141,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Enqueues training of a unit.</summary>
         public void IssueTrain(int buildingId, string unitDefId)
         {
-            World.Enqueue(new TrainUnitCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, UnitDefId = unitDefId });
+            QueueCommand(new TrainUnitCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId, UnitDefId = unitDefId });
             _audio?.PlayUi("train.start");
         }
 
         /// <summary>Enqueues research of a technology.</summary>
         public void IssueResearch(int buildingId, string techId)
         {
-            World.Enqueue(new ResearchCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, TechId = techId });
+            QueueCommand(new ResearchCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId, TechId = techId });
             _audio?.PlayUi("research.start");
         }
 
         /// <summary>Enqueues one-time crafting of a piece of equipment.</summary>
         public void IssueCraft(int buildingId, string equipmentId)
         {
-            World.Enqueue(new CraftCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, EquipmentId = equipmentId });
+            QueueCommand(new CraftCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId, EquipmentId = equipmentId });
             _audio?.PlayUi("craft.start");
         }
 
@@ -3025,7 +3164,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="unitDefId">Unit definition id.</param>
         public void OpenUnitDesigner(int buildingId, string unitDefId)
         {
-            if (World.Ended || !World.TryGetBuilding(buildingId, out Building building) || building.OwnerId != World.HumanPlayerId ||
+            if (World.Ended || !World.TryGetBuilding(buildingId, out Building building) || building.OwnerId != World.LocalPlayerId ||
                 !building.Complete || !Database.TryUnit(unitDefId, out UnitDef def) || !building.Def.Trains.Contains(unitDefId))
             {
                 return;
@@ -3039,7 +3178,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             DesignerBuildingId = buildingId;
             DesignerUnitId = unitDefId;
-            DesignerLoadout = World.DefaultLoadout(def, building.Def, World.Player(World.HumanPlayerId));
+            DesignerLoadout = World.DefaultLoadout(def, building.Def, World.Player(World.LocalPlayerId));
             _audio?.PlayUi("ui.open", 0.8f);
         }
 
@@ -3065,7 +3204,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            PlayerState player = World.Player(World.HumanPlayerId);
+            PlayerState player = World.Player(World.LocalPlayerId);
             List<string> options = new List<string>();
             if (slot == "primary" && def.CanEquipWeapons)
             {
@@ -3133,9 +3272,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (DesignerUnitId != null && DesignerBuildingId >= 0)
             {
-                World.Enqueue(new TrainUnitCommand
+                QueueCommand(new TrainUnitCommand
                 {
-                    PlayerId = World.HumanPlayerId,
+                    PlayerId = World.LocalPlayerId,
                     BuildingId = DesignerBuildingId,
                     UnitDefId = DesignerUnitId,
                     Loadout = DesignerLoadout
@@ -3153,7 +3292,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (!World.Ended && !string.IsNullOrEmpty(equipmentId))
             {
-                World.Enqueue(new SellLootCommand { PlayerId = World.HumanPlayerId, EquipmentId = equipmentId, Amount = amount });
+                QueueCommand(new SellLootCommand { PlayerId = World.LocalPlayerId, EquipmentId = equipmentId, Amount = amount });
                 _audio?.PlayUi("sell.loot");
             }
         }
@@ -3164,7 +3303,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (!World.Ended)
             {
-                World.Enqueue(new UpgradeBuildingCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId });
+                QueueCommand(new UpgradeBuildingCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId });
                 _audio?.PlayUi("order.build", 0.85f);
             }
         }
@@ -3173,12 +3312,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="delta">+1 next page, -1 previous page.</param>
         public void CycleBuildPalette(int delta)
         {
-            if (World == null || World.HumanPlayerId < 0)
+            if (World == null || World.LocalPlayerId < 0)
             {
                 return;
             }
 
-            PlayerState player = World.Player(World.HumanPlayerId);
+            PlayerState player = World.Player(World.LocalPlayerId);
             int count = Database.BuildableBuildings(player.Faction).Count();
             int pages = Math.Max(1, (count + 8) / 9);
             BuildPalettePage = ((BuildPalettePage + delta) % pages + pages) % pages;
@@ -3192,7 +3331,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (!World.Ended)
             {
-                World.Enqueue(new CancelQueueCommand { PlayerId = World.HumanPlayerId, BuildingId = buildingId, QueueIndex = queueIndex });
+                QueueCommand(new CancelQueueCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId, QueueIndex = queueIndex });
                 _audio?.PlayUi("train.cancel");
             }
         }
@@ -3202,7 +3341,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 next, -1 previous.</param>
         public void CycleEquipment(string slot, int direction)
         {
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             List<Unit> units = Selection.OwnUnits(World, humanId);
             if (units.Count == 0)
             {
@@ -3251,7 +3390,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             index = ((index + direction) % options.Count + options.Count) % options.Count;
-            World.Enqueue(new EquipCommand { PlayerId = humanId, UnitIds = ids, Slot = slot, EquipmentId = options[index] ?? string.Empty });
+            QueueCommand(new EquipCommand { PlayerId = humanId, UnitIds = ids, Slot = slot, EquipmentId = options[index] ?? string.Empty });
             _audio?.PlayUi("order.weapon", 0.7f);
         }
 
@@ -3264,7 +3403,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId);
+            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId);
             if (ids.Length == 0)
             {
                 return;
@@ -3280,7 +3419,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="additive">True to keep the current selection.</param>
         public void SelectGroup(int digit, bool additive = false)
         {
-            _groups.Select(Selection, World, World.HumanPlayerId, digit, additive);
+            _groups.Select(Selection, World, World.LocalPlayerId, digit, additive);
             if (Selection.UnitIds.Count > 0)
             {
                 _audio?.PlayUi("select.unit");
@@ -3290,10 +3429,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Changes the stance of the selected military units.</summary>
         public void IssueStance(Stance stance)
         {
-            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId, militaryOnly: true);
+            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId, militaryOnly: true);
             if (ids.Length > 0)
             {
-                World.Enqueue(new StanceCommand { PlayerId = World.HumanPlayerId, UnitIds = ids, Stance = stance });
+                QueueCommand(new StanceCommand { PlayerId = World.LocalPlayerId, UnitIds = ids, Stance = stance });
                 _audio?.PlayUi("order.stance");
                 PlaySelectionAck();
             }
@@ -3302,10 +3441,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Changes the formation preference of the selected units.</summary>
         public void IssueFormation(Formation formation)
         {
-            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId);
+            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId);
             if (ids.Length > 0)
             {
-                World.Enqueue(new FormationCommand { PlayerId = World.HumanPlayerId, UnitIds = ids, Formation = formation });
+                QueueCommand(new FormationCommand { PlayerId = World.LocalPlayerId, UnitIds = ids, Formation = formation });
                 _audio?.PlayUi("order.formation");
                 PlaySelectionAck();
             }
@@ -3316,17 +3455,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="skillId">Chosen skill id.</param>
         public void ChooseHeroSkill(int heroId, string skillId)
         {
-            World.Enqueue(new ChooseHeroSkillCommand { PlayerId = World.HumanPlayerId, UnitId = heroId, SkillId = skillId });
+            QueueCommand(new ChooseHeroSkillCommand { PlayerId = World.LocalPlayerId, UnitId = heroId, SkillId = skillId });
             _audio?.PlayUi("ui.confirm", 0.85f);
         }
 
         /// <summary>Cycles the manual weapon preference of the selected military units.</summary>
         public void IssueToggleWeapon()
         {
-            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId, militaryOnly: true);
+            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId, militaryOnly: true);
             if (ids.Length > 0)
             {
-                World.Enqueue(new ToggleWeaponCommand { PlayerId = World.HumanPlayerId, UnitIds = ids });
+                QueueCommand(new ToggleWeaponCommand { PlayerId = World.LocalPlayerId, UnitIds = ids });
                 _audio?.PlayUi("order.weapon", 0.85f);
             }
         }
@@ -3334,10 +3473,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Stops the selected units.</summary>
         public void IssueStop()
         {
-            int[] ids = Selection.OwnUnitIds(World, World.HumanPlayerId);
+            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId);
             if (ids.Length > 0)
             {
-                World.Enqueue(new StopCommand { PlayerId = World.HumanPlayerId, UnitIds = ids });
+                QueueCommand(new StopCommand { PlayerId = World.LocalPlayerId, UnitIds = ids });
                 _audio?.PlayUi("order.stop");
             }
         }
@@ -3348,11 +3487,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Triggers the ability of the selected hero or support unit, if any.</summary>
         public void IssueUnitAbility()
         {
-            foreach (Unit unit in Selection.OwnUnits(World, World.HumanPlayerId))
+            foreach (Unit unit in Selection.OwnUnits(World, World.LocalPlayerId))
             {
                 if (unit.Def.IsHero)
                 {
-                    World.Enqueue(new HeroAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    QueueCommand(new HeroAbilityCommand { PlayerId = World.LocalPlayerId, UnitId = unit.Id });
                     _views?.NotifyCast(unit.Id);
                     _audio?.PlayAt("ability.hero", unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY, 26f, 0.95f);
                     PlaySelectionAck();
@@ -3361,7 +3500,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                 if (!string.IsNullOrEmpty(unit.Def.AbilityEffect))
                 {
-                    World.Enqueue(new UseAbilityCommand { PlayerId = World.HumanPlayerId, UnitId = unit.Id });
+                    QueueCommand(new UseAbilityCommand { PlayerId = World.LocalPlayerId, UnitId = unit.Id });
                     _views?.NotifyCast(unit.Id);
                     _audio?.PlayAt("ability.support", unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY, 26f, 0.9f);
                     return;
@@ -3377,7 +3516,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (unitDefId != null && !World.Ended)
             {
-                World.Enqueue(new ReviveHeroCommand { PlayerId = World.HumanPlayerId, UnitDefId = unitDefId });
+                QueueCommand(new ReviveHeroCommand { PlayerId = World.LocalPlayerId, UnitDefId = unitDefId });
                 _audio?.PlayUi("ui.confirm", 0.9f);
             }
         }
@@ -3465,10 +3604,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             string prefix = ChatAlliesOnly ? "[" + Loc.T("chat.allies") + "] " : string.Empty;
-            _chatLog.Add(prefix + Profile.ProfileName + ": " + ChatInput.Text.Trim());
+            string text = ChatInput.Text.Trim();
+            _chatLog.Add(prefix + Profile.ProfileName + ": " + text);
             if (_chatLog.Count > 30)
             {
                 _chatLog.RemoveAt(0);
+            }
+
+            if (IsNetworkMatch && _network != null)
+            {
+                _network.SendMatchChat(text, ChatAlliesOnly);
             }
 
             ChatInput.Clear();
@@ -3490,7 +3635,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 _diplomacyGold = 0;
                 _diplomacyWood = 0;
                 _diplomacyFood = 0;
-                _diplomacyTargetIndex = FindNextDiplomacyTarget(World.HumanPlayerId, -1);
+                _diplomacyTargetIndex = FindNextDiplomacyTarget(World.LocalPlayerId, -1);
             }
 
             _audio?.PlayUi(DiplomacyVisible ? "ui.open" : "ui.close", 0.8f);
@@ -3506,7 +3651,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            int humanId = World.HumanPlayerId;
+            int humanId = World.LocalPlayerId;
             int current = _diplomacyTargetIndex;
             for (int step = 0; step < World.Players.Count; step++)
             {
@@ -3570,15 +3715,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PlayerState target = World.Players[_diplomacyTargetIndex];
-            if (target.Id == World.HumanPlayerId || (_diplomacyGold == 0 && _diplomacyWood == 0 && _diplomacyFood == 0))
+            if (target.Id == World.LocalPlayerId || (_diplomacyGold == 0 && _diplomacyWood == 0 && _diplomacyFood == 0))
             {
                 _audio?.PlayUi("ui.cancel", 0.7f);
                 return;
             }
 
-            World.Enqueue(new TransferCommand
+            QueueCommand(new TransferCommand
             {
-                PlayerId = World.HumanPlayerId,
+                PlayerId = World.LocalPlayerId,
                 TargetPlayerId = target.Id,
                 Gold = _diplomacyGold,
                 Wood = _diplomacyWood,
@@ -3622,7 +3767,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Building home = null;
             foreach (Building building in World.Buildings)
             {
-                if (!building.IsDead && building.OwnerId == World.HumanPlayerId && building.Def.PopCapBonus > 0)
+                if (!building.IsDead && building.OwnerId == World.LocalPlayerId && building.Def.PopCapBonus > 0)
                 {
                     home = building;
                     break;
@@ -3639,6 +3784,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Opens the main menu.</summary>
         public void GoToMainMenu()
         {
+            CloseNetworkSession();
             CloseUnitDesigner();
             PauseMenuVisible = false;
             MissionMenuVisible = false;
@@ -3712,10 +3858,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 case GameScreen.Multiplayer:
                     if (Lobby != null && Lobby.Mode != LobbyMode.Browser)
                     {
+                        CloseNetworkSession();
                         Lobby.BackToBrowser();
                     }
                     else
                     {
+                        CloseNetworkSession();
                         Screen = GameScreen.MainMenu;
                     }
 
@@ -5182,7 +5330,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Building home = null;
             foreach (Building building in World.Buildings)
             {
-                if (!building.IsDead && building.OwnerId == World.HumanPlayerId && building.Def.PopCapBonus > 0)
+                if (!building.IsDead && building.OwnerId == World.LocalPlayerId && building.Def.PopCapBonus > 0)
                 {
                     home = building;
                     break;
@@ -5234,34 +5382,94 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
+            CloseNetworkSession();
             Lobby ??= new LocalLobby(Profile.ProfileName);
             Lobby.SetLocalName(Profile.ProfileName);
             Lobby.BackToBrowser();
             MultiplayerNameInput.SetText(Lobby.GameName);
+            ResetMultiplayerAddressInputs();
+            MultiplayerInputFocus = 0;
             _audio?.PlayUi("ui.open");
             Screen = GameScreen.Multiplayer;
+        }
+
+        /// <summary>Resets host and join address buffers from the profile network port.</summary>
+        public void ResetMultiplayerAddressInputs()
+        {
+            int port = Profile != null && Profile.NetworkPort > 0 ? Profile.NetworkPort : 47624;
+            MultiplayerHostAddressInput.SetText("ws://0.0.0.0:" + port);
+            MultiplayerJoinAddressInput.SetText("ws://127.0.0.1:" + port);
+        }
+
+        /// <summary>Selects which multiplayer form text buffer receives keyboard input.</summary>
+        /// <param name="focus">0 primary field, 1 host address field.</param>
+        public void SetMultiplayerInputFocus(int focus)
+        {
+            MultiplayerInputFocus = Math.Clamp(focus, 0, 1);
         }
 
         /// <summary>Opens the host-game form in the multiplayer screen.</summary>
         public void LobbyOpenCreate()
         {
+            CloseNetworkSession();
             Lobby.OpenCreate();
             MultiplayerNameInput.SetText(Lobby.GameName);
+            MultiplayerInputFocus = 0;
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.tab");
         }
 
-        /// <summary>Opens the found-games browser in the multiplayer screen.</summary>
+        /// <summary>Opens the join browser, clears old rooms and probes the entered address.</summary>
         public void LobbyOpenJoin()
         {
+            CloseNetworkSession();
             Lobby.OpenJoin();
-            FrontEndStatus = string.Empty;
+            Lobby.ClearSessions();
+            MultiplayerInputFocus = 0;
+            FrontEndStatus = Loc.T("mp.probing");
             _audio?.PlayUi("ui.tab");
+            StartLobbyProbe();
         }
 
-        /// <summary>Returns to the multiplayer browser.</summary>
+        /// <summary>Refreshes the found-games list without changing the entered address.</summary>
+        public void LobbyRefresh()
+        {
+            if (Lobby == null || Lobby.Mode != LobbyMode.Join)
+            {
+                LobbyOpenJoin();
+                return;
+            }
+
+            EnsureNetworkSession();
+            Lobby.ClearSessions();
+            FrontEndStatus = Loc.T("mp.probing");
+            _audio?.PlayUi("ui.load");
+            StartLobbyProbe();
+        }
+
+        private void StartLobbyProbe()
+        {
+            if (OperatingSystem.IsBrowser())
+            {
+                FrontEndStatus = Loc.T("mp.network_unavailable");
+                return;
+            }
+
+            if (!NetworkAddress.TryParse(MultiplayerJoinAddressInput.Text, Profile.NetworkPort, out Uri address))
+            {
+                FrontEndStatus = Loc.T("mp.invalid_address");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            EnsureNetworkSession();
+            _network.Probe(address, Profile.ProfileName);
+        }
+
+        /// <summary>Returns to the multiplayer browser and closes any active room or probe.</summary>
         public void LobbyBackToBrowser()
         {
+            CloseNetworkSession();
             Lobby.BackToBrowser();
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.close", 0.75f);
@@ -5275,22 +5483,43 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.tab", 0.7f);
         }
 
-        /// <summary>Joins the selected session as a guest.</summary>
+        /// <summary>Joins the selected session as a guest over the ALIS network module.</summary>
         public void LobbyJoinSelected()
         {
-            if (!Lobby.JoinSelectedSession())
+            IReadOnlyList<LobbySessionInfo> sessions = Lobby.Sessions;
+            if (sessions.Count == 0)
             {
                 FrontEndStatus = Loc.T("mp.no_games");
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return;
             }
 
+            if (OperatingSystem.IsBrowser())
+            {
+                FrontEndStatus = Loc.T("mp.network_unavailable");
+                return;
+            }
+
+            LobbySessionInfo selected = sessions[Math.Clamp(Lobby.SelectedSession, 0, sessions.Count - 1)];
+            if (!NetworkAddress.TryParse(MultiplayerJoinAddressInput.Text, Profile.NetworkPort, out Uri address))
+            {
+                FrontEndStatus = Loc.T("mp.invalid_address");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            EnsureNetworkSession();
+            if (!_network.Join(address, Profile.ProfileName, selected.Id, -1))
+            {
+                return;
+            }
+
             MultiplayerChatInput.Clear();
-            FrontEndStatus = Loc.T("mp.joined", Lobby.GameName);
-            _audio?.PlayUi("ui.confirm");
+            FrontEndStatus = Loc.T("mp.connecting");
+            _audio?.PlayUi("ui.tab");
         }
 
-        /// <summary>Creates a hosted room from the create form.</summary>
+        /// <summary>Creates a hosted network room from the create form.</summary>
         public void LobbyCreateFromInput()
         {
             string name = MultiplayerNameInput.Text.Trim();
@@ -5299,7 +5528,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 name = "Aegean Host";
             }
 
-            Lobby.CreateGame(name, Lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length), 0);
+            if (OperatingSystem.IsBrowser())
+            {
+                FrontEndStatus = Loc.T("mp.network_unavailable");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            if (!NetworkAddress.TryParse(MultiplayerHostAddressInput.Text, Profile.NetworkPort, out Uri listenAddress))
+            {
+                FrontEndStatus = Loc.T("mp.invalid_address");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            CloseNetworkSession();
+            EnsureNetworkSession();
+            int mapIndex = Lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length);
+            int mapCapacity = FrontEndCatalog.Maps[mapIndex].Players;
+            if (!_network.Host(listenAddress, name, mapIndex, 0, mapCapacity, out string errorKey))
+            {
+                FrontEndStatus = Loc.T(string.IsNullOrEmpty(errorKey) ? "mp.host_failed" : errorKey);
+                CloseNetworkSession();
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
             MultiplayerNameInput.SetText(Lobby.GameName);
             MultiplayerChatInput.Clear();
             FrontEndStatus = Loc.T("mp.created", Lobby.GameName);
@@ -5317,9 +5571,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Adds an AI slot to the hosted room.</summary>
         public void LobbyAddAi()
         {
+            if (_network != null && !_network.IsHost)
+            {
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
             int capacity = FrontEndCatalog.Maps[Lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length)].Players;
             if (Lobby.AddAi(capacity))
             {
+                if (_network != null && _network.IsHost)
+                {
+                    _network.BroadcastRoomState();
+                }
+
                 _audio?.PlayUi("ui.toggle");
             }
         }
@@ -5327,8 +5592,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Removes the last AI slot from the hosted room.</summary>
         public void LobbyRemoveAi()
         {
+            if (_network != null && !_network.IsHost)
+            {
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
             if (Lobby.RemoveAi())
             {
+                if (_network != null && _network.IsHost)
+                {
+                    _network.BroadcastRoomState();
+                }
+
                 _audio?.PlayUi("ui.toggle");
             }
         }
@@ -5338,7 +5614,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 or -1.</param>
         public void LobbyCycleFaction(int index, int direction)
         {
+            if (_network != null && !_network.IsHost)
+            {
+                if (index == Lobby.LocalPlayerIndex)
+                {
+                    _network.SendLobbyAction("faction", direction, false);
+                    _audio?.PlayUi("ui.toggle");
+                }
+                else
+                {
+                    _audio?.PlayUi("ui.cancel", 0.75f);
+                }
+
+                return;
+            }
+
             Lobby.CycleFaction(index, direction);
+            _network?.BroadcastRoomState();
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -5347,7 +5639,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 or -1.</param>
         public void LobbyCycleColour(int index, int direction)
         {
+            if (_network != null && !_network.IsHost)
+            {
+                if (index == Lobby.LocalPlayerIndex)
+                {
+                    _network.SendLobbyAction("colour", direction, false);
+                    _audio?.PlayUi("ui.toggle");
+                }
+                else
+                {
+                    _audio?.PlayUi("ui.cancel", 0.75f);
+                }
+
+                return;
+            }
+
             Lobby.CycleColour(index, direction);
+            _network?.BroadcastRoomState();
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -5356,14 +5664,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 or -1.</param>
         public void LobbyCycleTeam(int index, int direction)
         {
+            if (_network != null && !_network.IsHost)
+            {
+                if (index == Lobby.LocalPlayerIndex)
+                {
+                    _network.SendLobbyAction("team", direction, false);
+                    _audio?.PlayUi("ui.toggle");
+                }
+                else
+                {
+                    _audio?.PlayUi("ui.cancel", 0.75f);
+                }
+
+                return;
+            }
+
             Lobby.CycleTeam(index, direction);
+            _network?.BroadcastRoomState();
             _audio?.PlayUi("ui.toggle");
         }
 
         /// <summary>Toggles the local participant's ready state in the room.</summary>
         public void LobbyToggleReady()
         {
+            int localIndex = Lobby.LocalPlayerIndex;
+            if (localIndex < 0)
+            {
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            if (_network != null && !_network.IsHost)
+            {
+                bool nextReady = !Lobby.Players[localIndex].Ready;
+                _network.SendLobbyAction("ready", 0, nextReady);
+                _audio?.PlayUi("ui.toggle");
+                return;
+            }
+
             Lobby.ToggleLocalReady();
+            _network?.BroadcastRoomState();
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -5375,20 +5715,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            if (Lobby.SendLocalChat(MultiplayerChatInput.Text))
+            string text = MultiplayerChatInput.Text.Trim();
+            bool sent = _network != null ? _network.SendLobbyChat(text) : Lobby.SendLocalChat(text);
+            if (sent)
             {
                 MultiplayerChatInput.Clear();
                 _audio?.PlayUi("ui.click", 0.65f);
             }
         }
 
-        /// <summary>Starts the local skirmish configured by the host room.</summary>
+        /// <summary>Starts the networked battle configured by the host room.</summary>
         public void LobbyStartGame()
         {
             if (Lobby == null || !Lobby.CanStart)
             {
                 FrontEndStatus = Loc.T("mp.not_ready");
                 _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            if (_network != null && _network.IsHost)
+            {
+                string difficulty = string.IsNullOrEmpty(Profile.Difficulty) ? "normal" : Profile.Difficulty;
+                NetworkMatchConfig config = _network.BeginHostMatch(difficulty);
+                if (config == null)
+                {
+                    FrontEndStatus = Loc.T("mp.host_failed");
+                    return;
+                }
+
+                StartNetworkMatch(config);
                 return;
             }
 
@@ -5400,8 +5756,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _skirmishTemplate = map.MissionId;
             _skirmishFaction = FrontEndCatalog.FactionIdForCampaign(factionIndex);
             _skirmishDifficulty = string.IsNullOrEmpty(Profile.Difficulty) ? "normal" : Profile.Difficulty;
-            _skirmishOpponents = Math.Clamp(aiCount, 0, 3);
-            _skirmishOpenSlots = Math.Clamp(guests, 0, 3 - _skirmishOpponents);
+            _skirmishOpponents = Math.Clamp(aiCount, 0, SkirmishBuilder.MaxPlayers - 1);
+            _skirmishOpenSlots = Math.Clamp(guests, 0, SkirmishBuilder.MaxPlayers - 1 - _skirmishOpponents);
             string[] lobbyOpponentFactions = new string[_skirmishOpponents];
             int[] lobbyOpponentTeams = new int[_skirmishOpponents];
             int lobbyAiIndex = 0;
@@ -5426,6 +5782,177 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             CurrentMissionId = "skirmish";
             CurrentIsSkirmish = true;
             SkirmishFactionIndex = factionIndex;
+            FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.confirm");
+            StartMission();
+            Screen = GameScreen.Loading;
+            LoadingTimer = 0f;
+            Dialogue?.StartForMission("skirmish", true);
+        }
+
+        // ------------------------------------------------------------------
+        // Network session lifecycle and match bootstrap
+        // ------------------------------------------------------------------
+
+        private void EnsureNetworkSession()
+        {
+            if (_network != null)
+            {
+                return;
+            }
+
+            _network = new NetworkMultiplayerSession(Lobby);
+            _network.StatusChanged += OnNetworkStatus;
+            _network.MatchChatReceived += OnNetworkMatchChat;
+            _networkLostHandled = false;
+        }
+
+        private void CloseNetworkSession()
+        {
+            NetworkMultiplayerSession session = _network;
+            _network = null;
+            _networkMatchConfig = null;
+            _networkLocalOwnerId = -1;
+            _networkAttachPending = false;
+            _networkLostHandled = false;
+            if (session != null)
+            {
+                session.StatusChanged -= OnNetworkStatus;
+                session.MatchChatReceived -= OnNetworkMatchChat;
+                session.Dispose();
+            }
+        }
+
+        private void OnNetworkStatus(string key, string arg)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return;
+            }
+
+            FrontEndStatus = string.IsNullOrEmpty(arg) ? Loc.T(key) : Loc.T(key, arg);
+            if (key == "mp.joined")
+            {
+                MultiplayerChatInput.Clear();
+                _audio?.PlayUi("ui.confirm");
+            }
+        }
+
+        private void OnNetworkMatchChat(NetworkChatMessage message)
+        {
+            if (World == null || message == null)
+            {
+                return;
+            }
+
+            int localOwner = World.LocalPlayerId;
+            if (message.AlliesOnly && message.SenderOwnerId != localOwner && !World.AreAllied(localOwner, message.SenderOwnerId))
+            {
+                return;
+            }
+
+            string prefix = (message.AlliesOnly ? "[" + Loc.T("chat.allies") + "] " : string.Empty) +
+                            (string.IsNullOrWhiteSpace(message.SenderName) ? Loc.T("mp.guest") : message.SenderName) + ": " + message.Text;
+            _chatLog.Add(prefix);
+            if (_chatLog.Count > 30)
+            {
+                _chatLog.RemoveAt(0);
+            }
+
+            _audio?.PlayUi("ui.click", 0.65f);
+        }
+
+        /// <summary>Pumps queued network events, applies host starts and reports connection loss.</summary>
+        public void UpdateMultiplayerNetwork()
+        {
+            if (_network == null)
+            {
+                return;
+            }
+
+            _network.Pump();
+            if (_network.TryTakePendingMatch(out NetworkMatchConfig config))
+            {
+                StartNetworkMatch(config);
+            }
+
+            if (_network.ConnectionLost && !_networkLostHandled)
+            {
+                _networkLostHandled = true;
+                FrontEndStatus = Loc.T("mp.disconnected");
+                if (Screen == GameScreen.Multiplayer)
+                {
+                    CloseNetworkSession();
+                    Lobby.BackToBrowser();
+                }
+                else if (Screen == GameScreen.InGame || Screen == GameScreen.Loading)
+                {
+                    _chatLog.Add("System: " + Loc.T("mp.host_left"));
+                    Paused = true;
+                    _audio?.PlayUi("alert.danger", 0.85f);
+                }
+            }
+        }
+
+        /// <summary>Creates the deterministic multi-human mission for a host or guest match start.</summary>
+        private void StartNetworkMatch(NetworkMatchConfig config)
+        {
+            if (config == null || _network == null)
+            {
+                return;
+            }
+
+            NetworkMatchPlayer local = config.FindByPlayerId(_network.LocalPlayerId);
+            if (local == null)
+            {
+                FrontEndStatus = Loc.T("mp.join_failed");
+                return;
+            }
+
+            int mapIndex = Math.Clamp(config.MapIndex, 0, FrontEndCatalog.Maps.Length - 1);
+            CustomMapInfo map = FrontEndCatalog.Maps[mapIndex];
+            List<SkirmishSeat> seats = new List<SkirmishSeat>();
+            string opponentFactions = string.Empty;
+            for (int i = 0; i < config.Players.Count; i++)
+            {
+                NetworkMatchPlayer player = config.Players[i];
+                seats.Add(new SkirmishSeat
+                {
+                    OwnerId = player.OwnerId,
+                    Name = player.Name,
+                    FactionId = string.IsNullOrEmpty(player.FactionId) ? FrontEndCatalog.FactionIdForCampaign(player.FactionIndex) : player.FactionId,
+                    Team = player.Team,
+                    IsHuman = player.IsHuman,
+                    IsAi = player.IsAi
+                });
+                if (player.IsAi)
+                {
+                    string faction = string.IsNullOrEmpty(player.FactionId) ? FrontEndCatalog.FactionIdForCampaign(player.FactionIndex) : player.FactionId;
+                    opponentFactions += (opponentFactions.Length == 0 ? string.Empty : ",") + faction;
+                }
+            }
+
+            _missionDef = SkirmishBuilder.BuildMultiplayer(Database, map.MissionId, config.Difficulty, seats);
+            _skirmishTemplate = map.MissionId;
+            _skirmishFaction = local.FactionId;
+            _skirmishDifficulty = config.Difficulty;
+            _skirmishOpponents = 0;
+            _skirmishOpenSlots = 0;
+            for (int i = 0; i < config.Players.Count; i++)
+            {
+                if (config.Players[i].IsAi)
+                {
+                    _skirmishOpponents++;
+                }
+            }
+
+            _skirmishOpponentFactions = opponentFactions;
+            _networkMatchConfig = config;
+            _networkLocalOwnerId = local.OwnerId;
+            _networkAttachPending = true;
+            CurrentMissionId = "skirmish";
+            CurrentIsSkirmish = true;
+            SkirmishFactionIndex = local.FactionIndex;
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.confirm");
             StartMission();
@@ -5538,8 +6065,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Enables or disables automatic salvage of idle workers.</summary>
         public void ToggleAutoSalvage()
         {
-            if (World.HumanPlayerId < 0) return;
-            PlayerState player = World.Player(World.HumanPlayerId);
+            if (World.LocalPlayerId < 0) return;
+            PlayerState player = World.Player(World.LocalPlayerId);
             player.AutoSalvage = !player.AutoSalvage;
             _hud.AddLocalizedNotification(player.AutoSalvage ? "notify.auto_salvage_on" : "notify.auto_salvage_off", AlertKind.Info);
             _audio?.PlayUi("ui.toggle", 0.8f);
@@ -5548,8 +6075,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Enables or disables automatic repair of damaged buildings by idle workers.</summary>
         public void ToggleAutoRepair()
         {
-            if (World.HumanPlayerId < 0) return;
-            PlayerState player = World.Player(World.HumanPlayerId);
+            if (World.LocalPlayerId < 0) return;
+            PlayerState player = World.Player(World.LocalPlayerId);
             player.AutoRepair = !player.AutoRepair;
             _hud.AddLocalizedNotification(player.AutoRepair ? "notify.auto_repair_on" : "notify.auto_repair_off", AlertKind.Info);
             _audio?.PlayUi("ui.toggle", 0.8f);
@@ -5558,7 +6085,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Selects and focuses the next idle worker of the human player.</summary>
         public void SelectNextIdleWorker()
         {
-            if (World == null || World.HumanPlayerId < 0 || World.Ended)
+            if (World == null || World.LocalPlayerId < 0 || World.Ended)
             {
                 return;
             }
@@ -5566,7 +6093,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             List<Unit> idle = new List<Unit>();
             foreach (Unit unit in World.Units)
             {
-                if (!unit.IsDead && unit.OwnerId == World.HumanPlayerId && unit.Def.IsWorker &&
+                if (!unit.IsDead && unit.OwnerId == World.LocalPlayerId && unit.Def.IsWorker &&
                     unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
                 {
                     idle.Add(unit);

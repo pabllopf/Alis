@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:LocalLobby.cs
-//  Alis Sample RTS - offline LAN-style lobby model for the multiplayer screen
+//  Alis Sample RTS - network lobby room model and participant slots
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
@@ -22,9 +22,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         Room
     }
 
-    /// <summary>Participant in the local lobby room.</summary>
+    /// <summary>Participant in a multiplayer room.</summary>
     public sealed class LobbyPlayer
     {
+        /// <summary>Stable network player identifier (empty for AI slots).</summary>
+        public string Id { get; set; } = string.Empty;
         /// <summary>Display name.</summary>
         public string Name { get; set; } = string.Empty;
         /// <summary>Faction index (0 Lacedaemonians, 1 Persians, 2 Egyptians).</summary>
@@ -52,31 +54,51 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         public string Name { get; set; } = string.Empty;
         /// <summary>Map index in the front-end catalogue.</summary>
         public int MapIndex { get; set; }
-        /// <summary>Current human participant count.</summary>
+        /// <summary>Current participant count.</summary>
         public int Players { get; set; }
-        /// <summary>Maximum participants for the map.</summary>
+        /// <summary>Maximum participants for the room.</summary>
         public int MaxPlayers { get; set; }
         /// <summary>Host display name.</summary>
         public string Host { get; set; } = string.Empty;
+        /// <summary>Server WebSocket address reported by the host.</summary>
+        public string Address { get; set; } = string.Empty;
+        /// <summary>True while the room accepts new human players.</summary>
+        public bool CanJoin { get; set; } = true;
+    }
+
+    /// <summary>Serializable room snapshot shared between network peers.</summary>
+    public sealed class LobbyRoomState
+    {
+        /// <summary>Stable session identifier.</summary>
+        public string SessionId { get; set; } = string.Empty;
+        /// <summary>Host-assigned game name.</summary>
+        public string GameName { get; set; } = string.Empty;
+        /// <summary>Selected map index.</summary>
+        public int MapIndex { get; set; }
+        /// <summary>Identifier of the hosting player.</summary>
+        public string HostId { get; set; } = string.Empty;
+        /// <summary>True once the match started on the host.</summary>
+        public bool Started { get; set; }
+        /// <summary>Participants in stable owner order.</summary>
+        public List<LobbyPlayer> Players { get; } = new List<LobbyPlayer>();
     }
 
     /// <summary>
-    ///     Deterministic offline lobby used by the multiplayer screen. It reproduces the documented
-    ///     create/join, team, colour, ready and chat flow without opening sockets; starting a room
-    ///     launches a local generated skirmish with the configured participants.
+    ///     Multiplayer room model used by the lobby UI and synchronized over
+    ///     <c>Alis.Extension.Network</c>. Up to four participants (humans and AI slots) share a room.
     /// </summary>
     public sealed class LocalLobby
     {
-        /// <summary>Maximum human slots shown by the LAN lobby.</summary>
-        public const int MaxHumanSlots = 6;
+        /// <summary>Maximum human slots supported by the network lobby (four simultaneous players).</summary>
+        public const int MaxHumanSlots = 4;
 
         /// <summary>Maximum team number.</summary>
         public const int MaxTeams = 4;
 
-        private static readonly string[] SampleIds = { "aegean-room", "oasis-skirmish", "persian-front" };
         private readonly List<string> _chat = new List<string>();
         private readonly List<LobbySessionInfo> _sessions = new List<LobbySessionInfo>();
         private string _localName = "Player";
+        private string _localPlayerId = string.Empty;
 
         /// <summary>Creates the lobby for a local profile name.</summary>
         /// <param name="localName">Display name used for the local human participant.</param>
@@ -85,7 +107,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             _localName = string.IsNullOrWhiteSpace(localName) ? "Player" : localName.Trim();
             Mode = LobbyMode.Browser;
             GameName = "Aegean Host";
-            RefreshSessions();
         }
 
         /// <summary>Active lobby sub-screen.</summary>
@@ -97,7 +118,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         /// <summary>Selected map index.</summary>
         public int SelectedMap { get; private set; }
 
-        /// <summary>Optional password placeholder shown by the create form.</summary>
+        /// <summary>Optional password placeholder kept for backwards compatibility.</summary>
         public string Password { get; set; } = string.Empty;
 
         /// <summary>True when the local participant is the host.</summary>
@@ -112,17 +133,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         /// <summary>Chat lines in the room ("Sender: text").</summary>
         public IReadOnlyList<string> Chat => _chat;
 
-        /// <summary>Games offered by the join browser.</summary>
+        /// <summary>Remote sessions discovered by the join probe.</summary>
         public IReadOnlyList<LobbySessionInfo> Sessions => _sessions;
 
         /// <summary>Local participant name.</summary>
         public string LocalName => _localName;
+
+        /// <summary>Local network player identifier shown in the room.</summary>
+        public string LocalPlayerId => _localPlayerId;
 
         /// <summary>Index of the local human participant in <see cref="Players" /> (or -1).</summary>
         public int LocalPlayerIndex
         {
             get
             {
+                if (!string.IsNullOrEmpty(_localPlayerId))
+                {
+                    for (int i = 0; i < Players.Count; i++)
+                    {
+                        if (string.Equals(Players[i].Id, _localPlayerId, StringComparison.Ordinal))
+                        {
+                            return i;
+                        }
+                    }
+                }
+
                 for (int i = 0; i < Players.Count; i++)
                 {
                     if (Players[i].IsHuman && !Players[i].IsAi && string.Equals(Players[i].Name, _localName, StringComparison.OrdinalIgnoreCase) &&
@@ -158,9 +193,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
-        /// <summary>Map capacity clamped to the six documented LAN human slots.</summary>
+        /// <summary>Map capacity clamped to the four-player room limit.</summary>
         /// <param name="mapCapacity">Map player capacity from the front-end catalogue.</param>
-        /// <returns>Maximum participants for the room.</returns>
+        /// <returns>Maximum participants for the room (2-4).</returns>
         public static int RoomCapacity(int mapCapacity) => Math.Clamp(mapCapacity, 2, MaxHumanSlots);
 
         /// <summary>Updates the local display name when the active profile changes.</summary>
@@ -176,11 +211,55 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
-        /// <summary>Returns to the multiplayer browser.</summary>
+        /// <summary>Sets the local network player identifier.</summary>
+        /// <param name="playerId">Network player id or empty to clear.</param>
+        public void SetLocalPlayerId(string playerId)
+        {
+            _localPlayerId = string.IsNullOrWhiteSpace(playerId) ? string.Empty : playerId.Trim();
+        }
+
+        /// <summary>Clears room participants, chat and found sessions.</summary>
+        public void ClearRoom()
+        {
+            Players.Clear();
+            _chat.Clear();
+            _localPlayerId = string.Empty;
+            IsHost = false;
+            SelectedSession = 0;
+        }
+
+        /// <summary>Clears the discovered sessions list.</summary>
+        public void ClearSessions()
+        {
+            _sessions.Clear();
+            SelectedSession = 0;
+        }
+
+        /// <summary>Replaces the discovered sessions list.</summary>
+        /// <param name="sessions">New session entries.</param>
+        public void SetSessions(IEnumerable<LobbySessionInfo> sessions)
+        {
+            _sessions.Clear();
+            if (sessions != null)
+            {
+                foreach (LobbySessionInfo session in sessions)
+                {
+                    if (session != null)
+                    {
+                        _sessions.Add(session);
+                    }
+                }
+            }
+
+            SelectedSession = _sessions.Count == 0 ? 0 : Math.Clamp(SelectedSession, 0, _sessions.Count - 1);
+        }
+
+        /// <summary>Returns to the multiplayer browser and clears the room state.</summary>
         public void BackToBrowser()
         {
+            ClearRoom();
+            ClearSessions();
             Mode = LobbyMode.Browser;
-            RefreshSessions();
         }
 
         /// <summary>Opens the host configuration form.</summary>
@@ -200,9 +279,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             GameName = string.IsNullOrWhiteSpace(gameName) ? "Aegean Host" : gameName.Trim();
             SelectedMap = Math.Max(0, mapIndex);
             IsHost = true;
+            _localPlayerId = string.Empty;
             Players.Clear();
             Players.Add(new LobbyPlayer
             {
+                Id = string.Empty,
                 Name = _localName,
                 FactionIndex = Mod(factionIndex, 3),
                 ColourIndex = 0,
@@ -216,12 +297,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             Mode = LobbyMode.Room;
         }
 
-        /// <summary>Opens the join browser and refreshes the deterministic game list.</summary>
+        /// <summary>Creates a hosted network room bound to the host's stable network player id.</summary>
+        /// <param name="gameName">Room display name.</param>
+        /// <param name="mapIndex">Selected map index.</param>
+        /// <param name="factionIndex">Host faction index.</param>
+        /// <param name="hostPlayerId">Host network player id.</param>
+        public void CreateNetworkGame(string gameName, int mapIndex, int factionIndex, string hostPlayerId)
+        {
+            CreateGame(gameName, mapIndex, factionIndex);
+            _localPlayerId = hostPlayerId ?? string.Empty;
+            Players[0].Id = _localPlayerId;
+        }
+
+        /// <summary>Opens the join browser and keeps the entered address for the probe.</summary>
         public void OpenJoin()
         {
             Mode = LobbyMode.Join;
             SelectedSession = 0;
-            RefreshSessions();
         }
 
         /// <summary>Selects a game row in the join browser.</summary>
@@ -237,70 +329,160 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             SelectedSession = Math.Clamp(index, 0, _sessions.Count - 1);
         }
 
-        /// <summary>Joins the selected browser session as a guest.</summary>
-        /// <returns>True when a session was joined.</returns>
-        public bool JoinSelectedSession()
+        /// <summary>Captures the current room into a network snapshot.</summary>
+        /// <param name="sessionId">Stable session identifier.</param>
+        /// <returns>Room snapshot with cloned participant rows.</returns>
+        public LobbyRoomState CreateRoomState(string sessionId)
         {
-            if (_sessions.Count == 0)
+            LobbyRoomState state = new LobbyRoomState
+            {
+                SessionId = sessionId ?? string.Empty,
+                GameName = GameName,
+                MapIndex = SelectedMap,
+                HostId = string.Empty
+            };
+            for (int i = 0; i < Players.Count; i++)
+            {
+                LobbyPlayer player = Players[i];
+                if (player.IsHost)
+                {
+                    state.HostId = player.Id ?? string.Empty;
+                }
+
+                state.Players.Add(ClonePlayer(player));
+            }
+
+            return state;
+        }
+
+        /// <summary>Replaces the local room state from a network snapshot.</summary>
+        /// <param name="state">Snapshot received from the host.</param>
+        /// <param name="localPlayerId">Local network player identifier.</param>
+        public void ApplyRoomState(LobbyRoomState state, string localPlayerId)
+        {
+            if (state == null)
+            {
+                return;
+            }
+
+            GameName = string.IsNullOrWhiteSpace(state.GameName) ? "Aegean Host" : state.GameName;
+            SelectedMap = Math.Max(0, state.MapIndex);
+            _localPlayerId = localPlayerId ?? string.Empty;
+            IsHost = !string.IsNullOrEmpty(state.HostId) && string.Equals(state.HostId, _localPlayerId, StringComparison.Ordinal);
+            if (string.IsNullOrEmpty(state.HostId))
+            {
+                for (int i = 0; i < state.Players.Count; i++)
+                {
+                    if (state.Players[i].IsHost)
+                    {
+                        IsHost = string.Equals(state.Players[i].Id, _localPlayerId, StringComparison.Ordinal);
+                        break;
+                    }
+                }
+            }
+
+            Players.Clear();
+            for (int i = 0; i < state.Players.Count; i++)
+            {
+                Players.Add(ClonePlayer(state.Players[i]));
+            }
+
+            Mode = LobbyMode.Room;
+        }
+
+        /// <summary>Adds a human guest to the host room when capacity and human slots allow it.</summary>
+        /// <param name="playerId">Guest network player id.</param>
+        /// <param name="name">Guest display name.</param>
+        /// <param name="factionIndex">Requested faction index, or negative to auto-assign.</param>
+        /// <param name="mapCapacity">Map player capacity.</param>
+        /// <returns>True when the guest was added.</returns>
+        public bool TryAddGuest(string playerId, string name, int factionIndex, int mapCapacity)
+        {
+            if (!IsHost || Mode != LobbyMode.Room || string.IsNullOrEmpty(playerId) || FindPlayerIndex(playerId) >= 0)
             {
                 return false;
             }
 
-            LobbySessionInfo session = _sessions[Math.Clamp(SelectedSession, 0, _sessions.Count - 1)];
-            SelectedMap = session.MapIndex;
-            GameName = session.Name;
-            IsHost = false;
-            Players.Clear();
+            int capacity = RoomCapacity(mapCapacity);
+            if (Players.Count >= capacity)
+            {
+                return false;
+            }
+
+            int humans = 0;
+            for (int i = 0; i < Players.Count; i++)
+            {
+                if (Players[i].IsHuman)
+                {
+                    humans++;
+                }
+            }
+
+            if (humans >= MaxHumanSlots)
+            {
+                return false;
+            }
+
+            int faction = factionIndex < 0 ? humans % 3 : Mod(factionIndex, 3);
+            int colour = 0;
+            while (colour < 2 && IsColourTaken(colour))
+            {
+                colour++;
+            }
+
+            if (IsColourTaken(colour))
+            {
+                colour = humans % 3;
+            }
+
             Players.Add(new LobbyPlayer
             {
-                Name = session.Host,
-                FactionIndex = 0,
-                ColourIndex = 0,
-                Team = 1,
-                IsHuman = true,
-                IsHost = true,
-                Ready = true
-            });
-            Players.Add(new LobbyPlayer
-            {
-                Name = _localName,
-                FactionIndex = 1,
-                ColourIndex = 1,
+                Id = playerId.Trim(),
+                Name = string.IsNullOrWhiteSpace(name) ? "Guest" : name.Trim(),
+                FactionIndex = faction,
+                ColourIndex = colour,
                 Team = 1,
                 IsHuman = true,
                 IsHost = false,
                 Ready = false
             });
-            _chat.Clear();
-            AddChatLine("System: Joined " + session.Name + ".");
-            AddChatLine(session.Host + ": Welcome, " + _localName + ".");
-            Mode = LobbyMode.Room;
             return true;
         }
 
-        /// <summary>Rebuilds the deterministic list of joinable local sessions.</summary>
-        public void RefreshSessions()
+        /// <summary>Removes a human guest from the host room.</summary>
+        /// <param name="playerId">Guest network player id.</param>
+        /// <returns>True when a guest was removed.</returns>
+        public bool RemoveGuest(string playerId)
         {
-            _sessions.Clear();
-            string[] names = { "Aegean Host", "The Oasis Skirmish", "Persian Frontier" };
-            string[] hosts = { "Strategos", "Pharaoh", "Immortal" };
-            int[] maps = { 0, 3, 2 };
-            int[] players = { 1, 2, 1 };
-            int[] caps = { 8, 4, 6 };
-            for (int i = 0; i < SampleIds.Length; i++)
+            int index = FindPlayerIndex(playerId);
+            if (index < 0 || Players[index].IsHost || !Players[index].IsHuman)
             {
-                _sessions.Add(new LobbySessionInfo
-                {
-                    Id = SampleIds[i],
-                    Name = names[i],
-                    Host = hosts[i],
-                    MapIndex = maps[i],
-                    Players = players[i],
-                    MaxPlayers = caps[i]
-                });
+                return false;
             }
 
-            SelectedSession = Math.Clamp(SelectedSession, 0, _sessions.Count - 1);
+            Players.RemoveAt(index);
+            return true;
+        }
+
+        /// <summary>Finds the participant index for a network player id.</summary>
+        /// <param name="playerId">Network player id.</param>
+        /// <returns>Zero-based index or -1.</returns>
+        public int FindPlayerIndex(string playerId)
+        {
+            if (string.IsNullOrEmpty(playerId))
+            {
+                return -1;
+            }
+
+            for (int i = 0; i < Players.Count; i++)
+            {
+                if (string.Equals(Players[i].Id, playerId, StringComparison.Ordinal))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>Adds an AI participant to the host room when a free seat exists.</summary>
@@ -324,6 +506,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
 
             Players.Add(new LobbyPlayer
             {
+                Id = string.Empty,
                 Name = "AI " + (aiCount + 1),
                 FactionIndex = Mod(1 + aiCount, 3),
                 ColourIndex = Mod(1 + aiCount, 3),
@@ -395,6 +578,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             Players[index].Team = Mod(Players[index].Team - 1 + delta, MaxTeams) + 1;
         }
 
+        /// <summary>Sets a participant's ready state by index.</summary>
+        /// <param name="index">Participant index.</param>
+        /// <param name="ready">Ready flag.</param>
+        public void SetReady(int index, bool ready)
+        {
+            if (index >= 0 && index < Players.Count)
+            {
+                Players[index].Ready = ready;
+            }
+        }
+
         /// <summary>Sets the local human participant's ready state.</summary>
         /// <param name="ready">Ready flag.</param>
         public void SetLocalReady(bool ready)
@@ -430,7 +624,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return true;
         }
 
-        /// <summary>Counts AI participants and human guests for starting the offline skirmish.</summary>
+        /// <summary>Appends a chat line from a named participant.</summary>
+        /// <param name="sender">Sender display name.</param>
+        /// <param name="text">Message body.</param>
+        public void AppendChat(string sender, string text)
+        {
+            AddChatLine((string.IsNullOrWhiteSpace(sender) ? "Player" : sender.Trim()) + ": " + (text ?? string.Empty).Trim());
+        }
+
+        /// <summary>Appends a system chat line (prefixed with "System: ").</summary>
+        /// <param name="text">System message body.</param>
+        public void AppendSystemChat(string text)
+        {
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                AddChatLine("System: " + text.Trim());
+            }
+        }
+
+        /// <summary>Adds a raw chat line.</summary>
+        /// <param name="line">Complete line.</param>
+        public void AppendRawChatLine(string line)
+        {
+            AddChatLine(line ?? string.Empty);
+        }
+
+        /// <summary>Counts AI participants and human guests for starting a skirmish.</summary>
         /// <param name="aiCount">Number of AI opponents.</param>
         /// <param name="humanGuests">Number of other human slots.</param>
         public void CountStartSlots(out int aiCount, out int humanGuests)
@@ -464,7 +683,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             SelectedMap = Mod(SelectedMap + delta, mapCount);
         }
 
-        /// <summary>Selects a specific map index, clamped by the caller-provided catalogue size when used.</summary>
+        /// <summary>Selects a specific map index, wrapped to the catalogue size.</summary>
         /// <param name="index">Requested map index.</param>
         /// <param name="mapCount">Number of maps in the catalogue.</param>
         public void SetMap(int index, int mapCount)
@@ -489,6 +708,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
 
             return Mod(SelectedMap, mapCount);
+        }
+
+        private bool IsColourTaken(int colour)
+        {
+            for (int i = 0; i < Players.Count; i++)
+            {
+                if (Players[i].ColourIndex == colour)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static LobbyPlayer ClonePlayer(LobbyPlayer player)
+        {
+            return new LobbyPlayer
+            {
+                Id = player.Id ?? string.Empty,
+                Name = player.Name ?? string.Empty,
+                FactionIndex = player.FactionIndex,
+                ColourIndex = player.ColourIndex,
+                Team = player.Team,
+                IsHuman = player.IsHuman,
+                IsHost = player.IsHost,
+                IsAi = player.IsAi,
+                Ready = player.Ready
+            };
         }
 
         private void AddChatLine(string line)

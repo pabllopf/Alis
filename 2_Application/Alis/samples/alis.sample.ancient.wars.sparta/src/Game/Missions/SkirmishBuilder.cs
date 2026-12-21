@@ -11,6 +11,23 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 {
+    /// <summary>Participant seat passed to <see cref="SkirmishBuilder.BuildMultiplayer" />.</summary>
+    public sealed class SkirmishSeat
+    {
+        /// <summary>Simulation owner id (0 to seat count minus one).</summary>
+        public int OwnerId { get; set; }
+        /// <summary>Display name for human players (empty for AI uses the faction name).</summary>
+        public string Name { get; set; } = string.Empty;
+        /// <summary>Faction definition id.</summary>
+        public string FactionId { get; set; } = string.Empty;
+        /// <summary>Alliance team number; 0 means no allies.</summary>
+        public int Team { get; set; }
+        /// <summary>True for a human-controlled participant.</summary>
+        public bool IsHuman { get; set; }
+        /// <summary>True for an AI-controlled participant.</summary>
+        public bool IsAi { get; set; }
+    }
+
     /// <summary>Builds a validated custom battle mission on the fly from a map template.</summary>
     public static class SkirmishBuilder
     {
@@ -263,6 +280,246 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
 
             if (hostileOpponents == 0)
+            {
+                mission.Objectives.Add(new ObjectiveDef
+                {
+                    Id = "sandbox_endure",
+                    Primary = true,
+                    Kind = "SurviveTime",
+                    Amount = 120f,
+                    Text = LocalizedText.FromKey("skirmish.objective.survive")
+                });
+            }
+
+            mission.Objectives.Add(new ObjectiveDef
+            {
+                Id = "skirmish_treasury",
+                Primary = false,
+                Kind = "CollectResource",
+                Resource = "gold",
+                Amount = 300f,
+                Reward = new RewardDef { Gold = 80, Wood = 80, Food = 120 },
+                Text = LocalizedText.FromKey("skirmish.objective.gather_gold")
+            });
+            return mission;
+        }
+
+        /// <summary>
+        ///     Builds a validated skirmish mission for one or more human players and optional AI seats,
+        ///     using the same deterministic placement and AI setup as single-player skirmishes.
+        /// </summary>
+        /// <param name="db">Validated game database.</param>
+        /// <param name="templateMissionId">Mission id whose map and nodes are reused.</param>
+        /// <param name="difficulty">easy, normal or hard.</param>
+        /// <param name="seats">Participants ordered by contiguous owner id (1 to 8 seats).</param>
+        /// <returns>A mission definition ready for <c>SimWorld.Create</c>.</returns>
+        public static MissionDef BuildMultiplayer(GameDatabase db, string templateMissionId, string difficulty,
+            IReadOnlyList<SkirmishSeat> seats)
+        {
+            if (db == null)
+            {
+                throw new ArgumentNullException(nameof(db));
+            }
+
+            if (seats == null || seats.Count == 0)
+            {
+                throw new ArgumentException("At least one participant is required.", nameof(seats));
+            }
+
+            if (seats.Count > MaxPlayers)
+            {
+                throw new ArgumentException("A skirmish supports at most " + MaxPlayers + " participants.", nameof(seats));
+            }
+
+            bool[] seenOwners = new bool[seats.Count];
+            bool hasHuman = false;
+            for (int i = 0; i < seats.Count; i++)
+            {
+                SkirmishSeat seat = seats[i];
+                if (seat == null)
+                {
+                    throw new ArgumentException("Participant seats cannot contain null entries.", nameof(seats));
+                }
+
+                if (seat.OwnerId < 0 || seat.OwnerId >= seats.Count || seenOwners[seat.OwnerId])
+                {
+                    throw new ArgumentException("Participant owner ids must be contiguous from 0 to seat count minus one.", nameof(seats));
+                }
+
+                seenOwners[seat.OwnerId] = true;
+                if (seat.IsHuman)
+                {
+                    hasHuman = true;
+                }
+            }
+
+            if (!hasHuman)
+            {
+                throw new ArgumentException("A skirmish requires at least one human participant.", nameof(seats));
+            }
+
+            MissionDef template = GameDatabase.LoadMission(string.IsNullOrEmpty(templateMissionId) ? MissionCatalog.DefaultId : templateMissionId);
+            if (string.IsNullOrEmpty(templateMissionId) || MissionCatalog.Find(templateMissionId) == null)
+            {
+                template = GameDatabase.LoadMission(MissionCatalog.DefaultId);
+            }
+
+            difficulty = difficulty == "easy" || difficulty == "hard" ? difficulty : "normal";
+            MissionDef mission = new MissionDef
+            {
+                Id = "skirmish",
+                Name = LocalizedText.FromKey("skirmish.name"),
+                Briefing = LocalizedText.FromKey("skirmish.briefing"),
+                Weather = template.Weather,
+                WindX = template.WindX,
+                WindY = template.WindY,
+                Map = new MapDef
+                {
+                    Width = template.Map.Width,
+                    Height = template.Map.Height,
+                    TileSize = template.Map.TileSize,
+                    ChunkSize = template.Map.ChunkSize,
+                    MapId = template.Map.MapId,
+                    Tiles = new List<string>(template.Map.Tiles)
+                },
+                Nodes = new List<NodeDef>()
+            };
+            for (int n = 0; n < template.Nodes.Count; n++)
+            {
+                NodeDef node = template.Nodes[n];
+                mission.Nodes.Add(new NodeDef { Kind = node.Kind, Col = node.Col, Row = node.Row, Amount = node.Amount });
+            }
+
+            int width = mission.Map.Width;
+            int height = mission.Map.Height;
+            List<string> tiles = mission.Map.Tiles;
+            bool[,] used = new bool[width, height];
+            for (int n = 0; n < mission.Nodes.Count; n++)
+            {
+                NodeDef node = mission.Nodes[n];
+                if (node.Col >= 0 && node.Row >= 0 && node.Col < width && node.Row < height)
+                {
+                    used[node.Col, node.Row] = true;
+                }
+            }
+
+            List<(int Col, int Row)> anchors = new List<(int, int)>
+            {
+                (2, 2), (width - 7, 2), (2, height - 7), (width - 7, height - 7),
+                (2, height / 2 - 2), (width - 7, height / 2 - 2), (width / 2 - 2, 2), (width / 2 - 2, height - 7)
+            };
+
+            int hostOwner = -1;
+            int hostTeam = 0;
+            int[] spawnCols = new int[seats.Count];
+            int[] spawnRows = new int[seats.Count];
+            string[] seatFactions = new string[seats.Count];
+            for (int i = 0; i < seats.Count; i++)
+            {
+                SkirmishSeat seat = seats[i];
+                if (!db.TryFaction(string.IsNullOrEmpty(seat.FactionId) ? "lacedaemonians" : seat.FactionId, out FactionDef faction))
+                {
+                    throw new ArgumentException("Unknown participant faction: " + seat.FactionId, nameof(seats));
+                }
+
+                seatFactions[i] = faction.Id;
+                if (seat.IsHuman && hostOwner < 0)
+                {
+                    hostOwner = seat.OwnerId;
+                    hostTeam = Math.Max(0, seat.Team);
+                }
+
+                LocalizedText displayName = string.IsNullOrWhiteSpace(seat.Name)
+                    ? faction.Name
+                    : new LocalizedText(seat.Name.Trim(), seat.Name.Trim(), seat.Name.Trim());
+                bool human = seat.IsHuman;
+                mission.Players.Add(new PlayerDef
+                {
+                    Id = seat.OwnerId,
+                    Name = displayName,
+                    Faction = faction.Id,
+                    Human = human,
+                    Team = Math.Max(0, seat.Team),
+                    Gold = human ? 180 : 320,
+                    Wood = human ? 220 : 320,
+                    Food = human ? 260 : 1600
+                });
+
+                (int Col, int Row) anchor = anchors[i % anchors.Count];
+                int mainCol, mainRow;
+                if (!TryPlaceBase(tiles, width, height, used, anchor.Col, anchor.Row, out mainCol, out mainRow))
+                {
+                    throw new InvalidOperationException("The map has no free 4x4 area for participant " + seat.OwnerId + ".");
+                }
+
+                spawnCols[i] = mainCol;
+                spawnRows[i] = mainRow;
+                string mainBuilding = MainBuilding(faction.Id);
+                string barracks = Barracks(faction.Id);
+                mission.InitialBuildings.Add(new StartBuildingDef { Def = mainBuilding, Owner = seat.OwnerId, Col = mainCol, Row = mainRow });
+                int barracksCol = 0, barracksRow = 0;
+                bool hasBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 6, out barracksCol, out barracksRow) ||
+                                   TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 16, out barracksCol, out barracksRow);
+                if (hasBarracks)
+                {
+                    mission.InitialBuildings.Add(new StartBuildingDef { Def = barracks, Owner = seat.OwnerId, Col = barracksCol, Row = barracksRow });
+                }
+
+                AddStartingUnits(mission, db, faction.Id, seat.OwnerId, mainCol, mainRow, used, width, height,
+                    human ? 3 : 2, human ? 2 : 3);
+            }
+
+            for (int i = 0; i < seats.Count; i++)
+            {
+                SkirmishSeat seat = seats[i];
+                if (!seat.IsAi)
+                {
+                    continue;
+                }
+
+                string factionId = seatFactions[i];
+                mission.Ais.Add(CreateAiConfig(db, factionId, seat.OwnerId, difficulty, spawnCols[i] + 2.5f, spawnRows[i] + 6.5f, i));
+            }
+
+            if (mission.Ais.Count > 0)
+            {
+                mission.Ai = mission.Ais[0];
+            }
+
+            int hostileCount = 0;
+            for (int i = 0; i < seats.Count; i++)
+            {
+                SkirmishSeat seat = seats[i];
+                bool alliedWithHost = seat.OwnerId == hostOwner || (hostTeam > 0 && Math.Max(0, seat.Team) == hostTeam);
+                string mainBuilding = MainBuilding(seatFactions[i]);
+                if (seat.IsHuman && alliedWithHost)
+                {
+                    mission.Objectives.Add(new ObjectiveDef
+                    {
+                        Id = "hold_home_" + seat.OwnerId,
+                        Primary = true,
+                        Kind = "ProtectBuilding",
+                        Building = mainBuilding,
+                        Owner = seat.OwnerId,
+                        Text = LocalizedText.FromKey("skirmish.objective.hold_home")
+                    });
+                }
+                else if (!alliedWithHost)
+                {
+                    hostileCount++;
+                    mission.Objectives.Add(new ObjectiveDef
+                    {
+                        Id = "destroy_" + seat.OwnerId,
+                        Primary = true,
+                        Kind = "DestroyAll",
+                        Building = mainBuilding,
+                        Owner = seat.OwnerId,
+                        Text = LocalizedText.FromKey("skirmish.objective.destroy_hq", seat.OwnerId + 1)
+                    });
+                }
+            }
+
+            if (hostileCount == 0)
             {
                 mission.Objectives.Add(new ObjectiveDef
                 {

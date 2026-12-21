@@ -111,6 +111,7 @@
                           Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj"/>
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Dialogue/src/Alis.Extension.Language.Dialogue.csproj"/>
+        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Network/src/Alis.Extension.Network.csproj"/>
     </ItemGroup>
 
            <!-- ========== PROPIEDADES DE ASSETS ========== -->

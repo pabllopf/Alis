@@ -65,7 +65,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(0f, 0f, w, HudTopHeight, new Color(8, 10, 13, 205));
             ui.Rect(0f, HudTopHeight - 2f, w, 2f, UiTheme.Bronze);
             ui.Rect(0f, HudTopHeight - 3f, w, 1f, new Color(130, 108, 70, 180));
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             if (humanId < 0)
             {
                 return;
@@ -363,7 +363,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             DrawMinimapHud(ui, frame, world, bottom);
 
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             List<Unit> ownUnits = _game.Selection.OwnUnits(world, humanId);
             Building ownBuilding = _game.Selection.OwnBuilding(world, humanId);
             Unit inspected = null;
@@ -457,7 +457,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float cellH = mh / map.Height;
             ui.Rect(22f, bottom + 4f, 148f, 144f, new Color(8, 10, 12, 240));
 
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             if (_game.MinimapShowTerrain)
             {
                 for (int row = 0; row < map.Height; row++)
