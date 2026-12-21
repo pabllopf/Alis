@@ -8,8 +8,8 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **322/322 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
-  151/151 de `Alis.Extension.Language.Dialogue`; 691/691 del módulo de audio; AOT `osx-arm64`
+- **325/325 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
+  151/151 de `Alis.Extension.Language.Dialogue`; 693/693 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
   (4 por facción) sobre 5 mapas propios, 956 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
@@ -56,6 +56,17 @@
   `TextureUploader.ResourceScaleProvider`/`Downscale` y recarga de sprites, sombras/agua/luces/
   huellas/partículas gobernadas por `ViewSync`/`HudController`, y panel de Opciones reorganizado en
   tarjetas con información de ventana/framebuffer/escala.
+- **Exportación Web (`browser-wasm`):** el sample se publica también como bundle estático
+  (`index.html`, `main.js`, `_framework/`, `app.ico` y `app.bmp`) con Mono + Emscripten/WebGL2 y
+  OpenAL. El perfil `browser-wasm` solo se activa con `RuntimeIdentifier=browser-wasm` y no toca
+  el AOT de escritorio. `WebAssemblyPlatform` usa callbacks `[UnmanagedCallersOnly]` y un bucle
+  `emscripten_set_main_loop_arg`; `Gl.WebGLMode` adapta shaders a GLSL ES 3.00;
+  `BrowserPlayer` comparte contexto OpenAL y aplica ganancia mediante `alisSetSourceGain`;
+  `PersistentStorage` mapea perfiles y partidas a `localStorage` (`alis:`) manteniendo archivos
+  normales en escritorio. `Debug` conserva el desbloqueo y trazas `[ALIS-DEBUG]` en navegador;
+  `Release` mantiene la progresión normal. Verificado en Chrome headless con capturas de menú,
+  partida y wiki, entrada, audio, persistencia, `F5` y arranque Debug/Release (`net10.0` y
+  `net8.0`).
 - **Enciclopedia y corrección visual:** pantalla `GameScreen.Wiki` (F2, menú principal, pausa y HUD)
   con 7 capítulos y 184 entradas trilingües generadas desde datos (unidades, edificios, tecnologías,
   equipo, facciones, 12 misiones y 11 guías), búsqueda por lista desplazable, ficha con retrato,
@@ -79,8 +90,9 @@
 | Nombre visible del juego | **Ancient Wars: Sparta** (título único en ventana, menú, diálogo, bundle macOS y créditos; sin «Alis» en el título); sample `Ancient.Wars.Sparta`; créditos con **ALIS Engine - https://www.alisengine.com** |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **322/322** en `net8.0` y `net10.0` |
-| Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **691/691** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1578/2191** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
+| Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; probado en Chrome headless con menú, partida, wiki, input, audio, `F5` y `localStorage`; también `net8.0` y `Debug` |
+| Pruebas del sample | ✅ **325/325** en `net8.0` y `net10.0` |
+| Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | **12** (4 por facción) en 5 mapas propios; catálogo `MissionCatalog` con desbloqueo y campañas |
@@ -105,12 +117,16 @@ src/
 │  ├─ Sprites/…                    # BMP base, 102 chunks de terreno, 134 hojas *_sheet.bmp y fx_world.bmp 4×24
 │  ├─ font/ · Icon/
 │  └─ tools/generate_*.py          # Generadores deterministas de misiones trilingües, terreno por mapa, sprites, UI, audio y animaciones
+├─ web/
+│  ├─ index.html · main.js         # Host del navegador (canvas, carga de dotnet.js, feedback de errores)
+│  └─ native/                      # alis_web.c (EM_JS, eventos, storage, audio) + stubs emscripten.c/libEGL.c/openal32.c
 └─ Game/
    ├─ RtsGame.cs                   # Director único: input con modificadores, ticks, eventos, cámara, HUD, audio, perfil
    ├─ Audio/                       # AudioCatalog (99 clips), GameAudio (mezclador, música adaptativa, SFX, voces)
    ├─ Core/SimHash.cs              # Hash FNV-1a del estado (determinismo)
    ├─ Localization/                # Loc sobre Translator (EN/ES/FR, fallback), LocalizedText
    ├─ Persistence/ProfileStore.cs  # Perfil JSON (opciones/progreso)
+   ├─ Persistence/PersistentStorage.cs # Archivos en escritorio o localStorage en navegador (alis:)
    ├─ Data/                        # Definitions POCOs + GameDatabase (carga/validación)
    ├─ Sim/                         # Simulación pura determinista 30 Hz:
    │  ├─ SimTypes/SimCommands/SimEvents/SimEntities/MapGrid
@@ -249,18 +265,18 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **322/322** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
-  glyphs franceses y localización trilingüe); el desglose histórico de 199 pruebas era:
+- **325/325** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
+  glyphs franceses, localización trilingüe y `PersistentStorageTests`); el desglose histórico de 199 pruebas era:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
   héroe (3), grupos de selección (4), triggers/misiones (5), catálogo de misiones (3), cola/
   feedback (3), perfil (4), economía (15), combate (24), cámara (10), UI (37), almacenes (3),
   mejoras (4), veteranía (2), IA economía/dificultad (2), órdenes (2), catálogo front-end (2),
   audio del sample (3), animaciones (5) — total 199. El módulo `Alis.Core.Audio` añade
-  **691/691** pruebas (incluidas 10 de `AudioEngineTests`), `Alis.Test` cubre UV/tinte/contraste de
+  **693/693** pruebas (incluidas 10 de `AudioEngineTests` y 2 de `BrowserPlayerLoopSemanticsTests`), `Alis.Test` cubre UV/tinte/contraste de
   `Sprite` y **3 casos nuevos de `GraphicManagerViewportTests`** (métricas, redimensionado y
   fallback), `Alis.Core.Ecs.Test` queda en **3191/3191** y `Alis.Core.Graphic.Test` en
-  **1578/2191** (613 omitidas por plataforma) con `WorldEffectsTests` en **9/9**.
+  **1583/2196** (613 omitidas por plataforma) con `WorldEffectsTests` en **9/9**.
 - **Pase de arte (3 pruebas nuevas, total 322):** `ArtScaleTests` verifica la escala de las 61
   unidades, la huella exacta de los 67 edificios, la consistencia de las 134 hojas y los tamaños
   de props; capturas reales de `thermopylae`, `persia`, `egypt` y demo en `net10.0`.
@@ -338,5 +354,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **322/322 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **325/325 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

@@ -46,14 +46,21 @@ namespace Alis.Core.Audio.Players
     internal class BrowserPlayer : IPlayer
     {
         /// <summary>
+        ///     Shared OpenAL device and context used by every browser voice.
+        /// </summary>
+        private static readonly object ContextLock = new object();
+        private static IntPtr _device = IntPtr.Zero;
+        private static IntPtr _context = IntPtr.Zero;
+
+        /// <summary>
         ///     The buffer
         /// </summary>
-        internal readonly uint _buffer;
+        internal uint _buffer;
 
         /// <summary>
         ///     The source
         /// </summary>
-        internal readonly uint _source;
+        internal uint _source;
 
         /// <summary>
         ///     The paused
@@ -66,44 +73,93 @@ namespace Alis.Core.Audio.Players
         private bool _playing;
 
         /// <summary>
+        ///     Volume percentage applied to the OpenAL source gain.
+        /// </summary>
+        private byte _volumePercent = 100;
+
+        /// <summary>
+        ///     Ensures the shared OpenAL device and context exist and are current.
+        /// </summary>
+        private static void EnsureContext()
+        {
+            lock (ContextLock)
+            {
+                if (_context == IntPtr.Zero)
+                {
+                    _device = OpenAl.alcOpenDevice(null);
+                    if (_device == IntPtr.Zero)
+                    {
+                        throw new InvalidOperationException("Could not open the OpenAL device");
+                    }
+
+                    _context = OpenAl.alcCreateContext(_device, IntPtr.Zero);
+                    if (_context == IntPtr.Zero)
+                    {
+                        throw new InvalidOperationException("Could not create the OpenAL context");
+                    }
+                }
+
+                if (!OpenAl.alcMakeContextCurrent(_context))
+                {
+                    throw new InvalidOperationException("Could not activate the OpenAL context");
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Ensures this player owns an OpenAL source and buffer.
+        /// </summary>
+        private void EnsureResources()
+        {
+            EnsureContext();
+            if (_source == 0)
+            {
+                OpenAl.alGenSources(1, out _source);
+            }
+
+            if (_buffer == 0)
+            {
+                OpenAl.alGenBuffers(1, out _buffer);
+            }
+        }
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="BrowserPlayer" /> class
         /// </summary>
-        /// <exception cref="InvalidOperationException">No se pudo abrir el dispositivo OpenAL</exception>
-        /// <exception cref="InvalidOperationException">No se pudo activar el contexto OpenAL</exception>
-        /// <exception cref="InvalidOperationException">No se pudo crear el contexto OpenAL</exception>
+        /// <exception cref="InvalidOperationException">Could not open, create or activate OpenAL.</exception>
         [ExcludeFromCodeCoverage]
         public BrowserPlayer()
         {
-            Console.WriteLine("[BrowserPlayer] Inicializando OpenAL...");
-            IntPtr device = OpenAl.alcOpenDevice(null);
-            Console.WriteLine($"[BrowserPlayer] Dispositivo OpenAL: {device}");
-            if (device == IntPtr.Zero)
-            {
-                throw new InvalidOperationException("No se pudo abrir el dispositivo OpenAL");
-            }
-
-            IntPtr context = OpenAl.alcCreateContext(device, IntPtr.Zero);
-            Console.WriteLine($"[BrowserPlayer] Contexto OpenAL: {context}");
-            if (context == IntPtr.Zero)
-            {
-                throw new InvalidOperationException("No se pudo crear el contexto OpenAL");
-            }
-
-            if (!OpenAl.alcMakeContextCurrent(context))
-            {
-                throw new InvalidOperationException("No se pudo activar el contexto OpenAL");
-            }
-
-            OpenAl.alGenSources(1, out _source);
-            Console.WriteLine($"[BrowserPlayer] Source generado: {_source}");
-            OpenAl.alGenBuffers(1, out _buffer);
-            Console.WriteLine($"[BrowserPlayer] Buffer generado: {_buffer}");
+            EnsureResources();
         }
 
         /// <summary>
         ///     Gets the value of the playing
         /// </summary>
-        public bool Playing => _playing;
+        public bool Playing
+        {
+            get
+            {
+#if browserwasm
+                if (!_playing || _paused || _source == 0)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    OpenAl.alGetSourcei(_source, 0x1010 /* AL_SOURCE_STATE */, out int state);
+                    return state == 0x1012 /* AL_PLAYING */;
+                }
+                catch (Exception)
+                {
+                    return _playing;
+                }
+#else
+                return _playing;
+#endif
+            }
+        }
 
         /// <summary>
         ///     Gets the value of the paused
@@ -120,10 +176,16 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         /// <param name="fileName">The file name</param>
         /// <exception cref="FileNotFoundException">Thrown when the specified audio file cannot be found.</exception>
-        /// <exception cref="Exception">Formato WAV no soportado</exception>
-        public async Task Play(string fileName)
+        /// <exception cref="InvalidOperationException">Formato WAV no soportado</exception>
+        public Task Play(string fileName) => PlayInternal(fileName, false);
+
+        /// <summary>
+        ///     Decodes a WAV resource and starts playback on this player's OpenAL source.
+        /// </summary>
+        /// <param name="fileName">Resource name in the asset archive.</param>
+        /// <param name="loop">True to loop the clip until stopped.</param>
+        private async Task PlayInternal(string fileName, bool loop)
         {
-            Console.WriteLine($"[BrowserPlayer] Play: {fileName}");
             byte[] wavData;
             using (MemoryStream stream = AssetRegistry.GetResourceMemoryStreamByName(fileName))
             {
@@ -132,38 +194,44 @@ namespace Alis.Core.Audio.Players
                 while (totalBytesRead < wavData.Length)
                 {
                     int bytesRead = await stream.ReadAsync(wavData, totalBytesRead, wavData.Length - totalBytesRead);
+                    if (bytesRead <= 0)
+                    {
+                        break;
+                    }
+
                     totalBytesRead += bytesRead;
                 }
-
-                Console.WriteLine($"[BrowserPlayer] Tamaño del recurso: {wavData.Length}");
             }
 
-            int dataOffset, dataSize, freq, format;
-            if (!TryParseWav(wavData.AsSpan(), out dataOffset, out dataSize, out freq, out format))
+            if (!TryParseWav(wavData.AsSpan(), out int dataOffset, out int dataSize, out int freq, out int format))
             {
-                Console.WriteLine("[BrowserPlayer] Formato WAV no soportado");
                 throw new InvalidOperationException("Formato WAV no soportado");
             }
 
-            Console.WriteLine($"[BrowserPlayer] WAV: offset={dataOffset}, size={dataSize}, freq={freq}, format={format}");
+            EnsureResources();
+            OpenAl.alSourceStop(_source);
+            OpenAl.alSourcei(_source, 0x1009 /* AL_BUFFER */, 0);
             GCHandle handle = GCHandle.Alloc(wavData, GCHandleType.Pinned);
             try
             {
                 IntPtr dataPtr = IntPtr.Add(handle.AddrOfPinnedObject(), dataOffset);
                 OpenAl.alBufferData(_buffer, format, dataPtr, dataSize, freq);
-                Console.WriteLine("[BrowserPlayer] alBufferData ejecutado");
                 OpenAl.alSourcei(_source, 0x1009 /* AL_BUFFER */, (int) _buffer);
-                Console.WriteLine("[BrowserPlayer] alSourcei ejecutado");
+                OpenAl.alSourcei(_source, 0x1007 /* AL_LOOPING */, loop ? 1 : 0);
+                ApplyGain(_source, _volumePercent);
                 OpenAl.alSourcePlay(_source);
-                Console.WriteLine("[BrowserPlayer] alSourcePlay ejecutado");
                 _playing = true;
                 _paused = false;
             }
             finally
             {
                 handle.Free();
-                PlaybackFinished?.Invoke(this, EventArgs.Empty);
             }
+
+#if !browserwasm
+            // Desktop OpenAL tests historically expect the completion event after the call returns.
+            PlaybackFinished?.Invoke(this, EventArgs.Empty);
+#endif
         }
 
         /// <summary>
@@ -172,14 +240,25 @@ namespace Alis.Core.Audio.Players
         /// <param name="fileName">The file name</param>
         /// <param name="loop">The loop</param>
         public Task PlayLoop(string fileName, bool loop) =>
-            Play(fileName);
+            PlayInternal(fileName, loop);
 
         /// <summary>
         ///     Pauses this instance
         /// </summary>
         public Task Pause()
         {
-            OpenAl.alSourceStop(_source);
+            if (_source != 0)
+            {
+                try
+                {
+                    OpenAl.alSourcePause(_source);
+                }
+                catch (Exception)
+                {
+                    // Missing native OpenAL is reported by constructor tests; keep flags consistent.
+                }
+            }
+
             _paused = true;
             _playing = false;
             return Task.CompletedTask;
@@ -190,6 +269,7 @@ namespace Alis.Core.Audio.Players
         /// </summary>
         public Task Resume()
         {
+            EnsureResources();
             OpenAl.alSourcePlay(_source);
             _paused = false;
             _playing = true;
@@ -197,22 +277,90 @@ namespace Alis.Core.Audio.Players
         }
 
         /// <summary>
-        ///     Stops this instance
+        ///     Stops this instance and releases its OpenAL source and buffer.
         /// </summary>
         public Task Stop()
         {
-            OpenAl.alSourceStop(_source);
+            if (_source != 0)
+            {
+                try
+                {
+                    OpenAl.alSourceStop(_source);
+                    OpenAl.alSourcei(_source, 0x1009 /* AL_BUFFER */, 0);
+                }
+                catch (Exception)
+                {
+                    // Ignore native failures while stopping.
+                }
+
+                try
+                {
+                    uint source = _source;
+                    OpenAl.alDeleteSources(1, ref source);
+                }
+                catch (Exception)
+                {
+                    // Ignore native failures while releasing the source.
+                }
+
+                _source = 0;
+            }
+
+            if (_buffer != 0)
+            {
+                try
+                {
+                    uint buffer = _buffer;
+                    OpenAl.alDeleteBuffers(1, ref buffer);
+                }
+                catch (Exception)
+                {
+                    // Ignore native failures while releasing the buffer.
+                }
+
+                _buffer = 0;
+            }
+
             _playing = false;
             _paused = false;
             return Task.CompletedTask;
         }
 
         /// <summary>
+        ///     Applies the gain percentage to a source using the platform-appropriate OpenAL call.
+        /// </summary>
+        /// <param name="source">Source handle.</param>
+        /// <param name="percent">Gain percentage (0..100).</param>
+        private static void ApplyGain(uint source, byte percent)
+        {
+#if browserwasm
+            OpenAl.alisSetSourceGain(source, percent);
+#else
+            OpenAl.alSourcef(source, 0x100A /* AL_GAIN */, percent / 100f);
+#endif
+        }
+
+        /// <summary>
         ///     Sets the volume using the specified percent
         /// </summary>
         /// <param name="percent">The percent</param>
-        public Task SetVolume(byte percent) =>
-            Task.CompletedTask;
+        public Task SetVolume(byte percent)
+        {
+            _volumePercent = percent > 100 ? (byte) 100 : percent;
+            if (_source != 0)
+            {
+                try
+                {
+                    ApplyGain(_source, _volumePercent);
+                }
+                catch (Exception)
+                {
+                    // Gain is also applied when playback starts.
+                }
+            }
+
+            return Task.CompletedTask;
+        }
 
         /// <summary>
         ///     Tries the parse wav using the specified wav
@@ -251,19 +399,16 @@ namespace Alis.Core.Audio.Players
             format = 0;
             if (wav.Length < 44)
             {
-                Console.WriteLine($"[WAV] Archivo demasiado pequeño: {wav.Length} bytes");
                 return false;
             }
 
             if (wav[0] != 'R' || wav[1] != 'I' || wav[2] != 'F' || wav[3] != 'F')
             {
-                Console.WriteLine("[WAV] No es un archivo RIFF");
                 return false;
             }
 
             if (wav[8] != 'W' || wav[9] != 'A' || wav[10] != 'V' || wav[11] != 'E')
             {
-                Console.WriteLine("[WAV] No es un archivo WAVE");
                 return false;
             }
 
@@ -271,7 +416,6 @@ namespace Alis.Core.Audio.Players
             int fmtSize = FindFmtChunk(wav, ref fmtPos);
             if (fmtSize == 0)
             {
-                Console.WriteLine("[WAV] No se encontró chunk 'fmt '");
                 return false;
             }
 
@@ -282,11 +426,8 @@ namespace Alis.Core.Audio.Players
             int blockAlign = ReadInt16LittleEndian(wav, fmtPos + 20);
             int bits = ReadInt16LittleEndian(wav, fmtPos + 22);
             int extraSize = fmtSize > 16 ? ReadInt16LittleEndian(wav, fmtPos + 24) : 0;
-            Console.WriteLine($"[WAV] audioFormat: {audioFormat}, Canales: {channels}, Frecuencia: {freq}, Bits: {bits}, ByteRate: {byteRate}, BlockAlign: {blockAlign}, ExtraSize: {extraSize}");
             if (audioFormat != 1)
             {
-                Console.WriteLine($"[WAV] Formato comprimido no soportado: {audioFormat} (solo PCM=1)");
-                Console.WriteLine("[WAV] SUGERENCIA: Convierte el archivo WAV a PCM 16 bits usando Audacity, ffmpeg o sox.");
                 return false;
             }
 
@@ -294,7 +435,6 @@ namespace Alis.Core.Audio.Players
             FindDataChunk(wav, ref pos, out dataOffset, out dataSize);
             if (dataOffset == 0 || dataSize == 0)
             {
-                Console.WriteLine("[WAV] No se encontró chunk 'data'");
                 return false;
             }
 
@@ -303,7 +443,6 @@ namespace Alis.Core.Audio.Players
                 return false;
             }
 
-            Console.WriteLine($"[WAV] dataOffset={dataOffset}, dataSize={dataSize}, format={format}");
             return true;
         }
 
@@ -441,7 +580,6 @@ namespace Alis.Core.Audio.Players
                     return true;
                 }
 
-                Console.WriteLine($"[WAV] Canales no soportados: {channels}");
                 return false;
             }
 
@@ -459,12 +597,9 @@ namespace Alis.Core.Audio.Players
                     return true;
                 }
 
-                Console.WriteLine($"[WAV] Canales no soportados: {channels}");
                 return false;
             }
 
-            Console.WriteLine($"[WAV] Bits no soportados: {bits}");
-            Console.WriteLine("[WAV] SUGERENCIA: Convierte el archivo WAV a PCM 16 bits usando Audacity, ffmpeg o sox.");
             return false;
         }
     }

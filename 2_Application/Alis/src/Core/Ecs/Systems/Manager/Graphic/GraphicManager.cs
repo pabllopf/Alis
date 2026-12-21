@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Fluent.Components;
 using Alis.Core.Aspect.Logging;
@@ -48,6 +49,7 @@ using Alis.Core.Graphic.OpenGL;
 using Alis.Core.Graphic.OpenGL.Enums;
 using Alis.Core.Graphic.Platforms;
 using Alis.Core.Graphic.Platforms.Osx;
+using Alis.Core.Graphic.Platforms.Web;
 using Alis.Core.Graphic.Ui;
 using Color = Alis.Core.Aspect.Math.Definition.Color;
 
@@ -300,6 +302,8 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             return new Alis.Core.Graphic.Platforms.Win.WinNativePlatform();
 #elif linuxarm64 || linuxarm || linuxx64
             return new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
+#elif browserwasm || webassembly || browser
+            return new WebAssemblyPlatform();
 #else
             return null;
 #endif
@@ -341,9 +345,20 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
 
 
-            if (!string.IsNullOrEmpty(Context.Setting.General.Icon) && (AssetRegistry.GetResourcePathByName(Context.Setting.General.Icon) != null))
+            if (!string.IsNullOrEmpty(Context.Setting.General.Icon))
             {
-                platform.SetWindowIcon(AssetRegistry.GetResourcePathByName(Context.Setting.General.Icon));
+#if NET8_0_OR_GREATER
+                if (OperatingSystem.IsBrowser())
+                {
+                    // The browser cannot read extracted native temp paths; the host serves the icon file.
+                    platform.SetWindowIcon(Path.GetFileName(Context.Setting.General.Icon));
+                }
+                else
+#endif
+                if (AssetRegistry.GetResourcePathByName(Context.Setting.General.Icon) != null)
+                {
+                    platform.SetWindowIcon(AssetRegistry.GetResourcePathByName(Context.Setting.General.Icon));
+                }
             }
 
             platform.ShowWindow();
@@ -429,7 +444,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
 
             platform.GetMouseState(out int x, out int y, out bool[] buttons);
-            float wheel = platform.GetMouseWheel();
+            float wheel = platform is WebAssemblyPlatform webPlatform ? webPlatform.ConsumeMouseWheel() : platform.GetMouseWheel();
             bool left = buttons != null && buttons.Length > 0 && buttons[0];
             bool right = buttons != null && buttons.Length > 1 && buttons[1];
             bool middle = buttons != null && buttons.Length > 2 && buttons[2];

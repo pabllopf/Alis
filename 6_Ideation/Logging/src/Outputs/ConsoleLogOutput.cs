@@ -86,26 +86,47 @@ namespace Alis.Core.Aspect.Logging.Outputs
             }
 
             string formatted = _formatter.Format(entry);
-            ConsoleColor originalColor = Console.ForegroundColor;
+            bool colorChanged = false;
+            ConsoleColor originalColor = default;
 
             try
             {
-                Console.ForegroundColor = entry.Level switch
+                try
                 {
-                    LogLevel.Trace => ConsoleColor.Gray,
-                    LogLevel.Debug => ConsoleColor.Cyan,
-                    LogLevel.Info => ConsoleColor.White,
-                    LogLevel.Warning => ConsoleColor.Yellow,
-                    LogLevel.Error => ConsoleColor.Red,
-                    LogLevel.Critical => ConsoleColor.Magenta,
-                    _ => ConsoleColor.White
-                };
+                    originalColor = Console.ForegroundColor;
+                    Console.ForegroundColor = entry.Level switch
+                    {
+                        LogLevel.Trace => ConsoleColor.Gray,
+                        LogLevel.Debug => ConsoleColor.Cyan,
+                        LogLevel.Info => ConsoleColor.White,
+                        LogLevel.Warning => ConsoleColor.Yellow,
+                        LogLevel.Error => ConsoleColor.Red,
+                        LogLevel.Critical => ConsoleColor.Magenta,
+                        _ => ConsoleColor.White
+                    };
+                    colorChanged = true;
+                }
+                catch (PlatformNotSupportedException)
+                {
+                    // Browser and other consoles without color support still receive the log line.
+                    colorChanged = false;
+                }
 
                 Console.WriteLine(formatted);
             }
             finally
             {
-                Console.ForegroundColor = originalColor;
+                if (colorChanged)
+                {
+                    try
+                    {
+                        Console.ForegroundColor = originalColor;
+                    }
+                    catch (PlatformNotSupportedException)
+                    {
+                        // Ignore consoles that cannot restore colors.
+                    }
+                }
             }
         }
 

@@ -358,7 +358,7 @@ namespace Alis.Core.Ecs.Components.Collider
         internal void InitializeShaders()
         {
             string version = "";
-            if (Context.Setting.Graphic.PreviewMode)
+            if (Context.Setting.Graphic.PreviewMode || Gl.WebGLMode)
             {
                 version = "#version 300 es";
             }

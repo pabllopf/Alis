@@ -158,5 +158,44 @@ namespace Alis.Core.Audio.Players
         [ExcludeFromCodeCoverage]
         [DllImport("openal32", EntryPoint = "alSourceQueueBuffers")]
         public static extern void alSourceQueueBuffers(uint source, int nb, ref uint buffers);
+
+        /// <summary>
+        ///     Sets a floating-point source parameter such as gain.
+        /// </summary>
+        /// <param name="source">Source handle.</param>
+        /// <param name="param">OpenAL parameter identifier.</param>
+        /// <param name="value">Value to assign.</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport("openal32", EntryPoint = "alSourcef")]
+        public static extern void alSourcef(uint source, int param, float value);
+
+        /// <summary>
+        ///     Sets a source gain from a 0..100 percent value. Implemented by the web
+        ///     bridge as an integer-signature P/Invoke to stay compatible with the
+        ///     interpreter-to-native trampoline table.
+        /// </summary>
+        /// <param name="source">Source handle.</param>
+        /// <param name="percent">Gain percentage (clamped to 0..100).</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport("openal32", EntryPoint = "alisSetSourceGain")]
+        public static extern void alisSetSourceGain(uint source, int percent);
+
+        /// <summary>
+        ///     Pauses a source without resetting its playback offset.
+        /// </summary>
+        /// <param name="source">Source handle.</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport("openal32", EntryPoint = "alSourcePause")]
+        public static extern void alSourcePause(uint source);
+
+        /// <summary>
+        ///     Reads an integer source parameter such as the playback state.
+        /// </summary>
+        /// <param name="source">Source handle.</param>
+        /// <param name="param">OpenAL parameter identifier.</param>
+        /// <param name="value">Receives the parameter value.</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport("openal32", EntryPoint = "alGetSourcei")]
+        public static extern void alGetSourcei(uint source, int param, out int value);
     }
 }

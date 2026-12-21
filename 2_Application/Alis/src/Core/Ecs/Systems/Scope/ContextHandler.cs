@@ -33,6 +33,11 @@ using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Execution;
 using Alis.Core.Ecs.Systems.Manager;
 using Alis.Core.Ecs.Systems.Manager.Time;
+#if browserwasm
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Alis.Core.Graphic.Platforms.Web;
+#endif
 
 namespace Alis.Core.Ecs.Systems.Scope
 {
@@ -87,6 +92,17 @@ namespace Alis.Core.Ecs.Systems.Scope
         /// </summary>
         private double totalTime;
 
+#if browserwasm
+        /// <summary>Pinned handle passed as user data to the Emscripten frame callback.</summary>
+        private GCHandle _webLoopHandle;
+
+        /// <summary>True once the browser frame loop has been started.</summary>
+        private bool _webLoopStarted;
+
+        /// <summary>True once OnStop/OnExit have been invoked for the browser loop.</summary>
+        private bool _webLoopStopped;
+#endif
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="ContextHandler" /> class
         /// </summary>
@@ -116,6 +132,14 @@ namespace Alis.Core.Ecs.Systems.Scope
             accumulator = 0;
             lastTime = timeManager.Clock.Elapsed.TotalSeconds;
 
+#if browserwasm
+            if (OperatingSystem.IsBrowser())
+            {
+                StartWebLoop();
+                return;
+            }
+#endif
+
             while (_context.IsRunning)
             {
                 RunFrame(internalRuntime, timeManager);
@@ -124,6 +148,88 @@ namespace Alis.Core.Ecs.Systems.Scope
             internalRuntime.OnStop();
             internalRuntime.OnExit();
         }
+
+#if browserwasm
+        /// <summary>
+        ///     Starts an Emscripten requestAnimationFrame main loop for browser builds so the
+        ///     managed entry point can return control to the browser event loop.
+        /// </summary>
+        private unsafe void StartWebLoop()
+        {
+            if (_webLoopStarted)
+            {
+                return;
+            }
+
+            _webLoopStarted = true;
+            _webLoopStopped = false;
+            _webLoopHandle = GCHandle.Alloc(this);
+            IntPtr state = GCHandle.ToIntPtr(_webLoopHandle);
+            IntPtr callback = (IntPtr) (delegate* unmanaged[Cdecl]<IntPtr, void>) &RunWebFrameCallback;
+            Emscripten.SetMainLoopArg(callback, state, 0, 0);
+        }
+
+        /// <summary>
+        ///     Emscripten main loop callback. Runs one frame and cancels the loop after exit.
+        /// </summary>
+        /// <param name="state">GCHandle pointer to the owning context handler.</param>
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void RunWebFrameCallback(IntPtr state)
+        {
+            if (state == IntPtr.Zero)
+            {
+                return;
+            }
+
+            GCHandle handle = GCHandle.FromIntPtr(state);
+            if (!handle.IsAllocated || !(handle.Target is ContextHandler handler))
+            {
+                return;
+            }
+
+            handler.RunWebFrame();
+        }
+
+        /// <summary>
+        ///     Runs one frame inside the browser animation callback and stops cleanly on exit.
+        /// </summary>
+        private void RunWebFrame()
+        {
+            if (_webLoopStopped)
+            {
+                return;
+            }
+
+            if (_context.IsRunning)
+            {
+                RunFrame(_context.InternalRuntime, _context.TimeManager);
+            }
+
+            if (!_context.IsRunning || !_webLoopStarted)
+            {
+                StopWebLoop();
+            }
+        }
+
+        /// <summary>Cancels the browser loop and runs the shutdown callbacks exactly once.</summary>
+        private void StopWebLoop()
+        {
+            if (_webLoopStopped)
+            {
+                return;
+            }
+
+            _webLoopStopped = true;
+            _webLoopStarted = false;
+            Emscripten.CancelMainLoop();
+            _context.InternalRuntime.OnStop();
+            _context.InternalRuntime.OnExit();
+            if (_webLoopHandle.IsAllocated)
+            {
+                _webLoopHandle.Free();
+            }
+        }
+#endif
 
         /// <summary>
         ///     Runs a single frame of the context loop.
@@ -195,10 +301,12 @@ namespace Alis.Core.Ecs.Systems.Scope
 
                 double frameEndTime = timeManager.Clock.Elapsed.TotalSeconds;
                 double frameDuration = frameEndTime - frameStartTime;
+#if !browserwasm
                 if (frameDuration < targetFrameDuration)
                 {
                     Thread.Sleep((int) ((targetFrameDuration - frameDuration) * timeManager.MillisecondsInSecond));
                 }
+#endif
         }
 
 
