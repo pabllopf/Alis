@@ -113,7 +113,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             }
             else if (key == ConsoleKey.OemPeriod)
             {
-                value = '.';
+                value = shift ? '>' : '.';
+            }
+            else if (key == ConsoleKey.Oem1)
+            {
+                value = shift ? ':' : ';';
+            }
+            else if (key == ConsoleKey.Oem2)
+            {
+                value = shift ? '?' : '/';
+            }
+            else if (key == ConsoleKey.OemPlus)
+            {
+                value = shift ? '+' : '=';
             }
             else
             {

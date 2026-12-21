@@ -374,12 +374,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            if (world == null || world.HumanPlayerId < 0)
+            if (world == null || world.LocalPlayerId < 0)
             {
                 return;
             }
 
-            PlayerState player = world.Player(world.HumanPlayerId);
+            PlayerState player = world.Player(world.LocalPlayerId);
             if (_sampleTimer <= 0f && _prevTotalGold == 0f && _prevTotalWood == 0f && _prevTotalFood == 0f)
             {
                 _prevTotalGold = player.TotalGoldCollected;
@@ -699,7 +699,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SimWorld world = _game.World;
             CameraRig camera = _game.Camera;
             SelectionState selection = _game.Selection;
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
 
             DrawWorldFog(ui, frame, world, camera, humanId);
             DrawDynamicLights(ui, frame, world);
@@ -922,7 +922,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             CameraRig camera = _game.Camera;
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             float time = world.Time;
             float pulse = 0.85f + MathF.Sin(time * 7.5f) * 0.12f;
             float night = NightStrength(time);
@@ -1160,7 +1160,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(0f, 0f, w, TopBarHeight, PanelFill);
             ui.Line(0f, TopBarHeight, w, TopBarHeight, 1f, PanelBorder);
 
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             if (humanId < 0)
             {
                 return;
@@ -1365,7 +1365,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="bottom">Top edge of the bottom bar.</param>
         private void DrawGroupBar(UiBatch ui, SimWorld world, float bottom)
         {
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             if (humanId < 0)
             {
                 return;
@@ -1417,7 +1417,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
 
             // Nodes, buildings and units as dots (hidden when not yet explored or not visible).
             foreach (ResourceNode node in world.Nodes)
@@ -1572,7 +1572,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Panel(x, y, width, PanelHeight, PanelSolid, PanelBorder, 1f);
             float textX = x + 10f;
             float textY = y + 6f;
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             SelectionState selection = _game.Selection;
 
             List<Unit> ownUnits = selection.OwnUnits(world, humanId);
@@ -1690,7 +1690,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 int idleCount = 0;
                 foreach (Unit unit in world.Units)
                 {
-                    if (!unit.IsDead && unit.OwnerId == world.HumanPlayerId && unit.Def.IsWorker &&
+                    if (!unit.IsDead && unit.OwnerId == world.LocalPlayerId && unit.Def.IsWorker &&
                         unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
                     {
                         idleCount++;
@@ -1923,7 +1923,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Panel(x, y, CommandCardWidth, PanelHeight, PanelSolid, PanelBorder, 1f);
             float innerX = x + 4f;
             float innerY = y + 5f;
-            int humanId = world.HumanPlayerId;
+            int humanId = world.LocalPlayerId;
             SelectionState selection = _game.Selection;
             List<Unit> ownUnits = selection.OwnUnits(world, humanId);
 
@@ -2408,13 +2408,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="world">Current simulation world.</param>
         private void DrawDesigner(UiBatch ui, HudFrame frame, SimWorld world)
         {
-            if (world.HumanPlayerId < 0 || !world.Db.TryUnit(_game.DesignerUnitId, out UnitDef def) ||
+            if (world.LocalPlayerId < 0 || !world.Db.TryUnit(_game.DesignerUnitId, out UnitDef def) ||
                 !world.TryGetBuilding(_game.DesignerBuildingId, out Building building))
             {
                 return;
             }
 
-            PlayerState player = world.Player(world.HumanPlayerId);
+            PlayerState player = world.Player(world.LocalPlayerId);
             float width = 452f;
             float height = 246f;
             float x = (frame.ViewportWidth - width) * 0.5f;
@@ -2702,7 +2702,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float height = 220f;
             float x = (frame.ViewportWidth - width) * 0.5f;
             float y = (frame.ViewportHeight - height) * 0.5f - 20f;
-            bool victory = world.Mission.Victory;
+            bool victory = world.LocalVictory;
             ui.Panel(x, y, width, height, new Color(18, 22, 28, 248), victory ? Gold : Bad, 2f);
             ui.Text(Loc.T(victory ? "end.victory" : "end.defeat"), frame.ViewportWidth * 0.5f, y + 18f, victory ? Gold : Bad, 3f, UiTextAlign.Center, true);
             string reason = Loc.T(victory ? "end.victory_reason" : "end.defeat_reason");

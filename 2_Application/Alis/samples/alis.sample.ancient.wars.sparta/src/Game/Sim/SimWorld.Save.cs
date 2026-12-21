@@ -269,6 +269,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             world.HumanPlayerId = state.HumanPlayerId;
+            world.LocalPlayerId = state.HumanPlayerId;
             world.Nodes.Clear();
             world.NodesById.Clear();
             foreach (NodeSave save in state.Nodes)

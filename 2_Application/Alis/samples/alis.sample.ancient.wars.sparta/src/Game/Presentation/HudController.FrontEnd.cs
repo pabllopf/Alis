@@ -1402,8 +1402,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawOrnament(ui, 184f, 112f, 912f, UiTheme.GoldDim);
 
             ui.Text(Loc.T("mp.game_name"), 180f, 130f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-            DrawTextInput(ui, 180f, 152f, 430f, 36f, _game.MultiplayerNameInput.Text, true);
-            _regions.Add(new Region { X = 180f, Y = 152f, W = 430f, H = 36f, Tooltip = Loc.T("mp.game_name"), OnClick = () => { } });
+            DrawTextInput(ui, 180f, 152f, 430f, 36f, _game.MultiplayerNameInput.Text, _game.MultiplayerInputFocus == 0);
+            _regions.Add(new Region { X = 180f, Y = 152f, W = 430f, H = 36f, Tooltip = Loc.T("mp.game_name"), OnClick = () => _game.SetMultiplayerInputFocus(0) });
 
             int mapIndex = lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length);
             CustomMapInfo map = FrontEndCatalog.Maps[mapIndex];
@@ -1429,10 +1429,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             ui.Text(Loc.T("custom.suggested_faction", FactionLabel(map.SuggestedFaction)), 180f, 364f, UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
-            ui.Text(Loc.T("mp.password"), 180f, 396f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
-            DrawTextInput(ui, 180f, 418f, 430f, 34f, string.Empty, false);
-            _regions.Add(new Region { X = 180f, Y = 418f, W = 430f, H = 34f, OnClick = () => { } });
-            ui.Text(Loc.T("mp.offline_note"), 180f, 470f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
+            ui.Text(Loc.T("mp.host_address"), 180f, 396f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
+            DrawTextInput(ui, 180f, 418f, 430f, 34f, _game.MultiplayerHostAddressInput.Text, _game.MultiplayerInputFocus == 1);
+            _regions.Add(new Region { X = 180f, Y = 418f, W = 430f, H = 34f, Tooltip = Loc.T("mp.address_hint"), OnClick = () => _game.SetMultiplayerInputFocus(1) });
+            List<string> offlineNoteLines = Wrap(Loc.T("mp.offline_note"), 56).ToList();
+            for (int i = 0; i < offlineNoteLines.Count && i < 2; i++)
+            {
+                ui.Text(UiTheme.FitText(offlineNoteLines[i], 430f, 0.82f), 180f, 466f + i * 13f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
+            }
 
             MenuButton(ui, 180f, 548f, 244f, 40f, Loc.T("mp.enter_room"), _game.LobbyCreateFromInput, "ok", false, true, Loc.T("mp.enter_room"));
             MenuButton(ui, 440f, 548f, 188f, 40f, Loc.T("mp.back"), _game.LobbyBackToBrowser, "back", false, true);
@@ -1452,33 +1456,44 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(Loc.T("mp.join_title"), 930f, 88f, UiTheme.Gold, 1.1f, UiTextAlign.Center, true);
             UiTheme.DrawOrnament(ui, 140f, 112f, 480f, UiTheme.GoldDim);
 
+            ui.Text(Loc.T("mp.join_address"), 116f, 124f, UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
+            DrawTextInput(ui, 116f, 142f, 380f, 32f, _game.MultiplayerJoinAddressInput.Text, _game.MultiplayerInputFocus == 0);
+            _regions.Add(new Region { X = 116f, Y = 142f, W = 380f, H = 32f, Tooltip = Loc.T("mp.address_hint"), OnClick = () => _game.SetMultiplayerInputFocus(0) });
+            MenuButton(ui, 504f, 142f, 140f, 32f, Loc.T("mp.refresh"), _game.LobbyRefresh, "load", false, true, Loc.T("mp.refresh"), 0.84f);
+
             IReadOnlyList<LobbySessionInfo> sessions = lobby.Sessions;
             if (sessions.Count == 0)
             {
-                ui.Text(Loc.T("mp.no_games"), 132f, 140f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(_game.FrontEndStatus.Length > 0 ? _game.FrontEndStatus : Loc.T("mp.no_games"), 512f, 0.95f), 124f, 196f, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
             }
 
             for (int i = 0; i < sessions.Count; i++)
             {
                 LobbySessionInfo session = sessions[i];
-                float rowY = 128f + i * 86f;
+                float rowY = 186f + i * 80f;
                 bool selected = i == lobby.SelectedSession;
                 if (selected)
                 {
-                    ui.Rect(116f, rowY, 528f, 74f, new Color(62, 76, 90, 242));
+                    ui.Rect(116f, rowY, 528f, 70f, new Color(62, 76, 90, 242));
                     ui.Rect(116f, rowY, 528f, 2f, UiTheme.SteelLight);
                 }
-                else if (_pointerX >= 116f && _pointerX <= 644f && _pointerY >= rowY && _pointerY <= rowY + 74f)
+                else if (_pointerX >= 116f && _pointerX <= 644f && _pointerY >= rowY && _pointerY <= rowY + 70f)
                 {
-                    ui.Rect(116f, rowY, 528f, 74f, new Color(42, 50, 58, 210));
+                    ui.Rect(116f, rowY, 528f, 70f, new Color(42, 50, 58, 210));
                 }
 
-                ui.Text(session.Name, 130f, rowY + 10f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 1.05f, UiTextAlign.Left, true);
+                ui.Text(session.Name, 130f, rowY + 8f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 1.05f, UiTextAlign.Left, true);
                 CustomMapInfo map = FrontEndCatalog.Maps[Math.Clamp(session.MapIndex, 0, FrontEndCatalog.Maps.Length - 1)];
-                ui.Text(Loc.T(map.Name) + "  |  " + Loc.T("mp.host") + ": " + session.Host, 130f, rowY + 32f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
-                ui.Text(session.Players + "/" + session.MaxPlayers + " " + Loc.T("custom.players_count", session.MaxPlayers), 130f, rowY + 50f, UiTheme.Info, 0.85f, UiTextAlign.Left, false);
+                ui.Text(Loc.T(map.Name) + "  |  " + Loc.T("mp.host") + ": " + session.Host, 130f, rowY + 29f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+                string roomState = session.Players + "/" + session.MaxPlayers + " " + Loc.T("custom.players_count", session.MaxPlayers);
+                if (!session.CanJoin)
+                {
+                    roomState += "  |  " + Loc.T("mp.room_started");
+                }
+
+                ui.Text(UiTheme.FitText(roomState, 496f, 0.82f), 130f, rowY + 47f, UiTheme.Info, 0.82f, UiTextAlign.Left, false);
                 int index = i;
-                _regions.Add(new Region { X = 116f, Y = rowY, W = 528f, H = 74f, Tooltip = session.Name, OnClick = () => { _game.LobbySelectSession(index); _game.Audio?.PlayUi("ui.tab", 0.7f); } });
+                _regions.Add(new Region { X = 116f, Y = rowY, W = 528f, H = 70f, Tooltip = session.Name, OnClick = () => { _game.LobbySelectSession(index); _game.Audio?.PlayUi("ui.tab", 0.7f); } });
             }
 
             LobbySessionInfo selectedSession = sessions.Count > 0 ? sessions[Math.Clamp(lobby.SelectedSession, 0, sessions.Count - 1)] : null;
@@ -1497,12 +1512,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Text(desc[i], 700f, 432f + i * 14f, UiTheme.Parchment, 0.88f, UiTextAlign.Left, false);
                 }
 
-                MenuButton(ui, 700f, 512f, 260f, 40f, Loc.T("mp.join_selected"), _game.LobbyJoinSelected, "ok", false, true);
-                MenuButton(ui, 972f, 512f, 188f, 40f, Loc.T("mp.refresh"), _game.LobbyOpenJoin, "load", false, true);
+                MenuButton(ui, 700f, 512f, 260f, 40f, Loc.T("mp.join_selected"), _game.LobbyJoinSelected, "ok", false, selectedSession.CanJoin, selectedSession.CanJoin ? Loc.T("mp.join_selected") : Loc.T("mp.room_started"));
+                MenuButton(ui, 972f, 512f, 188f, 40f, Loc.T("mp.refresh"), _game.LobbyRefresh, "load", false, true);
             }
             else
             {
-                MenuButton(ui, 700f, 512f, 260f, 40f, Loc.T("mp.refresh"), _game.LobbyOpenJoin, "load", false, true);
+                MenuButton(ui, 700f, 512f, 260f, 40f, Loc.T("mp.refresh"), _game.LobbyRefresh, "load", false, true);
             }
 
             MenuButton(ui, 100f, 604f, 196f, 36f, Loc.T("mp.back"), _game.LobbyBackToBrowser, "back", false, true);
@@ -1517,7 +1532,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int mapIndex = lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length);
             CustomMapInfo map = FrontEndCatalog.Maps[mapIndex];
             int capacity = LocalLobby.RoomCapacity(map.Players);
-            string roomLine = Loc.T("mp.room_title") + " - " + lobby.GameName + "  |  " + Loc.T(map.Name);
+            string roomLine = Loc.T("mp.room_title") + " - " + lobby.GameName + "  |  " + Loc.T(map.Name) + "  |  " + lobby.Players.Count + "/" + capacity;
             ui.Text(UiTheme.FitText(roomLine, 960f, 0.98f), 640f, 62f, UiTheme.Gold, 0.98f, UiTextAlign.Center, true);
 
             // Participants table.

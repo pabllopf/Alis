@@ -86,8 +86,43 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Primary enemy AI director (null when the mission has no AI player).</summary>
         public AiDirector Ai => Ais.Count > 0 ? Ais[0] : null;
 
-        /// <summary>Id of the human player (0 in the MVP).</summary>
-        public int HumanPlayerId { get; private set; }
+        /// <summary>Id of the primary human player used by deterministic mission rules (first human seat).</summary>
+        public int HumanPlayerId { get; private set; } = -1;
+
+        /// <summary>Id of the locally controlled human player (may differ from <see cref="HumanPlayerId" /> in multiplayer).</summary>
+        public int LocalPlayerId { get; private set; } = -1;
+
+        /// <summary>Selects the local player perspective without changing simulation ownership rules.</summary>
+        /// <param name="playerId">Existing player id controlled locally.</param>
+        public void SetLocalPlayer(int playerId)
+        {
+            if (playerId < 0 || playerId >= Players.Count || Players[playerId] == null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playerId));
+            }
+
+            LocalPlayerId = playerId;
+        }
+
+        /// <summary>True when the mission ended and the locally controlled player's coalition won.</summary>
+        public bool LocalVictory
+        {
+            get
+            {
+                if (!Ended)
+                {
+                    return false;
+                }
+
+                if (LocalPlayerId < 0 || HumanPlayerId < 0)
+                {
+                    return Victory;
+                }
+
+                bool alliedWithPrimary = LocalPlayerId == HumanPlayerId || AreAllied(LocalPlayerId, HumanPlayerId);
+                return alliedWithPrimary ? Victory : !Victory;
+            }
+        }
 
         /// <summary>Per-player fog of war grids, indexed by player id.</summary>
         private readonly List<VisibilityGrid> _visibility = new List<VisibilityGrid>();
@@ -208,11 +243,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 Players[playerDef.Id] = player;
-                if (playerDef.Human)
+                if (playerDef.Human && HumanPlayerId < 0)
                 {
                     HumanPlayerId = playerDef.Id;
                 }
             }
+
+            LocalPlayerId = HumanPlayerId;
 
             foreach (StartBuildingDef start in MissionDef.InitialBuildings)
             {
