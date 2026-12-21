@@ -55,7 +55,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **300 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **303 pruebas**:
 reglas de datos, localización (EN/ES/FR), diálogos de campaña, misión embebida, pathfinding,
 economía, combate, IA, determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -340,6 +340,32 @@ Pruebas nuevas: `MultiProfileAndOptionsTests` (4), `SaveMetadataUiTests` (1), `L
 
 ---
 
+## 2.6.1 Pase de arte pixel-art (unidades, animales, edificios y props)
+
+- **Escala legible y fiel al original 3D:** las **61 unidades** usan lienzos de 48×48 px con pies
+  anclados a media tile (elefantes y elefante de guerra 64×64; arietes y naves pesadas 56×48); los
+  **67 edificios** llenan exactamente su huella (32/64/96/128 px) y los props ganan presencia
+  (árbol 48×56, oro/caza 48×40, obra 64×64). El renderizador vive en `tools/game_art.py` y
+  mantiene el pipeline determinista de `generate_assets.py` / `generate_animation_assets.py`.
+- **Unidades y animales:** contornos de 1 px, sombreado por materiales, hoplitas con corintio y
+  cresta roja, escudos con lambda/sol/ankh, spartiatas, héroes con capa y oro, sacerdotes con
+  máscaras de Horus/Anubis/Bastet, obreros con hacha/pico/azada, arqueros con carcaj, caballos
+  con brida/Manta y variantes blindadas, camellos con albarda, elefantes con colmillos y torre de
+  guerra, pantera negra con collar dorado, carros con sierpes, ariete cubierto con testa de bronce,
+  catapultas, torres, ballestas, escalas, armas estacionarias y 9 clases de nave con remos, ram y
+  velas de facción.
+- **Edificios:** Acrópolis/Palacio, Tachara y Casa/Palacio del Faraón con columnatas, terrazas,
+  frontones, azulejos, pilonos, jeroglíficos, disco alado, esfinges, obeliscos y estanques; 3×3
+  militares, campos de tiro, talleres, puerto/astillero/establos; 2×2 granjas, rediles, oasis,
+  tienda de sanador, templos de fuego, templo egipcio, oráculo, forja y fundición; 1×1 minas,
+  refinería, tamiz de oro, murallas, puertas, trampas y obelisco con variantes por facción.
+- **Props, efectos, retratos y carga:** árbol frondoso, yacimiento con vetas, íbice, ruinas,
+  cadáver, obra con andamio y herramientas, flecha detallada y atlas `fx_world.bmp` redibujado;
+  retratos 96×96 y pantallas de carga regenerados desde los nuevos sprites. `ArtScaleTests` (3
+  casos) garantiza escala, celdas de hojas y huellas de edificios.
+
+---
+
 ## 2.7 Resolución adaptable y opciones gráficas reales
 
 - **Sistema de coordenadas lógico:** `ScreenLayoutCalculator` (en `Game/Presentation/ScreenLayout.cs`)
@@ -578,6 +604,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   convertido a coordenadas lógicas, contraste/calidad de sombras/texturas/agua/luces/huellas/
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
-- **Pruebas:** 300/300 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte,
+- **Arte pixel-art:** 61 unidades detalladas (48/56/64 px), 67 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
+- **Pruebas:** 303/303 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Pendiente post-1.0:** multijugador, editor de mapas/misiones, más contenido y mods (`F6-01`…`F6-04`).

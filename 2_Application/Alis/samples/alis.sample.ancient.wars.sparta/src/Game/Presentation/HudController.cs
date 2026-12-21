@@ -735,7 +735,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 float spritePx = camera.PixelsPerTile;
-                float top = screen.Y - spritePx * 0.5f - 6f;
+                float top = screen.Y - spritePx * 0.74f - 6f;
                 float barWidth = MathF.Max(20f, spritePx * 0.7f);
                 DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 3f, unit.Hp / unit.MaxHp, unit.OwnerId == humanId ? Good : Bad, null);
                 if (selected)

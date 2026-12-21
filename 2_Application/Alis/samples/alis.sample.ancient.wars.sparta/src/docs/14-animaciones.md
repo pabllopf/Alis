@@ -84,35 +84,45 @@ selección y un destello expansivo cuando `Unit.HitFlash > 0`; esto no altera el
 ## 2. Arte procedural generado
 
 `tools/generate_animation_assets.py` (Python estándar, determinista) reutiliza la paleta y la
-herramienta de imagen de `generate_assets.py` y escribe **134 hojas BMP** (~31 MB con las nuevas unidades/edificios y `fx_world.bmp`):
+herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.py`, y escribe
+**134 hojas BMP** (~31 MB con las celdas ampliadas y `fx_world.bmp`):
 
-- **61 hojas de unidades** (6×6; 32×32 por frame salvo `u_battering_ram_sheet.bmp` de 48×32 por frame):
-  - Humanoides: pose por frame (respiración, zancada, inclinación, escudo, lanza/espada/arco/flauta/
-    bastón con gema, herramientas hacha/pico/martillo/azada, cresta y capa), ataque con windup/
-    golpe/recuperación, trabajo con impacto y virutas/chispas, muerte en 5 fases y casteo con aura.
-  - Ariete: ruedas giratorias, cabezal de bronce, lona ondeante, tripulación y choque.
-  - Pantera sagrada: cuadrúpedo con cola, zancada, embestida, olfateo, casteo y muerte.
-- **67 hojas de edificios** (4×2; cada edificio conserva su BMP base y añade por frame
-  estandarte de facción ondeante, antorchas/llamas, humo de chimenea, resplandor de forja y
-  chispas, cultivos meciéndose y animales en granjas/rediles, ondas en el oasis, destellos de oro y
-  farol en minas, flechas volando en campos de tiro, lanzas/escudos en cuarteles y orbes/estrellas
+- **61 hojas de unidades** (6×6; celdas del tamaño exacto del sprite base: 48×48 humanoides,
+  caballos, camellos, carros, pantera y máquinas; 56×48 arietes y naves pesadas; 64×64 elefantes;
+  56×48 trirremes/barcos pesados):
+  - Humanoides: pose por frame con el nuevo arte detallado (respiración, zancada, inclinación,
+    escudo con emblema, lanza/espada/arco/flauta/bastón con gema, herramientas hacha/pico/
+    martillo/azada, cresta, capa y armadura), ataque con windup/golpe/recuperación, trabajo con
+    impacto y virutas/chispas, muerte en 5 fases y fila `cast` con aura (antes quedaba tapada por
+    `death`; ahora las 6 filas están completas).
+  - Ariete: 56×48 con ruedas giratorias, cabezal de bronce con cuernos, lona/tejado, escudos
+    colgantes, tripulación, choque y colapso.
+  - Pantera sagrada: 48×48, cuadrúpedo negro con collar de oro, cola, zancada, embestida con
+    zarpas/fauces, casteo con aura dorada y muerte.
+  - Resto de unidades (caballos, camellos, elefantes, carros, naves, máquinas): hoja 6×6 generada
+    desde el sprite base detallado con mecido, avance, ataque, trabajo, muerte y casteo.
+- **67 hojas de edificios** (4×2; cada edificio conserva su BMP base detallado por facción y añade
+  por frame estandarte de facción ondeante, antorchas/llamas, humo de chimenea, resplandor de forja
+  y chispas, cultivos meciéndose y animales en granjas/rediles, ondas en el oasis, destellos de oro
+  y farol en minas, flechas volando en campos de tiro, lanzas/escudos en cuarteles y orbes/estrellas
   en santuarios y palacios). La fila `active` intensifica estos efectos.
-- **6 hojas de props/obra/proyectil** (4×1): árbol con copa desplazada por seno, oro con
-  destellos, caza con respiración, agua con ondas/brillos, obra con farol/banderín/polvo y flecha
-  con estela.
-- **Atlas `fx/fx_world.bmp`** (4×24 frames de 32×32): efectos de herramientas, golpes, bloqueo,
-  impactos, polvo, humo, fuego, curación, veneno, quemadura, aturdimiento, rotura de armadura,
-  aura, arco, fardos de carga (madera/oro/alimento), `stone`, `orb` y `wreck`. Total: **134 hojas
+- **Hojas de props/obra/proyectil** (4×1): árbol 48×56 con copa desplazada por seno, oro 48×40
+  con destellos, íbice 48×40 con respiración, agua 32×32 con ondas/brillos, obra 64×64 con
+  farol/banderín/polvo y flecha 16×6 con estela; `p_construction_sheet` mantiene 64×64.
+- **Atlas `fx/fx_world.bmp`** (4×24 frames de 32×32) redibujado con la paleta nueva: arcos,
+  estocadas, herramientas (hacha/pico/martillo/azada), bloqueo con escudo lambda, impactos,
+  polvo, humo, fuego, curación, veneno, quemadura, aturdimiento, rotura de armadura, aura, arco,
+  fardos de carga (madera/oro/alimento), `stone`, `orb` y `wreck`. Total: **134 hojas
   `*_sheet.bmp`** más `fx_world.bmp` (4×24).
 
 ## 3. Validación
 
-- **Sample:** **300/300** pruebas en `net8.0` y `net10.0` (+5 de `test/Presentation/AnimationTests.cs`; incluye los efectos `stone`, `orb` y `wreck` y el tinte de `Sprite`:
-  nombres de hojas, clips de unidad, edificios/ambientes, atlas de 24 efectos y lógica de
-  `SpriteAnimationPlayer` con UV; también `WikiCatalogTests` e `ImageLoadingTests`). La lectura de
-  BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y efectos ya no
-  se dibujan con 5 px de desplazamiento por fila ni con el borde derecho reapareciendo a la
-  izquierda.
+- **Sample:** **303/303** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con efectos
+  `stone`, `orb` y `wreck`, `ArtScaleTests` con 3 casos nuevos que verifican celdas y escala de las
+  61 unidades, 67 edificios, 134 hojas y props, `WikiCatalogTests` e `ImageLoadingTests`). La
+  lectura de BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y
+  efectos ya no se dibujan con 5 px de desplazamiento por fila ni con el borde derecho reapareciendo
+  a la izquierda.
 - **Motor:** pruebas de UV de `Sprite` en `Alis.Core.Test` (4 casos nuevos) y suites del módulo de
   audio sin cambios.
 - **Compilación:** sin errores `ALIS`/AOT; publicación `osx-arm64` (binario ~26 MB) y capturas

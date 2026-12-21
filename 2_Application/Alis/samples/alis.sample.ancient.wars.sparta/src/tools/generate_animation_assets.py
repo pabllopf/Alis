@@ -22,6 +22,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate_assets as base  # noqa: E402
+import game_art as art  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ASSETS = os.path.join(ROOT, "Assets")
@@ -779,40 +780,38 @@ def draw_panther_death(img, frame):
 # ---------------------------------------------------------------------------
 def build_unit_sheets():
     os.makedirs(UNIT_DIR, exist_ok=True)
-    spec_map = specs()
+    spec_map = art.unit_specs()
     for name, spec in spec_map.items():
-        sheet = Img(32 * UNIT_COLS, 32 * UNIT_ROWS)
-        for row, clip in enumerate(("idle", "walk", "attack", "work", "cast")):
-            frames = 6 if clip == "walk" else 4
+        sheet = Img(48 * UNIT_COLS, 48 * UNIT_ROWS)
+        for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
+            frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
             for f in range(frames):
-                cell = Img(32, 32)
-                draw_humanoid(cell, spec, clip, f)
-                paste_cell(sheet, cell, f * 32, row * 32)
-        # death row (5 frames)
-        for f in range(5):
-            cell = Img(32, 32)
-            draw_death_humanoid(cell, spec, f)
-            paste_cell(sheet, cell, f * 32, 4 * 32)
+                cell = Img(48, 48)
+                if clip == "death":
+                    art.draw_actor_death_frame(cell, spec, f)
+                else:
+                    art.draw_actor_frame(cell, spec, clip, f)
+                paste_cell(sheet, cell, f * 48, row * 48)
         sheet.save_bmp(os.path.join(UNIT_DIR, name + "_sheet.bmp"))
 
-    # Battering ram: 48x32 frames.
-    ram = Img(48 * UNIT_COLS, 32 * UNIT_ROWS)
+    # Battering ram: 56x48 frames.
+    ram = Img(56 * UNIT_COLS, 48 * UNIT_ROWS)
     for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
         frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
         for f in range(frames):
-            cell = Img(48, 32)
-            draw_ram(cell, clip, f)
-            paste_cell(ram, cell, f * 48, row * 32)
+            cell = Img(56, 48)
+            art.draw_ram_frame(cell, "sparta", clip, f)
+            paste_cell(ram, cell, f * 56, row * 48)
     ram.save_bmp(os.path.join(UNIT_DIR, "u_battering_ram_sheet.bmp"))
 
-    # Sacred panther
-    panther = Img(32 * UNIT_COLS, 32 * UNIT_ROWS)
+    # Sacred panther: 48x48 frames.
+    panther = Img(48 * UNIT_COLS, 48 * UNIT_ROWS)
     for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
         frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
         for f in range(frames):
-            cell = Img(32, 32)
-            draw_panther(cell, clip, f)
-            paste_cell(panther, cell, f * 32, row * 32)
+            cell = Img(48, 48)
+            art.draw_panther_frame(cell, clip, f)
+            paste_cell(panther, cell, f * 48, row * 48)
     panther.save_bmp(os.path.join(UNIT_DIR, "u_sacred_panther_sheet.bmp"))
     print("  unit sheets:", len(spec_map) + 2)
 
@@ -1051,23 +1050,24 @@ def build_construction_sheet():
     for f in range(4):
         img = copy_img(base_img)
         ph = f / 4.0
-        # swinging lantern
-        sway = int(round(math.sin(ph * TAU) * 3))
-        blend_disc(img, 30 + sway, 16, 4, rgba("#ffd166", 80))
-        img.rect(29 + sway, 14, 4, 6, GOLD)
-        img.rect(30 + sway, 12, 2, 3, WOOD_D)
-        # small pennant on the scaffold
-        _flag(img, 44, 12, 9, 5, RED, ph * TAU, 1.2)
-        # hammer sparks / dust when the worker strikes (frame 2)
+        # pulsing lantern glow around the work-site marker
+        sway = int(round(math.sin(ph * TAU) * 1.2))
+        blend_disc(img, 32 + sway, 10, 5 + f * 0.8, rgba("#ffd166", 52 + f * 14))
+        img.disc(32 + sway, 10, 1.7, art.GOLD_L)
+        # pennant on the watch post
+        _flag(img, 49, 5, 10, 6, RED, ph * TAU, 1.2)
+        # hammer sparks / chips when the crew strikes mid-cycle
         if f == 2:
-            for dx, dy, col in ((0, 0, CREAM), (3, -2, GOLD), (5, 2, STONE_L), (-2, 3, CREAM)):
-                img.set(18 + dx, 38 + dy, col)
-        blend_ellipse(img, 32, 56, 22 + f * 1.2, 5, rgba("#d9c9a3", 60 + f * 12))
-        # dust motes drifting up
-        for k in range(3):
-            px = 12 + k * 16 + int(round(math.sin((ph + k * 0.3) * TAU) * 3))
-            py = 46 - ((f * 2 + k * 5) % 18)
-            blend_px(img, px, py, rgba("#e6dcc6", 110))
+            for dx, dy, col in ((0, 0, CREAM), (3, -2, GOLD), (5, 2, STONE_L), (-2, 3, WOOD_L), (2, 5, CREAM)):
+                img.set(38 + dx, 24 + dy, col)
+            for dx, dy, col in ((0, 0, art.GOLD_L), (2, -1, CREAM), (-1, 2, GOLD)):
+                img.set(15 + dx, 45 + dy, col)
+        # dust puffs rising from the foundation
+        blend_ellipse(img, 32, 57, 22 + f * 1.2, 5, rgba("#d9c9a3", 45 + f * 10))
+        for k in range(4):
+            px = 12 + k * 13 + int(round(math.sin((ph + k * 0.3) * TAU) * 3))
+            py = 50 - ((f * 2 + k * 5) % 18)
+            blend_px(img, px, py, rgba("#e6dcc6", 120))
         paste_cell(sheet, img, f * w, 0)
     sheet.save_bmp(os.path.join(PROP_DIR, "p_construction_sheet.bmp"))
 
@@ -1076,60 +1076,71 @@ def build_prop_sheets():
     # Tree: gentle canopy sway through row shifting.
     tree = load_bmp(os.path.join(PROP_DIR, "p_tree.bmp"))
     sheet = Img(tree.w * 4, tree.h)
+    canopy_bottom = 34
     for f in range(4):
         ph = f / 4.0
         cell = copy_img(tree)
-        for y in range(3, 23):
-            dx = int(round(math.sin(ph * TAU + y * 0.28) * (1.6 * (1.0 - y / 30.0))))
+        for y in range(3, canopy_bottom):
+            dx = int(round(math.sin(ph * TAU + y * 0.22) * (1.8 * (1.0 - y / float(tree.h)))))
             if dx == 0:
                 continue
             row = tree.px[y]
-            dst = cell.px[y]
             new_row = list(row)
             for x in range(tree.w):
-                src_x = x - dx
-                if 14 <= x <= 18 and y >= 21:
+                if 20 <= x <= 28 and y >= 24:
                     new_row[x] = row[x]
-                elif 0 <= src_x < tree.w:
+                    continue
+                src_x = x - dx
+                if 0 <= src_x < tree.w:
                     new_row[x] = row[src_x]
                 else:
                     new_row[x] = (0, 0, 0, 0)
             cell.px[y] = new_row
-        # drifting leaf sparkles
-        lx = 8 + int(round(math.sin(ph * TAU) * 4))
-        ly = 18 + int(round(ph * 6))
-        cell.set(lx, ly, rgba("#8fd16a"))
+        # drifting leaf / fruit sparkles
+        lx = 12 + int(round(math.sin(ph * TAU) * 6))
+        ly = 12 + int(round(ph * 20))
+        cell.set(lx, ly, rgba("#9fe06e"))
+        cell.set(lx + 1, ly + 1, rgba("#d8f2a0"))
         paste_cell(sheet, cell, f * tree.w, 0)
     sheet.save_bmp(os.path.join(PROP_DIR, "p_tree_sheet.bmp"))
 
     # Gold deposit: twinkling veins.
     gold = load_bmp(os.path.join(PROP_DIR, "p_gold.bmp"))
     sheet = Img(gold.w * 4, gold.h)
+    vein_pts = ((15, 23), (22, 23), (31, 22), (36, 22), (21, 30), (27, 30), (41, 27))
     for f in range(4):
         cell = copy_img(gold)
-        for k, (gx, gy) in enumerate(((11, 16), (20, 17), (23, 15), (10, 20), (18, 22))):
+        for k, (gx, gy) in enumerate(vein_pts):
             if (f + k) % 4 == 0:
                 _sparkle(cell, gx, gy, 0.25, GOLD, 2)
             elif (f + k) % 4 == 2:
                 cell.set(gx, gy, CREAM)
+                cell.set(gx - 1, gy, art.GOLD_L)
         paste_cell(sheet, cell, f * gold.w, 0)
     sheet.save_bmp(os.path.join(PROP_DIR, "p_gold_sheet.bmp"))
 
-    # Hunting animal: breathing bob and grass sway.
+    # Hunting animal: breathing bob, antler glint and grass sway.
     hunt = load_bmp(os.path.join(PROP_DIR, "p_hunt.bmp"))
     sheet = Img(hunt.w * 4, hunt.h)
     for f in range(4):
+        dx = (0, 1, 0, -1)[f]
         cell = Img(hunt.w, hunt.h)
-        dy = 1 if f in (1, 2) else 0
         for y in range(hunt.h):
             for x in range(hunt.w):
                 c = hunt.px[y][x]
                 if c[3] > 0:
-                    sy = y - dy if y < 25 else y
-                    sy = max(0, min(hunt.h - 1, sy))
-                    cell.px[sy][x] = c
-        cell.line(3 + (f % 2), 29, 4 + (f % 2), 24, rgba("#5d8a3c"), 1)
-        cell.line(28 - (f % 2), 29, 27 - (f % 2), 25, rgba("#5d8a3c"), 1)
+                    sx = x - dx if 12 <= x <= 40 and 8 <= y < 33 else x
+                    sx = max(0, min(hunt.w - 1, sx))
+                    cell.px[y][sx] = c
+        if f == 1:
+            cell.set(43, 1, rgba("#fff2b0"))
+            cell.set(44, 2, rgba("#fff2b0"))
+        if f == 3:
+            cell.set(44, 8, rgba("#bfe6ff"))
+        for k in range(3):
+            gx = 6 + k * 2 + (f % 2)
+            cell.line(gx, 36, gx + 1, 32, rgba("#4f8b3b"), 1)
+            cell.set(gx + 1, 31, rgba("#7eb858"))
         paste_cell(sheet, cell, f * hunt.w, 0)
     sheet.save_bmp(os.path.join(PROP_DIR, "p_hunt_sheet.bmp"))
 
@@ -1390,8 +1401,8 @@ def build_fx_sheet():
     sheet = Img(32 * EFFECT_COLS, 32 * len(EFFECT_ROWS))
     for row, (name, fps, loop) in enumerate(EFFECT_ROWS):
         for f in range(4):
-            cell = Img(32, 32)
-            _draw_effect_row(cell, name, f)
+            cell = art.Img(32, 32)
+            art.draw_effect_row(cell, name, f)
             paste_cell(sheet, cell, f * 32, row * 32)
     sheet.save_bmp(os.path.join(FX_DIR, "fx_world.bmp"))
 
@@ -1423,7 +1434,7 @@ def _copy_sprite_frame(cell, base, dx, dy, scale_y=1.0, alpha=255, glow=None):
 def build_generic_unit_sheets():
     """Builds procedural 6x6 sheets for every non-humanoid unit using its base sprite."""
     data = json.load(open(os.path.join(ASSETS, "Data", "gamedata.json"), encoding="utf-8"))
-    covered = {name[2:] if name.startswith("u_") else name for name in specs().keys()} | {"battering_ram", "sacred_panther"}
+    covered = {name[2:] if name.startswith("u_") else name for name in art.unit_specs().keys()} | {"battering_ram", "sacred_panther"}
     built = 0
     for u in data["units"]:
         uid = u["id"]
@@ -1433,11 +1444,12 @@ def build_generic_unit_sheets():
         if not os.path.exists(base_path):
             continue
         base = load_bmp(base_path)
-        sheet = Img(32 * UNIT_COLS, 32 * UNIT_ROWS)
+        cw, ch = base.w, base.h
+        sheet = Img(cw * UNIT_COLS, ch * UNIT_ROWS)
         for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
             frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
             for f in range(frames):
-                cell = Img(32, 32)
+                cell = Img(cw, ch)
                 phase = TAU * f / frames
                 dx = 0; dy = 0; alpha = 255; sy = 1.0; glow = None
                 if clip == "idle":
@@ -1453,7 +1465,7 @@ def build_generic_unit_sheets():
                 elif clip == "cast":
                     dy = int(round(0.5 * math.sin(phase))); glow = (140, 200, 255)
                 _copy_sprite_frame(cell, base, dx, dy, sy, alpha, glow)
-                paste_cell(sheet, cell, f * 32, row * 32)
+                paste_cell(sheet, cell, f * cw, row * ch)
         sheet.save_bmp(os.path.join(UNIT_DIR, "u_" + uid + "_sheet.bmp"))
         built += 1
     print("  generic unit sheets:", built)
