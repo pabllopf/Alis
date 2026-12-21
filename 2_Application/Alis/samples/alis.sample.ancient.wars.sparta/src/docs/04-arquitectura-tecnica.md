@@ -264,7 +264,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
   edificios/unidades iniciales, objetivos (con texto trilingüe o clave), triggers y bloque `ai`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 956 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 975 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonDocument`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
@@ -328,7 +328,7 @@ El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`, `
   `_regions` (rect + callback + tooltip). `HudController` se reparte en parciales
   (`FrontEnd`, `Skin`, `Overlays`) con `UiTheme`/`UiAssets`/`FrontEndCatalog`. Añade ventanas de
   perfiles múltiples (`ProfileStore` con archivo por identidad), guardado con nombre
-  (`GameScreen.SaveGame`), opciones de cinco pestañas, multijugador local (`LocalLobby`), chat y
+  (`GameScreen.SaveGame`), opciones de cinco pestañas, multijugador en red (`LocalLobby`, `NetworkProtocol` y `NetworkMultiplayerSession` sobre `Alis.Extension.Network`), chat y
   diplomacia (`TransferCommand`), entrada de texto `TextInputBuffer`, minimapa con trapecio y
   botones de anillo, viento, pips de trabajadores, estrellas y banderín de reunión. `UiRenderer` dibuja
   fondos, sólidos/líneas, retratos/iconos y texto (con caché de texturas) y limpia el batch.

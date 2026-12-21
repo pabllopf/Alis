@@ -303,7 +303,7 @@ asedio, etc.) y mejoras de edificio.
   - **Progreso persistente:** misiones desbloqueadas, resultados, perfil (oro de campaña/medallas).
 - **Escaramuza:** elegir mapa, facción, número de oponentes (IA/humano), dificultad y tipo («sin
   oponentes», «solo IA», «abierta»). ⬜
-- **Multijugador (post-1.0):** hasta 4 jugadores LAN/online.
+- **Multijugador en red (✅ `F6-01`):** hasta 4 jugadores simultáneos por WebSocket con salas anfitrión/invitado, lobby/chat sincronizados y lockstep determinista sobre `Alis.Extension.Network`; en navegador se avisa de la limitación de sockets de escucha.
 
 ## 10. Inteligencia artificial
 
@@ -507,7 +507,7 @@ completo y las tareas están en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-
   destrucción → escombros (✅ básico).
 - **Modos:** campaña de 3 facciones con 26 posiciones documentadas (9 Esparta, 8 Persia, 9 Egipto)
   y 13 títulos identificados; batalla personalizada con plazas IA/humano, facción, color y equipos;
-  dificultad fácil/media/difícil; multijugador LAN/Internet sólo post-1.0. Perfil y guardados por
+  dificultad fácil/media/difícil; multijugador en red de hasta 4 jugadores con `Alis.Extension.Network` (`F6-01`). Perfil y guardados por
   perfil. En nuestro juego: 3 misiones sueltas, perfil de opciones/completadas; falta el resto.
 - **Controles de referencia:** cámara con botón central/flechas/rueda; selección y grupos como ya
   tenemos; **Mayús+clic derecho encadena destinos**; `A/M/P/S/K` atacar/mover/patrullar/detener/
