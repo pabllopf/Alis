@@ -487,6 +487,24 @@ namespace Alis.Core.Graphic.Platforms.Web
         // =====================================================================
 
         /// <summary>
+        /// Gets the current keyboard modifier flags (Shift=1, Control=2, Alt=4)
+        /// </summary>
+        /// <returns>The modifier bit mask</returns>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "getModifierFlags", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int GetModifierFlagsNative();
+
+        /// <summary>
+        ///     Wrapper for the Emscripten keyboard modifier flags.
+        /// </summary>
+        /// <returns>Bit mask where 1 is Shift, 2 is Control and 4 is Alt.</returns>
+        public static int GetModifierFlags()
+        {
+            return GetModifierFlagsNative();
+        }
+
+        /// <summary>
         ///     Registers keyboard event callbacks with JavaScript handler
         /// </summary>
         public static void RegisterKeyboardCallbacks(

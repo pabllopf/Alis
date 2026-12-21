@@ -39,12 +39,34 @@ namespace Alis.Core.Graphic.Platforms.Web
     public static class Emscripten
     {
         /// <summary>
-        ///     Requests the animation frame loop using the specified f
+        ///     Registers a requestAnimationFrame-driven callback with Emscripten.
         /// </summary>
-        /// <param name="f">The </param>
-        /// <param name="userDataPtr">The user data ptr</param>
+        /// <param name="callback">Unmanaged function pointer invoked once per animation frame.</param>
+        /// <param name="userData">Opaque pointer passed back to the callback.</param>
+        /// <param name="fps">Target frame rate; 0 uses requestAnimationFrame timing.</param>
+        /// <param name="simulateInfiniteLoop">Non-zero blocks forever after registering (not used in browsers).</param>
         [ExcludeFromCodeCoverage]
-        [DllImport("emscripten", EntryPoint = "emscripten_request_animation_frame_loop"), DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [DllImport("emscripten", EntryPoint = "emscripten_set_main_loop_arg", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        public static extern void SetMainLoopArg(IntPtr callback, IntPtr userData, int fps, int simulateInfiniteLoop);
+
+        /// <summary>
+        ///     Cancels the active Emscripten main loop callback.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("emscripten", EntryPoint = "emscripten_cancel_main_loop", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        public static extern void CancelMainLoop();
+
+        /// <summary>
+        ///     Requests the animation frame loop using the specified function pointer.
+        ///     Kept for compatibility with earlier platform bindings.
+        /// </summary>
+        /// <param name="f">Function pointer invoked for each animation frame.</param>
+        /// <param name="userDataPtr">Opaque user data pointer.</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport("emscripten", EntryPoint = "emscripten_request_animation_frame_loop", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         public static extern void RequestAnimationFrameLoop(IntPtr f, nint userDataPtr);
     }
 }

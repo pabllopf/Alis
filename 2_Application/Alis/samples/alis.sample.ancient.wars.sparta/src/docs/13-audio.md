@@ -41,7 +41,13 @@ y añade una fachada reutilizable por cualquier juego:
   saliente por su *handle*. Reintenta con espera de 1,5 s si un estado falla o se interrumpe.
 - Pruebas nuevas en `4_Operation/Audio/test/AudioEngineTests.cs`: **10 pruebas** de mezclador,
   catálogo, *cooldowns*, límites/robo de voces, muting, paradas, atenuación posicional, fallos y
-  director musical. Suite del módulo: **691/691** en `net8.0` (las 681 previas siguen en verde).
+  director musical. Además `Players/BrowserPlayerLoopSemanticsTests.cs` añade **2 pruebas** de la
+  limpieza de *source*/*buffer* y pausa de `BrowserPlayer` en navegador. Suite del módulo:
+  **693/693** en `net8.0` (las 681 previas siguen en verde). El backend de navegador
+  (`BrowserPlayer`) comparte un único dispositivo/contexto OpenAL, libera recursos en `Stop`,
+  consulta `AL_SOURCE_STATE` para `Playing`, soporta pausa/reanudación/bucle/volumen y usa el
+  puente entero `alisSetSourceGain` en `browserwasm` (en escritorio conserva `alSourcef`). El
+  `AudioContext` del navegador se activa tras el primer gesto del usuario.
 
 ## 3. Integración en el juego
 
@@ -167,10 +173,14 @@ dependencias):
 
 Validación realizada:
 
-- **Sample:** **322/322** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+- **Sample:** **325/325** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
   localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 956 claves.
-- **Motor de audio:** 691/691 pruebas en `net8.0` (+10 de `AudioEngineTests`).
+- **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
+  `BrowserPlayerLoopSemanticsTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.
+- **Web:** `browserwasm` crea `BrowserPlayer`; música/SFX/ambientes se reproducen en Chrome
+  headless (con el aviso esperado de `AudioContext` antes del primer gesto) sin errores OpenAL/MONO
+  y se detienen al salir.
 - **Capturas revisadas:** pestaña Audio de Opciones y menú principal en inglés, español y francés.
 - **AOT:** `dotnet publish -c Release -f net10.0 -r osx-arm64` correcto (binario ~26 MB) y
   arranque nativo con capturas de `main` y `options` (pestaña Audio) con audio activado, sin

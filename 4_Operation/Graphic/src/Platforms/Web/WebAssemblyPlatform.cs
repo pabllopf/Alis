@@ -33,6 +33,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Runtime.CompilerServices;
+using Alis.Core.Aspect.Fluent;
+using Alis.Core.Graphic.OpenGL;
 
 namespace Alis.Core.Graphic.Platforms.Web
 {
@@ -42,8 +45,11 @@ namespace Alis.Core.Graphic.Platforms.Web
     ///     in WebAssembly environments for cross-platform game development.
     /// </summary>
     
-    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform
+    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
     {
+        /// <summary>Most recently created platform used by unmanaged input callbacks.</summary>
+        private static WebAssemblyPlatform s_current;
+
         /// <summary>
         /// The window width
         /// </summary>
@@ -106,6 +112,10 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         internal float _mouseWheelDelta;
         /// <summary>
+        /// Wheel delta saved when <see cref="PollEvents"/> runs so the frame can still consume it.
+        /// </summary>
+        private float _polledMouseWheelDelta;
+        /// <summary>
         /// The gamepad states
         /// </summary>
         internal readonly Dictionary<int, GamepadState> _gamepadStates;
@@ -165,6 +175,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         [ExcludeFromCodeCoverage]
         public bool Initialize(int width, int height, string title, string iconPath)
         {
+            s_current = this;
             if (_isInitialized)
             {
                 return true;
@@ -245,6 +256,8 @@ namespace Alis.Core.Graphic.Platforms.Web
             {
                 throw new InvalidOperationException("Failed to make EGL context current");
             }
+
+            Gl.WebGLMode = true;
         }
 
         /// <summary>
@@ -263,53 +276,129 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Registers keyboard event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+#if NET5_0_OR_GREATER
+        internal unsafe void RegisterKeyboardEvents()
+        {
+            EmscriptenWeb.RegisterKeyboardCallbacks(
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, int, void>) &OnKeyDownStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, int, void>) &OnKeyUpStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<uint, void>) &OnCharInputStatic
+            );
+        }
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnKeyDownStatic(int keyCode, int location) => s_current?.OnKeyDown(keyCode, location);
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnKeyUpStatic(int keyCode, int location) => s_current?.OnKeyUp(keyCode, location);
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnCharInputStatic(uint charCode) => s_current?.OnCharInput(charCode);
+#else
         internal void RegisterKeyboardEvents()
         {
             EmscriptenWeb.RegisterKeyboardCallbacks(
-                Marshal.GetFunctionPointerForDelegate((KeyEventDelegate)OnKeyDown),
-                Marshal.GetFunctionPointerForDelegate((KeyEventDelegate)OnKeyUp),
-                Marshal.GetFunctionPointerForDelegate((KeyCharDelegate)OnCharInput)
-            );
+                Marshal.GetFunctionPointerForDelegate((KeyEventDelegate) OnKeyDown),
+                Marshal.GetFunctionPointerForDelegate((KeyEventDelegate) OnKeyUp),
+                Marshal.GetFunctionPointerForDelegate((KeyCharDelegate) OnCharInput));
         }
+#endif
 
         /// <summary>
         ///     Registers mouse event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+#if NET5_0_OR_GREATER
+        internal unsafe void RegisterMouseEvents()
+        {
+            EmscriptenWeb.RegisterMouseCallbacks(
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, int, int, int, void>) &OnMouseMoveStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, int, int, int, int, void>) &OnMouseDownStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, int, int, int, int, void>) &OnMouseUpStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, int, void>) &OnMouseWheelStatic
+            );
+        }
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnMouseMoveStatic(int x, int y, int clientX, int clientY) => s_current?.OnMouseMove(x, y, clientX, clientY);
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnMouseDownStatic(int button, int x, int y, int clientX, int clientY) => s_current?.OnMouseDown(button, x, y, clientX, clientY);
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnMouseUpStatic(int button, int x, int y, int clientX, int clientY) => s_current?.OnMouseUp(button, x, y, clientX, clientY);
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnMouseWheelStatic(int deltaX, int deltaY) => s_current?.OnMouseWheel(deltaX, deltaY);
+#else
         internal void RegisterMouseEvents()
         {
             EmscriptenWeb.RegisterMouseCallbacks(
-                Marshal.GetFunctionPointerForDelegate((MouseMoveDelegate)OnMouseMove),
-                Marshal.GetFunctionPointerForDelegate((MouseButtonDelegate)OnMouseDown),
-                Marshal.GetFunctionPointerForDelegate((MouseButtonDelegate)OnMouseUp),
-                Marshal.GetFunctionPointerForDelegate((MouseWheelDelegate)OnMouseWheel)
-            );
+                Marshal.GetFunctionPointerForDelegate((MouseMoveDelegate) OnMouseMove),
+                Marshal.GetFunctionPointerForDelegate((MouseButtonDelegate) OnMouseDown),
+                Marshal.GetFunctionPointerForDelegate((MouseButtonDelegate) OnMouseUp),
+                Marshal.GetFunctionPointerForDelegate((MouseWheelDelegate) OnMouseWheel));
         }
+#endif
 
         /// <summary>
         ///     Registers gamepad event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+#if NET5_0_OR_GREATER
+        internal unsafe void RegisterGamepadEvents()
+        {
+            EmscriptenWeb.RegisterGamepadCallbacks(
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, void>) &OnGamepadConnectStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, void>) &OnGamepadDisconnectStatic
+            );
+        }
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnGamepadConnectStatic(int gamepadIndex) => s_current?.OnGamepadConnect(gamepadIndex);
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnGamepadDisconnectStatic(int gamepadIndex) => s_current?.OnGamepadDisconnect(gamepadIndex);
+#else
         internal void RegisterGamepadEvents()
         {
             EmscriptenWeb.RegisterGamepadCallbacks(
-                Marshal.GetFunctionPointerForDelegate((GamepadConnectDelegate)OnGamepadConnect),
-                Marshal.GetFunctionPointerForDelegate((GamepadDisconnectDelegate)OnGamepadDisconnect)
-            );
+                Marshal.GetFunctionPointerForDelegate((GamepadConnectDelegate) OnGamepadConnect),
+                Marshal.GetFunctionPointerForDelegate((GamepadDisconnectDelegate) OnGamepadDisconnect));
         }
+#endif
 
         /// <summary>
         ///     Registers window event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+#if NET5_0_OR_GREATER
+        internal unsafe void RegisterWindowEvents()
+        {
+            EmscriptenWeb.RegisterWindowCallbacks(
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, int, void>) &OnWindowResizeStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<void>) &OnWindowCloseStatic,
+                (IntPtr) (delegate* unmanaged[Cdecl]<int, void>) &OnWindowFocusStatic
+            );
+        }
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnWindowResizeStatic(int width, int height) => s_current?.OnWindowResize(width, height);
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnWindowCloseStatic() => s_current?.OnWindowClose();
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void OnWindowFocusStatic(int focused) => s_current?.OnWindowFocus(focused != 0);
+#else
         internal void RegisterWindowEvents()
         {
             EmscriptenWeb.RegisterWindowCallbacks(
-                Marshal.GetFunctionPointerForDelegate((WindowResizeDelegate)OnWindowResize),
-                Marshal.GetFunctionPointerForDelegate((WindowCloseDelegate)OnWindowClose),
-                Marshal.GetFunctionPointerForDelegate((WindowFocusDelegate)OnWindowFocus)
-            );
+                Marshal.GetFunctionPointerForDelegate((WindowResizeDelegate) OnWindowResize),
+                Marshal.GetFunctionPointerForDelegate((WindowCloseDelegate) OnWindowClose),
+                Marshal.GetFunctionPointerForDelegate((WindowFocusDelegate) OnWindowFocus));
         }
+#endif
 
         /// <summary>
         ///     Callback for keyboard key down events
@@ -474,6 +563,13 @@ namespace Alis.Core.Graphic.Platforms.Web
                 102 => ConsoleKey.NumPad6, 103 => ConsoleKey.NumPad7, 104 => ConsoleKey.NumPad8,
                 105 => ConsoleKey.NumPad9, 106 => ConsoleKey.Multiply, 107 => ConsoleKey.Add,
                 109 => ConsoleKey.Subtract, 110 => ConsoleKey.Decimal, 111 => ConsoleKey.Divide,
+
+                61 => ConsoleKey.OemPlus, 173 => ConsoleKey.OemMinus,
+                186 => ConsoleKey.Oem1, 187 => ConsoleKey.OemPlus, 188 => ConsoleKey.OemComma,
+                189 => ConsoleKey.OemMinus, 190 => ConsoleKey.OemPeriod, 191 => ConsoleKey.Oem2,
+                192 => ConsoleKey.Oem3, 219 => ConsoleKey.Oem4, 220 => ConsoleKey.Oem5,
+                221 => ConsoleKey.Oem6, 222 => ConsoleKey.Oem7, 223 => ConsoleKey.Oem8,
+                226 => ConsoleKey.Oem102,
 
                 _ => ConsoleKey.NoName
             };
@@ -649,8 +745,38 @@ namespace Alis.Core.Graphic.Platforms.Web
         public bool PollEvents()
         {
             UpdateGamepadStates();
-            _mouseWheelDelta = 0.0f; // Reset wheel delta after frame
+            _polledMouseWheelDelta = _mouseWheelDelta;
+            _mouseWheelDelta = 0.0f; // Reset raw wheel delta after it is latched for this frame
             return !_windowShouldClose;
+        }
+
+        /// <summary>
+        ///     Consumes the wheel delta latched by the last <see cref="PollEvents"/> call (or the
+        ///     latest pending delta when polling has not run yet).
+        /// </summary>
+        /// <returns>Wheel delta in normalized notches for this frame.</returns>
+        public float ConsumeMouseWheel()
+        {
+            float value = _polledMouseWheelDelta != 0.0f ? _polledMouseWheelDelta : _mouseWheelDelta;
+            _polledMouseWheelDelta = 0.0f;
+            _mouseWheelDelta = 0.0f;
+            return value;
+        }
+
+        /// <summary>
+        ///     Gets the current keyboard modifier flags (Shift, Control, Alt).
+        /// </summary>
+        /// <returns>Active modifier flags.</returns>
+        public KeyModifiers GetModifiers()
+        {
+            try
+            {
+                return (KeyModifiers) EmscriptenWeb.GetModifierFlags();
+            }
+            catch (Exception)
+            {
+                return KeyModifiers.None;
+            }
         }
 
         /// <summary>
@@ -687,6 +813,9 @@ namespace Alis.Core.Graphic.Platforms.Web
             _keyPressedQueue.Clear();
             _inputCharacterBuilder.Clear();
             _gamepadStates.Clear();
+            _mouseWheelDelta = 0.0f;
+            _polledMouseWheelDelta = 0.0f;
+            Gl.WebGLMode = false;
         }
 
         /// <summary>

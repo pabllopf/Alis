@@ -96,20 +96,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             string path = SlotPath(slot);
             try
             {
-                FileInfo file = new FileInfo(path);
-                if (!file.Exists)
+                if (!PersistentStorage.FileExists(path))
                 {
                     return new SaveSlotInfo { Exists = false, Slot = slot };
                 }
 
-                long length = file.Length;
-                DateTime write = file.LastWriteTimeUtc;
+                long length = PersistentStorage.GetLength(path);
+                DateTime write = PersistentStorage.GetLastWriteTimeUtc(path);
                 if (Cache.TryGetValue(path, out CachedInfo cached) && cached.Length == length && cached.WriteTime == write && cached.Info != null)
                 {
                     return cached.Info;
                 }
 
-                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path), JsonRead.DocumentOptions);
+                using JsonDocument document = JsonDocument.Parse(PersistentStorage.ReadAllText(path), JsonRead.DocumentOptions);
                 SaveFile save = ReadSaveFile(document.RootElement);
                 SaveSlotInfo info = new SaveSlotInfo
                 {
@@ -150,8 +149,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 metadata.SavedAt = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
                 string path = SlotPath(slot);
                 string dir = Path.GetDirectoryName(path);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(path, WriteSaveFile(file), Encoding.UTF8);
+                if (!string.IsNullOrEmpty(dir)) PersistentStorage.CreateDirectory(dir);
+                PersistentStorage.WriteAllText(path, WriteSaveFile(file));
                 Cache.Remove(path);
                 return true;
             }
@@ -166,14 +165,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public static LoadedSave LoadSlot(int slot, GameDatabase db)
         {
             string path = SlotPath(slot);
-            if (!File.Exists(path))
+            if (!PersistentStorage.FileExists(path))
             {
                 return null;
             }
 
             try
             {
-                SaveFile file = ParseSaveFile(File.ReadAllText(path));
+                SaveFile file = ParseSaveFile(PersistentStorage.ReadAllText(path));
                 if (file.Version != SaveFormat.Version)
                 {
                     return null;
@@ -195,7 +194,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             string path = SlotPath(slot);
             try
             {
-                if (File.Exists(path)) File.Delete(path);
+                PersistentStorage.DeleteFile(path);
                 Cache.Remove(path);
                 return true;
             }

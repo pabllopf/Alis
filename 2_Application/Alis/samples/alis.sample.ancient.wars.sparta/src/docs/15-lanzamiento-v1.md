@@ -1,7 +1,7 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (97/101 tareas; las 4 restantes son
-> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 322/322 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 691/691 audio,
+> `F6-01`…`F6-04`, post-1.0) · **Pruebas:** 325/325 sample (`net8.0` y `net10.0`), 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
 > 184 entradas EN/ES/FR, F2/menú/pausa/HUD; 208 BMP de UI, 102 chunks de terreno, 134 hojas de animación y 141 glifos de fuente.
 > **Arte:** pase pixel-art con 61 unidades de 48/56/64 px, 67 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
@@ -144,7 +144,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | IA económica por defecto, militar adaptativa, retirada, apoyo/asedio, 3 facciones | `AiDirector`, `AiAdaptiveTests`, `BalanceTelemetryTests` | ✅ |
 | Escaramuza 0–4 jugadores y progresión de campañas | `SkirmishBuilder`, `MissionCatalog`, `CampaignTests` | ✅ |
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
-| Audio y animaciones completos | 99 WAV/691 pruebas audio; 134 hojas de animación y atlas de 24 efectos | ✅ |
+| Audio y animaciones completos | 99 WAV/693 pruebas audio; 134 hojas de animación y atlas de 24 efectos | ✅ |
 | Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 184 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
 | Interfaz trilingüe EN/ES/FR con paridad | 956 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
 | Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (hash espacial + caché de auras) | ✅ |
@@ -183,6 +183,11 @@ dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis
 # Publicación nativa (macOS arm64; usar linux-x64/win-x64 en sus SO)
 dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r osx-arm64
 
+# Publicación web (WebGL2 + OpenAL + localStorage); servir AppBundle por HTTP
+dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r browser-wasm
+cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Release/net10.0/browser-wasm/AppBundle
+python3 -m http.server 8765   # abrir http://127.0.0.1:8765/index.html en Chrome/Firefox con WebGL2
+
 # Humo nativo con captura
 cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_NO_AUDIO=1 ALIS_RTS_SHOT=/tmp/alis_v1.bmp ALIS_RTS_SHOT_FRAME=120 \
@@ -190,6 +195,10 @@ ALIS_RTS_DEMO=1 ALIS_RTS_NO_AUDIO=1 ALIS_RTS_SHOT=/tmp/alis_v1.bmp ALIS_RTS_SHOT
 ```
 
 - Icono de app/`.app` corregido a `Assets/Icon/app.ico` (ApplicationIcon y bundle macOS).
+- Exportación web: el bundle `AppBundle/` (`index.html`, `main.js`, `_framework/`, `app.ico`,
+  `app.bmp`) usa WebGL2 y OpenAL vía Emscripten, guarda perfiles/partidas en `window.localStorage`
+  y se sirve por HTTP; la UI y las capturas internas a BMP son las mismas. El perfil
+  `browser-wasm` solo actúa con ese RID, de modo que los builds nativos mantienen su AOT intacta.
 - Workflow CI: matriz `ubuntu/windows/macos` × `net8.0/net10.0` y publicación AOT
   `linux-x64`, `win-x64`, `osx-arm64`, con comprobación de analizadores ALIS como error.
 - Log conocido e inocuo en macOS: `OpenGL error tras flushBuffer: 0x502` al redimensionar/cerrar

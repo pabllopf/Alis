@@ -699,3 +699,62 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `WikiCatalogTests` valida enlaces esperados, destinos existentes, rangos, no solapamiento,
   ajuste de líneas y localización ES; sample **322/322** en `net8.0` y `net10.0`. Captura real de
   la wiki verificada con enlaces subrayados y botones de historial.
+
+
+## 2026-12-21 — Exportación Web (`browser-wasm`): WebGL2, OpenAL y persistencia en navegador
+
+- **Perfil web del sample:** `Alis.Sample.Ancient.Wars.Sparta.csproj` activa un bloque solo para
+  `RuntimeIdentifier=browser-wasm`: Mono WebAssembly sin AOT de escritorio, `WasmBuildNative=true`,
+  `EmccFlags` con `FULL_ES3`/WebGL2 (`MAX_WEBGL_VERSION=2`, `MIN_WEBGL_VERSION=2` y
+  `GL_ENABLE_GET_PROC_ADDRESS=1` en .NET 10), enlace `-lGL -lopenal` y los archivos de `src/web/`
+  (`index.html`, `main.js` y los `NativeFileReference` de `alis_web.c`, `emscripten.c`, `libEGL.c`
+  y `openal32.c` con `ScanForPInvokes`). `.config/Config.props` limita la lista de
+  `RuntimeIdentifiers` cuando ya hay un RID y evita que el SDK web de .NET 8 fuerce `OutputType=Exe`
+  en las bibliotecas referenciadas; los perfiles nativos Windows/Linux/macOS no cambian.
+- **Host y puente nativo:** `src/web/index.html` contiene el canvas 1280×720, pantalla de carga y
+  overlay de errores; `src/web/main.js` carga `_framework/dotnet.js` con `withModuleConfig({ canvas })`,
+  llama a `runtime.runMain(getConfig().mainAssemblyName, queryArgs)` (compatible con la API de .NET 8
+  y .NET 10) y mantiene el foco del teclado; `src/web/native/alis_web.c` implementa con
+  `EM_JS` los eventos HTML5, consola, título/icono, pantalla completa, pointer lock, vibración y
+  `localStorage`. Los stubs `emscripten.c`, `libEGL.c` y `openal32.c` permiten al runtime construir
+  las tablas de P/Invoke de las bibliotecas Emscripten (`emscripten`, `libEGL`, `openal32`).
+- **Bucle y entrada:** `ContextHandler` detecta `OperatingSystem.IsBrowser()` y arranca
+  `Emscripten.SetMainLoopArg` con un callback `[UnmanagedCallersOnly]` y un `GCHandle`; al terminar
+  cancela el bucle y ejecuta `OnStop`/`OnExit` una vez, sin `Thread.Sleep` en `browserwasm`.
+  `WebAssemblyPlatform` registra callbacks `[UnmanagedCallersOnly]` (sin
+  `Marshal.GetFunctionPointerForDelegate`), traduce coordenadas CSS a píxeles lógicos, conserva
+  modificadores (`getModifierFlags` → `IModifierKeySource`), botones y rueda (`PollEvents` +
+  `ConsumeMouseWheel`) y conecta foco/cierre/gamepads. `GraphicManager` elige
+  `WebAssemblyPlatform` en `browserwasm` y usa el icono servido por el host (`app.ico`).
+- **WebGL2:** `Gl.WebGLMode` y `Gl.AdaptShaderForWebGL` convierten GLSL 330/150 en GLSL ES 3.00
+  (`#version 300 es` en la primera línea y precisión `highp`); `Sprite` y `BoxCollider` generan sus
+  shaders ES y `Sprite.InitializeSharedResources` enlaza el programa antes de `GlUniform1I` (evita
+  el `0x502` del primer frame). Se mantienen captura a BMP, overlay UI, partículas/sombras y Wiki.
+- **Audio:** `Player.CheckOs()` usa `BrowserPlayer` en navegador; comparte un único dispositivo y
+  contexto OpenAL, crea/libera `source`/`buffer` en `Stop`, soporta pausa/reanudación/bucle/volumen
+  y consulta `AL_SOURCE_STATE` para `Playing`. En `browserwasm` la ganancia se aplica con
+  `alisSetSourceGain(uint, int)` (evita P/Invoke float del intérprete) y en escritorio se conserva
+  `alSourcef` y el evento inmediato de fin de reproducción; `WindowsPlayer` excluye sus interfaces
+  COM/WASAPI del build web porque el generador de tablas P/Invoke de .NET 8 no acepta sus nombres
+  COM generados.
+- **Persistencia:** `PersistentStorage` mantiene `File`/`Directory` en escritorio y en navegador usa
+  `window.localStorage` con prefijo `alis:` (`alisStorageGet/Set/Remove/Keys` y liberación con
+  `alisStorageFree`). `ProfileStore`, `SaveStore` y perfiles múltiples leen/escriben a través de
+  ella; el perfil web por defecto es `/alis/AncientWarsSparta/profile.json`. Sobreviven a recargas,
+  cambio de idioma y `F5`.
+- **Pruebas nuevas:** `4_Operation/Graphic/test/GlWebGLModeTests.cs` (5 casos de adaptación GLSL ES),
+  `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
+  pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
+  `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
+  **693/693** y sample **325/325** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  rendimiento se ejecutó aislado por la carga de la máquina).
+- **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
+  `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
+  headless con SwiftShader, inicia WebGL2 y shaders ES, pinta menú/partida/wiki, atiende
+  ratón/teclado/`F5`, reproduce audio OpenAL sin errores, persiste claves `alis:` en `localStorage`
+  (`profile.json`, `profiles/profile_player.json`, `saves/slot1.json`) y no emite trazas
+  `[ALIS-DEBUG]` en Release; el build Debug conserva desbloqueo y trazas. Única advertencia
+  esperada: `AudioContext` antes del primer gesto del usuario.
+- **Siguiente paso:** mantener la compatibilidad web al añadir sistemas (probar cambios de input,
+  audio y persistencia con el bundle `browser-wasm`) y conservar la publicación AOT nativa como
+  compuerta de release en escritorio.

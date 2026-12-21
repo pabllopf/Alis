@@ -440,6 +440,12 @@ namespace Alis.Core.Graphic.OpenGL
         public static PolygonMode GlPolygonMode => GetCommand<PolygonMode>("glPolygonMode");
 
         /// <summary>
+        ///     Gets or sets whether shader sources are adapted to OpenGL ES 3.00 / WebGL2.
+        ///     Set by the WebAssembly platform once its GL context is ready.
+        /// </summary>
+        public static bool WebGLMode { get; set; }
+
+        /// <summary>
         ///     Gets the value of glGetError
         /// </summary>
         internal static GetError GlGetErrorDelegate => GetCommand<GetError>("glGetError");
@@ -559,8 +565,56 @@ namespace Alis.Core.Graphic.OpenGL
         /// <param name="source">The shader source code string</param>
         public static void ShaderSource(uint shader, string source)
         {
+            if (WebGLMode)
+            {
+                source = AdaptShaderForWebGL(source);
+            }
+
             Int1[0] = source.Length;
             GlShaderSource(shader, 1, new[] {source}, Int1);
+        }
+
+        /// <summary>
+        ///     Converts desktop GLSL 330/150 shader sources into GLSL ES 3.00 compatible with
+        ///     WebGL2. Adds the mandatory float/int precision qualifiers when missing.
+        /// </summary>
+        /// <param name="source">Original shader source.</param>
+        /// <returns>Shader source accepted by WebGL2.</returns>
+        internal static string AdaptShaderForWebGL(string source)
+        {
+            if (string.IsNullOrEmpty(source))
+            {
+                return source;
+            }
+
+            string result = source;
+            int versionIndex = result.IndexOf("#version", StringComparison.Ordinal);
+            if (versionIndex < 0)
+            {
+                if (result.IndexOf("precision ", StringComparison.Ordinal) < 0)
+                {
+                    result = "precision highp float;\nprecision highp int;\n" + result;
+                }
+
+                return result;
+            }
+
+            // GLSL ES requires #version on the very first line with no preceding blank lines.
+            if (versionIndex > 0)
+            {
+                result = result.Substring(versionIndex);
+                versionIndex = 0;
+            }
+
+            int lineEnd = result.IndexOf('\n', versionIndex);
+            string remainder = lineEnd >= 0 ? result.Substring(lineEnd + 1) : string.Empty;
+            result = "#version 300 es\n" + remainder;
+            if (result.IndexOf("precision ", StringComparison.Ordinal) < 0)
+            {
+                result = result.Insert("#version 300 es\n".Length, "precision highp float;\nprecision highp int;\n");
+            }
+
+            return result;
         }
 
         /// <summary>

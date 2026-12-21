@@ -28,8 +28,9 @@ dotnet build 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis
 dotnet 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
 ```
 
-Requisitos: .NET 8 o .NET 10 y OpenGL 3.3 (macOS, Windows o Linux). En macOS se ejecuta desde la
-terminal y abre una ventana Cocoa redimensionable (por defecto 1280×720). El tamaño se toma del
+Requisitos: .NET 8 o .NET 10 y OpenGL 3.3 (macOS, Windows o Linux); la exportación web usa un
+navegador con WebGL2 y se sirve por HTTP. En macOS se ejecuta desde la terminal y abre una ventana
+Cocoa redimensionable (por defecto 1280×720). El tamaño se toma del
 perfil guardado o de `ALIS_RTS_RESOLUTION`; las pantallas frontales conservan un lienzo lógico
 1280×720 centrado con bandas de letterbox y la partida reescala HUD, cámara y mundo a la ventana.
 
@@ -55,10 +56,71 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **322 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **325 pruebas**:
 reglas de datos, localización (EN/ES/FR), diálogos de campaña, misión embebida, pathfinding,
-economía, combate, IA, determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
-`2_Application/Alis/test` y `4_Operation/Graphic/test`.
+economía, combate, IA, determinismo, cámara, UI inmediata y persistencia. Los cambios de motor tienen
+sus propias pruebas en `2_Application/Alis/test`, `4_Operation/Graphic/test` (`GlWebGLModeTests`),
+`4_Operation/Audio/test` (`BrowserPlayerLoopSemanticsTests`) y el propio sample (`PersistentStorageTests`).
+
+### Exportación Web (`browser-wasm`)
+
+El sample se publica como aplicación WebAssembly con Mono (`browser-wasm`) y las bibliotecas
+Emscripten de WebGL2 (`libGL`/`libEGL`) y OpenAL. No se requiere Emscripten instalado aparte: el
+workload de .NET lo aporta.
+
+```bash
+# Publicar en Release (el bundle usa net10.0; Debug y net8.0 también están soportados)
+dotnet restore 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -p:Configuration=Release -r browser-wasm --force
+dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r browser-wasm --no-restore
+
+# El bundle queda en src/bin/Release/net10.0/browser-wasm/AppBundle/ (index.html, main.js,
+# _framework/, app.ico y app.bmp). Servirlo siempre por HTTP, no con file://:
+cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Release/net10.0/browser-wasm/AppBundle
+python3 -m http.server 8765
+# Abrir http://127.0.0.1:8765/index.html en Chrome/Firefox con WebGL2
+```
+
+El perfil de compilación web vive en `src/Alis.Sample.Ancient.Wars.Sparta.csproj`: sobreescribe los
+ajustes AOT nativos solo cuando `RuntimeIdentifier=browser-wasm`, activa `WasmBuildNative`, pasa
+los flags de Emscripten para WebGL2/ES3 (`-sFULL_ES3=1 -sMAX_WEBGL_VERSION=2 -sMIN_WEBGL_VERSION=2`
+y `-sGL_ENABLE_GET_PROC_ADDRESS=1` en .NET 10; el Emscripten 3.1.34 de .NET 8 ya expone
+`glGetProcAddress` por defecto), enlaza `-lGL -lopenal` y despliega los archivos de `src/web/`
+(`index.html`, `main.js` y el puente nativo `native/alis_web.c` con los stubs `emscripten.c`,
+`libEGL.c` y `openal32.c`). Los builds de Windows, Linux y macOS conservan intactos su AOT y su
+backend de escritorio.
+
+Arquitectura y decisiones de la exportación web:
+
+- **Bucle de fotogramas no bloqueante:** `ContextHandler` detecta `OperatingSystem.IsBrowser()` y
+  conduce el juego con `emscripten_set_main_loop_arg`; no se usa `Thread.Sleep` en `browserwasm`.
+- **Entrada:** callbacks `[UnmanagedCallersOnly]` en `WebAssemblyPlatform` registrados por
+  `EmscriptenWeb`; traducen coordenadas CSS→canvas, teclas, modificadores, botones, rueda
+  (con consumo por fotograma) y foco/pausa/cierre de ventana. `alis_web.c` evita
+  `Marshal.GetFunctionPointerForDelegate`, que no es viable en el runtime wasm.
+- **Gráficos:** `GraphicManager.CreateNativePlatform()` elige `WebAssemblyPlatform`;
+  `Gl.WebGLMode` y `Gl.AdaptShaderForWebGL` convierten los shaders GLSL 330/150 en GLSL ES 3.00
+  (`#version 300 es` en la primera línea y precisión `highp`), y `Sprite`/`BoxCollider` generan
+  los suyos para WebGL2. La captura a BMP sigue disponible desde el render.
+- **Audio:** `Player.CheckOs()` usa `BrowserPlayer` en navegador; comparte un único dispositivo y
+  contexto OpenAL, crea y libera *source*/*buffer* por voz, soporta pausa/reanudación, bucle,
+  volumen y consulta de estado real. La ganancia usa el puente entero `alisSetSourceGain` para
+  esquivar las limitaciones de P/Invoke de punto flotante del intérprete. El navegador exige una
+  primera interacción del usuario para desbloquear el `AudioContext`.
+- **Persistencia:** `PersistentStorage` conserva los archivos normales en escritorio y en
+  navegador mapea las rutas lógicas (`ProfileStore`, `SaveStore`, perfiles múltiples y 6 plazas)
+  a `window.localStorage` con prefijo `alis:`; el perfil web por defecto es
+  `/alis/AncientWarsSparta/profile.json` y las claves sobreviven a recargas y `F5`.
+- **Debug y Release:** `Debug` mantiene el desbloqueo de contenido y las trazas `[ALIS-DEBUG]`
+  también en web; `Release` mantiene la progresión y la economía normales sin trazas.
+  La UI, los créditos (`ALIS Engine - https://www.alisengine.com`) y el título `Ancient Wars: Sparta`
+  son los mismos en todas las plataformas.
+
+Pruebas nuevas para el soporte web: `GlWebGLModeTests` (5 casos, adaptación de shaders),
+`BrowserPlayerLoopSemanticsTests` (2 casos, limpieza y pausa de voces) y `PersistentStorageTests`
+(3 casos, rama de escritorio) además de la validación en navegador headless (render WebGL2 de menú,
+partida y wiki, entrada, audio, `localStorage` y `F5`) en `net10.0` y `net8.0`. `main.js` llama a
+`runtime.runMain(config.mainAssemblyName, queryArgs)` para funcionar con la API de `dotnet.js` de
+ambos TFMs.
 
 ### Automatización visual (opcional)
 
@@ -605,6 +667,9 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 61 unidades detalladas (48/56/64 px), 67 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 322/322 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 691/691 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 325/325 del sample en `net8.0` y `net10.0`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
+- **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
+  y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados
+  en Chrome headless; los builds de escritorio conservan AOT y backend normal.
 - **Pendiente post-1.0:** multijugador, editor de mapas/misiones, más contenido y mods (`F6-01`…`F6-04`).

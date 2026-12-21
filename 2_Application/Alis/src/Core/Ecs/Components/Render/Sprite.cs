@@ -307,11 +307,12 @@ namespace Alis.Core.Ecs.Components.Render
                 return;
             }
 
-            string version = context.Setting.Graphic.PreviewMode ? "#version 300 es\n" : "#version 330 core\n";
-            string precision = context.Setting.Graphic.PreviewMode ? "precision mediump float;\n" : string.Empty;
+            bool esShaders = context.Setting.Graphic.PreviewMode || Gl.WebGLMode;
+            string version = esShaders ? "#version 300 es\n" : "#version 330 core\n";
+            string precision = esShaders ? "precision mediump float;\n" : string.Empty;
 
             string vertexShaderSource = version +
-                                        (context.Setting.Graphic.PreviewMode ? "in vec3 aPos;\nin vec2 aTexCoord;\nout vec2 TexCoord;\n" : "layout (location = 0) in vec3 aPos;\nlayout (location = 1) in vec2 aTexCoord;\nout vec2 TexCoord;\n") +
+                                        "layout (location = 0) in vec3 aPos;\nlayout (location = 1) in vec2 aTexCoord;\nout vec2 TexCoord;\n" +
                                         "uniform vec2 offset;\n" +
                                         "uniform vec2 scale;\n" +
                                         "uniform vec2 uvOffset;\n" +
@@ -388,7 +389,9 @@ namespace Alis.Core.Ecs.Components.Render
             UvScaleLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "uvScale");
             TintLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "tint");
             ContrastLocation = Gl.GlGetUniformLocation(SharedShaderProgram, "contrast");
+            Gl.GlUseProgram(SharedShaderProgram);
             Gl.GlUniform1I(TextureLocation, 0);
+            Gl.GlUseProgram(0);
 
             float[] vertices =
             {

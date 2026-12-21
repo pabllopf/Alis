@@ -118,6 +118,63 @@ GraphicManager.OnDraw (4_Operation/Graphic):
   4. Captura de fotograma si está pedida; SwapBuffers.
 ```
 
+### 3.1 Exportación Web (`browser-wasm`)
+
+La plataforma web es una capa fina sobre el mismo ECS y la misma simulación; el juego no contiene
+ramas de navegador salvo la persistencia y el título:
+
+- **Perfil de compilación:** `src/Alis.Sample.Ancient.Wars.Sparta.csproj` detecta
+  `RuntimeIdentifier=browser-wasm` y sustituye el AOT nativo por Mono WebAssembly + Emscripten
+  (`PublishAot=false`, `WasmBuildNative=true`, `EmccFlags` con ES3/WebGL2 —y
+  `GL_ENABLE_GET_PROC_ADDRESS` solo en .NET 10 porque el Emscripten 3.1.34 de .NET 8 ya lo trae por
+  defecto— y `EmccExtraLDFlags` con `-lGL -lopenal`, `WasmMainJSPath`/`WasmMainHTMLPath` en
+  `src/web/`). Los `NativeFileReference` aportan `native/alis_web.c` y los stubs `emscripten.c`,
+  `libEGL.c` y `openal32.c` para que el recolector de P/Invoke del runtime genere las tablas;
+  `.config/Config.props` evita que el SDK web de .NET 8 fuerce `OutputType=Exe` en las bibliotecas
+  referenciadas. El resto de RIDs no entra en este bloque y conserva su AOT y backend de escritorio.
+- **Host:** `src/web/index.html` (canvas 1280×720, pantalla de carga y overlay de errores),
+  `src/web/main.js` (carga `dotnet.js`, `withModuleConfig({ canvas })`,
+  `runMain(getConfig().mainAssemblyName, queryArgs)` compatible con .NET 8/10 y foco) y
+  `src/web/native/alis_web.c` (`EM_JS` para consola, título, icono, pantalla completa/pointer lock,
+  `localStorage` y eventos HTML5). El bundle publicado (`AppBundle/`) contiene `index.html`,
+  `main.js`, `_framework/`, `app.ico` y `app.bmp`; se sirve por HTTP(s), nunca `file://`.
+- **Bucle:** `ContextHandler` comprueba `OperatingSystem.IsBrowser()` y llama a
+  `Emscripten.SetMainLoopArg` con un callback `[UnmanagedCallersOnly]` y un `GCHandle` al handler.
+  Cada `requestAnimationFrame` ejecuta un frame (`RunFrame`) y, al terminar la partida, cancela el
+  bucle y ejecuta `OnStop`/`OnExit` una sola vez; no hay `Thread.Sleep` ni bucle bloqueante. El
+  runtime JavaScript/Mono devuelve el control al navegador entre frames.
+- **Entrada:** `WebAssemblyPlatform` registra callbacks mediante punteros `[UnmanagedCallersOnly]`
+  (evitando `Marshal.GetFunctionPointerForDelegate`, que falla en wasm) y conserva la instancia
+  actual en `s_current`. `alis_web.c` registra los listeners de Emscripten sobre `#canvas`/ventana,
+  convierte coordenadas CSS del canvas a píxeles lógicos del juego, mantiene los flags de
+  modificadores (`getModifierFlags` → `IModifierKeySource`, expuesto en `PointerState`), traduce
+  botones y acumula la rueda; `PollEvents` latching y `ConsumeMouseWheel` entregan un único delta
+  por frame aunque el ECS consulte la plataforma varias veces. Foco, blur, resize, cierre y
+  gamepads quedan conectados por el mismo puente.
+- **Render WebGL2:** `GraphicManager.CreateNativePlatform()` devuelve `WebAssemblyPlatform` bajo
+  `browserwasm`/`webassembly`/`browser`; `GraphicManager` usa la ruta del icono servida por el host
+  en navegador. `Gl.WebGLMode` se activa al crear el contexto y `Gl.ShaderSource` llama a
+  `AdaptShaderForWebGL` (mueve `#version` a la primera línea, lo cambia a `#version 300 es` e
+  inyecta `highp float/int` si faltan); `Sprite` y `BoxCollider` emiten directamente GLSL ES 3.00,
+  y `Sprite.InitializeSharedResources` enlaza el programa antes de fijar `glUniform1i` para evitar
+  el `GL_INVALID_OPERATION` (0x502) del primer frame.
+- **Audio:** `Player.CheckOs()` elige `BrowserPlayer` en navegador. Todos los reproductores comparten
+  un único dispositivo/contexto OpenAL (creado bajo lock y activado con `alcMakeContextCurrent`),
+  cada voz posee su `source`/`buffer` y los libera en `Stop`; `Playing` consulta
+  `alGetSourcei(AL_SOURCE_STATE)`; `Pause`/`Resume` usan `alSourcePause`/`alSourcePlay` y `PlayLoop`
+  fija `AL_LOOPING`. La ganancia se aplica con `alisSetSourceGain(uint, int)` (acotada a 0..100 en
+  C) en `browserwasm`, porque el intérprete fue incapaz de enlazar correctamente un P/Invoke de
+  `alSourcef` con `float`; en escritorio se mantiene `alSourcef` y el evento inmediato de fin de
+  reproducción que esperan las pruebas nativas. El primer gesto del usuario es necesario para que
+  el navegador permita el `AudioContext`.
+- **Persistencia:** `PersistentStorage` centraliza el acceso a archivos: en escritorio delega en
+  `System.IO.File`/`Directory` y en navegador llama a `alisStorageGet/Set/Remove/Keys`, que usan
+  `window.localStorage` con prefijo `alis:` y devuelven cadenas alojadas con `malloc` liberadas por
+  `alisStorageFree`. `ProfileStore` usa `/alis/AncientWarsSparta/profile.json` como ruta web por
+  defecto y tanto él como `SaveStore` y los perfiles múltiples leen/escriben a través de la
+  abstracción. El resto de la serialización sigue siendo `JsonDocument`/`Utf8JsonWriter` sin
+  reflexión para no romper AOT en escritorio.
+
 ## 4. Sistemas de simulación (orden dentro de `SimWorld.Step`)
 
 | # | Sistema | Dónde | Qué hace |
@@ -340,7 +397,7 @@ No existe todavía. Diseño propuesto:
 | Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (134 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
 | `Tilemap` / render de terreno más rápido | ⬜ (30 sprites de chunk) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
 | Partículas/decals 2D | ✅ `Alis.Core.Graphic.Effects`: `ParticleSystem`, `WorldEffectsBatch`, `WorldEffectsRenderer` (formas procedurales, sombras suaves y lotes GL) | — |
-| Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 691 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
+| Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 693 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
 | Niebla de guerra | ✅ `VisibilityGrid` en simulación + overlay de niebla en `HudController` (sin cambios de motor) | — |
 | Resolución adaptable y ventana redimensionable | ✅ `GraphicManager` expone `WindowWidth/Height`, `FramebufferWidth/Height`, `ViewportChangeSerial`, `ResizeWindow` y refresca el viewport GL; `MacWindow.SetSize`/`RefreshSize` leen `setContentSize:` y el `frame` de la vista; `UiBatch.Transform(scale, offsetX, offsetY)` | El sample añade `ScreenLayout`/`ScreenLayoutCalculator` (lienzo 1280×720 con letterbox en front-end y viewport lógico con escala UI en partida), `CameraRig.SetViewportSize` y conversión de puntero a coordenadas lógicas. |
 | Opciones gráficas aplicadas al render | ✅ contraste global en shaders (`Sprite.GlobalContrast`, `WorldEffectsRenderer.GlobalContrast`); `TextureUploader.ResourceScaleProvider` + `Downscale` para calibrar texturas por nombre de recurso; `Sprite.InvalidateTexture`/`ViewSync.RefreshSpriteTextures` recargan texturas al cambiar calidad | El sample conecta calidad de sombras, reflejos/refracción del agua, luces dinámicas, huellas y partículas en `ViewSync`/`HudController`; los preajustes y la UI viven en `GraphicsOptions`/`HudController.FrontEnd.cs`. |

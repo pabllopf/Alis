@@ -141,8 +141,8 @@ namespace Alis.Core.Audio
             return new WindowsPlayer();
 #elif linuxx64 || linuxx86 || linuxarm64 || linuxarm || linux
             return new LinuxPlayer();
-#elif webassembly || browser
-            return new WebPlayer();
+#elif browserwasm || webassembly || browser
+            return new BrowserPlayer();
 #else
             return null;
 #endif

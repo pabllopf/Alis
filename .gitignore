@@ -100,3 +100,7 @@ Debug/
 /.memory
 /.opencode
 /.memory
+
+# Browser host sources for the sample (not generated output).
+!2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/web/
+!2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/web/**

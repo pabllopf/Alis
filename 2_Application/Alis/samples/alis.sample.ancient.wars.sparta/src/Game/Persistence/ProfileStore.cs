@@ -27,6 +27,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 return overridePath;
             }
 
+            if (OperatingSystem.IsBrowser())
+            {
+                return "/alis/AncientWarsSparta/profile.json";
+            }
+
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (string.IsNullOrEmpty(root))
             {
@@ -45,9 +50,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             PlayerProfile profile = null;
             try
             {
-                if (File.Exists(file))
+                if (PersistentStorage.FileExists(file))
                 {
-                    profile = ProfileFromJson(File.ReadAllText(file));
+                    profile = ProfileFromJson(PersistentStorage.ReadAllText(file));
                 }
             }
             catch (Exception)
@@ -91,9 +96,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             string folder = ProfilesFolder(path);
             try
             {
-                if (Directory.Exists(folder))
+                if (PersistentStorage.DirectoryExists(folder))
                 {
-                    foreach (string file in Directory.GetFiles(folder, "profile_*.json"))
+                    foreach (string file in PersistentStorage.GetFiles(folder, "profile_*.json"))
                     {
                         AddUniqueName(names, ReadProfileFile(file).ProfileName);
                     }
@@ -193,7 +198,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             bool wasActive = string.Equals(active.ProfileName, name.Trim(), StringComparison.OrdinalIgnoreCase);
             try
             {
-                File.Delete(archive);
+                PersistentStorage.DeleteFile(archive);
             }
             catch (Exception)
             {
@@ -248,7 +253,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             }
 
             string direct = ArchivePath(name, path);
-            if (File.Exists(direct))
+            if (PersistentStorage.FileExists(direct))
             {
                 PlayerProfile candidate = ReadProfileFile(direct);
                 if (string.Equals(candidate.ProfileName, name.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -260,9 +265,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             string folder = ProfilesFolder(path);
             try
             {
-                if (Directory.Exists(folder))
+                if (PersistentStorage.DirectoryExists(folder))
                 {
-                    foreach (string file in Directory.GetFiles(folder, "profile_*.json"))
+                    foreach (string file in PersistentStorage.GetFiles(folder, "profile_*.json"))
                     {
                         PlayerProfile candidate = ReadProfileFile(file);
                         if (string.Equals(candidate.ProfileName, name.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -321,9 +326,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         {
             try
             {
-                if (File.Exists(file))
+                if (PersistentStorage.FileExists(file))
                 {
-                    PlayerProfile parsed = ProfileFromJson(File.ReadAllText(file)) ?? new PlayerProfile();
+                    PlayerProfile parsed = ProfileFromJson(PersistentStorage.ReadAllText(file)) ?? new PlayerProfile();
                     Normalize(parsed);
                     return parsed;
                 }
@@ -344,10 +349,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 string directory = Path.GetDirectoryName(file);
                 if (!string.IsNullOrEmpty(directory))
                 {
-                    Directory.CreateDirectory(directory);
+                    PersistentStorage.CreateDirectory(directory);
                 }
 
-                File.WriteAllText(file, ProfileToJson(profile));
+                PersistentStorage.WriteAllText(file, ProfileToJson(profile));
             }
             catch (Exception)
             {

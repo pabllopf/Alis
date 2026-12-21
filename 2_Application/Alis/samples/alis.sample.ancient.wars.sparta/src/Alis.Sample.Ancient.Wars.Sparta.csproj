@@ -58,6 +58,7 @@
 
     <ItemGroup>
         <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"/>
+        <InternalsVisibleTo Include="Alis.Sample.Ancient.Wars.Sparta.Test"/>
     </ItemGroup>
 
     <!-- The sample test project lives under test/; keep its sources out of the game assembly. -->
@@ -437,6 +438,37 @@
         <!-- Prevents generation of PDB files, which are not needed in production and take up space. -->
         <GenerateDebugSymbols>false</GenerateDebugSymbols>
     </PropertyGroup>
+
+    <!-- Web (browser-wasm) export profile. Desktop builds keep their native AOT settings. -->
+    <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+        <RuntimeIdentifiers>browser-wasm</RuntimeIdentifiers>
+        <PublishAot>false</PublishAot>
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <WasmBuildNative>true</WasmBuildNative>
+        <WasmEnableThreads>false</WasmEnableThreads>
+        <SelfContained>true</SelfContained>
+        <PublishTrimmed>true</PublishTrimmed>
+        <TrimMode>partial</TrimMode>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+        <EmccFlags>-sFULL_ES3=1 -sMAX_WEBGL_VERSION=2 -sMIN_WEBGL_VERSION=2</EmccFlags>
+        <!-- .NET 10's Emscripten supports the explicit switch; .NET 8's 3.1.34 exposes glGetProcAddress by default. -->
+        <EmccFlags Condition="'$(TargetFramework)' != 'net8.0'">$(EmccFlags) -sGL_ENABLE_GET_PROC_ADDRESS=1</EmccFlags>
+        <EmccExtraLDFlags>-lGL -lopenal</EmccExtraLDFlags>
+        <WasmMainJSPath>$(ProjectDir)web/main.js</WasmMainJSPath>
+        <WasmMainHTMLPath>$(ProjectDir)web/index.html</WasmMainHTMLPath>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+        <NativeFileReference Include="$(ProjectDir)web/native/alis_web.c" />
+        <NativeFileReference Include="$(ProjectDir)web/native/emscripten.c" ScanForPInvokes="true" />
+        <NativeFileReference Include="$(ProjectDir)web/native/libEGL.c" ScanForPInvokes="true" />
+        <NativeFileReference Include="$(ProjectDir)web/native/openal32.c" ScanForPInvokes="true" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)web/main.js" TargetPath="main.js" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)web/index.html" TargetPath="index.html" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/Icon/app.ico" TargetPath="app.ico" Condition="Exists('$(ProjectDir)Assets/Icon/app.ico')" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/Icon/app.bmp" TargetPath="app.bmp" Condition="Exists('$(ProjectDir)Assets/Icon/app.bmp')" />
+    </ItemGroup>
 
     <!-- Target to create the .app bundle on macOS after publish -->
     <Target Name="CreateMacAppBundle" AfterTargets="Publish" Condition=" '$(RuntimeIdentifier)' == 'osx-x64' OR '$(RuntimeIdentifier)' == 'osx-arm64' ">

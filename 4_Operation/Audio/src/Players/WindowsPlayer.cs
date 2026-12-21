@@ -274,10 +274,12 @@ namespace Alis.Core.Audio.Players
 
             VolumePercent = percent;
 
+#if !browserwasm
             if (IsWindowsPlatform())
             {
                 SetProcessSessionVolume(VolumeScale);
             }
+#endif
 
             return Task.CompletedTask;
         }
@@ -409,6 +411,7 @@ namespace Alis.Core.Audio.Players
         /// <returns>The MCI command</returns>
         internal static string BuildCloseCommand() => $"close {MciAlias}";
 
+#if !browserwasm
         /// <summary>
         ///     Sets the volume of the current process audio session through WASAPI.
         ///     This changes only the application mixer level, never the system output volume.
@@ -473,6 +476,7 @@ namespace Alis.Core.Audio.Players
                 ReleaseComObject(deviceObject);
             }
         }
+#endif
 
         /// <summary>
         ///     Releases a COM object when present
@@ -500,6 +504,7 @@ namespace Alis.Core.Audio.Players
             }
         }
 
+#if !browserwasm
         /// <summary>
         /// The imm device enumerator interface
         /// </summary>
@@ -678,6 +683,7 @@ namespace Alis.Core.Audio.Players
             [PreserveSig]
             int GetMute(out int mute);
         }
+#endif
 
         /// <summary>
         ///     Mcis the send string using the specified command

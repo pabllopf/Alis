@@ -234,7 +234,7 @@
   maestro/música/ambiente/efectos/voces + *mute*), `AudioLibrary`/`AudioClip`, `AudioEngine` (pool de
   voces, *cooldowns*, prioridad, atenuación posicional, handles) y `MusicDirector` (estados con
   solape); fachada `GameAudio`/`AudioCatalog` en el sample, sin SFX de simulación en pausa y con
-  opciones persistentes; pruebas de motor (691) y de lógica de catálogo/fachada.
+  opciones persistentes; pruebas de motor (693) y de lógica de catálogo/fachada.
 - [x] **F4-71 SFX del juego.** Interfaz, selección, órdenes y confirmaciones de facción, combate
   (espada/lanza/escudo/arco/muertes/héroe/asedio), construcción, obra terminada, recolección, venta/
   saqueo, investigación/fabricación, habilidades, oleada, objetivos, alertas y actividad visible
@@ -350,7 +350,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **322 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 691 del módulo de audio). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
+> Estado actual: **97 tareas hechas · 4 pendientes** (F4 53/53 · F5 10/10 · F6 0/4; **325 pruebas del sample** en `net8.0` y `net10.0` + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` verificada). Las cuatro tareas post-1.0 (`F6-01`…`F6-04`) quedan documentadas como trabajo futuro y no bloquean el release v1.0.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|

@@ -13,6 +13,7 @@
 | **Motor (Fase 0)** | `PointerState`, refresco del puntero en `GraphicManager`, orden por `Depth`, `WriteBmp`, culling de `Sprite`. | `2_Application/Alis/test/...` | Con cada cambio en el motor. |
 | **Visual / manual automatizada** | Arranque real, captura de fotogramas con `ALIS_RTS_SHOT` y demo con `ALIS_RTS_DEMO`; revisión de capturas. | `src/` + variables de entorno | Al cerrar cada hito. |
 | **AOT y analizadores** | Cero diagnósticos `ALIS001`–`ALIS010` y `IL` de .NET con `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true`; `dotnet publish -c Release -f net10.0 -r <rid>` y arranque del binario nativo con captura. | `src/Alis.Sample.Ancient.Wars.Sparta.csproj` + comando `publish` | Cada cambio de datos, entrada/salida o release. |
+| **Web (browser-wasm)** | `GlWebGLModeTests` (5, adaptación GLSL ES 3.00), `BrowserPlayerLoopSemanticsTests` (2, limpieza de voces) y `PersistentStorageTests` (3, rama de escritorio); humo en Chrome headless del bundle `AppBundle/` (WebGL2, input, audio, `localStorage`, `F5` y wiki). | `4_Operation/Graphic/test`, `4_Operation/Audio/test`, `test/Persistence`, `src/web/` | Cada cambio de plataforma, audio, persistencia o release web. |
 | **Rendimiento** | Escenarios headless de muchas unidades (tiempo por tick) y FPS en ejecución real. | `test/` (por crear `PerformanceTests`) + F3 | Fases 4–5 (presupuesto en `04-arquitectura-tecnica.md` §8). |
 
 Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nombres
@@ -20,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 322 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 325 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -81,12 +82,15 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **322/322 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
+Estado de ejecución: **325/325 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
-**1578/2191** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
+**1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
 `--settings /tmp/empty.runsettings` en macOS (el `StartupHook` heredado falla con el runsettings por
-defecto); **180/180** Translator, **151/151** Dialogue y **691/691** `4_Operation/Audio/test` (10 de
-`AudioEngineTests`).
+defecto); **180/180** Translator, **151/151** Dialogue y **693/693** `4_Operation/Audio/test` (10 de
+`AudioEngineTests` + 2 de `BrowserPlayerLoopSemanticsTests`). `GlWebGLModeTests` (5) suma a
+`Alis.Core.Graphic.Test`; la rama de escritorio de `PersistentStorageTests` (3) está en el sample.
+La exportación web se valida con `dotnet publish -c Release -f net10.0 -r browser-wasm` y un humo
+en Chrome headless sobre `AppBundle/` (`http://127.0.0.1:8765/index.html`).
 
 ## 3. Pruebas a añadir por fase
 
@@ -228,7 +232,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **322 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **325 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
@@ -236,5 +240,5 @@ El catálogo ejecutable suma **322 pruebas del sample** en `net8.0` y `net10.0`:
 `GraphicsOptionsTests` (6), `TextureQualityTests` (2) y `ArtScaleTests` (3, escala y celdas de todo el arte de juego); el motor añade pruebas de tinte/contraste de
 `Sprite`, viewport/redimensionado (`GraphicManagerViewportTests`), `UiBatch.Transform`,
 `TextureUploader.Downscale` y contraste de `WorldEffectsRenderer`, y el módulo `Alis.Core.Audio`
-mantiene 691/691. La publicación AOT nativa y las capturas de pantalla (incluidas 1024×768,
+mantiene 693/693. La publicación AOT nativa y las capturas de pantalla (incluidas 1024×768,
 1280×720 y 1600×900) se validan en el job de CI y manualmente antes de cada release.
