@@ -949,5 +949,6 @@
   "wiki.effect.abilityRadius": "Support ability radius",
   "wiki.effect.abilityCooldown": "Support ability cooldown",
   "alert.boarding_captured": "Boarded and seized {0}.",
-  "alert.boarding_lost": "{0} was boarded and seized by the enemy."
+  "alert.boarding_lost": "{0} was boarded and seized by the enemy.",
+  "debug.build_banner": "DEBUG BUILD | ALL UNLOCKED | EXTRA TRACES"
 }

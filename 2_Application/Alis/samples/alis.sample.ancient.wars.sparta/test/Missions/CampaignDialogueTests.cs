@@ -14,6 +14,7 @@ using Xunit;
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
 {
     /// <summary>Tests campaign dialogue data, localization resolver and option branching.</summary>
+    [Collection("Localization")]
     public class CampaignDialogueTests
     {
         /// <summary>The embedded dialogue file defines the three campaign stories and the skirmish story.</summary>

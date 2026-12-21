@@ -949,5 +949,6 @@
   "wiki.effect.abilityRadius": "Radio de habilidad de apoyo",
   "wiki.effect.abilityCooldown": "Recarga de habilidad de apoyo",
   "alert.boarding_captured": "Has abordado y capturado {0}.",
-  "alert.boarding_lost": "El enemigo ha abordado y capturado {0}."
+  "alert.boarding_lost": "El enemigo ha abordado y capturado {0}.",
+  "debug.build_banner": "COMPILACIÓN DEBUG | TODO DESBLOQUEADO | TRAZAS EXTRA"
 }

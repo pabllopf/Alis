@@ -949,5 +949,6 @@
   "wiki.effect.abilityRadius": "Rayon des capacités de soutien",
   "wiki.effect.abilityCooldown": "Recharge des capacités de soutien",
   "alert.boarding_captured": "Vous avez abordé et capturé {0}.",
-  "alert.boarding_lost": "L’ennemi a abordé et capturé {0}."
+  "alert.boarding_lost": "L’ennemi a abordé et capturé {0}.",
+  "debug.build_banner": "BUILD DEBUG | TOUT DÉBLOQUÉ | TRACES SUPPLÉMENTAIRES"
 }

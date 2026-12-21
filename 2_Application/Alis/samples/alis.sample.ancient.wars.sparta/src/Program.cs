@@ -52,7 +52,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
+#if DEBUG
+                        .Name("Alis: Wars of the Aegean [DEBUG]")
+#else
                         .Name("Alis: Wars of the Aegean")
+#endif
                         .Author("Pablo Perdomo Falcón")
                         .Description("Real-time strategy management game sample for the Alis engine")
                         .Debug(false)

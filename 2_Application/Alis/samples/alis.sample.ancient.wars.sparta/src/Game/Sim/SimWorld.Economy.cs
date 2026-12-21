@@ -704,6 +704,51 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>Applies the passive bonus of a technology to a player.</summary>
+        /// <param name="player">Player receiving the bonus.</param>
+        /// <param name="tech">Researched technology.</param>
+        internal void ApplyTechEffect(PlayerState player, TechDef tech)
+        {
+            if (player == null || tech == null || string.IsNullOrEmpty(tech.Effect))
+            {
+                return;
+            }
+
+            switch (tech.Effect)
+            {
+                case "armorBonus":
+                    player.ArmorBonus += tech.EffectValue;
+                    break;
+                case "gatherMultiplier":
+                    player.GatherMultiplier += tech.EffectValue;
+                    break;
+                case "damageMultiplier":
+                    player.DamageMultiplier += tech.EffectValue;
+                    break;
+                case "rangedDamageMultiplier":
+                    player.RangedDamageMultiplier += tech.EffectValue;
+                    break;
+                case "speedBonus":
+                    player.SpeedBonus += tech.EffectValue;
+                    break;
+                case "sightBonus":
+                    player.SightBonus += tech.EffectValue;
+                    break;
+                case "abilityBonus":
+                    player.AbilityBonus += tech.EffectValue;
+                    break;
+                case "siegeDamageMultiplier":
+                    player.SiegeDamageMultiplier += tech.EffectValue;
+                    break;
+                case "buildSpeedBonus":
+                    player.BuildSpeedBonus += tech.EffectValue;
+                    break;
+                case "upkeepReduction":
+                    player.UpkeepReduction = MathF.Min(0.8f, player.UpkeepReduction + tech.EffectValue);
+                    break;
+            }
+        }
+
         /// <summary>
         /// Finishes the research using the specified item
         /// </summary>
@@ -716,42 +761,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (!string.IsNullOrEmpty(tech.Effect))
-            {
-                switch (tech.Effect)
-                {
-                    case "armorBonus":
-                        player.ArmorBonus += tech.EffectValue;
-                        break;
-                    case "gatherMultiplier":
-                        player.GatherMultiplier += tech.EffectValue;
-                        break;
-                    case "damageMultiplier":
-                        player.DamageMultiplier += tech.EffectValue;
-                        break;
-                    case "rangedDamageMultiplier":
-                        player.RangedDamageMultiplier += tech.EffectValue;
-                        break;
-                    case "speedBonus":
-                        player.SpeedBonus += tech.EffectValue;
-                        break;
-                    case "sightBonus":
-                        player.SightBonus += tech.EffectValue;
-                        break;
-                    case "abilityBonus":
-                        player.AbilityBonus += tech.EffectValue;
-                        break;
-                    case "siegeDamageMultiplier":
-                        player.SiegeDamageMultiplier += tech.EffectValue;
-                        break;
-                    case "buildSpeedBonus":
-                        player.BuildSpeedBonus += tech.EffectValue;
-                        break;
-                    case "upkeepReduction":
-                        player.UpkeepReduction = MathF.Min(0.8f, player.UpkeepReduction + tech.EffectValue);
-                        break;
-                }
-            }
+            ApplyTechEffect(player, tech);
 
             Emit(new TechResearchedEvent { PlayerId = player.Id, TechId = tech.Id });
             if (player.IsHuman)

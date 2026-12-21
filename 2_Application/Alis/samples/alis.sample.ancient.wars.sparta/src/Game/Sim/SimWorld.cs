@@ -1095,6 +1095,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return player.Techs.Contains(def.Tech) && !player.CraftedEquipment.Contains(equipmentId);
         }
 
+        /// <summary>
+        ///     Debug/testing helper: grants every technology and equipment piece of the catalogue to
+        ///     a player, applying each passive technology bonus once. Idempotent.
+        /// </summary>
+        /// <param name="player">Player to unlock content for.</param>
+        /// <returns>Number of newly unlocked technologies and equipment pieces.</returns>
+        public int UnlockAllContentForTesting(PlayerState player)
+        {
+            if (player == null)
+            {
+                return 0;
+            }
+
+            int added = 0;
+            foreach (TechDef tech in Db.Techs)
+            {
+                if (player.Techs.Add(tech.Id))
+                {
+                    ApplyTechEffect(player, tech);
+                    added++;
+                }
+            }
+
+            foreach (EquipmentDef equipment in Db.Equipment)
+            {
+                if (player.AvailableEquipment.Add(equipment.Id))
+                {
+                    added++;
+                }
+
+                player.CraftedEquipment.Add(equipment.Id);
+            }
+
+            return added;
+        }
+
         /// <summary>Makes an equipment type available to a player (crafting or salvage).</summary>
         public void UnlockEquipment(PlayerState player, string equipmentId, string source)
         {

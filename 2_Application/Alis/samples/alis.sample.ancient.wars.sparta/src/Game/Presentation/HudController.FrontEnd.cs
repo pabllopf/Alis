@@ -237,6 +237,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             ui.Text(Loc.T("menu.tagline"), 22f, h - 28f, UiTheme.Dim, 1f, UiTextAlign.Left, true);
+#if DEBUG
+            ui.Text(Loc.T("debug.build_banner"), 22f, h - 48f, UiTheme.GoldBright, 0.9f, UiTextAlign.Left, true);
+#endif
             ui.Text(Loc.T("profile.switch_hint"), panelX + panelW * 0.5f, panelY + panelH - 28f, UiTheme.Muted, 0.85f, UiTextAlign.Center, false);
         }
 
@@ -374,7 +377,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 MissionInfo info = chain[i];
                 bool selected = info.Id == _game.SelectedMissionId;
-                bool unlocked = MissionCatalog.IsUnlocked(_game.Profile.CompletedMissions, info.Id);
+                bool unlocked = _game.IsMissionUnlocked(info.Id);
                 bool done = _game.Profile.CompletedMissions != null && _game.Profile.CompletedMissions.Contains(info.Id);
                 float y = rowY + i * 38f;
                 if (selected)
@@ -405,7 +408,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 descLine++;
             }
 
+#if DEBUG
+            ui.Text(Loc.T("debug.build_banner"), 58f, 478f, UiTheme.GoldBright, 0.85f, UiTextAlign.Left, true);
+#else
             ui.Text(Loc.T("campaign.mission_list_hint"), 58f, 478f, UiTheme.Muted, 0.85f, UiTextAlign.Left, false);
+#endif
 
             // Preview illustration.
             UiTheme.DrawPanel(ui, 492f, 94f, 748f, 300f, true);
