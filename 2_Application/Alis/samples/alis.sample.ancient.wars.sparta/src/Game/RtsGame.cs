@@ -814,7 +814,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     break;
                 case "profile":
                     Screen = GameScreen.MainMenu;
-                    ProfilePanelVisible = true;
+                    if (!ProfilePanelVisible)
+                    {
+                        ToggleProfilePanel();
+                    }
+
                     break;
                 case "campaign":
                 case "missions":
@@ -874,6 +878,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     Screen = GameScreen.InGame;
                     OpenPauseMenu();
                     break;
+                case "chat":
+                    Screen = GameScreen.InGame;
+                    ToggleChat();
+                    break;
+                case "diplomacy":
+                    Screen = GameScreen.InGame;
+                    ToggleDiplomacy();
+                    break;
+                case "hidden":
+                case "hud-hidden":
+                    Screen = GameScreen.InGame;
+                    ToggleBottomHud();
+                    break;
+                case "mp-create":
+                    Screen = GameScreen.Multiplayer;
+                    LobbyOpenCreate();
+                    break;
+                case "mp-join":
+                    Screen = GameScreen.Multiplayer;
+                    LobbyOpenJoin();
+                    break;
+                case "mp-room":
+                    Screen = GameScreen.Multiplayer;
+                    LobbyOpenCreate();
+                    LobbyCreateFromInput();
+                    LobbyAddAi();
+                    LobbyCycleFaction(0, 1);
+                    break;
                 case "designer":
                     Screen = GameScreen.InGame;
                     bool opened = false;
@@ -927,6 +959,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             World.DrainEvents(); // discard initial spawn events; views are built by diffing state
             _mapHeight = _missionDef.Map.Height;
             _views.Bind(World, _mapHeight);
+            _views.ParticlesEnabled = Profile == null || Profile.ParticlesEnabled;
+            _views.FootprintsEnabled = Profile == null || Profile.Footprints;
             Camera.Resize(_missionDef.Map.Width, _missionDef.Map.Height);
             Camera.SetZoom(1.6f);
             Building home = null;
@@ -3463,6 +3497,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             ProfilePanelVisible = !ProfilePanelVisible;
             FrontEndStatus = string.Empty;
+            if (ProfilePanelVisible)
+            {
+                SelectedProfileName = Profile.ProfileName;
+                int count = Persistence.ProfileStore.ListProfiles().Count;
+                string suggestion = "Player " + (count + 1);
+                while (Persistence.ProfileStore.ListProfiles().Exists(name => string.Equals(name, suggestion, StringComparison.OrdinalIgnoreCase)))
+                {
+                    count++;
+                    suggestion = "Player " + (count + 1);
+                }
+
+                ProfileNameInput.SetText(suggestion);
+            }
+
             _audio?.PlayUi(ProfilePanelVisible ? "ui.open" : "ui.close");
         }
 
@@ -3547,6 +3595,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Loc.SetLanguage(Profile.Language);
             _audio?.ApplyProfile(Profile);
             Lobby?.SetLocalName(Profile.ProfileName);
+            if (_views != null)
+            {
+                _views.ParticlesEnabled = Profile.ParticlesEnabled;
+                _views.FootprintsEnabled = Profile.Footprints;
+            }
         }
 
         /// <summary>Opens the in-game encyclopedia from any screen, pausing live battles.</summary>
@@ -4376,6 +4429,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Profile.Footprints = !Profile.Footprints;
             Persistence.ProfileStore.Save(Profile);
+            if (_views != null)
+            {
+                _views.FootprintsEnabled = Profile.Footprints;
+            }
+
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -4384,6 +4442,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             Profile.ParticlesEnabled = !Profile.ParticlesEnabled;
             Persistence.ProfileStore.Save(Profile);
+            if (_views != null)
+            {
+                _views.ParticlesEnabled = Profile.ParticlesEnabled;
+            }
+
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -4663,6 +4726,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             _mapHeight = loaded.Mission.Map.Height;
             _views.Bind(World, _mapHeight);
+            _views.ParticlesEnabled = Profile == null || Profile.ParticlesEnabled;
+            _views.FootprintsEnabled = Profile == null || Profile.Footprints;
             Camera.Resize(loaded.Mission.Map.Width, loaded.Mission.Map.Height);
             Camera.SetZoom(1.6f);
             Building home = null;

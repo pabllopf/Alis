@@ -81,6 +81,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Particle helper used for bursts, trails and ambient emitters.</summary>
         public ParticleEffects Particles => _particles;
 
+        /// <summary>Master switch for procedural particles and weather-born effects.</summary>
+        public bool ParticlesEnabled { get; set; } = true;
+
+        /// <summary>True to emit footsteps, ship wakes and gathering dust.</summary>
+        public bool FootprintsEnabled { get; set; } = true;
+
         /// <summary>Binds a new simulation world, deleting every view of the previous one.</summary>
         /// <param name="world">Simulation world.</param>
         /// <param name="mapHeight">Map height in tiles for the simulation to engine Y conversion.</param>
@@ -356,8 +362,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             _context.WorldEffects.Clear();
-            _particles.SetWind(_world.WindX, _world.WindY);
-            _particles.Update(dt);
+            if (ParticlesEnabled)
+            {
+                _particles.SetWind(_world.WindX, _world.WindY);
+                _particles.Update(dt);
+            }
+            else
+            {
+                _particles.Clear();
+            }
+
             _attachmentSerial++;
             SyncUnits(dt);
             SyncBuildings(dt);
@@ -367,7 +381,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SyncTransientViews(dt);
             SyncWater(dt);
             QueueWorldShadows();
-            _particles.Queue(_context.WorldEffects);
+            if (ParticlesEnabled)
+            {
+                _particles.Queue(_context.WorldEffects);
+            }
+
             CleanupAttachments();
         }
 
@@ -458,9 +476,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 view.FxTimer -= dt;
                 if (desired == "walk" && view.FxTimer <= 0f)
                 {
-                    bool heavy = unit.Def.Class == "heavy" || unit.Def.IsHero || unit.Def.Class == "siege" || unit.Def.IsAnimal;
-                    _particles.EmitFootstep(unit.Pos, unit.Def.IsNaval, heavy);
-                    view.FxTimer = unit.Def.IsNaval ? 0.2f + (unit.Id % 5) * 0.02f : (heavy ? 0.3f : 0.36f) + (unit.Id % 5) * 0.015f;
+                    if (FootprintsEnabled)
+                    {
+                        bool heavy = unit.Def.Class == "heavy" || unit.Def.IsHero || unit.Def.Class == "siege" || unit.Def.IsAnimal;
+                        _particles.EmitFootstep(unit.Pos, unit.Def.IsNaval, heavy);
+                    }
+
+                    view.FxTimer = unit.Def.IsNaval ? 0.2f + (unit.Id % 5) * 0.02f : (unit.Def.Class == "heavy" || unit.Def.IsHero || unit.Def.Class == "siege" || unit.Def.IsAnimal ? 0.3f : 0.36f) + (unit.Id % 5) * 0.015f;
                 }
                 if (view.ClipName == "work" && view.Player.Frame == 2 && previousFrame != 2)
                 {

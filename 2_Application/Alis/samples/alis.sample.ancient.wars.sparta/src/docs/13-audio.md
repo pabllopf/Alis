@@ -136,8 +136,8 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
   On/Off, botón **Probar audio** y nota informativa; todo cambio se aplica al instante y se guarda.
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
-- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (196 BMP de UI en
-  total); textos ampliados actualmente a **800 claves** EN/ES/FR.
+- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (207 BMP de UI en
+  total); textos ampliados actualmente a **929 claves** EN/ES/FR.
 
 ## 4. Arte sonoro original
 
@@ -167,8 +167,8 @@ dependencias):
 
 Validación realizada:
 
-- **Sample:** **259/259** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
-  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 800 claves.
+- **Sample:** **270/270** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 929 claves.
 - **Motor de audio:** 691/691 pruebas en `net8.0` (+10 de `AudioEngineTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.
 - **Capturas revisadas:** pestaña Audio de Opciones y menú principal en inglés, español y francés.

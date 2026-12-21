@@ -926,5 +926,6 @@
   "hud.unit_level": "Nivel de unidad {0}",
   "hud.hero_label": "Héroe",
   "hud.rally_point": "Punto de reunión",
-  "hud.workers_pips": "Dotación"
+  "hud.workers_pips": "Dotación",
+  "custom.note": "Elige el mapa, jugadores, facciones y equipos; Iniciar lanza la batalla personalizada configurada."
 }

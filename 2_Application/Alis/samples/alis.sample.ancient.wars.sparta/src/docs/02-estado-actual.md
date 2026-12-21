@@ -8,19 +8,19 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **259/259 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
+- **270/270 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
   151/151 de `Alis.Extension.Language.Dialogue`; 691/691 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) sobre 5 mapas propios, 800 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
+  (4 por facción) sobre 5 mapas propios, 929 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
   `Dialogue` y una fuente bitmap ampliada con los acentos franceses y el apóstrofo tipográfico.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto + adaptativa/retirada/apoyo/asedio para las 3
   facciones, escaramuza 0–4 jugadores, guardado/carga JSON versionado con roundtrip exacto de
   `SimHash`, opciones/remap/escala UI/tutorial/autoguardado, clima/incendios, tinte de sprites,
   hash espacial/caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
-- **Arte/audio:** sprites, hojas y retratos procedurales para todo el catálogo, **196 BMP de UI**
-  (61 iconos 32×32 redibujados con supermuestreo, 128 retratos 96×96, fondos, emblema y anillo),
+- **Arte/audio:** sprites, hojas y retratos procedurales para todo el catálogo, **207 BMP de UI**
+  (72 iconos 32×32 redibujados con supermuestreo, 128 retratos 96×96, fondos, emblema y anillo),
   **134 hojas de animación** + atlas de 24 efectos, **partículas y sombras procedurales** del módulo
   gráfico (`Effects/`), **102 chunks de terreno** específicos de los 5 mapas propios y 99 WAV propios; assets heredados sin licencia retirados del sample (D-20).
 - **Enciclopedia y corrección visual:** pantalla `GameScreen.Wiki` (F2, menú principal, pausa y HUD)
@@ -44,7 +44,7 @@
 | Nombre visible del juego | «Alis: Wars of the Aegean» / «Alis: Guerras del Egeo» / «Alis : Les Guerres de l’Égée» (`Program.cs` en inglés; títulos localizados en créditos y menú); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **259/259** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **270/270** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **691/691** del módulo `Alis.Core.Audio` + 4 nuevas de UV de `Sprite` en `Alis.Test` |
 | Ejecución real | ✅ Ventana 1280×720; ratón y teclado validados en macOS; capturas nativas verificadas de menú, wiki y carga narrativa (EN/ES/FR), `thermopylae`, `sparta_coast` y las 5 plantillas de mapa |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -52,7 +52,7 @@
 | Datos | 3 facciones · 16 equipos · 14 tecnologías · 67 edificios · 61 unidades · 12 misiones |
 | Idiomas | Inglés (por defecto), español y francés; código, identificadores, assets y datos fuente en inglés; documentación en español |
 | Perfil | `ProfileStore` JSON: idioma, última misión, completadas, mezclador, vídeo/juego, **remap de 20 teclas, escala UI, tutorial, autoguardado, pausa por foco**; **guardado/carga v1 en 6 plazas (`SaveStore`)** |
-| Arte activo | 61 BMP de unidades + 67 de edificios + props + **102 chunks de terreno** + **134 hojas de animación** + atlas `fx_world.bmp` 4×24 + **196 BMP de interfaz** (61 iconos, 128 retratos, 7 fondos/marcos) + **99 WAV de audio**; assets heredados retirados (D-20) |
+| Arte activo | 61 BMP de unidades + 67 de edificios + props + **102 chunks de terreno** + **134 hojas de animación** + atlas `fx_world.bmp` 4×24 + **207 BMP de interfaz** (72 iconos, 128 retratos, 7 fondos/marcos) + **99 WAV de audio**; assets heredados retirados (D-20) |
 | Documentación | `src/README.md` + `src/docs/` (español) |
 | Referencias originales | manual PDF + **Enciclopedia documental PDF** + artículo de Wikipedia (en `original_game/` y `01`/`11`) |
 
@@ -63,7 +63,7 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es,fr})
-│  ├─ Data/strings-{en,es,fr}.json  # 800 claves idénticas de UI, avisos, ayuda, tooltips y wiki
+│  ├─ Data/strings-{en,es,fr}.json  # 929 claves idénticas de UI, avisos, ayuda, tooltips y wiki
 │  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_thermopylae.json · mission_persia.json · mission_egypt.json · mission_*.json (9 campañas)
 │  ├─ Data/campaign_dialogues.json # Árboles de diálogo de las 3 campañas y la escaramuza
@@ -173,7 +173,7 @@ y en inglés.
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Trilingüe:** `Loc` es una fachada sobre `Alis.Extension.Language.Translator` con tablas
-  `strings-{en,es,fr}.json` (800 claves idénticas, inglés por defecto y reserva); botones
+  `strings-{en,es,fr}.json` (929 claves idénticas, inglés por defecto y reserva); botones
   `EN`/`ES`/`FR`, tecla `L` (ciclo inglés → español → francés) y variable `ALIS_RTS_LANG`; eventos
   guardan clave + argumentos y resuelven al leerse; todos los textos de datos/misión y los diálogos
   están en los tres idiomas. `LocTests` exige mismas claves, sin huecos y mismos marcadores de
@@ -185,7 +185,7 @@ y en inglés.
   accesos rápidos, contadores de recursos, minimapa circular, panel de selección/equipo/cola,
   retratos de grupo y rejilla 4×3 de órdenes con iconos propios; diseñador inferior; pausa táctica,
   ayuda, registro F12, resultados y **Wiki/Enciclopedia** (7 capítulos, 184 entradas, F2, retratos
-  y fichas completas EN/ES/FR). Arte procedural propio (196 BMP en `Assets/Sprites/UI/ui_*.bmp`, 61
+  y fichas completas EN/ES/FR). Arte procedural propio (207 BMP en `Assets/Sprites/UI/ui_*.bmp`, 72
   iconos 32×32, 128 retratos 96×96) y render de imágenes en `UiBatch`/`UiRenderer`. Detalle en
   `12-interfaz-original.md`.
 - **Audio:** módulo reutilizable `Alis.Core.Audio` (`AudioMixer`, `AudioLibrary`, `AudioEngine`,
@@ -213,7 +213,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **259/259** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
+- **270/270** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
   glyphs franceses y localización trilingüe); el desglose histórico de 199 pruebas era:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
@@ -292,5 +292,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **259/259 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **270/270 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.
