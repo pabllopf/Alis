@@ -398,7 +398,7 @@ def make_portraits():
     for folder, prefix in (("units", "u_"), ("buildings", "b_")):
         base = os.path.join(ASSETS, "Sprites", folder)
         for fn in sorted(os.listdir(base)):
-            if not fn.endswith(".bmp") or fn.startswith("ui_"):
+            if not fn.endswith(".bmp") or fn.startswith("ui_") or fn.endswith("_sheet.bmp"):
                 continue
             src = load_bmp(os.path.join(base, fn))
             size = 64

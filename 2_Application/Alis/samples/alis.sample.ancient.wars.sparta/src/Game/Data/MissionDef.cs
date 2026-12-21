@@ -18,5 +18,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public bool DefeatOnHeroDeath { get; set; }
         public List<TriggerDef> Triggers { get; set; } = new List<TriggerDef>();
         public AiConfig Ai { get; set; } = new AiConfig();
+        /// <summary>Optional weather state: clear, rain, snow or dust.</summary>
+        public string Weather { get; set; } = "clear";
+        /// <summary>Normalized wind vector used by fire spread and ship drift helpers.</summary>
+        public float WindX { get; set; }
+        /// <summary>Normalized wind vector used by fire spread and ship drift helpers.</summary>
+        public float WindY { get; set; }
     }
 }

@@ -16,5 +16,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public string Color { get; set; } = "#FFFFFF";
         public LocalizedText Motto { get; set; } = new LocalizedText();
         public LocalizedText Description { get; set; } = new LocalizedText();
+        /// <summary>Passive gather rate bonus fraction applied to the faction's workers.</summary>
+        public float GatherBonus { get; set; }
+        /// <summary>Passive construction and repair speed bonus fraction applied to the faction's workers.</summary>
+        public float BuildSpeedBonus { get; set; }
     }
 }

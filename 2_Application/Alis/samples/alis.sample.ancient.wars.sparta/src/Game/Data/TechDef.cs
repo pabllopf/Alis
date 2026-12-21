@@ -14,5 +14,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public string Unlocks { get; set; } = string.Empty;
         public string Effect { get; set; } = string.Empty; // armorBonus | gatherMultiplier | damageMultiplier
         public float EffectValue { get; set; }
+        /// <summary>Faction id restricted to this technology, or empty when every faction can research it.</summary>
+        public string Faction { get; set; } = string.Empty;
+        /// <summary>Technology id that must be researched first, or empty.</summary>
+        public string RequiresTech { get; set; } = string.Empty;
     }
 }

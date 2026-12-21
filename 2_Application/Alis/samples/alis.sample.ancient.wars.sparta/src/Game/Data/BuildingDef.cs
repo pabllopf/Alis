@@ -38,5 +38,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public string RequiresBuilding { get; set; } = string.Empty;
         public float AuraRadius { get; set; }
         public float AuraDamageMultiplier { get; set; } = 1f;
+        /// <summary>Fraction of movement speed removed from enemies inside <see cref="AuraRadius" />.</summary>
+        public float AuraEnemySlow { get; set; }
+        /// <summary>Health restored per second to allied units inside <see cref="AuraRadius" />.</summary>
+        public float AuraHealPerSecond { get; set; }
+        /// <summary>True for wooden and stone walls that occupy a single cell and block movement.</summary>
+        public bool IsWall { get; set; }
+        /// <summary>True for gates: they block enemies but let their owner pass through.</summary>
+        public bool IsGate { get; set; }
+        /// <summary>True for hidden traps that trigger when an enemy walks over them.</summary>
+        public bool IsTrap { get; set; }
+        /// <summary>Remaining trigger damage of a trap.</summary>
+        public float TrapDamage { get; set; }
+        /// <summary>Trigger radius in tiles of a trap.</summary>
+        public float TrapRadius { get; set; }
+        /// <summary>True when fire and burning attacks deal extra damage to the building.</summary>
+        public bool FireVulnerable { get; set; }
+        /// <summary>True when the footprint must touch a water cell.</summary>
+        public bool RequiresCoast { get; set; }
+        /// <summary>True when ships can be trained here from any shoreline (Persian coast yards).</summary>
+        public bool BuildsShipsOnCoast { get; set; }
+        /// <summary>Optional technology required before the building can be placed or upgraded to.</summary>
+        public string RequiresTech { get; set; } = string.Empty;
     }
 }

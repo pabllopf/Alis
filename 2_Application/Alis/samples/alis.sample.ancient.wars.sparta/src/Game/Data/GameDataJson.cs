@@ -65,6 +65,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             mission.Objectives = ParseList(root, "objectives", ParseObjective);
             mission.DefeatOnHeroDeath = JsonRead.BoolValue(root, "defeatOnHeroDeath", mission.DefeatOnHeroDeath);
             mission.Triggers = ParseList(root, "triggers", ParseTrigger);
+            mission.Weather = JsonRead.StringValue(root, "weather", mission.Weather);
+            mission.WindX = JsonRead.FloatValue(root, "windX", mission.WindX);
+            mission.WindY = JsonRead.FloatValue(root, "windY", mission.WindY);
             if (JsonRead.TryGetObject(root, "ai", out JsonElement ai))
             {
                 mission.Ai = ParseAi(ai);
@@ -100,6 +103,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.Color = JsonRead.StringValue(element, "color", def.Color);
             def.Motto = JsonRead.LocalizedValue(element, "motto");
             def.Description = JsonRead.LocalizedValue(element, "description");
+            def.GatherBonus = JsonRead.FloatValue(element, "gatherBonus", def.GatherBonus);
+            def.BuildSpeedBonus = JsonRead.FloatValue(element, "buildSpeedBonus", def.BuildSpeedBonus);
             return def;
         }
 
@@ -125,6 +130,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.CostGold = JsonRead.IntValue(element, "costGold", def.CostGold);
             def.CostWood = JsonRead.IntValue(element, "costWood", def.CostWood);
             def.CraftSeconds = JsonRead.FloatValue(element, "craftSeconds", def.CraftSeconds);
+            def.Family = JsonRead.StringValue(element, "family", def.Family);
             return def;
         }
 
@@ -140,6 +146,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.Unlocks = JsonRead.StringValue(element, "unlocks", def.Unlocks);
             def.Effect = JsonRead.StringValue(element, "effect", def.Effect);
             def.EffectValue = JsonRead.FloatValue(element, "effectValue", def.EffectValue);
+            def.Faction = JsonRead.StringValue(element, "faction", def.Faction);
+            def.RequiresTech = JsonRead.StringValue(element, "requiresTech", def.RequiresTech);
             return def;
         }
 
@@ -178,6 +186,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.RequiresBuilding = JsonRead.StringValue(element, "requiresBuilding", def.RequiresBuilding);
             def.AuraRadius = JsonRead.FloatValue(element, "auraRadius", def.AuraRadius);
             def.AuraDamageMultiplier = JsonRead.FloatValue(element, "auraDamageMultiplier", def.AuraDamageMultiplier);
+            def.AuraEnemySlow = JsonRead.FloatValue(element, "auraEnemySlow", def.AuraEnemySlow);
+            def.AuraHealPerSecond = JsonRead.FloatValue(element, "auraHealPerSecond", def.AuraHealPerSecond);
+            def.IsWall = JsonRead.BoolValue(element, "isWall", def.IsWall);
+            def.IsGate = JsonRead.BoolValue(element, "isGate", def.IsGate);
+            def.IsTrap = JsonRead.BoolValue(element, "isTrap", def.IsTrap);
+            def.TrapDamage = JsonRead.FloatValue(element, "trapDamage", def.TrapDamage);
+            def.TrapRadius = JsonRead.FloatValue(element, "trapRadius", def.TrapRadius);
+            def.FireVulnerable = JsonRead.BoolValue(element, "fireVulnerable", def.FireVulnerable);
+            def.RequiresCoast = JsonRead.BoolValue(element, "requiresCoast", def.RequiresCoast);
+            def.BuildsShipsOnCoast = JsonRead.BoolValue(element, "buildsShipsOnCoast", def.BuildsShipsOnCoast);
+            def.RequiresTech = JsonRead.StringValue(element, "requiresTech", def.RequiresTech);
             return def;
         }
 
@@ -226,6 +245,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.AbilitySummon = JsonRead.StringValue(element, "abilitySummon", def.AbilitySummon);
             def.HeroSkills = ParseList(element, "heroSkills", ParseHeroSkill);
             def.Sprite = JsonRead.StringValue(element, "sprite", def.Sprite);
+            def.CrewRequired = JsonRead.IntValue(element, "crewRequired", def.CrewRequired);
+            def.TransportCapacity = JsonRead.IntValue(element, "transportCapacity", def.TransportCapacity);
+            def.IsNaval = JsonRead.BoolValue(element, "isNaval", def.IsNaval);
+            def.IsStationary = JsonRead.BoolValue(element, "isStationary", def.IsStationary);
+            def.IsAnimal = JsonRead.BoolValue(element, "isAnimal", def.IsAnimal);
+            def.WoodPerShot = JsonRead.IntValue(element, "woodPerShot", def.WoodPerShot);
+            def.ChargeDamage = JsonRead.FloatValue(element, "chargeDamage", def.ChargeDamage);
+            def.SplashDamage = JsonRead.FloatValue(element, "splashDamage", def.SplashDamage);
+            def.SplashRadius = JsonRead.FloatValue(element, "splashRadius", def.SplashRadius);
+            def.DeathSplashDamage = JsonRead.FloatValue(element, "deathSplashDamage", def.DeathSplashDamage);
+            def.DeathSplashRadius = JsonRead.FloatValue(element, "deathSplashRadius", def.DeathSplashRadius);
+            def.CanCrossWalls = JsonRead.BoolValue(element, "canCrossWalls", def.CanCrossWalls);
+            def.Captureable = JsonRead.BoolValue(element, "captureable", def.Captureable);
             return def;
         }
 

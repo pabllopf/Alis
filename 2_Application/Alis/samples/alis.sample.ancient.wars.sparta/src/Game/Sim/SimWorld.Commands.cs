@@ -679,6 +679,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
+            if (!string.IsNullOrEmpty(tech.Faction) && tech.Faction != player.Faction)
+            {
+                if (player.IsHuman) Alert("alert.research_unavailable", AlertKind.Warning, tech.Name);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(tech.RequiresTech) && !player.Techs.Contains(tech.RequiresTech))
+            {
+                if (player.IsHuman && Db.TryTech(tech.RequiresTech, out TechDef required))
+                {
+                    Alert("alert.research_requires", AlertKind.Warning, tech.Name, required.Name);
+                }
+
+                return;
+            }
+
             if (building.Queue.Count >= MaxQueueLength)
             {
                 if (player.IsHuman) Alert("alert.research_queue_full", AlertKind.Warning);
@@ -945,20 +961,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float radius = MathF.Max(0.1f, def.AbilityRadius);
             float duration = def.AbilityDuration > 0f ? def.AbilityDuration : 3f;
             int affected = 0;
+            float abilityPower = 1f + MathF.Max(0f, player.AbilityBonus);
+            float abilityValue = def.AbilityValue * abilityPower;
+            float statusValue = (def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue) * abilityPower;
             switch (def.AbilityEffect)
             {
                 case "heal":
-                    affected = HealAllies(caster, radius, def.AbilityValue);
+                    affected = HealAllies(caster, radius, abilityValue);
                     break;
                 case "areaDamage":
-                    affected = DamageEnemiesInArea(caster, radius, def.AbilityValue);
+                    affected = DamageEnemiesInArea(caster, radius, abilityValue);
                     break;
                 case "blindBurn":
                     foreach (Unit target in Units)
                     {
                         if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
                         ApplyStatus(target, StatusKind.Blindness, duration, 1f, caster.OwnerId);
-                        ApplyStatus(target, StatusKind.Burn, duration, def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue, caster.OwnerId);
+                        ApplyStatus(target, StatusKind.Burn, duration, statusValue, caster.OwnerId);
                         affected++;
                     }
 
@@ -969,14 +988,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     {
                         if (target.IsDead || target.OwnerId == caster.OwnerId || Vector2.Distance(target.Pos, caster.Pos) > radius) continue;
                         ApplyStatus(target, StatusKind.ArmorBreak, duration, def.AbilityValue, caster.OwnerId);
-                        ApplyStatus(target, StatusKind.Poison, duration, def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue, caster.OwnerId);
+                        ApplyStatus(target, StatusKind.Poison, duration, statusValue, caster.OwnerId);
                         affected++;
                     }
 
                     Emit(new AreaDamageEvent { CasterId = caster.Id, Center = caster.Pos, Radius = radius, Damage = def.AbilityValue, AffectedCount = affected });
                     break;
                 case "healSummon":
-                    affected += HealAllies(caster, radius, def.AbilityValue);
+                    affected += HealAllies(caster, radius, abilityValue);
                     if (!string.IsNullOrEmpty(def.AbilitySummon) && Db.TryUnit(def.AbilitySummon, out UnitDef summonDef))
                     {
                         Vector2 spawn = caster.Pos + new Vector2(1f, 0f);
@@ -1034,7 +1053,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 if (!string.IsNullOrEmpty(def.AbilityStatus) && StatusRules.TryParseStatus(def.AbilityStatus, out StatusKind statusKind))
                 {
                     ApplyStatus(target, statusKind, def.AbilityStatusDuration > 0f ? def.AbilityStatusDuration : def.AbilityDuration,
-                        def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue, caster.OwnerId);
+                        (def.AbilityStatusValue > 0f ? def.AbilityStatusValue : def.AbilityValue) * (1f + MathF.Max(0f, Player(caster.OwnerId).AbilityBonus)), caster.OwnerId);
                 }
 
                 hit++;

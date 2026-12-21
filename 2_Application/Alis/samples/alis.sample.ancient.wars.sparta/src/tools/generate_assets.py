@@ -964,6 +964,245 @@ def print_map(tiles, nodes):
         print("".join(row))
 
 
+
+def paint_wall(img, w, h, stone=False):
+    if stone:
+        img.rect(0, 2, w, h - 2, STONE_D)
+        for yy in range(4, h - 2, 8):
+            img.rect(0, yy, w, 2, STONE)
+            for xx in range(0, w, 10):
+                img.rect((xx + (4 if (yy // 8) % 2 else 0)) % w, yy, 2, 8, STONE_D)
+        img.rect(0, 0, w, 4, STONE_L)
+    else:
+        img.rect(3, 2, w - 6, h - 2, WOOD_D)
+        for xx in range(4, w - 4, 6):
+            img.rect(xx, 1, 4, h - 3, WOOD)
+            img.rect(xx, 1, 4, 3, WOOD_L)
+        img.rect(0, h // 2, w, 4, WOOD_D)
+        img.rect(2, 6, w - 4, 3, WOOD_L)
+
+
+def paint_gate(img, w, h):
+    img.rect(0, 2, w, h - 2, STONE_D)
+    img.rect(3, 6, w - 6, h - 6, WOOD_D)
+    for xx in range(5, w - 4, 6):
+        img.rect(xx, 7, 4, h - 8, WOOD)
+    img.rect(2, 8, w - 4, 3, GOLD_D)
+    img.rect(2, h - 12, w - 4, 3, GOLD_D)
+    img.rect(0, 0, w, 4, STONE_L)
+
+
+def paint_trap(img, w, h, stone=False):
+    img.ellipse(16, 22, 12, 6, rgba("#3a3328", 180))
+    if stone:
+        for cx, cy in ((11, 20), (19, 18), (24, 22), (15, 25)):
+            img.disc(cx, cy, 4, ROCK_A)
+            img.disc(cx - 1, cy - 1, 2, ROCK_B)
+    else:
+        img.rect(4, 22, 24, 3, WOOD_D)
+        for xx in range(6, 27, 5):
+            img.poly([(xx, 22), (xx + 3, 10), (xx + 5, 22)], WOOD_L)
+            img.line(xx + 2, 22, xx + 3, 11, CREAM, 1)
+    img.rect(8, 27, 16, 2, rgba("#1a1712", 200))
+
+
+def paint_port(img, w, h, sail_color):
+    # Water band at the bottom and a stone quay with a moored galley.
+    img.rect(0, h - 22, w, 22, WATER_A)
+    for xx in range(2, w - 4, 12):
+        img.rect(xx, h - 10, 7, 1, WATER_C)
+    img.rect(4, h - 46, w - 8, 26, STONE_D)
+    img.rect(4, h - 46, w - 8, 4, STONE_L)
+    img.rect(0, h - 34, w, 5, WOOD)
+    img.poly([(w // 2 - 20, h - 22), (w // 2 + 20, h - 22), (w // 2 + 14, h - 8), (w // 2 - 14, h - 8)], WOOD_D)
+    img.rect(w // 2 - 1, h - 56, 2, 36, WOOD_D)
+    img.poly([(w // 2 - 15, h - 52), (w // 2 + 14, h - 52), (w // 2 + 8, h - 34), (w // 2 - 9, h - 34)], sail_color)
+    img.rect(6, h - 60, 3, 16, sail_color)
+    img.rect(w - 9, h - 60, 3, 16, sail_color)
+
+
+def paint_obelisk(img, w, h):
+    img.rect(12, 4, 8, 22, SAND_B)
+    img.rect(14, 1, 4, 4, GOLD)
+    img.poly([(10, 26), (22, 26), (24, 31), (8, 31)], STONE_D)
+    img.poly([(11, 6), (17, 2), (21, 6)], GOLD_D)
+    img.rect(13, 12, 6, 10, SAND_A)
+    img.rect(14, 15, 4, 1, GOLD_D)
+    img.rect(14, 18, 4, 1, GOLD_D)
+
+
+def build_extra_building_sprites():
+    # Production and military buildings
+    building("b_forja", 64, 64, paint_taller)
+    building("b_arena", 96, 96, paint_cuartel)
+    building("b_taller_de_maquinas", 96, 96, paint_taller_asedio)
+    building("b_puerto", 96, 96, lambda i, w, h: paint_port(i, w, h, RED))
+    building("b_establos", 96, 96, paint_granja)
+    building("b_gimnasio", 96, 96, lambda i, w, h: paint_cuartel(i, w, h))
+    building("b_armeria", 96, 96, paint_taller)
+    building("b_hornos_de_fundicion", 64, 64, paint_taller)
+    building("b_stud", 64, 64, paint_granja)
+    building("b_escuela_de_guerra", 96, 96, paint_cuartel_persa)
+    building("b_salon_ritual", 64, 64, paint_templo)
+    building("b_casa_de_guerra", 96, 96, paint_cuartel_persa)
+    building("b_casa_de_armas", 96, 96, paint_taller)
+    building("b_cobertizo_de_caballos", 96, 96, paint_granja)
+    building("b_campamento_de_asalto", 96, 96, paint_cuartel)
+    building("b_taller_de_asedio_egipcio", 96, 96, paint_taller_asedio)
+    building("b_astillero", 96, 96, lambda i, w, h: paint_port(i, w, h, GOLD))
+    building("b_obelisco", 32, 32, paint_obelisk)
+    for suffix, faction in (("", "red"), ("_persa", "blue"), ("_egipcia", "gold")):
+        building("b_muralla_madera" + suffix, 32, 32, lambda i, w, h: paint_wall(i, w, h, False))
+        building("b_muralla_piedra" + suffix, 32, 32, lambda i, w, h: paint_wall(i, w, h, True))
+        building("b_puerta" + suffix, 32, 32, paint_gate)
+        building("b_trampa_estacas" + suffix, 32, 32, lambda i, w, h: paint_trap(i, w, h, False))
+        building("b_trampa_piedra" + suffix, 32, 32, lambda i, w, h: paint_trap(i, w, h, True))
+
+
+def draw_mount_sprite(img, body, mane, armor=False, war=False):
+    img.ellipse(15, 19, 9, 5, body)
+    img.disc(24, 13, 4, body)
+    img.poly([(21, 11), (24, 6), (27, 12)], body)
+    img.rect(8, 23, 3, 7, shade(body, 0.7))
+    img.rect(14, 23, 3, 7, shade(body, 0.7))
+    img.rect(20, 23, 3, 7, shade(body, 0.7))
+    img.line(25, 11, 29, 13, mane, 2)
+    img.set(26, 14, BLACK)
+    if armor:
+        img.rect(9, 14, 13, 4, GOLD_D)
+        img.rect(8, 14, 2, 6, GOLD)
+        img.poly([(15, 6), (21, 10), (11, 10)], GOLD if war else BRONZE)
+    if war:
+        img.poly([(10, 16), (5, 22), (10, 24)], GOLD)
+        img.rect(21, 16, 7, 2, GOLD)
+
+
+def draw_ship_sprite(img, hull, sail, war=False):
+    img.poly([(3, 19), (29, 19), (24, 27), (8, 27)], hull)
+    img.rect(6, 17, 20, 3, shade(hull, 1.3))
+    img.rect(15, 4, 2, 15, WOOD_D)
+    img.poly([(10, 7), (22, 7), (22, 16), (10, 16)], sail)
+    img.line(10, 7, 22, 7, shade(sail, 1.3), 1)
+    for xx in (8, 13, 19, 24):
+        img.line(xx, 22, xx - 2, 28, WOOD_L, 1)
+    if war:
+        img.poly([(28, 21), (32, 23), (28, 25)], BRONZE)
+        img.rect(6, 13, 3, 4, GOLD_D)
+
+
+def draw_siege_sprite(img, kind, accent):
+    if kind == "chariot":
+        img.rect(7, 15, 18, 8, WOOD_D)
+        img.rect(9, 13, 14, 3, WOOD)
+        img.disc(11, 26, 4, WOOD_D); img.disc(11, 26, 2, STONE)
+        img.disc(23, 26, 4, WOOD_D); img.disc(23, 26, 2, STONE)
+        img.rect(12, 8, 3, 6, accent)
+        img.disc(13, 6, 2.4, SKIN)
+        img.line(22, 15, 29, 10, STONE_L, 1)
+        img.poly([(7, 16), (3, 20), (7, 22)], STONE_L)
+    elif kind == "catapult":
+        img.rect(6, 18, 20, 5, WOOD_D)
+        img.disc(10, 26, 4, WOOD_D); img.disc(22, 26, 4, WOOD_D)
+        img.line(9, 18, 25, 4, WOOD_L, 2)
+        img.disc(25, 4, 3, STONE_D)
+        img.line(6, 20, 14, 8, WOOD, 1)
+        img.poly([(6, 18), (2, 22), (6, 24)], accent)
+    elif kind == "tower":
+        img.rect(9, 6, 14, 21, WOOD)
+        img.rect(8, 4, 16, 4, WOOD_D)
+        for xx in range(10, 24, 4):
+            img.rect(xx, 10, 2, 14, WOOD_D)
+        img.disc(11, 27, 3, WOOD_D); img.disc(21, 27, 3, WOOD_D)
+        img.poly([(8, 6), (16, 0), (24, 6)], accent)
+    elif kind == "ballista":
+        img.rect(13, 18, 6, 10, WOOD_D)
+        img.rect(6, 14, 20, 3, WOOD)
+        img.line(6, 14, 12, 8, WOOD_L, 1); img.line(26, 14, 20, 8, WOOD_L, 1)
+        img.line(16, 4, 16, 24, STONE_L, 1)
+        img.poly([(16, 2), (19, 6), (13, 6)], STONE_L)
+    elif kind == "ladder":
+        img.line(7, 27, 24, 3, WOOD_L, 2); img.line(12, 28, 29, 4, WOOD, 2)
+        for yy in range(8, 26, 5):
+            img.line(8 + (26 - yy), yy, 13 + (26 - yy), yy + 2, WOOD_D, 1)
+    elif kind == "shield":
+        img.disc(16, 16, 11, accent); img.disc(16, 16, 8.5, BRONZE); img.disc(16, 16, 4, GOLD)
+        img.rect(4, 25, 4, 4, WOOD_D); img.rect(24, 25, 4, 4, WOOD_D)
+    elif kind == "bow":
+        for i in range(-10, 11):
+            x = 16 + int(round(8 * math.cos(i / 10.0 * math.pi / 2)))
+            img.set(x, 16 + i, WOOD_L); img.set(x + 1, 16 + i, WOOD_L)
+        img.line(16, 6, 16, 26, CREAM, 1)
+        img.rect(13, 26, 6, 5, WOOD_D)
+    elif kind == "ram":
+        img.rect(5, 17, 24, 7, WOOD_D)
+        img.poly([(4, 17), (9, 10), (26, 10), (30, 17)], accent)
+        img.rect(5, 17, 25, 3, WOOD_L)
+        img.rect(22, 12, 8, 2, STONE_D)
+        img.disc(9, 26, 3, WOOD_D); img.disc(15, 26, 3, WOOD_D); img.disc(23, 26, 3, WOOD_D); img.disc(28, 26, 3, WOOD_D)
+
+
+def build_extra_unit_sprites():
+    d = os.path.join(ASSETS, "Sprites", "units")
+
+    def humanoid(name, **kw):
+        img = Img(32, 32)
+        draw_soldier(img, 16, 31, **kw)
+        img.save_bmp(os.path.join(d, name + ".bmp"))
+
+    humanoid("u_kara", body=BLUE_L, cloak=BLUE_D, shield=None, shield_rim=None, helmet=BLUE_D, bow=True)
+    humanoid("u_noble", body=BLUE, cloak=GOLD_D, shield=BLUE_D, shield_rim=GOLD, helmet=GOLD, sword=True)
+
+    mounts = {
+        "u_caballo": (rgba("#7a5230"), BLACK, False, False),
+        "u_caballo_persa": (rgba("#8f6a45"), WOOD_D, False, False),
+        "u_caballo_egipcio": (rgba("#c9a46a"), WOOD_D, False, False),
+        "u_racer": (rgba("#6b4427"), BLACK, False, False),
+        "u_racer_blindado": (rgba("#5a4a3a"), GOLD_D, True, False),
+        "u_camello": (rgba("#b98a52"), WOOD_D, False, False),
+        "u_elefante": (rgba("#6e6a63"), STONE_D, False, False),
+        "u_elefante_de_guerra": (rgba("#5d5953"), GOLD_D, True, True),
+    }
+    for name, (body, mane, armor, war) in mounts.items():
+        img = Img(32, 32)
+        if "elefante" in name:
+            img.ellipse(15, 18, 11, 8, body); img.disc(25, 14, 6, body)
+            img.rect(25, 8, 2, 8, STONE_L)
+            img.rect(8, 25, 4, 7, shade(body, 0.7)); img.rect(15, 25, 4, 7, shade(body, 0.7)); img.rect(22, 25, 4, 7, shade(body, 0.7))
+            img.poly([(29, 18), (32, 23), (28, 24)], STONE_L)
+            img.set(27, 13, BLACK)
+            if armor: img.poly([(9, 12), (21, 12), (18, 6), (11, 6)], GOLD_D); img.rect(8, 12, 14, 3, GOLD)
+            if war: img.poly([(10, 8), (15, 1), (20, 8)], GOLD)
+        elif "camello" in name:
+            img.ellipse(14, 20, 8, 4.5, body); img.line(20, 18, 25, 10, body, 3); img.disc(26, 9, 3, body)
+            img.rect(9, 24, 2, 7, shade(body, 0.7)); img.rect(14, 24, 2, 7, shade(body, 0.7)); img.rect(19, 24, 2, 7, shade(body, 0.7))
+            img.ellipse(13, 15, 4, 4, shade(body, 1.15)); img.set(27, 8, BLACK)
+        else:
+            draw_mount_sprite(img, body, mane, armor, war)
+        img.save_bmp(os.path.join(d, name + ".bmp"))
+
+    ships = {
+        "u_barcaza": (WOOD_D, CREAM, False, RED), "u_birreme": (WOOD_D, RED, True, RED), "u_trirreme": (WOOD_D, GOLD, True, RED),
+        "u_barcaza_persa": (WOOD_D, BLUE_L, False, BLUE), "u_nave_ligera_persa": (WOOD_D, BLUE, True, BLUE), "u_nave_pesada_persa": (WOOD_D, GOLD, True, BLUE),
+        "u_barcaza_egipcia": (WOOD_D, SAND_B, False, GOLD), "u_nave_ligera_egipcia": (WOOD_D, GOLD, True, GOLD), "u_nave_pesada_egipcia": (WOOD_D, SAND_B, True, GOLD),
+    }
+    for name, (hull, sail, war, _accent) in ships.items():
+        img = Img(32, 32); draw_ship_sprite(img, hull, sail, war); img.save_bmp(os.path.join(d, name + ".bmp"))
+
+    sieges = {
+        "u_carro": ("chariot", RED), "u_carro_de_batalla": ("chariot", GOLD_D),
+        "u_carro_de_batalla_pesado": ("chariot", GOLD), "u_catapulta": ("catapult", RED),
+        "u_maquina_lanzadora": ("catapult", GOLD_D), "u_torre_de_asedio": ("tower", RED),
+        "u_ballesta": ("ballista", BLUE), "u_escalas_de_asedio": ("ladder", RED),
+        "u_escalas_de_asedio_persa": ("ladder", BLUE), "u_escalas_de_asedio_egipcio": ("ladder", GOLD_D),
+        "u_escudo_estacionario": ("shield", RED), "u_escudo_estacionario_persa": ("shield", BLUE),
+        "u_escudo_estacionario_egipcio": ("shield", GOLD_D), "u_arco_estacionario": ("bow", RED),
+        "u_arco_estacionario_persa": ("bow", BLUE), "u_arco_estacionario_egipcio": ("bow", GOLD_D),
+        "u_ariete_persa": ("ram", BLUE), "u_ariete_egipcio": ("ram", GOLD_D),
+    }
+    for name, (kind, accent) in sieges.items():
+        img = Img(32, 32); draw_siege_sprite(img, kind, accent); img.save_bmp(os.path.join(d, name + ".bmp"))
+
+
 def main():
     tiles, forests = build_map()
     nodes = build_nodes(tiles, forests)
@@ -971,7 +1210,9 @@ def main():
     build_extra_missions(tiles, nodes)
     build_terrain(tiles)
     build_unit_sprites()
+    build_extra_unit_sprites()
     build_building_sprites()
+    build_extra_building_sprites()
     build_props()
     print_map(tiles, nodes)
     print("nodes:", len([n for n in nodes if n["kind"] == "wood"]), "trees,", len([n for n in nodes if n["kind"] == "gold"]), "gold")

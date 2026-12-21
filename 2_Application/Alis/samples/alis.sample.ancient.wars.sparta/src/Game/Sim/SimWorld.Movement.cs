@@ -168,10 +168,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Advances a unit along its current path or straight destination.</summary>
         private void MoveAlongPath(Unit unit, float dt)
         {
-            float speed = unit.Def.Speed;
+            float speed = unit.Def.Speed * (1f + MathF.Max(0f, Player(unit.OwnerId).SpeedBonus));
             if (TryGetStatusMagnitude(unit, StatusKind.Slow, out float slow))
             {
                 speed *= 1f - SimMath.Clamp(slow, 0f, 0.8f);
+            }
+
+            float obeliskSlow = GetEnemyBuildingSlow(unit);
+            if (obeliskSlow > 0f)
+            {
+                speed *= 1f - SimMath.Clamp(obeliskSlow, 0f, 0.75f);
             }
 
             if (speed <= 0f)
