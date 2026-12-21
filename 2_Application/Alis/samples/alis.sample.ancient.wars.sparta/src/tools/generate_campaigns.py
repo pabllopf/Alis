@@ -132,6 +132,8 @@ def faction_data(faction):
             "main": "acropolis", "barracks": "cuartel", "worker": "ilota",
             "army": ["psilo", "hoplita"], "hero": "leonidas",
             "composition": ["psilo", "hoplita", "perieco", "hoplita", "psilo", "hoplita"],
+            "supportBuilding": "oraculo", "supportUnits": ["misterio"],
+            "siegeBuilding": "taller_de_asedio", "siegeUnits": ["ariete"],
             "name": lt("Lacedaemonians", "Lacedemonios"),
         }
     if faction == "persas":
@@ -139,12 +141,16 @@ def faction_data(faction):
             "main": "tachara", "barracks": "cuartel_persa", "worker": "esclavo",
             "army": ["arquero_persa", "lancero_persa"], "hero": "jerjes",
             "composition": ["arquero_persa", "lancero_persa", "arquero_persa", "inmortal", "arquero_persa"],
+            "supportBuilding": "salon_ritual", "supportUnits": ["acolito_de_fuego"],
+            "siegeBuilding": "sala_de_trazado", "siegeUnits": ["ariete_persa"],
             "name": lt("Persians", "Persas"),
         }
     return {
         "main": "casa_del_faraon", "barracks": "cuartel_egipcio", "worker": "nubio",
         "army": ["arquero_egipcio", "guardia_del_faraon"], "hero": "inaros",
         "composition": ["guardia_del_faraon", "mighty_nadsez", "guardia_del_faraon", "mighty_nadsez"],
+        "supportBuilding": "templo_egipcio", "supportUnits": ["sacerdote_de_horus"],
+        "siegeBuilding": "taller_de_asedio_egipcio", "siegeUnits": ["ariete_egipcio"],
         "name": lt("Egyptians", "Egipcios"),
     }
 
@@ -258,6 +264,8 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
             "owner": 1, "economicMode": True, "difficulty": difficulty,
             "incomePerSecond": {"gold": 1.2, "food": 2.4, "wood": 0.4},
             "barracks": e["barracks"], "composition": e["composition"],
+            "supportBuilding": e["supportBuilding"], "supportUnits": e["supportUnits"],
+            "siegeBuilding": e["siegeBuilding"], "siegeUnits": e["siegeUnits"],
             "maxUnits": 24, "garrison": 3, "waveFirstSeconds": 95, "waveIntervalSeconds": 60,
             "waveBaseSize": 3, "waveSizeGrowth": 2,
             "rallyX": e_base[0] + 0.5, "rallyY": e_base[1] + 4.5,

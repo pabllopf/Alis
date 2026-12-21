@@ -411,6 +411,14 @@
       "psilo",
       "hoplita"
     ],
+    "supportBuilding": "oraculo",
+    "supportUnits": [
+      "misterio"
+    ],
+    "siegeBuilding": "taller_de_asedio",
+    "siegeUnits": [
+      "ariete"
+    ],
     "maxUnits": 24,
     "garrison": 3,
     "waveFirstSeconds": 95,

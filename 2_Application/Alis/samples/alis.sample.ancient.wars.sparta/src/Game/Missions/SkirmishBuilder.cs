@@ -178,6 +178,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     Difficulty = difficulty,
                     Barracks = enemyBarracks,
                     Composition = CompositionFor(enemyFactionId),
+                    SupportBuilding = SupportBuildingFor(enemyFactionId),
+                    SupportUnits = SupportUnitsFor(enemyFactionId),
+                    SiegeBuilding = SiegeBuildingFor(enemyFactionId),
+                    SiegeUnits = SiegeUnitsFor(enemyFactionId),
                     MaxUnits = 24,
                     Garrison = 3,
                     WaveFirstSeconds = 95 + i * 15,
@@ -299,6 +303,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 case "persas": return new[] { "arquero_persa", "lancero_persa" };
                 case "egipcios": return new[] { "arquero_egipcio", "guardia_del_faraon" };
                 default: return new[] { "psilo", "hoplita" };
+            }
+        }
+
+        private static string SupportBuildingFor(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return "salon_ritual";
+                case "egipcios": return "templo_egipcio";
+                default: return "oraculo";
+            }
+        }
+
+        private static List<string> SupportUnitsFor(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return new List<string> { "acolito_de_fuego" };
+                case "egipcios": return new List<string> { "sacerdote_de_horus" };
+                default: return new List<string> { "misterio" };
+            }
+        }
+
+        private static string SiegeBuildingFor(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return "sala_de_trazado";
+                case "egipcios": return "taller_de_asedio_egipcio";
+                default: return "taller_de_asedio";
+            }
+        }
+
+        private static List<string> SiegeUnitsFor(string faction)
+        {
+            switch (faction)
+            {
+                case "persas": return new List<string> { "ariete_persa" };
+                case "egipcios": return new List<string> { "ariete_egipcio" };
+                default: return new List<string> { "ariete" };
             }
         }
 

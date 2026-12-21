@@ -19,5 +19,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public float RallyY { get; set; }
         public string Difficulty { get; set; } = "normal"; // easy | normal | hard
         public bool EconomicMode { get; set; }
+        /// <summary>Optional support-building id the AI constructs for support units (empty disables).</summary>
+        public string SupportBuilding { get; set; } = string.Empty;
+        /// <summary>Support unit ids trained at <see cref="SupportBuilding" />.</summary>
+        public List<string> SupportUnits { get; set; } = new List<string>();
+        /// <summary>Optional siege-workshop id the AI constructs for machines (empty disables).</summary>
+        public string SiegeBuilding { get; set; } = string.Empty;
+        /// <summary>Siege unit ids trained at <see cref="SiegeBuilding" />.</summary>
+        public List<string> SiegeUnits { get; set; } = new List<string>();
     }
 }

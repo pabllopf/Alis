@@ -556,9 +556,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                     if (!_units.ContainsKey(unitId)) errors.Add($"AI: unknown unit '{unitId}'.");
                     else if (barracks != null && !barracks.Trains.Contains(unitId)) errors.Add($"AI: unit '{unitId}' is not trained at '{barracks.Id}'.");
                 }
+
+                ValidateAiExtraBuilding(errors, "support", ai.SupportBuilding, ai.SupportUnits);
+                ValidateAiExtraBuilding(errors, "siege", ai.SiegeBuilding, ai.SiegeUnits);
             }
 
             return errors;
+        }
+
+        private void ValidateAiExtraBuilding(List<string> errors, string role, string buildingId, List<string> unitIds)
+        {
+            if (string.IsNullOrEmpty(buildingId))
+            {
+                return;
+            }
+
+            if (!_buildings.TryGetValue(buildingId, out BuildingDef building))
+            {
+                errors.Add($"AI: unknown {role} building '{buildingId}'.");
+                return;
+            }
+
+            foreach (string unitId in unitIds ?? new List<string>())
+            {
+                if (!_units.ContainsKey(unitId)) errors.Add($"AI: unknown {role} unit '{unitId}'.");
+                else if (!building.Trains.Contains(unitId)) errors.Add($"AI: {role} unit '{unitId}' is not trained at '{building.Id}'.");
+            }
         }
 
         /// <summary>Gets a faction by id or throws.</summary>

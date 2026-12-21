@@ -419,6 +419,14 @@
       "guardia_del_faraon",
       "mighty_nadsez"
     ],
+    "supportBuilding": "templo_egipcio",
+    "supportUnits": [
+      "sacerdote_de_horus"
+    ],
+    "siegeBuilding": "taller_de_asedio_egipcio",
+    "siegeUnits": [
+      "ariete_egipcio"
+    ],
     "maxUnits": 24,
     "garrison": 3,
     "waveFirstSeconds": 95,

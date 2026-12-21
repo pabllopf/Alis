@@ -58,6 +58,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         private float _economyTimer;
         private string _pendingBuildDef = string.Empty;
         private float _pendingBuildTimeout;
+        private float _supportTrainTimer = 3f;
+        private float _siegeTrainTimer = 5f;
+        private float _abilityTimer = 1.5f;
+        private float _retreatTimer = 1f;
+        private int _supportIndex;
+        private int _siegeIndex;
 
         /// <summary>Player id controlled by this AI.</summary>
         public int OwnerId => _config.Owner;
@@ -142,6 +148,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 TryTrain(ai);
             }
 
+            _supportTrainTimer -= dt;
+            if (_supportTrainTimer <= 0f)
+            {
+                _supportTrainTimer = 4f * _trainDelayScale;
+                TryTrainExtra(ai, _config.SupportBuilding, _config.SupportUnits, 2, ref _supportIndex);
+            }
+
+            _siegeTrainTimer -= dt;
+            if (_siegeTrainTimer <= 0f)
+            {
+                _siegeTrainTimer = 7f * _trainDelayScale;
+                TryTrainExtra(ai, _config.SiegeBuilding, _config.SiegeUnits, 1, ref _siegeIndex);
+            }
+
+            _abilityTimer -= dt;
+            if (_abilityTimer <= 0f)
+            {
+                _abilityTimer = 1.5f;
+                TryUseSupportAbilities(ai);
+            }
+
+            _retreatTimer -= dt;
+            if (_retreatTimer <= 0f)
+            {
+                _retreatTimer = 1f;
+                TryRetreatWounded(ai);
+            }
+
             _waveTimer -= dt;
             if (_waveTimer <= 0f)
             {
@@ -211,7 +245,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                     }
                 }
 
-                if (workerCount < 6 && hq.Queue.Count < 4 && _world.CanAfford(ai, workerDef.Gold, workerDef.Wood, workerDef.Food) &&
+                if (workerCount < 8 && hq.Queue.Count < 4 && _world.CanAfford(ai, workerDef.Gold, workerDef.Wood, workerDef.Food) &&
                     _world.GetPopUsed(ai) + workerDef.Pop <= _world.GetPopCap(ai))
                 {
                     _world.Enqueue(new TrainUnitCommand { PlayerId = ai.Id, BuildingId = hq.Id, UnitDefId = workerDef.Id });
@@ -226,10 +260,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 else if (foodProducer != null && CountOwned(ai, foodProducer.Id) == 0) need = foodProducer;
                 else if (barracksDef != null && CountOwned(ai, barracksDef.Id) == 0) need = barracksDef;
                 else if (goldProducer != null && CountOwned(ai, goldProducer.Id) == 0) need = goldProducer;
+                else if (!string.IsNullOrEmpty(_config.SupportBuilding) && _world.Db.TryBuilding(_config.SupportBuilding, out BuildingDef supportDef) &&
+                         CountOwned(ai, supportDef.Id) == 0) need = supportDef;
+                else if (!string.IsNullOrEmpty(_config.SiegeBuilding) && _world.Db.TryBuilding(_config.SiegeBuilding, out BuildingDef siegeDef) &&
+                         CountOwned(ai, siegeDef.Id) == 0) need = siegeDef;
                 if (need != null)
                 {
                     TryStartAiBuild(ai, need, hq);
                 }
+            }
+
+            if (hq.Complete && !string.IsNullOrEmpty(hq.Def.UpgradesTo) && string.IsNullOrEmpty(hq.UpgradingTo) &&
+                _world.CanAfford(ai, hq.Def.UpgradeCostGold, hq.Def.UpgradeCostWood, 0))
+            {
+                _world.Enqueue(new UpgradeBuildingCommand { PlayerId = ai.Id, BuildingId = hq.Id });
             }
 
             List<int> idle = new List<int>();
@@ -241,51 +285,132 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 }
             }
 
-            if (idle.Count > 0)
+            HashSet<int> crewTaken = new HashSet<int>();
+            foreach (Unit machine in _world.Units)
             {
-                foreach (Building building in _world.Buildings)
+                if (machine.IsDead || machine.OwnerId != ai.Id || !machine.Def.NeedsCrew || machine.CrewCount >= machine.Def.CrewRequired)
                 {
-                    if (building.IsDead || building.OwnerId != ai.Id || building.Complete) continue;
-                    bool hasBuilder = false;
-                    foreach (Unit unit in _world.Units)
+                    continue;
+                }
+
+                List<int> crew = new List<int>();
+                foreach (Unit worker in _world.Units)
+                {
+                    if (worker.IsDead || worker.OwnerId != ai.Id || !worker.Def.IsWorker || worker.BoardedIn >= 0 || worker.CrewOf >= 0 ||
+                        crewTaken.Contains(worker.Id) || Vector2.Distance(worker.Pos, machine.Pos) > 3.4f)
                     {
-                        if (!unit.IsDead && unit.Order == UnitOrder.Build && unit.TargetId == building.Id)
-                        {
-                            hasBuilder = true;
-                            break;
-                        }
+                        continue;
                     }
 
-                    if (!hasBuilder)
-                    {
-                        _world.Enqueue(new BuildCommand { PlayerId = ai.Id, UnitIds = new[] { idle[0] }, BuildingId = building.Id });
-                        idle.RemoveAt(0);
-                        if (idle.Count == 0) break;
-                    }
+                    crew.Add(worker.Id);
+                    crewTaken.Add(worker.Id);
+                    if (machine.CrewCount + crew.Count >= machine.Def.CrewRequired) break;
+                }
+
+                if (crew.Count > 0)
+                {
+                    _world.Enqueue(new CrewCommand { PlayerId = ai.Id, UnitIds = crew.ToArray(), TargetId = machine.Id });
+                    idle.RemoveAll(id => crewTaken.Contains(id));
                 }
             }
 
+            foreach (Building building in _world.Buildings)
+            {
+                if (building.IsDead || building.OwnerId != ai.Id || building.Complete) continue;
+                bool hasBuilder = false;
+                foreach (Unit unit in _world.Units)
+                {
+                    if (!unit.IsDead && unit.Order == UnitOrder.Build && unit.TargetId == building.Id)
+                    {
+                        hasBuilder = true;
+                        break;
+                    }
+                }
+
+                if (hasBuilder)
+                {
+                    continue;
+                }
+
+                int builderId = -1;
+                if (idle.Count > 0)
+                {
+                    builderId = idle[0];
+                    idle.RemoveAt(0);
+                }
+                else
+                {
+                    foreach (Unit worker in _world.Units)
+                    {
+                        if (!worker.IsDead && worker.OwnerId == ai.Id && worker.Def.IsWorker && worker.BoardedIn < 0 && worker.CrewOf < 0 &&
+                            worker.Order != UnitOrder.Build)
+                        {
+                            builderId = worker.Id;
+                            break;
+                        }
+                    }
+                }
+
+                if (builderId >= 0)
+                {
+                    _world.Enqueue(new BuildCommand { PlayerId = ai.Id, UnitIds = new[] { builderId }, BuildingId = building.Id });
+                }
+            }
+
+            int activeWorkers = 0;
+            foreach (Unit unit in _world.Units)
+            {
+                if (!unit.IsDead && unit.OwnerId == ai.Id && unit.Def.IsWorker) activeWorkers++;
+            }
+
+            int reservedForGathering = Math.Max(2, activeWorkers / 3);
+            int currentGatherers = 0;
+            foreach (Unit unit in _world.Units)
+            {
+                if (!unit.IsDead && unit.OwnerId == ai.Id && unit.Def.IsWorker &&
+                    (unit.Order == UnitOrder.Gather || unit.Order == UnitOrder.Hunt))
+                {
+                    currentGatherers++;
+                }
+            }
+
+            int keepIdleForGathering = Math.Max(0, reservedForGathering - currentGatherers);
             if (idle.Count > 0)
             {
+                List<Building> staffable = new List<Building>();
+                List<List<int>> assignments = new List<List<int>>();
                 foreach (Building building in _world.Buildings)
                 {
                     if (building.IsDead || building.OwnerId != ai.Id || !building.Complete || building.Def.WorkerSlots <= 0) continue;
-                    int free = building.Def.WorkerSlots - building.Workers.Count;
-                    if (free <= 0) continue;
-                    List<int> assign = new List<int>();
-                    while (free > 0 && idle.Count > 0)
+                    if (building.Def.WorkerSlots - building.Workers.Count <= 0) continue;
+                    staffable.Add(building);
+                    assignments.Add(new List<int>());
+                }
+
+                bool placedAny = true;
+                while (idle.Count > keepIdleForGathering && placedAny)
+                {
+                    placedAny = false;
+                    for (int b = 0; b < staffable.Count && idle.Count > keepIdleForGathering; b++)
                     {
-                        assign.Add(idle[0]);
+                        Building building = staffable[b];
+                        if (building.Workers.Count + assignments[b].Count >= building.Def.WorkerSlots)
+                        {
+                            continue;
+                        }
+
+                        assignments[b].Add(idle[0]);
                         idle.RemoveAt(0);
-                        free--;
+                        placedAny = true;
                     }
+                }
 
-                    if (assign.Count > 0)
+                for (int b = 0; b < staffable.Count; b++)
+                {
+                    if (assignments[b].Count > 0)
                     {
-                        _world.Enqueue(new AssignWorkerCommand { PlayerId = ai.Id, UnitIds = assign.ToArray(), BuildingId = building.Id });
+                        _world.Enqueue(new AssignWorkerCommand { PlayerId = ai.Id, UnitIds = assignments[b].ToArray(), BuildingId = staffable[b].Id });
                     }
-
-                    if (idle.Count == 0) break;
                 }
             }
 
@@ -393,6 +518,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 return;
             }
 
+            if (_config.EconomicMode && ShouldSaveForExtraBuilding(ai))
+            {
+                return;
+            }
+
             int army = 0;
             int queued = 0;
             foreach (Unit unit in _world.Units)
@@ -436,7 +566,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                 return;
             }
 
-            string unitId = _config.Composition[_compositionIndex % _config.Composition.Count];
+            string unitId = ChooseAdaptiveUnit(ai, _config.Composition, _compositionIndex);
             _compositionIndex++;
             if (!_world.Db.TryUnit(unitId, out UnitDef def))
             {
@@ -485,7 +615,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             Building humanHQ = null;
             foreach (Building building in _world.Buildings)
             {
-                if (!building.IsDead && building.OwnerId == _world.HumanPlayerId && building.DefId == "acropolis")
+                if (!building.IsDead && building.OwnerId == _world.HumanPlayerId && building.Def.PopCapBonus > 0)
                 {
                     humanHQ = building;
                     break;
@@ -547,17 +677,245 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             }
 
             _waveNumber++;
+            _world.Enqueue(new StanceCommand { PlayerId = ai.Id, UnitIds = ids, Stance = Stance.Aggressive });
             _world.Enqueue(new MoveCommand
             {
                 PlayerId = ai.Id,
                 UnitIds = ids,
                 Destination = target,
                 AttackMove = true,
-                Formation = Formation.Line
+                Formation = _waveNumber % 2 == 0 ? Formation.Column : Formation.Line
             });
             _world.Emit(new WaveEvent { Size = sendCount, WaveNumber = _waveNumber });
             _world.Alert("alert.wave_incoming", AlertKind.Danger, _waveNumber, sendCount);
             return true;
+        }
+
+        private bool ShouldSaveForExtraBuilding(PlayerState ai)
+        {
+            if (!string.IsNullOrEmpty(_config.SupportBuilding) && ClaimedBuilding(ai, _config.SupportBuilding) == 0 &&
+                _world.Db.TryBuilding(_config.SupportBuilding, out BuildingDef supportDef))
+            {
+                return ai.Wood < supportDef.Wood || ai.Gold < supportDef.Gold;
+            }
+
+            if (!string.IsNullOrEmpty(_config.SiegeBuilding) && ClaimedBuilding(ai, _config.SiegeBuilding) == 0 &&
+                _world.Db.TryBuilding(_config.SiegeBuilding, out BuildingDef siegeDef))
+            {
+                return ai.Wood < siegeDef.Wood || ai.Gold < siegeDef.Gold;
+            }
+
+            return false;
+        }
+
+        private int ClaimedBuilding(PlayerState ai, string defId)
+        {
+            int count = CountOwned(ai, defId);
+            if (_world.Buildings != null)
+            {
+                foreach (Building building in _world.Buildings)
+                {
+                    if (building.OwnerId == ai.Id && !building.IsDead && building.UpgradingTo == defId)
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+
+        private string ChooseAdaptiveUnit(PlayerState ai, List<string> pool, int rotation)
+        {
+            if (pool == null || pool.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            float[] armorWeights = new float[3];
+            int enemyCount = 0;
+            foreach (Unit unit in _world.Units)
+            {
+                if (unit.IsDead || unit.OwnerId != _world.HumanPlayerId || unit.Def == null || unit.Def.IsWorker)
+                {
+                    continue;
+                }
+
+                int idx = unit.Def.ArmorType == "heavy" ? 2 : unit.Def.ArmorType == "medium" ? 1 : 0;
+                armorWeights[idx] += 1f;
+                enemyCount++;
+            }
+
+            if (enemyCount == 0)
+            {
+                return pool[rotation % pool.Count];
+            }
+
+            float total = armorWeights[0] + armorWeights[1] + armorWeights[2];
+            string[] classes = { "light", "medium", "heavy" };
+            string bestId = string.Empty;
+            float bestScore = -1f;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                string unitId = pool[i];
+                if (!_world.Db.TryUnit(unitId, out UnitDef def) || !_world.Db.TryEquipment(def.DefaultPrimaryWeapon, out EquipmentDef weapon))
+                {
+                    continue;
+                }
+
+                float damage = 0f;
+                for (int c = 0; c < 3; c++)
+                {
+                    damage += armorWeights[c] / total * SimMath.DamageTypeMultiplier(weapon.DamageType, classes[c]) * weapon.Damage;
+                }
+
+                float score = damage * (1f + def.Armor * 0.5f);
+                if (def.Class == "heavy" && weapon.Ranged)
+                {
+                    score *= 0.9f;
+                }
+
+                if (score > bestScore + 0.0001f)
+                {
+                    bestScore = score;
+                    bestId = unitId;
+                }
+            }
+
+            return string.IsNullOrEmpty(bestId) ? pool[rotation % pool.Count] : bestId;
+        }
+
+        private void TryTrainExtra(PlayerState ai, string buildingId, List<string> unitPool, int maxCount, ref int index)
+        {
+            if (string.IsNullOrEmpty(buildingId) || unitPool == null || unitPool.Count == 0)
+            {
+                return;
+            }
+
+            Building producer = null;
+            foreach (Building building in _world.Buildings)
+            {
+                if (!building.IsDead && building.OwnerId == ai.Id && building.Complete && building.DefId == buildingId)
+                {
+                    producer = building;
+                    break;
+                }
+            }
+
+            if (producer == null || producer.Queue.Count >= 2)
+            {
+                return;
+            }
+
+            string unitId = unitPool[index % unitPool.Count];
+            if (!_world.Db.TryUnit(unitId, out UnitDef def))
+            {
+                return;
+            }
+
+            int owned = 0;
+            foreach (Unit unit in _world.Units)
+            {
+                if (!unit.IsDead && unit.OwnerId == ai.Id && unit.DefId == unitId) owned++;
+            }
+
+            foreach (Building building in _world.Buildings)
+            {
+                if (building.IsDead || building.OwnerId != ai.Id) continue;
+                foreach (QueueItem item in building.Queue)
+                {
+                    if (item.Kind == QueueKind.Unit && item.DefId == unitId) owned++;
+                }
+            }
+
+            if (owned >= maxCount || !_world.CanAfford(ai, def.Gold, def.Wood, def.Food) ||
+                _world.GetPopUsed(ai) + def.Pop > _world.GetPopCap(ai))
+            {
+                return;
+            }
+
+            if (producer.Queue.Count == 0)
+            {
+                index++;
+            }
+
+            _world.Enqueue(new TrainUnitCommand { PlayerId = ai.Id, BuildingId = producer.Id, UnitDefId = unitId });
+        }
+
+        private void TryUseSupportAbilities(PlayerState ai)
+        {
+            foreach (Unit caster in _world.Units)
+            {
+                if (caster.IsDead || caster.OwnerId != ai.Id || caster.Def == null || caster.BoardedIn >= 0 || caster.CrewOf >= 0 ||
+                    string.IsNullOrEmpty(caster.Def.AbilityEffect) || caster.AbilityCooldownLeft > 0f || !_world.CanUnitAct(caster))
+                {
+                    continue;
+                }
+
+                float radius = MathF.Max(0.5f, caster.Def.AbilityRadius);
+                bool useful = false;
+                if (caster.Def.AbilityEffect == "heal" || caster.Def.AbilityEffect == "healSummon")
+                {
+                    foreach (Unit ally in _world.Units)
+                    {
+                        if (!ally.IsDead && ally.OwnerId == ai.Id && ally.Hp < ally.MaxHp &&
+                            Vector2.Distance(ally.Pos, caster.Pos) <= radius)
+                        {
+                            useful = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!useful)
+                {
+                    foreach (Unit target in _world.Units)
+                    {
+                        if (!target.IsDead && target.OwnerId != ai.Id && target.BoardedIn < 0 && target.CrewOf < 0 &&
+                            Vector2.Distance(target.Pos, caster.Pos) <= radius)
+                        {
+                            useful = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (useful)
+                {
+                    if (caster.Def.IsHero)
+                    {
+                        _world.Enqueue(new HeroAbilityCommand { PlayerId = ai.Id, UnitId = caster.Id });
+                    }
+                    else
+                    {
+                        _world.Enqueue(new UseAbilityCommand { PlayerId = ai.Id, UnitId = caster.Id });
+                    }
+                }
+            }
+        }
+
+        private void TryRetreatWounded(PlayerState ai)
+        {
+            foreach (Unit unit in _world.Units)
+            {
+                if (unit.IsDead || unit.OwnerId != ai.Id || unit.Def == null || !unit.Def.IsMilitary || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                {
+                    continue;
+                }
+
+                if (unit.Hp > unit.MaxHp * 0.35f || Vector2.Distance(unit.Pos, _rally) <= 6f)
+                {
+                    continue;
+                }
+
+                if (unit.Order == UnitOrder.Move && Vector2.Distance(unit.Destination, _rally) <= 3f)
+                {
+                    continue;
+                }
+
+                _world.Enqueue(new StanceCommand { PlayerId = ai.Id, UnitIds = new[] { unit.Id }, Stance = Stance.Defensive });
+                _world.Enqueue(new MoveCommand { PlayerId = ai.Id, UnitIds = new[] { unit.Id }, Destination = _rally, Formation = Formation.Free });
+            }
         }
     }
 }
