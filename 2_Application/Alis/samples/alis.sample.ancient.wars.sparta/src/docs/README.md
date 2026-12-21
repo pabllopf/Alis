@@ -71,9 +71,11 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
   `localStorage`; el host y el puente nativo viven en `src/web/` (`native/alis_web.c` y stubs).
   `WebAssemblyPlatform` usa el bucle `emscripten_set_main_loop_arg` y callbacks
   `[UnmanagedCallersOnly]`, `Gl.WebGLMode` traduce shaders a GLSL ES 3.00, `BrowserPlayer` comparte
-  contexto OpenAL y `PersistentStorage` conserva perfiles/guardados (`alis:`). Verificado en Chrome
-  headless (menú, partida, wiki, input, audio, persistencia, `F5`); los builds nativos mantienen
-  AOT y backend de escritorio. Detalle en `../README.md` y `04-arquitectura-tecnica.md` §3.1.
+  contexto OpenAL y `PersistentStorage` conserva perfiles/guardados (`alis:`). El canvas llena el
+  viewport con *backing store* ajustado a `devicePixelRatio` (tope 2×), resize y clics en coordenadas
+  lógicas. Verificado en Chrome headless (menú, partida, wiki, input, audio, persistencia, `F5`,
+  DPR 1×/2× y redimensionado); los builds nativos mantienen AOT y backend de escritorio. Detalle en
+  `../README.md` y `04-arquitectura-tecnica.md` §3.1.
 - **Interfaz completa replicada:** menú principal y **Jugadores** con perfiles múltiples, selector de campaña, carga narrativa, partida personalizada con filas por participante, opciones de 5 pestañas (Vídeo/Audio/Juego/Red/Controles), guardar/cargar con nombre y `F5`, multijugador local tipo LAN, chat y diplomacia (`TransferCommand`), HUD con viento/minimapa de trapecio/pips/estrellas/banderín, pausa con guardar y reiniciar, wiki y resultados. **208 BMP de UI** y 956 claves EN/ES/FR; detalle en `12-interfaz-original.md`.
 - **Pruebas del sample: 415/415 en verde** en `net8.0` y `net10.0` (incluye datos, localización trilingüe, diálogos, niebla, diseñador, economía fiel, IA económica/adaptativa y las 3 facciones, campañas/mapas/escaramuza, guardado/carga con `SimHash`, perfiles múltiples, `PersistentStorageTests` 3, opciones extendidas, multijugador local, transferencias, texto por teclado, audio, animaciones, partículas/sombras, clima/fuego, layout/resolución (`ScreenLayoutTests` 18), preajustes/calidad (`GraphicsOptionsTests` 6, `TextureQualityTests` 2), escala de arte (`ArtScaleTests` 3) y presupuesto de rendimiento). Los módulos Translator (**180/180**), Dialogue (**151/151**) y `Alis.Core.Audio` (**693/693**, incluidas `BrowserPlayerLoopSemanticsTests` 2) suman sus propias suites; `Alis.Test` (**1010/1014**), `Alis.Core.Ecs.Test` (**3191/3191**) y `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas, con `GlWebGLModeTests` 5) cubren viewport/redimensionado, `UiBatch.Transform`, `TextureUploader.Downscale`, contraste y `WorldEffectsTests` (9/9).
 - **Compatibilidad AOT obligatoria:** analizadores ALIS/AOT activos en el proyecto del juego y

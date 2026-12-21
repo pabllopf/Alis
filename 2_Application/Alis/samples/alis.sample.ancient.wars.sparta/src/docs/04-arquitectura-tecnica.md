@@ -132,7 +132,8 @@ ramas de navegador salvo la persistencia y el título:
   `libEGL.c` y `openal32.c` para que el recolector de P/Invoke del runtime genere las tablas;
   `.config/Config.props` evita que el SDK web de .NET 8 fuerce `OutputType=Exe` en las bibliotecas
   referenciadas. El resto de RIDs no entra en este bloque y conserva su AOT y backend de escritorio.
-- **Host:** `src/web/index.html` (canvas 1280×720, pantalla de carga y overlay de errores),
+- **Host:** `src/web/index.html` (canvas adaptable al viewport del navegador, pantalla de carga y
+  overlay de errores),
   `src/web/main.js` (carga `dotnet.js`, `withModuleConfig({ canvas })`,
   `runMain(getConfig().mainAssemblyName, queryArgs)` compatible con .NET 8/10 y foco) y
   `src/web/native/alis_web.c` (`EM_JS` para consola, título, icono, pantalla completa/pointer lock,
@@ -151,6 +152,14 @@ ramas de navegador salvo la persistencia y el título:
   botones y acumula la rueda; `PollEvents` latching y `ConsumeMouseWheel` entregan un único delta
   por frame aunque el ECS consulte la plataforma varias veces. Foco, blur, resize, cierre y
   gamepads quedan conectados por el mismo puente.
+- **Resolución web y entrada:** `#canvas` ocupa todo el viewport (`100vw×100vh`); en cada
+  `GetWindowMetrics`/resize, `alis_web.c` redimensiona el *backing store* a
+  `innerWidth×innerHeight × min(devicePixelRatio, 2)`, ajusta el CSS al tamaño de la ventana y
+  `WebAssemblyPlatform` publica esas dimensiones lógicas/físicas. Así el framebuffer GL coincide
+  con el canvas real en pantallas Retina (antes el buffer 1280×720 se dibujaba con un viewport 2×
+  y se veía ampliado/recortado), el layout del front-end y de partida se recalcula al cambiar la
+  ventana y `to_logical_x/y` traduce los clics sin desfases; el perfil de resolución no fuerza un
+  tamaño mayor que el navegador.
 - **Render WebGL2:** `GraphicManager.CreateNativePlatform()` devuelve `WebAssemblyPlatform` bajo
   `browserwasm`/`webassembly`/`browser`; `GraphicManager` usa la ruta del icono servida por el host
   en navegador. `Gl.WebGLMode` se activa al crear el contexto y `Gl.ShaderSource` llama a

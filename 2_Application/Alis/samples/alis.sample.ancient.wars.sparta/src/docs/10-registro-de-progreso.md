@@ -777,3 +777,26 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Verificación:** suite del sample **415/415** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
+
+
+## 2026-12-21 — Corrección de resolución, DPR y clics en la ejecución web
+
+- **Síntoma:** en pantallas Retina (DPR 2×) el canvas de 1280×720 se dibujaba con un viewport GL de
+  2560×1440, por lo que el juego se veía ampliado/recortado; además el canvas no se adaptaba al
+  tamaño real del navegador al redimensionar y los clics dependían de un tamaño lógico fijo.
+- **Cambios:** `index.html` hace que `#canvas` ocupe `100vw×100vh`. `alis_web.c` añade
+  `syncCanvasToViewport`, `getViewportWidth/Height` y `getCanvasPixelWidth/Height`: el *backing
+  store* se ajusta a `innerWidth×innerHeight × min(devicePixelRatio, 2)`, el CSS al viewport y se
+  registra el evento `resize`. `WebAssemblyPlatform` sincroniza el canvas en inicialización,
+  `SetSize`, resize y `GetWindowMetrics`, informando a `GraphicManager` de las dimensiones CSS y
+  físicas reales. El puente de puntero actualiza `g_windowWidth/g_windowHeight` al sincronizar,
+  de modo que clics/rueda/conversión a coordenadas lógicas coinciden en cualquier tamaño y DPR.
+  En navegador, el perfil de resolución no fuerza un canvas más grande que la ventana.
+- **Verificación:** `dotnet publish -c Release -f net10.0 -r browser-wasm` y pruebas en Chrome
+  headless con `900×600` DPR 1×, `1920×1080` DPR 1× y `1280×720` DPR 2×: capturas nítidas sin
+  recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
+  navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
+  (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **415/415** en
+  `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
+  verde (407/407 ejecutadas, 584 omitidas por plataforma).
