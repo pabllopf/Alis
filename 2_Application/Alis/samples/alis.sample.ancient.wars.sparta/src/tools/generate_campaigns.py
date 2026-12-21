@@ -250,7 +250,7 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
         "name": lt(name_en, name_es),
         "briefing": lt(brief_en, brief_es),
         "weather": weather,
-        "map": {"width": w, "height": h, "tileSize": 32, "chunkSize": 8, "tiles": tiles},
+        "map": {"width": w, "height": h, "tileSize": 32, "chunkSize": 8, "mapId": kind, "tiles": tiles},
         "nodes": nodes,
         "players": [
             {"id": 0, "name": p["name"], "faction": faction, "human": True, "gold": 170, "wood": 220, "food": 260},

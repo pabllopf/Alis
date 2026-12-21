@@ -281,6 +281,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.Height = JsonRead.IntValue(element, "height", def.Height);
             def.TileSize = JsonRead.IntValue(element, "tileSize", def.TileSize);
             def.ChunkSize = JsonRead.IntValue(element, "chunkSize", def.ChunkSize);
+            def.MapId = JsonRead.StringValue(element, "mapId", def.MapId);
             def.Tiles = JsonRead.StringList(element, "tiles");
             return def;
         }

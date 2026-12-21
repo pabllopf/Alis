@@ -29,6 +29,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         Credits,
         /// <summary>LAN/online placeholder screen.</summary>
         Multiplayer,
+        /// <summary>In-game encyclopedia of units, buildings, technologies, factions, missions and guide.</summary>
+        Wiki,
         /// <summary>Live battlefield with HUD.</summary>
         InGame
     }

@@ -91,6 +91,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuIconButton(ui, 162f, 7f, 26f, 26f, "debug", _game.ToggleDebug, Loc.T("tip.debug"), _game.DebugVisible);
             MenuIconButton(ui, 190f, 7f, 26f, 26f, "missions", _game.ToggleEventLog, Loc.T("hud.event_log_title"), _game.EventLogVisible);
             MenuIconButton(ui, 218f, 7f, 26f, 26f, _game.Profile.Muted ? "mute" : "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
+            MenuIconButton(ui, 246f, 7f, 26f, 26f, "guide", _game.OpenWiki, Loc.T("wiki.open_tip"));
 
             // Speed controls in the upper centre.
             float speedX = w * 0.5f - 86f;
