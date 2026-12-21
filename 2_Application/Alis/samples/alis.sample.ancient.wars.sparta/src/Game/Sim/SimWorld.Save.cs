@@ -118,7 +118,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     UpgradeTotal = building.UpgradeTotal, Col = building.Col, Row = building.Row, Hp = building.Hp,
                     MaxHp = building.MaxHp, Complete = building.Complete, BuildProgress = building.BuildProgress,
                     HasRally = building.HasRally, RallyX = building.RallyX, RallyY = building.RallyY,
-                    GoldNodeId = building.GoldNodeId, UnderAttackAlerted = building.UnderAttackAlerted, IsDead = building.IsDead
+                    GoldNodeId = building.GoldNodeId, UnderAttackAlerted = building.UnderAttackAlerted,
+                    BurnTime = building.BurnTime, IsDead = building.IsDead
                 };
                 save.Workers.AddRange(building.Workers);
                 foreach (QueueItem item in building.Queue)
@@ -223,6 +224,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             };
 
             world.Map.Load(mission.Map.Width, mission.Map.Height, mission.Map.Tiles);
+            world._unitGrid = new SpatialGrid(world.Map.Width, world.Map.Height, 4f);
+            world._separationGrid = new SpatialGrid(world.Map.Width, world.Map.Height, 1f);
             world.Pathfinder = new Pathfinder(world.Map);
             world.Pathfinder.SetPassability(world.IsCellPassable);
 
@@ -286,7 +289,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     Center = new Vector2(save.Col + def.Width * 0.5f, save.Row + def.Height * 0.5f),
                     Hp = save.Hp, MaxHp = save.MaxHp, Complete = save.Complete, BuildProgress = save.BuildProgress,
                     HasRally = save.HasRally, RallyX = save.RallyX, RallyY = save.RallyY, GoldNodeId = save.GoldNodeId,
-                    UnderAttackAlerted = save.UnderAttackAlerted, IsDead = save.IsDead
+                    UnderAttackAlerted = save.UnderAttackAlerted, BurnTime = save.BurnTime, IsDead = save.IsDead
                 };
                 building.Workers.AddRange(save.Workers);
                 foreach (QueueSave q in save.Queue)

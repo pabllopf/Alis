@@ -517,6 +517,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             DrawWorldOverlays(ui, frame);
+            DrawWeatherOverlay(ui, frame, world);
             float brightness = _game.Profile != null ? _game.Profile.Brightness : 1f;
             if (brightness < 0.999f)
             {
@@ -560,6 +561,59 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             DrawTooltip(ui, frame);
+        }
+
+        /// <summary>Lightweight deterministic weather overlay (rain, snow, dust, wind streaks) and day tint.</summary>
+        private void DrawWeatherOverlay(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            string weather = world.Weather;
+            float w = frame.ViewportWidth;
+            float h = frame.ViewportHeight;
+            float t = world.Time;
+            float cycle = (t % 180f) / 180f;
+            float night = cycle < 0.5f ? 0f : MathF.Sin((cycle - 0.5f) * 2f * MathF.PI);
+            if (night > 0.05f)
+            {
+                ui.Rect(0f, 0f, w, h, new Color(18, 26, 58, (int) Math.Clamp(night * 34f, 0f, 34f)));
+            }
+
+            if (weather == "rain")
+            {
+                for (int i = 0; i < 70; i++)
+                {
+                    float x = (i * 97 + t * 210f) % (w + 60f) - 30f;
+                    float y = (i * 53 + t * 520f) % (h + 40f) - 20f;
+                    ui.Line(x, y, x - 5f, y + 14f, 1f, new Color(170, 200, 230, 95));
+                }
+            }
+            else if (weather == "snow")
+            {
+                for (int i = 0; i < 60; i++)
+                {
+                    float x = (i * 83 + MathF.Sin(t * 0.8f + i) * 12f + t * 18f) % w;
+                    float y = (i * 61 + t * 46f) % h;
+                    ui.Rect(x, y, 2f, 2f, new Color(240, 244, 250, 150));
+                }
+            }
+            else if (weather == "dust")
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    float x = (i * 137 + t * 90f) % (w + 180f) - 180f;
+                    float y = (i * 71) % h;
+                    ui.Rect(x, y, 180f, 2f, new Color(216, 182, 118, 38));
+                }
+            }
+
+            if (MathF.Abs(world.WindX) + MathF.Abs(world.WindY) > 0.1f)
+            {
+                float wx = world.WindX * 22f;
+                float wy = world.WindY * 12f;
+                float ax = w - 56f;
+                float ay = 42f;
+                ui.Line(ax, ay, ax + wx, ay + wy, 2f, new Color(230, 210, 160, 190));
+                ui.Rect(ax + wx - 2f, ay + wy - 2f, 4f, 4f, new Color(230, 210, 160, 220));
+            }
         }
 
         /// <summary>Shows a contextual tutorial line during the opening of a battle when enabled.</summary>

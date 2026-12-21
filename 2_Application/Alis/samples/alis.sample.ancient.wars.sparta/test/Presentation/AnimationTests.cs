@@ -89,7 +89,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         [Fact]
         public void EffectAtlasShouldCoverEveryRow()
         {
-            Assert.Equal(21, AnimationLibrary.EffectNames.Length);
+            Assert.Equal(24, AnimationLibrary.EffectNames.Length);
             HashSet<string> names = new HashSet<string>();
             foreach (string name in AnimationLibrary.EffectNames)
             {
@@ -113,6 +113,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.True(AnimationLibrary.Effect("fire").Loop);
             Assert.False(AnimationLibrary.Effect("chop").Loop);
             Assert.Equal(20 * 4, AnimationLibrary.Effect("carry_food").StartFrame);
+            Assert.Equal(21 * 4, AnimationLibrary.Effect("stone").StartFrame);
+            Assert.Equal(22 * 4, AnimationLibrary.Effect("orb").StartFrame);
+            Assert.Equal(23 * 4, AnimationLibrary.Effect("wreck").StartFrame);
+            Assert.False(AnimationLibrary.Effect("wreck").Loop);
             Assert.Equal(18 * 4, AnimationLibrary.Effect("carry_wood").StartFrame);
         }
 

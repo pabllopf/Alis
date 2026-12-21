@@ -89,6 +89,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Per-player fog of war grids, indexed by player id.</summary>
         private readonly List<VisibilityGrid> _visibility = new List<VisibilityGrid>();
 
+        private SpatialGrid _unitGrid;
+        private SpatialGrid _separationGrid;
+        private readonly Dictionary<int, float> _auraMultiplierCache = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> _commandAuraCache = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> _buildingAuraCache = new Dictionary<int, float>();
+        private readonly List<int> _queryScratch = new List<int>(64);
+        private readonly List<int> _queryScratchB = new List<int>(64);
+        private int _cacheTick = -1;
+
         /// <summary>Cumulative units killed keyed by "<owner>:<defId>" for mission triggers and objectives.</summary>
         public readonly Dictionary<string, int> UnitDeaths = new Dictionary<string, int>();
 
@@ -141,6 +150,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void Initialize()
         {
             Map.Load(MissionDef.Map.Width, MissionDef.Map.Height, MissionDef.Map.Tiles);
+            _unitGrid = new SpatialGrid(Map.Width, Map.Height, 4f);
+            _separationGrid = new SpatialGrid(Map.Width, Map.Height, 1f);
             Pathfinder = new Pathfinder(Map);
             Pathfinder.SetPassability(IsCellPassable);
 
@@ -588,6 +599,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
             UpdateEconomy(dt);
             UpdateStatuses(dt);
+            UpdateFires(dt);
             UpdateBuildingAuras(dt);
             UpdateCombat(dt);
             CleanupDead();
@@ -995,7 +1007,40 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 multiplier *= 1f + attacker.SkillDamageBonus;
             }
 
-            // Command auras from allied heroes with a chosen skill.
+            float commandBonus = 0f;
+            float buildingAura = 1f;
+            float unitAura = 1f;
+            if (_cacheTick == Tick && _commandAuraCache.TryGetValue(attacker.Id, out float cachedCommand))
+            {
+                commandBonus = cachedCommand;
+                _buildingAuraCache.TryGetValue(attacker.Id, out buildingAura);
+                _auraMultiplierCache.TryGetValue(attacker.Id, out unitAura);
+            }
+            else
+            {
+                commandBonus = ComputeCommandAura(attacker);
+                buildingAura = ComputeBuildingAura(attacker);
+                unitAura = GetAuraMultiplier(attacker);
+            }
+
+            if (TryGetStatusMagnitude(attacker, StatusKind.DamageBuff, out float damageBuff))
+            {
+                multiplier *= 1f + damageBuff;
+            }
+
+            if (!attacker.Def.IsHero && attacker.VeteranLevel > 1)
+            {
+                multiplier *= 1f + 0.08f * (attacker.VeteranLevel - 1);
+            }
+
+            multiplier *= 1f + commandBonus;
+            multiplier *= buildingAura;
+            multiplier *= unitAura;
+            return multiplier;
+        }
+
+        private float ComputeCommandAura(Unit attacker)
+        {
             float commandBonus = 0f;
             foreach (Unit other in Units)
             {
@@ -1010,17 +1055,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
             }
 
-            if (TryGetStatusMagnitude(attacker, StatusKind.DamageBuff, out float damageBuff))
-            {
-                multiplier *= 1f + damageBuff;
-            }
+            return commandBonus;
+        }
 
-            if (!attacker.Def.IsHero && attacker.VeteranLevel > 1)
-            {
-                multiplier *= 1f + 0.08f * (attacker.VeteranLevel - 1);
-            }
-
-            multiplier *= 1f + commandBonus;
+        private float ComputeBuildingAura(Unit attacker)
+        {
             float buildingAura = 1f;
             foreach (Building building in Buildings)
             {
@@ -1037,14 +1076,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
             }
 
-            multiplier *= buildingAura;
-            multiplier *= GetAuraMultiplier(attacker);
-            return multiplier;
+            return buildingAura;
         }
 
         /// <summary>Best active damage aura affecting the unit (support units such as the flute player).</summary>
         public float GetAuraMultiplier(Unit unit)
         {
+            if (unit != null && _cacheTick == Tick && _auraMultiplierCache.TryGetValue(unit.Id, out float cached))
+            {
+                return cached;
+            }
+
             float best = 1f;
             float radius = 0f;
             foreach (Unit other in Units)
@@ -1063,6 +1105,97 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             return best;
+        }
+
+        /// <summary>Rebuilds the unit spatial index and per-tick aura caches once before combat queries.</summary>
+        private void RefreshCombatCaches()
+        {
+            if (_cacheTick == Tick || _unitGrid == null)
+            {
+                return;
+            }
+
+            _cacheTick = Tick;
+            _unitGrid.Clear();
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (!unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0)
+                {
+                    _unitGrid.Insert(unit.Id, unit.Pos);
+                }
+            }
+
+            _auraMultiplierCache.Clear();
+            _commandAuraCache.Clear();
+            _buildingAuraCache.Clear();
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                {
+                    continue;
+                }
+
+                float bestAura = 1f;
+                float auraRadius = 0f;
+                float commandBonus = 0f;
+                float buildingAura = 1f;
+                float maxRadius = 0f;
+                if (unit.Def != null)
+                {
+                    maxRadius = MathF.Max(unit.Def.Aura, 6f);
+                }
+
+                _unitGrid.Query(unit.Pos, maxRadius, _queryScratch);
+                for (int k = 0; k < _queryScratch.Count; k++)
+                {
+                    if (!UnitsById.TryGetValue(_queryScratch[k], out Unit other) || other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0)
+                    {
+                        continue;
+                    }
+
+                    if (other.OwnerId != unit.OwnerId)
+                    {
+                        continue;
+                    }
+
+                    if (other.Def != null && other.Def.Aura > 0f)
+                    {
+                        float distance = Vector2.Distance(other.Pos, unit.Pos);
+                        if (distance <= other.Def.Aura && other.Def.AuraDamageMultiplier > bestAura && other.Def.Aura >= auraRadius)
+                        {
+                            bestAura = other.Def.AuraDamageMultiplier;
+                            auraRadius = other.Def.Aura;
+                        }
+                    }
+
+                    if (other.SkillAuraBonus > 0f && Vector2.Distance(other.Pos, unit.Pos) <= other.SkillAuraRadius && other.SkillAuraBonus > commandBonus)
+                    {
+                        commandBonus = other.SkillAuraBonus;
+                    }
+                }
+
+                for (int b = 0; b < Buildings.Count; b++)
+                {
+                    Building building = Buildings[b];
+                    if (building.IsDead || !building.Complete || building.OwnerId != unit.OwnerId ||
+                        building.Def.AuraRadius <= 0f || building.Def.AuraDamageMultiplier <= 1f)
+                    {
+                        continue;
+                    }
+
+                    if (building.Def.AuraDamageMultiplier > buildingAura &&
+                        Vector2.Distance(building.Center, unit.Pos) <= building.Def.AuraRadius)
+                    {
+                        buildingAura = building.Def.AuraDamageMultiplier;
+                    }
+                }
+
+                _auraMultiplierCache[unit.Id] = bestAura;
+                _commandAuraCache[unit.Id] = commandBonus;
+                _buildingAuraCache[unit.Id] = buildingAura;
+            }
         }
 
         /// <summary>Computes the damage of one hit of a weapon against a unit.</summary>

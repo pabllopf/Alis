@@ -268,7 +268,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             view.CastTimer = 0.6f;
             Vector2F position = view.Transform.Position;
-            AddEffect("aura", new Vector2(position.X, _mapHeight - position.Y), 1.8f, 0f, 0.9f);
+            Vector2 sim = new Vector2(position.X, _mapHeight - position.Y);
+            AddEffect("aura", sim, 1.8f, 0f, 0.9f);
+            AddEffect("orb", sim + new Vector2(0.2f, -0.3f), 1.1f, 0f, 0.7f);
         }
 
         /// <summary>Plays a short status burst at a unit position.</summary>
@@ -420,6 +422,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 transform.Scale = new Vector2F(SpriteScale * flipNow, SpriteScale);
                 transform.Rotation = 0f;
                 view.Sprite.Depth = (int) (unit.Pos.Y * 100f);
+                if (unit.HitFlash > 0f)
+                {
+                    view.Sprite.SetTint(1f, 0.72f, 0.65f, 1f);
+                }
+                else if (unit.Def.IsHero && unit.PendingSkillPicks > 0)
+                {
+                    view.Sprite.SetTint(1f, 0.97f, 0.78f, 1f);
+                }
+                else
+                {
+                    view.Sprite.ResetTint();
+                }
+
                 UpdateUnitAttachments(unit, view, dt);
             }
         }

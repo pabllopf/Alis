@@ -240,6 +240,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public float RallyY { get; set; }
         public int GoldNodeId { get; set; }
         public bool UnderAttackAlerted { get; set; }
+        public float BurnTime { get; set; }
         public bool IsDead { get; set; }
     }
 

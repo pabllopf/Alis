@@ -193,7 +193,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         /// <summary>Columns in prop, construction, arrow and effect sheets.</summary>
         public const int EffectColumns = 4;
         /// <summary>Rows in the world effect atlas.</summary>
-        public const int EffectRows = 21;
+        public const int EffectRows = 24;
 
         /// <summary>Unit clip names in sheet-row order.</summary>
         public static readonly string[] UnitClipNames = { "idle", "walk", "attack", "work", "death", "cast" };
@@ -203,17 +203,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         {
             "slash", "thrust", "chop", "mine", "hammer", "hoe", "block", "impact", "dust", "smoke", "fire",
             "heal", "poison", "burn", "stun", "armor_break", "aura", "bow",
-            "carry_wood", "carry_gold", "carry_food"
+            "carry_wood", "carry_gold", "carry_food", "stone", "orb", "wreck"
         };
 
         /// <summary>Frames per second of each effect row in <see cref="EffectNames" /> order.</summary>
-        private static readonly float[] EffectFps = { 16f, 16f, 14f, 14f, 14f, 12f, 14f, 16f, 10f, 6f, 10f, 8f, 8f, 10f, 8f, 8f, 8f, 16f, 6f, 6f, 6f };
+        private static readonly float[] EffectFps = { 16f, 16f, 14f, 14f, 14f, 12f, 14f, 16f, 10f, 6f, 10f, 8f, 8f, 10f, 8f, 8f, 8f, 16f, 6f, 6f, 6f, 14f, 12f, 8f };
 
         /// <summary>Loop flags of each effect row in <see cref="EffectNames" /> order.</summary>
         private static readonly bool[] EffectLoop =
         {
             false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true,
-            false, true, true, true
+            false, true, true, true, false, false, false
         };
 
         /// <summary>Returns the animation-sheet resource name for a unit sprite file.</summary>

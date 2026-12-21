@@ -174,7 +174,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Vector2 startPos = unit.Pos;
-            float speed = unit.Def.Speed * (1f + MathF.Max(0f, Player(unit.OwnerId).SpeedBonus));
+            float speed = unit.Def.Speed * (1f + MathF.Max(0f, Player(unit.OwnerId).SpeedBonus)) * GetWeatherSpeedMultiplier(unit);
             if (TryGetStatusMagnitude(unit, StatusKind.Slow, out float slow))
             {
                 speed *= 1f - SimMath.Clamp(slow, 0f, 0.8f);
@@ -409,8 +409,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             const float MinDistance = SimConstants.UnitRadius * 2f;
             const float MinDistanceSq = MinDistance * MinDistance;
-            int count = Units.Count;
-            for (int i = 0; i < count; i++)
+            if (_separationGrid == null)
+            {
+                return;
+            }
+
+            _separationGrid.Clear();
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (!unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0)
+                {
+                    _separationGrid.Insert(unit.Id, unit.Pos);
+                }
+            }
+
+            for (int i = 0; i < Units.Count; i++)
             {
                 Unit a = Units[i];
                 if (a.IsDead || a.State == UnitState.Working || a.State == UnitState.Building || !CanUnitAct(a) || a.Def.IsStationary)
@@ -418,10 +432,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     continue;
                 }
 
-                for (int j = i + 1; j < count; j++)
+                _separationGrid.Query(a.Pos, MinDistance, _queryScratchB);
+                for (int k = 0; k < _queryScratchB.Count; k++)
                 {
-                    Unit b = Units[j];
-                    if (b.IsDead || b.State == UnitState.Working || b.State == UnitState.Building || !CanUnitAct(b) || b.Def.IsStationary)
+                    int otherId = _queryScratchB[k];
+                    if (otherId <= a.Id || !UnitsById.TryGetValue(otherId, out Unit b) || b.IsDead ||
+                        b.State == UnitState.Working || b.State == UnitState.Building || !CanUnitAct(b) || b.Def.IsStationary)
                     {
                         continue;
                     }
@@ -447,8 +463,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                         pushDirection = delta / distance;
                     }
 
-                    // Gentle separation: at most 0.03 tiles per tick so units can still walk past
-                    // each other and narrow corridors never deadlock in head-on traffic.
                     float overlap = MathF.Min((MinDistance - distance) * 0.5f, 0.03f);
                     TryPush(a, -pushDirection * overlap);
                     TryPush(b, pushDirection * overlap);

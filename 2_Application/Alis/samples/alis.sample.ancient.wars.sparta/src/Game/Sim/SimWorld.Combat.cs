@@ -25,6 +25,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Advances cooldowns, acquisition, attacks, buffs and death cleanup.</summary>
         private void UpdateCombat(float dt)
         {
+            RefreshCombatCaches();
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit unit = Units[i];
@@ -243,6 +244,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
                 float damage = ComputeDamageAgainstBuilding(attacker, weapon, building);
                 building.Hp -= damage;
+                if (building.Def.FireVulnerable &&
+                    (weapon.DamageType == "fire" || attacker.Def.AbilityEffect == "areaDamage" || attacker.Def.Id.Contains("fuego")))
+                {
+                    IgniteBuilding(building, 4f);
+                }
                 bool destroyed = building.Hp <= 0f;
                 if (!building.UnderAttackAlerted && building.OwnerId == HumanPlayerId)
                 {
@@ -479,15 +485,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
             }
 
-            foreach (Unit other in Units)
+            if (_unitGrid != null)
             {
-                if (other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0 || other.OwnerId == unit.OwnerId ||
-                    !IsUnitVisibleTo(other, unit.OwnerId)) continue;
-                float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
-                if (distanceSq <= sight * sight && distanceSq < bestDistanceSq)
+                _unitGrid.Query(unit.Pos, sight, _queryScratch);
+                for (int k = 0; k < _queryScratch.Count; k++)
                 {
-                    bestDistanceSq = distanceSq;
-                    targetId = other.Id;
+                    if (!UnitsById.TryGetValue(_queryScratch[k], out Unit other) || other.IsDead || other.BoardedIn >= 0 ||
+                        other.CrewOf >= 0 || other.OwnerId == unit.OwnerId || !IsUnitVisibleTo(other, unit.OwnerId))
+                    {
+                        continue;
+                    }
+
+                    float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
+                    if (distanceSq <= sight * sight && (distanceSq < bestDistanceSq || (distanceSq == bestDistanceSq && targetId >= 0 && other.Id < targetId)))
+                    {
+                        bestDistanceSq = distanceSq;
+                        targetId = other.Id;
+                    }
+                }
+            }
+            else
+            {
+                foreach (Unit other in Units)
+                {
+                    if (other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0 || other.OwnerId == unit.OwnerId ||
+                        !IsUnitVisibleTo(other, unit.OwnerId)) continue;
+                    float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
+                    if (distanceSq <= sight * sight && (distanceSq < bestDistanceSq || (distanceSq == bestDistanceSq && targetId >= 0 && other.Id < targetId)))
+                    {
+                        bestDistanceSq = distanceSq;
+                        targetId = other.Id;
+                    }
                 }
             }
 
