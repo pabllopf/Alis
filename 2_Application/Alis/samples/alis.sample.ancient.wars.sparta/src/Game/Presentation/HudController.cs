@@ -531,6 +531,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             DrawTopHud(ui, frame, world);
             DrawObjectivesHud(ui, frame, world);
+            DrawTutorialHint(ui, frame, world);
             DrawNotificationsHud(ui, frame);
             DrawBottomHud(ui, frame, world);
             DrawDebug(ui, frame);
@@ -559,6 +560,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             DrawTooltip(ui, frame);
+        }
+
+        /// <summary>Shows a contextual tutorial line during the opening of a battle when enabled.</summary>
+        private void DrawTutorialHint(UiBatch ui, HudFrame frame, SimWorld world)
+        {
+            if (_game.Profile == null || !_game.Profile.ShowTutorialHints || world.Ended || world.Time > 110f || _game.PauseMenuVisible || frame.HelpVisible)
+            {
+                return;
+            }
+
+            string key = world.Time < 30f ? "tutorial.early_tip" : world.Time < 70f ? "tutorial.mid_tip" : "tutorial.late_tip";
+            string text = Loc.T(key);
+            if (text.Length > 110) text = text.Substring(0, 109) + "...";
+            float width = MathF.Min(frame.ViewportWidth - 80f, 700f);
+            float x = (frame.ViewportWidth - width) * 0.5f;
+            float y = 72f;
+            ui.Rect(x, y, width, 22f, new Color(10, 12, 15, 168));
+            ui.Outline(x, y, width, 22f, 1f, new Color(120, 100, 64, 190));
+            ui.Text(text, frame.ViewportWidth * 0.5f, y + 5f, UiTheme.GoldBright, 0.92f, UiTextAlign.Center, false);
         }
 
         // ----------------------------------------------------------------------

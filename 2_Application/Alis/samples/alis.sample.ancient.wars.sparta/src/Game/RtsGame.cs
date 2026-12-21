@@ -587,10 +587,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _views.Sync(_lastRealDt);
             Camera.Apply(_cameraEntity);
 
-            _frame.ViewportWidth = _viewportW;
-            _frame.ViewportHeight = _viewportH;
-            _frame.PointerX = _pointerX;
-            _frame.PointerY = _pointerY;
+            float uiScale = Math.Clamp(Profile?.UiScale ?? 1f, 0.8f, 1.3f);
+            float invUiScale = 1f / uiScale;
+            _frame.ViewportWidth = (int) MathF.Round(_viewportW * invUiScale);
+            _frame.ViewportHeight = (int) MathF.Round(_viewportH * invUiScale);
+            _frame.PointerX = _pointerX * invUiScale;
+            _frame.PointerY = _pointerY * invUiScale;
             _frame.HasPointer = _hasPointer;
             _frame.PointerSim = _pointerSim;
             _frame.Paused = Paused;
@@ -604,11 +606,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _frame.DebugText = _debugText;
             _frame.RealFps = _fpsSmooth;
             _frame.BoxSelecting = _leftDownOnWorld && Vector2.Distance(_dragStartScreen, _dragCurrentScreen) > 6f;
-            _frame.BoxStartX = _dragStartScreen.X;
-            _frame.BoxStartY = _dragStartScreen.Y;
-            _frame.BoxCurrentX = _dragCurrentScreen.X;
-            _frame.BoxCurrentY = _dragCurrentScreen.Y;
+            _frame.BoxStartX = _dragStartScreen.X * invUiScale;
+            _frame.BoxStartY = _dragStartScreen.Y * invUiScale;
+            _frame.BoxCurrentX = _dragCurrentScreen.X * invUiScale;
+            _frame.BoxCurrentY = _dragCurrentScreen.Y * invUiScale;
             _hud.Build(Context.Ui, _frame);
+            if (uiScale != 1f)
+            {
+                Context.Ui.Scale(uiScale);
+            }
         }
 
         /// <summary>Buffers a key press for the next update.</summary>
@@ -919,80 +925,44 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            switch (key)
+            if (key == ConsoleKey.Escape)
             {
-                case ConsoleKey.Escape:
-                    if (MissionMenuVisible) CloseMissionMenu();
-                    else if (PauseMenuVisible) ResumeFromPauseMenu();
-                    else if (DesignerUnitId != null) CloseUnitDesigner();
-                    else if (PlacingDefId != null) PlacingDefId = null;
-                    else if (AttackMoveArmed) AttackMoveArmed = false;
-                    else if (PatrolArmed) PatrolArmed = false;
-                    else if (HelpVisible) ToggleHelp();
-                    else OpenPauseMenu();
-                    break;
-                case ConsoleKey.Spacebar:
-                case ConsoleKey.P:
-                    TogglePause();
-                    break;
-                case ConsoleKey.T:
-                    CycleSpeed();
-                    break;
-                case ConsoleKey.L:
-                    ToggleLanguage();
-                    break;
-                case ConsoleKey.N:
-                    ToggleMute();
-                    break;
-                case ConsoleKey.A:
-                    ToggleAttackMove();
-                    break;
-                case ConsoleKey.S:
-                    IssueStop();
-                    break;
-                case ConsoleKey.H:
-                    IssueStance(Stance.HoldGround);
-                    break;
-                case ConsoleKey.Q:
-                    IssueStance(Stance.Aggressive);
-                    break;
-                case ConsoleKey.E:
-                    IssueStance(Stance.Defensive);
-                    break;
-                case ConsoleKey.R:
-                    IssueStance(Stance.HoldGround);
-                    break;
-                case ConsoleKey.F:
-                    IssueStance(Stance.Passive);
-                    break;
-                case ConsoleKey.Z:
-                    IssueFormation(Formation.Line);
-                    break;
-                case ConsoleKey.X:
-                    IssueFormation(Formation.Column);
-                    break;
-                case ConsoleKey.C:
-                    IssueFormation(Formation.Free);
-                    break;
-                case ConsoleKey.V:
-                    IssueToggleWeapon();
-                    break;
-                case ConsoleKey.M:
-                    ToggleMissionMenu();
-                    break;
-                case ConsoleKey.Tab:
-                    SelectNextIdleWorker();
-                    break;
-                case ConsoleKey.F1:
-                    ToggleHelp();
-                    break;
-                case ConsoleKey.F3:
-                    ToggleDebug();
-                    break;
-                case ConsoleKey.F12:
-                    ToggleEventLog();
-                    break;
+                if (MissionMenuVisible) CloseMissionMenu();
+                else if (PauseMenuVisible) ResumeFromPauseMenu();
+                else if (DesignerUnitId != null) CloseUnitDesigner();
+                else if (PlacingDefId != null) PlacingDefId = null;
+                else if (AttackMoveArmed) AttackMoveArmed = false;
+                else if (PatrolArmed) PatrolArmed = false;
+                else if (HelpVisible) ToggleHelp();
+                else OpenPauseMenu();
+                return;
             }
+
+            if (key == GetKeyBinding("pause"))
+            {
+                TogglePause();
+                return;
+            }
+
+            if (key == GetKeyBinding("speed")) { CycleSpeed(); return; }
+            if (key == GetKeyBinding("language")) { ToggleLanguage(); return; }
+            if (key == GetKeyBinding("mute")) { ToggleMute(); return; }
+            if (key == GetKeyBinding("attack_move")) { ToggleAttackMove(); return; }
+            if (key == GetKeyBinding("patrol")) { TogglePatrol(); return; }
+            if (key == GetKeyBinding("stop")) { IssueStop(); return; }
+            if (key == GetKeyBinding("toggle_weapon")) { IssueToggleWeapon(); return; }
+            if (key == GetKeyBinding("mission_menu")) { ToggleMissionMenu(); return; }
+            if (key == GetKeyBinding("select_idle")) { SelectNextIdleWorker(); return; }
+            if (key == GetKeyBinding("stance_aggressive")) { IssueStance(Stance.Aggressive); return; }
+            if (key == GetKeyBinding("stance_defensive")) { IssueStance(Stance.Defensive); return; }
+            if (key == GetKeyBinding("stance_hold")) { IssueStance(Stance.HoldGround); return; }
+            if (key == GetKeyBinding("stance_passive")) { IssueStance(Stance.Passive); return; }
+            if (key == GetKeyBinding("formation_line")) { IssueFormation(Formation.Line); return; }
+            if (key == GetKeyBinding("formation_column")) { IssueFormation(Formation.Column); return; }
+            if (key == GetKeyBinding("formation_free")) { IssueFormation(Formation.Free); return; }
+            if (key == GetKeyBinding("help")) { ToggleHelp(); return; }
+            if (key == GetKeyBinding("debug")) { ToggleDebug(); return; }
+            if (key == GetKeyBinding("event_log")) { ToggleEventLog(); return; }
         }
 
         /// <summary>
@@ -1074,13 +1044,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="key">Pressed console key.</param>
         private void HandleFrontEndKey(ConsoleKey key)
         {
-            if (key == ConsoleKey.L)
+            if (key == GetKeyBinding("language"))
             {
                 ToggleLanguage();
                 return;
             }
 
-            if (key == ConsoleKey.N)
+            if (key == GetKeyBinding("mute"))
             {
                 ToggleMute();
                 return;
@@ -1964,6 +1934,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                             {
                                 Profile.CompletedMissions.Add(CurrentMissionId);
                                 Persistence.ProfileStore.Save(Profile);
+                            }
+
+                            if (Profile.AutoSaveOnVictory)
+                            {
+                                SaveStore.Save(SaveStore.SlotCount, World, CreateSaveMetadata(), out _);
                             }
 
                             _audio?.PlayUi("objective.complete", 0.95f);
@@ -3340,6 +3315,73 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
+        /// <summary>Returns the effective console key for a remappable action.</summary>
+        /// <param name="action">Action id from KeyBindingCatalog.</param>
+        /// <returns>The configured key or its default.</returns>
+        public ConsoleKey GetKeyBinding(string action)
+        {
+            return KeyBindingCatalog.Resolve(Profile?.KeyBindings, action);
+        }
+
+        /// <summary>Cycles a remappable action to the next key not used by another action.</summary>
+        /// <param name="action">Action id from KeyBindingCatalog.</param>
+        public void CycleKeyBinding(string action)
+        {
+            if (Profile == null || string.IsNullOrEmpty(action))
+            {
+                return;
+            }
+
+            if (Profile.KeyBindings == null)
+            {
+                Profile.KeyBindings = KeyBindingCatalog.DefaultBindings();
+            }
+
+            ConsoleKey next = KeyBindingCatalog.NextAvailable(Profile.KeyBindings, action);
+            Profile.KeyBindings[action] = next.ToString();
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle", 0.75f);
+        }
+
+        /// <summary>Adjusts the global UI scale factor.</summary>
+        /// <param name="delta">Scale delta (snapped to 0.05 steps inside 0.8-1.3).</param>
+        public void AdjustUiScale(float delta)
+        {
+            float before = Profile.UiScale;
+            Profile.UiScale = Math.Clamp(MathF.Round((Profile.UiScale + delta) * 20f) / 20f, 0.8f, 1.3f);
+            if (Math.Abs(before - Profile.UiScale) < 0.0001f)
+            {
+                return;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.slider", 0.7f);
+        }
+
+        /// <summary>Toggles contextual tutorial hints.</summary>
+        public void ToggleTutorialHints()
+        {
+            Profile.ShowTutorialHints = !Profile.ShowTutorialHints;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles automatic saving on victory.</summary>
+        public void ToggleAutoSaveOnVictory()
+        {
+            Profile.AutoSaveOnVictory = !Profile.AutoSaveOnVictory;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Toggles pausing when the window loses focus.</summary>
+        public void TogglePauseOnFocusLost()
+        {
+            Profile.PauseOnFocusLost = !Profile.PauseOnFocusLost;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi("ui.toggle");
+        }
+
         /// <summary>Restores default option values.</summary>
         public void ResetOptions()
         {
@@ -3359,6 +3401,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.AmbienceMuted = false;
             Profile.SfxMuted = false;
             Profile.VoicesMuted = false;
+            Profile.UiScale = 1f;
+            Profile.ShowTutorialHints = true;
+            Profile.AutoSaveOnVictory = false;
+            Profile.PauseOnFocusLost = true;
+            Profile.KeyBindings = KeyBindingCatalog.DefaultBindings();
             Loc.SetLanguage(Profile.Language);
             Persistence.ProfileStore.Save(Profile);
             _audio?.ApplyProfile(Profile);
@@ -3374,15 +3421,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            SaveMetadata metadata = new SaveMetadata
-            {
-                MissionId = CurrentIsSkirmish ? "skirmish" : CurrentMissionId,
-                SkirmishTemplate = _skirmishTemplate,
-                SkirmishFaction = _skirmishFaction,
-                SkirmishDifficulty = _skirmishDifficulty,
-                SkirmishOpponents = _skirmishOpponents,
-                SkirmishOpenSlots = _skirmishOpenSlots
-            };
+            SaveMetadata metadata = CreateSaveMetadata();
             int slot = SaveStore.FirstEmptyOrFirstSlot();
             bool ok = SaveStore.Save(slot, World, metadata, out string error);
             SaveStatus = ok ? Loc.T("save.quick_done", slot) : Loc.T("save.failed");
@@ -3393,6 +3432,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             _audio?.PlayUi(ok ? "ui.confirm" : "ui.cancel", 0.8f);
+        }
+
+        private SaveMetadata CreateSaveMetadata()
+        {
+            return new SaveMetadata
+            {
+                MissionId = CurrentIsSkirmish ? "skirmish" : CurrentMissionId,
+                SkirmishTemplate = _skirmishTemplate,
+                SkirmishFaction = _skirmishFaction,
+                SkirmishDifficulty = _skirmishDifficulty,
+                SkirmishOpponents = _skirmishOpponents,
+                SkirmishOpenSlots = _skirmishOpenSlots
+            };
         }
 
         /// <summary>Deletes a save slot from the load browser.</summary>

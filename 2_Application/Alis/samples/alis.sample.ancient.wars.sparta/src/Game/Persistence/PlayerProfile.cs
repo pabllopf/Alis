@@ -62,5 +62,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
 
         /// <summary>True when the voices category is muted independently.</summary>
         public bool VoicesMuted { get; set; }
+
+        /// <summary>Global UI scale factor in [0.8, 1.3] (accessibility).</summary>
+        public float UiScale { get; set; } = 1f;
+
+        /// <summary>True to show contextual tutorial hints during the first minute of a battle.</summary>
+        public bool ShowTutorialHints { get; set; } = true;
+
+        /// <summary>True to autosave the finished battle into the reserve slot on victory.</summary>
+        public bool AutoSaveOnVictory { get; set; }
+
+        /// <summary>True to pause the battle when the window loses focus.</summary>
+        public bool PauseOnFocusLost { get; set; } = true;
+
+        /// <summary>Remappable keyboard action id to ConsoleKey name.</summary>
+        public Dictionary<string, string> KeyBindings { get; set; } = KeyBindingCatalog.DefaultBindings();
     }
 }

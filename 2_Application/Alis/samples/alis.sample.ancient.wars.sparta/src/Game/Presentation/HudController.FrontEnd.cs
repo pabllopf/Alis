@@ -11,6 +11,7 @@ using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic.Ui;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
@@ -524,7 +525,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     DrawOptionSlider(ui, rowX, rowY, Loc.T("options.brightness"), _game.Profile.Brightness.ToString("0.00"), () => _game.AdjustBrightness(-0.05f), () => _game.AdjustBrightness(0.05f));
                     rowY += 62f;
                     DrawOptionSlider(ui, rowX, rowY, Loc.T("options.pan_speed"), _game.Profile.CameraPanSpeed.ToString("0.00") + "x", () => _game.AdjustCameraPanSpeed(-0.05f), () => _game.AdjustCameraPanSpeed(0.05f));
-                    rowY += 78f;
+                    rowY += 62f;
+                    DrawOptionSlider(ui, rowX, rowY, Loc.T("options.ui_scale"), _game.Profile.UiScale.ToString("0.00") + "x", () => _game.AdjustUiScale(-0.05f), () => _game.AdjustUiScale(0.05f), (_game.Profile.UiScale - 0.8f) / 0.5f);
+                    rowY += 70f;
                     foreach (string line in Wrap(Loc.T("options.video_note"), 96).ToList())
                     {
                         ui.Text(line, rowX, rowY, UiTheme.Dim, 1f, UiTextAlign.Left, false);
@@ -541,18 +544,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     DrawOptionRow(ui, rowX, rowY, Loc.T("options.language"), Loc.CurrentCode == "es" ? "Español" : "English", _game.ToggleLanguage, null);
                     rowY += 62f;
                     DrawOptionRow(ui, rowX, rowY, Loc.T("options.health_bars"), Loc.T(_game.Profile.AlwaysShowHealthBars ? "options.on" : "options.off"), _game.ToggleHealthBars, null);
+                    rowY += 62f;
+                    DrawOptionRow(ui, rowX, rowY, Loc.T("options.tutorial_hints"), Loc.T(_game.Profile.ShowTutorialHints ? "options.on" : "options.off"), _game.ToggleTutorialHints, null);
+                    rowY += 62f;
+                    DrawOptionRow(ui, rowX, rowY, Loc.T("options.autosave"), Loc.T(_game.Profile.AutoSaveOnVictory ? "options.on" : "options.off"), _game.ToggleAutoSaveOnVictory, null);
+                    rowY += 62f;
+                    DrawOptionRow(ui, rowX, rowY, Loc.T("options.pause_focus"), Loc.T(_game.Profile.PauseOnFocusLost ? "options.on" : "options.off"), _game.TogglePauseOnFocusLost, null);
                     break;
                 default:
-                    int lineIndex = 0;
-                    foreach (string rawLine in Loc.T("options.controls_text").Split('\n'))
+                    int half = (KeyBindingCatalog.Actions.Length + 1) / 2;
+                    for (int i = 0; i < KeyBindingCatalog.Actions.Length; i++)
                     {
-                        foreach (string line in Wrap(rawLine, 96).ToList())
-                        {
-                            ui.Text(line, rowX, rowY + lineIndex * 17f, lineIndex == 0 ? UiTheme.Parchment : UiTheme.Dim, 1f, UiTextAlign.Left, false);
-                            lineIndex++;
-                        }
+                        int column = i / half;
+                        int row = i % half;
+                        DrawKeyBindingRow(ui, rowX + column * 520f, 146f + row * 34f, KeyBindingCatalog.Actions[i]);
                     }
 
+                    ui.Text(Loc.T("options.controls_remap"), rowX, 512f, UiTheme.Dim, 1f, UiTextAlign.Left, false);
                     break;
             }
 
@@ -621,6 +629,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawBar(ui, x + width - 136f, y + 10f, 76f, 8f, Math.Clamp(fraction, 0f, 1f), UiTheme.Gold);
             ui.Text(value, x + width - 44f, y + 5f, UiTheme.GoldBright, 0.9f, UiTextAlign.Center, true);
             MenuIconButton(ui, x + width - 30f, y, 28f, 28f, "arrow_right", higher, Loc.T("tip.equip_next"));
+        }
+
+        private void DrawKeyBindingRow(UiBatch ui, float x, float y, string action)
+        {
+            ui.Text(Loc.T("controls." + action), x, y + 6f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, false);
+            MenuButton(ui, x + 292f, y, 150f, 26f, KeyBindingCatalog.Label(_game.GetKeyBinding(action)), () => _game.CycleKeyBinding(action), "keys", false, true, Loc.T("options.controls_remap"));
         }
 
         private void DrawOptionRow(UiBatch ui, float x, float y, string label, string value, Action cycle, string icon)
