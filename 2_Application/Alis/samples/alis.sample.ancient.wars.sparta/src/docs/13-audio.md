@@ -136,8 +136,8 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
   On/Off, botón **Probar audio** y nota informativa; todo cambio se aplica al instante y se guarda.
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
-- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (122 BMP de UI en
-  total); textos bilingües ampliados a **439 claves** EN/ES.
+- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (196 BMP de UI en
+  total); textos bilingües ampliados a **719 claves** EN/ES.
 
 ## 4. Arte sonoro original
 

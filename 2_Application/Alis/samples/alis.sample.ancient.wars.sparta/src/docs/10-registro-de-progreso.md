@@ -30,7 +30,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Fase 3 — Combate y ejército:** psilo/perieco/hoplita, cuartel y campo de tiro, equipo con ciclo
   de ranuras, botín y auto-saqueo, estancias/formaciones, Leónidas, flautista, ariete, flechas,
   barras de vida/obra, escombros.
-- **Datos/arte:** `tools/generate_assets.py` genera la misión, 30 chunks de terreno y los sprites
+- **Datos/arte:** `tools/generate_assets.py` genera la misión, 102 chunks de terreno y los sprites
   de unidades, edificios y props (56 BMP). `README.md` del sample con guía y arquitectura.
 - **Verificación:** 117/117 pruebas del sample en `net8.0` y `net10.0`; ejecución real con capturas
   (portada, demo de economía, batalla del desfiladero). `0` errores de compilación Debug.
@@ -256,7 +256,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   - **Motor (`Alis.Core.Audio`):** nuevos `AudioMixer` (buses maestro/música/ambiente/efectos/voces con volumen y *mute*), `AudioClip`, `AudioLibrary`, `AudioEngine` (pool de voces sobre `IPlayer`, handles, cooldowns, límite de instancias, robo por prioridad, atenuación posicional `smoothstep`, refresco de bucles, tolerancia a fallos) y `MusicDirector` (estados musicales con solape de 0,8 s y reintento). 10 pruebas nuevas en `4_Operation/Audio/test/AudioEngineTests.cs`; suite del módulo **691/691** en `net8.0`.
   - **Arte sonoro propio:** `tools/generate_audio_assets.py` (Python estándar, determinista) sintetiza **99 WAV (~20,6 MB)** en `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 pistas (menú, campaña, 3 cargas por facción, calma, tensión, guerra, victoria, derrota), 3 ambientes (costa/desierto/Nilo) y 70 SFX + 16 voces formantes de facción. Síntesis Karplus-Strong, tablas aditivas de cuernos/aulos/flautas/coros/bajos, tambores de membrana, metales inarmónicos y voces por formantes; bucles circulares/sin costura.
   - **Integración en el sample:** `Game/Audio/AudioCatalog.cs` (99 clips con bus/ganancia/cooldown/prioridad) y `Game/Audio/GameAudio.cs` (fachada). `RtsGame.UpdateAudio` adapta la música por pantalla y **calor de combate** (calma/tensión/guerra con histéresis), inicia ambientes por misión, para el ambiente en pausa y reproduce SFX de eventos de simulación (ataques, proyectiles, bajas, obras, destrucción, tecnología, fabricación, oleada, objetivos, alertas, saqueo). Sonidos de selección/órdenes/economía/combate, voces de confirmación/ataque/selección por facción y actividad visible (tala/mina/granja/martilleo/crepitar de fuego).
-  - **Interfaz y opciones:** pestaña **Audio** con 5 deslizadores (general/música/ambiente/efectos/voces), 5 silencios por categoría, «Probar audio» y nota; tecla `N` y botón de altavoz en la barra superior del HUD (iconos `ui_i_sound/mute/audio.bmp`, 122 BMP de UI); clics/confirmaciones/cancelaciones/pestañas/deslizadores en pantallas y HUD. `PlayerProfile` añade `MasterVolume`, `AmbienceVolume`, `VoicesVolume`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (más los previos), persistidos y normalizados en `ProfileStore` con compatibilidad de perfiles heredados.
+  - **Interfaz y opciones:** pestaña **Audio** con 5 deslizadores (general/música/ambiente/efectos/voces), 5 silencios por categoría, «Probar audio» y nota; tecla `N` y botón de altavoz en la barra superior del HUD (iconos `ui_i_sound/mute/audio.bmp`, 196 BMP de UI); clics/confirmaciones/cancelaciones/pestañas/deslizadores en pantallas y HUD. `PlayerProfile` añade `MasterVolume`, `AmbienceVolume`, `VoicesVolume`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (más los previos), persistidos y normalizados en `ProfileStore` con compatibilidad de perfiles heredados.
   - **Textos:** 439 claves bilingües EN/ES (+10) con paridad en `LocTests`.
   - **Automatización:** `ALIS_RTS_NO_AUDIO=1` (modo silencioso sin reproductores) y `ALIS_RTS_OPTIONS_TAB=1` para capturar la pestaña Audio.
 - **Archivos clave:** `4_Operation/Audio/src/{AudioMixer,AudioClip,AudioLibrary,AudioEngine,MusicDirector}.cs`, `4_Operation/Audio/test/AudioEngineTests.cs`, `src/Game/Audio/{AudioCatalog,GameAudio}.cs`, `src/tools/generate_audio_assets.py`, `src/Assets/Audio/**`, `src/Game/Persistence/{PlayerProfile,ProfileStore}.cs`, `src/Game/RtsGame.cs`, `src/Game/Presentation/{HudController.FrontEnd,HudController.Skin,HudController.Overlays}.cs`, `test/Audio/GameAudioTests.cs`, `test/Persistence/ProfileStoreTests.cs`, `docs/13-audio.md`.
@@ -277,8 +277,8 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   - **Sistema del sample:** `Game/Presentation/Animation/SpriteAnimation.cs` con
     `SpriteAnimationClip`, `SpriteAnimationPlayer` (bucle, one-shot, dt real, aplicación de UV) y
     `AnimationLibrary` (unidades 6×6: idle/walk/attack/work/death/cast; edificios 4×2: idle/active;
-    obra/props/agua/flecha 4×1; atlas `fx_world.bmp` 4×21 con 21 efectos).
-  - **Arte procedural:** `tools/generate_animation_assets.py` genera **65 hojas BMP (~10,8 MB)**:
+    obra/props/agua/flecha 4×1; atlas `fx_world.bmp` 4×24 con 21 efectos).
+  - **Arte procedural:** `tools/generate_animation_assets.py` genera **134 hojas BMP (~31 MB)**:
     24 unidades (humanoides con armas/herramientas/escudos/crestas, ariete 48×32 y pantera),
     34 edificios (estandarte de facción ondeante, antorchas/braseros, humo de chimenea, forja con
     chispas, cultivos/animales, oasis con ondas, minas con farol/destellos, flechas en campos de
@@ -368,7 +368,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   de `SimHash` y misma evolución. Perfil ampliado con remap de 20 acciones, escalado de UI
   (0,8–1,3×, motor `UiBatch.Scale`), consejos de tutorial, pausa al perder foco y opciones de vídeo.
 - **Presentación y motor (F4-60/80/82/83/91/92/93, F5-05/06):** sprites/hojas/retratos procedurales
-  para todo el contenido nuevo (61 unidades, 67 edificios, 192 BMP de UI), atlas de efectos de
+  para todo el contenido nuevo (61 unidades, 67 edificios, 196 BMP de UI), atlas de efectos de
   **24 filas** (`stone`, `orb`, `wreck`), clima lluvia/nieve/polvo + ciclo día-noche + viento,
   incendio y propagación en madera, tinte multiplicativo en `Sprite`, `UiBatch.Scale`, retirada de
   assets heredados sin licencia (D-20), `ClearAll` de vistas al salir, hash espacial para
@@ -377,5 +377,34 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   por facción), prueba de presupuesto **500 unidades + 200 edificios con tick medio ≤ 4 ms**, CI
   multiplataforma (`net8.0`/`net10.0` + AOT linux/windows/macos), icono de aplicación corregido,
   manual/checklist en `15-lanzamiento-v1.md`.
-- **Pruebas:** **240/240** en `net8.0` y `net10.0` (+41 desde 199) y 691/691 de audio. Quedan
+- **Pruebas:** **246/246** en `net8.0` y `net10.0` (+41 desde 199) y 691/691 de audio. Quedan
   únicamente `F6-01`…`F6-04` (post-1.0).
+
+---
+
+## Iteración 2026-12-21 — wiki, iconos y corrección del decodificador BMP
+
+- **Wiki / Enciclopedia:** `GameScreen.Wiki` + `HudController.Wiki.cs` + `Game/Wiki/WikiCatalog.cs`;
+  7 capítulos (Unidades, Edificios, Tecnologías, Equipo, Facciones, Misiones, Guía), 184 entradas
+  bilingües de 12 misiones / 61 unidades / 67 edificios / 14 tecnologías / 16 equipos / 3 facciones
+  / 11 guías, con descripciones, costes, estadísticas, armas, habilidades, requisitos, bonus,
+  fuerzas iniciales, objetivos/recompensas, composición y oleadas de IA. Navegación por teclado
+  (flechas, RePág/AvPág, Inicio/Fin, F2/Esc), ratón (pestañas, filas, rueda, Volver) y acceso desde
+  menú principal, pausa, HUD y `F2`; capturas automatizadas con `ALIS_RTS_SCREEN=wiki`,
+  `ALIS_RTS_WIKI_CAT`, `ALIS_RTS_WIKI_ENTRY`.
+- **Iconos/retratos:** `tools/generate_ui_assets.py` redibuja los 61 iconos 32×32 con superficie
+  vectorial supermuestreada 4× (contornos, sombras, brillos y nuevos iconos `keys`, `faction`,
+  `tech`, `guide`), 128 retratos 96×96 con fondo/rayos/marco metálico y emblema rediseñado; total
+  **196 BMP de UI** (`ui_*.bmp`, 61 iconos + 128 retratos + 7 fondos/marcos).
+- **Bug de render BMP (sprites/animaciones torcidos):** `Image.LoadFromStream` leía píxeles desde
+  el offset 34 (cabecera) en BMP sin comprimir en lugar de `pixelDataOffset`, desplazando cada fila
+  5 px a la derecha y haciendo reaparecer el borde cortado a la izquierda; corregido con
+  `Seek(pixelDataOffset)` y regresiones en `ImagePixelOffsetTests` /
+  `ImageLoadingTests.LoadShouldNotShiftRowsWhenHeaderHasExtraBytes`. Todos los sprites, iconos,
+  retratos y chunks quedan alineados.
+- **Terreno por mapa:** `generate_terrain_assets.py` + `mapId` en `MapDef`/JSON + `ViewSync` con
+  `ceil` generan **102 chunks** para los 5 layouts (30 desfiladero, 20 costa, 20 desierto, 20 islas,
+  12 llanura); se retiran los 30 chunks antiguos sin `mapId`.
+- **Pruebas:** 240 → **246** en `net8.0` y `net10.0` (+4 `WikiCatalogTests`, +2 `ImageLoadingTests`);
+  691/691 audio; 5/5 UV/tinte de `Sprite` filtradas; AOT `osx-arm64` y capturas nativas de menú,
+  wiki EN/ES, `termopilas` y `esparta_costa` verificadas.

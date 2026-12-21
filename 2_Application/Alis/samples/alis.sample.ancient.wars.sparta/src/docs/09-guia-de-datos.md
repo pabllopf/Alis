@@ -164,7 +164,7 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 {
   "id": "termopilas", "name": { "en": "The Pass of Thermopylae", "es": "La Garganta de las Termópilas" },
   "briefing": { "en": "…", "es": "…" },
-  "map": { "width": 48, "height": 40, "tileSize": 32, "chunkSize": 8, "tiles": ["####…", "…"] },
+  "map": { "width": 48, "height": 40, "tileSize": 32, "chunkSize": 8, "mapId": "desfiladero", "tiles": ["####…", "…"] },
   "nodes": [ { "kind": "wood", "col": 6, "row": 20, "amount": 70 }, { "kind": "gold", "col": 2, "row": 27, "amount": 999999 } ],
   "players": [ { "id": 0, "name": { "en": "Lacedaemonians", "es": "Lacedemonios" }, "faction": "lacedemonios", "human": true, "gold": 140, "wood": 190, "food": 230 },
                { "id": 1, "name": { "en": "Persians", "es": "Persas" }, "faction": "persas", "human": false, "gold": 400, "wood": 400, "food": 3000 } ],
@@ -186,8 +186,10 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 ```
 
 - **`map.tiles`**: exactamente `height` cadenas de `width` caracteres del conjunto `. , f # ~`.
-  `width` y `height` deben ser múltiplos de `chunkSize` para que existan todos los chunks
-  (`chunk_r{fila}_c{col}.bmp`).
+  `mapId` identifica el layout de terreno (por defecto `desfiladero`) y selecciona los chunks
+  `chunk_{mapId}_r{fila}_c{col}.bmp`; `ViewSync` redondea hacia arriba (`ceil`) y los chunks de
+  borde son transparentes fuera del mapa, por lo que `width`/`height` ya no necesitan ser
+  múltiplos de `chunkSize` (los 5 layouts actuales son 48×40, 36×28 y 32×24).
 - **`nodes`**: `kind` `wood` o `gold`; dentro del mapa; sobre terreno transitable; `amount > 0`.
   Los nodos de oro se cubren al construir una mina encima.
 - **`players`**: deben incluir el jugador `0` (humano en la UI actual); facción existente; recursos
@@ -255,9 +257,10 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 
 ### 3.5 Añadir una misión o un mapa
 
-1. Crea el mapa: define límites/zonas en `tools/generate_assets.py` (o pinta la rejilla a mano),
-   genera los chunks (`chunk_r*_c*.bmp`, 256×256 para `chunkSize: 8`) y el JSON con `map.tiles`,
-   nodos, jugadores, edificios/unidades iniciales, objetivos y `ai`.
+1. Crea el mapa: define límites/zonas en `tools/generate_assets.py`/`tools/generate_campaigns.py`
+   (o pinta la rejilla a mano), añade `mapId` al JSON de misión y ejecuta
+   `python3 tools/generate_terrain_assets.py` para generar sus chunks
+   (`chunk_{mapId}_r*_c*.bmp`, 256×256 para `chunkSize: 8`; 102 chunks en total para los 5 layouts).
 2. Añade el JSON en `Assets/Data/`: el target del `.csproj` lo incluye en `assets.pack` y el
    parser AOT-safe (`GameDataJson` + `JsonRead`) debe mapear sus campos (sin `JsonSerializer`).
 3. Carga la misión: hoy `GameDatabase.LoadDefaultMission()` lee `mission_termopilas.json`; para
@@ -310,13 +313,16 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
 ## 5. Herramienta de assets (`tools/generate_assets.py`)
 
 - Uso: `python3 tools/generate_assets.py` desde `src/`.
-- Genera: `Assets/Data/mission_termopilas.json`, `Assets/Sprites/terrain/chunk_r{r}_c{c}.bmp` (6×5
-  chunks), `Assets/Sprites/units/*.bmp`, `Assets/Sprites/buildings/*.bmp`,
-  `Assets/Sprites/props/*.bmp` (`p_arbol`, `p_oro`, `p_obra`, `p_rubble`, `p_cadaver`, `p_flecha`).
-  Las animaciones se generan aparte con `tools/generate_animation_assets.py`: hojas
-  `u_*_sheet.bmp`, `b_*_sheet.bmp`, `p_{arbol,oro,caza,agua,flecha,obra}_sheet.bmp` y
-  `Assets/Sprites/fx/fx_world.bmp`; el UI y el audio tienen sus propios scripts (`generate_ui_assets.py`
-  y `generate_audio_assets.py`).
+- Genera: `Assets/Data/mission_termopilas.json`, `Assets/Sprites/units/*.bmp`,
+  `Assets/Sprites/buildings/*.bmp`, `Assets/Sprites/props/*.bmp` (`p_arbol`, `p_oro`, `p_obra`,
+  `p_rubble`, `p_cadaver`, `p_flecha`) y los chunks base del desfiladero
+  (`chunk_desfiladero_r{r}_c{c}.bmp`, 6×5). Los demás mapas salen de
+  `tools/generate_campaigns.py` y `tools/generate_terrain_assets.py` (102 chunks en total).
+  Las animaciones se generan aparte con `tools/generate_animation_assets.py`: 134 hojas
+  `u_*_sheet.bmp` (61), `b_*_sheet.bmp` (67) y `p_{arbol,oro,caza,agua,flecha,obra}_sheet.bmp`,
+  más `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (196 BMP, 61 iconos, 128 retratos y fondos)
+  y el audio (99 WAV) tienen sus propios scripts (`generate_ui_assets.py`,
+  `generate_audio_assets.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
   nodos; ejecuta los tests de datos (la misión embebida cambia).
 - Para añadir arte: crear funciones `paint_*`/`sprite` siguiendo las existentes; usar la paleta ya

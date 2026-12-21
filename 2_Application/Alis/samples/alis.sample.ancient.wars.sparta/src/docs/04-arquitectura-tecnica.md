@@ -318,7 +318,7 @@ No existe todavía. Diseño propuesto:
 | Modificadores de teclado (Shift/Ctrl/Alt) | ⬜ | Añadir modificadores a `KeyEventInfo` y al sondeo de la plataforma. |
 | Atajos con dígitos y teclado numérico | 🟡 (`allKeys` ampliado a D0–D9, F1–F4, flechas, Tab, +/−) | Verificar mapeo de dígitos en macOS/Windows/Linux. |
 | Subrects de textura / atlas / `Tint` | 🟡 UV por frame ✅ (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`); tinte pendiente | Añadir tinte por shader para variantes de bando/feedback sin nuevos BMP. |
-| Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (65 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
+| Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (134 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
 | `Tilemap` / render de terreno más rápido | ⬜ (30 sprites de chunk) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
 | Partículas/decals 2D | ⬜ | Suficiente con `UiBatch` (chispas, humo como rects) y sprites temporales. |
 | Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 691 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |

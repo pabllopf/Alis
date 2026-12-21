@@ -29,7 +29,7 @@ antes). Convención actual:
 
 | Capa | `Depth` | Ejemplos |
 |---|---|---|
-| Terreno | `-100000 + índice` | 30 chunks de 8×8 tiles (256×256 px) |
+| Terreno | `-100000 + índice` | 102 chunks de 8×8 tiles (256×256 px) |
 | Cadáveres | `int(y·100) − 3` | `p_cadaver.bmp` |
 | Escombros | `int(y·100) − 4` | `p_rubble.bmp` |
 | Nodos y props | `int((fila+0,98)·100)` | `p_arbol.bmp`, `p_oro.bmp` |
@@ -48,15 +48,18 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 - **Formato de mapa:** `MissionDef.Map` = `width`, `height`, `tileSize` (32), `chunkSize` (8) y
   `tiles` (una cadena por fila). Símbolos: `.` hierba, `,` tierra/arena (camino), `f` suelo de
   bosque, `#` roca (bloquea), `~` agua (bloquea salvo barcos en Fase 4). La misión actual es 48×40.
-- **Chunks:** `tools/generate_assets.py` pinta cada chunk de 8×8 tiles (256×256 BMP) con ruido por
-  subceldas y detalles (briznas, guijarros, ondas, rocas, sombra de acantilado en el borde
-  superior de las celdas que tocan roca).
+- **Chunks por mapa:** `tools/generate_assets.py` pinta el layout base (`desfiladero`) y
+  `tools/generate_terrain_assets.py` recorre las misiones, deduplica sus rejillas y genera
+  `chunk_{mapId}_r{fila}_c{col}.bmp` para los 5 mapas propios (**102 chunks**: 30 desfiladero,
+  20 costa, 20 desierto, 20 islas y 12 llanura). Cada chunk mide 8×8 tiles (256×256 BMP) y los
+  bordes parciales de mapas que no son múltiplo de 8 quedan transparentes fuera del mapa; el
+  `mapId` viaja en el JSON de misión y `ViewSync` usa `ceil(width/chunk)` × `ceil(height/chunk)`.
 - **Props y nodos:** árbol (`p_arbol.bmp`), yacimiento de oro (`p_oro.bmp`), obra en construcción
   (`p_obra.bmp`, 64×64 estirado a la huella), escombros (`p_rubble.bmp`), cadáver
   (`p_cadaver.bmp`), flecha (`p_flecha.bmp`).
-- **Cómo pintar un mapa nuevo:** definir en `tools/generate_assets.py` (o a mano) la rejilla y los
-  nodos, escribir el JSON de misión y ejecutar el script para regenerar chunks. Alternativa futura:
-  editor de mapas 2D.
+- **Cómo pintar un mapa nuevo:** definir la rejilla y los nodos (`tools/generate_campaigns.py` o a
+  mano), escribir el JSON de misión con su `mapId` y ejecutar `generate_assets.py`,
+  `generate_campaigns.py` y `generate_terrain_assets.py`. Alternativa futura: editor de mapas 2D.
 - **Agua y barcos (Fase 4):** el agua ya es un tile; para naval se necesitará un `MapGrid` con
   transitabilidad por dominio (tierra/agua) y sprites de barco con Y-sort sobre el agua.
 - **Animación de agua:** las celdas de agua en costa reciben un overlay animado (`p_agua_sheet.bmp`,
@@ -89,7 +92,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   motor (`Transform.Rotation` en grados) para proyectiles.
 - **Animaciones por frames:** implementadas en F4-81 mediante hojas y UV de `Sprite`
   (`docs/14-animaciones.md`): unidades 6×6, edificios 4×2 (`idle`/`active`), obra, props, agua,
-  flecha y efectos `fx_world.bmp` 4×21. Los sprites BMP sueltos siguen usándose para retratos de
+  flecha y efectos `fx_world.bmp` 4×24. Los sprites BMP sueltos siguen usándose para retratos de
   UI, escombros y cadáveres. Pendiente: tinte por shader (F4-91) y animaciones de sistemas futuros
   (máquinas con tripulación, monturas, naval).
 - **Silueta y legibilidad:** cada clase debe leerse por silueta (pelta/escudo redondo, lanza larga,
@@ -101,10 +104,12 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   estilizada o chispas al morir, salpicaduras de agua, olas en la orilla, trayectoria parabólica de
   piedras de catapulta (`offsetY = −h·4t(1−t)`), flechas de fuego, nubes de veneno (círculo verde),
   destello de curación. Todo con `UiBatch` (rects/líneas) o sprites temporales de `ViewSync`.
-- **Retratos 2D:** imágenes de 64×64 o 96×96 px para el panel de selección y los diálogos (un
-  retrato por unidad/héroe/edificio). Hoy el panel es solo texto.
-- **Iconos de comandos:** botones de 32×32/40×40 px por orden, edificio, tecnología y equipo (hoy
-  la tarjeta de comandos es texto con costes).
+- **Retratos 2D:** imágenes de 96×96 px (`ui_p_*.bmp`) con fondo, rayos, sombra y marco metálico
+  para el panel de selección, grupo, diseñador, HUD y wiki (un retrato por unidad/héroe/edificio).
+  El panel de selección y la ficha ya los muestran en v1.0.
+- **Iconos de comandos:** 61 iconos 32×32 (`ui_i_*.bmp`) redibujados con supermuestreo 4× y
+  contorno/sombra para recursos, órdenes, estancias, formaciones, equipo, sistema y wiki. La
+  tarjeta de comandos y la wiki ya los usan en v1.0.
 
 ### 4.3 Inventario de arte que falta (Fase 4)
 
@@ -117,7 +122,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 | Barcos | ⬜ birreme, trirreme, barcaza (sprites 48×48/64×64) y restos/abordaje |
 | Efectos y proyectiles | ⬜ piedra de catapulta, flecha de fuego, aura de Arenga, círculo de curación, tienda, pantera, humo, polvo |
 | Retratos e iconos | ⬜ todos |
-| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (122 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
+| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (196 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
 | Minimapa | ✅ se dibuja con rectángulos; ⬜ máscara de niebla y marcadores de eventos/objetivos |
 
 > **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
@@ -145,7 +150,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66. Los textos de UI, avisos, ayuda y tooltips están en
-  `Assets/Data/strings-en.json` y `strings-es.json` (439 claves idénticas en ambos) y se resuelven
+  `Assets/Data/strings-en.json` y `strings-es.json` (719 claves idénticas en ambos) y se resuelven
   con `Loc.T(clave, args)`; los textos de datos y misión son `LocalizedText` (`{ "en": …, "es": … }`).
   Inglés por defecto y español; cambio en caliente con botón `ES`/`EN`, tecla `L` o variable
   `ALIS_RTS_LANG`. La persistencia del idioma en una pantalla de opciones queda para Fase 5 (F5-02).
@@ -171,18 +176,23 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 - **Formato:** BMP sin comprimir de 32 bits (BGRA con canal alfa, filas de abajo arriba). El motor
   (`Image.LoadFromStream`) admite BMP 24/32 bits, RLE8/RLE4 y paleta. Los sprites actuales se
-  generan como BMP 32bpp estándar.
+  generan como BMP 32bpp estándar. **Corrección v1.0:** el decodificador hace `Seek(pixelDataOffset)`
+  antes de leer píxeles (antes leía 20 bytes de cabecera como si fueran píxeles y desplazaba cada
+  fila 5 px a la derecha, con el trozo cortado reapareciendo a la izquierda en sprites, iconos,
+  retratos y chunks); cubierto por `ImageLoadingTests.LoadShouldNotShiftRowsWhenHeaderHasExtraBytes`
+  y `ImagePixelOffsetTests.Load_ShouldReadPixelsStartingAtDeclaredOffset`.
 - **Carga:** los archivos de `Assets/` se empaquetan en `obj/assets.pack` al compilar y se embeben;
   `Sprite` carga la textura perezosamente la primera vez que se dibuja (`Image.LoadImageFromResources`).
   Se identifican por nombre de archivo (`u_hoplita.bmp`, `b_tacara.bmp`…), sin rutas.
-- **Convenciones de nombre:** `chunk_r<fila>_c<col>.bmp` (terreno), `b_<defId>.bmp` (edificios),
+- **Convenciones de nombre:** `chunk_{mapId}_r<fila>_c<col>.bmp` (terreno), `b_<defId>.bmp` (edificios),
   `u_<defId>.bmp` (unidades), `p_<nombre>.bmp` (props/efectos: `p_arbol`, `p_oro`, `p_obra`,
   `p_rubble`, `p_cadaver`, `p_flecha`). Los nuevos assets deben seguir `<prefijo>_<id>.bmp` y ser
   referenciados desde datos (campo `sprite` de `UnitDef`, convención `b_<id>` para edificios).
 - **Generador `tools/generate_animation_assets.py`:** importa la paleta y utilidades de
-  `generate_assets.py` y genera de forma determinista las **65 hojas de animación (~10,8 MB)**:
-  24 de unidades, 34 de edificios, `p_obra_sheet`, props/agua (`p_arbol/p_oro/p_caza/p_agua/
-  p_flecha_*_sheet`) y el atlas `Assets/Sprites/fx/fx_world.bmp` (21 filas × 4 frames).
+  `generate_assets.py` y genera de forma determinista las **134 hojas de animación (~31 MB)**:
+  61 de unidades (6×6, ariete 48×32 por frame), 67 de edificios (4×2), `p_obra_sheet` y props/agua/
+  flecha (`p_arbol/p_oro/p_caza/p_agua/p_flecha_*_sheet`, 4×1) más el atlas
+  `Assets/Sprites/fx/fx_world.bmp` (24 filas × 4 frames).
 - **Generador `tools/generate_assets.py`:** Python 3 sin dependencias. Contiene una mini-librería
   RGBA (`Img`: rect, disc, ellipse, line, poly, save_bmp), la definición del mapa de la misión
   (límites de acantilado/costa, caminos, bosques, yacimientos), el pintado de chunks y sprites de
@@ -219,9 +229,10 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 ## Nota v1.0 (2026-12-21)
 
-Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, props y
-obra animados, `fx_world.bmp` 4×24 (incluye `stone`, `orb`, `wreck`) y 192 BMP de interfaz
-(122 base + 70 retratos nuevos). Los assets heredados sin origen/licencia (`Assets/Sounds`,
+Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas
+de props/obra/agua/flecha, `fx_world.bmp` 4×24 (incluye `stone`, `orb`, `wreck`), **102 chunks**
+de terreno (5 layouts), **196 BMP de interfaz** (61 iconos 32×32 + 128 retratos 96×96 + 7 fondos/
+marcos/emblema) y 99 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets heredados sin origen/licencia (`Assets/Sounds`,
 `Sprites/{Company,Dungeons,Enemys,…}` y subcarpetas antiguas de `Sprites/UI`) se **retiraron**
 (D-20); todo el arte se genera con `tools/generate_assets.py`,
 `generate_animation_assets.py` y `generate_ui_assets.py`.

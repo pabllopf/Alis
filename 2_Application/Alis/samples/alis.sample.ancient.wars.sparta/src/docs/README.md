@@ -56,12 +56,13 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
 
 ---
 
-## Instantánea del estado (última actualización: 2026-12-20)
+## Instantánea del estado (última actualización: 2026-12-21)
 
 - **Compila** en `net8.0` y `net10.0` (Debug). El proyecto agregado `Alis.csproj` permite bloques
   `unsafe` para el interop COM generado de `WindowsPlayer`, de modo que `Release` y `PublishAot`
   compilan sin overrides manuales.
-- **Pruebas del sample: 240/240 en verde** en `net8.0` y `net10.0` (incluye datos, localización, niebla, diseñador, economía fiel, IA económica/adaptativa y las 3 facciones, campañas/mapas/escaramuza, guardado/carga con `SimHash`, opciones/remap, audio, animaciones, clima/fuego y presupuesto de rendimiento). El módulo `Alis.Core.Audio` suma **691/691** y las pruebas de UI/UV/tinte de motor están en `2_Application/Alis/test` y `4_Operation/Graphic/test`.
+- **Wiki/Enciclopedia (extra v1.0):** `GameScreen.Wiki` (F2, menú, pausa y HUD) con 7 capítulos y 184 entradas bilingües, retratos 96×96 e iconos 32×32 redibujados (196 BMP de UI); 102 chunks de terreno por mapa y decodificador BMP corregido (`pixelDataOffset`).
+- **Pruebas del sample: 246/246 en verde** en `net8.0` y `net10.0` (incluye datos, localización, niebla, diseñador, economía fiel, IA económica/adaptativa y las 3 facciones, campañas/mapas/escaramuza, guardado/carga con `SimHash`, opciones/remap, audio, animaciones, clima/fuego y presupuesto de rendimiento). El módulo `Alis.Core.Audio` suma **691/691** y las pruebas de UI/UV/tinte de motor están en `2_Application/Alis/test` y `4_Operation/Graphic/test`.
 - **Compatibilidad AOT obligatoria:** analizadores ALIS/AOT activos en el proyecto del juego y
   publicación nativa `osx-arm64` (`dotnet publish -c Release -f net10.0 -r osx-arm64`) verificada
   sin diagnósticos ALIS/IL; binario nativo arrancado con captura real. Ver D-16 y `04` §6.1.
@@ -74,7 +75,7 @@ En `06-hoja-de-ruta.md` las tareas usan casillas Markdown (`- [x]` / `- [ ]`) e 
   menú principal, perfil, selector de campaña/misiones, carga narrativa, partida personalizada,
   opciones, cargar, créditos, multijugador (sala), pausa táctica, ayuda, registro F12, diseñador y
   resultados, y **audio original completo** (10 pistas adaptativas, 3 ambientes, 70 SFX, 16 voces
-  sintéticas, mezclador persistente y pestaña Audio) y **animaciones procedurales** (65 hojas de
+  sintéticas, mezclador persistente y pestaña Audio) y **animaciones procedurales** (134 hojas de
   frames para unidades, edificios, herramientas, props y efectos). **No** hay aún guardado real de
   partidas ni doblaje hablado; la brecha completa está en `11-enciclopedia-y-brecha.md`, el detalle
   de pantallas en `12-interfaz-original.md`, el de audio en `13-audio.md` y el de animaciones en

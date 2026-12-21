@@ -52,7 +52,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **240 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **246 pruebas**:
 reglas de datos, localización (EN/ES), misión embebida, pathfinding, economía, combate, IA,
 determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen sus propias pruebas en
 `2_Application/Alis/test` y `4_Operation/Graphic/test`.
@@ -68,8 +68,9 @@ determinismo, cámara y UI inmediata. Los cambios de motor de la Fase 0 tienen s
 | `ALIS_RTS_MISSION=<id>` | Misión inicial: `termopilas`, `persia`, `egipto` o cualquiera de las 9 nuevas (p. ej. `esparta_costa`, `persia_desierto`, `egipto_islas`). También se elige en el menú `M` / `MISSIONS`. |
 | `ALIS_RTS_SAVE_DIR=/ruta` | Directorio alternativo para las 6 plazas de guardado JSON. |
 | `ALIS_RTS_PROFILE=/ruta/profile.json` | Ruta alternativa del perfil persistente (por defecto en datos de usuario). |
-| `ALIS_RTS_SCREEN=main\|profile\|campaign\|loading\|custom\|options\|load\|credits\|multiplayer\|game\|pause\|designer` | Pantalla inicial para capturas/validación de interfaces. Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
+| `ALIS_RTS_SCREEN=main\|profile\|campaign\|loading\|custom\|options\|load\|credits\|multiplayer\|game\|pause\|designer\|wiki` | Pantalla inicial para capturas/validación de interfaces (incluye la wiki/enciclopedia). Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
 | `ALIS_RTS_OPTIONS_TAB=0\|1\|2\|3` | Pestaña inicial de Opciones con `ALIS_RTS_SCREEN=options` (`1` = Audio). |
+| `ALIS_RTS_WIKI_CAT=0..6` · `ALIS_RTS_WIKI_ENTRY=<índice>` | Capítulo y entrada iniciales con `ALIS_RTS_SCREEN=wiki` (Unidades, Edificios, Tecnologías, Equipo, Facciones, Misiones, Guía). |
 | `ALIS_RTS_NO_AUDIO=1` | Desactiva música, ambientes, SFX y voces (no crea reproductores); útil para capturas deterministas. |
 
 Ejemplo para generar una captura de la batalla del desfiladero:
@@ -78,6 +79,22 @@ Ejemplo para generar una captura de la batalla del desfiladero:
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/termopilas.bmp ALIS_RTS_SHOT_FRAME=226 \
   dotnet 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
 ```
+
+---
+
+## 1.5 Wiki / Enciclopedia (F2)
+
+Pulsa **F2** en cualquier pantalla (o abre **Wiki / Enciclopedia** desde el menú principal, la pausa
+o el botón de libro del HUD) para consultar 7 capítulos bilingües EN/ES con 184 entradas generadas
+desde los datos del juego: **Unidades** (61), **Edificios** (67), **Tecnologías** (14), **Equipo**
+(16), **Facciones** (3), **Misiones** (12) y **Guía** (11). Cada ficha muestra retrato 96×96 o icono,
+descripción, costes/tiempos, estadísticas, armas/escudo, habilidades, requisitos, bonus de facción,
+fuerzas iniciales, objetivos con recompensa, composición y oleadas de la IA.
+
+- Teclado: flechas arriba/abajo eligen entrada; izquierda/derecha cambian capítulo; RePág/AvPág,
+  Inicio/Fin desplazan la ficha; `L` cambia idioma; `F2` o `Esc` cierran.
+- Ratón: pestañas de capítulo, filas de la lista, rueda para desplazar y botón Volver.
+- Al abrirla desde una partida la simulación queda pausada; al cerrarla se vuelve a la pausa táctica.
 
 ---
 
@@ -218,8 +235,8 @@ frames propia: `Sprite` del motor admite región UV (`SetSheetFrame`) y el sampl
 `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para elegir clip según el estado. Las
 unidades tienen hojas 6×6 (`idle`, `walk`, `attack`, `work`, `death`, `cast`); los edificios 4×2
 (`idle`, `active`: estandartes, antorchas, humo, forja, cultivos, oasis, flechas…); la obra,
-props, agua y flechas usan hojas 4×1; y `fx_world.bmp` (4×21) contiene golpes, herramientas,
-impactos, humo, fuego, estados, auras, fardos, piedra, orbe y restos navales. 128 hojas (~31 MB) y atlas de 24 efectos generados por
+props, agua y flechas usan hojas 4×1; y `fx_world.bmp` (4×24) contiene golpes, herramientas,
+impactos, humo, fuego, estados, auras, fardos, piedra, orbe y restos navales. 134 hojas (~31 MB) y atlas de 24 efectos generados por
 `tools/generate_animation_assets.py`. Detalle en [`docs/14-animaciones.md`](docs/14-animaciones.md).
 
 ---
@@ -232,9 +249,9 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es}).
-│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (439 claves).
+│  │  ├─ Data/strings-en.json · strings-es.json  # Textos de UI, avisos y ayuda (719 claves).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 99 WAV originales (música, ambientes, 70 SFX, 16 voces).
-│  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 128 hojas *_sheet.bmp / fx_world.bmp de animación (61 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
+│  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 134 hojas *_sheet.bmp / fx_world.bmp de animación (61 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_termopilas.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
 │  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
 │  │  └─ font/ · Icon/           # Fuente heredada del motor e icono de la app.
@@ -402,12 +419,12 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 ## Resumen v1.0 (2026-12-21)
 
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 487 claves bilingües EN/ES.
+  (4 por facción) en 5 mapas propios, 719 claves bilingües EN/ES.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–4 jugadores, guardado/carga JSON v1 (6 plazas), opciones/remap/escala UI/tutorial/autoguardado,
   clima y propagación de fuego, tinte de sprites, hash espacial/caché de auras y presupuesto de
   rendimiento (500 unidades + 200 edificios ≤ 4 ms/tick).
-- **Pruebas:** 240/240 del sample en `net8.0` y `net10.0`, 691/691 de `Alis.Core.Audio`, UV/tinte y
+- **Pruebas:** 246/246 del sample en `net8.0` y `net10.0`, 691/691 de `Alis.Core.Audio`, UV/tinte y
   `UiBatch.Scale` en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Pendiente post-1.0:** multijugador, editor de mapas/misiones, más contenido y mods (`F6-01`…`F6-04`).

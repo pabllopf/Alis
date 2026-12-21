@@ -37,13 +37,13 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/QueueAndFeedbackTests.cs` | 3 | Cancelación de cola con reembolso de recursos y stock, y alertas con posición para minimapa. |
 | `test/Persistence/ProfileStoreTests.cs` | 4 | Roundtrip JSON del perfil (nombre, idioma, dificultad, 5 volúmenes + silencios, brillo, cámara, calidad, barras), perfil heredado sin campos de mezcla, fallback ante archivo ausente/corrupto y normalización. |
 | `test/Audio/GameAudioTests.cs` | 3 | Catálogo de 99 clips (10 música en bucle, 3 ambientes, 70 SFX, 16 voces, recursos únicos y helpers de misión/facción); fachada `GameAudio` (perfil→mezclador, cambio de estado musical con solape, ambiente, silencios, voces y parada); modo desactivado (`ALIS_RTS_NO_AUDIO`). |
-| `test/Presentation/AnimationTests.cs` | 5 | Nombres de hojas `u_*`/`b_*_sheet.bmp`, clips de unidad 6×6 (idle/walk/attack/work/death/cast), edificios 4×2 y props/agua/flecha/obra, atlas de 21 efectos y lógica de `SpriteAnimationPlayer` (bucle, fin en one-shot, avance por dt y UV de frame). |
+| `test/Presentation/AnimationTests.cs` | 5 | Nombres de hojas `u_*`/`b_*_sheet.bmp`, clips de unidad 6×6 (idle/walk/attack/work/death/cast), edificios 4×2 y props/agua/flecha/obra, atlas de 24 efectos y lógica de `SpriteAnimationPlayer` (bucle, fin en one-shot, avance por dt y UV de frame). |
 | `test/Sim/StorageTests.cs` | 3 | Capacidades de almacenamiento por recurso/raza, almacenes separados y selección de punto de descarga por recurso. |
 | `test/Sim/UpgradeTests.cs` | 4 | Mejora Acrópolis→Palacio con coste/tiempo/identidad de objetivos, requisitos de edificio, aura Altar→Santuario y Casa del Faraón→Palacio. |
 | `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
 | `test/Sim/VeterancyTests.cs` | 2 | Héroes a nivel 6 sin elecciones atascadas y veteranos de 3 rangos para guerreros. |
 | `test/Sim/OrdersTests.cs` | 2 | Patrulla ida/vuelta y destinos encolados con Shift. |
-| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (3 facciones, 10 equipos, 5 tecnologías, 34 edificios, 24 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
+| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades), resolución por id de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
 | `test/Persistence/ProfileStoreTests.cs` + `LocTests` + `GameDataTests` | — | Cubren implícitamente la carga AOT-safe con `JsonDocument`/`Utf8JsonWriter` y `AssetRegistry` (datos, misiones, strings y perfil). |
 | `test/Ai/PathfinderTests.cs` | 10 | Ruta recta, rodeo sin cortar esquinas ni pisar bloqueos, meta inalcanzable, snapping de meta y de inicio bloqueados, misma celda → lista vacía, diagonal entre dos bloqueos prohibida, presupuesto de peticiones por llamada, duplicados/cancelación, reset. |
 | `test/Ai/FormationTests.cs` | 8 | Formación libre (todos al destino), unidad única en cualquier formación, línea (separación lateral), columna (detrás del destino), envoltura a segunda fila con >8, grupo vacío/nulo. |
@@ -52,6 +52,8 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/CombatTests.cs` | 24 | Matriz de daño completa (9 cases), daño con armadura/escudo/tecnología, tope de armadura y daño mínimo, mantener posición no persigue, agresiva persigue, defensiva vuelve a su ancla, pasiva no inicia pero contraataca, arquero ataca a distancia sin moverse, elección de arma secundaria por alcance, XP y subida de nivel del héroe, Arenga (radio, multiplicador, recarga, caducidad), aura del flautista, daño de asedio del ariete frente a hoplita, victoria al destruir el Tachara, derrota al perder la Acrópolis. |
 | `test/Sim/DeterminismTests.cs` | 3 | Replay de 3000 ticks de la misión real con comandos y IA → hashes iguales cada 300 ticks; comandos distintos → hashes distintos; RNG con semillas distintas. |
 | `test/Presentation/FrontEndCatalogTests.cs` | 2 | Campañas→misiones, nueve mapas documentados y ciclo de dificultad. |
+| `test/Presentation/WikiCatalogTests.cs` | 4 | Cobertura de los 7 capítulos y 184 entradas (61/67/14/16/3/12/11), textos sin claves sin resolver, descripciones/estadísticas/habilidades/objetivos/IA, cambio EN/ES e iconos/retratos existentes. |
+| `test/Ui/ImageLoadingTests.cs` | 2 | Lectura BMP desde `pixelDataOffset` sin desplazamiento por fila, y carga de los iconos `guide`/`keys`/`tech`/`faction` desde `assets.pack`. |
 | `test/Presentation/CameraRigTests.cs` | 10 | Roundtrip pantalla↔simulación, límites al hacer paneo, centrado cuando el mapa cabe, zoom anclado al cursor, límites de zoom, resize a nueva misión, tamaño visible frente a zoom. |
 | `test/Ui/UiBatchTests.cs` | 37 | `UiBatch` (rects inválidos, paneles con borde, líneas, textos, limpieza), `BitmapFont` (medidas, atlas 128×112, glifos conocidos/desconocidos), `UiRenderer.BuildVertexData` (vértices de rect, línea, texto con sombra/alineación/multilínea) y comandos de imagen en capas. |
 
@@ -148,7 +150,7 @@ Estado de ejecución: **199/199 en verde** en `net8.0` y `net10.0` para el sampl
   dificultad fácil/media/difícil, defensa/retirada.
 - **Interfaz/servicios:** menú principal, opciones persistentes (vídeo/audio/teclas), guardado/carga
   con `SimHash` roundtrip, cola Shift, patrullar, historial F12, retratos/iconos y arte/animaciones
-  2D. **Animaciones cubiertas:** UV de `Sprite`, catálogo de clips 6×6/4×2/4×1/4×21, bucle y
+  2D. **Animaciones cubiertas:** UV de `Sprite`, catálogo de clips 6×6/4×2/4×1/4×24, bucle y
   one-shot, y validación visual con capturas de demo en movimiento. **Audio ya cubierto:** mezclador
   de 5 buses, catálogo de 99 clips, música adaptativa con solape/reintento, ambientes por misión,
   SFX posicionales con cooldowns, voces de facción y perfil heredado; validación manual con capturas
@@ -211,7 +213,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **240 pruebas del sample** en `net8.0` y `net10.0` (+41): incluye
+El catálogo ejecutable suma **246 pruebas del sample** en `net8.0` y `net10.0`: incluye `WikiCatalogTests` (cobertura de las 184 entradas, paridad EN/ES, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
