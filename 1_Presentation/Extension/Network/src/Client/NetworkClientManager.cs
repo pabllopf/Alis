@@ -30,6 +30,8 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
+using System.Net;
 using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
@@ -84,6 +86,16 @@ namespace Alis.Extension.Network.Client
         ///     The server socket
         /// </summary>
         private WebSocket _serverSocket;
+
+        /// <summary>
+        ///     The client factory owning the active TCP connection
+        /// </summary>
+        private WebSocketClientFactory _clientFactory;
+
+        /// <summary>
+        ///     Serializes concurrent sends on the single WebSocket connection
+        /// </summary>
+        private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
 
         /// <summary>
         ///     The server uri
@@ -219,8 +231,8 @@ namespace Alis.Extension.Network.Client
             {
                 _serverUri = serverUri;
 
-                WebSocketClientFactory factory = new WebSocketClientFactory();
-                _serverSocket = await factory.ConnectAsync(serverUri, cancellationToken);
+                _clientFactory = new WebSocketClientFactory();
+                _serverSocket = await _clientFactory.ConnectAsync(serverUri, cancellationToken);
 
                 _localPlayer = new NetworkPlayer
                 {
@@ -238,7 +250,8 @@ namespace Alis.Extension.Network.Client
                     _state = NetworkManagerState.Connected;
                 }
 
-                string handshakePayload = $"{{\"action\":\"join\",\"playerId\":\"{_localPlayer.PlayerId}\",\"playerName\":\"{_localPlayer.PlayerName}\"}}";
+                string handshakePayload = "{\"action\":\"join\",\"playerId\":\"" + EscapeJson(_localPlayer.PlayerId) +
+                                          "\",\"playerName\":\"" + EscapeJson(_localPlayer.PlayerName) + "\"}";
                 NetworkMessageEnvelope handshakeEnvelope = new NetworkMessageEnvelope
                 {
                     MessageId = Guid.NewGuid().ToString(),
@@ -250,9 +263,7 @@ namespace Alis.Extension.Network.Client
                     IsReliable = true,
                     SequenceNumber = 0
                 };
-                string handshakeJson = _serializer.SerializeEnvelope(handshakeEnvelope);
-                byte[] handshakeBuffer = Encoding.UTF8.GetBytes(handshakeJson);
-                await _serverSocket.SendAsync(new ArraySegment<byte>(handshakeBuffer), WebSocketMessageType.Text, true, CancellationToken.None);
+                await SendEnvelopeAsync(handshakeEnvelope, CancellationToken.None);
 
                 Connected?.Invoke(this, EventArgs.Empty);
             }
@@ -304,6 +315,8 @@ namespace Alis.Extension.Network.Client
 
                 _serverSocket?.Dispose();
                 _serverSocket = null;
+                _clientFactory?.Dispose();
+                _clientFactory = null;
                 _currentSession = null;
                 _localPlayer = null;
 
@@ -325,10 +338,7 @@ namespace Alis.Extension.Network.Client
         /// </summary>
         public async Task SendMessageAsync<T>(string targetPlayerId, string channel, T message, bool reliable = true) where T : IJsonSerializable
         {
-            if (_serverSocket == null || _serverSocket.State != WebSocketState.Open)
-            {
-                throw new InvalidOperationException("Not connected to server");
-            }
+            EnsureConnected();
 
             string payload = _serializer.Serialize(message);
             NetworkMessageEnvelope envelope = new NetworkMessageEnvelope
@@ -344,10 +354,7 @@ namespace Alis.Extension.Network.Client
                 SequenceNumber = (uint) (DateTime.UtcNow.Ticks % uint.MaxValue)
             };
 
-            string json = _serializer.SerializeEnvelope(envelope);
-            byte[] buffer = Encoding.UTF8.GetBytes(json);
-
-            await _serverSocket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, CancellationToken.None);
+            await SendEnvelopeAsync(envelope, CancellationToken.None);
         }
 
         /// <summary>
@@ -355,10 +362,7 @@ namespace Alis.Extension.Network.Client
         /// </summary>
         public async Task BroadcastMessageAsync<T>(string channel, T message, bool reliable = true, string exceptPlayerId = null) where T : IJsonSerializable
         {
-            if (_serverSocket == null || _serverSocket.State != WebSocketState.Open)
-            {
-                throw new InvalidOperationException("Not connected to server");
-            }
+            EnsureConnected();
 
             string payload = _serializer.Serialize(message);
             NetworkMessageEnvelope envelope = new NetworkMessageEnvelope
@@ -374,10 +378,56 @@ namespace Alis.Extension.Network.Client
                 SequenceNumber = (uint) (DateTime.UtcNow.Ticks % uint.MaxValue)
             };
 
+            await SendEnvelopeAsync(envelope, CancellationToken.None);
+        }
+
+        /// <summary>
+        ///     Sends a serialized envelope exclusively on the active socket.
+        /// </summary>
+        private async Task SendEnvelopeAsync(NetworkMessageEnvelope envelope, CancellationToken cancellationToken)
+        {
+            EnsureConnected();
             string json = _serializer.SerializeEnvelope(envelope);
             byte[] buffer = Encoding.UTF8.GetBytes(json);
+            await _sendLock.WaitAsync(cancellationToken);
+            try
+            {
+                WebSocket socket = _serverSocket;
+                if (socket == null || socket.State != WebSocketState.Open)
+                {
+                    throw new InvalidOperationException("Not connected to server");
+                }
 
-            await _serverSocket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, CancellationToken.None);
+                await socket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, cancellationToken);
+            }
+            finally
+            {
+                _sendLock.Release();
+            }
+        }
+
+        /// <summary>
+        ///     Throws when there is no open connection.
+        /// </summary>
+        private void EnsureConnected()
+        {
+            if (_serverSocket == null || _serverSocket.State != WebSocketState.Open)
+            {
+                throw new InvalidOperationException("Not connected to server");
+            }
+        }
+
+        /// <summary>
+        ///     Escapes a string for the JSON join handshake payload.
+        /// </summary>
+        private static string EscapeJson(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+
+            return value.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n");
         }
 
 
@@ -398,6 +448,30 @@ namespace Alis.Extension.Network.Client
                     {
                         await _serverSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, cancellationToken);
                         break;
+                    }
+
+                    if (!result.EndOfMessage)
+                    {
+                        using MemoryStream assembled = new MemoryStream();
+                        assembled.Write(buffer, 0, result.Count);
+                        while (!result.EndOfMessage)
+                        {
+                            result = await _serverSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+                            if (result.MessageType == WebSocketMessageType.Close)
+                            {
+                                break;
+                            }
+
+                            assembled.Write(buffer, 0, result.Count);
+                        }
+
+                        if (result.MessageType == WebSocketMessageType.Close)
+                        {
+                            break;
+                        }
+
+                        buffer = assembled.ToArray();
+                        result = new WebSocketReceiveResult(buffer.Length, result.MessageType, true);
                     }
 
                     string json = Encoding.UTF8.GetString(buffer, 0, result.Count);
@@ -429,6 +503,8 @@ namespace Alis.Extension.Network.Client
         {
             _cancellationTokenSource?.Dispose();
             _serverSocket?.Dispose();
+            _clientFactory?.Dispose();
+            _sendLock.Dispose();
         }
     }
 }

@@ -55,6 +55,16 @@ namespace Alis.Extension.Network.Server
         /// </summary>
         internal readonly ConcurrentDictionary<string, string> _clientToSessionMap;
 
+        /// <summary>
+        ///     Maps player identifiers to their session identifiers.
+        /// </summary>
+        internal readonly ConcurrentDictionary<string, string> _playerSessions;
+
+        /// <summary>
+        ///     Maps transport client identifiers to player identifiers.
+        /// </summary>
+        internal readonly ConcurrentDictionary<string, string> _clientPlayers;
+
 
 
 
@@ -159,6 +169,8 @@ namespace Alis.Extension.Network.Server
         {
             _sessions = new ConcurrentDictionary<string, NetworkSession>();
             _clientToSessionMap = new ConcurrentDictionary<string, string>();
+            _playerSessions = new ConcurrentDictionary<string, string>();
+            _clientPlayers = new ConcurrentDictionary<string, string>();
         }
 
 
@@ -431,6 +443,7 @@ namespace Alis.Extension.Network.Server
 
             session.Players.Add(_localPlayer);
             _sessions.TryAdd(session.SessionId, session);
+            _playerSessions[_localPlayer.PlayerId] = session.SessionId;
             _currentSession = session;
 
             return await Task.FromResult(session);
@@ -498,11 +511,143 @@ namespace Alis.Extension.Network.Server
                 if (player != null)
                 {
                     session.Players.Remove(player);
+                    session.PlayerCount = session.Players.Count;
+                    _playerSessions.TryRemove(playerId, out _);
+                    _clientToSessionMap.TryRemove(playerId, out _);
                     PlayerLeft?.Invoke(this, new PlayerEventArgs(player));
                 }
             }
 
             await Task.CompletedTask;
+        }
+
+        /// <summary>
+        ///     Adds a connected player to a waiting session.
+        /// </summary>
+        public async Task<NetworkPlayer> JoinSessionAsync(string sessionId, string playerId, string playerName, CancellationToken cancellationToken = default(CancellationToken))
+        {
+            if (string.IsNullOrEmpty(sessionId) || !_sessions.TryGetValue(sessionId, out NetworkSession session))
+            {
+                throw new KeyNotFoundException("Session not found: " + sessionId);
+            }
+
+            if (!string.IsNullOrEmpty(playerId))
+            {
+                NetworkPlayer existing = session.Players.FirstOrDefault(p => p.PlayerId == playerId);
+                if (existing != null)
+                {
+                    _playerSessions[playerId] = sessionId;
+                    return await Task.FromResult(existing);
+                }
+            }
+
+            if (session.State != SessionState.Waiting)
+            {
+                throw new InvalidOperationException("Session is not accepting players");
+            }
+
+            if (session.Players.Count >= session.MaxPlayers)
+            {
+                throw new InvalidOperationException("Session is full");
+            }
+
+            NetworkPlayer player = new NetworkPlayer
+            {
+                PlayerId = string.IsNullOrEmpty(playerId) ? Guid.NewGuid().ToString() : playerId,
+                PlayerName = playerName ?? string.Empty,
+                ConnectionState = PlayerConnectionState.Connected,
+                JoinedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+            session.Players.Add(player);
+            session.PlayerCount = session.Players.Count;
+            _playerSessions[player.PlayerId] = sessionId;
+            PlayerJoined?.Invoke(this, new PlayerEventArgs(player));
+            return await Task.FromResult(player);
+        }
+
+        /// <summary>
+        ///     Removes a player from a session.
+        /// </summary>
+        public async Task<bool> LeaveSessionAsync(string sessionId, string playerId, CancellationToken cancellationToken = default(CancellationToken))
+        {
+            if (string.IsNullOrEmpty(sessionId) || string.IsNullOrEmpty(playerId) || !_sessions.TryGetValue(sessionId, out NetworkSession session))
+            {
+                return false;
+            }
+
+            NetworkPlayer player = session.Players.FirstOrDefault(p => p.PlayerId == playerId);
+            if (player == null)
+            {
+                return false;
+            }
+
+            session.Players.Remove(player);
+            session.PlayerCount = session.Players.Count;
+            _playerSessions.TryRemove(playerId, out _);
+            _clientToSessionMap.TryRemove(playerId, out _);
+            PlayerLeft?.Invoke(this, new PlayerEventArgs(player));
+            await Task.CompletedTask;
+            return true;
+        }
+
+        /// <summary>
+        ///     Gets the players currently registered in a session.
+        /// </summary>
+        public IReadOnlyList<NetworkPlayer> GetSessionPlayers(string sessionId)
+        {
+            if (!string.IsNullOrEmpty(sessionId) && _sessions.TryGetValue(sessionId, out NetworkSession session))
+            {
+                return session.Players.ToList();
+            }
+
+            return new List<NetworkPlayer>();
+        }
+
+        /// <summary>
+        ///     Broadcasts a message to every connected player in a session.
+        /// </summary>
+        public async Task BroadcastToSessionAsync<T>(string sessionId, string channel, T message, bool reliable = true, string exceptPlayerId = null, CancellationToken cancellationToken = default(CancellationToken)) where T : IJsonSerializable
+        {
+            if (string.IsNullOrEmpty(sessionId) || !_sessions.TryGetValue(sessionId, out NetworkSession session) ||
+                session.State == SessionState.Closed || _transport == null)
+            {
+                return;
+            }
+
+            string payload = _serializer.Serialize(message);
+            List<Task> sends = new List<Task>();
+            long timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            foreach (NetworkPlayer player in session.Players)
+            {
+                if (player == null || player.PlayerId == exceptPlayerId || player.PlayerId == _localPlayer?.PlayerId)
+                {
+                    continue;
+                }
+
+                if (!_clientToSessionMap.TryGetValue(player.PlayerId, out string clientId) || string.IsNullOrEmpty(clientId))
+                {
+                    continue;
+                }
+
+                NetworkMessageEnvelope envelope = new NetworkMessageEnvelope
+                {
+                    MessageId = Guid.NewGuid().ToString(),
+                    MessageType = typeof(T).Name,
+                    SenderId = _localPlayer?.PlayerId,
+                    TargetId = null,
+                    Channel = channel,
+                    Payload = payload,
+                    ServerTimestamp = timestamp,
+                    IsReliable = reliable,
+                    SequenceNumber = (uint) (DateTime.UtcNow.Ticks % uint.MaxValue)
+                };
+                sends.Add(_transport.SendAsync(clientId, envelope, cancellationToken));
+            }
+
+            if (sends.Count > 0)
+            {
+                await Task.WhenAll(sends);
+            }
         }
 
 
@@ -597,6 +742,7 @@ namespace Alis.Extension.Network.Server
                 {
                     _currentSession.Players.Add(player);
                     _currentSession.PlayerCount = _currentSession.Players.Count;
+                    _playerSessions[playerId] = _currentSession.SessionId;
                 }
 
                 PlayerJoined?.Invoke(this, new PlayerEventArgs(player));
@@ -616,7 +762,38 @@ namespace Alis.Extension.Network.Server
             {
                 while (!cancellationToken.IsCancellationRequested)
                 {
-                    (_, NetworkMessageEnvelope message) = await _transport.ReceiveAsync(cancellationToken);
+                    (string clientId, NetworkMessageEnvelope message) = await _transport.ReceiveAsync(cancellationToken);
+
+                    if (message.Channel == "system.disconnect")
+                    {
+                        _clientPlayers.TryRemove(clientId, out string disconnectedPlayerId);
+                        if (disconnectedPlayerId == null && message.SenderId != null)
+                        {
+                            disconnectedPlayerId = message.SenderId;
+                        }
+
+                        if (disconnectedPlayerId != null)
+                        {
+                            _clientToSessionMap.TryRemove(disconnectedPlayerId, out _);
+                            if (_playerSessions.TryRemove(disconnectedPlayerId, out string sessionId))
+                            {
+                                await LeaveSessionAsync(sessionId, disconnectedPlayerId, cancellationToken);
+                            }
+
+                            if (_messageHandlers.TryGetValue(message.Channel, out Func<string, string, Task> disconnectHandler))
+                            {
+                                await disconnectHandler(disconnectedPlayerId, message.Payload ?? string.Empty);
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(message.SenderId))
+                    {
+                        _clientPlayers[clientId] = message.SenderId;
+                        _clientToSessionMap[message.SenderId] = clientId;
+                    }
 
                     if (_messageHandlers.TryGetValue(message.Channel, out Func<string, string, Task> handler))
                     {
