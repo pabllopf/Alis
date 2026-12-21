@@ -114,6 +114,94 @@ namespace Alis.Core.Aspect.Data.Json.Parsing
         }
 
         /// <summary>
+        ///     Parses a flat JSON object and returns only the properties whose values are JSON strings.
+        ///     Non-string values (numbers, booleans, null, objects and arrays) are ignored.
+        /// </summary>
+        /// <param name="json">The JSON string to parse. Must not be null.</param>
+        /// <returns>
+        ///     A dictionary where each key is a property name whose value is a JSON string and each value
+        ///     is the unescaped string content. Returns an empty dictionary for null, empty, whitespace-only
+        ///     input or when the root value is not an object.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="json" /> is null.</exception>
+        /// <exception cref="JsonParsingException">Thrown when the JSON is malformed.</exception>
+        public Dictionary<string, string> ParseStringDictionary(string json)
+        {
+            if (json == null)
+            {
+                throw new ArgumentNullException(nameof(json));
+            }
+
+            try
+            {
+                Dictionary<string, string> result = new Dictionary<string, string>();
+
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return result;
+                }
+
+                int position = 0;
+                int length = json.Length;
+
+                SkipWhitespace(json, ref position);
+                if ((position >= length) || (json[position] != '{'))
+                {
+                    return result;
+                }
+
+                position++;
+
+                while (position < length)
+                {
+                    SkipWhitespace(json, ref position);
+
+                    if ((position >= length) || (json[position] == '}'))
+                    {
+                        break;
+                    }
+
+                    string key = ReadJsonString(json, ref position);
+                    SkipWhitespace(json, ref position);
+
+                    if ((position >= length) || (json[position] != ':'))
+                    {
+                        throw new JsonParsingException($"Expected ':' at position {position}");
+                    }
+
+                    position++;
+                    SkipWhitespace(json, ref position);
+
+                    if ((position < length) && (json[position] == '"'))
+                    {
+                        result[key] = ReadJsonString(json, ref position);
+                    }
+                    else
+                    {
+                        ReadJsonValue(json, ref position);
+                    }
+
+                    SkipWhitespace(json, ref position);
+
+                    if ((position < length) && (json[position] == ','))
+                    {
+                        position++;
+                    }
+                }
+
+                return result;
+            }
+            catch (JsonParsingException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new JsonParsingException($"Failed to parse JSON: {ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
         /// Parses the json object using the specified json
         /// </summary>
         /// <param name="json">The json</param>
