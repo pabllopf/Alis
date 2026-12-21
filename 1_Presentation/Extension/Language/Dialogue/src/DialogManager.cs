@@ -29,7 +29,9 @@
 
 using System;
 using System.Collections.Generic;
+#if DEBUG
 using Alis.Core.Aspect.Logging;
+#endif
 using Alis.Extension.Language.Dialogue.Core;
 
 namespace Alis.Extension.Language.Dialogue
@@ -201,11 +203,14 @@ namespace Alis.Extension.Language.Dialogue
                 return;
             }
 
+#if DEBUG
             Logger.Info(dialog.Text);
             for (int i = 0; i < dialog.Options.Count; i++)
             {
                 Logger.Info($"{i + 1}. {dialog.Options[i].Text}");
             }
+#endif
+            
 
             int choice = Convert.ToInt32(Console.ReadLine()) - 1;
             if ((choice >= 0) && (choice < dialog.Options.Count))
