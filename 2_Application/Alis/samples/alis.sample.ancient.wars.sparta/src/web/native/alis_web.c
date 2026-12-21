@@ -79,6 +79,44 @@ EM_JS(void, alis_set_canvas_size, (int width, int height), {
     canvas.dataset.logicalHeight = String(height);
 });
 
+EM_JS(int, alis_get_viewport_width, (), {
+    return Math.max(1, Math.round(window.innerWidth || document.documentElement.clientWidth || 1));
+});
+
+EM_JS(int, alis_get_viewport_height, (), {
+    return Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 1));
+});
+
+EM_JS(void, alis_sync_canvas_to_viewport, (), {
+    const canvas = document.getElementById('canvas');
+    if (!canvas) return;
+    const cssWidth = Math.max(1, Math.round(window.innerWidth || document.documentElement.clientWidth || 1));
+    const cssHeight = Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 1));
+    const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 2));
+    const pixelWidth = Math.max(1, Math.round(cssWidth * dpr));
+    const pixelHeight = Math.max(1, Math.round(cssHeight * dpr));
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    const styleWidth = cssWidth + 'px';
+    const styleHeight = cssHeight + 'px';
+    if (canvas.style.width !== styleWidth) canvas.style.width = styleWidth;
+    if (canvas.style.height !== styleHeight) canvas.style.height = styleHeight;
+    canvas.dataset.logicalWidth = String(cssWidth);
+    canvas.dataset.logicalHeight = String(cssHeight);
+    canvas.dataset.pixelWidth = String(pixelWidth);
+    canvas.dataset.pixelHeight = String(pixelHeight);
+});
+
+EM_JS(int, alis_get_canvas_pixel_width, (), {
+    const canvas = document.getElementById('canvas');
+    return canvas ? Math.max(1, canvas.width) : 1;
+});
+
+EM_JS(int, alis_get_canvas_pixel_height, (), {
+    const canvas = document.getElementById('canvas');
+    return canvas ? Math.max(1, canvas.height) : 1;
+});
+
 EM_JS(float, alis_get_dpr, (), {
     return window.devicePixelRatio || 1.0;
 });
@@ -419,6 +457,17 @@ static const char* on_before_unload(int eventType, const void* reserved, void* u
     return NULL;
 }
 
+static EM_BOOL on_window_resize(int eventType, const EmscriptenUiEvent* e, void* userData)
+{
+    (void) eventType;
+    (void) userData;
+    if (e && g_onWindowResize && e->windowInnerWidth > 0 && e->windowInnerHeight > 0)
+    {
+        g_onWindowResize(e->windowInnerWidth, e->windowInnerHeight);
+    }
+    return EM_FALSE;
+}
+
 
 // ---------------------------------------------------------------------------
 // EmscriptenWeb P/Invoke entry points
@@ -461,6 +510,7 @@ void registerWindowCallbacks(int onWindowResize, int onWindowClose, int onWindow
 
     emscripten_set_focus_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, NULL, EM_TRUE, on_focus);
     emscripten_set_blur_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, NULL, EM_TRUE, on_blur);
+    emscripten_set_resize_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, NULL, EM_TRUE, on_window_resize);
     emscripten_set_beforeunload_callback(NULL, on_before_unload);
 }
 
@@ -538,6 +588,33 @@ void setCanvasSize(int width, int height)
     if (width > 0) g_windowWidth = width;
     if (height > 0) g_windowHeight = height;
     alis_set_canvas_size(width > 0 ? width : g_windowWidth, height > 0 ? height : g_windowHeight);
+}
+
+void syncCanvasToViewport(void)
+{
+    alis_sync_canvas_to_viewport();
+    g_windowWidth = alis_get_viewport_width();
+    g_windowHeight = alis_get_viewport_height();
+}
+
+int getViewportWidth(void)
+{
+    return alis_get_viewport_width();
+}
+
+int getViewportHeight(void)
+{
+    return alis_get_viewport_height();
+}
+
+int getCanvasPixelWidth(void)
+{
+    return alis_get_canvas_pixel_width();
+}
+
+int getCanvasPixelHeight(void)
+{
+    return alis_get_canvas_pixel_height();
 }
 
 void setWindowIcon(const char* iconPath)
