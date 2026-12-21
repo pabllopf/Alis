@@ -8,7 +8,7 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **300/300 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
+- **303/303 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
   151/151 de `Alis.Extension.Language.Dialogue`; 691/691 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
@@ -19,10 +19,14 @@
   facciones, escaramuza 0–4 jugadores, guardado/carga JSON versionado con roundtrip exacto de
   `SimHash`, opciones/remap/escala UI/tutorial/autoguardado, clima/incendios, tinte de sprites,
   hash espacial/caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
-- **Arte/audio:** sprites, hojas y retratos procedurales para todo el catálogo, **208 BMP de UI**
-  (72 iconos 32×32 redibujados con supermuestreo, 128 retratos 96×96, fondos, emblema y anillo),
-  **134 hojas de animación** + atlas de 24 efectos, **partículas y sombras procedurales** del módulo
-  gráfico (`Effects/`), **102 chunks de terreno** específicos de los 5 mapas propios y 99 WAV propios; assets heredados sin licencia retirados del sample (D-20).
+- **Arte/audio:** sprites pixel-art refinados (contorno, sombreado por materiales, emblemas de
+  facción y escala legible) para las **61 unidades** (48×48; elefantes 64×64; arietes y naves
+  pesadas 56×48), **67 edificios** de 32/64/96/128 px según huella, props (árbol 48×56,
+  oro/caza 48×40, obra 64×64) y atlas de 24 efectos redibujado; **208 BMP de UI** (72 iconos
+  32×32, 128 retratos 96×96 actualizados desde los nuevos sprites, 8 fondos/marcos/halo),
+  **134 hojas de animación** (celdas de 48/56/64 px según sprite), **partículas y sombras
+  procedurales** (`Effects/`), **102 chunks de terreno** y 99 WAV propios; assets heredados sin
+  licencia retirados del sample (D-20).
 - **Resolución adaptable y opciones gráficas reales:** ventana redimensionable (6 resoluciones
   4:3/16:9, persistida y forzable con `ALIS_RTS_RESOLUTION`); front-end sobre lienzo lógico
   1280×720 con letterbox y partida con viewport lógico según ventana y escala UI (`ScreenLayout`,
@@ -52,7 +56,7 @@
 | Nombre visible del juego | «Alis: Wars of the Aegean» / «Alis: Guerras del Egeo» / «Alis : Les Guerres de l’Égée» (`Program.cs` en inglés; títulos localizados en créditos y menú); sample `Ancient.Wars.Sparta` |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **300/300** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **303/303** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **691/691** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1578/2191** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -210,9 +214,10 @@ y en inglés.
 - **Efectos, partículas y sombras:** `Alis.Core.Graphic.Effects` añade simulación determinista de partículas, sombras suaves y renderizado GL por lotes; `ViewSync`/`ParticleEffects` los usan para pasos, estelas, trabajo, impactos, áreas, humo/brasas, derrumbes, muertes, estados y habilidades sobre las hojas animadas. Detalle en `05-render-2d-y-assets.md` §7.1.
 - **Animaciones:** `Sprite` del motor admite región UV (`SetSheetFrame`/`SetUvRect`) y el sample usa
   `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para reproducir **134 hojas procedurales**
-  (~31 MB): 61 unidades 6×6 (`idle`, `walk`, `attack`, `work`, `death`, `cast`, con ariete 48×32
-  y pantera), 67 edificios 4×2 (`idle`/`active` con estandartes, antorchas, humo, forja, cultivos,
-  oasis, flechas…), obra, árboles, oro, caza, agua y flecha en hojas 4×1, y atlas `fx_world.bmp`
+  (~31 MB): 61 unidades 6×6 con celdas de 48/56/64 px (`idle`, `walk`, `attack`, `work`, `death`,
+  `cast` completas), 67 edificios 4×2 (`idle`/`active` con estandartes, antorchas, humo, forja,
+  cultivos, oasis, flechas…), obra, árboles 48×56, oro/caza 48×40, agua y flecha en hojas 4×1, y
+  atlas `fx_world.bmp`
   4×24 con golpes, herramientas (`slash`, `thrust`, `chop`, `mine`, `hammer`, `hoe`, `bow`,
   `block`), impactos, polvo, humo, fuego, estados (`heal`, `poison`, `burn`, `stun`,
   `armor_break`, `aura`), fardos (`carry_*`), `stone`, `orb` y `wreck`. `ViewSync` elige clip por estado de simulacion,
@@ -221,7 +226,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **300/300** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
+- **303/303** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
   glyphs franceses y localización trilingüe); el desglose histórico de 199 pruebas era:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
@@ -233,6 +238,9 @@ y en inglés.
   `Sprite` y **3 casos nuevos de `GraphicManagerViewportTests`** (métricas, redimensionado y
   fallback), `Alis.Core.Ecs.Test` queda en **3191/3191** y `Alis.Core.Graphic.Test` en
   **1578/2191** (613 omitidas por plataforma) con `WorldEffectsTests` en **9/9**.
+- **Pase de arte (3 pruebas nuevas, total 303):** `ArtScaleTests` verifica la escala de las 61
+  unidades, la huella exacta de los 67 edificios, la consistencia de las 134 hojas y los tamaños
+  de props; capturas reales de `thermopylae`, `persia`, `egypt` y demo en `net10.0`.
 - **Nuevas pruebas del pase técnico (30):** `ScreenLayoutTests` (18: 16:9, 4:3/ultrapanorámico,
   escala UI, letterbox, ida y vuelta de puntero y parseo de resoluciones), `GraphicsOptionsTests`
   (6: preajustes, ciclos, escala de texturas por recurso y resoluciones), `TextureQualityTests` (2:
@@ -307,5 +315,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **300/300 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **303/303 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

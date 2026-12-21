@@ -10,7 +10,7 @@ ni iluminación 3D.
 |---|---|
 | Unidad de simulación | 1 tile = 1 unidad de mundo. Origen arriba-izquierda, **Y hacia abajo** (como la rejilla). |
 | Mundo del motor | X igual; **Y invertida**: `engineY = MapHeight − simY`. |
-| Arte | 32 px por tile (un sprite de 32×32 px cubre 1×1 tile). Escala de los sprites de mundo: `1.0`. |
+| Arte | 32 px por tile de terreno. Unidades de 48×48 px (pies a media tile; elefantes 64×64, arietes/naves pesadas 56×48); edificios de 32/64/96/128 px según huella. Escala de sprites de mundo: `1.0`. |
 | Cámara | Centro `(CenterX, CenterY)` en coordenadas de simulación y `Zoom ∈ [0,6 … 2,6]` (defecto 1,25; la misión arranca a 1,6 sobre la Acrópolis). |
 | Píxeles por tile | `32 × Zoom` lógicos. A zoom 1 el arte se ve 1:1; a 2 se ve al doble. |
 | Vista visible | `ViewportWidth / (32·Zoom)` × `ViewportHeight / (32·Zoom)` tiles. A 1280×720 y zoom 1,25 → 32 × 18 tiles. |
@@ -70,20 +70,23 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 ### 4.1 Estado actual
 
-- **Unidades:** un sprite de 32×32 px (`u_<id>.bmp`) centrado en la posición de simulación. La
-  orientación se representa **volteando horizontalmente** (`scale.X = ±1`) según `cos(facing) < 0`.
-  Cada unidad usa su hoja 6×6 (`u_<id>_sheet.bmp`) con filas `idle`, `walk`, `attack`, `work`,
-  `death` y `cast`; el ariete mide 48×32 por frame y la pantera tiene hoja propia 6×6. El clip se
-  elige en `ViewSync` según estado/`AttackWindup`/casteo y se escribe la UV del frame con
-  `Sprite.SetSheetFrame`. La orientación sigue siendo espejo horizontal (`scale.X = ±1`).
-- **Edificios:** sprite `b_<id>.bmp` del tamaño de su huella (2×2 → 64×64; 3×3 → 96×96;
-  4×4 → 128×128) centrado en la huella. Mientras está en obra se muestra `p_construction.bmp` escalado a
-  la huella (escala `0,5·w × 0,5·h`); al completarse se sustituye el componente `Sprite` por el
-  sprite final y se restaura la escala 1:1. Los destruidos dejan escombros y desaparecen.
+- **Unidades:** sprites pixel-art de 48×48 px (`u_<id>.bmp`, pies a y=40 para conservar el anclaje
+  de media tile; elefantes y elefantes de guerra 64×64; arietes y naves pesadas 56×48; pantera
+  48×48). La orientación se representa **volteando horizontalmente** (`scale.X = ±1`) según
+  `cos(facing) < 0`. Cada unidad usa su hoja 6×6 (`u_<id>_sheet.bmp`) con celdas del tamaño exacto
+  de su sprite base y filas `idle`, `walk`, `attack`, `work`, `death` y `cast`. El clip se elige en
+  `ViewSync` según estado/`AttackWindup`/casteo y se escribe la UV del frame con
+  `Sprite.SetSheetFrame`.
+- **Edificios:** sprite `b_<id>.bmp` del tamaño exacto de su huella (1×1 → 32×32; 2×2 → 64×64;
+  3×3 → 96×96; 4×4 → 128×128) centrado en la huella. Mientras está en obra se muestra
+  `p_construction.bmp` (64×64) escalado a la huella (escala `0,5·w × 0,5·h`); al completarse se
+  sustituye el componente `Sprite` por la hoja del edificio y se restaura la escala 1:1. Los
+  destruidos dejan escombros (`p_rubble.bmp`) y desaparecen.
 - **Proyectiles:** `p_arrow.bmp` (16×6 px) rota hacia su dirección de vuelo y avanza en línea recta
-  durante 0,08–0,45 s; no hay proyectiles de catapulta todavía.
-- **Colores por bando:** los sprites de tropas persas usan azul y los lacedemonios rojo; no hay
-  tintado dinámico. Con el arte actual cada facción tiene sus propios BMP.
+  durante 0,08–0,45 s; las flechas llevan plumas, astil y punta metálica.
+- **Colores por bando:** cada facción tiene su propio BMP y paleta (Lacedemonios rojo/bronce/oro;
+  Persas azul/oro; Egipcios crema/oro/azul) con emblemas pintados en escudos, estandartes y
+  estandartes de edificio; el contraste global se aplica por shader.
 
 ### 4.2 Objetivo 2D (Fase 4–5)
 
@@ -91,13 +94,14 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   direcciones solo para héroes/unidades clave. La rotación de sprites ya está soportada por el
   motor (`Transform.Rotation` en grados) para proyectiles.
 - **Animaciones por frames:** implementadas en F4-81 mediante hojas y UV de `Sprite`
-  (`docs/14-animaciones.md`): unidades 6×6, edificios 4×2 (`idle`/`active`), obra, props, agua,
-  flecha y efectos `fx_world.bmp` 4×24. Los sprites BMP sueltos siguen usándose para retratos de
-  UI, escombros y cadáveres. Pendiente: tinte por shader (F4-91) y animaciones de sistemas futuros
-  (máquinas con tripulación, monturas, naval).
-- **Silueta y legibilidad:** cada clase debe leerse por silueta (pelta/escudo redondo, lanza larga,
-  arco, cresta del héroe, aura del flautista). Tamaño mínimo de unidad 32×32 px; héroes y máquinas
-  pueden ocupar 1,5–2 tiles.
+  (`docs/14-animaciones.md`): unidades 6×6 con celdas de 48/56/64 px, edificios 4×2, obra, props,
+  agua, flecha y efectos `fx_world.bmp` 4×24 redibujados. Los sprites BMP sueltos se usan además
+  para retratos de UI, escombros y cadáveres; el tinte por shader ya está integrado.
+- **Silueta y legibilidad:** cada clase se lee por silueta y paleta (pelta/escudo redondo con
+  emblema, lanza larga, arco recurvo, cresta del héroe, máscaras de Horus/Anubis/Bastet, cetros con
+  gema, elefantes con torre de guerra, naves con ram de bronce y velas de facción). Tamaño mínimo
+  de unidad 48×48 px; animales grandes y máquinas llegan a 56/64 px y los edificios principales
+  ocupan 4×4 tiles.
 - **Efectos visuales 2D:** destellos de golpe (rectángulo/estrella breve sobre el objetivo), arcos
   de ataque cuerpo a cuerpo (sprite o línea en overlay), números de daño opcionales, aura del
   flautista (círculo tenue en overlay), círculo de Arenga, humo de obra, polvo al caminar, sangre
@@ -111,19 +115,15 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   contorno/sombra para recursos, órdenes, estancias, formaciones, equipo, sistema y wiki. La
   tarjeta de comandos y la wiki ya los usan en v1.0.
 
-### 4.3 Inventario de arte que falta (Fase 4)
+### 4.3 Estado del arte de juego v1.0
 
-| Categoría | Necesario |
+| Categoría | Estado |
 |---|---|
-| Unidades Lacedemonios | ✅ ilota, psilo, perieco, hoplita, leónidas, flautista, ariete · ⬜ misterio, carro, carro de batalla, torre de asedio, catapulta, caballo montado |
-| Unidades Persas | ✅ arquero, lancero, inmortal · ⬜ esclavo, acólito de fuego, sanador, portador de estandarte/aura, camello, elefante, elefante de guerra, ariete persa, máquinas |
-| Unidades Egipcios | ⬜ todas: esclavo, mercenario nubio, Mighty Nadsez, guardia del Faraón, tres sacerdotes, caballo, carro pesado, ariete, máquina de lanzamiento |
-| Edificios | ✅ los 10 actuales · ⬜ Palacio, Gimnasio, Oráculo, Establos, Puerto, murallas (madera/piedra), trampas, y los ~30 edificios persas/egipcios del diseño |
-| Barcos | ⬜ birreme, trirreme, barcaza (sprites 48×48/64×64) y restos/abordaje |
-| Efectos y proyectiles | ⬜ piedra de catapulta, flecha de fuego, aura de Arenga, círculo de curación, tienda, pantera, humo, polvo |
-| Retratos e iconos | ⬜ todos |
-| UI / pantallas | ✅ marco de retrato, iconos de recursos/órdenes, botones con icono, portada, campaña, carga, opciones, HUD original y arte procedural propio (208 BMP en `Assets/Sprites/UI/ui_*.bmp`, ver `12-interfaz-original.md`) |
-| Minimapa | ✅ se dibuja con rectángulos; ⬜ máscara de niebla y marcadores de eventos/objetivos |
+| Unidades | ✅ **61/61** con arte pixel-art propio: infantería y obreros de las 3 facciones, héroes, sacerdotes/máscaras egipcias, ariete, pantera, caballos, camellos, elefantes, carros, máquinas de asedio, armas estacionarias y 9 clases de barco. |
+| Edificios | ✅ **67/67** con arquitectura distinta por facción y tipo: centros 4×4 (Acrópolis/Palacio, Tachara, Casa/Palacio del Faraón), 3×3 militares/talleres/puertos/establos, 2×2 granjas/rediles/oasis/templos/forjas, 1×1 minas/murallas/puertas/trampas/obelisco. |
+| Props y efectos | ✅ árbol 48×56, oro/caza 48×40, obra 64×64, escombros, cadáver, flecha 16×6 y atlas `fx_world.bmp` 4×24 redibujado con la nueva paleta. |
+| Retratos e iconos | ✅ **208 BMP** de UI: 72 iconos 32×32, 128 retratos 96×96 generados desde los nuevos sprites (ajuste 72 px), fondos/carga actualizados y `ui_light_glow.bmp`. |
+| Animaciones | ✅ **134 hojas** de animación con celdas adaptadas al sprite (48/56/64 px) y efectos de vida en edificios. |
 
 > **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
 > (`UI/`, `Enemys/`, `Town/`, `Dungeons/`, `Items/`, `NPCs/`, `Pets/`, `Places/`, `Players/`,
@@ -192,16 +192,19 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   `u_<defId>.bmp` (unidades), `p_<nombre>.bmp` (props/efectos: `p_tree`, `p_gold`, `p_construction`,
   `p_rubble`, `p_corpse`, `p_arrow`). Los nuevos assets deben seguir `<prefijo>_<id>.bmp` y ser
   referenciados desde datos (campo `sprite` de `UnitDef`, convención `b_<id>` para edificios).
-- **Generador `tools/generate_animation_assets.py`:** importa la paleta y utilidades de
-  `generate_assets.py` y genera de forma determinista las **134 hojas de animación (~31 MB)**:
-  61 de unidades (6×6, ariete 48×32 por frame), 67 de edificios (4×2), `p_construction_sheet` y props/agua/
-  flecha (`p_tree/p_gold/p_hunt/p_water/p_arrow_*_sheet`, 4×1) más el atlas
-  `Assets/Sprites/fx/fx_world.bmp` (24 filas × 4 frames).
-- **Generador `tools/generate_assets.py`:** Python 3 sin dependencias. Contiene una mini-librería
-  RGBA (`Img`: rect, disc, ellipse, line, poly, save_bmp), la definición del mapa de la misión
-  (límites de acantilado/costa, caminos, bosques, yacimientos), el pintado de sprites de
-  unidades/edificios/props y la escritura de `mission_thermopylae.json`, `mission_persia.json` y
-  `mission_egypt.json` con textos `{ en, es, fr }`. `tools/generate_campaigns.py` genera las otras
+- **Generador `tools/generate_animation_assets.py`:** importa la paleta, las utilidades de
+  `generate_assets.py` y el renderizador `tools/game_art.py`; genera de forma determinista las
+  **134 hojas de animación (~31 MB)**:
+  61 de unidades (6×6, celdas de 48×48, ariete 56×48, elefantes 64×64, naves 48/56×48), 67 de
+  edificios (4×2, celdas 32/64/96/128), `p_construction_sheet` (64×64) y props/agua/flecha
+  (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_water`/`p_arrow`, 4×1) más el atlas redibujado
+  `Assets/Sprites/fx/fx_world.bmp` (24 filas × 4 frames de 32×32).
+- **Generador `tools/generate_assets.py` + `tools/game_art.py`:** Python 3 sin dependencias.
+  `generate_assets.py` conserva la mini-librería RGBA (`Img`: rect, disc, ellipse, line, poly,
+  save_bmp), la definición del mapa de la misión y la escritura de `mission_*.json`; el nuevo
+  módulo `game_art.py` contiene el renderizador pixel-art detallado (contornos de 1 px, sombreado
+  por materiales, bloques/tejados/columnas, armaduras, escudos con emblema, máscaras divinas,
+  animales, naves y props) y genera las **61 unidades**, **67 edificios** y **7 props** base. `tools/generate_campaigns.py` genera las otras
   9 misiones (4 por facción) y `tools/generate_terrain_assets.py` los chunks por mapa. Son
   deterministas (semillas fijas) y reproducen los nombres ingleses de assets, ids y datos. Al
   añadir arte procedural, ampliar el script (nuevas funciones de pintado y entradas en
@@ -299,16 +302,60 @@ pausa ampliada, minimapa con trapecio y botones de anillo) están documentadas e
 
 ---
 
+## 7.4 Pase de arte pixel-art de unidades, animales, edificios y props
+
+El arte de juego se rediseñó en `tools/game_art.py` manteniendo el pipeline determinista y sin
+dependencias externas, pero sustituyendo los sprites planos de 32×32 por pixel-art con contorno,
+volumen y materiales:
+
+- **Escala y anclaje:** unidades humanoides 48×48 (pies a y=40, +0,5 tile del centro para conservar
+  la selección y las barras de vida; estas se elevaron a `0,74` del tile sobre el centro);
+  elefantes/elefante de guerra 64×64; arietes y naves pesadas 56×48; caballos, camellos, carros,
+  máquinas y armas estacionarias 48×48. Los edificios mantienen exactamente la huella simulada
+  (32/64/96/128 px) y los props ganan presencia: árbol 48×56, oro y caza 48×40, obra 64×64.
+- **Unidades:** soldados con armadura musculada o escamas, escudos redondos con lambda/sol/ankh,
+  yelmos corintios con cresta ondeante, tiaras/coronas persas, nemes rayado egipcio, máscaras de
+  Horus (halcón), Anubis (chacal) y Bastet (gata), lanzas, espadas, arcos recurvos con carcaj,
+  cetros con gema y efectos de casteo. Obreros con hacha/pico/azada; héroes con capa larga, oro y
+  emblemas; animación 6×6 completa (incluida la fila `cast`, antes tapada por `death`).
+- **Animales y máquinas:** caballos con brida/manta/musculatura y variantes blindadas; camellos con
+  albarda y borlas; elefantes con colmillos, arnés y torre de guerra con arqueros; pantera negra con
+  collar de oro; carros con caballos, ruedas/sierpes y tripulación; ariete cubierto con testa de
+  bronce; catapultas, torres de asedio, ballestas, escalas y escudos/bow estacionarios; naves
+  (barcaza, birreme, trirreme, ligera/pesada) con ram de bronce, remos, velas rayadas/emblema y
+  estandarte.
+- **Edificios:** Acrópolis/Palacio griego con columnata, frontón, tejado de teja y estatuas; Tachara
+  persa con terraza, escalinata, columnas con capitel de toros, azulejos azules/dorados y disco
+  alado; Casa/Palacio del Faraón con pilonos en talud, jeroglíficos, disco alado, esfinges,
+  obeliscos, estanque de lotos y palmeras; 3×3 militares, campos de tiro, talleres, puertos,
+  astilleros y establos con detalles únicos; 2×2 granjas, rediles, oasis, tiendas de sanador,
+  templos de fuego, templo egipcio, oráculo griego, forja y fundición; 1×1 minas/refinerías/tamiz
+  de oro, murallas, puertas, trampas y obelisco con variantes por facción.
+- **Props y efectos:** árbol frondoso con raíces y olivas, yacimiento con vetas brillantes, íbice
+  con astas, ruinas con vigas carbonizadas, cadáver con escudo/lanza, obra con andamio, lona, polea
+  y herramientas, flecha detallada y atlas `fx_world.bmp` redibujado (arcos, estocadas, herramientas,
+  bloqueo, impactos, humo, fuego, curación, veneno, estados, fardos, piedra, orbe y restos).
+- **Retratos y pantallas:** `generate_ui_assets.py` ajusta los nuevos sprites al marco 96×96
+  (72 px de arte) y las pantallas de carga usan los nuevos sprites a 2× (96 px) conservando la
+  composición. La UI mantiene **208 BMP** y los **946 textos** EN/ES/FR.
+- **Pruebas:** `test/Presentation/ArtScaleTests.cs` (3 casos) comprueba las 61 unidades, los 67
+  edificios, las 134 hojas y los props; el sample queda en **303/303** pruebas en `net8.0` y
+  `net10.0`.
+
+---
+
 ## Nota v1.0 (2026-12-21)
 
 Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas
-de props/obra/agua/flecha, `fx_world.bmp` 4×24 (incluye `stone`, `orb`, `wreck`), **102 chunks**
-de terreno (5 layouts), **208 BMP de interfaz** (72 iconos 32×32 + 128 retratos 96×96 + 8 fondos/
-marcos/emblema/halo) y 99 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets heredados sin origen/licencia (`Assets/Sounds`,
-`Sprites/{Company,Dungeons,Enemys,…}` y subcarpetas antiguas de `Sprites/UI`) se **retiraron**
-(D-20); todo el arte se genera con `tools/generate_assets.py`,
-`generate_animation_assets.py` y `generate_ui_assets.py`. **Actualización posterior:** la
-localización pasa a EN/ES/FR (946 claves), los ids/assets/datos usan nombres ingleses y los diálogos
-de campaña se resuelven con `Alis.Extension.Language.Dialogue`. El pase técnico añade 208 BMP de UI
-(con `ui_light_glow.bmp`), 6 resoluciones soportadas, opciones gráficas conectadas al render y 300
-pruebas del sample en verde.
+de props/obra/agua/flecha, `fx_world.bmp` 4×24 redibujado (incluye `stone`, `orb`, `wreck`),
+**102 chunks** de terreno (5 layouts), **208 BMP de interfaz** (72 iconos 32×32 + 128 retratos
+96×96 + 8 fondos/marcos/emblema/halo) y 99 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets
+heredados sin origen/licencia (`Assets/Sounds`, `Sprites/{Company,Dungeons,Enemys,…}` y
+subcarpetas antiguas de `Sprites/UI`) se **retiraron** (D-20); todo el arte se genera con
+`tools/generate_assets.py` (+ `tools/game_art.py`), `generate_animation_assets.py` y
+`generate_ui_assets.py`. **Actualización posterior:** la localización pasa a EN/ES/FR (946 claves),
+los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuelven con
+`Alis.Extension.Language.Dialogue`. El pase técnico añade 208 BMP de UI (con `ui_light_glow.bmp`),
+6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
+sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
+**303 pruebas** del sample en verde.

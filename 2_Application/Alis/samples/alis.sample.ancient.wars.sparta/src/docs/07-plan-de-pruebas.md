@@ -20,7 +20,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 300 pruebas del sample (net8.0 y net10.0)
+## 2. Catálogo actual — 303 pruebas del sample (net8.0 y net10.0)
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -58,6 +58,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Presentation/ScreenLayoutTests.cs` | 18 | Lienzo 16:9/4:3/ultrapanorámico, mínimos legibles con escala UI, letterbox de front-end, conversión de puntero ida y vuelta y parseo estricto de resoluciones. |
 | `test/Presentation/GraphicsOptionsTests.cs` | 6 | Preajustes `high`/`medium`/`low` sobre sombras, agua, luces, huellas, partículas y texturas; ciclos de calidad y resolución; escala de texturas por recurso (terreno/agua, actor, objeto). |
 | `test/Ui/TextureQualityTests.cs` | 2 | `TextureUploader.Downscale` con promedio ponderado por alfa y casos sin reducción/nulos. |
+| `test/Presentation/ArtScaleTests.cs` | 3 | Cada una de las 61 unidades tiene sprite base ≥48 px y hoja 6×6 con celdas de su tamaño; elefante de guerra, caballo y trirreme mantienen su escala relativa; los 67 edificios ocupan exactamente su huella (32/64/96/128 px) con hojas 4×2 coherentes; props refinados (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_construction` 64×64, `p_arrow` 16×6) y hojas ambientales coincidentes. |
 | `test/Persistence/SaveMetadataUiTests.cs` | 1 | Nombre de guardado y facciones por oponente en metadatos/ranuras, reconstrucción de la escaramuza guardada. |
 | `test/Presentation/LocalLobbyTests.cs` | 2 | Sala anfitriona con plazas IA hasta capacidad, ciclos de raza/color/equipo/mapa; unión como invitado, chat, estado Listo y límites de capacidad LAN. |
 | `test/Sim/TransferResourcesTests.cs` | 2 | Transferencia válida de oro/madera/comida entre jugadores y rechazo seguro de transferencias inválidas o sin recursos. |
@@ -80,7 +81,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **300/300 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
+Estado de ejecución: **303/303 en verde** en `net8.0` y `net10.0` para el sample; `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1578/2191** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
 `--settings /tmp/empty.runsettings` en macOS (el `StartupHook` heredado falla con el runsettings por
@@ -227,12 +228,12 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **300 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **303 pruebas del sample** en `net8.0` y `net10.0`: incluye `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
 `AnimationTests` (24 efectos), `UiBatchTests.Scale`/`Transform`, `ScreenLayoutTests` (18),
-`GraphicsOptionsTests` (6) y `TextureQualityTests` (2); el motor añade pruebas de tinte/contraste de
+`GraphicsOptionsTests` (6), `TextureQualityTests` (2) y `ArtScaleTests` (3, escala y celdas de todo el arte de juego); el motor añade pruebas de tinte/contraste de
 `Sprite`, viewport/redimensionado (`GraphicManagerViewportTests`), `UiBatch.Transform`,
 `TextureUploader.Downscale` y contraste de `WorldEffectsRenderer`, y el módulo `Alis.Core.Audio`
 mantiene 691/691. La publicación AOT nativa y las capturas de pantalla (incluidas 1024×768,

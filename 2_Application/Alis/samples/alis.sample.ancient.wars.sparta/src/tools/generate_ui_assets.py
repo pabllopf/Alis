@@ -340,7 +340,7 @@ def make_loading_missions():
     for x, name, fl in [(360, "u_nubian_mercenary.bmp", False), (460, "u_pharaohs_guard.bmp", False),
                         (560, "u_inaros.bmp", True), (660, "u_egyptian_archer.bmp", False),
                         (760, "u_priest_of_horus.bmp", False), (980, "u_priest_of_anubis.bmp", True)]:
-        unit_paste(img, name, x, 640, 3, fl)
+        unit_paste(img, name, x, 640, 2, fl)
     img.rect(0, 0, 1280, 60, (8, 9, 12, 255))
     img.rect(0, 660, 1280, 60, (8, 9, 12, 255))
     vignette(img, 150)
@@ -361,7 +361,7 @@ def make_loading_missions():
                         (430, "u_persian_archer.bmp", True), (560, "u_xerxes.bmp", False),
                         (890, "u_immortal.bmp", True), (1030, "u_persian_slave.bmp", False),
                         (1150, "u_immortal.bmp", False)]:
-        unit_paste(img, name, x, 650, 3, fl)
+        unit_paste(img, name, x, 650, 2, fl)
     img.rect(0, 0, 1280, 64, (8, 9, 12, 255))
     img.rect(0, 662, 1280, 58, (8, 9, 12, 255))
     vignette(img, 150)
@@ -389,7 +389,7 @@ def make_loading_missions():
     for x, name, fl in [(580, "u_hoplite.bmp", False), (700, "u_hoplite.bmp", True),
                         (820, "u_leonidas.bmp", False), (940, "u_psiloi.bmp", False),
                         (1060, "u_spartiate.bmp", True), (1170, "u_persian_archer.bmp", False)]:
-        unit_paste(img, name, x, 650, 3, fl)
+        unit_paste(img, name, x, 650, 2, fl)
     img.rect(0, 0, 1280, 64, (8, 9, 12, 255))
     img.rect(0, 662, 1280, 58, (8, 9, 12, 255))
     vignette(img, 160)
@@ -423,13 +423,9 @@ def make_portraits():
                     elif 43.5 <= d <= 45.0:
                         img.blend(x, y, c("#c69a52", 120), 120)
             img.rect(8, 78, size - 16, 14, c("#0a0f14", 120))
-            fit = 80
-            if max(src.w, src.h) > fit:
-                ratio = fit / float(max(src.w, src.h))
-                dw, dh = max(1, int(round(src.w * ratio))), max(1, int(round(src.h * ratio)))
-            else:
-                scale = max(1, fit // max(src.w, src.h))
-                dw, dh = src.w * scale, src.h * scale
+            fit = 72
+            ratio = fit / float(max(src.w, src.h))
+            dw, dh = max(1, int(round(src.w * ratio))), max(1, int(round(src.h * ratio)))
             dx, dy = (size - dw) // 2, (size - dh) // 2
             # Soft drop shadow behind the sprite.
             for y in range(dh):

@@ -557,3 +557,36 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `--settings` vacío y `WorldEffectsTests` 9/9. Validación nativa con `ALIS_RTS_RESOLUTION` en
   1024×768 y 1600×900 (capturas de menú y partida, framebuffer Retina 2×) y comparación de perfiles
   `low`/`high`; publicación AOT `osx-arm64` sin diagnósticos ALIS/IL.
+
+## 2026-12-21 — Pase de arte pixel-art: unidades, animales, edificios, props y efectos
+
+- **Nuevo renderizador `tools/game_art.py`:** arte procedural determinista con contorno de 1 px,
+  sombreado por materiales, bloques/tejados/columnas, armaduras, escudos con emblema de facción,
+  máscaras divinas, animales, naves, máquinas y props. `generate_assets.py` delega la generación
+  de sprites en él; `generate_animation_assets.py` reutiliza el nuevo renderizador para hojas y
+  atlas de efectos; `generate_ui_assets.py` reescala retratos y pantallas de carga.
+- **Escala:** 61 unidades en lienzos de 48×48 (pies a y=40, anclaje de media tile conservado),
+  elefantes 64×64, arietes y naves pesadas 56×48, trirremes/barcos pesados 56×48; 67 edificios con
+  la huella exacta (32/64/96/128) y props árbol 48×56, oro/caza 48×40, obra 64×64, escombros/
+  cadáver 32×32, flecha 16×6. La barra de vida del HUD sube a `0,74` del tile para no tapar las
+  crestas nuevas.
+- **Contenido visual:** hoplitas/espartiatas/Leónidas con corintio, cresta y escudo lambda;
+  inmortales/lanceros/nobles persas con tiara, escamas y sol alado; guardia del Faraón y sacerdotes
+  con nemes y máscaras de Horus/Anubis/Bastet; héroes con capa y oro; caballos con brida y manta;
+  camellos con albarda; elefantes con colmillos y torre de guerra con arqueros; pantera con collar
+  dorado; carros con caballos/sierpes; arietes cubiertos con testa de bronce; catapultas, torre de
+  asedio, ballesta, escalas y armas estacionarias; 9 naves con remos, ram de bronce y velas de
+  facción. Edificios: Acrópolis/Palacio, Tachara, Casa/Palacio del Faraón, 3×3 militares/talleres/
+  puerto/astillero/establos, 2×2 granjas/rediles/oasis/tienda de sanador/templos de fuego/templo
+  egipcio/oráculo/forja/fundición, 1×1 minas/refinería/tamiz/murallas/puertas/trampas/obelisco.
+  Props y `fx_world.bmp` 4×24 redibujados; retratos 96×96 (ajuste 72 px) y cargas (sprites a 2×)
+  regenerados.
+- **Animaciones:** se corrigió la hoja de unidades para que las 6 filas sean `idle`, `walk`,
+  `attack`, `work`, `death` y `cast` (antes `cast` se sobrescribía con `death`); las celdas de las
+  134 hojas usan el tamaño del sprite base (48/56/64 px) y `build_generic_unit_sheets` ya no fuerza
+  32×32. Las hojas de props usan las nuevas dimensiones (árbol 192×56, oro/caza 192×40).
+- **Pruebas y verificación:** `test/Presentation/ArtScaleTests.cs` (3 casos) valida 61 unidades,
+  67 edificios, 134 hojas y props → sample **303/303** en `net8.0` y `net10.0`; capturas reales de
+  `thermopylae`, demo, `persia` y `egypt`, retratos y cargas revisadas visualmente; el pipeline
+  `generate_assets.py` → `generate_animation_assets.py` → `generate_ui_assets.py` se ejecutó sin
+  cambios en datos/misiones.
