@@ -4,6 +4,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
@@ -80,9 +81,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.True(layouts.Count >= 5, $"Expected five distinct layouts but found {layouts.Count}.");
         }
 
-        /// <summary>Skirmish builder creates validated 0-4 player missions for every faction and map template.</summary>
+        /// <summary>Skirmish builder creates validated missions up to each map capacity (2-8 players) for every faction.</summary>
         [Fact]
-        public void ShouldBuildValidatedSkirmishMissionsWithZeroToFourPlayers()
+        public void ShouldBuildValidatedSkirmishMissionsUpToMapCapacity()
         {
             GameDatabase db = TestWorld.Database();
             string[] factions = { "lacedaemonians", "persians", "egyptians" };
@@ -91,19 +92,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
 
             foreach (string template in templates)
             {
+                int capacity = FrontEndCatalog.Maps.Where(m => m.MissionId == template).Max(m => m.Players);
+                int maxOpponents = Math.Min(SkirmishBuilder.MaxPlayers - 1, capacity - 1);
                 foreach (string faction in factions)
                 {
-                    for (int opponents = 0; opponents <= 3; opponents++)
+                    for (int opponents = 0; opponents <= maxOpponents; opponents++)
                     {
-                        int open = opponents == 3 ? 0 : 3 - opponents;
+                        int open = capacity - 1 - opponents;
                         MissionDef mission = SkirmishBuilder.Build(db, template, faction, "hard", opponents, open);
                         Assert.Empty(db.ValidateMission(mission));
-                        Assert.Equal(1 + opponents + open, mission.Players.Count);
+                        Assert.Equal(capacity, mission.Players.Count);
                         Assert.Equal(faction, mission.Players[0].Faction);
                         Assert.True(mission.Players[0].Human);
                         Assert.Equal(opponents, mission.Ais.Count);
                         Assert.Equal(opponents, mission.Ais.Select(a => a.Owner).Distinct().Count());
                         Assert.Contains(mission.Objectives, o => o.Kind == "ProtectBuilding" && o.Primary);
+                        Assert.Equal(1 + opponents, mission.InitialBuildings.Where(b => b.Def == "acropolis" || b.Def == "tachara" || b.Def == "pharaohs_house").Select(b => b.Owner).Distinct().Count());
                         if (opponents == 0)
                         {
                             Assert.Contains(mission.Objectives, o => o.Kind == "SurviveTime" && o.Primary);
@@ -117,7 +121,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             }
         }
 
-        /// <summary>Skirmish worlds start with multiple AI directors and run without errors.</summary>
+        /// <summary>The nine documented maps expose their original capacities and all seats can be filled with AI.</summary>
+        [Fact]
+        public void ShouldBuildFullAiBattlesForEveryDocumentedMapCapacity()
+        {
+            GameDatabase db = TestWorld.Database();
+            int[] expectedCapacities = { 8, 8, 6, 4, 4, 4, 2, 2, 2 };
+            Assert.Equal(expectedCapacities.Length, FrontEndCatalog.Maps.Length);
+            for (int i = 0; i < FrontEndCatalog.Maps.Length; i++)
+            {
+                CustomMapInfo map = FrontEndCatalog.Maps[i];
+                Assert.Equal(expectedCapacities[i], map.Players);
+                int opponents = map.Players - 1;
+                MissionDef mission = SkirmishBuilder.Build(db, map.MissionId, "lacedaemonians", "normal", opponents, 0,
+                    Enumerable.Repeat("persians", opponents).ToArray(), 0, Enumerable.Repeat(0, opponents).ToArray());
+                Assert.Empty(db.ValidateMission(mission));
+                Assert.Equal(map.Players, mission.Players.Count);
+                Assert.Equal(opponents, mission.Ais.Count);
+                Assert.Equal(opponents, mission.Objectives.Count(o => o.Kind == "DestroyAll"));
+                Assert.Equal(map.Players, mission.InitialBuildings
+                    .Where(b => b.Def == "acropolis" || b.Def == "tachara" || b.Def == "pharaohs_house")
+                    .Select(b => b.Owner).Distinct().Count());
+                for (int owner = 0; owner < map.Players; owner++)
+                {
+                    Assert.Contains(mission.InitialBuildings, b => b.Owner == owner &&
+                        (b.Def == "barracks" || b.Def == "persian_barracks" || b.Def == "egyptian_barracks"));
+                }
+            }
+        }
+
+        /// <summary>Skirmish worlds start with multiple AI directors and run without errors, including eight-player battles.</summary>
         [Fact]
         public void ShouldCreateWorldWithMultipleAiDirectorsForSkirmish()
         {
@@ -134,6 +167,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.True(world.Buildings.Any(b => b.OwnerId == 2));
             TestWorld.Run(world, 3f);
             Assert.False(world.Ended);
+
+            MissionDef eight = SkirmishBuilder.Build(db, "sparta_islands", "lacedaemonians", "normal", 7, 0);
+            SimWorld eightWorld = SimWorld.Create(db, eight, 123UL);
+            Assert.Equal(8, eightWorld.Players.Count);
+            Assert.Equal(7, eightWorld.Ais.Count);
+            for (int owner = 0; owner < 8; owner++)
+            {
+                Assert.Contains(eightWorld.Buildings, b => b.OwnerId == owner && b.Complete);
+            }
+
+            TestWorld.Run(eightWorld, 1f);
+            Assert.False(eightWorld.Ended);
 
             MissionDef solo = SkirmishBuilder.Build(db, "thermopylae", "lacedaemonians", "easy", 0, 2);
             SimWorld sandbox = SimWorld.Create(db, solo, 7UL);
