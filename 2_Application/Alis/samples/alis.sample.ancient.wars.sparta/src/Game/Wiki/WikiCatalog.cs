@@ -33,11 +33,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
         Muted = 3
     }
 
+    /// <summary>Clickable cross-reference inside one wiki line, pointing to another entry.</summary>
+    public sealed class WikiLink
+    {
+        /// <summary>Target category index (<see cref="WikiCategory" />).</summary>
+        public int Category { get; set; }
+        /// <summary>Target entry id inside the category.</summary>
+        public string EntryId { get; set; } = string.Empty;
+        /// <summary>Localized name of the target entry, used for tooltips.</summary>
+        public string TargetName { get; set; } = string.Empty;
+        /// <summary>Zero-based character offset of the link inside the line text.</summary>
+        public int Start { get; set; }
+        /// <summary>Number of characters covered by the link.</summary>
+        public int Length { get; set; }
+    }
+
     /// <summary>One formatted line of an encyclopedia article.</summary>
     public sealed class WikiLine
     {
         public string Text { get; set; } = string.Empty;
         public WikiLineKind Kind { get; set; }
+        /// <summary>Clickable references mentioned in this line, ordered by position.</summary>
+        public List<WikiLink> Links { get; } = new List<WikiLink>();
     }
 
     /// <summary>One encyclopedia entry inside a category.</summary>
@@ -117,7 +134,259 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
                     break;
             }
 
+            LinkEntries(db, category, entries);
             return entries;
+        }
+
+        private sealed class WikiLinkTarget
+        {
+            public int Category;
+            public string EntryId = string.Empty;
+            public string Name = string.Empty;
+            public List<string> Variants = new List<string>();
+        }
+
+        private static List<WikiLinkTarget> BuildLinkTargets(GameDatabase db)
+        {
+            List<WikiLinkTarget> targets = new List<WikiLinkTarget>();
+            foreach (UnitDef unit in db.Units)
+            {
+                AddLinkTarget(targets, (int) WikiCategory.Units, unit.Id, Loc.T(unit.Name));
+            }
+
+            foreach (BuildingDef building in db.Buildings)
+            {
+                AddLinkTarget(targets, (int) WikiCategory.Buildings, building.Id, Loc.T(building.Name));
+            }
+
+            foreach (TechDef tech in db.Techs)
+            {
+                AddLinkTarget(targets, (int) WikiCategory.Technologies, tech.Id, Loc.T(tech.Name));
+            }
+
+            foreach (EquipmentDef equipment in db.Equipment)
+            {
+                AddLinkTarget(targets, (int) WikiCategory.Equipment, equipment.Id, Loc.T(equipment.Name));
+            }
+
+            foreach (FactionDef faction in db.Factions)
+            {
+                AddLinkTarget(targets, (int) WikiCategory.Factions, faction.Id, Loc.T(faction.Name), FactionAliases(faction.Id));
+            }
+
+            foreach (MissionInfo mission in MissionCatalog.Missions)
+            {
+                AddLinkTarget(targets, (int) WikiCategory.Missions, mission.Id, Loc.T(mission.Name));
+            }
+
+            for (int i = 0; i < GuideIds.Length; i++)
+            {
+                string id = GuideIds[i];
+                AddLinkTarget(targets, (int) WikiCategory.Guide, id, Loc.T("wiki.guide." + id + ".title"));
+            }
+
+            return targets;
+        }
+
+        private static string[] FactionAliases(string factionId)
+        {
+            string code = Loc.CurrentCode;
+            switch (factionId)
+            {
+                case "lacedaemonians":
+                    if (code == "es") return new[] { "Esparta", "Espartano", "Espartanos" };
+                    if (code == "fr") return new[] { "Sparte", "Spartiate", "Spartiates" };
+                    return new[] { "Sparta", "Spartan", "Spartans" };
+                case "persians":
+                    if (code == "es") return new[] { "Persia", "Persa", "Persas" };
+                    if (code == "fr") return new[] { "Perse", "Persan", "Persans" };
+                    return new[] { "Persia", "Persian", "Persians" };
+                case "egyptians":
+                    if (code == "es") return new[] { "Egipto", "Egipcio", "Egipcios" };
+                    if (code == "fr") return new[] { "Égypte", "Égyptien", "Égyptiens" };
+                    return new[] { "Egypt", "Egyptian", "Egyptians" };
+                default:
+                    return null;
+            }
+        }
+
+        private static void AddLinkTarget(List<WikiLinkTarget> targets, int category, string entryId, string name, string[] aliases = null)
+        {
+            if (string.IsNullOrWhiteSpace(entryId) || string.IsNullOrWhiteSpace(name))
+            {
+                return;
+            }
+
+            WikiLinkTarget target = new WikiLinkTarget
+            {
+                Category = category,
+                EntryId = entryId,
+                Name = name
+            };
+            AddVariant(target, name);
+            int paren = name.IndexOf('(');
+            if (paren > 2)
+            {
+                AddVariant(target, name.Substring(0, paren).Trim());
+            }
+
+            if (aliases != null)
+            {
+                for (int i = 0; i < aliases.Length; i++)
+                {
+                    AddVariant(target, aliases[i]);
+                }
+            }
+
+            targets.Add(target);
+        }
+
+        private static void AddVariant(WikiLinkTarget target, string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            text = text.Trim();
+            if (text.Length < 2 || target.Variants.Exists(v => string.Equals(v, text, StringComparison.OrdinalIgnoreCase)))
+            {
+                return;
+            }
+
+            target.Variants.Add(text);
+            // Common plural forms for English, Spanish and French mentions.
+            AddPlainVariant(target, text + "s");
+            AddPlainVariant(target, text + "es");
+            if (text.EndsWith("y", StringComparison.OrdinalIgnoreCase))
+            {
+                AddPlainVariant(target, text.Substring(0, text.Length - 1) + "ies");
+            }
+        }
+
+        private static void AddPlainVariant(WikiLinkTarget target, string text)
+        {
+            if (text.Length >= 2 && !target.Variants.Exists(v => string.Equals(v, text, StringComparison.OrdinalIgnoreCase)))
+            {
+                target.Variants.Add(text);
+            }
+        }
+
+        private static void LinkEntries(GameDatabase db, int category, List<WikiEntry> entries)
+        {
+            if (entries == null || entries.Count == 0)
+            {
+                return;
+            }
+
+            List<WikiLinkTarget> targets = BuildLinkTargets(db);
+            List<KeyValuePair<string, WikiLinkTarget>> variants = new List<KeyValuePair<string, WikiLinkTarget>>();
+            for (int t = 0; t < targets.Count; t++)
+            {
+                for (int v = 0; v < targets[t].Variants.Count; v++)
+                {
+                    variants.Add(new KeyValuePair<string, WikiLinkTarget>(targets[t].Variants[v], targets[t]));
+                }
+            }
+
+            variants.Sort((a, b) =>
+            {
+                int cmp = b.Key.Length.CompareTo(a.Key.Length);
+                if (cmp != 0) return cmp;
+                cmp = a.Value.Category.CompareTo(b.Value.Category);
+                if (cmp != 0) return cmp;
+                cmp = string.CompareOrdinal(a.Value.EntryId, b.Value.EntryId);
+                return cmp != 0 ? cmp : string.CompareOrdinal(a.Key, b.Key);
+            });
+
+            for (int e = 0; e < entries.Count; e++)
+            {
+                WikiEntry entry = entries[e];
+                for (int i = 0; i < entry.Lines.Count; i++)
+                {
+                    LinkLine(entry, category, entry.Lines[i], variants);
+                }
+            }
+        }
+
+        private static void LinkLine(WikiEntry entry, int category, WikiLine line, List<KeyValuePair<string, WikiLinkTarget>> variants)
+        {
+            if (line == null || string.IsNullOrEmpty(line.Text))
+            {
+                return;
+            }
+
+            string text = line.Text;
+
+            bool[] used = new bool[text.Length];
+            List<WikiLink> found = new List<WikiLink>();
+            for (int v = 0; v < variants.Count; v++)
+            {
+                string variant = variants[v].Key;
+                WikiLinkTarget target = variants[v].Value;
+                if (target.Category == category && target.EntryId == entry.Id)
+                {
+                    continue;
+                }
+
+                int search = 0;
+                while (search < text.Length)
+                {
+                    int index = text.IndexOf(variant, search, StringComparison.OrdinalIgnoreCase);
+                    if (index < 0)
+                    {
+                        break;
+                    }
+
+                    int end = index + variant.Length;
+                    search = index + 1;
+                    if (!IsWordBoundary(text, index - 1) || !IsWordBoundary(text, end) || HasUsed(used, index, end))
+                    {
+                        continue;
+                    }
+
+                    for (int i = index; i < end; i++)
+                    {
+                        used[i] = true;
+                    }
+
+                    found.Add(new WikiLink
+                    {
+                        Category = target.Category,
+                        EntryId = target.EntryId,
+                        TargetName = target.Name,
+                        Start = index,
+                        Length = variant.Length
+                    });
+                }
+            }
+
+            found.Sort((a, b) => a.Start.CompareTo(b.Start));
+            line.Links.AddRange(found);
+        }
+
+        private static bool IsWordBoundary(string text, int index)
+        {
+            if (index < 0 || index >= text.Length)
+            {
+                return true;
+            }
+
+            char c = text[index];
+            return !char.IsLetterOrDigit(c) && c != '_';
+        }
+
+        private static bool HasUsed(bool[] used, int start, int end)
+        {
+            for (int i = start; i < end && i < used.Length; i++)
+            {
+                if (used[i])
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static void Normal(WikiEntry entry, string text)

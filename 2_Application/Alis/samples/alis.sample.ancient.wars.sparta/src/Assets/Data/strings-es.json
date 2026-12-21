@@ -495,7 +495,7 @@
   "wiki.tab.factions": "Facciones",
   "wiki.tab.missions": "Misiones",
   "wiki.tab.guide": "Guía",
-  "wiki.hint": "Flechas seleccionan | Izq./Der. cambian capítulo | AvPág/RePág desplazan | F2 o Esc cierra",
+  "wiki.hint": "Clic en enlaces resaltados | Flechas seleccionan | Izq/Der capítulo | RePág/AvPág desplaza | Retroceso atrás, Alt+Der adelante | F2/Esc cierra",
   "wiki.count": "{0} / {1} entradas",
   "wiki.scroll_hint": "Desplazar",
   "wiki.empty": "No hay entradas en este capítulo.",
@@ -951,5 +951,8 @@
   "alert.boarding_captured": "Has abordado y capturado {0}.",
   "alert.boarding_lost": "El enemigo ha abordado y capturado {0}.",
   "debug.build_banner": "COMPILACIÓN DEBUG | TODO DESBLOQUEADO | TRAZAS EXTRA",
-  "menu.title_main": "ANCIENT WARS"
+  "menu.title_main": "ANCIENT WARS",
+  "wiki.link_tip": "Abrir: {0}",
+  "wiki.history_back": "Página anterior (Retroceso o Alt+Izq)",
+  "wiki.history_forward": "Página siguiente (Alt+Der)"
 }

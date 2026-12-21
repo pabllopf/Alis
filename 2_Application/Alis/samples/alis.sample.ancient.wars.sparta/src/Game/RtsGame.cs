@@ -179,8 +179,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private GameScreen _wikiReturnScreen = GameScreen.MainMenu;
         private bool _wikiOpenedFromGame;
         private readonly List<WikiEntry> _wikiEntries = new List<WikiEntry>();
+        private readonly List<WikiLocation> _wikiBackStack = new List<WikiLocation>();
+        private readonly List<WikiLocation> _wikiForwardStack = new List<WikiLocation>();
+        private const int WikiHistoryLimit = 64;
         private int _wikiCachedCategory = -1;
         private string _wikiCachedLanguage = string.Empty;
+
+        private sealed class WikiLocation
+        {
+            public int Category;
+            public string EntryId = string.Empty;
+            public int Scroll;
+        }
 
         /// <summary>Active encyclopedia category index (0 units .. 6 guide).</summary>
         public int WikiCategoryIndex { get; private set; }
@@ -200,6 +210,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return _wikiEntries;
             }
         }
+
+        /// <summary>True when the encyclopedia has a previous visited page in its history.</summary>
+        public bool CanWikiGoBack => _wikiBackStack.Count > 0;
+
+        /// <summary>True when the encyclopedia has a next visited page in its history.</summary>
+        public bool CanWikiGoForward => _wikiForwardStack.Count > 0;
 
         /// <summary>Game audio facade (music, ambience, effects and voices).</summary>
         private GameAudio _audio;
@@ -1237,7 +1253,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (Screen == GameScreen.Wiki)
             {
-                HandleWikiKey(key);
+                HandleWikiKey(info);
                 return;
             }
 
@@ -1580,9 +1596,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         }
 
         /// <summary>Handles keyboard navigation on the in-game encyclopedia screen.</summary>
-        /// <param name="key">Pressed console key.</param>
-        private void HandleWikiKey(ConsoleKey key)
+        /// <param name="info">Pressed key metadata.</param>
+        private void HandleWikiKey(KeyEventInfo info)
         {
+            ConsoleKey key = info.Key;
+            if (info.Alt && key == ConsoleKey.LeftArrow)
+            {
+                WikiGoBack();
+                return;
+            }
+
+            if (info.Alt && key == ConsoleKey.RightArrow)
+            {
+                WikiGoForward();
+                return;
+            }
+
+            if (key == ConsoleKey.Backspace)
+            {
+                WikiGoBack();
+                return;
+            }
+
             if (key == GetKeyBinding("language"))
             {
                 ToggleLanguage();
@@ -3829,6 +3864,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 PatrolArmed = false;
             }
 
+            _wikiBackStack.Clear();
+            _wikiForwardStack.Clear();
             ProfilePanelVisible = false;
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.open");
@@ -3880,6 +3917,153 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        private WikiLocation CaptureWikiLocation()
+        {
+            string entryId = string.Empty;
+            if (_wikiEntries.Count > 0)
+            {
+                int index = Math.Clamp(WikiEntryIndex, 0, _wikiEntries.Count - 1);
+                entryId = _wikiEntries[index].Id;
+            }
+
+            return new WikiLocation { Category = WikiCategoryIndex, EntryId = entryId, Scroll = WikiScroll };
+        }
+
+        private void PushWikiHistory()
+        {
+            if (Screen != GameScreen.Wiki)
+            {
+                return;
+            }
+
+            EnsureWikiEntries();
+            _wikiForwardStack.Clear();
+            _wikiBackStack.Add(CaptureWikiLocation());
+            if (_wikiBackStack.Count > WikiHistoryLimit)
+            {
+                _wikiBackStack.RemoveAt(0);
+            }
+        }
+
+        private void ApplyWikiLocation(WikiLocation location)
+        {
+            int categoryCount = WikiCatalog.CategoryCount;
+            int category = ((location.Category % categoryCount) + categoryCount) % categoryCount;
+            List<WikiEntry> entries = WikiCatalog.Build(Database, category);
+            int index = 0;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Id == location.EntryId)
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            WikiCategoryIndex = category;
+            _wikiCachedCategory = category;
+            _wikiCachedLanguage = Loc.CurrentCode;
+            _wikiEntries.Clear();
+            _wikiEntries.AddRange(entries);
+            WikiEntryIndex = entries.Count == 0 ? 0 : Math.Clamp(index, 0, entries.Count - 1);
+            WikiScroll = 0;
+            SetWikiScroll(location.Scroll);
+        }
+
+        /// <summary>Navigates to an encyclopedia entry by category and id (used by inline cross-links).</summary>
+        /// <param name="category">Target category index.</param>
+        /// <param name="entryId">Target entry id.</param>
+        /// <returns>True when the target exists and was selected.</returns>
+        public bool NavigateWikiLink(int category, string entryId)
+        {
+            if (Screen != GameScreen.Wiki || string.IsNullOrEmpty(entryId))
+            {
+                return false;
+            }
+
+            int categoryCount = WikiCatalog.CategoryCount;
+            int nextCategory = ((category % categoryCount) + categoryCount) % categoryCount;
+            List<WikiEntry> entries = WikiCatalog.Build(Database, nextCategory);
+            int nextIndex = -1;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Id == entryId)
+                {
+                    nextIndex = i;
+                    break;
+                }
+            }
+
+            if (nextIndex < 0)
+            {
+                return false;
+            }
+
+            WikiLocation current = CaptureWikiLocation();
+            if (current.Category == nextCategory && current.EntryId == entryId)
+            {
+                SetWikiScroll(0);
+                return true;
+            }
+
+            _wikiForwardStack.Clear();
+            _wikiBackStack.Add(current);
+            if (_wikiBackStack.Count > WikiHistoryLimit)
+            {
+                _wikiBackStack.RemoveAt(0);
+            }
+
+            WikiCategoryIndex = nextCategory;
+            _wikiCachedCategory = nextCategory;
+            _wikiCachedLanguage = Loc.CurrentCode;
+            _wikiEntries.Clear();
+            _wikiEntries.AddRange(entries);
+            WikiEntryIndex = nextIndex;
+            WikiScroll = 0;
+            _audio?.PlayUi("ui.click", 0.55f);
+            return true;
+        }
+
+        /// <summary>Returns to the previously visited encyclopedia entry/category.</summary>
+        public void WikiGoBack()
+        {
+            if (Screen != GameScreen.Wiki || _wikiBackStack.Count == 0)
+            {
+                return;
+            }
+
+            WikiLocation target = _wikiBackStack[_wikiBackStack.Count - 1];
+            _wikiBackStack.RemoveAt(_wikiBackStack.Count - 1);
+            _wikiForwardStack.Add(CaptureWikiLocation());
+            if (_wikiForwardStack.Count > WikiHistoryLimit)
+            {
+                _wikiForwardStack.RemoveAt(0);
+            }
+
+            ApplyWikiLocation(target);
+            _audio?.PlayUi("ui.tab", 0.65f);
+        }
+
+        /// <summary>Revisits the next entry/category after going back in the encyclopedia history.</summary>
+        public void WikiGoForward()
+        {
+            if (Screen != GameScreen.Wiki || _wikiForwardStack.Count == 0)
+            {
+                return;
+            }
+
+            WikiLocation target = _wikiForwardStack[_wikiForwardStack.Count - 1];
+            _wikiForwardStack.RemoveAt(_wikiForwardStack.Count - 1);
+            _wikiBackStack.Add(CaptureWikiLocation());
+            if (_wikiBackStack.Count > WikiHistoryLimit)
+            {
+                _wikiBackStack.RemoveAt(0);
+            }
+
+            ApplyWikiLocation(target);
+            _audio?.PlayUi("ui.tab", 0.65f);
+        }
+
         /// <summary>Switches to a specific encyclopedia category (0..6).</summary>
         /// <param name="category">Category index.</param>
         public void SetWikiCategory(int category)
@@ -3891,6 +4075,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+            PushWikiHistory();
             WikiCategoryIndex = next;
             WikiEntryIndex = 0;
             WikiScroll = 0;
@@ -3918,11 +4103,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             int next = Math.Clamp(index, 0, _wikiEntries.Count - 1);
-            if (next == WikiEntryIndex && WikiScroll == 0)
+            if (next == WikiEntryIndex)
             {
+                WikiScroll = 0;
                 return;
             }
 
+            PushWikiHistory();
             WikiEntryIndex = next;
             WikiScroll = 0;
             _audio?.PlayUi("ui.click", 0.55f);
@@ -3940,8 +4127,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             int next = ((WikiEntryIndex + delta) % count + count) % count;
-            WikiEntryIndex = next;
-            WikiScroll = 0;
+            if (next != WikiEntryIndex)
+            {
+                PushWikiHistory();
+                WikiEntryIndex = next;
+                WikiScroll = 0;
+            }
+
             _audio?.PlayUi("ui.click", 0.55f);
         }
 

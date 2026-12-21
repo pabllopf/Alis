@@ -8,11 +8,11 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **321/321 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
+- **322/322 pruebas** del sample en `net8.0` y `net10.0`; 180/180 de `Alis.Extension.Language.Translator`;
   151/151 de `Alis.Extension.Language.Dialogue`; 691/691 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) sobre 5 mapas propios, 953 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
+  (4 por facción) sobre 5 mapas propios, 956 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
   `Dialogue` y una fuente bitmap ampliada con los acentos franceses y el apóstrofo tipográfico.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto + adaptativa/retirada/apoyo/asedio para las 3
@@ -59,7 +59,9 @@
 - **Enciclopedia y corrección visual:** pantalla `GameScreen.Wiki` (F2, menú principal, pausa y HUD)
   con 7 capítulos y 184 entradas trilingües generadas desde datos (unidades, edificios, tecnologías,
   equipo, facciones, 12 misiones y 11 guías), búsqueda por lista desplazable, ficha con retrato,
-  estadísticas/requisitos/recompensas y navegación por teclado/ratón. `Image.LoadFromStream` salta
+  estadísticas/requisitos/recompensas, **enlaces cruzados clicables** entre entradas (unidades,
+  edificios, tecnologías, equipo, facciones, misiones y guías) con historial Atrás/Adelante
+  (botones, Backspace y Alt+flechas), y navegación por teclado/ratón. `Image.LoadFromStream` salta
   al `pixelDataOffset` del BMP (antes leía 20 bytes de cabecera y desplazaba cada fila 5 px con
   wrap), eliminando el recorte torcido de sprites, iconos y texto de terreno; los chunks usan
   `chunk_{mapId}_r{fila}_c{col}.bmp`.
@@ -77,7 +79,7 @@
 | Nombre visible del juego | **Ancient Wars: Sparta** (título único en ventana, menú, diálogo, bundle macOS y créditos; sin «Alis» en el título); sample `Ancient.Wars.Sparta`; créditos con **ALIS Engine - https://www.alisengine.com** |
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
-| Pruebas del sample | ✅ **321/321** en `net8.0` y `net10.0` |
+| Pruebas del sample | ✅ **322/322** en `net8.0` y `net10.0` |
 | Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **691/691** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1578/2191** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -96,7 +98,7 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es,fr})
-│  ├─ Data/strings-{en,es,fr}.json  # 953 claves idénticas de UI, avisos, ayuda, tooltips y wiki
+│  ├─ Data/strings-{en,es,fr}.json  # 956 claves idénticas de UI, avisos, ayuda, tooltips y wiki
 │  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_thermopylae.json · mission_persia.json · mission_egypt.json · mission_*.json (9 campañas)
 │  ├─ Data/campaign_dialogues.json # Árboles de diálogo de las 3 campañas y la escaramuza
@@ -206,7 +208,7 @@ y en inglés.
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Trilingüe:** `Loc` es una fachada sobre `Alis.Extension.Language.Translator` con tablas
-  `strings-{en,es,fr}.json` (953 claves idénticas, inglés por defecto y reserva); botones
+  `strings-{en,es,fr}.json` (956 claves idénticas, inglés por defecto y reserva); botones
   `EN`/`ES`/`FR`, tecla `L` (ciclo inglés → español → francés) y variable `ALIS_RTS_LANG`; eventos
   guardan clave + argumentos y resuelven al leerse; todos los textos de datos/misión y los diálogos
   están en los tres idiomas. `LocTests` exige mismas claves, sin huecos y mismos marcadores de
@@ -247,7 +249,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **321/321** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
+- **322/322** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye partículas/sombras, diálogos de campaña,
   glyphs franceses y localización trilingüe); el desglose histórico de 199 pruebas era:
   datos (12), localización (8), pathfinding (10), formaciones (8), IA (1), determinismo (3),
   diseñador (9), gestión (4), niebla (5), habilidades de héroe (3), apoyo/estados (5), revivir
@@ -259,7 +261,7 @@ y en inglés.
   `Sprite` y **3 casos nuevos de `GraphicManagerViewportTests`** (métricas, redimensionado y
   fallback), `Alis.Core.Ecs.Test` queda en **3191/3191** y `Alis.Core.Graphic.Test` en
   **1578/2191** (613 omitidas por plataforma) con `WorldEffectsTests` en **9/9**.
-- **Pase de arte (3 pruebas nuevas, total 321):** `ArtScaleTests` verifica la escala de las 61
+- **Pase de arte (3 pruebas nuevas, total 322):** `ArtScaleTests` verifica la escala de las 61
   unidades, la huella exacta de los 67 edificios, la consistencia de las 134 hojas y los tamaños
   de props; capturas reales de `thermopylae`, `persia`, `egypt` y demo en `net10.0`.
 - **Nuevas pruebas del pase técnico (30):** `ScreenLayoutTests` (18: 16:9, 4:3/ultrapanorámico,
@@ -336,5 +338,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **321/321 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **97 tareas hechas · 4 pendientes post-1.0**, **322/322 pruebas**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.
