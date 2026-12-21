@@ -61,6 +61,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         /// </summary>
         private int _currentStamp;
 
+        /// <summary>Optional owner-aware passability predicate: (col, row, ownerId, naval, crossWalls).</summary>
+        private Func<int, int, int, bool, bool, bool> _passability;
+
         /// <summary>
         /// The path request
         /// </summary>
@@ -85,6 +88,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             _fScore = new float[size];
         }
 
+        /// <summary>Installs an owner-aware terrain/building passability predicate.</summary>
+        /// <param name="passability">(col, row, ownerId, naval, crossWalls) => true when passable.</param>
+        public void SetPassability(Func<int, int, int, bool, bool, bool> passability)
+        {
+            _passability = passability;
+        }
+
         /// <summary>Gets how many requests are still waiting in the budgeted queue.</summary>
         public int PendingRequestCount => _requests.Count;
 
@@ -101,13 +111,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         /// <returns>True when the request was queued; false when one was already pending for the entity.</returns>
         public bool Enqueue(int entityId, Vector2 from, Vector2 to)
         {
+            return Enqueue(entityId, from, to, -1, false, false);
+        }
+
+        /// <summary>Requests a path with owner-aware terrain mode (land, water or wall-crossing).</summary>
+        /// <param name="entityId">Unit id used to match the callback.</param>
+        /// <param name="from">Start position.</param>
+        /// <param name="to">Target position.</param>
+        /// <param name="ownerId">Owner id used for gate passability (-1 for any).</param>
+        /// <param name="naval">True for ships that travel on water cells.</param>
+        /// <param name="crossWalls">True for siege towers and ladders that ignore walls.</param>
+        /// <returns>True when the request was queued.</returns>
+        public bool Enqueue(int entityId, Vector2 from, Vector2 to, int ownerId, bool naval, bool crossWalls)
+        {
             if (_pendingEntities.Contains(entityId))
             {
                 return false;
             }
 
             _pendingEntities.Add(entityId);
-            _requests.Enqueue(new PathRequest(entityId, from, to));
+            _requests.Enqueue(new PathRequest(entityId, from, to, ownerId, naval, crossWalls));
             return true;
         }
 
@@ -153,7 +176,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             {
                 PathRequest request = _requests.Dequeue();
                 _pendingEntities.Remove(request.EntityId);
-                List<int> path = FindPath(request.From, request.To);
+                List<int> path = FindPath(request.From, request.To, 3000, request.OwnerId, request.Naval, request.CrossWalls);
                 processed++;
                 onPathReady?.Invoke(request.EntityId, path);
             }
@@ -171,7 +194,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         /// <returns>The list of cell keys to follow or null when no path exists.</returns>
         public List<int> FindPath(Vector2 from, Vector2 to, int maxExpansions = 3000)
         {
+            return FindPath(from, to, maxExpansions, -1, false, false);
+        }
+
+        /// <summary>Computes a terrain-aware path between two positions.</summary>
+        /// <param name="from">Start position.</param>
+        /// <param name="to">Destination position.</param>
+        /// <param name="maxExpansions">Maximum A* expansions.</param>
+        /// <param name="ownerId">Owner id for gate passability (-1 for any).</param>
+        /// <param name="naval">True for water navigation.</param>
+        /// <param name="crossWalls">True to pass through walls.</param>
+        /// <returns>List of cell keys or null.</returns>
+        public List<int> FindPath(Vector2 from, Vector2 to, int maxExpansions, int ownerId, bool naval, bool crossWalls)
+        {
             TotalPathsComputed++;
+
+            bool Passable(int col, int row)
+            {
+                if (col < 0 || row < 0 || col >= _width || row >= _height)
+                {
+                    return false;
+                }
+
+                if (_passability != null)
+                {
+                    return _passability(col, row, ownerId, naval, crossWalls);
+                }
+
+                return naval ? _map.IsWaterCell(col, row) : _map.IsWalkable(col, row);
+            }
+
             _map.ToCell(from, out int startCol, out int startRow);
             _map.ToCell(to, out int goalCol, out int goalRow);
             startCol = SimMath.Clamp(startCol, 0, _width - 1);
@@ -179,24 +231,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             goalCol = SimMath.Clamp(goalCol, 0, _width - 1);
             goalRow = SimMath.Clamp(goalRow, 0, _height - 1);
 
-            if (!_map.IsWalkable(startCol, startRow))
+            if (!Passable(startCol, startRow))
             {
-                if (!_map.TryFindNearestWalkable(new Vector2(startCol + 0.5f, startRow + 0.5f), 4, out Vector2 snappedStart))
+                if (!TryFindNearest(Passable, startCol, startRow, 4, out startCol, out startRow))
                 {
                     return null;
                 }
-
-                _map.ToCell(snappedStart, out startCol, out startRow);
             }
 
-            if (!_map.IsWalkable(goalCol, goalRow))
+            if (!Passable(goalCol, goalRow))
             {
-                if (!_map.TryFindNearestWalkable(new Vector2(goalCol + 0.5f, goalRow + 0.5f), 10, out Vector2 snappedGoal))
+                if (!TryFindNearest(Passable, goalCol, goalRow, 10, out goalCol, out goalRow))
                 {
                     return null;
                 }
-
-                _map.ToCell(snappedGoal, out goalCol, out goalRow);
             }
 
             int start = startRow * _width + startCol;
@@ -248,7 +296,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
 
                         int nc = col + dx;
                         int nr = row + dy;
-                        if (!_map.IsWalkable(nc, nr))
+                        if (!Passable(nc, nr))
                         {
                             continue;
                         }
@@ -256,7 +304,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                         // Prevent cutting corners between two blocked cells.
                         if (dx != 0 && dy != 0)
                         {
-                            if (!_map.IsWalkable(col + dx, row) || !_map.IsWalkable(col, row + dy))
+                            if (!Passable(col + dx, row) || !Passable(col, row + dy))
                             {
                                 continue;
                             }
@@ -300,6 +348,49 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
 
             path.Reverse();
             return path;
+        }
+
+        /// <summary>Finds the closest passable cell to a source cell using a spiral scan.</summary>
+        private bool TryFindNearest(Func<int, int, bool> passable, int col, int row, int maxRadius, out int resultCol, out int resultRow)
+        {
+            resultCol = -1;
+            resultRow = -1;
+            float best = float.MaxValue;
+            for (int radius = 0; radius <= maxRadius; radius++)
+            {
+                for (int dy = -radius; dy <= radius; dy++)
+                {
+                    for (int dx = -radius; dx <= radius; dx++)
+                    {
+                        if (radius > 0 && Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius)
+                        {
+                            continue;
+                        }
+
+                        int nc = col + dx;
+                        int nr = row + dy;
+                        if (!passable(nc, nr))
+                        {
+                            continue;
+                        }
+
+                        float distance = dx * dx + dy * dy;
+                        if (distance < best)
+                        {
+                            best = distance;
+                            resultCol = nc;
+                            resultRow = nr;
+                        }
+                    }
+                }
+
+                if (resultCol >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Converts a cell key back to its centre position.</summary>
@@ -407,6 +498,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             /// The to
             /// </summary>
             public readonly Vector2 To;
+            /// <summary>Owner id for gate passability.</summary>
+            public readonly int OwnerId;
+            /// <summary>True for water navigation.</summary>
+            public readonly bool Naval;
+            /// <summary>True to ignore walls.</summary>
+            public readonly bool CrossWalls;
 
             /// <summary>
             /// Initializes a new instance of the <see cref="PathRequest"/> class
@@ -414,11 +511,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             /// <param name="entityId">The entity id</param>
             /// <param name="from">The from</param>
             /// <param name="to">The to</param>
-            public PathRequest(int entityId, Vector2 from, Vector2 to)
+            /// <param name="ownerId">Owner id for gate passability</param>
+            /// <param name="naval">True for water navigation</param>
+            /// <param name="crossWalls">True to ignore walls</param>
+            public PathRequest(int entityId, Vector2 from, Vector2 to, int ownerId = -1, bool naval = false, bool crossWalls = false)
             {
                 EntityId = entityId;
                 From = from;
                 To = to;
+                OwnerId = ownerId;
+                Naval = naval;
+                CrossWalls = crossWalls;
             }
         }
     }

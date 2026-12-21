@@ -439,5 +439,12 @@
   "options.audio_note": "Música, ambiente, efectos y voces tienen canales independientes. El silencio general lo apaga todo y cada cambio se guarda en el perfil. Pulsa N en partida para silenciar.",
   "tip.mute": "Silenciar / activar todo el audio (N)",
   "alert.research_unavailable": "Tu facción no puede investigar {0}.",
-  "alert.research_requires": "Investiga {1} antes de {0}."
+  "alert.research_requires": "Investiga {1} antes de {0}.",
+  "alert.crew_full": "{0} ya tiene toda su tripulación.",
+  "alert.transport_full": "{0} no tiene plazas libres.",
+  "alert.unit_captured": "Has capturado {0}.",
+  "alert.unit_lost_captured": "El enemigo ha capturado {0}.",
+  "alert.ship_needs_coast": "{0} necesita aguas abiertas junto a la orilla.",
+  "place.requires_coast": "{0} debe colocarse junto al agua.",
+  "place.requires_tech": "{0} requiere la tecnología {1}."
 }
