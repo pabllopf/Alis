@@ -127,10 +127,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Custom game faction index (0 Lacedaemonians, 1 Persians, 2 Egyptians).</summary>
         public int CustomFactionIndex { get; private set; }
 
-        /// <summary>Number of AI opponents in the custom battle (0-3).</summary>
+        /// <summary>Number of AI opponents in the custom battle (0 to map capacity minus one, max 7).</summary>
         public int CustomOpponentCount { get; private set; } = 1;
 
-        /// <summary>Number of open human slots without AI in the custom battle (0-3).</summary>
+        /// <summary>Number of open human slots without AI in the custom battle (0 to remaining seats).</summary>
         public int CustomOpenSlots { get; private set; }
 
         /// <summary>True while a generated skirmish battle is loaded instead of a campaign mission.</summary>
@@ -148,11 +148,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private int _skirmishOpponents;
         private int _skirmishOpenSlots;
         private string _skirmishOpponentFactions = string.Empty;
-        private readonly int[] _customOpponentFactions = { 1, 2, 0 };
-        private readonly int[] _customOpponentColours = { 1, 2, 0 };
-        private readonly int[] _customOpponentTeams = { 2, 2, 2 };
+        private readonly int[] _customOpponentFactions = { 1, 2, 0, 1, 2, 0, 1 };
+        private readonly int[] _customOpponentColours = { 1, 2, 0, 1, 2, 0, 1 };
+        private readonly int[] _customOpponentTeams = { 2, 2, 2, 2, 2, 2, 2 };
 
-        /// <summary>Custom game team index (1 or 2).</summary>
+        /// <summary>Custom game team index (1-4).</summary>
         public int CustomTeam { get; private set; } = 1;
 
         /// <summary>Custom game colour index (0 red, 1 blue, 2 gold).</summary>
@@ -4331,6 +4331,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Screen = GameScreen.CustomGame;
         }
 
+        /// <summary>Maximum number of additional seats (opponents or open slots) allowed by the selected custom map.</summary>
+        private int CustomSeatLimit => System.Math.Max(0, FrontEndCatalog.Maps[SelectedMap].Players - 1);
+
         /// <summary>Selects a custom map row.</summary>
         /// <param name="index">Zero-based map index.</param>
         public void SelectCustomMap(int index)
@@ -4340,8 +4343,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             bool changed = next != SelectedMap;
             SelectedMap = next;
             CustomFactionIndex = FrontEndCatalog.Maps[SelectedMap].SuggestedFaction;
-            CustomOpponentCount = System.Math.Min(CustomOpponentCount, System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1));
-            CustomOpenSlots = System.Math.Min(CustomOpenSlots, System.Math.Max(0, System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1) - CustomOpponentCount));
+            CustomOpponentCount = System.Math.Min(CustomOpponentCount, CustomSeatLimit);
+            CustomOpenSlots = System.Math.Min(CustomOpenSlots, System.Math.Max(0, CustomSeatLimit - CustomOpponentCount));
             if (changed)
             {
                 ResetCustomOpponentSlots();
@@ -4358,10 +4361,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles the custom game team.</summary>
+        /// <summary>Cycles the custom game team (1-4).</summary>
         public void CycleCustomTeam()
         {
-            CustomTeam = CustomTeam == 1 ? 2 : 1;
+            int maxTeams = Multiplayer.LocalLobby.MaxTeams;
+            CustomTeam = (CustomTeam % maxTeams) + 1;
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -4376,12 +4380,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 or -1.</param>
         public void CycleCustomOpponents(int direction)
         {
-            int maxOpponents = System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1);
+            int maxOpponents = CustomSeatLimit;
             int next = ((CustomOpponentCount + direction) % (maxOpponents + 1) + (maxOpponents + 1)) % (maxOpponents + 1);
             if (next != CustomOpponentCount)
             {
                 CustomOpponentCount = next;
-                int maxOpen = System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1) - CustomOpponentCount;
+                int maxOpen = System.Math.Max(0, CustomSeatLimit - CustomOpponentCount);
                 if (CustomOpenSlots > maxOpen)
                 {
                     CustomOpenSlots = maxOpen;
@@ -4395,7 +4399,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 or -1.</param>
         public void CycleCustomOpenSlots(int direction)
         {
-            int maxOpen = System.Math.Max(0, System.Math.Min(3, FrontEndCatalog.Maps[SelectedMap].Players - 1) - CustomOpponentCount);
+            int maxOpen = System.Math.Max(0, CustomSeatLimit - CustomOpponentCount);
             int next = ((CustomOpenSlots + direction) % (maxOpen + 1) + (maxOpen + 1)) % (maxOpen + 1);
             if (next != CustomOpenSlots)
             {
@@ -4406,40 +4410,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         private void ResetCustomOpponentSlots()
         {
-            _customOpponentFactions[0] = 1;
-            _customOpponentFactions[1] = 2;
-            _customOpponentFactions[2] = 0;
-            _customOpponentColours[0] = 1;
-            _customOpponentColours[1] = 2;
-            _customOpponentColours[2] = 0;
-            for (int i = 0; i < _customOpponentTeams.Length; i++)
+            int[] defaultFactions = { 1, 2, 0, 1, 2, 0, 1 };
+            int[] defaultColours = { 1, 2, 0, 1, 2, 0, 1 };
+            for (int i = 0; i < _customOpponentFactions.Length; i++)
             {
+                _customOpponentFactions[i] = defaultFactions[i % defaultFactions.Length];
+                _customOpponentColours[i] = defaultColours[i % defaultColours.Length];
                 _customOpponentTeams[i] = 2;
             }
         }
 
         /// <summary>Returns the faction index configured for an AI opponent row.</summary>
-        /// <param name="index">Zero-based opponent index (0-2).</param>
+        /// <param name="index">Zero-based opponent index (0-6).</param>
         /// <returns>Faction index (0-2).</returns>
         public int CustomOpponentFaction(int index)
         {
-            return _customOpponentFactions[Math.Clamp(index, 0, 2)];
+            return _customOpponentFactions[Math.Clamp(index, 0, _customOpponentFactions.Length - 1)];
         }
 
         /// <summary>Returns the colour index configured for an AI opponent row.</summary>
-        /// <param name="index">Zero-based opponent index (0-2).</param>
+        /// <param name="index">Zero-based opponent index (0-6).</param>
         /// <returns>Colour index (0-2).</returns>
         public int CustomOpponentColour(int index)
         {
-            return _customOpponentColours[Math.Clamp(index, 0, 2)];
+            return _customOpponentColours[Math.Clamp(index, 0, _customOpponentColours.Length - 1)];
         }
 
         /// <summary>Returns the team configured for an AI opponent row.</summary>
-        /// <param name="index">Zero-based opponent index (0-2).</param>
-        /// <returns>Team number (1-2).</returns>
+        /// <param name="index">Zero-based opponent index (0-6).</param>
+        /// <returns>Team number (1-4).</returns>
         public int CustomOpponentTeam(int index)
         {
-            return _customOpponentTeams[Math.Clamp(index, 0, 2)];
+            return _customOpponentTeams[Math.Clamp(index, 0, _customOpponentTeams.Length - 1)];
         }
 
         /// <summary>Cycles the faction of an AI opponent row in the custom game table.</summary>
@@ -4447,7 +4449,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 or -1.</param>
         public void CycleCustomOpponentFaction(int index, int direction)
         {
-            int slot = Math.Clamp(index, 0, 2);
+            int slot = Math.Clamp(index, 0, _customOpponentFactions.Length - 1);
             _customOpponentFactions[slot] = ((_customOpponentFactions[slot] + direction) % 3 + 3) % 3;
             _audio?.PlayUi("ui.toggle");
         }
@@ -4457,18 +4459,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="direction">+1 or -1.</param>
         public void CycleCustomOpponentColour(int index, int direction)
         {
-            int slot = Math.Clamp(index, 0, 2);
+            int slot = Math.Clamp(index, 0, _customOpponentColours.Length - 1);
             _customOpponentColours[slot] = ((_customOpponentColours[slot] + direction) % 3 + 3) % 3;
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles the team of an AI opponent row in the custom game table.</summary>
+        /// <summary>Cycles the team of an AI opponent row in the custom game table (1-4).</summary>
         /// <param name="index">Zero-based opponent index.</param>
         /// <param name="direction">+1 or -1.</param>
         public void CycleCustomOpponentTeam(int index, int direction)
         {
-            int slot = Math.Clamp(index, 0, 2);
-            _customOpponentTeams[slot] = _customOpponentTeams[slot] == 1 ? 2 : 1;
+            int slot = Math.Clamp(index, 0, _customOpponentTeams.Length - 1);
+            int maxTeams = Multiplayer.LocalLobby.MaxTeams;
+            _customOpponentTeams[slot] = ((_customOpponentTeams[slot] - 1 + direction) % maxTeams + maxTeams) % maxTeams + 1;
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -4484,7 +4487,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             string[] opponentFactions = new string[CustomOpponentCount];
             for (int i = 0; i < CustomOpponentCount; i++)
             {
-                opponentFactions[i] = FrontEndCatalog.FactionIdForCampaign(_customOpponentFactions[Math.Clamp(i, 0, 2)]);
+                opponentFactions[i] = FrontEndCatalog.FactionIdForCampaign(_customOpponentFactions[Math.Clamp(i, 0, _customOpponentFactions.Length - 1)]);
             }
 
             _skirmishOpponentFactions = string.Join(",", opponentFactions);

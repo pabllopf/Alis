@@ -605,90 +605,94 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawOriginalFrame(ui, frame);
             DrawScreenTitle(ui, w, Loc.T("custom.title"), 1.3f);
 
-            // Map list.
+            // Map list (9 rows, compact enough to leave room for the full 8-seat table).
             ui.Text(Loc.T("custom.select_map"), 48f, 62f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-            UiTheme.DrawPanel(ui, 40f, 82f, 370f, 292f, true);
-            _regions.Add(new Region { X = 40f, Y = 82f, W = 370f, H = 292f, OnClick = () => { } });
+            UiTheme.DrawPanel(ui, 40f, 82f, 370f, 246f, true);
+            _regions.Add(new Region { X = 40f, Y = 82f, W = 370f, H = 246f, OnClick = () => { } });
             for (int i = 0; i < FrontEndCatalog.Maps.Length; i++)
             {
                 CustomMapInfo map = FrontEndCatalog.Maps[i];
-                float rowY = 90f + i * 31f;
+                float rowY = 88f + i * 25f;
                 bool selected = i == _game.SelectedMap;
                 if (selected)
                 {
-                    ui.Rect(48f, rowY, 354f, 28f, new Color(62, 76, 90, 242));
+                    ui.Rect(48f, rowY, 354f, 22f, new Color(62, 76, 90, 242));
                     ui.Rect(48f, rowY, 354f, 2f, UiTheme.SteelLight);
                 }
-                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + 28f)
+                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + 22f)
                 {
-                    ui.Rect(48f, rowY, 354f, 28f, new Color(42, 50, 58, 210));
+                    ui.Rect(48f, rowY, 354f, 22f, new Color(42, 50, 58, 210));
                 }
 
                 string text = Loc.T("custom.map_row", i + 1, Loc.T(map.Name), map.Players);
-                ui.Text(UiTheme.FitText(text, 336f, 0.95f), 58f, rowY + 8f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
+                ui.Text(UiTheme.FitText(text, 336f, 0.9f), 58f, rowY + 6f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 0.9f, UiTextAlign.Left, true);
                 int index = i;
-                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 28f, Tooltip = Loc.T(map.Name), OnClick = () => _game.SelectCustomMap(index) });
+                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 22f, Tooltip = Loc.T(map.Name), OnClick = () => _game.SelectCustomMap(index) });
             }
 
-            // Player configuration table.
-            UiTheme.DrawPanel(ui, 40f, 382f, 370f, 206f, true);
-            _regions.Add(new Region { X = 40f, Y = 382f, W = 370f, H = 206f, OnClick = () => { } });
+            CustomMapInfo selectedMap = FrontEndCatalog.Maps[_game.SelectedMap];
+
+            // Player configuration table (human plus up to seven map seats).
+            UiTheme.DrawPanel(ui, 40f, 336f, 370f, 268f, true);
+            _regions.Add(new Region { X = 40f, Y = 336f, W = 370f, H = 268f, OnClick = () => { } });
             float tableX = 50f;
             float colPlayer = tableX;
             float colRace = tableX + 96f;
             float colColour = tableX + 188f;
             float colTeam = tableX + 234f;
-            ui.Text(Loc.T("custom.player"), colPlayer, 392f, UiTheme.Gold, 0.86f, UiTextAlign.Left, true);
-            ui.Text(Loc.T("custom.race"), colRace, 392f, UiTheme.Gold, 0.86f, UiTextAlign.Left, true);
-            ui.Text(Loc.T("custom.colour"), colColour, 392f, UiTheme.Gold, 0.86f, UiTextAlign.Left, true);
-            ui.Text(Loc.T("custom.team"), colTeam, 392f, UiTheme.Gold, 0.86f, UiTextAlign.Left, true);
-            ui.Rect(48f, 406f, 354f, 1f, UiTheme.GoldDim);
+            ui.Text(Loc.T("custom.player"), colPlayer, 346f, UiTheme.Gold, 0.82f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("custom.race"), colRace, 346f, UiTheme.Gold, 0.82f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("custom.colour"), colColour, 346f, UiTheme.Gold, 0.82f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("custom.team"), colTeam, 346f, UiTheme.Gold, 0.82f, UiTextAlign.Left, true);
+            ui.Rect(48f, 359f, 354f, 1f, UiTheme.GoldDim);
 
             CampaignInfo faction = FrontEndCatalog.Campaigns[_game.CustomFactionIndex];
-            float humanY = 412f;
-            ui.Rect(colPlayer, humanY, 92f, 26f, new Color(24, 28, 32, 240));
+            float humanY = 366f;
+            ui.Rect(colPlayer, humanY, 92f, 22f, new Color(24, 28, 32, 240));
             ui.Rect(colPlayer, humanY, 92f, 1f, UiTheme.Bronze);
-            ui.Text(UiTheme.FitText(_game.Profile.ProfileName, 80f, 0.82f), colPlayer + 6f, humanY + 7f, UiTheme.Parchment, 0.82f, UiTextAlign.Left, true);
-            MenuButton(ui, colRace, humanY, 88f, 26f, FactionLabel(_game.CustomFactionIndex), () => _game.CycleCustomFaction(1), null, false, true, Loc.T(faction.Name), 0.82f);
-            DrawColorCell(ui, colColour, humanY, 42f, 26f, _game.CustomColorIndex, _game.CycleCustomColor);
-            MenuButton(ui, colTeam, humanY, 98f, 26f, TeamLabel(_game.CustomTeam), _game.CycleCustomTeam, null, false, true, Loc.T("custom.team"), 0.82f);
+            ui.Text(UiTheme.FitText(_game.Profile.ProfileName, 80f, 0.76f), colPlayer + 6f, humanY + 6f, UiTheme.Parchment, 0.76f, UiTextAlign.Left, true);
+            MenuButton(ui, colRace, humanY, 88f, 22f, FactionLabel(_game.CustomFactionIndex), () => _game.CycleCustomFaction(1), null, false, true, Loc.T(faction.Name), 0.76f);
+            DrawColorCell(ui, colColour, humanY, 42f, 22f, _game.CustomColorIndex, _game.CycleCustomColor);
+            MenuButton(ui, colTeam, humanY, 98f, 22f, TeamLabel(_game.CustomTeam), _game.CycleCustomTeam, null, false, true, Loc.T("custom.team"), 0.76f);
 
-            for (int i = 0; i < 3; i++)
+            int maxOpponentRows = System.Math.Min(SkirmishBuilder.MaxPlayers - 1, selectedMap.Players - 1);
+            for (int i = 0; i < maxOpponentRows; i++)
             {
-                float rowY = 442f + i * 26f;
+                float rowY = 394f + i * 23f;
                 if (i < _game.CustomOpponentCount)
                 {
                     int index = i;
-                    ui.Rect(colPlayer, rowY, 92f, 24f, new Color(20, 24, 28, 230));
-                    ui.Text(Loc.T("custom.ai_row", i + 1), colPlayer + 6f, rowY + 6f, UiTheme.Dim, 0.82f, UiTextAlign.Left, false);
-                    MenuButton(ui, colRace, rowY, 88f, 24f, FactionLabel(_game.CustomOpponentFaction(i)), () => _game.CycleCustomOpponentFaction(index, 1), null, false, true, Loc.T("custom.race") + " " + Loc.T("custom.ai_row", index + 1), 0.78f);
-                    DrawColorCell(ui, colColour, rowY, 42f, 24f, _game.CustomOpponentColour(i), () => _game.CycleCustomOpponentColour(index, 1));
-                    MenuButton(ui, colTeam, rowY, 98f, 24f, TeamLabel(_game.CustomOpponentTeam(i)), () => _game.CycleCustomOpponentTeam(index, 1), null, false, true, Loc.T("custom.team"), 0.78f);
+                    ui.Rect(colPlayer, rowY, 92f, 22f, new Color(20, 24, 28, 230));
+                    ui.Text(Loc.T("custom.ai_row", i + 1), colPlayer + 6f, rowY + 6f, UiTheme.Dim, 0.76f, UiTextAlign.Left, false);
+                    MenuButton(ui, colRace, rowY, 88f, 22f, FactionLabel(_game.CustomOpponentFaction(i)), () => _game.CycleCustomOpponentFaction(index, 1), null, false, true, Loc.T("custom.race") + " " + Loc.T("custom.ai_row", index + 1), 0.74f);
+                    DrawColorCell(ui, colColour, rowY, 42f, 22f, _game.CustomOpponentColour(i), () => _game.CycleCustomOpponentColour(index, 1));
+                    MenuButton(ui, colTeam, rowY, 98f, 22f, TeamLabel(_game.CustomOpponentTeam(i)), () => _game.CycleCustomOpponentTeam(index, 1), null, false, true, Loc.T("custom.team"), 0.74f);
                 }
                 else
                 {
-                    ui.Rect(colPlayer, rowY, 332f, 24f, new Color(14, 17, 20, 130));
-                    ui.Text(Loc.T("custom.open_row", i + 1), colPlayer + 6f, rowY + 6f, UiTheme.Muted, 0.78f, UiTextAlign.Left, false);
+                    bool includedOpen = i < _game.CustomOpponentCount + _game.CustomOpenSlots;
+                    ui.Rect(colPlayer, rowY, 332f, 22f, new Color(14, 17, 20, includedOpen ? 185 : 110));
+                    if (includedOpen)
+                    {
+                        ui.Rect(colPlayer, rowY, 2f, 22f, UiTheme.Bronze);
+                    }
+
+                    ui.Text(Loc.T("custom.open_row", i + 1), colPlayer + 6f, rowY + 6f, includedOpen ? UiTheme.Dim : UiTheme.Muted, 0.76f, UiTextAlign.Left, false);
                 }
             }
 
-            float footerY = 526f;
-            MenuIconButton(ui, 48f, footerY, 26f, 26f, "arrow_left", () => _game.CycleCustomOpponents(-1), Loc.T("custom.opponents"));
-            ui.Text(UiTheme.FitText(Loc.T("custom.opponents_value", _game.CustomOpponentCount), 118f, 0.7f), 78f, footerY + 8f, UiTheme.Parchment, 0.7f, UiTextAlign.Left, false);
-            MenuIconButton(ui, 202f, footerY, 26f, 26f, "arrow_right", () => _game.CycleCustomOpponents(1), Loc.T("custom.opponents"));
-            MenuIconButton(ui, 242f, footerY, 26f, 26f, "arrow_left", () => _game.CycleCustomOpenSlots(-1), Loc.T("custom.open_slots"));
-            ui.Text(UiTheme.FitText(Loc.T("custom.open_slots_value", _game.CustomOpenSlots), 98f, 0.7f), 272f, footerY + 8f, UiTheme.Parchment, 0.7f, UiTextAlign.Left, false);
-            MenuIconButton(ui, 376f, footerY, 26f, 26f, "arrow_right", () => _game.CycleCustomOpenSlots(1), Loc.T("custom.open_slots"));
-            List<string> tableHint = Wrap(Loc.T("custom.table_hint"), 58).ToList();
-            for (int i = 0; i < tableHint.Count && i < 2; i++)
-            {
-                ui.Text(tableHint[i], 50f, 558f + i * 13f, UiTheme.Muted, 0.8f, UiTextAlign.Left, false);
-            }
+            float footerY = 560f;
+            MenuIconButton(ui, 48f, footerY, 24f, 24f, "arrow_left", () => _game.CycleCustomOpponents(-1), Loc.T("custom.opponents"));
+            ui.Text(UiTheme.FitText(Loc.T("custom.opponents_value", _game.CustomOpponentCount), 116f, 0.72f), 76f, footerY + 7f, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
+            MenuIconButton(ui, 196f, footerY, 24f, 24f, "arrow_right", () => _game.CycleCustomOpponents(1), Loc.T("custom.opponents"));
+            MenuIconButton(ui, 230f, footerY, 24f, 24f, "arrow_left", () => _game.CycleCustomOpenSlots(-1), Loc.T("custom.open_slots"));
+            ui.Text(UiTheme.FitText(Loc.T("custom.open_slots_value", _game.CustomOpenSlots), 118f, 0.72f), 258f, footerY + 7f, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
+            MenuIconButton(ui, 380f, footerY, 24f, 24f, "arrow_right", () => _game.CycleCustomOpenSlots(1), Loc.T("custom.open_slots"));
+            ui.Text(UiTheme.FitText(Loc.T("custom.table_hint"), 354f, 0.7f), 50f, 588f, UiTheme.Muted, 0.7f, UiTextAlign.Left, false);
 
             // Preview + description panel.
-            UiTheme.DrawPanel(ui, 424f, 82f, 816f, 506f, true);
-            _regions.Add(new Region { X = 424f, Y = 82f, W = 816f, H = 506f, OnClick = () => { } });
-            CustomMapInfo selectedMap = FrontEndCatalog.Maps[_game.SelectedMap];
+            UiTheme.DrawPanel(ui, 424f, 82f, 816f, 522f, true);
+            _regions.Add(new Region { X = 424f, Y = 82f, W = 816f, H = 522f, OnClick = () => { } });
             ui.Text(UiTheme.FitText(Loc.T(selectedMap.Name), 380f, 1.22f), 446f, 98f, UiTheme.GoldBright, 1.22f, UiTextAlign.Left, true);
             ui.Text(UiTheme.FitText(Loc.T("custom.map_players", selectedMap.Players) + "  |  " + Loc.T("custom.suggested_faction", FactionLabel(selectedMap.SuggestedFaction)), 380f, 0.88f), 446f, 124f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
 
@@ -734,11 +738,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (!string.IsNullOrEmpty(_game.FrontEndStatus))
             {
-                ui.Text(UiTheme.FitText(_game.FrontEndStatus, 700f, 0.93f), w * 0.5f, 550f, UiTheme.Gold, 0.93f, UiTextAlign.Center, true);
+                ui.Text(UiTheme.FitText(_game.FrontEndStatus, 700f, 0.93f), w * 0.5f, 556f, UiTheme.Gold, 0.93f, UiTextAlign.Center, true);
             }
 
-            MenuButton(ui, 474f, 600f, 206f, 36f, Loc.T("custom.start"), _game.ConfirmCustomGame, "ok", false, true);
-            MenuButton(ui, 692f, 600f, 190f, 36f, Loc.T("custom.back"), _game.GoBackFromFrontEnd, "back", false, true);
+            MenuButton(ui, 474f, 614f, 206f, 36f, Loc.T("custom.start"), _game.ConfirmCustomGame, "ok", false, true);
+            MenuButton(ui, 692f, 614f, 190f, 36f, Loc.T("custom.back"), _game.GoBackFromFrontEnd, "back", false, true);
         }
 
         private void DrawColorCell(UiBatch ui, float x, float y, float w, float h, int colourIndex, Action onClick)

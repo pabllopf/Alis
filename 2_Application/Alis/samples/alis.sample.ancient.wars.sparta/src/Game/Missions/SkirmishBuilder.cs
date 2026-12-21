@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:SkirmishBuilder.cs
-//  Alis Sample RTS - configurable skirmish mission generator (0-4 players)
+//  Alis Sample RTS - configurable skirmish mission generator (up to 8 players)
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
@@ -14,15 +14,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
     /// <summary>Builds a validated custom battle mission on the fly from a map template.</summary>
     public static class SkirmishBuilder
     {
-        /// <summary>Maximum number of players in a custom battle (one human plus three slots).</summary>
-        public const int MaxPlayers = 4;
+        /// <summary>Maximum number of players in a custom battle (one human plus seven opponent/open slots).</summary>
+        public const int MaxPlayers = 8;
 
         /// <summary>Builds a skirmish mission definition.</summary>
         /// <param name="db">Validated game database.</param>
         /// <param name="templateMissionId">Mission id whose map and nodes are reused.</param>
         /// <param name="factionId">Human player faction id.</param>
         /// <param name="difficulty">easy, normal or hard.</param>
-        /// <param name="opponents">Number of AI opponents (0-3).</param>
+        /// <param name="opponents">Number of AI opponents (0-7).</param>
         /// <param name="openSlots">Number of open/closed player slots without AI (0 to remaining seats).</param>
         /// <returns>A mission definition ready for <c>SimWorld.Create</c>.</returns>
         public static MissionDef Build(GameDatabase db, string templateMissionId, string factionId, string difficulty,
@@ -36,7 +36,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// <param name="templateMissionId">Mission id whose map and nodes are reused.</param>
         /// <param name="factionId">Human player faction id.</param>
         /// <param name="difficulty">easy, normal or hard.</param>
-        /// <param name="opponents">Number of AI opponents (0-3).</param>
+        /// <param name="opponents">Number of AI opponents (0-7).</param>
         /// <param name="openSlots">Number of open/closed player slots without AI.</param>
         /// <param name="opponentFactionIds">Optional faction id for each AI opponent, or null.</param>
         /// <param name="humanTeam">Human alliance team number (0 for free-for-all).</param>
@@ -75,17 +75,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     continue;
                 }
 
-                string candidate;
+                string first;
+                string second;
+                string third;
                 switch (humanFaction.Id)
                 {
-                    case "lacedaemonians": candidate = i % 2 == 0 ? "persians" : "egyptians"; break;
-                    case "persians": candidate = i % 2 == 0 ? "lacedaemonians" : "egyptians"; break;
-                    default: candidate = i % 2 == 0 ? "persians" : "lacedaemonians"; break;
+                    case "lacedaemonians": first = "persians"; second = "egyptians"; third = "lacedaemonians"; break;
+                    case "persians": first = "lacedaemonians"; second = "egyptians"; third = "persians"; break;
+                    default: first = "persians"; second = "lacedaemonians"; third = "egyptians"; break;
                 }
 
-                while (opponentFactions.Contains(candidate))
+                string candidate = first;
+                if (opponentFactions.Contains(first))
                 {
-                    candidate = candidate == "persians" ? "egyptians" : candidate == "egyptians" ? "lacedaemonians" : "persians";
+                    if (!opponentFactions.Contains(second)) candidate = second;
+                    else if (!opponentFactions.Contains(third)) candidate = third;
                 }
 
                 opponentFactions.Add(candidate);
@@ -139,12 +143,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Food = 260
             });
 
-            List<(int Col, int Row)> corners = new List<(int, int)>
+            List<(int Col, int Row)> anchors = new List<(int, int)>
             {
-                (2, 2), (width - 7, 2), (2, height - 7), (width - 7, height - 7)
+                (2, 2), (width - 7, 2), (2, height - 7), (width - 7, height - 7),
+                (2, height / 2 - 2), (width - 7, height / 2 - 2), (width / 2 - 2, 2), (width / 2 - 2, height - 7)
             };
             int humanCol = 2, humanRow = 2;
-            if (!TryPlaceBase(tiles, width, height, used, corners[0].Col, corners[0].Row, out humanCol, out humanRow))
+            if (!TryPlaceBase(tiles, width, height, used, anchors[0].Col, anchors[0].Row, out humanCol, out humanRow))
             {
                 throw new InvalidOperationException("The map has no free 4x4 area for the player's main building.");
             }
@@ -153,7 +158,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             string humanBarracks = Barracks(humanFaction.Id);
             mission.InitialBuildings.Add(new StartBuildingDef { Def = humanMain, Owner = 0, Col = humanCol, Row = humanRow });
             int barracksCol = 0, barracksRow = 0;
-            bool hasHumanBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 6, out barracksCol, out barracksRow);
+            bool hasHumanBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 6, out barracksCol, out barracksRow) ||
+                                    TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 16, out barracksCol, out barracksRow);
             if (hasHumanBarracks)
             {
                 mission.InitialBuildings.Add(new StartBuildingDef { Def = humanBarracks, Owner = 0, Col = barracksCol, Row = barracksRow });
@@ -178,10 +184,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     Food = 1600
                 });
 
-                int preferred = i % corners.Count;
+                int preferred = i % anchors.Count;
+                int preferredIndex = (preferred + 1) % anchors.Count;
                 int mainCol, mainRow;
-                if (!TryPlaceBase(tiles, width, height, used, corners[(preferred + 1) % corners.Count].Col,
-                        corners[(preferred + 1) % corners.Count].Row, out mainCol, out mainRow))
+                if (!TryPlaceBase(tiles, width, height, used, anchors[preferredIndex].Col,
+                        anchors[preferredIndex].Row, out mainCol, out mainRow))
                 {
                     throw new InvalidOperationException("The map has no free 4x4 area for an opponent base.");
                 }
@@ -190,7 +197,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 string enemyBarracks = Barracks(enemyFactionId);
                 mission.InitialBuildings.Add(new StartBuildingDef { Def = enemyMain, Owner = owner, Col = mainCol, Row = mainRow });
                 int enemyBarracksCol = 0, enemyBarracksRow = 0;
-                bool hasBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 6, out enemyBarracksCol, out enemyBarracksRow);
+                bool hasBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 6, out enemyBarracksCol, out enemyBarracksRow) ||
+                                   TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 16, out enemyBarracksCol, out enemyBarracksRow);
                 if (hasBarracks)
                 {
                     mission.InitialBuildings.Add(new StartBuildingDef { Def = enemyBarracks, Owner = owner, Col = enemyBarracksCol, Row = enemyBarracksRow });
