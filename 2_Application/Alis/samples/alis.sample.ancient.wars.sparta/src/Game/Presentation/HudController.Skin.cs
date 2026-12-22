@@ -51,7 +51,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (enabled)
             {
-                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, OnClick = onClick });
+                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, CursorIcon = icon, OnClick = onClick });
             }
         }
 
@@ -120,7 +120,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 int value = sp;
                 bool active = !_game.Paused && _game.Speed == sp;
-                MenuButton(ui, speedX, 6f, 32f, 28f, sp + "x", () => _game.SetSpeed(value), null, active, true, Loc.T("tip.speed"));
+                MenuButton(ui, speedX, 6f, 32f, 28f, sp + "x", () => _game.SetSpeed(value), null, active, true, Loc.T("tip.speed"), 1f, "speed");
                 speedX += 36f;
             }
 

@@ -1048,6 +1048,48 @@ def draw_icon(name, p):
         p.shape([(26.0, 16.0), (21.0, 12.8), (21.5, 16.0), (21.0, 19.2)], red, red_sh, 0.8)
         p.line(4.0, 16.0, 7.5, 13.2, 1.2, blue)
         p.line(4.0, 16.0, 7.5, 18.8, 1.2, blue)
+    elif name == "axe":
+        # Woodcutter axe with a steel bearded blade and wooden haft.
+        p.line(6.5, 27.5, 22.0, 7.0, 4.6, ink)
+        p.line(6.5, 27.5, 22.0, 7.0, 2.9, wood)
+        p.line(7.6, 25.9, 21.2, 7.8, 0.9, wood_hi, 180)
+        p.shape([(18.6, 3.6), (27.0, 5.2), (29.4, 14.0), (24.6, 20.4), (20.4, 15.2), (22.4, 9.0)], steel_sh, ink, 1.1)
+        p.shape([(20.0, 5.5), (25.8, 6.8), (27.6, 13.4), (24.2, 17.8), (21.7, 14.0), (23.3, 9.5)], steel)
+        p.poly([(24.8, 8.0), (26.4, 12.2), (24.5, 15.4), (23.1, 10.5)], steel_hi, 150)
+        p.line(20.1, 5.5, 26.0, 6.8, 0.9, steel_hi)
+    elif name == "move":
+        # Four-way movement compass arrows.
+        p.line(16.0, 5.5, 16.0, 26.5, 4.4, ink)
+        p.line(5.5, 16.0, 26.5, 16.0, 4.4, ink)
+        p.line(16.0, 5.5, 16.0, 26.5, 2.5, gold)
+        p.line(5.5, 16.0, 26.5, 16.0, 2.5, gold)
+        p.shape([(16.0, 2.0), (21.0, 8.0), (16.0, 6.5), (11.0, 8.0)], gold, gold_sh, 0.8)
+        p.shape([(16.0, 30.0), (21.0, 24.0), (16.0, 25.5), (11.0, 24.0)], gold, gold_sh, 0.8)
+        p.shape([(2.0, 16.0), (8.0, 11.0), (6.5, 16.0), (8.0, 21.0)], gold, gold_sh, 0.8)
+        p.shape([(30.0, 16.0), (24.0, 11.0), (25.5, 16.0), (24.0, 21.0)], gold, gold_sh, 0.8)
+        p.disc(16.0, 16.0, 3.0, 3.0, ink)
+        p.disc(16.0, 16.0, 2.0, 2.0, gold_hi)
+    elif name == "mount":
+        # Horse head with mane and golden bridle.
+        p.shape([(8.5, 27.0), (9.5, 17.0), (12.0, 9.5), (13.0, 3.8), (15.6, 8.6), (17.2, 4.4), (20.2, 9.8), (24.8, 14.0), (26.2, 20.0), (25.0, 25.0), (20.0, 22.0), (16.0, 20.0), (13.8, 27.0)], ink, ink, 1.0)
+        p.shape([(10.2, 25.8), (11.0, 17.5), (13.2, 11.2), (13.8, 6.8), (15.0, 9.4), (17.6, 11.0), (23.2, 15.0), (24.4, 19.6), (23.4, 22.6), (19.2, 20.6), (14.5, 18.8), (12.5, 25.8)], wood)
+        p.polyline([(13.6, 9.4), (12.4, 14.0), (12.8, 19.0), (15.0, 22.0)], 1.7, wood_dk)
+        p.poly([(14.0, 10.0), (14.8, 14.2), (13.2, 16.5), (12.3, 12.6)], wood_hi, 150)
+        p.disc(21.2, 16.2, 1.25, 1.25, ink)
+        p.disc(21.2, 16.2, 0.62, 0.62, cream)
+        p.line(17.2, 19.4, 23.4, 20.6, 1.0, gold)
+        p.line(17.8, 21.0, 22.8, 23.0, 0.8, gold_dk)
+    elif name == "embark":
+        # Ship hull, sail and boarding arrow.
+        p.shape([(4.0, 20.8), (27.0, 20.8), (23.6, 27.4), (8.0, 27.4)], wood_dk, ink, 1.2)
+        p.shape([(5.9, 21.8), (25.1, 21.8), (22.6, 26.1), (9.1, 26.1)], wood)
+        p.line(16.2, 6.5, 16.2, 21.0, 2.8, ink)
+        p.line(16.2, 6.5, 16.2, 21.0, 1.6, wood)
+        p.shape([(17.2, 7.2), (25.5, 14.7), (17.2, 14.7)], cream, ink, 0.9)
+        p.poly([(18.2, 8.7), (23.0, 13.7), (18.2, 13.7)], parchment)
+        p.line(4.8, 16.2, 12.8, 10.2, 3.4, ink)
+        p.line(4.8, 16.2, 12.8, 10.2, 2.0, gold)
+        p.shape([(14.6, 8.6), (9.0, 7.6), (12.0, 12.1)], gold, ink, 0.8)
     elif name == "salvage":
         # Recycling arrows around a coin.
         p.ring(16, 16, 9.2, 2.2, ink, 255, 20, 160)
@@ -1723,11 +1765,25 @@ def make_icons():
              "help", "debug", "missions", "save", "load", "language", "exit", "options", "back", "ok", "lock",
              "hero", "worker", "soldier", "building", "check", "cross", "arrow_left", "arrow_right",
              "scroll_up", "scroll_down", "sound", "mute", "audio", "keys", "faction", "tech", "guide",
-             "chat", "diplomacy", "home", "map", "color", "panel_hide", "panel_show", "wind", "network", "profile", "team", "tips"]
+             "chat", "diplomacy", "home", "map", "color", "panel_hide", "panel_show", "wind", "network", "profile", "team", "tips",
+             "axe", "move", "mount", "embark"]
     for name in names:
         pen = IconPen()
         draw_icon(name, pen)
         style_icon(name, pen.finish()).save_bmp(os.path.join(UI, "ui_i_" + name + ".bmp"))
+
+
+def make_cursor_arrow():
+    """Generates the transparent default pointer sprite with the hotspot near the top-left corner."""
+    pen = IconPen()
+    outline = [(3.0, 2.0), (3.0, 24.0), (9.4, 18.5), (14.4, 28.4), (19.0, 26.4), (14.0, 16.5), (23.0, 16.5)]
+    shadow = [(x + 1.2, y + 1.6) for x, y in outline]
+    pen.poly(shadow, (0, 0, 0, 155))
+    pen.shape(outline, (247, 238, 217, 255), (23, 17, 12, 255), 1.8)
+    pen.poly([(5.0, 6.0), (5.0, 18.8), (9.0, 15.4), (12.0, 22.2), (14.3, 21.1), (11.4, 14.4), (17.0, 14.4)], (231, 214, 178, 255))
+    pen.line(4.3, 4.4, 4.3, 16.8, 0.9, (255, 242, 178, 225))
+    pen.line(15.2, 17.8, 18.5, 25.0, 0.7, (255, 242, 178, 150))
+    pen.finish().save_bmp(os.path.join(UI, "ui_cursor_arrow.bmp"))
 
 
 class ScaledPen:
@@ -2040,6 +2096,7 @@ def main():
     make_loading_missions()
     make_portraits()
     make_icons()
+    make_cursor_arrow()
     make_minimap_ring()
     make_emblem()
     make_faction_banners()
