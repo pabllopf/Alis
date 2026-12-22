@@ -218,7 +218,7 @@
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda, tooltips y wiki fuera del código
-  (`Assets/Data/strings-{en,es,fr}.json`, 1037 claves idénticas); datos y misión con textos
+  (`Assets/Data/strings-{en,es,fr}.json`, 1068 claves idénticas); datos y misión con textos
   trilingües `{ "en": …, "es": …, "fr": … }` (`LocalizedText`) o claves `FromKey`; `Loc` sobre
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` AOT-safe + `TranslationManager`)
   con inglés por defecto y reserva, cambio en caliente con botones `EN`/`ES`/`FR`, tecla `L`
@@ -250,22 +250,22 @@
 - [x] **F4-80 Sprites de todo el contenido nuevo.** Unidades y edificios de Persas y Egipcios,
   máquinas, monturas, barcos, muros/trampas, armas estacionarias; retratos e iconos (ver inventario
   en `05-render-2d-y-assets.md` §4.3).
-- [x] **F4-81 Animaciones por frames.** Hojas UV procedurales para las 61 unidades (6×6: idle,
+- [x] **F4-81 Animaciones por frames.** Hojas UV procedurales para las 67 unidades (6×6: idle,
   caminar, atacar, trabajar/recolectar/construir, morir, castear; ariete y pantera incluidos), los 67
   edificios (4×2 idle/active con estandartes, antorchas, humo, forja, cultivos, oasis, flechas…),
   obra en construcción, árboles/oro/caza/agua/flecha y 24 efectos/herramientas/estados en
-  `fx_world.bmp` (134 hojas + atlas 4×24); `ViewSync` sincroniza impactos con frames y adjunta estados/auras/humo/fuego;
+  `fx_world.bmp` (140 hojas + atlas 4×24); `ViewSync` sincroniza impactos con frames y adjunta estados/auras/humo/fuego;
   selección pulsante y destello de golpe en el HUD; pruebas de UV de `Sprite` y de
   `AnimationTests`. Sin recarga de texturas por frame (se sube la hoja una vez). Detalle en
   `14-animaciones.md`.
 - [x] **F4-82 Efectos 2D.** Impactos, arcos de golpe, auras, humo/polvo, fuego, veneno, curación,
   proyectiles (flecha, piedra, orbe), restos de barcos.
 
-> **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 184 entradas trilingües
+> **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 190 entradas trilingües
 > (`GameScreen.Wiki`, F2/menú/pausa/HUD), 72 iconos 32×32 redibujados con supermuestreo y 128
-> retratos 96×96, 102 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
+> retratos 96×96, 154 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
-> **Ampliación trilingüe:** inglés/español/francés (1037 claves), ids/assets/datos con nombres
+> **Ampliación trilingüe:** inglés/español/francés (1068 claves), ids/assets/datos con nombres
 > ingleses, `JsonTranslationProvider` + `DialogManager` (resolvedor de texto y `NextDialogId`),
 > diálogos de campaña en la pantalla de carga y 141 glifos en `BitmapFontData`.
 - [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
@@ -353,11 +353,11 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **459 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **467 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
-| **P0** | Catálogo documentado de las 3 facciones (16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones) | ✅ Hecho (`F4-20/21/22/23`) |
+| **P0** | Catálogo documentado de las 3 facciones (16 equipos, 14 tecnologías, 67 edificios, 67 unidades, 12 misiones) | ✅ Hecho (`F4-20/21/22/23`) |
 | **P0** | Máquinas con tripulación/captura, estacionarias, muros, puertas y trampas | ✅ Hecho (`F4-35/37/38`) |
 | **P1** | Animales/monturas/carros y naval/transporte | ✅ Hecho (`F4-36/39`) |
 | **P1** | 3 campañas de 4 misiones (12), perfil/desbloqueo, escaramuza 0–8 jugadores según mapa y 5 mapas propios | ✅ Hecho (`F4-42/43/44/45`) |

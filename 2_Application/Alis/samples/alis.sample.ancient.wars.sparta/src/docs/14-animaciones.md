@@ -85,9 +85,9 @@ selección y un destello expansivo cuando `Unit.HitFlash > 0`; esto no altera el
 
 `tools/generate_animation_assets.py` (Python estándar, determinista) reutiliza la paleta y la
 herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.py`, y escribe
-**134 hojas BMP** (~31 MB con las celdas ampliadas y `fx_world.bmp`):
+**140 hojas BMP** (~31 MB con las celdas ampliadas y `fx_world.bmp`):
 
-- **61 hojas de unidades** (6×6; celdas del tamaño exacto del sprite base: 48×48 humanoides,
+- **67 hojas de unidades** (6×6; celdas del tamaño exacto del sprite base: 48×48 humanoides,
   caballos, camellos, carros, pantera y máquinas; 56×48 arietes y naves pesadas; 64×64 elefantes;
   56×48 trirremes/barcos pesados):
   - Humanoides: pose por frame con el nuevo arte detallado (respiración, zancada, inclinación,
@@ -112,14 +112,14 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 - **Atlas `fx/fx_world.bmp`** (4×24 frames de 32×32) redibujado con la paleta nueva: arcos,
   estocadas, herramientas (hacha/pico/martillo/azada), bloqueo con escudo lambda, impactos,
   polvo, humo, fuego, curación, veneno, quemadura, aturdimiento, rotura de armadura, aura, arco,
-  fardos de carga (madera/oro/alimento), `stone`, `orb` y `wreck`. Total: **134 hojas
+  fardos de carga (madera/oro/alimento), `stone`, `orb` y `wreck`. Total: **140 hojas
   `*_sheet.bmp`** más `fx_world.bmp` (4×24).
 
 ## 3. Validación
 
-- **Sample:** **459/459** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con efectos
+- **Sample:** **467/467** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con efectos
   `stone`, `orb` y `wreck`, `ArtScaleTests` con 3 casos nuevos que verifican celdas y escala de las
-  61 unidades, 67 edificios, 134 hojas y props, `WikiCatalogTests` e `ImageLoadingTests`). La
+  67 unidades, 67 edificios, 140 hojas y props, `WikiCatalogTests` e `ImageLoadingTests`). La
   lectura de BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y
   efectos ya no se dibujan con 5 px de desplazamiento por fila ni con el borde derecho reapareciendo
   a la izquierda.

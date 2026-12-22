@@ -29,7 +29,7 @@ antes). Convención actual:
 
 | Capa | `Depth` | Ejemplos |
 |---|---|---|
-| Terreno | `-100000 + índice` | 102 chunks de 8×8 tiles (256×256 px) |
+| Terreno | `-100000 + índice` | 154 chunks de 8×8 tiles (256×256 px) |
 | Cadáveres | `int(y·100) − 3` | `p_corpse.bmp` |
 | Escombros | `int(y·100) − 4` | `p_rubble.bmp` |
 | Nodos y props | `int((fila+0,98)·100)` | `p_tree.bmp`, `p_gold.bmp` |
@@ -50,8 +50,9 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   bosque, `#` roca (bloquea), `~` agua (bloquea salvo barcos en Fase 4). La misión actual es 48×40.
 - **Chunks por mapa:** `tools/generate_assets.py` pinta el layout base (`mountain_pass`) y
   `tools/generate_terrain_assets.py` recorre las misiones, deduplica sus rejillas y genera
-  `chunk_{mapId}_r{fila}_c{col}.bmp` para los 5 mapas propios (**102 chunks**: 30 desfiladero,
-  20 costa, 20 desierto, 20 islas y 12 llanura). Cada chunk mide 8×8 tiles (256×256 BMP) y los
+  `chunk_{mapId}_r{fila}_c{col}.bmp` para los 5 mapas propios y las 3 plantillas especiales
+  (**154 chunks**: 30 desfiladero, 20 costa, 20 desierto, 20 islas, 12 llanura, 20
+  `special_hot_gates`, 12 `special_royal_road` y 20 `special_nile_delta`). Cada chunk mide 8×8 tiles (256×256 BMP) y los
   bordes parciales de mapas que no son múltiplo de 8 quedan transparentes fuera del mapa; el
   `mapId` viaja en el JSON de misión y `ViewSync` usa `ceil(width/chunk)` × `ceil(height/chunk)`.
 - **Props y nodos:** árbol (`p_tree.bmp`), yacimiento de oro (`p_gold.bmp`), obra en construcción
@@ -119,11 +120,11 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 | Categoría | Estado |
 |---|---|
-| Unidades | ✅ **61/61** con arte pixel-art propio: infantería y obreros de las 3 facciones, héroes, sacerdotes/máscaras egipcias, ariete, pantera, caballos, camellos, elefantes, carros, máquinas de asedio, armas estacionarias y 9 clases de barco. |
+| Unidades | ✅ **67/67** con arte pixel-art propio: infantería y obreros de las 3 facciones, héroes, sacerdotes/máscaras egipcias, ariete, pantera, caballos, camellos, elefantes, carros, máquinas de asedio, armas estacionarias y 9 clases de barco. |
 | Edificios | ✅ **67/67** con arquitectura distinta por facción y tipo: centros 4×4 (Acrópolis/Palacio, Tachara, Casa/Palacio del Faraón), 3×3 militares/talleres/puertos/establos, 2×2 granjas/rediles/oasis/templos/forjas, 1×1 minas/murallas/puertas/trampas/obelisco. |
 | Props y efectos | ✅ árbol 48×56, oro/caza 48×40, obra 64×64, escombros, cadáver, flecha 16×6 y atlas `fx_world.bmp` 4×24 redibujado con la nueva paleta. |
-| Retratos e iconos | ✅ **211 BMP** de UI: 72 iconos 32×32, 128 retratos 96×96 generados desde los nuevos sprites (ajuste 72 px), 3 estandartes de facción 280×500, fondos/carga actualizados y `ui_light_glow.bmp`. |
-| Animaciones | ✅ **134 hojas** de animación con celdas adaptadas al sprite (48/56/64 px) y efectos de vida en edificios. |
+| Retratos e iconos | ✅ **217 BMP** de UI: 72 iconos 32×32, 134 retratos 96×96 generados desde los nuevos sprites (ajuste 72 px), 3 estandartes de facción 280×500, fondos/carga actualizados y `ui_light_glow.bmp`. |
+| Animaciones | ✅ **140 hojas** de animación con celdas adaptadas al sprite (48/56/64 px) y efectos de vida en edificios. |
 
 > **Recursos extra presentes:** `src/Assets/Sprites/` contiene carpetas de otro estilo/juego
 > (`UI/`, `Enemys/`, `Town/`, `Dungeons/`, `Items/`, `NPCs/`, `Pets/`, `Places/`, `Players/`,
@@ -150,7 +151,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66 y ampliada a tres idiomas. Los textos de UI, avisos,
-  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (1037 claves idénticas en los
+  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (1068 claves idénticas en los
   tres) y se resuelven con `Loc.T(clave, args)` sobre el módulo
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` + `TranslationManager`); los
   textos de datos y misión son `LocalizedText` (`{ "en": …, "es": …, "fr": … }`) o
@@ -194,8 +195,8 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   referenciados desde datos (campo `sprite` de `UnitDef`, convención `b_<id>` para edificios).
 - **Generador `tools/generate_animation_assets.py`:** importa la paleta, las utilidades de
   `generate_assets.py` y el renderizador `tools/game_art.py`; genera de forma determinista las
-  **134 hojas de animación (~31 MB)**:
-  61 de unidades (6×6, celdas de 48×48, ariete 56×48, elefantes 64×64, naves 48/56×48), 67 de
+  **140 hojas de animación (~31 MB)**:
+  67 de unidades (6×6, celdas de 48×48, ariete 56×48, elefantes 64×64, naves 48/56×48), 67 de
   edificios (4×2, celdas 32/64/96/128), `p_construction_sheet` (64×64) y props/agua/flecha
   (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_water`/`p_arrow`, 4×1) más el atlas redibujado
   `Assets/Sprites/fx/fx_world.bmp` (24 filas × 4 frames de 32×32).
@@ -204,7 +205,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   save_bmp), la definición del mapa de la misión y la escritura de `mission_*.json`; el nuevo
   módulo `game_art.py` contiene el renderizador pixel-art detallado (contornos de 1 px, sombreado
   por materiales, bloques/tejados/columnas, armaduras, escudos con emblema, máscaras divinas,
-  animales, naves y props) y genera las **61 unidades**, **67 edificios** y **7 props** base. `tools/generate_campaigns.py` genera las otras
+  animales, naves y props) y genera las **67 unidades**, **67 edificios** y **7 props** base. `tools/generate_campaigns.py` genera las otras
   9 misiones (4 por facción) y `tools/generate_terrain_assets.py` los chunks por mapa. Son
   deterministas (semillas fijas) y reproducen los nombres ingleses de assets, ids y datos. Al
   añadir arte procedural, ampliar el script (nuevas funciones de pintado y entradas en
@@ -270,10 +271,10 @@ sin nuevas texturas:
 
 ## 7.2 Interfaz completa y assets de UI
 
-La interfaz se dibuja con `UiBatch`/`UiRenderer` usando **211 BMP propios** en
+La interfaz se dibuja con `UiBatch`/`UiRenderer` usando **217 BMP propios** en
 `Assets/Sprites/UI/ui_*.bmp`: 72 iconos 32×32 supermuestreados 4× (se añadieron `chat`,
 `diplomacy`, `home`, `map`, `color`, `panel_hide`, `panel_show`, `wind`, `network`, `profile` y
-`team`), 128 retratos 96×96, 3 estandartes de facción 280×500 (`ui_faction_lacedaemonian.bmp`,
+`team`), 134 retratos 96×96, 3 estandartes de facción 280×500 (`ui_faction_lacedaemonian.bmp`,
 `ui_faction_egyptian.bmp` y `ui_faction_persian.bmp` con medallón y ornamento procedural), fondos
 de menú/campaña/carga, emblema, anillo de minimapa y `ui_light_glow.bmp` (halo suave para luces
 dinámicas). Las nuevas pantallas y superposiciones
@@ -340,26 +341,26 @@ volumen y materiales:
   bloqueo, impactos, humo, fuego, curación, veneno, estados, fardos, piedra, orbe y restos).
 - **Retratos y pantallas:** `generate_ui_assets.py` ajusta los nuevos sprites al marco 96×96
   (72 px de arte) y las pantallas de carga usan los nuevos sprites a 2× (96 px) conservando la
-  composición. La UI mantiene **211 BMP** y los **1037 textos** EN/ES/FR.
-- **Pruebas:** `test/Presentation/ArtScaleTests.cs` (3 casos) comprueba las 61 unidades, los 67
-  edificios, las 134 hojas y los props; el sample queda en **459/459** pruebas en `net8.0` y
+  composición. La UI mantiene **217 BMP** y los **1068 textos** EN/ES/FR.
+- **Pruebas:** `test/Presentation/ArtScaleTests.cs` (3 casos) comprueba las 67 unidades, los 67
+  edificios, las 140 hojas y los props; el sample queda en **467/467** pruebas en `net8.0` y
   `net10.0`.
 
 ---
 
 ## Nota v1.0 (2026-12-21)
 
-Activos vigentes: 61 BMP de unidades + 61 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas
+Activos vigentes: 67 BMP de unidades + 67 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas
 de props/obra/agua/flecha, `fx_world.bmp` 4×24 redibujado (incluye `stone`, `orb`, `wreck`),
-**102 chunks** de terreno (5 layouts), **211 BMP de interfaz** (72 iconos 32×32 + 128 retratos
-96×96 + 3 estandartes de facción + 8 fondos/marcos/emblema/halo) y 222 WAV. Totales: 134 hojas `*_sheet.bmp`. Los assets
+**154 chunks** de terreno (8 layouts), **217 BMP de interfaz** (72 iconos 32×32 + 134 retratos
+96×96 + 3 estandartes de facción + 8 fondos/marcos/emblema/halo) y 222 WAV. Totales: 140 hojas `*_sheet.bmp`. Los assets
 heredados sin origen/licencia (`Assets/Sounds`, `Sprites/{Company,Dungeons,Enemys,…}` y
 subcarpetas antiguas de `Sprites/UI`) se **retiraron** (D-20); todo el arte se genera con
 `tools/generate_assets.py` (+ `tools/game_art.py`), `generate_animation_assets.py` y
 `generate_ui_assets.py` y `generate_cinematic_audio.py` para las voces de cinemática.
-**Actualización posterior:** la localización pasa a EN/ES/FR (1037 claves),
+**Actualización posterior:** la localización pasa a EN/ES/FR (1068 claves),
 los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuelven con
-`Alis.Extension.Language.Dialogue`. El pase técnico añade 211 BMP de UI (con `ui_light_glow.bmp`),
+`Alis.Extension.Language.Dialogue`. El pase técnico añade 217 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**459 pruebas** del sample en verde.
+**467 pruebas** del sample en verde.
