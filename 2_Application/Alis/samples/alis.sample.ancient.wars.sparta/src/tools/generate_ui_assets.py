@@ -1915,41 +1915,70 @@ def make_app_icon():
 
 
 def make_minimap_ring():
+    """Ornate bronze/gold Mediterranean ring for the circular HUD minimap."""
     size = 152
-    bg = (18, 15, 12, 255)
+    bg = (0, 0, 0, 0)
     img = Img(size, size, bg)
     cx = cy = 76.0
     for y in range(size):
         for x in range(size):
-            d = math.sqrt((x - cx + 0.5) ** 2 + (y - cy + 0.5) ** 2)
-            if d < 62.5:
+            dx = x + 0.5 - cx
+            dy = y + 0.5 - cy
+            d = math.sqrt(dx * dx + dy * dy)
+            ang = math.atan2(dy, dx)
+            if d < 61.4:
                 img.px[y][x] = (0, 0, 0, 0)
-            elif d < 64.0:
-                img.px[y][x] = (16, 11, 7, 255)
-            elif d < 68.0:
-                shade = 0.62 + 0.38 * math.sin(math.atan2(y - cy, x - cx) * 18.0)
-                img.px[y][x] = (int(150 * shade), int(109 * shade), int(56 * shade), 255)
-            elif d < 72.5:
-                shade = 0.76 + 0.24 * math.sin(math.atan2(y - cy, x - cx) * 11.0)
-                img.px[y][x] = (int(232 * shade), int(190 * shade), int(102 * shade), 255)
-            elif d < 74.2:
-                img.px[y][x] = (74, 49, 23, 255)
+            elif d < 64.2:
+                # Inner shadow/bevel around the transparent map opening.
+                img.px[y][x] = (15, 10, 6, 255)
+            elif d < 68.6:
+                # Greek-key inspired alternating bronze band.
+                wave = math.sin(ang * 24.0)
+                notch = 1 if wave > 0.25 else (0.72 if wave < -0.25 else 0.9)
+                base = (176, 128, 62) if wave > 0.25 else (128, 88, 38)
+                img.px[y][x] = (int(base[0] * notch), int(base[1] * notch), int(base[2] * notch), 255)
+            elif d < 71.8:
+                # Bright gold rim with a soft cylindrical highlight.
+                light = 0.76 + 0.24 * math.cos(ang - 2.35) + 0.08 * math.sin(ang * 8.0)
+                light = max(0.45, min(1.08, light))
+                img.px[y][x] = (int(min(255, 238 * light)), int(min(255, 196 * light)), int(min(255, 108 * light)), 255)
+            elif d < 73.5:
+                img.px[y][x] = (72, 47, 21, 255)
+            elif d < 75.0:
+                img.px[y][x] = (34, 24, 15, 230)
             else:
                 img.px[y][x] = bg
-    # Meander-like gold studs and four cardinal points.
+    # Repeating meander studs and small rosette dots on the bronze band.
+    for a in range(0, 360, 20):
+        r = math.radians(a + 10)
+        px = int(round(cx + math.cos(r) * 66.4 - 0.5))
+        py = int(round(cy + math.sin(r) * 66.4 - 0.5))
+        img.disc(px, py, 1.8, 1.8, (50, 32, 14, 255))
+        img.disc(px, py, 1.0, 1.0, (247, 216, 138, 255))
     for a in range(0, 360, 30):
         r = math.radians(a + 15)
-        px = int(round(cx + math.cos(r) * 70.2 - 0.5))
-        py = int(round(cy + math.sin(r) * 70.2 - 0.5))
-        img.disc(px, py, 1.6, 1.6, (48, 31, 14, 255))
-        img.disc(px, py, 1.0, 1.0, (244, 211, 131, 255))
+        px = int(round(cx + math.cos(r) * 69.8 - 0.5))
+        py = int(round(cy + math.sin(r) * 69.8 - 0.5))
+        img.disc(px, py, 1.1, 1.1, (255, 231, 166, 255))
+    # Four cardinal medallions (north, east, south, west).
     for a in (0, 90, 180, 270):
         r = math.radians(a)
-        px = int(round(cx + math.cos(r) * 70.5))
-        py = int(round(cy + math.sin(r) * 70.5))
-        img.disc(px, py, 2.8, 2.8, (36, 22, 10, 255))
-        img.disc(px, py, 1.9, 1.9, (205, 157, 77, 255))
-        img.disc(px - 0.5, py - 0.5, 0.9, 0.9, (255, 229, 158, 255))
+        px = int(round(cx + math.cos(r) * 70.4))
+        py = int(round(cy + math.sin(r) * 70.4))
+        img.disc(px, py, 4.2, 4.2, (40, 25, 11, 255))
+        img.disc(px, py, 3.2, 3.2, (207, 159, 79, 255))
+        img.disc(px - 0.6, py - 0.6, 2.0, 2.0, (255, 231, 163, 255))
+        img.disc(px, py, 1.0, 1.0, (92, 56, 24, 255))
+    # Subtle outer drop shadow arc at the bottom-right.
+    for y in range(size):
+        for x in range(size):
+            dx = x + 0.5 - cx
+            dy = y + 0.5 - cy
+            d = math.sqrt(dx * dx + dy * dy)
+            if 74.0 <= d <= 76.0 and dx + dy > 40.0:
+                r, g, b, a = img.px[y][x]
+                a = max(a, 0)
+                img.px[y][x] = (int(r * 0.35), int(g * 0.35), int(b * 0.35), 210)
     img.save_bmp(os.path.join(UI, "ui_minimap_ring.bmp"))
 
 

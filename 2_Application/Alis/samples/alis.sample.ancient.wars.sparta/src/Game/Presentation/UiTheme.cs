@@ -40,23 +40,80 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         internal static readonly Color Selection = new Color(104, 228, 115, 255);
         internal static readonly Color Shadow = new Color(0, 0, 0, 165);
 
-        /// <summary>Draws a dark bevelled panel with bronze outer rim, steel highlights and rivets.</summary>
+        /// <summary>
+        ///     Draws the Greek-key meander band used by the original-style HUD and menu frames.
+        /// </summary>
+        /// <param name="ui">Overlay batch.</param>
+        /// <param name="x">Left edge in logical pixels.</param>
+        /// <param name="y">Top edge in logical pixels.</param>
+        /// <param name="width">Band width in logical pixels.</param>
+        /// <param name="color">Glyph colour, or null for default gold dim.</param>
+        /// <param name="height">Band height (3 px by default).</param>
+        internal static void DrawMeander(UiBatch ui, float x, float y, float width, Color? color = null, float height = 3f)
+        {
+            if (width < 12f)
+            {
+                return;
+            }
+
+            Color c = color ?? GoldDim;
+            float bandHeight = Math.Max(2f, height);
+            ui.Rect(x, y, width, 1f, c);
+            if (bandHeight > 2f)
+            {
+                ui.Rect(x, y + bandHeight - 1f, width, 1f, new Color(c.R, c.G, c.B, (byte) 150));
+            }
+
+            const float step = 14f;
+            for (float px = x + 3f; px + 9f <= x + width - 3f; px += step)
+            {
+                ui.Rect(px, y, 1f, bandHeight, c);
+                ui.Rect(px, y + bandHeight - 1f, 6f, 1f, c);
+                ui.Rect(px + 5f, y + 1f, 1f, Math.Max(1f, bandHeight - 1f), c);
+                ui.Rect(px + 2f, y + 1f, 3f, 1f, c);
+            }
+        }
+
+        /// <summary>Draws small golden corner brackets that frame an original-style panel.</summary>
+        internal static void DrawCornerOrnaments(UiBatch ui, float x, float y, float w, float h, Color? color = null)
+        {
+            Color c = color ?? Gold;
+            for (int i = 0; i < 4; i++)
+            {
+                bool right = (i & 1) != 0;
+                bool bottom = (i & 2) != 0;
+                float cx = right ? x + w - 11f : x + 4f;
+                float cy = bottom ? y + h - 4f : y + 4f;
+                ui.Rect(cx, cy, 7f, 1f, c);
+                ui.Rect(right ? cx + 6f : cx, cy, 1f, 7f, c);
+                ui.Rect(right ? cx + 4f : cx + 1f, bottom ? cy - 2f : cy + 2f, 2f, 2f, GoldBright);
+            }
+        }
+
+        /// <summary>Draws a dark bevelled panel with bronze/gold rims, meander frieze and rivets.</summary>
         internal static void DrawPanel(UiBatch ui, float x, float y, float w, float h, bool solid = false)
         {
-            ui.Rect(x + 3f, y + 4f, w, h, Shadow);
+            ui.Rect(x + 4f, y + 5f, w, h, new Color(0, 0, 0, 150));
             ui.Rect(x, y, w, h, solid ? InkSolid : Ink);
+            // Outer dark outline + bronze and gold frames.
             ui.Rect(x, y, w, 2f, Bronze);
-            ui.Rect(x, y + h - 2f, w, 2f, SteelDeep);
-            ui.Rect(x, y, 2f, h, new Color(96, 78, 48, 255));
-            ui.Rect(x + w - 2f, y, 2f, h, new Color(24, 28, 32, 255));
-            ui.Rect(x + 3f, y + 3f, w - 6f, 1f, new Color(196, 156, 88, 190));
-            ui.Rect(x + 3f, y + h - 4f, w - 6f, 1f, new Color(76, 55, 31, 210));
-            ui.Rect(x + 3f, y + 3f, 1f, h - 6f, new Color(150, 121, 72, 175));
-            ui.Rect(x + w - 4f, y + 3f, 1f, h - 6f, new Color(76, 55, 31, 190));
-            DrawRivet(ui, x + 5f, y + 5f);
-            DrawRivet(ui, x + w - 9f, y + 5f);
-            DrawRivet(ui, x + 5f, y + h - 9f);
-            DrawRivet(ui, x + w - 9f, y + h - 9f);
+            ui.Rect(x, y + h - 3f, w, 3f, SteelDeep);
+            ui.Rect(x, y, 2f, h, new Color(104, 82, 48, 255));
+            ui.Rect(x + w - 3f, y, 3f, h, new Color(22, 26, 30, 255));
+            ui.Rect(x + 3f, y + 3f, w - 6f, 1f, new Color(226, 190, 112, 210));
+            ui.Rect(x + 3f, y + h - 5f, w - 6f, 1f, new Color(78, 56, 30, 230));
+            ui.Rect(x + 3f, y + 3f, 1f, h - 7f, new Color(170, 136, 78, 190));
+            ui.Rect(x + w - 5f, y + 3f, 1f, h - 7f, new Color(74, 53, 29, 200));
+            if (w >= 110f && h >= 46f)
+            {
+                DrawMeander(ui, x + 12f, y + 4f, w - 24f, new Color(202, 158, 82, 170), 3f);
+            }
+
+            DrawCornerOrnaments(ui, x, y, w, h, Bronze);
+            DrawRivet(ui, x + 5f, y + 12f);
+            DrawRivet(ui, x + w - 9f, y + 12f);
+            DrawRivet(ui, x + 5f, y + h - 15f);
+            DrawRivet(ui, x + w - 9f, y + h - 15f);
         }
 
         /// <summary>Draws a small metallic rivet ornament.</summary>
@@ -115,16 +172,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Draws a beveled steel button in the style of the original menus.</summary>
         internal static void DrawButton(UiBatch ui, float x, float y, float w, float h, string label, bool hovered, bool active, bool enabled, float scale = 1f, string icon = null)
         {
-            Color fill = active ? new Color(117, 34, 26, 246) : hovered && enabled ? new Color(82, 67, 50, 248) : new Color(49, 38, 28, 248);
-            Color top = active ? GoldBright : hovered && enabled ? new Color(220, 192, 135, 230) : Bronze;
-            Color bottom = active ? new Color(57, 17, 13, 255) : new Color(20, 15, 11, 255);
-            ui.Rect(x + 2f, y + 3f, w, h, Shadow);
+            Color fill = active ? new Color(128, 34, 25, 250) : hovered && enabled ? new Color(88, 70, 48, 250) : new Color(46, 38, 30, 248);
+            Color top = active ? GoldBright : hovered && enabled ? new Color(236, 207, 148, 245) : new Color(178, 135, 72, 255);
+            Color bottom = active ? new Color(54, 16, 12, 255) : new Color(18, 14, 11, 255);
+            ui.Rect(x + 3f, y + 4f, w, h, new Color(0, 0, 0, 140));
             ui.Rect(x, y, w, h, fill);
             ui.Rect(x, y, w, 2f, top);
             ui.Rect(x, y, 2f, h, top);
-            ui.Rect(x, y + h - 2f, w, 2f, bottom);
-            ui.Rect(x + w - 2f, y, 2f, h, bottom);
-            ui.Rect(x + 3f, y + 3f, w - 6f, 1f, new Color(255, 255, 255, active ? 90 : 55));
+            ui.Rect(x, y + h - 3f, w, 3f, bottom);
+            ui.Rect(x + w - 3f, y, 3f, h, bottom);
+            ui.Rect(x + 4f, y + 4f, w - 8f, 1f, new Color(255, 242, 200, active ? 110 : 65));
+            ui.Rect(x + 4f, y + h - 6f, w - 8f, 1f, new Color(0, 0, 0, 92));
+            // Engraved end caps and brass rivets evoke the original carved-stone buttons.
+            ui.Rect(x + 4f, y + 4f, 2f, h - 10f, new Color(210, 172, 102, active ? 170 : 110));
+            ui.Rect(x + w - 6f, y + 4f, 2f, h - 10f, new Color(22, 16, 11, 180));
+            ui.Rect(x + 7f, y + 6f, 2f, 2f, active ? GoldBright : Bronze);
+            ui.Rect(x + w - 9f, y + h - 8f, 2f, 2f, active ? Gold : Bronze);
             if (!string.IsNullOrEmpty(icon))
             {
                 var img = UiAssets.Icon(icon);
@@ -153,12 +216,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Draws a square icon cell with hover/active feedback and optional cooldown overlay.</summary>
         internal static void DrawIconCell(UiBatch ui, float x, float y, float w, float h, string icon, bool hovered, bool active, bool enabled, float fillAmount = -1f)
         {
-            Color fill = active ? new Color(117, 36, 27, 246) : hovered && enabled ? new Color(78, 64, 47, 246) : new Color(35, 27, 20, 242);
+            Color fill = active ? new Color(124, 34, 26, 248) : hovered && enabled ? new Color(84, 67, 47, 248) : new Color(30, 26, 22, 244);
+            ui.Rect(x + 1f, y + 2f, w, h, new Color(0, 0, 0, 100));
             ui.Rect(x, y, w, h, fill);
-            ui.Rect(x, y, w, 1f, active ? GoldBright : hovered ? Gold : Bronze);
-            ui.Rect(x, y + h - 1f, w, 1f, SteelDeep);
-            ui.Rect(x, y, 1f, h, hovered ? SteelLight : new Color(84, 75, 57, 220));
-            ui.Rect(x + w - 1f, y, 1f, h, SteelDeep);
+            ui.Rect(x, y, w, 1.5f, active ? GoldBright : hovered ? Gold : Bronze);
+            ui.Rect(x, y + h - 2f, w, 2f, SteelDeep);
+            ui.Rect(x, y, 1.5f, h, hovered ? SteelLight : new Color(118, 93, 54, 230));
+            ui.Rect(x + w - 1.5f, y, 1.5f, h, SteelDeep);
+            ui.Rect(x + 3f, y + 3f, w - 6f, 1f, new Color(255, 238, 190, active ? 85 : 38));
             var image = UiAssets.Icon(icon);
             if (image != null)
             {
@@ -209,6 +274,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x, y + h - 2f, w, 2f, SteelDeep);
             ui.Rect(x, y, 2f, h, selected ? Gold : Bronze);
             ui.Rect(x + w - 2f, y, 2f, h, SteelDeep);
+            ui.Rect(x + 2f, y + 2f, w - 4f, 1f, new Color(255, 238, 190, selected ? 130 : 72));
+            ui.Rect(x + 1f, y + 1f, 2f, 2f, GoldBright);
+            ui.Rect(x + w - 3f, y + 1f, 2f, 2f, Gold);
             if (healthFraction >= 0f)
             {
                 DrawBar(ui, x + 4f, y + h - 7f, w - 8f, 4f, healthFraction, healthFraction > 0.6f ? Good : healthFraction > 0.3f ? Warning : Danger);

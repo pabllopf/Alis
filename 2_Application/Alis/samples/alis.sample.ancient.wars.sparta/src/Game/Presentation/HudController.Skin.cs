@@ -62,9 +62,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawTopHud(UiBatch ui, HudFrame frame, SimWorld world)
         {
             float w = frame.ViewportWidth;
-            ui.Rect(0f, 0f, w, HudTopHeight, new Color(8, 10, 13, 205));
-            ui.Rect(0f, HudTopHeight - 2f, w, 2f, UiTheme.Bronze);
-            ui.Rect(0f, HudTopHeight - 3f, w, 1f, new Color(130, 108, 70, 180));
+            // Original-style floating medallions instead of a full-width opaque slab.
+            ui.Rect(4f, 3f, 274f, 34f, new Color(8, 10, 13, 188));
+            ui.Rect(4f, 3f, 274f, 1f, UiTheme.Bronze);
+            ui.Rect(4f, 3f, 1f, 34f, UiTheme.Bronze);
+            ui.Rect(4f, 36f, 274f, 1f, new Color(30, 23, 16, 220));
+            UiTheme.DrawCornerOrnaments(ui, 4f, 3f, 274f, 34f, new Color(180, 136, 72, 220));
+            float speedPanelX = w * 0.5f - 92f;
+            float windPanelX = w * 0.5f - 224f;
+            ui.Rect(windPanelX, 4f, 132f, 32f, new Color(10, 13, 16, 200));
+            ui.Rect(windPanelX, 4f, 132f, 1f, new Color(184, 140, 74, 220));
+            ui.Rect(windPanelX, 35f, 132f, 1f, new Color(30, 22, 15, 230));
+            ui.Rect(speedPanelX, 4f, 148f, 32f, new Color(10, 13, 16, 200));
+            ui.Rect(speedPanelX, 4f, 148f, 1f, new Color(184, 140, 74, 220));
+            ui.Rect(speedPanelX, 35f, 148f, 1f, new Color(30, 22, 15, 230));
+            UiTheme.DrawCornerOrnaments(ui, speedPanelX, 4f, 148f, 32f, new Color(180, 136, 72, 200));
             int humanId = world.LocalPlayerId;
             if (humanId < 0)
             {
@@ -179,9 +191,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float panelW = 132f;
             float x = frame.ViewportWidth * 0.5f - 224f;
             float y = 5f;
-            ui.Rect(x, y, panelW, 32f, new Color(20, 24, 28, 232));
-            ui.Rect(x, y, panelW, 1f, new Color(102, 88, 60, 220));
-            ui.Rect(x, y + 31f, panelW, 1f, UiTheme.SteelDeep);
+            ui.Rect(x + 6f, y + 27f, panelW - 12f, 1f, new Color(104, 78, 42, 140));
             var icon = UiAssets.Icon("wind");
             if (icon != null)
             {
@@ -219,9 +229,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private void DrawResourceBox(UiBatch ui, float x, float y, float w, string icon, Color accent, string value, string extra)
         {
-            ui.Rect(x, y, w, 32f, new Color(22, 26, 31, 232));
-            ui.Rect(x, y, w, 1f, new Color(102, 88, 60, 220));
-            ui.Rect(x, y + 31f, w, 1f, UiTheme.SteelDeep);
+            ui.Rect(x + 3f, y + 3f, w, 32f, new Color(0, 0, 0, 110));
+            ui.Rect(x, y, w, 32f, new Color(12, 15, 18, 232));
+            ui.Rect(x, y, w, 2f, new Color(180, 136, 72, 240));
+            ui.Rect(x, y + 30f, w, 2f, new Color(38, 27, 17, 245));
+            ui.Rect(x, y, 2f, 32f, new Color(108, 84, 48, 230));
+            ui.Rect(x + w - 2f, y, 2f, 32f, new Color(30, 24, 18, 245));
+            ui.Rect(x + 3f, y + 4f, w - 6f, 1f, new Color(226, 190, 112, 90));
+            ui.Rect(x + 4f, y + 27f, 2f, 2f, UiTheme.GoldDim);
+            ui.Rect(x + w - 6f, y + 27f, 2f, 2f, UiTheme.GoldDim);
             var img = UiAssets.Icon(icon);
             if (img != null)
             {
@@ -270,17 +286,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            float height = lines.Count * 14f + 12f;
-            ui.Rect(x, y, width, height, new Color(8, 10, 13, 155));
-            ui.Rect(x, y, 2f, height, UiTheme.Bronze);
+            float height = lines.Count * 14f + 14f;
+            ui.Rect(x + 3f, y + 4f, width, height, new Color(0, 0, 0, 135));
+            ui.Rect(x, y, width, height, new Color(8, 10, 13, 196));
+            ui.Rect(x, y, width, 2f, new Color(168, 128, 68, 235));
+            ui.Rect(x, y + height - 2f, width, 2f, new Color(44, 31, 19, 235));
+            ui.Rect(x, y, 3f, height, UiTheme.Bronze);
+            ui.Rect(x + 3f, y + 3f, width - 6f, 1f, new Color(226, 190, 112, 105));
+            UiTheme.DrawCornerOrnaments(ui, x, y, width, height, new Color(196, 150, 78, 220));
+            var scroll = UiAssets.Icon("missions");
+            if (scroll != null)
+            {
+                ui.Image(scroll, x + 6f, y + 5f, 14f, 14f);
+            }
+
             for (int i = 0; i < lines.Count; i++)
             {
                 if (i > 0)
                 {
-                    UiTheme.DrawDiamond(ui, x + 12f, y + 8f + i * 14f, 3f, colors[i]);
+                    UiTheme.DrawDiamond(ui, x + 28f, y + 10f + i * 14f, 2.5f, colors[i]);
                 }
 
-                ui.Text(lines[i], x + 20f, y + 4f + i * 14f, colors[i], 1f, UiTextAlign.Left, true);
+                ui.Text(lines[i], x + 34f, y + 4f + i * 14f, colors[i], 1f, UiTextAlign.Left, true);
             }
 
             _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
@@ -308,12 +335,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 List<string> wrapped = Wrap(text, 42).ToList();
                 float h = wrapped.Count * 13f + 6f;
                 Color accent = notification.Kind == AlertKind.Danger ? UiTheme.Danger : notification.Kind == AlertKind.Warning ? UiTheme.Warning : notification.Kind == AlertKind.Success ? UiTheme.Good : UiTheme.Info;
-                ui.Rect(x, y, width, h, new Color(8, 10, 13, 135));
-                ui.Rect(x, y, 2f, h, accent);
-                UiTheme.DrawDiamond(ui, x + 11f, y + 9f, 3f, accent);
+                ui.Rect(x + 2f, y + 2f, width, h, new Color(0, 0, 0, 95));
+                ui.Rect(x, y, width, h, new Color(8, 10, 13, 176));
+                ui.Rect(x, y, 3f, h, accent);
+                ui.Rect(x + 3f, y, width - 3f, 1f, new Color(146, 112, 62, 115));
+                UiTheme.DrawDiamond(ui, x + 15f, y + 9f, 3f, accent);
                 for (int j = 0; j < wrapped.Count; j++)
                 {
-                    ui.Text(wrapped[j], x + 20f, y + 3f + j * 13f, notification.Kind == AlertKind.Danger ? UiTheme.Danger : UiTheme.Parchment, 1f, UiTextAlign.Left, true);
+                    ui.Text(wrapped[j], x + 26f, y + 3f + j * 13f, notification.Kind == AlertKind.Danger ? UiTheme.Danger : UiTheme.Parchment, 1f, UiTextAlign.Left, true);
                 }
 
                 if (notification.HasJump)
@@ -350,16 +379,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float bottom = h - HudBarHeight;
             if (_game.BottomHudHidden)
             {
-                ui.Rect(0f, bottom + HudBarHeight - 8f, w, 12f, new Color(12, 15, 18, 190));
+                ui.Rect(0f, bottom + HudBarHeight - 8f, w, 12f, new Color(12, 15, 18, 140));
                 DrawMinimapHud(ui, frame, world, bottom);
                 MenuButton(ui, w - 178f, bottom + 104f, 164f, 32f, Loc.T("hud.show_panels"), _game.ToggleBottomHud, "panel_show", false, true, Loc.T("hud.show_panels_tip"), 0.82f);
                 return;
             }
 
-            ui.Rect(0f, bottom, w, HudBarHeight + 4f, new Color(22, 25, 29, 245));
-            ui.Rect(0f, bottom, w, 2f, UiTheme.Bronze);
-            ui.Rect(0f, bottom + 2f, w, 1f, UiTheme.SteelDeep);
-            ui.Rect(0f, bottom + 6f, w, 1f, new Color(58, 50, 36, 200));
+            // Floating ornate panels leave the battlefield visible like the original HUD.
+            ui.Rect(0f, bottom, w, 32f, new Color(5, 8, 10, 26));
+            ui.Rect(0f, bottom + 32f, w, 64f, new Color(5, 8, 10, 58));
+            ui.Rect(0f, bottom + 96f, w, HudBarHeight + 4f - 96f, new Color(5, 8, 10, 104));
 
             DrawMinimapHud(ui, frame, world, bottom);
 
@@ -381,7 +410,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float infoX = 312f;
             float infoY = bottom + 10f;
             float infoH = 132f;
-            float availableInfo = MathF.Max(140f, infoRight - infoX);
+            float availableInfo = MathF.Min(780f, MathF.Max(140f, infoRight - infoX));
             bool multiple = ownUnits.Count > 1;
             float groupW = 0f;
             float infoW;
@@ -455,7 +484,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float mh = MinimapHeight;
             float cellW = mw / map.Width;
             float cellH = mh / map.Height;
-            ui.Rect(22f, bottom + 4f, 148f, 144f, new Color(8, 10, 12, 240));
+            ui.Rect(28f, bottom + 16f, 136f, 136f, new Color(0, 0, 0, 100));
 
             int humanId = world.LocalPlayerId;
             if (_game.MinimapShowTerrain)
@@ -584,6 +613,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float bx = 178f;
             float bh = 22f;
+            ui.Rect(bx - 3f, bottom + 2f, 30f, 148f, new Color(8, 10, 13, 210));
+            ui.Rect(bx - 3f, bottom + 2f, 30f, 1f, new Color(168, 128, 68, 230));
+            ui.Rect(bx - 3f, bottom + 2f, 1f, 148f, new Color(168, 128, 68, 200));
+            ui.Rect(bx - 3f, bottom + 149f, 30f, 1f, new Color(40, 28, 18, 230));
             string[] sideIcons = { "home", "map", "color", "chat", "diplomacy", "panel_hide" };
             string[] sideTips =
             {
@@ -630,10 +663,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawSelectionInfoHud(UiBatch ui, SimWorld world, int humanId, List<Unit> ownUnits, Building ownBuilding, Unit inspected,
             float portraitX, float portraitY, float portraitW, float portraitH, float infoX, float infoY, float infoW, float infoH)
         {
-            ui.Rect(infoX, infoY, infoW, infoH, new Color(14, 17, 21, 240));
-            ui.Rect(infoX, infoY, infoW, 1f, UiTheme.Bronze);
-            ui.Rect(infoX, infoY + infoH - 1f, infoW, 1f, UiTheme.SteelDeep);
-            ui.Rect(infoX + infoW - 1f, infoY, 1f, infoH, UiTheme.SteelDeep);
+            ui.Rect(infoX + 3f, infoY + 4f, infoW, infoH, new Color(0, 0, 0, 130));
+            ui.Rect(infoX, infoY, infoW, infoH, new Color(12, 15, 19, 222));
+            ui.Rect(infoX, infoY, infoW, 2f, new Color(176, 134, 70, 238));
+            ui.Rect(infoX, infoY + infoH - 2f, infoW, 2f, new Color(40, 28, 18, 240));
+            ui.Rect(infoX, infoY, 2f, infoH, new Color(108, 84, 48, 230));
+            ui.Rect(infoX + infoW - 2f, infoY, 2f, infoH, new Color(30, 24, 18, 240));
+            ui.Rect(infoX + 4f, infoY + 4f, infoW - 8f, 1f, new Color(226, 190, 112, 85));
+            UiTheme.DrawCornerOrnaments(ui, infoX, infoY, infoW, infoH, new Color(186, 142, 74, 210));
             _regions.Add(new Region { X = infoX, Y = infoY, W = infoW, H = infoH, OnClick = () => { } });
 
             float textMax = MathF.Max(80f, infoW - 20f);
@@ -811,9 +848,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPanel(ui, x, y, w, h, true);
             _regions.Add(new Region { X = x, Y = y, W = w, H = h, OnClick = () => { } });
             float gx = x + 10f;
-            float gy = y + 8f;
+            float gy = y + 10f;
             float cw = 48f;
-            float ch = 38f;
+            float ch = 36f;
             float gap = 4f;
             for (int row = 0; row < 3; row++)
             {
@@ -821,10 +858,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     float ex = gx + col * (cw + gap);
                     float ey = gy + row * (ch + gap);
-                    ui.Rect(ex, ey, cw, ch, new Color(21, 25, 30, 238));
-                    ui.Rect(ex, ey, cw, 1f, new Color(54, 52, 46, 220));
-                    ui.Rect(ex + cw - 1f, ey, 1f, ch, new Color(12, 15, 18, 230));
-                    ui.Rect(ex, ey + ch - 1f, cw, 1f, new Color(12, 15, 18, 230));
+                    ui.Rect(ex, ey, cw, ch, new Color(9, 12, 16, 236));
+                    ui.Rect(ex, ey, cw, 2f, new Color(102, 84, 52, 238));
+                    ui.Rect(ex, ey, 2f, ch, new Color(94, 76, 46, 220));
+                    ui.Rect(ex + cw - 1f, ey, 1f, ch, new Color(28, 20, 13, 240));
+                    ui.Rect(ex, ey + ch - 1f, cw, 1f, new Color(28, 20, 13, 240));
+                    ui.Rect(ex + 3f, ey + 3f, cw - 6f, 1f, new Color(255, 234, 184, 36));
                 }
             }
 

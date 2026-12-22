@@ -115,21 +115,21 @@ def shade(c, factor):
 
 
 # Palette
-GRASS_A = rgba("#5d8a3c")
-GRASS_B = rgba("#6b9846")
-GRASS_C = rgba("#4f7a34")
-SAND_A = rgba("#c9b07a")
-SAND_B = rgba("#d6c08c")
-SAND_C = rgba("#b89f6c")
-WATER_A = rgba("#2f6f9f")
-WATER_B = rgba("#3f82b4")
-WATER_C = rgba("#6aa6cf")
-ROCK_A = rgba("#6e6a63")
-ROCK_B = rgba("#8a857c")
-ROCK_C = rgba("#4e4b47")
-FOREST_A = rgba("#3f6a33")
-FOREST_B = rgba("#4b7a3b")
-FOREST_C = rgba("#35592b")
+GRASS_A = rgba("#647847")
+GRASS_B = rgba("#6f844e")
+GRASS_C = rgba("#54683b")
+SAND_A = rgba("#b39a6c")
+SAND_B = rgba("#c2ac7d")
+SAND_C = rgba("#9d8459")
+WATER_A = rgba("#2c5d79")
+WATER_B = rgba("#39708e")
+WATER_C = rgba("#6fa5bc")
+ROCK_A = rgba("#766f63")
+ROCK_B = rgba("#958d7e")
+ROCK_C = rgba("#585247")
+FOREST_A = rgba("#394e2f")
+FOREST_B = rgba("#445c38")
+FOREST_C = rgba("#2d4026")
 OUTLINE = rgba("#1d1a16")
 STONE = rgba("#b9b2a1")
 STONE_D = rgba("#8d8779")
@@ -278,57 +278,105 @@ def tile_value(ch, x, y, rng):
 
 
 def draw_tile(img, ch, ox, oy, gx, gy, rng):
-    # base fill with 4x4 sub-cell noise
+    # Base fill with 4x4 sub-cell noise, then layered pixel details closer to the
+    # muted rocky earth palette of the reference battlefields.
     for sy in range(0, TILE, 4):
         for sx in range(0, TILE, 4):
             if ch == "#":
-                c = ROCK_A if rng.random() < 0.55 else (ROCK_C if rng.random() < 0.7 else ROCK_B)
+                c = ROCK_A if rng.random() < 0.50 else (ROCK_C if rng.random() < 0.72 else ROCK_B)
             elif ch == "~":
-                c = WATER_A if rng.random() < 0.6 else WATER_B
+                c = WATER_A if rng.random() < 0.62 else WATER_B
             elif ch == ",":
-                c = SAND_A if rng.random() < 0.6 else SAND_B
+                c = SAND_A if rng.random() < 0.58 else (SAND_B if rng.random() < 0.75 else SAND_C)
             elif ch == "f":
-                c = FOREST_A if rng.random() < 0.5 else FOREST_B
+                c = FOREST_A if rng.random() < 0.5 else (FOREST_B if rng.random() < 0.85 else FOREST_C)
             else:
                 r = rng.random()
-                c = GRASS_A if r < 0.5 else (GRASS_B if r < 0.85 else GRASS_C)
+                c = GRASS_A if r < 0.48 else (GRASS_B if r < 0.82 else GRASS_C)
             img.rect(ox + sx, oy + sy, 4, 4, c)
-    # per tile details
+            # Subtle 1px highlight on the upper-left of some sub-cells.
+            if rng.random() < 0.28:
+                img.rect(ox + sx, oy + sy, 2, 1, shade(c, 1.08))
+            if rng.random() < 0.22:
+                img.rect(ox + sx + 2, oy + sy + 3, 2, 1, shade(c, 0.90))
     if ch == ".":
-        for _ in range(4):
-            x = ox + rng.randint(1, TILE - 2)
-            y = oy + rng.randint(1, TILE - 2)
-            img.set(x, y, GRASS_C)
-            img.set(x, y - 1, GRASS_B)
+        for _ in range(7):
+            x = ox + rng.randint(1, TILE - 3)
+            y = oy + rng.randint(2, TILE - 2)
+            img.rect(x, y, 1, 2, GRASS_C)
+            img.set(x, y - 1, shade(GRASS_B, 1.12))
+        for _ in range(2):
+            x = ox + rng.randint(2, TILE - 4)
+            y = oy + rng.randint(3, TILE - 3)
+            img.set(x, y, shade(GRASS_A, 0.82))
+            img.set(x + 1, y, shade(GRASS_A, 0.9))
         if gx % 5 == 2 and gy % 4 == 1:
             fx, fy = ox + 12, oy + 14
-            img.set(fx, fy, rgba("#e8d36a")); img.set(fx + 1, fy, rgba("#e8d36a")); img.set(fx, fy - 1, rgba("#f2e48a"))
+            img.set(fx, fy, rgba("#d9c46a")); img.set(fx + 1, fy, rgba("#d9c46a")); img.set(fx, fy - 1, rgba("#ead98a"))
     elif ch == ",":
-        for _ in range(6):
-            img.set(ox + rng.randint(0, TILE - 1), oy + rng.randint(0, TILE - 1), SAND_C)
-        if gx % 6 == 0 and gy % 5 == 3:
+        for _ in range(10):
+            px = ox + rng.randint(0, TILE - 1)
+            py = oy + rng.randint(0, TILE - 1)
+            img.set(px, py, SAND_C if rng.random() < 0.6 else shade(SAND_B, 1.08))
+        for _ in range(3):
+            px = ox + rng.randint(2, TILE - 5)
+            py = oy + rng.randint(2, TILE - 3)
+            img.rect(px, py, 2, 1, shade(SAND_C, 0.9))
+            img.set(px + 1, py - 1, SAND_B)
+        if gx % 4 == 1 and gy % 5 == 2:
             px, py = ox + 8, oy + 20
             img.rect(px, py, 5, 3, STONE_D); img.rect(px + 1, py - 1, 3, 2, STONE)
+            img.set(px + 1, py, shade(STONE, 1.15))
+        if gx % 7 == 3 and gy % 6 == 4:
+            # Dry cracked-earth line.
+            img.line(ox + 6, oy + 9, ox + 17, oy + 9, shade(SAND_C, 0.86), 1)
+            img.line(ox + 12, oy + 6, ox + 12, oy + 13, shade(SAND_C, 0.9), 1)
     elif ch == "~":
-        for _ in range(3):
+        for row in range(0, TILE, 8):
+            shift = int(round(math.sin((gx + gy) * 0.7 + row * 0.25) * 3))
+            y = oy + row + 3
+            img.rect(ox + 3 + shift, y, 10, 1, WATER_B)
+            img.set(ox + 7 + shift, y, WATER_C)
+            img.set(ox + 8 + shift, y, shade(WATER_C, 1.12))
+        for _ in range(4):
             wx = ox + rng.randint(2, 24)
             wy = oy + rng.randint(2, 28)
-            img.rect(wx, wy, 5, 1, WATER_B)
+            img.rect(wx, wy, 4, 1, shade(WATER_B, 1.08))
             img.set(wx + 2, wy, WATER_C)
         if (gx + gy) % 3 == 0:
             img.rect(ox + 10, oy + 12, 8, 1, WATER_C)
+            img.set(ox + 15, oy + 13, shade(WATER_C, 1.18))
+        if (gx * 3 + gy) % 5 == 0:
+            img.set(ox + 20, oy + 20, shade(WATER_C, 1.2))
+            img.set(ox + 21, oy + 20, CREAM)
     elif ch == "#":
-        for _ in range(3):
+        for _ in range(4):
             rx = ox + rng.randint(2, 22)
             ry = oy + rng.randint(2, 22)
-            img.rect(rx, ry, 6, 4, ROCK_B if rng.random() < 0.5 else ROCK_C)
-        # dark seam on the edge facing the corridor (bottom of rock region)
+            rw = rng.randint(4, 8)
+            rh = rng.randint(2, 5)
+            rock = ROCK_B if rng.random() < 0.5 else ROCK_C
+            img.rect(rx, ry, rw, rh, rock)
+            img.rect(rx, ry, rw, 1, shade(rock, 1.16))
+            img.rect(rx, ry + rh - 1, rw, 1, shade(rock, 0.78))
+        # Stratified cliff face and dark seam facing the corridor.
+        img.rect(ox, oy + TILE - 5, TILE, 2, shade(ROCK_C, 0.82))
         img.rect(ox, oy + TILE - 3, TILE, 3, ROCK_C)
-        img.rect(ox, oy + TILE - 1, TILE, 1, rgba("#3a3835"))
+        img.rect(ox, oy + TILE - 1, TILE, 1, rgba("#332f2a"))
+        if gy % 3 == 0:
+            img.rect(ox + (gx * 7) % 18, oy + 6, 10, 1, shade(ROCK_A, 0.75))
     elif ch == "f":
-        for _ in range(5):
-            img.set(ox + rng.randint(0, TILE - 1), oy + rng.randint(0, TILE - 1), FOREST_C)
+        for _ in range(9):
+            px = ox + rng.randint(0, TILE - 1)
+            py = oy + rng.randint(0, TILE - 1)
+            img.set(px, py, FOREST_C if rng.random() < 0.6 else shade(FOREST_B, 1.12))
+        for _ in range(3):
+            px = ox + rng.randint(2, TILE - 5)
+            py = oy + rng.randint(3, TILE - 4)
+            img.rect(px, py, 2, 1, FOREST_A)
+            img.set(px + 1, py, FOREST_B)
         img.set(ox + 8, oy + 18, FOREST_C); img.set(ox + 9, oy + 19, FOREST_C)
+        img.set(ox + 22, oy + 9, shade(FOREST_B, 1.18))
 
 
 # ---------------------------------------------------------------------------

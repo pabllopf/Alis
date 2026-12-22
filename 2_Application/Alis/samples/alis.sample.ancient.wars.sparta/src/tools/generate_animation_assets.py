@@ -2,8 +2,8 @@
 """Generates original procedural sprite-sheet animations for the sample.
 
 Outputs:
-  Assets/Sprites/units/u_<id>_sheet.bmp      6 columns x 6 rows (idle, walk, attack, work, death, cast)
-  Assets/Sprites/buildings/b_<id>_sheet.bmp  4 columns x 2 rows (idle, active)
+  Assets/Sprites/units/u_<id>_sheet.bmp      6 columns x 30 rows (6 clips x 5 canonical directions)
+  Assets/Sprites/buildings/b_<id>_sheet.bmp  4 columns x 8 rows (2 clips x 4 2.5D facades)
   Assets/Sprites/buildings/p_construction_sheet.bmp  4 columns x 1 row (construction loop)
   Assets/Sprites/props/p_*_sheet.bmp         4 columns x 1 row (tree/gold/hunt/water)
   Assets/Sprites/props/p_arrow_sheet.bmp    4 columns x 1 row (arrow flight)
@@ -30,8 +30,12 @@ UNIT_DIR = os.path.join(ASSETS, "Sprites", "units")
 BUILDING_DIR = os.path.join(ASSETS, "Sprites", "buildings")
 PROP_DIR = os.path.join(ASSETS, "Sprites", "props")
 FX_DIR = os.path.join(ASSETS, "Sprites", "fx")
-UNIT_COLS, UNIT_ROWS = 6, 6
-BUILD_COLS, BUILD_ROWS = 4, 2
+UNIT_COLS, UNIT_CLIP_ROWS = 6, 6
+UNIT_DIRECTIONS = getattr(art, "UNIT_CANONICAL_DIRECTIONS", 5)
+UNIT_ROWS = UNIT_CLIP_ROWS * UNIT_DIRECTIONS
+BUILD_COLS, BUILD_CLIP_ROWS = 4, 2
+BUILD_DIRECTIONS = getattr(art, "BUILDING_DIRECTIONS", 4)
+BUILD_ROWS = BUILD_CLIP_ROWS * BUILD_DIRECTIONS
 AMBIENT_COLS, AMBIENT_ROWS = 4, 1
 EFFECT_COLS, EFFECT_ROWS = 4, 24
 
@@ -778,42 +782,59 @@ def draw_panther_death(img, frame):
 # ---------------------------------------------------------------------------
 # Unit sheet generation
 # ---------------------------------------------------------------------------
+def _paste_directional_unit(sheet, cell, col, clip_row, direction, cell_w, cell_h):
+    row = direction * UNIT_CLIP_ROWS + clip_row
+    paste_cell(sheet, cell, col * cell_w, row * cell_h)
+
+
 def build_unit_sheets():
     os.makedirs(UNIT_DIR, exist_ok=True)
     spec_map = art.unit_specs()
+    clips = ("idle", "walk", "attack", "work", "death", "cast")
     for name, spec in spec_map.items():
         sheet = Img(48 * UNIT_COLS, 48 * UNIT_ROWS)
-        for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
-            frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
-            for f in range(frames):
-                cell = Img(48, 48)
-                if clip == "death":
-                    art.draw_actor_death_frame(cell, spec, f)
-                else:
-                    art.draw_actor_frame(cell, spec, clip, f)
-                paste_cell(sheet, cell, f * 48, row * 48)
+        for direction in range(UNIT_DIRECTIONS):
+            for clip_row, clip in enumerate(clips):
+                frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
+                for f in range(frames):
+                    cell = Img(48, 48)
+                    if clip == "death":
+                        art.draw_actor_death_frame(cell, spec, f, direction)
+                    else:
+                        art.draw_actor_frame(cell, spec, clip, f, direction)
+                    _paste_directional_unit(sheet, cell, f, clip_row, direction, 48, 48)
         sheet.save_bmp(os.path.join(UNIT_DIR, name + "_sheet.bmp"))
 
-    # Battering ram: 56x48 frames.
+    # Battering ram: 56x48 frames with the same five canonical directions.
     ram = Img(56 * UNIT_COLS, 48 * UNIT_ROWS)
-    for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
+    for clip_row, clip in enumerate(clips):
         frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
+        base_cells = []
         for f in range(frames):
             cell = Img(56, 48)
             art.draw_ram_frame(cell, "sparta", clip, f)
-            paste_cell(ram, cell, f * 56, row * 48)
+            base_cells.append(cell)
+        for direction in range(UNIT_DIRECTIONS):
+            for f, base_cell in enumerate(base_cells):
+                cell = base_cell if direction == 0 else art.directional_transform(base_cell, direction, back=direction >= 3)
+                _paste_directional_unit(ram, cell, f, clip_row, direction, 56, 48)
     ram.save_bmp(os.path.join(UNIT_DIR, "u_battering_ram_sheet.bmp"))
 
-    # Sacred panther: 48x48 frames.
+    # Sacred panther: 48x48 frames with all canonical directions.
     panther = Img(48 * UNIT_COLS, 48 * UNIT_ROWS)
-    for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
+    for clip_row, clip in enumerate(clips):
         frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
+        base_cells = []
         for f in range(frames):
             cell = Img(48, 48)
             art.draw_panther_frame(cell, clip, f)
-            paste_cell(panther, cell, f * 48, row * 48)
+            base_cells.append(cell)
+        for direction in range(UNIT_DIRECTIONS):
+            for f, base_cell in enumerate(base_cells):
+                cell = base_cell if direction == 0 else art.directional_transform(base_cell, direction, back=direction >= 3)
+                _paste_directional_unit(panther, cell, f, clip_row, direction, 48, 48)
     panther.save_bmp(os.path.join(UNIT_DIR, "u_sacred_panther_sheet.bmp"))
-    print("  unit sheets:", len(spec_map) + 2)
+    print("  unit sheets:", len(spec_map) + 2, "x", UNIT_DIRECTIONS, "directions")
 
 
 # ---------------------------------------------------------------------------
@@ -923,7 +944,9 @@ def build_building_sheets():
         top = top_opaque_y(base_img)
         kind = _building_kind(bid)
         sheet = Img(w * BUILD_COLS, h * BUILD_ROWS)
-        for row in range(BUILD_ROWS):
+        # Render the animated idle/active frames once, then derive each 2.5D facade.
+        base_frames = [[None for _ in range(BUILD_COLS)] for _ in range(BUILD_CLIP_ROWS)]
+        for row in range(BUILD_CLIP_ROWS):
             active = row == 1
             for col in range(BUILD_COLS):
                 ph = col / float(BUILD_COLS)
@@ -1026,7 +1049,12 @@ def build_building_sheets():
                             ang = TAU * (ph + k / 3.0)
                             _sparkle(img, w // 2 + int(round(math.cos(ang) * (w * 0.28))),
                                      top + (h - top) // 2 + int(round(math.sin(ang) * 5)), ph, bright, 2, active)
-                paste_cell(sheet, img, col * w, row * h)
+                base_frames[row][col] = img
+        for direction in range(BUILD_DIRECTIONS):
+            for row in range(BUILD_CLIP_ROWS):
+                for col in range(BUILD_COLS):
+                    cell = art.building_direction_variant(base_frames[row][col], direction)
+                    paste_cell(sheet, cell, col * w, (direction * BUILD_CLIP_ROWS + row) * h)
         sheet.save_bmp(os.path.join(BUILDING_DIR, "b_" + bid + "_sheet.bmp"))
     print("  building sheets:", len(buildings))
 
@@ -1446,8 +1474,9 @@ def build_generic_unit_sheets():
         base = load_bmp(base_path)
         cw, ch = base.w, base.h
         sheet = Img(cw * UNIT_COLS, ch * UNIT_ROWS)
-        for row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
+        for clip_row, clip in enumerate(("idle", "walk", "attack", "work", "death", "cast")):
             frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
+            base_cells = []
             for f in range(frames):
                 cell = Img(cw, ch)
                 phase = TAU * f / frames
@@ -1465,10 +1494,14 @@ def build_generic_unit_sheets():
                 elif clip == "cast":
                     dy = int(round(0.5 * math.sin(phase))); glow = (140, 200, 255)
                 _copy_sprite_frame(cell, base, dx, dy, sy, alpha, glow)
-                paste_cell(sheet, cell, f * cw, row * ch)
+                base_cells.append(cell)
+            for direction in range(UNIT_DIRECTIONS):
+                for f, base_cell in enumerate(base_cells):
+                    cell = base_cell if direction == 0 else art.directional_transform(base_cell, direction, back=direction >= 3)
+                    _paste_directional_unit(sheet, cell, f, clip_row, direction, cw, ch)
         sheet.save_bmp(os.path.join(UNIT_DIR, "u_" + uid + "_sheet.bmp"))
         built += 1
-    print("  generic unit sheets:", built)
+    print("  generic unit sheets:", built, "x", UNIT_DIRECTIONS, "directions")
 
 
 

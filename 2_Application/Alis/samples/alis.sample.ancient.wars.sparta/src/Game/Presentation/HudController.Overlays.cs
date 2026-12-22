@@ -24,43 +24,48 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float h = frame.ViewportHeight;
             ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 176));
             BlockRegion(w, h, () => { });
-            float pw = 384f;
-            float ph = 500f;
-            float x = (w - pw) * 0.5f;
+            float pw = MathF.Min(384f, w - 48f);
+            float availableTop = HudTopHeight + 8f;
             float availableBottom = h - HudBarHeight - 8f;
-            float y = MathF.Max(HudTopHeight + 8f, (HudTopHeight + availableBottom - ph) * 0.5f);
+            float available = MathF.Max(260f, availableBottom - availableTop);
+            int buttons = 9;
+            float gap = Math.Clamp((available - 92f - buttons * 30f) / MathF.Max(1, buttons - 1), 3f, 8f);
+            float buttonH = Math.Clamp((available - 92f - gap * (buttons - 1)) / buttons, 24f, 32f);
+            float ph = MathF.Min(500f, 54f + buttons * buttonH + (buttons - 1) * gap + 40f);
+            float x = (w - pw) * 0.5f;
+            float y = MathF.Max(availableTop, (availableTop + availableBottom - ph) * 0.5f);
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
             ui.Text(UiTheme.FitText(Loc.T("pause.title"), pw - 40f, 1.4f), x + pw * 0.5f, y + 14f, UiTheme.GoldBright, 1.4f, UiTextAlign.Center, true);
-            UiTheme.DrawOrnament(ui, x + 36f, y + 40f, pw - 72f, UiTheme.GoldDim);
+            UiTheme.DrawOrnament(ui, x + 36f, y + 38f, pw - 72f, UiTheme.GoldDim);
 
             float bx = x + 42f;
             float bw = pw - 84f;
-            float by = y + 54f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.resume"), _game.ResumeFromPauseMenu, "play", false, true, Loc.T("tip.pause"));
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.save_game"), _game.OpenSaveGame, "save", false, true, Loc.T("save.info"));
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("menu.load_game"), _game.OpenLoadGame, "load", false, true);
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.restart"), _game.RestartMission, "upgrade", false, true);
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.options"), _game.OpenOptions, "options", false, true);
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.missions"), _game.OpenCampaignSelectFromGame, "missions", false, true);
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.wiki"), _game.OpenWiki, "guide", false, true, Loc.T("wiki.open_tip"));
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.main_menu"), _game.ReturnToMainMenu, "back", false, true);
-            by += 40f;
-            MenuButton(ui, bx, by, bw, 32f, Loc.T("pause.exit"), _game.ExitGame, "exit", false, true);
+            float by = y + 48f;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.resume"), _game.ResumeFromPauseMenu, "play", false, true, Loc.T("tip.pause"));
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.save_game"), _game.OpenSaveGame, "save", false, true, Loc.T("save.info"));
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("menu.load_game"), _game.OpenLoadGame, "load", false, true);
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.restart"), _game.RestartMission, "upgrade", false, true);
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.options"), _game.OpenOptions, "options", false, true);
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.missions"), _game.OpenCampaignSelectFromGame, "missions", false, true);
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.wiki"), _game.OpenWiki, "guide", false, true, Loc.T("wiki.open_tip"));
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.main_menu"), _game.ReturnToMainMenu, "back", false, true);
+            by += buttonH + gap;
+            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.exit"), _game.ExitGame, "exit", false, true);
             string status = !string.IsNullOrEmpty(_game.SaveStatus) ? _game.SaveStatus : _game.FrontEndStatus;
             if (!string.IsNullOrEmpty(status))
             {
-                ui.Text(UiTheme.FitText(status, pw - 48f, 0.86f), x + pw * 0.5f, y + ph - 44f, UiTheme.Gold, 0.86f, UiTextAlign.Center, true);
+                ui.Text(UiTheme.FitText(status, pw - 48f, 0.86f), x + pw * 0.5f, y + ph - 40f, UiTheme.Gold, 0.86f, UiTextAlign.Center, true);
             }
 
-            ui.Text(UiTheme.FitText(Loc.T("pause.quick_hint"), pw - 48f, 0.86f), x + pw * 0.5f, y + ph - 24f, UiTheme.Muted, 0.86f, UiTextAlign.Center, true);
+            ui.Text(UiTheme.FitText(Loc.T("pause.quick_hint"), pw - 48f, 0.86f), x + pw * 0.5f, y + ph - 22f, UiTheme.Muted, 0.86f, UiTextAlign.Center, true);
         }
 
         private void DrawEndOverlayHud(UiBatch ui, HudFrame frame, SimWorld world)
@@ -74,8 +79,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             List<string> unlocks = victory && campaign ? BuildUnlockLines(_game.LastUnlocks) : new List<string>();
             float pw = 560f;
             float ph = victory && unlocks.Count > 0 ? 404f : 340f;
+            float availableTop = HudTopHeight + 6f;
+            float availableBottom = h - HudBarHeight - 6f;
             float x = (w - pw) * 0.5f;
-            float y = (h - ph) * 0.5f - 10f;
+            float y = Math.Clamp((h - ph) * 0.5f - 10f, availableTop, MathF.Max(availableTop, availableBottom - ph));
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
             ui.Text(Loc.T(victory ? "end.victory" : "end.defeat"), x + pw * 0.5f, y + 20f, victory ? UiTheme.GoldBright : UiTheme.Danger, 2.2f, UiTextAlign.Center, true);
@@ -438,10 +445,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
             ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 120));
-            float pw = 580f;
-            float ph = 410f;
+            float pw = MathF.Min(580f, w - 48f);
+            float availableTop = HudTopHeight + 6f;
+            float availableBottom = h - HudBarHeight - 6f;
+            float ph = MathF.Min(410f, MathF.Max(300f, availableBottom - availableTop));
             float x = (w - pw) * 0.5f;
-            float y = (h - ph) * 0.5f;
+            float y = MathF.Max(availableTop, (availableTop + availableBottom - ph) * 0.5f);
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             BlockRegion(w, h, _game.ToggleDiplomacy);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
