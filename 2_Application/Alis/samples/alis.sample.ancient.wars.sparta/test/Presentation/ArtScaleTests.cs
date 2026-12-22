@@ -4,6 +4,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System.Collections.Generic;
 using Alis.Core.Graphic;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation;
@@ -38,6 +39,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal(0, sheet.Height % AnimationLibrary.UnitRows);
                 Assert.Equal(baseSprite.Width, sheet.Width / AnimationLibrary.UnitColumns);
                 Assert.Equal(baseSprite.Height, sheet.Height / AnimationLibrary.UnitRows);
+                Assert.Equal(30, sheet.Height / (baseSprite.Height == 0 ? 1 : baseSprite.Height));
             }
 
             // Relative scale: large animals, heavy ships and heroes read bigger than line infantry.
@@ -75,6 +77,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.NotNull(sheet);
                 Assert.Equal(baseSprite.Width, sheet.Width / AnimationLibrary.BuildingColumns);
                 Assert.Equal(baseSprite.Height, sheet.Height / AnimationLibrary.BuildingRows);
+                Assert.Equal(0, sheet.Width % AnimationLibrary.BuildingColumns);
+                Assert.Equal(0, sheet.Height % AnimationLibrary.BuildingRows);
             }
 
             Assert.Equal(128, Image.LoadImageFromResources("b_acropolis.bmp").Width);
@@ -123,6 +127,57 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.NotNull(sheet);
                 Assert.Equal(baseSprite.Width, sheet.Width / cols);
                 Assert.Equal(baseSprite.Height, sheet.Height);
+            }
+        }
+
+        /// <summary>Directional rows and 2.5D facades contain visibly distinct pixel artwork.</summary>
+        [Fact]
+        public void DirectionalSheetsShouldContainDistinctFacingArtwork()
+        {
+            Image unitSheet = Image.LoadImageFromResources("u_hoplite_sheet.bmp");
+            Assert.NotNull(unitSheet);
+            int cellW = unitSheet.Width / AnimationLibrary.UnitColumns;
+            int cellH = unitSheet.Height / AnimationLibrary.UnitRows;
+            int first = HashCell(unitSheet, 0, 0, cellW, cellH);
+            HashSet<int> unitHashes = new HashSet<int> { first };
+            for (int direction = 0; direction < AnimationLibrary.UnitCanonicalDirections; direction++)
+            {
+                unitHashes.Add(HashCell(unitSheet, 0, direction * AnimationLibrary.UnitClipRows * cellH, cellW, cellH));
+            }
+
+            Assert.True(unitHashes.Count >= 4, "All canonical unit facings should differ visually.");
+
+            Image buildingSheet = Image.LoadImageFromResources("b_acropolis_sheet.bmp");
+            Assert.NotNull(buildingSheet);
+            int bw = buildingSheet.Width / AnimationLibrary.BuildingColumns;
+            int bh = buildingSheet.Height / AnimationLibrary.BuildingRows;
+            HashSet<int> facadeHashes = new HashSet<int>();
+            for (int facade = 0; facade < AnimationLibrary.BuildingDirections; facade++)
+            {
+                facadeHashes.Add(HashCell(buildingSheet, 0, facade * AnimationLibrary.BuildingClipRows * bh, bw, bh));
+            }
+
+            Assert.True(facadeHashes.Count >= 3, "The 2.5D building facades should differ visually.");
+        }
+
+        private static int HashCell(Image sheet, int x0, int y0, int w, int h)
+        {
+            unchecked
+            {
+                int hash = 17;
+                for (int y = y0; y < y0 + h && y < sheet.Height; y++)
+                {
+                    for (int x = x0; x < x0 + w && x < sheet.Width; x++)
+                    {
+                        int index = (y * sheet.Width + x) * 4;
+                        hash = hash * 31 + sheet.Data[index];
+                        hash = hash * 31 + sheet.Data[index + 1];
+                        hash = hash * 31 + sheet.Data[index + 2];
+                        hash = hash * 31 + sheet.Data[index + 3];
+                    }
+                }
+
+                return hash;
             }
         }
     }
