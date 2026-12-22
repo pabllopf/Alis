@@ -1156,3 +1156,24 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `RtsGameStateTests.TutorialHints_ShouldTogglePersistAndResetVisibility`
   y roundtrip de `ShowTutorialHints` en `OptionsAndRemapTests`; suite **482/482** en `net10.0`
   Debug; capturas reales de partida con consejos visibles/ocultos y de Opciones → Juego revisadas.
+
+## 2026-12-22 — Antorchas de fuego contra edificios y murallas, deterioro y reparación
+
+- **Combate contra estructuras:** toda unidad que ataca un edificio o muralla lanza ahora una
+  antorcha de fuego (`AttackEvent.Torch`); el impacto inflige el daño del arma y prende la
+  estructura (`Building.IsBurning`, `BurnTime` con `SimConstants.TorchBurnSeconds = 120 s`).
+  `ViewSync.AddTorchProjectile` usa el clip `fire` de `fx_world.bmp` con estela de brasas y humo
+  (`ParticleEffects.EmitTorchTrail`) e impacto ígneo (`EmitTorchImpact`), y `RtsGame` reproduce
+  `hit.building` + `fire.crackle`. Las vistas de edificio muestran fuego y humo mientras arde,
+  aunque la salud sea alta.
+- **Deterioro gradual y reparación:** `UpdateFires` aplica 1 hp/s (×1,6 en estructuras vulnerables
+  al fuego, ×0,5 con lluvia) mientras la estructura siga ardiendo; `UpdateRepair`, `TryAutoRepair`
+  y `HandleRepair` aceptan edificios en llamas incluso a salud completa, apagan el fuego al llegar
+  el trabajador (`ExtinguishBuilding`) y restauran salud con madera. El estado sigue usando
+  `Building.BurnTime` (sin cambios de esquema; guardado y `SimHash` siguen siendo compatibles).
+- **Textos y pruebas:** `wiki.guide.defenses.body` actualizado en EN/ES/FR (1073 claves idénticas);
+  nuevo `test/Sim/TorchSiegeTests.cs` (5 casos: muro de madera, muro de piedra y edificio con
+  antorcha y deterioro; reparación que sofoca y cura; roundtrip de guardado con fuego activo) y
+  comprobaciones de `TorchProjectile`/`AddTorchProjectile` en `AnimationTests` y
+  `ViewSyncEventsTests`. Suite **487/487** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64`
+  y `browser-wasm` verificados.

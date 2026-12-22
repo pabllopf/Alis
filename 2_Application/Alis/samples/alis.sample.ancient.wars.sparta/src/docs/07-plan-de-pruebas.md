@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 482 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
+## 2. Catálogo actual — 487 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -29,6 +29,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Missions/CampaignDialogueTests.cs` | 5 | Historias de campaña y escaramuza cargadas, resolución de hablante/texto/opciones en EN/ES/FR, avance por `NextDialogId` hasta `end`, validación de opciones y cancelación. |
 | `test/Sim/UnitDesignerTests.cs` | 9 | Coste/tiempo variable por loadout, recargo de piezas investigadas, stock de botín, consumo al encolar/equipar, validación y spawn con el loadout diseñado. |
 | `test/Sim/ManagementTests.cs` | 4 | Talleres con trabajadores (1×/1,5×), reparación con madera, auto-reparación y caza con depósito de alimento. |
+| `test/Sim/TorchSiegeTests.cs` | 5 | Toda unidad que ataca un muro de madera, muro de piedra o edificio lanza una antorcha (`AttackEvent.Torch`), el fuego lo deteriora gradualmente sin reparación, el trabajador que repara sofoca las llamas y restaura salud, y el estado ardiente sobrevive al roundtrip de guardado con `SimHash` idéntico. |
 | `test/Sim/FogOfWarTests.cs` | 5 | Visión propia, celdas exploradas recordadas, ocultación de enemigos, adquisición condicionada, límites de rejilla. |
 | `test/Sim/HeroSkillTests.cs` | 3 | Elección de habilidades al subir nivel, efectos permanentes, aura de mando y validación de datos. |
 | `test/Sim/SupportAbilityTests.cs` | 5 | Sanador (cura/pulso de visión), daño en área + quemadura, ceguera/veneno/rotura de armadura, cura+invocación y estados/ralentización. |
@@ -104,7 +105,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **482/482** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **487/487** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -120,7 +121,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **482/482 en verde** en `net8.0` y `net10.0` para el sample y
+Estado de ejecución: **487/487 en verde** en `net8.0` y `net10.0` para el sample y
 **4681/4681** en `Alis.Core.Physic` (net8.0); `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
@@ -275,7 +276,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **482 pruebas del sample** (incluidas las 4 de `CinematicTests` y las 7 de `CampaignStarsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 190 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **487 pruebas del sample** (incluidas las 4 de `CinematicTests` y las 7 de `CampaignStarsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 190 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests` (incluye trabajadores que caminan a tripular
 una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
