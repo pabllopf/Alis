@@ -159,7 +159,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.Empty(errors);
             Assert.Equal(48, mission.Map.Width);
             Assert.Equal(40, mission.Map.Height);
-            Assert.Equal(3, mission.InitialBuildings.Count);
+            Assert.Equal(33, mission.InitialBuildings.Count);
+            Assert.Equal(27, mission.InitialBuildings.Count(b => b.Def == "persian_stone_wall"));
+            Assert.Contains(mission.InitialBuildings, b => b.Def == "persian_gate" && b.Owner == 1);
             Assert.True(mission.InitialUnits.Count > 10);
             Assert.Equal(3, mission.Objectives.Count);
             Assert.Equal(14, mission.Nodes.FindAll(n => n.Kind == "wood").Count);
