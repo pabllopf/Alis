@@ -90,6 +90,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Seconds of active fire remaining (0 when not burning).</summary>
         public float BurnTime;
 
+        /// <summary>True while the structure is burning and gradually losing health.</summary>
+        public bool IsBurning => BurnTime > 0f;
+
         /// <summary>
         /// The is dead
         /// </summary>

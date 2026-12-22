@@ -575,6 +575,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _system.Emit(_dust);
         }
 
+        /// <summary>Fire torch trail with embers and a thin smoke wisp while in flight.</summary>
+        /// <param name="sim">Projectile position.</param>
+        public void EmitTorchTrail(Vector2 sim)
+        {
+            _ember.Position = ToEngine(sim, 0.34f);
+            _ember.Count = 2;
+            _system.Emit(_ember);
+            _smoke.Position = ToEngine(sim, 0.38f);
+            _smoke.Count = 1;
+            _system.Emit(_smoke);
+        }
+
+        /// <summary>Fire torch impact with embers, sparks, smoke and a small flame burst.</summary>
+        /// <param name="sim">Impact position.</param>
+        public void EmitTorchImpact(Vector2 sim)
+        {
+            Vector2F engine = ToEngine(sim, 0.24f);
+            _ember.Position = engine;
+            _ember.Count = 8;
+            _system.Emit(_ember);
+            _spark.Position = engine;
+            _spark.Count = 4;
+            _system.Emit(_spark);
+            _smoke.Position = ToEngine(sim, 0.32f);
+            _smoke.Count = 2;
+            _system.Emit(_smoke);
+            EmitRing(sim, new Color(255, 190, 96, 200), new Color(228, 78, 28, 0), 0.25f, 1.25f, 0.35f);
+        }
+
         /// <summary>Fire, stone or orb area impact on the ground.</summary>
         /// <param name="sim">Impact centre.</param>
         /// <param name="radius">Effect radius in tiles.</param>

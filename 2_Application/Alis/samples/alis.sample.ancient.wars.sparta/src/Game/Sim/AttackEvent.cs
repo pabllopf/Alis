@@ -37,6 +37,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// Gets or sets the value of the target is building
         /// </summary>
         public bool TargetIsBuilding { get; set; }
+        /// <summary>True when the attack was a fire torch thrown at a building or wall.</summary>
+        public bool Torch { get; set; }
         /// <summary>
         /// Gets or sets the value of the target is hero
         /// </summary>

@@ -396,12 +396,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void UpdateRepair(Unit unit, float dt)
         {
             if (!TryGetBuilding(unit.TargetId, out Building building) || building.OwnerId != unit.OwnerId ||
-                !building.Complete || building.Hp >= building.MaxHp)
+                !building.Complete)
             {
                 ReleaseUnitWork(unit);
-                unit.Order = UnitOrder.None;
-                unit.TargetId = -1;
-                unit.State = UnitState.Idle;
+                StopRepair(unit);
+                return;
+            }
+
+            // A worker actively repairing smothers the flames before restoring health.
+            if (building.BurnTime > 0f)
+            {
+                ExtinguishBuilding(building);
+            }
+
+            if (building.Hp >= building.MaxHp - 0.001f)
+            {
+                building.Hp = building.MaxHp;
+                StopRepair(unit);
                 return;
             }
 
@@ -426,10 +437,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             if (building.Hp >= building.MaxHp - 0.001f)
             {
                 building.Hp = building.MaxHp;
-                unit.Order = UnitOrder.None;
-                unit.TargetId = -1;
-                unit.State = UnitState.Idle;
+                StopRepair(unit);
             }
+        }
+
+        /// <summary>Clears a worker's repair order when its target is complete and no longer burning.</summary>
+        /// <param name="unit">Worker unit.</param>
+        private static void StopRepair(Unit unit)
+        {
+            unit.Order = UnitOrder.None;
+            unit.TargetId = -1;
+            unit.State = UnitState.Idle;
         }
 
         /// <summary>Sends an idle worker to repair a nearby damaged building.</summary>
@@ -439,7 +457,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             foreach (Building building in Buildings)
             {
                 if (building.IsDead || !building.Complete || building.OwnerId != worker.OwnerId ||
-                    building.Def.Research || building.Hp >= building.MaxHp - 0.01f ||
+                    building.Def.Research || (building.Hp >= building.MaxHp - 0.01f && building.BurnTime <= 0f) ||
                     Vector2.DistanceSquared(building.Center, worker.Pos) > 12f * 12f)
                 {
                     continue;

@@ -418,6 +418,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
             return Ambient("p_arrow_sheet.bmp");
         }
 
+        /// <summary>Fire torch projectile flight clip (animated flame from the world effect atlas).</summary>
+        /// <returns>Clip definition.</returns>
+        public static SpriteAnimationClip TorchProjectile()
+        {
+            return Effect("fire");
+        }
+
         /// <summary>Looks up a world effect clip in the <c>fx_world.bmp</c> atlas.</summary>
         /// <param name="effectName">Effect name from <see cref="EffectNames" />.</param>
         /// <returns>Clip definition.</returns>

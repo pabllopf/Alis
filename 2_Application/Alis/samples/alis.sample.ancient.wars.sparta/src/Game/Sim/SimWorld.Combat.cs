@@ -244,11 +244,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
                 float damage = ComputeDamageAgainstBuilding(attacker, weapon, building);
                 building.Hp -= damage;
-                if (building.Def.FireVulnerable &&
-                    (weapon.DamageType == "fire" || attacker.Def.AbilityEffect == "areaDamage"))
-                {
-                    IgniteBuilding(building, 4f);
-                }
+                IgniteBuilding(building, SimConstants.TorchBurnSeconds);
                 bool destroyed = building.Hp <= 0f;
                 if (!building.UnderAttackAlerted && building.OwnerId == HumanPlayerId)
                 {
@@ -266,6 +262,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     Damage = damage,
                     Killed = destroyed,
                     TargetIsBuilding = true,
+                    Torch = true,
                     TargetId = building.Id,
                     DamageType = weapon.DamageType
                 });
