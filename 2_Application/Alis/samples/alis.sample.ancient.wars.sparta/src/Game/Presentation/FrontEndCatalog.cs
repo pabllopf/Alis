@@ -15,6 +15,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     {
         /// <summary>Title screen with the active profile and main options.</summary>
         MainMenu,
+        /// <summary>Faction selector shown before the campaign mission screen.</summary>
+        FactionSelect,
         /// <summary>Campaign mission selector.</summary>
         CampaignSelect,
         /// <summary>Narrative loading screen before a mission.</summary>
@@ -122,6 +124,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         /// <summary>Difficulty identifiers in display order.</summary>
         public static readonly string[] Difficulties = { "easy", "normal", "hard" };
+
+        /// <summary>Faction selector visual order matching the original screen: Sparta, Egypt, Persia.</summary>
+        public static readonly int[] FactionSelectOrder = { 0, 2, 1 };
+
+        /// <summary>Localized faction display key for a campaign/faction index.</summary>
+        /// <param name="campaignIndex">Zero-based campaign index.</param>
+        /// <returns>Localization key naming the playable faction.</returns>
+        public static string FactionSelectNameKey(int campaignIndex)
+        {
+            switch (((campaignIndex % 3) + 3) % 3)
+            {
+                case 1: return "faction.select.persian";
+                case 2: return "faction.select.egyptian";
+                default: return "faction.select.lacedaemonian";
+            }
+        }
+
+        /// <summary>Original banner asset for a campaign/faction index.</summary>
+        /// <param name="campaignIndex">Zero-based campaign index.</param>
+        /// <returns>UI sprite resource name.</returns>
+        public static string FactionBannerArt(int campaignIndex)
+        {
+            switch (((campaignIndex % 3) + 3) % 3)
+            {
+                case 1: return "ui_faction_persian.bmp";
+                case 2: return "ui_faction_egyptian.bmp";
+                default: return "ui_faction_lacedaemonian.bmp";
+            }
+        }
 
         /// <summary>Returns the campaign index that owns a mission id.</summary>
         /// <param name="missionId">Mission identifier.</param>

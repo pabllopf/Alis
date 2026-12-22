@@ -1577,6 +1577,124 @@ def style_icon(name, icon):
     return out
 
 
+
+def _faction_medallion(key):
+    """Draws an original round faction medallion (192x192) for the faction selector."""
+    pen = IconPen(48, 4)
+    if key == "lacedaemonian":
+        q = ScaledPen(pen, 48.0 / 100.0)
+        draw_spartan_shield(q, 50.0, 50.0, 43.0, True, -0.33)
+        return pen.finish()
+
+    # Shared bronze/gold studded rim for the Egyptian and Persian medallions.
+    pen.disc(24.5, 25.0, 23.3, 23.3, (0, 0, 0, 145), 145)
+    pen.disc(24.0, 24.0, 22.9, 22.9, c("#1b120b"))
+    pen.disc(24.0, 24.0, 22.1, 22.1, c("#a97833"))
+    pen.disc(24.0, 23.6, 21.3, 21.3, c("#edc777"))
+    pen.disc(24.0, 23.6, 20.2, 20.2, c("#62431f"))
+    for a in range(0, 360, 30):
+        ang = math.radians(a + 15)
+        sx = 24.0 + math.cos(ang) * 21.1
+        sy = 24.0 + math.sin(ang) * 21.1
+        pen.disc(sx, sy, 0.75, 0.75, c("#3b2410"))
+        pen.disc(sx - 0.15, sy - 0.15, 0.45, 0.45, c("#ffe3a2"))
+    if key == "egyptian":
+        pen.disc(24.0, 23.6, 19.2, 19.2, c("#143f4c"))
+        pen.disc(24.0, 23.6, 17.8, 17.8, c("#1d5a67"))
+        pen.ring(24.0, 23.6, 17.0, 0.7, c("#d2a646"), 235)
+        # Winged sun above two original geometric pyramids.
+        for side in (-1, 1):
+            for row in range(4):
+                y0 = 17.4 + row * 1.8
+                length = 13.5 - row * 1.6
+                x0 = 24.0 + side * 3.2
+                x1 = x0 + side * length
+                layer = (c("#f5d67c"), c("#d9ac4f"), c("#b98a37"), c("#936a28"))[row]
+                pen.shape([(x0, y0), (x1, y0 - 0.6), (x1 + side * 1.0, y0 + 1.2), (x0, y0 + 2.0)], layer, c("#3a2814"), 0.22)
+        pen.disc(24.0, 18.6, 4.4, 4.4, c("#6e4518"))
+        pen.disc(23.7, 18.2, 3.9, 3.9, c("#f7d47a"))
+        pen.disc(23.0, 17.5, 1.8, 1.8, c("#fff0b3"))
+        pen.ring(24.0, 18.4, 4.2, 0.55, c("#fff0b0"), 210, 200, 340)
+        pen.shape([(11.0, 35.6), (19.5, 25.7), (28.0, 35.6)], c("#e8bd55"), c("#3b2913"), 0.45)
+        pen.poly([(19.5, 25.7), (28.0, 35.6), (21.4, 35.6)], c("#ad7c2d"), 220)
+        pen.line(19.5, 26.4, 19.5, 35.2, 0.5, c("#ffe5a6"), 200)
+        pen.shape([(25.8, 36.6), (31.2, 29.7), (36.6, 36.6)], c("#d8aa45"), c("#3b2913"), 0.40)
+        pen.poly([(31.2, 29.7), (36.6, 36.6), (32.8, 36.6)], c("#9d6f27"), 220)
+        pen.rect(10.0, 36.0, 28.0, 0.9, c("#e9c46b"), 0.4)
+    else:
+        pen.disc(24.0, 23.6, 19.2, 19.2, c("#102a4a"))
+        pen.disc(24.0, 23.6, 17.8, 17.8, c("#1b4675"))
+        pen.ring(24.0, 23.6, 17.0, 0.7, c("#d3ad59"), 235)
+        # Stylised original Persian archer bow and arrow on a lapis field.
+        for side in (-1, 1):
+            for row in range(3):
+                y0 = 20.4 + row * 2.0
+                length = 11.5 - row * 1.8
+                x0 = 24.0 + side * 6.0
+                x1 = x0 + side * length
+                pen.shape([(x0, y0), (x1, y0 - 0.4), (x1 + side * 0.8, y0 + 1.0), (x0, y0 + 1.6)],
+                          c("#d7b15d") if row == 1 else c("#a98643"), c("#17263b"), 0.18)
+        top = (24.0 + math.cos(math.radians(-68)) * 12.2, 23.6 + math.sin(math.radians(-68)) * 12.2)
+        bottom = (24.0 + math.cos(math.radians(68)) * 12.2, 23.6 + math.sin(math.radians(68)) * 12.2)
+        pen.ring(24.0, 23.6, 12.2, 1.8, c("#4a2d16"))
+        pen.ring(24.0, 23.6, 12.2, 1.15, c("#e8c46c"), 255, -68, 68)
+        pen.line(top[0], top[1], bottom[0], bottom[1], 0.45, c("#f5e3a8"), 230)
+        pen.line(12.2, 23.6, 36.8, 23.6, 1.25, c("#372113"))
+        pen.line(12.2, 23.6, 37.0, 23.6, 0.75, c("#f0da9c"))
+        pen.shape([(39.0, 23.6), (35.2, 21.3), (36.0, 23.6), (35.2, 25.9)], c("#f6df9e"), c("#2c1b0e"), 0.32)
+        for k in range(3):
+            pen.line(11.2 - k * 0.7, 23.6, 8.6 - k * 0.7, 22.4 + k * 1.2, 0.55, c("#d8ad55"))
+            pen.line(11.2 - k * 0.7, 23.6, 8.6 - k * 0.7, 24.8 - k * 1.2, 0.55, c("#d8ad55"))
+        pen.disc(24.0, 23.6, 2.2, 2.2, c("#6b431d"))
+        pen.disc(23.6, 23.2, 1.6, 1.6, c("#e6bd64"))
+    return pen.finish()
+
+
+def make_faction_banners():
+    """Generates three original ribbon banners with medallions for the faction selection screen."""
+    specs = (
+        ("lacedaemonian", "#8a241d", "#5d1612", "#40100d", "#ddb057", "#f4d891", "meander"),
+        ("egyptian", "#c3972c", "#977018", "#6d500f", "#2a606c", "#f0cb73", "stripes"),
+        ("persian", "#24558c", "#173c68", "#102b4a", "#d8b15b", "#f3d691", "diamonds"),
+    )
+    for key, base, dark, deep, trim, trim_hi, pattern in specs:
+        img = Img(280, 500)
+        shadow = [(64, 172), (240, 172), (240, 416), (152, 496), (56, 416)]
+        img.poly(shadow, (0, 0, 0, 145), 145)
+        img.poly([(52, 158), (232, 158), (232, 410), (142, 486), (48, 410)], (22, 16, 11, 255), 255)
+        img.poly([(58, 164), (226, 164), (226, 404), (140, 474), (58, 404)], c(base), 255)
+        img.poly([(58, 164), (94, 164), (94, 434), (58, 404)], c(deep, 95), 95)
+        img.poly([(190, 164), (226, 164), (226, 404), (190, 438)], c(dark, 145), 145)
+        img.poly([(122, 164), (158, 164), (158, 454), (140, 474), (122, 454)], (255, 255, 255, 22), 22)
+        # Trim edges and pointed tail.
+        for pts in ([(58, 164), (58, 404), (140, 474)], [(226, 164), (226, 404), (140, 474)]):
+            for i in range(len(pts) - 1):
+                img.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], c("#2a1b0e"), 5)
+                img.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], c(trim), 2)
+        img.line(62, 408, 140, 470, c(trim_hi, 210), 1)
+        img.line(222, 408, 140, 470, c(trim_hi, 210), 1)
+        # Ornamental patterns along both ribbon edges.
+        for side_x in (72, 208):
+            if pattern == "meander":
+                for y in range(184, 396, 24):
+                    img.line(side_x - 6, y, side_x + 6, y, c(trim, 225), 2)
+                    img.line(side_x + 6, y, side_x + 6, y + 10, c(trim, 225), 2)
+                    img.line(side_x + 6, y + 10, side_x - 2, y + 10, c(trim, 225), 2)
+                    img.line(side_x - 2, y + 10, side_x - 2, y + 5, c(trim, 225), 2)
+            elif pattern == "stripes":
+                for y in range(184, 396, 20):
+                    img.rect(side_x - 7, y, 14, 8, c(trim, 215))
+                    img.rect(side_x - 4, y + 2, 8, 4, c(trim_hi, 210))
+                    img.rect(side_x - 1, y - 3, 2, 2, c(trim_hi, 220))
+            else:
+                for y in range(184, 398, 22):
+                    img.poly([(side_x, y), (side_x + 5, y + 6), (side_x, y + 12), (side_x - 5, y + 6)], c(trim, 225), 225)
+                    img.disc(side_x, y + 6, 1.9, 1.9, c(deep))
+                    img.disc(side_x - 0.4, y + 5.6, 0.9, 0.9, c(trim_hi, 230), 230)
+        medallion = _faction_medallion(key)
+        img.paste_scaled(medallion, 44, 4, 192, 192)
+        img.save_bmp(os.path.join(UI, "ui_faction_" + key + ".bmp"))
+
 def make_icons():
     names = ["gold", "wood", "food", "pop", "attack", "attack_move", "stop", "patrol", "stance_aggressive",
              "stance_defensive", "stance_hold", "stance_passive", "formation_line", "formation_column",
@@ -1877,6 +1995,7 @@ def main():
     make_icons()
     make_minimap_ring()
     make_emblem()
+    make_faction_banners()
     make_app_icon()
     make_light_glow()
     print("UI assets generated under", UI)

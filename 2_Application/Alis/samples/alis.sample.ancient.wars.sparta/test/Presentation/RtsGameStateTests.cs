@@ -101,6 +101,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.True(game.Paused);
 
                 game.OpenCampaignSelect();
+                Assert.Equal(GameScreen.FactionSelect, game.Screen);
+                game.CycleFactionSelection(1);
+                Assert.Equal(2, game.SelectedCampaign);
+                game.CycleFactionSelection(1);
+                Assert.Equal(1, game.SelectedCampaign);
+                game.CycleFactionSelection(1);
+                Assert.Equal(0, game.SelectedCampaign);
+                game.CycleFactionSelection(-1);
+                Assert.Equal(1, game.SelectedCampaign);
+                game.ChooseFaction(0);
                 Assert.Equal(GameScreen.CampaignSelect, game.Screen);
                 Assert.Equal(0, game.SelectedCampaign);
                 Assert.Equal("thermopylae", game.SelectedMissionId);
@@ -184,6 +194,49 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.OpenOptions();
                 Assert.Equal(GameScreen.Options, game.Screen);
                 game.GoBackFromFrontEnd();
+                Assert.Equal(GameScreen.MainMenu, game.Screen);
+            });
+        }
+
+        /// <summary>The mission menu opens the faction selector first and preserves main-menu/game return paths.</summary>
+        [Fact]
+        public void FactionSelector_ShouldPrecedeCampaignMissionMenuAndReturnSafely()
+        {
+            WithGame(game =>
+            {
+                game.GoToMainMenu();
+                game.OpenCampaignSelect();
+                Assert.Equal(GameScreen.FactionSelect, game.Screen);
+                Assert.Equal(0, game.SelectedCampaign);
+                Assert.Equal("thermopylae", game.SelectedMissionId);
+                game.ChooseFaction(2);
+                Assert.Equal(GameScreen.CampaignSelect, game.Screen);
+                Assert.Equal(2, game.SelectedCampaign);
+                Assert.Equal("egypt", game.SelectedMissionId);
+                game.GoBackFromFrontEnd();
+                Assert.Equal(GameScreen.MainMenu, game.Screen);
+
+                game.OpenCampaignSelect();
+                game.ChooseFaction(99);
+                Assert.Equal(GameScreen.CampaignSelect, game.Screen);
+                Assert.Equal(0, game.SelectedCampaign);
+                Assert.Equal("thermopylae", game.SelectedMissionId);
+
+                game.OpenCampaignSelectFromGame();
+                Assert.Equal(GameScreen.FactionSelect, game.Screen);
+                Assert.Equal(0, game.SelectedCampaign);
+                game.ChooseFaction(1);
+                Assert.Equal(GameScreen.CampaignSelect, game.Screen);
+                Assert.Equal(1, game.SelectedCampaign);
+                Assert.Equal("persia", game.SelectedMissionId);
+                game.GoBackFromFrontEnd();
+                Assert.Equal(GameScreen.InGame, game.Screen);
+                Assert.True(game.PauseMenuVisible);
+                Assert.True(game.Paused);
+
+                game.GoToMainMenu();
+                game.OpenCampaignSelect();
+                game.ToggleMissionMenu();
                 Assert.Equal(GameScreen.MainMenu, game.Screen);
             });
         }
