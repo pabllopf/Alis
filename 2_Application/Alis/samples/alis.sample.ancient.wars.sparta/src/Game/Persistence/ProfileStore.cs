@@ -418,6 +418,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.VoicesMuted = JsonRead.BoolValue(root, "VoicesMuted", profile.VoicesMuted);
             profile.UiScale = JsonRead.FloatValue(root, "UiScale", profile.UiScale);
             profile.ShowTutorialHints = JsonRead.BoolValue(root, "ShowTutorialHints", profile.ShowTutorialHints);
+            profile.ShowObjectivesHud = JsonRead.BoolValue(root, "ShowObjectivesHud", profile.ShowObjectivesHud);
             profile.AutoSaveOnVictory = JsonRead.BoolValue(root, "AutoSaveOnVictory", profile.AutoSaveOnVictory);
             profile.PauseOnFocusLost = JsonRead.BoolValue(root, "PauseOnFocusLost", profile.PauseOnFocusLost);
             profile.KeyBindings = KeyBindingCatalog.DefaultBindings();
@@ -498,6 +499,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 writer.WriteBoolean("VoicesMuted", profile.VoicesMuted);
                 writer.WriteNumber("UiScale", profile.UiScale);
                 writer.WriteBoolean("ShowTutorialHints", profile.ShowTutorialHints);
+                writer.WriteBoolean("ShowObjectivesHud", profile.ShowObjectivesHud);
                 writer.WriteBoolean("AutoSaveOnVictory", profile.AutoSaveOnVictory);
                 writer.WriteBoolean("PauseOnFocusLost", profile.PauseOnFocusLost);
                 writer.WriteStartObject("KeyBindings");

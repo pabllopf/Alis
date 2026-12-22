@@ -117,6 +117,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>True to show contextual tutorial hints during the first minute of a battle.</summary>
         public bool ShowTutorialHints { get; set; } = true;
 
+        /// <summary>True to show the campaign objectives panel during a battle.</summary>
+        public bool ShowObjectivesHud { get; set; } = true;
+
         /// <summary>True to autosave the finished battle into the reserve slot on victory.</summary>
         public bool AutoSaveOnVictory { get; set; }
 

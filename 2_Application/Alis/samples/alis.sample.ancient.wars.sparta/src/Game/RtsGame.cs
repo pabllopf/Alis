@@ -316,6 +316,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when the lower selection and command panels are hidden.</summary>
         public bool BottomHudHidden { get; private set; }
 
+        /// <summary>True when the campaign objectives panel is visible in battle.</summary>
+        public bool ObjectivesHudVisible => Profile == null || Profile.ShowObjectivesHud;
+
         /// <summary>Local chat history shown by the in-game chat panel.</summary>
         private readonly List<string> _chatLog = new List<string>();
         private int _diplomacyTargetIndex;
@@ -5762,6 +5765,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
+        /// <summary>Shows or hides the campaign objectives panel during battle and remembers the choice.</summary>
+        public void ToggleObjectivesHud()
+        {
+            Profile.ShowObjectivesHud = !Profile.ShowObjectivesHud;
+            Persistence.ProfileStore.Save(Profile);
+            _audio?.PlayUi(Profile.ShowObjectivesHud ? "ui.open" : "ui.close", 0.75f);
+        }
+
         /// <summary>Toggles automatic saving on victory.</summary>
         public void ToggleAutoSaveOnVictory()
         {
@@ -5814,6 +5825,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.VoicesMuted = false;
             Profile.UiScale = 1f;
             Profile.ShowTutorialHints = true;
+            Profile.ShowObjectivesHud = true;
             Profile.AutoSaveOnVictory = false;
             Profile.PauseOnFocusLost = true;
             Profile.KeyBindings = KeyBindingCatalog.DefaultBindings();
