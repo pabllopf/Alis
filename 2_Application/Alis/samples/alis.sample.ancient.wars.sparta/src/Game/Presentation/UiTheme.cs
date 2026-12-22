@@ -28,6 +28,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         internal static readonly Color Gold = new Color(233, 188, 87, 255);
         internal static readonly Color GoldBright = new Color(255, 230, 153, 255);
         internal static readonly Color GoldDim = new Color(159, 123, 63, 255);
+        /// <summary>Bright yellow used for small experience stars above units.</summary>
+        internal static readonly Color StarYellow = new Color(255, 222, 78, 255);
         internal static readonly Color Parchment = new Color(238, 223, 189, 255);
         internal static readonly Color Dim = new Color(181, 166, 139, 255);
         internal static readonly Color Muted = new Color(123, 109, 91, 255);
@@ -221,6 +223,74 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float half = size - i;
                 ui.Rect(cx - half, cy - size + i, half * 2f + 1f, 1f, color);
                 ui.Rect(cx - half, cy + size - i, half * 2f + 1f, 1f, color);
+            }
+        }
+
+        private static readonly string[] StarPattern =
+        {
+            "...#...",
+            "..###..",
+            "#######",
+            ".#####.",
+            "..###..",
+            ".##.##.",
+            ".#...#."
+        };
+
+        /// <summary>Draws one small pixel-art yellow star with a dark drop shadow.</summary>
+        /// <param name="ui">Overlay batch.</param>
+        /// <param name="cx">Centre X in logical pixels.</param>
+        /// <param name="cy">Centre Y in logical pixels.</param>
+        /// <param name="size">Bounding size in logical pixels.</param>
+        /// <param name="color">Star fill colour.</param>
+        internal static void DrawStar(UiBatch ui, float cx, float cy, float size, Color color)
+        {
+            float pixel = MathF.Max(0.5f, size / 7f);
+            float left = cx - pixel * 3.5f;
+            float top = cy - pixel * 3.5f;
+            DrawStarPattern(ui, left + pixel * 0.75f, top + pixel * 0.75f, pixel, new Color(20, 14, 8, 215));
+            DrawStarPattern(ui, left, top, pixel, color);
+        }
+
+        /// <summary>Draws a horizontally centred row of small experience stars.</summary>
+        /// <param name="ui">Overlay batch.</param>
+        /// <param name="centerX">Row centre X in logical pixels.</param>
+        /// <param name="centerY">Row centre Y in logical pixels.</param>
+        /// <param name="count">Number of stars (zero or negative draws nothing).</param>
+        /// <param name="size">Bounding size of each star.</param>
+        /// <param name="gap">Horizontal gap between stars.</param>
+        /// <param name="color">Star fill colour.</param>
+        internal static void DrawStarRow(UiBatch ui, float centerX, float centerY, int count, float size = 7f,
+            float gap = 1.5f, Color? color = null)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+
+            Color fill = color ?? StarYellow;
+            float pitch = size + gap;
+            float startX = centerX - (count - 1) * pitch * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                DrawStar(ui, startX + i * pitch, centerY, size, fill);
+            }
+        }
+
+        private static void DrawStarPattern(UiBatch ui, float left, float top, float pixel, Color color)
+        {
+            for (int row = 0; row < StarPattern.Length; row++)
+            {
+                string line = StarPattern[row];
+                for (int col = 0; col < line.Length; col++)
+                {
+                    if (line[col] != '#')
+                    {
+                        continue;
+                    }
+
+                    ui.Rect(left + col * pixel, top + row * pixel, pixel, pixel, color);
+                }
             }
         }
     }

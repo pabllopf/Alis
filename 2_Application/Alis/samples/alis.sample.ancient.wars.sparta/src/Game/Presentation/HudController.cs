@@ -689,6 +689,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // World-space overlays
         // ----------------------------------------------------------------------
 
+        /// <summary>Number of yellow experience stars shown above a unit (hero level or veteran rank).</summary>
+        /// <param name="unit">Unit to inspect.</param>
+        /// <returns>Zero for workers/support/dead units, otherwise its current rank or hero level.</returns>
+        public static int ExperienceStarCount(Unit unit)
+        {
+            if (unit == null || unit.Def == null || unit.IsDead)
+            {
+                return 0;
+            }
+
+            if (unit.Def.IsHero)
+            {
+                return Math.Clamp(unit.Level, 1, 6);
+            }
+
+            if (SimWorld.IsVeteranCandidate(unit.Def))
+            {
+                return Math.Clamp(unit.VeteranLevel, 1, 3);
+            }
+
+            return 0;
+        }
+
         /// <summary>
         /// Draws the world overlays using the specified ui
         /// </summary>
@@ -770,18 +793,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (unit.Def.IsHero)
                 {
-                    ui.Text(Loc.T("hud.hero_level", unit.Level), screen.X, top - 14f, Gold, 1f, UiTextAlign.Center, true);
+                    ui.Text(Loc.T("hud.hero_level", unit.Level), screen.X, top - 20f, Gold, 1f, UiTextAlign.Center, true);
+                }
+            }
+
+            // Small yellow experience stars sit above every visible unit that can earn ranks.
+            foreach (Unit unit in world.Units)
+            {
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                {
+                    continue;
                 }
 
-                if (unit.VeteranLevel > 1)
+                if (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId))
                 {
-                    int stars = Math.Min(3, unit.VeteranLevel - 1);
-                    for (int si = 0; si < stars; si++)
-                    {
-                        float sx = screen.X - (stars - 1) * 4f + si * 8f;
-                        UiTheme.DrawDiamond(ui, sx, top - 5f, 2.5f, Gold);
-                    }
+                    continue;
                 }
+
+                int stars = ExperienceStarCount(unit);
+                if (stars <= 0)
+                {
+                    continue;
+                }
+
+                Vector2 screen = camera.SimToScreen(unit.Pos);
+                if (screen.X < -30f || screen.Y < -30f || screen.X > frame.ViewportWidth + 30f || screen.Y > frame.ViewportHeight + 30f)
+                {
+                    continue;
+                }
+
+                float spritePx = camera.PixelsPerTile;
+                float top = screen.Y - spritePx * 0.74f - 6f;
+                float starSize = Math.Clamp(spritePx * 0.18f, 5f, 9f);
+                UiTheme.DrawStarRow(ui, screen.X, top - 6f, stars, starSize, 1.5f, UiTheme.StarYellow);
             }
 
             foreach (Building building in world.Buildings)
