@@ -278,8 +278,10 @@
 - [x] **F4-91 `Sprite` con rect de origen y tinte.** (parcial: rect UV por frame implementado y
   probado en `Sprite.SetUvRect`/`SetSheetFrame`; falta tinte por shader) Opcional (recomendado para
   variantes de bando y efectos); pruebas.
-- [x] **F4-92 Optimización de simulación.** Hash espacial para separación/adquisición, caché de
-  auras por tick, eliminar asignaciones en el bucle caliente; pruebas de rendimiento.
+- [x] **F4-92 Optimización de simulación.** Broadphase y consultas AABB/raycast de `Alis.Core.Physic`
+  para adquisición/auras/línea transitable, sensor de separación unitaria, caché de auras por tick
+  y eliminación de asignaciones en el bucle caliente; pruebas de rendimiento ≤4 ms con 500 unidades
+  + 200 edificios.
 - [x] **F4-93 Terreno eficiente (opcional).** Tilemap o instancing si los mapas/objetivos de
   rendimiento lo exigen.
 
@@ -350,7 +352,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **445 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **449 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
@@ -361,7 +363,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 | **P1** | IA económica por defecto, IA militar adaptativa/retirada/apoyo/asedio y las 3 facciones | ✅ Hecho (`F4-50/51/53`) |
 | **P1** | Guardado/carga JSON versionado, opciones/remap, escalado UI, tutorial, autoguardado | ✅ Hecho (`F5-01/02/07`) |
 | **P2** | Retrato/iconos/ficha, arte y animaciones de todo el contenido nuevo, efectos extra | ✅ Hecho (`F4-60/80/81/82/83`) |
-| **P2** | Tinte de sprites, hash espacial/caché de auras, presupuesto de rendimiento, clima/fuego, release y documentación | ✅ Hecho (`F4-91/92/93`, `F5-03`…`F5-10`) |
+| **P2** | Tinte de sprites, física/broadphase de `Alis.Core.Physic` y caché de auras, presupuesto de rendimiento, clima/fuego, release y documentación | ✅ Hecho (`F4-91/92/93`, `F5-03`…`F5-10`) |
 | **P0 (calidad)** | Reparar el arranque de la suite `Alis.Core.Graphic.Test` (StartupHook) | Fuera del sample; documentado como deuda del motor |
 | **Post-1.0** | Multijugador en red (hecho), editor de mapas/misiones, más contenido y mods | 🟡 `F6-01` ✅; `F6-02`…`F6-04` pendientes |
 

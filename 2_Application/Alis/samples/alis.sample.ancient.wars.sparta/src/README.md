@@ -56,12 +56,13 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **445 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **449 pruebas**:
 reglas y validación de datos/misiones, lectura JSON AOT-safe, localización (EN/ES/FR), diálogos de
-campaña, misión embebida, pathfinding, economía, combate, auras/estadísticas, estados, niebla y
-cuadrícula, IA, determinismo, cámara, UI/HUD inmediato, selección, lobby, opciones/persistencia,
-navegación de menús/wiki y presupuesto de rendimiento. Los cambios de motor tienen sus propias
-pruebas en `2_Application/Alis/test`, `4_Operation/Graphic/test` (`GlWebGLModeTests`),
+campaña, misión embebida, pathfinding, física de juego sobre `Alis.Core.Physic`, economía, combate,
+auras/estadísticas, estados, niebla y cuadrícula, IA, determinismo, cámara, UI/HUD inmediato,
+selección, lobby, opciones/persistencia, navegación de menús/wiki y presupuesto de rendimiento.
+Los cambios de motor tienen sus propias pruebas en `2_Application/Alis/test`,
+`4_Operation/Graphic/test` (`GlWebGLModeTests`), `4_Operation/Physic/test` (**4681/4681**),
 `4_Operation/Audio/test` (`BrowserPlayerLoopSemanticsTests`) y el propio sample (`PersistentStorageTests`).
 
 ### Exportación Web (`browser-wasm`)
@@ -505,6 +506,7 @@ alis.sample.ancient.wars.sparta/
 │  │  ├─ Data/                   # POCOs + GameDataJson (parser AOT-safe) + GameDatabase.
 │  │  ├─ Sim/                    # Simulación C# pura, sin dependencias de OpenGL/ECS (incluye TransferCommand).
 │  │  │  ├─ SimWorld*.cs         # Núcleo, comandos, movimiento, economía, combate.
+│  │  │  ├─ SimPhysics.cs        # Adaptador determinista sobre Alis.Core.Physic: cuerpos, estáticos, filtros, consultas, raycasts y separación suave.
 │  │  │  ├─ MapGrid.cs           # Rejilla de terreno, huellas y nodos.
 │  │  │  └─ SimCommands/SimEvents/SimEntities/SimTypes.cs
 │  │  ├─ Ai/                     # Pathfinder A* con presupuesto, formaciones, AiDirector.
@@ -531,6 +533,10 @@ Módulos reutilizables usados por el sample (fuera de `samples/`):
   (máquina de diálogos + resolvedor de textos y transiciones).
 - `1_Presentation/Extension/Network/src/Alis.Extension.Network.csproj`
   (servidor/cliente WebSocket, sesiones genéricas, mensajería por sesión y payload AOT-safe).
+- `4_Operation/Physic/src/Alis.Core.Physic.csproj`
+  (mundo Box2D 2D con cuerpos estáticos/dinámicos, fixtures, filtros, contactos, consultas AABB y
+  raycasts; en Debug se referencia como proyecto y en Release/AOT sus fuentes entran por
+  `Config.props` en el ensamblado `Alis`, evitando tipos duplicados).
 
 ### Principios
 
@@ -571,8 +577,9 @@ GraphicManager.OnDraw: sondea eventos (ratón/teclado) → RenderScene (sprites 
    `Formation`, `HeroAbility`, `Rally`).
 2. **Pathfinding** con presupuesto (24 peticiones/tick) y A* 8 direcciones sin cortar esquinas;
    los trayectos cortos y despejados se resuelven en línea recta.
-3. **Movimiento**: waypoints, llegada, separación suave (máx. 0,03 casillas/unidad/tick) y
-   orientación.
+3. **Movimiento:** waypoints y llegada mediante la velocidad lineal de cuerpos dinámicos de
+   `Alis.Core.Physic`; colisión sólida con estáticos (terreno, agua, edificios, muros y puertas),
+   separación suave unidad-unidad por sensor (máx. 0,03 casillas/unidad/tick) y orientación.
 4. **IA** (`AiDirector`): ingreso guionizado, entrenamiento continuo en el cuartel persa y oleadas
    por temporizador hacia la Acrópolis.
 5. **Economía** (`SimWorld.Economy`): tala y descarga, construcción, asignación a granjas/minas,
@@ -671,8 +678,9 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 - Las animaciones son hojas de frames pixel-art procedurales (sin huesos ni subframes); el audio
   está implementado con música adaptativa, ambientes, SFX y voces sintéticas (sin doblaje hablado
   de narración).
-- **Selector de facción (2026-12-22):** nuevo paso previo a los menús de campaña; tres estandartes procedurales originales `ui_faction_{lacedaemonian,egyptian,persian}.bmp` en orden Espartanos/Egipcios/Persas, medallón y subtítulo, clic y teclado (`←`/`→`, `1`–`3`, `Intro`), retorno seguro al menú o a la pausa; `ALIS_RTS_SCREEN=campaign` abre el selector de facción y `campaign-missions` el de misiones. Verificado con capturas nativas EN/ES/FR y 445/445 pruebas del sample.
-- **Multijugador en red (2026-12-21):** integración de `Alis.Extension.Network` en el sample (referencia de proyecto, módulo genérico ampliado y probado); salas reales WebSocket anfitrión/invitado de hasta 4 jugadores, sondeo de salas, sincronización de lobby/chat/Listo/equipos, inicio de batalla y lockstep determinista de 30 Hz con chat Todos/Aliados y desconexión segura. Verificado con capturas nativas de `multiplayer`, `mp-create`, `mp-join` (dos procesos) y `mp-room`, y con 445/445 pruebas del sample + 1151/1151 del módulo de red.
+- **Física de juego sobre `Alis.Core.Physic` (2026-12-22):** se elimina el `SpatialGrid` y la separación manual del sample y se integra el módulo 4_Operation/Physic: mundo Box2D sin gravedad con cuerpos dinámicos circulares para unidades, colisionadores estáticos fusionados para agua/terreno/rocas, edificios, muros, puertas y nodos, filtrado por categorías (dueño, naval, cruzar muros, puertas aliadas), raycasts para línea transitable, consultas AABB para objetivos/auras y sensor de separación suave. Guardado/carga reconstruye un estado frío idéntico y mantiene el roundtrip exacto de `SimHash`; verificado con **449/449** pruebas del sample, **4681/4681** del módulo de física, AOT `osx-arm64` y `browser-wasm`.
+- **Selector de facción (2026-12-22):** nuevo paso previo a los menús de campaña; tres estandartes procedurales originales `ui_faction_{lacedaemonian,egyptian,persian}.bmp` en orden Espartanos/Egipcios/Persas, medallón y subtítulo, clic y teclado (`←`/`→`, `1`–`3`, `Intro`), retorno seguro al menú o a la pausa; `ALIS_RTS_SCREEN=campaign` abre el selector de facción y `campaign-missions` el de misiones. Verificado con capturas nativas EN/ES/FR y 449/449 pruebas del sample.
+- **Multijugador en red (2026-12-21):** integración de `Alis.Extension.Network` en el sample (referencia de proyecto, módulo genérico ampliado y probado); salas reales WebSocket anfitrión/invitado de hasta 4 jugadores, sondeo de salas, sincronización de lobby/chat/Listo/equipos, inicio de batalla y lockstep determinista de 30 Hz con chat Todos/Aliados y desconexión segura. Verificado con capturas nativas de `multiplayer`, `mp-create`, `mp-join` (dos procesos) y `mp-room`, y con 449/449 pruebas del sample + 1151/1151 del módulo de red.
 - **v1.0 (2026-12-21):** guardado/carga real en 6 plazas JSON versionadas con roundtrip exacto de `SimHash`; 12 misiones (4 por facción), 5 mapas propios, escaramuza configurable de 0–8 jugadores según la capacidad del mapa, IA económica/adaptativa para las 3 facciones, remap de 20 acciones, escala UI, tutorial, autoguardado y clima/fuego; después se completó `F6-01` con multijugador en red de hasta 4 jugadores sobre `Alis.Extension.Network`. Quedan sólo `F6-02`…`F6-04` (editor, más contenido y mods). Manual, checklist y empaquetado en `docs/15-lanzamiento-v1.md`.
 - Los trabajadores no atacan ni huyen: solo recolectan, construyen y saquean.
 - El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
@@ -692,15 +700,16 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–8 jugadores según mapa (hasta 7 rivales IA/plazas), guardado/carga JSON v1 con nombre (6 plazas), perfiles locales múltiples,
   opciones completas (Vídeo/Audio/Juego/Red/Controles), multijugador en red por WebSocket para hasta 4 jugadores, chat,
-  diplomacia con transferencia de recursos, clima y propagación de fuego, tinte de sprites, hash
-  espacial/caché de auras y presupuesto de rendimiento (500 unidades + 200 edificios ≤ 4 ms/tick).
+  diplomacia con transferencia de recursos, clima y propagación de fuego, tinte de sprites, física
+  de juego sobre `Alis.Core.Physic` (cuerpos dinámicos/estáticos, filtros, consultas y raycasts),
+  caché de auras y presupuesto de rendimiento (500 unidades + 200 edificios ≤ 4 ms/tick).
 - **Adaptabilidad y gráficos:** ventana redimensionable con resolución persistente y 6 tamaños
   4:3/16:9, layout lógico con letterbox en front-end y viewport dinámico en partida, puntero
   convertido a coordenadas lógicas, contraste/calidad de sombras/texturas/agua/luces/huellas/
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 61 unidades detalladas (48/56/64 px), 67 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 445/445 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 449/449 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
   y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados

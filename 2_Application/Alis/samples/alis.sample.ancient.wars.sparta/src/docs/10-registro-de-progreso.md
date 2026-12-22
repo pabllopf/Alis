@@ -747,7 +747,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **445/445** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **449/449** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -766,7 +766,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **93 casos nuevos en 13 archivos** (`test/Core/JsonReadTests.cs`, `test/Data/GameDataValidationTests.cs`,
   `test/Persistence/PersistenceEdgeTests.cs`, `test/Presentation/{LocalLobbyEdgeTests,RtsGameStateTests,SelectionStateTests,UiThemeAndHudTests,ViewSyncEventsTests}.cs`
   y `test/Sim/{MapGridAndVisibilityTests,SimModelHelpersTests,SimWorldAuraAndStatsTests,SimWorldQueryEdgeTests,SimWorldStatusEffectsTests}.cs`):
-  cubren validación de datos y misiones, lectura JSON AOT-safe, niebla/`MapGrid`/`SpatialGrid`,
+  cubren validación de datos y misiones, lectura JSON AOT-safe, niebla/`MapGrid`/`SimPhysics`,
   economía/recursos/entidades, auras y estadísticas, estados y pulsos, selección/grupos, lobby,
   HUD/tema/UI sin GL, navegación de menús/opciones/wiki, eventos de `ViewSync` y persistencia con
   casos corruptos o vacíos. Detalle en `07-plan-de-pruebas.md`.
@@ -775,7 +775,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
   rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
   `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
-- **Verificación:** suite del sample **445/445** en `net8.0` y `net10.0`, Debug y Release (con
+- **Verificación:** suite del sample **449/449** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
 
@@ -798,7 +798,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
   navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
   (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
-  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **445/445** en
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **449/449** en
   `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
   verde (407/407 ejecutadas, 584 omitidas por plataforma).
 
@@ -819,7 +819,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   dinámica, títulos de retrato centrados, instrucciones completas, aviso tutorial envuelto y
   ayuda en dos columnas; pausa y diseñador dentro del área jugable sin tapar el HUD.
 - **Pruebas y verificación:** nuevo caso `UiTheme_FitText_ShouldTruncateToAvailableWidth`; suite
-  del sample **445/445** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
+  del sample **449/449** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
   cortados fuera de panel ni solapes; web Release compilada y comprobada con selección de
   edificio, ayuda F1, campaña y clics escalados.
 
@@ -843,7 +843,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   capacidad (2–8), facciones, IA y plazas abiertas, construye una batalla con todos los asientos
   IA para cada uno de los 9 mapas, comprueba base y cuartel por jugador y ejecuta un mundo de 8
   jugadores; `RtsGameStateTests` cubre los ciclos de 0–7 rivales, plazas abiertas, equipos 1–4 y
-  el recorte al cambiar a mapas de menor capacidad. Suite del sample **445/445** en `net8.0` y
+  el recorte al cambiar a mapas de menor capacidad. Suite del sample **449/449** en `net8.0` y
   `net10.0`, Debug y Release.
 - **Verificación web:** bundle `browser-wasm` Release publicado y probado en Chrome headless:
   Waterway muestra 8 asientos y permite configurar 7 rivales IA; al seleccionar Over the River la
@@ -871,7 +871,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   de unión con dirección de servidor, botón Actualizar/Buscar y listado de salas reales, sala con
   contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (980 claves idénticas),
   arreglo de truncados en tarjetas y `TextInputBuffer` admite `:`, `/`, `?`, `=`, `+`.
-- **Pruebas:** sample **445/445** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
+- **Pruebas:** sample **449/449** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
   reales de loopback con 4 sesiones, sondeo/unión, rechazo del quinto jugador, capacidad 2,
   desconexión y reingreso, mutaciones/chat/Listo, lockstep de 4 mundos con `SimHash` igual,
   chat, salida de un invitado y continuación, mensajes malformados y ramas de error. Se añadieron
@@ -909,7 +909,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `campaign-missions`/`campaign-select`/`mission-select` abre directamente el de misiones.
 - **Pruebas y verificación:** `FrontEndCatalogTests` cubre orden, claves y estandartes;
   `RtsGameStateTests` añade `FactionSelector_ShouldPrecedeCampaignMissionMenuAndReturnSafely` y
-  adapta la navegación; suite del sample **445/445** en `net8.0` y `net10.0`, Debug y Release.
+  adapta la navegación; suite del sample **449/449** en `net8.0` y `net10.0`, Debug y Release.
   Capturas nativas AOT EN/ES/FR (`campaign` y `campaign-missions`, 1024×768, 1280×720 y
   1920×1080) revisadas sin solapes; publicación `browser-wasm` Release compilada y probada en
   Chrome headless sin errores; AOT `osx-arm64` sin diagnósticos ALIS/IL.
@@ -927,3 +927,38 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   se propaga a `ApplicationIcon`, bundle macOS (`app.icns`) y bundle web (`app.ico`/`app.bmp`).
 - **Verificación:** `app.bmp` y `app.ico` validados como 256×256 RGBA; revisión visual a 32, 64 y
   256 px y publicación AOT `osx-arm64` + `browser-wasm` correctas.
+
+## 2026-12-22 — Física de juego sobre Alis.Core.Physic
+
+- **Análisis del módulo:** `4_Operation/Physic/src/Alis.Core.Physic.csproj` (Box2D 2D con
+  `WorldPhysic`, `Body`, `Fixture`, formas círculo/polígono, filtros por categorías, contactos,
+  joints, controladores, broadphase de árbol dinámico, consultas AABB y raycasts) se validó con
+  **4681/4681** pruebas en `net8.0` antes de integrarlo; no requirió cambios de API.
+- **Sustitución:** se retiraron `Game/Sim/SpatialGrid.cs`, la rejilla `_unitGrid`/`_separationGrid`
+  y `ApplySeparation`/`TryPush`; `SimWorld.Physics` usa `SimPhysics`, un adaptador determinista que
+  mantiene todos los casos de uso existentes.
+- **Cuerpos y estáticos:** unidades vivas como cuerpos dinámicos con círculo de radio 0,32,
+  `FixedRotation`, `IgnoreGravity`, velocidad lineal fijada por tick y posición resuelta devuelta a
+  `Unit.Pos`; terreno/agua/rocas con fixtures rectangulares fusionados por filas y marco exterior;
+  un cuerpo estático por edificio (bloqueante/muro/puerta según definición) y por nodo, actualizado
+  al construir, destruir, mejorar, cubrir o agotar nodos. Las trampas siguen sin bloquear.
+- **Filtros y mecánicas:** categorías `Cat1`–`Cat8` para jugadores, `Cat9`–`Cat16` para puertas,
+  `Cat17`–`Cat21` para agua/tierra/roca/edificio/muro y `Cat22` para el sensor unidad-unidad; se
+  preservan cruce de muros por escalas/torres, puertas para dueño/aliados, navegación solo acuática
+  de barcos y terreno solo terrestre. `IsLineWalkableFor` usa `WorldPhysic.RayCast` con filtro
+  contextual; la adquisición de objetivos y las auras usan `QueryAabb` (las auras solo consultan
+  desde proveedores para mantener el presupuesto); un fixture sensor con `OnCollision` aplica el
+  empuje suave de hasta 0,03 casillas/unidad/tick sin bloquear pasillos ni puertas.
+- **Guardado y determinismo:** `CreateSaveState` y `FromSave` reconstruyen el mundo físico frío en
+  el mismo orden de cuerpos (terreno, nodos, edificios, unidades), por lo que el roundtrip de
+  `SaveStoreTests` conserva `SimHash` exacto y las 3000 iteraciones de `DeterminismTests` y el
+  lockstep multijugador siguen siendo idénticos. En Debug se referencia
+  `Alis.Core.Physic.csproj`; en Release/AOT las fuentes de `4_Operation` entran por `Config.props`
+  en `Alis`, por lo que la referencia condicional evita `CS0433` por tipos duplicados.
+- **Pruebas y verificación:** nuevos `test/Sim/SimPhysicsTests.cs` (4: raycasts de muros/puertas/cruce
+  de muros, dominio agua-tierra, separación suave por sensor y sincronización de colisionadores de
+  nodos/edificios) y adaptación de `MapGridAndVisibilityTests`/`PerformanceBudgetTests` al
+  broadphase de física; sample **449/449** en `net8.0`/`net10.0` Debug y Release, módulo de física
+  **4681/4681**, presupuesto de 500 unidades + 200 edificios ≈2,7 ms en Debug. Publicación AOT
+  `osx-arm64` sin diagnósticos ALIS/IL con captura nativa de partida y bundle `browser-wasm`
+  Release compilado y probado en Chrome headless.

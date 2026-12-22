@@ -213,7 +213,7 @@ profundidad (Y-sort) y capas. Cada sistema del original se adapta así:
 | Naval | Agua 3D con boyantes | El agua es un tipo de terreno; barcos y barcazas se mueven por celdas de agua con su propio coste/pathfinding; embarque al pisar la orilla. |
 | Niebla de guerra | Volumétrica | Rejilla 2D de visibilidad por jugador (3 estados: desconocido / explorado / visible); sprites y unidades enemigas se ocultan fuera de la vista; overlay oscuro por celdas en pantalla y minimapa. |
 | Caza | Animales 3D con IA | Nodos de caza 2D (ciervos/jabalíes) con cantidad de alimento; el trabajador se acerca y “caza” como un nodo más (equivalente a talar). |
-| Cámaras de asedio y proyectiles de área | Física | Área de efecto como círculo 2D sobre la rejilla; sin física. |
+| Cámaras de asedio y proyectiles de área | Física | Área de efecto como círculo 2D sobre la rejilla; la física de juego 2D usa `Alis.Core.Physic` (sin física 3D). |
 | Efectos (fuego, veneno, curación) | Partículas 3D | Overlays 2D: sprite/aura de color semitransparente, icono sobre la unidad y barras; sin iluminación dinámica. |
 | Minimapa | Render 3D a textura | Rejilla 2D dibujada con `UiBatch` (cola de rectángulos por terrenos + puntos de unidades/edificios + rectángulo de cámara + niebla). |
 | Iluminación/sombras | Motor AWE (bloom, bump, etc.) | Sombra 2D sencilla bajo sprites (elipse semitransparente generada o incluida en el sprite), sin shaders de iluminación. |

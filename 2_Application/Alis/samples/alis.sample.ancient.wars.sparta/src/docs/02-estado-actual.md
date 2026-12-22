@@ -8,9 +8,10 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **445/445 pruebas** del sample en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network`;
-  180/180 de `Alis.Extension.Language.Translator`; 151/151 de `Alis.Extension.Language.Dialogue`;
-  693/693 del módulo de audio; AOT `osx-arm64` verificado con captura nativa.
+- **449/449 pruebas** del sample en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network`;
+  **4681/4681** de `Alis.Core.Physic`; 180/180 de `Alis.Extension.Language.Translator`;
+  151/151 de `Alis.Extension.Language.Dialogue`; 693/693 del módulo de audio; AOT `osx-arm64`
+  verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
   (4 por facción) sobre 5 mapas propios, 980 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
   `Dialogue` y una fuente bitmap ampliada con los acentos franceses y el apóstrofo tipográfico.
@@ -23,7 +24,9 @@
   de comandos con chat Todos/Aliados), selector de facción previo a campaña (Espartanos/Egipcios/Persas),
   guardado/carga JSON versionado con roundtrip exacto de
   `SimHash`, opciones/remap/escala UI/tutorial/autoguardado, clima/incendios, tinte de sprites,
-  hash espacial/caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
+  **física de juego sobre `Alis.Core.Physic`** (cuerpos dinámicos circulares, estáticos de
+  terreno/agua/muros/puertas/edificios/nodos, filtros, raycasts, consultas AABB y separación suave
+  por sensor), caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
 - **Perfiles de compilación Debug/Release:** en `Debug`, `GameBuild` desbloquea todas las
   misiones y campañas (`MissionCatalog.IsSelectable`), concede al jugador humano todas las
   tecnologías y equipos (aplicando sus bonificaciones pasivas una vez), muestra un rótulo de
@@ -108,8 +111,8 @@
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
 | Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; canvas ajustado al viewport del navegador con DPR 1×/2×, resize en vivo, clics escalados, menú, partida, wiki, audio, `F5` y `localStorage` verificados en Chrome headless (900×600, 1920×1080 y 1280×720); también `net8.0` y `Debug` |
-| Pruebas del sample | ✅ **445/445** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
-| Pruebas de motor relacionadas | ✅ 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
+| Pruebas del sample | ✅ **449/449** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
+| Pruebas de motor relacionadas | ✅ **4681/4681** de `Alis.Core.Physic` + 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | **12** (4 por facción) en 5 mapas propios; catálogo `MissionCatalog` con desbloqueo y campañas |
@@ -147,6 +150,7 @@ src/
    ├─ Data/                        # Definitions POCOs + GameDatabase (carga/validación)
    ├─ Sim/                         # Simulación pura determinista 30 Hz:
    │  ├─ SimTypes/SimCommands/SimEvents/SimEntities/MapGrid
+   │  ├─ SimPhysics.cs             # Adaptador determinista sobre Alis.Core.Physic (cuerpos, estáticos, filtros, queries, raycasts, separación)
    │  ├─ SimWorld*.cs              # Núcleo, comandos, movimiento, economía, combate, estados/vision
    │  ├─ UnitDesigner.cs           # Coste/tiempo variable, stock de botín, validación de loadout
    │  ├─ VisibilityGrid.cs         # Niebla por jugador (desconocido/explorado/visible)
@@ -268,6 +272,7 @@ y en inglés.
   vídeo/juego y mezclador (`MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`,
   `VoicesVolume`, `Muted` y silencios por categoría) en JSON de usuario; se actualiza al cambiar
   idioma/misión/opciones o ganar.
+- **Física de juego (`Alis.Core.Physic`):** `Game/Sim/SimPhysics.cs` integra el módulo 4_Operation/Physic en la simulación determinista: mundo `WorldPhysic` sin gravedad, cuerpos dinámicos circulares con rotación fija para unidades, fixtures estáticos fusionados para terreno/agua/rocas y por edificio/nodo, categorías por dueño y reglas de naval/muros/puertas, raycasts para `IsLineWalkableFor`, consultas AABB para adquisición y auras, y sensor de separación suave (0,03 casillas/unidad/tick). El guardado reconstruye ambos mundos desde estado frío y conserva `SimHash`; detalle en `04-arquitectura-tecnica.md` §4.1.
 - **Efectos, partículas y sombras:** `Alis.Core.Graphic.Effects` añade simulación determinista de partículas, sombras suaves y renderizado GL por lotes; `ViewSync`/`ParticleEffects` los usan para pasos, estelas, trabajo, impactos, áreas, humo/brasas, derrumbes, muertes, estados y habilidades sobre las hojas animadas. Detalle en `05-render-2d-y-assets.md` §7.1.
 - **Animaciones:** `Sprite` del motor admite región UV (`SetSheetFrame`/`SetUvRect`) y el sample usa
   `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para reproducir **134 hojas procedurales**
@@ -283,7 +288,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **445/445** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye multijugador en red con sesiones WebSocket reales y lockstep de 4 jugadores, partículas/sombras, diálogos de campaña,
+- **449/449** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye física de juego con `Alis.Core.Physic` validada por `SimPhysicsTests`, multijugador en red con sesiones WebSocket reales y lockstep de 4 jugadores, partículas/sombras, diálogos de campaña,
   glyphs franceses, localización trilingüe, validación de datos/misiones, JSON AOT-safe,
   aura/estadísticas/estados, niebla/entidades, HUD sin GL, selección, lobby, opciones, wiki y
   `PersistentStorageTests`; 93 casos nuevos sobre el desglose histórico de 199 y el pase de arte);
@@ -376,5 +381,5 @@ persistentes; validación AOT/nativa repetida con audio activo. **Animaciones (F
 sprite en el motor, 134 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **445/445 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **449/449 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.
