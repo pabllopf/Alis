@@ -260,6 +260,31 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
         }
 
+        /// <summary>True when the native window currently reports fullscreen mode.</summary>
+        public bool IsFullscreen => platform is IWindowModePlatform windowMode && windowMode.IsFullscreen;
+
+        /// <summary>
+        ///     Switches the native window between fullscreen and windowed modes when the active
+        ///     platform supports it.
+        /// </summary>
+        /// <param name="fullscreen">True for fullscreen, false for a resizable window.</param>
+        public void SetFullscreen(bool fullscreen)
+        {
+            if (platform is IWindowModePlatform windowMode)
+            {
+                try
+                {
+                    windowMode.SetFullscreen(fullscreen);
+                }
+                catch (Exception)
+                {
+                    // Unsupported/headless platforms fall back to their current window mode.
+                }
+            }
+
+            RefreshViewportMetrics();
+        }
+
         /// <summary>
         ///     Requests a new logical window size and refreshes the viewport metrics. The window is
         ///     resizable on all platforms, and the framebuffer viewport follows automatically.

@@ -56,6 +56,11 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         public const ulong NsWindowStyleMaskResizable = 1UL << 3;
 
         /// <summary>
+        ///     The ns window style mask full screen
+        /// </summary>
+        public const ulong NsWindowStyleMaskFullScreen = 1UL << 14;
+
+        /// <summary>
         ///     The ns backing store buffered
         /// </summary>
         public const ulong NsBackingStoreBuffered = 2;

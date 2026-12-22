@@ -272,6 +272,26 @@ namespace Alis.Core.Graphic.Platforms.Win.Native
         [DllImport(DllName, SetLastError = true, EntryPoint = "IsWindowVisible")]
         
         public static extern bool IsWindowVisible(IntPtr hWnd);
+
+        /// <summary>Reads a 32-bit window style value.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, SetLastError = true, EntryPoint = "GetWindowLongW")]
+        public static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        /// <summary>Updates a 32-bit window style value.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, SetLastError = true, EntryPoint = "SetWindowLongW")]
+        public static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        /// <summary>Returns the monitor that contains or is nearest to a window.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, EntryPoint = "MonitorFromWindow")]
+        public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+        /// <summary>Reads monitor bounds and work area.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, SetLastError = true, EntryPoint = "GetMonitorInfoW")]
+        public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MonitorInfo lpmi);
     }
 }
 
