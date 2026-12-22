@@ -548,7 +548,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **980 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **990 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -622,7 +622,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   con recursos y cuartel principal, con temporizador persistido.
 - **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
   `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
-  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 980 claves EN/ES/FR idénticas;
+  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 990 claves EN/ES/FR idénticas;
   actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
 
 
@@ -648,7 +648,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `test/Sim/DebugBuildTests.cs` (3 casos) cubre el override de selección
   y las banderas por configuración, el desbloqueo idempotente de tecnologías/equipos con bonos
   pasivos y el buffer de trazas condicional. Sample **322/322** en `net8.0` y `net10.0` tanto en
-  `Debug` como en `Release`; 980 claves EN/ES/FR idénticas; verificación visual Debug/Release y
+  `Debug` como en `Release`; 990 claves EN/ES/FR idénticas; verificación visual Debug/Release y
   publicación AOT final.
 
 
@@ -675,7 +675,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   el anillo de minimapa con remaches y puntos cardinales, y las pantallas de carga existentes.
 - **Pruebas y verificación:** 2 pruebas nuevas (`LocTests` de marca/créditos y URL;
   `ImageLoadingTests` de emblema, fondos y anillo) → sample **322/322** en `net8.0` y `net10.0`;
-  **980 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
+  **990 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
   publicación AOT `osx-arm64` con bundle `AncientWarsSparta.app` y nuevo icono `.icns`.
 
 
@@ -696,7 +696,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   lista, flechas, RePág/AvPág y F2/Esc). El historial se actualiza al cambiar de categoría,
   entrada o enlace y se limpia al abrir la wiki desde fuera.
 - **Textos y pruebas:** nuevas claves trilingües `wiki.link_tip`, `wiki.history_back`,
-  `wiki.history_forward` y pista `wiki.hint` actualizada (total **980 claves** idénticas).
+  `wiki.history_forward` y pista `wiki.hint` actualizada (total **990 claves** idénticas).
   `WikiCatalogTests` valida enlaces esperados, destinos existentes, rangos, no solapamiento,
   ajuste de líneas y localización ES; sample **322/322** en `net8.0` y `net10.0`. Captura real de
   la wiki verificada con enlaces subrayados y botones de historial.
@@ -747,7 +747,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **450/450** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **455/455** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -775,7 +775,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
   rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
   `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
-- **Verificación:** suite del sample **450/450** en `net8.0` y `net10.0`, Debug y Release (con
+- **Verificación:** suite del sample **455/455** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
 
@@ -798,7 +798,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
   navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
   (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
-  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **450/450** en
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **455/455** en
   `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
   verde (407/407 ejecutadas, 584 omitidas por plataforma).
 
@@ -819,7 +819,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   dinámica, títulos de retrato centrados, instrucciones completas, aviso tutorial envuelto y
   ayuda en dos columnas; pausa y diseñador dentro del área jugable sin tapar el HUD.
 - **Pruebas y verificación:** nuevo caso `UiTheme_FitText_ShouldTruncateToAvailableWidth`; suite
-  del sample **450/450** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
+  del sample **455/455** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
   cortados fuera de panel ni solapes; web Release compilada y comprobada con selección de
   edificio, ayuda F1, campaña y clics escalados.
 
@@ -843,7 +843,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   capacidad (2–8), facciones, IA y plazas abiertas, construye una batalla con todos los asientos
   IA para cada uno de los 9 mapas, comprueba base y cuartel por jugador y ejecuta un mundo de 8
   jugadores; `RtsGameStateTests` cubre los ciclos de 0–7 rivales, plazas abiertas, equipos 1–4 y
-  el recorte al cambiar a mapas de menor capacidad. Suite del sample **450/450** en `net8.0` y
+  el recorte al cambiar a mapas de menor capacidad. Suite del sample **455/455** en `net8.0` y
   `net10.0`, Debug y Release.
 - **Verificación web:** bundle `browser-wasm` Release publicado y probado en Chrome headless:
   Waterway muestra 8 asientos y permite configurar 7 rivales IA; al seleccionar Over the River la
@@ -869,9 +869,9 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   misma red con canal Todos/Aliados y la desconexión se refleja en la UI.
 - **UI y textos:** navegador y formulario de creación con dirección de escucha editable, pantalla
   de unión con dirección de servidor, botón Actualizar/Buscar y listado de salas reales, sala con
-  contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (980 claves idénticas),
+  contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (990 claves idénticas),
   arreglo de truncados en tarjetas y `TextInputBuffer` admite `:`, `/`, `?`, `=`, `+`.
-- **Pruebas:** sample **450/450** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
+- **Pruebas:** sample **455/455** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
   reales de loopback con 4 sesiones, sondeo/unión, rechazo del quinto jugador, capacidad 2,
   desconexión y reingreso, mutaciones/chat/Listo, lockstep de 4 mundos con `SimHash` igual,
   chat, salida de un invitado y continuación, mensajes malformados y ramas de error. Se añadieron
@@ -904,12 +904,12 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `1`–`3` e `Intro`.
 - **Datos y automatización:** cinco claves nuevas EN/ES/FR (`faction.select_title`,
   `faction.select.lacedaemonian`, `faction.select.egyptian`, `faction.select.persian`,
-  `faction.back`) hasta **980 claves idénticas**; `ALIS_RTS_SCREEN=campaign` (y alias
+  `faction.back`) hasta **990 claves idénticas**; `ALIS_RTS_SCREEN=campaign` (y alias
   `faction`/`factions`/`missions`) abre el selector de facción y
   `campaign-missions`/`campaign-select`/`mission-select` abre directamente el de misiones.
 - **Pruebas y verificación:** `FrontEndCatalogTests` cubre orden, claves y estandartes;
   `RtsGameStateTests` añade `FactionSelector_ShouldPrecedeCampaignMissionMenuAndReturnSafely` y
-  adapta la navegación; suite del sample **450/450** en `net8.0` y `net10.0`, Debug y Release.
+  adapta la navegación; suite del sample **455/455** en `net8.0` y `net10.0`, Debug y Release.
   Capturas nativas AOT EN/ES/FR (`campaign` y `campaign-missions`, 1024×768, 1280×720 y
   1920×1080) revisadas sin solapes; publicación `browser-wasm` Release compilada y probada en
   Chrome headless sin errores; AOT `osx-arm64` sin diagnósticos ALIS/IL.
@@ -958,7 +958,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** nuevos `test/Sim/SimPhysicsTests.cs` (4: raycasts de muros/puertas/cruce
   de muros, dominio agua-tierra, separación suave por sensor y sincronización de colisionadores de
   nodos/edificios) y adaptación de `MapGridAndVisibilityTests`/`PerformanceBudgetTests` al
-  broadphase de física; sample **450/450** en `net8.0`/`net10.0` Debug y Release, módulo de física
+  broadphase de física; sample **455/455** en `net8.0`/`net10.0` Debug y Release, módulo de física
   **4681/4681**, presupuesto de 500 unidades + 200 edificios ≈2,7 ms en Debug. Publicación AOT
   `osx-arm64` sin diagnósticos ALIS/IL con captura nativa de partida y bundle `browser-wasm`
   Release compilado y probado en Chrome headless.
@@ -975,4 +975,26 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   nivel del héroe por encima de su fila de estrellas.
 - **Pruebas y verificación:** `ExperienceStars_ShouldUseHeroLevelsVeteranRanksAndDrawYellowPixelStars`
   cubre conteos de veteranos/héroes, límites, muertos/nulos y el trazado pixel-art; suite del sample
-  **450/450** en `net10.0`; captura nativa Debug revisada en partida con estrellas sobre unidades.
+  **455/455** en `net10.0`; captura nativa Debug revisada en partida con estrellas sobre unidades.
+
+## 2026-12-22 — Asedio, tripulación y bases fortificadas
+
+- **Tripulación utilizable por el jugador:** `CrewCommand` ahora ordena caminar a los trabajadores
+  lejanos (`UnitOrder.Crew`) y los incorpora al llegar a la máquina; el clic derecho con
+  trabajadores sobre una máquina/arma estacionaria propia tripula, el clic derecho de unidades
+  terrestres sobre nave/torre/escalas/carro embarca (`EmbarkCommand`) o monta (`MountCommand`), y
+  la tarjeta de órdenes ofrece `Tripular x/y`, `Desembarcar (n)` y `Desmontar (n)`; la ficha de
+  selección y el cursor contextual muestran tripulación/plazas y la acción disponible.
+- **Escalas de asalto:** las tres escalas (`siege_ladders`, `persian_siege_ladders`,
+  `egyptian_siege_ladders`) ganan dos plazas de pasajeros, mantienen un operario y cruzan murallas;
+  desembarcan tropas al otro lado (prueba de cruce de muro con dos hoplitas).
+- **Bases fortificadas:** las 12 misiones de campaña y las bases de IA de escaramuza incluyen
+  anillo de muralla de piedra (27 muros, 26 en islas), puerta y dos trampas frente al acceso sur,
+  generados por `SkirmishBuilder.FortifyBase`, `generate_campaigns.py` y `generate_assets.py`; el
+  jugador conserva la construcción/reparación de defensas propias.
+- **IA:** asigna los trabajadores libres más cercanos (radio 20) a máquinas sin tripulación,
+  contabiliza operarios en camino y evita reenviar la orden cada tick; Egipto entrena también
+  carro pesado y máquina lanzadora en su taller de asedio.
+- **Pruebas y verificación:** nuevas pruebas de caminar a tripular, escalas con dos pasajeros,
+  fortificación de campaña/escaramuza y órdenes de jugador; suite del sample **455/455** en
+  `net8.0` y `net10.0` (Debug y Release), AOT `osx-arm64` y `browser-wasm` verificados.

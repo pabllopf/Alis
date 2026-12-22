@@ -258,9 +258,9 @@ sin arco, población, máximo de héroe/edificio…).
 | `RepairCommand` | Trabajador repara edificio/máquina dañada. |
 | `ToggleAutoRepairCommand` / `ToggleAutoLootCommand` | Automatismos de trabajadores (el auto-saqueo ya existe como preferencia del jugador en `PlayerState.AutoSalvage`). |
 | `HuntCommand` | Trabajadores cazan un nodo de caza. |
-| `CrewCommand` | Asignar/retirar operarios de una máquina de asedio o barco. |
+| `CrewCommand` | Asignar operarios a una máquina de asedio o barco; los trabajadores lejanos caminan hasta ella (`UnitOrder.Crew`) y se incorporan al llegar. |
 | `MountCommand` / `DismountCommand` | Guerrero sube/baja de un animal. |
-| `EmbarkCommand` / `UnloadCommand` / `BoardCommand` | Embarque, desembarco y abordaje naval. |
+| `EmbarkCommand` / `DisembarkCommand` / `DismountCommand` / `MountCommand` | Embarque en naves/torres/escalas/carros, desembarco, montura y abordaje naval. |
 | `ChooseHeroSkillCommand` / `ReviveHeroCommand` | Habilidades de héroe al subir de nivel y revivir. |
 | `SetRallyPointCommand` ya es `RallyCommand`; `PatrolCommand` | Patrulla entre dos puntos. |
 | `QueueOrderCommand` (o `Shift` en `MoveCommand`) | Cola de órdenes con Shift. |
@@ -289,7 +289,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
   edificios/unidades iniciales, objetivos (con texto trilingüe o clave), triggers y bloque `ai`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 980 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 990 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonDocument`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
@@ -418,7 +418,14 @@ No existe todavía. Diseño propuesto:
   de avance (ya se hace), ancho configurable y formación de arqueros detrás de infantería.
 - **IA de misión:** ver `03-diseno-juego.md` §10. La IA futura debe tomar decisiones usando solo
   comandos (nunca mutar estado), lo que garantiza que un jugador controlado por IA sea
-  indistinguible de uno humano en la simulación.
+  indistinguible de uno humano en la simulación. La IA económica asigna los trabajadores libres más
+  cercanos (hasta 20 casillas) a sus máquinas sin tripulación y evita reenviar órdenes a operarios
+  que ya caminan hacia ella.
+- **Fortificaciones:** las misiones de campaña y las bases enemigas de escaramuza añaden anillo de
+  muralla de piedra, puerta y dos trampas (`SkirmishBuilder.FortifyBase` y los generadores
+  `generate_campaigns.py`/`generate_assets.py`); `Pathfinder` y `SimPhysics` aplican las reglas de
+  muro/puerta por dueño y alianza. Las escalas y torres de asedio cruzan murallas (`CanCrossWalls`)
+  y las escalas transportan hasta dos pasajeros además de su operario.
 - **Triggers:** sistema de misión ampliado (`TriggerDef`: condiciones `time`, `areaEntered`,
   `unitKilled`, `buildingDestroyed`, `objectiveState`; acciones `spawnWave`, `message`, `reward`,
   `addObjective`, `completeObjective`, `endMission`). Evaluación determinista una vez por tick.
