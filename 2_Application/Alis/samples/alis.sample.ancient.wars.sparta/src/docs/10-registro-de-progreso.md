@@ -1177,3 +1177,20 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   comprobaciones de `TorchProjectile`/`AddTorchProjectile` en `AnimationTests` y
   `ViewSyncEventsTests`. Suite **487/487** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64`
   y `browser-wasm` verificados.
+
+## 2026-12-22 — Cursor contextual con iconos de acción
+
+- **Puntero propio:** el puntero del sistema se oculta cuando el juego dibuja el cursor
+  (`ICursorVisibilityPlatform` opcional en `INativePlatform` + `GraphicManager.SetCursorVisible`,
+  implementado en macOS/CoreGraphics, Windows/`ShowCursor`, Linux/X11 y web/canvas). `HudController`
+  dibuja `ui_cursor_arrow.bmp` o el icono de la acción bajo el ratón y expone `CurrentCursorIcon`.
+- **Acciones cubiertas:** el mundo resuelve `axe` al talar árboles, `hunt` al cazar, `attack` al
+  señalar enemigos, `repair` en edificios dañados, `build` en obras/colocación, `move` al mover,
+  `worker` para asignar tripulación y `mount`/`embark` para transporte; la rejilla 4×3, menús,
+  opciones, wiki, overlays y campos de texto adjuntan su icono a cada `Region` de hover. Se añaden
+  `ui_i_axe.bmp`, `ui_i_move.bmp`, `ui_i_mount.bmp`, `ui_i_embark.bmp` y `ui_cursor_arrow.bmp`
+  (223 BMP de UI, 77 iconos), generados por `tools/generate_ui_assets.py`; sin claves nuevas de
+  texto (1073 claves EN/ES/FR) y sin cambios de simulación, guardado ni `SimHash`.
+- **Pruebas y verificación:** `RtsGameStateTests.Hud_ShouldResolveContextualCursorIconsOverWorldAndHud`
+  y `UiThemeAndHudTests.ContextualCursorIcons_ShouldMapActionsAndExposeArtwork`; suite
+  **489/489** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
