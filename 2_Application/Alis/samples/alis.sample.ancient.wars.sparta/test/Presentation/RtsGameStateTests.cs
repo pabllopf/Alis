@@ -424,6 +424,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
+        /// <summary>Campaign objectives can be hidden or shown at will and the choice persists in the profile.</summary>
+        [Fact]
+        public void ObjectivesHud_ShouldTogglePersistAndResetVisibility()
+        {
+            WithGame(game =>
+            {
+                Assert.True(game.ObjectivesHudVisible);
+                Assert.True(game.Profile.ShowObjectivesHud);
+
+                game.ToggleObjectivesHud();
+                Assert.False(game.ObjectivesHudVisible);
+                Assert.False(game.Profile.ShowObjectivesHud);
+                Assert.False(ProfileStore.Load().ShowObjectivesHud);
+
+                game.ToggleObjectivesHud();
+                Assert.True(game.ObjectivesHudVisible);
+                Assert.True(game.Profile.ShowObjectivesHud);
+
+                game.ToggleObjectivesHud();
+                game.ResetOptions();
+                Assert.True(game.ObjectivesHudVisible);
+                Assert.True(ProfileStore.Load().ShowObjectivesHud);
+            });
+        }
+
         /// <summary>Multiplayer lobby actions, language switching and speed toggles update model state.</summary>
         [Fact]
         public void LobbyLanguageAndToggles_ShouldUpdateState()

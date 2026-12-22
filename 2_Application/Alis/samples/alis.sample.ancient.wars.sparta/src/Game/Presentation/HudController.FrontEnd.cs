@@ -1231,6 +1231,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawToggleRow(ui, x, y, width, Loc.T("options.autosave"), _game.Profile.AutoSaveOnVictory, _game.ToggleAutoSaveOnVictory);
             y += 44f;
             DrawToggleRow(ui, x, y, width, Loc.T("options.pause_focus"), _game.Profile.PauseOnFocusLost, _game.TogglePauseOnFocusLost);
+            y += 44f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.objectives_hud"), _game.Profile.ShowObjectivesHud, _game.ToggleObjectivesHud);
 
             DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.camera"), "options");
             x = 668f;

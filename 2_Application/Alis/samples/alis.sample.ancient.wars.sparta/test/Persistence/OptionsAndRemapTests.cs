@@ -68,6 +68,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     Language = "es",
                     UiScale = 1.25f,
                     ShowTutorialHints = false,
+                    ShowObjectivesHud = false,
                     AutoSaveOnVictory = true,
                     PauseOnFocusLost = false,
                     KeyBindings = KeyBindingCatalog.DefaultBindings()
@@ -79,6 +80,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal("es", loaded.Language);
                 Assert.Equal(1.25f, loaded.UiScale, 3);
                 Assert.False(loaded.ShowTutorialHints);
+                Assert.False(loaded.ShowObjectivesHud);
                 Assert.True(loaded.AutoSaveOnVictory);
                 Assert.False(loaded.PauseOnFocusLost);
                 Assert.Equal(ConsoleKey.B, KeyBindingCatalog.Resolve(loaded.KeyBindings, "pause"));

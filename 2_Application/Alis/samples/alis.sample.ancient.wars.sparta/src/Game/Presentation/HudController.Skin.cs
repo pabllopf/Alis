@@ -265,6 +265,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float x = 56f;
             float y = 50f;
             float width = 306f;
+            if (!_game.ObjectivesHudVisible)
+            {
+                MenuButton(ui, x, y, 142f, 28f, Loc.T("hud.objectives"), _game.ToggleObjectivesHud, "panel_show", false, true,
+                    Loc.T("hud.show_objectives_tip"), 0.82f);
+                DrawNotificationsHudAt(ui, frame, x, y + 36f, width);
+                return;
+            }
+
             List<string> lines = new List<string>();
             List<Color> colors = new List<Color>();
             lines.Add(Loc.T("hud.objectives"));
@@ -279,7 +287,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     text += Loc.T("hud.objective_progress", MathF.Floor(objective.Progress), objective.Def.Amount);
                 }
 
-                foreach (string wrapped in Wrap(text, 44))
+                foreach (string wrapped in Wrap(text, 38))
                 {
                     lines.Add(wrapped);
                     colors.Add(color);
@@ -311,6 +319,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
+            MenuIconButton(ui, x + width - 30f, y + 3f, 22f, 22f, "panel_hide", _game.ToggleObjectivesHud, Loc.T("hud.hide_objectives_tip"));
             float notifyY = y + height + 8f;
             DrawNotificationsHudAt(ui, frame, x, notifyY, width);
         }
