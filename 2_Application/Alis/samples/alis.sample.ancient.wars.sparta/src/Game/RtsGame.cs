@@ -109,6 +109,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True while the pause menu modal is visible.</summary>
         public bool PauseMenuVisible { get; private set; }
 
+        /// <summary>True while a confirmation dialog is waiting for the player.</summary>
+        public bool ConfirmDialogVisible => _confirmAction != null;
+
+        /// <summary>Localized title of the confirmation dialog.</summary>
+        public string ConfirmDialogTitle => Loc.T(string.IsNullOrEmpty(_confirmTitleKey) ? "confirm.title" : _confirmTitleKey);
+
+        /// <summary>Localized body message of the confirmation dialog.</summary>
+        public string ConfirmDialogMessage => string.IsNullOrEmpty(_confirmMessageKey)
+            ? string.Empty
+            : _confirmArgs == null ? Loc.T(_confirmMessageKey) : Loc.T(_confirmMessageKey, _confirmArgs);
+
+        /// <summary>Localized label for the confirmation button.</summary>
+        public string ConfirmDialogAcceptLabel => Loc.T(string.IsNullOrEmpty(_confirmAcceptKey) ? "confirm.exit_accept" : _confirmAcceptKey);
+
+        /// <summary>Localized label for the cancel button.</summary>
+        public string ConfirmDialogCancelLabel => Loc.T("confirm.cancel");
+
+        /// <summary>True when the options screen is showing settings over a paused battle.</summary>
+        public bool OptionsOpenedFromGame => Screen == GameScreen.Options && _optionsReturnScreen == GameScreen.InGame;
+
         /// <summary>Top-level screen currently displayed (front-end screens or live game).</summary>
         public GameScreen Screen { get; private set; } = GameScreen.InGame;
 
@@ -192,6 +212,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private GameScreen _loadReturnScreen = GameScreen.MainMenu;
         private GameScreen _wikiReturnScreen = GameScreen.MainMenu;
         private bool _wikiOpenedFromGame;
+        private string _confirmTitleKey;
+        private string _confirmMessageKey;
+        private string _confirmAcceptKey;
+        private object[] _confirmArgs;
+        private Action _confirmAction;
         private readonly List<WikiEntry> _wikiEntries = new List<WikiEntry>();
         private readonly List<WikiLocation> _wikiBackStack = new List<WikiLocation>();
         private readonly List<WikiLocation> _wikiForwardStack = new List<WikiLocation>();
@@ -1261,6 +1286,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             DesignerBuildingId = -1;
             MissionMenuVisible = false;
             PauseMenuVisible = false;
+            ClearConfirmation();
             ChatVisible = false;
             DiplomacyVisible = false;
             ChatAlliesOnly = false;
@@ -1488,6 +1514,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void HandleKey(KeyEventInfo info)
         {
             ConsoleKey key = info.Key;
+            if (ConfirmDialogVisible)
+            {
+                if (key == ConsoleKey.Escape)
+                {
+                    CancelConfirmation();
+                }
+                else if (key == ConsoleKey.Enter)
+                {
+                    AcceptConfirmation();
+                }
+
+                return;
+            }
+
             if (key == ConsoleKey.F2)
             {
                 ToggleWiki();
@@ -1599,6 +1639,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="dt">The dt</param>
         private void HandleCameraInput(float dt)
         {
+            if (ConfirmDialogVisible)
+            {
+                return;
+            }
+
             PointerState pointer = Context.Pointer;
             float panX = 0f;
             float panY = 0f;
@@ -1638,7 +1683,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         /// <summary>True while a modal panel or the end overlay blocks world interaction.</summary>
         private bool HasBlockingOverlay =>
-            World != null && (MissionMenuVisible || PauseMenuVisible || HelpVisible ||
+            World != null && (ConfirmDialogVisible || MissionMenuVisible || PauseMenuVisible || HelpVisible ||
                               !string.IsNullOrEmpty(DesignerUnitId) || World.Ended ||
                               (World.Mission != null && World.Mission.IsFinished));
 
@@ -1651,6 +1696,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PointerState pointer = Context.Pointer;
+            if (ConfirmDialogVisible)
+            {
+                if (pointer.LeftPressed)
+                {
+                    _hud.HandleClick(_pointerX, _pointerY);
+                }
+                else if (pointer.RightPressed)
+                {
+                    CancelConfirmation();
+                }
+
+                return;
+            }
+
             if (Screen == GameScreen.Wiki && pointer.Wheel != 0f)
             {
                 ScrollWiki(pointer.Wheel > 0f ? -3 : 3);
@@ -1764,7 +1823,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 {
                     if (Lobby != null && Lobby.Mode != LobbyMode.Browser)
                     {
-                        LobbyBackToBrowser();
+                        RequestLobbyLeaveRoom();
                     }
                     else
                     {
@@ -1984,6 +2043,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PointerState pointer = Context.Pointer;
+            if (ConfirmDialogVisible)
+            {
+                if (pointer.LeftPressed)
+                {
+                    _hud.HandleClick(_pointerX, _pointerY);
+                }
+                else if (pointer.RightPressed)
+                {
+                    CancelConfirmation();
+                }
+
+                return;
+            }
+
             bool overHud = _hud.IsPointerOverHud(_pointerX, _pointerY, _viewportH);
 
             if (pointer.LeftPressed)
@@ -2924,7 +2997,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            if (Paused || World.Ended || MissionMenuVisible || PauseMenuVisible)
+            if (Paused || ConfirmDialogVisible || World.Ended || MissionMenuVisible || PauseMenuVisible)
             {
                 return;
             }
@@ -2956,6 +3029,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private void StepNetworkSimulation(float dt)
         {
             if (World == null || World.Ended || _network == null)
+            {
+                return;
+            }
+
+            if (ConfirmDialogVisible || PauseMenuVisible)
             {
                 return;
             }
@@ -4412,11 +4490,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
-        /// <summary>Opens the main menu.</summary>
+        /// <summary>Opens the main menu immediately.</summary>
         public void GoToMainMenu()
         {
             CloseNetworkSession();
             CloseUnitDesigner();
+            ClearConfirmation();
             PauseMenuVisible = false;
             MissionMenuVisible = false;
             ProfilePanelVisible = false;
@@ -4426,6 +4505,61 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.close");
             Screen = GameScreen.MainMenu;
+        }
+
+        /// <summary>True while a started battle still has progress that would be lost by leaving it.</summary>
+        public bool HasUnfinishedBattle =>
+            World != null && World.Mission != null && !World.Ended && !World.Mission.IsFinished &&
+            (Screen == GameScreen.InGame || Screen == GameScreen.SaveGame ||
+             (Screen == GameScreen.Options && _optionsReturnScreen == GameScreen.InGame) ||
+             (Screen == GameScreen.LoadGame && _loadReturnScreen == GameScreen.InGame) ||
+             (Screen == GameScreen.Wiki && _wikiOpenedFromGame) ||
+             ((Screen == GameScreen.FactionSelect || Screen == GameScreen.CampaignSelect) && _campaignOpenedFromGame));
+
+        /// <summary>Queues an explicit yes/no confirmation before a destructive action runs.</summary>
+        private void AskConfirmation(string titleKey, string messageKey, string acceptKey, Action action, params object[] args)
+        {
+            _confirmTitleKey = titleKey;
+            _confirmMessageKey = messageKey;
+            _confirmAcceptKey = acceptKey;
+            _confirmArgs = args != null && args.Length > 0 ? (object[]) args.Clone() : null;
+            _confirmAction = action;
+            _audio?.PlayUi("ui.open", 0.8f);
+        }
+
+        private void ClearConfirmation()
+        {
+            _confirmTitleKey = null;
+            _confirmMessageKey = null;
+            _confirmAcceptKey = null;
+            _confirmArgs = null;
+            _confirmAction = null;
+        }
+
+        /// <summary>Accepts the pending confirmation dialog and executes its action.</summary>
+        public void AcceptConfirmation()
+        {
+            if (_confirmAction == null)
+            {
+                return;
+            }
+
+            Action action = _confirmAction;
+            ClearConfirmation();
+            _audio?.PlayUi("ui.confirm", 0.85f);
+            action();
+        }
+
+        /// <summary>Cancels the pending confirmation dialog without changing state.</summary>
+        public void CancelConfirmation()
+        {
+            if (_confirmAction == null)
+            {
+                return;
+            }
+
+            ClearConfirmation();
+            _audio?.PlayUi("ui.cancel", 0.75f);
         }
 
         /// <summary>Returns from the current front-end screen to its logical parent.</summary>
@@ -4531,8 +4665,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi(ProfilePanelVisible ? "ui.open" : "ui.close");
         }
 
-        /// <summary>Clears completed-mission progress for the active profile.</summary>
+        /// <summary>Asks for confirmation before clearing completed-mission progress for the active profile.</summary>
         public void ResetProfileProgress()
+        {
+            if (Profile == null)
+            {
+                return;
+            }
+
+            string name = Profile.ProfileName;
+            AskConfirmation("confirm.reset_profile_title", "confirm.reset_profile_message", "confirm.reset_profile_accept",
+                ResetProfileProgressNow, name);
+        }
+
+        private void ResetProfileProgressNow()
         {
             if (Profile == null)
             {
@@ -4590,10 +4736,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return true;
         }
 
-        /// <summary>Deletes a local profile when another identity remains.</summary>
+        /// <summary>Asks for confirmation before deleting a local profile.</summary>
         /// <param name="name">Profile display name.</param>
-        /// <returns>True when the profile was removed.</returns>
+        /// <returns>True when the profile was removed immediately, false while awaiting confirmation or on failure.</returns>
         public bool DeleteProfileByName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return DeleteProfileByNameNow(name);
+            }
+
+            AskConfirmation("confirm.delete_profile_title", "confirm.delete_profile_message", "confirm.delete_profile_accept",
+                () => DeleteProfileByNameNow(name), name.Trim());
+            return false;
+        }
+
+        private bool DeleteProfileByNameNow(string name)
         {
             bool removed = Persistence.ProfileStore.DeleteProfile(name);
             if (!removed)
@@ -4981,8 +5139,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Screen = GameScreen.FactionSelect;
         }
 
-        /// <summary>Opens the faction selector from the pause or in-game mission menu.</summary>
+        /// <summary>Opens the faction selector from the pause or in-game mission menu after confirmation.</summary>
         public void OpenCampaignSelectFromGame()
+        {
+            if (HasUnfinishedBattle && Screen == GameScreen.InGame)
+            {
+                AskConfirmation("confirm.leave_title", "confirm.leave_message", "confirm.leave_accept", OpenCampaignSelectFromGameNow);
+                return;
+            }
+
+            OpenCampaignSelectFromGameNow();
+        }
+
+        private void OpenCampaignSelectFromGameNow()
         {
             _campaignOpenedFromGame = true;
             SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
@@ -5376,6 +5545,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void OpenOptions()
         {
             _optionsReturnScreen = Screen == GameScreen.InGame ? GameScreen.InGame : Screen;
+            if (_optionsReturnScreen == GameScreen.InGame && OptionsTab == 3)
+            {
+                OptionsTab = 0;
+            }
+
             PauseMenuVisible = false;
             ProfilePanelVisible = false;
             FrontEndStatus = string.Empty;
@@ -5851,9 +6025,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Restores default option values.</summary>
+        /// <summary>Restores default option values, keeping window mode and resolution when changed during a battle.</summary>
         public void ResetOptions()
         {
+            bool inGame = OptionsOpenedFromGame;
+            string previousResolution = Profile.Resolution;
+            bool previousWindowed = Profile.Windowed;
             Profile.Language = "en";
             Profile.Difficulty = "normal";
             Profile.AlwaysShowHealthBars = false;
@@ -5863,8 +6040,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.CameraKeySpeed = 1f;
             Profile.MouseSensitivity = 1f;
             Profile.Quality = "high";
-            Profile.Resolution = "1280x720";
-            Profile.Windowed = false;
+            Profile.Resolution = inGame ? previousResolution : "1280x720";
+            Profile.Windowed = inGame && previousWindowed;
             Profile.ShadowsQuality = "high";
             Profile.WaterReflections = true;
             Profile.WaterRefraction = true;
@@ -5895,7 +6072,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Loc.SetLanguage(Profile.Language);
             Persistence.ProfileStore.Save(Profile);
             _audio?.ApplyProfile(Profile);
-            ApplyResolutionFromProfile(false);
+            if (!inGame)
+            {
+                ApplyResolutionFromProfile(false);
+            }
+
             ApplyGraphicsProfile(true);
             UpdateLayout(true);
             FrontEndStatus = Loc.T("options.reset_done");
@@ -5954,9 +6135,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             SaveSlotIndex = Math.Clamp(slot, 1, SaveStore.SlotCount);
         }
 
-        /// <summary>Saves the running battle into a specific slot using the typed name.</summary>
+        /// <summary>Saves the running battle into a specific slot, asking before overwriting an occupied slot.</summary>
         /// <param name="slot">One-based slot number.</param>
-        /// <returns>True when the save succeeded.</returns>
+        /// <returns>True when the save was written immediately, false while awaiting confirmation or on failure.</returns>
         public bool SaveGameToSlot(int slot)
         {
             if (World == null)
@@ -5965,6 +6146,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             int index = Math.Clamp(slot, 1, SaveStore.SlotCount);
+            if (SaveStore.SlotInfo(index).Exists)
+            {
+                AskConfirmation("confirm.overwrite_save_title", "confirm.overwrite_save_message", "confirm.overwrite_save_accept",
+                    () => SaveGameToSlotNow(index), index);
+                return false;
+            }
+
+            return SaveGameToSlotNow(index);
+        }
+
+        private bool SaveGameToSlotNow(int index)
+        {
+            if (World == null)
+            {
+                return false;
+            }
+
             SaveMetadata metadata = CreateSaveMetadata();
             string typed = SaveNameInput.Text.Trim();
             metadata.Name = string.IsNullOrEmpty(typed) ? Loc.T("save.default_name", CurrentMissionDisplayName()) : typed;
@@ -6017,18 +6215,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             };
         }
 
-        /// <summary>Deletes a save slot from the load browser.</summary>
+        /// <summary>Asks for confirmation, then deletes a save slot from the load or save browser.</summary>
         /// <param name="slot">One-based slot number.</param>
         public void DeleteSaveSlot(int slot)
+        {
+            int index = Math.Clamp(slot, 1, SaveStore.SlotCount);
+            if (!SaveStore.SlotInfo(index).Exists)
+            {
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
+            AskConfirmation("confirm.delete_save_title", "confirm.delete_save_message", "confirm.delete_save_accept",
+                () => DeleteSaveSlotNow(index), index);
+        }
+
+        private void DeleteSaveSlotNow(int slot)
         {
             bool deleted = SaveStore.DeleteSlot(slot);
             GameBuild.Trace($"save_delete slot={slot} deleted={deleted}");
             _audio?.PlayUi("ui.cancel", 0.75f);
         }
 
-        /// <summary>Loads a save slot and resumes the battle immediately.</summary>
+        /// <summary>Loads a save slot after confirmation when it would discard an unfinished battle.</summary>
         /// <param name="slot">One-based slot number.</param>
         public bool LoadGameSlot(int slot)
+        {
+            if (World != null && World.Mission != null && !World.Ended && !World.Mission.IsFinished &&
+                (Screen == GameScreen.InGame || (Screen == GameScreen.LoadGame && _loadReturnScreen == GameScreen.InGame)))
+            {
+                int index = Math.Clamp(slot, 1, SaveStore.SlotCount);
+                AskConfirmation("confirm.load_slot_title", "confirm.load_slot_message", "confirm.load_slot_accept",
+                    () => LoadGameSlotNow(index), index);
+                return false;
+            }
+
+            return LoadGameSlotNow(slot);
+        }
+
+        private bool LoadGameSlotNow(int slot)
         {
             LoadedSave loaded = SaveStore.LoadSlot(slot, Database);
             if (loaded == null)
@@ -6209,7 +6434,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _network.Probe(address, Profile.ProfileName);
         }
 
-        /// <summary>Returns to the multiplayer browser and closes any active room or probe.</summary>
+        /// <summary>Asks before leaving an active multiplayer room; leaves browser/form screens immediately.</summary>
+        public void RequestLobbyLeaveRoom()
+        {
+            if (Lobby != null && Lobby.Mode == LobbyMode.Room)
+            {
+                AskConfirmation("confirm.leave_room_title", "confirm.leave_room_message", "confirm.leave_room_accept", LobbyBackToBrowser);
+                return;
+            }
+
+            LobbyBackToBrowser();
+        }
+
+        /// <summary>Returns to the multiplayer browser and closes any active room or probe immediately.</summary>
         public void LobbyBackToBrowser()
         {
             CloseNetworkSession();
@@ -6760,8 +6997,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
-        /// <summary>Returns to the main menu from the pause or end overlay.</summary>
-        public void ReturnToMainMenu() => GoToMainMenu();
+        /// <summary>Returns to the main menu, asking first when an unfinished battle would be lost.</summary>
+        public void ReturnToMainMenu()
+        {
+            if (HasUnfinishedBattle)
+            {
+                AskConfirmation("confirm.abandon_title", "confirm.abandon_message", "confirm.abandon_accept", GoToMainMenu);
+                return;
+            }
+
+            GoToMainMenu();
+        }
 
         /// <summary>Advances the contextual building command page.</summary>
         /// <param name="delta">Page delta.</param>
@@ -6980,16 +7226,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.tab", 0.65f);
         }
 
-        /// <summary>Restarts the mission from scratch.</summary>
+        /// <summary>Restarts the mission from scratch, asking first when a battle is still in progress.</summary>
         public void RestartMission()
+        {
+            if (HasUnfinishedBattle)
+            {
+                AskConfirmation("confirm.restart_title", "confirm.restart_message", "confirm.restart_accept", RestartMissionNow);
+                return;
+            }
+
+            RestartMissionNow();
+        }
+
+        private void RestartMissionNow()
         {
             StartMission();
             Screen = GameScreen.InGame;
             _audio?.PlayUi("ui.confirm");
         }
 
-        /// <summary>Closes the game window.</summary>
+        /// <summary>Asks for confirmation before closing the game window.</summary>
         public void ExitGame()
+        {
+            AskConfirmation("confirm.exit_title",
+                HasUnfinishedBattle ? "confirm.exit_battle_message" : "confirm.exit_message",
+                "confirm.exit_accept", ExitGameNow);
+        }
+
+        private void ExitGameNow()
         {
             if (_audio != null)
             {

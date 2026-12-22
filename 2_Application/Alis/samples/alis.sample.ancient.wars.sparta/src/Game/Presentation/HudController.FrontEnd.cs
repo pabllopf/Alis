@@ -1092,10 +1092,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             string[] tabs = { Loc.T("options.video"), Loc.T("options.audio"), Loc.T("options.game"), Loc.T("options.network"), Loc.T("options.controls") };
             string[] tabIcons = { "options", "audio", "soldier", "network", "keys" };
-            for (int i = 0; i < tabs.Length; i++)
+            int[] tabOrder = _game.OptionsOpenedFromGame ? new[] { 0, 1, 2, 4 } : new[] { 0, 1, 2, 3, 4 };
+            float tabStep = tabOrder.Length == 4 ? 290f : 230f;
+            for (int i = 0; i < tabOrder.Length; i++)
             {
-                int tab = i;
-                MenuButton(ui, 68f + i * 230f, 62f, 224f, 34f, tabs[i], () => _game.SetOptionsTab(tab), tabIcons[i], _game.OptionsTab == i, true, tabs[i], 0.95f);
+                int tab = tabOrder[i];
+                MenuButton(ui, 68f + i * tabStep, 62f, 224f, 34f, tabs[tab], () => _game.SetOptionsTab(tab), tabIcons[tab], _game.OptionsTab == tab, true, tabs[tab], 0.95f);
             }
 
             UiTheme.DrawPanel(ui, 56f, 104f, 1168f, 466f, true);
@@ -1112,7 +1114,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     DrawGameTab(ui);
                     break;
                 case 3:
-                    DrawNetworkTab(ui);
+                    if (_game.OptionsOpenedFromGame)
+                    {
+                        DrawVideoTab(ui);
+                    }
+                    else
+                    {
+                        DrawNetworkTab(ui);
+                    }
+
                     break;
                 default:
                     DrawControlsTab(ui);
@@ -1191,10 +1201,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float y = 160f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.quality"), QualityLabel(_game.Profile.Quality), _game.CycleQuality, Loc.T("options.quality"));
             y += 40f;
-            DrawCycleRow(ui, x, y, width, Loc.T("options.resolution"), ResolutionLabel(_game.Profile.Resolution), _game.CycleResolution, Loc.T("options.resolution"));
-            y += 40f;
-            DrawCycleRow(ui, x, y, width, Loc.T("options.display_mode"), Loc.T(_game.Profile.Windowed ? "options.display_windowed" : "options.display_fullscreen"), _game.ToggleWindowMode, Loc.T("options.display_mode"));
-            y += 40f;
+            if (!_game.OptionsOpenedFromGame)
+            {
+                DrawCycleRow(ui, x, y, width, Loc.T("options.resolution"), ResolutionLabel(_game.Profile.Resolution), _game.CycleResolution, Loc.T("options.resolution"));
+                y += 40f;
+                DrawCycleRow(ui, x, y, width, Loc.T("options.display_mode"), Loc.T(_game.Profile.Windowed ? "options.display_windowed" : "options.display_fullscreen"), _game.ToggleWindowMode, Loc.T("options.display_mode"));
+                y += 40f;
+            }
+
             DrawCycleRow(ui, x, y, width, Loc.T("options.shadows"), QualityLabel(_game.Profile.ShadowsQuality), _game.CycleShadowsQuality, Loc.T("options.shadows"));
             y += 40f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.terrain_textures"), QualityLabel(_game.Profile.TerrainTextureQuality), _game.CycleTerrainTextureQuality, Loc.T("options.terrain_textures"));
@@ -1202,7 +1216,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawCycleRow(ui, x, y, width, Loc.T("options.object_textures"), QualityLabel(_game.Profile.ObjectTextureQuality), _game.CycleObjectTextureQuality, Loc.T("options.object_textures"));
             y += 40f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.actor_textures"), QualityLabel(_game.Profile.ActorTextureQuality), _game.CycleActorTextureQuality, Loc.T("options.actor_textures"));
-            DrawDisplayInfo(ui, x, 468f, width);
+            if (_game.OptionsOpenedFromGame)
+            {
+                DrawOptionNote(ui, x, 382f, width, Loc.T("options.in_game_window_note"), 3);
+            }
+            else
+            {
+                DrawDisplayInfo(ui, x, 468f, width);
+            }
 
             DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.visuals"), "speed");
             x = 668f;
@@ -1936,7 +1957,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(offlineLines[i], 728f, 482f + i * 13f, UiTheme.Muted, 0.78f, UiTextAlign.Left, false);
             }
 
-            MenuButton(ui, 1014f, 604f, 196f, 36f, Loc.T("mp.leave"), _game.LobbyBackToBrowser, "back", false, true);
+            MenuButton(ui, 1014f, 604f, 196f, 36f, Loc.T("mp.leave"), _game.RequestLobbyLeaveRoom, "back", false, true);
             if (!string.IsNullOrEmpty(_game.FrontEndStatus))
             {
                 ui.Text(UiTheme.FitText(_game.FrontEndStatus, 760f, 0.93f), 640f, 576f, UiTheme.Gold, 0.93f, UiTextAlign.Center, true);

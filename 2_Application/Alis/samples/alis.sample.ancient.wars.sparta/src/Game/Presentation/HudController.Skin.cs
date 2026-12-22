@@ -60,11 +60,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             float w = frame.ViewportWidth;
             // Original-style floating medallions instead of a full-width opaque slab.
-            ui.Rect(4f, 3f, 274f, 34f, new Color(8, 10, 13, 188));
-            ui.Rect(4f, 3f, 274f, 1f, UiTheme.Bronze);
+            ui.Rect(4f, 3f, 102f, 34f, new Color(8, 10, 13, 188));
+            ui.Rect(4f, 3f, 102f, 1f, UiTheme.Bronze);
             ui.Rect(4f, 3f, 1f, 34f, UiTheme.Bronze);
-            ui.Rect(4f, 36f, 274f, 1f, new Color(30, 23, 16, 220));
-            UiTheme.DrawCornerOrnaments(ui, 4f, 3f, 274f, 34f, new Color(180, 136, 72, 220));
+            ui.Rect(4f, 36f, 102f, 1f, new Color(30, 23, 16, 220));
+            UiTheme.DrawCornerOrnaments(ui, 4f, 3f, 102f, 34f, new Color(180, 136, 72, 220));
             float speedPanelX = w * 0.5f - 92f;
             float windPanelX = w * 0.5f - 224f;
             ui.Rect(windPanelX, 4f, 132f, 32f, new Color(10, 13, 16, 200));
@@ -91,19 +91,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            // Top-left portrait and menu shortcuts (nine 23 px cells fit before the wind panel).
+            // Top-left portrait and only the in-battle toggles that apply during a match.
             var heroPortrait = hero != null ? UiAssets.Portrait(hero.Def.Sprite) : null;
             UiTheme.DrawPortrait(ui, heroPortrait, 8f, 4f, 36f, 34f, hero != null ? hero.Hp / MathF.Max(1f, hero.MaxHp) : -1f, false);
-            MenuIconButton(ui, 48f, 7f, 23f, 26f, "missions", _game.OpenCampaignSelectFromGame, Loc.T("tip.missions"));
-            MenuIconButton(ui, 73f, 7f, 23f, 26f, "options", _game.OpenOptions, Loc.T("options.title"));
-            MenuIconButton(ui, 98f, 7f, 23f, 26f, "language", _game.ToggleLanguage, Loc.T("tip.language"));
-            MenuIconButton(ui, 123f, 7f, 23f, 26f, "help", _game.ToggleHelp, Loc.T("tip.help"), _game.HelpVisible);
-            MenuIconButton(ui, 148f, 7f, 23f, 26f, "debug", _game.ToggleDebug, Loc.T("tip.debug"), _game.DebugVisible);
-            MenuIconButton(ui, 173f, 7f, 23f, 26f, "missions", _game.ToggleEventLog, Loc.T("hud.event_log_title"), _game.EventLogVisible);
-            MenuIconButton(ui, 198f, 7f, 23f, 26f, _game.Profile.Muted ? "mute" : "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
-            MenuIconButton(ui, 223f, 7f, 23f, 26f, "guide", _game.OpenWiki, Loc.T("wiki.open_tip"));
-            MenuIconButton(ui, 248f, 7f, 23f, 26f, "tips", _game.ToggleTutorialHints,
-                Loc.T(_game.TutorialHintsVisible ? "hud.hide_tips_tip" : "hud.show_tips_tip"), _game.TutorialHintsVisible);
+            MenuIconButton(ui, 48f, 7f, 23f, 26f, "help", _game.ToggleHelp, Loc.T("tip.help"), _game.HelpVisible);
+            MenuIconButton(ui, 73f, 7f, 23f, 26f, _game.Profile.Muted ? "mute" : "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
 
             // Wind direction indicator left of the centre controls.
             DrawWindIndicator(ui, frame, world);

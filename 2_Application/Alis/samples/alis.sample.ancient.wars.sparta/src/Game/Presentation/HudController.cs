@@ -512,6 +512,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SimWorld world = _game.World;
             if (world == null)
             {
+                if (_game.ConfirmDialogVisible)
+                {
+                    DrawConfirmDialog(ui, frame);
+                    DrawTooltip(ui, frame);
+                }
+
                 DrawCursor(ui, frame);
                 return;
             }
@@ -541,6 +547,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 DrawFrontEnd(ui, frame);
+                if (_game.ConfirmDialogVisible)
+                {
+                    DrawConfirmDialog(ui, frame);
+                }
+
                 DrawTooltip(ui, frame);
                 DrawCursor(ui, frame);
                 return;
@@ -600,6 +611,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     DrawDiplomacyOverlay(ui, frame, world);
                 }
+            }
+
+            if (_game.ConfirmDialogVisible)
+            {
+                DrawConfirmDialog(ui, frame);
             }
 
             DrawTooltip(ui, frame);

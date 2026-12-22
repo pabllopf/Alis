@@ -280,6 +280,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         {
             WithGame(game =>
             {
+                game.GoToMainMenu();
                 Assert.Equal(ConsoleKey.Spacebar, game.GetKeyBinding("pause"));
                 game.CycleDifficulty(1);
                 Assert.Equal("hard", game.Profile.Difficulty);
@@ -788,6 +789,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.Profile.CompletedMissions.Add("thermopylae");
                 Assert.Equal(2, game.BestStarsForMission("thermopylae"));
                 game.ResetProfileProgress();
+                Assert.True(game.ConfirmDialogVisible);
+                Assert.Equal(2, game.BestStarsForMission("thermopylae"));
+                game.CancelConfirmation();
+                Assert.False(game.ConfirmDialogVisible);
+                Assert.Equal(2, game.BestStarsForMission("thermopylae"));
+                game.ResetProfileProgress();
+                game.AcceptConfirmation();
                 Assert.Equal(0, game.BestStarsForMission("thermopylae"));
                 Assert.Empty(game.Profile.MissionBestStars);
                 Assert.Empty(ProfileStore.Load().MissionBestStars);
@@ -835,12 +843,155 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 hud.Build(batch, frame);
                 Assert.Equal("move", hud.CurrentCursorIcon);
 
+                frame.PointerX = 60f;
+                frame.PointerY = 15f;
+                hud.Build(batch, frame);
+                Assert.Equal("help", hud.CurrentCursorIcon);
                 frame.PointerX = 80f;
                 frame.PointerY = 15f;
                 hud.Build(batch, frame);
-                Assert.Equal("options", hud.CurrentCursorIcon);
+                Assert.Equal("sound", hud.CurrentCursorIcon);
                 Assert.True(batch.Images.Count > 0);
             });
+        }
+
+        /// <summary>Destructive actions request confirmation before leaving or discarding a running battle.</summary>
+        [Fact]
+        public void ConfirmationDialogs_ShouldGuardLeavingAndDiscardingBattle()
+        {
+            WithGame(game =>
+            {
+                SimWorld world = SimWorld.Create(TestWorld.Database(), TestWorld.FlatMission(20, 14));
+                world.UpdateVisibility();
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { world.Db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                Assert.True(game.HasUnfinishedBattle);
+
+                game.ReturnToMainMenu();
+                Assert.True(game.ConfirmDialogVisible);
+                Assert.Equal(GameScreen.InGame, game.Screen);
+                Assert.Equal(Loc.T("confirm.abandon_message"), game.ConfirmDialogMessage);
+                game.CancelConfirmation();
+                Assert.False(game.ConfirmDialogVisible);
+                Assert.Equal(GameScreen.InGame, game.Screen);
+
+                game.RestartMission();
+                Assert.True(game.ConfirmDialogVisible);
+                Assert.Equal(Loc.T("confirm.restart_message"), game.ConfirmDialogMessage);
+                game.CancelConfirmation();
+                Assert.Equal(GameScreen.InGame, game.Screen);
+
+                game.OpenCampaignSelectFromGame();
+                Assert.True(game.ConfirmDialogVisible);
+                Assert.Equal(GameScreen.InGame, game.Screen);
+                game.AcceptConfirmation();
+                Assert.False(game.ConfirmDialogVisible);
+                Assert.Equal(GameScreen.FactionSelect, game.Screen);
+                game.GoBackFromFrontEnd();
+                Assert.Equal(GameScreen.InGame, game.Screen);
+                Assert.True(game.PauseMenuVisible);
+
+                game.ExitGame();
+                Assert.True(game.ConfirmDialogVisible);
+                Assert.Equal(Loc.T("confirm.exit_battle_message"), game.ConfirmDialogMessage);
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                hud.Build(batch, new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 });
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("confirm.exit_title"));
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("confirm.cancel"));
+                Assert.True(hud.HandleClick(10f, 10f));
+                Assert.False(game.ConfirmDialogVisible);
+                Assert.Equal(GameScreen.InGame, game.Screen);
+
+                game.ReturnToMainMenu();
+                game.AcceptConfirmation();
+                Assert.Equal(GameScreen.MainMenu, game.Screen);
+                game.ExitGame();
+                Assert.True(game.ConfirmDialogVisible);
+                Assert.Equal(Loc.T("confirm.exit_message"), game.ConfirmDialogMessage);
+                game.CancelConfirmation();
+                Assert.False(game.ConfirmDialogVisible);
+            });
+        }
+
+        /// <summary>Save, load and delete actions ask before overwriting or losing a battle, and in-game options hide window changes.</summary>
+        [Fact]
+        public void ConfirmationDialogs_AndInGameOptions_ShouldGuardSavesAndHideWindowControls()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "alis_confirm_save_" + Guid.NewGuid().ToString("N"));
+            string previous = Environment.GetEnvironmentVariable("ALIS_RTS_SAVE_DIR");
+            Environment.SetEnvironmentVariable("ALIS_RTS_SAVE_DIR", dir);
+            try
+            {
+                WithGame(game =>
+                {
+                    GameDatabase db = TestWorld.Database();
+                    SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                    typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                    typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                    Assert.True(SaveStore.Save(1, world, new SaveMetadata { MissionId = "test", Name = "Existing" }, out string error), error);
+
+                    game.SaveGameToSlot(1);
+                    Assert.True(game.ConfirmDialogVisible);
+                    Assert.Equal(Loc.T("confirm.overwrite_save_message", 1), game.ConfirmDialogMessage);
+                    game.CancelConfirmation();
+                    Assert.Equal("Existing", SaveStore.SlotInfo(1).Name);
+
+                    game.OpenLoadGame();
+                    Assert.Equal(GameScreen.LoadGame, game.Screen);
+                    Assert.True(game.LoadGameSlot(1) == false);
+                    Assert.True(game.ConfirmDialogVisible);
+                    Assert.Equal(Loc.T("confirm.load_slot_message", 1), game.ConfirmDialogMessage);
+                    game.CancelConfirmation();
+                    Assert.Equal(GameScreen.LoadGame, game.Screen);
+
+                    game.DeleteSaveSlot(1);
+                    Assert.True(game.ConfirmDialogVisible);
+                    Assert.Equal(Loc.T("confirm.delete_save_message", 1), game.ConfirmDialogMessage);
+                    game.CancelConfirmation();
+                    Assert.True(SaveStore.SlotInfo(1).Exists);
+                    game.DeleteSaveSlot(1);
+                    game.AcceptConfirmation();
+                    Assert.False(SaveStore.SlotInfo(1).Exists);
+                    game.GoBackFromFrontEnd();
+                    Assert.Equal(GameScreen.InGame, game.Screen);
+
+                    game.Profile.Resolution = "1600x900";
+                    game.Profile.Windowed = true;
+                    game.OpenOptions();
+                    Assert.True(game.OptionsOpenedFromGame);
+                    HudController hud = new HudController(game);
+                    UiBatch batch = new UiBatch();
+                    HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
+                    hud.Build(batch, frame);
+                    Assert.DoesNotContain(batch.Texts, t => t.Text == Loc.T("options.resolution"));
+                    Assert.DoesNotContain(batch.Texts, t => t.Text == Loc.T("options.display_mode"));
+                    Assert.DoesNotContain(batch.Texts, t => t.Text == Loc.T("options.network"));
+                    Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("options.in_game_window_note")));
+                    Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.quality"));
+                    game.ResetOptions();
+                    Assert.Equal("1600x900", game.Profile.Resolution);
+                    Assert.True(game.Profile.Windowed);
+                    game.GoBackFromFrontEnd();
+                    Assert.Equal(GameScreen.InGame, game.Screen);
+                    Assert.True(game.PauseMenuVisible);
+
+                    game.GoToMainMenu();
+                    game.OpenOptions();
+                    Assert.False(game.OptionsOpenedFromGame);
+                    batch = new UiBatch();
+                    hud.Build(batch, frame);
+                    Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.resolution"));
+                    Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.display_mode"));
+                    Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.network"));
+                });
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("ALIS_RTS_SAVE_DIR", previous);
+                try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception) { }
+            }
         }
 
         /// <summary>The helot build grid shows unlocked and locked structures with unique icons, refreshes after prerequisites and blocks locked clicks.</summary>
