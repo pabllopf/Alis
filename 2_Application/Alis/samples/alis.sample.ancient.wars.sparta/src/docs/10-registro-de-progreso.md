@@ -1223,3 +1223,19 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `RtsGameStateTests.Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked`;
   suite **495/495** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
   290 BMP de UI (144 iconos, incluidos 67 de edificio).
+
+## 2026-12-22 — Vista previa táctica de mapas en Partida personalizada
+
+- **Datos de vista previa:** `SkirmishBuilder.BuildPreview` reutiliza la colocación determinista
+  de `Build` y devuelve `SkirmishPreview` (`SkirmishPreview.cs`) con terreno, nodos, bases
+  iniciales por jugador y contadores de madera/oro/comida; no modifica la simulación ni el
+  guardado.
+- **Interfaz:** `HudController.MapPreview.cs` dibuja el mapa real con colores de terreno, nodos,
+  bases numeradas con el color configurado y leyenda de recursos/bases; `DrawCustomGame` muestra
+  además tamaño en casillas, descripción y dificultad en un diseño sin solapes. La vista previa se
+  cachea por mapa/facciones/rivales y se actualiza al cambiar la configuración.
+- **Textos, pruebas y verificación:** 5 claves nuevas EN/ES/FR (1078 idénticas); nuevos
+  `test/Missions/MapPreviewTests.cs` (2) y
+  `RtsGameStateTests.CustomGame_ShouldRenderTacticalMapPreviewAndRefreshLegend`; suite
+  **498/498** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
+  captura nativa de `custom` revisada.
