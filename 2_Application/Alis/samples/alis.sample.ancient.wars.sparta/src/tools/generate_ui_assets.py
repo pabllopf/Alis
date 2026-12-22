@@ -1453,6 +1453,26 @@ def draw_icon(name, p):
         filled_disc_badge(21.5, 10.0, 6.5, blue, blue_sh, blue_hi, blue_dk)
         filled_disc_badge(16.0, 21.0, 6.5, gold, gold_sh, gold_hi, gold_dk)
         p.ring(16.0, 14.0, 12.5, 0.7, cream, 150)
+    elif name == "tips":
+        # Golden lightbulb with warm rays and a bronze base for gameplay tips.
+        for a in range(0, 360, 45):
+            ang = math.radians(a)
+            x0 = 16.0 + math.cos(ang) * 7.4
+            y0 = 12.5 + math.sin(ang) * 7.4
+            x1 = 16.0 + math.cos(ang) * 10.6
+            y1 = 12.5 + math.sin(ang) * 10.6
+            p.line(x0, y0, x1, y1, 1.8, ink)
+            p.line(x0, y0, x1, y1, 0.9, gold_hi)
+        p.disc(16.0, 12.5, 7.6, 7.6, ink)
+        p.disc(16.0, 12.5, 6.6, 6.6, gold)
+        p.disc(14.4, 11.0, 3.3, 2.8, gold_hi, 170)
+        p.ring(16.0, 12.5, 5.4, 0.7, gold_dk, 150)
+        p.rect(12.5, 19.5, 7.0, 4.2, ink, 1.2)
+        p.rect(13.2, 19.9, 5.6, 3.4, bronze, 0.8)
+        p.rect(13.8, 23.6, 4.4, 2.2, ink, 0.6)
+        p.rect(14.4, 23.9, 3.2, 1.4, bronze_hi, 0.4)
+        p.line(16.0, 15.0, 16.0, 20.5, 1.3, ink)
+        p.line(14.4, 17.0, 17.6, 17.0, 1.1, ink)
     elif name == "panel_hide":
         p.rect(4.5, 6.5, 23.0, 19.0, ink, 2.0)
         p.rect(6.2, 8.2, 19.6, 15.6, steel_dk, 1.2)
@@ -1703,7 +1723,7 @@ def make_icons():
              "help", "debug", "missions", "save", "load", "language", "exit", "options", "back", "ok", "lock",
              "hero", "worker", "soldier", "building", "check", "cross", "arrow_left", "arrow_right",
              "scroll_up", "scroll_down", "sound", "mute", "audio", "keys", "faction", "tech", "guide",
-             "chat", "diplomacy", "home", "map", "color", "panel_hide", "panel_show", "wind", "network", "profile", "team"]
+             "chat", "diplomacy", "home", "map", "color", "panel_hide", "panel_show", "wind", "network", "profile", "team", "tips"]
     for name in names:
         pen = IconPen()
         draw_icon(name, pen)

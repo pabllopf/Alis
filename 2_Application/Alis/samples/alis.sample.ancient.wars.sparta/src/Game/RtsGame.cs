@@ -319,6 +319,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when the campaign objectives panel is visible in battle.</summary>
         public bool ObjectivesHudVisible => Profile == null || Profile.ShowObjectivesHud;
 
+        /// <summary>True when contextual gameplay tips are visible during battle.</summary>
+        public bool TutorialHintsVisible => Profile == null || Profile.ShowTutorialHints;
+
         /// <summary>Local chat history shown by the in-game chat panel.</summary>
         private readonly List<string> _chatLog = new List<string>();
         private int _diplomacyTargetIndex;
@@ -5757,12 +5760,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.slider", 0.7f);
         }
 
-        /// <summary>Toggles contextual tutorial hints.</summary>
+        /// <summary>Shows or hides contextual gameplay tips during battle and remembers the choice.</summary>
         public void ToggleTutorialHints()
         {
             Profile.ShowTutorialHints = !Profile.ShowTutorialHints;
             Persistence.ProfileStore.Save(Profile);
-            _audio?.PlayUi("ui.toggle");
+            _audio?.PlayUi(Profile.ShowTutorialHints ? "ui.open" : "ui.close", 0.75f);
         }
 
         /// <summary>Shows or hides the campaign objectives panel during battle and remembers the choice.</summary>

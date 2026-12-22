@@ -657,7 +657,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Shows a contextual tutorial line during the opening of a battle when enabled.</summary>
         private void DrawTutorialHint(UiBatch ui, HudFrame frame, SimWorld world)
         {
-            if (_game.Profile == null || !_game.Profile.ShowTutorialHints || world.Ended || world.Time > 110f || _game.PauseMenuVisible || frame.HelpVisible)
+            if (!_game.TutorialHintsVisible || world.Ended || world.Time > 110f || _game.PauseMenuVisible || frame.HelpVisible)
             {
                 return;
             }
@@ -673,7 +673,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            int charsPerLine = Math.Max(24, (int) ((width - 24f) / (6f * scale)));
+            int charsPerLine = Math.Max(24, (int) ((width - 48f) / (6f * scale)));
             List<string> lines = Wrap(text, charsPerLine).ToList();
             float y = 72f;
             float boxH = lines.Count * 14f + 10f;
@@ -683,6 +683,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 ui.Text(lines[i], x + 12f, y + 5f + i * 14f, UiTheme.GoldBright, scale, UiTextAlign.Left, false);
             }
+
+            MenuIconButton(ui, x + width - 24f, y + 2f, 20f, 20f, "panel_hide", _game.ToggleTutorialHints, Loc.T("hud.hide_tips_tip"));
         }
 
         // ----------------------------------------------------------------------
