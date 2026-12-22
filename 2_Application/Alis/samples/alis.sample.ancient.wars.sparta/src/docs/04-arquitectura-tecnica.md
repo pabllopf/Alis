@@ -62,16 +62,19 @@ Game/
 │  └─ AiDirector.cs          # Ingresos, entrenamiento, oleadas
 ├─ Missions/
 │  ├─ MissionRuntime.cs      # Objetivos, recompensas, Finish()
-│  └─ CampaignDialogue.cs    # Árboles de diálogo de campaña sobre Alis.Extension.Language.Dialogue
+│  ├─ CampaignDialogue.cs    # Árboles de diálogo de campaña sobre Alis.Extension.Language.Dialogue
+│  ├─ CinematicCatalog.cs    # Catálogo data-driven de prólogos, 12 misiones y escaramuza (JSON AOT-safe)
+│  └─ CinematicDirector.cs   # Reproducción de planos, subtítulos, voces, avance/omisión
+├─ Audio/                    # AudioCatalog (222 clips propios) + GameAudio (música adaptativa, SFX, voces y narración)
 └─ Presentation/
    ├─ CameraRig.cs           # Centro/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply al GameObject cámara
+   ├─ CinematicCamera.cs     # Anclas semánticas, interpolación de centro/zoom, deriva y sacudida de planos
    ├─ ViewSync.cs            # Vistas animadas: terreno, agua, nodos, unidades, edificios, cadáveres, flechas, efectos y adjuntos; encola sombras y partículas
    ├─ ParticleEffects.cs     # Emisores de polvo, humo, chispas, madera, hojas, sangre, agua y magia sobre el módulo Graphic
    ├─ Animation/SpriteAnimation.cs # Clips de hojas, reproductor y atlas fx_world
    ├─ SelectionState.cs      # Unidades seleccionadas + edificio seleccionado, Prune(), OwnUnits/OwnUnitIds
    ├─ HudFrame.cs            # Snapshot por frame para el HUD
-   ├─ UiBatch/UiTheme/UiAssets/FrontEndCatalog y HudController.* # interfaz completa con arte propio (menús, perfiles, opciones, guardado, multijugador, HUD, chat y diplomacia)
-   └─ Game/Audio/            # AudioCatalog (99 clips propios) + GameAudio (música adaptativa, SFX, voces)
+   └─ UiBatch/UiTheme/UiAssets/FrontEndCatalog y HudController.* # interfaz completa con arte propio (menús, perfiles, opciones, guardado, multijugador, HUD, chat, cinemáticas y diplomacia)
 ```
 
 Dependencias permitidas: `Presentation → Sim/Data/Core` (lectura de estado, comandos); `Sim → Data/Core`;
@@ -201,7 +204,28 @@ ramas de navegador salvo la persistencia y el título:
 
 Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no avanza sistemas.
 
-### 4.1 Física y colisiones (`Alis.Core.Physic`)
+### 4.1 Cinemáticas (`CinematicCatalog`, `CinematicDirector`, `CinematicCamera`)
+
+- **Datos:** `src/Assets/Data/cinematics.json` (AOT-safe con `JsonDocument`) contiene 3 secuencias
+  de campaña, 12 de misión y 1 de escaramuza; cada plano declara `id`, `speaker`, `text`,
+  `from`/`to`, `zoomFrom`/`zoomTo`, `duration`, `easing` y `effect`. Las claves de hablante/texto
+  viven en las tres tablas `strings-{en,es,fr}.json`; los clips de voz se derivan por convención
+  (`Audio/Voice/Cinematics/cine_<id>_<lang>.wav`).
+- **Reproducción:** `CinematicDirector` avanza planos por tiempo real, admite `Advance`/`Skip`,
+  expone hablante/texto/clip localizados y se reinicia por misión; para el primer episodio de cada
+  campaña antepone el prólogo de campaña. `RtsGame` lo conduce desde `GameScreen.Loading`
+  (también en `ALIS_RTS_SCREEN=loading`), reproduce la narración con `GameAudio.PlayNarration`,
+  repite la locución si cambia el idioma y llama a `FocusCameraOnHome` al entrar en batalla.
+- **Cámara:** `CinematicCamera.Evaluate/Apply` resuelve anclas semánticas contra el mundo real
+  (`player_hq`, `player_hero`, `player_army`, `enemy_hq`, `enemy_gate`, `enemy_wall`, `enemy_army`,
+  `map_overview`, `tile:x:y`) y aplica interpolación con curvas de aceleración, deriva de cámara,
+  sacudida por efecto y límites de `CameraRig`. El HUD de carga dibuja letterbox, viñeta,
+  atmósfera procedural, subtítulos con revelado progresivo y botones `Siguiente`/`Saltar` sobre el
+  mapa vivo; `ViewSync`/cámara siguen sincronizados aunque la simulación esté detenida.
+- **Pruebas:** `test/Missions/CinematicTests.cs` (catálogo/recursos en 3 idiomas, avance y
+  localización de voces, anclas/interpolación de cámara, helpers de subtítulo/fundido).
+
+### 4.2 Física y colisiones (`Alis.Core.Physic`)
 
 - **Módulo:** `Game/Sim/SimPhysics.cs` envuelve `Alis.Core.Physic.Dynamics.WorldPhysic` (mundo Box2D
   2D sin gravedad) y es la única capa de física de juego; `Game/Sim/SpatialGrid.cs` y
@@ -288,8 +312,11 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
 - **`Assets/Data/mission_*.json`** → `MissionDef` con el mismo parser AOT-safe.
   `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
   edificios/unidades iniciales, objetivos (con texto trilingüe o clave), triggers y bloque `ai`.
+- **`Assets/Data/cinematics.json`** → `CinematicCatalog`: secuencias `campaigns`/`missions` /
+  `skirmish` con planos (`id`, `speaker`, `text`, anclas, zoom, duración, easing y efecto). Los
+  textos se resuelven con `Loc`; los clips de voz viven en `Assets/Audio/Voice/Cinematics/`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 990 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 1037 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonDocument`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
@@ -314,7 +341,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `AudioMixer` (buses maestro/música/ambiente/efectos/voces), `AudioClip`/`AudioLibrary`,
   `AudioEngine` (pool de `IPlayer` inyectable, cooldowns, límites/prioridad, atenuación posicional,
   handles y refresco de bucles) y `MusicDirector` (transiciones solapadas con reintento). El sample
-  los envuelve en `Game/Audio/AudioCatalog.cs` (99 clips propios) y `GameAudio.cs`, actualizados
+  los envuelve en `Game/Audio/AudioCatalog.cs` (222 clips propios) y `GameAudio.cs`, actualizados
   cada fotograma desde `RtsGame.UpdateAudio` (música adaptativa por calor de combate, ambiente por
   misión, SFX/voces/eventos y opciones persistentes). No usa reflexión; ver `13-audio.md`.
 

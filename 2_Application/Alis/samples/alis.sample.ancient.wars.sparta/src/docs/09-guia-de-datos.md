@@ -8,7 +8,7 @@ Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqu
 - **`strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
   `clave: texto` de la UI, avisos, tooltips, ayuda y wiki (`Game/Localization/Loc.cs`, fachada del
   módulo `Alis.Extension.Language.Translator` con `JsonTranslationProvider`). Las tres deben tener
-  exactamente las mismas 990 claves y ningún valor vacío.
+  exactamente las mismas 1037 claves y ningún valor vacío.
 - **`campaign_dialogues.json`** → historias `lacedaemonian`, `persian`, `egyptian` y `skirmish`,
   cada una con `id`, `start` y `nodes[]` (`id`, `speaker` como clave, `text` como clave,
   `options[]` con `text` y `next` = id de nodo o `end`). Se resuelve con
@@ -294,6 +294,21 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
 | Facción | `storageModel`, `workerName`, `uniqueMechanics` |
 | IA | `buildOrder[]`, `difficultyProfiles`, `scouting` |
 
+### 3.9 Cinemáticas (`cinematics.json`)
+
+- `campaigns[]`: `id` (`lacedaemonian`/`persian`/`egyptian`), `title`/`subtitle` (claves de texto),
+  `music`, `art` y `shots[]`. Su prólogo se antepone al primer episodio de la campaña
+  (`MissionCatalog.Find(id).Order == 0`).
+- `missions[]`: `id` (id de misión), `campaign`, `title`, `subtitle` y tres `shots[]` con
+  narración propia. `skirmish`: secuencia de dos planos para partidas personalizadas.
+- Cada `shot`: `id` único (también forma el nombre del WAV), `speaker` y `text` (claves EN/ES/FR),
+  `from`/`to` (anclas semánticas o `tile:x:y`), `zoomFrom`/`zoomTo`, `duration` en segundos,
+  `easing` (`linear`, `easeIn`, `easeOut`, `easeInOut`, `smooth`) y `effect` (`dawn`, `battle`,
+  `storm`, `sea`, `sand`, `smoke`, `march`).
+- Los WAV de voz se guardan en `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` y se
+  regeneran con `tools/generate_cinematic_audio.py` (macOS `say`); `--update-durations` ajusta la
+  duración de cada plano a la locución más larga + margen.
+
 ## 4. Textos e idioma
 
 - **Datos:** nombres, descripciones, lemas, habilidad de héroe, nombre/briefing de misión y textos
@@ -302,7 +317,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   código. El código los resuelve con `Loc.T(texto)` en el idioma activo. La validación exige los
   tres campos (o la clave en las tres tablas).
 - **UI:** botones, paneles, tooltips, ayuda, avisos y motivos de victoria/derrota viven en
-  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (990 claves idénticas en los
+  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1037 claves idénticas en los
   tres). En el código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra
   `!clave` (y las pruebas vigilan mismas claves, ningún valor vacío y mismos marcadores `{n}`).
 - **Alertas y eventos:** `AlertEvent` y `MissionEndedEvent` guardan la clave (y argumentos) y
@@ -331,7 +346,8 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   aparte con `tools/generate_animation_assets.py`: 134 hojas `u_*_sheet.bmp` (61),
   `b_*_sheet.bmp` (67) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
   `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (211 BMP, 72 iconos, 128 retratos, 3 estandartes de facción y fondos) y el
-  audio (99 WAV) tienen sus propios scripts (`generate_ui_assets.py`, `generate_audio_assets.py`).
+  audio base (99 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
+  (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
   nodos; ejecuta los tests de datos (la misión embebida cambia).
 - Para añadir arte: crear funciones `paint_*`/`sprite` siguiendo las existentes; usar la paleta ya
