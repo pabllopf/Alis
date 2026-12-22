@@ -4,7 +4,10 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System;
+using System.Collections.Generic;
 using Alis.Core.Audio;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
 {
@@ -154,6 +157,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
             Voice(library, "voice.hero.spartan", "voice_hero_spartan.wav", 0.72f, 1.0f);
             Voice(library, "voice.hero.persian", "voice_hero_persian.wav", 0.72f, 1.0f);
             Voice(library, "voice.hero.egyptian", "voice_hero_egyptian.wav", 0.72f, 1.0f);
+            RegisterCinematicNarration(library);
 
             return library;
         }
@@ -179,10 +183,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         /// <returns>Music state constant.</returns>
         public static string LoadingMusicState(string missionId)
         {
-            switch (missionId)
+            if (!string.IsNullOrEmpty(missionId))
             {
-                case "persia": return StateLoadingPersia;
-                case "egypt": return StateLoadingEgypt;
+                if (missionId.StartsWith("persia", StringComparison.OrdinalIgnoreCase)) return StateLoadingPersia;
+                if (missionId.StartsWith("egypt", StringComparison.OrdinalIgnoreCase)) return StateLoadingEgypt;
+            }
+
+            return StateLoadingSparta;
+        }
+
+        /// <summary>Returns the loading music state for a campaign/faction index.</summary>
+        /// <param name="campaignIndex">0 Sparta, 1 Persia, 2 Egypt.</param>
+        /// <returns>Music state constant.</returns>
+        public static string LoadingMusicStateForCampaign(int campaignIndex)
+        {
+            switch (((campaignIndex % 3) + 3) % 3)
+            {
+                case 1: return StateLoadingPersia;
+                case 2: return StateLoadingEgypt;
                 default: return StateLoadingSparta;
             }
         }
@@ -226,6 +244,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         private static void Voice(AudioLibrary library, string id, string file, float baseVolume, float cooldown)
         {
             library.Register(id, "Audio/Voice/" + file, AudioBus.Voices, false, baseVolume, cooldown, 2, 45);
+        }
+
+        private static void RegisterCinematicNarration(AudioLibrary library)
+        {
+            HashSet<string> registered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string shotId in CinematicCatalog.Default.AllShotIds())
+            {
+                if (string.IsNullOrEmpty(shotId))
+                {
+                    continue;
+                }
+
+                string[] languages = { "en", "es", "fr" };
+                for (int i = 0; i < languages.Length; i++)
+                {
+                    string language = languages[i];
+                    string clipId = CinematicCatalog.VoiceClipId(shotId, language);
+                    if (!registered.Add(clipId))
+                    {
+                        continue;
+                    }
+
+                    library.Register(clipId, CinematicCatalog.VoiceResource(shotId, language), AudioBus.Voices, false, 0.94f, 0.08f, 1, 75);
+                }
+            }
         }
     }
 }

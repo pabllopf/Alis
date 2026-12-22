@@ -571,7 +571,208 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Narrative loading screen
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the loading screen using the specified ui. When a cinematic sequence is active it
+        /// frames the live battlefield with letterboxing, dynamic subtitles and shot controls;
+        /// otherwise it falls back to the legacy narrative panel.
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawLoadingScreen(UiBatch ui, HudFrame frame)
+        {
+            CinematicDirector cinematic = _game.Cinematic;
+            if (cinematic != null && cinematic.HasSequence && cinematic.Sequence != null && cinematic.CurrentShot != null)
+            {
+                DrawCinematicOverlay(ui, frame, cinematic);
+                return;
+            }
+
+            DrawLegacyLoadingScreen(ui, frame);
+        }
+
+        private void DrawCinematicOverlay(UiBatch ui, HudFrame frame, CinematicDirector cinematic)
+        {
+            float w = frame.ViewportWidth;
+            float h = frame.ViewportHeight;
+            CinematicShot shot = cinematic.CurrentShot;
+            if (shot == null)
+            {
+                return;
+            }
+
+            int campaignIndex = _game.CurrentIsSkirmish ? _game.SkirmishFactionIndex : FrontEndCatalog.CampaignIndexForMission(_game.CurrentMissionId);
+            CampaignInfo campaign = FrontEndCatalog.Campaigns[((campaignIndex % 3) + 3) % 3];
+            MissionInfo mission = MissionCatalog.Find(_game.CurrentMissionId);
+            float elapsed = cinematic.ShotElapsed;
+            float duration = MathF.Max(0.1f, shot.Duration);
+            float time = cinematic.TotalElapsed;
+
+            DrawCinematicAtmosphere(ui, w, h, shot, time);
+            float fadeAlpha = CinematicFadeAlpha(elapsed, duration);
+            if (fadeAlpha > 0.5f)
+            {
+                ui.Rect(0f, 0f, w, h, new Color(0, 0, 0, (int) fadeAlpha));
+            }
+
+            float topH = MathF.Max(54f, h * 0.085f);
+            float bottomH = MathF.Max(142f, h * 0.24f);
+            ui.Rect(0f, 0f, w, topH, new Color(5, 6, 8, 232));
+            ui.Rect(0f, topH, w, 2f, UiTheme.Bronze);
+            ui.Rect(0f, h - bottomH, w, bottomH, new Color(5, 6, 8, 236));
+            ui.Rect(0f, h - bottomH - 2f, w, 2f, UiTheme.Bronze);
+
+            string campaignTitle = Loc.T(campaign.Name).ToUpperInvariant();
+            string missionTitle = _game.CurrentIsSkirmish ? Loc.T("custom.title") : Loc.T((mission ?? MissionCatalog.Missions[0]).Name);
+            ui.Text(UiTheme.FitText(campaignTitle, 300f, 0.95f), 24f, 10f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(missionTitle, 500f, 1.15f), 24f, 28f, UiTheme.GoldBright, 1.15f, UiTextAlign.Left, true);
+            string counter = Loc.T("cine.shot_counter", cinematic.ShotIndex + 1, cinematic.ShotCount);
+            ui.Text(counter, w - 214f, 20f, UiTheme.Parchment, 0.9f, UiTextAlign.Right, true);
+
+            MenuButton(ui, w - 196f, (topH - 30f) * 0.5f, 176f, 30f, Loc.T("cine.skip"), _game.SkipCinematic, "cross", false, true, Loc.T("cine.skip"), 0.85f);
+
+            // Title card at the opening of the sequence.
+            if (cinematic.ShotIndex == 0 && elapsed < 2.6f)
+            {
+                float alpha = Math.Clamp(1f - elapsed / 2.6f, 0f, 1f);
+                int a = (int) (alpha * 235f);
+                float cardW = MathF.Min(720f, w - 140f);
+                float cardX = (w - cardW) * 0.5f;
+                float cardY = h * 0.24f;
+                ui.Rect(cardX, cardY, cardW, 84f, new Color(7, 8, 10, (int) (alpha * 190f)));
+                ui.Rect(cardX, cardY, cardW, 2f, new Color(UiTheme.Gold.R, UiTheme.Gold.G, UiTheme.Gold.B, a));
+                ui.Rect(cardX, cardY + 82f, cardW, 2f, new Color(UiTheme.Bronze.R, UiTheme.Bronze.G, UiTheme.Bronze.B, a));
+                ui.Text(UiTheme.FitText(campaignTitle, cardW - 36f, 1.0f), w * 0.5f, cardY + 16f, new Color(UiTheme.Gold.R, UiTheme.Gold.G, UiTheme.Gold.B, a), 1.0f, UiTextAlign.Center, true);
+                ui.Text(UiTheme.FitText(missionTitle, cardW - 36f, 1.5f), w * 0.5f, cardY + 38f, new Color(UiTheme.GoldBright.R, UiTheme.GoldBright.G, UiTheme.GoldBright.B, a), 1.5f, UiTextAlign.Center, true);
+            }
+
+            string bannerFile = FrontEndCatalog.FactionBannerArt(campaignIndex);
+            var banner = UiAssets.Load(bannerFile);
+            float subX = 96f;
+            float barTop = h - bottomH;
+            if (banner != null)
+            {
+                ui.Image(banner, 28f, barTop + 18f, 54f, 54f);
+                ui.Rect(82f, barTop + 14f, 2f, bottomH - 30f, new Color(112, 92, 58, 190));
+            }
+            else
+            {
+                subX = 34f;
+            }
+
+            ui.Text(UiTheme.FitText(cinematic.CurrentSpeaker.ToUpperInvariant(), w - subX - 230f, 1.0f), subX, barTop + 12f, UiTheme.Gold, 1.0f, UiTextAlign.Left, true);
+            UiTheme.DrawOrnament(ui, subX, barTop + 30f, MathF.Min(360f, w - subX - 240f), UiTheme.GoldDim);
+
+            string text = cinematic.CurrentText;
+            List<string> lines = Wrap(text, 104).ToList();
+            int visibleChars = CinematicRevealCharacters(text.Length, elapsed);
+            float lineY = barTop + 40f;
+            int remaining = visibleChars;
+            int maxLines = bottomH >= 168f ? 4 : 3;
+            for (int i = 0; i < lines.Count && i < maxLines; i++)
+            {
+                string line = lines[i];
+                if (remaining <= 0)
+                {
+                    break;
+                }
+
+                string shown = remaining >= line.Length ? line : line.Substring(0, remaining);
+                ui.Text(shown, subX, lineY + i * 16f, UiTheme.Parchment, 1.05f, UiTextAlign.Left, false);
+                remaining -= line.Length + 1;
+            }
+
+            float barX = subX;
+            float barW = MathF.Max(120f, w - subX - 230f);
+            float barY = h - 16f;
+            ui.Rect(barX, barY, barW, 6f, new Color(24, 28, 32, 240));
+            ui.Rect(barX, barY, barW * cinematic.TotalProgress, 6f, UiTheme.Gold);
+            for (int i = 0; i < cinematic.ShotCount; i++)
+            {
+                float px = barX + barW * (i / (float) Math.Max(1, cinematic.ShotCount));
+                ui.Rect(px - 1f, barY - 2f, 2f, 10f, i == cinematic.ShotIndex ? UiTheme.GoldBright : UiTheme.Bronze);
+            }
+
+            ui.Text(UiTheme.FitText(Loc.T("cine.hint"), w - 230f, 0.85f), subX, h - 38f, UiTheme.Muted, 0.85f, UiTextAlign.Left, true);
+            MenuButton(ui, w - 196f, h - 54f, 168f, 30f, Loc.T("cine.next"), _game.AdvanceCinematic, "arrow_right", false, true, Loc.T("cine.hint"), 0.85f);
+        }
+
+        private static void DrawCinematicAtmosphere(UiBatch ui, float w, float h, CinematicShot shot, float time)
+        {
+            string effect = shot.Effect ?? string.Empty;
+            Color tint;
+            switch (effect)
+            {
+                case "battle": tint = new Color(120, 34, 24, 24); break;
+                case "storm": tint = new Color(26, 44, 70, 34); break;
+                case "sea": tint = new Color(24, 64, 86, 26); break;
+                case "sand": tint = new Color(122, 92, 44, 24); break;
+                case "smoke": tint = new Color(60, 56, 52, 30); break;
+                case "march": tint = new Color(88, 58, 34, 22); break;
+                default: tint = new Color(94, 68, 38, 20); break;
+            }
+
+            ui.Rect(0f, 0f, w, h, tint);
+            // Soft cinematic vignette built from layered edge bands.
+            for (int i = 0; i < 4; i++)
+            {
+                int alpha = 74 - i * 15;
+                float inset = i * 16f;
+                ui.Rect(inset, 0f, 16f, h, new Color(4, 6, 9, alpha));
+                ui.Rect(w - inset - 16f, 0f, 16f, h, new Color(4, 6, 9, alpha));
+                ui.Rect(0f, inset, w, 16f, new Color(4, 6, 9, alpha));
+                ui.Rect(0f, h - inset - 16f, w, 16f, new Color(4, 6, 9, alpha));
+            }
+
+            bool rain = effect == "storm" || effect == "sea";
+            int count = rain ? 22 : 16;
+            for (int i = 0; i < count; i++)
+            {
+                float seed = (i * 37 + 11) % 97 / 97f;
+                float speed = rain ? 280f + (i % 5) * 34f : 22f + (i % 4) * 9f;
+                float x = (seed * w + (rain ? -time * speed * 0.35f : time * speed)) % w;
+                if (x < 0f) x += w;
+                float y = (i * 53) % (int) MathF.Max(1f, h * 0.72f) + h * 0.14f;
+                if (rain)
+                {
+                    float length = 14f + (i % 4) * 5f;
+                    ui.Line(x, y, x - length * 0.45f, y + length, 1f, new Color(186, 214, 236, 70 + i % 4 * 12));
+                }
+                else if (effect == "battle")
+                {
+                    float fy = y - (time * (18f + i % 5 * 5f) + seed * 80f) % 120f;
+                    ui.Rect(x, fy, 2f, 2f, new Color(255, 148, 66, 95));
+                }
+                else if (effect == "smoke")
+                {
+                    ui.Rect(x, y - 20f + (i % 3) * 14f, 5f + i % 4 * 2f, 2f, new Color(180, 176, 166, 42));
+                }
+                else
+                {
+                    ui.Rect(x, y + MathF.Sin(time * 0.7f + i) * 12f, 2f, 2f, new Color(245, 220, 156, 64));
+                }
+            }
+        }
+
+        internal static int CinematicFadeAlpha(float elapsed, float duration)
+        {
+            float d = MathF.Max(0.1f, duration);
+            float fadeIn = Math.Clamp(1f - elapsed / 0.45f, 0f, 1f);
+            float fadeOutStart = d - 0.45f;
+            float fadeOut = fadeOutStart > 0.2f ? Math.Clamp((elapsed - fadeOutStart) / 0.45f, 0f, 1f) : 0f;
+            return (int) (MathF.Max(fadeIn, fadeOut) * 128f);
+        }
+
+        internal static int CinematicRevealCharacters(int totalChars, float elapsed, float charactersPerSecond = 62f)
+        {
+            if (totalChars <= 0)
+            {
+                return 0;
+            }
+
+            return Math.Clamp(1 + (int) (MathF.Max(0f, elapsed) * charactersPerSecond), 0, totalChars);
+        }
+
+        private void DrawLegacyLoadingScreen(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
