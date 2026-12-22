@@ -1194,3 +1194,32 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `RtsGameStateTests.Hud_ShouldResolveContextualCursorIconsOverWorldAndHud`
   y `UiThemeAndHudTests.ContextualCursorIcons_ShouldMapActionsAndExposeArtwork`; suite
   **489/489** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
+
+## 2026-12-22 — Iconos de edificio, correcciones visuales y desbloqueo lógico de construcciones
+
+- **Iconos únicos de construcción:** `tools/generate_ui_assets.py` genera ahora 67 iconos
+  32×32 únicos (`ui_i_b_<id>.bmp`) a partir de cada sprite de edificio, con silueta, sombra y
+  marco de obsidiana/bronce. La paleta de los ilotas (`DrawBuildGridHud`) deja de usar retratos
+  genéricos y muestra estos iconos; el cursor usa el mismo icono único al pasar sobre cada
+  construcción. `UiTheme.DrawIconCell` conserva la proporción cuadrada y reserva espacio para la
+  etiqueta de coste, evitando iconos deformados.
+- **Iconos corregidos:** se rediseñan `gather` (cesta de cosecha con espigas), `sell` (monedas con
+  flecha verde de ganancia) y `train` (yelmo con cresta y placa verde), más claros a 32 px; se
+  mantienen `axe`, `move`, `mount`, `embark` y el resto de iconos de acción.
+- **Desbloqueo lógico:** `SimWorld.IsBuildingUnlocked` comprueba que el edificio prerrequisito
+  esté completado (`requiresBuilding`, incluyendo formas mejoradas `palace`, `sanctuary` y
+  `palace_of_the_pharaoh`) y que la tecnología esté investigada (`requiresTech`).
+  `GetUnlockedBuildings` alimenta la paleta de los ilotas, que solo muestra las construcciones
+  disponibles; `RtsGame.IsPlacementValid`, `BeginPlacement`, la IA y las alertas usan el mismo
+  predicado. `gamedata.json` define cadenas por facción: economía básica, cuartel/campo de tiro,
+  taller, muros de piedra tras cuartel, puertas/trampas tras muro de piedra, asedio tras taller de
+  asedio, herrería/arena/gimnasio con tecnologías (`discipline`, `spartiate_mobilization`),
+  caballería/astilleros tras edificios previos y edificios avanzados persas/egipcios tras
+  tecnologías (`dual_sword_combat`, `aishma`, `spirit_shift`, `improved_balance`,
+  `strength_of_the_nile`). La rejilla de investigación filtra tecnologías de la facción y marca
+  las que aún requieren otra tecnología.
+- **Pruebas y verificación:** nuevos `test/Sim/UnlockProgressionTests.cs` (4 casos),
+  `UiThemeAndHudTests.BuildingIcons_ShouldProvideUniqueArtworkForEveryBuildableStructure` y
+  `RtsGameStateTests.Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked`;
+  suite **495/495** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
+  290 BMP de UI (144 iconos, incluidos 67 de edificio).
