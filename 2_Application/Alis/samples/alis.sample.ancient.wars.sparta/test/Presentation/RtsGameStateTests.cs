@@ -676,6 +676,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
+        /// <summary>Campaign stars persist in the profile, gate special maps and reset with progress.</summary>
+        [Fact]
+        public void CampaignStarsAndSpecialMaps_ShouldFollowProfileProgress()
+        {
+            WithGame(game =>
+            {
+                Assert.Equal(0, game.BestStarsForMission("thermopylae"));
+                game.OpenCustomGame();
+                game.SelectCustomMap(9);
+#if DEBUG
+                Assert.Equal(9, game.SelectedMap);
+#else
+                Assert.Equal(0, game.SelectedMap);
+                Assert.NotEmpty(game.FrontEndStatus);
+#endif
+                game.Profile.MissionBestStars["thermopylae"] = 2;
+                game.Profile.CompletedMissions.Add("thermopylae");
+                Assert.Equal(2, game.BestStarsForMission("thermopylae"));
+                game.ResetProfileProgress();
+                Assert.Equal(0, game.BestStarsForMission("thermopylae"));
+                Assert.Empty(game.Profile.MissionBestStars);
+                Assert.Empty(ProfileStore.Load().MissionBestStars);
+            });
+        }
+
         /// <summary>Wiki navigation records history, traverses links and closes back to the previous screen.</summary>
         [Fact]
         public void Wiki_ShouldNavigateEntriesLinksAndHistoryWithoutRendering()

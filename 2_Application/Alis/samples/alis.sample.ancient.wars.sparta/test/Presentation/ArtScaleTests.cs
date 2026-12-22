@@ -23,7 +23,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         public void UnitsShouldUseDetailedSpritesAndMatchingSheets()
         {
             GameDatabase database = GameDatabase.LoadDefault();
-            Assert.Equal(61, database.Units.Count);
+            Assert.Equal(67, database.Units.Count);
             foreach (UnitDef unit in database.Units)
             {
                 Image baseSprite = Image.LoadImageFromResources(unit.Sprite);

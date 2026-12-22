@@ -37,6 +37,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     Quality = "medium",
                     SelectedMission = "persia",
                     CompletedMissions = { "thermopylae", "egypt" },
+                    MissionBestStars = { { "thermopylae", 3 }, { "egypt", 2 } },
                     MasterVolume = 0.75f,
                     MusicVolume = 0.35f,
                     AmbienceVolume = 0.45f,
@@ -62,6 +63,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal("medium", loaded.Quality);
                 Assert.Equal("persia", loaded.SelectedMission);
                 Assert.Equal(new[] { "thermopylae", "egypt" }, loaded.CompletedMissions);
+                Assert.Equal(3, loaded.MissionBestStars["thermopylae"]);
+                Assert.Equal(2, loaded.MissionBestStars["egypt"]);
                 Assert.Equal(0.75f, loaded.MasterVolume, 3);
                 Assert.Equal(0.35f, loaded.MusicVolume, 3);
                 Assert.Equal(0.45f, loaded.AmbienceVolume, 3);
@@ -131,8 +134,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
             string path = TempFile();
             try
             {
-                File.WriteAllText(path, "{\"ProfileName\":\"Old\",\"Language\":\"es\",\"MusicVolume\":0.5,\"SfxVolume\":0.4}");
+                File.WriteAllText(path, "{\"ProfileName\":\"Old\",\"Language\":\"es\",\"CompletedMissions\":[\"thermopylae\"],\"MusicVolume\":0.5,\"SfxVolume\":0.4}");
                 PlayerProfile legacy = ProfileStore.Load(path);
+                Assert.Equal(1, legacy.MissionBestStars["thermopylae"]);
                 Assert.Equal("Old", legacy.ProfileName);
                 Assert.Equal("es", legacy.Language);
                 Assert.Equal(0.5f, legacy.MusicVolume, 3);
@@ -162,6 +166,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     Language = "de",
                     SelectedMission = "unknown",
                     CompletedMissions = { "thermopylae", "bogus" },
+                    MissionBestStars = { { "thermopylae", 9 }, { "bogus", 2 }, { "persia", 0 } },
                     MasterVolume = 9f,
                     MusicVolume = 4f,
                     AmbienceVolume = -1f,
@@ -174,6 +179,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal("en", loaded.Language);
                 Assert.Equal(MissionCatalog.DefaultId, loaded.SelectedMission);
                 Assert.Equal(new[] { "thermopylae" }, loaded.CompletedMissions);
+                Assert.Single(loaded.MissionBestStars);
+                Assert.Equal(3, loaded.MissionBestStars["thermopylae"]);
                 Assert.Equal(1f, loaded.MasterVolume, 3);
                 Assert.Equal(1f, loaded.MusicVolume, 3);
                 Assert.Equal(0f, loaded.AmbienceVolume, 3);
