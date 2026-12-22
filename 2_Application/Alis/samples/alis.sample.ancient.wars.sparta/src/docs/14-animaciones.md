@@ -120,7 +120,7 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 
 ## 3. Validación
 
-- **Sample:** **507/507** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
+- **Sample:** **509/509** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
   las 8 direcciones, espejo oeste, clips por fachada y `ReplaceClip`; `ArtScaleTests` con 4 casos
   que verifican celdas 6×30/4×8, escala de las 67 unidades y 67 edificios, 140 hojas, props y que
   las vistas direccionales/fachadas tienen píxeles distintos; `WikiCatalogTests` e

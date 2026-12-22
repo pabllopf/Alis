@@ -8,12 +8,12 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **507/507 pruebas** del sample en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network`;
+- **509/509 pruebas** del sample en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network`;
   **4681/4681** de `Alis.Core.Physic`; 180/180 de `Alis.Extension.Language.Translator`;
   151/151 de `Alis.Extension.Language.Dialogue`; 693/693 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades, 12 misiones
-  (4 por facción) sobre 12 mapas propios únicos, 1093 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
+  (4 por facción) sobre 12 mapas propios únicos, 1127 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
   `Dialogue` y una fuente bitmap ampliada con los acentos franceses y el apóstrofo tipográfico.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas (bases enemigas fortificadas en campaña y escaramuza), tripulación y embarque desde HUD
@@ -82,6 +82,7 @@
   ariete persa o lanzapiedras). `StartUnitDef` admite `carrierIndex`/`asCrew`,
   `SimWorld.Initialize` monta jinetes y asigna tripulación al crear la partida, y
   `SkirmishBuilder` los coloca de forma determinista; pruebas: `SkirmishStartingForcesTests` (4).
+- **HUD depurado y confirmaciones modales:** la barra superior de partida pasa de nueve accesos rápidos a solo dos toggles aplicables (ayuda y audio); Opciones abierta desde una batalla oculta resolución, modo de pantalla y la pestaña Red, y Restaurar valores conserva la ventana. `HudController.Confirm.cs` dibuja un diálogo modal de Sí/Cancelar antes de salir del juego, abandonar la batalla, reiniciar escenario, cambiar de misión, cargar sobre la partida actual, sobrescribir/borrar ranuras, borrar perfil, reiniciar progreso o dejar una sala multijugador; bloquea input/simulación de fondo y las acciones destructivas aceptan Intro o clic seguro. Pruebas: `RtsGameStateTests` (2 nuevos flujos de confirmación y opciones en partida).
 - **Mapas más grandes, únicos y decorados:** cada una de las 12 misiones de campaña, las 9 plantillas
   personalizadas y las 3 especiales tiene su propio `mapId`, rejilla y tamaño (de 40×32 a 56×40;
   campaña 48×40/56×40). `tools/map_layouts.py` define 24 layouts temáticos con ríos, vados, islas con
@@ -127,7 +128,7 @@
   pausa/ayuda/diseñador/chat/diplomacia se adaptan al alto lógico (incluida escala UI 1,3×). El cursor
   contextual sustituye el puntero del sistema por iconos de acción (hacha al talar, arco al cazar,
   espada al atacar, martillo al construir/reparar, etc.) tanto sobre la rejilla de órdenes y menús
-  como sobre objetivos del mundo. Los consejos de partida se activan/desactivan desde la barra superior (icono de bombilla), la propia tarjeta o Opciones → Juego, con preferencia persistente (`ShowTutorialHints`).
+  como sobre objetivos del mundo. Los consejos de partida se activan/desactivan desde la propia tarjeta o Opciones → Juego, con preferencia persistente (`ShowTutorialHints`).
   En macOS la ventana se limita y centra dentro del escritorio visible al cambiar resolución.
   Referencia y detalle en `12-interfaz-original.md`.
 - **Exportación Web (`browser-wasm`):** el sample se publica también como bundle estático
@@ -169,7 +170,7 @@
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
 | Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; canvas ajustado al viewport del navegador con DPR 1×/2×, resize en vivo, clics escalados, menú, partida, wiki, audio, `F5` y `localStorage` verificados en Chrome headless (900×600, 1920×1080 y 1280×720); también `net8.0` y `Debug` |
-| Pruebas del sample | ✅ **507/507** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
+| Pruebas del sample | ✅ **509/509** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
 | Pruebas de motor relacionadas | ✅ **4681/4681** de `Alis.Core.Physic` + 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Arranque por defecto en pantalla completa (AOT macOS 1920×1080 lógico / 3840×2160 framebuffer; opción Ventana persistida en el perfil) y ventana redimensionable (1024×768, 1280×720, 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -188,7 +189,7 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es,fr})
-│  ├─ Data/strings-{en,es,fr}.json  # 1093 claves idénticas de UI, avisos, ayuda, tooltips y wiki
+│  ├─ Data/strings-{en,es,fr}.json  # 1127 claves idénticas de UI, avisos, ayuda, tooltips y wiki
 │  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_*.json · mission_custom_*.json · mission_special_*.json  # 12 misiones de campaña + 9 plantillas personalizadas + 3 especiales
 │  ├─ Data/campaign_dialogues.json # Árboles de diálogo de las 3 campañas y la escaramuza
@@ -294,8 +295,7 @@ y en inglés.
   por niebla; volteo e inclinación/embestida procedural.
 - **Niebla:** overlay en mundo y minimapa; estados desconocido/explorado/visible; adquisición,
   clic y selección de enemigos limitadas; pulsos de visión temporales.
-- **HUD:** barra superior (oro/madera/alimento con tasas, población, tiempo, oleada, botones Pausa/
-  Velocidad/Idioma/Ayuda/Depurar/Misiones/Salir), objetivos con progreso/recompensas,
+- **HUD:** barra superior limpia (retrato de héroe, toggles de Ayuda y Audio, viento, pausa/velocidad 1x/2x/4x y recursos/población/oleada; las pantallas de campaña/opciones/wiki/idioma/registro/depuración ya no se mezclan ahí y quedan en pausa o teclas), objetivos con progreso/recompensas,
   notificaciones clicables con salto de cámara, minimapa con nodos/unidades/edificios/pings/
   marcadores de objetivo/puntos de ociosos, barra de grupos clicable, panel de selección con
   estadísticas/equipo/colas cancelables, tarjeta de comandos contextual (construcción, órdenes,
@@ -305,7 +305,7 @@ y en inglés.
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Trilingüe:** `Loc` es una fachada sobre `Alis.Extension.Language.Translator` con tablas
-  `strings-{en,es,fr}.json` (1093 claves idénticas, inglés por defecto y reserva); botones
+  `strings-{en,es,fr}.json` (1127 claves idénticas, inglés por defecto y reserva); botones
   `EN`/`ES`/`FR`, tecla `L` (ciclo inglés → español → francés) y variable `ALIS_RTS_LANG`; eventos
   guardan clave + argumentos y resuelven al leerse; todos los textos de datos/misión y los diálogos
   están en los tres idiomas. `LocTests` exige mismas claves, sin huecos y mismos marcadores de
@@ -351,7 +351,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **507/507** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye física de juego con `Alis.Core.Physic` validada por `SimPhysicsTests`, multijugador en red con sesiones WebSocket reales y lockstep de 4 jugadores, partículas/sombras, diálogos de campaña,
+- **509/509** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye física de juego con `Alis.Core.Physic` validada por `SimPhysicsTests`, multijugador en red con sesiones WebSocket reales y lockstep de 4 jugadores, partículas/sombras, diálogos de campaña,
   glyphs franceses, localización trilingüe, validación de datos/misiones, JSON AOT-safe,
   aura/estadísticas/estados, niebla/entidades, HUD sin GL, selección, lobby, opciones, wiki y
   `PersistentStorageTests`; 93 casos nuevos sobre el desglose histórico de 199 y el pase de arte);
@@ -445,5 +445,5 @@ ambientes, SFX, voces, opciones de mezcla persistentes y subtítulos/cámara cin
 sprite en el motor, 140 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **507/507 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **509/509 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.
