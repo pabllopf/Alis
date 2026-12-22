@@ -26,10 +26,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(string.Empty, AnimationLibrary.BuildingSheet(null));
         }
 
-        /// <summary>Every unit clip stays inside the 6x6 sheet and defines coherent playback metadata.</summary>
+        /// <summary>Every unit clip stays inside the 6x30 directional sheet and defines coherent playback metadata.</summary>
         [Fact]
         public void UnitClipsShouldFitTheSheetAndCoverAllRows()
         {
+            Assert.Equal(6, AnimationLibrary.UnitColumns);
+            Assert.Equal(6, AnimationLibrary.UnitClipRows);
+            Assert.Equal(5, AnimationLibrary.UnitCanonicalDirections);
+            Assert.Equal(30, AnimationLibrary.UnitRows);
+            Assert.Equal(8, AnimationLibrary.UnitDirections);
             HashSet<int> rows = new HashSet<int>();
             foreach (string clipName in AnimationLibrary.UnitClipNames)
             {
@@ -52,10 +57,50 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal("idle", fallback.Name);
         }
 
-        /// <summary>Building idle/active rows and ambient sheets are valid.</summary>
+        /// <summary>The eight compass directions map to five canonical sheets and mirror the west half.</summary>
+        [Fact]
+        public void UnitDirectionsShouldCoverAllCompassBearingsAndMirrorWest()
+        {
+            Assert.Equal(0, AnimationLibrary.UnitDirection(0.5f * MathF.PI));      // south
+            Assert.Equal(1, AnimationLibrary.UnitDirection(0.25f * MathF.PI));     // south-east
+            Assert.Equal(2, AnimationLibrary.UnitDirection(0f));                   // east
+            Assert.Equal(3, AnimationLibrary.UnitDirection(-0.25f * MathF.PI));    // north-east
+            Assert.Equal(4, AnimationLibrary.UnitDirection(-0.5f * MathF.PI));     // north
+            Assert.Equal(5, AnimationLibrary.UnitDirection(-0.75f * MathF.PI));    // north-west
+            Assert.Equal(6, AnimationLibrary.UnitDirection(MathF.PI));             // west
+            Assert.Equal(7, AnimationLibrary.UnitDirection(0.75f * MathF.PI));     // south-west
+            Assert.Equal(0, AnimationLibrary.UnitDirection(float.NaN));
+            Assert.Equal(0, AnimationLibrary.NormalizeDirection(-8));
+            Assert.Equal(7, AnimationLibrary.NormalizeDirection(-1));
+            Assert.Equal(0, AnimationLibrary.CanonicalDirection(0));
+            Assert.Equal(1, AnimationLibrary.CanonicalDirection(1));
+            Assert.Equal(2, AnimationLibrary.CanonicalDirection(2));
+            Assert.Equal(3, AnimationLibrary.CanonicalDirection(3));
+            Assert.Equal(4, AnimationLibrary.CanonicalDirection(4));
+            Assert.Equal(3, AnimationLibrary.CanonicalDirection(5));
+            Assert.Equal(2, AnimationLibrary.CanonicalDirection(6));
+            Assert.Equal(1, AnimationLibrary.CanonicalDirection(7));
+            Assert.False(AnimationLibrary.DirectionNeedsMirror(0));
+            Assert.False(AnimationLibrary.DirectionNeedsMirror(4));
+            Assert.True(AnimationLibrary.DirectionNeedsMirror(5));
+            Assert.True(AnimationLibrary.DirectionNeedsMirror(6));
+            Assert.True(AnimationLibrary.DirectionNeedsMirror(7));
+            for (int direction = 0; direction < AnimationLibrary.UnitDirections; direction++)
+            {
+                SpriteAnimationClip idle = AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "idle", direction);
+                int expectedRow = AnimationLibrary.CanonicalDirection(direction) * AnimationLibrary.UnitClipRows;
+                Assert.Equal(expectedRow * AnimationLibrary.UnitColumns, idle.StartFrame);
+                Assert.Equal(AnimationLibrary.UnitRows, idle.Rows);
+                Assert.True(idle.StartFrame + idle.FrameCount <= AnimationLibrary.UnitColumns * AnimationLibrary.UnitRows);
+            }
+        }
+
+        /// <summary>Building idle/active rows, directional facades and ambient sheets are valid.</summary>
         [Fact]
         public void BuildingAndAmbientClipsShouldBeValid()
         {
+            Assert.Equal(8, AnimationLibrary.BuildingRows);
+            Assert.Equal(4, AnimationLibrary.BuildingDirections);
             SpriteAnimationClip idle = AnimationLibrary.BuildingClip("b_acropolis_sheet.bmp", false);
             SpriteAnimationClip active = AnimationLibrary.BuildingClip("b_acropolis_sheet.bmp", true);
             Assert.Equal(0, idle.StartFrame);
@@ -66,6 +111,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(AnimationLibrary.BuildingColumns * 2, active.StartFrame + active.FrameCount);
             Assert.True(idle.Loop && active.Loop);
             Assert.True(active.Fps > idle.Fps);
+            for (int facade = 0; facade < AnimationLibrary.BuildingDirections; facade++)
+            {
+                SpriteAnimationClip facadeIdle = AnimationLibrary.BuildingClip("b_acropolis_sheet.bmp", false, facade);
+                SpriteAnimationClip facadeActive = AnimationLibrary.BuildingClip("b_acropolis_sheet.bmp", true, facade);
+                Assert.Equal(facade * AnimationLibrary.BuildingClipRows * AnimationLibrary.BuildingColumns, facadeIdle.StartFrame);
+                Assert.Equal(facadeActive.StartFrame + AnimationLibrary.BuildingColumns, facadeActive.StartFrame + facadeActive.FrameCount);
+                Assert.Equal(AnimationLibrary.BuildingRows, facadeIdle.Rows);
+                Assert.True(facadeActive.StartFrame + facadeActive.FrameCount <= AnimationLibrary.BuildingColumns * AnimationLibrary.BuildingRows);
+            }
 
             foreach (string resource in new[]
                      {
@@ -148,15 +202,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
 
             Sprite sprite = new Sprite(new Context(), "u_hoplite_sheet.bmp", 0);
             player.Apply(ref sprite);
-            Assert.Equal(1f / 6f, sprite.UvScaleX, 4);
-            Assert.Equal(1f / 6f, sprite.UvScaleY, 4);
-            Assert.Equal(4f / 6f, sprite.UvOffsetX, 4);
-            Assert.Equal(1f / 6f, sprite.UvOffsetY, 4);
+            Assert.Equal(1f / AnimationLibrary.UnitColumns, sprite.UvScaleX, 4);
+            Assert.Equal(1f / AnimationLibrary.UnitRows, sprite.UvScaleY, 4);
+            Assert.Equal(4f / AnimationLibrary.UnitColumns, sprite.UvOffsetX, 4);
+            int linear = death.StartFrame + player.Frame;
+            int row = linear / death.Columns;
+            Assert.Equal((AnimationLibrary.UnitRows - 1 - row) / (float) AnimationLibrary.UnitRows, sprite.UvOffsetY, 4);
 
             SpriteAnimationClip effect = AnimationLibrary.Effect("slash");
             Assert.True(player.Play(effect));
             player.Update(0f);
             Assert.Equal(0, player.Frame);
+        }
+
+        /// <summary>Switching direction preserves the current animation frame when the layout matches.</summary>
+        [Fact]
+        public void ReplaceClipShouldPreserveFrameForDirectionChanges()
+        {
+            SpriteAnimationClip south = AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "walk", 0);
+            SpriteAnimationClip east = AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "walk", 2);
+            SpriteAnimationClip different = AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "attack", 2);
+            SpriteAnimationPlayer player = new SpriteAnimationPlayer();
+            Assert.False(player.ReplaceClip(null));
+            Assert.True(player.Play(south, true));
+            player.Update(2f / 12f + 0.001f);
+            int frame = player.Frame;
+            Assert.Equal(2, frame);
+            Assert.True(player.ReplaceClip(east));
+            Assert.Equal(frame, player.Frame);
+            Assert.Same(east, player.Clip);
+            Assert.True(player.ReplaceClip(different));
+            Assert.Equal(0, player.Frame);
+            Assert.Same(different, player.Clip);
         }
     }
 }

@@ -101,6 +101,60 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(windowPoint.Y, back.Y, 2);
         }
 
+        /// <summary>Every selectable resolution produces a stable rectangular layout and pointer round-trip.</summary>
+        [Theory]
+        [InlineData("1024x768")]
+        [InlineData("1280x720")]
+        [InlineData("1366x768")]
+        [InlineData("1600x900")]
+        [InlineData("1920x1080")]
+        [InlineData("2560x1440")]
+        public void EverySupportedResolutionShouldProduceUsableFrontEndAndGameplayLayouts(string label)
+        {
+            Assert.True(ScreenLayoutCalculator.TryParseResolution(label, out int width, out int height));
+            ScreenLayout frontEnd = ScreenLayoutCalculator.FrontEnd(width, height);
+            Assert.True(frontEnd.Scale > 0f);
+            Assert.Equal(1280, frontEnd.LogicalWidth);
+            Assert.Equal(720, frontEnd.LogicalHeight);
+            Assert.True(frontEnd.OffsetX >= -0.01f && frontEnd.OffsetY >= -0.01f);
+            Assert.InRange(1280 * frontEnd.Scale + frontEnd.OffsetX * 2f, width - 1.01f, width + 1.01f);
+            Assert.InRange(720 * frontEnd.Scale + frontEnd.OffsetY * 2f, height - 1.01f, height + 1.01f);
+            Vector2 window = frontEnd.ToWindow(640f, 360f);
+            Vector2 logical = frontEnd.ToLogical(window.X, window.Y);
+            Assert.Equal(640f, logical.X, 2f);
+            Assert.Equal(360f, logical.Y, 2f);
+
+            foreach (float uiScale in new[] { 0.8f, 1f, 1.3f })
+            {
+                ScreenLayout gameplay = ScreenLayoutCalculator.Gameplay(width, height, uiScale);
+                Assert.True(gameplay.Scale > 0f);
+                Assert.Equal(0f, gameplay.OffsetX, 3f);
+                Assert.Equal(0f, gameplay.OffsetY, 3f);
+                Assert.True(gameplay.LogicalWidth >= 1000);
+                Assert.True(gameplay.LogicalHeight >= 620);
+                Assert.InRange(gameplay.LogicalWidth * gameplay.Scale, width - 1.01f, width + 1.01f);
+                Assert.InRange(gameplay.LogicalHeight * gameplay.Scale, height - 1.01f, height + 1.01f);
+                Vector2 pointer = gameplay.ToWindow(gameplay.LogicalWidth * 0.5f, gameplay.LogicalHeight * 0.5f);
+                Vector2 mapped = gameplay.ToLogical(pointer.X, pointer.Y);
+                Assert.Equal(gameplay.LogicalWidth * 0.5f, mapped.X, 1.5f);
+                Assert.Equal(gameplay.LogicalHeight * 0.5f, mapped.Y, 1.5f);
+            }
+        }
+
+        /// <summary>Ultra-wide and small window metrics used by the live renderer also stay readable.</summary>
+        [Theory]
+        [InlineData(1920, 938, 1f)]
+        [InlineData(2560, 938, 1f)]
+        [InlineData(800, 600, 1f)]
+        [InlineData(640, 360, 1f)]
+        public void IrregularWindowMetricsShouldKeepReadableHudCanvas(int width, int height, float uiScale)
+        {
+            ScreenLayout layout = ScreenLayoutCalculator.Gameplay(width, height, uiScale);
+            Assert.True(layout.Scale > 0f);
+            Assert.True(layout.LogicalWidth >= 1000);
+            Assert.True(layout.LogicalHeight >= 620);
+        }
+
         /// <summary>Resolution labels parse only sensible WxH values.</summary>
         [Theory]
         [InlineData("1280x720", true, 1280, 720)]
