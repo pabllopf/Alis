@@ -1,7 +1,7 @@
 # 09 — Guía de datos: cómo añadir contenido
 
 Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqueta en
-`assets.pack` (carga AOT-safe con `AssetRegistry` + `JsonDocument`, sin reflexión):
+`assets.pack` (carga AOT-safe con `AssetRegistry` + `Alis.Core.Aspect.Data.Json`, sin reflexión):
 
 - **`gamedata.json`** → `GameDatabase` (facciones, equipo, tecnologías, edificios, unidades).
 - **`mission_thermopylae.json`** → `MissionDef` (una misión).

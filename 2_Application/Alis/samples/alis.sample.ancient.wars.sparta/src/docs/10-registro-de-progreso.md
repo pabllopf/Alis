@@ -1041,7 +1041,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `Stars`/`CompletedTasks`/`TotalTasks` y `MissionEndedEvent` los incluye; la siguiente misión de
   una campaña solo se desbloquea con al menos 1 estrella (`MissionCatalog.IsUnlocked(profile, id)`).
 - **Perfil y desbloqueos:** `PlayerProfile.MissionBestStars` guarda la mejor nota de 0–3 por misión;
-  `ProfileStore` la serializa con `Utf8JsonWriter`/`JsonDocument` (AOT-safe), normaliza valores y
+  `ProfileStore` la serializa con el JSON de ALIS (`Alis.Core.Aspect.Data.Json`, AOT-safe), normaliza valores y
   compatibiliza perfiles antiguos (`CompletedMissions` recibe 1 estrella). `CampaignProgress`
   registra victorias sin bajar la mejor nota y calcula los desbloqueos; `CampaignRewardCatalog`
   define por facción un mapa especial, una unidad especial (campaña completada) y una unidad única
@@ -1071,3 +1071,20 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `net8.0` y `net10.0` (Debug y Release), AOT `osx-arm64` y `browser-wasm` verificados; capturas
   nativas revisadas del selector de campaña (estrellas y recompensas) y de la partida personalizada
   (12 mapas con mapas especiales bloqueados/desbloqueados) y humo web en Chrome headless.
+
+## 2026-12-22 — Migración completa del sample al JSON de ALIS
+
+- **Sin `System.Text.Json`:** eliminado `using System.Text.Json;` de todo el código del sample y de
+  sus pruebas. La lectura usa `Alis.Core.Aspect.Data.Json.JsonNativeAot`
+  (`ParseJsonToDictionary`/`ParseStringDictionary`) a través de `Game/Core/AlisJson.cs`
+  (`JsonDocument`, `JsonElement`, `JsonValueKind`, `JsonProperty`) y `Game/Core/JsonRead.cs`; la
+  escritura usa `JsonWriter`/`JsonWriterOptions` del mismo helper AOT-safe (sin reflexión ni
+  serializador de `System.Text.Json`). Se conservan comentarios, comas finales, escapes, listas,
+  objetos anidados y compatibilidad con los JSON de perfil/guardado/red/datos/misiones/cinemáticas.
+- **Archivos migrados:** `Core/JsonRead.cs`, `Core/AlisJson.cs` (nuevo), `Data/GameDataJson.cs`,
+  `Missions/CampaignDialogue.cs`, `Missions/CinematicCatalog.cs`,
+  `Persistence/ProfileStore.cs`, `Persistence/SaveStore.cs`,
+  `Multiplayer/NetworkProtocol.cs` y `test/Core/JsonReadTests.cs`.
+- **Verificación:** suite del sample **467/467** en `net8.0`/`net10.0` (Debug y Release), AOT
+  `osx-arm64` y `browser-wasm`; documentación actualizada para reflejar el uso obligatorio de
+  `Alis.Core.Aspect.Data.Json`.

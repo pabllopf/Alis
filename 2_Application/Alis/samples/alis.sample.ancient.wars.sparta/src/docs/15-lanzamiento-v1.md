@@ -224,4 +224,4 @@ ALIS_RTS_DEMO=1 ALIS_RTS_NO_AUDIO=1 ALIS_RTS_SHOT=/tmp/alis_v1.bmp ALIS_RTS_SHOT
 3. **F6-03 Más contenido:** ampliar las cadenas hacia las 26 posiciones documentadas (9/8/9) y
    facciones/unidades opcionales manteniendo paridad EN/ES/FR y assets procedurales.
 4. **F6-04 Mods:** externalizar datos/JSON fuera del `assets.pack` con carga validada y rutas de
-   usuario, sin romper AOT (`JsonDocument`, sin reflexión).
+   usuario, sin romper AOT (JSON de ALIS `Alis.Core.Aspect.Data.Json`, sin reflexión).
