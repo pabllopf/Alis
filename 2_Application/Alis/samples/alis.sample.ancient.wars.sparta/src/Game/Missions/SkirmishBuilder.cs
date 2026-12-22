@@ -316,6 +316,86 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return mission;
         }
 
+        /// <summary>Builds a lightweight preview of the map layout, resources and starting bases for a custom battle.</summary>
+        /// <param name="db">Validated game database.</param>
+        /// <param name="templateMissionId">Mission id whose map and nodes are reused.</param>
+        /// <param name="factionId">Human player faction id.</param>
+        /// <param name="opponents">Number of AI opponents (0-7).</param>
+        /// <param name="openSlots">Number of open/closed player slots without AI (0 to remaining seats).</param>
+        /// <param name="opponentFactionIds">Optional faction id for each AI opponent, or null.</param>
+        /// <param name="humanTeam">Human alliance team number (0 for free-for-all).</param>
+        /// <param name="opponentTeams">Optional team number for each AI opponent, or null.</param>
+        /// <returns>A preview matching the deterministic placement used by <see cref="Build(GameDatabase, string, string, string, int, int, string[], int, int[])" />.</returns>
+        public static SkirmishPreview BuildPreview(GameDatabase db, string templateMissionId, string factionId,
+            int opponents, int openSlots = 0, string[] opponentFactionIds = null, int humanTeam = 0, int[] opponentTeams = null)
+        {
+            MissionDef mission = Build(db, templateMissionId, factionId, "normal", opponents, openSlots, opponentFactionIds, humanTeam, opponentTeams);
+            SkirmishPreview preview = new SkirmishPreview
+            {
+                MapId = mission.Map.MapId,
+                Width = mission.Map.Width,
+                Height = mission.Map.Height,
+                Tiles = new List<string>(mission.Map.Tiles)
+            };
+
+            foreach (NodeDef node in mission.Nodes)
+            {
+                preview.Resources.Add(new SkirmishPreviewResource { Kind = node.Kind, Col = node.Col, Row = node.Row });
+                if (node.Kind == "wood")
+                {
+                    preview.WoodNodeCount++;
+                }
+                else if (node.Kind == "gold")
+                {
+                    preview.GoldNodeCount++;
+                }
+                else if (node.Kind == "hunt")
+                {
+                    preview.HuntNodeCount++;
+                }
+            }
+
+            HashSet<int> baseOwners = new HashSet<int>();
+            foreach (StartBuildingDef start in mission.InitialBuildings)
+            {
+                if (!baseOwners.Add(start.Owner))
+                {
+                    continue;
+                }
+
+                int width = 4;
+                int height = 4;
+                if (db.TryBuilding(start.Def, out BuildingDef building))
+                {
+                    width = building.Width;
+                    height = building.Height;
+                }
+
+                PlayerDef owner = null;
+                for (int i = 0; i < mission.Players.Count; i++)
+                {
+                    if (mission.Players[i].Id == start.Owner)
+                    {
+                        owner = mission.Players[i];
+                        break;
+                    }
+                }
+
+                preview.Bases.Add(new SkirmishPreviewBase
+                {
+                    OwnerId = start.Owner,
+                    FactionId = owner != null ? owner.Faction : string.Empty,
+                    IsHuman = owner != null && owner.Human,
+                    Col = start.Col,
+                    Row = start.Row,
+                    Width = width,
+                    Height = height
+                });
+            }
+
+            return preview;
+        }
+
         /// <summary>
         ///     Builds a validated skirmish mission for one or more human players and optional AI seats,
         ///     using the same deterministic placement and AI setup as single-player skirmishes.

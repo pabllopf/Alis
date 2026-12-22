@@ -999,59 +999,67 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPanel(ui, 424f, 82f, 816f, 522f, true);
             _regions.Add(new Region { X = 424f, Y = 82f, W = 816f, H = 522f, OnClick = () => { } });
             string mapTitle = Loc.T(selectedMap.Name) + (selectedMap.IsSpecial ? " [" + Loc.T("custom.special_tag") + "]" : string.Empty);
-            ui.Text(UiTheme.FitText(mapTitle, 480f, 1.22f), 446f, 98f, UiTheme.GoldBright, 1.22f, UiTextAlign.Left, true);
-            ui.Text(UiTheme.FitText(Loc.T("custom.map_players", selectedMap.Players) + "  |  " + Loc.T("custom.suggested_faction", FactionLabel(selectedMap.SuggestedFaction)), 480f, 0.88f), 446f, 124f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
-
-            float frameX = 862f;
-            float frameY = 96f;
-            float frameW = 360f;
-            float frameH = 264f;
-            ui.Rect(frameX, frameY, frameW, frameH, new Color(8, 10, 12, 252));
-            ui.Rect(frameX, frameY, frameW, 2f, UiTheme.Bronze);
-            ui.Rect(frameX, frameY + frameH - 2f, frameW, 2f, UiTheme.SteelDeep);
-            ui.Rect(frameX, frameY, 2f, frameH, UiTheme.Bronze);
-            ui.Rect(frameX + frameW - 2f, frameY, 2f, frameH, UiTheme.SteelDeep);
-            var preview = UiAssets.Load(selectedMap.Art);
-            if (preview != null)
+            ui.Text(UiTheme.FitText(mapTitle, 760f, 1.22f), 446f, 98f, UiTheme.GoldBright, 1.22f, UiTextAlign.Left, true);
+            SkirmishPreview selectedPreview = GetCustomPreview(selectedMap);
+            string meta = Loc.T("custom.map_players", selectedMap.Players) + "  |  " + Loc.T("custom.suggested_faction", FactionLabel(selectedMap.SuggestedFaction));
+            if (selectedPreview != null)
             {
-                ui.Image(preview, frameX + 8f, frameY + 8f, frameW - 16f, frameH - 16f);
+                meta += "  |  " + Loc.T("custom.map_size", selectedPreview.Width, selectedPreview.Height);
             }
 
-            List<string> desc = Wrap(Loc.T(selectedMap.Description), 48).ToList();
-            for (int i = 0; i < desc.Count && i < 8; i++)
+            ui.Text(UiTheme.FitText(meta, 760f, 0.88f), 446f, 124f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+
+            float frameX = 446f;
+            float frameY = 148f;
+            float frameW = 556f;
+            float frameH = 274f;
+            DrawCustomMapPreview(ui, selectedMap, frameX, frameY, frameW, frameH);
+            DrawCustomPreviewLegend(ui, selectedPreview, 1014f, frameY, 210f, frameH);
+
+            float infoY = 432f;
+            List<string> desc = Wrap(Loc.T(selectedMap.Description), 92).ToList();
+            for (int i = 0; i < desc.Count && i < 3; i++)
             {
-                ui.Text(desc[i], 446f, 150f + i * 15f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+                ui.Text(desc[i], 446f, infoY, UiTheme.Parchment, 0.92f, UiTextAlign.Left, false);
+                infoY += 14f;
             }
 
             if (selectedMap.IsSpecial)
             {
                 int rewardCampaign = System.Math.Clamp(selectedMap.UnlockCampaign, 0, FrontEndCatalog.Campaigns.Length - 1);
                 string specialNote = Loc.T("custom.map_special_note", Loc.T(FrontEndCatalog.Campaigns[rewardCampaign].Name));
-                ui.Text(UiTheme.FitText(specialNote, 760f, 0.86f), 446f, 350f, UiTheme.Gold, 0.86f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(specialNote, 760f, 0.84f), 446f, infoY, UiTheme.Gold, 0.84f, UiTextAlign.Left, false);
+                infoY += 16f;
             }
 
-            ui.Text(Loc.T("custom.difficulty"), 446f, 378f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
-            MenuButton(ui, 446f, 398f, 206f, 32f, Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)), () => _game.CycleDifficulty(1), "faction", false, true, Loc.T("options.difficulty"));
-            ui.Rect(446f, 448f, 766f, 1f, new Color(76, 68, 54, 190));
+            float diffY = MathF.Max(infoY + 4f, 480f);
+            ui.Text(Loc.T("custom.difficulty"), 446f, diffY + 8f, UiTheme.Gold, 0.86f, UiTextAlign.Left, true);
+            MenuButton(ui, 590f, diffY, 190f, 26f, Loc.T(FrontEndCatalog.DifficultyKey(_game.Profile.Difficulty)),
+                () => _game.CycleDifficulty(1), "faction", false, true, Loc.T("options.difficulty"), 0.82f);
+            ui.Rect(446f, diffY + 34f, 766f, 1f, new Color(76, 68, 54, 190));
+
+            float summaryY = diffY + 42f;
             string summary = Loc.T("custom.player") + ": " + _game.Profile.ProfileName + "  |  " + Loc.T("custom.race") + ": " + FactionLabel(_game.CustomFactionIndex) +
                              "  |  " + Loc.T("custom.team") + ": " + TeamLabel(_game.CustomTeam) + "  |  " + Loc.T("custom.opponents_value", _game.CustomOpponentCount) + "  |  " + Loc.T("custom.open_slots_value", _game.CustomOpenSlots);
             int summaryLine = 0;
             foreach (string wrapped in Wrap(summary, 112))
             {
                 if (summaryLine >= 2) break;
-                ui.Text(UiTheme.FitText(wrapped, 766f, 0.88f), 446f, 460f + summaryLine * 15f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(wrapped, 766f, 0.86f), 446f, summaryY + summaryLine * 14f, UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
                 summaryLine++;
             }
 
-            List<string> roster = Wrap(Loc.T("custom.note"), 100).ToList();
+            float rosterY = summaryY + System.Math.Max(1, summaryLine) * 14f + 4f;
+            List<string> roster = Wrap(Loc.T("custom.note"), 120).ToList();
             for (int i = 0; i < roster.Count && i < 2; i++)
             {
-                ui.Text(roster[i], 446f, 504f + i * 14f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(roster[i], 766f, 0.78f), 446f, rosterY + i * 13f, UiTheme.Muted, 0.78f, UiTextAlign.Left, false);
             }
 
             if (!string.IsNullOrEmpty(_game.FrontEndStatus))
             {
-                ui.Text(UiTheme.FitText(_game.FrontEndStatus, 700f, 0.93f), w * 0.5f, 556f, UiTheme.Gold, 0.93f, UiTextAlign.Center, true);
+                float statusY = System.Math.Min(rosterY + System.Math.Min(2, System.Math.Max(1, roster.Count)) * 13f + 2f, 588f);
+                ui.Text(UiTheme.FitText(_game.FrontEndStatus, 766f, 0.9f), 446f, statusY, UiTheme.Gold, 0.9f, UiTextAlign.Left, true);
             }
 
             MenuButton(ui, 474f, 614f, 206f, 36f, Loc.T("custom.start"), _game.ConfirmCustomGame, "ok", false, true);

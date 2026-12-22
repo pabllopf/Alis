@@ -729,6 +729,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
+        /// <summary>The custom battle screen renders a tactical map preview, resource legend and player bases that follow the configured seats.</summary>
+        [Fact]
+        public void CustomGame_ShouldRenderTacticalMapPreviewAndRefreshLegend()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                game.OpenCustomGame();
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame
+                {
+                    ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720
+                };
+
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.resources_title")));
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.bases_title")));
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.base_you")));
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.ai_row", 1)));
+                Assert.True(batch.Rects.Count > 120);
+
+                game.CycleCustomOpponents(1);
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.ai_row", 2)));
+            });
+        }
+
         /// <summary>Campaign stars persist in the profile, gate special maps and reset with progress.</summary>
         [Fact]
         public void CampaignStarsAndSpecialMaps_ShouldFollowProfileProgress()
