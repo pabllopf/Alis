@@ -32,6 +32,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Budgeted grid pathfinder.</summary>
         public Pathfinder Pathfinder { get; private set; }
 
+        /// <summary>Deterministic game physics adapter backed by Alis.Core.Physic.</summary>
+        public SimPhysics Physics { get; private set; }
+
         /// <summary>Deterministic random generator.</summary>
         public Rng Rng { get; private set; }
 
@@ -127,8 +130,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Per-player fog of war grids, indexed by player id.</summary>
         private readonly List<VisibilityGrid> _visibility = new List<VisibilityGrid>();
 
-        private SpatialGrid _unitGrid;
-        private SpatialGrid _separationGrid;
         private readonly Dictionary<int, float> _auraMultiplierCache = new Dictionary<int, float>();
         private readonly Dictionary<int, float> _commandAuraCache = new Dictionary<int, float>();
         private readonly Dictionary<int, float> _buildingAuraCache = new Dictionary<int, float>();
@@ -188,8 +189,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void Initialize()
         {
             Map.Load(MissionDef.Map.Width, MissionDef.Map.Height, MissionDef.Map.Tiles);
-            _unitGrid = new SpatialGrid(Map.Width, Map.Height, 4f);
-            _separationGrid = new SpatialGrid(Map.Width, Map.Height, 1f);
             Pathfinder = new Pathfinder(Map);
             Pathfinder.SetPassability(IsCellPassable);
 
@@ -287,6 +286,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 Ais.Add(new AiDirector(this, MissionDef.Ai));
             }
+
+            InitializePhysics();
+        }
+
+        /// <summary>Rebuilds the Alis.Core.Physic world from the current map, nodes, buildings and units.</summary>
+        private void InitializePhysics()
+        {
+            Physics = new SimPhysics(this);
+            Physics.Rebuild();
         }
 
         // ------------------------------------------------------------------
@@ -1360,25 +1368,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return best;
         }
 
-        /// <summary>Rebuilds the unit spatial index and per-tick aura caches once before combat queries.</summary>
+        /// <summary>Rebuilds per-tick aura caches once before combat queries using physics broadphase queries.</summary>
         private void RefreshCombatCaches()
         {
-            if (_cacheTick == Tick || _unitGrid == null)
+            if (_cacheTick == Tick || Physics == null)
             {
                 return;
             }
 
             _cacheTick = Tick;
-            _unitGrid.Clear();
-            for (int i = 0; i < Units.Count; i++)
-            {
-                Unit unit = Units[i];
-                if (!unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0)
-                {
-                    _unitGrid.Insert(unit.Id, unit.Pos);
-                }
-            }
-
             _auraMultiplierCache.Clear();
             _commandAuraCache.Clear();
             _buildingAuraCache.Clear();
@@ -1390,43 +1388,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     continue;
                 }
 
-                float bestAura = 1f;
-                float commandBonus = 0f;
                 float buildingAura = 1f;
-                float maxRadius = 0f;
-                if (unit.Def != null)
-                {
-                    maxRadius = MathF.Max(unit.Def.Aura, 6f);
-                }
-
-                _unitGrid.Query(unit.Pos, maxRadius, _queryScratch);
-                for (int k = 0; k < _queryScratch.Count; k++)
-                {
-                    if (!UnitsById.TryGetValue(_queryScratch[k], out Unit other) || other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0)
-                    {
-                        continue;
-                    }
-
-                    if (!AreAllied(other.OwnerId, unit.OwnerId))
-                    {
-                        continue;
-                    }
-
-                    if (other.Def != null && other.Def.Aura > 0f)
-                    {
-                        float distance = Vector2.Distance(other.Pos, unit.Pos);
-                        if (distance <= other.Def.Aura && other.Def.AuraDamageMultiplier > bestAura)
-                        {
-                            bestAura = other.Def.AuraDamageMultiplier;
-                        }
-                    }
-
-                    if (other.SkillAuraBonus > 0f && Vector2.Distance(other.Pos, unit.Pos) <= other.SkillAuraRadius && other.SkillAuraBonus > commandBonus)
-                    {
-                        commandBonus = other.SkillAuraBonus;
-                    }
-                }
-
                 for (int b = 0; b < Buildings.Count; b++)
                 {
                     Building building = Buildings[b];
@@ -1443,9 +1405,58 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     }
                 }
 
-                _auraMultiplierCache[unit.Id] = bestAura;
-                _commandAuraCache[unit.Id] = commandBonus;
+                _auraMultiplierCache[unit.Id] = 1f;
+                _commandAuraCache[unit.Id] = 0f;
                 _buildingAuraCache[unit.Id] = buildingAura;
+            }
+
+            // Only aura providers need a broadphase query; their results update nearby allies.
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit provider = Units[i];
+                if (provider.IsDead || provider.BoardedIn >= 0 || provider.CrewOf >= 0 || provider.Def == null)
+                {
+                    continue;
+                }
+
+                float radius = 0f;
+                if (provider.Def.Aura > 0f)
+                {
+                    radius = MathF.Max(radius, provider.Def.Aura);
+                }
+
+                if (provider.SkillAuraBonus > 0f && provider.SkillAuraRadius > 0f)
+                {
+                    radius = MathF.Max(radius, provider.SkillAuraRadius);
+                }
+
+                if (radius <= 0f)
+                {
+                    continue;
+                }
+
+                Physics.QueryUnits(provider.Pos, radius, _queryScratch);
+                for (int k = 0; k < _queryScratch.Count; k++)
+                {
+                    if (!TryGetUnit(_queryScratch[k], out Unit other) || other.BoardedIn >= 0 || other.CrewOf >= 0 ||
+                        !AreAllied(other.OwnerId, provider.OwnerId))
+                    {
+                        continue;
+                    }
+
+                    float distance = Vector2.Distance(provider.Pos, other.Pos);
+                    if (provider.Def.Aura > 0f && distance <= provider.Def.Aura &&
+                        provider.Def.AuraDamageMultiplier > _auraMultiplierCache[other.Id])
+                    {
+                        _auraMultiplierCache[other.Id] = provider.Def.AuraDamageMultiplier;
+                    }
+
+                    if (provider.SkillAuraBonus > 0f && distance <= provider.SkillAuraRadius &&
+                        provider.SkillAuraBonus > _commandAuraCache[other.Id])
+                    {
+                        _commandAuraCache[other.Id] = provider.SkillAuraBonus;
+                    }
+                }
             }
         }
 

@@ -112,6 +112,7 @@
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj"/>
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Dialogue/src/Alis.Extension.Language.Dialogue.csproj"/>
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Network/src/Alis.Extension.Network.csproj"/>
+        <ProjectReference Condition="'$(Configuration)' == 'Debug'" Include="$(SolutionDir)4_Operation/Physic/src/Alis.Core.Physic.csproj"/>
     </ItemGroup>
 
            <!-- ========== PROPIEDADES DE ASSETS ========== -->

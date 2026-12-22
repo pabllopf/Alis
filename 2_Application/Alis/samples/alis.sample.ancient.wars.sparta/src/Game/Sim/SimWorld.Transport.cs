@@ -77,19 +77,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         private bool IsLineWalkableFor(Unit unit, Vector2 from, Vector2 to)
         {
-            float distance = Vector2.Distance(from, to);
-            int steps = Math.Max(1, (int) MathF.Ceiling(distance / 0.2f));
-            for (int i = 0; i <= steps; i++)
+            Map.ToCell(from, out int fromCol, out int fromRow);
+            if (!IsCellWalkableFor(unit, fromCol, fromRow))
             {
-                Vector2 point = Vector2.Lerp(from, to, i / (float) steps);
-                Map.ToCell(point, out int col, out int row);
-                if (!IsCellWalkableFor(unit, col, row))
-                {
-                    return false;
-                }
+                return false;
             }
 
-            return true;
+            Map.ToCell(to, out int toCol, out int toRow);
+            if (!IsCellWalkableFor(unit, toCol, toRow))
+            {
+                return false;
+            }
+
+            return Physics == null || Physics.IsLineWalkableFor(unit, from, to);
         }
 
         private bool TryFindPassableCell(int ownerId, bool naval, bool crossWalls, Vector2 target, int maxRadius, out Vector2 result)

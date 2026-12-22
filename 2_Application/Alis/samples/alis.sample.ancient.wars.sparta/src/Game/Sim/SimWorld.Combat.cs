@@ -491,9 +491,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
             }
 
-            if (_unitGrid != null)
+            if (Physics != null)
             {
-                _unitGrid.Query(unit.Pos, sight, _queryScratch);
+                Physics.QueryUnits(unit.Pos, sight, _queryScratch);
                 for (int k = 0; k < _queryScratch.Count; k++)
                 {
                     if (!UnitsById.TryGetValue(_queryScratch[k], out Unit other) || other.IsDead || other.BoardedIn >= 0 ||
@@ -555,6 +555,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             victim.Hp = 0f;
             victim.State = UnitState.Dead;
             victim.TargetId = -1;
+            Physics?.RemoveUnit(victim.Id);
             if (victim.BoardedIn >= 0)
             {
                 if (TryGetUnit(victim.BoardedIn, out Unit carrying))
@@ -663,6 +664,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             building.IsDead = true;
             building.Hp = 0f;
             Map.UnregisterBuilding(building.Col, building.Row, building.Width, building.Height);
+            Physics?.RemoveBuilding(building.Id);
             string destructionKey = building.OwnerId + ":" + building.DefId;
             BuildingDestructions[destructionKey] = BuildingDestructions.TryGetValue(destructionKey, out int destroyedCount) ? destroyedCount + 1 : 1;
 
@@ -670,6 +672,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 node.Covered = false;
                 Map.SetNode(node.Col, node.Row, node.Id);
+                Physics?.AddNode(node);
             }
 
             foreach (int workerId in building.Workers)

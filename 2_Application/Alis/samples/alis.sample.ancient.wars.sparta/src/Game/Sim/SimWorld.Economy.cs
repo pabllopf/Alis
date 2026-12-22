@@ -153,6 +153,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 node.Amount = 0f;
                 node.Depleted = true;
                 Map.ClearNode(node.Col, node.Row);
+                Physics?.RemoveNode(node.Id);
             }
 
             if (unit.CarryAmount >= capacity - 0.001f || node.Depleted)
@@ -269,6 +270,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 node.Amount = 0f;
                 node.Depleted = true;
                 Map.ClearNode(node.Col, node.Row);
+                Physics?.RemoveNode(node.Id);
             }
 
             if (unit.CarryAmount >= capacity - 0.001f || node.Depleted)
