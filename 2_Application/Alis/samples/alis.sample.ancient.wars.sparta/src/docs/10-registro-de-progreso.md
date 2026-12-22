@@ -1297,3 +1297,35 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   nodo propio por base en todos los mapas/capacidades y mina de la IA lejos de la base humana);
   suite **504/504** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
   1082 claves EN/ES/FR sin cambios.
+
+## 2026-12-22 — Mapas más grandes, únicos y decorados
+
+- **Layouts propios:** nuevo `tools/map_layouts.py` con **24 layouts deterministas** y zonas seguras
+  de bases/anclas. Las **12 misiones de campaña** tienen mapa y `mapId` propios: `mountain_pass`,
+  `persian_heartlands` y `nile_valley` (56×40) y las nueve misiones `sparta_*`/`persia_*`/`egypt_*`
+  (48×40). Los **9 mapas personalizados** dejan de reutilizar plantillas de campaña: cada uno usa
+  `mission_custom_*.json` con `mapId` `custom_*` y tamaño propio (Waterway/Thirst 56×40, Six Roads
+  48×40, Oasis/Archipelago/Ancient Sign 48×32, Over the River/Lake of War/Eternal Enmity 40×32);
+  las **3 plantillas especiales** (`special_hot_gates`, `special_royal_road`, `special_nile_delta`)
+  tienen layout propio de 48×32/48×40. `MissionCatalog.CustomTemplates` +
+  `FindCustomTemplate`/`FindTemplate`, `GameDatabase.LoadMission` y `FrontEndCatalog.Maps` usan
+  plantillas propias; la vista previa táctica y `SkirmishBuilder` trabajan sobre los mapas reales.
+- **Más profundidad sin saturar:** ríos con vados, deltas, costas, oasis/pozos, islas con calzadas,
+  pasos y crestas; más nodos por mapa (16–22 madera, 4–7 oro y 5–9 caza) colocados de forma
+  determinista lejos de edificios, unidades, muros y anclas; `prepare_bases` solo sustituye roca/agua
+  por terreno pisable. Las bases opuestas quedan conectadas por tierra transitable en los 24 mapas.
+- **Terreno y decoración temática:** `tools/generate_terrain_assets.py` añade transiciones de orilla
+  y borde de bosque, sombras fundidas y **12 decoraciones procedurales temáticas por mapa**
+  (columnas, escudos, estandartes de facción, braseros, mosaicos, obeliscos, palmeras, altares,
+  ánforas, huesos, pecios, juncos, conchas o flores), evitando bases, nodos y anclas. Los chunks se
+  escriben como **BMP indexados de 8 bits** (≤256 colores, ~65 KB) para mantener el repositorio y
+  el empaquetado ligeros: **685 chunks** para los 24 `mapId` (se eliminan 72 chunks obsoletos de
+  `coast`/`desert`/`plain`/`islands`). `generate_assets.py` enriquece además los tiles base de
+  hierba, arena, agua, roca y bosque.
+- **Textos y datos:** 11 claves `wiki.map.*` nuevas por idioma (**1093 claves EN/ES/FR idénticas**)
+  para los `mapId` de campaña; `mission_thermopylae/persia/egypt` regeneradas con sus mapas 56×40.
+- **Pruebas y verificación:** nuevo `test/Missions/MapLayoutTests.cs` (3 casos: tamaños/unicidad/
+  nodos, existencia de los 685 chunks 256×256 en `assets.pack`, conectividad de bases) y conteos
+  actualizados en `GameDataTests`/`CampaignTests`/`CampaignStarsTests`; suite **507/507** en
+  `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados; capturas nativas
+  AOT de Partida personalizada (Waterway 56×40 con 8 plazas y preview) y de `sparta_coast` revisadas.

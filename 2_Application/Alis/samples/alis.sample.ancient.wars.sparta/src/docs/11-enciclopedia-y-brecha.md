@@ -15,19 +15,19 @@
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4 en aquel corte; estado actual F4 53/53, F5 10/10, F6 1/4).
 >
-> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **504/504 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **98/101 tareas** hechas (sólo quedan `F6-02`…`F6-04`; `F6-01` multijugador en red completado). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
+> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **507/507 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **98/101 tareas** hechas (sólo quedan `F6-02`…`F6-04`; `F6-01` multijugador en red completado). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 >
 > **Ampliación de mecánicas originales (mismo día):** equipos/alianzas con visión, auras,
 > objetivos, IA y minimapa compartidos; abordaje naval con superioridad de marines y tripulación
 > de presa; aura de armadura de escudos estacionarios; habilidades de héroe de niveles 4–6
 > (potencia/radio/recarga/armadura); campamento de curación persistente del sanador; IA que usa
-> habilidades de héroe y revive caídos. 1082 claves trilingües y **504/504 pruebas** del sample.
+> habilidades de héroe y revive caídos. 1093 claves trilingües y **507/507 pruebas** del sample.
 >
 > **Ampliación de asedio y fortificación (2026-12-22):** tripulación seleccionable desde el HUD y
 > por clic derecho (los trabajadores caminan hasta la máquina), embarque/montura y desembarque con
 > botones contextuales, escalas de asalto con dos plazas para cruzar murallas, bases enemigas de
 > campaña y escaramuza con anillo de muralla de piedra, puerta y dos trampas, y asignación de
-> tripulación por la IA. Suite del sample **504/504**; 1082 claves EN/ES/FR.
+> tripulación por la IA. Suite del sample **507/507**; 1093 claves EN/ES/FR.
 >
 > **Ampliación de cinemáticas (2026-12-22):** 3 prólogos de campaña + 12 cinemáticas de misión +
 > escaramuza con 41 líneas trilingües EN/ES/FR, voz hablada (123 WAV), subtítulos y cámara
@@ -38,7 +38,7 @@
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **504/504 pruebas** del sample + **1151/1151** de `Alis.Extension.Network` (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **98 tareas hechas · 3 pendientes** (`F6-02`…`F6-04`). Las
+> Contadores actuales: **507/507 pruebas** del sample + **1151/1151** de `Alis.Extension.Network` (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **98 tareas hechas · 3 pendientes** (`F6-02`…`F6-04`). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 
@@ -310,7 +310,7 @@
 | Armas estacionarias | Ballesta persa (madera por disparo), escudos/arcos fijos, escalas, puertas | No existen | Implementar F4-37/F4-38 |
 | Naval | Barcaza, nave ligera (5), pesada (10), puerto/astillero/costa persa, abordaje/embestida | ✅ Implementado (`F4-39`): embarque/desembarque, embestida, captura de naves vacías y abordaje con superioridad de marines + tripulación de presa | Mantener y añadir clima/fuego naval si se amplía |
 | Campañas | 26 posiciones (9/8/9), 13 títulos documentados | 3 misiones sueltas sobre el mismo mapa | Diseñar campañas por facción (F4-42) y mapas propios (F4-45) |
-| Escaramuza y modos | Batalla personalizada, mapas con capacidad original 2–8 jugadores, plazas IA/abiertas, equipos 1–4, alianzas, dificultad y multijugador | ✅ Pantalla Custom Game con 9 mapas, hasta 7 rivales IA y dificultad; equipos/alianzas aplicados a jugadores, IA, visión, objetivos y minimapa; **multijugador en red WebSocket de hasta 4 jugadores** con lockstep, lobby/chat sincronizados y sondeo real (`F6-01`) | ✅ |
+| Escaramuza y modos | Batalla personalizada, mapas con capacidad original 2–8 jugadores, plazas IA/abiertas, equipos 1–4, alianzas, dificultad y multijugador | ✅ Pantalla Custom Game con 9 mapas documentados + 3 especiales, cada uno con layout y decoración propios, hasta 7 rivales IA y dificultad; equipos/alianzas aplicados a jugadores, IA, visión, objetivos y minimapa; **multijugador en red WebSocket de hasta 4 jugadores** con lockstep, lobby/chat sincronizados y sondeo real (`F6-01`) | ✅ |
 | Guardado/carga | Guardados por perfil, carga/borrado | Sólo perfil de opciones/progreso | Implementar `SaveGame` (F5-01) y pantalla de carga |
 | Pantallas/opciones | Menú principal, Single/Multiplayer, Load, Options, Credits, pausa con guardar/cargar | Clon completo de pantallas y HUD con arte propio; guardado real y remap pendientes | F5-01/F5-02/F5-07 |
 | Controles | Mapa completo documentado (A/M/P/S/K, B/V/N, C/R, E, G/U, F/T…); Shift+clic derecho encadena | Q/E/R/F estancias, Z/X/C formaciones, V arma, etc.; no cola con Shift ni patrullar | Añadir compatibilidad/remap y acciones restantes (F4-65/F4-61/F5-07) |
@@ -411,7 +411,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 |---|---|---|
 | 26 posiciones de campaña (9/8/9) y 13 títulos documentados | 🟡 | Sólo 3 misiones; planificar 3–5 por facción mínimo y reutilizar títulos/estructura documentados sin copiar guiones (`F4-42/F4-45`) |
 | Triggers y objetivos variados | ✅ | Ampliar con más triggers/acciones (diálogos con retrato, oleadas por trigger, condiciones de héroe) (`F4-40/F4-41`) |
-| Mapas 2D jugables variados (tierra, costa, agua, desierto, nieve/lluvia) | 🟡 | Un solo mapa base compartido; generar 3–5 mapas con nodos, decorado y ajustes (`F4-45`) |
+| Mapas 2D jugables variados (tierra, costa, agua, desierto, nieve/lluvia) | ✅ | 12 mapas de campaña únicos + 9 personalizados + 3 especiales con tamaños 40×32–56×40, nodos, vados/calzadas, decoración temática procedural (`map_layouts.py`, `MapLayoutTests`) |
 | IA económica por trabajadores | ⬜ | `F4-50`: entrenar obreros, asignar recursos, construir/mejorar, sin ingresos mágicos |
 | IA militar adaptativa | 🟡 | `F4-51`: composición/estancias/formaciones/retirada/asedio/apoyo |
 | Dificultades y scripting | ⬜ | `F4-52`; `F4-53` para las 3 facciones |
@@ -511,9 +511,9 @@ documentación actualizada.
   roundtrip.
 - **F4-44 Escaramuza configurable**: mapa, facción, color, 0–8 plazas según capacidad del mapa (IA/abierta), equipos 1–4,
   dificultad; `MissionDef` generada en tiempo de ejecución y validada.
-- **F4-45 Mapas**: 3–5 mapas 2D propios (desfiladero actual, campamento persa/costa, desierto del
-  Nilo con agua y oasis, etc.) generados con `tools/generate_assets.py` o JSON, con nodos de
-  bosque/oro/caza y variantes de clima/terreno.
+- **F4-45 Mapas**: ✅ 24 layouts únicos (12 campaña, 9 personalizados, 3 especiales) en
+  `tools/map_layouts.py` con tamaños 40×32–56×40, nodos de bosque/oro/caza, vados/calzadas y
+  decoración procedural temática; 685 chunks indexados de 8 bits.
 
 ### Paso 4 — IA y dificultad (P1/P2)
 
