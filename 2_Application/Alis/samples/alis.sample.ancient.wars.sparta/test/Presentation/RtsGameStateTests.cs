@@ -449,6 +449,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
+        /// <summary>Gameplay tips can be hidden or shown at will and the choice persists in the profile.</summary>
+        [Fact]
+        public void TutorialHints_ShouldTogglePersistAndResetVisibility()
+        {
+            WithGame(game =>
+            {
+                Assert.True(game.TutorialHintsVisible);
+                Assert.True(game.Profile.ShowTutorialHints);
+
+                game.ToggleTutorialHints();
+                Assert.False(game.TutorialHintsVisible);
+                Assert.False(game.Profile.ShowTutorialHints);
+                Assert.False(ProfileStore.Load().ShowTutorialHints);
+
+                game.ToggleTutorialHints();
+                Assert.True(game.TutorialHintsVisible);
+                Assert.True(game.Profile.ShowTutorialHints);
+
+                game.ToggleTutorialHints();
+                game.ResetOptions();
+                Assert.True(game.TutorialHintsVisible);
+                Assert.True(ProfileStore.Load().ShowTutorialHints);
+            });
+        }
+
         /// <summary>Multiplayer lobby actions, language switching and speed toggles update model state.</summary>
         [Fact]
         public void LobbyLanguageAndToggles_ShouldUpdateState()

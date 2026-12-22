@@ -94,17 +94,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            // Top-left portrait and menu shortcuts.
+            // Top-left portrait and menu shortcuts (nine 23 px cells fit before the wind panel).
             var heroPortrait = hero != null ? UiAssets.Portrait(hero.Def.Sprite) : null;
             UiTheme.DrawPortrait(ui, heroPortrait, 8f, 4f, 36f, 34f, hero != null ? hero.Hp / MathF.Max(1f, hero.MaxHp) : -1f, false);
-            MenuIconButton(ui, 50f, 7f, 26f, 26f, "missions", _game.OpenCampaignSelectFromGame, Loc.T("tip.missions"));
-            MenuIconButton(ui, 78f, 7f, 26f, 26f, "options", _game.OpenOptions, Loc.T("options.title"));
-            MenuIconButton(ui, 106f, 7f, 26f, 26f, "language", _game.ToggleLanguage, Loc.T("tip.language"));
-            MenuIconButton(ui, 134f, 7f, 26f, 26f, "help", _game.ToggleHelp, Loc.T("tip.help"), _game.HelpVisible);
-            MenuIconButton(ui, 162f, 7f, 26f, 26f, "debug", _game.ToggleDebug, Loc.T("tip.debug"), _game.DebugVisible);
-            MenuIconButton(ui, 190f, 7f, 26f, 26f, "missions", _game.ToggleEventLog, Loc.T("hud.event_log_title"), _game.EventLogVisible);
-            MenuIconButton(ui, 218f, 7f, 26f, 26f, _game.Profile.Muted ? "mute" : "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
-            MenuIconButton(ui, 246f, 7f, 26f, 26f, "guide", _game.OpenWiki, Loc.T("wiki.open_tip"));
+            MenuIconButton(ui, 48f, 7f, 23f, 26f, "missions", _game.OpenCampaignSelectFromGame, Loc.T("tip.missions"));
+            MenuIconButton(ui, 73f, 7f, 23f, 26f, "options", _game.OpenOptions, Loc.T("options.title"));
+            MenuIconButton(ui, 98f, 7f, 23f, 26f, "language", _game.ToggleLanguage, Loc.T("tip.language"));
+            MenuIconButton(ui, 123f, 7f, 23f, 26f, "help", _game.ToggleHelp, Loc.T("tip.help"), _game.HelpVisible);
+            MenuIconButton(ui, 148f, 7f, 23f, 26f, "debug", _game.ToggleDebug, Loc.T("tip.debug"), _game.DebugVisible);
+            MenuIconButton(ui, 173f, 7f, 23f, 26f, "missions", _game.ToggleEventLog, Loc.T("hud.event_log_title"), _game.EventLogVisible);
+            MenuIconButton(ui, 198f, 7f, 23f, 26f, _game.Profile.Muted ? "mute" : "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
+            MenuIconButton(ui, 223f, 7f, 23f, 26f, "guide", _game.OpenWiki, Loc.T("wiki.open_tip"));
+            MenuIconButton(ui, 248f, 7f, 23f, 26f, "tips", _game.ToggleTutorialHints,
+                Loc.T(_game.TutorialHintsVisible ? "hud.hide_tips_tip" : "hud.show_tips_tip"), _game.TutorialHintsVisible);
 
             // Wind direction indicator left of the centre controls.
             DrawWindIndicator(ui, frame, world);
