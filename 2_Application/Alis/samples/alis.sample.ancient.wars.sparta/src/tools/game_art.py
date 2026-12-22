@@ -228,6 +228,168 @@ def blend_ellipse(img, cx, cy, rx, ry, c):
 
 
 # ---------------------------------------------------------------------------
+# Eight-way directional sprite synthesis (5 canonical views + runtime mirror)
+# ---------------------------------------------------------------------------
+# Canonical views: 0 south (front), 1 south-east, 2 east, 3 north-east, 4 north (back).
+# The runtime mirrors 1/2/3 horizontally for south-west/west/north-west, so every unit
+# and building has crisp 2D views for all eight compass directions while keeping the
+# generated sheets compact.
+UNIT_DIRECTIONS = 8
+UNIT_CANONICAL_DIRECTIONS = 5
+BUILDING_DIRECTIONS = 4
+
+
+def _direction_profile(direction):
+    """Returns (horizontal_squeeze, top_shear_px, brightness, side_light, is_back)."""
+    if direction <= 0:
+        return 1.0, 0.0, 1.025, 0.0, False
+    if direction == 1:
+        return 0.84, 1.1, 1.0, 0.07, False
+    if direction == 2:
+        return 0.68, 1.8, 0.99, 0.10, False
+    if direction == 3:
+        return 0.84, 1.1, 0.93, 0.06, True
+    return 1.0, 0.0, 0.88, 0.0, True
+
+
+def directional_transform(src, direction, back=None, volumetric=False):
+    """Returns a directional copy of a transparent sprite canvas.
+
+    Side views compress the silhouette horizontally and lean the upper body toward
+    the facing direction; diagonal views use an intermediate angle. Right-facing
+    views receive a warm leading-edge rim light, while back views are cooled and
+    darkened. ``volumetric`` adds top-left sunlight / bottom-right occlusion used
+    for buildings and static props.
+    """
+    squeeze, shear, brightness, side_light, is_back = _direction_profile(direction)
+    if back is None:
+        back = is_back
+    w, h = src.w, src.h
+    out = Img(w, h)
+    cx = w * 0.5
+    ground = h - max(2.0, h * 0.17)
+    span = max(1.0, ground - h * 0.12)
+    for y in range(h):
+        t = max(0.0, min(1.0, (ground - y) / span))
+        shift = shear * t
+        if volumetric:
+            ny = (y - h * 0.5) / max(1.0, h * 0.5)
+        for x in range(w):
+            sx = cx + (x - cx - shift) / squeeze
+            if sx < -0.5 or sx >= w - 0.5:
+                continue
+            col = src.px[y][max(0, min(w - 1, int(round(sx))))]
+            if col[3] <= 0:
+                continue
+            if squeeze < 0.999 or shear > 0.0 or volumetric:
+                factor = brightness
+                nx = (x - cx) / max(1.0, w * 0.5)
+                if side_light > 0.0:
+                    factor += nx * side_light
+                if volumetric:
+                    factor += 0.055 - 0.07 * ny - 0.045 * nx
+                if back:
+                    factor *= 0.95
+                r = max(0, min(255, int(round(col[0] * factor))))
+                g = max(0, min(255, int(round(col[1] * factor))))
+                b = max(0, min(255, int(round(col[2] * factor))))
+                if back:
+                    # Cool shadow tint for rear-facing frames.
+                    r = max(0, min(255, int(r * 0.94)))
+                    b = max(0, min(255, int(b * 1.04)))
+                out.px[y][x] = (r, g, b, col[3])
+            else:
+                out.px[y][x] = col
+    return out
+
+
+def building_direction_variant(src, direction):
+    """Builds one of four 2.5D facades for a static building sheet.
+
+    0 keeps the front-three-quarter artwork, 1 mirrors it, and 2/3 add a slight
+    compressed oblique yaw. All variants receive directional sunlight shading so
+    buildings read as solid volumes next to the eight-way actors.
+    """
+    direction = max(0, min(BUILDING_DIRECTIONS - 1, direction))
+    w, h = src.w, src.h
+    mirrored = Img(w, h)
+    flip = direction in (1, 3)
+    if flip:
+        for y in range(h):
+            row = src.px[y]
+            mirrored.px[y] = [row[w - 1 - x] for x in range(w)]
+    else:
+        for y in range(h):
+            mirrored.px[y] = list(src.px[y])
+    oblique = direction >= 2
+    out = Img(w, h)
+    cx = w * 0.5
+    squeeze = 0.88 if oblique else 1.0
+    shear = 1.6 if oblique else 0.0
+    for y in range(h):
+        t = max(0.0, min(1.0, (h - y) / max(1.0, h)))
+        shift = shear * t
+        ny = (y - h * 0.5) / max(1.0, h * 0.5)
+        for x in range(w):
+            sx = cx + (x - cx - shift) / squeeze
+            if sx < -0.5 or sx >= w - 0.5:
+                continue
+            col = mirrored.px[y][max(0, min(w - 1, int(round(sx))))]
+            if col[3] <= 0:
+                continue
+            nx = (x - cx) / max(1.0, w * 0.5)
+            factor = 1.02 - 0.065 * ny - 0.035 * nx
+            if oblique:
+                factor += nx * 0.05
+            r = max(0, min(255, int(round(col[0] * factor))))
+            g = max(0, min(255, int(round(col[1] * factor))))
+            b = max(0, min(255, int(round(col[2] * factor))))
+            out.px[y][x] = (r, g, b, col[3])
+    return out
+
+
+def _draw_back_details(layer, spec, cx, by, waist, pose):
+    """Overlays the back cape, shoulder yoke and helmet rear for north-facing actors."""
+    body = spec["body"]
+    cloak = spec.get("cloak") or shade(body, 0.65)
+    trim = spec.get("trim") or BRONZE_M
+    hcol = spec.get("helmet_color", BRONZE_M)
+    crest = spec.get("crest")
+    lean = pose["lean"]
+    bob = pose["bob"]
+    hx = cx + lean
+    hy = by - 5 + bob
+    top = by - 1
+    bottom = min(41, waist + 4)
+    for y in range(top, bottom + 1):
+        t = (y - top) / max(1.0, bottom - top)
+        half = 7.6 - t * 1.4
+        x0 = int(round(hx - half))
+        x1 = int(round(hx + half))
+        col = cloak if (y // 3) % 2 == 0 else shade(cloak, 0.8)
+        layer.rect(x0, y, max(1, x1 - x0), 1, col)
+        layer.set(x0, y, shade(cloak, 0.62))
+        layer.set(x1 - 1, y, shade(cloak, 1.16))
+        if trim and y in (top + 1, bottom - 1, bottom - 2):
+            layer.rect(x0 + 2, y, max(1, x1 - x0 - 4), 1, trim)
+    # Shoulder yoke and the rear of the helmet/head.
+    layer.rect(int(round(hx - 7)), top, 14, 2, shade(cloak, 0.9))
+    layer.rect(int(round(hx - 6)), top, 12, 1, trim)
+    layer.rect(int(round(hx - 2)), top + 2, 4, max(2, bottom - top - 3), shade(cloak, 0.72))
+    layer.disc(hx, hy - 1, 4.8, shade(hcol, 0.78))
+    layer.disc(hx - 1, hy - 2, 3.1, shade(hcol, 0.97))
+    layer.rect(int(round(hx - 4)), hy + 2, 8, 3, shade(hcol, 0.6))
+    if crest:
+        for k in range(7):
+            px = int(round(hx + 1 - k))
+            layer.set(px, int(round(hy - 5 - k * 0.35)), shade(crest, 1.05 if k % 2 == 0 else 0.78))
+            layer.set(px, int(round(hy - 4 - k * 0.35)), shade(crest, 0.66))
+    if spec.get("hero"):
+        layer.disc(hx, by + 5, 2.2, GOLD_M)
+        layer.disc(hx - 0.5, by + 4.5, 1.0, GOLD_L)
+
+
+# ---------------------------------------------------------------------------
 # Unit specifications (shared by static portraits and animation sheets)
 # ---------------------------------------------------------------------------
 def unit_specs():
@@ -1091,8 +1253,12 @@ def _draw_weapon(layer, spec, cx, by, waist, pose, hand_r):
                 layer.line(handle_x + 2, handle_y - 7, handle_x + 7, handle_y - 8, STEEL_M, 2)
 
 
-def draw_actor_frame(img, spec, clip="idle", frame=0):
-    """Draws one 48x48 actor frame (feet baseline at y=40) with outline and shading."""
+def draw_actor_frame(img, spec, clip="idle", frame=0, direction=0):
+    """Draws one 48x48 actor frame (feet baseline at y=40) with outline and shading.
+
+    ``direction`` is a canonical view in [0, 4] (south, south-east, east,
+    north-east, north); western directions are produced by mirroring at runtime.
+    """
     cx, by, waist = 24, 16, 29
     pose = _pose(clip, frame)
     cx += pose["lean"]
@@ -1131,8 +1297,12 @@ def draw_actor_frame(img, spec, clip="idle", frame=0):
     hand_l = None if not spec.get("shield") else True
     _draw_arms(layer, spec, 24, by, waist, pose, hand_r, hand_l)
     hx, hy = _draw_head(layer, spec, 24, by, pose, pose["phase"])
+    if direction == 4:
+        _draw_back_details(layer, spec, 24, by, waist, pose)
     shield_info = _draw_shield(layer, spec, 24, by, pose)
     _draw_weapon(layer, spec, 24, by, waist, pose, hand_r)
+    if direction != 0:
+        layer = directional_transform(layer, direction, back=direction >= 3)
     add_outline(layer)
     composite(img, layer)
     # Ambient cast / magic effects drawn on top without outline
@@ -1157,7 +1327,7 @@ def draw_actor_frame(img, spec, clip="idle", frame=0):
             img.set(px - 1, py, (228, 181, 69, 190))
 
 
-def draw_actor_death_frame(img, spec, frame):
+def draw_actor_death_frame(img, spec, frame, direction=0):
     """Draws one 48x48 falling / fallen actor frame."""
     layer = Img(48, 48)
     body = spec["body"]
@@ -1250,6 +1420,10 @@ def draw_actor_death_frame(img, spec, frame):
                 layer.set(px, py, col)
     add_outline(layer)
     composite(img, layer)
+    if direction != 0:
+        copy = directional_transform(img, direction, back=direction >= 3)
+        for yy in range(img.h):
+            img.px[yy] = copy.px[yy]
 
 
 def shading_default(c):

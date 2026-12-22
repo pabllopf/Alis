@@ -458,10 +458,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 string sheet = AnimationLibrary.UnitSheet(unit.Def.Sprite);
+                int direction = AnimationLibrary.UnitDirection(unit.Facing);
+                bool mirror = AnimationLibrary.DirectionNeedsMirror(direction);
+                float flip = mirror ? -1f : 1f;
                 if (!_unitViews.TryGetValue(unit.Id, out AnimatedView view))
                 {
-                    SpriteAnimationClip idle = AnimationLibrary.UnitClip(sheet, "idle");
-                    float flip = MathF.Cos(unit.Facing) < -0.05f ? -1f : 1f;
+                    SpriteAnimationClip idle = AnimationLibrary.UnitClip(sheet, "idle", direction);
                     view = AnimatedView.Create(_scene, _context, sheet, idle.Name, idle,
                         new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y), SpriteScale * flip, SpriteScale,
                         (int) (unit.Pos.Y * 100f));
@@ -474,10 +476,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (attackNow)
                 {
                     desired = "attack";
-                    if (view.PrevAttackWindup <= 0f && view.ClipName != "attack")
-                    {
-                        view.PlayClip(AnimationLibrary.UnitClip(sheet, "attack"), true);
-                    }
                 }
                 else if (unit.State == UnitState.Moving || unit.State == UnitState.Returning)
                 {
@@ -497,13 +495,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     desired = "idle";
                 }
 
-                if (desired != "attack" && view.ClipName != desired)
+                SpriteAnimationClip clip = AnimationLibrary.UnitClip(sheet, desired, direction);
+                if (desired == "attack")
                 {
-                    view.PlayClip(AnimationLibrary.UnitClip(sheet, desired), false);
+                    bool startAttack = view.PrevAttackWindup <= 0f && view.ClipName != "attack";
+                    view.PlayClip(clip, startAttack);
                 }
-                else if (desired == "attack" && view.ClipName != "attack")
+                else
                 {
-                    view.PlayClip(AnimationLibrary.UnitClip(sheet, "attack"), true);
+                    view.PlayClip(clip, false);
                 }
 
                 int previousFrame = view.Player.Frame;
@@ -530,11 +530,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     SpawnAttackEffect(unit);
                 }
 
-                Vector2 forward = new Vector2(MathF.Cos(unit.Facing), MathF.Sin(unit.Facing));
                 ref Transform transform = ref view.Transform;
                 transform.Position = new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y);
-                float flipNow = MathF.Cos(unit.Facing) < -0.05f ? -1f : 1f;
-                transform.Scale = new Vector2F(SpriteScale * flipNow, SpriteScale);
+                transform.Scale = new Vector2F(SpriteScale * flip, SpriteScale);
                 transform.Rotation = 0f;
                 view.Sprite.Depth = (int) (unit.Pos.Y * 100f);
                 if (unit.HitFlash > 0f)
@@ -552,6 +550,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 UpdateUnitAttachments(unit, view, dt);
             }
+        }
+
+        /// <summary>
+        ///     Deterministic 2.5D facade orientation for a building footprint. Static buildings use one
+        ///     of the four generated facades based on their map position so settlements read with variety.
+        /// </summary>
+        /// <param name="col">Building left tile column.</param>
+        /// <param name="row">Building top tile row.</param>
+        /// <returns>Facade index in [0, 3].</returns>
+        internal static int BuildingFacadeDirection(int col, int row)
+        {
+            return (((col * 3 + row * 5) % AnimationLibrary.BuildingDirections) + AnimationLibrary.BuildingDirections) % AnimationLibrary.BuildingDirections;
         }
 
         /// <summary>Syncs building views with idle/active sheet animations and damage overlays.</summary>
@@ -597,7 +607,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 bool active = building.Complete &&
                               (building.Queue.Count > 0 || building.Workers.Count > 0 || !string.IsNullOrEmpty(building.UpgradingTo));
-                SpriteAnimationClip clip = building.Complete ? AnimationLibrary.BuildingClip(desiredSheet, active) : AnimationLibrary.Construction();
+                int facade = building.Complete ? BuildingFacadeDirection(building.Col, building.Row) : 0;
+                SpriteAnimationClip clip = building.Complete ? AnimationLibrary.BuildingClip(desiredSheet, active, facade) : AnimationLibrary.Construction();
                 if (view == null)
                 {
                     float scaleX = building.Complete ? SpriteScale : SpriteScale * building.Width * 0.5f;
@@ -607,7 +618,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     _buildingViews[building.Id] = view;
                     _buildingSpriteName[building.Id] = desiredSheet;
                 }
-                else if (view.ClipName != clip.Name)
+                else
                 {
                     view.PlayClip(clip, false);
                 }
@@ -1268,6 +1279,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (!restart && ClipName == clip.Name && Player.HasClip)
                 {
+                    if (Player.Clip != null && Player.Clip.StartFrame == clip.StartFrame &&
+                        Player.Clip.Columns == clip.Columns && Player.Clip.Rows == clip.Rows)
+                    {
+                        return;
+                    }
+
+                    if (Player.ReplaceClip(clip))
+                    {
+                        ClipName = clip.Name;
+                        Apply();
+                    }
+
                     return;
                 }
 

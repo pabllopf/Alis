@@ -128,6 +128,21 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
             return frame;
 #endif
         }
+
+        /// <summary>
+        ///     Gets the visible desktop frame (excluding menu bar and Dock) of an NSScreen.
+        /// </summary>
+        /// <param name="screen">The NSScreen pointer.</param>
+        /// <returns>The visible frame rectangle in screen coordinates.</returns>
+        public static NsRect GetScreenVisibleFrame(IntPtr screen)
+        {
+#if osxarm64 || osxarm
+            return objc_msgSend_NSRect(screen, Sel("visibleFrame"));
+#else
+            objc_msgSend_stret(out NsRect frame, screen, Sel("visibleFrame"));
+            return frame;
+#endif
+        }
         /// <summary>
         ///     objc_msgSend_NSPoint
         /// </summary>
