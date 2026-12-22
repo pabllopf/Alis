@@ -41,8 +41,10 @@ namespace Alis.Core.Graphic.Platforms.Osx
     /// <summary>
     ///     Plataforma nativa para macOS, coordinando ventana y contexto OpenGL
     /// </summary>
-    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
+    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
     {
+        /// <summary>True while the native system pointer was hidden for the custom game cursor.</summary>
+        private bool cursorHidden;
         /// <summary>
         /// </summary>
         private static IntPtr _openGlHandle = IntPtr.Zero;
@@ -202,8 +204,39 @@ namespace Alis.Core.Graphic.Platforms.Osx
         private static int GetNativeWindowHeight(MacWindow target) => target?.Height ?? 0;
 
         /// <summary>
+        ///     Shows or hides the macOS system pointer while the game draws its own cursor.
         /// </summary>
-        public void Cleanup() => ReleaseNativePool(pool);
+        /// <param name="visible">True to show the pointer, false to hide it.</param>
+        public void SetCursorVisible(bool visible)
+        {
+            uint display = ObjectiveCInterop.CGMainDisplayID();
+            if (display == 0)
+            {
+                return;
+            }
+
+            if (visible && cursorHidden)
+            {
+                ObjectiveCInterop.CGDisplayShowCursor(display);
+                cursorHidden = false;
+            }
+            else if (!visible && !cursorHidden)
+            {
+                ObjectiveCInterop.CGDisplayHideCursor(display);
+                cursorHidden = true;
+            }
+        }
+
+        /// <summary>Shows the system pointer and releases the native window resources.</summary>
+        public void Cleanup()
+        {
+            if (cursorHidden)
+            {
+                SetCursorVisible(true);
+            }
+
+            ReleaseNativePool(pool);
+        }
 
         [ExcludeFromCodeCoverage]
         private static void ReleaseNativePool(IntPtr poolHandle)

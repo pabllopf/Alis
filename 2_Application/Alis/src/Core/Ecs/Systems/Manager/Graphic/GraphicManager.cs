@@ -242,6 +242,25 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         }
 
         /// <summary>
+        ///     Shows or hides the OS mouse pointer while the game draws a custom cursor.
+        /// </summary>
+        /// <param name="visible">True to show the system pointer; false to hide it.</param>
+        public void SetCursorVisible(bool visible)
+        {
+            if (platform is ICursorVisibilityPlatform cursorPlatform)
+            {
+                try
+                {
+                    cursorPlatform.SetCursorVisible(visible);
+                }
+                catch (Exception)
+                {
+                    // A headless or unsupported platform simply keeps its system pointer.
+                }
+            }
+        }
+
+        /// <summary>
         ///     Requests a new logical window size and refreshes the viewport metrics. The window is
         ///     resizable on all platforms, and the framebuffer viewport follows automatically.
         /// </summary>

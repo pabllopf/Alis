@@ -45,7 +45,7 @@ namespace Alis.Core.Graphic.Platforms.Web
     ///     in WebAssembly environments for cross-platform game development.
     /// </summary>
     
-    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
+    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
     {
         /// <summary>Most recently created platform used by unmanaged input callbacks.</summary>
         private static WebAssemblyPlatform s_current;
@@ -723,6 +723,14 @@ namespace Alis.Core.Graphic.Platforms.Web
             EmscriptenWeb.SetWindowTitle(title);
         }
 
+        /// <summary>Shows or hides the browser pointer over the game canvas.</summary>
+        /// <param name="visible">True to show the default pointer, false to hide it for a custom cursor.</param>
+        [ExcludeFromCodeCoverage]
+        public void SetCursorVisible(bool visible)
+        {
+            EmscriptenWeb.SetCursorVisible(visible);
+        }
+
         /// <summary>
         /// Sets the size using the specified width
         /// </summary>
@@ -846,6 +854,7 @@ namespace Alis.Core.Graphic.Platforms.Web
             }
 
             _isInitialized = false;
+            EmscriptenWeb.SetCursorVisible(true);
             _keyStates.Clear();
             _keyPressedQueue.Clear();
             _inputCharacterBuilder.Clear();

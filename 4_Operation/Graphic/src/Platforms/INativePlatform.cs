@@ -200,6 +200,19 @@ namespace Alis.Core.Graphic.Platforms
     }
 
     /// <summary>
+    ///     Optional platform contract for showing or hiding the system pointer when the game
+    ///     draws its own contextual cursor.
+    /// </summary>
+    public interface ICursorVisibilityPlatform
+    {
+        /// <summary>
+        ///     Shows or hides the native mouse pointer.
+        /// </summary>
+        /// <param name="visible">True to show the system pointer; false to hide it.</param>
+        void SetCursorVisible(bool visible);
+    }
+
+    /// <summary>
     ///     Optional span-based platform contract that complements <see cref="INativePlatform" />
     ///     without adding members to implementations that cannot support spans.
     /// </summary>

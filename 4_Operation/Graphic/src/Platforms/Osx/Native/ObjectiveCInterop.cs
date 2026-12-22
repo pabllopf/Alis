@@ -380,6 +380,21 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
 
         [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
         public static extern IntPtr CGEventCreate(IntPtr source);
+
+        /// <summary>Returns the active CoreGraphics display identifier.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
+        public static extern uint CGMainDisplayID();
+
+        /// <summary>Hides the system pointer for the given display.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
+        public static extern int CGDisplayHideCursor(uint display);
+
+        /// <summary>Shows the system pointer for the given display.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
+        public static extern int CGDisplayShowCursor(uint display);
         /// <summary>
         ///     CFRelease
         /// </summary>

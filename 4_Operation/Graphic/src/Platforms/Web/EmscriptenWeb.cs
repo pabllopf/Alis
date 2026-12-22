@@ -212,6 +212,13 @@ namespace Alis.Core.Graphic.Platforms.Web
          DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         private static extern void SetWindowTitleNative(string title);
 
+        /// <summary>Sets whether the browser pointer is visible over the canvas.</summary>
+        /// <param name="visible">Non-zero to show the pointer, zero to hide it.</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "setCursorVisible", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void SetCursorVisibleNative(int visible);
+
         /// <summary>
         /// Sets the canvas size native using the specified width
         /// </summary>
@@ -760,6 +767,13 @@ namespace Alis.Core.Graphic.Platforms.Web
         public static void SetWindowTitle(string title)
         {
             SetWindowTitleNative(title);
+        }
+
+        /// <summary>Shows or hides the browser pointer over the canvas.</summary>
+        /// <param name="visible">True to show the default pointer, false to hide it.</param>
+        public static void SetCursorVisible(bool visible)
+        {
+            SetCursorVisibleNative(visible ? 1 : 0);
         }
 
         /// <summary>
