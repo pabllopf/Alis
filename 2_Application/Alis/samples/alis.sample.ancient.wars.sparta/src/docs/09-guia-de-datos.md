@@ -8,7 +8,7 @@ Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqu
 - **`strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
   `clave: texto` de la UI, avisos, tooltips, ayuda y wiki (`Game/Localization/Loc.cs`, fachada del
   módulo `Alis.Extension.Language.Translator` con `JsonTranslationProvider`). Las tres deben tener
-  exactamente las mismas 1078 claves y ningún valor vacío.
+  exactamente las mismas 1082 claves y ningún valor vacío.
 - **`campaign_dialogues.json`** → historias `lacedaemonian`, `persian`, `egyptian` y `skirmish`,
   cada una con `id`, `start` y `nodes[]` (`id`, `speaker` como clave, `text` como clave,
   `options[]` con `text` y `next` = id de nodo o `end`). Se resuelve con
@@ -326,7 +326,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   código. El código los resuelve con `Loc.T(texto)` en el idioma activo. La validación exige los
   tres campos (o la clave en las tres tablas).
 - **UI:** botones, paneles, tooltips, ayuda, avisos y motivos de victoria/derrota viven en
-  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1078 claves idénticas en los
+  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1082 claves idénticas en los
   tres). En el código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra
   `!clave` (y las pruebas vigilan mismas claves, ningún valor vacío y mismos marcadores `{n}`).
 - **Alertas y eventos:** `AlertEvent` y `MissionEndedEvent` guardan la clave (y argumentos) y
@@ -390,7 +390,7 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
 | Unidades | `crewRequired`, `crewSlots`, `vehicleKind` (carro/carro de batalla/torre/catapulta/máquina lanzadora/ariete), `mountSlots`, `mountable`, `weaponsAllowed[]`, `veteranLevels`, `heroMaxLevel` (6), `summonUnit` |
 | Héroes | `heroSkills` por nivel con hasta 3 opciones; veteranos con 3 niveles; habilidades propias documentadas con valores `ND` definidos como balance propio |
 | Misiones | `triggers[]` ampliados (diálogo con retrato, oleada por trigger, condiciones de héroe), `campaignId`/`order`, `difficulty`, `weather`/`wind`, `allowsNoBaseStart` |
-| Perfil/guardado | `SaveGame` versionado (`F5-01`) con estado completo de `SimWorld`, misión y perfil; opciones de vídeo/audio/teclas persistentes (`F5-02`). Perfil actual (`profile.json`): `ProfileName`, `Language`, `Difficulty`, `AlwaysShowHealthBars`, `Brightness`, `CameraPanSpeed`, `Quality`, `SelectedMission`, `CompletedMissions[]`, `MissionBestStars{id:0..3}`, `MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`, `VoicesVolume`, `Muted`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (volúmenes en `[0,1]`, estrellas 1–3 normalizadas, claves ausentes toman el valor por defecto; perfiles antiguos con `CompletedMissions` reciben 1 estrella) |
+| Perfil/guardado | `SaveGame` versionado (`F5-01`) con estado completo de `SimWorld`, misión y perfil; opciones de vídeo/audio/teclas persistentes (`F5-02`). Perfil actual (`profile.json`): `ProfileName`, `Language`, `Difficulty`, `AlwaysShowHealthBars`, `Brightness`, `CameraPanSpeed`, `Quality`, `Resolution`, `Windowed` (falso = pantalla completa por defecto), `SelectedMission`, `CompletedMissions[]`, `MissionBestStars{id:0..3}`, `MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`, `VoicesVolume`, `Muted`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (volúmenes en `[0,1]`, estrellas 1–3 normalizadas, claves ausentes toman el valor por defecto; perfiles antiguos con `CompletedMissions` reciben 1 estrella) |
 | Campañas | 3 campañas × 9/8/9 posiciones (26) y 13 títulos documentados como referencia; datos de mapas propios (`F4-45`) |
 
 
@@ -419,8 +419,8 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
   `economicMode`, `difficulty`). Las misiones se registran en `MissionCatalog` (`File`, `Campaign`,
   `Order`) y nuevas misiones se generan con `tools/generate_campaigns.py`.
 - **Perfil (`ProfileStore`):** añade `UiScale`, `ShowTutorialHints`, `AutoSaveOnVictory`,
-  `PauseOnFocusLost` y `KeyBindings` (acción → nombre de `ConsoleKey`; catálogo en
-  `KeyBindingCatalog`).
+  `PauseOnFocusLost`, `Windowed` (falso por defecto: pantalla completa) y `KeyBindings` (acción →
+  nombre de `ConsoleKey`; catálogo en `KeyBindingCatalog`).
 - **Guardado (`SaveStore`, versión 1):** archivo `{"Version":1,"Metadata":{…},"State":{…}}` con
   `SimWorld.CreateSaveState()/FromSave`; incluye jugadores, unidades (incluidas tripulación/
   pasajeros/estados/loadout), edificios (cola, `burnTime`, mejoras), nodos, cadáveres, visibilidad,

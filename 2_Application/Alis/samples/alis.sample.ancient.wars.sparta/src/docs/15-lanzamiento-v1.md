@@ -123,7 +123,8 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 
 - **Guardado/carga:** formato JSON v1 con metadatos y estado completo; el roundtrip reproduce
   exactamente `SimHash` y la evolución posterior (incluidas IA, colas, pathfinding y visibilidad).
-- **Opciones:** Vídeo (calidad, brillo, velocidad de cámara, escala UI 0,8–1,3×), Audio (5
+- **Opciones:** Vídeo (calidad, resolución para ventana, **modo de pantalla Pantalla completa por
+  defecto / Ventana**, brillo, velocidad de cámara, escala UI 0,8–1,3×), Audio (5
   volúmenes + 5 silencios + prueba), Juego (dificultad, idioma, barras de vida, consejos de
   tutorial, autoguardado, pausa al perder foco), Controles (remap de 20 acciones).
 - **Tutorial:** consejos contextuales durante los primeros 110 s (desactivables).
@@ -151,7 +152,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
 | Audio y animaciones completos | 222 WAV/693 pruebas audio; 140 hojas de animación y atlas de 24 efectos | ✅ |
 | Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 190 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
-| Interfaz trilingüe EN/ES/FR con paridad | 1078 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
+| Interfaz trilingüe EN/ES/FR con paridad | 1082 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
 | Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (física `Alis.Core.Physic` + caché de auras) | ✅ |
 | AOT nativo sin diagnósticos ALIS/IL | `dotnet publish -c Release -f net10.0 -r osx-arm64` + arranque/captura | ✅ |
 | CI multiplataforma net8/net10 + AOT | `.github/workflows/[ALIS][SAMPLE][ANCIENT_WARS][CI].yml` | ✅ |

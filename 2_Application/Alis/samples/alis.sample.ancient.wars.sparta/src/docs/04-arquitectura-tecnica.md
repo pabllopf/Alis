@@ -318,7 +318,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `skirmish` con planos (`id`, `speaker`, `text`, anclas, zoom, duración, easing y efecto). Los
   textos se resuelven con `Loc`; los clips de voz viven en `Assets/Audio/Voice/Cinematics/`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 1078 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 1082 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonNativeAot` de `Alis.Core.Aspect.Data.Json`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
@@ -376,9 +376,13 @@ El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`, `
 
 ## 7. Presentación y puente con el motor
 
-- **Escena:** `Program.cs` crea el `VideoGame` con resolución 1280×720, fondo `(10,14,20)`, sin
-  gravedad ni física debug, y una escena «Batalla» con un único `GameObject` «RtsGame» que lleva el
-  componente `RtsGame`.
+- **Escena:** `Program.cs` crea el `VideoGame` con resolución inicial 1280×720, fondo `(10,14,20)`,
+  sin gravedad ni física debug, y una escena «Batalla» con un único `GameObject` «RtsGame» que
+  lleva el componente `RtsGame`. `RtsGame.ApplyResolutionFromProfile` aplica el modo guardado:
+  pantalla completa por defecto (`PlayerProfile.Windowed=false`) con
+  `GraphicManager.SetFullscreen(true)` o ventana redimensionable con la resolución del perfil;
+  en macOS la salida de pantalla completa espera a que AppKit termine la transición antes de
+  restaurar el tamaño de ventana.
 - **Cámara:** `CameraRig` mantiene `CenterX/CenterY` en coordenadas de simulación y `Zoom`. En
   `Apply()` escribe el `Transform` de la cámara (Y invertida: `MapHeight − CenterY`) y
   `Camera.Resolution = (ViewportWidth/Zoom, ViewportHeight/Zoom)`. `32 × zoom` px lógicos por tile.
@@ -477,7 +481,7 @@ No existe todavía. Diseño propuesto:
 | Partículas/decals 2D | ✅ `Alis.Core.Graphic.Effects`: `ParticleSystem`, `WorldEffectsBatch`, `WorldEffectsRenderer` (formas procedurales, sombras suaves y lotes GL) | — |
 | Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 693 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
 | Niebla de guerra | ✅ `VisibilityGrid` en simulación + overlay de niebla en `HudController` (sin cambios de motor) | — |
-| Resolución adaptable y ventana redimensionable | ✅ `GraphicManager` expone `WindowWidth/Height`, `FramebufferWidth/Height`, `ViewportChangeSerial`, `ResizeWindow` y refresca el viewport GL; `MacWindow.SetSize`/`RefreshSize` leen `setContentSize:` y el `frame` de la vista; `UiBatch.Transform(scale, offsetX, offsetY)` | El sample añade `ScreenLayout`/`ScreenLayoutCalculator` (lienzo 1280×720 con letterbox en front-end y viewport lógico con escala UI en partida), `CameraRig.SetViewportSize` y conversión de puntero a coordenadas lógicas. |
+| Resolución adaptable, pantalla completa y ventana redimensionable | ✅ `GraphicManager` expone `WindowWidth/Height`, `FramebufferWidth/Height`, `ViewportChangeSerial`, `ResizeWindow`, `SetFullscreen`/`IsFullscreen` e implementa `IWindowModePlatform` opcional en macOS (`toggleFullScreen:`), Windows (estilo `WS_POPUP` sobre el monitor), Linux X11 (EWMH `_NET_WM_STATE_FULLSCREEN`) y web (`requestFullscreen`); `MacWindow.SetSize`/`RefreshSize` leen `setContentSize:` y el `frame` de la vista; `UiBatch.Transform(scale, offsetX, offsetY)` | El sample añade `ScreenLayout`/`ScreenLayoutCalculator` (lienzo 1280×720 con letterbox en front-end y viewport lógico con escala UI en partida), `CameraRig.SetViewportSize` y conversión de puntero a coordenadas lógicas; arranca en pantalla completa salvo `PlayerProfile.Windowed=true` (Opciones → Vídeo → Modo de pantalla). |
 | Opciones gráficas aplicadas al render | ✅ contraste global en shaders (`Sprite.GlobalContrast`, `WorldEffectsRenderer.GlobalContrast`); `TextureUploader.ResourceScaleProvider` + `Downscale` para calibrar texturas por nombre de recurso; `Sprite.InvalidateTexture`/`ViewSync.RefreshSpriteTextures` recargan texturas al cambiar calidad | El sample conecta calidad de sombras, reflejos/refracción del agua, luces dinámicas, huellas y partículas en `ViewSync`/`HudController`; los preajustes y la UI viven en `GraphicsOptions`/`HudController.FrontEnd.cs`. |
 | `StartupHook` de `Alis.Core.Graphic.Test` | 🟡 la suite exige `--settings` vacío en macOS (el `StartupHook` heredado falla con el runsettings por defecto) | Ejecutar con `dotnet test 4_Operation/Graphic/test/Alis.Core.Graphic.Test.csproj -f net8.0 --settings /tmp/empty.runsettings`; revisar el hook en otra tarea. |
 

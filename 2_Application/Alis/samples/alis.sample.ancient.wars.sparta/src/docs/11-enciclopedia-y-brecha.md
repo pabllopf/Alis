@@ -21,13 +21,13 @@
 > objetivos, IA y minimapa compartidos; abordaje naval con superioridad de marines y tripulación
 > de presa; aura de armadura de escudos estacionarios; habilidades de héroe de niveles 4–6
 > (potencia/radio/recarga/armadura); campamento de curación persistente del sanador; IA que usa
-> habilidades de héroe y revive caídos. 1078 claves trilingües y **498/498 pruebas** del sample.
+> habilidades de héroe y revive caídos. 1082 claves trilingües y **498/498 pruebas** del sample.
 >
 > **Ampliación de asedio y fortificación (2026-12-22):** tripulación seleccionable desde el HUD y
 > por clic derecho (los trabajadores caminan hasta la máquina), embarque/montura y desembarque con
 > botones contextuales, escalas de asalto con dos plazas para cruzar murallas, bases enemigas de
 > campaña y escaramuza con anillo de muralla de piedra, puerta y dos trampas, y asignación de
-> tripulación por la IA. Suite del sample **498/498**; 1078 claves EN/ES/FR.
+> tripulación por la IA. Suite del sample **498/498**; 1082 claves EN/ES/FR.
 >
 > **Ampliación de cinemáticas (2026-12-22):** 3 prólogos de campaña + 12 cinemáticas de misión +
 > escaramuza con 41 líneas trilingües EN/ES/FR, voz hablada (123 WAV), subtítulos y cámara
