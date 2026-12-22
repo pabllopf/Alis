@@ -181,7 +181,7 @@
   desbloqueadas, progreso guardado en perfil local; pruebas de lógica de desbloqueo.
 - [x] **F4-44 Escaramuza configurable.** Mapa, facción, 0–8 jugadores según capacidad (IA/abierta), equipos 1–4 y dificultad;
   reutiliza `SimWorld.Create(MissionDef)` con misión generada al vuelo; pruebas.
-- [x] **F4-45 Mapas nuevos.** (parcial: 2 escenarios nuevos reutilizan el mapa del desfiladero; faltan mapas propios) Al menos 3–5 mapas 2D jugables (incluido el actual) con nodos,
+- [x] **F4-45 Mapas nuevos.** 12 mapas de campaña únicos y 12 plantillas personalizadas (9 documentadas + 3 especiales) con layout, tamaño, nodos y decoración temática propios (24 `mapId`, 685 chunks).
   decorado y ajustes de IA; generados/validados con `tools/generate_assets.py`.
 
 ### 4.5 Inteligencia artificial
@@ -218,7 +218,7 @@
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda, tooltips y wiki fuera del código
-  (`Assets/Data/strings-{en,es,fr}.json`, 1082 claves idénticas); datos y misión con textos
+  (`Assets/Data/strings-{en,es,fr}.json`, 1093 claves idénticas); datos y misión con textos
   trilingües `{ "en": …, "es": …, "fr": … }` (`LocalizedText`) o claves `FromKey`; `Loc` sobre
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` AOT-safe + `TranslationManager`)
   con inglés por defecto y reserva, cambio en caliente con botones `EN`/`ES`/`FR`, tecla `L`
@@ -265,9 +265,9 @@
 
 > **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 190 entradas trilingües
 > (`GameScreen.Wiki`, F2/menú/pausa/HUD), 144 iconos 32×32 redibujados con supermuestreo y 128
-> retratos 96×96, 154 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
+> retratos 96×96, 685 chunks de terreno (24 layouts) y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
-> **Ampliación trilingüe:** inglés/español/francés (1082 claves), ids/assets/datos con nombres
+> **Ampliación trilingüe:** inglés/español/francés (1093 claves), ids/assets/datos con nombres
 > ingleses, `JsonTranslationProvider` + `DialogManager` (resolvedor de texto y `NextDialogId`),
 > diálogos de campaña en la pantalla de carga y 141 glifos en `BitmapFontData`.
 - [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
@@ -355,14 +355,14 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **504 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **507 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
 | **P0** | Catálogo documentado de las 3 facciones (16 equipos, 14 tecnologías, 67 edificios, 67 unidades, 12 misiones) | ✅ Hecho (`F4-20/21/22/23`) |
 | **P0** | Máquinas con tripulación/captura, estacionarias, muros, puertas y trampas | ✅ Hecho (`F4-35/37/38`) |
 | **P1** | Animales/monturas/carros y naval/transporte | ✅ Hecho (`F4-36/39`) |
-| **P1** | 3 campañas de 4 misiones (12), perfil/desbloqueo, escaramuza 0–8 jugadores según mapa y 5 mapas propios | ✅ Hecho (`F4-42/43/44/45`) |
+| **P1** | 3 campañas de 4 misiones (12), perfil/desbloqueo, escaramuza 0–8 jugadores según mapa y 12 mapas propios + 12 personalizados únicos | ✅ Hecho (`F4-42/43/44/45`) |
 | **P1** | IA económica por defecto, IA militar adaptativa/retirada/apoyo/asedio y las 3 facciones | ✅ Hecho (`F4-50/51/53`) |
 | **P1** | Guardado/carga JSON versionado, opciones/remap, escalado UI, tutorial, autoguardado | ✅ Hecho (`F5-01/02/07`) |
 | **P2** | Retrato/iconos/ficha, arte y animaciones de todo el contenido nuevo, efectos extra | ✅ Hecho (`F4-60/80/81/82/83`) |

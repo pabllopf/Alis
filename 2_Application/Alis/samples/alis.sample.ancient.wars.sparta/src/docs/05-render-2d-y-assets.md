@@ -29,7 +29,7 @@ antes). Convención actual:
 
 | Capa | `Depth` | Ejemplos |
 |---|---|---|
-| Terreno | `-100000 + índice` | 154 chunks de 8×8 tiles (256×256 px) |
+| Terreno | `-100000 + índice` | 685 chunks de 8×8 tiles (256×256 px) |
 | Cadáveres | `int(y·100) − 3` | `p_corpse.bmp` |
 | Escombros | `int(y·100) − 4` | `p_rubble.bmp` |
 | Nodos y props | `int((fila+0,98)·100)` | `p_tree.bmp`, `p_gold.bmp` |
@@ -47,20 +47,29 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 - **Formato de mapa:** `MissionDef.Map` = `width`, `height`, `tileSize` (32), `chunkSize` (8) y
   `tiles` (una cadena por fila). Símbolos: `.` hierba, `,` tierra/arena (camino), `f` suelo de
-  bosque, `#` roca (bloquea), `~` agua (bloquea salvo barcos en Fase 4). La misión actual es 48×40.
-- **Chunks por mapa:** `tools/generate_assets.py` pinta el layout base (`mountain_pass`) y
-  `tools/generate_terrain_assets.py` recorre las misiones, deduplica sus rejillas y genera
-  `chunk_{mapId}_r{fila}_c{col}.bmp` para los 5 mapas propios y las 3 plantillas especiales
-  (**154 chunks**: 30 desfiladero, 20 costa, 20 desierto, 20 islas, 12 llanura, 20
-  `special_hot_gates`, 12 `special_royal_road` y 20 `special_nile_delta`). Cada chunk mide 8×8 tiles (256×256 BMP) y los
+  bosque, `#` roca (bloquea), `~` agua (bloquea salvo barcos en Fase 4). Cada mapa tiene su propio
+  `mapId` y tamaño (40×32, 48×32, 48×40 o 56×40; la misión inicial es 56×40).
+- **Chunks y decoración por mapa:** `tools/map_layouts.py` define los **24 layouts únicos**
+  (12 campaña + 9 personalizados + 3 especiales) y los nodos deterministas; `generate_assets.py`
+  (`mountain_pass`, `persian_heartlands`, `nile_valley`) y `generate_campaigns.py` (otras 21
+  misiones/plantillas) escriben los JSON. `tools/generate_terrain_assets.py` recorre las misiones y
+  genera `chunk_{mapId}_r{fila}_c{col}.bmp` (**685 chunks**; 20–35 por mapa según tamaño): pinta
+  cada tile con textura propia, añade transiciones de orilla (rocío/espuma) y bordes de bosque
+  irregulares, y coloca **12 decoraciones procedurales temáticas** por mapa (columnas, escudos,
+  estandartes de facción, braseros, mosaicos, obeliscos, palmeras, altares, ánforas, armas,
+  huesos, pecios, juncos, conchas o flores) evitando bases, unidades, nodos y anclas de escaramuza.
+  Los chunks obsoletos se eliminan automáticamente. Cada chunk mide 8×8 tiles (256×256 BMP
+  indexado de 8 bits, paleta ≤256 colores, ~65 KB) y los
   bordes parciales de mapas que no son múltiplo de 8 quedan transparentes fuera del mapa; el
   `mapId` viaja en el JSON de misión y `ViewSync` usa `ceil(width/chunk)` × `ceil(height/chunk)`.
 - **Props y nodos:** árbol (`p_tree.bmp`), yacimiento de oro (`p_gold.bmp`), obra en construcción
   (`p_construction.bmp`, 64×64 estirado a la huella), escombros (`p_rubble.bmp`), cadáver
   (`p_corpse.bmp`), flecha (`p_arrow.bmp`).
-- **Cómo pintar un mapa nuevo:** definir la rejilla y los nodos (`tools/generate_campaigns.py` o a
-  mano), escribir el JSON de misión con su `mapId` y ejecutar `generate_assets.py`,
-  `generate_campaigns.py` y `generate_terrain_assets.py`. Alternativa futura: editor de mapas 2D.
+- **Cómo pintar un mapa nuevo:** añadir una función de layout en `tools/map_layouts.py` (o reutilizar
+  una existente), darle entrada en `LAYOUTS`, generar el JSON de misión con `generate_assets.py` /
+  `generate_campaigns.py` y ejecutar `generate_terrain_assets.py`; las anclas de escaramuza y las
+  zonas de base se reservan para que los nodos y la decoración no bloqueen la partida. Alternativa
+  futura: editor de mapas 2D.
 - **Agua y barcos (Fase 4):** el agua ya es un tile; para naval se necesitará un `MapGrid` con
   transitabilidad por dominio (tierra/agua) y sprites de barco con Y-sort sobre el agua.
 - **Animación de agua:** las celdas de agua en costa reciben un overlay animado (`p_water_sheet.bmp`,
@@ -162,7 +171,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66 y ampliada a tres idiomas. Los textos de UI, avisos,
-  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (1082 claves idénticas en los
+  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (1093 claves idénticas en los
   tres) y se resuelven con `Loc.T(clave, args)` sobre el módulo
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` + `TranslationManager`); los
   textos de datos y misión son `LocalizedText` (`{ "en": …, "es": …, "fr": … }`) o
@@ -212,16 +221,16 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   32/64/96/128), `p_construction_sheet` (64×64) y props/agua/flecha
   (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_water`/`p_arrow`, 4×1) más el atlas redibujado
   `Assets/Sprites/fx/fx_world.bmp` (24 filas × 4 frames de 32×32).
-- **Generador `tools/generate_assets.py` + `tools/game_art.py`:** Python 3 sin dependencias.
-  `generate_assets.py` conserva la mini-librería RGBA (`Img`: rect, disc, ellipse, line, poly,
-  save_bmp), la definición del mapa de la misión y la escritura de `mission_*.json`; el nuevo
-  módulo `game_art.py` contiene el renderizador pixel-art detallado (contornos de 1 px, sombreado
-  por materiales, bloques/tejados/columnas, armaduras, escudos con emblema, máscaras divinas,
-  animales, naves y props) y genera las **67 unidades**, **67 edificios** y **7 props** base. `tools/generate_campaigns.py` genera las otras
-  9 misiones (4 por facción) y `tools/generate_terrain_assets.py` los chunks por mapa. Son
-  deterministas (semillas fijas) y reproducen los nombres ingleses de assets, ids y datos. Al
-  añadir arte procedural, ampliar el script (nuevas funciones de pintado y entradas en
-  `build_unit_sprites`, `build_building_sprites`, `build_props`).
+- **Generadores `tools/map_layouts.py`, `generate_assets.py`, `generate_campaigns.py` y
+  `generate_terrain_assets.py`:** Python 3 sin dependencias. `map_layouts.py` contiene los 24
+  layouts únicos, zonas seguras de bases y colocación determinista de nodos; `generate_assets.py`
+  conserva la mini-librería RGBA (`Img`: rect, disc, ellipse, line, poly, save_bmp), las 3
+  misiones iniciales (`thermopylae`, `persia`, `egypt`) y delega el arte en `game_art.py`
+  (**67 unidades**, **67 edificios** y **7 props** base); `generate_campaigns.py` genera las otras
+  9 misiones de campaña, 9 plantillas personalizadas y 3 especiales; `generate_terrain_assets.py`
+  pinta los **685 chunks** con transiciones y decoración temática. Todos son deterministas
+  (semillas fijas) y reproducen los nombres ingleses de assets, ids y datos. Al añadir arte
+  procedural, ampliar el script correspondiente y sus pruebas.
 - **Fuentes:** el HUD usa el `BitmapFont` embebido en el motor (glifos 7×13, **141 caracteres**:
   ASCII, acentos españoles y franceses, `ñÑ¿¡`, ligaduras `œŒ`, apóstrofo tipográfico `’` y `°`);
   `BitmapFontData` se amplió para que el francés se dibuje sin signos de sustitución. El archivo
@@ -353,9 +362,9 @@ volumen y materiales:
   bloqueo, impactos, humo, fuego, curación, veneno, estados, fardos, piedra, orbe y restos).
 - **Retratos y pantallas:** `generate_ui_assets.py` ajusta los nuevos sprites al marco 96×96
   (72 px de arte) y las pantallas de carga usan los nuevos sprites a 2× (96 px) conservando la
-  composición. La UI mantiene **290 BMP** y los **1082 textos** EN/ES/FR.
+  composición. La UI mantiene **290 BMP** y los **1093 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (3 casos) comprueba las 67 unidades, los 67
-  edificios, las 140 hojas y los props; el sample queda en **504/504** pruebas en `net8.0` y
+  edificios, las 140 hojas y los props; el sample queda en **507/507** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -364,15 +373,15 @@ volumen y materiales:
 
 Activos vigentes: 67 BMP de unidades + 67 hojas 6×30 (6 clips × 5 vistas canónicas), 67 BMP de edificios + 67 hojas 4×8 (2 clips × 4 fachadas 2,5D), 6 hojas
 de props/obra/agua/flecha, `fx_world.bmp` 4×24 redibujado (incluye `stone`, `orb`, `wreck`),
-**154 chunks** de terreno (8 layouts), **290 BMP de interfaz** (144 iconos 32×32 + 134 retratos
+**685 chunks** de terreno (24 layouts), **290 BMP de interfaz** (144 iconos 32×32 + 134 retratos
 96×96 + 3 estandartes de facción + 8 fondos/marcos/emblema/halo) y 222 WAV. Totales: 140 hojas `*_sheet.bmp`. Los assets
 heredados sin origen/licencia (`Assets/Sounds`, `Sprites/{Company,Dungeons,Enemys,…}` y
 subcarpetas antiguas de `Sprites/UI`) se **retiraron** (D-20); todo el arte se genera con
 `tools/generate_assets.py` (+ `tools/game_art.py`), `generate_animation_assets.py` y
 `generate_ui_assets.py` y `generate_cinematic_audio.py` para las voces de cinemática.
-**Actualización posterior:** la localización pasa a EN/ES/FR (1082 claves),
+**Actualización posterior:** la localización pasa a EN/ES/FR (1093 claves),
 los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuelven con
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 290 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**504 pruebas** del sample en verde.
+**507 pruebas** del sample en verde.

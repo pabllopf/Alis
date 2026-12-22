@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 504 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
+## 2. Catálogo actual — 507 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -40,6 +40,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Missions/MapPreviewTests.cs` | 2 | La vista previa de escaramuza coincide con el mapa generado (terreno, recursos y bases) en todos los mapas personalizados, y añade bases deterministas al cambiar el número de rivales. |
 | `test/Missions/SkirmishStartingForcesTests.cs` | 4 | Cada facción empieza en Partida personalizada con un caballo con jinete, su montura especial con jinetes y conductor, y una máquina de asedio tripulada; todas las plazas multijugador reciben el grupo de exhibición de su facción. |
 | `test/Missions/SkirmishGoldDistributionTests.cs` | 2 | Cada base de cada mapa personalizado recibe un yacimiento de oro cercano y sin solapes, y la IA económica construye su mina en un depósito más cercano a su base que a la del jugador. |
+| `test/Missions/MapLayoutTests.cs` | 3 | Los 12 mapas de campaña y los 12 personalizados/especiales tienen dimensiones mínimas por capacidad, `mapId`/rejilla únicos, suficientes nodos de madera/oro/caza y terreno variado; los 685 chunks 256×256 existen en `assets.pack` para los 24 `mapId`; las bases opuestas quedan conectadas por tierra transitable en todos los mapas (vados y calzadas incluidos). |
 | `test/Missions/MissionCatalogTests.cs` | 5 | Las 12 misiones cargan, validan y fortifican sus bases enemigas con murallas, puerta y trampas; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas); escaramuzas fortificadas hasta capacidad máxima de mapa. |
 | `test/Sim/QueueAndFeedbackTests.cs` | 3 | Cancelación de cola con reembolso de recursos y stock, y alertas con posición para minimapa. |
 | `test/Persistence/ProfileStoreTests.cs` | 4 | Roundtrip JSON del perfil (nombre, idioma, dificultad, 5 volúmenes + silencios, brillo, cámara, calidad, barras, `MissionBestStars`), perfil heredado sin campos de mezcla (completadas → 1 estrella), fallback ante archivo ausente/corrupto y normalización de estrellas. |
@@ -51,7 +52,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
 | `test/Sim/VeterancyTests.cs` | 2 | Héroes a nivel 6 sin elecciones atascadas y veteranos de 3 rangos para guerreros. |
 | `test/Sim/OrdersTests.cs` | 2 | Patrulla ida/vuelta y destinos encolados con Shift. |
-| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades), resolución por id inglés de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (48×40, 14 árboles, 3 yacimientos, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
+| `test/Data/GameDataTests.cs` | 12 | Carga por defecto (3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades), resolución por id inglés de definiciones clave, referencias coherentes, edificios construibles por facción, misión embebida válida (56×40, 22 árboles, 7 yacimientos de oro, 9 nodos de caza, 3 objetivos), misión rota detectada, duplicados, unidad desconocida, arma inválida (daño/tipo), tecnología sin efecto, coste negativo. |
 | `test/Persistence/ProfileStoreTests.cs` + `LocTests` + `GameDataTests` | — | Cubren implícitamente la carga AOT-safe con el JSON de ALIS (`Alis.Core.Aspect.Data.Json`) y `AssetRegistry` (datos, misiones, strings y perfil). |
 | `test/Ai/PathfinderTests.cs` | 10 | Ruta recta, rodeo sin cortar esquinas ni pisar bloqueos, meta inalcanzable, snapping de meta y de inicio bloqueados, misma celda → lista vacía, diagonal entre dos bloqueos prohibida, presupuesto de peticiones por llamada, duplicados/cancelación, reset. |
 | `test/Ai/FormationTests.cs` | 8 | Formación libre (todos al destino), unidad única en cualquier formación, línea (separación lateral), columna (detrás del destino), envoltura a segunda fila con >8, grupo vacío/nulo. |
@@ -70,8 +71,8 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Presentation/LocalLobbyTests.cs` | 4 | Sala anfitriona con plazas IA hasta capacidad 4, ciclos de raza/color/equipo/mapa; invitados, snapshots `LobbyRoomState`, índice local por id, equipos, estado Listo, chat, recorte y límites de capacidad. |
 | `test/Sim/TransferResourcesTests.cs` | 2 | Transferencia válida de oro/madera/comida entre jugadores y rechazo seguro de transferencias inválidas o sin recursos. |
 | `test/Ui/TextInputBufferTests.cs` | 3 | Edición por teclado (letras, dígitos, espacio, borrar/retroceso), Mayús, límite de longitud, espacios iniciales y puntuación `:`, `/`, `?`, `+`, `=`, `;` para direcciones WebSocket. |
-| `test/Missions/CampaignStarsTests.cs` | 7 | `MissionStars` (0/1/2/3 estrellas, `ProtectBuilding` superviviente, evento de fin), desbloqueo secuencial con ≥1 estrella, mapa/unidad especial al completar campaña, unidades únicas con 3 estrellas en todas las misiones, plantillas/chunks especiales, bloqueo de unidades en `SimWorld`, guardado de desbloqueos y `SimHash`. |
-| `test/Missions/CampaignTests.cs` (ampliado) | 10 | Misiones de 1–4 humanos y hasta 8 asientos (humanos + IA) sobre los 9 mapas, objetivos ProtectBuilding/DestroyAll/SurviveTime por equipos, bases/cuarteles y simulaciones deterministas; validación de argumentos. |
+| `test/Missions/CampaignStarsTests.cs` | 7 | `MissionStars` (0/1/2/3 estrellas, `ProtectBuilding` superviviente, evento de fin), desbloqueo secuencial con ≥1 estrella, mapa/unidad especial al completar campaña, unidades únicas con 3 estrellas en todas las misiones, 3 plantillas especiales + 9 personalizadas y 12 mapas personalizados distintos, bloqueo de unidades en `SimWorld`, guardado de desbloqueos y `SimHash`. |
+| `test/Missions/CampaignTests.cs` (ampliado) | 10 | Misiones de 1–4 humanos y hasta 8 asientos (humanos + IA) sobre los 12 mapas personalizados, 12 layouts de campaña únicos y mapas más grandes, objetivos ProtectBuilding/DestroyAll/SurviveTime por equipos, bases/cuarteles y simulaciones deterministas; validación de argumentos. |
 | `test/Multiplayer/NetworkProtocolTests.cs` | 4 | Roundtrip AOT-safe de solicitudes, estados de sala, resúmenes, acciones, chat, errores y configuración de partida; los 33 comandos `SimCommand` (incluido `Loadout`), entradas malformadas/desconocidas y `NetworkSerializer`. |
 | `test/Multiplayer/NetworkAddressTests.cs` | 10 | Formas válidas (`host:puerto`, `ws`, `wss`, `http(s)`) y rechazo de vacíos, esquemas no soportados, hosts/URLs y puertos inválidos. |
 | `test/Multiplayer/NetworkMultiplayerSessionTests.cs` | 3 | Loopback real con 4 jugadores: sondeo, unión, quinto jugador rechazado, mutaciones propias de invitado, Listo, chat, inicio de partida, capacidad de mapa 2, desconexión/reingreso y errores de sondeo/unión. |
@@ -109,7 +110,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **504/504** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **507/507** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -125,7 +126,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **504/504 en verde** en `net8.0` y `net10.0` para el sample y
+Estado de ejecución: **507/507 en verde** en `net8.0` y `net10.0` para el sample y
 **4681/4681** en `Alis.Core.Physic` (net8.0); `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
@@ -207,7 +208,7 @@ en Chrome headless sobre `AppBundle/` (`http://127.0.0.1:8765/index.html`).
   embestidas/daño al morir elefante; muros/puertas/trampas/escalas; barcos en agua, embarque en
   orilla, abordaje, viento/fuego; pruebas de pathfinding y combate.
 - **Misiones/campañas:** triggers adicionales (diálogo, oleada por trigger), campañas de 3–5
-  misiones por facción, desbloqueo persistente, escaramuza configurable y 3–5 mapas propios;
+  misiones por facción, desbloqueo persistente, escaramuza configurable y 12 mapas propios únicos + 12 personalizados;
   validación de cada misión y simulación headless.
 - **IA:** crecimiento económico sin ingresos mágicos por facción, composición adaptativa,
   dificultad fácil/media/difícil, defensa/retirada.
@@ -280,7 +281,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **504 pruebas del sample** (incluidas las 4 de `CinematicTests` y las 7 de `CampaignStarsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 190 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **507 pruebas del sample** (incluidas las 4 de `CinematicTests`, las 7 de `CampaignStarsTests` y las 3 de `MapLayoutTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 190 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests` (incluye trabajadores que caminan a tripular
 una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
