@@ -382,6 +382,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.NetworkPort = JsonRead.IntValue(root, "NetworkPort", profile.NetworkPort);
             profile.Quality = JsonRead.StringValue(root, "Quality", profile.Quality);
             profile.Resolution = JsonRead.StringValue(root, "Resolution", profile.Resolution);
+            profile.Windowed = JsonRead.BoolValue(root, "Windowed", profile.Windowed);
             profile.Contrast = JsonRead.FloatValue(root, "Contrast", profile.Contrast);
             profile.ShadowsQuality = JsonRead.StringValue(root, "ShadowsQuality", profile.ShadowsQuality);
             profile.WaterReflections = JsonRead.BoolValue(root, "WaterReflections", profile.WaterReflections);
@@ -454,6 +455,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 writer.WriteNumber("NetworkPort", profile.NetworkPort);
                 writer.WriteString("Quality", profile.Quality ?? "high");
                 writer.WriteString("Resolution", profile.Resolution ?? "1280x720");
+                writer.WriteBoolean("Windowed", profile.Windowed);
                 writer.WriteNumber("Contrast", profile.Contrast);
                 writer.WriteString("ShadowsQuality", profile.ShadowsQuality ?? "high");
                 writer.WriteBoolean("WaterReflections", profile.WaterReflections);

@@ -1193,6 +1193,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             y += 40f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.resolution"), ResolutionLabel(_game.Profile.Resolution), _game.CycleResolution, Loc.T("options.resolution"));
             y += 40f;
+            DrawCycleRow(ui, x, y, width, Loc.T("options.display_mode"), Loc.T(_game.Profile.Windowed ? "options.display_windowed" : "options.display_fullscreen"), _game.ToggleWindowMode, Loc.T("options.display_mode"));
+            y += 40f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.shadows"), QualityLabel(_game.Profile.ShadowsQuality), _game.CycleShadowsQuality, Loc.T("options.shadows"));
             y += 40f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.terrain_textures"), QualityLabel(_game.Profile.TerrainTextureQuality), _game.CycleTerrainTextureQuality, Loc.T("options.terrain_textures"));
