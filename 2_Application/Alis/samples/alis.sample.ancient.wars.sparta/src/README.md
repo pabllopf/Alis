@@ -56,7 +56,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **444 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **445 pruebas**:
 reglas y validación de datos/misiones, lectura JSON AOT-safe, localización (EN/ES/FR), diálogos de
 campaña, misión embebida, pathfinding, economía, combate, auras/estadísticas, estados, niebla y
 cuadrícula, IA, determinismo, cámara, UI/HUD inmediato, selección, lobby, opciones/persistencia,
@@ -144,7 +144,7 @@ ambos TFMs.
 | `ALIS_RTS_SAVE_DIR=/ruta` | Directorio alternativo para las 6 plazas de guardado JSON. |
 | `ALIS_RTS_PROFILE=/ruta/profile.json` | Ruta alternativa del perfil persistente (por defecto en datos de usuario). |
 | `ALIS_RTS_RESOLUTION=1024x768\|1280x720\|1366x768\|1600x900\|1920x1080\|2560x1440` | Fuerza el tamaño de la ventana al arrancar sin modificar el perfil; útil para comprobar distintas resoluciones y relaciones de aspecto. |
-| `ALIS_RTS_SCREEN=main\|profile\|campaign\|loading\|custom\|options\|load\|save\|credits\|multiplayer\|mp-create\|mp-join\|mp-room\|game\|pause\|designer\|wiki\|chat\|diplomacy\|hidden` | Pantalla inicial para capturas/validación de interfaces (incluye perfiles, guardado, multijugador en red (`mp-create`, `mp-join` y `mp-room`, que abre una sala anfitriona real en el puerto 47624), chat, diplomacia, HUD oculto y wiki). Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
+| `ALIS_RTS_SCREEN=main\|profile\|faction\|campaign\|campaign-missions\|loading\|custom\|options\|load\|save\|credits\|multiplayer\|mp-create\|mp-join\|mp-room\|game\|pause\|designer\|wiki\|chat\|diplomacy\|hidden` | Pantalla inicial para capturas/validación de interfaces (incluye perfiles, selector de facción (`faction`/`campaign` y alias `factions`/`missions`), selector de misiones directo (`campaign-missions`/`campaign-select`/`mission-select`), guardado, multijugador en red (`mp-create`, `mp-join` y `mp-room`, que abre una sala anfitriona real en el puerto 47624), chat, diplomacia, HUD oculto y wiki). Sin ella, el juego arranca en el menú principal (o directo en partida con `ALIS_RTS_DEMO`/`ALIS_RTS_SHOT`). |
 | `ALIS_RTS_OPTIONS_TAB=0\|1\|2\|3\|4` | Pestaña inicial de Opciones con `ALIS_RTS_SCREEN=options` (`0` Vídeo, `1` Audio, `2` Juego, `3` Red, `4` Controles). |
 | `ALIS_RTS_WIKI_CAT=0..6` · `ALIS_RTS_WIKI_ENTRY=<índice>` | Capítulo y entrada iniciales con `ALIS_RTS_SCREEN=wiki` (Unidades, Edificios, Tecnologías, Equipo, Facciones, Misiones, Guía). |
 | `ALIS_RTS_NO_AUDIO=1` | Desactiva música, ambientes, SFX y voces (no crea reproductores); útil para capturas deterministas. |
@@ -265,9 +265,10 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | `Ctrl+1–9` / `1–9` | Asignar / seleccionar grupo (con `Mayús` para añadir; barra de grupos clicable). |
 | `Mayús` / `Ctrl` + clic | Selección aditiva/alternar y seleccionar mismo tipo; `Alt` muestra barras de vida de todo. |
 | `Tab` | Ciclar y enfocar trabajadores ociosos. |
-| `M` / `Esc` | Selector de campaña y misiones / pausa táctica (reanudar, opciones, campaña, cargar, menú principal, salir). |
+| `M` / `Esc` | Selector de facción y misiones / pausa táctica (reanudar, opciones, campaña, cargar, menú principal, salir). |
 | Menú principal | Un jugador (campaña), Partida personalizada, Multijugador en red (anfitrión/invitado por WebSocket con `Alis.Extension.Network`, hasta 4 jugadores), Perfil, Cargar, Opciones, Créditos y Salir; selector de idioma `EN / ES / FR`. |
-| Selector de campaña | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
+| Selector de facción | Tres estandartes ilustrados en el orden original (Espartanos, Egipcios, Persas) con medallón y subtítulo; clic o `1`–`3` eligen facción y abren el selector de misiones; flechas `←`/`→` cambian el resaltado y Volver regresa al menú o a la pausa. |
+| Selector de campaña y misiones | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
 | Carga | Ilustración y diálogo narrativo de la campaña con hablante y opciones; clic, `Intro` o `Espacio` elige la opción (o avanza el diálogo) y `Esc` entra directamente en la batalla. |
 | Partida personalizada | Nueve mapas documentados con su capacidad original (Waterway 8, Thirst 8, Six Roads 6, Oasis/Archipelago/Ancient Sign 4, Over the River/Lake of War/Eternal Enmity 2), vista previa/descripción, tabla Jugador/Raza/Color/Equipo con fila humana y hasta siete filas de IA/plazas según el mapa, contadores de rivales IA y plazas abiertas, equipos 1–4, dificultad, Iniciar/Volver. |
 | Opciones | Pestañas Vídeo/Audio/Juego/Red/Controles en tarjetas agrupadas: calidad (preajustes que activan todos los efectos), resolución (redimensiona la ventana al instante), sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas, partículas, volúmenes y silencios, cámara/escala UI, red y remap. Todo se aplica en vivo y se guarda en el perfil. |
@@ -283,8 +284,9 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 ## 2.1 Interfaz clonada del original
 
 La interfaz reproduce la esencia visual del original con **arte procedural propio** (sin copiar
-píxeles ni textos ajenos): menú principal con perfil y barra lateral, selector de campaña/misiones
-con ilustración, relato desplazable y dificultad, carga narrativa por facción, partida personalizada
+píxeles ni textos ajenos): menú principal con perfil y barra lateral, selector de facción con
+tres estandartes y medallones, selector de campaña/misiones con ilustración, relato desplazable y
+dificultad, carga narrativa por facción, partida personalizada
 con los nueve mapas documentados, opciones persistentes, cargar, créditos, sala multijugador, HUD
 con minimapa circular, retrato/estadísticas/equipo/experiencia, retratos de grupo y rejilla de
 órdenes 4×3, diseñador de unidad inferior, pausa táctica, ayuda, registro F12 y resultados.
@@ -322,7 +324,7 @@ El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
 - **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
   planas `{"clave":"texto"}` de forma AOT-safe con `JsonDocument` y expone CRUD/consulta;
   `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
-  `strings-en.json`, `strings-es.json` y `strings-fr.json` (975 claves idénticas) con inglés como
+  `strings-en.json`, `strings-es.json` y `strings-fr.json` (980 claves idénticas) con inglés como
   reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
   `LocalizedText.FromKey(...)` para que los textos de código, misiones, mapa y escaramuza vivan en
   las tablas.
@@ -378,9 +380,10 @@ procedural propio y navegación real:
 - **Menú principal y Jugadores:** panel de nueve accesos y ventana modal de perfiles locales
   (`ProfileStore` archiva cada identidad, con crear por teclado, cambiar, eliminar, reiniciar
   progreso y ficha de avance).
-- **Campaña y carga:** selector con flechas de campaña, lista de misiones bloqueadas/`[OK]`,
-  descripción, vista previa, relato con desplazamiento, dificultad y OK/Volver; carga narrativa con
-  diálogo y opciones traducidas.
+- **Facción, campaña y carga:** selector de facción con estandartes Espartanos/Egipcios/Persas y
+  medallones propios; al elegir uno se abre el selector con flechas de campaña, lista de misiones
+  bloqueadas/`[OK]`, descripción, vista previa, relato con desplazamiento, dificultad y OK/Volver;
+  carga narrativa con diálogo y opciones traducidas.
 - **Partida personalizada:** nueve mapas con plazas `(8) The Waterway`…, vista previa y tabla
   Jugador/Raza/Color/Equipo con fila humana y filas IA cíclicas, contadores de IA/plazas abiertas y
   dificultad; facciones por oponente pasan a `SkirmishBuilder` y al guardado.
@@ -486,7 +489,7 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
-│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (975 claves idénticas).
+│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (980 claves idénticas).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 99 WAV originales (música, ambientes, 70 SFX, 16 voces).
 │  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 134 hojas *_sheet.bmp / fx_world.bmp de animación (61 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
@@ -668,7 +671,8 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 - Las animaciones son hojas de frames pixel-art procedurales (sin huesos ni subframes); el audio
   está implementado con música adaptativa, ambientes, SFX y voces sintéticas (sin doblaje hablado
   de narración).
-- **Multijugador en red (2026-12-21):** integración de `Alis.Extension.Network` en el sample (referencia de proyecto, módulo genérico ampliado y probado); salas reales WebSocket anfitrión/invitado de hasta 4 jugadores, sondeo de salas, sincronización de lobby/chat/Listo/equipos, inicio de batalla y lockstep determinista de 30 Hz con chat Todos/Aliados y desconexión segura. Verificado con capturas nativas de `multiplayer`, `mp-create`, `mp-join` (dos procesos) y `mp-room`, y con 444/444 pruebas del sample + 1151/1151 del módulo de red.
+- **Selector de facción (2026-12-22):** nuevo paso previo a los menús de campaña; tres estandartes procedurales originales `ui_faction_{lacedaemonian,egyptian,persian}.bmp` en orden Espartanos/Egipcios/Persas, medallón y subtítulo, clic y teclado (`←`/`→`, `1`–`3`, `Intro`), retorno seguro al menú o a la pausa; `ALIS_RTS_SCREEN=campaign` abre el selector de facción y `campaign-missions` el de misiones. Verificado con capturas nativas EN/ES/FR y 445/445 pruebas del sample.
+- **Multijugador en red (2026-12-21):** integración de `Alis.Extension.Network` en el sample (referencia de proyecto, módulo genérico ampliado y probado); salas reales WebSocket anfitrión/invitado de hasta 4 jugadores, sondeo de salas, sincronización de lobby/chat/Listo/equipos, inicio de batalla y lockstep determinista de 30 Hz con chat Todos/Aliados y desconexión segura. Verificado con capturas nativas de `multiplayer`, `mp-create`, `mp-join` (dos procesos) y `mp-room`, y con 445/445 pruebas del sample + 1151/1151 del módulo de red.
 - **v1.0 (2026-12-21):** guardado/carga real en 6 plazas JSON versionadas con roundtrip exacto de `SimHash`; 12 misiones (4 por facción), 5 mapas propios, escaramuza configurable de 0–8 jugadores según la capacidad del mapa, IA económica/adaptativa para las 3 facciones, remap de 20 acciones, escala UI, tutorial, autoguardado y clima/fuego; después se completó `F6-01` con multijugador en red de hasta 4 jugadores sobre `Alis.Extension.Network`. Quedan sólo `F6-02`…`F6-04` (editor, más contenido y mods). Manual, checklist y empaquetado en `docs/15-lanzamiento-v1.md`.
 - Los trabajadores no atacan ni huyen: solo recolectan, construyen y saquean.
 - El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
@@ -683,7 +687,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 ## Resumen v1.0 (2026-12-21)
 
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 61 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 975 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
+  (4 por facción) en 5 mapas propios, 980 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–8 jugadores según mapa (hasta 7 rivales IA/plazas), guardado/carga JSON v1 con nombre (6 plazas), perfiles locales múltiples,
@@ -696,7 +700,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 61 unidades detalladas (48/56/64 px), 67 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 444/444 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 445/445 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
   y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados
