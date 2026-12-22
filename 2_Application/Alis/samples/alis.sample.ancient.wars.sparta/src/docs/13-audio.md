@@ -153,7 +153,7 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 
 ### 3.7 Opciones de audio y perfil
 
-`PlayerProfile` persiste en JSON (AOT-safe con `JsonDocument`/`Utf8JsonWriter`):
+`PlayerProfile` persiste en JSON (AOT-safe con el JSON de ALIS `Alis.Core.Aspect.Data.Json`):
 
 - `MasterVolume` (0,9 por defecto), `MusicVolume` (0,8), `AmbienceVolume` (0,75),
   `SfxVolume` (0,8), `VoicesVolume` (0,85), todos en `[0, 1]`.

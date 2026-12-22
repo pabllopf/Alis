@@ -7,8 +7,8 @@
 ## 1. Principios
 
 1. **La simulación es C# puro.** `Game/Sim`, `Game/Ai` y `Game/Missions` no usan OpenGL ni el ECS
-   (solo `System.Numerics`; la capa de datos usa `System.Text.Json.JsonDocument`/`Utf8JsonWriter`
-   sin reflexión). Se ejecuta en headless en microsegundos por tick y se prueba sin ventana.
+   (solo `System.Numerics`; la capa de datos usa el JSON de ALIS
+   `Alis.Core.Aspect.Data.Json` mediante `AlisJson`/`JsonRead`, sin `System.Text.Json` ni reflexión). Se ejecuta en headless en microsegundos por tick y se prueba sin ventana.
 2. **Tick fijo de 30 Hz determinista.** `SimWorld.Step()` avanza 1/30 s. `RtsGame.OnUpdate` acumula
    tiempo real y ejecuta 0..16 ticks por fotograma según la velocidad (1×/2×/4×), con pausa.
    Un solo hilo, orden de iteración estable (listas + ids), RNG xorshift con semilla fija
@@ -185,8 +185,8 @@ ramas de navegador salvo la persistencia y el título:
   `window.localStorage` con prefijo `alis:` y devuelven cadenas alojadas con `malloc` liberadas por
   `alisStorageFree`. `ProfileStore` usa `/alis/AncientWarsSparta/profile.json` como ruta web por
   defecto y tanto él como `SaveStore` y los perfiles múltiples leen/escriben a través de la
-  abstracción. El resto de la serialización sigue siendo `JsonDocument`/`Utf8JsonWriter` sin
-  reflexión para no romper AOT en escritorio.
+  abstracción. El resto de la serialización usa el JSON de ALIS (`Alis.Core.Aspect.Data.Json` y el árbol/escritor
+  `AlisJson`), sin `System.Text.Json` ni reflexión para no romper AOT en escritorio.
 
 ## 4. Sistemas de simulación (orden dentro de `SimWorld.Step`)
 
@@ -206,7 +206,7 @@ Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no
 
 ### 4.1 Cinemáticas (`CinematicCatalog`, `CinematicDirector`, `CinematicCamera`)
 
-- **Datos:** `src/Assets/Data/cinematics.json` (AOT-safe con `JsonDocument`) contiene 3 secuencias
+- **Datos:** `src/Assets/Data/cinematics.json` (AOT-safe con `Alis.Core.Aspect.Data.Json`) contiene 3 secuencias
   de campaña, 12 de misión y 1 de escaramuza; cada plano declara `id`, `speaker`, `text`,
   `from`/`to`, `zoomFrom`/`zoomTo`, `duration`, `easing` y `effect`. Las claves de hablante/texto
   viven en las tres tablas `strings-{en,es,fr}.json`; los clips de voz se derivan por convención
@@ -306,8 +306,9 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
 ## 6. Datos
 
 - **`Assets/Data/gamedata.json`** → `GameDatabase`. `GameDataJson` + `JsonRead` lo parsean con
-  `JsonDocument` (propiedades insensibles a mayúsculas, comentarios y comas finales tolerados) y
-  construyen los POCOs; nunca se usa `JsonSerializer` reflexivo. Validación e índices en memoria;
+  un árbol tipado sobre `Alis.Core.Aspect.Data.Json.JsonNativeAot` (`Game/Core/AlisJson.cs`:
+  propiedades insensibles a mayúsculas, comentarios y comas finales tolerados) y construyen los
+  POCOs; nunca se usa `System.Text.Json` ni `JsonSerializer` reflexivo. Validación e índices en memoria;
   ver esquema completo en `09-guia-de-datos.md`.
 - **`Assets/Data/mission_*.json`** → `MissionDef` con el mismo parser AOT-safe.
   `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
@@ -317,7 +318,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   textos se resuelven con `Loc`; los clips de voz viven en `Assets/Audio/Voice/Cinematics/`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
   de 1068 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
-  `JsonDocument`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
+  `JsonNativeAot` de `Alis.Core.Aspect.Data.Json`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
   `GameDatabase`/`LocTests`.
@@ -329,8 +330,9 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
 - **Assets y datos** → `assets.pack` generado por el target del `.csproj` e incrustado por el
   generador de recursos; `AssetRegistry` resuelve los nombres (`gamedata.json`, misiones, strings,
   iconos…) desde el pack. Los JSON se excluyen de `None` para no duplicarlos como recursos.
-- **Perfil de usuario** (`ProfileStore`): lectura con `JsonDocument` y escritura con
-  `Utf8JsonWriter` (formato JSON indentado, nombres de propiedad estables, normalización al cargar).
+- **Perfil de usuario** (`ProfileStore`): lectura/escritura con el JSON de ALIS
+  (`Alis.Core.Aspect.Data.Json` + `AlisJson`; formato JSON indentado, nombres de propiedad
+  estables, normalización al cargar).
 - **Física:** el módulo reutilizable `Alis.Core.Physic` (`4_Operation/Physic/src`) aporta el motor
   Box2D 2D (cuerpos, fixtures, árbol dinámico, contactos, joints, controllers, consultas AABB y
   raycasts, 4681/4681 pruebas). El sample lo usa mediante `Game/Sim/SimPhysics.cs`; en Debug se
@@ -350,10 +352,11 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
 El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`, `SelfContained`,
 `IlcDisableReflection`). Reglas para cualquier cambio futuro:
 
-1. **Sin serialización reflexiva.** Prohibidos `System.Text.Json.JsonSerializer`,
-   `Newtonsoft.Json`, `BinaryFormatter`, `XmlSerializer` o serializadores que resuelvan metadatos
-   por reflexión. Los JSON se leen con `JsonDocument`/`Utf8JsonReader` y se escriben con
-   `Utf8JsonWriter` (helpers en `Game/Core/JsonRead.cs` y `Game/Data/GameDataJson.cs`).
+1. **Sin serialización reflexiva ni `System.Text.Json`.** Prohibidos `using System.Text.Json`,
+   `JsonSerializer`, `Newtonsoft.Json`, `BinaryFormatter`, `XmlSerializer` o serializadores que
+   resuelvan metadatos por reflexión. Los JSON se leen con el JSON de ALIS
+   (`Alis.Core.Aspect.Data.Json.JsonNativeAot`) y se escriben con el escritor AOT-safe del sample
+   (`Game/Core/AlisJson.cs`), con helpers en `Game/Core/JsonRead.cs` y `Game/Data/GameDataJson.cs`.
 2. **Sin reflexión dinámica.** No usar `Type.GetType`, `Assembly.Load/GetManifestResource*`,
    `Activator.CreateInstance`, `MakeGenericType`, `MethodInfo.Invoke`, `dynamic`,
    `Expression.Compile` ni `RuntimeHelpers` no soportados por AOT. Los recursos se leen del

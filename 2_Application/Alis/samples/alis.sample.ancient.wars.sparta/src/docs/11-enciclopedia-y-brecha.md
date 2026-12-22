@@ -440,7 +440,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Pulido visual/accesibilidad/calidad de vida | ⬜ | `F5-06/F5-07` |
 | Empaquetado/CI/docs finales/release | ⬜ | `F5-08/F5-09/F5-10` |
 | Interfaz clonada del original | ✅ | Pantallas y HUD con arte procedural propio (`12-interfaz-original.md`, D-17) |
-| Compatibilidad AOT/analizadores | ✅ | `PublishAot` verificado en `osx-arm64`; `ALIS001`–`ALIS010` e `IL` en cero; datos/perfil con `JsonDocument`/`Utf8JsonWriter` y recursos vía `assets.pack`/`AssetRegistry` (D-16) |
+| Compatibilidad AOT/analizadores | ✅ | `PublishAot` verificado en `osx-arm64`; `ALIS001`–`ALIS010` e `IL` en cero; datos/perfil con el JSON de ALIS (`Alis.Core.Aspect.Data.Json`) y recursos vía `assets.pack`/`AssetRegistry` (D-16) |
 | Multijugador, editor, más contenido, mods | 🟡 | `F6-01` multijugador en red completado; `F6-02`…`F6-04` (editor, más contenido, mods) pendientes |
 
 ---

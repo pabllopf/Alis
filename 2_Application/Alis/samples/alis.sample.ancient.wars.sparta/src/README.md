@@ -46,7 +46,8 @@ dotnet test 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis
 El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`) y publicarse sin
 errores de los analizadores ALIS (`ALIS001`–`ALIS010`) ni del analizador AOT de .NET. El proyecto
 del sample activa `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true`; los datos, misiones,
-textos y perfil se leen/escriben con `JsonDocument`/`Utf8JsonWriter` (nunca `JsonSerializer`
+textos y perfil se leen/escriben con el JSON de ALIS (`Alis.Core.Aspect.Data.Json.JsonNativeAot`
+y el árbol/escritor AOT-safe `AlisJson`; nunca `using System.Text.Json` ni `JsonSerializer`
 reflexivo) y los recursos se resuelven desde `assets.pack` con `AssetRegistry`. Comprobación:
 
 ```bash
@@ -324,7 +325,7 @@ impactos, humo, fuego, estados, auras, fardos, piedra, orbe y restos navales. 14
 El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
 
 - **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
-  planas `{"clave":"texto"}` de forma AOT-safe con `JsonDocument` y expone CRUD/consulta;
+  planas `{"clave":"texto"}` de forma AOT-safe con `JsonNativeAot` de `Alis.Core.Aspect.Data.Json` y expone CRUD/consulta;
   `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
   `strings-en.json`, `strings-es.json` y `strings-fr.json` (1068 claves idénticas) con inglés como
   reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
@@ -510,7 +511,8 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Game/
 │  │  ├─ RtsGame.cs              # Único componente con lógica: input, ticks, eventos, cámara y HUD.
 │  │  ├─ Core/SimHash.cs         # Hash FNV-1a estable del estado para pruebas de determinismo.
-│  │  ├─ Core/JsonRead.cs        # Helpers JSON AOT-safe sobre JsonDocument.
+│  │  ├─ Core/AlisJson.cs        # Árbol JSON y escritor AOT-safe sobre Alis.Core.Aspect.Data.Json.
+│  │  ├─ Core/JsonRead.cs        # Helpers de lectura JSON AOT-safe.
 │  │  ├─ Core/TextInputBuffer.cs # Campo de texto por teclado para perfiles, guardado y chat.
 │  │  ├─ Localization/           # Loc sobre Alis.Extension.Language.Translator (EN/ES/FR) y LocalizedText ({en, es, fr} o clave).
 │  │  ├─ Data/                   # POCOs + GameDataJson (parser AOT-safe) + GameDatabase.
@@ -552,7 +554,7 @@ Módulos reutilizables usados por el sample (fuera de `samples/`):
 ### Principios
 
 1. **Simulación ≠ presentación.** `Game/Sim` es C# puro (solo `System.Numerics`; la capa de datos usa
-   `JsonDocument`/`Utf8JsonWriter` sin reflexión). Se prueba en headless y no conoce OpenGL ni el ECS.
+   el JSON de ALIS (`Alis.Core.Aspect.Data.Json`) sin reflexión). Se prueba en headless y no conoce OpenGL ni el ECS.
 2. **Tick fijo de 30 Hz.** `RtsGame.OnUpdate` acumula el tiempo real y ejecuta 0..N ticks por
    fotograma según la velocidad (1×/2×/4×). La presentación interpola la fase de animación con el
    estado del tick.

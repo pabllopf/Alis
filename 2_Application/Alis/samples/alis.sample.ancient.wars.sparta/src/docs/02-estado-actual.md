@@ -200,9 +200,11 @@ y en inglés.
   Sanador, Acólito de fuego; Egipcios — Nubio, Mighty Nadsez, Guardia del Faraón, Arquero egipcio,
   Inaros (héroe propio D-15), Sacerdote de Horus, Sacerdote de Anubis, Sacerdotisa de Bast,
   Pantera. Héroes a nivel 6 con habilidades; veteranos de 3 rangos para guerreros ordinarios.
-- **Carga AOT-safe:** `GameDataJson` y `JsonRead` construyen los POCOs con `JsonDocument` sin
-  `JsonSerializer` reflexivo; `ProfileStore` lee con `JsonDocument` y escribe con `Utf8JsonWriter`;
-  las tablas de `Loc` y los JSON de datos/misiones se leen de `assets.pack` con `AssetRegistry`.
+- **Carga AOT-safe:** `GameDataJson` y `JsonRead` construyen los POCOs con el árbol JSON
+  AOT-safe sobre `Alis.Core.Aspect.Data.Json.JsonNativeAot` (`Game/Core/AlisJson.cs`), sin
+  `System.Text.Json` ni `JsonSerializer` reflexivo; `ProfileStore` lee y escribe con el mismo
+  JSON de ALIS; las tablas de `Loc` y los JSON de datos/misiones se leen de `assets.pack` con
+  `AssetRegistry`.
 - **Equipo (10):** 3 ranuras, coste/tiempo variable, stock de botín limitado, venta de botín
   individual o por lotes de 5 a mitad de valor, armas a dos manos incompatibles con escudo,
   investigación/fabricación. **Tecnologías (5)**, habilidades de héroe/apoyo, estados y triggers
