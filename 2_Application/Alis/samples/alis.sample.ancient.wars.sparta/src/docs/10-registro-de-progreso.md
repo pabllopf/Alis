@@ -1140,3 +1140,19 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `RtsGameStateTests.ObjectivesHud_ShouldTogglePersistAndResetVisibility`
   y el roundtrip de `ShowObjectivesHud` en `OptionsAndRemapTests`; suite **481/481** en `net10.0`
   Debug; capturas reales de partida con objetivos visibles/ocultos y de Opciones → Juego revisadas.
+
+## 2026-12-22 — Consejos de partida activables y desactivables en caliente
+
+- **HUD de partida:** nuevo botón de bombilla en la barra superior (`ui_i_tips.bmp`, icono
+  procedural original) que alterna `ShowTutorialHints` en caliente; la propia tarjeta de consejo
+  incorpora además un botón `panel_hide` para ocultarla al instante. El estado se expone como
+  `RtsGame.TutorialHintsVisible` y `ToggleTutorialHints()` guarda la preferencia en el perfil
+  (`PlayerProfile.ShowTutorialHints`, por defecto `true`) y reproduce aviso de apertura/cierre.
+- **Opciones:** la fila de la pestaña Juego se renombra a «Consejos de partida» (EN «Gameplay
+  tips», FR «Conseils de jeu») y sigue el mismo estado persistente; se restauran activados con
+  `ResetOptions`. Dos claves nuevas (`hud.hide_tips_tip`, `hud.show_tips_tip`) y 1073 claves
+  idénticas EN/ES/FR; la fila superior pasa a nueve iconos de 23 px para encajar el nuevo botón
+  sin solaparse con el viento.
+- **Pruebas y verificación:** `RtsGameStateTests.TutorialHints_ShouldTogglePersistAndResetVisibility`
+  y roundtrip de `ShowTutorialHints` en `OptionsAndRemapTests`; suite **482/482** en `net10.0`
+  Debug; capturas reales de partida con consejos visibles/ocultos y de Opciones → Juego revisadas.

@@ -8,7 +8,7 @@ Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqu
 - **`strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
   `clave: texto` de la UI, avisos, tooltips, ayuda y wiki (`Game/Localization/Loc.cs`, fachada del
   módulo `Alis.Extension.Language.Translator` con `JsonTranslationProvider`). Las tres deben tener
-  exactamente las mismas 1071 claves y ningún valor vacío.
+  exactamente las mismas 1073 claves y ningún valor vacío.
 - **`campaign_dialogues.json`** → historias `lacedaemonian`, `persian`, `egyptian` y `skirmish`,
   cada una con `id`, `start` y `nodes[]` (`id`, `speaker` como clave, `text` como clave,
   `options[]` con `text` y `next` = id de nodo o `end`). Se resuelve con
@@ -326,7 +326,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   código. El código los resuelve con `Loc.T(texto)` en el idioma activo. La validación exige los
   tres campos (o la clave en las tres tablas).
 - **UI:** botones, paneles, tooltips, ayuda, avisos y motivos de victoria/derrota viven en
-  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1071 claves idénticas en los
+  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1073 claves idénticas en los
   tres). En el código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra
   `!clave` (y las pruebas vigilan mismas claves, ningún valor vacío y mismos marcadores `{n}`).
 - **Alertas y eventos:** `AlertEvent` y `MissionEndedEvent` guardan la clave (y argumentos) y
@@ -354,7 +354,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   `tools/generate_terrain_assets.py` (`chunk_{mapId}_r{r}_c{c}.bmp`). Las animaciones se generan
   aparte con `tools/generate_animation_assets.py`: 140 hojas `u_*_sheet.bmp` (67),
   `b_*_sheet.bmp` (67) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
-  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (217 BMP, 72 iconos, 134 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
+  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (218 BMP, 73 iconos, 134 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
   audio base (99 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
   (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
