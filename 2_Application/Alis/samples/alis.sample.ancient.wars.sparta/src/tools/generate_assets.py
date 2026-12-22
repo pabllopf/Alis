@@ -10,10 +10,11 @@ import os
 import random
 import struct
 
+import map_layouts
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ASSETS = os.path.join(ROOT, "Assets")
 TILE = 32
-MAP_W, MAP_H = 48, 40
 CHUNK = 8
 
 # ---------------------------------------------------------------------------
@@ -157,108 +158,36 @@ GREEN_FIELD = rgba("#7fa84a")
 # Map layout
 # ---------------------------------------------------------------------------
 
-
-def top_bound(x):
-    if x < 13:
-        return 9
-    if x <= 34:
-        return 11 + int(round(2 * math.sin((x - 13) * 0.42)))
-    return 8
-
-
-def bottom_bound(x):
-    if x < 13:
-        return 36
-    if x <= 34:
-        t = 11 + int(round(2 * math.sin((x - 13) * 0.42)))
-        return t + 9 + int(round(2 * math.sin((x - 13) * 0.55 + 1.0)))
-    return 36
+BUILDING_SIZES = {
+    "acropolis": 4, "tachara": 4, "pharaohs_house": 4, "palace_of_the_pharaoh": 4,
+    "barracks": 3, "persian_barracks": 3, "egyptian_barracks": 3,
+    "persian_wood_storehouse": 2, "persian_food_storehouse": 2,
+    "wood_storage": 2, "food_storage": 2, "storehouse": 2, "granary": 2,
+}
 
 
-def in_ellipse(x, y, cx, cy, rx, ry):
-    return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0
-
-
-def build_map():
-    tiles = [["." for _ in range(MAP_W)] for _ in range(MAP_H)]
-    for x in range(MAP_W):
-        t, b = top_bound(x), bottom_bound(x)
-        for y in range(MAP_H):
-            if y < t:
-                tiles[y][x] = "#"
-            elif y >= b:
-                tiles[y][x] = "~"
-            else:
-                tiles[y][x] = "."
-    # Player valley dirt ground around the acropolis
-    for y in range(MAP_H):
-        for x in range(MAP_W):
-            if tiles[y][x] == "." and in_ellipse(x, y, 5.5, 15.5, 6.5, 5.5):
-                tiles[y][x] = ","
-    # Enemy camp dirt ground
-    for y in range(MAP_H):
-        for x in range(MAP_W):
-            if tiles[y][x] == "." and in_ellipse(x, y, 41.0, 18.0, 8.5, 8.0):
-                tiles[y][x] = ","
-    # Winding road through the pass from valley to enemy camp
-    for x in range(9, 40):
-        if x < 13:
-            cy = 18
-        elif x <= 34:
-            cy = (top_bound(x) + bottom_bound(x)) // 2
-        else:
-            cy = 18
-        for dy in (-1, 0):
-            yy = cy + dy
-            if 0 <= yy < MAP_H and tiles[yy][x] == ".":
-                tiles[yy][x] = ","
-    # Shoreline sand next to water
-    for y in range(MAP_H):
-        for x in range(MAP_W):
-            if tiles[y][x] == "." and y + 1 < MAP_H and tiles[y + 1][x] == "~":
-                tiles[y][x] = ","
-    # Forest floor patches
-    forests = [(7.0, 22.0, 3.4, 3.2), (11.0, 27.5, 2.0, 2.2), (19.5, 13.5, 1.8, 1.4),
-               (27.0, 24.5, 1.8, 1.5), (44.0, 26.5, 2.6, 2.4), (45.0, 10.5, 2.2, 1.8)]
-    for y in range(MAP_H):
-        for x in range(MAP_W):
-            if tiles[y][x] in ". ,".replace(" ", ""):
-                for cx, cy, rx, ry in forests:
-                    if in_ellipse(x + 0.5, y + 0.5, cx, cy, rx, ry):
-                        tiles[y][x] = "f"
-                        break
-    return tiles, forests
-
-
-def build_nodes(tiles, forests):
-    nodes = []
-    rng = random.Random(7)
-    for y in range(MAP_H):
-        for x in range(MAP_W):
-            if tiles[y][x] != "f":
-                continue
-            # keep road strip and building areas clear
-            near_road = False
-            for d in range(-2, 3):
-                for e in range(-2, 3):
-                    nx, ny = x + d, y + e
-                    if 0 <= nx < MAP_W and 0 <= ny < MAP_H and tiles[ny][nx] == "," and abs(d) + abs(e) <= 2:
-                        near_road = True
-            if near_road and (x + y) % 2 == 0:
-                continue
-            if (x * 7 + y * 13 + rng.randint(0, 2)) % 4 == 0:
-                nodes.append({"kind": "wood", "col": x, "row": y, "amount": 70})
-    gold = [(2, 27), (5, 30), (8, 32)]
-    for gx, gy in gold:
-        nodes.append({"kind": "gold", "col": gx, "row": gy, "amount": 999999})
-    # clear any tile under a gold deposit (it must be plain ground)
-    for gx, gy in gold:
-        tiles[gy][gx] = ","
-    # hunting grounds (animals yield food) on open ground far from the camps
-    for hx, hy in ((12, 20), (24, 12), (28, 16), (36, 34), (38, 30)):
-        if tiles[hy][hx] == ".":
-            nodes.append({"kind": "hunt", "col": hx, "row": hy, "amount": 50})
-    return nodes
+def prepare_initial_map(map_key, base_config, initial_buildings, initial_units, enemy_faction, enemy_main, extra_clear=None):
+    """Builds a themed layout, fortifies the enemy base and places deterministic nodes."""
+    w, h, g = map_layouts.layout_grid(map_key, base_config)
+    for col, row, size in extra_clear or ():
+        ch = map_layouts.local_ground(g, col + size // 2, row + size // 2)
+        map_layouts.clear_blocked_rect(g, col, row, size, size, ch)
+    map_layouts.prepare_units(g, initial_units)
+    tiles = ["".join(row) for row in g]
+    avoided = set()
+    for key, size in (("p_main", 4), ("e_main", 4), ("e_barracks", 3)):
+        if key not in base_config:
+            continue
+        bx, by = base_config[key]
+        for yy in range(by - 1, by + size + 1):
+            for xx in range(bx - 1, bx + size + 1):
+                avoided.add((xx, yy))
+    main_col, main_row = enemy_main
+    fortify_base(initial_buildings, 1, enemy_faction, main_col, main_row, tiles, [], avoided)
+    reserved = map_layouts.reserved_for_buildings(initial_buildings, initial_units, BUILDING_SIZES)
+    reserved |= map_layouts.reserved_for_skirmish(w, h)
+    nodes = map_layouts.build_nodes(map_key, tiles, reserved=reserved, extra_reserved=avoided)
+    return w, h, tiles, nodes
 
 
 def tile_value(ch, x, y, rng):
@@ -313,6 +242,12 @@ def draw_tile(img, ch, ox, oy, gx, gy, rng):
         if gx % 5 == 2 and gy % 4 == 1:
             fx, fy = ox + 12, oy + 14
             img.set(fx, fy, rgba("#d9c46a")); img.set(fx + 1, fy, rgba("#d9c46a")); img.set(fx, fy - 1, rgba("#ead98a"))
+        if (gx + gy) % 4 == 0:
+            fx, fy = ox + rng.randint(3, 27), oy + rng.randint(4, 27)
+            img.set(fx, fy, rgba("#c9d7a0")); img.set(fx + 1, fy, rgba("#8fa36b"))
+        if gx % 6 == 1 and gy % 5 == 3:
+            fx, fy = ox + 21, oy + 22
+            img.set(fx, fy, rgba("#e7d9a8")); img.set(fx + 1, fy, rgba("#e7d9a8")); img.set(fx, fy + 1, rgba("#b79a63"))
     elif ch == ",":
         for _ in range(10):
             px = ox + rng.randint(0, TILE - 1)
@@ -331,6 +266,15 @@ def draw_tile(img, ch, ox, oy, gx, gy, rng):
             # Dry cracked-earth line.
             img.line(ox + 6, oy + 9, ox + 17, oy + 9, shade(SAND_C, 0.86), 1)
             img.line(ox + 12, oy + 6, ox + 12, oy + 13, shade(SAND_C, 0.9), 1)
+        if gy % 2 == 0:
+            # Wind ripples over the sand.
+            base_y = oy + (gx * 7 + gy * 3) % 22 + 4
+            for i in range(0, 14, 2):
+                img.set(ox + 6 + i, base_y + (i // 4) % 2, shade(SAND_B, 1.07))
+                img.set(ox + 7 + i, base_y + (i // 4) % 2, shade(SAND_C, 0.93))
+        if (gx * 3 + gy) % 5 == 1:
+            px, py = ox + rng.randint(4, 25), oy + rng.randint(4, 26)
+            img.set(px, py, shade(SAND_C, 0.8)); img.set(px + 1, py, SAND_B)
     elif ch == "~":
         for row in range(0, TILE, 8):
             shift = int(round(math.sin((gx + gy) * 0.7 + row * 0.25) * 3))
@@ -349,6 +293,11 @@ def draw_tile(img, ch, ox, oy, gx, gy, rng):
         if (gx * 3 + gy) % 5 == 0:
             img.set(ox + 20, oy + 20, shade(WATER_C, 1.2))
             img.set(ox + 21, oy + 20, CREAM)
+        if (gx + gy * 2) % 7 == 2:
+            dx = ox + (gx * 11 + gy * 5) % 20 + 4
+            dy = oy + (gy * 7 + gx * 3) % 20 + 4
+            img.rect(dx, dy, 7, 2, shade(WATER_A, 0.86))
+            img.set(dx + 6, dy, WATER_B)
     elif ch == "#":
         for _ in range(4):
             rx = ox + rng.randint(2, 22)
@@ -365,6 +314,13 @@ def draw_tile(img, ch, ox, oy, gx, gy, rng):
         img.rect(ox, oy + TILE - 1, TILE, 1, rgba("#332f2a"))
         if gy % 3 == 0:
             img.rect(ox + (gx * 7) % 18, oy + 6, 10, 1, shade(ROCK_A, 0.75))
+        cx0 = ox + (gx * 13 + gy * 5) % 18 + 3
+        cy0 = oy + (gy * 11 + gx * 3) % 18 + 4
+        img.line(cx0, cy0, cx0 + 5, cy0 + 4, shade(ROCK_C, 0.68), 1)
+        img.line(cx0 + 3, cy0 + 1, cx0 + 8, cy0 + 2, shade(ROCK_C, 0.72), 1)
+        if (gx + gy) % 4 == 0:
+            mx, my = ox + rng.randint(4, 26), oy + rng.randint(4, 24)
+            img.set(mx, my, rgba("#5d6b45")); img.set(mx + 1, my, rgba("#6f7c50"))
     elif ch == "f":
         for _ in range(9):
             px = ox + rng.randint(0, TILE - 1)
@@ -377,6 +333,13 @@ def draw_tile(img, ch, ox, oy, gx, gy, rng):
             img.set(px + 1, py, FOREST_B)
         img.set(ox + 8, oy + 18, FOREST_C); img.set(ox + 9, oy + 19, FOREST_C)
         img.set(ox + 22, oy + 9, shade(FOREST_B, 1.18))
+        if (gx * 5 + gy) % 4 == 0:
+            fx, fy = ox + rng.randint(4, 25), oy + rng.randint(5, 25)
+            img.rect(fx, fy, 2, 1, FOREST_B); img.rect(fx + 1, fy + 1, 1, 2, FOREST_A)
+        if gx % 4 == 1 and gy % 3 == 2:
+            mx, my = ox + 10, oy + 24
+            img.rect(mx, my, 2, 3, CREAM); img.rect(mx - 1, my - 1, 4, 2, rgba("#a4473a"))
+            img.set(mx, my - 1, CREAM)
 
 
 # ---------------------------------------------------------------------------
@@ -887,7 +850,30 @@ def fortify_base(initial_buildings, owner, faction, main_col, main_row, tiles, n
             avoided.add((col, row))
 
 
-def build_mission(tiles, nodes):
+def build_mission():
+    initial_buildings = [
+        {"def": "acropolis", "owner": 0, "col": 3, "row": 13},
+        {"def": "tachara", "owner": 1, "col": 40, "row": 12},
+        {"def": "persian_barracks", "owner": 1, "col": 37, "row": 19}
+    ]
+    initial_units = [
+        {"def": "helot", "owner": 0, "x": 8.5, "y": 14.5},
+        {"def": "helot", "owner": 0, "x": 8.5, "y": 15.5},
+        {"def": "helot", "owner": 0, "x": 8.5, "y": 16.5},
+        {"def": "helot", "owner": 0, "x": 8.5, "y": 17.5},
+        {"def": "hoplite", "owner": 0, "x": 10.5, "y": 16.5},
+        {"def": "hoplite", "owner": 0, "x": 10.5, "y": 17.5},
+        {"def": "psiloi", "owner": 0, "x": 11.5, "y": 16.5},
+        {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 22.5},
+        {"def": "persian_archer", "owner": 1, "x": 42.5, "y": 22.5},
+        {"def": "persian_spearman", "owner": 1, "x": 41.5, "y": 23.5},
+        {"def": "persian_spearman", "owner": 1, "x": 43.5, "y": 23.5},
+        {"def": "immortal", "owner": 1, "x": 41.5, "y": 24.5},
+        {"def": "immortal", "owner": 1, "x": 39.5, "y": 23.5}
+    ]
+    base_config = {"p_main": (3, 13), "e_main": (40, 12), "e_barracks": (37, 19)}
+    w, h, tiles, nodes = prepare_initial_map("mountain_pass", base_config, initial_buildings, initial_units,
+                                             "persians", (40, 12))
     mission = {
         "id": "thermopylae",
         "name": lt("The Pass of Thermopylae", "La Garganta de las Termópilas", "Le défilé des Thermopyles"),
@@ -896,32 +882,14 @@ def build_mission(tiles, nodes):
             "Los persas han acampado al otro lado del desfiladero. Reúne recursos, levanta tu ejército y destruye el palacio enemigo antes de que caiga la Acrópolis.",
             "Les Perses ont campé au-delà du défilé. Récoltez des ressources, levez votre armée et détruisez le palais ennemi avant la chute de l’Acropole."
         ),
-        "map": {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "mountain_pass", "tiles": ["".join(row) for row in tiles]},
+        "map": {"width": w, "height": h, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "mountain_pass", "tiles": tiles},
         "nodes": nodes,
         "players": [
             {"id": 0, "name": lt("Lacedaemonians", "Lacedemonios", "Lacédémoniens"), "faction": "lacedaemonians", "human": True, "gold": 140, "wood": 190, "food": 230},
             {"id": 1, "name": lt("Persians", "Persas", "Perses"), "faction": "persians", "human": False, "gold": 400, "wood": 400, "food": 3000}
         ],
-        "initialBuildings": [
-            {"def": "acropolis", "owner": 0, "col": 3, "row": 13},
-            {"def": "tachara", "owner": 1, "col": 40, "row": 12},
-            {"def": "persian_barracks", "owner": 1, "col": 37, "row": 19}
-        ],
-        "initialUnits": [
-            {"def": "helot", "owner": 0, "x": 8.5, "y": 14.5},
-            {"def": "helot", "owner": 0, "x": 8.5, "y": 15.5},
-            {"def": "helot", "owner": 0, "x": 8.5, "y": 16.5},
-            {"def": "helot", "owner": 0, "x": 8.5, "y": 17.5},
-            {"def": "hoplite", "owner": 0, "x": 10.5, "y": 16.5},
-            {"def": "hoplite", "owner": 0, "x": 10.5, "y": 17.5},
-            {"def": "psiloi", "owner": 0, "x": 11.5, "y": 16.5},
-            {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 22.5},
-            {"def": "persian_archer", "owner": 1, "x": 42.5, "y": 22.5},
-            {"def": "persian_spearman", "owner": 1, "x": 41.5, "y": 23.5},
-            {"def": "persian_spearman", "owner": 1, "x": 43.5, "y": 23.5},
-            {"def": "immortal", "owner": 1, "x": 41.5, "y": 24.5},
-            {"def": "immortal", "owner": 1, "x": 39.5, "y": 23.5}
-        ],
+        "initialBuildings": initial_buildings,
+        "initialUnits": initial_units,
         "objectives": [
             {"id": "take_camp", "primary": True, "kind": "DestroyAll", "building": "tachara", "owner": 1,
              "text": lt("Destroy the Persian palace (Tachara)", "Destruye el palacio persa (Tachara)", "Détruire le palais perse (Tachara)"), "reward": None},
@@ -946,12 +914,6 @@ def build_mission(tiles, nodes):
             "rallyY": 23.5
         }
     }
-    avoided = set()
-    for bx, by, bw, bh in [(40, 12, 4, 4), (37, 19, 3, 3)]:
-        for yy in range(by - 1, by + bh + 1):
-            for xx in range(bx - 1, bx + bw + 1):
-                avoided.add((xx, yy))
-    fortify_base(mission["initialBuildings"], 1, "persians", 40, 12, mission["map"]["tiles"], mission["nodes"], avoided)
     path = os.path.join(ASSETS, "Data", "mission_thermopylae.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -960,12 +922,31 @@ def build_mission(tiles, nodes):
     return mission
 
 
-def build_extra_missions(tiles, nodes):
-    map_def = {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "mountain_pass", "tiles": ["".join(row) for row in tiles]}
+def build_extra_missions():
     shared_reward = {"food": 120, "wood": 60}
-    shared_nodes = [dict(n) for n in nodes]
-    persia_nodes = [dict(n) for n in shared_nodes]
-    egypt_nodes = [dict(n) for n in shared_nodes]
+    base_config = {"p_main": (3, 13), "e_main": (40, 12), "e_barracks": (37, 19)}
+    store_clear = [(3, 18, 2), (1, 18, 2)]
+
+    persia_buildings = [
+        {"def": "tachara", "owner": 0, "col": 3, "row": 13},
+        {"def": "persian_wood_storehouse", "owner": 0, "col": 3, "row": 18},
+        {"def": "persian_food_storehouse", "owner": 0, "col": 1, "row": 18},
+        {"def": "acropolis", "owner": 1, "col": 40, "row": 12},
+        {"def": "barracks", "owner": 1, "col": 37, "row": 19}
+    ]
+    persia_units = [
+        {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 14.5},
+        {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 15.5},
+        {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 16.5},
+        {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 17.5},
+        {"def": "persian_spearman", "owner": 0, "x": 10.5, "y": 16.5},
+        {"def": "persian_archer", "owner": 0, "x": 11.5, "y": 16.5},
+        {"def": "hoplite", "owner": 1, "x": 40.5, "y": 22.5},
+        {"def": "hoplite", "owner": 1, "x": 42.5, "y": 22.5},
+        {"def": "psiloi", "owner": 1, "x": 41.5, "y": 23.5}
+    ]
+    pw, ph, ptiles, pnodes = prepare_initial_map("persian_heartlands", base_config, persia_buildings, persia_units,
+                                                 "lacedaemonians", (40, 12), store_clear)
     persia = {
         "id": "persia",
         "name": lt("Revenge of the Great King", "La venganza del Gran Rey", "La vengeance du Grand Roi"),
@@ -974,30 +955,14 @@ def build_extra_missions(tiles, nodes):
             "Los lacedemonios controlan el desfiladero. Levanta un ejército persa, defiende tu palacio y destruye la Acrópolis enemiga para vengar al Gran Rey.",
             "Les Lacédémoniens tiennent le défilé. Levez une armée perse, défendez votre palais et détruisez l’Acropole ennemie pour venger le Grand Roi."
         ),
-        "map": map_def,
-        "nodes": persia_nodes,
+        "map": {"width": pw, "height": ph, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "persian_heartlands", "tiles": ptiles},
+        "nodes": pnodes,
         "players": [
             {"id": 0, "name": lt("Persians", "Persas", "Perses"), "faction": "persians", "human": True, "gold": 180, "wood": 220, "food": 240},
             {"id": 1, "name": lt("Lacedaemonians", "Lacedemonios", "Lacédémoniens"), "faction": "lacedaemonians", "human": False, "gold": 500, "wood": 500, "food": 3000}
         ],
-        "initialBuildings": [
-            {"def": "tachara", "owner": 0, "col": 3, "row": 13},
-            {"def": "persian_wood_storehouse", "owner": 0, "col": 3, "row": 18},
-            {"def": "persian_food_storehouse", "owner": 0, "col": 1, "row": 18},
-            {"def": "acropolis", "owner": 1, "col": 40, "row": 12},
-            {"def": "barracks", "owner": 1, "col": 37, "row": 19}
-        ],
-        "initialUnits": [
-            {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 14.5},
-            {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 15.5},
-            {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 16.5},
-            {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 17.5},
-            {"def": "persian_spearman", "owner": 0, "x": 10.5, "y": 16.5},
-            {"def": "persian_archer", "owner": 0, "x": 11.5, "y": 16.5},
-            {"def": "hoplite", "owner": 1, "x": 40.5, "y": 22.5},
-            {"def": "hoplite", "owner": 1, "x": 42.5, "y": 22.5},
-            {"def": "psiloi", "owner": 1, "x": 41.5, "y": 23.5}
-        ],
+        "initialBuildings": persia_buildings,
+        "initialUnits": persia_units,
         "objectives": [
             {"id": "take_acropolis", "primary": True, "kind": "DestroyAll", "building": "acropolis", "owner": 1,
              "text": lt("Destroy the Lacedaemonian Acropolis", "Destruye la Acrópolis lacedemonia", "Détruire l’Acropole lacédémonienne"), "reward": None},
@@ -1011,6 +976,27 @@ def build_extra_missions(tiles, nodes):
                "waveFirstSeconds": 75, "waveIntervalSeconds": 55, "waveBaseSize": 4, "waveSizeGrowth": 2,
                "rallyX": 41.5, "rallyY": 23.5}
     }
+
+    egypt_buildings = [
+        {"def": "pharaohs_house", "owner": 0, "col": 3, "row": 13},
+        {"def": "wood_storage", "owner": 0, "col": 3, "row": 18},
+        {"def": "food_storage", "owner": 0, "col": 1, "row": 18},
+        {"def": "tachara", "owner": 1, "col": 40, "row": 12},
+        {"def": "persian_barracks", "owner": 1, "col": 37, "row": 19}
+    ]
+    egypt_units = [
+        {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 14.5},
+        {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 15.5},
+        {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 16.5},
+        {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 17.5},
+        {"def": "pharaohs_guard", "owner": 0, "x": 10.5, "y": 16.5},
+        {"def": "egyptian_archer", "owner": 0, "x": 11.5, "y": 16.5},
+        {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 22.5},
+        {"def": "persian_spearman", "owner": 1, "x": 42.5, "y": 22.5},
+        {"def": "immortal", "owner": 1, "x": 41.5, "y": 23.5}
+    ]
+    ew, eh, etiles, enodes = prepare_initial_map("nile_valley", base_config, egypt_buildings, egypt_units,
+                                                 "persians", (40, 12), store_clear)
     egypt = {
         "id": "egypt",
         "name": lt("The Sands of the Nile", "Las arenas del Nilo", "Les sables du Nil"),
@@ -1019,30 +1005,14 @@ def build_extra_missions(tiles, nodes):
             "Los persas marchan sobre el Nilo. Haz crecer tu reino con trabajadores nubios y sacerdotes, defiende el palacio del Faraón y destruye el Tachara enemigo.",
             "Les Perses marchent sur le Nil. Développez votre royaume avec ouvriers nubiens et prêtres, défendez le palais du Pharaon et détruisez le Tachara ennemi."
         ),
-        "map": map_def,
-        "nodes": egypt_nodes,
+        "map": {"width": ew, "height": eh, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "nile_valley", "tiles": etiles},
+        "nodes": enodes,
         "players": [
             {"id": 0, "name": lt("Egyptians", "Egipcios", "Égyptiens"), "faction": "egyptians", "human": True, "gold": 200, "wood": 230, "food": 250},
             {"id": 1, "name": lt("Persians", "Persas", "Perses"), "faction": "persians", "human": False, "gold": 500, "wood": 500, "food": 3000}
         ],
-        "initialBuildings": [
-            {"def": "pharaohs_house", "owner": 0, "col": 3, "row": 13},
-            {"def": "wood_storage", "owner": 0, "col": 3, "row": 18},
-            {"def": "food_storage", "owner": 0, "col": 1, "row": 18},
-            {"def": "tachara", "owner": 1, "col": 40, "row": 12},
-            {"def": "persian_barracks", "owner": 1, "col": 37, "row": 19}
-        ],
-        "initialUnits": [
-            {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 14.5},
-            {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 15.5},
-            {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 16.5},
-            {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 17.5},
-            {"def": "pharaohs_guard", "owner": 0, "x": 10.5, "y": 16.5},
-            {"def": "egyptian_archer", "owner": 0, "x": 11.5, "y": 16.5},
-            {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 22.5},
-            {"def": "persian_spearman", "owner": 1, "x": 42.5, "y": 22.5},
-            {"def": "immortal", "owner": 1, "x": 41.5, "y": 23.5}
-        ],
+        "initialBuildings": egypt_buildings,
+        "initialUnits": egypt_units,
         "objectives": [
             {"id": "take_tachara", "primary": True, "kind": "DestroyAll", "building": "tachara", "owner": 1,
              "text": lt("Destroy the Persian palace (Tachara)", "Destruye el palacio persa (Tachara)", "Détruire le palais perse (Tachara)"), "reward": None},
@@ -1056,14 +1026,6 @@ def build_extra_missions(tiles, nodes):
                "maxUnits": 26, "garrison": 3, "waveFirstSeconds": 80, "waveIntervalSeconds": 55,
                "waveBaseSize": 4, "waveSizeGrowth": 2, "rallyX": 41.5, "rallyY": 23.5}
     }
-    fort_avoided = set()
-    for bx, by, bw, bh in [(40, 12, 4, 4), (37, 19, 3, 3)]:
-        for yy in range(by - 1, by + bh + 1):
-            for xx in range(bx - 1, bx + bw + 1):
-                fort_avoided.add((xx, yy))
-    fort_base = set(fort_avoided)
-    fortify_base(persia["initialBuildings"], 1, "lacedaemonians", 40, 12, map_def["tiles"], persia_nodes, set(fort_base))
-    fortify_base(egypt["initialBuildings"], 1, "persians", 40, 12, map_def["tiles"], egypt_nodes, set(fort_base))
     for filename, payload in (("mission_persia.json", persia), ("mission_egypt.json", egypt)):
         with open(os.path.join(ASSETS, "Data", filename), "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, indent=2)
@@ -1318,16 +1280,15 @@ def build_extra_unit_sprites():
 
 
 def main():
-    tiles, forests = build_map()
-    nodes = build_nodes(tiles, forests)
-    mission = build_mission(tiles, nodes)
-    build_extra_missions(tiles, nodes)
+    mission = build_mission()
+    build_extra_missions()
     import game_art
     game_art.build_all_units(ASSETS)
     game_art.build_all_buildings(ASSETS)
     game_art.build_all_props(ASSETS)
-    print_map(tiles, nodes)
-    print("nodes:", len([n for n in nodes if n["kind"] == "wood"]), "trees,", len([n for n in nodes if n["kind"] == "gold"]), "gold")
+    print_map(mission["map"]["tiles"], mission["nodes"])
+    print("nodes:", len([n for n in mission["nodes"] if n["kind"] == "wood"]), "trees,",
+          len([n for n in mission["nodes"] if n["kind"] == "gold"]), "gold")
     print("assets generated under", ASSETS)
 
 

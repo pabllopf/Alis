@@ -67,19 +67,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.Null(MissionCatalog.NextMission(chain[3].Id));
         }
 
-        /// <summary>Campaigns and custom maps cover at least five distinct 2D layouts.</summary>
+        /// <summary>Campaigns and custom maps cover twelve distinct 2D layouts with unique terrain.</summary>
         [Fact]
         public void ShouldUseAtLeastFiveDistinctMapLayouts()
         {
-            Assert.True(FrontEndCatalog.DistinctCustomMapCount() >= 5);
+            Assert.Equal(12, FrontEndCatalog.DistinctCustomMapCount());
             HashSet<string> layouts = new HashSet<string>();
+            HashSet<string> mapIds = new HashSet<string>();
             foreach (MissionInfo info in MissionCatalog.Missions)
             {
                 MissionDef mission = GameDatabase.LoadMission(info.Id);
                 layouts.Add(mission.Map.Width + "x" + mission.Map.Height + ":" + string.Join("|", mission.Map.Tiles));
+                mapIds.Add(mission.Map.MapId);
             }
 
-            Assert.True(layouts.Count >= 5, $"Expected five distinct layouts but found {layouts.Count}.");
+            Assert.Equal(12, layouts.Count);
+            Assert.Equal(12, mapIds.Count);
         }
 
         /// <summary>Skirmish builder creates validated missions up to each map capacity (2-8 players) for every faction.</summary>

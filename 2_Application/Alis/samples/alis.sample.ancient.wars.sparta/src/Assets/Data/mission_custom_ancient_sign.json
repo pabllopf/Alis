@@ -1,0 +1,678 @@
+{
+  "id": "ancient_sign",
+  "name": {
+    "en": "The Ancient Sign",
+    "es": "El signo antiguo",
+    "fr": "Le signe ancien"
+  },
+  "briefing": {
+    "en": "A weathered monument overlooks broken hills. Old paths cross at its base, offering ambush positions to a patient commander.",
+    "es": "Un monumento erosionado domina colinas quebradas. Viejos senderos se cruzan a sus pies y ofrecen posiciones de emboscada al comandante paciente.",
+    "fr": "Un monument érodé domine des collines brisées. De vieux sentiers se croisent à sa base, offrant des embuscades à un commandant patient."
+  },
+  "weather": "dust",
+  "map": {
+    "width": 48,
+    "height": 32,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "mapId": "custom_ancient_sign",
+    "tiles": [
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "....................fffff.......................",
+      "......,,............fffff................,,.....",
+      "......,,,,..###.....fffff..............,,,......",
+      ".......,,,,#####................#....,,,,.......",
+      ".........,,,###.....................,,,.........",
+      "...........,,,,,............#.....,,,...........",
+      ".............,,,,,.........###..,,,.............",
+      "...............,,,,,........#.,,,,..............",
+      ".................,,,,,,,,,,.,,,,................",
+      "...................,,,,,,,,,,,..................",
+      "...........fff......,,#####,,......fff..........",
+      "..........fffff....,,,#####,,,....fffff.........",
+      "...........fff......,,#####,,......fff..........",
+      "....................,,,,,,,,,,..................",
+      "..................,,#,,,,,,,,,,.................",
+      "................,,,###.......,,,,,..............",
+      "..............,,,,..#.........,,,,,.............",
+      "............,,,,.................,,,,,..........",
+      "..........,,###..................###,,,.........",
+      "........,,,#####........fffff...#####,,,,,......",
+      "......,,,,..###.........fffff....###..,,,,,.....",
+      "......,,...............,~ffff............,......",
+      "......................,~~~,.....................",
+      ".......................,~,......................",
+      "........................,.......................",
+      "................................................",
+      "................................................"
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 19,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 19,
+      "row": 7,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 21,
+      "row": 10,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 14,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 14,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 38,
+      "row": 16,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 33,
+      "row": 17,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 35,
+      "row": 17,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 11,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 13,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 37,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 27,
+      "row": 19,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 29,
+      "row": 23,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 29,
+      "row": 25,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 29,
+      "row": 27,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 29,
+      "row": 29,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 6,
+      "row": 9,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 44,
+      "row": 9,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 24,
+      "row": 11,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 12,
+      "row": 22,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 35,
+      "row": 22,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 29,
+      "row": 5,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 12,
+      "row": 11,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 32,
+      "row": 14,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 19,
+      "row": 22,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 26,
+      "row": 22,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 9,
+      "row": 26,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Egyptians",
+        "es": "Egipcios",
+        "fr": "Égyptiens"
+      },
+      "faction": "egyptians",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Persians",
+        "es": "Persas",
+        "fr": "Perses"
+      },
+      "faction": "persians",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "pharaohs_house",
+      "owner": 0,
+      "col": 3,
+      "row": 4
+    },
+    {
+      "def": "tachara",
+      "owner": 1,
+      "col": 36,
+      "row": 6
+    },
+    {
+      "def": "persian_barracks",
+      "owner": 1,
+      "col": 40,
+      "row": 13
+    },
+    {
+      "def": "egyptian_barracks",
+      "owner": 0,
+      "col": 10,
+      "row": 14
+    },
+    {
+      "def": "persian_gate",
+      "owner": 1,
+      "col": 38,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 35,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 36,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 37,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 39,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 40,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 5
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 5
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 10
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 10
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 34,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 35,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 36,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 37,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 39,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 40,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 11
+    },
+    {
+      "def": "persian_stake_trap",
+      "owner": 1,
+      "col": 38,
+      "row": 13
+    },
+    {
+      "def": "persian_stone_trap",
+      "owner": 1,
+      "col": 37,
+      "row": 13
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "nubian_mercenary",
+      "owner": 0,
+      "x": 8.5,
+      "y": 8.5
+    },
+    {
+      "def": "nubian_mercenary",
+      "owner": 0,
+      "x": 9.5,
+      "y": 8.5
+    },
+    {
+      "def": "nubian_mercenary",
+      "owner": 0,
+      "x": 8.5,
+      "y": 9.5
+    },
+    {
+      "def": "nubian_mercenary",
+      "owner": 0,
+      "x": 9.5,
+      "y": 9.5
+    },
+    {
+      "def": "egyptian_archer",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "egyptian_archer",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "egyptian_archer",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "pharaohs_guard",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "pharaohs_guard",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "pharaohs_guard",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 34.5,
+      "y": 12.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 35.5,
+      "y": 12.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 34.5,
+      "y": 13.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 34.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 35.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 36.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 34.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 35.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 36.5,
+      "y": 15.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "tachara",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the Tachara palace",
+        "es": "Destruye el palacio Tachara",
+        "fr": "Détruire le palais Tachara"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "pharaohs_house",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
+      }
+    },
+    {
+      "id": "hold_crossing",
+      "primary": false,
+      "kind": "CaptureArea",
+      "owner": 0,
+      "col": 24,
+      "row": 14,
+      "radius": 2.5,
+      "amount": 12,
+      "text": {
+        "en": "Hold the crossing for 12 seconds (optional)",
+        "es": "Controla el cruce durante 12 segundos (opcional)",
+        "fr": "Tenir le passage pendant 12 secondes (facultatif)"
+      },
+      "reward": {
+        "gold": 70,
+        "wood": 70,
+        "food": 120
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "The Ancient Sign: secure the approaches and prepare the assault.",
+        "es": "El signo antiguo: asegura los accesos y prepara el asalto.",
+        "fr": "Le signe ancien: sécurisez les accès et préparez l’assaut."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 8.5,
+      "spawnY": 13.5,
+      "units": [
+        "pharaohs_guard",
+        "egyptian_archer"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "normal",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "persian_barracks",
+    "composition": [
+      "persian_archer",
+      "persian_spearman",
+      "persian_archer",
+      "immortal",
+      "persian_archer"
+    ],
+    "supportBuilding": "ritual_hall",
+    "supportUnits": [
+      "fire_acolyte"
+    ],
+    "siegeBuilding": "hall_of_records",
+    "siegeUnits": [
+      "persian_battering_ram"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 34.5,
+    "rallyY": 16.5
+  }
+}

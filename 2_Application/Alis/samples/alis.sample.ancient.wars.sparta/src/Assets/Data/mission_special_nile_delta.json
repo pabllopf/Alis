@@ -12,167 +12,207 @@
   },
   "weather": "rain",
   "map": {
-    "width": 36,
-    "height": 28,
+    "width": 48,
+    "height": 32,
     "tileSize": 32,
     "chunkSize": 8,
     "mapId": "special_nile_delta",
     "tiles": [
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,#####",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,#####",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,#####",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,#####",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,fff,,,,,,,,,,,,,,,,~,,,,,,,,",
-      "~~~~~,,fffff,,,,,,,,,,,,,~~f~~,,,,,,",
-      "~~~~~,,,fff,,,,,,,,,,,,,fffffff,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,fffffffff,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,fffffffffff,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,fffffffff,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,fffffff,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,f,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,###,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,#####,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,###,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,######",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,######",
-      "~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,######"
+      ".....................,~~~~~,....................",
+      ".....................,~~~~~,....................",
+      ".........###.........,~~~~~,....................",
+      "........#####........,~~~~~,....................",
+      ".........###.........,~~~~~,....................",
+      ".....................,~~~~~,....................",
+      ".....................,~~~~~,....................",
+      ".....................,~~~~~,....................",
+      ".....................,~~~~~,....................",
+      "....................,,,,,,,,....................",
+      "....................,,,,,,,,....................",
+      ".....................,~~~~~,....................",
+      ".....................,~~~~~,....................",
+      ".....................,~~~~~,....................",
+      "....................,~~~~~~~,...................",
+      "....................,~~~~~~~,...................",
+      "..................f,~~~~~~~~~,..................",
+      "................fffff~~~~~~~~,f.................",
+      "..........f.....fffff~~~~~~~fffff.....f.........",
+      "...#....fffff...fffff~~~~~~~fffff...fffff...#...",
+      "..###...fffff.....f~~~~~~~~~fffff...fffff..###..",
+      "...#....fffff....,~~~~~~,~~~~~f.....fffff...#...",
+      "..........f......,,,,,,,,~~~~~~,......f.........",
+      ".................,,,,,,,.,~~~~~~,...............",
+      "................,~~~~~~fff,,,,,,,...............",
+      "...............,~~~~~~fffff,,,,,~,..............",
+      "...............,~~~~~fffffff~~~~~,..............",
+      "..............,~~~~~~~fffff~~~~~~~,.............",
+      "..............,~~~~~~,.fff.,~~~~~~,.............",
+      ".............,~~~~~~~,.....,~~~~~~~,............",
+      ".............,~~~~~~,.......,~~~~~~,............",
+      ".............,~~~~~~,.......,~~~~~~,............"
     ]
   },
   "nodes": [
     {
       "kind": "wood",
-      "col": 27,
-      "row": 13,
+      "col": 18,
+      "row": 16,
       "amount": 70
     },
     {
       "kind": "wood",
-      "col": 30,
-      "row": 11,
+      "col": 10,
+      "row": 18,
       "amount": 70
     },
     {
       "kind": "wood",
-      "col": 27,
-      "row": 11,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 30,
-      "row": 9,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 27,
-      "row": 9,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 24,
-      "row": 9,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 27,
-      "row": 7,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 9,
-      "row": 7,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 27,
-      "row": 23,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 23,
-      "row": 23,
+      "col": 17,
+      "row": 18,
       "amount": 70
     },
     {
       "kind": "wood",
       "col": 19,
-      "row": 23,
+      "row": 18,
       "amount": 70
     },
     {
       "kind": "wood",
-      "col": 15,
-      "row": 23,
+      "col": 29,
+      "row": 18,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 19,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 31,
+      "row": 19,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 38,
+      "row": 19,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 18,
+      "row": 20,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 28,
+      "row": 20,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 9,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 30,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 36,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 40,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 38,
+      "row": 22,
       "amount": 70
     },
     {
       "kind": "gold",
-      "col": 27,
-      "row": 17,
+      "col": 6,
+      "row": 9,
       "amount": 999999
     },
     {
       "kind": "gold",
-      "col": 9,
-      "row": 15,
+      "col": 44,
+      "row": 9,
       "amount": 999999
     },
     {
       "kind": "gold",
-      "col": 17,
+      "col": 24,
+      "row": 10,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 12,
+      "row": 23,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 35,
+      "row": 23,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 19,
       "row": 5,
-      "amount": 999999
-    },
-    {
-      "kind": "gold",
-      "col": 20,
-      "row": 20,
-      "amount": 999999
+      "amount": 60
     },
     {
       "kind": "hunt",
       "col": 12,
-      "row": 11,
+      "row": 12,
       "amount": 60
     },
     {
       "kind": "hunt",
-      "col": 17,
-      "row": 7,
-      "amount": 60
-    },
-    {
-      "kind": "hunt",
-      "col": 24,
+      "col": 38,
       "row": 16,
       "amount": 60
     },
     {
       "kind": "hunt",
-      "col": 8,
-      "row": 9,
+      "col": 19,
+      "row": 23,
       "amount": 60
     },
     {
       "kind": "hunt",
       "col": 29,
-      "row": 9,
+      "row": 24,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 9,
+      "row": 26,
       "amount": 60
     }
   ],
@@ -208,322 +248,322 @@
     {
       "def": "pharaohs_house",
       "owner": 0,
-      "col": 29,
-      "row": 20
+      "col": 3,
+      "row": 4
     },
     {
       "def": "tachara",
       "owner": 1,
-      "col": 8,
-      "row": 18
+      "col": 36,
+      "row": 6
     },
     {
       "def": "persian_barracks",
       "owner": 1,
-      "col": 5,
-      "row": 12
+      "col": 40,
+      "row": 13
     },
     {
       "def": "egyptian_barracks",
       "owner": 0,
-      "col": 23,
-      "row": 11
+      "col": 10,
+      "row": 14
     },
     {
       "def": "persian_gate",
       "owner": 1,
-      "col": 9,
-      "row": 16
+      "col": 38,
+      "row": 11
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 23
+      "col": 34,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 12,
-      "row": 23
+      "col": 35,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 11,
-      "row": 23
+      "col": 36,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 10,
-      "row": 23
+      "col": 37,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 9,
-      "row": 23
+      "col": 38,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 8,
-      "row": 23
+      "col": 39,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 7,
-      "row": 23
+      "col": 40,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 23
+      "col": 41,
+      "row": 4
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 22
+      "col": 34,
+      "row": 5
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 22
+      "col": 41,
+      "row": 5
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 21
+      "col": 34,
+      "row": 6
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 21
+      "col": 41,
+      "row": 6
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 20
+      "col": 34,
+      "row": 7
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 20
+      "col": 41,
+      "row": 7
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 19
+      "col": 34,
+      "row": 8
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 19
+      "col": 41,
+      "row": 8
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 18
+      "col": 34,
+      "row": 9
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 18
+      "col": 41,
+      "row": 9
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 17
+      "col": 34,
+      "row": 10
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 17
+      "col": 41,
+      "row": 10
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 13,
-      "row": 16
+      "col": 34,
+      "row": 11
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 12,
-      "row": 16
+      "col": 35,
+      "row": 11
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 11,
-      "row": 16
+      "col": 36,
+      "row": 11
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 10,
-      "row": 16
+      "col": 37,
+      "row": 11
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 8,
-      "row": 16
+      "col": 39,
+      "row": 11
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 7,
-      "row": 16
+      "col": 40,
+      "row": 11
     },
     {
       "def": "persian_stone_wall",
       "owner": 1,
-      "col": 6,
-      "row": 16
+      "col": 41,
+      "row": 11
     },
     {
       "def": "persian_stake_trap",
       "owner": 1,
-      "col": 9,
-      "row": 14
+      "col": 38,
+      "row": 13
     },
     {
       "def": "persian_stone_trap",
       "owner": 1,
-      "col": 10,
-      "row": 14
+      "col": 37,
+      "row": 13
     }
   ],
   "initialUnits": [
     {
       "def": "nubian_mercenary",
       "owner": 0,
-      "x": 27.5,
-      "y": 19.5
+      "x": 8.5,
+      "y": 8.5
     },
     {
       "def": "nubian_mercenary",
       "owner": 0,
-      "x": 26.5,
-      "y": 19.5
+      "x": 9.5,
+      "y": 8.5
     },
     {
       "def": "nubian_mercenary",
       "owner": 0,
-      "x": 27.5,
-      "y": 18.5
+      "x": 8.5,
+      "y": 9.5
     },
     {
       "def": "nubian_mercenary",
       "owner": 0,
-      "x": 26.5,
-      "y": 18.5
+      "x": 9.5,
+      "y": 9.5
     },
     {
       "def": "egyptian_archer",
       "owner": 0,
-      "x": 27.5,
-      "y": 16.5
+      "x": 8.5,
+      "y": 11.5
     },
     {
       "def": "egyptian_archer",
       "owner": 0,
-      "x": 26.5,
-      "y": 16.5
+      "x": 9.5,
+      "y": 11.5
     },
     {
       "def": "egyptian_archer",
       "owner": 0,
-      "x": 25.5,
-      "y": 16.5
+      "x": 10.5,
+      "y": 11.5
     },
     {
       "def": "pharaohs_guard",
       "owner": 0,
-      "x": 27.5,
-      "y": 16.5
+      "x": 8.5,
+      "y": 11.5
     },
     {
       "def": "pharaohs_guard",
       "owner": 0,
-      "x": 26.5,
-      "y": 16.5
+      "x": 9.5,
+      "y": 11.5
     },
     {
       "def": "pharaohs_guard",
       "owner": 0,
-      "x": 25.5,
-      "y": 16.5
+      "x": 10.5,
+      "y": 11.5
     },
     {
       "def": "persian_slave",
       "owner": 1,
-      "x": 13.5,
+      "x": 34.5,
+      "y": 12.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 35.5,
+      "y": 12.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 34.5,
+      "y": 13.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 34.5,
       "y": 15.5
     },
     {
-      "def": "persian_slave",
+      "def": "persian_archer",
       "owner": 1,
-      "x": 12.5,
+      "x": 35.5,
       "y": 15.5
     },
     {
-      "def": "persian_slave",
-      "owner": 1,
-      "x": 13.5,
-      "y": 14.5
-    },
-    {
       "def": "persian_archer",
       "owner": 1,
-      "x": 13.5,
-      "y": 12.5
-    },
-    {
-      "def": "persian_archer",
-      "owner": 1,
-      "x": 12.5,
-      "y": 12.5
-    },
-    {
-      "def": "persian_archer",
-      "owner": 1,
-      "x": 11.5,
-      "y": 12.5
+      "x": 36.5,
+      "y": 15.5
     },
     {
       "def": "persian_spearman",
       "owner": 1,
-      "x": 13.5,
-      "y": 12.5
+      "x": 34.5,
+      "y": 15.5
     },
     {
       "def": "persian_spearman",
       "owner": 1,
-      "x": 12.5,
-      "y": 12.5
+      "x": 35.5,
+      "y": 15.5
     },
     {
       "def": "persian_spearman",
       "owner": 1,
-      "x": 11.5,
-      "y": 12.5
+      "x": 36.5,
+      "y": 15.5
     }
   ],
   "objectives": [
@@ -556,7 +596,7 @@
       "primary": false,
       "kind": "CaptureArea",
       "owner": 0,
-      "col": 17,
+      "col": 21,
       "row": 13,
       "radius": 2.5,
       "amount": 12,
@@ -580,9 +620,9 @@
       "time": 1.5,
       "action": "message",
       "message": {
-        "en": "The Oasis of Princes: secure the approaches and prepare the assault.",
-        "es": "El oasis de los príncipes: asegura los accesos y prepara el asalto.",
-        "fr": "L’oasis des princes: sécurisez les accès et préparez l’assaut."
+        "en": "The Nile Delta: secure the approaches and prepare the assault.",
+        "es": "El Delta del Nilo: asegura los accesos y prepara el asalto.",
+        "fr": "Le Delta du Nil: sécurisez les accès et préparez l’assaut."
       }
     },
     {
@@ -592,8 +632,8 @@
       "time": 100.0,
       "action": "spawnUnits",
       "spawnOwner": 0,
-      "spawnX": 27.5,
-      "spawnY": 14.5,
+      "spawnX": 8.5,
+      "spawnY": 13.5,
       "units": [
         "pharaohs_guard",
         "egyptian_archer"
@@ -632,7 +672,7 @@
     "waveIntervalSeconds": 60,
     "waveBaseSize": 3,
     "waveSizeGrowth": 2,
-    "rallyX": 13.5,
-    "rallyY": 11.5
+    "rallyX": 34.5,
+    "rallyY": 16.5
   }
 }

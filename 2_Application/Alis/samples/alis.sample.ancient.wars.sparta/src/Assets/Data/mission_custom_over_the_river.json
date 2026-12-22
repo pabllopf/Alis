@@ -1,0 +1,664 @@
+{
+  "id": "over_the_river",
+  "name": {
+    "en": "Over the River",
+    "es": "Al otro lado del río",
+    "fr": "Au-delà du fleuve"
+  },
+  "briefing": {
+    "en": "It is just the river that separates you from the riches of the local lands. Hurry up and find the tents.",
+    "es": "Solo el río te separa de las riquezas de estas tierras. Date prisa y encuentra las tiendas.",
+    "fr": "Seul le fleuve vous sépare des richesses de ces terres. Hâtez-vous de trouver les tentes."
+  },
+  "weather": "clear",
+  "map": {
+    "width": 40,
+    "height": 32,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "mapId": "custom_over_the_river",
+    "tiles": [
+      ".................,~~~~~,................",
+      "..................,~~~~,................",
+      "...................,~~~~,...............",
+      "...................,~~~~,...............",
+      "...................,~~~~~,..............",
+      "...................,~~~~~,..............",
+      "...................,~~~~,...............",
+      "...................,~~~~,.......f.......",
+      ".......f.........,,,,,,,,,....fffff.....",
+      ".....fffff.......,,,,,,,,,....fffff.....",
+      ".....fffff.......,~~~~,.......fffff.....",
+      ".....fffff......,~~~~,..........f...#...",
+      "....#..f........,~~~~,..............##..",
+      "...###.........,~~~~~,..............#...",
+      "....#..........,~~~~~,...........fff....",
+      "....fff.........,~~~~,..........fffff...",
+      "...fffff........,~~~~,...........fff....",
+      "....fff..........,~~~~,.................",
+      ".................,~~~~~,................",
+      "..................,~~~~,................",
+      ".........f.........,~~~~,...............",
+      ".......fffff.......,~~~~,......f........",
+      ".......fffff......,,,,,,,,,..fffff......",
+      ".......fffff......,,,,,,,,,..fffff......",
+      ".........f.........,~~~~,....fffff......",
+      "...................,~~~~,......f........",
+      "..................,~~~~,................",
+      "...........###...,~~~~~,................",
+      "...........###...,~~~~,.................",
+      "...........###..,~~~~,..................",
+      "................,~~~~,..................",
+      "...............,~~~~~,.................."
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 10,
+      "row": 0,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 5,
+      "row": 10,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 21,
+      "row": 11,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 15,
+      "row": 19,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 9,
+      "row": 20,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 11,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 31,
+      "row": 21,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 7,
+      "row": 22,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 29,
+      "row": 22,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 33,
+      "row": 22,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 10,
+      "row": 23,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 23,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 30,
+      "row": 24,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 10,
+      "row": 25,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 28,
+      "row": 25,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 30,
+      "row": 26,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 3,
+      "row": 9,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 20,
+      "row": 9,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 36,
+      "row": 9,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 14,
+      "row": 23,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 15,
+      "row": 5,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 12,
+      "row": 12,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 30,
+      "row": 16,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 17,
+      "row": 22,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 23,
+      "row": 22,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Persians",
+        "es": "Persas",
+        "fr": "Perses"
+      },
+      "faction": "persians",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
+      },
+      "faction": "lacedaemonians",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "tachara",
+      "owner": 0,
+      "col": 3,
+      "row": 4
+    },
+    {
+      "def": "acropolis",
+      "owner": 1,
+      "col": 28,
+      "row": 6
+    },
+    {
+      "def": "barracks",
+      "owner": 1,
+      "col": 32,
+      "row": 13
+    },
+    {
+      "def": "persian_barracks",
+      "owner": 0,
+      "col": 10,
+      "row": 14
+    },
+    {
+      "def": "gate",
+      "owner": 1,
+      "col": 30,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 27,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 28,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 30,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 31,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 32,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 4
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 5
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 5
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 6
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 6
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 7
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 7
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 8
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 8
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 9
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 9
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 27,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 28,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 31,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 32,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 33,
+      "row": 11
+    },
+    {
+      "def": "stake_trap",
+      "owner": 1,
+      "col": 30,
+      "row": 13
+    },
+    {
+      "def": "stone_trap",
+      "owner": 1,
+      "col": 29,
+      "row": 13
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "persian_slave",
+      "owner": 0,
+      "x": 8.5,
+      "y": 8.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 0,
+      "x": 9.5,
+      "y": 8.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 0,
+      "x": 8.5,
+      "y": 9.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 0,
+      "x": 9.5,
+      "y": 9.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "helot",
+      "owner": 1,
+      "x": 26.5,
+      "y": 12.5
+    },
+    {
+      "def": "helot",
+      "owner": 1,
+      "x": 27.5,
+      "y": 12.5
+    },
+    {
+      "def": "helot",
+      "owner": 1,
+      "x": 26.5,
+      "y": 13.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 1,
+      "x": 26.5,
+      "y": 15.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 1,
+      "x": 27.5,
+      "y": 15.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 1,
+      "x": 28.5,
+      "y": 15.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 1,
+      "x": 26.5,
+      "y": 15.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 1,
+      "x": 27.5,
+      "y": 15.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 1,
+      "x": 28.5,
+      "y": 15.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "acropolis",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the Lacedaemonian Acropolis",
+        "es": "Destruye la Acrópolis lacedemonia",
+        "fr": "Détruire l’Acropole lacédémonienne"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "tachara",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
+      }
+    },
+    {
+      "id": "war_chest",
+      "primary": false,
+      "kind": "CollectResource",
+      "resource": "gold",
+      "amount": 220,
+      "text": {
+        "en": "Gather 220 gold (optional)",
+        "es": "Recauda 220 de oro (opcional)",
+        "fr": "Récolter 220 d’or (facultatif)"
+      },
+      "reward": {
+        "gold": 60,
+        "wood": 80,
+        "food": 100
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "Over the River: secure the approaches and prepare the assault.",
+        "es": "Al otro lado del río: asegura los accesos y prepara el asalto.",
+        "fr": "Au-delà du fleuve: sécurisez les accès et préparez l’assaut."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 8.5,
+      "spawnY": 13.5,
+      "units": [
+        "persian_spearman",
+        "persian_archer"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "easy",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "barracks",
+    "composition": [
+      "psiloi",
+      "hoplite",
+      "spartiate",
+      "hoplite",
+      "psiloi",
+      "hoplite"
+    ],
+    "supportBuilding": "oracle",
+    "supportUnits": [
+      "mystery"
+    ],
+    "siegeBuilding": "siege_workshop",
+    "siegeUnits": [
+      "battering_ram"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 26.5,
+    "rallyY": 16.5
+  }
+}
