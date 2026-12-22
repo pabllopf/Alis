@@ -1,129 +1,28 @@
 #!/usr/bin/env python3
-"""Generates the expanded campaign mission JSON files deterministically.
+"""Generates the campaign, custom and special map mission JSON files deterministically.
 
-Creates four missions per playable faction (the original three plus nine new ones)
-over five distinct 2D maps: pass, coast, desert, plain and islands.
+Creates twelve campaign missions, nine custom-battle templates and three special
+reward templates, each on its own larger, themed tile layout from tools/map_layouts.py.
 Usage: python3 tools/generate_campaigns.py (from the sample directory)
 """
 import json
 import os
 
+import map_layouts
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DATA = os.path.join(ROOT, "Assets", "Data")
+
+BUILDING_SIZES = {
+    "acropolis": 4, "tachara": 4, "pharaohs_house": 4, "palace_of_the_pharaoh": 4,
+    "barracks": 3, "persian_barracks": 3, "egyptian_barracks": 3,
+    "persian_wood_storehouse": 2, "persian_food_storehouse": 2,
+    "wood_storage": 2, "food_storage": 2, "storehouse": 2, "granary": 2,
+}
 
 
 def lt(en, es, fr):
     return {"en": en, "es": es, "fr": fr}
-
-
-def grid(w, h, fill="."):
-    return [[fill for _ in range(w)] for _ in range(h)]
-
-
-def put(g, x, y, ch):
-    if 0 <= y < len(g) and 0 <= x < len(g[0]):
-        g[y][x] = ch
-
-
-def fill_rect(g, x, y, w, h, ch):
-    for yy in range(y, y + h):
-        for xx in range(x, x + w):
-            put(g, xx, yy, ch)
-
-
-def fill_ellipse(g, cx, cy, rx, ry, ch):
-    for yy in range(int(cy - ry), int(cy + ry) + 1):
-        for xx in range(int(cx - rx), int(cx + rx) + 1):
-            if ((xx - cx) / max(1e-3, rx)) ** 2 + ((yy - cy) / max(1e-3, ry)) ** 2 <= 1.0:
-                put(g, xx, yy, ch)
-
-
-def map_coast():
-    w, h = 36, 28
-    g = grid(w, h)
-    fill_rect(g, 0, 22, w, 6, "~")
-    fill_rect(g, 0, 21, w, 1, ",")
-    fill_ellipse(g, 27, 20, 4, 3, "~")
-    fill_ellipse(g, 5, 20, 3, 2, ",")
-    fill_rect(g, 29, 0, 7, 4, "#")
-    fill_ellipse(g, 6, 15, 3, 2, "f")
-    fill_ellipse(g, 14, 7, 2, 2, "f")
-    fill_ellipse(g, 30, 12, 2, 2, "f")
-    return w, h, g
-
-
-def map_desert():
-    w, h = 36, 28
-    g = grid(w, h, ",")
-    fill_rect(g, 31, 0, 5, h, "~")
-    fill_rect(g, 30, 0, 1, h, ",")
-    fill_ellipse(g, 8, 19, 2.5, 2, "~")
-    fill_ellipse(g, 8, 17, 5, 3, "f")
-    fill_rect(g, 0, 0, 6, 3, "#")
-    fill_rect(g, 0, 24, 5, 4, "#")
-    fill_ellipse(g, 18, 9, 2, 1.5, "#")
-    fill_ellipse(g, 26, 20, 2.5, 1.5, "f")
-    return w, h, g
-
-
-def map_plain():
-    w, h = 32, 24
-    g = grid(w, h)
-    fill_ellipse(g, 1, 1, 4, 3, "#")
-    fill_ellipse(g, 30, 1, 4, 3, "#")
-    fill_ellipse(g, 2, 22, 4, 3, "#")
-    fill_ellipse(g, 29, 22, 4, 3, "#")
-    fill_ellipse(g, 15, 12, 3, 2, "f")
-    fill_ellipse(g, 25, 14, 2, 2, "f")
-    fill_ellipse(g, 9, 19, 2, 1.5, "~")
-    return w, h, g
-
-
-def map_islands():
-    w, h = 36, 28
-    g = grid(w, h, "~")
-    fill_rect(g, 1, 2, 14, 24, ".")
-    fill_rect(g, 21, 2, 14, 24, ".")
-    fill_rect(g, 15, 20, 6, 2, ",")
-    fill_ellipse(g, 5, 22, 3, 1.5, ",")
-    fill_ellipse(g, 30, 22, 3, 1.5, ",")
-    fill_ellipse(g, 7, 13, 2.5, 2, "f")
-    fill_ellipse(g, 11, 6, 2, 1.5, "f")
-    fill_ellipse(g, 26, 13, 2.5, 2, "f")
-    fill_ellipse(g, 31, 8, 2, 1.5, "f")
-    fill_ellipse(g, 4, 5, 2, 1.5, "#")
-    fill_ellipse(g, 31, 5, 2, 1.5, "#")
-    return w, h, g
-
-
-MAPS = {"coast": map_coast, "desert": map_desert, "plain": map_plain, "islands": map_islands}
-
-
-def build_map(kind, bases):
-    w, h, g = MAPS[kind]()
-    # nodes: deterministic placement away from bases and all main footprints
-    blocked = set()
-    for bx, by, bw, bh in bases:
-        for yy in range(by - 3, by + bh + 3):
-            for xx in range(bx - 3, bx + bw + 3):
-                blocked.add((xx, yy))
-    nodes = []
-    def add(kind_name, cells, amount):
-        for x, y in cells:
-            if (x, y) in blocked:
-                continue
-            if not (0 <= x < w and 0 <= y < h) or g[y][x] not in ".,f":
-                continue
-            nodes.append({"kind": kind_name, "col": x, "row": y, "amount": amount})
-            blocked.add((x, y))
-    wood_cells = [(x, y) for y in range(2, h - 3, 2) for x in range(2, w - 3, 3) if g[y][x] == "f"]
-    wood_cells += [(x, y) for y in range(4, h - 4, 3) for x in range(4, w - 4, 4) if g[y][x] in ".,"]
-    add("wood", wood_cells[:14], 70)
-    gold_candidates = [(7, 8), (8, 10), (w - 10, 12), (w - 12, 8), (w // 2, h - 6), (w // 2 - 3, 7)]
-    add("gold", gold_candidates, 999999)
-    hunt_candidates = [(9, 15), (w - 13, 16), (w // 2, h - 8), (11, 11), (w - 9, 18), (6, 18)]
-    add("hunt", hunt_candidates, 60)
-    return w, h, ["".join(row) for row in g], nodes
 
 
 def faction_data(faction):
@@ -217,59 +116,90 @@ def fortify_base(initial_buildings, owner, faction, main_col, main_row, tiles, n
             avoided.add((col, row))
 
 
-def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_en, name_es, name_fr,
-                 brief_en, brief_es, brief_fr, difficulty="normal", optional="gold", weather="clear"):
+
+
+def map_strings(key):
+    """Reads the localized name and briefing already used by the custom map catalogue."""
+    name = {}
+    briefing = {}
+    for lang in ("en", "es", "fr"):
+        path = os.path.join(DATA, "strings-" + lang + ".json")
+        with open(path, encoding="utf-8") as fh:
+            strings = json.load(fh)
+        name[lang] = strings.get("map." + key + ".name", key)
+        briefing[lang] = strings.get("map." + key + ".description", key)
+    return name, briefing
+
+
+def find_walkable(tiles, x, y, reserved=None):
+    h, w = len(tiles), len(tiles[0])
+    blocked = reserved or set()
+    sx = max(0, min(w - 1, int(round(x))))
+    sy = max(0, min(h - 1, int(round(y))))
+    for radius in range(0, max(w, h)):
+        best = None
+        for dy in range(-radius, radius + 1):
+            for dx in range(-radius, radius + 1):
+                if max(abs(dx), abs(dy)) != radius:
+                    continue
+                nx, ny = sx + dx, sy + dy
+                if 0 <= nx < w and 0 <= ny < h and tiles[ny][nx] in map_layouts.WALKABLE and (nx, ny) not in blocked:
+                    dist = dx * dx + dy * dy
+                    if best is None or dist < best[0]:
+                        best = (dist, nx, ny)
+        if best is not None:
+            return best[1] + 0.5, best[2] + 0.5
+    return sx + 0.5, sy + 0.5
+
+
+def write_mission(file_name, mission):
+    path = os.path.join(DATA, file_name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(mission, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+
+
+def make_mission(mission_id, file_name, faction, enemy_faction, map_key, name, briefing,
+                 difficulty="normal", optional="gold", weather="clear"):
     p = faction_data(faction)
     e = faction_data(enemy_faction)
-    kind = map_kind
-    w, h, tiles, nodes = build_map(kind, [])
-    if kind == "islands":
-        p_main = (2, 4); e_main = (24, 4); p_barracks = (8, 15); e_barracks = (25, 14)
-        p_base = (7, 10); e_base = (28, 11)
-    else:
-        p_main = (3, 4); e_main = (w - 12, 6); p_barracks = (10, 14); e_barracks = (w - 8, 13)
-        p_base = (8, 8); e_base = (w - 14, 12)
-    # Ensure main/building areas are flat walkable land and clear nodes there.
-    for bx, by, bw, bh in [(p_main[0], p_main[1], 4, 4), (e_main[0], e_main[1], 4, 4),
-                           (p_barracks[0], p_barracks[1], 3, 3), (e_barracks[0], e_barracks[1], 3, 3)]:
-        for yy in range(by, by + bh):
-            for xx in range(bx, bx + bw):
-                if kind != "islands" or True:
-                    if 0 <= xx < w and 0 <= yy < h and tiles[yy][xx] in "~#":
-                        row = list(tiles[yy]); row[xx] = "."; tiles[yy] = "".join(row)
-    avoided = set()
-    for bx, by, bw, bh in [(p_main[0], p_main[1], 4, 4), (e_main[0], e_main[1], 4, 4),
-                           (p_barracks[0], p_barracks[1], 3, 3), (e_barracks[0], e_barracks[1], 3, 3)]:
-        for yy in range(by - 1, by + bh + 1):
-            for xx in range(bx - 1, bx + bw + 1):
-                avoided.add((xx, yy))
-    nodes = [n for n in nodes if (n["col"], n["row"]) not in avoided and tiles[n["row"]][n["col"]] in ".,f"]
+    w, h, _ = map_layouts.LAYOUTS[map_key]()
+    bases = map_layouts.base_coords(map_key, w, h)
+    p_main, e_main = bases["p_main"], bases["e_main"]
+    p_barracks, e_barracks = bases["p_barracks"], bases["e_barracks"]
+    p_base, e_base = bases["p_base"], bases["e_base"]
 
-    def free_pos(x, y):
-        gx, gy = int(x), int(y)
-        return 0 <= gx < w and 0 <= gy < h and tiles[gy][gx] in ".,f" and (gx, gy) not in avoided
+    w, h, grid = map_layouts.layout_grid(map_key, bases)
+    tiles = ["".join(row) for row in grid]
+
+    avoided = set()
+    for key, size in (("p_main", 4), ("e_main", 4), ("p_barracks", 3), ("e_barracks", 3)):
+        bx, by = bases[key]
+        for yy in range(by - 1, by + size + 1):
+            for xx in range(bx - 1, bx + size + 1):
+                avoided.add((xx, yy))
 
     initial_buildings = [
         {"def": p["main"], "owner": 0, "col": p_main[0], "row": p_main[1]},
         {"def": e["main"], "owner": 1, "col": e_main[0], "row": e_main[1]},
         {"def": e["barracks"], "owner": 1, "col": e_barracks[0], "row": e_barracks[1]},
+        {"def": p["barracks"], "owner": 0, "col": p_barracks[0], "row": p_barracks[1]},
     ]
-    if kind != "islands":
-        initial_buildings.append({"def": p["barracks"], "owner": 0, "col": p_barracks[0], "row": p_barracks[1]})
-    fortify_base(initial_buildings, 1, enemy_faction, e_main[0], e_main[1], tiles, nodes, avoided)
-    for node in nodes:
-        avoided.add((node["col"], node["row"]))
+    fortify_base(initial_buildings, 1, enemy_faction, e_main[0], e_main[1], tiles, [], avoided)
+
+    def free_pos(x, y):
+        gx, gy = int(x), int(y)
+        return 0 <= gx < w and 0 <= gy < h and tiles[gy][gx] in map_layouts.WALKABLE and (gx, gy) not in avoided
 
     initial_units = []
+
     def place_units(def_id, owner, cx, cy, count, offsets):
-        made = 0
         for i in range(count):
             ox, oy = offsets[i % len(offsets)]
             x, y = cx + ox + 0.5, cy + oy + 0.5
             if free_pos(x, y):
                 initial_units.append({"def": def_id, "owner": owner, "x": x, "y": y})
-                made += 1
-        return made
 
     worker_offsets = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (2, 1)]
     army_offsets = [(0, 3), (1, 3), (2, 3), (3, 3), (0, 4), (1, 4), (2, 4), (3, 4)]
@@ -296,9 +226,9 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
                            "text": lt("Gather 220 gold (optional)", "Recauda 220 de oro (opcional)", "Récolter 220 d’or (facultatif)"),
                            "reward": {"gold": 60, "wood": 80, "food": 100}})
     elif optional == "area":
-        ax, ay = (16, 10) if kind == "islands" else (w // 2, h // 2)
-        objectives.append({"id": "hold_crossing", "primary": False, "kind": "CaptureArea", "owner": 0, "col": ax, "row": ay,
-                           "radius": 2.5, "amount": 12,
+        ax, ay = find_walkable(tiles, w // 2, h // 2, avoided)
+        objectives.append({"id": "hold_crossing", "primary": False, "kind": "CaptureArea", "owner": 0,
+                           "col": int(ax), "row": int(ay), "radius": 2.5, "amount": 12,
                            "text": lt("Hold the crossing for 12 seconds (optional)", "Controla el cruce durante 12 segundos (opcional)", "Tenir le passage pendant 12 secondes (facultatif)"),
                            "reward": {"gold": 70, "wood": 70, "food": 120}})
     else:
@@ -306,20 +236,27 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
                            "text": lt("Endure for three minutes (optional)", "Resiste durante tres minutos (opcional)", "Tenir trois minutes (facultatif)"),
                            "reward": {"gold": 50, "wood": 50, "food": 90}})
 
-    # Pick a valid node-free spawn location for triggers near player base.
-    sx, sy = p_base[0] + 0.5, p_base[1] + 5.5
+    sx, sy = find_walkable(tiles, p_base[0], p_base[1] + 5, avoided)
     triggers = [
         {"id": "opening_words", "once": True, "condition": "time", "time": 1.5, "action": "message",
-         "message": lt(f"{name_en}: secure the approaches and prepare the assault.", f"{name_es}: asegura los accesos y prepara el asalto.", f"{name_fr}: sécurisez les accès et préparez l’assaut.")},
+         "message": lt(f"{name['en']}: secure the approaches and prepare the assault.",
+                       f"{name['es']}: asegura los accesos y prepara el asalto.",
+                       f"{name['fr']}: sécurisez les accès et préparez l’assaut.")},
         {"id": "reinforcements", "once": True, "condition": "time", "time": 100.0, "action": "spawnUnits",
          "spawnOwner": 0, "spawnX": sx, "spawnY": sy, "units": [p["army"][1], p["army"][0]], "count": 2},
     ]
+
+    reserved = map_layouts.reserved_for_buildings(initial_buildings, initial_units, BUILDING_SIZES)
+    reserved |= map_layouts.reserved_for_skirmish(w, h)
+    nodes = map_layouts.build_nodes(map_key, tiles, reserved=reserved, extra_reserved=avoided)
+
+    rally_x, rally_y = find_walkable(tiles, e_base[0], e_base[1] + 4, avoided)
     mission = {
         "id": mission_id,
-        "name": lt(name_en, name_es, name_fr),
-        "briefing": lt(brief_en, brief_es, brief_fr),
+        "name": name,
+        "briefing": briefing,
         "weather": weather,
-        "map": {"width": w, "height": h, "tileSize": 32, "chunkSize": 8, "mapId": kind, "tiles": tiles},
+        "map": {"width": w, "height": h, "tileSize": 32, "chunkSize": 8, "mapId": map_key, "tiles": tiles},
         "nodes": nodes,
         "players": [
             {"id": 0, "name": p["name"], "faction": faction, "human": True, "gold": 170, "wood": 220, "food": 260},
@@ -337,12 +274,11 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
             "siegeBuilding": e["siegeBuilding"], "siegeUnits": e["siegeUnits"],
             "maxUnits": 24, "garrison": 3, "waveFirstSeconds": 95, "waveIntervalSeconds": 60,
             "waveBaseSize": 3, "waveSizeGrowth": 2,
-            "rallyX": e_base[0] + 0.5, "rallyY": e_base[1] + 4.5,
+            "rallyX": rally_x, "rallyY": rally_y,
         },
     }
-    with open(os.path.join(DATA, file_name), "w", encoding="utf-8") as fh:
-        json.dump(mission, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
+    write_mission(file_name, mission)
+    return mission
 
 
 NEW_MISSIONS = [
@@ -406,11 +342,41 @@ NEW_MISSIONS = [
 ]
 
 
+CUSTOM_MAPS = [
+    ("waterway", "mission_custom_waterway.json", "lacedaemonians", "persians", "custom_waterway", "rain", "area", "normal"),
+    ("thirst", "mission_custom_thirst.json", "egyptians", "persians", "custom_thirst", "dust", "gold", "normal"),
+    ("six_roads", "mission_custom_six_roads.json", "persians", "lacedaemonians", "custom_six_roads", "clear", "area", "normal"),
+    ("oasis", "mission_custom_oasis.json", "egyptians", "persians", "custom_oasis", "clear", "area", "easy"),
+    ("archipelago", "mission_custom_archipelago.json", "lacedaemonians", "persians", "custom_archipelago", "clear", "gold", "normal"),
+    ("ancient_sign", "mission_custom_ancient_sign.json", "egyptians", "persians", "custom_ancient_sign", "dust", "area", "normal"),
+    ("over_the_river", "mission_custom_over_the_river.json", "persians", "lacedaemonians", "custom_over_the_river", "clear", "gold", "easy"),
+    ("lake_of_war", "mission_custom_lake_of_war.json", "lacedaemonians", "persians", "custom_lake_of_war", "clear", "gold", "normal"),
+    ("eternal_enmity", "mission_custom_eternal_enmity.json", "egyptians", "persians", "custom_eternal_enmity", "dust", "area", "hard"),
+]
+
+SPECIAL_MAPS = [
+    ("special_hot_gates", "mission_special_hot_gates.json", "lacedaemonians", "persians", "special_hot_gates", "clear", "area", "normal"),
+    ("special_royal_road", "mission_special_royal_road.json", "persians", "lacedaemonians", "special_royal_road", "dust", "gold", "hard"),
+    ("special_nile_delta", "mission_special_nile_delta.json", "egyptians", "persians", "special_nile_delta", "rain", "area", "normal"),
+]
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     for args in NEW_MISSIONS:
-        make_mission(*args)
-    print("campaign missions generated:", len(NEW_MISSIONS))
+        mission_id, file_name, faction, enemy_faction, kind, name_en, name_es, name_fr,             brief_en, brief_es, brief_fr, difficulty, optional, weather = args
+        make_mission(mission_id, file_name, faction, enemy_faction, mission_id,
+                     lt(name_en, name_es, name_fr), lt(brief_en, brief_es, brief_fr),
+                     difficulty, optional, weather)
+    for key, file_name, faction, enemy_faction, map_key, weather, optional, difficulty in CUSTOM_MAPS:
+        name, briefing = map_strings(key)
+        make_mission(key, file_name, faction, enemy_faction, map_key, name, briefing,
+                     difficulty, optional, weather)
+    for key, file_name, faction, enemy_faction, map_key, weather, optional, difficulty in SPECIAL_MAPS:
+        name, briefing = map_strings(key)
+        make_mission(key, file_name, faction, enemy_faction, map_key, name, briefing,
+                     difficulty, optional, weather)
+    print("missions generated:", len(NEW_MISSIONS) + len(CUSTOM_MAPS) + len(SPECIAL_MAPS))
 
 
 if __name__ == "__main__":

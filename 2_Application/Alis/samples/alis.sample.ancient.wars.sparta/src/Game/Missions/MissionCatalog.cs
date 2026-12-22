@@ -102,6 +102,65 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         };
 
+        /// <summary>Nine map templates used by the regular custom battle catalogue.</summary>
+        public static readonly IReadOnlyList<MissionInfo> CustomTemplates = new[]
+        {
+            new MissionInfo
+            {
+                Id = "waterway", Campaign = -1, Order = 0, File = "mission_custom_waterway.json",
+                Name = LocalizedText.FromKey("map.waterway.name"),
+                Description = LocalizedText.FromKey("map.waterway.description")
+            },
+            new MissionInfo
+            {
+                Id = "thirst", Campaign = -1, Order = 1, File = "mission_custom_thirst.json",
+                Name = LocalizedText.FromKey("map.thirst.name"),
+                Description = LocalizedText.FromKey("map.thirst.description")
+            },
+            new MissionInfo
+            {
+                Id = "six_roads", Campaign = -1, Order = 2, File = "mission_custom_six_roads.json",
+                Name = LocalizedText.FromKey("map.six_roads.name"),
+                Description = LocalizedText.FromKey("map.six_roads.description")
+            },
+            new MissionInfo
+            {
+                Id = "oasis", Campaign = -1, Order = 3, File = "mission_custom_oasis.json",
+                Name = LocalizedText.FromKey("map.oasis.name"),
+                Description = LocalizedText.FromKey("map.oasis.description")
+            },
+            new MissionInfo
+            {
+                Id = "archipelago", Campaign = -1, Order = 4, File = "mission_custom_archipelago.json",
+                Name = LocalizedText.FromKey("map.archipelago.name"),
+                Description = LocalizedText.FromKey("map.archipelago.description")
+            },
+            new MissionInfo
+            {
+                Id = "ancient_sign", Campaign = -1, Order = 5, File = "mission_custom_ancient_sign.json",
+                Name = LocalizedText.FromKey("map.ancient_sign.name"),
+                Description = LocalizedText.FromKey("map.ancient_sign.description")
+            },
+            new MissionInfo
+            {
+                Id = "over_the_river", Campaign = -1, Order = 6, File = "mission_custom_over_the_river.json",
+                Name = LocalizedText.FromKey("map.over_the_river.name"),
+                Description = LocalizedText.FromKey("map.over_the_river.description")
+            },
+            new MissionInfo
+            {
+                Id = "lake_of_war", Campaign = -1, Order = 7, File = "mission_custom_lake_of_war.json",
+                Name = LocalizedText.FromKey("map.lake_of_war.name"),
+                Description = LocalizedText.FromKey("map.lake_of_war.description")
+            },
+            new MissionInfo
+            {
+                Id = "eternal_enmity", Campaign = -1, Order = 8, File = "mission_custom_eternal_enmity.json",
+                Name = LocalizedText.FromKey("map.eternal_enmity.name"),
+                Description = LocalizedText.FromKey("map.eternal_enmity.description")
+            }
+        };
+
         /// <summary>Additional map templates used by unlockable special skirmish maps.</summary>
         public static readonly IReadOnlyList<MissionInfo> SpecialTemplates = new[]
         {
@@ -290,12 +349,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return null;
         }
 
-        /// <summary>True when a mission or special map template exists for skirmish generation.</summary>
+        /// <summary>Finds a custom battle map template by id, or null when unknown.</summary>
+        /// <param name="id">Template id.</param>
+        /// <returns>The template entry or null.</returns>
+        public static MissionInfo FindCustomTemplate(string id)
+        {
+            for (int i = 0; i < CustomTemplates.Count; i++)
+            {
+                if (CustomTemplates[i].Id == id)
+                {
+                    return CustomTemplates[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Finds any mission or skirmish template by id, or null when unknown.</summary>
+        /// <param name="id">Mission or template id.</param>
+        /// <returns>The catalog entry or null.</returns>
+        public static MissionInfo FindTemplate(string id)
+        {
+            return Find(id) ?? FindSpecialTemplate(id) ?? FindCustomTemplate(id);
+        }
+
+        /// <summary>True when a mission or skirmish template exists for skirmish generation.</summary>
         /// <param name="id">Mission or template id.</param>
         /// <returns>True when the template file can be resolved.</returns>
         public static bool HasTemplate(string id)
         {
-            return Find(id) != null || FindSpecialTemplate(id) != null;
+            return FindTemplate(id) != null;
         }
     }
 }

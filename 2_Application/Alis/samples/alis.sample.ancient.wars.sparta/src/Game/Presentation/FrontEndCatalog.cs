@@ -124,15 +124,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Nine custom maps documented by the reference edition, in display order.</summary>
         public static readonly CustomMapInfo[] Maps =
         {
-            Map("waterway", 8, "sparta_islands", "ui_loading_thermopylae.bmp", 0),
-            Map("thirst", 8, "egypt_desert", "ui_loading_egypt.bmp", 2),
-            Map("six_roads", 6, "persia_plain", "ui_loading_persia.bmp", 1),
-            Map("oasis", 4, "egypt_desert", "ui_loading_egypt.bmp", 2),
-            Map("archipelago", 4, "sparta_islands", "ui_loading_thermopylae.bmp", 0),
-            Map("ancient_sign", 4, "thermopylae", "ui_loading_persia.bmp", 2),
-            Map("over_the_river", 2, "egypt_coast", "ui_loading_persia.bmp", 1),
-            Map("lake_of_war", 2, "sparta_coast", "ui_loading_thermopylae.bmp", 0),
-            Map("eternal_enmity", 2, "persia_desert", "ui_loading_egypt.bmp", 2)
+            Map("waterway", 8, "waterway", "ui_loading_thermopylae.bmp", 0),
+            Map("thirst", 8, "thirst", "ui_loading_egypt.bmp", 2),
+            Map("six_roads", 6, "six_roads", "ui_loading_persia.bmp", 1),
+            Map("oasis", 4, "oasis", "ui_loading_egypt.bmp", 2),
+            Map("archipelago", 4, "archipelago", "ui_loading_thermopylae.bmp", 0),
+            Map("ancient_sign", 4, "ancient_sign", "ui_loading_persia.bmp", 2),
+            Map("over_the_river", 2, "over_the_river", "ui_loading_persia.bmp", 1),
+            Map("lake_of_war", 2, "lake_of_war", "ui_loading_thermopylae.bmp", 0),
+            Map("eternal_enmity", 2, "eternal_enmity", "ui_loading_egypt.bmp", 2)
         };
 
         /// <summary>Three special maps unlocked by finishing each campaign.</summary>
