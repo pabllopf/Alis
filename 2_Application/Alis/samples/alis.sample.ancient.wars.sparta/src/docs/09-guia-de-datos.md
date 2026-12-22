@@ -417,7 +417,11 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
 - **Misión:** `weather` (`clear|rain|snow|dust`), `windX`, `windY`, `ais[]` (varias IA con
   `owner`, `composition`, `supportBuilding/supportUnits`, `siegeBuilding/siegeUnits`,
   `economicMode`, `difficulty`). Las misiones se registran en `MissionCatalog` (`File`, `Campaign`,
-  `Order`) y nuevas misiones se generan con `tools/generate_campaigns.py`.
+  `Order`) y nuevas misiones se generan con `tools/generate_campaigns.py`. Cada `initialUnits[]`
+  (`StartUnitDef`) admite `carrierIndex` y `asCrew` para que jinetes (pasajeros) o trabajadores
+  (tripulación) empiecen montados o sirviendo a un animal, carro o máquina; `SkirmishBuilder`
+  genera automáticamente un caballo con jinete, la montura especial de la facción con sus jinetes
+  y una máquina de asedio con tripulación por participante en Partida personalizada.
 - **Perfil (`ProfileStore`):** añade `UiScale`, `ShowTutorialHints`, `AutoSaveOnVictory`,
   `PauseOnFocusLost`, `Windowed` (falso por defecto: pantalla completa) y `KeyBindings` (acción →
   nombre de `ConsoleKey`; catálogo en `KeyBindingCatalog`).

@@ -1255,3 +1255,19 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   **498/498** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
   verificados arranque por defecto a pantalla completa (3840×2160 framebuffer) y perfil
   `Windowed=true` a 1280×720, con captura nativa de Opciones.
+
+## 2026-12-22 — Unidades de exhibición en Partida personalizada
+
+- **Composición inicial:** cada participante (humano o IA, también en multijugador) recibe además
+  de sus trabajadores y soldados un caballo de su facción con jinete, una montura especial con sus
+  jinetes (carro de batalla lacedemonio, elefante de guerra persa o carro pesado egipcio, con
+  conductor cuando lo requiere) y una máquina de asedio con tripulación (catapulta, ariete persa o
+  lanzapiedras).
+- **Datos y simulación:** `StartUnitDef` añade `carrierIndex` y `asCrew` (parseados en
+  `GameDataJson` y validados en `GameDatabase.ValidateMission`); `SimWorld.Initialize` monta
+  jinetes y asigna tripulación tras crear las unidades iniciales, conservando guardado y
+  `SimHash`; `SkirmishBuilder.FindUnitSpot` busca en anillos de hasta radio 12 para colocar los
+  grupos sin solapes.
+- **Pruebas y verificación:** nuevo `test/Missions/SkirmishStartingForcesTests.cs` (4 casos:
+  3 facciones + multijugador); suite **502/502** en `net8.0`/`net10.0` Debug y Release, AOT
+  `osx-arm64` y `browser-wasm`; 1082 claves EN/ES/FR sin cambios.
