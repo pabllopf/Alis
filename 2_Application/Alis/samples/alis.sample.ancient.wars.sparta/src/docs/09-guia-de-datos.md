@@ -354,7 +354,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   `tools/generate_terrain_assets.py` (`chunk_{mapId}_r{r}_c{c}.bmp`). Las animaciones se generan
   aparte con `tools/generate_animation_assets.py`: 140 hojas `u_*_sheet.bmp` (67),
   `b_*_sheet.bmp` (67) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
-  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (218 BMP, 73 iconos, 134 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
+  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (223 BMP, 77 iconos, 134 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
   audio base (99 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
   (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los

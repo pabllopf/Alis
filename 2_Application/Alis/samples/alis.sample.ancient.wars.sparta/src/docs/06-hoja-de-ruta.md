@@ -264,7 +264,7 @@
   proyectiles (flecha, piedra, orbe), restos de barcos.
 
 > **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 190 entradas trilingües
-> (`GameScreen.Wiki`, F2/menú/pausa/HUD), 73 iconos 32×32 redibujados con supermuestreo y 128
+> (`GameScreen.Wiki`, F2/menú/pausa/HUD), 77 iconos 32×32 redibujados con supermuestreo y 128
 > retratos 96×96, 154 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
 > **Ampliación trilingüe:** inglés/español/francés (1073 claves), ids/assets/datos con nombres
@@ -355,7 +355,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **487 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **489 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
