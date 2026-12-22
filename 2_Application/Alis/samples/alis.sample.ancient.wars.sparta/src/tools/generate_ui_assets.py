@@ -1742,26 +1742,6 @@ class ScaledPen:
         self.pen.star(cx * self.s, cy * self.s, points, outer * self.s, inner * self.s, col, rotation, outline)
 
 
-def draw_spear(q, x0, y0, x1, y1):
-    """Draws a bronze-tipped spear in 0..100 emblem space."""
-    dx, dy = x1 - x0, y1 - y0
-    length = max(0.001, math.hypot(dx, dy))
-    ux, uy = dx / length, dy / length
-    nx, ny = -uy, ux
-    q.line(x0, y0, x1, y1, 1.55, c("#120b07"))
-    q.line(x0, y0, x1, y1, 0.85, c("#8a5a2b"))
-    q.line(x0 + nx * 0.25, y0 + ny * 0.25, x1 + nx * 0.25, y1 + ny * 0.25, 0.28, c("#dfa95e", 180))
-    tip = (x1 + ux * 4.2, y1 + uy * 4.2)
-    shaft_end = (x1 + ux * 0.5, y1 + uy * 0.5)
-    base = (x1 - ux * 0.8, y1 - uy * 0.8)
-    w = 1.35
-    pts = [tip, (base[0] + nx * w, base[1] + ny * w), shaft_end, (base[0] - nx * w, base[1] - ny * w)]
-    q.shape(pts, c("#c8d2da"), c("#171d22"), 0.38)
-    q.line(base[0] + nx * 0.4, base[1] + ny * 0.4, tip[0] - ux * 1.2, tip[1] - uy * 1.2, 0.3, c("#f8fcff"))
-    q.line(base[0] - nx * 0.5, base[1] - ny * 0.5, tip[0] - ux * 1.0, tip[1] - uy * 1.0, 0.25, c("#6e521f"))
-    q.disc(x1 - ux * 0.2, y1 - uy * 0.2, 0.85, 0.85, c("#3a230c"))
-    q.disc(x1 - ux * 0.25, y1 - uy * 0.25, 0.55, 0.55, c("#f0c25a"))
-
 
 def draw_spartan_shield(q, cx, cy, r, laurel=True, lambda_top=-0.32):
     """Draws the red-and-gold Spartan lambda aspis in 0..100 emblem space."""
@@ -1825,93 +1805,111 @@ def draw_spartan_shield(q, cx, cy, r, laurel=True, lambda_top=-0.32):
     q.line(pts[3][0] + r * 0.02, pts[3][1] + r * 0.02, pts[2][0] + r * 0.03, pts[2][1], max(0.35, r * 0.015), c("#7a4d13"))
 
 
-def draw_app_helmet(q):
-    """Draws the front-facing bronze Corinthian helmet with crimson horsehair crest."""
-    ink = c("#1a100a")
-    crest = [(34.5, 32.5), (30.0, 27.0), (32.0, 20.5), (37.5, 15.0), (44.0, 11.5), (50.0, 10.2),
-             (56.0, 11.5), (62.5, 15.0), (68.0, 20.5), (70.0, 27.0), (65.5, 32.5), (62.0, 30.0),
-             (59.0, 24.5), (54.0, 21.5), (50.0, 20.5), (46.0, 21.5), (41.0, 24.5), (38.0, 30.0)]
-    q.shape(crest, c("#9f251c"), c("#2a0c09"), 0.9)
-    for i, a in enumerate(range(198, 350, 16)):
-        ang = math.radians(a)
-        r0 = 10.8
-        r1 = 14.2 + (i % 2) * 0.55
-        x0 = 50.0 + math.cos(ang) * r0
-        y0 = 30.6 + math.sin(ang) * r0 * 0.92
-        x1 = 50.0 + math.cos(ang) * r1
-        y1 = 30.6 + math.sin(ang) * r1 * 0.92
-        q.line(x0, y0, x1, y1, 0.55, c("#e35c43") if i % 2 == 0 else c("#5c1510"))
-    q.polyline([(35.0, 32.0), (32.5, 26.5), (36.0, 18.8), (42.5, 13.6), (50.0, 11.4)], 0.75, c("#f08262", 155))
-    holder = [(34.0, 33.5), (38.0, 27.8), (44.0, 24.2), (50.0, 22.8), (56.0, 24.2), (62.0, 27.8),
-              (66.0, 33.5), (63.3, 35.8), (58.3, 30.8), (50.0, 27.8), (41.7, 30.8), (36.7, 35.8)]
-    q.shape(holder, c("#a97528"), ink, 0.65)
-    q.polyline([(36.0, 33.8), (42.0, 29.6), (50.0, 27.0), (58.0, 29.6), (64.0, 33.8)], 0.68, c("#ffe8a4"))
-    dome = [(34.0, 34.0), (35.5, 28.8), (39.5, 24.2), (45.0, 21.7), (50.0, 21.0), (55.0, 21.7),
-            (60.5, 24.2), (64.5, 28.8), (66.0, 34.0), (64.0, 37.8), (59.0, 40.0), (50.0, 41.0),
-            (41.0, 40.0), (36.0, 37.8)]
-    q.shape(dome, c("#bf8e49"), ink, 0.85)
-    q.poly([(36.5, 34.0), (37.5, 29.0), (42.0, 24.8), (49.0, 22.4), (45.0, 27.8), (41.0, 32.5), (40.0, 37.5)], c("#f1ce8a"), 170)
-    q.poly([(56.0, 22.8), (61.5, 26.8), (63.5, 32.5), (62.0, 37.5), (58.5, 38.0), (58.0, 31.5), (52.5, 23.2)], c("#7a5024"), 150)
-    brow = [(34.0, 34.8), (40.0, 38.2), (50.0, 40.2), (60.0, 38.2), (66.0, 34.8),
-            (65.5, 38.7), (60.0, 41.8), (50.0, 43.8), (40.0, 41.8), (34.5, 38.7)]
-    q.shape(brow, c("#a26e21"), ink, 0.65)
-    q.polyline([(35.5, 36.2), (42.0, 39.8), (50.0, 41.8), (58.0, 39.8), (64.5, 36.2)], 0.7, c("#ffe8a8"))
-    # Dark eye slots and mouth opening.
-    q.poly([(36.5, 37.9), (47.0, 41.2), (46.0, 44.0), (39.0, 42.2), (35.5, 40.2)], c("#0b0705"))
-    q.poly([(63.5, 37.9), (53.0, 41.2), (54.0, 44.0), (61.0, 42.2), (64.5, 40.2)], c("#0b0705"))
-    q.poly([(46.2, 46.5), (53.8, 46.5), (53.0, 52.5), (50.0, 55.0), (47.0, 52.5)], c("#0b0705"))
-    # Cheek guards.
-    left = [(34.5, 39.2), (46.5, 43.0), (46.0, 47.6), (43.0, 51.8), (39.0, 50.8), (35.0, 46.6), (33.0, 41.6)]
-    q.shape(left, c("#bb8843"), ink, 0.78)
-    q.polyline([(35.5, 41.2), (37.5, 46.4), (41.0, 50.0), (44.0, 50.2)], 0.8, c("#f1cf8e", 175))
-    q.poly([(34.0, 41.8), (37.0, 42.4), (38.8, 47.5), (36.8, 45.8)], c("#7a5227"), 140)
-    right = [(65.5, 39.2), (53.5, 43.0), (54.0, 47.6), (57.0, 51.8), (61.0, 50.8), (65.0, 46.6), (67.0, 41.6)]
-    q.shape(right, c("#946a31"), ink, 0.78)
-    q.polyline([(64.5, 41.2), (62.5, 46.4), (59.0, 50.0), (56.0, 50.2)], 0.8, c("#c79c54", 160))
-    # Nasal guard.
-    nasal = [(48.0, 39.5), (52.0, 39.5), (52.6, 49.5), (50.0, 54.0), (47.4, 49.5)]
-    q.shape(nasal, c("#a67326"), ink, 0.78)
-    q.polyline([(49.0, 41.2), (49.2, 49.5), (50.0, 52.2)], 0.7, c("#ffeaaa"))
-    q.poly([(50.8, 40.5), (51.7, 40.5), (51.9, 49.5), (50.0, 53.0)], c("#6e491e"), 150)
-    for rx, ry, rr in ((39.5, 45.0, 0.8), (60.5, 45.0, 0.8), (35.8, 35.5, 0.72), (64.2, 35.5, 0.72)):
-        q.disc(rx, ry, rr, rr, c("#3a2410"))
-        q.disc(rx - 0.14, ry - 0.14, rr * 0.58, rr * 0.58, c("#ffe6a2"))
 
 
 def make_app_icon():
-    """Generates the original Ancient Wars: Sparta app icon (BMP + multi-platform ICO)."""
-    pen = IconPen(256, 2)
-    q = ScaledPen(pen, 2.56)
-    q.rect(2.4, 3.4, 95.2, 95.2, (0, 0, 0, 125), 15.5)
-    q.rect(1.8, 1.8, 96.4, 96.4, c("#100b07"), 15.5)
-    q.rect(3.2, 3.2, 93.6, 93.6, c("#4f351a"), 14.2)
-    q.rect(4.8, 4.8, 90.4, 90.4, c("#b78742"), 12.6)
-    q.rect(6.2, 6.2, 87.6, 87.6, c("#e9c16a"), 11.4)
-    q.rect(8.2, 8.2, 83.6, 83.6, c("#5c3d1d"), 10.0)
-    q.rect(9.6, 9.6, 80.8, 80.8, c("#18120d"), 9.0)
-    q.rect(10.6, 10.6, 78.8, 78.8, c("#241811"), 8.2)
-    q.disc(50.0, 58.0, 40.0, 40.0, c("#6d1e17", 55), 55)
-    q.disc(50.0, 58.0, 31.0, 31.0, c("#952a1d", 42), 42)
-    q.ring(50.0, 50.0, 46.4, 0.55, c("#8f6b36"), 170)
-    q.ring(50.0, 50.0, 43.2, 0.35, c("#d6ad5c"), 150)
-    # Corner meander brackets and bronze rivets.
-    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-        ox = 50.0 + sx * 36.5
-        oy = 50.0 + sy * 36.5
-        pts = [(ox, oy + sy * 4.6), (ox, oy), (ox + sx * 4.6, oy)]
-        q.polyline(pts, 0.62, c("#f3d078"))
-        q.polyline([(ox + sx * 1.4, oy + sy * 2.2), (ox + sx * 2.2, oy + sy * 2.2)], 0.4, c("#b88c43"))
-    for cx, cy in ((8.1, 8.1), (91.9, 8.1), (8.1, 91.9), (91.9, 91.9)):
-        q.disc(cx, cy, 1.55, 1.55, c("#38230f"))
-        q.disc(cx, cy, 1.05, 1.05, c("#f7d88d"))
-        q.disc(cx - 0.35, cy - 0.35, 0.36, 0.36, c("#fff4cb"))
-    # Crossed spears behind the shield.
-    draw_spear(q, 20.0, 84.0, 80.5, 15.5)
-    draw_spear(q, 80.0, 84.0, 19.5, 15.5)
-    # Red lambda shield and bronze Corinthian helmet.
-    draw_spartan_shield(q, 50.0, 63.0, 25.0, False, lambda_top=-0.27)
-    draw_app_helmet(q)
-    img = pen.finish()
+    """Generates the pixel-art Ancient Wars: Sparta app icon (BMP + multi-platform ICO)."""
+    grid = 64
+    pixels = [[c("#0b0a09") for _ in range(grid)] for _ in range(grid)]
+    outline = c("#1a0e07")
+    for i in range(grid):
+        pixels[0][i] = pixels[grid - 1][i] = pixels[i][0] = pixels[i][grid - 1] = outline
+
+    # Beveled bronze frame with light top/left edges and dark bottom/right edges.
+    top = (c("#f2d182"), c("#d9aa54"), c("#bb8739"), c("#9d6b2d"))
+    bottom = (c("#bd8a3c"), c("#a7742d"), c("#8b5a22"), c("#704318"))
+    left = (c("#edc776"), c("#d0a04c"), c("#b17e35"), c("#95642a"))
+    right = (c("#bc893c"), c("#a3702d"), c("#875720"), c("#6d4218"))
+    for i in range(1, grid - 1):
+        for k in range(4):
+            pixels[1 + k][i] = top[k]
+            pixels[grid - 5 + k][i] = bottom[k]
+            pixels[i][1 + k] = left[k]
+            pixels[i][grid - 5 + k] = right[k]
+    pixels[1][1] = c("#ffe8aa")
+    pixels[1][grid - 2] = c("#e4b862")
+    pixels[grid - 2][1] = c("#c69242")
+    pixels[grid - 2][grid - 2] = c("#7e4f1d")
+    pixels[2][2] = c("#f7dc95")
+    pixels[2][grid - 3] = c("#c89542")
+    pixels[grid - 3][2] = c("#b17f37")
+    pixels[grid - 3][grid - 3] = c("#8a5a24")
+    for i in range(5, grid - 5):
+        pixels[5][i] = pixels[i][5] = c("#2a1709")
+        pixels[grid - 6][i] = pixels[i][grid - 6] = c("#241307")
+    for y in range(6, grid - 6):
+        for x in range(6, grid - 6):
+            if x + y < 26:
+                pixels[y][x] = c("#100f0c")
+
+    # Crisp low-resolution lambda: two thick diagonal legs joined by a pointed apex.
+    def segment_distance(px, py, x0, y0, x1, y1):
+        dx = x1 - x0
+        dy = y1 - y0
+        t = max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(px - (x0 + dx * t), py - (y0 + dy * t))
+
+    def inside_triangle(px, py, points):
+        (x0, y0), (x1, y1), (x2, y2) = points
+        d1 = (px - x1) * (y0 - y1) - (x0 - x1) * (py - y1)
+        d2 = (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2)
+        d3 = (px - x0) * (y2 - y0) - (x2 - x0) * (py - y0)
+        return not (((d1 < 0) or (d2 < 0) or (d3 < 0)) and ((d1 > 0) or (d2 > 0) or (d3 > 0)))
+
+    apex_triangle = ((32.0, 9.0), (27.5, 17.0), (36.5, 17.0))
+    mask = [[False] * grid for _ in range(grid)]
+    for y in range(grid):
+        for x in range(grid):
+            px = x + 0.5
+            py = y + 0.5
+            if 9.5 <= py <= 54.0:
+                if (segment_distance(px, py, 32.0, 14.0, 17.0, 53.5) <= 3.75 or
+                        segment_distance(px, py, 32.0, 14.0, 47.0, 53.5) <= 3.75 or
+                        inside_triangle(px, py, apex_triangle)):
+                    mask[y][x] = True
+
+    # Dark pixel outline around the lambda and a hand-shaded bevel inside it.
+    for y in range(grid):
+        for x in range(grid):
+            if mask[y][x]:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx = x + dx
+                ny = y + dy
+                if 0 <= nx < grid and 0 <= ny < grid and mask[ny][nx]:
+                    pixels[y][x] = c("#301a09")
+                    break
+
+    for y in range(grid):
+        for x in range(grid):
+            if not mask[y][x]:
+                continue
+            up = y > 0 and mask[y - 1][x]
+            down = y < grid - 1 and mask[y + 1][x]
+            left_edge = x > 0 and mask[y][x - 1]
+            right = x < grid - 1 and mask[y][x + 1]
+            up2 = y > 1 and mask[y - 2][x]
+            left2 = x > 1 and mask[y][x - 2]
+            down2 = y < grid - 2 and mask[y + 2][x]
+            right2 = x < grid - 2 and mask[y][x + 2]
+            if not up or not left_edge:
+                shade = c("#fae6aa") if not left_edge else c("#f3d78f")
+            elif not up2 or not left2:
+                shade = c("#e6c171") if not left2 else c("#eccb7e")
+            elif not down2 or not right2:
+                shade = c("#a5732f") if not right2 else c("#b17e35")
+            elif not down or not right:
+                shade = c("#936228") if not right else c("#9f6d2c")
+            else:
+                shade = c("#d5a650") if x < 33 else c("#cfa04b")
+            pixels[y][x] = shade
+
+    # Nearest-neighbour 4x upscale keeps every logical pixel crisp at 256x256.
+    scale = 4
+    img = Img(grid * scale, grid * scale)
+    for y in range(img.h):
+        for x in range(img.w):
+            img.px[y][x] = pixels[y // scale][x // scale]
     img.save_bmp(os.path.join(ASSETS, "Icon", "app.bmp"))
     save_ico(os.path.join(ASSETS, "Icon", "app.ico"), img)
 
