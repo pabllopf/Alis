@@ -96,6 +96,43 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(255, UiTheme.Gold.A);
         }
 
+        /// <summary>Experience stars count hero levels and warrior veteran ranks and draw yellow pixel stars.</summary>
+        [Fact]
+        public void ExperienceStars_ShouldUseHeroLevelsVeteranRanksAndDrawYellowPixelStars()
+        {
+            SimWorld world = TestWorld.Create();
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 7.5f);
+            Unit worker = TestWorld.AddUnit(world, "helot", 0, 7.5f, 7.5f);
+            Unit hero = TestWorld.AddUnit(world, "leonidas", 0, 9.5f, 7.5f);
+            Assert.Equal(1, HudController.ExperienceStarCount(hoplite));
+            hoplite.VeteranLevel = 2;
+            Assert.Equal(2, HudController.ExperienceStarCount(hoplite));
+            hoplite.VeteranLevel = 3;
+            Assert.Equal(3, HudController.ExperienceStarCount(hoplite));
+            hoplite.VeteranLevel = 99;
+            Assert.Equal(3, HudController.ExperienceStarCount(hoplite));
+            Assert.Equal(0, HudController.ExperienceStarCount(worker));
+            Assert.Equal(1, HudController.ExperienceStarCount(hero));
+            hero.Level = 4;
+            Assert.Equal(4, HudController.ExperienceStarCount(hero));
+            hero.Level = 99;
+            Assert.Equal(6, HudController.ExperienceStarCount(hero));
+            hoplite.IsDead = true;
+            Assert.Equal(0, HudController.ExperienceStarCount(hoplite));
+            Assert.Equal(0, HudController.ExperienceStarCount(null));
+
+            UiBatch batch = new UiBatch();
+            UiTheme.DrawStarRow(batch, 100f, 50f, 0);
+            Assert.Equal(0, batch.Count);
+            UiTheme.DrawStarRow(batch, 100f, 50f, 3, 7f, 1.5f, UiTheme.StarYellow);
+            Assert.True(batch.Rects.Count >= 150);
+            Assert.All(batch.Rects, rect => Assert.True(rect.Width > 0f && rect.Height > 0f));
+            Assert.Contains(batch.Rects, rect => rect.Color.R == UiTheme.StarYellow.R &&
+                                                  rect.Color.G == UiTheme.StarYellow.G &&
+                                                  rect.Color.B == UiTheme.StarYellow.B &&
+                                                  rect.Color.A == 255);
+        }
+
         /// <summary>HUD notification, timer, minimap and hit-test helpers stay deterministic without rendering.</summary>
         [Fact]
         public void HudController_ShouldManageStateTimersAndMinimapMapping()
