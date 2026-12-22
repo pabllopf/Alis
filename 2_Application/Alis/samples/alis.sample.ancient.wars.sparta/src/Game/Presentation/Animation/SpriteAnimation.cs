@@ -309,6 +309,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         {
             float dx = MathF.Cos(facingRadians);
             float dy = MathF.Sin(facingRadians);
+            if (!float.IsFinite(dx) || !float.IsFinite(dy))
+            {
+                return 0;
+            }
+
             if (MathF.Abs(dx) < 0.0001f && MathF.Abs(dy) < 0.0001f)
             {
                 return 0;
