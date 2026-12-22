@@ -184,40 +184,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal(original, restored.CaptureStates());
         }
 
-        /// <summary>Spatial grid clamps insertions and returns complete buckets across repeated queries.</summary>
+        /// <summary>Alis.Core.Physic unit bodies query, clear results and follow externally moved positions.</summary>
         [Fact]
-        public void SpatialGrid_ShouldInsertQueryAndClear()
+        public void SimPhysics_ShouldQueryBodiesClearResultsAndSyncExternalPositions()
         {
-            SpatialGrid grid = new SpatialGrid(10, 8, 2f);
-            Assert.Equal(5, grid.Columns);
-            Assert.Equal(4, grid.Rows);
-            grid.Insert(1, new Vector2(1f, 1f));
-            grid.Insert(2, new Vector2(1.5f, 1.5f));
-            grid.Insert(3, new Vector2(9f, 7f));
-            grid.Insert(4, new Vector2(-5f, -5f));
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(20, 14));
+            Unit near = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 7.5f);
+            Unit other = TestWorld.AddUnit(world, "psiloi", 0, 8.5f, 7.5f);
+            world.Step();
+
+            Alis.Core.Physic.Dynamics.Body body = world.Physics.GetUnitBody(near.Id);
+            Assert.NotNull(body);
+            Assert.Equal(Alis.Core.Physic.Dynamics.BodyType.Dynamic, body.GetBodyType);
+            Assert.True(body.FixedRotation);
 
             List<int> results = new List<int> { 99 };
-            grid.Query(new Vector2(1f, 1f), 1f, results);
-            Assert.Contains(1, results);
-            Assert.Contains(2, results);
-            Assert.DoesNotContain(3, results);
-            Assert.Contains(4, results);
+            world.Physics.QueryUnits(new Vector2(5.5f, 7.5f), 1f, results);
+            Assert.Contains(near.Id, results);
+            Assert.DoesNotContain(other.Id, results);
             Assert.DoesNotContain(99, results);
 
-            List<int> second = new List<int>();
-            grid.Query(new Vector2(1f, 1f), 1f, second);
-            Assert.Equal(results, second);
+            world.Physics.QueryUnits(new Vector2(5.5f, 7.5f), 1f, results);
+            Assert.Single(results);
+            world.Physics.QueryUnits(new Vector2(100f, 100f), 0.5f, results);
+            Assert.Empty(results);
 
-            List<int> far = new List<int>();
-            grid.Query(new Vector2(9.5f, 7.5f), 0.1f, far);
-            Assert.Contains(3, far);
-
-            grid.Clear();
-            grid.Query(new Vector2(1f, 1f), 3f, far);
-            Assert.Empty(far);
-
-            SpatialGrid tiny = new SpatialGrid(1, 1, 0.01f);
-            Assert.True(tiny.Columns >= 1 && tiny.Rows >= 1);
+            near.Pos = new Vector2(15.5f, 8.5f);
+            world.Step();
+            Assert.True(Vector2.Distance(near.Pos, new Vector2(15.5f, 8.5f)) < 0.01f);
+            world.Physics.QueryUnits(new Vector2(15.5f, 8.5f), 1f, results);
+            Assert.Contains(near.Id, results);
+            Assert.DoesNotContain(other.Id, results);
         }
     }
 }
