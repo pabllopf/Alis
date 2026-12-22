@@ -150,7 +150,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66 y ampliada a tres idiomas. Los textos de UI, avisos,
-  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (980 claves idénticas en los
+  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (990 claves idénticas en los
   tres) y se resuelven con `Loc.T(clave, args)` sobre el módulo
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` + `TranslationManager`); los
   textos de datos y misión son `LocalizedText` (`{ "en": …, "es": …, "fr": … }`) o
@@ -339,9 +339,9 @@ volumen y materiales:
   bloqueo, impactos, humo, fuego, curación, veneno, estados, fardos, piedra, orbe y restos).
 - **Retratos y pantallas:** `generate_ui_assets.py` ajusta los nuevos sprites al marco 96×96
   (72 px de arte) y las pantallas de carga usan los nuevos sprites a 2× (96 px) conservando la
-  composición. La UI mantiene **211 BMP** y los **980 textos** EN/ES/FR.
+  composición. La UI mantiene **211 BMP** y los **990 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (3 casos) comprueba las 61 unidades, los 67
-  edificios, las 134 hojas y los props; el sample queda en **450/450** pruebas en `net8.0` y
+  edificios, las 134 hojas y los props; el sample queda en **455/455** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -355,9 +355,9 @@ de props/obra/agua/flecha, `fx_world.bmp` 4×24 redibujado (incluye `stone`, `or
 heredados sin origen/licencia (`Assets/Sounds`, `Sprites/{Company,Dungeons,Enemys,…}` y
 subcarpetas antiguas de `Sprites/UI`) se **retiraron** (D-20); todo el arte se genera con
 `tools/generate_assets.py` (+ `tools/game_art.py`), `generate_animation_assets.py` y
-`generate_ui_assets.py`. **Actualización posterior:** la localización pasa a EN/ES/FR (980 claves),
+`generate_ui_assets.py`. **Actualización posterior:** la localización pasa a EN/ES/FR (990 claves),
 los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuelven con
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 211 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**450 pruebas** del sample en verde.
+**455 pruebas** del sample en verde.

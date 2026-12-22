@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 450 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
+## 2. Catálogo actual — 455 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -35,7 +35,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/ReviveHeroTests.cs` | 3 | Caída del héroe, revivir con coste en edificio principal, rechazos y derrota al morir el héroe. |
 | `test/Presentation/SelectionGroupsTests.cs` | 4 | Grupos Ctrl+1-9, selección aditiva, poda de muertos/enemigos, alternar con Mayús. |
 | `test/Sim/MissionTriggerTests.cs` | 5 | Triggers por tiempo/área/bajas/estado, acciones (spawn, mensaje, recompensa, añadir objetivo, fin), objetivos SurviveTime/CaptureArea/Escort/KillHero secuenciales y validación. |
-| `test/Missions/MissionCatalogTests.cs` | 3 | Las 3 misiones embebidas cargan y validan; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas). |
+| `test/Missions/MissionCatalogTests.cs` | 5 | Las 12 misiones cargan, validan y fortifican sus bases enemigas con murallas, puerta y trampas; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas); escaramuzas fortificadas hasta capacidad máxima de mapa. |
 | `test/Sim/QueueAndFeedbackTests.cs` | 3 | Cancelación de cola con reembolso de recursos y stock, y alertas con posición para minimapa. |
 | `test/Persistence/ProfileStoreTests.cs` | 4 | Roundtrip JSON del perfil (nombre, idioma, dificultad, 5 volúmenes + silencios, brillo, cámara, calidad, barras), perfil heredado sin campos de mezcla, fallback ante archivo ausente/corrupto y normalización. |
 | `test/Audio/GameAudioTests.cs` | 3 | Catálogo de 99 clips (10 música en bucle, 3 ambientes, 70 SFX, 16 voces, recursos únicos y helpers de misión/facción); fachada `GameAudio` (perfil→mezclador, cambio de estado musical con solape, ambiente, silencios, voces y parada); modo desactivado (`ALIS_RTS_NO_AUDIO`). |
@@ -87,7 +87,7 @@ fronteras y estados sin renderizado:
 | `test/Data/GameDataValidationTests.cs` | Validación de `GameDatabase` y misiones: facciones/equipo/tecnologías, edificios, unidades, mapa/nodos/jugadores/inicio, objetivos, triggers/clima/IA y edificios de IA; consultas con fallback y errores. |
 | `test/Persistence/PersistenceEdgeTests.cs` | Fronteras de `PersistentStorage` (operaciones vacías y patrones comodín), `ProfileStore` (campos ausentes/heredados) y `SaveStore` (plazas libres, metadatos cacheados/corruptos, versiones inválidas y reconstrucción de escaramuza). |
 | `test/Presentation/LocalLobbyEdgeTests.cs` | 1 | Color/facción de respaldo del cuarto humano, capacidades de mapa 2/8, transiciones crear/browser y reset de sala. |
-| `test/Presentation/RtsGameStateTests.cs` | Navegación headless de menús, selector de facción previo a campaña y retorno seguro, escaramuza (capacidades 2–8, ciclos de rivales IA/plazas abiertas y equipos 1–4), créditos/carga, pestañas y opciones (volúmenes, vídeo, calidad, red, teclas, reset persistido), salas reales anfitrión/invitado por loopback (crear/unirse/Listo/chat/salida), validación de direcciones, desconexión y wiki con enlaces/historial. |
+| `test/Presentation/RtsGameStateTests.cs` | Órdenes de tripulación/desembarque desde la selección y navegación headless de menús, selector de facción previo a campaña y retorno seguro, escaramuza (capacidades 2–8, ciclos de rivales IA/plazas abiertas y equipos 1–4), créditos/carga, pestañas y opciones (volúmenes, vídeo, calidad, red, teclas, reset persistido), salas reales anfitrión/invitado por loopback (crear/unirse/Listo/chat/salida), validación de direcciones, desconexión y wiki con enlaces/historial. |
 | `test/Presentation/SelectionStateTests.cs` | Selección simple/aditiva/alterna, limpieza y poda de muertos, filtrado por propietario/rol y edificios destruidos. |
 | `test/Presentation/UiThemeAndHudTests.cs` | Carga/caché de arte UI y rechazo de recursos ausentes, cola de paneles/botones/iconos/barras/retratos/estrellas pixel-art de experiencia (`ExperienceStars_ShouldUseHeroLevelsVeteranRanksAndDrawYellowPixelStars`), `UiTheme.FitText` con truncado por ancho/escala, temporizadores/minimapa del HUD, nombres cortos de edificios y ajuste de líneas/enlaces de la wiki. |
 | `test/Presentation/ViewSyncEventsTests.cs` | Traducción determinista de eventos de simulación a efectos, proyectiles, casteos, estados y muertes. |
@@ -102,7 +102,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **450/450** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **455/455** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -118,7 +118,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **450/450 en verde** en `net8.0` y `net10.0` para el sample y
+Estado de ejecución: **455/455 en verde** en `net8.0` y `net10.0` para el sample y
 **4681/4681** en `Alis.Core.Physic` (net8.0); `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
@@ -273,8 +273,9 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **450 pruebas del sample** en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
-`FactionDifferentialTests`, `TransportAndSiegeTests`, `CampaignTests`, `AiAdaptiveTests`,
+El catálogo ejecutable suma **455 pruebas del sample** en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+`FactionDifferentialTests`, `TransportAndSiegeTests` (incluye trabajadores que caminan a tripular
+una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
 `AnimationTests` (24 efectos), `UiBatchTests.Scale`/`Transform`, `ScreenLayoutTests` (18),
