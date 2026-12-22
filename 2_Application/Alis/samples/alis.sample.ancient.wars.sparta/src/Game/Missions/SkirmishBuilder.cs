@@ -183,7 +183,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
 
             AddStartingUnits(mission, db, humanFaction.Id, 0, humanCol, humanRow, used, width, height, 3, 2);
-
+            List<(string Faction, int Owner, int MainCol, int MainRow)> fortifyBases = new List<(string, int, int, int)>();
+            List<(string Faction, int Owner, int MainCol, int MainRow)> enemyUnitBases = new List<(string, int, int, int)>();
             for (int i = 0; i < opponents; i++)
             {
                 int owner = i + 1;
@@ -211,19 +212,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 }
 
                 string enemyMain = MainBuilding(enemyFactionId);
-                string enemyBarracks = Barracks(enemyFactionId);
                 mission.InitialBuildings.Add(new StartBuildingDef { Def = enemyMain, Owner = owner, Col = mainCol, Row = mainRow });
                 int enemyBarracksCol = 0, enemyBarracksRow = 0;
-                bool hasBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 6, out enemyBarracksCol, out enemyBarracksRow) ||
-                                   TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 16, out enemyBarracksCol, out enemyBarracksRow);
-                if (hasBarracks)
+                bool hasEnemyBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 6, out enemyBarracksCol, out enemyBarracksRow) ||
+                                        TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 16, out enemyBarracksCol, out enemyBarracksRow);
+                if (hasEnemyBarracks)
                 {
-                    mission.InitialBuildings.Add(new StartBuildingDef { Def = enemyBarracks, Owner = owner, Col = enemyBarracksCol, Row = enemyBarracksRow });
+                    mission.InitialBuildings.Add(new StartBuildingDef { Def = Barracks(enemyFactionId), Owner = owner, Col = enemyBarracksCol, Row = enemyBarracksRow });
                 }
 
-                AddStartingUnits(mission, db, enemyFactionId, owner, mainCol, mainRow, used, width, height, 2, 3);
-
+                fortifyBases.Add((enemyFactionId, owner, mainCol, mainRow));
+                enemyUnitBases.Add((enemyFactionId, owner, mainCol, mainRow));
                 mission.Ais.Add(CreateAiConfig(db, enemyFactionId, owner, difficulty, mainCol + 2.5f, mainRow + 6.5f, i));
+            }
+
+            for (int i = 0; i < fortifyBases.Count; i++)
+            {
+                (string faction, int owner, int mainCol, int mainRow) = fortifyBases[i];
+                FortifyBase(mission, faction, owner, mainCol, mainRow, used);
+            }
+
+            for (int i = 0; i < enemyUnitBases.Count; i++)
+            {
+                (string faction, int owner, int mainCol, int mainRow) = enemyUnitBases[i];
+                AddStartingUnits(mission, db, faction, owner, mainCol, mainRow, used, width, height, 2, 3);
             }
 
             for (int i = 0; i < openSlots; i++)
@@ -414,6 +426,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             int[] spawnCols = new int[seats.Count];
             int[] spawnRows = new int[seats.Count];
             string[] seatFactions = new string[seats.Count];
+            List<(string Faction, int Owner, int MainCol, int MainRow)> fortifyBases = new List<(string, int, int, int)>();
+            List<(string Faction, int Owner, int MainCol, int MainRow, int Workers, int Soldiers)> unitBases =
+                new List<(string, int, int, int, int, int)>();
             for (int i = 0; i < seats.Count; i++)
             {
                 SkirmishSeat seat = seats[i];
@@ -455,18 +470,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 spawnCols[i] = mainCol;
                 spawnRows[i] = mainRow;
                 string mainBuilding = MainBuilding(faction.Id);
-                string barracks = Barracks(faction.Id);
                 mission.InitialBuildings.Add(new StartBuildingDef { Def = mainBuilding, Owner = seat.OwnerId, Col = mainCol, Row = mainRow });
                 int barracksCol = 0, barracksRow = 0;
                 bool hasBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 6, out barracksCol, out barracksRow) ||
                                    TryPlaceBuilding(tiles, width, height, mission.Nodes, used, mainCol, mainRow, 3, 3, 16, out barracksCol, out barracksRow);
                 if (hasBarracks)
                 {
-                    mission.InitialBuildings.Add(new StartBuildingDef { Def = barracks, Owner = seat.OwnerId, Col = barracksCol, Row = barracksRow });
+                    mission.InitialBuildings.Add(new StartBuildingDef { Def = Barracks(faction.Id), Owner = seat.OwnerId, Col = barracksCol, Row = barracksRow });
                 }
 
-                AddStartingUnits(mission, db, faction.Id, seat.OwnerId, mainCol, mainRow, used, width, height,
-                    human ? 3 : 2, human ? 2 : 3);
+                if (seat.IsAi)
+                {
+                    fortifyBases.Add((faction.Id, seat.OwnerId, mainCol, mainRow));
+                }
+
+                unitBases.Add((faction.Id, seat.OwnerId, mainCol, mainRow, human ? 3 : 2, human ? 2 : 3));
+            }
+
+            for (int i = 0; i < fortifyBases.Count; i++)
+            {
+                (string faction, int owner, int mainCol, int mainRow) = fortifyBases[i];
+                FortifyBase(mission, faction, owner, mainCol, mainRow, used);
+            }
+
+            for (int i = 0; i < unitBases.Count; i++)
+            {
+                (string faction, int owner, int mainCol, int mainRow, int workers, int soldiers) = unitBases[i];
+                AddStartingUnits(mission, db, faction, owner, mainCol, mainRow, used, width, height, workers, soldiers);
             }
 
             for (int i = 0; i < seats.Count; i++)
@@ -578,6 +608,120 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             };
         }
 
+        private static void FortifyBase(MissionDef mission, string faction, int owner, int mainCol, int mainRow, bool[,] used)
+        {
+            int width = mission.Map.Width;
+            int height = mission.Map.Height;
+            List<string> tiles = mission.Map.Tiles;
+            bool Free(int col, int row) => col >= 0 && row >= 0 && col < width && row < height &&
+                                           CellLand(tiles, width, height, col, row) && !used[col, row];
+
+            int minCol = mainCol - 2;
+            int maxCol = mainCol + 5;
+            int minRow = mainRow - 2;
+            int maxRow = mainRow + 5;
+            int gateCol = -1;
+            int gateRow = maxRow;
+            int[] preferred = { mainCol + 2, mainCol + 1, mainCol + 3, mainCol, mainCol + 4, minCol, maxCol, mainCol - 1 };
+            for (int i = 0; i < preferred.Length; i++)
+            {
+                if (preferred[i] >= minCol && preferred[i] <= maxCol && Free(preferred[i], maxRow))
+                {
+                    gateCol = preferred[i];
+                    gateRow = maxRow;
+                    break;
+                }
+            }
+
+            if (gateCol < 0)
+            {
+                for (int row = minRow; row <= maxRow && gateCol < 0; row++)
+                {
+                    for (int col = minCol; col <= maxCol; col++)
+                    {
+                        bool perimeter = col == minCol || col == maxCol || row == minRow || row == maxRow;
+                        if (perimeter && Free(col, row))
+                        {
+                            gateCol = col;
+                            gateRow = row;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (gateCol < 0)
+            {
+                return;
+            }
+
+            List<(int Col, int Row)> wallCells = new List<(int, int)>();
+            for (int row = minRow; row <= maxRow; row++)
+            {
+                for (int col = minCol; col <= maxCol; col++)
+                {
+                    bool perimeter = col == minCol || col == maxCol || row == minRow || row == maxRow;
+                    if (!perimeter || (col == gateCol && row == gateRow) || !Free(col, row))
+                    {
+                        continue;
+                    }
+
+                    wallCells.Add((col, row));
+                }
+            }
+
+            if (wallCells.Count < 8)
+            {
+                return;
+            }
+
+            string wallDef;
+            string gateDef;
+            string stakeDef;
+            string stoneDef;
+            switch (faction)
+            {
+                case "persians":
+                    wallDef = "persian_stone_wall"; gateDef = "persian_gate";
+                    stakeDef = "persian_stake_trap"; stoneDef = "persian_stone_trap";
+                    break;
+                case "egyptians":
+                    wallDef = "egyptian_stone_wall"; gateDef = "egyptian_gate";
+                    stakeDef = "egyptian_stake_trap"; stoneDef = "egyptian_stone_trap";
+                    break;
+                default:
+                    wallDef = "stone_wall"; gateDef = "gate";
+                    stakeDef = "stake_trap"; stoneDef = "stone_trap";
+                    break;
+            }
+
+            mission.InitialBuildings.Add(new StartBuildingDef { Def = gateDef, Owner = owner, Col = gateCol, Row = gateRow });
+            used[gateCol, gateRow] = true;
+            for (int i = 0; i < wallCells.Count; i++)
+            {
+                (int col, int row) = wallCells[i];
+                mission.InitialBuildings.Add(new StartBuildingDef { Def = wallDef, Owner = owner, Col = col, Row = row });
+                used[col, row] = true;
+            }
+
+            // Two traps guard the approach in front of a south-facing gate.
+            if (gateRow == maxRow)
+            {
+                int trapRow = maxRow + 2;
+                if (Free(gateCol, trapRow))
+                {
+                    mission.InitialBuildings.Add(new StartBuildingDef { Def = stakeDef, Owner = owner, Col = gateCol, Row = trapRow });
+                    used[gateCol, trapRow] = true;
+                }
+
+                if (Free(gateCol - 1, trapRow))
+                {
+                    mission.InitialBuildings.Add(new StartBuildingDef { Def = stoneDef, Owner = owner, Col = gateCol - 1, Row = trapRow });
+                    used[gateCol - 1, trapRow] = true;
+                }
+            }
+        }
+
         private static string MainBuilding(string faction)
         {
             switch (faction)
@@ -653,7 +797,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             switch (faction)
             {
                 case "persians": return new List<string> { "persian_battering_ram" };
-                case "egyptians": return new List<string> { "egyptian_battering_ram" };
+                case "egyptians": return new List<string> { "egyptian_battering_ram", "heavy_battle_chariot", "stone_thrower" };
                 default: return new List<string> { "battering_ram" };
             }
         }
@@ -857,6 +1001,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 
                 x = col + 0.5f;
                 y = row + 0.5f;
+                used[col, row] = true;
                 index = (attempt + 1) % (width * height);
                 return true;
             }

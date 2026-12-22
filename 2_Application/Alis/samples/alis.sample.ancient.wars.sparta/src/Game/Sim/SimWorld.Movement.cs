@@ -393,6 +393,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 case UnitOrder.Work:
                     unit.State = UnitState.Working;
                     break;
+                case UnitOrder.Crew:
+                    if (TryGetUnit(unit.TargetId, out Unit machine) && machine.OwnerId == unit.OwnerId && !machine.IsDead &&
+                        machine.Def != null && machine.Def.NeedsCrew)
+                    {
+                        if (machine.CrewCount < machine.Def.CrewRequired)
+                        {
+                            if (Vector2.Distance(unit.Pos, machine.Pos) <= 3.5f)
+                            {
+                                AttachCrewWorker(unit, machine);
+                            }
+                            else
+                            {
+                                unit.State = UnitState.Moving;
+                                RequestMoveTo(unit, machine.Pos);
+                            }
+
+                            break;
+                        }
+                    }
+
+                    unit.Order = UnitOrder.None;
+                    unit.TargetId = -1;
+                    unit.State = UnitState.Idle;
+                    break;
                 default:
                     unit.State = UnitState.Idle;
                     break;

@@ -302,18 +302,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                     continue;
                 }
 
-                List<int> crew = new List<int>();
+                int pendingCrew = 0;
+                foreach (Unit worker in _world.Units)
+                {
+                    if (!worker.IsDead && worker.OwnerId == ai.Id && worker.Def.IsWorker &&
+                        worker.Order == UnitOrder.Crew && worker.TargetId == machine.Id && worker.CrewOf < 0)
+                    {
+                        pendingCrew++;
+                    }
+                }
+
+                int missingCrew = machine.Def.CrewRequired - machine.CrewCount - pendingCrew;
+                if (missingCrew <= 0)
+                {
+                    continue;
+                }
+
+                List<Unit> candidates = new List<Unit>();
                 foreach (Unit worker in _world.Units)
                 {
                     if (worker.IsDead || worker.OwnerId != ai.Id || !worker.Def.IsWorker || worker.BoardedIn >= 0 || worker.CrewOf >= 0 ||
-                        crewTaken.Contains(worker.Id) || Vector2.Distance(worker.Pos, machine.Pos) > 3.4f)
+                        crewTaken.Contains(worker.Id) || (worker.Order == UnitOrder.Crew && worker.TargetId != machine.Id) ||
+                        Vector2.DistanceSquared(worker.Pos, machine.Pos) > 20f * 20f)
                     {
                         continue;
                     }
 
-                    crew.Add(worker.Id);
-                    crewTaken.Add(worker.Id);
-                    if (machine.CrewCount + crew.Count >= machine.Def.CrewRequired) break;
+                    candidates.Add(worker);
+                }
+
+                candidates.Sort((a, b) =>
+                {
+                    int cmp = Vector2.DistanceSquared(a.Pos, machine.Pos).CompareTo(Vector2.DistanceSquared(b.Pos, machine.Pos));
+                    return cmp != 0 ? cmp : a.Id.CompareTo(b.Id);
+                });
+
+                List<int> crew = new List<int>();
+                for (int c = 0; c < candidates.Count && crew.Count < missingCrew; c++)
+                {
+                    crew.Add(candidates[c].Id);
+                    crewTaken.Add(candidates[c].Id);
                 }
 
                 if (crew.Count > 0)

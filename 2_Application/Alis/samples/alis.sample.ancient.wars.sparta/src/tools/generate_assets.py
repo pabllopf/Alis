@@ -778,6 +778,67 @@ def lt(en, es, fr):
 # Mission data
 # ---------------------------------------------------------------------------
 
+FACTION_FORT = {
+    "lacedaemonians": ("stone_wall", "gate", "stake_trap", "stone_trap"),
+    "persians": ("persian_stone_wall", "persian_gate", "persian_stake_trap", "persian_stone_trap"),
+    "egyptians": ("egyptian_stone_wall", "egyptian_gate", "egyptian_stake_trap", "egyptian_stone_trap"),
+}
+
+
+def fortify_base(initial_buildings, owner, faction, main_col, main_row, tiles, nodes, avoided):
+    """Adds a walled ring, gate and two gate traps around a 4x4 main building."""
+    wall, gate, stake, stone = FACTION_FORT[faction]
+    width, height = len(tiles[0]), len(tiles)
+    min_col, max_col = main_col - 2, main_col + 5
+    min_row, max_row = main_row - 2, main_row + 5
+    node_cells = {(n["col"], n["row"]) for n in nodes}
+
+    def cell_free(x, y):
+        return 0 <= x < width and 0 <= y < height and tiles[y][x] in ".,f" and (x, y) not in avoided and (x, y) not in node_cells
+
+    gate_col, gate_row = -1, max_row
+    for candidate in (main_col + 2, main_col + 1, main_col + 3, main_col, main_col + 4, min_col, max_col, main_col - 1):
+        if min_col <= candidate <= max_col and cell_free(candidate, max_row):
+            gate_col, gate_row = candidate, max_row
+            break
+    if gate_col < 0:
+        for row in range(min_row, max_row + 1):
+            for col in range(min_col, max_col + 1):
+                if (col in (min_col, max_col) or row in (min_row, max_row)) and cell_free(col, row):
+                    gate_col, gate_row = col, row
+                    break
+            if gate_col >= 0:
+                break
+    if gate_col < 0:
+        return
+
+    nodes[:] = [n for n in nodes if not (min_col <= n["col"] <= max_col and min_row <= n["row"] <= max_row)]
+    node_cells = {(n["col"], n["row"]) for n in nodes}
+    wall_cells = []
+    for row in range(min_row, max_row + 1):
+        for col in range(min_col, max_col + 1):
+            if col not in (min_col, max_col) and row not in (min_row, max_row):
+                continue
+            if (col, row) == (gate_col, gate_row) or not cell_free(col, row):
+                continue
+            wall_cells.append((col, row))
+    if len(wall_cells) < 8:
+        return
+
+    initial_buildings.append({"def": gate, "owner": owner, "col": gate_col, "row": gate_row})
+    for col, row in wall_cells:
+        initial_buildings.append({"def": wall, "owner": owner, "col": col, "row": row})
+    if gate_row == max_row:
+        trap_row = max_row + 2
+        if cell_free(gate_col, trap_row):
+            initial_buildings.append({"def": stake, "owner": owner, "col": gate_col, "row": trap_row})
+        if cell_free(gate_col - 1, trap_row):
+            initial_buildings.append({"def": stone, "owner": owner, "col": gate_col - 1, "row": trap_row})
+    for row in range(min_row, max_row + 1):
+        for col in range(min_col, max_col + 1):
+            avoided.add((col, row))
+
+
 def build_mission(tiles, nodes):
     mission = {
         "id": "thermopylae",
@@ -806,12 +867,12 @@ def build_mission(tiles, nodes):
             {"def": "hoplite", "owner": 0, "x": 10.5, "y": 16.5},
             {"def": "hoplite", "owner": 0, "x": 10.5, "y": 17.5},
             {"def": "psiloi", "owner": 0, "x": 11.5, "y": 16.5},
-            {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 17.5},
-            {"def": "persian_archer", "owner": 1, "x": 42.5, "y": 17.5},
-            {"def": "persian_spearman", "owner": 1, "x": 41.5, "y": 18.5},
-            {"def": "persian_spearman", "owner": 1, "x": 43.5, "y": 18.5},
-            {"def": "immortal", "owner": 1, "x": 41.5, "y": 20.5},
-            {"def": "immortal", "owner": 1, "x": 39.5, "y": 18.5}
+            {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 22.5},
+            {"def": "persian_archer", "owner": 1, "x": 42.5, "y": 22.5},
+            {"def": "persian_spearman", "owner": 1, "x": 41.5, "y": 23.5},
+            {"def": "persian_spearman", "owner": 1, "x": 43.5, "y": 23.5},
+            {"def": "immortal", "owner": 1, "x": 41.5, "y": 24.5},
+            {"def": "immortal", "owner": 1, "x": 39.5, "y": 23.5}
         ],
         "objectives": [
             {"id": "take_camp", "primary": True, "kind": "DestroyAll", "building": "tachara", "owner": 1,
@@ -837,6 +898,12 @@ def build_mission(tiles, nodes):
             "rallyY": 23.5
         }
     }
+    avoided = set()
+    for bx, by, bw, bh in [(40, 12, 4, 4), (37, 19, 3, 3)]:
+        for yy in range(by - 1, by + bh + 1):
+            for xx in range(bx - 1, bx + bw + 1):
+                avoided.add((xx, yy))
+    fortify_base(mission["initialBuildings"], 1, "persians", 40, 12, mission["map"]["tiles"], mission["nodes"], avoided)
     path = os.path.join(ASSETS, "Data", "mission_thermopylae.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -849,6 +916,8 @@ def build_extra_missions(tiles, nodes):
     map_def = {"width": MAP_W, "height": MAP_H, "tileSize": TILE, "chunkSize": CHUNK, "mapId": "mountain_pass", "tiles": ["".join(row) for row in tiles]}
     shared_reward = {"food": 120, "wood": 60}
     shared_nodes = [dict(n) for n in nodes]
+    persia_nodes = [dict(n) for n in shared_nodes]
+    egypt_nodes = [dict(n) for n in shared_nodes]
     persia = {
         "id": "persia",
         "name": lt("Revenge of the Great King", "La venganza del Gran Rey", "La vengeance du Grand Roi"),
@@ -858,7 +927,7 @@ def build_extra_missions(tiles, nodes):
             "Les Lacédémoniens tiennent le défilé. Levez une armée perse, défendez votre palais et détruisez l’Acropole ennemie pour venger le Grand Roi."
         ),
         "map": map_def,
-        "nodes": shared_nodes,
+        "nodes": persia_nodes,
         "players": [
             {"id": 0, "name": lt("Persians", "Persas", "Perses"), "faction": "persians", "human": True, "gold": 180, "wood": 220, "food": 240},
             {"id": 1, "name": lt("Lacedaemonians", "Lacedemonios", "Lacédémoniens"), "faction": "lacedaemonians", "human": False, "gold": 500, "wood": 500, "food": 3000}
@@ -877,9 +946,9 @@ def build_extra_missions(tiles, nodes):
             {"def": "persian_slave", "owner": 0, "x": 8.5, "y": 17.5},
             {"def": "persian_spearman", "owner": 0, "x": 10.5, "y": 16.5},
             {"def": "persian_archer", "owner": 0, "x": 11.5, "y": 16.5},
-            {"def": "hoplite", "owner": 1, "x": 40.5, "y": 17.5},
-            {"def": "hoplite", "owner": 1, "x": 42.5, "y": 17.5},
-            {"def": "psiloi", "owner": 1, "x": 41.5, "y": 18.5}
+            {"def": "hoplite", "owner": 1, "x": 40.5, "y": 22.5},
+            {"def": "hoplite", "owner": 1, "x": 42.5, "y": 22.5},
+            {"def": "psiloi", "owner": 1, "x": 41.5, "y": 23.5}
         ],
         "objectives": [
             {"id": "take_acropolis", "primary": True, "kind": "DestroyAll", "building": "acropolis", "owner": 1,
@@ -903,7 +972,7 @@ def build_extra_missions(tiles, nodes):
             "Les Perses marchent sur le Nil. Développez votre royaume avec ouvriers nubiens et prêtres, défendez le palais du Pharaon et détruisez le Tachara ennemi."
         ),
         "map": map_def,
-        "nodes": shared_nodes,
+        "nodes": egypt_nodes,
         "players": [
             {"id": 0, "name": lt("Egyptians", "Egipcios", "Égyptiens"), "faction": "egyptians", "human": True, "gold": 200, "wood": 230, "food": 250},
             {"id": 1, "name": lt("Persians", "Persas", "Perses"), "faction": "persians", "human": False, "gold": 500, "wood": 500, "food": 3000}
@@ -922,9 +991,9 @@ def build_extra_missions(tiles, nodes):
             {"def": "nubian_mercenary", "owner": 0, "x": 8.5, "y": 17.5},
             {"def": "pharaohs_guard", "owner": 0, "x": 10.5, "y": 16.5},
             {"def": "egyptian_archer", "owner": 0, "x": 11.5, "y": 16.5},
-            {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 17.5},
-            {"def": "persian_spearman", "owner": 1, "x": 42.5, "y": 17.5},
-            {"def": "immortal", "owner": 1, "x": 41.5, "y": 18.5}
+            {"def": "persian_archer", "owner": 1, "x": 40.5, "y": 22.5},
+            {"def": "persian_spearman", "owner": 1, "x": 42.5, "y": 22.5},
+            {"def": "immortal", "owner": 1, "x": 41.5, "y": 23.5}
         ],
         "objectives": [
             {"id": "take_tachara", "primary": True, "kind": "DestroyAll", "building": "tachara", "owner": 1,
@@ -939,6 +1008,14 @@ def build_extra_missions(tiles, nodes):
                "maxUnits": 26, "garrison": 3, "waveFirstSeconds": 80, "waveIntervalSeconds": 55,
                "waveBaseSize": 4, "waveSizeGrowth": 2, "rallyX": 41.5, "rallyY": 23.5}
     }
+    fort_avoided = set()
+    for bx, by, bw, bh in [(40, 12, 4, 4), (37, 19, 3, 3)]:
+        for yy in range(by - 1, by + bh + 1):
+            for xx in range(bx - 1, bx + bw + 1):
+                fort_avoided.add((xx, yy))
+    fort_base = set(fort_avoided)
+    fortify_base(persia["initialBuildings"], 1, "lacedaemonians", 40, 12, map_def["tiles"], persia_nodes, set(fort_base))
+    fortify_base(egypt["initialBuildings"], 1, "persians", 40, 12, map_def["tiles"], egypt_nodes, set(fort_base))
     for filename, payload in (("mission_persia.json", persia), ("mission_egypt.json", egypt)):
         with open(os.path.join(ASSETS, "Data", filename), "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, indent=2)

@@ -1048,6 +1048,63 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             Vector2 sim = frame.PointerSim;
+            foreach (Unit unit in world.Units)
+            {
+                if (unit.IsDead || unit.Def == null || unit.OwnerId != humanId ||
+                    Vector2.DistanceSquared(unit.Pos, sim) > 0.65f * 0.65f)
+                {
+                    continue;
+                }
+
+                bool hasWorker = false;
+                bool hasBoarder = false;
+                bool hasRider = false;
+                foreach (int id in selection.UnitIds)
+                {
+                    if (id == unit.Id || !world.TryGetUnit(id, out Unit selected) || selected.OwnerId != humanId ||
+                        selected.Def == null || selected.IsDead)
+                    {
+                        continue;
+                    }
+
+                    if (selected.Def.IsWorker)
+                    {
+                        hasWorker = true;
+                    }
+
+                    if (!selected.Def.IsWorker && !selected.Def.IsNaval && !selected.Def.IsStationary)
+                    {
+                        hasBoarder = true;
+                        if (selected.Def.IsMilitary && !selected.Def.IsAnimal)
+                        {
+                            hasRider = true;
+                        }
+                    }
+                    else if (selected.Def.IsWorker && !unit.Def.IsAnimal)
+                    {
+                        hasBoarder = true;
+                    }
+                }
+
+                if (unit.Def.NeedsCrew && !unit.Def.IsNaval && unit.CrewCount < unit.Def.CrewRequired && hasWorker)
+                {
+                    return Loc.T("cursor.crew");
+                }
+
+                if (unit.Def.TransportCapacity > 0 && unit.Passengers.Count < unit.Def.TransportCapacity)
+                {
+                    if (unit.Def.IsAnimal && hasRider)
+                    {
+                        return Loc.T("cursor.mount");
+                    }
+
+                    if (!unit.Def.IsAnimal && hasBoarder)
+                    {
+                        return Loc.T("cursor.embark");
+                    }
+                }
+            }
+
             int col = (int) MathF.Floor(sim.X);
             int row = (int) MathF.Floor(sim.Y);
             foreach (Building building in world.Buildings)
@@ -1746,6 +1803,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
+            if (first.Def.NeedsCrew || first.Def.TransportCapacity > 0)
+            {
+                string status = string.Empty;
+                bool missingCrew = first.Def.NeedsCrew && first.CrewCount < first.Def.CrewRequired;
+                if (first.Def.NeedsCrew)
+                {
+                    status = Loc.T("cmd.crew_button", first.CrewCount, first.Def.CrewRequired);
+                }
+
+                if (first.Def.TransportCapacity > 0)
+                {
+                    string seats = Loc.T("hud.seats", first.Passengers.Count, first.Def.TransportCapacity);
+                    status = string.IsNullOrEmpty(status) ? seats : status + " | " + seats;
+                }
+
+                ui.Text(status, x, lineY, missingCrew ? Warn : TextDim, 1f);
+                lineY += 15f;
+            }
+
             // Equipment rows for a single unit type.
             PlayerState player = world.Player(first.OwnerId);
             bool canWeapons = first.Def.CanEquipWeapons;
@@ -2180,12 +2256,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             rowY += 28f;
-            WeaponPreference preference = first.WeaponPreference;
-            string weaponLabel = preference == WeaponPreference.Primary ? Loc.T("cmd.weapon_primary")
-                : preference == WeaponPreference.Secondary ? Loc.T("cmd.weapon_secondary") : Loc.T("cmd.weapon_auto");
-            float weaponW = 112f;
-            Button(ui, x, rowY, CommandCardWidth - 8f - weaponW - 2f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage"), _game.AutoSalvage, true);
-            Button(ui, x + CommandCardWidth - 8f - weaponW, rowY, weaponW, 22f, weaponLabel, _game.IssueToggleWeapon, Loc.T("tip.weapon_toggle"), preference != WeaponPreference.Auto);
+            Unit crewMachine = ownUnits.Find(u => u.Def != null && u.Def.NeedsCrew);
+            Unit transportUnit = ownUnits.Find(u => u.Def != null && u.Passengers.Count > 0);
+            bool showCrewButton = crewMachine != null;
+            bool showDisembarkButton = transportUnit != null;
+            if (showCrewButton && showDisembarkButton)
+            {
+                float half = (CommandCardWidth - 8f - 2f) / 2f;
+                Button(ui, x, rowY, half, 22f,
+                    Loc.T("cmd.crew_button", crewMachine.CrewCount, crewMachine.Def.CrewRequired),
+                    _game.IssueCrewForSelected, Loc.T("tip.crew_assign"), crewMachine.CrewCount < crewMachine.Def.CrewRequired);
+                string transportLabel = Loc.T(transportUnit.Def.IsAnimal ? "cmd.dismount_count" : "cmd.disembark_count", transportUnit.Passengers.Count);
+                Button(ui, x + half + 2f, rowY, half, 22f, transportLabel, _game.IssueDisembarkSelected, Loc.T("tip.disembark"));
+            }
+            else if (showCrewButton)
+            {
+                Button(ui, x, rowY, CommandCardWidth - 8f, 22f,
+                    Loc.T("cmd.crew_button", crewMachine.CrewCount, crewMachine.Def.CrewRequired),
+                    _game.IssueCrewForSelected, Loc.T("tip.crew_assign"), crewMachine.CrewCount < crewMachine.Def.CrewRequired);
+            }
+            else if (showDisembarkButton)
+            {
+                string transportLabel = Loc.T(transportUnit.Def.IsAnimal ? "cmd.dismount_count" : "cmd.disembark_count", transportUnit.Passengers.Count);
+                Button(ui, x, rowY, CommandCardWidth - 8f, 22f, transportLabel, _game.IssueDisembarkSelected, Loc.T("tip.disembark"));
+            }
+            else
+            {
+                WeaponPreference preference = first.WeaponPreference;
+                string weaponLabel = preference == WeaponPreference.Primary ? Loc.T("cmd.weapon_primary")
+                    : preference == WeaponPreference.Secondary ? Loc.T("cmd.weapon_secondary") : Loc.T("cmd.weapon_auto");
+                float weaponW = 112f;
+                Button(ui, x, rowY, CommandCardWidth - 8f - weaponW - 2f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage"), _game.AutoSalvage, true);
+                Button(ui, x + CommandCardWidth - 8f - weaponW, rowY, weaponW, 22f, weaponLabel, _game.IssueToggleWeapon, Loc.T("tip.weapon_toggle"), preference != WeaponPreference.Auto);
+            }
         }
 
         /// <summary>

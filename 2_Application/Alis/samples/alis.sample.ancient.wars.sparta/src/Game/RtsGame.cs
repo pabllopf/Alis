@@ -2047,6 +2047,276 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         // ------------------------------------------------------------------
 
         /// <summary>
+        ///     Handles right-clicking an owned unit: crews machines with selected workers and boards
+        ///     selected land units onto ships, siege towers, ladders or mounts.
+        /// </summary>
+        /// <param name="humanId">Local player id.</param>
+        /// <param name="target">Owned unit under the cursor.</param>
+        /// <param name="allUnits">Selected owned unit ids.</param>
+        /// <param name="workers">Selected owned worker ids.</param>
+        /// <returns>True when the interaction consumed the order.</returns>
+        private bool TryIssueOwnUnitInteraction(int humanId, Unit target, int[] allUnits, int[] workers)
+        {
+            if (target == null || target.IsDead || target.Def == null)
+            {
+                return false;
+            }
+
+            bool handled = false;
+            bool crewedThisClick = false;
+            if (target.Def.NeedsCrew && !target.Def.IsNaval && workers.Length > 0)
+            {
+                if (target.CrewCount < target.Def.CrewRequired)
+                {
+                    QueueCommand(new CrewCommand { PlayerId = humanId, UnitIds = workers, TargetId = target.Id });
+                    _hud.AddOrderMarker(target.Pos, 2);
+                    _audio?.PlayUi("order.gather", 0.85f);
+                    PlaySelectionAck();
+                    handled = true;
+                    crewedThisClick = true;
+                }
+            }
+
+            if (target.Def.TransportCapacity > 0)
+            {
+                List<int> boarders = new List<int>();
+                for (int i = 0; i < allUnits.Length; i++)
+                {
+                    int id = allUnits[i];
+                    if (id == target.Id || (crewedThisClick && workers.Contains(id)))
+                    {
+                        continue;
+                    }
+
+                    if (!World.TryGetUnit(id, out Unit passenger) || passenger.IsDead || passenger.BoardedIn >= 0 ||
+                        passenger.CrewOf >= 0 || passenger.Def == null || passenger.Def.IsNaval ||
+                        passenger.Def.IsStationary || !World.CanUnitAct(passenger))
+                    {
+                        continue;
+                    }
+
+                    if (target.Def.IsAnimal && (!passenger.Def.IsMilitary || passenger.Def.IsAnimal))
+                    {
+                        continue;
+                    }
+
+                    boarders.Add(id);
+                }
+
+                if (boarders.Count > 0)
+                {
+                    if (target.Passengers.Count >= target.Def.TransportCapacity)
+                    {
+                        World.Alert("alert.transport_full", AlertKind.Warning, target.Def.Name);
+                        _audio?.PlayUi("ui.error", 0.65f);
+                        return true;
+                    }
+
+                    if (target.Def.IsAnimal)
+                    {
+                        QueueCommand(new MountCommand { PlayerId = humanId, UnitIds = boarders.ToArray(), TargetId = target.Id });
+                    }
+                    else
+                    {
+                        QueueCommand(new EmbarkCommand { PlayerId = humanId, UnitIds = boarders.ToArray(), TargetId = target.Id });
+                    }
+
+                    _hud.AddOrderMarker(target.Pos, 0);
+                    _audio?.PlayUi("order.move", 0.85f);
+                    PlaySelectionAck();
+                    handled = true;
+                }
+            }
+
+            if (!handled && target.Def.NeedsCrew && !target.Def.IsNaval && workers.Length > 0 &&
+                target.CrewCount >= target.Def.CrewRequired && target.Def.TransportCapacity == 0)
+            {
+                World.Alert("alert.crew_full", AlertKind.Warning, target.Def.Name);
+                _audio?.PlayUi("ui.error", 0.65f);
+                return true;
+            }
+
+            return handled;
+        }
+
+        /// <summary>Assigns the nearest free workers to the selected machines that still need crew.</summary>
+        public void IssueCrewForSelected()
+        {
+            if (World == null || World.Ended)
+            {
+                return;
+            }
+
+            int humanId = World.LocalPlayerId;
+            bool needsCrew = false;
+            foreach (Unit machine in Selection.OwnUnits(World, humanId))
+            {
+                if (machine.Def != null && machine.Def.NeedsCrew &&
+                    machine.CrewCount + CountPendingCrew(World, humanId, machine.Id) < machine.Def.CrewRequired)
+                {
+                    needsCrew = true;
+                    break;
+                }
+            }
+
+            if (!needsCrew)
+            {
+                return;
+            }
+
+            string missingMachine = Loc.T("common.none");
+            foreach (Unit selectedMachine in Selection.OwnUnits(World, humanId))
+            {
+                if (selectedMachine.Def != null && selectedMachine.Def.NeedsCrew &&
+                    selectedMachine.CrewCount < selectedMachine.Def.CrewRequired)
+                {
+                    missingMachine = Loc.T(selectedMachine.Def.Name);
+                    break;
+                }
+            }
+
+            bool assigned = false;
+            List<Unit> selected = Selection.OwnUnits(World, humanId);
+            for (int m = 0; m < selected.Count; m++)
+            {
+                Unit machine = selected[m];
+                if (machine.Def == null || !machine.Def.NeedsCrew || machine.CrewCount >= machine.Def.CrewRequired)
+                {
+                    continue;
+                }
+
+                int missing = machine.Def.CrewRequired - machine.CrewCount - CountPendingCrew(World, humanId, machine.Id);
+                if (missing <= 0)
+                {
+                    continue;
+                }
+
+                List<Unit> candidates = new List<Unit>();
+                foreach (Unit worker in World.Units)
+                {
+                    if (worker.IsDead || worker.OwnerId != humanId || worker.Def == null || !worker.Def.IsWorker ||
+                        worker.BoardedIn >= 0 || worker.CrewOf >= 0)
+                    {
+                        continue;
+                    }
+
+                    if (worker.Order == UnitOrder.Crew && worker.TargetId == machine.Id)
+                    {
+                        continue;
+                    }
+
+                    candidates.Add(worker);
+                }
+
+                candidates.Sort((a, b) =>
+                {
+                    int pa = a.Order == UnitOrder.None && a.State == UnitState.Idle ? 0 : 1;
+                    int pb = b.Order == UnitOrder.None && b.State == UnitState.Idle ? 0 : 1;
+                    int cmp = pa.CompareTo(pb);
+                    if (cmp != 0)
+                    {
+                        return cmp;
+                    }
+
+                    cmp = Vector2.DistanceSquared(a.Pos, machine.Pos).CompareTo(Vector2.DistanceSquared(b.Pos, machine.Pos));
+                    return cmp != 0 ? cmp : a.Id.CompareTo(b.Id);
+                });
+
+                int take = Math.Min(missing, candidates.Count);
+                if (take <= 0)
+                {
+                    continue;
+                }
+
+                int[] ids = new int[take];
+                for (int i = 0; i < take; i++)
+                {
+                    ids[i] = candidates[i].Id;
+                }
+
+                QueueCommand(new CrewCommand { PlayerId = humanId, UnitIds = ids, TargetId = machine.Id });
+                assigned = true;
+            }
+
+            if (assigned)
+            {
+                _audio?.PlayUi("order.gather", 0.85f);
+                PlaySelectionAck();
+            }
+            else
+            {
+                World.Alert("alert.crew_no_workers", AlertKind.Warning, missingMachine);
+                _audio?.PlayUi("ui.error", 0.65f);
+            }
+        }
+
+        private static int CountPendingCrew(SimWorld world, int ownerId, int machineId)
+        {
+            int pending = 0;
+            foreach (Unit worker in world.Units)
+            {
+                if (!worker.IsDead && worker.OwnerId == ownerId && worker.Def != null && worker.Def.IsWorker &&
+                    worker.Order == UnitOrder.Crew && worker.TargetId == machineId && worker.CrewOf < 0)
+                {
+                    pending++;
+                }
+            }
+
+            return pending;
+        }
+
+        /// <summary>Unloads all passengers or riders from the selected transports and mounts.</summary>
+        public void IssueDisembarkSelected()
+        {
+            if (World == null || World.Ended)
+            {
+                return;
+            }
+
+            int humanId = World.LocalPlayerId;
+            List<int> ids = new List<int>();
+            bool anyAnimal = false;
+            bool anyOther = false;
+            foreach (Unit unit in Selection.OwnUnits(World, humanId))
+            {
+                if (unit.Passengers.Count > 0)
+                {
+                    ids.Add(unit.Id);
+                    if (unit.Def != null && unit.Def.IsAnimal)
+                    {
+                        anyAnimal = true;
+                    }
+                    else
+                    {
+                        anyOther = true;
+                    }
+                }
+                else if (unit.BoardedIn >= 0)
+                {
+                    ids.Add(unit.Id);
+                }
+            }
+
+            if (ids.Count == 0)
+            {
+                return;
+            }
+
+            if (anyAnimal && !anyOther)
+            {
+                QueueCommand(new DismountCommand { PlayerId = humanId, UnitIds = ids.ToArray() });
+            }
+            else
+            {
+                QueueCommand(new DisembarkCommand { PlayerId = humanId, UnitIds = ids.ToArray() });
+            }
+
+            _hud.AddOrderMarker(Selection.OwnUnits(World, humanId)[0].Pos, 0);
+            _audio?.PlayUi("order.move", 0.85f);
+            PlaySelectionAck();
+        }
+
+        /// <summary>
         /// Handles the right click
         /// </summary>
         private void HandleRightClick()
@@ -2068,6 +2338,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     _audio?.PlayUi("order.rally");
                 }
 
+                return;
+            }
+
+            int ownUnitAtCursor = PickUnitAt(_pointerSim, humanId, 0.65f, enemyOnly: false);
+            if (ownUnitAtCursor >= 0 && World.TryGetUnit(ownUnitAtCursor, out Unit ownTarget) &&
+                TryIssueOwnUnitInteraction(humanId, ownTarget, allUnits, workers))
+            {
                 return;
             }
 

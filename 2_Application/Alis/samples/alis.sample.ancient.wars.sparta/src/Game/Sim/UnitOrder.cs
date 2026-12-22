@@ -40,6 +40,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Worker hunts animals for food.</summary>
         Hunt,
         /// <summary>Unit patrols between its current position and a destination.</summary>
-        Patrol
+        Patrol,
+        /// <summary>Worker walks to a siege machine to serve as its crew.</summary>
+        Crew
     }
 }

@@ -22,10 +22,10 @@
       "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
       "######,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
       ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
-      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
-      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
-      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
-      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
+      ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~",
       ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
       ",,,,,,,,,,,,,,,,#####,,,,,,,,,,~~~~~",
       ",,,,,,,,,,,,,,,,,###,,,,,,,,,,,~~~~~",
@@ -135,12 +135,6 @@
     },
     {
       "kind": "gold",
-      "col": 24,
-      "row": 8,
-      "amount": 999999
-    },
-    {
-      "kind": "gold",
       "col": 18,
       "row": 22,
       "amount": 999999
@@ -220,20 +214,200 @@
     {
       "def": "pharaohs_house",
       "owner": 1,
-      "col": 28,
-      "row": 4
+      "col": 24,
+      "row": 6
     },
     {
       "def": "egyptian_barracks",
       "owner": 1,
       "col": 28,
-      "row": 9
+      "row": 13
     },
     {
       "def": "persian_barracks",
       "owner": 0,
       "col": 10,
       "row": 14
+    },
+    {
+      "def": "egyptian_gate",
+      "owner": 1,
+      "col": 26,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 23,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 24,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 25,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 27,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 28,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 4
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 5
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 5
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 6
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 6
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 7
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 7
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 8
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 8
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 9
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 9
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 10
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 10
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 23,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 24,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 25,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 27,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 28,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 11
+    },
+    {
+      "def": "egyptian_stake_trap",
+      "owner": 1,
+      "col": 26,
+      "row": 13
+    },
+    {
+      "def": "egyptian_stone_trap",
+      "owner": 1,
+      "col": 25,
+      "row": 13
     }
   ],
   "initialUnits": [
@@ -300,44 +474,56 @@
     {
       "def": "nubian_mercenary",
       "owner": 1,
-      "x": 25.5,
-      "y": 8.5
+      "x": 22.5,
+      "y": 12.5
     },
     {
       "def": "nubian_mercenary",
       "owner": 1,
-      "x": 26.5,
-      "y": 8.5
+      "x": 23.5,
+      "y": 12.5
     },
     {
       "def": "nubian_mercenary",
       "owner": 1,
-      "x": 25.5,
-      "y": 9.5
+      "x": 22.5,
+      "y": 13.5
     },
     {
       "def": "egyptian_archer",
       "owner": 1,
-      "x": 25.5,
-      "y": 11.5
+      "x": 22.5,
+      "y": 15.5
     },
     {
       "def": "egyptian_archer",
       "owner": 1,
-      "x": 26.5,
-      "y": 11.5
+      "x": 23.5,
+      "y": 15.5
+    },
+    {
+      "def": "egyptian_archer",
+      "owner": 1,
+      "x": 24.5,
+      "y": 15.5
     },
     {
       "def": "pharaohs_guard",
       "owner": 1,
-      "x": 25.5,
-      "y": 11.5
+      "x": 22.5,
+      "y": 15.5
     },
     {
       "def": "pharaohs_guard",
       "owner": 1,
-      "x": 26.5,
-      "y": 11.5
+      "x": 23.5,
+      "y": 15.5
+    },
+    {
+      "def": "pharaohs_guard",
+      "owner": 1,
+      "x": 24.5,
+      "y": 15.5
     }
   ],
   "objectives": [
@@ -434,7 +620,9 @@
     ],
     "siegeBuilding": "egyptian_siege_workshop",
     "siegeUnits": [
-      "egyptian_battering_ram"
+      "egyptian_battering_ram",
+      "heavy_battle_chariot",
+      "stone_thrower"
     ],
     "maxUnits": 24,
     "garrison": 3,
@@ -442,7 +630,7 @@
     "waveIntervalSeconds": 60,
     "waveBaseSize": 3,
     "waveSizeGrowth": 2,
-    "rallyX": 25.5,
-    "rallyY": 12.5
+    "rallyX": 22.5,
+    "rallyY": 16.5
   }
 }
