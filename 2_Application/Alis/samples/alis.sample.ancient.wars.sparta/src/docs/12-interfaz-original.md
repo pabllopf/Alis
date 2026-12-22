@@ -16,7 +16,7 @@
 | **Jugadores / perfiles** | p. 50 (ventana de perfiles) | `ProfilePanelVisible` + `ProfileStore` | Panel modal con lista de perfiles locales (marca `ACTIVE`), campo de texto editable por teclado para crear un perfil nuevo, botones Crear perfil, Usar seleccionado, Eliminar perfil (nunca deja cero perfiles), Reiniciar progreso y Volver; ficha del perfil activo con emblema, misiones completadas, dificultad, idioma y avance de las 12 misiones. Cada identidad archiva su propio perfil en `profiles/`. |
 | **Selector de facción** | p. 50 (elección previa a campaña) | `GameScreen.FactionSelect` (`DrawFactionSelect`) | Pantalla completa con marco metálico, título «Elige una facción» y tres estandartes procedurales con medallón, nombre y subtítulo en orden original: **Espartanos, Egipcios, Persas**. Clic o selección con flechas/`1`–`3` y `Intro`; botón Volver al pie. Conserva el retorno al menú principal o a la pausa si se abrió desde partida. |
 | **Selector de campaña y misiones** | p. 51 | `GameScreen.CampaignSelect` | Se abre tras elegir facción. Marco metálico exterior, título de campaña con flechas entre Esparta/Persia/Egipto y subtítulo; lista «Select Mission» con episodios bloqueados/`[OK]` y descripción del seleccionado; vista previa ilustrada; panel de relato desplazable con flechas; selector «Select Difficulty» (IA Fácil/Normal/Difícil) y botones OK/Volver. |
-| **Carga / introducción de misión** | pp. 52–54 | `GameScreen.Loading` | Ilustración a pantalla completa por facción, panel narrativo a la izquierda con hablante/texto/opciones traducidas (`CampaignDialogue` sobre `Alis.Extension.Language.Dialogue`), franja inferior oscura con emblema, título de misión, barra de progreso y aviso de salto; clic/`Intro`/`Espacio` avanzan y `Esc` omite el diálogo. |
+| **Carga / cinemática de misión** | pp. 52–54 | `GameScreen.Loading` + `CinematicDirector`/`CinematicCamera` | Plano cinematográfico sobre el mapa real con barras de cine, viñeta, atmósfera dinámica por efecto (amanecer, tormenta, mar, arena, batalla), título de campaña/misión, contador de planos y controles `Saltar`/`Siguiente plano`. Los planos interpolan anclas semánticas y zoom (base propia, héroe/ejército, base enemiga, puerta/muralla) con fundidos, cámara portátil y sacudida de impacto; subtítulos con revelado progresivo y voz hablada EN/ES/FR de la línea activa. Clic/`Intro`/`Espacio` avanzan, `Esc`/clic derecho omiten; al terminar se restaura la cámara en la base propia y empieza la batalla. |
 | **Partida personalizada** | pp. 56–57 | `GameScreen.CustomGame` | Lista de los nueve mapas documentados con formato `(plazas) Nombre` (The Waterway 8, Thirst 8, Six Roads 6, The Oasis 4, The Archipelago 4, The Ancient Sign 4, Over the River 2, The Lake of War 2, The Eternal Enmity 2); vista previa y descripción; tabla Jugador/Raza/Color/Equipo con fila humana y hasta **siete** filas de IA/plazas (capacidad 2–8 por mapa), celdas cíclicas para raza, color y equipo (1–4) de cada fila, contadores de plazas IA y plazas abiertas, dificultad, Iniciar y Volver. Cada mapa coloca base y cuartel para todos los participantes y un director de IA por rival; las facciones por oponente se pasan a `SkirmishBuilder` y se guardan en metadatos. |
 | **Opciones** | pp. 64, 107–108 | `GameScreen.Options` | Cabecera con perfil activo y aviso de guardado automático; cinco pestañas con tarjetas agrupadas y pie de estado: **Vídeo** (preajuste de calidad, resolución 4:3/16:9 que redimensiona la ventana, calidad de sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas/estelas y partículas/clima; ficha de ventana/framebuffer/escala de render), **Audio** (5 volúmenes, 5 silencios por categoría y «Probar audio»), **Juego** (dificultad, idioma, barras de vida, pistas, autoguardado, pausa al perder foco, cámara/ratón y escala UI), **Red** (adaptador, puerto y acceso a Multijugador) y **Controles** (remap de 20 acciones). Restaurar valores y Volver; todo persiste en el JSON del perfil y se aplica en vivo al render: contraste (shaders), resolución, sombras, agua, luces, texturas, partículas/huellas y audio; los preajustes actualizan todas las opciones dependientes y editarlas pasa el perfil a `custom`. |
 | **Guardar partida** | pp. 64, 108 | `GameScreen.SaveGame` | Accesible desde la pausa táctica; seis ranuras con nombre, misión, tiempo y hash; campo editable por teclado para nombrar la partida, botón Guardar aquí por ranura, Guardar partida para la seleccionada, Eliminar, Volver y aviso de `F5` para guardado rápido. `Intro` guarda y `Esc` vuelve a la pausa; `1`–`6`/flechas seleccionan ranura. |
@@ -84,7 +84,7 @@ avisos:
 - **Verificación visual:** capturas nativas de todas las pantallas en EN/ES/FR a 1280×720 y de
   partida/pausa/diseñador a 1024×768 y 1920×1080; prueba web en Chrome headless a 900×600,
   1920×1080 y 1280×720 a DPR 2× con selección de edificio, ayuda F1 y clics escalados. Suite del
-  sample: **455/455** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
+  sample: **459/459** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
 
 ## 3. Navegación y automatización
 
@@ -93,7 +93,7 @@ avisos:
 - `Esc` en partida abre Pausa táctica; en pantallas frontales vuelve atrás; en el panel de jugadores cierra; en chat cierra el chat; en multijugador vuelve al navegador o al menú. En campos de texto (perfil, guardar, nombre de sala, chat) las teclas imprimibles editan el campo, `Intro` confirma/envía y `Esc` cancela.
 - `L` cicla idioma EN→ES→FR y persiste; `N` silencia/activa todo; `F1`/`F3`/`F12` en partida; **`F2`** abre/cierra la wiki; **`F5`** guardado rápido; `1`–`6` y flechas seleccionan ranura en Guardar.
 - Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|faction|campaign|campaign-missions|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|wiki|chat|diplomacy|hidden` (`faction`/`campaign`/`factions`/`missions` abren el selector de facción; `campaign-missions`/`campaign-select`/`mission-select` abren directamente el de misiones) con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`.
-- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests` y el resto (**455/455** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
+- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests` y el resto (**459/459** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
 
 ## 4. Órdenes de asedio, tripulación y transporte (2026-12-22)
 
@@ -112,3 +112,31 @@ avisos:
   muralla de piedra, puerta y dos trampas frente al acceso sur; la puerta deja pasar al dueño y
   aliados y bloquea al resto. Las murallas de madera siguen siendo vulnerables al fuego. El
   jugador puede construir y reparar sus propias murallas, puertas, trampas y armas fijas.
+
+
+## 5. Cinemáticas de campaña y misión (2026-12-22)
+
+- **Cobertura:** las **12 misiones** tienen una cinemática de tres planos (`cinematics.json`),
+  cada una con narración propia; los **3 prólogos de campaña** se anteponen al primer episodio de
+  cada cadena (Termópilas, Persia, Egipto) y la **escaramuza** tiene una introducción de dos
+  planos. En total 41 líneas traducidas y locutadas en inglés, español y francés.
+- **Fotografía:** cada plano declara ancla inicial/final (`map_overview`, `player_hq`,
+  `player_hero`, `player_army`, `enemy_hq`, `enemy_gate`, `enemy_wall`, `enemy_army`, `tile:x:y`),
+  zoom inicial/final, duración, curva de aceleración y efecto atmosférico. `CinematicCamera`
+  resuelve las anclas contra el mundo vivo (edificios, héroes, ejércitos y lados aliado/enemigo),
+  interpola centro y zoom con suavizado, añade deriva de cámara y sacudida decreciente en planos
+  de batalla/tormenta; la vista nunca sale del mapa gracias al recorte de `CameraRig`.
+- **Lenguaje audiovisual:** barras superior/inferior, viñeta por bandas, tinte y partículas
+  procedurales (lluvia/astillas/ascuas/polvo) según el efecto, tarjeta de título al abrir la
+  secuencia, fundidos de entrada/salida entre planos, barra de progreso segmentada por planos,
+  estandarte de facción, nombre del hablante y subtítulo con revelado progresivo.
+- **Audio y accesibilidad:** cada línea reproduce su WAV localizado (`cine_<id>_<lang>.wav`) en el
+  bus de voces; cambiar el idioma con `L` durante la cinemática actualiza subtítulo y repite la
+  locución en el nuevo idioma. El texto completo de cada línea permanece en pantalla el tiempo
+  suficiente para leerse.
+- **Controles:** clic, `Intro` o `Espacio` avanzan al siguiente plano; `Esc`, clic derecho o el
+  botón `Saltar` cierran la cinemática y entran en la batalla; al finalizar el último plano la
+  batalla comienza automáticamente.
+- **Pruebas y captura:** `CinematicTests` valida catálogo, 41 líneas en tres idiomas, recursos de
+  audio, subtítulos, avance/omisión y anclas/interpolación de cámara; captura nativa de
+  `loading` revisada en español con mapa en vivo, barras, título y subtítulo.

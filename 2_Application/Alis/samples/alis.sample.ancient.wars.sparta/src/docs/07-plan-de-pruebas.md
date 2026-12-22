@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 455 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
+## 2. Catálogo actual — 459 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -38,7 +38,8 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Missions/MissionCatalogTests.cs` | 5 | Las 12 misiones cargan, validan y fortifican sus bases enemigas con murallas, puerta y trampas; rosters jugables de las 3 facciones (obreros, héroes, apoyo, talleres y plazas); escaramuzas fortificadas hasta capacidad máxima de mapa. |
 | `test/Sim/QueueAndFeedbackTests.cs` | 3 | Cancelación de cola con reembolso de recursos y stock, y alertas con posición para minimapa. |
 | `test/Persistence/ProfileStoreTests.cs` | 4 | Roundtrip JSON del perfil (nombre, idioma, dificultad, 5 volúmenes + silencios, brillo, cámara, calidad, barras), perfil heredado sin campos de mezcla, fallback ante archivo ausente/corrupto y normalización. |
-| `test/Audio/GameAudioTests.cs` | 3 | Catálogo de 99 clips (10 música en bucle, 3 ambientes, 70 SFX, 16 voces, recursos únicos y helpers de misión/facción); fachada `GameAudio` (perfil→mezclador, cambio de estado musical con solape, ambiente, silencios, voces y parada); modo desactivado (`ALIS_RTS_NO_AUDIO`). |
+| `test/Audio/GameAudioTests.cs` | 3 | Catálogo de 222 clips (10 música en bucle, 3 ambientes, 70 SFX, 139 voces = 16 cues + 123 narraciones de cinemática, recursos únicos y helpers de misión/facción); fachada `GameAudio` (perfil→mezclador, cambio de estado musical con solape, ambiente, silencios, voces, narración `PlayNarration`/`StopNarration` y parada); modo desactivado (`ALIS_RTS_NO_AUDIO`). |
+| `test/Missions/CinematicTests.cs` | 4 | Catálogo de cinemáticas (3 campañas, 12 misiones y escaramuza, líneas únicas, 3 idiomas con subtítulo y WAV de voz presentes en `assets.pack`), reproducción/prólogo/localización/avance automático/omisión, anclas semánticas e interpolación de cámara, y helpers de revelado de subtítulo y fundido. |
 | `test/Presentation/AnimationTests.cs` | 5 | Nombres de hojas `u_*`/`b_*_sheet.bmp`, clips de unidad 6×6 (idle/walk/attack/work/death/cast), edificios 4×2 y props/agua/flecha/obra, atlas de 24 efectos y lógica de `SpriteAnimationPlayer` (bucle, fin en one-shot, avance por dt y UV de frame). |
 | `test/Sim/StorageTests.cs` | 3 | Capacidades de almacenamiento por recurso/raza, almacenes separados y selección de punto de descarga por recurso. |
 | `test/Sim/UpgradeTests.cs` | 4 | Mejora Acrópolis→Palacio con coste/tiempo/identidad de objetivos, requisitos de edificio, aura Altar→Santuario y Casa del Faraón→Palacio. |
@@ -102,7 +103,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **455/455** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **459/459** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -118,7 +119,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **455/455 en verde** en `net8.0` y `net10.0` para el sample y
+Estado de ejecución: **459/459 en verde** en `net8.0` y `net10.0` para el sample y
 **4681/4681** en `Alis.Core.Physic` (net8.0); `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
@@ -208,7 +209,7 @@ en Chrome headless sobre `AppBundle/` (`http://127.0.0.1:8765/index.html`).
   con `SimHash` roundtrip, cola Shift, patrullar, historial F12, retratos/iconos y arte/animaciones
   2D. **Animaciones cubiertas:** UV de `Sprite`, catálogo de clips 6×6/4×2/4×1/4×24, bucle y
   one-shot, y validación visual con capturas de demo en movimiento. **Audio ya cubierto:** mezclador
-  de 5 buses, catálogo de 99 clips, música adaptativa con solape/reintento, ambientes por misión,
+  de 5 buses, catálogo de 222 clips, música adaptativa con solape/reintento, ambientes por misión,
   SFX posicionales con cooldowns, voces de facción y perfil heredado; validación manual con capturas
   de la pestaña Audio EN/ES/FR y ejecución real con
   `afplay` simultáneo y salida limpia.
@@ -273,7 +274,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **455 pruebas del sample** en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **459 pruebas del sample** (incluidas las 4 de `CinematicTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 184 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests` (incluye trabajadores que caminan a tripular
 una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,

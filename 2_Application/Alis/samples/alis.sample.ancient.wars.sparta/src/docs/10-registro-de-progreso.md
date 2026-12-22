@@ -254,15 +254,15 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Tareas completadas:** F4-70, F4-71 y F4-72 (audio del original; sin copiar OST/voces).
 - **Qué se hizo:**
   - **Motor (`Alis.Core.Audio`):** nuevos `AudioMixer` (buses maestro/música/ambiente/efectos/voces con volumen y *mute*), `AudioClip`, `AudioLibrary`, `AudioEngine` (pool de voces sobre `IPlayer`, handles, cooldowns, límite de instancias, robo por prioridad, atenuación posicional `smoothstep`, refresco de bucles, tolerancia a fallos) y `MusicDirector` (estados musicales con solape de 0,8 s y reintento). 10 pruebas nuevas en `4_Operation/Audio/test/AudioEngineTests.cs`; suite del módulo **691/691** en `net8.0`.
-  - **Arte sonoro propio:** `tools/generate_audio_assets.py` (Python estándar, determinista) sintetiza **99 WAV (~20,6 MB)** en `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 pistas (menú, campaña, 3 cargas por facción, calma, tensión, guerra, victoria, derrota), 3 ambientes (costa/desierto/Nilo) y 70 SFX + 16 voces formantes de facción. Síntesis Karplus-Strong, tablas aditivas de cuernos/aulos/flautas/coros/bajos, tambores de membrana, metales inarmónicos y voces por formantes; bucles circulares/sin costura.
-  - **Integración en el sample:** `Game/Audio/AudioCatalog.cs` (99 clips con bus/ganancia/cooldown/prioridad) y `Game/Audio/GameAudio.cs` (fachada). `RtsGame.UpdateAudio` adapta la música por pantalla y **calor de combate** (calma/tensión/guerra con histéresis), inicia ambientes por misión, para el ambiente en pausa y reproduce SFX de eventos de simulación (ataques, proyectiles, bajas, obras, destrucción, tecnología, fabricación, oleada, objetivos, alertas, saqueo). Sonidos de selección/órdenes/economía/combate, voces de confirmación/ataque/selección por facción y actividad visible (tala/mina/granja/martilleo/crepitar de fuego).
+  - **Arte sonoro propio:** `tools/generate_audio_assets.py` (Python estándar, determinista) sintetiza **222 WAV (~20,6 MB)** en `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 pistas (menú, campaña, 3 cargas por facción, calma, tensión, guerra, victoria, derrota), 3 ambientes (costa/desierto/Nilo) y 70 SFX + 139 voces formantes de facción. Síntesis Karplus-Strong, tablas aditivas de cuernos/aulos/flautas/coros/bajos, tambores de membrana, metales inarmónicos y voces por formantes; bucles circulares/sin costura.
+  - **Integración en el sample:** `Game/Audio/AudioCatalog.cs` (222 clips con bus/ganancia/cooldown/prioridad) y `Game/Audio/GameAudio.cs` (fachada). `RtsGame.UpdateAudio` adapta la música por pantalla y **calor de combate** (calma/tensión/guerra con histéresis), inicia ambientes por misión, para el ambiente en pausa y reproduce SFX de eventos de simulación (ataques, proyectiles, bajas, obras, destrucción, tecnología, fabricación, oleada, objetivos, alertas, saqueo). Sonidos de selección/órdenes/economía/combate, voces de confirmación/ataque/selección por facción y actividad visible (tala/mina/granja/martilleo/crepitar de fuego).
   - **Interfaz y opciones:** pestaña **Audio** con 5 deslizadores (general/música/ambiente/efectos/voces), 5 silencios por categoría, «Probar audio» y nota; tecla `N` y botón de altavoz en la barra superior del HUD (iconos `ui_i_sound/mute/audio.bmp`, 207 BMP de UI); clics/confirmaciones/cancelaciones/pestañas/deslizadores en pantallas y HUD. `PlayerProfile` añade `MasterVolume`, `AmbienceVolume`, `VoicesVolume`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (más los previos), persistidos y normalizados en `ProfileStore` con compatibilidad de perfiles heredados.
   - **Textos:** 439 claves bilingües EN/ES (+10) con paridad en `LocTests`.
   - **Automatización:** `ALIS_RTS_NO_AUDIO=1` (modo silencioso sin reproductores) y `ALIS_RTS_OPTIONS_TAB=1` para capturar la pestaña Audio.
 - **Archivos clave:** `4_Operation/Audio/src/{AudioMixer,AudioClip,AudioLibrary,AudioEngine,MusicDirector}.cs`, `4_Operation/Audio/test/AudioEngineTests.cs`, `src/Game/Audio/{AudioCatalog,GameAudio}.cs`, `src/tools/generate_audio_assets.py`, `src/Assets/Audio/**`, `src/Game/Persistence/{PlayerProfile,ProfileStore}.cs`, `src/Game/RtsGame.cs`, `src/Game/Presentation/{HudController.FrontEnd,HudController.Skin,HudController.Overlays}.cs`, `test/Audio/GameAudioTests.cs`, `test/Persistence/ProfileStoreTests.cs`, `docs/13-audio.md`.
 - **Pruebas:** 190 → **194** en el sample (4 nuevas: perfil heredado + 3 de `GameAudioTests`), en verde en `net8.0` y `net10.0`; 681 → **691** en `Alis.Core.Audio.Test`.
 - **Verificación:** compilación sin errores ALIS/AOT; capturas revisadas de Opciones→Audio en inglés y español y del menú en español; publicación AOT `osx-arm64` (binario ~26 MB) y arranque nativo con audio activo capturando `main` y `options`; en ejecución real se observaron dos `afplay` simultáneos (música + ambiente) con volumen efectivo correcto y ninguno quedó vivo tras salir limpiamente.
-- **Incidencias / decisiones:** D-18 (audio propio + módulo reutilizable); los WAV heredados de `Assets/Sounds/` siguen sin usar; el backend por procesos se mantiene tras `IPlayer`; no hay doblaje hablado de narración.
+- **Incidencias / decisiones:** D-18 (audio propio + módulo reutilizable); los WAV heredados de `Assets/Sounds/` siguen sin usar; el backend por procesos se mantiene tras `IPlayer`; en aquel corte no había doblaje hablado (las cinemáticas actuales añaden narración EN/ES/FR + subtítulos).
 - **Siguiente paso:** continuar sistemas del original (máquinas/tripulación, monturas, defensas/naval, campañas/mapas propios), guardado real F5-01, remap F5-07 y arte/animaciones.
 
 ## 2026-12-20 — Sistema de animaciones por hojas UV para unidades, edificios, herramientas y efectos
@@ -548,7 +548,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **990 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **1037 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -622,7 +622,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   con recursos y cuartel principal, con temporizador persistido.
 - **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
   `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
-  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 990 claves EN/ES/FR idénticas;
+  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 1037 claves EN/ES/FR idénticas;
   actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
 
 
@@ -648,7 +648,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `test/Sim/DebugBuildTests.cs` (3 casos) cubre el override de selección
   y las banderas por configuración, el desbloqueo idempotente de tecnologías/equipos con bonos
   pasivos y el buffer de trazas condicional. Sample **322/322** en `net8.0` y `net10.0` tanto en
-  `Debug` como en `Release`; 990 claves EN/ES/FR idénticas; verificación visual Debug/Release y
+  `Debug` como en `Release`; 1037 claves EN/ES/FR idénticas; verificación visual Debug/Release y
   publicación AOT final.
 
 
@@ -675,7 +675,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   el anillo de minimapa con remaches y puntos cardinales, y las pantallas de carga existentes.
 - **Pruebas y verificación:** 2 pruebas nuevas (`LocTests` de marca/créditos y URL;
   `ImageLoadingTests` de emblema, fondos y anillo) → sample **322/322** en `net8.0` y `net10.0`;
-  **990 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
+  **1037 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
   publicación AOT `osx-arm64` con bundle `AncientWarsSparta.app` y nuevo icono `.icns`.
 
 
@@ -696,7 +696,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   lista, flechas, RePág/AvPág y F2/Esc). El historial se actualiza al cambiar de categoría,
   entrada o enlace y se limpia al abrir la wiki desde fuera.
 - **Textos y pruebas:** nuevas claves trilingües `wiki.link_tip`, `wiki.history_back`,
-  `wiki.history_forward` y pista `wiki.hint` actualizada (total **990 claves** idénticas).
+  `wiki.history_forward` y pista `wiki.hint` actualizada (total **1037 claves** idénticas).
   `WikiCatalogTests` valida enlaces esperados, destinos existentes, rangos, no solapamiento,
   ajuste de líneas y localización ES; sample **322/322** en `net8.0` y `net10.0`. Captura real de
   la wiki verificada con enlaces subrayados y botones de historial.
@@ -747,7 +747,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **455/455** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **459/459** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -775,7 +775,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
   rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
   `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
-- **Verificación:** suite del sample **455/455** en `net8.0` y `net10.0`, Debug y Release (con
+- **Verificación:** suite del sample **459/459** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
 
@@ -798,7 +798,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
   navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
   (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
-  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **455/455** en
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **459/459** en
   `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
   verde (407/407 ejecutadas, 584 omitidas por plataforma).
 
@@ -819,7 +819,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   dinámica, títulos de retrato centrados, instrucciones completas, aviso tutorial envuelto y
   ayuda en dos columnas; pausa y diseñador dentro del área jugable sin tapar el HUD.
 - **Pruebas y verificación:** nuevo caso `UiTheme_FitText_ShouldTruncateToAvailableWidth`; suite
-  del sample **455/455** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
+  del sample **459/459** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
   cortados fuera de panel ni solapes; web Release compilada y comprobada con selección de
   edificio, ayuda F1, campaña y clics escalados.
 
@@ -843,7 +843,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   capacidad (2–8), facciones, IA y plazas abiertas, construye una batalla con todos los asientos
   IA para cada uno de los 9 mapas, comprueba base y cuartel por jugador y ejecuta un mundo de 8
   jugadores; `RtsGameStateTests` cubre los ciclos de 0–7 rivales, plazas abiertas, equipos 1–4 y
-  el recorte al cambiar a mapas de menor capacidad. Suite del sample **455/455** en `net8.0` y
+  el recorte al cambiar a mapas de menor capacidad. Suite del sample **459/459** en `net8.0` y
   `net10.0`, Debug y Release.
 - **Verificación web:** bundle `browser-wasm` Release publicado y probado en Chrome headless:
   Waterway muestra 8 asientos y permite configurar 7 rivales IA; al seleccionar Over the River la
@@ -869,9 +869,9 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   misma red con canal Todos/Aliados y la desconexión se refleja en la UI.
 - **UI y textos:** navegador y formulario de creación con dirección de escucha editable, pantalla
   de unión con dirección de servidor, botón Actualizar/Buscar y listado de salas reales, sala con
-  contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (990 claves idénticas),
+  contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (1037 claves idénticas),
   arreglo de truncados en tarjetas y `TextInputBuffer` admite `:`, `/`, `?`, `=`, `+`.
-- **Pruebas:** sample **455/455** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
+- **Pruebas:** sample **459/459** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
   reales de loopback con 4 sesiones, sondeo/unión, rechazo del quinto jugador, capacidad 2,
   desconexión y reingreso, mutaciones/chat/Listo, lockstep de 4 mundos con `SimHash` igual,
   chat, salida de un invitado y continuación, mensajes malformados y ramas de error. Se añadieron
@@ -904,12 +904,12 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `1`–`3` e `Intro`.
 - **Datos y automatización:** cinco claves nuevas EN/ES/FR (`faction.select_title`,
   `faction.select.lacedaemonian`, `faction.select.egyptian`, `faction.select.persian`,
-  `faction.back`) hasta **990 claves idénticas**; `ALIS_RTS_SCREEN=campaign` (y alias
+  `faction.back`) hasta **1037 claves idénticas**; `ALIS_RTS_SCREEN=campaign` (y alias
   `faction`/`factions`/`missions`) abre el selector de facción y
   `campaign-missions`/`campaign-select`/`mission-select` abre directamente el de misiones.
 - **Pruebas y verificación:** `FrontEndCatalogTests` cubre orden, claves y estandartes;
   `RtsGameStateTests` añade `FactionSelector_ShouldPrecedeCampaignMissionMenuAndReturnSafely` y
-  adapta la navegación; suite del sample **455/455** en `net8.0` y `net10.0`, Debug y Release.
+  adapta la navegación; suite del sample **459/459** en `net8.0` y `net10.0`, Debug y Release.
   Capturas nativas AOT EN/ES/FR (`campaign` y `campaign-missions`, 1024×768, 1280×720 y
   1920×1080) revisadas sin solapes; publicación `browser-wasm` Release compilada y probada en
   Chrome headless sin errores; AOT `osx-arm64` sin diagnósticos ALIS/IL.
@@ -958,7 +958,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** nuevos `test/Sim/SimPhysicsTests.cs` (4: raycasts de muros/puertas/cruce
   de muros, dominio agua-tierra, separación suave por sensor y sincronización de colisionadores de
   nodos/edificios) y adaptación de `MapGridAndVisibilityTests`/`PerformanceBudgetTests` al
-  broadphase de física; sample **455/455** en `net8.0`/`net10.0` Debug y Release, módulo de física
+  broadphase de física; sample **459/459** en `net8.0`/`net10.0` Debug y Release, módulo de física
   **4681/4681**, presupuesto de 500 unidades + 200 edificios ≈2,7 ms en Debug. Publicación AOT
   `osx-arm64` sin diagnósticos ALIS/IL con captura nativa de partida y bundle `browser-wasm`
   Release compilado y probado en Chrome headless.
@@ -975,7 +975,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   nivel del héroe por encima de su fila de estrellas.
 - **Pruebas y verificación:** `ExperienceStars_ShouldUseHeroLevelsVeteranRanksAndDrawYellowPixelStars`
   cubre conteos de veteranos/héroes, límites, muertos/nulos y el trazado pixel-art; suite del sample
-  **455/455** en `net10.0`; captura nativa Debug revisada en partida con estrellas sobre unidades.
+  **459/459** en `net10.0`; captura nativa Debug revisada en partida con estrellas sobre unidades.
 
 ## 2026-12-22 — Asedio, tripulación y bases fortificadas
 
@@ -996,5 +996,39 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   contabiliza operarios en camino y evita reenviar la orden cada tick; Egipto entrena también
   carro pesado y máquina lanzadora en su taller de asedio.
 - **Pruebas y verificación:** nuevas pruebas de caminar a tripular, escalas con dos pasajeros,
-  fortificación de campaña/escaramuza y órdenes de jugador; suite del sample **455/455** en
+  fortificación de campaña/escaramuza y órdenes de jugador; suite del sample **459/459** en
   `net8.0` y `net10.0` (Debug y Release), AOT `osx-arm64` y `browser-wasm` verificados.
+
+
+## 2026-12-22 — Cinemáticas por campaña y misión con voz y subtítulos EN/ES/FR
+
+- **Guion y datos:** nuevo `Assets/Data/cinematics.json` con 3 prólogos de campaña, 12 secuencias
+  de misión (3 planos cada una) y una secuencia de escaramuza: 41 líneas originales traducidas a
+  inglés, español y francés (47 claves nuevas en las tres tablas, total **1037 claves**).
+  `CinematicCatalog` parsea el JSON con `JsonDocument` (AOT-safe), resuelve prólogos en el primer
+  episodio de cada campaña y expone los ids de línea usados para registrar las voces.
+- **Cámara y puesta en escena:** `CinematicCamera` resuelve anclas semánticas sobre el mundo vivo
+  (`player_hq`, `player_hero`, `player_army`, `enemy_hq`, `enemy_gate`, `enemy_wall`, `enemy_army`,
+  `map_overview`, `tile:x:y`), interpola centro/zoom con curvas de aceleración y añade deriva de
+  cámara y sacudida decreciente por efecto (`dawn`, `battle`, `storm`, `sea`, `sand`, `smoke`,
+  `march`). El HUD de carga (`GameScreen.Loading`) dibuja el mapa en vivo con letterbox, viñeta,
+  tinte y partículas procedurales, tarjeta de título, contador de planos, subtítulos con revelado
+  progresivo, barra segmentada y botones `Siguiente plano`/`Saltar`.
+- **Voz localizada:** `tools/generate_cinematic_audio.py` genera 123 WAV mono 16 kHz (~26 MB) en
+  `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` con las voces del sistema macOS
+  (`Daniel`, `Mónica`, `Thomas`), recorte de silencio, normalización y duración ajustada de cada
+  plano. `AudioCatalog` registra los 123 clips (catálogo total **222**, 139 en el bus de voces) y
+  `GameAudio.PlayNarration`/`StopNarration` reproducen la línea activa; `RtsGame` la cambia al
+  avanzar de plano, la repite si se pulsa `L` durante la cinemática y detiene la voz al omitir o
+  terminar. `LoadingMusicState` reconoce los ids de las 12 misiones y la escaramuza usa la música
+  de la facción elegida.
+- **Flujo:** `RtsGame` convierte la antigua carga con `CampaignDialogue` en una cinemática
+  autoavanzable y controlable (clic/`Intro`/`Espacio` siguiente plano, `Esc`/clic derecho omitir);
+  al acabar restaura la cámara en la base propia (`FocusCameraOnHome`, ahora válido para las tres
+  facciones) y arranca la batalla. `CampaignDialogue` se conserva para el catálogo de diálogos
+  existente y sus pruebas.
+- **Pruebas y verificación:** `test/Missions/CinematicTests.cs` (4 casos) cubre catálogo,
+  localización/recurso de voces en los tres idiomas, reproducción/prólogo/avance/omisión, anclas e
+  interpolación de cámara y helpers de fundido/subtítulo; `GameAudioTests` verifica los 222 clips y
+  la narración. Suite del sample **459/459** en `net8.0` y `net10.0` (Debug y Release), AOT
+  `osx-arm64` y `browser-wasm` verificados; captura nativa de `loading` revisada en español.

@@ -11,7 +11,7 @@
 |---|---|---|
 | p. 100 §98 | Canales independientes de voces, música y ambiente/efectos; opción de silenciar categorías. | `AudioMixer` con buses `Master`, `Music`, `Ambience`, `Effects` y `Voices`; volumen y *mute* independientes por bus, persistidos en el perfil. |
 | p. 104 §102 | Música adaptativa que cambia según la acción de la partida. | `MusicDirector` + intensidad de combate en `RtsGame`: estados `calm` → `tense` → `war` con histéresis, más `menu`, `campaign`, `loading.*`, `victory` y `defeat`. |
-| p. 39 §37 | Bandas de música, voces (órdenes, respuestas, narración) y efectos de combate/actividad/destrucción. | 10 pistas originales, 3 ambientes, 70 efectos y 16 locuciones de facción sintetizadas con formantes (no lingüísticas). |
+| p. 39 §37 | Bandas de música, voces (órdenes, respuestas, narración) y efectos de combate/actividad/destrucción. | 10 pistas originales, 3 ambientes, 70 efectos, 16 locuciones de facción sintetizadas con formantes y **123 narraciones habladas de cinemática EN/ES/FR**. |
 | pp. 101–102 §99–100 | Choques de metal, armas de tiro/asedio, impactos, colapso, trabajo (talar, minar, cultivar), edificación y avisos. | Catálogo posicional con atenuación, *cooldowns*, límite de instancias y robo por prioridad; sonidos de trabajo y martilleo periódicos en el mundo visible. |
 | pp. 98, 102 | Avisos/objetivos momentáneos, señales de minimapa, color y lectura sonora. | `alert.*`, `objective.complete`, `minimap.ping`, `wave.horn` y voces de confirmación/ataque por facción. |
 | pp. 107–108 | Pantalla de opciones con audio. | Pestaña **Audio** de `GameScreen.Options` con 5 deslizadores, 5 interruptores de silencio, prueba de audio y persistencia JSON. |
@@ -53,13 +53,16 @@ y añade una fachada reutilizable por cualquier juego:
 
 ### 3.1 Catálogo y fachada
 
-- `Game/Audio/AudioCatalog.cs`: **99 clips** — 10 pistas (`music.*`), 3 ambientes (`amb.*`),
-  70 efectos (`Audio/Sfx`) y 16 voces (`voice.*`). Cada clip declara bus, ganancia base, *cooldown*,
-  máximo de instancias y prioridad. Utilidades: `LoadingMusicState(missionId)`,
-  `AmbienceForMission(missionId)` (`thermopylae→amb.coast`, `persia→amb.desert`,
-  `egypt→amb.nile`) y `VoiceSuffix(factionIndex)` (`spartan`/`persian`/`egyptian`).
+- `Game/Audio/AudioCatalog.cs`: **222 clips** — 10 pistas (`music.*`), 3 ambientes (`amb.*`),
+  70 efectos (`Audio/Sfx`), 16 voces de unidad (`voice.*`) y 123 narraciones de cinemática
+  (`cinematic.<línea>.<en|es|fr>`). Cada clip declara bus, ganancia base, *cooldown*, máximo de
+  instancias y prioridad. Utilidades: `LoadingMusicState(missionId)`,
+  `LoadingMusicStateForCampaign(factionIndex)`, `AmbienceForMission(missionId)`
+  (`thermopylae→amb.coast`, `persia→amb.desert`, `egypt→amb.nile`) y
+  `VoiceSuffix(factionIndex)` (`spartan`/`persian`/`egyptian`).
 - `Game/Audio/GameAudio.cs`: crea `AudioEngine` (pool de 28 voces) + `MusicDirector`, aplica el
-  perfil con `ApplyProfile`, gestiona el bucle de ambiente, expone `PlayUi`, `PlayAt`,
+  perfil con `ApplyProfile`, gestiona el bucle de ambiente y la narración activa (`PlayNarration`,
+  `StopNarration`, `IsNarrationPlaying`), expone `PlayUi`, `PlayAt`,
   `PlayAck`/`PlaySelectVoice`/`PlayAttackVoice` y se libera en `Dispose`.
 - `RtsGame` posee la fachada (`RtsGame.Audio`), la actualiza cada fotograma y la destruye en
   `ExitGame`/`OnExit`.
@@ -125,11 +128,30 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 - **Navegación:** todas las acciones de `RtsGame` reproducen `ui.click`, `ui.open`, `ui.close`,
   `ui.tab`, `ui.toggle`, `ui.confirm`, `ui.cancel`, `ui.slider` o `ui.error` según corresponda,
   incluidas pestañas, deslizadores, scroll del relato, pausa, ayuda, F12 y diseñador.
-- **Voces sintéticas:** 16 cues no lingüísticos (5 espartanos, 4 persas, 4 egipcios, 3 de héroe)
-  hechos con tabla de armónicos moldeada por formantes vocálicos (`ah`, `eh`, `oh`, `ee`) y
-  variación de tono; funcionan en los tres idiomas sin depender de TTS ni de voces externas.
+- **Voces sintéticas de unidad:** 16 cues no lingüísticos (5 espartanos, 4 persas, 4 egipcios,
+  3 de héroe) hechos con tabla de armónicos moldeada por formantes vocálicos (`ah`, `eh`, `oh`,
+  `ee`) y variación de tono; son independientes del idioma.
+- **Narración de cinemática:** 123 clips hablados (41 líneas × 3 idiomas) en
+  `Voice/Cinematics/`; el texto equivalente se muestra siempre como subtítulo traducido y se
+  cambia en caliente con `L` (`en`/`es`/`fr`).
 
-### 3.6 Opciones de audio y perfil
+### 3.6 Cinemáticas y narración localizada
+
+- **Fuente:** `src/Assets/Data/cinematics.json` define 41 líneas (3 prólogos de campaña, 36 líneas
+  de las 12 misiones y 2 de escaramuza), agrupadas en 41 planos con cámara, subtítulo y clave de
+  texto. Cada línea tiene su versión hablada en inglés, español y francés en
+  `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` (**123 WAV PCM mono 16 bits a 16 kHz,
+  ~26 MB**).
+- **Generación:** `tools/generate_cinematic_audio.py` resuelve las tres tablas de idioma, sintetiza
+  cada línea con las voces del sistema macOS (`Daniel`/`Mónica`/`Thomas`), recorta silencios,
+  normaliza picos y actualiza las duraciones de los planos (`--update-durations`). Los WAV
+  resultantes se versionan en el repo; no se necesita TTS en tiempo de ejecución.
+- **Reproducción:** `RtsGame` inicia el clip de la línea activa con `GameAudio.PlayNarration`
+  al entrar en cada plano, detiene el anterior al avanzar u omitir y lo reproduce de nuevo si se
+  cambia el idioma con `L` durante la cinemática. Los subtítulos se resuelven con `Loc.T` y se
+  revelan progresivamente sobre el mapa.
+
+### 3.7 Opciones de audio y perfil
 
 `PlayerProfile` persiste en JSON (AOT-safe con `JsonDocument`/`Utf8JsonWriter`):
 
@@ -143,12 +165,13 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
 - Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (211 BMP de UI en
-  total); textos ampliados actualmente a **990 claves** EN/ES/FR.
+  total); textos ampliados actualmente a **1037 claves** EN/ES/FR.
 
 ## 4. Arte sonoro original
 
-Generado de forma determinista por `tools/generate_audio_assets.py` (Python estándar, sin
-dependencias):
+El catálogo base (99 WAV) se genera de forma determinista con `tools/generate_audio_assets.py`
+(Python estándar, sin dependencias); la narración de cinemáticas (123 WAV) se genera con
+`tools/generate_cinematic_audio.py` usando las voces del sistema en macOS:
 
 - **Síntesis:** cuerdas pulsadas Karplus-Strong (lira/cítara), tablas de onda aditivas para
   cuernos, trompas, aulos doble caña, flautas, coros y bajos; tambores de membrana con caída de
@@ -156,9 +179,11 @@ dependencias):
 - **Composición:** 10 pistas propias en modos dórico/frigio con melodías originales (menú 22,9 s,
   campaña 20,9 s, cargas de Esparta/Persia/Egipto 10/9,2/10,9 s, calma 21,3 s, tensión 18,5 s,
   guerra 14,5 s, victoria 12 s, derrota 14,5 s), 3 ambientes de 22 s con bucle sin costura
-  (plegado con fundido), 70 efectos y 16 voces.
-- **Formato:** WAV PCM 16 bits a 22.050 Hz; música y ambientes en estéreo, SFX/voces en mono.
-  Total **99 archivos / ~20,6 MB** en `Assets/Audio/{Music,Ambience,Sfx,Voice}`.
+  (plegado con fundido), 70 efectos, 16 locuciones formantes de unidad y 123 narraciones de
+  cinemática.
+- **Formato:** WAV PCM 16 bits; el catálogo base usa 22.050 Hz (música/ambientes en estéreo,
+  SFX/voces en mono) y la narración usa 16 kHz mono. Total **222 archivos / ~47 MB** en
+  `Assets/Audio/{Music,Ambience,Sfx,Voice}` (incluye `Voice/Cinematics/`).
 - Los bucles musicales se escriben con mezcla circular (las colas envuelven al inicio) y los
   ambientes se pliegan con fundido igual-potencia para evitar clics en el punto de unión.
 - El script acepta un prefijo para regenerar solo una parte (`python3 tools/generate_audio_assets.py music_`).
@@ -173,28 +198,30 @@ dependencias):
 
 Validación realizada:
 
-- **Sample:** **455/455** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
-  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 990 claves.
+- **Sample:** **459/459** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1037 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.
 - **Web:** `browserwasm` crea `BrowserPlayer`; música/SFX/ambientes se reproducen en Chrome
   headless (con el aviso esperado de `AudioContext` antes del primer gesto) sin errores OpenAL/MONO
   y se detienen al salir.
-- **Capturas revisadas:** pestaña Audio de Opciones y menú principal en inglés, español y francés.
-- **AOT:** `dotnet publish -c Release -f net10.0 -r osx-arm64` correcto (binario ~26 MB) y
-  arranque nativo con capturas de `main` y `options` (pestaña Audio) con audio activado, sin
-  excepciones ni procesos `afplay` residuales tras salir.
+- **Capturas revisadas:** pestaña Audio de Opciones, menú principal y pantalla de cinemática en
+  inglés, español y francés; la cinemática muestra mapa en vivo, planos con cámara, subtítulos y
+  voz localizada.
+- **AOT:** `dotnet publish -c Release -f net10.0 -r osx-arm64` correcto y arranque nativo con
+  capturas de `main`, `options` (pestaña Audio) y `loading` con audio activado, sin excepciones ni
+  procesos `afplay` residuales tras salir.
 - **Prueba real de reproducción:** con el juego en marcha se observaron dos procesos `afplay`
   simultáneos (música de menú y ambiente costero) con los volúmenes efectivos calculados
   (`-v 0.45` y `-v 0.38`), y se detuvieron al salir limpiamente.
 
 ## 6. Límites y siguientes pasos
 
-- Las voces son locuciones no lingüísticas sintéticas; no hay doblaje hablado EN/ES/FR de narración
-  ni frases largas (se mantiene el texto trilingüe en pantalla).
+- Las confirmaciones de unidad siguen siendo locuciones formantes no lingüísticas; la narración
+  de las cinemáticas sí está hablada y subtitulada en EN/ES/FR. Regenerar esos WAV requiere macOS
+  con `say` (los archivos actuales están versionados).
 - El backend por procesos (`afplay`/MCI) es el existente del motor; el motor ya abstrae el pool y
   el mezclador, por lo que un backend nativo de mezcla podría sustituirlo sin cambiar el juego.
-- Pendiente de otros sistemas: sonidos de clima/fuego más ricos ligados a mecánicas futuras
-  (asedio/naval/monturas/armas estacionarias), más variantes musicales por facción y mezcla
-  posicional estéreo real cuando el backend lo permita.
+- Pendiente de otros sistemas: sonidos de clima/fuego más ricos ligados a mecánicas futuras,
+  más variantes musicales por facción y mezcla posicional estéreo real cuando el backend lo permita.
