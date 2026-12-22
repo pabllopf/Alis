@@ -28,6 +28,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             switch (_game.Screen)
             {
+                case GameScreen.FactionSelect:
+                    DrawFactionSelect(ui, frame);
+                    break;
                 case GameScreen.CampaignSelect:
                     DrawCampaignSelect(ui, frame);
                     break;
@@ -377,8 +380,65 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         }
 
         // ------------------------------------------------------------------
-        // Campaign mission selector
+        // Campaign faction selector (first step) and mission selector
         // ------------------------------------------------------------------
+
+        private void DrawFactionSelect(UiBatch ui, HudFrame frame)
+        {
+            float w = frame.ViewportWidth;
+            float h = frame.ViewportHeight;
+            DrawScreenBackdrop(ui, frame, "ui_bg_campaign.bmp");
+            DrawOriginalFrame(ui, frame);
+            DrawScreenTitle(ui, w, Loc.T("faction.select_title"), 1.3f);
+
+            const float bannerW = 280f;
+            const float bannerH = 500f;
+            const float gap = 36f;
+            const float bannerY = 82f;
+            int count = FrontEndCatalog.FactionSelectOrder.Length;
+            float startX = (w - (count * bannerW + (count - 1) * gap)) * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                int campaignIndex = FrontEndCatalog.FactionSelectOrder[i];
+                CampaignInfo campaign = FrontEndCatalog.Campaigns[campaignIndex];
+                float x = startX + i * (bannerW + gap);
+                bool selected = campaignIndex == _game.SelectedCampaign;
+                bool hovered = _pointerX >= x && _pointerX <= x + bannerW && _pointerY >= bannerY && _pointerY <= bannerY + bannerH;
+                if (hovered || selected)
+                {
+                    ui.Rect(x - 8f, bannerY + 4f, bannerW + 16f, bannerH - 10f, hovered ? new Color(64, 78, 92, 105) : new Color(48, 58, 70, 72));
+                    ui.Rect(x - 8f, bannerY + 2f, bannerW + 16f, selected ? 3f : 1f, selected ? UiTheme.GoldBright : UiTheme.Bronze);
+                    ui.Rect(x - 8f, bannerY + bannerH - 8f, bannerW + 16f, 2f, selected ? UiTheme.Gold : new Color(70, 58, 40, 190));
+                }
+
+                var banner = UiAssets.Load(FrontEndCatalog.FactionBannerArt(campaignIndex));
+                if (banner != null)
+                {
+                    ui.Image(banner, x, bannerY, bannerW, bannerH);
+                }
+                else
+                {
+                    ui.Rect(x + 50f, bannerY + 20f, bannerW - 100f, bannerH - 60f, new Color(50, 42, 30, 245));
+                    ui.Rect(x + 50f, bannerY + 20f, bannerW - 100f, 2f, UiTheme.Bronze);
+                }
+
+                float centerX = x + bannerW * 0.5f;
+                float plateY = bannerY + 286f;
+                ui.Rect(x + 58f, plateY, bannerW - 116f, 88f, new Color(8, 10, 12, 150));
+                ui.Rect(x + 58f, plateY, bannerW - 116f, 1f, new Color(222, 184, 106, 125));
+                string factionName = Loc.T(FrontEndCatalog.FactionSelectNameKey(campaignIndex));
+                ui.Text(UiTheme.FitText(factionName, bannerW - 128f, 1.5f), centerX, plateY + 9f, UiTheme.GoldBright, 1.5f, UiTextAlign.Center, true);
+                List<string> subtitle = Wrap(Loc.T(campaign.Subtitle), 22).ToList();
+                for (int line = 0; line < subtitle.Count && line < 2; line++)
+                {
+                    ui.Text(UiTheme.FitText(subtitle[line], bannerW - 126f, 0.88f), centerX, plateY + 44f + line * 14f, UiTheme.Parchment, 0.88f, UiTextAlign.Center, true);
+                }
+
+                _regions.Add(new Region { X = x, Y = bannerY, W = bannerW, H = bannerH, Tooltip = factionName, OnClick = () => _game.ChooseFaction(campaignIndex) });
+            }
+
+            MenuButton(ui, w * 0.5f - 110f, 614f, 220f, 38f, Loc.T("faction.back"), _game.GoBackFromFrontEnd, "back", false, true);
+        }
 
         private void DrawCampaignSelect(UiBatch ui, HudFrame frame)
         {

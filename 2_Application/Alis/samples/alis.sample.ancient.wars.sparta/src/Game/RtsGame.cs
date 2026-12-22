@@ -1016,10 +1016,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     }
 
                     break;
+                case "faction":
+                case "factions":
                 case "campaign":
                 case "missions":
+                    Screen = GameScreen.FactionSelect;
+                    SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+                    SelectedMissionId = Missions.MissionCatalog.Find(CurrentMissionId) != null ? CurrentMissionId : Missions.MissionCatalog.DefaultId;
+                    break;
+                case "campaign-select":
+                case "campaign-missions":
+                case "mission-select":
                     Screen = GameScreen.CampaignSelect;
                     SelectedCampaign = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+                    SelectedMissionId = Missions.MissionCatalog.Find(CurrentMissionId) != null ? CurrentMissionId : Missions.MissionCatalog.DefaultId;
                     break;
                 case "loading":
                     Screen = GameScreen.Loading;
@@ -1585,6 +1595,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 if (Lobby.Mode == LobbyMode.Room)
                 {
                     MultiplayerChatInput.HandleKey(key, info.Shift);
+                    return;
+                }
+            }
+
+            if (Screen == GameScreen.FactionSelect)
+            {
+                if (key == ConsoleKey.LeftArrow)
+                {
+                    CycleFactionSelection(-1);
+                    return;
+                }
+
+                if (key == ConsoleKey.RightArrow)
+                {
+                    CycleFactionSelection(1);
+                    return;
+                }
+
+                if (key == ConsoleKey.Enter)
+                {
+                    ChooseFaction(SelectedCampaign);
+                    return;
+                }
+
+                if (key >= ConsoleKey.D1 && key <= ConsoleKey.D3)
+                {
+                    ChooseFaction(FrontEndCatalog.FactionSelectOrder[key - ConsoleKey.D1]);
                     return;
                 }
             }
@@ -2764,7 +2801,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return AudioCatalog.LoadingMusicState(CurrentMissionId);
             }
 
-            if (Screen == GameScreen.CampaignSelect || Screen == GameScreen.CustomGame)
+            if (Screen == GameScreen.CampaignSelect || Screen == GameScreen.FactionSelect || Screen == GameScreen.CustomGame)
             {
                 return AudioCatalog.StateCampaign;
             }
@@ -3833,6 +3870,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     }
 
                     break;
+                case GameScreen.FactionSelect:
                 case GameScreen.CampaignSelect:
                     if (_campaignOpenedFromGame)
                     {
@@ -4335,7 +4373,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             WikiScroll = 0;
         }
 
-        /// <summary>Opens the campaign mission selector from the main menu.</summary>
+        /// <summary>Opens the faction selector from the main menu; choosing a faction shows the campaign mission screen.</summary>
         public void OpenCampaignSelect()
         {
             _campaignOpenedFromGame = false;
@@ -4345,10 +4383,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
             _audio?.PlayUi("ui.open");
-            Screen = GameScreen.CampaignSelect;
+            Screen = GameScreen.FactionSelect;
         }
 
-        /// <summary>Opens the campaign mission selector from the pause menu.</summary>
+        /// <summary>Opens the faction selector from the pause or in-game mission menu.</summary>
         public void OpenCampaignSelectFromGame()
         {
             _campaignOpenedFromGame = true;
@@ -4357,6 +4395,59 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PauseMenuVisible = false;
             FrontEndStatus = string.Empty;
             _audio?.PlayUi("ui.open");
+            Screen = GameScreen.FactionSelect;
+        }
+
+        /// <summary>Cycles the highlighted faction inside the faction selector.</summary>
+        /// <param name="direction">+1 next or -1 previous.</param>
+        public void CycleFactionSelection(int direction)
+        {
+            int[] order = FrontEndCatalog.FactionSelectOrder;
+            int position = 0;
+            for (int i = 0; i < order.Length; i++)
+            {
+                if (order[i] == SelectedCampaign)
+                {
+                    position = i;
+                    break;
+                }
+            }
+
+            int next = order[((position + direction) % order.Length + order.Length) % order.Length];
+            if (next != SelectedCampaign)
+            {
+                SelectedCampaign = next;
+                System.Collections.Generic.List<Missions.MissionInfo> chain = FrontEndCatalog.MissionsForCampaign(next);
+                if (chain.Count > 0 && (Missions.MissionCatalog.Find(SelectedMissionId) == null || Missions.MissionCatalog.Find(SelectedMissionId).Campaign != next))
+                {
+                    SelectedMissionId = chain[0].Id;
+                }
+
+                FrontEndStatus = string.Empty;
+                _audio?.PlayUi("ui.tab");
+            }
+        }
+
+        /// <summary>Chooses a faction and opens the existing campaign mission selector for it.</summary>
+        /// <param name="index">Zero-based campaign/faction index.</param>
+        public void ChooseFaction(int index)
+        {
+            int count = FrontEndCatalog.Campaigns.Length;
+            int next = ((index % count) + count) % count;
+            SelectedCampaign = next;
+            System.Collections.Generic.List<Missions.MissionInfo> chain = FrontEndCatalog.MissionsForCampaign(next);
+            string preferred = _campaignOpenedFromGame ? CurrentMissionId : (Profile?.SelectedMission ?? CurrentMissionId);
+            if (chain.Count > 0 && (string.IsNullOrEmpty(preferred) || FrontEndCatalog.CampaignIndexForMission(preferred) != next || Missions.MissionCatalog.Find(preferred) == null))
+            {
+                SelectedMissionId = chain[0].Id;
+            }
+            else if (Missions.MissionCatalog.Find(preferred) != null)
+            {
+                SelectedMissionId = preferred;
+            }
+
+            FrontEndStatus = string.Empty;
+            _audio?.PlayUi("ui.confirm");
             Screen = GameScreen.CampaignSelect;
         }
 
@@ -6143,7 +6234,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 OpenCampaignSelectFromGame();
             }
-            else if (Screen == GameScreen.CampaignSelect)
+            else if (Screen == GameScreen.CampaignSelect || Screen == GameScreen.FactionSelect)
             {
                 GoBackFromFrontEnd();
             }

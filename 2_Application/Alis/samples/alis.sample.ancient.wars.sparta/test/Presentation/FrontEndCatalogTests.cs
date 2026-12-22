@@ -3,6 +3,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 using Xunit;
 
@@ -33,6 +34,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal("easy", FrontEndCatalog.CycleDifficulty("normal", -1));
             Assert.Equal("hard", FrontEndCatalog.CycleDifficulty("normal", 1));
             Assert.Equal("easy", FrontEndCatalog.CycleDifficulty("hard", 1));
+            Assert.Equal(new[] { 0, 2, 1 }, FrontEndCatalog.FactionSelectOrder);
+            Assert.Equal("faction.select.lacedaemonian", FrontEndCatalog.FactionSelectNameKey(0));
+            Assert.Equal("faction.select.persian", FrontEndCatalog.FactionSelectNameKey(1));
+            Assert.Equal("faction.select.egyptian", FrontEndCatalog.FactionSelectNameKey(2));
+            Assert.Equal("faction.select.egyptian", FrontEndCatalog.FactionSelectNameKey(-1));
+            Assert.Equal("ui_faction_lacedaemonian.bmp", FrontEndCatalog.FactionBannerArt(0));
+            Assert.Equal("ui_faction_persian.bmp", FrontEndCatalog.FactionBannerArt(4));
+            Assert.Equal("ui_faction_egyptian.bmp", FrontEndCatalog.FactionBannerArt(-1));
+            Assert.False(string.IsNullOrEmpty(Loc.T("faction.select_title")));
+            Assert.False(string.IsNullOrEmpty(Loc.T("faction.back")));
         }
     }
 }
