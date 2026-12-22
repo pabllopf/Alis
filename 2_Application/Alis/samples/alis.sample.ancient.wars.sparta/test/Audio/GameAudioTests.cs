@@ -23,7 +23,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
         public void CatalogShouldRegisterEveryOriginalClip()
         {
             AudioLibrary library = AudioCatalog.BuildLibrary();
-            Assert.Equal(99, library.Count);
+            Assert.Equal(222, library.Count);
             int music = 0;
             int ambience = 0;
             int effects = 0;
@@ -60,12 +60,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
             Assert.Equal(10, music);
             Assert.Equal(3, ambience);
             Assert.Equal(70, effects);
-            Assert.Equal(16, voices);
+            Assert.Equal(139, voices);
             Assert.True(library.TryGet("music.menu", out _));
             Assert.True(library.TryGet("amb.coast", out _));
             Assert.True(library.TryGet("sword.clash1", out _));
             Assert.True(library.TryGet("voice.hero.spartan", out _));
+            Assert.True(library.TryGet("cinematic.thermopylae_1.es", out AudioClip spanishNarration));
+            Assert.Equal("Audio/Voice/Cinematics/cine_thermopylae_1_es.wav", spanishNarration.Resource);
             Assert.Equal("loading.persia", AudioCatalog.LoadingMusicState("persia"));
+            Assert.Equal("loading.persia", AudioCatalog.LoadingMusicState("persia_desert"));
+            Assert.Equal("loading.egypt", AudioCatalog.LoadingMusicState("egypt_islands"));
+            Assert.Equal("loading.persia", AudioCatalog.LoadingMusicStateForCampaign(1));
+            Assert.Equal("loading.egypt", AudioCatalog.LoadingMusicStateForCampaign(2));
             Assert.Equal("loading.egypt", AudioCatalog.LoadingMusicState("egypt"));
             Assert.Equal("amb.desert", AudioCatalog.AmbienceForMission("persia"));
             Assert.Equal("amb.nile", AudioCatalog.AmbienceForMission("egypt"));
@@ -143,6 +149,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
             Assert.Equal("Audio/Voice/voice_egyptian_select.wav", backend.Players[backend.Players.Count - 1].LastPlay);
             audio.PlayAttackVoice(2, 10f, 10f, 10f, 10f);
             Assert.Equal("Audio/Voice/voice_egyptian_attack.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            audio.PlayNarration("cinematic.thermopylae_1.fr", 0.9f);
+            Assert.Equal("Audio/Voice/Cinematics/cine_thermopylae_1_fr.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            Assert.True(audio.IsNarrationPlaying);
+            audio.PlayNarration("cinematic.thermopylae_2.es", 0.9f);
+            Assert.Equal("Audio/Voice/Cinematics/cine_thermopylae_2_es.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            audio.StopNarration();
+            Assert.False(audio.IsNarrationPlaying);
 
             audio.StopAmbience();
             Assert.Equal(string.Empty, audio.CurrentAmbience);
@@ -169,6 +182,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
             Assert.Equal(string.Empty, audio.CurrentMusicState);
             Assert.Equal(string.Empty, audio.CurrentAmbience);
             audio.PlayAck(0, false, false, 0f, 0f, 0f, 0f);
+            audio.PlayNarration("cinematic.thermopylae_1.en");
+            audio.StopNarration();
+            Assert.False(audio.IsNarrationPlaying);
             audio.Dispose();
         }
 
