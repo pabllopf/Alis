@@ -43,10 +43,24 @@ namespace Alis.Core.Graphic.Platforms.Win
     ///     Provides a Win32 implementation for native platform window and OpenGL context management.
     ///     Designed for scalability and maintainability.
     /// </summary>
-    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
+    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
     {
         /// <summary>True while the Win32 system pointer was hidden for the custom game cursor.</summary>
         private bool cursorHidden;
+        /// <summary>True while the window covers its monitor without a border.</summary>
+        private bool isFullscreen;
+        /// <summary>Window style saved before entering fullscreen.</summary>
+        private int windowedStyle;
+        /// <summary>Window rect saved before entering fullscreen.</summary>
+        private Rect windowedRect;
+        /// <summary>GWL_STYLE index for GetWindowLong/SetWindowLong.</summary>
+        private const int GwlStyle = -16;
+        /// <summary>SWP_FRAMECHANGED flag.</summary>
+        private const uint SwpFrameChanged = 0x0020;
+        /// <summary>SWP_SHOWWINDOW flag.</summary>
+        private const uint SwpShowWindow = 0x0040;
+        /// <summary>MONITOR_DEFAULTTONEAREST flag.</summary>
+        private const uint MonitorDefaultToNearest = 0x00000002;
         /// <summary>
         /// </summary>
         private const string WindowClassName = "AlisWin32GLWindow";
@@ -498,6 +512,66 @@ namespace Alis.Core.Graphic.Platforms.Win
                 }
 
                 cursorHidden = true;
+            }
+        }
+
+        /// <summary>True while the Win32 window is borderless fullscreen.</summary>
+        public bool IsFullscreen => isFullscreen;
+
+        /// <summary>Switches between borderless fullscreen covering the current monitor and a resizable window.</summary>
+        /// <param name="fullscreen">True for fullscreen, false for a resizable window.</param>
+        public void SetFullscreen(bool fullscreen)
+        {
+            if (hWnd == IntPtr.Zero || isFullscreen == fullscreen)
+            {
+                return;
+            }
+
+            if (fullscreen)
+            {
+                windowedStyle = User32.GetWindowLong(hWnd, GwlStyle);
+                if (User32.GetWindowRect(hWnd, out Rect rect) != 0)
+                {
+                    windowedRect = rect;
+                }
+
+                int monitorX = 0;
+                int monitorY = 0;
+                int monitorW = width;
+                int monitorH = height;
+                IntPtr monitor = User32.MonitorFromWindow(hWnd, MonitorDefaultToNearest);
+                if (monitor != IntPtr.Zero)
+                {
+                    MonitorInfo info = new MonitorInfo { cbSize = (uint) Marshal.SizeOf<MonitorInfo>() };
+                    if (User32.GetMonitorInfo(monitor, ref info))
+                    {
+                        monitorX = info.rcMonitor.Left;
+                        monitorY = info.rcMonitor.Top;
+                        monitorW = Math.Max(1, info.rcMonitor.Right - info.rcMonitor.Left);
+                        monitorH = Math.Max(1, info.rcMonitor.Bottom - info.rcMonitor.Top);
+                    }
+                }
+
+                int style = (windowedStyle & ~(int) WindowStyles.OverlappedWindow) | (int) (WindowStyles.Popup | WindowStyles.Visible);
+                User32.SetWindowLong(hWnd, GwlStyle, style);
+                User32.SetWindowPos(hWnd, IntPtr.Zero, monitorX, monitorY, monitorW, monitorH, SwpFrameChanged | SwpShowWindow);
+                width = monitorW;
+                height = monitorH;
+                isFullscreen = true;
+            }
+            else
+            {
+                int style = windowedStyle != 0 ? windowedStyle : (int) (WindowStyles.OverlappedWindow | WindowStyles.Visible);
+                User32.SetWindowLong(hWnd, GwlStyle, style);
+                bool hasRect = windowedRect.Right > windowedRect.Left && windowedRect.Bottom > windowedRect.Top;
+                int x = hasRect ? windowedRect.Left : 0;
+                int y = hasRect ? windowedRect.Top : 0;
+                int w = hasRect ? windowedRect.Right - windowedRect.Left : width;
+                int h = hasRect ? windowedRect.Bottom - windowedRect.Top : height;
+                User32.SetWindowPos(hWnd, IntPtr.Zero, x, y, w, h, SwpFrameChanged | SwpShowWindow);
+                width = w;
+                height = h;
+                isFullscreen = false;
             }
         }
 

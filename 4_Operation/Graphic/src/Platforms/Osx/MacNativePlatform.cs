@@ -41,10 +41,14 @@ namespace Alis.Core.Graphic.Platforms.Osx
     /// <summary>
     ///     Plataforma nativa para macOS, coordinando ventana y contexto OpenGL
     /// </summary>
-    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
+    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
     {
         /// <summary>True while the native system pointer was hidden for the custom game cursor.</summary>
         private bool cursorHidden;
+        /// <summary>True while waiting for AppKit to finish an asynchronous fullscreen transition.</summary>
+        private bool fullscreenTransitionPending;
+        /// <summary>Last fullscreen mode requested by the game.</summary>
+        private bool fullscreenRequested;
         /// <summary>
         /// </summary>
         private static IntPtr _openGlHandle = IntPtr.Zero;
@@ -227,6 +231,48 @@ namespace Alis.Core.Graphic.Platforms.Osx
             }
         }
 
+        /// <summary>True while AppKit reports the window in native fullscreen mode.</summary>
+        public bool IsFullscreen
+        {
+            get
+            {
+                if (window == null || window.Handle == IntPtr.Zero)
+                {
+                    return false;
+                }
+
+                ulong styleMask = ObjectiveCInterop.objc_msgSend_UL(window.Handle, ObjectiveCInterop.Sel("styleMask"));
+                return (styleMask & MacConstants.NsWindowStyleMaskFullScreen) != 0;
+            }
+        }
+
+        /// <summary>Requests native macOS fullscreen or windowed mode using the standard title-bar transition.</summary>
+        /// <param name="fullscreen">True for fullscreen, false for a resizable window.</param>
+        public void SetFullscreen(bool fullscreen)
+        {
+            if (window == null || window.Handle == IntPtr.Zero)
+            {
+                return;
+            }
+
+            bool actual = IsFullscreen;
+            if (actual == fullscreen)
+            {
+                fullscreenRequested = fullscreen;
+                fullscreenTransitionPending = false;
+                return;
+            }
+
+            if (fullscreenTransitionPending && fullscreenRequested == fullscreen)
+            {
+                return;
+            }
+
+            fullscreenRequested = fullscreen;
+            fullscreenTransitionPending = true;
+            ObjectiveCInterop.objc_msgSend_void_IntPtr(window.Handle, ObjectiveCInterop.Sel("toggleFullScreen:"), IntPtr.Zero);
+        }
+
         /// <summary>Shows the system pointer and releases the native window resources.</summary>
         public void Cleanup()
         {
@@ -253,6 +299,11 @@ namespace Alis.Core.Graphic.Platforms.Osx
         [ExcludeFromCodeCoverage]
         public bool PollEvents()
         {
+            if (fullscreenTransitionPending && IsFullscreen == fullscreenRequested)
+            {
+                fullscreenTransitionPending = false;
+            }
+
             // Drain pointer movement and wheel events in the same frame so cursor tracking never
             // falls behind, but stop after one button/key transition so press and release edges
             // are still observed separately by PointerState even when both happen quickly.

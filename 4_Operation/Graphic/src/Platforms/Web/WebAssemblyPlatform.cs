@@ -45,7 +45,7 @@ namespace Alis.Core.Graphic.Platforms.Web
     ///     in WebAssembly environments for cross-platform game development.
     /// </summary>
     
-    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
+    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
     {
         /// <summary>Most recently created platform used by unmanaged input callbacks.</summary>
         private static WebAssemblyPlatform s_current;
@@ -729,6 +729,54 @@ namespace Alis.Core.Graphic.Platforms.Web
         public void SetCursorVisible(bool visible)
         {
             EmscriptenWeb.SetCursorVisible(visible);
+        }
+
+        /// <summary>True while the browser document is in fullscreen mode.</summary>
+        public bool IsFullscreen
+        {
+            get
+            {
+                if (!IsBrowserRuntime())
+                {
+                    return false;
+                }
+
+                try
+                {
+                    return EmscriptenWeb.IsFullscreenEnabled();
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>Requests browser fullscreen or exits it; browsers may require a user gesture for entry.</summary>
+        /// <param name="fullscreen">True to request fullscreen, false to exit it.</param>
+        [ExcludeFromCodeCoverage]
+        public void SetFullscreen(bool fullscreen)
+        {
+            if (!IsBrowserRuntime())
+            {
+                return;
+            }
+
+            try
+            {
+                if (fullscreen)
+                {
+                    EmscriptenWeb.RequestFullscreen();
+                }
+                else
+                {
+                    EmscriptenWeb.ExitFullscreen();
+                }
+            }
+            catch (Exception)
+            {
+                // Browsers reject automatic fullscreen requests without a user gesture.
+            }
         }
 
         /// <summary>

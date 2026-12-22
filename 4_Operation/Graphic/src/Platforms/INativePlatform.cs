@@ -213,6 +213,20 @@ namespace Alis.Core.Graphic.Platforms
     }
 
     /// <summary>
+    ///     Optional platform contract for switching the native window between fullscreen and
+    ///     windowed modes.
+    /// </summary>
+    public interface IWindowModePlatform
+    {
+        /// <summary>Synchronously requests fullscreen or windowed mode.</summary>
+        /// <param name="fullscreen">True to enter fullscreen; false to return to a resizable window.</param>
+        void SetFullscreen(bool fullscreen);
+
+        /// <summary>True while the native window is in fullscreen mode.</summary>
+        bool IsFullscreen { get; }
+    }
+
+    /// <summary>
     ///     Optional span-based platform contract that complements <see cref="INativePlatform" />
     ///     without adding members to implementations that cannot support spans.
     /// </summary>

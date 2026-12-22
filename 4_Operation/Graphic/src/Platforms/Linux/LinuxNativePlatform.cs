@@ -44,10 +44,12 @@ namespace Alis.Core.Graphic.Platforms.Linux
     /// The linux native platform class
     /// </summary>
     /// <seealso cref="INativePlatform"/>
-    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
+    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
     {
         /// <summary>True while the X11 window hides its system pointer for the custom game cursor.</summary>
         private bool cursorHidden;
+        /// <summary>True while the window manager holds the window in fullscreen state.</summary>
+        private bool isFullscreen;
         /// <summary>
         /// 
         /// </summary>
@@ -292,6 +294,52 @@ namespace Alis.Core.Graphic.Platforms.Linux
             }
 
             XFlush(display);
+        }
+
+        /// <summary>Sends an X11 client message to update the EWMH fullscreen state atoms.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("libX11.so.6")]
+        private static extern int XSendEvent(IntPtr display, IntPtr window, bool propagate, long eventMask, ref XEvent sendEvent);
+
+        /// <summary>True while the window manager holds the X11 window in fullscreen state.</summary>
+        public bool IsFullscreen => isFullscreen;
+
+        /// <summary>Requests EWMH fullscreen or windowed state for the X11 window.</summary>
+        /// <param name="fullscreen">True for fullscreen, false for a resizable window.</param>
+        public void SetFullscreen(bool fullscreen)
+        {
+            if (display == IntPtr.Zero || window == IntPtr.Zero || isFullscreen == fullscreen)
+            {
+                return;
+            }
+
+            IntPtr stateAtom = XInternAtom(display, "_NET_WM_STATE", false);
+            IntPtr fullscreenAtom = XInternAtom(display, "_NET_WM_STATE_FULLSCREEN", false);
+            IntPtr root = XRootWindow(display, XDefaultScreen(display));
+            if (stateAtom == IntPtr.Zero || fullscreenAtom == IntPtr.Zero || root == IntPtr.Zero)
+            {
+                return;
+            }
+
+            const int clientMessage = 33;
+            const long substructureMask = 0x00100000L | 0x00080000L;
+            XEvent xev = new XEvent();
+            xev.type = clientMessage;
+            xev.xclient.type = clientMessage;
+            xev.xclient.serial = UIntPtr.Zero;
+            xev.xclient.send_event = 1;
+            xev.xclient.display = display;
+            xev.xclient.window = new UIntPtr((ulong) window.ToInt64());
+            xev.xclient.message_type = new UIntPtr((ulong) stateAtom.ToInt64());
+            xev.xclient.format = 32;
+            xev.xclient.data0 = new IntPtr(fullscreen ? 1 : 0);
+            xev.xclient.data1 = fullscreenAtom;
+            xev.xclient.data2 = IntPtr.Zero;
+            xev.xclient.data3 = IntPtr.Zero;
+            xev.xclient.data4 = IntPtr.Zero;
+            XSendEvent(display, root, false, substructureMask, ref xev);
+            XFlush(display);
+            isFullscreen = fullscreen;
         }
 
         /// <summary>
