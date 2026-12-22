@@ -24,13 +24,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(2, FrontEndCatalog.CampaignIndexForMission("egypt"));
         }
 
-        /// <summary>The custom map list exposes the nine documented maps and cycles difficulties.</summary>
+        /// <summary>The custom map list exposes the nine documented maps, three special maps and cycles difficulties.</summary>
         [Fact]
         public void ShouldExposeNineMapsAndCycleDifficulty()
         {
             Assert.Equal(9, FrontEndCatalog.Maps.Length);
             Assert.Equal(8, FrontEndCatalog.Maps[0].Players);
             Assert.Equal(2, FrontEndCatalog.Maps[8].Players);
+            Assert.Equal(3, FrontEndCatalog.SpecialMaps.Length);
+            Assert.Equal(12, FrontEndCatalog.AllMaps.Length);
+            Assert.Equal(12, FrontEndCatalog.MapCount);
+            for (int i = 0; i < FrontEndCatalog.SpecialMaps.Length; i++)
+            {
+                CustomMapInfo special = FrontEndCatalog.SpecialMaps[i];
+                Assert.True(special.IsSpecial);
+                Assert.Equal(i, special.UnlockCampaign);
+                Assert.False(special.IsUnlocked(new Alis.Sample.Ancient.Wars.Sparta.Game.Persistence.PlayerProfile()));
+            }
             Assert.Equal("easy", FrontEndCatalog.CycleDifficulty("normal", -1));
             Assert.Equal("hard", FrontEndCatalog.CycleDifficulty("normal", 1));
             Assert.Equal("easy", FrontEndCatalog.CycleDifficulty("hard", 1));
