@@ -5,7 +5,7 @@
 //  --------------------------------------------------------------------------
 
 using System.Collections.Generic;
-using System.Text.Json;
+using Alis.Core.Aspect.Data.Json;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Xunit;
