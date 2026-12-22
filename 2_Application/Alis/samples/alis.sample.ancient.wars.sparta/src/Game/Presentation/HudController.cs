@@ -2175,7 +2175,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float width = CommandCardWidth - 8f;
             ui.Text(Loc.T("cmd.build_title"), x + 2f, y, Gold, 1f);
             PlayerState player = world.Player(humanId);
-            List<BuildingDef> buildings = world.GetUnlockedBuildings(player);
+            List<BuildingDef> buildings = new List<BuildingDef>();
+            List<BuildingDef> lockedBuildings = new List<BuildingDef>();
+            foreach (BuildingDef candidate in world.Db.BuildableBuildings(player.Faction))
+            {
+                if (world.IsBuildingUnlocked(player, candidate))
+                {
+                    buildings.Add(candidate);
+                }
+                else
+                {
+                    lockedBuildings.Add(candidate);
+                }
+            }
+
+            buildings.AddRange(lockedBuildings);
             int pages = Math.Max(1, (buildings.Count + 8) / 9);
             int page = Math.Clamp(_game.BuildPalettePage, 0, pages - 1);
             if (pages > 1)
@@ -2196,22 +2210,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 int row = index / 3;
                 float bx = x + col * (cellW + 3f);
                 float by = y + 19f + row * (cellH + 1f);
-                bool affordable = world.CanAfford(player, def.Gold, def.Wood, 0);
-                bool active = _game.PlacingDefId == def.Id;
+                bool unlocked = world.IsBuildingUnlocked(player, def);
+                bool affordable = unlocked && world.CanAfford(player, def.Gold, def.Wood, 0);
+                bool active = unlocked && _game.PlacingDefId == def.Id;
                 string name = ShortBuildingName(def.Id, def.Name);
-                string cost = CostShort(def.Gold, def.Wood, 0);
+                string cost = unlocked ? CostShort(def.Gold, def.Wood, 0) : Loc.T("hud.cost_locked");
+                Color costColor = !unlocked ? TextMuted : affordable ? TextDim : Bad;
                 ui.Panel(bx, by, cellW, cellH, active ? ButtonActive : ButtonFill, active ? Gold : (_pointerX >= bx && _pointerX <= bx + cellW && _pointerY >= by && _pointerY <= by + cellH ? ButtonHoverBorder : ButtonBorder), 1f);
                 ui.Text(name, bx + 4f, by + 2f, active ? Gold : (affordable ? TextMain : TextMuted), 1f, UiTextAlign.Left, false);
-                ui.Text(cost, bx + 4f, by + 15f, affordable ? TextDim : Bad, 1f, UiTextAlign.Left, false);
+                ui.Text(cost, bx + 4f, by + 15f, costColor, 1f, UiTextAlign.Left, false);
                 string tooltip = Loc.T("cmd.build_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, 0), def.BuildSeconds, def.Hp);
-                if (!string.IsNullOrEmpty(def.RequiresBuilding) && world.Db.TryBuilding(def.RequiresBuilding, out BuildingDef required))
+                if (!unlocked)
                 {
-                    tooltip += "\n" + Loc.T("place.requires_building", required.Name);
-                }
+                    if (!string.IsNullOrEmpty(def.RequiresBuilding) && world.Db.TryBuilding(def.RequiresBuilding, out BuildingDef required))
+                    {
+                        tooltip += "\n" + Loc.T("place.requires_building", required.Name);
+                    }
 
-                if (!string.IsNullOrEmpty(def.RequiresTech) && world.Db.TryTech(def.RequiresTech, out TechDef requiredTech))
-                {
-                    tooltip += "\n" + Loc.T("place.requires_tech", def.Name, requiredTech.Name);
+                    if (!string.IsNullOrEmpty(def.RequiresTech) && world.Db.TryTech(def.RequiresTech, out TechDef requiredTech))
+                    {
+                        tooltip += "\n" + Loc.T("place.requires_tech", def.Name, requiredTech.Name);
+                    }
                 }
 
                 _regions.Add(new Region
@@ -2222,7 +2241,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     H = cellH,
                     Tooltip = tooltip,
                     CursorIcon = "b_" + def.Id,
-                    OnClick = () => _game.BeginPlacement(def.Id)
+                    OnClick = unlocked ? () => _game.BeginPlacement(def.Id) : null
                 });
             }
 

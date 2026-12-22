@@ -3949,7 +3949,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PlayerState player = World.Player(World.LocalPlayerId);
-            int count = World.GetUnlockedBuildings(player).Count;
+            int count = Database.BuildableBuildings(player.Faction).Count();
             int pages = Math.Max(1, (count + 8) / 9);
             BuildPalettePage = ((BuildPalettePage + delta) % pages + pages) % pages;
             _audio?.PlayUi("ui.tab", 0.7f);

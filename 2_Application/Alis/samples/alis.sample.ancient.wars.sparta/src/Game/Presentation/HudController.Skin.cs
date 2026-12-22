@@ -957,7 +957,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawBuildGridHud(SimWorld world, int humanId, Action<int, string, string, string, Action, bool, bool, float, string> add)
         {
             PlayerState player = world.Player(humanId);
-            List<BuildingDef> buildings = world.GetUnlockedBuildings(player);
+            List<BuildingDef> buildings = new List<BuildingDef>();
+            List<BuildingDef> lockedBuildings = new List<BuildingDef>();
+            foreach (BuildingDef candidate in world.Db.BuildableBuildings(player.Faction))
+            {
+                if (world.IsBuildingUnlocked(player, candidate))
+                {
+                    buildings.Add(candidate);
+                }
+                else
+                {
+                    lockedBuildings.Add(candidate);
+                }
+            }
+
+            buildings.AddRange(lockedBuildings);
             int pages = Math.Max(1, (buildings.Count + 8) / 9);
             int page = Math.Clamp(_game.BuildPalettePage, 0, pages - 1);
             int start = page * 9;
@@ -966,19 +980,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 BuildingDef def = buildings[start + i];
                 string defId = def.Id;
+                bool unlocked = world.IsBuildingUnlocked(player, def);
                 string tooltip = Loc.T("cmd.build_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, 0), def.BuildSeconds, def.Hp);
-                if (!string.IsNullOrEmpty(def.RequiresBuilding) && world.Db.TryBuilding(def.RequiresBuilding, out BuildingDef required))
+                if (!unlocked)
                 {
-                    tooltip += "\n" + Loc.T("place.requires_building", required.Name);
+                    if (!string.IsNullOrEmpty(def.RequiresBuilding) && world.Db.TryBuilding(def.RequiresBuilding, out BuildingDef required))
+                    {
+                        tooltip += "\n" + Loc.T("place.requires_building", required.Name);
+                    }
+
+                    if (!string.IsNullOrEmpty(def.RequiresTech) && world.Db.TryTech(def.RequiresTech, out TechDef requiredTech))
+                    {
+                        tooltip += "\n" + Loc.T("place.requires_tech", def.Name, requiredTech.Name);
+                    }
                 }
 
-                if (!string.IsNullOrEmpty(def.RequiresTech) && world.Db.TryTech(def.RequiresTech, out TechDef requiredTech))
-                {
-                    tooltip += "\n" + Loc.T("place.requires_tech", def.Name, requiredTech.Name);
-                }
-
-                string cost = CostShort(def.Gold, def.Wood, 0);
-                add(i, "b_" + def.Id, null, tooltip, () => _game.BeginPlacement(defId), _game.PlacingDefId == def.Id, world.CanAfford(player, def.Gold, def.Wood, 0), -1f, cost);
+                string cost = unlocked ? CostShort(def.Gold, def.Wood, 0) : Loc.T("hud.cost_locked");
+                add(i, "b_" + def.Id, null, tooltip, () => _game.BeginPlacement(defId), _game.PlacingDefId == def.Id, unlocked && world.CanAfford(player, def.Gold, def.Wood, 0), -1f, cost);
             }
 
             // Fourth column holds paging and worker automation toggles.

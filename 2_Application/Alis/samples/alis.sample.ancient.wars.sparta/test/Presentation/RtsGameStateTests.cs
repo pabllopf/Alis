@@ -843,7 +843,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
-        /// <summary>The helot build grid shows only unlocked buildings with their unique icons and refreshes after completing prerequisites.</summary>
+        /// <summary>The helot build grid shows unlocked and locked structures with unique icons, refreshes after prerequisites and blocks locked clicks.</summary>
         [Fact]
         public void Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked()
         {
@@ -870,6 +870,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 hud.Build(batch, frame);
                 Assert.Equal("b_" + initial[6], hud.CurrentCursorIcon);
                 Assert.NotNull(UiAssets.Icon(hud.CurrentCursorIcon));
+
+                List<string> allBuildings = world.Db.BuildableBuildings("lacedaemonians").Select(b => b.Id).ToList();
+                string firstLocked = allBuildings.First(id => !initial.Contains(id));
+                frame.PointerX = 1080f;
+                frame.PointerY = 682f;
+                hud.Build(batch, frame);
+                Assert.Equal("b_" + firstLocked, hud.CurrentCursorIcon);
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("hud.cost_locked")));
+                Assert.True(hud.HandleClick(1080f, 682f));
+                Assert.Null(game.PlacingDefId);
+                frame.PointerX = 1180f;
+                frame.PointerY = 640f;
 
                 Building storehouse = world.SpawnBuilding("storehouse", 0, 6, 9, true);
                 storehouse.Complete = true;
