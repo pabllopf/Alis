@@ -127,6 +127,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Selected custom map index.</summary>
         public int SelectedMap { get; private set; }
 
+        /// <summary>Best star rating recorded for a campaign mission (0 when not completed).</summary>
+        /// <param name="missionId">Mission id.</param>
+        /// <returns>Best stars in [0, 3].</returns>
+        public int BestStarsForMission(string missionId) => CampaignProgress.BestStars(Profile, missionId);
+
+        /// <summary>Stars earned in the last finished mission (0 on defeat or skirmish).</summary>
+        public int LastMissionStars { get; private set; }
+
+        /// <summary>Unlock report produced by the last campaign victory, or null.</summary>
+        public CampaignUnlockResult LastUnlocks { get; private set; }
+
         /// <summary>Custom game faction index (0 Lacedaemonians, 1 Persians, 2 Egyptians).</summary>
         public int CustomFactionIndex { get; private set; }
 
@@ -1177,9 +1188,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 World.SetLocalPlayer(_networkLocalOwnerId);
             }
 
+            ApplyProfileCampaignUnlocks();
 #if DEBUG
             ApplyDebugUnlocks();
 #endif
+            LastMissionStars = 0;
+            LastUnlocks = null;
             World.DrainEvents(); // discard initial spawn events; views are built by diffing state
             _mapHeight = _missionDef.Map.Height;
             _views.Bind(World, _mapHeight);
@@ -3140,15 +3154,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         GameBuild.Trace($"event mission_end victory={localVictory} worldVictory={ended.Victory} reason={ended.ReasonKey} time={World.Time:0.0} tick={World.Tick} hash={SimHash.ComputeHex(World)}");
                         if (localVictory)
                         {
-                            if (Profile.CompletedMissions == null)
+                            if (!CurrentIsSkirmish && Missions.MissionCatalog.Find(CurrentMissionId) != null)
                             {
-                                Profile.CompletedMissions = new List<string>();
-                            }
-
-                            if (!Profile.CompletedMissions.Contains(CurrentMissionId))
-                            {
-                                Profile.CompletedMissions.Add(CurrentMissionId);
+                                int stars = ended.Stars > 0 ? ended.Stars : World.Mission.Stars;
+                                LastUnlocks = CampaignProgress.RecordVictory(Profile, CurrentMissionId, stars);
+                                LastMissionStars = stars;
                                 Persistence.ProfileStore.Save(Profile);
+                                GameBuild.Trace($"campaign_victory mission={CurrentMissionId} stars={stars} best={LastUnlocks.BestStars} campaignComplete={LastUnlocks.CampaignJustCompleted} allPerfect={LastUnlocks.AllMissionsPerfectJustCompleted}");
+                                AnnounceCampaignUnlocks(LastUnlocks);
+                            }
+                            else
+                            {
+                                LastMissionStars = 0;
+                                LastUnlocks = null;
                             }
 
                             if (Profile.AutoSaveOnVictory)
@@ -3160,6 +3178,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                         }
                         else
                         {
+                            LastMissionStars = 0;
+                            LastUnlocks = null;
                             _audio?.PlayUi("alert.danger", 0.9f);
                         }
 
@@ -3527,6 +3547,71 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        private void ApplyProfileCampaignUnlocks()
+        {
+            if (World == null || Profile == null || IsNetworkMatch)
+            {
+                return;
+            }
+
+            System.Collections.Generic.List<string> unlocked = CampaignProgress.UnlockedUnitIds(Profile);
+            if (unlocked.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < World.Players.Count; i++)
+            {
+                PlayerState player = World.Players[i];
+                if (player != null && player.IsHuman)
+                {
+                    World.UnlockUnitsForPlayer(player, unlocked);
+                }
+            }
+        }
+
+        private void AnnounceCampaignUnlocks(CampaignUnlockResult result)
+        {
+            if (result == null || _hud == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(result.NextMissionId))
+            {
+                Missions.MissionInfo next = Missions.MissionCatalog.Find(result.NextMissionId);
+                if (next != null)
+                {
+                    _hud.AddLocalizedNotification("end.next_mission_unlocked", AlertKind.Success, Loc.T(next.Name));
+                }
+            }
+
+            for (int i = 0; i < result.UnlockedSpecialMapIds.Count; i++)
+            {
+                CustomMapInfo map = FrontEndCatalog.FindMapByTemplate(result.UnlockedSpecialMapIds[i]);
+                if (map != null)
+                {
+                    _hud.AddLocalizedNotification("end.unlocked_map", AlertKind.Success, Loc.T(map.Name));
+                }
+            }
+
+            for (int i = 0; i < result.UnlockedSpecialUnitIds.Count; i++)
+            {
+                if (Database.TryUnit(result.UnlockedSpecialUnitIds[i], out UnitDef unit))
+                {
+                    _hud.AddLocalizedNotification("end.unlocked_special_unit", AlertKind.Success, Loc.T(unit.Name));
+                }
+            }
+
+            for (int i = 0; i < result.UnlockedUniqueUnitIds.Count; i++)
+            {
+                if (Database.TryUnit(result.UnlockedUniqueUnitIds[i], out UnitDef unit))
+                {
+                    _hud.AddLocalizedNotification("end.unlocked_unique_unit", AlertKind.Success, Loc.T(unit.Name));
+                }
+            }
+        }
+
         // ------------------------------------------------------------------
         // Debug info
         // ------------------------------------------------------------------
@@ -3656,7 +3741,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public void OpenUnitDesigner(int buildingId, string unitDefId)
         {
             if (World.Ended || !World.TryGetBuilding(buildingId, out Building building) || building.OwnerId != World.LocalPlayerId ||
-                !building.Complete || !Database.TryUnit(unitDefId, out UnitDef def) || !building.Def.Trains.Contains(unitDefId))
+                !building.Complete || !Database.TryUnit(unitDefId, out UnitDef def) || !building.Def.Trains.Contains(unitDefId) ||
+                !World.IsUnitUnlocked(World.Player(World.LocalPlayerId), unitDefId))
             {
                 return;
             }
@@ -4400,6 +4486,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             Profile.CompletedMissions = new List<string>();
+            Profile.MissionBestStars = new Dictionary<string, int>();
             Persistence.ProfileStore.Save(Profile);
             GameBuild.Trace($"profile_reset profile={Profile.ProfileName}");
             FrontEndStatus = Loc.T("profile.reset_done");
@@ -4932,9 +5019,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         public bool IsMissionUnlocked(string missionId)
         {
 #if DEBUG
-            return Missions.MissionCatalog.IsSelectable(true, Profile?.CompletedMissions, missionId);
+            return Missions.MissionCatalog.IsSelectable(true, Profile, missionId);
 #else
-            return Missions.MissionCatalog.IsSelectable(false, Profile?.CompletedMissions, missionId);
+            return Missions.MissionCatalog.IsSelectable(false, Profile, missionId);
 #endif
         }
 
@@ -4948,11 +5035,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            bool normallyUnlocked = Missions.MissionCatalog.IsUnlocked(Profile?.CompletedMissions, missionId);
+            bool normallyUnlocked = Missions.MissionCatalog.IsUnlocked(Profile, missionId);
             if (!IsMissionUnlocked(missionId))
             {
                 GameBuild.TraceWarning($"campaign_mission_locked mission={missionId}");
-                FrontEndStatus = Loc.T("campaign.locked_status", info.Name);
+                Missions.MissionInfo previous = Missions.MissionCatalog.PreviousMission(missionId);
+                FrontEndStatus = Loc.T("campaign.locked_status", previous != null ? Loc.T(previous.Name) : Loc.T(info.Name));
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return;
             }
@@ -4993,12 +5081,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (info == null || !IsMissionUnlocked(info.Id))
             {
                 GameBuild.TraceWarning($"campaign_confirm_locked mission={missionId}");
-                FrontEndStatus = Loc.T("campaign.locked_status", info != null ? info.Name : missionId);
+                Missions.MissionInfo previous = info != null ? Missions.MissionCatalog.PreviousMission(info.Id) : null;
+                FrontEndStatus = Loc.T("campaign.locked_status", previous != null ? Loc.T(previous.Name) : info != null ? Loc.T(info.Name) : missionId);
                 _audio?.PlayUi("ui.cancel", 0.75f);
                 return;
             }
 
-            if (GameBuild.UnlockAllContent && !Missions.MissionCatalog.IsUnlocked(Profile?.CompletedMissions, info.Id))
+            if (GameBuild.UnlockAllContent && !Missions.MissionCatalog.IsUnlocked(Profile, info.Id))
             {
                 GameBuild.Trace($"debug_unlock_override mission={info.Id} source=confirm");
             }
@@ -5014,7 +5103,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             FrontEndStatus = string.Empty;
             ProfilePanelVisible = false;
             SelectedMap = 0;
-            CustomFactionIndex = FrontEndCatalog.Maps[0].SuggestedFaction;
+            CustomFactionIndex = FrontEndCatalog.MapAt(0).SuggestedFaction;
             CustomOpponentCount = 1;
             CustomOpenSlots = 0;
             CustomColorIndex = 0;
@@ -5024,23 +5113,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Screen = GameScreen.CustomGame;
         }
 
+        /// <summary>True when the custom map at an index is available to the active profile.</summary>
+        /// <param name="index">Zero-based map index.</param>
+        /// <returns>True for regular maps and unlocked special maps.</returns>
+        public bool IsMapUnlocked(int index)
+        {
+#if DEBUG
+            return GameBuild.UnlockAllContent || FrontEndCatalog.MapAt(index).IsUnlocked(Profile);
+#else
+            return FrontEndCatalog.MapAt(index).IsUnlocked(Profile);
+#endif
+        }
+
         /// <summary>Maximum number of additional seats (opponents or open slots) allowed by the selected custom map.</summary>
-        private int CustomSeatLimit => System.Math.Max(0, FrontEndCatalog.Maps[SelectedMap].Players - 1);
+        private int CustomSeatLimit => System.Math.Max(0, FrontEndCatalog.MapAt(SelectedMap).Players - 1);
 
         /// <summary>Selects a custom map row.</summary>
         /// <param name="index">Zero-based map index.</param>
         public void SelectCustomMap(int index)
         {
-            int count = FrontEndCatalog.Maps.Length;
+            int count = FrontEndCatalog.MapCount;
             int next = ((index % count) + count) % count;
+            CustomMapInfo candidate = FrontEndCatalog.MapAt(next);
+            if (!IsMapUnlocked(next))
+            {
+                CampaignInfo campaign = FrontEndCatalog.Campaigns[System.Math.Clamp(candidate.UnlockCampaign, 0, FrontEndCatalog.Campaigns.Length - 1)];
+                FrontEndStatus = Loc.T("custom.map_locked_status", Loc.T(campaign.Name));
+                GameBuild.TraceWarning($"custom_map_locked map={candidate.MissionId} campaign={candidate.UnlockCampaign}");
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
             bool changed = next != SelectedMap;
             SelectedMap = next;
-            CustomFactionIndex = FrontEndCatalog.Maps[SelectedMap].SuggestedFaction;
+            CustomFactionIndex = candidate.SuggestedFaction;
             CustomOpponentCount = System.Math.Min(CustomOpponentCount, CustomSeatLimit);
             CustomOpenSlots = System.Math.Min(CustomOpenSlots, System.Math.Max(0, CustomSeatLimit - CustomOpponentCount));
             if (changed)
             {
                 ResetCustomOpponentSlots();
+                FrontEndStatus = string.Empty;
                 _audio?.PlayUi("ui.tab");
             }
         }
@@ -5171,8 +5283,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Starts the configured custom battle from a generated skirmish mission.</summary>
         public void ConfirmCustomGame()
         {
+            if (!IsMapUnlocked(SelectedMap))
+            {
+                CustomMapInfo blocked = FrontEndCatalog.MapAt(SelectedMap);
+                CampaignInfo blockedCampaign = FrontEndCatalog.Campaigns[System.Math.Clamp(blocked.UnlockCampaign, 0, FrontEndCatalog.Campaigns.Length - 1)];
+                FrontEndStatus = Loc.T("custom.map_locked_status", Loc.T(blockedCampaign.Name));
+                _audio?.PlayUi("ui.cancel", 0.75f);
+                return;
+            }
+
             string factionId = FrontEndCatalog.FactionIdForCampaign(CustomFactionIndex);
-            _skirmishTemplate = FrontEndCatalog.Maps[SelectedMap].MissionId;
+            _skirmishTemplate = FrontEndCatalog.MapAt(SelectedMap).MissionId;
             _skirmishFaction = factionId;
             _skirmishDifficulty = string.IsNullOrEmpty(Profile.Difficulty) ? "normal" : Profile.Difficulty;
             _skirmishOpponents = CustomOpponentCount;
@@ -5845,9 +5966,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             _missionDef = loaded.Mission;
             World = loaded.World;
+            ApplyProfileCampaignUnlocks();
 #if DEBUG
             ApplyDebugUnlocks();
 #endif
+            LastMissionStars = 0;
+            LastUnlocks = null;
             CurrentMissionId = loaded.Metadata.MissionId;
             CurrentIsSkirmish = loaded.Metadata.IsSkirmish;
             if (CurrentIsSkirmish)

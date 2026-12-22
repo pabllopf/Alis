@@ -119,6 +119,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public List<string> Techs { get; set; } = new List<string>();
         public List<string> AvailableEquipment { get; set; } = new List<string>();
         public List<string> CraftedEquipment { get; set; } = new List<string>();
+        public List<string> UnlockedUnits { get; set; } = new List<string>();
         public List<KeyCountSave> LootStock { get; set; } = new List<KeyCountSave>();
         public List<string> FallenHeroes { get; set; } = new List<string>();
     }

@@ -952,16 +952,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 for (int i = 0; i < building.Def.Trains.Count && i < 12; i++)
                 {
                     UnitDef def = world.Db.Unit(building.Def.Trains[i]);
+                    bool unlocked = world.IsUnitUnlocked(player, def.Id);
                     bool fallenHero = def.IsHero && player.FallenHeroes.Contains(def.Id);
                     int reviveGold = SimWorld.HeroReviveGold(def);
                     int reviveWood = SimWorld.HeroReviveWood(def);
                     int reviveFood = SimWorld.HeroReviveFood(def);
-                    bool editable = UnitDesigner.CanDesign(def);
-                    bool affordable = fallenHero ? world.CanAfford(player, reviveGold, reviveWood, reviveFood) : world.CanAfford(player, def.Gold, def.Wood, def.Food);
-                    bool rangedUnavailable = !fallenHero && building.Def.TrainingMode == "ranged" && !_game.HasAvailableRangedWeapon(player);
+                    bool editable = unlocked && UnitDesigner.CanDesign(def);
+                    bool affordable = unlocked && (fallenHero ? world.CanAfford(player, reviveGold, reviveWood, reviveFood) : world.CanAfford(player, def.Gold, def.Wood, def.Food));
+                    bool rangedUnavailable = unlocked && !fallenHero && building.Def.TrainingMode == "ranged" && !_game.HasAvailableRangedWeapon(player);
                     string defId = def.Id;
-                    string tooltip = fallenHero ? Loc.T("tip.revive_hero", def.Name, CostFull(reviveGold, reviveWood, reviveFood))
-                        : Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
+                    string tooltip = !unlocked
+                        ? Loc.T("tip.unit_locked", UnitUnlockRequirement(def.Id))
+                        : fallenHero ? Loc.T("tip.revive_hero", def.Name, CostFull(reviveGold, reviveWood, reviveFood))
+                            : Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
                     if (editable && !fallenHero)
                     {
                         tooltip += "\n" + Loc.T("cmd.design_tip", def.Name);
@@ -975,11 +978,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     int buildingId = building.Id;
                     Action click = () =>
                     {
+                        if (!unlocked) return;
                         if (fallenHero) _game.ReviveHero(defId);
                         else if (editable) _game.OpenUnitDesigner(buildingId, defId);
                         else _game.IssueTrain(buildingId, defId);
                     };
-                    string cost = fallenHero ? CostShort(reviveGold, reviveWood, reviveFood) : CostShort(def.Gold, def.Wood, def.Food);
+                    string cost = !unlocked ? Loc.T("cmd.unit_locked") : fallenHero ? CostShort(reviveGold, reviveWood, reviveFood) : CostShort(def.Gold, def.Wood, def.Food);
                     add(cell++, "train", def.Sprite, tooltip, click, false, affordable && !rangedUnavailable, -1f, cost);
                 }
 

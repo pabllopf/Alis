@@ -78,6 +78,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Mission ids completed with victory at least once.</summary>
         public List<string> CompletedMissions { get; set; } = new List<string>();
 
+        /// <summary>Best star rating (0-3) achieved in each campaign mission.</summary>
+        public Dictionary<string, int> MissionBestStars { get; set; } = new Dictionary<string, int>();
+
         /// <summary>Master audio volume in [0, 1].</summary>
         public float MasterVolume { get; set; } = 0.9f;
 

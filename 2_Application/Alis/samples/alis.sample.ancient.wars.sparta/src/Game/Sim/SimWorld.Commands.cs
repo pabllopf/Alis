@@ -591,6 +591,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
+            if (!IsUnitUnlocked(player, def.Id))
+            {
+                if (player.IsHuman) Alert("alert.unit_locked", AlertKind.Warning, def.Name);
+                return;
+            }
+
             if (building.Queue.Count >= MaxQueueLength)
             {
                 if (player.IsHuman) Alert("alert.production_queue_full", AlertKind.Warning);

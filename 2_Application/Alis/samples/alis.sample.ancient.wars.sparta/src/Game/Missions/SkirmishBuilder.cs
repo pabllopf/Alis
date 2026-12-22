@@ -68,7 +68,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
 
             MissionDef template = GameDatabase.LoadMission(string.IsNullOrEmpty(templateMissionId) ? MissionCatalog.DefaultId : templateMissionId);
-            if (string.IsNullOrEmpty(templateMissionId) || MissionCatalog.Find(templateMissionId) == null)
+            if (string.IsNullOrEmpty(templateMissionId) || !MissionCatalog.HasTemplate(templateMissionId))
             {
                 template = GameDatabase.LoadMission(MissionCatalog.DefaultId);
             }
@@ -371,7 +371,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
 
             MissionDef template = GameDatabase.LoadMission(string.IsNullOrEmpty(templateMissionId) ? MissionCatalog.DefaultId : templateMissionId);
-            if (string.IsNullOrEmpty(templateMissionId) || MissionCatalog.Find(templateMissionId) == null)
+            if (string.IsNullOrEmpty(templateMissionId) || !MissionCatalog.HasTemplate(templateMissionId))
             {
                 template = GameDatabase.LoadMission(MissionCatalog.DefaultId);
             }

@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic.Ui;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer;
@@ -360,11 +361,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 MissionInfo info = missions[i];
                 bool done = _game.Profile.CompletedMissions != null && _game.Profile.CompletedMissions.Contains(info.Id);
+                int bestStars = _game.BestStarsForMission(info.Id);
                 int col = i / perColumn;
                 int row = i % perColumn;
                 float mx = rightX + 22f + col * (rightW * 0.5f);
                 float my = y + 224f + row * 18f;
-                ui.Text(UiTheme.FitText((done ? "[OK] " : "[  ] ") + Loc.T(info.Name), rightW * 0.5f - 10f, 0.86f), mx, my, done ? UiTheme.Good : UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
+                string prefix = done ? "[" + MissionStars.Glyphs(bestStars) + "] " : "[  ] ";
+                ui.Text(UiTheme.FitText(prefix + Loc.T(info.Name), rightW * 0.5f - 10f, 0.86f), mx, my, done ? UiTheme.Good : UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
             }
 
             // Footer actions.
@@ -468,7 +471,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 MissionInfo info = chain[i];
                 bool selected = info.Id == _game.SelectedMissionId;
                 bool unlocked = _game.IsMissionUnlocked(info.Id);
-                bool done = _game.Profile.CompletedMissions != null && _game.Profile.CompletedMissions.Contains(info.Id);
+                int bestStars = _game.BestStarsForMission(info.Id);
+                bool done = bestStars > 0 || (_game.Profile.CompletedMissions != null && _game.Profile.CompletedMissions.Contains(info.Id));
                 float y = rowY + i * 38f;
                 if (selected)
                 {
@@ -481,11 +485,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Rect(50f, y, 410f, 34f, new Color(42, 50, 58, 210));
                 }
 
-                string marker = !unlocked ? Loc.T("campaign.locked") : done ? "[OK]" : "[  ]";
+                string marker = !unlocked ? Loc.T("campaign.locked") : "[" + MissionStars.Glyphs(bestStars) + "]";
                 ui.Text(UiTheme.FitText(marker + " " + (i + 1) + ". " + Loc.T(info.Name), 390f, 1f), 60f, y + 10f,
                     selected ? UiTheme.GoldBright : (unlocked ? UiTheme.Parchment : UiTheme.Muted), 1f, UiTextAlign.Left, selected);
                 string missionId = info.Id;
-                _regions.Add(new Region { X = 50f, Y = y, W = 410f, H = 34f, Tooltip = Loc.T(info.Name), OnClick = () => _game.SelectCampaignMission(missionId) });
+                string rowTip = Loc.T(info.Name) + "\n" + Loc.T("campaign.stars_tip", bestStars, MissionStars.Max);
+                _regions.Add(new Region { X = 50f, Y = y, W = 410f, H = 34f, Tooltip = rowTip, OnClick = () => _game.SelectCampaignMission(missionId) });
             }
 
             float listEnd = rowY + chain.Count * 38f + 8f;
@@ -496,6 +501,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (descLine >= 4) break;
                 ui.Text(line, 58f, listEnd + 12f + descLine * 14f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
                 descLine++;
+            }
+
+            CampaignRewardInfo campaignReward = CampaignRewardCatalog.ForCampaign(_game.SelectedCampaign);
+            if (campaignReward != null)
+            {
+                float rewardY = listEnd + 72f;
+                bool campaignDone = CampaignProgress.IsCampaignCompleted(_game.Profile, _game.SelectedCampaign);
+                bool allPerfect = CampaignProgress.AreAllMissionsPerfect(_game.Profile);
+                ui.Text(Loc.T("campaign.rewards_title"), 58f, rewardY, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
+                CustomMapInfo rewardMap = FrontEndCatalog.FindMapByTemplate(campaignReward.SpecialMapId);
+                string mapName = rewardMap != null ? Loc.T(rewardMap.Name) : campaignReward.SpecialMapId;
+                string mapStatus = campaignDone ? Loc.T("campaign.reward_unlocked") : Loc.T("campaign.reward_locked");
+                string lineMap = Loc.T("campaign.reward_map", mapName) + " [" + mapStatus + "]";
+                ui.Text(UiTheme.FitText(lineMap, 394f, 0.87f), 58f, rewardY + 18f, campaignDone ? UiTheme.Good : UiTheme.Dim, 0.87f, UiTextAlign.Left, false);
+                string specialName = campaignReward.SpecialUnitId;
+                if (_game.Database != null && _game.Database.TryUnit(campaignReward.SpecialUnitId, out UnitDef specialDef))
+                {
+                    specialName = Loc.T(specialDef.Name);
+                }
+
+                string lineSpecial = Loc.T("campaign.reward_special_unit", specialName) + " [" + mapStatus + "]";
+                ui.Text(UiTheme.FitText(lineSpecial, 394f, 0.87f), 58f, rewardY + 34f, campaignDone ? UiTheme.Good : UiTheme.Dim, 0.87f, UiTextAlign.Left, false);
+                string uniqueName = campaignReward.UniqueUnitId;
+                if (_game.Database != null && _game.Database.TryUnit(campaignReward.UniqueUnitId, out UnitDef uniqueDef))
+                {
+                    uniqueName = Loc.T(uniqueDef.Name);
+                }
+
+                string uniqueStatus = allPerfect ? Loc.T("campaign.reward_unlocked") : Loc.T("campaign.reward_locked");
+                string lineUnique = Loc.T("campaign.reward_unique_unit", uniqueName) + " [" + uniqueStatus + "]";
+                ui.Text(UiTheme.FitText(lineUnique, 394f, 0.87f), 58f, rewardY + 50f, allPerfect ? UiTheme.Good : UiTheme.Dim, 0.87f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(Loc.T("campaign.reward_unique_requirement"), 394f, 0.82f), 58f, rewardY + 68f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
             }
 
             // Keep the hint inside the panel footer, clear of the mission description.
@@ -866,32 +903,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawOriginalFrame(ui, frame);
             DrawScreenTitle(ui, w, Loc.T("custom.title"), 1.3f);
 
-            // Map list (9 rows, compact enough to leave room for the full 8-seat table).
+            // Map list: nine regular maps plus three special reward maps.
             ui.Text(Loc.T("custom.select_map"), 48f, 62f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
             UiTheme.DrawPanel(ui, 40f, 82f, 370f, 246f, true);
             _regions.Add(new Region { X = 40f, Y = 82f, W = 370f, H = 246f, OnClick = () => { } });
-            for (int i = 0; i < FrontEndCatalog.Maps.Length; i++)
+            for (int i = 0; i < FrontEndCatalog.MapCount; i++)
             {
-                CustomMapInfo map = FrontEndCatalog.Maps[i];
-                float rowY = 88f + i * 25f;
+                CustomMapInfo map = FrontEndCatalog.MapAt(i);
+                bool mapUnlocked = _game.IsMapUnlocked(i);
+                float rowY = 85f + i * 20f;
                 bool selected = i == _game.SelectedMap;
                 if (selected)
                 {
-                    ui.Rect(48f, rowY, 354f, 22f, new Color(62, 76, 90, 242));
+                    ui.Rect(48f, rowY, 354f, 19f, new Color(62, 76, 90, 242));
                     ui.Rect(48f, rowY, 354f, 2f, UiTheme.SteelLight);
                 }
-                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + 22f)
+                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + 19f)
                 {
-                    ui.Rect(48f, rowY, 354f, 22f, new Color(42, 50, 58, 210));
+                    ui.Rect(48f, rowY, 354f, 19f, new Color(42, 50, 58, 210));
                 }
 
                 string text = Loc.T("custom.map_row", i + 1, Loc.T(map.Name), map.Players);
-                ui.Text(UiTheme.FitText(text, 336f, 0.9f), 58f, rowY + 6f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 0.9f, UiTextAlign.Left, true);
+                if (map.IsSpecial)
+                {
+                    text += " [" + Loc.T(mapUnlocked ? "custom.special_tag" : "custom.special_locked") + "]";
+                }
+
+                Color rowColor = selected ? UiTheme.GoldBright : (map.IsSpecial ? (mapUnlocked ? UiTheme.Gold : UiTheme.Muted) : UiTheme.Parchment);
+                ui.Text(UiTheme.FitText(text, 336f, 0.82f), 58f, rowY + 4f, rowColor, 0.82f, UiTextAlign.Left, true);
                 int index = i;
-                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 22f, Tooltip = Loc.T(map.Name), OnClick = () => _game.SelectCustomMap(index) });
+                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 19f, Tooltip = Loc.T(map.Name), OnClick = () => _game.SelectCustomMap(index) });
             }
 
-            CustomMapInfo selectedMap = FrontEndCatalog.Maps[_game.SelectedMap];
+            CustomMapInfo selectedMap = FrontEndCatalog.MapAt(_game.SelectedMap);
 
             // Player configuration table (human plus up to seven map seats).
             UiTheme.DrawPanel(ui, 40f, 336f, 370f, 268f, true);
@@ -954,8 +998,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             // Preview + description panel.
             UiTheme.DrawPanel(ui, 424f, 82f, 816f, 522f, true);
             _regions.Add(new Region { X = 424f, Y = 82f, W = 816f, H = 522f, OnClick = () => { } });
-            ui.Text(UiTheme.FitText(Loc.T(selectedMap.Name), 380f, 1.22f), 446f, 98f, UiTheme.GoldBright, 1.22f, UiTextAlign.Left, true);
-            ui.Text(UiTheme.FitText(Loc.T("custom.map_players", selectedMap.Players) + "  |  " + Loc.T("custom.suggested_faction", FactionLabel(selectedMap.SuggestedFaction)), 380f, 0.88f), 446f, 124f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+            string mapTitle = Loc.T(selectedMap.Name) + (selectedMap.IsSpecial ? " [" + Loc.T("custom.special_tag") + "]" : string.Empty);
+            ui.Text(UiTheme.FitText(mapTitle, 480f, 1.22f), 446f, 98f, UiTheme.GoldBright, 1.22f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(Loc.T("custom.map_players", selectedMap.Players) + "  |  " + Loc.T("custom.suggested_faction", FactionLabel(selectedMap.SuggestedFaction)), 480f, 0.88f), 446f, 124f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
 
             float frameX = 862f;
             float frameY = 96f;
@@ -976,6 +1021,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < desc.Count && i < 8; i++)
             {
                 ui.Text(desc[i], 446f, 150f + i * 15f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
+            }
+
+            if (selectedMap.IsSpecial)
+            {
+                int rewardCampaign = System.Math.Clamp(selectedMap.UnlockCampaign, 0, FrontEndCatalog.Campaigns.Length - 1);
+                string specialNote = Loc.T("custom.map_special_note", Loc.T(FrontEndCatalog.Campaigns[rewardCampaign].Name));
+                ui.Text(UiTheme.FitText(specialNote, 760f, 0.86f), 446f, 350f, UiTheme.Gold, 0.86f, UiTextAlign.Left, false);
             }
 
             ui.Text(Loc.T("custom.difficulty"), 446f, 378f, UiTheme.Gold, 1f, UiTextAlign.Left, true);

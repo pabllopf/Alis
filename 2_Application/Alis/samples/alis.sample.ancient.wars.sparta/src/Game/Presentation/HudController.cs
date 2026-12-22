@@ -2320,6 +2320,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     UnitDef def = world.Db.Unit(building.Def.Trains[i]);
                     float by = y + 19f + i * (rowH + 3f);
                     bool fallenHero = def.IsHero && player.FallenHeroes.Contains(def.Id);
+                    bool unlocked = world.IsUnitUnlocked(player, def.Id);
                     int reviveGold = SimWorld.HeroReviveGold(def);
                     int reviveWood = SimWorld.HeroReviveWood(def);
                     int reviveFood = SimWorld.HeroReviveFood(def);
@@ -2327,49 +2328,56 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         ? world.CanAfford(player, reviveGold, reviveWood, reviveFood)
                         : world.CanAfford(player, def.Gold, def.Wood, def.Food);
                     bool hovered = _pointerX >= x && _pointerX <= x + CommandCardWidth - 8f && _pointerY >= by && _pointerY <= by + rowH;
-                    bool rangedUnavailable = !fallenHero && building.Def.TrainingMode == "ranged" && !_game.HasAvailableRangedWeapon(player);
-                    Color labelColor = rangedUnavailable ? Bad : (affordable ? TextMain : TextMuted);
+                    bool rangedUnavailable = unlocked && !fallenHero && building.Def.TrainingMode == "ranged" && !_game.HasAvailableRangedWeapon(player);
+                    Color labelColor = !unlocked || rangedUnavailable ? Bad : (affordable ? TextMain : TextMuted);
                     ui.Panel(x, by, CommandCardWidth - 8f, rowH, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : ButtonBorder, 1f);
                     ui.Text(Loc.T(def.Name), x + 6f, by + 1f, labelColor, 1f, UiTextAlign.Left, false);
-                    string detail = fallenHero
-                        ? Loc.T("cmd.revive_detail", CostFull(reviveGold, reviveWood, reviveFood))
-                        : rangedUnavailable
-                            ? Loc.T("cmd.ranged_requires_bow")
-                            : Loc.T("cmd.train_detail", CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds, def.Pop);
-                    ui.Text(detail, x + 6f, by + 15f, rangedUnavailable || (fallenHero && !affordable) ? Bad : TextDim, 1f, UiTextAlign.Left, false);
+                    string detail = !unlocked
+                        ? Loc.T("cmd.unit_locked") + " - " + UnitUnlockRequirement(def.Id)
+                        : fallenHero
+                            ? Loc.T("cmd.revive_detail", CostFull(reviveGold, reviveWood, reviveFood))
+                            : rangedUnavailable
+                                ? Loc.T("cmd.ranged_requires_bow")
+                                : Loc.T("cmd.train_detail", CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds, def.Pop);
+                    ui.Text(detail, x + 6f, by + 15f, !unlocked || rangedUnavailable || (fallenHero && !affordable) ? Bad : TextDim, 1f, UiTextAlign.Left, false);
                     bool editable = UnitDesigner.CanDesign(def);
-                    string tooltip = fallenHero
-                        ? Loc.T("tip.revive_hero", def.Name, CostFull(reviveGold, reviveWood, reviveFood))
-                        : Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
-                    if (editable && !fallenHero)
+                    string tooltip = !unlocked
+                        ? Loc.T("tip.unit_locked", UnitUnlockRequirement(def.Id))
+                        : fallenHero
+                            ? Loc.T("tip.revive_hero", def.Name, CostFull(reviveGold, reviveWood, reviveFood))
+                            : Loc.T("cmd.train_tip", def.Name, def.Description, CostFull(def.Gold, def.Wood, def.Food), def.TrainSeconds);
+                    if (editable && !fallenHero && unlocked)
                     {
                         tooltip += "\n" + Loc.T("cmd.design_tip", def.Name);
                     }
 
-                    string unitId = def.Id;
-                    _regions.Add(new Region
+                    if (unlocked)
                     {
-                        X = x,
-                        Y = by,
-                        W = CommandCardWidth - 8f,
-                        H = rowH,
-                        Tooltip = tooltip,
-                        OnClick = () =>
+                        string unitId = def.Id;
+                        _regions.Add(new Region
                         {
-                            if (fallenHero)
+                            X = x,
+                            Y = by,
+                            W = CommandCardWidth - 8f,
+                            H = rowH,
+                            Tooltip = tooltip,
+                            OnClick = () =>
                             {
-                                _game.ReviveHero(unitId);
+                                if (fallenHero)
+                                {
+                                    _game.ReviveHero(unitId);
+                                }
+                                else if (editable)
+                                {
+                                    _game.OpenUnitDesigner(building.Id, unitId);
+                                }
+                                else
+                                {
+                                    _game.IssueTrain(building.Id, unitId);
+                                }
                             }
-                            else if (editable)
-                            {
-                                _game.OpenUnitDesigner(building.Id, unitId);
-                            }
-                            else
-                            {
-                                _game.IssueTrain(building.Id, unitId);
-                            }
-                        }
-                    });
+                        });
+                    }
                 }
 
                 ui.Text(Loc.T("cmd.train_queue_hint"), x + 2f, y + 117f, TextMuted, 1f);
@@ -2532,7 +2540,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(Loc.T(info.Name), bx + 10f, by + 7f, current ? Gold : TextMain, 1.1f, UiTextAlign.Left, false);
                 if (completed)
                 {
-                    ui.Text(Loc.T("hud.mission_completed"), bx + bw - 96f, by + 8f, Good, 1f, UiTextAlign.Left, false);
+                    int bestStars = _game.BestStarsForMission(info.Id);
+                    ui.Text(Loc.T("hud.mission_completed") + " [" + MissionStars.Glyphs(bestStars) + "]", bx + bw - 162f, by + 8f, Good, 1f, UiTextAlign.Left, false);
                 }
                 int line = 0;
                 foreach (string wrapped in Wrap(Loc.T(info.Description), 78))
@@ -2846,7 +2855,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, DimOverlay);
             _regions.Add(new Region { X = 0f, Y = 0f, W = frame.ViewportWidth, H = frame.ViewportHeight, OnClick = () => { } });
             float width = 520f;
-            float height = 220f;
+            float height = 250f;
             float x = (frame.ViewportWidth - width) * 0.5f;
             float y = (frame.ViewportHeight - height) * 0.5f - 20f;
             bool victory = world.LocalVictory;
@@ -2859,11 +2868,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(lines[i], frame.ViewportWidth * 0.5f, y + 82f + i * 15f, TextMain, 1f, UiTextAlign.Center, false);
             }
 
-            ui.Text(Loc.T("end.mission_time", FormatTime(world.Time)), frame.ViewportWidth * 0.5f, y + 128f, TextDim, 1f, UiTextAlign.Center, false);
-            ui.Text(Loc.T("end.restart_hint"), frame.ViewportWidth * 0.5f, y + 146f, TextMuted, 1f, UiTextAlign.Center, false);
+            int stars = !_game.CurrentIsSkirmish && MissionCatalog.Find(_game.CurrentMissionId) != null ? world.Mission.Stars : 0;
+            ui.Text(Loc.T("end.stars_value", stars, MissionStars.Max) + "   [" + MissionStars.Glyphs(stars) + "]", frame.ViewportWidth * 0.5f, y + 114f, Gold, 1.05f, UiTextAlign.Center, true);
+            ui.Text(Loc.T("end.mission_time", FormatTime(world.Time)), frame.ViewportWidth * 0.5f, y + 138f, TextDim, 1f, UiTextAlign.Center, false);
+            ui.Text(Loc.T("end.restart_hint"), frame.ViewportWidth * 0.5f, y + 158f, TextMuted, 1f, UiTextAlign.Center, false);
             float bw = 180f;
             float bx = frame.ViewportWidth * 0.5f - bw * 0.5f;
-            Button(ui, bx, y + 174f, bw, 28f, Loc.T("end.play_again"), _game.RestartMission, Loc.T("tip.play_again"));
+            Button(ui, bx, y + 198f, bw, 28f, Loc.T("end.play_again"), _game.RestartMission, Loc.T("tip.play_again"));
         }
 
         // ----------------------------------------------------------------------
@@ -2949,6 +2960,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     yield return line.ToString();
                 }
             }
+        }
+
+        private static string UnitUnlockRequirement(string unitId)
+        {
+            CampaignRewardInfo reward = CampaignRewardCatalog.ForUnit(unitId);
+            if (reward == null)
+            {
+                return string.Empty;
+            }
+
+            if (CampaignRewardCatalog.IsUniqueUnit(unitId))
+            {
+                return Loc.T("campaign.reward_unique_requirement");
+            }
+
+            CampaignRewardInfo campaign = CampaignRewardCatalog.ForCampaign(reward.CampaignIndex);
+            return campaign != null ? Loc.T("campaign.reward_requirement", Loc.T(campaign.Name)) : string.Empty;
         }
 
         /// <summary>
