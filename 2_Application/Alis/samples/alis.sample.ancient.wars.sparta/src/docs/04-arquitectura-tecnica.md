@@ -361,7 +361,7 @@ El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`, `
   perfiles múltiples (`ProfileStore` con archivo por identidad), guardado con nombre
   (`GameScreen.SaveGame`), opciones de cinco pestañas, multijugador en red (`LocalLobby`, `NetworkProtocol` y `NetworkMultiplayerSession` sobre `Alis.Extension.Network`), chat y
   diplomacia (`TransferCommand`), entrada de texto `TextInputBuffer`, minimapa con trapecio y
-  botones de anillo, viento, pips de trabajadores, estrellas y banderín de reunión. `UiRenderer` dibuja
+  botones de anillo, viento, pips de trabajadores, estrellas amarillas pixel-art de experiencia sobre unidades (`UiTheme.DrawStarRow`) y banderín de reunión. `UiRenderer` dibuja
   fondos, sólidos/líneas, retratos/iconos y texto (con caché de texturas) y limpia el batch.
   `RtsGame.Screen` decide entre pantallas frontales y partida; `ALIS_RTS_SCREEN` permite capturar
   cada pantalla (ver `12-interfaz-original.md`).
