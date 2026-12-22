@@ -57,7 +57,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **480 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **481 pruebas**:
 reglas y validación de datos/misiones, lectura JSON AOT-safe, localización (EN/ES/FR), diálogos de
 campaña, misión embebida, pathfinding, física de juego sobre `Alis.Core.Physic`, economía, combate,
 auras/estadísticas, estados, niebla y cuadrícula, IA, determinismo, cámara, UI/HUD inmediato,
@@ -327,7 +327,7 @@ El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
 - **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
   planas `{"clave":"texto"}` de forma AOT-safe con `JsonNativeAot` de `Alis.Core.Aspect.Data.Json` y expone CRUD/consulta;
   `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
-  `strings-en.json`, `strings-es.json` y `strings-fr.json` (1068 claves idénticas) con inglés como
+  `strings-en.json`, `strings-es.json` y `strings-fr.json` (1071 claves idénticas) con inglés como
   reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
   `LocalizedText.FromKey(...)` para que los textos de código, misiones, mapa y escaramuza vivan en
   las tablas.
@@ -500,7 +500,7 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
-│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (1068 claves idénticas).
+│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (1071 claves idénticas).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 222 WAV originales (música, ambientes, 70 SFX, 139 voces; 123 son narración de cinemática).
 │  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 140 hojas *_sheet.bmp / fx_world.bmp de animación (67 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
@@ -696,13 +696,13 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   cinemáticas de misión y una de escaramuza (41 planos y 41 líneas originales EN/ES/FR); cámara
   sobre el mapa real con anclas semánticas, paneos, zoom, fundidos, letterbox, atmósfera procedural
   y subtítulos progresivos; 123 WAV de voz hablada (Daniel/Mónica/Thomas, 16 kHz) registrados en
-  `AudioCatalog` y reproducción/omisión con clic/`Intro`/`Espacio`/`Esc`; suite **480/480**,
+  `AudioCatalog` y reproducción/omisión con clic/`Intro`/`Espacio`/`Esc`; suite **481/481**,
   AOT `osx-arm64` y `browser-wasm`, captura nativa de `loading` revisada en español.
-- **Estrellas de campaña y recompensas (2026-12-22):** sistema de 0–3 estrellas por misión según tareas cumplidas (`MissionStars`), mejor nota persistente por misión, desbloqueo de la siguiente misión con al menos 1 estrella; cada campaña completada desbloquea un mapa especial y una unidad especial, y las 12 misiones con 3 estrellas desbloquean una unidad única por facción. Incluye 6 unidades nuevas con sprites/hojas/retratos procedurales, 3 plantillas especiales con chunks propios, bloqueo real en simulación/HUD, selector de campaña con estrellas y recompensas, resultados con desglose y notificaciones, y `CampaignStarsTests` (7 pruebas; suite **480/480**).
-- **Asedio y bases fortificadas (2026-12-22):** tripulación desde el HUD y por clic derecho (los trabajadores caminan hasta la máquina), embarque/montura y desembarque contextuales, escalas de asalto con dos plazas que cruzan murallas, bases enemigas de las 12 misiones y escaramuzas con anillo de muralla de piedra, puerta y dos trampas, y asignación de tripulación por la IA (Egipto entrena también carro pesado y lanzapiedras); suite **480/480** en `net8.0`/`net10.0` Debug y Release, AOT y web.
-- **Física de juego sobre `Alis.Core.Physic` (2026-12-22):** se elimina el `SpatialGrid` y la separación manual del sample y se integra el módulo 4_Operation/Physic: mundo Box2D sin gravedad con cuerpos dinámicos circulares para unidades, colisionadores estáticos fusionados para agua/terreno/rocas, edificios, muros, puertas y nodos, filtrado por categorías (dueño, naval, cruzar muros, puertas aliadas), raycasts para línea transitable, consultas AABB para objetivos/auras y sensor de separación suave. Guardado/carga reconstruye un estado frío idéntico y mantiene el roundtrip exacto de `SimHash`; verificado con **480/480** pruebas del sample, **4681/4681** del módulo de física, AOT `osx-arm64` y `browser-wasm`.
-- **Selector de facción (2026-12-22):** nuevo paso previo a los menús de campaña; tres estandartes procedurales originales `ui_faction_{lacedaemonian,egyptian,persian}.bmp` en orden Espartanos/Egipcios/Persas, medallón y subtítulo, clic y teclado (`←`/`→`, `1`–`3`, `Intro`), retorno seguro al menú o a la pausa; `ALIS_RTS_SCREEN=campaign` abre el selector de facción y `campaign-missions` el de misiones. Verificado con capturas nativas EN/ES/FR y 480/480 pruebas del sample.
-- **Multijugador en red (2026-12-21):** integración de `Alis.Extension.Network` en el sample (referencia de proyecto, módulo genérico ampliado y probado); salas reales WebSocket anfitrión/invitado de hasta 4 jugadores, sondeo de salas, sincronización de lobby/chat/Listo/equipos, inicio de batalla y lockstep determinista de 30 Hz con chat Todos/Aliados y desconexión segura. Verificado con capturas nativas de `multiplayer`, `mp-create`, `mp-join` (dos procesos) y `mp-room`, y con 480/480 pruebas del sample + 1151/1151 del módulo de red.
+- **Estrellas de campaña y recompensas (2026-12-22):** sistema de 0–3 estrellas por misión según tareas cumplidas (`MissionStars`), mejor nota persistente por misión, desbloqueo de la siguiente misión con al menos 1 estrella; cada campaña completada desbloquea un mapa especial y una unidad especial, y las 12 misiones con 3 estrellas desbloquean una unidad única por facción. Incluye 6 unidades nuevas con sprites/hojas/retratos procedurales, 3 plantillas especiales con chunks propios, bloqueo real en simulación/HUD, selector de campaña con estrellas y recompensas, resultados con desglose y notificaciones, y `CampaignStarsTests` (7 pruebas; suite **481/481**).
+- **Asedio y bases fortificadas (2026-12-22):** tripulación desde el HUD y por clic derecho (los trabajadores caminan hasta la máquina), embarque/montura y desembarque contextuales, escalas de asalto con dos plazas que cruzan murallas, bases enemigas de las 12 misiones y escaramuzas con anillo de muralla de piedra, puerta y dos trampas, y asignación de tripulación por la IA (Egipto entrena también carro pesado y lanzapiedras); suite **481/481** en `net8.0`/`net10.0` Debug y Release, AOT y web.
+- **Física de juego sobre `Alis.Core.Physic` (2026-12-22):** se elimina el `SpatialGrid` y la separación manual del sample y se integra el módulo 4_Operation/Physic: mundo Box2D sin gravedad con cuerpos dinámicos circulares para unidades, colisionadores estáticos fusionados para agua/terreno/rocas, edificios, muros, puertas y nodos, filtrado por categorías (dueño, naval, cruzar muros, puertas aliadas), raycasts para línea transitable, consultas AABB para objetivos/auras y sensor de separación suave. Guardado/carga reconstruye un estado frío idéntico y mantiene el roundtrip exacto de `SimHash`; verificado con **481/481** pruebas del sample, **4681/4681** del módulo de física, AOT `osx-arm64` y `browser-wasm`.
+- **Selector de facción (2026-12-22):** nuevo paso previo a los menús de campaña; tres estandartes procedurales originales `ui_faction_{lacedaemonian,egyptian,persian}.bmp` en orden Espartanos/Egipcios/Persas, medallón y subtítulo, clic y teclado (`←`/`→`, `1`–`3`, `Intro`), retorno seguro al menú o a la pausa; `ALIS_RTS_SCREEN=campaign` abre el selector de facción y `campaign-missions` el de misiones. Verificado con capturas nativas EN/ES/FR y 481/481 pruebas del sample.
+- **Multijugador en red (2026-12-21):** integración de `Alis.Extension.Network` en el sample (referencia de proyecto, módulo genérico ampliado y probado); salas reales WebSocket anfitrión/invitado de hasta 4 jugadores, sondeo de salas, sincronización de lobby/chat/Listo/equipos, inicio de batalla y lockstep determinista de 30 Hz con chat Todos/Aliados y desconexión segura. Verificado con capturas nativas de `multiplayer`, `mp-create`, `mp-join` (dos procesos) y `mp-room`, y con 481/481 pruebas del sample + 1151/1151 del módulo de red.
 - **v1.0 (2026-12-21):** guardado/carga real en 6 plazas JSON versionadas con roundtrip exacto de `SimHash`; 12 misiones (4 por facción), 5 mapas propios, escaramuza configurable de 0–8 jugadores según la capacidad del mapa, IA económica/adaptativa para las 3 facciones, remap de 20 acciones, escala UI, tutorial, autoguardado y clima/fuego; después se completó `F6-01` con multijugador en red de hasta 4 jugadores sobre `Alis.Extension.Network`. Quedan sólo `F6-02`…`F6-04` (editor, más contenido y mods). Manual, checklist y empaquetado en `docs/15-lanzamiento-v1.md`.
 - Los trabajadores no atacan ni huyen: solo recolectan, construyen y saquean.
 - El jugador enemigo no construye ni gestiona trabajadores; su economía es un goteo guionizado.
@@ -717,7 +717,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 ## Resumen v1.0 (2026-12-21)
 
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 1068 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
+  (4 por facción) en 5 mapas propios, 1071 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–8 jugadores según mapa (hasta 7 rivales IA/plazas), guardado/carga JSON v1 con nombre (6 plazas), perfiles locales múltiples,
@@ -731,7 +731,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 67 unidades detalladas (48/56/64 px), 67 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 480/480 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 481/481 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
   y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados

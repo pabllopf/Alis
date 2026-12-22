@@ -1123,3 +1123,20 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ReplaceClip`), `ArtScaleTests` (hojas 6×30/4×8 y píxeles distintos por dirección/fachada),
   `ScreenLayoutTests` (las 6 resoluciones, métricas irregulares y escala UI) y resto de la suite:
   **480/480** pruebas en `net8.0`/`net10.0` (Debug y Release), AOT `osx-arm64` y `browser-wasm`.
+
+## 2026-12-22 — Panel de objetivos de campaña ocultable y persistente
+
+- **HUD de partida:** el panel de objetivos de campaña incorpora un botón `panel_hide` en su
+  cabecera para ocultarlo cuando el jugador necesite despejar la vista. Al ocultarlo se mantiene
+  una pestaña compacta `OBJETIVOS` (`panel_show`) en la esquina superior izquierda para volver a
+  mostrarlo con un clic; los avisos/alertas siguen visibles debajo de esa pestaña. El estado se
+  expone como `RtsGame.ObjectivesHudVisible` y `ToggleObjectivesHud()` guarda la preferencia en el
+  perfil (`PlayerProfile.ShowObjectivesHud`, por defecto `true`, compatible con perfiles antiguos y
+  restaurado por `ResetOptions`).
+- **Opciones:** nueva fila «Mostrar panel de objetivos» en la pestaña Juego, con el mismo estado
+  persistente; al cambiar de perfil o idioma se aplica inmediatamente. Tres claves trilingües
+  nuevas (`options.objectives_hud`, `hud.hide_objectives_tip`, `hud.show_objectives_tip`), total
+  **1071 claves** EN/ES/FR.
+- **Pruebas y verificación:** `RtsGameStateTests.ObjectivesHud_ShouldTogglePersistAndResetVisibility`
+  y el roundtrip de `ShowObjectivesHud` en `OptionsAndRemapTests`; suite **481/481** en `net10.0`
+  Debug; capturas reales de partida con objetivos visibles/ocultos y de Opciones → Juego revisadas.
