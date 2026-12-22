@@ -978,5 +978,15 @@
   "menu.title_main": "ANCIENT WARS",
   "wiki.link_tip": "Open: {0}",
   "wiki.history_back": "Previous page (Backspace or Alt+Left)",
-  "wiki.history_forward": "Next page (Alt+Right)"
+  "wiki.history_forward": "Next page (Alt+Right)",
+  "cursor.crew": "Assign crew",
+  "cursor.mount": "Mount",
+  "cursor.embark": "Embark",
+  "alert.crew_no_workers": "No free workers available to crew {0}.",
+  "cmd.crew_button": "Crew {0}/{1}",
+  "cmd.disembark_count": "Disembark ({0})",
+  "cmd.dismount_count": "Dismount ({0})",
+  "tip.crew_assign": "Sends the nearest free workers to the selected machine. A machine without its full crew cannot move or fight and can be captured.",
+  "tip.disembark": "Unloads all passengers to nearby free cells. Ships and teams need at least their crew to keep operating.",
+  "hud.seats": "Seats {0}/{1}"
 }

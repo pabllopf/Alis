@@ -150,9 +150,71 @@ def faction_data(faction):
         "army": ["egyptian_archer", "pharaohs_guard"], "hero": "inaros",
         "composition": ["pharaohs_guard", "mighty_nadsez", "pharaohs_guard", "mighty_nadsez"],
         "supportBuilding": "egyptian_temple", "supportUnits": ["priest_of_horus"],
-        "siegeBuilding": "egyptian_siege_workshop", "siegeUnits": ["egyptian_battering_ram"],
+        "siegeBuilding": "egyptian_siege_workshop", "siegeUnits": ["egyptian_battering_ram", "heavy_battle_chariot", "stone_thrower"],
         "name": lt("Egyptians", "Egipcios", "Égyptiens"),
     }
+
+
+FACTION_FORT = {
+    "lacedaemonians": ("stone_wall", "gate", "stake_trap", "stone_trap"),
+    "persians": ("persian_stone_wall", "persian_gate", "persian_stake_trap", "persian_stone_trap"),
+    "egyptians": ("egyptian_stone_wall", "egyptian_gate", "egyptian_stake_trap", "egyptian_stone_trap"),
+}
+
+
+def fortify_base(initial_buildings, owner, faction, main_col, main_row, tiles, nodes, avoided):
+    """Adds a walled ring, gate and two gate traps around a 4x4 main building."""
+    wall, gate, stake, stone = FACTION_FORT[faction]
+    width, height = len(tiles[0]), len(tiles)
+    min_col, max_col = main_col - 2, main_col + 5
+    min_row, max_row = main_row - 2, main_row + 5
+
+    node_cells = {(n["col"], n["row"]) for n in nodes}
+
+    def cell_free(x, y):
+        return 0 <= x < width and 0 <= y < height and tiles[y][x] in ".,f" and (x, y) not in avoided and (x, y) not in node_cells
+
+    gate_col, gate_row = -1, max_row
+    for candidate in (main_col + 2, main_col + 1, main_col + 3, main_col, main_col + 4, min_col, max_col, main_col - 1):
+        if min_col <= candidate <= max_col and cell_free(candidate, max_row):
+            gate_col, gate_row = candidate, max_row
+            break
+    if gate_col < 0:
+        for row in range(min_row, max_row + 1):
+            for col in range(min_col, max_col + 1):
+                if (col in (min_col, max_col) or row in (min_row, max_row)) and cell_free(col, row):
+                    gate_col, gate_row = col, row
+                    break
+            if gate_col >= 0:
+                break
+    if gate_col < 0:
+        return
+
+    nodes[:] = [n for n in nodes if not (min_col <= n["col"] <= max_col and min_row <= n["row"] <= max_row)]
+    node_cells = {(n["col"], n["row"]) for n in nodes}
+    wall_cells = []
+    for row in range(min_row, max_row + 1):
+        for col in range(min_col, max_col + 1):
+            if col not in (min_col, max_col) and row not in (min_row, max_row):
+                continue
+            if (col, row) == (gate_col, gate_row) or not cell_free(col, row):
+                continue
+            wall_cells.append((col, row))
+    if len(wall_cells) < 8:
+        return
+
+    initial_buildings.append({"def": gate, "owner": owner, "col": gate_col, "row": gate_row})
+    for col, row in wall_cells:
+        initial_buildings.append({"def": wall, "owner": owner, "col": col, "row": row})
+    if gate_row == max_row:
+        trap_row = max_row + 2
+        if cell_free(gate_col, trap_row):
+            initial_buildings.append({"def": stake, "owner": owner, "col": gate_col, "row": trap_row})
+        if cell_free(gate_col - 1, trap_row):
+            initial_buildings.append({"def": stone, "owner": owner, "col": gate_col - 1, "row": trap_row})
+    for row in range(min_row, max_row + 1):
+        for col in range(min_col, max_col + 1):
+            avoided.add((col, row))
 
 
 def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_en, name_es, name_fr,
@@ -162,11 +224,11 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
     kind = map_kind
     w, h, tiles, nodes = build_map(kind, [])
     if kind == "islands":
-        p_main = (2, 4); e_main = (22, 4); p_barracks = (8, 15); e_barracks = (25, 14)
-        p_base = (7, 10); e_base = (27, 10)
+        p_main = (2, 4); e_main = (24, 4); p_barracks = (8, 15); e_barracks = (25, 14)
+        p_base = (7, 10); e_base = (28, 11)
     else:
-        p_main = (3, 4); e_main = (w - 8, 4); p_barracks = (10, 14); e_barracks = (w - 8, 9)
-        p_base = (8, 8); e_base = (w - 11, 8)
+        p_main = (3, 4); e_main = (w - 12, 6); p_barracks = (10, 14); e_barracks = (w - 8, 13)
+        p_base = (8, 8); e_base = (w - 14, 12)
     # Ensure main/building areas are flat walkable land and clear nodes there.
     for bx, by, bw, bh in [(p_main[0], p_main[1], 4, 4), (e_main[0], e_main[1], 4, 4),
                            (p_barracks[0], p_barracks[1], 3, 3), (e_barracks[0], e_barracks[1], 3, 3)]:
@@ -194,6 +256,9 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_kind, name_e
     ]
     if kind != "islands":
         initial_buildings.append({"def": p["barracks"], "owner": 0, "col": p_barracks[0], "row": p_barracks[1]})
+    fortify_base(initial_buildings, 1, enemy_faction, e_main[0], e_main[1], tiles, nodes, avoided)
+    for node in nodes:
+        avoided.add((node["col"], node["row"]))
 
     initial_units = []
     def place_units(def_id, owner, cx, cy, count, offsets):

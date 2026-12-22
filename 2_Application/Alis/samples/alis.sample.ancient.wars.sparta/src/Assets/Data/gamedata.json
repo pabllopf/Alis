@@ -5296,9 +5296,9 @@
       "faction": "lacedaemonians",
       "class": "siege",
       "description": {
-        "en": "Portable ladders that let assault troops cross walls. Need one operator.",
-        "es": "Escalas portátiles que permiten cruzar murallas. Necesitan un operario.",
-        "fr": "Échelles portables permettant aux troupes d’assaut de franchir les murs. Nécessitent un opérateur."
+        "en": "Portable ladders that let two assault troops climb walls. Need one operator.",
+        "es": "Escalas portátiles que permiten a dos tropas de asalto cruzar murallas. Necesitan un operario.",
+        "fr": "Échelles portables permettant à deux soldats d’assaut de franchir les murs. Nécessitent un opérateur."
       },
       "food": 0,
       "gold": 0,
@@ -5325,6 +5325,7 @@
       "heroSkills": [],
       "sprite": "u_siege_ladders.bmp",
       "crewRequired": 1,
+      "transportCapacity": 2,
       "canCrossWalls": true,
       "captureable": true
     },
@@ -5762,9 +5763,9 @@
       "faction": "persians",
       "class": "siege",
       "description": {
-        "en": "Persian assault ladders needing one operator.",
-        "es": "Escalas de asalto persas que necesitan un operario.",
-        "fr": "Échelles d’assaut perses nécessitant un opérateur."
+        "en": "Persian assault ladders with two climbing slots; one operator is needed.",
+        "es": "Escalas de asalto persas con dos plazas de escalada; necesitan un operario.",
+        "fr": "Échelles d’assaut perses à deux places d’escalade ; un opérateur est nécessaire."
       },
       "food": 0,
       "gold": 0,
@@ -5791,6 +5792,7 @@
       "heroSkills": [],
       "sprite": "u_persian_siege_ladders.bmp",
       "crewRequired": 1,
+      "transportCapacity": 2,
       "canCrossWalls": true,
       "captureable": true
     },
@@ -6229,9 +6231,9 @@
       "faction": "egyptians",
       "class": "siege",
       "description": {
-        "en": "Egyptian assault ladders needing one operator.",
-        "es": "Escalas de asalto egipcias que necesitan un operario.",
-        "fr": "Échelles d’assaut égyptiennes nécessitant un opérateur."
+        "en": "Egyptian assault ladders with two climbing slots; one operator is needed.",
+        "es": "Escalas de asalto egipcias con dos plazas de escalada; necesitan un operario.",
+        "fr": "Échelles d’assaut égyptiennes à deux places d’escalade ; un opérateur est nécessaire."
       },
       "food": 0,
       "gold": 0,
@@ -6258,6 +6260,7 @@
       "heroSkills": [],
       "sprite": "u_egyptian_siege_ladders.bmp",
       "crewRequired": 1,
+      "transportCapacity": 2,
       "canCrossWalls": true,
       "captureable": true
     },

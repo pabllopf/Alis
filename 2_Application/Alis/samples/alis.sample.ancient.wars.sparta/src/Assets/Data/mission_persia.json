@@ -251,6 +251,186 @@
       "owner": 1,
       "col": 37,
       "row": 19
+    },
+    {
+      "def": "gate",
+      "owner": 1,
+      "col": 42,
+      "row": 17
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 39,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 40,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 42,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 43,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 44,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 10
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 11
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 12
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 12
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 13
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 13
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 14
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 14
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 15
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 15
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 16
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 16
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 38,
+      "row": 17
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 39,
+      "row": 17
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 40,
+      "row": 17
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 41,
+      "row": 17
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 43,
+      "row": 17
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 44,
+      "row": 17
+    },
+    {
+      "def": "stone_wall",
+      "owner": 1,
+      "col": 45,
+      "row": 17
+    },
+    {
+      "def": "stake_trap",
+      "owner": 1,
+      "col": 42,
+      "row": 19
+    },
+    {
+      "def": "stone_trap",
+      "owner": 1,
+      "col": 41,
+      "row": 19
     }
   ],
   "initialUnits": [
@@ -294,19 +474,19 @@
       "def": "hoplite",
       "owner": 1,
       "x": 40.5,
-      "y": 17.5
+      "y": 22.5
     },
     {
       "def": "hoplite",
       "owner": 1,
       "x": 42.5,
-      "y": 17.5
+      "y": 22.5
     },
     {
       "def": "psiloi",
       "owner": 1,
       "x": 41.5,
-      "y": 18.5
+      "y": 23.5
     }
   ],
   "objectives": [

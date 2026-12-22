@@ -978,5 +978,15 @@
   "menu.title_main": "ANCIENT WARS",
   "wiki.link_tip": "Ouvrir : {0}",
   "wiki.history_back": "Page précédente (Retour arrière ou Alt+Gauche)",
-  "wiki.history_forward": "Page suivante (Alt+Droite)"
+  "wiki.history_forward": "Page suivante (Alt+Droite)",
+  "cursor.crew": "Équipage",
+  "cursor.mount": "Monter",
+  "cursor.embark": "Embarquer",
+  "alert.crew_no_workers": "Aucun travailleur libre pour équiper {0}.",
+  "cmd.crew_button": "Équipage {0}/{1}",
+  "cmd.disembark_count": "Débarquer ({0})",
+  "cmd.dismount_count": "Démonter ({0})",
+  "tip.crew_assign": "Envoie les travailleurs libres les plus proches vers la machine sélectionnée. Sans équipage complet, elle ne peut ni se déplacer ni combattre et peut être capturée.",
+  "tip.disembark": "Débarque tous les passagers sur des cases libres proches. Les navires et machines ont besoin d’au moins leur équipage pour continuer à fonctionner.",
+  "hud.seats": "Places {0}/{1}"
 }

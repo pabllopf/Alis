@@ -669,12 +669,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 Unit worker = workers[i];
-                if (worker.CrewOf == machine.Id || Vector2.Distance(worker.Pos, machine.Pos) > 3.5f)
+                if (worker.CrewOf == machine.Id)
                 {
                     continue;
                 }
 
-                AttachCrewWorker(worker, machine);
+                if (Vector2.Distance(worker.Pos, machine.Pos) <= 3.5f)
+                {
+                    AttachCrewWorker(worker, machine);
+                    continue;
+                }
+
+                // Distant workers walk to the machine and board it on arrival.
+                ReleaseUnitWork(worker);
+                worker.Order = UnitOrder.Crew;
+                worker.TargetId = machine.Id;
+                worker.State = UnitState.Moving;
+                RequestMoveTo(worker, machine.Pos);
             }
         }
 

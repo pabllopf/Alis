@@ -57,12 +57,6 @@
     },
     {
       "kind": "wood",
-      "col": 29,
-      "row": 8,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
       "col": 32,
       "row": 8,
       "amount": 70
@@ -100,12 +94,6 @@
     {
       "kind": "wood",
       "col": 12,
-      "row": 4,
-      "amount": 70
-    },
-    {
-      "kind": "wood",
-      "col": 28,
       "row": 4,
       "amount": 70
     },
@@ -190,7 +178,7 @@
     {
       "def": "tachara",
       "owner": 1,
-      "col": 22,
+      "col": 24,
       "row": 4
     },
     {
@@ -198,6 +186,180 @@
       "owner": 1,
       "col": 25,
       "row": 14
+    },
+    {
+      "def": "persian_gate",
+      "owner": 1,
+      "col": 26,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 23,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 24,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 25,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 26,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 27,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 28,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 3
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 3
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 5
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 22,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 23,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 24,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 25,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 27,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 28,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 29,
+      "row": 9
+    },
+    {
+      "def": "persian_stake_trap",
+      "owner": 1,
+      "col": 26,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_trap",
+      "owner": 1,
+      "col": 25,
+      "row": 11
     }
   ],
   "initialUnits": [
@@ -210,12 +372,6 @@
     {
       "def": "nubian_mercenary",
       "owner": 0,
-      "x": 8.5,
-      "y": 10.5
-    },
-    {
-      "def": "nubian_mercenary",
-      "owner": 0,
       "x": 7.5,
       "y": 11.5
     },
@@ -260,36 +416,48 @@
       "owner": 0,
       "x": 9.5,
       "y": 13.5
-    },
-    {
-      "def": "persian_slave",
-      "owner": 1,
-      "x": 27.5,
-      "y": 10.5
     },
     {
       "def": "persian_slave",
       "owner": 1,
       "x": 28.5,
-      "y": 10.5
+      "y": 11.5
     },
     {
       "def": "persian_slave",
       "owner": 1,
-      "x": 27.5,
+      "x": 29.5,
       "y": 11.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 28.5,
+      "y": 12.5
     },
     {
       "def": "persian_archer",
       "owner": 1,
       "x": 29.5,
-      "y": 13.5
+      "y": 14.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 30.5,
+      "y": 14.5
     },
     {
       "def": "persian_spearman",
       "owner": 1,
       "x": 29.5,
-      "y": 13.5
+      "y": 14.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 30.5,
+      "y": 14.5
     }
   ],
   "objectives": [
@@ -398,7 +566,7 @@
     "waveIntervalSeconds": 60,
     "waveBaseSize": 3,
     "waveSizeGrowth": 2,
-    "rallyX": 27.5,
-    "rallyY": 14.5
+    "rallyX": 28.5,
+    "rallyY": 15.5
   }
 }
