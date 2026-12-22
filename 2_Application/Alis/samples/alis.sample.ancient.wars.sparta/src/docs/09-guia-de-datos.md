@@ -409,7 +409,8 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
 - **Desbloqueo de edificios:** `requiresBuilding` exige que el edificio prerrequisito esté
   **completado** (incluida su forma mejorada `palace`, `sanctuary` o `palace_of_the_pharaoh`) y
   `requiresTech` la tecnología investigada. `SimWorld.IsBuildingUnlocked`/`GetUnlockedBuildings`
-  alimentan la paleta de los ilotas (que oculta lo bloqueado), la validación de colocación, la IA
+  alimentan la paleta de los ilotas (que muestra primero las desbloqueadas y luego las
+  bloqueadas atenuadas con `LOCK` y requisitos), la validación de colocación, la IA
   y las alertas; cada edificio construible tiene un icono 32×32 único `ui_i_b_<id>.bmp`.
 - **Unidad:** `crewRequired`, `transportCapacity`, `isNaval`, `isStationary`, `isAnimal`,
   `woodPerShot`, `chargeDamage`, `splashDamage`, `splashRadius`, `deathSplashDamage`,

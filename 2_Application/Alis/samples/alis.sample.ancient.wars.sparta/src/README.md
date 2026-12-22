@@ -724,8 +724,9 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   edificio prerrequisito completado (`barracks`, `workshop`, `stone_wall`, `siege_workshop`,
   `palace`, `sanctuary`, `palace_of_the_pharaoh`, etc.) y/o tecnología investigada
   (`discipline`, `spartiate_mobilization`, `dual_sword_combat`, `aishma`, `spirit_shift`,
-  `improved_balance`, `strength_of_the_nile`); la paleta de los ilotas solo muestra las
-  disponibles, la IA y la validación de colocación comparten el predicado y la investigación
+  `improved_balance`, `strength_of_the_nile`); la paleta de los ilotas muestra todas las
+  construcciones con su icono, primero las desbloqueadas y luego las bloqueadas atenuadas con
+  `LOCK` y sus requisitos (sin clic), y la paginación recorre el catálogo completo. La IA y la validación de colocación comparten el predicado y la investigación
   filtra tecnologías de facción con bloqueo por prerequisito. Nuevos
   `UnlockProgressionTests` (4), prueba de unicidad de iconos y prueba de la paleta de los ilotas
   que refleja iconos y desbloqueos; **502/502** pruebas, 290 BMP de UI y 144 iconos.
