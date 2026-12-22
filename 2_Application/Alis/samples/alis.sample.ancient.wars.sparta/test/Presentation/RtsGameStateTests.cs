@@ -90,6 +90,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.True(condition(), "Timed out waiting for RtsGame network state.");
         }
 
+
+        /// <summary>Player-facing crew and disembark commands operate on the current selection.</summary>
+        [Fact]
+        public void PlayerCrewAndDisembarkCommands_ShouldApplyToSelectedUnits()
+        {
+            WithGame(game =>
+            {
+                SimWorld world = TestWorld.Create(TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                Unit catapult = TestWorld.AddUnit(world, "catapult", 0, 12.5f, 7.5f);
+                Unit workerOne = TestWorld.AddUnit(world, "helot", 0, 5.5f, 7.5f);
+                Unit workerTwo = TestWorld.AddUnit(world, "helot", 0, 5.5f, 8.5f);
+                game.Selection.SetUnits(new[] { catapult.Id }, false);
+                game.IssueCrewForSelected();
+                world.Step();
+                Assert.True(TestWorld.RunUntil(world, () => catapult.CrewCount == 2, 14f), "Selected machine must receive the nearest free workers.");
+
+                Unit horse = TestWorld.AddUnit(world, "horse", 0, 9.5f, 5.5f);
+                Unit rider = TestWorld.AddUnit(world, "hoplite", 0, 9.5f, 6.0f);
+                world.Enqueue(new MountCommand { PlayerId = 0, UnitIds = new[] { rider.Id }, TargetId = horse.Id });
+                world.Step();
+                Assert.Equal(1, horse.Passengers.Count);
+                game.Selection.SetUnits(new[] { horse.Id }, false);
+                game.IssueDisembarkSelected();
+                world.Step();
+                Assert.Empty(horse.Passengers);
+                Assert.Equal(-1, rider.BoardedIn);
+            });
+        }
+
         /// <summary>Main menu, campaign selection, custom game setup and credits navigate and wrap safely.</summary>
         [Fact]
         public void FrontEndScreens_ShouldNavigateAndClampSelections()

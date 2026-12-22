@@ -7,6 +7,7 @@ using System.Linq;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 using Alis.Sample.Ancient.Wars.Sparta.Test.Sim;
 using Xunit;
 
@@ -40,6 +41,49 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 Assert.True(mainDef.IsDropoff);
                 Assert.Contains(mainDef.Trains, id => database.Unit(id).IsWorker);
                 Assert.Contains(mainDef.Trains, id => database.Unit(id).IsHero);
+            }
+        }
+
+
+        /// <summary>Every campaign enemy base is fortified with walls, a gate and traps and validates.</summary>
+        [Fact]
+        public void ShouldFortifyEnemyBasesInAllCampaignMissions()
+        {
+            GameDatabase database = TestWorld.Database();
+            foreach (MissionInfo info in MissionCatalog.Missions)
+            {
+                MissionDef mission = GameDatabase.LoadMission(info.Id);
+                Assert.Empty(database.ValidateMission(mission));
+                var walls = mission.InitialBuildings.FindAll(b => b.Owner == 1 && database.Building(b.Def).IsWall);
+                Assert.True(walls.Count >= 8, $"{info.Id}: expected a fortification ring but found {walls.Count} walls.");
+                Assert.Contains(mission.InitialBuildings, b => b.Owner == 1 && database.Building(b.Def).IsGate);
+                Assert.Contains(mission.InitialBuildings, b => b.Owner == 1 && database.Building(b.Def).IsTrap);
+            }
+        }
+
+        /// <summary>Skirmish maps fortify AI bases and still build validated worlds with up to eight players.</summary>
+        [Fact]
+        public void ShouldFortifySkirmishAiBasesAtEveryMapCapacity()
+        {
+            GameDatabase database = TestWorld.Database();
+            MissionDef duel = SkirmishBuilder.Build(database, "thermopylae", "lacedaemonians", "normal", 1, 0);
+            Assert.Contains(duel.InitialBuildings, b => b.Owner == 1 && database.Building(b.Def).IsGate);
+            Assert.True(duel.InitialBuildings.FindAll(b => b.Owner == 1 && database.Building(b.Def).IsWall).Count >= 8);
+            Assert.Empty(database.ValidateMission(duel));
+
+            foreach (CustomMapInfo map in FrontEndCatalog.Maps)
+            {
+                int opponents = map.Players - 1;
+                if (opponents < 1)
+                {
+                    continue;
+                }
+
+                MissionDef mission = SkirmishBuilder.Build(database, map.MissionId, "lacedaemonians", "normal", opponents, 0);
+                Assert.Empty(database.ValidateMission(mission));
+                Assert.Contains(mission.InitialBuildings, b => b.Owner == 1 && database.Building(b.Def).IsGate);
+                Assert.True(mission.InitialBuildings.FindAll(b => b.Owner == 1 && database.Building(b.Def).IsWall).Count >= 8,
+                    $"{map.MissionId}: AI base should keep walls even at full capacity.");
             }
         }
 

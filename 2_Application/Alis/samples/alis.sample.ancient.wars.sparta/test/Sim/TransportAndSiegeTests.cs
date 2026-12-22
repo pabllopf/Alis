@@ -57,6 +57,63 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal(2, catapult.CrewCount);
         }
 
+
+        /// <summary>Distant workers walk to a machine and board it on arrival before it can act.</summary>
+        [Fact]
+        public void ShouldWalkDistantWorkersToCrewMachineOnArrival()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(20, 14));
+            Unit catapult = TestWorld.AddUnit(world, "catapult", 0, 14.5f, 7.5f);
+            Unit first = TestWorld.AddUnit(world, "helot", 0, 4.5f, 7.5f);
+            Unit second = TestWorld.AddUnit(world, "helot", 0, 4.5f, 8.5f);
+            Assert.False(world.CanUnitAct(catapult));
+
+            world.Enqueue(new CrewCommand { PlayerId = 0, UnitIds = new[] { first.Id }, TargetId = catapult.Id });
+            world.Step();
+            Assert.Equal(UnitOrder.Crew, first.Order);
+            Assert.Equal(catapult.Id, first.TargetId);
+            Assert.True(TestWorld.RunUntil(world, () => catapult.CrewCount == 1, 12f), "The worker must walk over and crew the catapult.");
+            Assert.Equal(catapult.Id, first.CrewOf);
+            Assert.False(world.CanUnitAct(catapult));
+
+            world.Enqueue(new CrewCommand { PlayerId = 0, UnitIds = new[] { second.Id }, TargetId = catapult.Id });
+            Assert.True(TestWorld.RunUntil(world, () => catapult.CrewCount == 2, 12f), "The second worker must also reach the machine.");
+            Assert.True(world.CanUnitAct(catapult));
+        }
+
+        /// <summary>Assault ladders carry two passengers across a wall and unload them on the other side.</summary>
+        [Fact]
+        public void ShouldCarryTwoPassengersAcrossWallWithAssaultLadders()
+        {
+            MissionDef mission = TestWorld.FlatMission(22, 14);
+            SimWorld world = TestWorld.Create(mission);
+            for (int row = 0; row < 14; row++)
+            {
+                world.SpawnBuilding("stone_wall", 0, 10, row, true);
+            }
+
+            Unit ladder = TestWorld.AddCrewedUnit(world, "siege_ladders", 0, 8.5f, 7.0f, "helot");
+            Unit first = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 6.6f);
+            Unit second = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 7.4f);
+            Assert.True(world.CanUnitAct(ladder), "The ladder needs its operator before moving.");
+
+            world.Enqueue(new EmbarkCommand { PlayerId = 0, UnitIds = new[] { first.Id, second.Id }, TargetId = ladder.Id });
+            world.Step();
+            Assert.Equal(2, ladder.Passengers.Count);
+            Assert.Equal(ladder.Id, first.BoardedIn);
+
+            world.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { ladder.Id }, Destination = new Vector2(12.5f, 7.0f) });
+            bool crossed = TestWorld.RunUntil(world, () => ladder.Pos.X > 11.0f, 10f);
+            Assert.True(crossed, $"Ladders must cross walls (x={ladder.Pos.X:0.0}).");
+            Assert.Equal(2, ladder.Passengers.Count);
+
+            world.Enqueue(new DisembarkCommand { PlayerId = 0, UnitIds = new[] { ladder.Id } });
+            world.Step();
+            Assert.Empty(ladder.Passengers);
+            Assert.True(first.BoardedIn < 0 && second.BoardedIn < 0);
+            Assert.True(first.Pos.X > 10.5f && second.Pos.X > 10.5f, "Passengers must unload beyond the breached wall line.");
+        }
+
         /// <summary>An unmanned enemy machine can be captured by attacking it.</summary>
         [Fact]
         public void ShouldCaptureUnmannedMachineWhenAttacked()
