@@ -177,7 +177,7 @@
 - [x] **F4-42 Campañas.** (parcial: 3 misiones jugables, una por facción, sobre el mismo mapa; faltan cadenas de campaña y más misiones) 3 campañas independientes (Egipto, Persia, Esparta), mínimo 3–5 misiones
   por facción (objetivo final 9/8/9); textos y diálogos propios inspirados en la historia; pruebas
   de misión para cada objetivo.
-- [x] **F4-43 Selección de campaña/misión y perfil.** (parcial: menú de misiones, misión recordada y completadas en perfil; desbloqueo y campañas pendientes) Pantalla de campañas, misiones bloqueadas/
+- [x] **F4-43 Selección de campaña/misión y perfil.** (parcial: selector de facción previo, menú de misiones, misión recordada y completadas en perfil; desbloqueo y campañas pendientes) Pantalla de facciones (Espartanos/Egipcios/Persas), campañas, misiones bloqueadas/
   desbloqueadas, progreso guardado en perfil local; pruebas de lógica de desbloqueo.
 - [x] **F4-44 Escaramuza configurable.** Mapa, facción, 0–8 jugadores según capacidad (IA/abierta), equipos 1–4 y dificultad;
   reutiliza `SimWorld.Create(MissionDef)` con misión generada al vuelo; pruebas.
@@ -207,7 +207,7 @@
   selección 1–9, barra de grupos; Alt para ver barras de vida de todo; pruebas de lógica.
 - [x] **F4-62 Minimapa completo.** (parcial: niebla, ocultación y marcadores de nodos ya integrados) Niebla de guerra, marcadores de objetivos (amarillo), eventos
   (verde), ataques (rojo), clic en notificaciones para saltar al lugar del evento, ociosos.
-- [x] **F4-63 Pantallas.** Menú principal con perfil, selección de campaña/misión con ilustración y
+- [x] **F4-63 Pantallas.** Menú principal con perfil, selección de facción con estandartes, selección de campaña/misión con ilustración y
   relato, carga narrativa, partida personalizada con los 9 mapas documentados, opciones
   (vídeo/audio/juego/controles), cargar, créditos, multijugador en red de hasta 4 jugadores, pausa táctica, ayuda/F12 y
   resultados; arte procedural propio y capturas automatizadas por pantalla (ver `12-interfaz-original.md`).
@@ -218,7 +218,7 @@
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda, tooltips y wiki fuera del código
-  (`Assets/Data/strings-{en,es,fr}.json`, 975 claves idénticas); datos y misión con textos
+  (`Assets/Data/strings-{en,es,fr}.json`, 980 claves idénticas); datos y misión con textos
   trilingües `{ "en": …, "es": …, "fr": … }` (`LocalizedText`) o claves `FromKey`; `Loc` sobre
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` AOT-safe + `TranslationManager`)
   con inglés por defecto y reserva, cambio en caliente con botones `EN`/`ES`/`FR`, tecla `L`
@@ -264,7 +264,7 @@
 > (`GameScreen.Wiki`, F2/menú/pausa/HUD), 72 iconos 32×32 redibujados con supermuestreo y 128
 > retratos 96×96, 102 chunks de terreno por mapa y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
-> **Ampliación trilingüe:** inglés/español/francés (975 claves), ids/assets/datos con nombres
+> **Ampliación trilingüe:** inglés/español/francés (980 claves), ids/assets/datos con nombres
 > ingleses, `JsonTranslationProvider` + `DialogManager` (resolvedor de texto y `NextDialogId`),
 > diálogos de campaña en la pantalla de carga y 141 glifos en `BitmapFontData`.
 - [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
@@ -350,7 +350,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **444 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **445 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|

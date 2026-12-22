@@ -541,14 +541,14 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   (`chunk_`/agua → terreno, `u_` → actores, resto → objetos) y `Sprite.InvalidateTexture` +
   `ViewSync.RefreshSpriteTextures` recargan las texturas al cambiar calidad. `ViewSync` gobierna
   calidad de sombras, reflejos/refracción del agua; `HudController.DrawDynamicLights` dibuja halos
-  con `ui_light_glow.bmp` (208 BMP de UI, generado por `tools/generate_ui_assets.py`);
+  con `ui_light_glow.bmp` (211 BMP de UI, generado por `tools/generate_ui_assets.py`);
   huellas/partículas se apagan en sus emisores. `GraphicsOptions` define preajustes
   `high`/`medium`/`low`/`custom`, ciclos y 6 resoluciones (1024×768, 1280×720, 1366×768,
   1600×900, 1920×1080, 2560×1440); `ProfileStore` normaliza las nuevas resoluciones/`custom` y
   `ALIS_RTS_RESOLUTION` fuerza el tamaño inicial.
 - **Panel de Opciones:** `HudController.FrontEnd.cs` reorganiza las cinco pestañas en tarjetas con
   cabecera de perfil, iconos, filas/controles estilizados, pie de estado y ficha de ventana/
-  framebuffer/escala de render; nuevos textos EN/ES/FR (total **975 claves idénticas**) y sin
+  framebuffer/escala de render; nuevos textos EN/ES/FR (total **980 claves idénticas**) y sin
   glifos no soportados por la fuente bitmap en las etiquetas.
 - **Pruebas y verificación:** 30 pruebas nuevas en el sample (`ScreenLayoutTests` 18,
   `GraphicsOptionsTests` 6, `TextureQualityTests` 2, `UiBatchTests.Transform`,
@@ -622,7 +622,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   con recursos y cuartel principal, con temporizador persistido.
 - **Pruebas y verificación:** 13 pruebas nuevas (`AllianceTests` 3, `NavalBoardingTests` 2,
   `GuardAuraTests` 2, `HeroSkillTests` +2, `SupportAbilityTests` +1, `ReviveHeroTests` +2,
-  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 975 claves EN/ES/FR idénticas;
+  `SaveStoreTests` +1) → sample **322/322** en `net8.0` y `net10.0`; 980 claves EN/ES/FR idénticas;
   actualizados `SimHash`, `SaveStore`/`SaveState`, validación de datos y documentación.
 
 
@@ -648,7 +648,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `test/Sim/DebugBuildTests.cs` (3 casos) cubre el override de selección
   y las banderas por configuración, el desbloqueo idempotente de tecnologías/equipos con bonos
   pasivos y el buffer de trazas condicional. Sample **322/322** en `net8.0` y `net10.0` tanto en
-  `Debug` como en `Release`; 975 claves EN/ES/FR idénticas; verificación visual Debug/Release y
+  `Debug` como en `Release`; 980 claves EN/ES/FR idénticas; verificación visual Debug/Release y
   publicación AOT final.
 
 
@@ -675,7 +675,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   el anillo de minimapa con remaches y puntos cardinales, y las pantallas de carga existentes.
 - **Pruebas y verificación:** 2 pruebas nuevas (`LocTests` de marca/créditos y URL;
   `ImageLoadingTests` de emblema, fondos y anillo) → sample **322/322** en `net8.0` y `net10.0`;
-  **975 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
+  **980 claves** EN/ES/FR idénticas; capturas reales de menú, créditos, campaña y partida;
   publicación AOT `osx-arm64` con bundle `AncientWarsSparta.app` y nuevo icono `.icns`.
 
 
@@ -696,7 +696,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   lista, flechas, RePág/AvPág y F2/Esc). El historial se actualiza al cambiar de categoría,
   entrada o enlace y se limpia al abrir la wiki desde fuera.
 - **Textos y pruebas:** nuevas claves trilingües `wiki.link_tip`, `wiki.history_back`,
-  `wiki.history_forward` y pista `wiki.hint` actualizada (total **975 claves** idénticas).
+  `wiki.history_forward` y pista `wiki.hint` actualizada (total **980 claves** idénticas).
   `WikiCatalogTests` valida enlaces esperados, destinos existentes, rangos, no solapamiento,
   ajuste de líneas y localización ES; sample **322/322** en `net8.0` y `net10.0`. Captura real de
   la wiki verificada con enlaces subrayados y botones de historial.
@@ -747,7 +747,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `4_Operation/Audio/test/Players/BrowserPlayerLoopSemanticsTests.cs` (2 casos de liberación y
   pausa) y `test/Persistence/PersistentStorageTests.cs` (3 casos de la rama de escritorio);
   `GlWebGLModeTests` incluido en `Alis.Core.Graphic.Test` (**1583/2196**, 613 omitidas), audio
-  **693/693** y sample **444/444** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
+  **693/693** y sample **445/445** en `net8.0` y `net10.0` (Debug y Release; el presupuesto de
   rendimiento se ejecutó aislado por la carga de la máquina).
 - **Verificación en navegador:** `dotnet publish -c Release -f net10.0 -r browser-wasm` (y
   `-f net8.0`) genera `src/bin/Release/<tfm>/browser-wasm/AppBundle/` y, servido por HTTP en Chrome
@@ -775,7 +775,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   índice de jugador local antes de modificar el nombre; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
   rechazan ids nulos o vacíos; `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y
   `SimWorld.MatchCounterKey` ignora claves mal formadas sin lanzar excepción.
-- **Verificación:** suite del sample **444/444** en `net8.0` y `net10.0`, Debug y Release (con
+- **Verificación:** suite del sample **445/445** en `net8.0` y `net10.0`, Debug y Release (con
   `/tmp/alis_seq.runsettings` para aislar el presupuesto de rendimiento bajo carga); web
   `browser-wasm` y AOT `osx-arm64` revalidados tras los cambios.
 
@@ -798,7 +798,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recorte, canvas igual al viewport (`900×600`, `1920×1080`, `2560×1440` físicos a DPR 2×),
   navegación a campaña/wiki y cambio EN→ES→FR con clics escalados, resize en vivo
   (`900×600→720×510`, `1280×720→1024×612`) con canvas y layout actualizados, partida + `F5`,
-  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **444/444** en
+  guardado en `localStorage` y 0 trazas `[ALIS-DEBUG]` en Release. Suite del sample **445/445** en
   `net8.0`/`net10.0` Debug/Release y pruebas `WebAssembly`/`EmscriptenWeb` del motor gráfico en
   verde (407/407 ejecutadas, 584 omitidas por plataforma).
 
@@ -819,7 +819,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   dinámica, títulos de retrato centrados, instrucciones completas, aviso tutorial envuelto y
   ayuda en dos columnas; pausa y diseñador dentro del área jugable sin tapar el HUD.
 - **Pruebas y verificación:** nuevo caso `UiTheme_FitText_ShouldTruncateToAvailableWidth`; suite
-  del sample **444/444** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
+  del sample **445/445** en `net8.0` y `net10.0`, Debug y Release. Capturas finales sin textos
   cortados fuera de panel ni solapes; web Release compilada y comprobada con selección de
   edificio, ayuda F1, campaña y clics escalados.
 
@@ -843,7 +843,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   capacidad (2–8), facciones, IA y plazas abiertas, construye una batalla con todos los asientos
   IA para cada uno de los 9 mapas, comprueba base y cuartel por jugador y ejecuta un mundo de 8
   jugadores; `RtsGameStateTests` cubre los ciclos de 0–7 rivales, plazas abiertas, equipos 1–4 y
-  el recorte al cambiar a mapas de menor capacidad. Suite del sample **444/444** en `net8.0` y
+  el recorte al cambiar a mapas de menor capacidad. Suite del sample **445/445** en `net8.0` y
   `net10.0`, Debug y Release.
 - **Verificación web:** bundle `browser-wasm` Release publicado y probado en Chrome headless:
   Waterway muestra 8 asientos y permite configurar 7 rivales IA; al seleccionar Over the River la
@@ -869,9 +869,9 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   misma red con canal Todos/Aliados y la desconexión se refleja en la UI.
 - **UI y textos:** navegador y formulario de creación con dirección de escucha editable, pantalla
   de unión con dirección de servidor, botón Actualizar/Buscar y listado de salas reales, sala con
-  contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (975 claves idénticas),
+  contador `jugadores/máximo`, chat y notas de red; nuevas claves EN/ES/FR (980 claves idénticas),
   arreglo de truncados en tarjetas y `TextInputBuffer` admite `:`, `/`, `?`, `=`, `+`.
-- **Pruebas:** sample **444/444** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
+- **Pruebas:** sample **445/445** en `net8.0` y `net10.0` (Debug y Release), incluidas pruebas
   reales de loopback con 4 sesiones, sondeo/unión, rechazo del quinto jugador, capacidad 2,
   desconexión y reingreso, mutaciones/chat/Listo, lockstep de 4 mundos con `SimHash` igual,
   chat, salida de un invitado y continuación, mensajes malformados y ramas de error. Se añadieron
@@ -882,3 +882,34 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   descubierta y mostrada en la lista; publicación `browser-wasm` Release y AOT `osx-arm64`
   correctas sin diagnósticos ALIS/IL ni trazas `[ALIS-DEBUG]` en Release. En navegador el modo de
   red muestra el aviso de limitación de sockets de escucha y el modo un jugador sigue operativo.
+
+## 2026-12-22 — Selector de facción previo a los menús de campaña
+
+- **Flujo solicitado:** «Un jugador» (`OpenCampaignSelect`) y el icono de misiones o `M` en
+  partida (`OpenCampaignSelectFromGame`) muestran primero `GameScreen.FactionSelect` con tres
+  estandartes en el orden del juego original: **Espartanos, Egipcios, Persas** (índices internos
+  0/2/1 según `FrontEndCatalog.Campaigns`), y al elegir facción se abre el selector de misiones
+  existente (`GameScreen.CampaignSelect`) con sus flechas, lista, relato, dificultad y botones
+  OK/Volver. `ChooseFaction` conserva la misión preferida del perfil o la actual si pertenece a la
+  facción elegida y, si no, selecciona la primera de su cadena.
+- **Retorno:** `GoBackFromFrontEnd` distingue si el selector se abrió desde el menú principal
+  (vuelve a `MainMenu`) o desde la partida (vuelve a `InGame` con pausa visible); `M` alterna entre
+  partida y selector de facción y `ResolveMusicState` mantiene la música de campaña también en
+  `FactionSelect`.
+- **Arte e interfaz:** `tools/generate_ui_assets.py` añade `make_faction_banners()` con medallones
+  procedurales propios y genera `ui_faction_lacedaemonian.bmp`, `ui_faction_egyptian.bmp` y
+  `ui_faction_persian.bmp` (280×500, orden de visualización Espartanos/Egipcios/Persas).
+  `DrawFactionSelect` dibuja fondo de campaña, marco, placa de título, estandartes con resaltado
+  de hover/selección, nombre y subtítulo localizados y botón Volver; soporta clic, `←`/`→`,
+  `1`–`3` e `Intro`.
+- **Datos y automatización:** cinco claves nuevas EN/ES/FR (`faction.select_title`,
+  `faction.select.lacedaemonian`, `faction.select.egyptian`, `faction.select.persian`,
+  `faction.back`) hasta **980 claves idénticas**; `ALIS_RTS_SCREEN=campaign` (y alias
+  `faction`/`factions`/`missions`) abre el selector de facción y
+  `campaign-missions`/`campaign-select`/`mission-select` abre directamente el de misiones.
+- **Pruebas y verificación:** `FrontEndCatalogTests` cubre orden, claves y estandartes;
+  `RtsGameStateTests` añade `FactionSelector_ShouldPrecedeCampaignMissionMenuAndReturnSafely` y
+  adapta la navegación; suite del sample **445/445** en `net8.0` y `net10.0`, Debug y Release.
+  Capturas nativas AOT EN/ES/FR (`campaign` y `campaign-missions`, 1024×768, 1280×720 y
+  1920×1080) revisadas sin solapes; publicación `browser-wasm` Release compilada y probada en
+  Chrome headless sin errores; AOT `osx-arm64` sin diagnósticos ALIS/IL.
