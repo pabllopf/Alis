@@ -842,6 +842,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        private static string Horse(string faction)
+        {
+            switch (faction)
+            {
+                case "persians": return "persian_horse";
+                case "egyptians": return "egyptian_horse";
+                default: return "horse";
+            }
+        }
+
+        private static string SpecialMount(string faction)
+        {
+            switch (faction)
+            {
+                case "persians": return "war_elephant";
+                case "egyptians": return "heavy_battle_chariot";
+                default: return "battle_chariot";
+            }
+        }
+
+        private static string SiegeMachine(string faction)
+        {
+            switch (faction)
+            {
+                case "persians": return "persian_battering_ram";
+                case "egyptians": return "stone_thrower";
+                default: return "catapult";
+            }
+        }
+
         private static string SupportBuildingFor(string faction)
         {
             switch (faction)
@@ -1020,6 +1050,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     mission.InitialUnits.Add(new StartUnitDef { Def = army[i % army.Length], Owner = owner, X = x, Y = y });
                 }
             }
+
+            AddShowcaseGroup(mission, db, factionId, owner, Horse(factionId), 1, baseCol, baseRow, used, width, height, ref index);
+            AddShowcaseGroup(mission, db, factionId, owner, SpecialMount(factionId), 0, baseCol, baseRow, used, width, height, ref index);
+            AddShowcaseGroup(mission, db, factionId, owner, SiegeMachine(factionId), 0, baseCol, baseRow, used, width, height, ref index);
+        }
+
+        private static void AddShowcaseGroup(MissionDef mission, GameDatabase db, string factionId, int owner, string carrierDefId,
+            int riderOffset, int baseCol, int baseRow, bool[,] used, int width, int height, ref int index)
+        {
+            if (string.IsNullOrEmpty(carrierDefId) || !db.TryUnit(carrierDefId, out UnitDef carrierDef))
+            {
+                return;
+            }
+
+            if (!FindUnitSpot(mission.Map.Tiles, width, height, mission.Nodes, used, baseCol, baseRow, ref index, out float carrierX, out float carrierY))
+            {
+                return;
+            }
+
+            int carrierIndex = mission.InitialUnits.Count;
+            mission.InitialUnits.Add(new StartUnitDef { Def = carrierDefId, Owner = owner, X = carrierX, Y = carrierY });
+            string workerDef = Worker(factionId);
+            for (int i = 0; i < carrierDef.CrewRequired; i++)
+            {
+                if (!FindUnitSpot(mission.Map.Tiles, width, height, mission.Nodes, used, baseCol, baseRow, ref index, out float crewX, out float crewY))
+                {
+                    break;
+                }
+
+                mission.InitialUnits.Add(new StartUnitDef
+                {
+                    Def = workerDef, Owner = owner, X = crewX, Y = crewY, CarrierIndex = carrierIndex, AsCrew = true
+                });
+            }
+
+            string[] army = Army(factionId);
+            for (int i = 0; i < carrierDef.TransportCapacity; i++)
+            {
+                if (!FindUnitSpot(mission.Map.Tiles, width, height, mission.Nodes, used, baseCol, baseRow, ref index, out float riderX, out float riderY))
+                {
+                    break;
+                }
+
+                mission.InitialUnits.Add(new StartUnitDef
+                {
+                    Def = army[(riderOffset + i) % army.Length], Owner = owner, X = riderX, Y = riderY, CarrierIndex = carrierIndex
+                });
+            }
         }
 
         private static bool FindUnitSpot(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
@@ -1027,63 +1105,65 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         {
             x = 0f;
             y = 0f;
-            int start = index;
-            for (int step = 0; step < width * height; step++)
+            const int maxRing = 12;
+            int startOffset = index;
+            for (int radius = 1; radius <= maxRing; radius++)
             {
-                int attempt = (start + step) % (width * height);
-                int ring = 1 + (attempt % 5);
-                int slots = ring * 8;
-                int slot = (attempt / 5) % slots;
-                int dx;
-                int dy;
-                if (slot < ring * 2)
+                int perimeter = radius * 8;
+                for (int step = 0; step < perimeter; step++)
                 {
-                    dx = slot - ring;
-                    dy = -ring;
-                }
-                else if (slot < ring * 4)
-                {
-                    dx = ring;
-                    dy = slot - ring * 3;
-                }
-                else if (slot < ring * 6)
-                {
-                    dx = ring - (slot - ring * 4);
-                    dy = ring;
-                }
-                else
-                {
-                    dx = -ring;
-                    dy = ring - (slot - ring * 6);
-                }
-
-                int col = baseCol + dx;
-                int row = baseRow + dy;
-                if (!CellLand(tiles, width, height, col, row) || used[col, row])
-                {
-                    continue;
-                }
-
-                bool onNode = false;
-                for (int n = 0; n < nodes.Count; n++)
-                {
-                    if (nodes[n].Col == col && nodes[n].Row == row)
+                    int slot = (step + startOffset) % perimeter;
+                    int dx;
+                    int dy;
+                    if (slot < radius * 2)
                     {
-                        onNode = true;
-                        break;
+                        dx = slot - radius;
+                        dy = -radius;
                     }
-                }
+                    else if (slot < radius * 4)
+                    {
+                        dx = radius;
+                        dy = slot - radius * 3;
+                    }
+                    else if (slot < radius * 6)
+                    {
+                        dx = radius - (slot - radius * 4);
+                        dy = radius;
+                    }
+                    else
+                    {
+                        dx = -radius;
+                        dy = radius - (slot - radius * 6);
+                    }
 
-                if (onNode)
-                {
-                    continue;
-                }
+                    int col = baseCol + dx;
+                    int row = baseRow + dy;
+                    if (!CellLand(tiles, width, height, col, row) || used[col, row])
+                    {
+                        continue;
+                    }
 
-                x = col + 0.5f;
-                y = row + 0.5f;
-                used[col, row] = true;
-                index = (attempt + 1) % (width * height);
-                return true;
+                    bool onNode = false;
+                    for (int n = 0; n < nodes.Count; n++)
+                    {
+                        if (nodes[n].Col == col && nodes[n].Row == row)
+                        {
+                            onNode = true;
+                            break;
+                        }
+                    }
+
+                    if (onNode)
+                    {
+                        continue;
+                    }
+
+                    x = col + 0.5f;
+                    y = row + 0.5f;
+                    used[col, row] = true;
+                    index = (startOffset + step + 1) % Math.Max(1, width * height);
+                    return true;
+                }
             }
 
             return false;

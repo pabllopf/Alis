@@ -255,10 +255,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 SpawnBuilding(start.Def, start.Owner, start.Col, start.Row, true);
             }
 
-            foreach (StartUnitDef start in MissionDef.InitialUnits)
+            List<StartUnitDef> initialUnits = MissionDef.InitialUnits ?? new List<StartUnitDef>();
+            Unit[] initialSpawned = new Unit[initialUnits.Count];
+            for (int i = 0; i < initialUnits.Count; i++)
             {
+                StartUnitDef start = initialUnits[i];
                 UnitDef def = Db.Unit(start.Def);
-                SpawnUnit(def, start.Owner, new Vector2(start.X, start.Y), false, DefaultLoadout(def, null, Players[start.Owner]));
+                initialSpawned[i] = SpawnUnit(def, start.Owner, new Vector2(start.X, start.Y), false, DefaultLoadout(def, null, Players[start.Owner]));
+            }
+
+            for (int i = 0; i < initialUnits.Count; i++)
+            {
+                StartUnitDef start = initialUnits[i];
+                if (start.CarrierIndex < 0 || start.CarrierIndex >= initialSpawned.Length || start.CarrierIndex == i)
+                {
+                    continue;
+                }
+
+                Unit unit = initialSpawned[i];
+                Unit carrier = initialSpawned[start.CarrierIndex];
+                if (unit == null || carrier == null || unit.OwnerId != carrier.OwnerId)
+                {
+                    continue;
+                }
+
+                if (start.AsCrew)
+                {
+                    if (carrier.Def.NeedsCrew && carrier.CrewUnitIds.Count < carrier.Def.CrewRequired && unit.Def.IsWorker)
+                    {
+                        AttachCrewWorker(unit, carrier);
+                    }
+                }
+                else if (carrier.Def.TransportCapacity > 0 && carrier.Passengers.Count < carrier.Def.TransportCapacity)
+                {
+                    BoardPassenger(unit, carrier);
+                }
             }
 
             _visibility.Clear();
