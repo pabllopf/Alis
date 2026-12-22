@@ -136,6 +136,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             }
 
             Assert.Equal("p_arrow_sheet.bmp", AnimationLibrary.Projectile().Resource);
+            Assert.Equal("fx_world.bmp", AnimationLibrary.TorchProjectile().Resource);
+            Assert.Equal("fire", AnimationLibrary.TorchProjectile().Name);
             Assert.Equal("construct", AnimationLibrary.Construction().Name);
         }
 

@@ -41,5 +41,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         /// <summary>Maximum chase distance for defensive stance.</summary>
         public const float DefensiveLeash = 6f;
+
+        /// <summary>Seconds a structure keeps burning after being struck by a thrown fire torch.</summary>
+        public const float TorchBurnSeconds = 120f;
+
+        /// <summary>Health lost per second by a burning structure.</summary>
+        public const float BuildingFireDamagePerSecond = 1f;
+
+        /// <summary>Extra burn damage multiplier for fire-vulnerable structures.</summary>
+        public const float FireVulnerableBurnMultiplier = 1.6f;
     }
 }

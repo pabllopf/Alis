@@ -3029,7 +3029,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
                         break;
                     case AttackEvent attack:
-                        if (attack.Ranged)
+                        if (attack.Torch)
+                        {
+                            _views.AddTorchProjectile(attack.From, attack.To);
+                            _audio?.PlayAt("hit.building", attack.To.X, attack.To.Y, listenerX, listenerY, 17f, 0.8f);
+                            _audio?.PlayAt("fire.crackle", attack.To.X, attack.To.Y, listenerX, listenerY, 22f, 0.78f);
+                        }
+                        else if (attack.Ranged)
                         {
                             _views.AddProjectile(attack.From, attack.To);
                             _audio?.PlayAt("arrow.shot", attack.From.X, attack.From.Y, listenerX, listenerY, 20f, 0.7f);

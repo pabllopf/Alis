@@ -34,6 +34,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
 
             views.AddEffect("dust", new Vector2(5.5f, 5.5f));
             views.AddProjectile(new Vector2(1f, 1f), new Vector2(5f, 5f));
+            views.AddTorchProjectile(new Vector2(2f, 2f), new Vector2(6f, 6f));
             views.AddRubble(new Vector2(5.5f, 5.5f), 2, 2);
             views.AddStatusEffect(new Vector2(5.5f, 5.5f), StatusKind.Poison);
             views.AddUnitDeath("hoplite", new Vector2(5.5f, 5.5f));
@@ -51,6 +52,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
 
             views.AddProjectile(new Vector2(4f, 4f), new Vector2(4.1f, 4.1f));
             views.AddProjectile(new Vector2(4f, 4f), new Vector2(20f, 20f));
+            views.AddTorchProjectile(new Vector2(4f, 4f), new Vector2(4.5f, 4.5f));
             for (int i = 0; i < 160; i++)
             {
                 views.AddProjectile(new Vector2(1f, 1f), new Vector2(25f, 20f));
@@ -59,6 +61,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             views.NotifyCast(hero.Id);
             views.NotifyCast(99999);
             Assert.True(views.TransientEffectCount >= 4);
+            views.Sync(0.6f);
+            Assert.True(views.ParticleCount > 0);
 
             views.AddStatusEffect(new Vector2(6.5f, 8.5f), StatusKind.Poison);
             views.AddStatusEffect(new Vector2(6.5f, 8.5f), StatusKind.Burn);

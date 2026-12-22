@@ -54,6 +54,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             building.BurnTime = MathF.Max(building.BurnTime, seconds);
         }
 
+        /// <summary>Puts out an active fire on a building.</summary>
+        /// <param name="building">Building to extinguish.</param>
+        public void ExtinguishBuilding(Building building)
+        {
+            if (building != null)
+            {
+                building.BurnTime = 0f;
+            }
+        }
+
         /// <summary>Damages burning buildings over time and spreads fire downwind between wooden structures.</summary>
         /// <param name="dt">Tick duration in seconds.</param>
         private void UpdateFires(float dt)
@@ -73,8 +83,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     continue;
                 }
 
-                building.BurnTime -= dt;
-                float damage = (Weather == "rain" ? 12f : 25f) * dt;
+                building.BurnTime = MathF.Max(0f, building.BurnTime - dt);
+                float damagePerSecond = SimConstants.BuildingFireDamagePerSecond;
+                if (building.Def != null && building.Def.FireVulnerable)
+                {
+                    damagePerSecond *= SimConstants.FireVulnerableBurnMultiplier;
+                }
+
+                if (Weather == "rain")
+                {
+                    damagePerSecond *= 0.5f;
+                }
+
+                float damage = damagePerSecond * dt;
                 building.Hp -= damage;
                 if (!building.UnderAttackAlerted && building.OwnerId == HumanPlayerId)
                 {

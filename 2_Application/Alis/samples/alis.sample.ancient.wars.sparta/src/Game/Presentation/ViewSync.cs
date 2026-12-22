@@ -239,17 +239,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="to">Target in simulation coordinates.</param>
         public void AddProjectile(Vector2 from, Vector2 to)
         {
+            AddProjectile(from, to, false);
+        }
+
+        /// <summary>Registers a thrown fire torch flying from attacker to structure.</summary>
+        /// <param name="from">Origin in simulation coordinates.</param>
+        /// <param name="to">Target in simulation coordinates.</param>
+        public void AddTorchProjectile(Vector2 from, Vector2 to)
+        {
+            AddProjectile(from, to, true);
+        }
+
+        /// <summary>Registers a flying projectile, either an arrow or a fire torch.</summary>
+        /// <param name="from">Origin in simulation coordinates.</param>
+        /// <param name="to">Target in simulation coordinates.</param>
+        /// <param name="torch">True for a fire torch, false for an arrow.</param>
+        private void AddProjectile(Vector2 from, Vector2 to, bool torch)
+        {
             if (_projectiles.Count > 150 || Vector2.DistanceSquared(from, to) < 0.25f)
             {
                 return;
             }
 
             float distance = Vector2.Distance(from, to);
-            float duration = Math.Clamp(distance * 0.035f, 0.08f, 0.45f);
-            SpriteAnimationClip clip = AnimationLibrary.Projectile();
+            float duration = torch
+                ? Math.Clamp(distance * 0.04f, 0.1f, 0.5f)
+                : Math.Clamp(distance * 0.035f, 0.08f, 0.45f);
+            SpriteAnimationClip clip = torch ? AnimationLibrary.TorchProjectile() : AnimationLibrary.Projectile();
+            float scale = torch ? SpriteScale * 0.85f : SpriteScale;
             AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
-                new Vector2F(from.X, _mapHeight - from.Y + 0.3f), SpriteScale, SpriteScale, 60000);
-            _projectiles.Add(new ProjectileView { View = view, From = from, To = to, Duration = duration });
+                new Vector2F(from.X, _mapHeight - from.Y + 0.3f), scale, scale, 60000);
+            _projectiles.Add(new ProjectileView { View = view, From = from, To = to, Duration = duration, Torch = torch });
         }
 
         /// <summary>Adds a permanent rubble sprite where a building was destroyed.</summary>
@@ -633,12 +653,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 view.Sprite.Depth = baseDepth;
 
                 float health = building.MaxHp > 0f ? building.Hp / building.MaxHp : 1f;
-                if (building.Complete && health < 0.55f)
+                bool burning = building.BurnTime > 0f;
+                if (building.Complete && (health < 0.55f || burning))
                 {
                     Vector2 smokePos = building.Center + new Vector2(0f, -building.Height * 0.24f);
                     TouchAttachment($"b{building.Id}:smoke", "smoke", smokePos, MathF.Max(1f, building.Width * 0.45f),
                         baseDepth + 25, dt);
-                    if (health < 0.28f)
+                    bool heavyFire = burning || health < 0.28f;
+                    if (heavyFire)
                     {
                         Vector2 firePos = building.Center + new Vector2(building.Width * 0.16f, -building.Height * 0.1f);
                         TouchAttachment($"b{building.Id}:fire", "fire", firePos, MathF.Max(0.9f, building.Width * 0.38f),
@@ -647,8 +669,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                     if (view.FxTimer <= 0f)
                     {
-                        _particles.EmitBuildingDamage(smokePos, health < 0.28f);
-                        view.FxTimer = health < 0.28f ? 0.1f : 0.19f;
+                        _particles.EmitBuildingDamage(smokePos, heavyFire);
+                        view.FxTimer = heavyFire ? 0.1f : 0.19f;
                     }
                 }
             }
@@ -740,8 +762,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float t = projectile.Duration <= 0f ? 1f : Math.Clamp(projectile.Elapsed / projectile.Duration, 0f, 1f);
                 if (t >= 1f)
                 {
-                    AddEffect("impact", projectile.To, 0.7f, 0f, 0.25f);
-                    _particles.EmitArrow(projectile.To, true);
+                    if (projectile.Torch)
+                    {
+                        AddEffect("fire", projectile.To, 1.1f, 0f, 0.8f);
+                        AddEffect("smoke", projectile.To + new Vector2(0f, -0.18f), 0.9f, 0f, 1.1f);
+                        _particles.EmitTorchImpact(projectile.To);
+                    }
+                    else
+                    {
+                        AddEffect("impact", projectile.To, 0.7f, 0f, 0.25f);
+                        _particles.EmitArrow(projectile.To, true);
+                    }
+
                     DeleteView(projectile.View.GameObject);
                     _projectiles.RemoveAt(i);
                     continue;
@@ -751,14 +783,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 projectile.TrailTimer -= dt;
                 if (projectile.TrailTimer <= 0f)
                 {
-                    _particles.EmitArrow(position, false);
-                    projectile.TrailTimer = 0.035f;
+                    if (projectile.Torch)
+                    {
+                        _particles.EmitTorchTrail(position);
+                    }
+                    else
+                    {
+                        _particles.EmitArrow(position, false);
+                    }
+
+                    projectile.TrailTimer = projectile.Torch ? 0.05f : 0.035f;
                 }
 
                 ref Transform transform = ref projectile.View.Transform;
                 transform.Position = new Vector2F(position.X, _mapHeight - position.Y + 0.35f);
-                float angle = MathF.Atan2(-(projectile.To.Y - projectile.From.Y), projectile.To.X - projectile.From.X) * (180f / MathF.PI);
-                transform.Rotation = angle;
+                if (!projectile.Torch)
+                {
+                    float angle = MathF.Atan2(-(projectile.To.Y - projectile.From.Y), projectile.To.X - projectile.From.X) * (180f / MathF.PI);
+                    transform.Rotation = angle;
+                }
             }
         }
 
@@ -1338,6 +1381,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             public float Duration;
             public float Elapsed;
             public float TrailTimer;
+            public bool Torch;
         }
     }
 }

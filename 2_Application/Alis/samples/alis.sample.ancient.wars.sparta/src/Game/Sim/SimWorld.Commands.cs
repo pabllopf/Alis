@@ -368,7 +368,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (building.Hp >= building.MaxHp - 0.01f)
+            if (building.Hp >= building.MaxHp - 0.01f && building.BurnTime <= 0f)
             {
                 if (player.IsHuman) Alert("alert.building_not_damaged", AlertKind.Info);
                 return;
