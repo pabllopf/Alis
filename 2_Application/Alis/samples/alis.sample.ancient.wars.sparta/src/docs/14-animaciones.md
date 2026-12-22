@@ -43,7 +43,8 @@
   - **Obra:** `p_construction_sheet.bmp` (4 frames, 6 FPS).
   - **Props/proyectiles:** `p_tree_sheet.bmp` (balanceo), `p_gold_sheet.bmp` (destellos),
     `p_hunt_sheet.bmp` (respiración/pasto), `p_water_sheet.bmp` (ondas en orilla) y
-    `p_arrow_sheet.bmp` (vuelo, 16 FPS).
+    `p_arrow_sheet.bmp` (vuelo, 16 FPS). La antorcha lanzada contra estructuras reutiliza la fila
+    `fire` del atlas `fx_world.bmp` como proyectil animado (`AnimationLibrary.TorchProjectile`).
   - **Efectos:** atlas `fx_world.bmp` 4×24 (24 filas de 4 frames): `slash`, `thrust`, `chop`,
     `mine`, `hammer`, `hoe`, `block`, `impact`, `dust`, `smoke`, `fire`, `heal`, `poison`, `burn`,
     `stun`, `armor_break`, `aura`, `bow`, `carry_wood`, `carry_gold`, `carry_food`, `stone`, `orb` y `wreck`.
@@ -119,7 +120,7 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 
 ## 3. Validación
 
-- **Sample:** **482/482** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
+- **Sample:** **487/487** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
   las 8 direcciones, espejo oeste, clips por fachada y `ReplaceClip`; `ArtScaleTests` con 4 casos
   que verifican celdas 6×30/4×8, escala de las 67 unidades y 67 edificios, 140 hojas, props y que
   las vistas direccionales/fachadas tienen píxeles distintos; `WikiCatalogTests` e

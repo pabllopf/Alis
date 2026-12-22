@@ -264,7 +264,10 @@ asedio, etc.) y mejoras de edificio.
   veneno, reducción de armadura, ralentización (Obelisco), auras de edificio (Altar/Santuario),
   invocaciones (pantera) y **daño en área** de catapultas/máquinas de lanzamiento.
 - **Asedio de fortificaciones (Fase 4):** muros de madera (débiles al fuego) y piedra; puertas;
-  escalas y torres para cruzar; trampas (estacas/piedra).
+  escalas y torres para cruzar; trampas (estacas/piedra). Al atacar cualquier edificio o muralla,
+  las unidades lanzan una antorcha de fuego: la estructura arde, pierde salud gradualmente mientras
+  no se repare y se muestra con fuego/humo; al llegar un trabajador a repararla se sofocan las llamas
+  y recupera salud con madera.
 - **Tripulación y captura (Fase 4):** las máquinas necesitan operarios (p. ej. catapulta 2, ariete
   con operarios protegidos por escudos); sin operarios no funcionan; si mueren los operarios
   enemigos, la máquina puede ser tripulada por el jugador. Igual para animales y barcos.
@@ -397,7 +400,9 @@ asedio, etc.) y mejoras de edificio.
   animada; humo/fuego en edificios dañados.
 - **Herramientas y efectos:** atlas `fx_world.bmp` 4×24 (golpes de espada/lanza/hacha/pico/martillo/
   azada/arco/escudo, impactos, polvo, humo, fuego, curación, veneno, quemadura, aturdimiento, rotura
-  de armadura, aura y fardos de recursos) sincronizado con el frame de impacto; selección pulsante
+  de armadura, aura y fardos de recursos) sincronizado con el frame de impacto; las antorchas
+  contra edificios y murallas usan la fila `fire` como proyectil con estela de brasas/humo e impacto
+  ígneo, y los edificios ardientes muestran fuego/humo aunque conserven salud alta. Selección pulsante
   y destello de golpe en HUD. Implementación en `Game/Presentation/Animation/SpriteAnimation.cs`,
   `ViewSync` y `tools/generate_animation_assets.py`; detalle en [`14-animaciones.md`](14-animaciones.md).
 
