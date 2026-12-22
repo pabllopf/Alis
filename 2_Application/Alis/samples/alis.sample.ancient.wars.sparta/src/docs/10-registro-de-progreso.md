@@ -1283,3 +1283,17 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `RtsGameStateTests.Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked`
   para comprobar icono de bloqueado, etiqueta `LOCK` y clic rechazado; suite **502/502** en
   `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
+
+## 2026-12-22 — Yacimiento de oro junto a cada base en Partida personalizada
+
+- **Mapas personalizados:** `SkirmishBuilder.EnsureBaseGoldNodes` añade un nodo `gold` propio
+  cerca de la base de cada participante (humano o IA, también en multijugador) en la primera
+  celda libre más próxima a esa sede que a cualquier otra, sin solapar edificios, muros ni
+  unidades; la vista previa táctica refleja los nuevos nodos.
+- **IA justa:** `AiDirector.FindOwnGoldNode` elige el depósito más cercano a la sede de la IA y
+  descarta los que estén más cerca de otra base, evitando que construya la mina junto a la base
+  del jugador; se mantiene el soporte de mapas de campaña con depósitos más lejanos.
+- **Pruebas y verificación:** nuevo `test/Missions/SkirmishGoldDistributionTests.cs` (2 casos:
+  nodo propio por base en todos los mapas/capacidades y mina de la IA lejos de la base humana);
+  suite **504/504** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
+  1082 claves EN/ES/FR sin cambios.
