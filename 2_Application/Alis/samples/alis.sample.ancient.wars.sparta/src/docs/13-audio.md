@@ -173,7 +173,7 @@ dependencias):
 
 Validación realizada:
 
-- **Sample:** **449/449** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+- **Sample:** **450/450** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
   localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 980 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
