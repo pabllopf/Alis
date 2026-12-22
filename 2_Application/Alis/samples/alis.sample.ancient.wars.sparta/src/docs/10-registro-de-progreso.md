@@ -913,3 +913,17 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   Capturas nativas AOT EN/ES/FR (`campaign` y `campaign-missions`, 1024×768, 1280×720 y
   1920×1080) revisadas sin solapes; publicación `browser-wasm` Release compilada y probada en
   Chrome headless sin errores; AOT `osx-arm64` sin diagnósticos ALIS/IL.
+
+## 2026-12-22 — Icono de aplicación en pixel art con marco de bronce y lambda
+
+- **Rediseño del icono:** se sustituye el icono de casco, escudo y lanzas por una composición
+  cuadrada fiel a la referencia aportada: campo negro, marco de bronce biselado y lambda dorada
+  grande centrada. Para conservar el estilo pixel art se dibuja en una rejilla lógica de 64×64
+  con contorno oscuro, bisel de luz arriba/izquierda y sombra abajo/derecha, y se escala 4× por
+  vecino más cercano a 256×256, sin suavizados ni píxeles ajenos.
+- **Generación:** `tools/generate_ui_assets.py` (`make_app_icon`) vuelve a generar
+  `Assets/Icon/app.bmp` y `Assets/Icon/app.ico` (PNG RGBA 256×256 incrustado); se retiran las
+  funciones auxiliares del diseño anterior (`draw_spear` y `draw_app_helmet`). El icono resultante
+  se propaga a `ApplicationIcon`, bundle macOS (`app.icns`) y bundle web (`app.ico`/`app.bmp`).
+- **Verificación:** `app.bmp` y `app.ico` validados como 256×256 RGBA; revisión visual a 32, 64 y
+  256 px y publicación AOT `osx-arm64` + `browser-wasm` correctas.

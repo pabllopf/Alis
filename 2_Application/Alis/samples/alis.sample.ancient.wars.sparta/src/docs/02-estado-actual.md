@@ -33,9 +33,10 @@
   ni desbloqueos, listo para publicar (`dotnet publish -c Release`). Pruebas: `DebugBuildTests`.
 - **Identidad visual Ancient Wars: Sparta:** título público `Ancient Wars: Sparta` en ventana, menú,
   carga, créditos y metadatos; los créditos mencionan el motor gráfico **ALIS Engine** y
-  `https://www.alisengine.com` (trilingüe). Nuevo icono de app propio (`Assets/Icon/app.bmp` y
-  `app.ico`: casco corintio, escudo espartano con lambda, lanzas cruzadas y marco de bronce),
-  emblema de escudo con lambda, fondos de menú/campaña rediseñados, anillo de minimapa ornamentado,
+  `https://www.alisengine.com` (trilingüe). Icono de app propio en pixel art (`Assets/Icon/app.bmp`
+  y `app.ico`: marco de bronce biselado, campo negro y lambda dorada con bisel, dibujado en rejilla
+  lógica de 64×64 y escalado 4× sin interpolación a 256×256), emblema de escudo con lambda, fondos
+  de menú/campaña rediseñados, anillo de minimapa ornamentado,
   retratos con marco bronce/carmesí y **72 iconos** sobre placas de obsidiana con bisel de bronce y
   glifos rediseñados (moneda lambda, ánfora con trigo, casco de población, martillo/cincel, pergamino
   con pluma, busto clásico, etc.). `UiTheme` pasa a paleta de piedra/bronce/oro con acentos carmesí.
