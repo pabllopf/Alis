@@ -1329,3 +1329,32 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   actualizados en `GameDataTests`/`CampaignTests`/`CampaignStarsTests`; suite **507/507** en
   `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados; capturas nativas
   AOT de Partida personalizada (Waterway 56×40 con 8 plazas y preview) y de `sparta_coast` revisadas.
+
+## 2026-12-22 — HUD de partida depurado y confirmaciones antes de salir o abandonar
+
+- **Barra superior limpia:** `HudController.Skin.cs` reduce los nueve accesos rápidos de partida a
+  solo los dos que aplican dentro de la batalla: **ayuda** y **silencio/audio** (retrato de héroe
+  incluido). Campaña/misiones, opciones, idioma, depuración, registro de eventos, wiki y consejos
+  dejan de aparecer en la barra superior; siguen accesibles desde la pausa, Opciones o sus teclas
+  (`M`, `F1`, `F2`, `F3`, `F12`).
+- **Opciones sin cambios de ventana en partida:** cuando Opciones se abre desde una batalla se
+  ocultan resolución, modo de pantalla y la pestaña Red (solo quedan Vídeo/Audio/Juego/Controles),
+  se muestra una nota indicando que el modo de pantalla y la resolución se gestionan desde el menú
+  principal, y **Restaurar valores** conserva `Resolution`/`Windowed` y no llama a
+  `ApplyResolutionFromProfile`.
+- **Confirmaciones modales:** nuevo estado `ConfirmDialogVisible` en `RtsGame` (`AskConfirmation`,
+  `AcceptConfirmation`, `CancelConfirmation`, `HasUnfinishedBattle`) y `HudController.Confirm.cs`
+  que dibuja un panel centrado sobre cualquier pantalla, limpia las regiones inferiores, bloquea
+  clic/teclado de fondo y pausa la simulación (también la red). Se pide confirmación con
+  Sí/Cancelar (Intro/Esc) antes de: salir del juego (menú/pausa/Esc), abandonar al menú principal,
+  reiniciar escenario, cambiar de misión/Campaña, cargar sobre una batalla sin guardar,
+  sobrescribir una ranura ocupada, borrar una ranura, borrar un perfil, reiniciar progreso o dejar
+  una sala multijugador. Las acciones directas de bajo nivel usan `...Now` internos para no
+  duplicar diálogos.
+- **Textos, pruebas y verificación:** 34 claves nuevas EN/ES/FR (`confirm.*` y
+  `options.in_game_window_note`; **1127 claves idénticas**). Nuevas pruebas en
+  `RtsGameStateTests` para abandonar/salir/reiniciar/cambiar misión con cancelación y aceptación,
+  render del diálogo, sobrescritura/borrado/carga de ranuras, opciones en partida y reset sin
+  cambiar ventana; cursor de barra superior actualizado a ayuda/audio. Suite **509/509** en
+  `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados; captura nativa
+  AOT de partida revisada con la barra superior limpia.
