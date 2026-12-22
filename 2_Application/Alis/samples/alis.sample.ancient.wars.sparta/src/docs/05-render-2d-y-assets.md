@@ -355,7 +355,7 @@ volumen y materiales:
   (72 px de arte) y las pantallas de carga usan los nuevos sprites a 2× (96 px) conservando la
   composición. La UI mantiene **290 BMP** y los **1082 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (3 casos) comprueba las 67 unidades, los 67
-  edificios, las 140 hojas y los props; el sample queda en **502/502** pruebas en `net8.0` y
+  edificios, las 140 hojas y los props; el sample queda en **504/504** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -375,4 +375,4 @@ los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuel
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 290 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**502 pruebas** del sample en verde.
+**504 pruebas** del sample en verde.

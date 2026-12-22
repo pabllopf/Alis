@@ -316,7 +316,9 @@ asedio, etc.) y mejoras de edificio.
   oponentes», «solo IA», «abierta»). Cada participante (jugador o IA) empieza con trabajadores y
   soldados básicos más un grupo de exhibición: 1 caballo de su facción con jinete, 1 montura
   especial (carro de batalla / elefante de guerra / carro pesado egipcio) con sus jinetes y su
-  conductor cuando lo necesita, y 1 máquina de asedio con tripulación. ✅
+  conductor cuando lo necesita, y 1 máquina de asedio con tripulación. Cada base tiene un
+  yacimiento de oro propio cerca y la IA construye su mina en el depósito más cercano a su sede,
+  nunca en el de otra base. ✅
 - **Multijugador en red (✅ `F6-01`):** hasta 4 jugadores simultáneos por WebSocket con salas anfitrión/invitado, lobby/chat sincronizados y lockstep determinista sobre `Alis.Extension.Network`; en navegador se avisa de la limitación de sockets de escucha.
 
 ## 10. Inteligencia artificial

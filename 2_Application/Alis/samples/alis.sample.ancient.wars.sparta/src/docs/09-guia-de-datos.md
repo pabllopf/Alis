@@ -422,7 +422,10 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
   (`StartUnitDef`) admite `carrierIndex` y `asCrew` para que jinetes (pasajeros) o trabajadores
   (tripulación) empiecen montados o sirviendo a un animal, carro o máquina; `SkirmishBuilder`
   genera automáticamente un caballo con jinete, la montura especial de la facción con sus jinetes
-  y una máquina de asedio con tripulación por participante en Partida personalizada.
+  y una máquina de asedio con tripulación por participante en Partida personalizada. Además añade
+  un nodo `gold` propio cerca de cada base (buscando una celda libre más próxima a esa base que a
+  cualquier otra) y `AiDirector.FindOwnGoldNode` limita la mina de la IA al depósito más cercano a
+  su sede que no esté más cerca de otra base.
 - **Perfil (`ProfileStore`):** añade `UiScale`, `ShowTutorialHints`, `AutoSaveOnVictory`,
   `PauseOnFocusLost`, `Windowed` (falso por defecto: pantalla completa) y `KeyBindings` (acción →
   nombre de `ConsoleKey`; catálogo en `KeyBindingCatalog`).
