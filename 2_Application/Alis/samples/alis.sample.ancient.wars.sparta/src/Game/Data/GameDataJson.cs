@@ -332,6 +332,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.Owner = JsonRead.IntValue(element, "owner", def.Owner);
             def.X = JsonRead.FloatValue(element, "x", def.X);
             def.Y = JsonRead.FloatValue(element, "y", def.Y);
+            def.CarrierIndex = JsonRead.IntValue(element, "carrierIndex", def.CarrierIndex);
+            def.AsCrew = JsonRead.BoolValue(element, "asCrew", def.AsCrew);
             return def;
         }
 

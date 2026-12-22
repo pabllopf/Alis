@@ -392,8 +392,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 }
             }
 
-            foreach (StartUnitDef start in mission.InitialUnits ?? new List<StartUnitDef>())
+            List<StartUnitDef> initialUnits = mission.InitialUnits ?? new List<StartUnitDef>();
+            int[] initialCrewCounts = new int[initialUnits.Count];
+            int[] initialRiderCounts = new int[initialUnits.Count];
+            for (int unitIndex = 0; unitIndex < initialUnits.Count; unitIndex++)
             {
+                StartUnitDef start = initialUnits[unitIndex];
                 if (!_units.TryGetValue(start.Def, out UnitDef def)) { errors.Add($"Unknown starting unit '{start.Def}'."); continue; }
                 if (!playerIds.Contains(start.Owner)) errors.Add($"Starting unit {start.Def}: owner {start.Owner} does not exist.");
                 int col = (int) System.MathF.Floor(start.X);
@@ -404,6 +408,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 if (!_factions.ContainsKey(def.Faction))
                 {
                     errors.Add($"Starting unit {start.Def}: undefined faction.");
+                }
+
+                if (start.CarrierIndex >= 0)
+                {
+                    if (start.CarrierIndex >= initialUnits.Count || start.CarrierIndex == unitIndex)
+                    {
+                        errors.Add($"Starting unit {start.Def}: invalid carrier index {start.CarrierIndex}.");
+                        continue;
+                    }
+
+                    StartUnitDef carrierStart = initialUnits[start.CarrierIndex];
+                    if (!_units.TryGetValue(carrierStart.Def, out UnitDef carrier))
+                    {
+                        errors.Add($"Starting unit {start.Def}: unknown carrier '{carrierStart.Def}'.");
+                        continue;
+                    }
+
+                    if (carrierStart.Owner != start.Owner)
+                    {
+                        errors.Add($"Starting unit {start.Def}: carrier owner does not match.");
+                    }
+
+                    if (start.AsCrew)
+                    {
+                        if (!carrier.NeedsCrew || !def.IsWorker)
+                        {
+                            errors.Add($"Starting unit {start.Def}: carrier '{carrier.Id}' cannot be crewed by this unit.");
+                        }
+
+                        initialCrewCounts[start.CarrierIndex]++;
+                        if (initialCrewCounts[start.CarrierIndex] > carrier.CrewRequired)
+                        {
+                            errors.Add($"Starting unit {start.Def}: carrier '{carrier.Id}' has too many initial crew members.");
+                        }
+                    }
+                    else
+                    {
+                        if (carrier.TransportCapacity <= 0 || def.IsNaval || def.IsStationary || (carrier.IsAnimal && (!def.IsMilitary || def.IsAnimal)))
+                        {
+                            errors.Add($"Starting unit {start.Def}: cannot start mounted on carrier '{carrier.Id}'.");
+                        }
+
+                        initialRiderCounts[start.CarrierIndex]++;
+                        if (initialRiderCounts[start.CarrierIndex] > carrier.TransportCapacity)
+                        {
+                            errors.Add($"Starting unit {start.Def}: carrier '{carrier.Id}' has too many initial riders.");
+                        }
+                    }
                 }
             }
 
