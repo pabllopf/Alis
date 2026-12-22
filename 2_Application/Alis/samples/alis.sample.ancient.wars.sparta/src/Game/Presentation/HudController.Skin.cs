@@ -40,7 +40,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
             else
             {
-                UiTheme.DrawIconCell(ui, x, y, w, h, icon, hovered, active, enabled, progress);
+                UiTheme.DrawIconCell(ui, x, y, w, h, icon, hovered, active, enabled, progress, string.IsNullOrEmpty(label) ? 0f : 12f);
             }
 
             if (!string.IsNullOrEmpty(label))
@@ -49,10 +49,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(UiTheme.FitText(label, w - 4f, labelScale), x + w * 0.5f, y + h - 11f, enabled ? (active ? UiTheme.GoldBright : UiTheme.Parchment) : UiTheme.Muted, labelScale, UiTextAlign.Center, true);
             }
 
-            if (enabled)
-            {
-                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, CursorIcon = icon, OnClick = onClick });
-            }
+            _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, CursorIcon = icon, OnClick = enabled ? onClick : null });
         }
 
         // ------------------------------------------------------------------
@@ -960,7 +957,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawBuildGridHud(SimWorld world, int humanId, Action<int, string, string, string, Action, bool, bool, float, string> add)
         {
             PlayerState player = world.Player(humanId);
-            List<BuildingDef> buildings = world.Db.BuildableBuildings(player.Faction).ToList();
+            List<BuildingDef> buildings = world.GetUnlockedBuildings(player);
             int pages = Math.Max(1, (buildings.Count + 8) / 9);
             int page = Math.Clamp(_game.BuildPalettePage, 0, pages - 1);
             int start = page * 9;
@@ -975,8 +972,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     tooltip += "\n" + Loc.T("place.requires_building", required.Name);
                 }
 
+                if (!string.IsNullOrEmpty(def.RequiresTech) && world.Db.TryTech(def.RequiresTech, out TechDef requiredTech))
+                {
+                    tooltip += "\n" + Loc.T("place.requires_tech", def.Name, requiredTech.Name);
+                }
+
                 string cost = CostShort(def.Gold, def.Wood, 0);
-                add(i, "build", "b_" + def.Id + ".bmp", tooltip, () => _game.BeginPlacement(defId), _game.PlacingDefId == def.Id, world.CanAfford(player, def.Gold, def.Wood, 0), -1f, cost);
+                add(i, "b_" + def.Id, null, tooltip, () => _game.BeginPlacement(defId), _game.PlacingDefId == def.Id, world.CanAfford(player, def.Gold, def.Wood, 0), -1f, cost);
             }
 
             // Fourth column holds paging and worker automation toggles.
@@ -1053,13 +1055,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 foreach (TechDef tech in world.Db.Techs)
                 {
                     if (cell >= 12) break;
+                    if (!string.IsNullOrEmpty(tech.Faction) && tech.Faction != player.Faction) continue;
                     bool done = player.Techs.Contains(tech.Id);
                     bool queued = IsQueued(world, player.Id, QueueKind.Tech, tech.Id);
+                    bool prerequisiteMet = string.IsNullOrEmpty(tech.RequiresTech) || player.Techs.Contains(tech.RequiresTech);
                     bool affordable = world.CanAfford(player, tech.CostGold, tech.CostWood, 0);
                     string techId = tech.Id;
                     int buildingId = building.Id;
                     string tooltip = Loc.T("cmd.tech_tip", tech.Name, tech.Description, CostFull(tech.CostGold, tech.CostWood, 0), tech.Seconds);
-                    add(cell++, "research", null, tooltip, () => _game.IssueResearch(buildingId, techId), done || queued, !done && affordable, -1f, done ? Loc.T("hud.cost_ok") : CostShort(tech.CostGold, tech.CostWood, 0));
+                    if (!prerequisiteMet && world.Db.TryTech(tech.RequiresTech, out TechDef requiredTech))
+                    {
+                        tooltip += "\n" + Loc.T("cmd.requires_tech", requiredTech.Name);
+                    }
+
+                    string cost = done ? Loc.T("hud.cost_ok") : !prerequisiteMet ? Loc.T("hud.cost_locked") : CostShort(tech.CostGold, tech.CostWood, 0);
+                    add(cell++, "research", null, tooltip, () => _game.IssueResearch(buildingId, techId), done || queued, !done && prerequisiteMet && affordable, -1f, cost);
                 }
 
                 foreach (EquipmentDef equipment in world.Db.Equipment)

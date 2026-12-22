@@ -5,6 +5,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -799,6 +800,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 hud.Build(batch, frame);
                 Assert.Equal("options", hud.CurrentCursorIcon);
                 Assert.True(batch.Images.Count > 0);
+            });
+        }
+
+        /// <summary>The helot build grid shows only unlocked buildings with their unique icons and refreshes after completing prerequisites.</summary>
+        [Fact]
+        public void Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked()
+        {
+            WithGame(game =>
+            {
+                MissionDef mission = TestWorld.FlatMission(20, 14);
+                SimWorld world = SimWorld.Create(TestWorld.Database(), mission);
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { world.Db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                Unit worker = TestWorld.AddUnit(world, "helot", 0, 5.5f, 5.5f);
+                world.UpdateVisibility();
+                game.Selection.SetUnits(new[] { worker.Id }, false);
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame
+                {
+                    ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720,
+                    HasPointer = true, PointerX = 1180f, PointerY = 640f
+                };
+
+                List<string> initial = world.GetUnlockedBuildings(world.Player(0)).Select(b => b.Id).ToList();
+                Assert.True(initial.Count >= 8);
+                hud.Build(batch, frame);
+                Assert.Equal("b_" + initial[6], hud.CurrentCursorIcon);
+                Assert.NotNull(UiAssets.Icon(hud.CurrentCursorIcon));
+
+                Building storehouse = world.SpawnBuilding("storehouse", 0, 6, 9, true);
+                storehouse.Complete = true;
+                storehouse.Hp = storehouse.MaxHp;
+                List<string> unlocked = world.GetUnlockedBuildings(world.Player(0)).Select(b => b.Id).ToList();
+                Assert.Contains("granary", unlocked);
+                Assert.NotEqual(initial[6], unlocked[6]);
+                hud.Build(batch, frame);
+                Assert.Equal("b_" + unlocked[6], hud.CurrentCursorIcon);
+                Assert.NotNull(UiAssets.Icon(hud.CurrentCursorIcon));
             });
         }
 

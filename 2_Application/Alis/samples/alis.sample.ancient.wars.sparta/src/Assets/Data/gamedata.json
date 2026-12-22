@@ -1070,6 +1070,7 @@
     },
     {
       "id": "siege_workshop",
+      "requiresBuilding": "barracks",
       "name": {
         "en": "Siege workshop",
         "es": "Taller de asedio",
@@ -1102,8 +1103,7 @@
       "requiresGoldNode": false,
       "foodPerWorkerSecond": 0,
       "goldPerWorkerSecond": 0,
-      "sight": 6,
-      "requiresBuilding": "barracks"
+      "sight": 6
     },
     {
       "id": "tachara",
@@ -1253,6 +1253,7 @@
     },
     {
       "id": "hall_of_records",
+      "requiresBuilding": "persian_wood_storehouse",
       "name": {
         "en": "Hall of Records",
         "es": "Sala de trazado",
@@ -1293,6 +1294,7 @@
     },
     {
       "id": "persian_ritual_hall",
+      "requiresBuilding": "persian_barracks",
       "name": {
         "en": "Ritual Hall",
         "es": "Salón ritual",
@@ -1544,6 +1546,7 @@
     },
     {
       "id": "egyptian_temple",
+      "requiresBuilding": "egyptian_barracks",
       "name": {
         "en": "Egyptian temple",
         "es": "Templo egipcio",
@@ -1582,6 +1585,7 @@
     },
     {
       "id": "oracle",
+      "requiresBuilding": "barracks",
       "name": {
         "en": "Oracle",
         "es": "Oráculo",
@@ -1618,6 +1622,7 @@
     },
     {
       "id": "healers_hut",
+      "requiresBuilding": "sanctuary",
       "name": {
         "en": "Healer's Hut",
         "es": "Choza del sanador",
@@ -1654,6 +1659,7 @@
     },
     {
       "id": "granary",
+      "requiresBuilding": "storehouse",
       "name": {
         "en": "Granary",
         "es": "Granero",
@@ -1910,6 +1916,7 @@
     },
     {
       "id": "fire_altar",
+      "requiresBuilding": "ritual_hall",
       "name": {
         "en": "Fire Altar",
         "es": "Altar de fuego",
@@ -1989,6 +1996,7 @@
     },
     {
       "id": "camel_pinfold",
+      "requiresBuilding": "sheepfold",
       "name": {
         "en": "Camel Pinfold",
         "es": "Corral de camellos",
@@ -2069,6 +2077,7 @@
     },
     {
       "id": "forge",
+      "requiresBuilding": "workshop",
       "name": {
         "en": "Forge",
         "es": "Forja",
@@ -2105,12 +2114,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "arena",
+      "requiresBuilding": "barracks",
+      "requiresTech": "discipline",
       "name": {
         "en": "Arena",
         "es": "Arena",
@@ -2151,12 +2161,12 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "siege_machine_workshop",
+      "requiresBuilding": "siege_workshop",
       "name": {
         "en": "Siege Workshop",
         "es": "Taller de máquinas",
@@ -2198,12 +2208,12 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "siege_workshop",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "port",
+      "requiresBuilding": "storehouse",
       "name": {
         "en": "Port",
         "es": "Puerto",
@@ -2244,13 +2254,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "requiresCoast": true
     },
     {
       "id": "stables",
+      "requiresBuilding": "barracks",
       "name": {
         "en": "Stables",
         "es": "Establos",
@@ -2289,12 +2299,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "gymnasium",
+      "requiresBuilding": "palace",
+      "requiresTech": "spartiate_mobilization",
       "name": {
         "en": "Gymnasium",
         "es": "Gimnasio",
@@ -2333,7 +2344,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
@@ -2383,6 +2393,7 @@
     },
     {
       "id": "stone_wall",
+      "requiresBuilding": "barracks",
       "name": {
         "en": "Stone Wall",
         "es": "Muralla de piedra",
@@ -2419,13 +2430,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isWall": true
     },
     {
       "id": "gate",
+      "requiresBuilding": "stone_wall",
       "name": {
         "en": "Gate",
         "es": "Puerta",
@@ -2462,7 +2473,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isGate": true
@@ -2514,6 +2524,7 @@
     },
     {
       "id": "stone_trap",
+      "requiresBuilding": "stone_wall",
       "name": {
         "en": "Stone Trap",
         "es": "Trampa de piedra",
@@ -2550,7 +2561,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isTrap": true,
@@ -2559,6 +2569,8 @@
     },
     {
       "id": "armoury",
+      "requiresBuilding": "persian_barracks",
+      "requiresTech": "dual_sword_combat",
       "name": {
         "en": "Armoury",
         "es": "Armería",
@@ -2595,12 +2607,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "foundry_ovens",
+      "requiresBuilding": "armoury",
+      "requiresTech": "aishma",
       "name": {
         "en": "Foundry Ovens",
         "es": "Hornos de fundición",
@@ -2637,12 +2650,12 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "stud",
+      "requiresBuilding": "camel_pinfold",
       "name": {
         "en": "Stud",
         "es": "Stud",
@@ -2683,12 +2696,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "war_school",
+      "requiresBuilding": "persian_barracks",
+      "requiresTech": "dual_sword_combat",
       "name": {
         "en": "War School",
         "es": "Escuela de guerra",
@@ -2729,12 +2743,12 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "persian_barracks",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "ritual_hall",
+      "requiresBuilding": "persian_barracks",
       "name": {
         "en": "Ritual Hall",
         "es": "Salón ritual",
@@ -2773,12 +2787,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "house_of_war",
+      "requiresBuilding": "war_school",
+      "requiresTech": "aishma",
       "name": {
         "en": "House of War",
         "es": "Casa de guerra",
@@ -2820,7 +2835,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "war_school",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
@@ -2870,6 +2884,7 @@
     },
     {
       "id": "persian_stone_wall",
+      "requiresBuilding": "persian_barracks",
       "name": {
         "en": "Stone Wall (Persia)",
         "es": "Muralla de piedra persa",
@@ -2906,13 +2921,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isWall": true
     },
     {
       "id": "persian_gate",
+      "requiresBuilding": "persian_stone_wall",
       "name": {
         "en": "Gate (Persia)",
         "es": "Puerta persa",
@@ -2949,7 +2964,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isGate": true
@@ -3001,6 +3015,7 @@
     },
     {
       "id": "persian_stone_trap",
+      "requiresBuilding": "persian_stone_wall",
       "name": {
         "en": "Stone Trap (Persia)",
         "es": "Trampa de piedra persa",
@@ -3037,7 +3052,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isTrap": true,
@@ -3046,6 +3060,8 @@
     },
     {
       "id": "house_of_weapons",
+      "requiresBuilding": "house_of_knowledge",
+      "requiresTech": "spirit_shift",
       "name": {
         "en": "House of Weapons",
         "es": "Casa de armas",
@@ -3082,12 +3098,12 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "horse_shed",
+      "requiresBuilding": "egyptian_barracks",
       "name": {
         "en": "Horse Shed",
         "es": "Cobertizo de caballos",
@@ -3126,12 +3142,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "assault_camp",
+      "requiresBuilding": "egyptian_siege_workshop",
+      "requiresTech": "improved_balance",
       "name": {
         "en": "Assault Camp",
         "es": "Campamento de asalto",
@@ -3172,12 +3189,12 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "egyptian_siege_workshop",
+      "requiresBuilding": "egyptian_barracks",
       "name": {
         "en": "Siege Workshop",
         "es": "Taller de asedio",
@@ -3218,12 +3235,12 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "egyptian_barracks",
       "auraRadius": 0,
       "auraDamageMultiplier": 1
     },
     {
       "id": "shipyard",
+      "requiresBuilding": "wood_storage",
       "name": {
         "en": "Shipyard",
         "es": "Astillero",
@@ -3264,13 +3281,14 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "requiresCoast": true
     },
     {
       "id": "obelisk",
+      "requiresBuilding": "palace_of_the_pharaoh",
+      "requiresTech": "strength_of_the_nile",
       "name": {
         "en": "Obelisk",
         "es": "Obelisco",
@@ -3307,7 +3325,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 5,
       "auraDamageMultiplier": 1,
       "auraEnemySlow": 0.25
@@ -3358,6 +3375,7 @@
     },
     {
       "id": "egyptian_stone_wall",
+      "requiresBuilding": "egyptian_barracks",
       "name": {
         "en": "Stone Wall (Egypt)",
         "es": "Muralla de piedra egipcia",
@@ -3394,13 +3412,13 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isWall": true
     },
     {
       "id": "egyptian_gate",
+      "requiresBuilding": "egyptian_stone_wall",
       "name": {
         "en": "Gate (Egypt)",
         "es": "Puerta egipcia",
@@ -3437,7 +3455,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isGate": true
@@ -3489,6 +3506,7 @@
     },
     {
       "id": "egyptian_stone_trap",
+      "requiresBuilding": "egyptian_stone_wall",
       "name": {
         "en": "Stone Trap (Egypt)",
         "es": "Trampa de piedra egipcia",
@@ -3525,7 +3543,6 @@
       "upgradeCostGold": 0,
       "upgradeCostWood": 0,
       "upgradeSeconds": 0,
-      "requiresBuilding": "",
       "auraRadius": 0,
       "auraDamageMultiplier": 1,
       "isTrap": true,

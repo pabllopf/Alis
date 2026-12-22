@@ -1028,16 +1028,22 @@ def draw_icon(name, p):
         p.rect(6.7, 7.7, 1.8, 4.6, cream, 0.4)
         p.rect(5.3, 9.1, 4.6, 1.8, cream, 0.4)
     elif name == "gather":
-        # Sickle and wheat bundle.
-        p.line(7.0, 26.0, 13.0, 20.0, 3.4, ink)
-        p.line(7.0, 26.0, 13.0, 20.0, 2.0, wood)
-        p.ring(17.5, 12.0, 7.2, 3.4, ink, 255, 185, 350)
-        p.ring(17.5, 12.0, 6.6, 2.0, steel, 255, 185, 350)
-        p.ring(17.5, 12.0, 7.8, 0.8, steel_hi, 200, 220, 330)
-        for dx, dy in ((21.5, 22.0), (24.0, 20.0), (22.5, 25.0)):
-            p.line(dx, dy, dx + 2.0, dy - 5.5, 1.2, gold_dk)
-        p.disc(23.0, 15.0, 2.2, 3.4, gold)
-        p.disc(25.2, 17.2, 1.4, 2.4, gold_hi)
+        # Woven harvest basket with ripe wheat stalks.
+        for dx, top_y in ((10.5, 8.0), (16.0, 5.0), (21.5, 7.5)):
+            p.line(16.0, 18.0, dx, top_y, 2.0, ink)
+            p.line(16.0, 18.0, dx, top_y, 1.1, gold_dk)
+            for i in range(4):
+                yy = top_y + 1.5 + i * 2.7
+                xx = 16.0 + (dx - 16.0) * (i / 4.0)
+                p.disc(xx - 1.4, yy, 1.6, 0.85, gold)
+                p.disc(xx + 1.4, yy + 0.9, 1.6, 0.85, gold_hi)
+        p.shape([(6.0, 16.5), (26.0, 16.5), (23.0, 27.0), (9.0, 27.0)], wood_dk, ink, 1.2)
+        p.shape([(7.4, 17.8), (24.6, 17.8), (22.2, 25.8), (9.8, 25.8)], wood)
+        p.rect(7.6, 18.2, 16.8, 2.0, wood_hi, 0.6)
+        for xx in (10.0, 13.0, 16.0, 19.0, 22.0):
+            p.line(xx, 20.8, xx + 0.6, 25.2, 0.7, wood_dk, 190)
+        p.rect(6.4, 16.0, 19.2, 2.0, bronze, 0.7)
+        p.rect(7.2, 16.2, 17.6, 0.8, bronze_hi)
     elif name == "hunt":
         # Bow, string and arrow.
         p.ring(10.5, 16.0, 10.0, 2.2, ink, 255, 285, 75)
@@ -1139,17 +1145,22 @@ def draw_icon(name, p):
         p.star(26.0, 19.0, 4, 3.4, 1.1, gold_hi)
         p.star(8.0, 9.0, 4, 2.6, 0.9, gold)
     elif name == "train":
-        # Corinthian-style helmet with a gold plus (train troops).
-        filled_disc_badge(14.0, 15.0, 10.5, blue_dk, blue_sh, None, None)
-        p.disc(14.0, 14.0, 7.0, 7.5, gold_sh)
-        p.disc(14.0, 13.5, 6.2, 6.8, bronze)
-        p.poly([(9.0, 13.0), (14.0, 7.5), (19.0, 13.0), (19.0, 20.0), (16.5, 17.5), (16.5, 22.5), (11.5, 22.5), (11.5, 17.5), (9.0, 20.0)], gold_sh)
-        p.poly([(10.0, 13.2), (14.0, 9.0), (18.0, 13.2), (18.0, 18.5), (15.8, 16.5), (15.8, 21.0), (12.2, 21.0), (12.2, 16.5), (10.0, 18.5)], bronze_hi)
-        p.rect(12.8, 13.0, 2.4, 2.4, ink)
-        p.disc(24.0, 23.5, 5.0, 5.0, ink)
-        p.disc(24.0, 23.5, 4.2, 4.2, green)
-        p.rect(23.1, 20.8, 1.8, 5.4, cream, 0.4)
-        p.rect(21.6, 22.3, 4.8, 1.8, cream, 0.4)
+        # Crested Corinthian helmet with a green recruit badge.
+        filled_disc_badge(15.0, 16.0, 11.0, blue_dk, blue_sh, None, blue_sh)
+        p.ring(15.0, 16.0, 9.0, 0.9, gold_dk, 220)
+        p.shape([(14.0, 4.0), (19.5, 3.5), (22.5, 8.0), (21.0, 11.0), (18.5, 8.5), (11.0, 8.5), (8.5, 11.0), (7.0, 8.0)], red, ink, 0.9)
+        p.polyline([(9.0, 8.5), (14.5, 6.5), (20.5, 8.5)], 0.9, red_hi)
+        p.shape([(7.0, 13.0), (15.0, 8.5), (23.0, 13.0), (24.5, 18.5), (22.0, 23.0), (18.0, 24.5), (17.0, 19.0), (15.0, 17.5), (13.0, 19.0), (12.0, 24.5), (8.0, 23.0), (5.5, 18.5)], bronze, ink, 1.1)
+        p.poly([(10.5, 13.5), (15.0, 10.5), (14.2, 16.0), (9.2, 16.8)], bronze_hi, 160)
+        p.poly([(11.5, 15.3), (14.0, 15.6), (13.5, 17.8), (10.6, 17.0)], ink)
+        p.poly([(18.5, 15.3), (16.0, 15.6), (16.5, 17.8), (19.4, 17.0)], ink)
+        p.line(15.0, 16.0, 15.0, 21.5, 1.3, ink)
+        p.line(10.0, 20.5, 12.5, 22.5, 0.8, bronze_dk)
+        p.line(20.0, 20.5, 17.5, 22.5, 0.8, bronze_dk)
+        p.disc(25.5, 24.5, 5.0, 5.0, ink)
+        p.disc(25.5, 24.5, 4.1, 4.1, green)
+        p.rect(24.6, 21.9, 1.8, 5.2, cream, 0.4)
+        p.rect(23.2, 23.3, 4.6, 1.8, cream, 0.4)
     elif name == "upgrade":
         p.shape([(16.0, 4.0), (27.0, 14.5), (21.0, 14.5), (21.0, 22.0), (11.0, 22.0), (11.0, 14.5), (5.0, 14.5)], gold, gold_sh, 1.2)
         p.poly([(16.0, 6.5), (23.5, 13.0), (18.5, 13.0), (16.0, 10.5)], gold_hi, 170)
@@ -1157,13 +1168,20 @@ def draw_icon(name, p):
         p.rect(10.8, 24.0, 10.4, 2.5, bronze)
         p.star(25.5, 8.0, 4, 3.6, 1.1, gold_hi)
     elif name == "sell":
-        filled_disc_badge(16, 15.5, 10.5, gold, gold_sh, gold_hi, gold_dk)
-        p.rect(14.6, 9.5, 2.8, 12.0, gold_dk, 0.8)
-        p.rect(15.7, 9.5, 0.8, 12.0, gold_hi, 0.2)
-        p.line(11.0, 19.0, 16.0, 24.0, 2.4, ink)
-        p.line(21.0, 19.0, 16.0, 24.0, 2.4, ink)
-        p.line(11.0, 19.0, 16.0, 24.0, 1.3, red)
-        p.line(21.0, 19.0, 16.0, 24.0, 1.3, red)
+        # Stacked gold coins with an outgoing green profit arrow.
+        p.disc(12.0, 20.0, 8.4, 8.4, ink)
+        p.disc(12.0, 20.0, 7.6, 7.6, gold_dk)
+        p.disc(12.0, 19.5, 6.8, 6.8, gold)
+        p.ring(12.0, 19.5, 5.0, 0.8, gold_dk)
+        p.disc(10.5, 17.8, 1.2, 0.9, gold_hi)
+        p.disc(7.5, 12.0, 5.8, 5.8, ink)
+        p.disc(7.5, 12.0, 5.0, 5.0, gold_dk)
+        p.disc(7.5, 11.6, 4.3, 4.3, gold)
+        p.disc(6.5, 10.2, 0.9, 0.7, gold_hi)
+        p.line(14.0, 12.0, 26.0, 12.0, 4.2, ink)
+        p.line(14.0, 12.0, 25.0, 12.0, 2.4, green)
+        p.shape([(29.0, 12.0), (23.5, 7.8), (24.8, 12.0), (23.5, 16.2)], green, ink, 0.9)
+        p.line(15.0, 11.2, 23.0, 11.2, 0.8, green_hi)
     # ---- Ability / skills / equipment ------------------------------------
     elif name == "ability":
         filled_disc_badge(16, 16, 11.5, blue_dk, blue_sh, None, blue_sh)
@@ -1773,6 +1791,70 @@ def make_icons():
         style_icon(name, pen.finish()).save_bmp(os.path.join(UI, "ui_i_" + name + ".bmp"))
 
 
+def _downscale_area(src, dw, dh):
+    """Area-averaged downscale that preserves alpha and avoids noisy pixel skipping."""
+    out = Img(dw, dh)
+    for y in range(dh):
+        sy0 = y * src.h / float(dh)
+        sy1 = (y + 1) * src.h / float(dh)
+        iy0 = max(0, int(math.floor(sy0)))
+        iy1 = min(src.h, int(math.ceil(sy1)))
+        for x in range(dw):
+            sx0 = x * src.w / float(dw)
+            sx1 = (x + 1) * src.w / float(dw)
+            ix0 = max(0, int(math.floor(sx0)))
+            ix1 = min(src.w, int(math.ceil(sx1)))
+            ra = ga = ba = aa = weight_sum = 0.0
+            for sy in range(iy0, iy1):
+                wy = min(sy1, sy + 1.0) - max(sy0, float(sy))
+                if wy <= 0.0:
+                    continue
+                for sx in range(ix0, ix1):
+                    wx = min(sx1, sx + 1.0) - max(sx0, float(sx))
+                    if wx <= 0.0:
+                        continue
+                    r, g, b, a = src.px[sy][sx]
+                    if a <= 0:
+                        continue
+                    w = wx * wy
+                    af = a / 255.0
+                    ra += r * af * w
+                    ga += g * af * w
+                    ba += b * af * w
+                    aa += af * w
+                    weight_sum += w
+            if aa > 0.0001:
+                out.px[y][x] = (int(round(ra / aa)), int(round(ga / aa)), int(round(ba / aa)),
+                                int(round(255.0 * aa / max(weight_sum, 0.0001))))
+    return out
+
+
+def make_building_icons():
+    """Generates one unique 32x32 command icon for every building sprite."""
+    base = os.path.join(ASSETS, "Sprites", "buildings")
+    for fn in sorted(os.listdir(base)):
+        if not fn.startswith("b_") or not fn.endswith(".bmp") or fn.endswith("_sheet.bmp"):
+            continue
+        building_id = fn[2:-4]
+        src = load_bmp(os.path.join(base, fn))
+        fit = 25
+        ratio = min(fit / float(max(1, src.w)), fit / float(max(1, src.h)))
+        dw = max(1, int(round(src.w * ratio)))
+        dh = max(1, int(round(src.h * ratio)))
+        small = _downscale_area(src, dw, dh)
+        icon = Img(32, 32)
+        dx = (32 - dw) // 2
+        dy = (32 - dh) // 2
+        for y in range(dh):
+            for x in range(dw):
+                r, g, b, a = small.px[y][x]
+                if a <= 0:
+                    continue
+                icon.blend(dx + x + 1, dy + y + 2, (0, 0, 0, int(a * 0.42)), int(a * 0.42))
+                icon.px[dy + y][dx + x] = (r, g, b, a)
+        style_icon("b_" + building_id, icon).save_bmp(os.path.join(UI, "ui_i_b_" + building_id + ".bmp"))
+
+
 def make_cursor_arrow():
     """Generates the transparent default pointer sprite with the hotspot near the top-left corner."""
     pen = IconPen()
@@ -2096,6 +2178,7 @@ def main():
     make_loading_missions()
     make_portraits()
     make_icons()
+    make_building_icons()
     make_cursor_arrow()
     make_minimap_ring()
     make_emblem()

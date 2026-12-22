@@ -1139,6 +1139,69 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public bool IsEquipmentAvailable(PlayerState player, string equipmentId)
             => UnitDesigner.HasAccess(player, equipmentId);
 
+        /// <summary>True when a building can be placed by the player (completed prerequisite building and required technology).</summary>
+        /// <param name="player">Player attempting to build.</param>
+        /// <param name="def">Building definition.</param>
+        /// <returns>True when the building is unlocked.</returns>
+        public bool IsBuildingUnlocked(PlayerState player, BuildingDef def)
+        {
+            return IsBuildingUnlocked(player, def, out _, out _);
+        }
+
+        /// <summary>Explains why a building is locked for a player.</summary>
+        /// <param name="player">Player attempting to build.</param>
+        /// <param name="def">Building definition.</param>
+        /// <param name="reasonKey">Localization key of the unmet requirement, or empty when unlocked.</param>
+        /// <param name="requirementName">Localized name of the required building or technology.</param>
+        /// <returns>True when the building is unlocked.</returns>
+        public bool IsBuildingUnlocked(PlayerState player, BuildingDef def, out string reasonKey, out string requirementName)
+        {
+            reasonKey = string.Empty;
+            requirementName = string.Empty;
+            if (player == null || def == null)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(def.RequiresBuilding) && CountBuildings(player.Id, def.RequiresBuilding, false) == 0)
+            {
+                reasonKey = "place.requires_building";
+                requirementName = Db.TryBuilding(def.RequiresBuilding, out BuildingDef required) ? Localization.Loc.T(required.Name) : def.RequiresBuilding;
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(def.RequiresTech) && !player.Techs.Contains(def.RequiresTech))
+            {
+                reasonKey = "place.requires_tech";
+                requirementName = Db.TryTech(def.RequiresTech, out TechDef requiredTech) ? Localization.Loc.T(requiredTech.Name) : def.RequiresTech;
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Returns the buildable buildings of a player's faction that are currently unlocked, in data order.</summary>
+        /// <param name="player">Player whose unlock state is queried.</param>
+        /// <returns>Unlocked building definitions.</returns>
+        public List<BuildingDef> GetUnlockedBuildings(PlayerState player)
+        {
+            List<BuildingDef> unlocked = new List<BuildingDef>();
+            if (player == null)
+            {
+                return unlocked;
+            }
+
+            foreach (BuildingDef def in Db.BuildableBuildings(player.Faction))
+            {
+                if (IsBuildingUnlocked(player, def))
+                {
+                    unlocked.Add(def);
+                }
+            }
+
+            return unlocked;
+        }
+
         /// <summary>True when a unit can be trained by the player, including gated reward units.</summary>
         /// <param name="player">Player attempting to train the unit.</param>
         /// <param name="unitId">Unit definition id.</param>
