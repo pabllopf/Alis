@@ -182,7 +182,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 mission.InitialBuildings.Add(new StartBuildingDef { Def = humanBarracks, Owner = 0, Col = barracksCol, Row = barracksRow });
             }
 
-            AddStartingUnits(mission, db, humanFaction.Id, 0, humanCol, humanRow, used, width, height, 3, 2);
+            List<(int Owner, int Col, int Row)> goldBases = new List<(int, int, int)>();
+            goldBases.Add((0, humanCol, humanRow));
             List<(string Faction, int Owner, int MainCol, int MainRow)> fortifyBases = new List<(string, int, int, int)>();
             List<(string Faction, int Owner, int MainCol, int MainRow)> enemyUnitBases = new List<(string, int, int, int)>();
             for (int i = 0; i < opponents; i++)
@@ -223,6 +224,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 
                 fortifyBases.Add((enemyFactionId, owner, mainCol, mainRow));
                 enemyUnitBases.Add((enemyFactionId, owner, mainCol, mainRow));
+                goldBases.Add((owner, mainCol, mainRow));
                 mission.Ais.Add(CreateAiConfig(db, enemyFactionId, owner, difficulty, mainCol + 2.5f, mainRow + 6.5f, i));
             }
 
@@ -232,6 +234,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 FortifyBase(mission, faction, owner, mainCol, mainRow, used);
             }
 
+            EnsureBaseGoldNodes(mission, goldBases, used, width, height);
+            AddStartingUnits(mission, db, humanFaction.Id, 0, humanCol, humanRow, used, width, height, 3, 2);
             for (int i = 0; i < enemyUnitBases.Count; i++)
             {
                 (string faction, int owner, int mainCol, int mainRow) = enemyUnitBases[i];
@@ -509,6 +513,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             List<(string Faction, int Owner, int MainCol, int MainRow)> fortifyBases = new List<(string, int, int, int)>();
             List<(string Faction, int Owner, int MainCol, int MainRow, int Workers, int Soldiers)> unitBases =
                 new List<(string, int, int, int, int, int)>();
+            List<(int Owner, int Col, int Row)> goldBases = new List<(int, int, int)>();
             for (int i = 0; i < seats.Count; i++)
             {
                 SkirmishSeat seat = seats[i];
@@ -565,6 +570,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 }
 
                 unitBases.Add((faction.Id, seat.OwnerId, mainCol, mainRow, human ? 3 : 2, human ? 2 : 3));
+                goldBases.Add((seat.OwnerId, mainCol, mainRow));
             }
 
             for (int i = 0; i < fortifyBases.Count; i++)
@@ -573,6 +579,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 FortifyBase(mission, faction, owner, mainCol, mainRow, used);
             }
 
+            EnsureBaseGoldNodes(mission, goldBases, used, width, height);
             for (int i = 0; i < unitBases.Count; i++)
             {
                 (string faction, int owner, int mainCol, int mainRow, int workers, int soldiers) = unitBases[i];
@@ -1054,6 +1061,109 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             AddShowcaseGroup(mission, db, factionId, owner, Horse(factionId), 1, baseCol, baseRow, used, width, height, ref index);
             AddShowcaseGroup(mission, db, factionId, owner, SpecialMount(factionId), 0, baseCol, baseRow, used, width, height, ref index);
             AddShowcaseGroup(mission, db, factionId, owner, SiegeMachine(factionId), 0, baseCol, baseRow, used, width, height, ref index);
+        }
+
+        private static void EnsureBaseGoldNodes(MissionDef mission, List<(int Owner, int Col, int Row)> bases,
+            bool[,] used, int width, int height)
+        {
+            for (int b = 0; b < bases.Count; b++)
+            {
+                int mainCol = bases[b].Col;
+                int mainRow = bases[b].Row;
+                int centerCol = mainCol + 2;
+                int centerRow = mainRow + 2;
+                int bestCol = -1;
+                int bestRow = -1;
+                int fallbackCol = -1;
+                int fallbackRow = -1;
+                float bestFallbackScore = float.NegativeInfinity;
+                const int maxRadius = 12;
+                bool foundSafe = false;
+                for (int radius = 3; radius <= maxRadius && !foundSafe; radius++)
+                {
+                    int perimeter = radius * 8;
+                    for (int slot = 0; slot < perimeter && !foundSafe; slot++)
+                    {
+                        int dx;
+                        int dy;
+                        if (slot < radius * 2)
+                        {
+                            dx = slot - radius;
+                            dy = -radius;
+                        }
+                        else if (slot < radius * 4)
+                        {
+                            dx = radius;
+                            dy = slot - radius * 3;
+                        }
+                        else if (slot < radius * 6)
+                        {
+                            dx = radius - (slot - radius * 4);
+                            dy = radius;
+                        }
+                        else
+                        {
+                            dx = -radius;
+                            dy = radius - (slot - radius * 6);
+                        }
+
+                        int col = centerCol + dx;
+                        int row = centerRow + dy;
+                        if (!CellLand(mission.Map.Tiles, width, height, col, row) || used[col, row])
+                        {
+                            continue;
+                        }
+
+                        float ownDistance = (col + 0.5f - centerCol) * (col + 0.5f - centerCol) +
+                                            (row + 0.5f - centerRow) * (row + 0.5f - centerRow);
+                        float closestOther = float.MaxValue;
+                        for (int o = 0; o < bases.Count; o++)
+                        {
+                            if (o == b)
+                            {
+                                continue;
+                            }
+
+                            float otherCol = bases[o].Col + 2 + 0.5f;
+                            float otherRow = bases[o].Row + 2 + 0.5f;
+                            float otherDistance = (col + 0.5f - otherCol) * (col + 0.5f - otherCol) +
+                                                  (row + 0.5f - otherRow) * (row + 0.5f - otherRow);
+                            if (otherDistance < closestOther)
+                            {
+                                closestOther = otherDistance;
+                            }
+                        }
+
+                        if (ownDistance < closestOther)
+                        {
+                            bestCol = col;
+                            bestRow = row;
+                            foundSafe = true;
+                            break;
+                        }
+
+                        float score = closestOther - ownDistance;
+                        if (score > bestFallbackScore)
+                        {
+                            bestFallbackScore = score;
+                            fallbackCol = col;
+                            fallbackRow = row;
+                        }
+                    }
+                }
+
+                if (!foundSafe)
+                {
+                    bestCol = fallbackCol;
+                    bestRow = fallbackRow;
+                }
+
+                if (bestCol >= 0)
+                {
+                    mission.Nodes.Add(new NodeDef { Kind = "gold", Col = bestCol, Row = bestRow, Amount = 999999 });
+                    used[bestCol, bestRow] = true;
+                }
+            }
         }
 
         private static void AddShowcaseGroup(MissionDef mission, GameDatabase db, string factionId, int owner, string carrierDefId,

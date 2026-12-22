@@ -510,16 +510,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
 
             if (def.RequiresGoldNode)
             {
-                foreach (ResourceNode node in _world.Nodes)
+                ResourceNode target = FindOwnGoldNode(ai, hq, def);
+                if (target != null)
                 {
-                    if (node.Depleted || !node.IsGold || node.Covered) continue;
-                    if (_world.Map.IsAreaFreeForBuilding(node.Col, node.Row, def.Width, def.Height, true, out _))
-                    {
-                        _world.Enqueue(new PlaceBuildingCommand { PlayerId = ai.Id, DefId = def.Id, Col = node.Col, Row = node.Row });
-                        _pendingBuildDef = def.Id;
-                        _pendingBuildTimeout = 2f;
-                        return;
-                    }
+                    _world.Enqueue(new PlaceBuildingCommand { PlayerId = ai.Id, DefId = def.Id, Col = target.Col, Row = target.Row });
+                    _pendingBuildDef = def.Id;
+                    _pendingBuildTimeout = 2f;
                 }
 
                 return;
@@ -542,6 +538,60 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                     }
                 }
             }
+        }
+
+        private ResourceNode FindOwnGoldNode(PlayerState ai, Building hq, BuildingDef def)
+        {
+            ResourceNode best = null;
+            float bestDistance = float.MaxValue;
+            const float maxDistance = 32f * 32f;
+            foreach (ResourceNode node in _world.Nodes)
+            {
+                if (node.Depleted || !node.IsGold || node.Covered)
+                {
+                    continue;
+                }
+
+                if (!_world.Map.IsAreaFreeForBuilding(node.Col, node.Row, def.Width, def.Height, true, out _))
+                {
+                    continue;
+                }
+
+                float distance = Vector2.DistanceSquared(node.Center, hq.Center);
+                if (distance > maxDistance || distance >= bestDistance)
+                {
+                    continue;
+                }
+
+                if (IsCloserToOtherBase(ai.Id, hq, node.Center, distance))
+                {
+                    continue;
+                }
+
+                best = node;
+                bestDistance = distance;
+            }
+
+            return best;
+        }
+
+        private bool IsCloserToOtherBase(int aiOwnerId, Building hq, Vector2 position, float ownDistance)
+        {
+            foreach (Building building in _world.Buildings)
+            {
+                if (building.IsDead || building.Id == hq.Id || building.OwnerId == aiOwnerId ||
+                    building.Def == null || building.Def.PopCapBonus <= 0)
+                {
+                    continue;
+                }
+
+                if (Vector2.DistanceSquared(position, building.Center) < ownDistance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
