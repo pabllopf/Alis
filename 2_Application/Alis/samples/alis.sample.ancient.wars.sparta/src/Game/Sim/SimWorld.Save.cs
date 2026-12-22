@@ -213,6 +213,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 state.Ais.Add(Ais[i].CaptureState());
             }
 
+            // Rebuild both live and loaded worlds from the same cold physics state so save
+            // roundtrips do not depend on cached contact impulses or broad-phase history.
+            Physics?.Rebuild();
             return state;
         }
 
@@ -235,8 +238,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             };
 
             world.Map.Load(mission.Map.Width, mission.Map.Height, mission.Map.Tiles);
-            world._unitGrid = new SpatialGrid(world.Map.Width, world.Map.Height, 4f);
-            world._separationGrid = new SpatialGrid(world.Map.Width, world.Map.Height, 1f);
             world.Pathfinder = new Pathfinder(world.Map);
             world.Pathfinder.SetPassability(world.IsCellPassable);
 
@@ -495,6 +496,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             world.Pathfinder.RestoreRequests(state.PathRequests);
+            world.InitializePhysics();
             return world;
         }
     }

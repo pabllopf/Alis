@@ -1244,6 +1244,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             building.UpgradingTo = string.Empty;
             building.UpgradeRemaining = 0f;
             building.UpgradeTotal = 0f;
+            Physics?.AddBuilding(building);
             Emit(new BuildingCompletedEvent { BuildingId = building.Id, DefId = target.Id, OwnerId = building.OwnerId });
             if (building.OwnerId == HumanPlayerId)
             {
@@ -1495,6 +1496,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             Units.Add(unit);
             UnitsById[unit.Id] = unit;
+            Physics?.TrackUnit(unit);
             Emit(new UnitSpawnedEvent { UnitId = unit.Id, DefId = def.Id, OwnerId = ownerId, Pos = position, FromQueue = fromQueue });
             return unit;
         }
@@ -1547,12 +1549,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     node.Covered = true;
                     building.GoldNodeId = node.Id;
                     Map.ClearNode(col, row);
+                    Physics?.RemoveNode(node.Id);
                 }
             }
 
             Map.RegisterBuilding(building.Id, col, row, def.Width, def.Height);
             Buildings.Add(building);
             BuildingsById[building.Id] = building;
+            Physics?.AddBuilding(building);
             Emit(new BuildingPlacedEvent { BuildingId = building.Id, DefId = defId, OwnerId = ownerId, Col = col, Row = row, Complete = complete });
             return building;
         }

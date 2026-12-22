@@ -137,6 +137,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.AnimPhase += dt;
             }
 
+            if (Physics == null)
+            {
+                return;
+            }
+
+            Physics.BeginMovement(Units);
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit unit = Units[i];
@@ -151,7 +157,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 MoveAlongPath(unit, dt);
-                if (unit.State != UnitState.Moving)
+            }
+
+            Physics.Step(Units, dt);
+
+            for (int i = 0; i < Units.Count; i++)
+            {
+                Unit unit = Units[i];
+                if (unit.IsDead || unit.State != UnitState.Moving || !CanUnitAct(unit) || unit.Def.IsStationary)
+                {
+                    continue;
+                }
+
+                if (unit.PathPending && !unit.DirectMove)
                 {
                     continue;
                 }
@@ -161,11 +179,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     OnUnitArrived(unit);
                 }
             }
-
-            ApplySeparation();
         }
 
-        /// <summary>Advances a unit along its current path or straight destination.</summary>
+        /// <summary>Computes and applies the desired linear velocity along the current path or destination.</summary>
         private void MoveAlongPath(Unit unit, float dt)
         {
             if (!CanUnitAct(unit) || unit.Def.IsStationary)
@@ -173,7 +189,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            Vector2 startPos = unit.Pos;
             float speed = unit.Def.Speed * (1f + MathF.Max(0f, Player(unit.OwnerId).SpeedBonus)) * GetWeatherSpeedMultiplier(unit);
             if (TryGetStatusMagnitude(unit, StatusKind.Slow, out float slow))
             {
@@ -191,9 +206,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
+            bool fromPath = unit.HasPath && unit.Path != null;
             Vector2 waypoint;
-            bool finalWaypoint;
-            if (unit.HasPath && unit.Path != null)
+            if (fromPath)
             {
                 if (unit.PathIndex >= unit.Path.Count)
                 {
@@ -202,12 +217,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 waypoint = CellCenterFromKey(unit.Path[unit.PathIndex]);
-                finalWaypoint = unit.PathIndex == unit.Path.Count - 1;
             }
             else
             {
                 waypoint = unit.PathTarget;
-                finalWaypoint = true;
             }
 
             Vector2 toWaypoint = waypoint - unit.Pos;
@@ -223,28 +236,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Vector2 direction = toWaypoint / distance;
-            float step = speed * dt;
-            if (unit.HasPath)
+            float travel = MathF.Min(speed * dt, distance);
+            Physics.SetUnitVelocity(unit, direction * (travel / dt));
+            RotateFacing(unit, direction, dt);
+            unit.ChargeTravel += travel;
+            if (fromPath && distance - travel <= 0.06f)
             {
-                // Move to the waypoint; do not overshoot beyond it.
-                float travel = MathF.Min(step, distance);
-                unit.Pos += direction * travel;
-                RotateFacing(unit, direction, dt);
-                if (distance - travel <= 0.06f)
-                {
-                    AdvanceWaypoint(unit);
-                }
-            }
-            else
-            {
-                float travel = MathF.Min(step, distance);
-                unit.Pos += direction * travel;
-                RotateFacing(unit, direction, dt);
-            }
-
-            if (unit.Pos != startPos)
-            {
-                unit.ChargeTravel += Vector2.Distance(startPos, unit.Pos);
+                AdvanceWaypoint(unit);
             }
         }
 
@@ -401,84 +399,5 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
-        /// <summary>
-        ///     Softly pushes overlapping units apart. Pushes that would move a unit into a blocked
-        ///     cell are reverted so separation never lets units walk through walls or buildings.
-        /// </summary>
-        private void ApplySeparation()
-        {
-            const float MinDistance = SimConstants.UnitRadius * 2f;
-            const float MinDistanceSq = MinDistance * MinDistance;
-            if (_separationGrid == null)
-            {
-                return;
-            }
-
-            _separationGrid.Clear();
-            for (int i = 0; i < Units.Count; i++)
-            {
-                Unit unit = Units[i];
-                if (!unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0)
-                {
-                    _separationGrid.Insert(unit.Id, unit.Pos);
-                }
-            }
-
-            for (int i = 0; i < Units.Count; i++)
-            {
-                Unit a = Units[i];
-                if (a.IsDead || a.State == UnitState.Working || a.State == UnitState.Building || !CanUnitAct(a) || a.Def.IsStationary)
-                {
-                    continue;
-                }
-
-                _separationGrid.Query(a.Pos, MinDistance, _queryScratchB);
-                for (int k = 0; k < _queryScratchB.Count; k++)
-                {
-                    int otherId = _queryScratchB[k];
-                    if (otherId <= a.Id || !UnitsById.TryGetValue(otherId, out Unit b) || b.IsDead ||
-                        b.State == UnitState.Working || b.State == UnitState.Building || !CanUnitAct(b) || b.Def.IsStationary)
-                    {
-                        continue;
-                    }
-
-                    Vector2 delta = b.Pos - a.Pos;
-                    float distanceSq = delta.LengthSquared();
-                    if (distanceSq >= MinDistanceSq)
-                    {
-                        continue;
-                    }
-
-                    Vector2 pushDirection;
-                    float distance;
-                    if (distanceSq < 0.000001f)
-                    {
-                        float angle = (a.Id * 7919 + b.Id * 104729) * 0.001f;
-                        pushDirection = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-                        distance = 0f;
-                    }
-                    else
-                    {
-                        distance = MathF.Sqrt(distanceSq);
-                        pushDirection = delta / distance;
-                    }
-
-                    float overlap = MathF.Min((MinDistance - distance) * 0.5f, 0.03f);
-                    TryPush(a, -pushDirection * overlap);
-                    TryPush(b, pushDirection * overlap);
-                }
-            }
-        }
-
-        /// <summary>Moves a unit by a delta only when the resulting cell stays walkable.</summary>
-        private void TryPush(Unit unit, Vector2 delta)
-        {
-            Vector2 candidate = unit.Pos + delta;
-            Map.ToCell(candidate, out int col, out int row);
-            if (IsCellWalkableFor(unit, col, row))
-            {
-                unit.Pos = candidate;
-            }
-        }
     }
 }
