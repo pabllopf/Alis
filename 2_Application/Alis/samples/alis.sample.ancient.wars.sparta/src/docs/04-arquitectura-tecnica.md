@@ -52,7 +52,8 @@ Game/
 │  ├─ MapGrid.cs             # Terreno, ocupación (edificios + nodos), walkability, snap de celdas, línea transitable, validación de huella
 │  ├─ SimWorld.cs            # Estado, inicialización, Step(), recursos, almacenes, cálculo de daño, armadura, auras
 │  ├─ SimWorld.Commands.cs   # ApplyCommands + handlers + SpawnUnit/SpawnBuilding + CompleteBuilding + FindSpotNear…
-│  ├─ SimWorld.Movement.cs   # RequestMoveTo, ProcessPathQueue, MoveAlongPath, Arrived, OnUnitArrived, ApplySeparation
+│  ├─ SimWorld.Movement.cs   # RequestMoveTo, ProcessPathQueue, MoveAlongPath (velocidades), Arrived, OnUnitArrived
+│  ├─ SimPhysics.cs          # Adaptador sobre Alis.Core.Physic: WorldPhysic, cuerpos/fixtures, filtros, raycasts, AABB y sensor de separación
 │  ├─ SimWorld.Economy.cs    # UpdateEconomy (tala, obra, granja/mina, colas), Finish* , UpdateUpkeepAndStarvation
 │  └─ SimWorld.Combat.cs     # UpdateCombat, Engage/UpdateEngagement, ExecuteAttack, GrantHeroXp, FindAutoTarget, KillUnit, DestroyBuilding, CleanupDead
 ├─ Ai/
@@ -190,7 +191,7 @@ ramas de navegador salvo la persistencia y el título:
 |---|---|---|---|
 | 1 | Comandos | `SimWorld.Commands.cs` | `ApplyCommands()` despacha los comandos encolados; valida propiedad, costes, cola, población, equipo… |
 | 2 | Pathfinding | `SimWorld.Movement.cs`, `Pathfinder.cs` | `Pathfinder.ProcessQueue(PathBudgetPerTick=24, …)`; crea `unit.Path` o marca `DirectMove`; si falla, cancela la orden. |
-| 3 | Movimiento | `SimWorld.Movement.cs` | `PrevPos = Pos`; avanza por waypoints o en línea recta; `OnUnitArrived` pasa a Gathering/Building/Salvaging/Working o vuelve a Idle; separación suave entre unidades. |
+| 3 | Movimiento y física | `SimWorld.Movement.cs`, `SimPhysics.cs` | `PrevPos = Pos`; fija la velocidad lineal de cada cuerpo en `WorldPhysic.Step(1/30)` para seguir waypoints o la recta; el solver resuelve colisiones con estáticos y el sensor aplica separación suave; `OnUnitArrived` pasa a Gathering/Building/Salvaging/Working o vuelve a Idle. |
 | 4 | IA | `AiDirector.cs` | Ingresos, entrenamiento (cada 2,5 s), temporizador de oleadas; encola `MoveCommand` con atacar-mover. |
 | 5 | Economía | `SimWorld.Economy.cs` | Tala (0,8/s × multiplicador, carga 10), descarga en dropoff, obra (progreso/vida), trabajadores en granjas/minas (+0,95/+0,55 por trabajador), colas de unidades/tecnología/fabricación, saqueo (1,5 s) y auto-saqueo. |
 | 6 | Combate | `SimWorld.Combat.cs` | Temporizadores; adquisición; persecución con estancia/leash; ataque (cuerpo a cuerpo o a distancia) con daño, eventos, XP; retaliación pasiva; muerte → cadáver; edificio destruido → rejilla libre. |
@@ -200,17 +201,41 @@ ramas de navegador salvo la persistencia y el título:
 
 Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no avanza sistemas.
 
-### 4.1 Física y colisiones
+### 4.1 Física y colisiones (`Alis.Core.Physic`)
 
-- No se usa el motor de física. Colisión con el terreno: celdas `#`/`~` bloqueadas; edificios y
-  nodos bloquean sus celdas en `MapGrid`.
-- Los edificios en obra bloquean igual que los terminados (una mina ocupa la celda del yacimiento
-  y lo marca `Covered`; al destruirse vuelve a quedar el yacimiento).
-- Unidades: radio 0,32; la separación empuja como máximo 0,03 casillas por tick y nunca hacia una
-  celda no transitable. Las unidades no se bloquean entre sí en el pathfinding (se atraviesan y se
-  separan suavemente) → evita atascos en pasillos.
-- Proyectiles: el daño es **instantáneo** en el tick del ataque; el proyectil visual de las armas a
-  distancia vuela solo en presentación (0,08–0,45 s).
+- **Módulo:** `Game/Sim/SimPhysics.cs` envuelve `Alis.Core.Physic.Dynamics.WorldPhysic` (mundo Box2D
+  2D sin gravedad) y es la única capa de física de juego; `Game/Sim/SpatialGrid.cs` y
+  `ApplySeparation` se retiraron del sample.
+- **Unidades:** un cuerpo dinámico por unidad viva, círculo de radio 0,32 con densidad 1 y rotación
+  fija (`FixedRotation`, `IgnoreGravity`). `BeginMovement` sincroniza teleportes/estado, actualiza
+  filtros y pone la velocidad a cero; `MoveAlongPath` fija la velocidad deseada y `Step` escribe
+  la posición resuelta de vuelta en `Unit.Pos`. Las unidades trabajando/construyendo, inmóviles,
+  embarcadas, tripulantes o muertas no generan cuerpos activos.
+- **Estáticos:** un cuerpo de terreno con fixtures rectangulares fusionados por filas para agua,
+  tierra y roca (más un marco exterior), un cuerpo por edificio (bloqueante, muro o puerta según
+  `BuildingDef`) y uno por nodo vivo. Se actualizan al construir, destruir, mejorar, cubrir o agotar
+  nodos; las trampas no bloquean y los edificios en obra bloquean igual que los terminados.
+- **Filtrado por categorías:** jugadores 0–7 (`Cat1`–`Cat8`), puertas por dueño (`Cat9`–`Cat16`),
+  agua/tierra/roca/edificio/muro (`Cat17`–`Cat21`) y sensor unidad-unidad (`Cat22`). Las
+  categorías y máscaras reproducen las reglas de `MapGrid`: barcos solo en agua, tierra solo en
+  tierra, muros infranqueables salvo `CanCrossWalls`, puertas permeables para dueño/aliados y
+  bloqueantes para enemigos, y nodos/edificios sólidos para todos.
+- **Separación suave:** cada unidad lleva además un fixture sensor con `OnCollision` que devuelve
+  `false` (sin bloqueo del solver) y aplica una velocidad de empuje de hasta 0,03 casillas por
+  tick a cada miembro del par, respetando el orden determinista de ids. Así las unidades pueden
+  atravesarse en pasillos y puertas como antes, sin atascos, mientras los estáticos siguen siendo
+  sólidos.
+- **Raycasts y consultas:** `IsLineWalkableFor` lanza un `WorldPhysic.RayCast` contra los estáticos
+  con el filtro del dueño/naval/muros; `SimPhysics.QueryUnits` usa `QueryAabb` sobre el broadphase
+  para adquisición de objetivos y auras (solo proveedores de aura consultan, optimización F4-92).
+- **Guardado y determinismo:** `CreateSaveState` y `FromSave` reconstruyen el mundo físico desde
+  cero con el mismo orden de cuerpos (terreno, nodos, edificios, unidades), eliminando contactos
+  e impulsos cacheados; el roundtrip mantiene `SimHash` exacto y el replay de 3000 ticks es
+  determinista.
+- **Rendimiento:** el presupuesto de 500 unidades + 200 edificios sigue ≤ 4 ms/tick (medido ~2,7 ms
+  en Debug en la suite `PerformanceBudgetTests`).
+- **Proyectiles:** el daño es **instantáneo** en el tick del ataque; el proyectil visual de las armas
+  a distancia vuela solo en presentación (0,08–0,45 s).
 
 ## 5. Comandos y eventos
 
@@ -279,6 +304,12 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   iconos…) desde el pack. Los JSON se excluyen de `None` para no duplicarlos como recursos.
 - **Perfil de usuario** (`ProfileStore`): lectura con `JsonDocument` y escritura con
   `Utf8JsonWriter` (formato JSON indentado, nombres de propiedad estables, normalización al cargar).
+- **Física:** el módulo reutilizable `Alis.Core.Physic` (`4_Operation/Physic/src`) aporta el motor
+  Box2D 2D (cuerpos, fixtures, árbol dinámico, contactos, joints, controllers, consultas AABB y
+  raycasts, 4681/4681 pruebas). El sample lo usa mediante `Game/Sim/SimPhysics.cs`; en Debug se
+  referencia `Alis.Core.Physic.csproj` y en Release/AOT las fuentes de `4_Operation` ya entran por
+  `Config.props` en `Alis`, por lo que la referencia condicional evita el `CS0433` por tipos
+  duplicados.
 - **Audio:** el módulo reutilizable `Alis.Core.Audio` (`4_Operation/Audio/src`) añade
   `AudioMixer` (buses maestro/música/ambiente/efectos/voces), `AudioClip`/`AudioLibrary`,
   `AudioEngine` (pool de `IPlayer` inyectable, cooldowns, límites/prioridad, atenuación posicional,
@@ -351,11 +382,11 @@ Presupuestos objetivo:
 | Memoria | Sin asignaciones por tick en el bucle caliente | Evitar LINQ/`new` en `UpdateCombat/Movement/Economy` (hoy hay `List` temporales en algunos handlers y `GetAuraMultiplier` recorre todas las unidades por ataque). |
 
 Puntos calientes conocidos a optimizar en Fase 4–5: `GetAuraMultiplier` (O(n) por golpe → cachear
-por tick con marca), `FindAutoTarget` (O(n) por unidad cada 0,2 s → hash espacial por celdas),
-`ApplySeparation` (O(n²) → hash espacial), creación de listas en handlers de comandos, texturas
-duplicadas al cambiar sprites de edificios (hoy se sustituye el componente `Sprite`: la textura
-anterior no se libera) y chunks de terreno como 30 sprites (un `Tilemap`/instancing sería más
-eficiente).
+por tick con marca), `FindAutoTarget` (consulta AABB del broadphase de `Alis.Core.Physic` cada
+0,2 s por unidad; solo proveedores de aura consultan en `RefreshCombatCaches`), separación suave
+por contactos sensor, creación de listas en handlers de comandos, texturas duplicadas al cambiar
+sprites de edificios (hoy se sustituye el componente `Sprite`: la textura anterior no se libera) y
+chunks de terreno como 30 sprites (un `Tilemap`/instancing sería más eficiente).
 
 ## 9. Guardado y carga (Fase 5)
 

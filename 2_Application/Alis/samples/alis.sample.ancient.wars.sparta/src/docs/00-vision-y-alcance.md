@@ -66,7 +66,8 @@ más unas pocas extensiones mínimas de motor documentadas en `02-estado-actual.
 
 - **3D**: nada de modelos, altura real, sombras dinámicas 3D ni cámara libre. La profundidad se
   simula con capas y Y-sort 2D.
-- **Física realista** para unidades: colisión por rejilla + separación suave determinista.
+- **Física 3D realista** para unidades: el juego usa física 2D de juego con `Alis.Core.Physic`
+  (cuerpos dinámicos/estáticos, filtros, raycasts y separación suave determinista), sin simulación 3D.
 - **Voces** y secuencias cinemáticas 3D; los diálogos serán texto/banner con retrato 2D.
 - **Contenido copiado del original**: no se reutilizan nombres propios inventados, textos,
   misiones literales, arte ni audio de *Ancient Wars: Sparta*. Los nombres históricos reales
