@@ -268,8 +268,10 @@ asedio, etc.) y mejoras de edificio.
   las unidades lanzan una antorcha de fuego: la estructura arde, pierde salud gradualmente mientras
   no se repare y se muestra con fuego/humo; al llegar un trabajador a repararla se sofocan las llamas
   y recupera salud con madera.
-- **Progresión de construcciones:** la paleta de los ilotas solo ofrece las construcciones
-  desbloqueadas; se desbloquean al completar edificios prerrequisito (cuartel → taller de asedio,
+- **Progresión de construcciones:** la paleta de los ilotas muestra todas las construcciones
+  de la facción con su icono único: primero las desbloqueadas y después las bloqueadas
+  atenuadas con etiqueta `LOCK` y sus requisitos en el tooltip (sin permitir clic). Se
+  desbloquean al completar edificios prerrequisito (cuartel → taller de asedio,
   taller → forja, muro de piedra → puerta/trampa, etc.) o al investigar mejoras tecnológicas
   (`discipline` → arena, `spartiate_mobilization` → gimnasio, etc.) y al mejorar la sede principal
   o altares (`palace`, `sanctuary`, `palace_of_the_pharaoh`). Cada construcción tiene un icono

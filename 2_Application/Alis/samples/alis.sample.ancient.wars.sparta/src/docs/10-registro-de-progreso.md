@@ -1271,3 +1271,15 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** nuevo `test/Missions/SkirmishStartingForcesTests.cs` (4 casos:
   3 facciones + multijugador); suite **502/502** en `net8.0`/`net10.0` Debug y Release, AOT
   `osx-arm64` y `browser-wasm`; 1082 claves EN/ES/FR sin cambios.
+
+## 2026-12-22 — Paleta de construcción con bloqueados visibles
+
+- **Paleta de los ilotas:** `DrawBuildGridHud` y la paleta heredada muestran todo el catálogo
+  construible de la facción con sus iconos únicos: primero las construcciones desbloqueadas y
+  después las bloqueadas atenuadas con etiqueta `LOCK`, cursor propio y tooltip con edificio o
+  tecnología requeridos; las bloqueadas no inician colocación. `CycleBuildPalette` pagina el
+  catálogo completo.
+- **Pruebas y verificación:** ampliada
+  `RtsGameStateTests.Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked`
+  para comprobar icono de bloqueado, etiqueta `LOCK` y clic rechazado; suite **502/502** en
+  `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
