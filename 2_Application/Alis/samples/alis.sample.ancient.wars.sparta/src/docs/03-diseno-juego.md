@@ -389,10 +389,10 @@ asedio, etc.) y mejoras de edificio.
 
 ### 12.1 Animaciones (F4-81) — implementado
 
-- **Unidades:** hojas 6×6 con idle, caminar, atacar, trabajar (talar/minar/cultivar/martillear),
+- **Unidades:** hojas 6×30 (6 clips × 5 vistas canónicas = 8 direcciones con espejo) con idle, caminar, atacar, trabajar (talar/minar/cultivar/martillear),
   morir y castear; armas, escudos, capas, crestas y herramientas dibujadas por pose; ariete con
   ruedas/cabezal y pantera cuadrúpeda.
-- **Edificios:** hojas 4×2 idle/activa con estandartes de facción, antorchas, humo, forja, cultivos,
+- **Edificios:** hojas 4×8 (2 clips × 4 fachadas 2,5D) idle/activa con estandartes de facción, antorchas, humo, forja, cultivos,
   animales, agua del oasis, flechas de campo de tiro y orbes de santuario; obra en construcción
   animada; humo/fuego en edificios dañados.
 - **Herramientas y efectos:** atlas `fx_world.bmp` 4×24 (golpes de espada/lanza/hacha/pico/martillo/

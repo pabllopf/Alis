@@ -104,10 +104,11 @@ RtsGame.OnUpdate (SceneManager.OnUpdate → Scene.Update):
  13. _heldNow.Clear().
 
 RtsGame.OnBeforeDraw (SceneManager.OnBeforeDraw, fuera de Scene.Update):
-  1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites animados por hojas (unidades,
-     edificios, agua, nodos), avanza flechas/efectos transitorios, adjunta estados/auras/humo/fuego,
-     sincroniza efectos de golpe/trabajo con el frame de impacto, emite partículas (pasos, trabajo,
-     daño, estados, clima/eventos) y encola sombras + partículas en `Context.WorldEffects`.
+  1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites animados por hojas (unidades con vista
+     canónica de 8 direcciones + espejo, edificios con fachada 2,5D determinista, agua, nodos),
+     avanza flechas/efectos transitorios, adjunta estados/auras/humo/fuego, sincroniza efectos de
+     golpe/trabajo con el frame de impacto, emite partículas (pasos, trabajo, daño, estados,
+     clima/eventos) y encola sombras + partículas en `Context.WorldEffects`.
   2. Camera.Apply(_cameraEntity): Transform y Camera.Resolution = viewport / zoom.
   3. _hud.Build(Context.Ui, frame): overlays de mundo (anillo de selección pulsante, destello de
      golpe, barras, niebla) + paneles + overlays modales + tooltips; reconstruye regiones clicables.

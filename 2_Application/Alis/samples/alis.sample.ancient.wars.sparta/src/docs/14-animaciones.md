@@ -36,9 +36,9 @@
   clamp en el último frame (`Finished`), reinicio explícito y escritura de UV con
   `Sprite.SetSheetFrame`.
 - `AnimationLibrary`: catálogo de clips del sample:
-  - **Unidades:** hoja 6×6 (`u_<id>_sheet.bmp`), filas `idle` (4 frames, 6 FPS), `walk` (6, 12 FPS),
+  - **Unidades:** hoja 6×30 (6 clips × 5 vistas canónicas) (`u_<id>_sheet.bmp`), filas `idle` (4 frames, 6 FPS), `walk` (6, 12 FPS),
     `attack` (4, 14 FPS), `work` (4, 9 FPS), `death` (5, 10 FPS, una vez) y `cast` (4, 10 FPS).
-  - **Edificios:** hoja 4×2 (`b_<id>_sheet.bmp`), fila `idle` (4 frames, 4 FPS) y `active`
+  - **Edificios:** hoja 4×8 (2 clips × 4 fachadas 2,5D) (`b_<id>_sheet.bmp`), fila `idle` (4 frames, 4 FPS) y `active`
     (4 frames, 8 FPS).
   - **Obra:** `p_construction_sheet.bmp` (4 frames, 6 FPS).
   - **Props/proyectiles:** `p_tree_sheet.bmp` (balanceo), `p_gold_sheet.bmp` (destellos),
@@ -85,9 +85,9 @@ selección y un destello expansivo cuando `Unit.HitFlash > 0`; esto no altera el
 
 `tools/generate_animation_assets.py` (Python estándar, determinista) reutiliza la paleta y la
 herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.py`, y escribe
-**140 hojas BMP** (~31 MB con las celdas ampliadas y `fx_world.bmp`):
+**140 hojas BMP** (celdas direccionales ampliadas y `fx_world.bmp`):
 
-- **67 hojas de unidades** (6×6; celdas del tamaño exacto del sprite base: 48×48 humanoides,
+- **67 hojas de unidades** (6×30; celdas del tamaño exacto del sprite base: 48×48 humanoides,
   caballos, camellos, carros, pantera y máquinas; 56×48 arietes y naves pesadas; 64×64 elefantes;
   56×48 trirremes/barcos pesados):
   - Humanoides: pose por frame con el nuevo arte detallado (respiración, zancada, inclinación,
@@ -99,13 +99,15 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
     colgantes, tripulación, choque y colapso.
   - Pantera sagrada: 48×48, cuadrúpedo negro con collar de oro, cola, zancada, embestida con
     zarpas/fauces, casteo con aura dorada y muerte.
-  - Resto de unidades (caballos, camellos, elefantes, carros, naves, máquinas): hoja 6×6 generada
+  - Resto de unidades (caballos, camellos, elefantes, carros, naves, máquinas): hoja 6×30 (6 clips × 5 vistas canónicas) generada
     desde el sprite base detallado con mecido, avance, ataque, trabajo, muerte y casteo.
-- **67 hojas de edificios** (4×2; cada edificio conserva su BMP base detallado por facción y añade
-  por frame estandarte de facción ondeante, antorchas/llamas, humo de chimenea, resplandor de forja
-  y chispas, cultivos meciéndose y animales en granjas/rediles, ondas en el oasis, destellos de oro
-  y farol en minas, flechas volando en campos de tiro, lanzas/escudos en cuarteles y orbes/estrellas
-  en santuarios y palacios). La fila `active` intensifica estos efectos.
+- **67 hojas de edificios** (4×8 = 2 clips × 4 fachadas 2,5D; cada edificio conserva su BMP base
+  detallado por facción y añade por frame estandarte de facción ondeante, antorchas/llamas, humo de
+  chimenea, resplandor de forja y chispas, cultivos meciéndose y animales en granjas/rediles, ondas
+  en el oasis, destellos de oro y farol en minas, flechas volando en campos de tiro,
+  lanzas/escudos en cuarteles y orbes/estrellas en santuarios y palacios). La fila `active`
+  intensifica estos efectos; las cuatro fachadas aplican espejo/oblicuidad y sombreado volumétrico
+  para que los edificios lean como volúmenes 2,5D junto a las unidades direccionales.
 - **Hojas de props/obra/proyectil** (4×1): árbol 48×56 con copa desplazada por seno, oro 48×40
   con destellos, íbice 48×40 con respiración, agua 32×32 con ondas/brillos, obra 64×64 con
   farol/banderín/polvo y flecha 16×6 con estela; `p_construction_sheet` mantiene 64×64.
@@ -117,9 +119,11 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 
 ## 3. Validación
 
-- **Sample:** **467/467** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con efectos
-  `stone`, `orb` y `wreck`, `ArtScaleTests` con 3 casos nuevos que verifican celdas y escala de las
-  67 unidades, 67 edificios, 140 hojas y props, `WikiCatalogTests` e `ImageLoadingTests`). La
+- **Sample:** **480/480** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
+  las 8 direcciones, espejo oeste, clips por fachada y `ReplaceClip`; `ArtScaleTests` con 4 casos
+  que verifican celdas 6×30/4×8, escala de las 67 unidades y 67 edificios, 140 hojas, props y que
+  las vistas direccionales/fachadas tienen píxeles distintos; `WikiCatalogTests` e
+  `ImageLoadingTests`). La
   lectura de BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y
   efectos ya no se dibujan con 5 px de desplazamiento por fila ni con el borde derecho reapareciendo
   a la izquierda.

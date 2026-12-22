@@ -1088,3 +1088,38 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Verificación:** suite del sample **467/467** en `net8.0`/`net10.0` (Debug y Release), AOT
   `osx-arm64` y `browser-wasm`; documentación actualizada para reflejar el uso obligatorio de
   `Alis.Core.Aspect.Data.Json`.
+
+## 2026-12-22 — Unidades 2,5D en 8 direcciones, fachadas de edificios y HUD fiel al original
+
+- **Unidades direccionales (2D con efecto 3D):** las 67 hojas de unidad pasan de una vista
+  frontal/espejada a **6×30** (6 clips × 5 vistas canónicas: sur, sureste, este, noreste y norte).
+  `AnimationLibrary.UnitDirection(facing)` convierte el rumbo de simulación en una de las 8
+  direcciones (0=S, 1=SE, 2=E, 3=NE, 4=N, 5=NO, 6=O, 7=SO), las occidentales se espejan en
+  `ViewSync` y al girar se conserva el frame actual con `SpriteAnimationPlayer.ReplaceClip`. Las
+  vistas laterales/diagonales aplican compresión de silueta, inclinación, luz de borde y sombreado
+  térmico; la vista norte superpone espalda/capa y yelmo trasero. Afecta a infantería, héroes,
+  obreros, caballos, camellos, elefantes, carros, naves, máquinas y pantera.
+- **Edificios y terreno:** las 67 hojas de edificio pasan a **4×8** (idle/active × 4 fachadas
+  2,5D: frente, espejo, oblicua comprimida y espejo oblicuo con sombreado volumétrico y luz
+  lateral); `ViewSync.BuildingFacadeDirection` elige una fachada determinista por posición para
+  dar variedad al asentamiento. El terreno se repinta con paleta de tierra/roca apagada, más capas
+  de grano, hierba, grietas, vetas de roca, ondas y espuma; el anillo del minimapa se rediseña con
+  banda de greca, remaches dorados, medallones cardinales y fondo exterior transparente.
+- **Interfaz cercana a la captura original:** `UiTheme` incorpora greca griega (`DrawMeander`),
+  esquinas ornamentadas, paneles con doble marco bronce/oro y botones con remaches/bisel; el HUD
+  de partida deja de usar bandas opacas a todo lo ancho y pasa a **paneles flotantes translúcidos**:
+  objetivos con icono de pergamino, minimapa circular ornamentado sin fondo cuadrado, tira de
+  recursos enmarcada, tira lateral de botones del minimapa y rejilla de órdenes 4×3 con marco de
+  greca y huecos biselados. El panel de selección se limita a 780 px lógicos en pantallas
+  ultra-anchas para no estirarse.
+- **Resoluciones y opciones sin roturas:** `MacWindow.SetSize` limita y recentra la ventana dentro
+  del escritorio visible (`NSScreen.visibleFrame`), evitando que elegir 2560×1440 en una pantalla
+  1920×1080 deje controles fuera; pausa, resultados y diplomacia calculan su alto/posición según
+  el área lógica disponible (probado con escala UI 1,3×). Se revisaron capturas reales en las 6
+  resoluciones (1024×768, 1280×720, 1366×768, 1600×900, 1920×1080, 2560×1440) de opciones,
+  partida personalizada, misiones, pausa, partida demo y HUD, comprobando paneles, minimapa,
+  unidades direccionales, edificios, sombras, bordes y marcos.
+- **Pruebas y verificación:** `AnimationTests` (mapeo de 8 direcciones, espejo, facades y
+  `ReplaceClip`), `ArtScaleTests` (hojas 6×30/4×8 y píxeles distintos por dirección/fachada),
+  `ScreenLayoutTests` (las 6 resoluciones, métricas irregulares y escala UI) y resto de la suite:
+  **480/480** pruebas en `net8.0`/`net10.0` (Debug y Release), AOT `osx-arm64` y `browser-wasm`.

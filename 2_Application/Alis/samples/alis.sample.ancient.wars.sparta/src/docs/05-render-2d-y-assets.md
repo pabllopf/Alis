@@ -73,16 +73,21 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 - **Unidades:** sprites pixel-art de 48×48 px (`u_<id>.bmp`, pies a y=40 para conservar el anclaje
   de media tile; elefantes y elefantes de guerra 64×64; arietes y naves pesadas 56×48; pantera
-  48×48). La orientación se representa **volteando horizontalmente** (`scale.X = ±1`) según
-  `cos(facing) < 0`. Cada unidad usa su hoja 6×6 (`u_<id>_sheet.bmp`) con celdas del tamaño exacto
-  de su sprite base y filas `idle`, `walk`, `attack`, `work`, `death` y `cast`. El clip se elige en
-  `ViewSync` según estado/`AttackWindup`/casteo y se escribe la UV del frame con
-  `Sprite.SetSheetFrame`.
+  48×48). Cada unidad usa una hoja **6×30** (`u_<id>_sheet.bmp`) con celdas del tamaño exacto de su
+  sprite base: 6 clips (`idle`, `walk`, `attack`, `work`, `death`, `cast`) × 5 vistas canónicas
+  (sur, sureste, este, noreste y norte). `ViewSync` calcula la dirección de 8 rumbos con
+  `AnimationLibrary.UnitDirection(facing)`, selecciona la fila canónica y espeja horizontalmente
+  (`scale.X = -1`) las vistas suroeste/oeste/noroeste. Las vistas laterales/diagonales comprimen la
+  silueta, inclinan la parte superior hacia el rumbo y añaden luz de borde; la vista norte superpone
+  capa/espalda y yelmo trasero; al girar se conserva el frame con `ReplaceClip`.
 - **Edificios:** sprite `b_<id>.bmp` del tamaño exacto de su huella (1×1 → 32×32; 2×2 → 64×64;
-  3×3 → 96×96; 4×4 → 128×128) centrado en la huella. Mientras está en obra se muestra
-  `p_construction.bmp` (64×64) escalado a la huella (escala `0,5·w × 0,5·h`); al completarse se
-  sustituye el componente `Sprite` por la hoja del edificio y se restaura la escala 1:1. Los
-  destruidos dejan escombros (`p_rubble.bmp`) y desaparecen.
+  3×3 → 96×96; 4×4 → 128×128) centrado en la huella. La hoja **4×8** añade 4 fachadas 2,5D por
+  clip `idle`/`active`: frente, espejo, oblicua comprimida y espejo oblicuo, con sombreado
+  volumétrico superior-izquierdo e iluminación lateral; `ViewSync.BuildingFacadeDirection` elige una
+  fachada determinista por celda. Mientras está en obra se muestra `p_construction.bmp` (64×64)
+  escalado a la huella (escala `0,5·w × 0,5·h`); al completarse se sustituye el componente `Sprite`
+  por la hoja del edificio y se restaura la escala 1:1. Los destruidos dejan escombros
+  (`p_rubble.bmp`) y desaparecen.
 - **Proyectiles:** `p_arrow.bmp` (16×6 px) rota hacia su dirección de vuelo y avanza en línea recta
   durante 0,08–0,45 s; las flechas llevan plumas, astil y punta metálica.
 - **Colores por bando:** cada facción tiene su propio BMP y paleta (Lacedemonios rojo/bronce/oro;
@@ -91,13 +96,15 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 
 ### 4.2 Objetivo 2D (Fase 4–5)
 
-- **Direcciones:** mantener 1 orientación espejada para la mayoría de unidades (barato) u 8
-  direcciones solo para héroes/unidades clave. La rotación de sprites ya está soportada por el
-  motor (`Transform.Rotation` en grados) para proyectiles.
-- **Animaciones por frames:** implementadas en F4-81 mediante hojas y UV de `Sprite`
-  (`docs/14-animaciones.md`): unidades 6×6 con celdas de 48/56/64 px, edificios 4×2, obra, props,
-  agua, flecha y efectos `fx_world.bmp` 4×24 redibujados. Los sprites BMP sueltos se usan además
-  para retratos de UI, escombros y cadáveres; el tinte por shader ya está integrado.
+- **Direcciones:** implementadas **8 direcciones** para todas las unidades mediante 5 vistas
+  canónicas renderizadas (S, SE, E, NE, N) y espejo de las occidentales (SO, O, NO), con
+  iluminación de borde y espalda para la vista norte. La rotación de sprites sigue disponible para
+  proyectiles y efectos. Los edificios usan 4 fachadas 2,5D (espejo/oblicuidad/volumen) para
+  acompañar la lectura tridimensional sin pasar a un motor 3D.
+- **Animaciones por frames:** implementadas en F4-81 y ampliadas a dirección mediante hojas y UV de
+  `Sprite` (`docs/14-animaciones.md`): unidades 6×30, edificios 4×8, obra, props, agua, flecha y
+  efectos `fx_world.bmp` 4×24 redibujados. Los sprites BMP sueltos se usan además para retratos de
+  UI, escombros y cadáveres; el tinte por shader ya está integrado.
 - **Silueta y legibilidad:** cada clase se lee por silueta y paleta (pelta/escudo redondo con
   emblema, lanza larga, arco recurvo, cresta del héroe, máscaras de Horus/Anubis/Bastet, cetros con
   gema, elefantes con torre de guerra, naves con ram de bronce y velas de facción). Tamaño mínimo
@@ -196,8 +203,9 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 - **Generador `tools/generate_animation_assets.py`:** importa la paleta, las utilidades de
   `generate_assets.py` y el renderizador `tools/game_art.py`; genera de forma determinista las
   **140 hojas de animación (~31 MB)**:
-  67 de unidades (6×6, celdas de 48×48, ariete 56×48, elefantes 64×64, naves 48/56×48), 67 de
-  edificios (4×2, celdas 32/64/96/128), `p_construction_sheet` (64×64) y props/agua/flecha
+  67 de unidades (6×30 con 5 vistas canónicas/espejo a 8 direcciones, celdas de 48×48, ariete
+  56×48, elefantes 64×64, naves 48/56×48), 67 de edificios (4×8 con 4 fachadas 2,5D, celdas
+  32/64/96/128), `p_construction_sheet` (64×64) y props/agua/flecha
   (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_water`/`p_arrow`, 4×1) más el atlas redibujado
   `Assets/Sprites/fx/fx_world.bmp` (24 filas × 4 frames de 32×32).
 - **Generador `tools/generate_assets.py` + `tools/game_art.py`:** Python 3 sin dependencias.
@@ -321,7 +329,7 @@ volumen y materiales:
   yelmos corintios con cresta ondeante, tiaras/coronas persas, nemes rayado egipcio, máscaras de
   Horus (halcón), Anubis (chacal) y Bastet (gata), lanzas, espadas, arcos recurvos con carcaj,
   cetros con gema y efectos de casteo. Obreros con hacha/pico/azada; héroes con capa larga, oro y
-  emblemas; animación 6×6 completa (incluida la fila `cast`, antes tapada por `death`).
+  emblemas; animación 6×30 completa (incluida la fila `cast`, antes tapada por `death`).
 - **Animales y máquinas:** caballos con brida/manta/musculatura y variantes blindadas; camellos con
   albarda y borlas; elefantes con colmillos, arnés y torre de guerra con arqueros; pantera negra con
   collar de oro; carros con caballos, ruedas/sierpes y tripulación; ariete cubierto con testa de
@@ -343,14 +351,14 @@ volumen y materiales:
   (72 px de arte) y las pantallas de carga usan los nuevos sprites a 2× (96 px) conservando la
   composición. La UI mantiene **217 BMP** y los **1068 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (3 casos) comprueba las 67 unidades, los 67
-  edificios, las 140 hojas y los props; el sample queda en **467/467** pruebas en `net8.0` y
+  edificios, las 140 hojas y los props; el sample queda en **480/480** pruebas en `net8.0` y
   `net10.0`.
 
 ---
 
 ## Nota v1.0 (2026-12-21)
 
-Activos vigentes: 67 BMP de unidades + 67 hojas 6×6, 67 BMP de edificios + 67 hojas 4×2, 6 hojas
+Activos vigentes: 67 BMP de unidades + 67 hojas 6×30 (6 clips × 5 vistas canónicas), 67 BMP de edificios + 67 hojas 4×8 (2 clips × 4 fachadas 2,5D), 6 hojas
 de props/obra/agua/flecha, `fx_world.bmp` 4×24 redibujado (incluye `stone`, `orb`, `wreck`),
 **154 chunks** de terreno (8 layouts), **217 BMP de interfaz** (72 iconos 32×32 + 134 retratos
 96×96 + 3 estandartes de facción + 8 fondos/marcos/emblema/halo) y 222 WAV. Totales: 140 hojas `*_sheet.bmp`. Los assets
@@ -363,4 +371,4 @@ los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuel
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 217 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**467 pruebas** del sample en verde.
+**480 pruebas** del sample en verde.

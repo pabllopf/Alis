@@ -35,7 +35,7 @@
 
 ## 2. Fidelidad visual
 
-- **Resolución adaptable:** las pantallas frontales usan un lienzo lógico 1280×720 centrado con bandas de letterbox en ventanas de otra relación de aspecto; la partida ocupa toda la ventana con HUD, cámara, mundo y puntero en coordenadas lógicas (escala UI aplicada). `ALIS_RTS_RESOLUTION` o la resolución guardada fijan el tamaño inicial entre 1024×768, 1280×720, 1366×768, 1600×900, 1920×1080 y 2560×1440; el panel de Vídeo muestra ventana, framebuffer (HiDPI) y escala de render.
+- **Resolución adaptable:** las pantallas frontales usan un lienzo lógico 1280×720 centrado con bandas de letterbox en ventanas de otra relación de aspecto; la partida ocupa toda la ventana con HUD, cámara, mundo y puntero en coordenadas lógicas (escala UI aplicada). `ALIS_RTS_RESOLUTION` o la resolución guardada fijan el tamaño inicial entre 1024×768, 1280×720, 1366×768, 1600×900, 1920×1080 y 2560×1440; en macOS la ventana se limita y centra dentro del escritorio visible para que cambiar a una resolución mayor que la pantalla no deje controles fuera. El HUD usa paneles flotantes enmarcados (sin bandas opacas a todo lo ancho), minimapa circular con anillo ornamentado, rejilla de órdenes con marco griego y paneles de selección con ancho máximo en pantallas ultra-anchas; pausa/ayuda/diplomacia/resultados se ajustan al alto lógico disponible (incluida escala UI 1,3×). El panel de Vídeo muestra ventana real, framebuffer (HiDPI) y escala de render.
 - **Paleta:** acero azul-gris `#2a333b`/`#677784`, piedra oscura `#0a0c0f`/`#191b1f`, bronce `#85693f`, oro `#e0b862`, pergamino `#e6dcc6`, rojo y verde de facción, selección verde brillante.
 - **Marcos:** paneles con borde exterior oscuro, filo metálico superior, sombra inferior, remaches dorados y greca decorativa (`UiTheme.DrawPanel`, `DrawOrnament`).
 - **Botones:** biselados con brillo superior, sombra inferior, estado activo ámbar y texto con sombra; botones de icono con celda oscura y marco de bronce/acero; campos de texto con cursor `_`.
@@ -75,17 +75,19 @@ avisos:
 - **Multijugador y wiki:** título de sala dentro de la franja libre, tabla de sala con hasta 4
   plazas sin invadir los botones, chat con entrada y notas dentro del panel, y wiki con 19 filas
   visibles, 22 líneas de detalle y pie (ayuda + historial + Volver) sobre el friso inferior.
-- **HUD de partida:** el panel de selección/información ocupa todo el ancho disponible entre el
-  retrato y la rejilla de órdenes (con columna de grupo dinámica al seleccionar varios); los
-  títulos de retrato se centran de verdad sobre su panel y se ajustan al ancho; las instrucciones
-  de «sin selección» se muestran completas; la columna lateral de minimapa cabe con margen; el
-  aviso tutorial se envuelve en dos líneas sin truncar; y las pausas, ayuda (dos columnas
-  CONTROLES/CONSEJOS), diseñador, chat y diplomacia se colocan dentro del área jugable sobre el
-  HUD inferior sin taparlo.
+- **HUD de partida:** inspirado directamente en la captura del original: marcos de bronce/oro con
+  greca (meandro griego), botones con remaches y bisel, panel de objetivos flotante con icono de
+  pergamino, minimapa circular ornamentado con puntos cardinales, rejilla de órdenes 4×3 con marco
+  de greca, tira de recursos enmarcada y paneles translúcidos que dejan ver el campo de batalla.
+  El panel de selección/información se limita a 780 px lógicos (con columna de grupo dinámica) para
+  no estirarse en ultra-ancho; los títulos de retrato se centran y ajustan; las instrucciones de
+  «sin selección» se muestran completas; la columna lateral de minimapa cabe con margen; el aviso
+  tutorial se envuelve en dos líneas; y pausa, ayuda, diseñador, chat y diplomacia se colocan dentro
+  del área jugable con alto dinámico sobre el HUD inferior sin taparlo.
 - **Verificación visual:** capturas nativas de todas las pantallas en EN/ES/FR a 1280×720 y de
   partida/pausa/diseñador a 1024×768 y 1920×1080; prueba web en Chrome headless a 900×600,
   1920×1080 y 1280×720 a DPR 2× con selección de edificio, ayuda F1 y clics escalados. Suite del
-  sample: **467/467** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
+  sample: **480/480** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
 
 ## 3. Navegación y automatización
 
@@ -94,7 +96,7 @@ avisos:
 - `Esc` en partida abre Pausa táctica; en pantallas frontales vuelve atrás; en el panel de jugadores cierra; en chat cierra el chat; en multijugador vuelve al navegador o al menú. En campos de texto (perfil, guardar, nombre de sala, chat) las teclas imprimibles editan el campo, `Intro` confirma/envía y `Esc` cancela.
 - `L` cicla idioma EN→ES→FR y persiste; `N` silencia/activa todo; `F1`/`F3`/`F12` en partida; **`F2`** abre/cierra la wiki; **`F5`** guardado rápido; `1`–`6` y flechas seleccionan ranura en Guardar.
 - Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|faction|campaign|campaign-missions|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|wiki|chat|diplomacy|hidden` (`faction`/`campaign`/`factions`/`missions` abren el selector de facción; `campaign-missions`/`campaign-select`/`mission-select` abren directamente el de misiones) con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`.
-- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests` y el resto (**467/467** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
+- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests` y el resto (**480/480** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
 
 ## 4. Órdenes de asedio, tripulación y transporte (2026-12-22)
 
