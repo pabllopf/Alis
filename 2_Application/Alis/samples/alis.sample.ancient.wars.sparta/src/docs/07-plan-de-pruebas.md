@@ -21,7 +21,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 467 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
+## 2. Catálogo actual — 480 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -40,7 +40,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Persistence/ProfileStoreTests.cs` | 4 | Roundtrip JSON del perfil (nombre, idioma, dificultad, 5 volúmenes + silencios, brillo, cámara, calidad, barras, `MissionBestStars`), perfil heredado sin campos de mezcla (completadas → 1 estrella), fallback ante archivo ausente/corrupto y normalización de estrellas. |
 | `test/Audio/GameAudioTests.cs` | 3 | Catálogo de 222 clips (10 música en bucle, 3 ambientes, 70 SFX, 139 voces = 16 cues + 123 narraciones de cinemática, recursos únicos y helpers de misión/facción); fachada `GameAudio` (perfil→mezclador, cambio de estado musical con solape, ambiente, silencios, voces, narración `PlayNarration`/`StopNarration` y parada); modo desactivado (`ALIS_RTS_NO_AUDIO`). |
 | `test/Missions/CinematicTests.cs` | 4 | Catálogo de cinemáticas (3 campañas, 12 misiones y escaramuza, líneas únicas, 3 idiomas con subtítulo y WAV de voz presentes en `assets.pack`), reproducción/prólogo/localización/avance automático/omisión, anclas semánticas e interpolación de cámara, y helpers de revelado de subtítulo y fundido. |
-| `test/Presentation/AnimationTests.cs` | 5 | Nombres de hojas `u_*`/`b_*_sheet.bmp`, clips de unidad 6×6 (idle/walk/attack/work/death/cast), edificios 4×2 y props/agua/flecha/obra, atlas de 24 efectos y lógica de `SpriteAnimationPlayer` (bucle, fin en one-shot, avance por dt y UV de frame). |
+| `test/Presentation/AnimationTests.cs` | 7 | Nombres de hojas `u_*`/`b_*_sheet.bmp`, clips de unidad 6×30 (5 vistas canónicas × 8 direcciones con espejo), edificios 4×8 (2 clips × 4 fachadas 2,5D), props/agua/flecha/obra, atlas de 24 efectos y lógica de `SpriteAnimationPlayer` (bucle, fin en one-shot, avance por dt, UV de frame y `ReplaceClip`). |
 | `test/Sim/StorageTests.cs` | 3 | Capacidades de almacenamiento por recurso/raza, almacenes separados y selección de punto de descarga por recurso. |
 | `test/Sim/UpgradeTests.cs` | 4 | Mejora Acrópolis→Palacio con coste/tiempo/identidad de objetivos, requisitos de edificio, aura Altar→Santuario y Casa del Faraón→Palacio. |
 | `test/Ai/AiEconomyAndDifficultyTests.cs` | 2 | Perfiles de dificultad (ingresos/retardo de oleada) y modo económico con trabajadores reales sin ingresos mágicos. |
@@ -57,10 +57,10 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Presentation/FrontEndCatalogTests.cs` | 2 | Campañas→misiones, orden de facciones y estandartes, nueve mapas documentados + tres especiales bloqueados sin campaña y ciclo de dificultad. |
 | `test/Presentation/ParticlesAndShadowsTests.cs` | 7 | Emisores de partículas (polvo, trabajo, impactos, áreas, derrumbe, estados, habilidades, pasos), determinismo con semilla, colas de sombras/partículas de `ViewSync`, desactivación de partículas conservando sombras, calidad de sombras (`low`/`medium`/`high`) y reflejos/refracción del agua (ocultación y vaivén). |
 | `test/Persistence/MultiProfileAndOptionsTests.cs` | 4 | Roundtrip y normalización de las opciones ampliadas de vídeo/red/cámara, resolución `2560x1440` y calidad `custom`, y creación, listado, cambio y borrado de perfiles locales conservando progreso. |
-| `test/Presentation/ScreenLayoutTests.cs` | 18 | Lienzo 16:9/4:3/ultrapanorámico, mínimos legibles con escala UI, letterbox de front-end, conversión de puntero ida y vuelta y parseo estricto de resoluciones. |
+| `test/Presentation/ScreenLayoutTests.cs` | 28 | Lienzo 16:9/4:3/ultrapanorámico, mínimos legibles con escala UI, letterbox de front-end, conversión de puntero ida y vuelta, las 6 resoluciones soportadas, métricas irregulares (ultra-ancho, 800×600, 640×360) y parseo estricto de resoluciones. |
 | `test/Presentation/GraphicsOptionsTests.cs` | 6 | Preajustes `high`/`medium`/`low` sobre sombras, agua, luces, huellas, partículas y texturas; ciclos de calidad y resolución; escala de texturas por recurso (terreno/agua, actor, objeto). |
 | `test/Ui/TextureQualityTests.cs` | 2 | `TextureUploader.Downscale` con promedio ponderado por alfa y casos sin reducción/nulos. |
-| `test/Presentation/ArtScaleTests.cs` | 3 | Cada una de las 67 unidades tiene sprite base ≥48 px y hoja 6×6 con celdas de su tamaño; elefante de guerra, caballo y trirreme mantienen su escala relativa; los 67 edificios ocupan exactamente su huella (32/64/96/128 px) con hojas 4×2 coherentes; props refinados (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_construction` 64×64, `p_arrow` 16×6) y hojas ambientales coincidentes. |
+| `test/Presentation/ArtScaleTests.cs` | 4 | Cada una de las 67 unidades tiene sprite base ≥48 px y hoja 6×30 (6 clips × 5 vistas canónicas) con celdas de su tamaño; elefante de guerra, caballo y trirreme mantienen su escala relativa; los 67 edificios ocupan exactamente su huella (32/64/96/128 px) con hojas 4×8 (2 clips × 4 fachadas 2,5D) coherentes; props refinados (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_construction` 64×64, `p_arrow` 16×6) y hojas ambientales coincidentes; las vistas direccionales y las fachadas 2,5D tienen píxeles distintos. |
 | `test/Persistence/SaveMetadataUiTests.cs` | 1 | Nombre de guardado y facciones por oponente en metadatos/ranuras, reconstrucción de la escaramuza guardada. |
 | `test/Presentation/LocalLobbyTests.cs` | 4 | Sala anfitriona con plazas IA hasta capacidad 4, ciclos de raza/color/equipo/mapa; invitados, snapshots `LobbyRoomState`, índice local por id, equipos, estado Listo, chat, recorte y límites de capacidad. |
 | `test/Sim/TransferResourcesTests.cs` | 2 | Transferencia válida de oro/madera/comida entre jugadores y rechazo seguro de transferencias inválidas o sin recursos. |
@@ -104,7 +104,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **467/467** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **480/480** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -120,7 +120,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **467/467 en verde** en `net8.0` y `net10.0` para el sample y
+Estado de ejecución: **480/480 en verde** en `net8.0` y `net10.0` para el sample y
 **4681/4681** en `Alis.Core.Physic` (net8.0); `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
@@ -208,7 +208,7 @@ en Chrome headless sobre `AppBundle/` (`http://127.0.0.1:8765/index.html`).
   dificultad fácil/media/difícil, defensa/retirada.
 - **Interfaz/servicios:** menú principal, opciones persistentes (vídeo/audio/teclas), guardado/carga
   con `SimHash` roundtrip, cola Shift, patrullar, historial F12, retratos/iconos y arte/animaciones
-  2D. **Animaciones cubiertas:** UV de `Sprite`, catálogo de clips 6×6/4×2/4×1/4×24, bucle y
+  2D. **Animaciones cubiertas:** UV de `Sprite`, catálogo de clips 6×30/4×8/4×1/4×24, bucle y
   one-shot, y validación visual con capturas de demo en movimiento. **Audio ya cubierto:** mezclador
   de 5 buses, catálogo de 222 clips, música adaptativa con solape/reintento, ambientes por misión,
   SFX posicionales con cooldowns, voces de facción y perfil heredado; validación manual con capturas
@@ -275,12 +275,12 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **467 pruebas del sample** (incluidas las 4 de `CinematicTests` y las 7 de `CampaignStarsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 190 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **480 pruebas del sample** (incluidas las 4 de `CinematicTests` y las 7 de `CampaignStarsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 190 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests` (incluye trabajadores que caminan a tripular
 una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,
 `PerformanceBudgetTests` (500 unidades + 200 edificios, tick medio ≤ 4 ms), ampliación de
-`AnimationTests` (24 efectos), `UiBatchTests.Scale`/`Transform`, `ScreenLayoutTests` (18),
+`AnimationTests` (24 efectos), `UiBatchTests.Scale`/`Transform`, `ScreenLayoutTests` (28),
 `GraphicsOptionsTests` (6), `TextureQualityTests` (2) y `ArtScaleTests` (3, escala y celdas de todo el arte de juego); el motor añade pruebas de tinte/contraste de
 `Sprite`, viewport/redimensionado (`GraphicManagerViewportTests`), `UiBatch.Transform`,
 `TextureUploader.Downscale` y contraste de `WorldEffectsRenderer`, y el módulo `Alis.Core.Audio`

@@ -8,7 +8,7 @@
 
 ## 0. Actualización v1.0 (2026-12-21)
 
-- **467/467 pruebas** del sample en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network`;
+- **480/480 pruebas** del sample en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network`;
   **4681/4681** de `Alis.Core.Physic`; 180/180 de `Alis.Extension.Language.Translator`;
   151/151 de `Alis.Extension.Language.Dialogue`; 693/693 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
@@ -71,11 +71,13 @@
 - **Arte/audio:** sprites pixel-art refinados (contorno, sombreado por materiales, emblemas de
   facción y escala legible) para las **67 unidades** (48×48; elefantes 64×64; arietes y naves
   pesadas 56×48), **67 edificios** de 32/64/96/128 px según huella, props (árbol 48×56,
-  oro/caza 48×40, obra 64×64) y atlas de 24 efectos redibujado; **217 BMP de UI** (72 iconos
-  32×32, 134 retratos 96×96 actualizados desde los nuevos sprites, 8 fondos/marcos/halo),
-  **140 hojas de animación** (celdas de 48/56/64 px según sprite), **partículas y sombras
-  procedurales** (`Effects/`), **154 chunks de terreno** y 222 WAV propios; assets heredados sin
-  licencia retirados del sample (D-20).
+  oro/caza 48×40, obra 64×64) y atlas de 24 efectos redibujado; **140 hojas de animación**
+  direccionales: unidades **6×30** (6 clips × 5 vistas canónicas S/SE/E/NE/N, con espejo para las
+  occidentales → **8 direcciones**, luz de borde y vista trasera con capa), edificios **4×8** (2
+  clips × 4 fachadas 2,5D con volumen); terreno con paleta de tierra/roca apagada y más textura;
+  **217 BMP de UI** (72 iconos 32×32, 134 retratos 96×96, 8 fondos/marcos/halo y anillo de
+  minimapa ornamentado), **partículas y sombras procedurales** (`Effects/`), **154 chunks de
+  terreno** y 222 WAV propios; assets heredados sin licencia retirados del sample (D-20).
 - **Resolución adaptable y opciones gráficas reales:** ventana redimensionable (6 resoluciones
   4:3/16:9, persistida y forzable con `ALIS_RTS_RESOLUTION`); front-end sobre lienzo lógico
   1280×720 con letterbox y partida con viewport lógico según ventana y escala UI (`ScreenLayout`,
@@ -84,13 +86,16 @@
   `TextureUploader.ResourceScaleProvider`/`Downscale` y recarga de sprites, sombras/agua/luces/
   huellas/partículas gobernadas por `ViewSync`/`HudController`, y panel de Opciones reorganizado en
   tarjetas con información de ventana/framebuffer/escala.
-- **Interfaz y navegación:** todas las pantallas enmarcadas usan placa de título sobre el friso y
-  contenido dentro de los márgenes; `UiTheme.FitText` evita que etiquetas y botones se salgan de
-  su caja (también en francés), las descripciones se envuelven y los campos de texto muestran el
-  cursor al final. El HUD ocupa el ancho disponible entre retrato y rejilla de órdenes, centra los
-  títulos de retrato, muestra completas las instrucciones, envuelve el consejo tutorial y coloca
-  pausa/ayuda/diseñador/chat/diplomacia por encima del HUD sin taparlo. Referencia y detalle en
-  `12-interfaz-original.md`.
+- **Interfaz y navegación:** todas las pantallas enmarcadas usan placa de título, greca griega
+  (meandro) en paneles, botones biselados con remaches y paleta bronce/oro/piedra; `UiTheme.FitText`
+  evita que etiquetas y botones se salgan de su caja (también en francés), las descripciones se
+  envuelven y los campos de texto muestran el cursor al final. El HUD de partida se acerca a la
+  captura original: paneles flotantes translúcidos sin bandas opacas a todo lo ancho, panel de
+  objetivos con pergamino, minimapa circular ornamentado, tira de recursos enmarcada y rejilla de
+  órdenes con marco de greca; el panel de selección se limita a 780 px lógicos para ultra-ancho y
+  pausa/ayuda/diseñador/chat/diplomacia se adaptan al alto lógico (incluida escala UI 1,3×).
+  En macOS la ventana se limita y centra dentro del escritorio visible al cambiar resolución.
+  Referencia y detalle en `12-interfaz-original.md`.
 - **Exportación Web (`browser-wasm`):** el sample se publica también como bundle estático
   (`index.html`, `main.js`, `_framework/`, `app.ico` y `app.bmp`) con Mono + Emscripten/WebGL2 y
   OpenAL. El perfil `browser-wasm` solo se activa con `RuntimeIdentifier=browser-wasm` y no toca
@@ -130,7 +135,7 @@
 | Compilación Debug | ✅ 0 errores en `net8.0` y `net10.0`; analizadores ALIS y AOT activos en el proyecto del juego |
 | Publicación AOT | ✅ `dotnet publish -c Release -f net10.0 -r osx-arm64` sin errores ALIS/IL; binario nativo arrancado y capturado |
 | Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; canvas ajustado al viewport del navegador con DPR 1×/2×, resize en vivo, clics escalados, menú, partida, wiki, audio, `F5` y `localStorage` verificados en Chrome headless (900×600, 1920×1080 y 1280×720); también `net8.0` y `Debug` |
-| Pruebas del sample | ✅ **467/467** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
+| Pruebas del sample | ✅ **480/480** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
 | Pruebas de motor relacionadas | ✅ **4681/4681** de `Alis.Core.Physic` + 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
 | Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
@@ -300,8 +305,8 @@ y en inglés.
 - **Efectos, partículas y sombras:** `Alis.Core.Graphic.Effects` añade simulación determinista de partículas, sombras suaves y renderizado GL por lotes; `ViewSync`/`ParticleEffects` los usan para pasos, estelas, trabajo, impactos, áreas, humo/brasas, derrumbes, muertes, estados y habilidades sobre las hojas animadas. Detalle en `05-render-2d-y-assets.md` §7.1.
 - **Animaciones:** `Sprite` del motor admite región UV (`SetSheetFrame`/`SetUvRect`) y el sample usa
   `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` para reproducir **140 hojas procedurales**
-  (~31 MB): 67 unidades 6×6 con celdas de 48/56/64 px (`idle`, `walk`, `attack`, `work`, `death`,
-  `cast` completas), 67 edificios 4×2 (`idle`/`active` con estandartes, antorchas, humo, forja,
+  67 unidades 6×30 (6 clips × 5 vistas canónicas; 8 direcciones con espejo) con celdas de 48/56/64 px (`idle`, `walk`, `attack`, `work`, `death`,
+  `cast` completas), 67 edificios 4×8 (2 clips × 4 fachadas 2,5D) (`idle`/`active` con estandartes, antorchas, humo, forja,
   cultivos, oasis, flechas…), obra, árboles 48×56, oro/caza 48×40, agua y flecha en hojas 4×1, y
   atlas `fx_world.bmp`
   4×24 con golpes, herramientas (`slash`, `thrust`, `chop`, `mine`, `hammer`, `hoe`, `bow`,
@@ -312,7 +317,7 @@ y en inglés.
 
 ## 4. Pruebas y verificación
 
-- **467/467** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye física de juego con `Alis.Core.Physic` validada por `SimPhysicsTests`, multijugador en red con sesiones WebSocket reales y lockstep de 4 jugadores, partículas/sombras, diálogos de campaña,
+- **480/480** pruebas xUnit del sample en `net8.0` y `net10.0` (incluye física de juego con `Alis.Core.Physic` validada por `SimPhysicsTests`, multijugador en red con sesiones WebSocket reales y lockstep de 4 jugadores, partículas/sombras, diálogos de campaña,
   glyphs franceses, localización trilingüe, validación de datos/misiones, JSON AOT-safe,
   aura/estadísticas/estados, niebla/entidades, HUD sin GL, selección, lobby, opciones, wiki y
   `PersistentStorageTests`; 93 casos nuevos sobre el desglose histórico de 199 y el pase de arte);
@@ -330,7 +335,7 @@ y en inglés.
 - **Pase de arte (3 pruebas nuevas, total 322):** `ArtScaleTests` verifica la escala de las 67
   unidades, la huella exacta de los 67 edificios, la consistencia de las 140 hojas y los tamaños
   de props; capturas reales de `thermopylae`, `persia`, `egypt` y demo en `net10.0`.
-- **Nuevas pruebas del pase técnico (30):** `ScreenLayoutTests` (18: 16:9, 4:3/ultrapanorámico,
+- **Nuevas pruebas del pase técnico (40):** `ScreenLayoutTests` (28: 16:9, 4:3/ultrapanorámico, las 6 resoluciones soportadas y métricas irregulares,
   escala UI, letterbox, ida y vuelta de puntero y parseo de resoluciones), `GraphicsOptionsTests`
   (6: preajustes, ciclos, escala de texturas por recurso y resoluciones), `TextureQualityTests` (2:
   `Downscale` con alfa), `UiBatchTests.Transform`, 2 de `ParticlesAndShadowsTests` (calidad de
@@ -406,5 +411,5 @@ ambientes, SFX, voces, opciones de mezcla persistentes y subtítulos/cámara cin
 sprite en el motor, 140 hojas originales (unidades, edificios, obra, props, agua, flechas) y atlas
 de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo; validación AOT y
 capturas en movimiento.
-Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **467/467 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
+Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **480/480 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.

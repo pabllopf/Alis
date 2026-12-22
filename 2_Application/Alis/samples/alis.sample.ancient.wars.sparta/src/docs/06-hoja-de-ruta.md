@@ -250,9 +250,11 @@
 - [x] **F4-80 Sprites de todo el contenido nuevo.** Unidades y edificios de Persas y Egipcios,
   máquinas, monturas, barcos, muros/trampas, armas estacionarias; retratos e iconos (ver inventario
   en `05-render-2d-y-assets.md` §4.3).
-- [x] **F4-81 Animaciones por frames.** Hojas UV procedurales para las 67 unidades (6×6: idle,
-  caminar, atacar, trabajar/recolectar/construir, morir, castear; ariete y pantera incluidos), los 67
-  edificios (4×2 idle/active con estandartes, antorchas, humo, forja, cultivos, oasis, flechas…),
+- [x] **F4-81 Animaciones por frames.** Hojas UV procedurales direccionales para las 67 unidades
+  (6×30 = 6 clips × 5 vistas canónicas S/SE/E/NE/N con espejo a 8 direcciones; idle, caminar,
+  atacar, trabajar/recolectar/construir, morir, castear; ariete y pantera incluidos), los 67
+  edificios (4×8 = 2 clips × 4 fachadas 2,5D idle/active con estandartes, antorchas, humo, forja,
+  cultivos, oasis, flechas…),
   obra en construcción, árboles/oro/caza/agua/flecha y 24 efectos/herramientas/estados en
   `fx_world.bmp` (140 hojas + atlas 4×24); `ViewSync` sincroniza impactos con frames y adjunta estados/auras/humo/fuego;
   selección pulsante y destello de golpe en el HUD; pruebas de UV de `Sprite` y de
@@ -353,7 +355,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **467 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **480 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|

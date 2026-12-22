@@ -198,7 +198,7 @@ El catálogo base (99 WAV) se genera de forma determinista con `tools/generate_a
 
 Validación realizada:
 
-- **Sample:** **467/467** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+- **Sample:** **480/480** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
   localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1068 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
