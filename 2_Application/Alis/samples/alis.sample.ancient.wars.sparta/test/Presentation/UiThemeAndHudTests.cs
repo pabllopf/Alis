@@ -5,10 +5,12 @@
 //  --------------------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Linq;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
 using Alis.Sample.Ancient.Wars.Sparta.Game;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
@@ -68,6 +70,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             }
 
             Assert.NotNull(UiAssets.Load("ui_cursor_arrow.bmp"));
+        }
+
+        /// <summary>Every buildable structure exposes a distinct 32x32 icon used by the helot build palette.</summary>
+        [Fact]
+        public void BuildingIcons_ShouldProvideUniqueArtworkForEveryBuildableStructure()
+        {
+            GameDatabase database = TestWorld.Database();
+            List<BuildingDef> buildable = database.Buildings.Where(b => b.Buildable).ToList();
+            Assert.Equal(60, buildable.Count);
+            HashSet<int> hashes = new HashSet<int>();
+            foreach (BuildingDef building in buildable)
+            {
+                Image icon = Image.LoadImageFromResources("ui_i_b_" + building.Id + ".bmp");
+                Assert.NotNull(icon);
+                Assert.Equal(32, icon.Width);
+                Assert.Equal(32, icon.Height);
+                unchecked
+                {
+                    int hash = 17;
+                    for (int i = 0; i < icon.Data.Length; i++)
+                    {
+                        hash = hash * 31 + icon.Data[i];
+                    }
+
+                    Assert.True(hashes.Add(hash), "Duplicate building icon for " + building.Id);
+                }
+            }
         }
 
         /// <summary>FitText keeps labels inside fixed-width buttons and truncates long strings with an ellipsis.</summary>

@@ -503,7 +503,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
 
         private void TryStartAiBuild(PlayerState ai, BuildingDef def, Building hq)
         {
-            if (!_world.CanAfford(ai, def.Gold, def.Wood, 0) || !string.IsNullOrEmpty(def.RequiresBuilding) && _world.CountBuildings(ai.Id, def.RequiresBuilding) == 0)
+            if (!_world.CanAfford(ai, def.Gold, def.Wood, 0) || !_world.IsBuildingUnlocked(ai, def))
             {
                 return;
             }

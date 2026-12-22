@@ -2821,9 +2821,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(def.RequiresBuilding) && World.CountBuildings(player.Id, def.RequiresBuilding) == 0)
+            if (!World.IsBuildingUnlocked(player, def, out string lockKey, out string requirementName))
             {
-                reason = Loc.T("place.requires_building", Database.TryBuilding(def.RequiresBuilding, out BuildingDef required) ? required.Name : def.RequiresBuilding);
+                reason = lockKey == "place.requires_tech"
+                    ? Loc.T(lockKey, def.Name, requirementName)
+                    : Loc.T(lockKey, requirementName);
                 return false;
             }
 
@@ -3722,6 +3724,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+            if (World.LocalPlayerId >= 0 && Database.TryBuilding(defId, out BuildingDef def) &&
+                !World.IsBuildingUnlocked(World.Player(World.LocalPlayerId), def))
+            {
+                return;
+            }
+
             PlacingDefId = defId;
             AttackMoveArmed = false;
             PatrolArmed = false;
@@ -3909,7 +3917,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PlayerState player = World.Player(World.LocalPlayerId);
-            int count = Database.BuildableBuildings(player.Faction).Count();
+            int count = World.GetUnlockedBuildings(player).Count;
             int pages = Math.Max(1, (count + 8) / 9);
             BuildPalettePage = ((BuildPalettePage + delta) % pages + pages) % pages;
             _audio?.PlayUi("ui.tab", 0.7f);

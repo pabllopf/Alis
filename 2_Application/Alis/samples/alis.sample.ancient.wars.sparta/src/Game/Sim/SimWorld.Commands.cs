@@ -497,18 +497,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (!string.IsNullOrEmpty(def.RequiresBuilding) && CountBuildings(player.Id, def.RequiresBuilding) == 0)
-            {
-                if (player.IsHuman) Alert("place.requires_building", AlertKind.Warning, Db.TryBuilding(def.RequiresBuilding, out BuildingDef required) ? required.Name : def.RequiresBuilding);
-                return;
-            }
-
-            if (!string.IsNullOrEmpty(def.RequiresTech) && !player.Techs.Contains(def.RequiresTech))
+            if (!IsBuildingUnlocked(player, def, out string lockKey, out string requirementName))
             {
                 if (player.IsHuman)
                 {
-                    string techName = Db.TryTech(def.RequiresTech, out TechDef requiredTech) ? Localization.Loc.T(requiredTech.Name) : def.RequiresTech;
-                    Alert("place.requires_tech", AlertKind.Warning, def.Name, techName);
+                    if (lockKey == "place.requires_tech")
+                    {
+                        Alert(lockKey, AlertKind.Warning, def.Name, requirementName);
+                    }
+                    else
+                    {
+                        Alert(lockKey, AlertKind.Warning, requirementName);
+                    }
                 }
 
                 return;

@@ -213,8 +213,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>Draws a square icon cell with hover/active feedback and optional cooldown overlay.</summary>
-        internal static void DrawIconCell(UiBatch ui, float x, float y, float w, float h, string icon, bool hovered, bool active, bool enabled, float fillAmount = -1f)
+        /// <summary>Draws a square icon inside a cell, preserving aspect ratio and optional bottom label space.</summary>
+        internal static void DrawIconCell(UiBatch ui, float x, float y, float w, float h, string icon, bool hovered, bool active, bool enabled, float fillAmount = -1f, float reservedBottom = 0f)
         {
             Color fill = active ? new Color(124, 34, 26, 248) : hovered && enabled ? new Color(84, 67, 47, 248) : new Color(30, 26, 22, 244);
             ui.Rect(x + 1f, y + 2f, w, h, new Color(0, 0, 0, 100));
@@ -227,8 +227,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             var image = UiAssets.Icon(icon);
             if (image != null)
             {
-                float pad = 3f;
-                ui.Image(image, x + pad, y + pad, w - pad * 2f, h - pad * 2f, enabled ? new Color(255, 255, 255, 255) : new Color(100, 100, 100, 175));
+                const float pad = 3f;
+                float availableH = MathF.Max(1f, h - reservedBottom - pad * 2f);
+                float size = MathF.Max(1f, MathF.Min(w - pad * 2f, availableH));
+                float ix = x + (w - size) * 0.5f;
+                float iy = y + (h - reservedBottom - size) * 0.5f;
+                ui.Image(image, ix, iy, size, size, enabled ? new Color(255, 255, 255, 255) : new Color(100, 100, 100, 175));
             }
             else
             {
