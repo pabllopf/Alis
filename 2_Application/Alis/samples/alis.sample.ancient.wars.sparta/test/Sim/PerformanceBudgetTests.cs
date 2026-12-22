@@ -15,23 +15,26 @@ using Xunit;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
 {
-    /// <summary>Measures the large-battle tick budget and validates the spatial grid broadphase.</summary>
+    /// <summary>Measures the large-battle tick budget and validates the physics broadphase.</summary>
     public class PerformanceBudgetTests
     {
-        /// <summary>Spatial grid returns nearby ids and ignores distant cells.</summary>
+        /// <summary>Alis.Core.Physic AABB queries return nearby unit bodies and ignore distant ones.</summary>
         [Fact]
-        public void ShouldQuerySpatialGridByCells()
+        public void ShouldQueryPhysicsBroadPhaseByAabb()
         {
-            SpatialGrid grid = new SpatialGrid(40, 40, 4f);
-            grid.Clear();
-            grid.Insert(1, new Vector2(5.5f, 5.5f));
-            grid.Insert(2, new Vector2(6.0f, 6.0f));
-            grid.Insert(3, new Vector2(30.0f, 30.0f));
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(40, 40));
+            Unit nearA = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 5.5f);
+            Unit nearB = TestWorld.AddUnit(world, "psiloi", 0, 6.0f, 6.0f);
+            Unit far = TestWorld.AddUnit(world, "hoplite", 1, 30.0f, 30.0f);
+            world.Step();
+
             List<int> results = new List<int>();
-            grid.Query(new Vector2(5.5f, 5.5f), 2f, results);
-            Assert.Contains(1, results);
-            Assert.Contains(2, results);
-            Assert.DoesNotContain(3, results);
+            world.Physics.QueryUnits(new Vector2(5.5f, 5.5f), 2f, results);
+            Assert.Contains(nearA.Id, results);
+            Assert.Contains(nearB.Id, results);
+            Assert.DoesNotContain(far.Id, results);
+            Assert.NotNull(world.Physics.GetUnitBody(nearA.Id));
+            Assert.Equal(3, world.Physics.UnitBodyCount);
         }
 
         /// <summary>The designated 500-unit + 200-building battle stays under the 4 ms average tick budget.</summary>
