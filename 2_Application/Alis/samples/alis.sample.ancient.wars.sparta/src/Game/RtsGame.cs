@@ -561,6 +561,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             UpdateLayout();
             UpdatePointer();
+            Context.GraphicManager.SetCursorVisible(!_hasPointer);
             UpdateMultiplayerNetwork();
             ProcessPressedKeys();
             if (Screen == GameScreen.Loading)
@@ -751,6 +752,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <param name="self">The owning entity.</param>
         public void OnExit(IGameObject self)
         {
+            Context.GraphicManager?.SetCursorVisible(true);
             CloseNetworkSession();
             _views?.ClearAll();
             if (_audio != null)

@@ -67,6 +67,11 @@ EM_JS(void, alis_hide_canvas, (), {
     if (canvas) canvas.style.display = 'none';
 });
 
+EM_JS(void, alis_set_cursor_visible, (int visible), {
+    const canvas = document.getElementById('canvas');
+    if (canvas) canvas.style.cursor = visible ? 'default' : 'none';
+});
+
 EM_JS(void, alis_set_canvas_size, (int width, int height), {
     const canvas = document.getElementById('canvas');
     if (!canvas) return;
@@ -581,6 +586,11 @@ void hideCanvas(void)
 void setWindowTitle(const char* title)
 {
     alis_set_title(title);
+}
+
+void setCursorVisible(int visible)
+{
+    alis_set_cursor_visible(visible ? 1 : 0);
 }
 
 void setCanvasSize(int width, int height)

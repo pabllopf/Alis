@@ -280,7 +280,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     float jy = entry.JumpY;
                     _regions.Add(new Region
                     {
-                        X = x + 4f, Y = rowY - 1f, W = width - 8f, H = 15f,
+                        X = x + 4f, Y = rowY - 1f, W = width - 8f, H = 15f, CursorIcon = "missions",
                         OnClick = () =>
                         {
                             _game.Camera.MoveTo(jx, jy);
@@ -391,8 +391,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 int sellGold = UnitDesigner.SellValue(sellDef);
                 string itemId = currentId;
-                MenuButton(ui, sell1X, y, 25f, 24f, "x1", () => _game.SellLoot(itemId, 1), null, false, true, Loc.T("tip.sell_loot", sellDef.Name, sellGold));
-                MenuButton(ui, sell5X, y, 25f, 24f, "x5", () => _game.SellLoot(itemId, 5), null, false, true, Loc.T("tip.sell_loot", sellDef.Name, sellGold * 5));
+                MenuButton(ui, sell1X, y, 25f, 24f, "x1", () => _game.SellLoot(itemId, 1), null, false, true, Loc.T("tip.sell_loot", sellDef.Name, sellGold), 1f, "sell");
+                MenuButton(ui, sell5X, y, 25f, 24f, "x5", () => _game.SellLoot(itemId, 5), null, false, true, Loc.T("tip.sell_loot", sellDef.Name, sellGold * 5), 1f, "sell");
             }
 
             MenuIconButton(ui, prevX, y, 24f, 24f, "arrow_left", () => _game.CycleDesignerSlot(slot, -1), Loc.T("tip.equip_prev"));
@@ -499,10 +499,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawDiplomacyResource(UiBatch ui, float x, float y, string label, int value, int resource)
         {
             ui.Text(label, x, y + 8f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
-            MenuButton(ui, x + 132f, y, 62f, 30f, "-50", () => _game.AdjustDiplomacyAmount(resource, -50), null, false, true, label, 0.8f);
+            MenuButton(ui, x + 132f, y, 62f, 30f, "-50", () => _game.AdjustDiplomacyAmount(resource, -50), null, false, true, label, 0.8f, "diplomacy");
             ui.Rect(x + 202f, y, 104f, 30f, new Color(14, 18, 22, 245));
             ui.Text(value.ToString(), x + 254f, y + 8f, UiTheme.GoldBright, 1f, UiTextAlign.Center, true);
-            MenuButton(ui, x + 314f, y, 62f, 30f, "+50", () => _game.AdjustDiplomacyAmount(resource, 50), null, false, true, label, 0.8f);
+            MenuButton(ui, x + 314f, y, 62f, 30f, "+50", () => _game.AdjustDiplomacyAmount(resource, 50), null, false, true, label, 0.8f, "diplomacy");
         }
     }
 }

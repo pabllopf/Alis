@@ -185,6 +185,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The has pointer
         /// </summary>
         private bool _hasPointer;
+        /// <summary>Icon selected by the world entity under the pointer for the current selection.</summary>
+        private string _worldCursorIcon = string.Empty;
+        /// <summary>Current contextual cursor icon name (empty for the default pointer).</summary>
+        public string CurrentCursorIcon { get; private set; } = string.Empty;
         /// <summary>
         /// The sample timer
         /// </summary>
@@ -502,10 +506,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _pointerX = frame.PointerX;
             _pointerY = frame.PointerY;
             _hasPointer = frame.HasPointer;
+            _worldCursorIcon = string.Empty;
+            CurrentCursorIcon = string.Empty;
 
             SimWorld world = _game.World;
             if (world == null)
             {
+                DrawCursor(ui, frame);
                 return;
             }
 
@@ -535,6 +542,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 DrawFrontEnd(ui, frame);
                 DrawTooltip(ui, frame);
+                DrawCursor(ui, frame);
                 return;
             }
 
@@ -595,6 +603,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             DrawTooltip(ui, frame);
+            DrawCursor(ui, frame);
         }
 
         /// <summary>Lightweight deterministic weather overlay (rain, snow, dust, wind streaks) and day tint.</summary>
@@ -906,6 +915,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (!string.IsNullOrEmpty(frame.PlacingDefId) && _game.Database.TryBuilding(frame.PlacingDefId, out BuildingDef def))
             {
+                _worldCursorIcon = "build";
                 if (_game.TryGetPlacementCell(frame, out int col, out int row))
                 {
                     Vector2 topLeft = camera.SimToScreen(new Vector2(col, row));
@@ -927,18 +937,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (frame.AttackMoveArmed && frame.HasPointer)
             {
-                ui.Text(Loc.T("hud.attack_move_hint"), frame.PointerX + 16f, frame.PointerY + 10f, Gold, 1f, UiTextAlign.Left, true);
+                _worldCursorIcon = "attack_move";
+                ui.Text(Loc.T("hud.attack_move_hint"), frame.PointerX + 24f, frame.PointerY + 16f, Gold, 1f, UiTextAlign.Left, true);
             }
             else if (frame.PatrolArmed && frame.HasPointer)
             {
-                ui.Text(Loc.T("hud.patrol_hint"), frame.PointerX + 16f, frame.PointerY + 10f, Gold, 1f, UiTextAlign.Left, true);
+                _worldCursorIcon = "patrol";
+                ui.Text(Loc.T("hud.patrol_hint"), frame.PointerX + 24f, frame.PointerY + 16f, Gold, 1f, UiTextAlign.Left, true);
             }
             else if (frame.HasPointer && !frame.BoxSelecting && !_game.MissionMenuVisible && string.IsNullOrEmpty(_game.DesignerUnitId))
             {
-                string cursorHint = GetCursorHint(world, frame, humanId);
+                string cursorHint = GetCursorHint(world, frame, humanId, out string cursorIcon);
+                _worldCursorIcon = cursorIcon ?? string.Empty;
                 if (!string.IsNullOrEmpty(cursorHint))
                 {
-                    ui.Text(cursorHint, frame.PointerX + 18f, frame.PointerY + 26f, TextDim, 1f, UiTextAlign.Left, true);
+                    ui.Text(cursorHint, frame.PointerX + 24f, frame.PointerY + 24f, TextDim, 1f, UiTextAlign.Left, true);
                 }
             }
         }
@@ -1030,9 +1043,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>Returns the contextual order hint under the pointer for the current selection.</summary>
-        private string GetCursorHint(SimWorld world, HudFrame frame, int humanId)
+        /// <summary>Returns the contextual order hint and cursor icon under the pointer for the current selection.</summary>
+        private string GetCursorHint(SimWorld world, HudFrame frame, int humanId, out string cursorIcon)
         {
+            cursorIcon = string.Empty;
             SelectionState selection = _game.Selection;
             bool hasOwnUnits = false;
             foreach (int id in selection.UnitIds)
@@ -1090,6 +1104,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (unit.Def.NeedsCrew && !unit.Def.IsNaval && unit.CrewCount < unit.Def.CrewRequired && hasWorker)
                 {
+                    cursorIcon = CursorIconForKey("cursor.crew");
                     return Loc.T("cursor.crew");
                 }
 
@@ -1097,11 +1112,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     if (unit.Def.IsAnimal && hasRider)
                     {
+                        cursorIcon = CursorIconForKey("cursor.mount");
                         return Loc.T("cursor.mount");
                     }
 
                     if (!unit.Def.IsAnimal && hasBoarder)
                     {
+                        cursorIcon = CursorIconForKey("cursor.embark");
                         return Loc.T("cursor.embark");
                     }
                 }
@@ -1118,21 +1135,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (building.OwnerId == humanId)
                 {
-                    if (!building.Complete) return Loc.T("cursor.build");
-                    if (building.Hp < building.MaxHp - 0.01f) return Loc.T("cursor.repair");
-                    if (building.Def.Trains.Count > 0 || building.Def.Research) return Loc.T("cursor.production");
+                    if (!building.Complete)
+                    {
+                        cursorIcon = CursorIconForKey("cursor.build");
+                        return Loc.T("cursor.build");
+                    }
+
+                    if (building.Hp < building.MaxHp - 0.01f)
+                    {
+                        cursorIcon = CursorIconForKey("cursor.repair");
+                        return Loc.T("cursor.repair");
+                    }
+
+                    if (building.Def.Trains.Count > 0 || building.Def.Research)
+                    {
+                        cursorIcon = building.Def.Trains.Count > 0 ? "train" : "research";
+                        return Loc.T("cursor.production");
+                    }
+
                     return string.Empty;
                 }
 
                 if (world.AreAllied(building.OwnerId, humanId)) return string.Empty;
 
-                if (world.IsBuildingVisibleTo(building, humanId)) return Loc.T("cursor.attack");
+                if (world.IsBuildingVisibleTo(building, humanId))
+                {
+                    cursorIcon = CursorIconForKey("cursor.attack");
+                    return Loc.T("cursor.attack");
+                }
             }
 
             int nodeId = world.Map.NodeAt(col, row);
             if (nodeId >= 0 && world.TryGetNode(nodeId, out ResourceNode node))
             {
-                return node.IsGold ? Loc.T("cursor.gold_hint") : node.IsHunt ? Loc.T("cursor.hunt") : Loc.T("cursor.gather");
+                string key = node.IsGold ? "cursor.gold_hint" : node.IsHunt ? "cursor.hunt" : "cursor.gather";
+                cursorIcon = CursorIconForKey(key);
+                return Loc.T(key);
             }
 
             foreach (Unit unit in world.Units)
@@ -1140,10 +1178,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (!unit.IsDead && !world.AreAllied(unit.OwnerId, humanId) && world.IsUnitVisibleTo(unit, humanId) &&
                     Vector2.DistanceSquared(unit.Pos, sim) <= 0.6f * 0.6f)
                 {
+                    cursorIcon = CursorIconForKey("cursor.attack");
                     return Loc.T("cursor.attack");
                 }
             }
 
+            cursorIcon = CursorIconForKey("cursor.move");
             return Loc.T("cursor.move");
         }
 
@@ -1480,7 +1520,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 int group = digit;
                 bool hasUnits = _game.Groups.CountFor(world, humanId, digit) > 0;
-                Button(ui, x + (digit - 1) * 24f, y, 22f, 20f, digit.ToString(), () => _game.SelectGroup(group), Loc.T("tip.group", digit), hasUnits);
+                Button(ui, x + (digit - 1) * 24f, y, 22f, 20f, digit.ToString(), () => _game.SelectGroup(group), Loc.T("tip.group", digit), hasUnits, true, "soldier");
             }
         }
 
@@ -1800,8 +1840,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     }
                 }
 
-                Button(ui, x, lineY + 34f, 170f, 20f, Loc.T("cmd.idle_workers", idleCount), _game.SelectNextIdleWorker, Loc.T("tip.idle_workers"));
-                Button(ui, x + 174f, lineY + 34f, 134f, 20f, Loc.T("cmd.auto_repair", Loc.T(_game.AutoRepair ? "common.yes" : "common.no")), _game.ToggleAutoRepair, Loc.T("tip.auto_repair"), _game.AutoRepair);
+                Button(ui, x, lineY + 34f, 170f, 20f, Loc.T("cmd.idle_workers", idleCount), _game.SelectNextIdleWorker, Loc.T("tip.idle_workers"), false, true, "worker");
+                Button(ui, x + 174f, lineY + 34f, 134f, 20f, Loc.T("cmd.auto_repair", Loc.T(_game.AutoRepair ? "common.yes" : "common.no")), _game.ToggleAutoRepair, Loc.T("tip.auto_repair"), _game.AutoRepair, true, "repair");
                 return;
             }
 
@@ -1867,13 +1907,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             ui.Text(label + ":", x, y + 4f, TextDim, 1f);
             float bx = x + 88f;
-            Button(ui, bx, y, buttonSize, 19f, "<", () => _game.CycleEquipment(slot, -1), Loc.T("tip.equip_prev"));
+            Button(ui, bx, y, buttonSize, 19f, "<", () => _game.CycleEquipment(slot, -1), Loc.T("tip.equip_prev"), false, true, "arrow_left");
             string current = slot == "primary" ? unit.Loadout.Primary : slot == "secondary" ? unit.Loadout.Secondary : unit.Loadout.Shield;
             string value = EquipmentLabel(world, current);
             float valueX = bx + buttonSize + 6f;
             ui.Text(value, valueX, y + 4f, slot == "primary" ? TextMain : (string.IsNullOrEmpty(current) ? TextMuted : TextMain), 1f);
             float nextX = valueX + 118f;
-            Button(ui, nextX, y, buttonSize, 19f, ">", () => _game.CycleEquipment(slot, 1), Loc.T("tip.equip_next"));
+            Button(ui, nextX, y, buttonSize, 19f, ">", () => _game.CycleEquipment(slot, 1), Loc.T("tip.equip_next"), false, true, "arrow_right");
             if (slot == "primary")
             {
                 ui.Text(Loc.T("hud.bow_no_shield"), nextX + buttonSize + 8f, y + 4f, TextMuted, 1f);
@@ -1973,7 +2013,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 PlayerState owner = world.Player(building.OwnerId);
                 bool canUpgrade = world.CanAfford(owner, building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0);
                 string upgradeTip = Loc.T("tip.upgrade_building", upgradeDef.Name, CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
-                Button(ui, x + width - 126f, y + 1f, 118f, 20f, Loc.T("cmd.upgrade_building"), () => _game.UpgradeBuilding(building.Id), upgradeTip, false, true);
+                Button(ui, x + width - 126f, y + 1f, 118f, 20f, Loc.T("cmd.upgrade_building"), () => _game.UpgradeBuilding(building.Id), upgradeTip, false, true, "upgrade");
                 if (!canUpgrade)
                 {
                     ui.Text(Loc.T("alert.not_enough_resources_upgrade"), x + width - 126f, y + 23f, Bad, 1f, UiTextAlign.Left, false);
@@ -1992,7 +2032,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     string rowText = Loc.T("hud.queue_row", qi + 1, QueueName(world, item), (int) MathF.Ceiling(MathF.Max(0f, item.Remaining)));
                     ui.Text(rowText, x + 76f, qy, qi == 0 ? TextMain : TextDim, 1f, UiTextAlign.Left, false);
                     int index = qi;
-                    Button(ui, x + width - 26f, qy - 1f, 20f, 15f, "x", () => _game.CancelQueue(building.Id, index), Loc.T("tip.cancel_queue"));
+                    Button(ui, x + width - 26f, qy - 1f, 20f, 15f, "x", () => _game.CancelQueue(building.Id, index), Loc.T("tip.cancel_queue"), false, true, "cross");
                     qy += 16f;
                 }
 
@@ -2095,7 +2135,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(lines[i], innerX + 2f, innerY + 19f + i * 15f, TextDim, 1f);
             }
 
-            Button(ui, innerX, innerY + 110f, 134f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage_short"));
+            Button(ui, innerX, innerY + 110f, 134f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage_short"), false, true, "salvage");
         }
 
         /// <summary>Draws the pending hero skill choice buttons in the command card.</summary>
@@ -2118,7 +2158,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 int heroId = hero.Id;
                 DrawSmallCommandButton(ui, x, by, CommandCardWidth - 8f, rowH, Loc.T(skill.Name),
                     Loc.T("cmd.hero_skill_level", skill.Level), TextDim,
-                    () => _game.ChooseHeroSkill(heroId, skillId), tooltip);
+                    () => _game.ChooseHeroSkill(heroId, skillId), tooltip, "skill");
             }
         }
 
@@ -2141,8 +2181,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (pages > 1)
             {
                 ui.Text(Loc.T("hud.build_page", page + 1, pages), x + width - 74f, y + 1f, TextDim, 1f, UiTextAlign.Left, false);
-                Button(ui, x + width - 26f, y - 1f, 12f, 16f, "<", () => _game.CycleBuildPalette(-1), Loc.T("tip.equip_prev"));
-                Button(ui, x + width - 12f, y - 1f, 12f, 16f, ">", () => _game.CycleBuildPalette(1), Loc.T("tip.equip_next"));
+                Button(ui, x + width - 26f, y - 1f, 12f, 16f, "<", () => _game.CycleBuildPalette(-1), Loc.T("tip.equip_prev"), false, true, "arrow_left");
+                Button(ui, x + width - 12f, y - 1f, 12f, 16f, ">", () => _game.CycleBuildPalette(1), Loc.T("tip.equip_next"), false, true, "arrow_right");
             }
 
             float cellW = (CommandCardWidth - 8f - 2f * 3f) / 3f;
@@ -2176,6 +2216,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     W = cellW,
                     H = cellH,
                     Tooltip = tooltip,
+                    CursorIcon = "build",
                     OnClick = () => _game.BeginPlacement(def.Id)
                 });
             }
@@ -2206,6 +2247,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float quarter = (CommandCardWidth - 8f - 3f * 2f) / 4f;
             Stance[] stances = { Stance.Aggressive, Stance.Defensive, Stance.HoldGround, Stance.Passive };
             string[] stanceLabels = { Loc.T("stance.aggressive"), Loc.T("stance.defensive"), Loc.T("stance.hold"), Loc.T("stance.passive") };
+            string[] stanceCursorIcons = { "stance_aggressive", "stance_defensive", "stance_hold", "stance_passive" };
             string[] stanceTips =
             {
                 Loc.T("tip.stance_aggressive"),
@@ -2216,13 +2258,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < 4; i++)
             {
                 Stance s = stances[i];
-                Button(ui, x + i * (quarter + 2f), rowY, quarter, 24f, stanceLabels[i], () => _game.IssueStance(s), stanceTips[i], stance == s);
+                Button(ui, x + i * (quarter + 2f), rowY, quarter, 24f, stanceLabels[i], () => _game.IssueStance(s), stanceTips[i], stance == s, true, stanceCursorIcons[i]);
             }
 
             rowY += 28f;
             float third = (CommandCardWidth - 8f - 2f * 2f) / 3f;
             Formation[] formations = { Formation.Line, Formation.Column, Formation.Free };
             string[] formationLabels = { Loc.T("formation.line"), Loc.T("formation.column"), Loc.T("formation.free") };
+            string[] formationCursorIcons = { "formation_line", "formation_column", "formation_free" };
             string[] formationTips =
             {
                 Loc.T("tip.formation_line"),
@@ -2232,7 +2275,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < 3; i++)
             {
                 Formation f = formations[i];
-                Button(ui, x + i * (third + 2f), rowY, third, 24f, formationLabels[i], () => _game.IssueFormation(f), formationTips[i], first.Formation == f);
+                Button(ui, x + i * (third + 2f), rowY, third, 24f, formationLabels[i], () => _game.IssueFormation(f), formationTips[i], first.Formation == f, true, formationCursorIcons[i]);
             }
 
             rowY += 28f;
@@ -2241,9 +2284,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float attackWidth = hasAbilityButton ? 78f : 124f;
             float patrolWidth = hasAbilityButton ? 56f : 82f;
             float stopWidth = hasAbilityButton ? 40f : 62f;
-            Button(ui, x, rowY, attackWidth, 24f, Loc.T("cmd.attack_move"), _game.ToggleAttackMove, Loc.T("tip.attack_move"), _game.AttackMoveArmed);
-            Button(ui, x + attackWidth + 2f, rowY, patrolWidth, 24f, Loc.T("cmd.patrol"), _game.TogglePatrol, Loc.T("tip.patrol"), _game.PatrolArmed);
-            Button(ui, x + attackWidth + 2f + patrolWidth + 2f, rowY, stopWidth, 24f, Loc.T("cmd.stop"), _game.IssueStop, Loc.T("tip.stop"));
+            Button(ui, x, rowY, attackWidth, 24f, Loc.T("cmd.attack_move"), _game.ToggleAttackMove, Loc.T("tip.attack_move"), _game.AttackMoveArmed, true, "attack_move");
+            Button(ui, x + attackWidth + 2f, rowY, patrolWidth, 24f, Loc.T("cmd.patrol"), _game.TogglePatrol, Loc.T("tip.patrol"), _game.PatrolArmed, true, "patrol");
+            Button(ui, x + attackWidth + 2f + patrolWidth + 2f, rowY, stopWidth, 24f, Loc.T("cmd.stop"), _game.IssueStop, Loc.T("tip.stop"), false, true, "stop");
             if (hasAbilityButton)
             {
                 float bx = x + attackWidth + 2f + patrolWidth + 2f + stopWidth + 2f;
@@ -2254,7 +2297,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 string abilityTip = abilityUnit.Def.IsHero
                     ? Loc.T("tip.ability", abilityName, (abilityUnit.Def.AbilityMultiplier - 1f) * 100f, abilityUnit.Def.AbilityRadius, abilityUnit.Def.AbilityDuration, abilityUnit.Def.AbilityCooldown)
                     : Loc.T("tip.support_ability", abilityName, abilityUnit.Def.AbilityRadius, abilityUnit.Def.AbilityCooldown);
-                Button(ui, bx, rowY, bw, 24f, abilityLabel, _game.IssueUnitAbility, abilityTip, ready);
+                Button(ui, bx, rowY, bw, 24f, abilityLabel, _game.IssueUnitAbility, abilityTip, ready, true, "ability");
             }
 
             rowY += 28f;
@@ -2267,20 +2310,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float half = (CommandCardWidth - 8f - 2f) / 2f;
                 Button(ui, x, rowY, half, 22f,
                     Loc.T("cmd.crew_button", crewMachine.CrewCount, crewMachine.Def.CrewRequired),
-                    _game.IssueCrewForSelected, Loc.T("tip.crew_assign"), crewMachine.CrewCount < crewMachine.Def.CrewRequired);
+                    _game.IssueCrewForSelected, Loc.T("tip.crew_assign"), crewMachine.CrewCount < crewMachine.Def.CrewRequired, true, "worker");
                 string transportLabel = Loc.T(transportUnit.Def.IsAnimal ? "cmd.dismount_count" : "cmd.disembark_count", transportUnit.Passengers.Count);
-                Button(ui, x + half + 2f, rowY, half, 22f, transportLabel, _game.IssueDisembarkSelected, Loc.T("tip.disembark"));
+                Button(ui, x + half + 2f, rowY, half, 22f, transportLabel, _game.IssueDisembarkSelected, Loc.T("tip.disembark"), false, true, transportUnit.Def.IsAnimal ? "mount" : "embark");
             }
             else if (showCrewButton)
             {
                 Button(ui, x, rowY, CommandCardWidth - 8f, 22f,
                     Loc.T("cmd.crew_button", crewMachine.CrewCount, crewMachine.Def.CrewRequired),
-                    _game.IssueCrewForSelected, Loc.T("tip.crew_assign"), crewMachine.CrewCount < crewMachine.Def.CrewRequired);
+                    _game.IssueCrewForSelected, Loc.T("tip.crew_assign"), crewMachine.CrewCount < crewMachine.Def.CrewRequired, true, "worker");
             }
             else if (showDisembarkButton)
             {
                 string transportLabel = Loc.T(transportUnit.Def.IsAnimal ? "cmd.dismount_count" : "cmd.disembark_count", transportUnit.Passengers.Count);
-                Button(ui, x, rowY, CommandCardWidth - 8f, 22f, transportLabel, _game.IssueDisembarkSelected, Loc.T("tip.disembark"));
+                Button(ui, x, rowY, CommandCardWidth - 8f, 22f, transportLabel, _game.IssueDisembarkSelected, Loc.T("tip.disembark"), false, true, transportUnit.Def.IsAnimal ? "mount" : "embark");
             }
             else
             {
@@ -2288,8 +2331,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 string weaponLabel = preference == WeaponPreference.Primary ? Loc.T("cmd.weapon_primary")
                     : preference == WeaponPreference.Secondary ? Loc.T("cmd.weapon_secondary") : Loc.T("cmd.weapon_auto");
                 float weaponW = 112f;
-                Button(ui, x, rowY, CommandCardWidth - 8f - weaponW - 2f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage"), _game.AutoSalvage, true);
-                Button(ui, x + CommandCardWidth - 8f - weaponW, rowY, weaponW, 22f, weaponLabel, _game.IssueToggleWeapon, Loc.T("tip.weapon_toggle"), preference != WeaponPreference.Auto);
+                Button(ui, x, rowY, CommandCardWidth - 8f - weaponW - 2f, 22f, Loc.T("cmd.auto_salvage_short", Loc.T(_game.AutoSalvage ? "common.yes" : "common.no")), _game.ToggleAutoSalvage, Loc.T("tip.auto_salvage"), _game.AutoSalvage, true, "salvage");
+                Button(ui, x + CommandCardWidth - 8f - weaponW, rowY, weaponW, 22f, weaponLabel, _game.IssueToggleWeapon, Loc.T("tip.weapon_toggle"), preference != WeaponPreference.Auto, true, "weapon");
             }
         }
 
@@ -2363,6 +2406,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                             W = CommandCardWidth - 8f,
                             H = rowH,
                             Tooltip = tooltip,
+                            CursorIcon = "train",
                             OnClick = () =>
                             {
                                 if (fallenHero)
@@ -2404,7 +2448,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     string state = done ? Loc.T("cmd.state_researched") : queued ? Loc.T("cmd.state_in_progress") : CostShort(tech.CostGold, tech.CostWood, 0);
                     Color nameColor = done ? Good : queued ? Info : (affordable ? TextMain : TextMuted);
                     DrawSmallCommandButton(ui, bx, by, colW, rowH, Loc.T(tech.Name), state, nameColor, () => _game.IssueResearch(building.Id, tech.Id),
-                        Loc.T("cmd.tech_tip", tech.Name, tech.Description, CostFull(tech.CostGold, tech.CostWood, 0), tech.Seconds));
+                        Loc.T("cmd.tech_tip", tech.Name, tech.Description, CostFull(tech.CostGold, tech.CostWood, 0), tech.Seconds), "research");
                     index++;
                 }
 
@@ -2428,7 +2472,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     EquipmentDef captured = equipment;
                     string researchName = string.IsNullOrEmpty(equipment.Tech) ? Loc.T("common.none") : Loc.T(world.Db.Tech(equipment.Tech).Name);
                     DrawSmallCommandButton(ui, bx, by, colW, rowH, Loc.T(equipment.Name), state, nameColor, () => _game.IssueCraft(building.Id, captured.Id),
-                        Loc.T("cmd.equip_tip", equipment.Name, equipment.Description, researchName, CostFull(equipment.CostGold, equipment.CostWood, 0), equipment.CraftSeconds));
+                        Loc.T("cmd.equip_tip", equipment.Name, equipment.Description, researchName, CostFull(equipment.CostGold, equipment.CostWood, 0), equipment.CraftSeconds), "craft");
                     index++;
                 }
 
@@ -2500,13 +2544,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float bw = width - 40f;
             float bx = x + 20f;
             float by = y + 44f;
-            Button(ui, bx, by, bw, 26f, Loc.T("hud.resume_btn"), _game.ResumeFromPauseMenu, Loc.T("tip.pause"));
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.resume_btn"), _game.ResumeFromPauseMenu, Loc.T("tip.pause"), false, true, "play");
             by += 32f;
-            Button(ui, bx, by, bw, 26f, Loc.T("hud.missions_btn"), _game.ToggleMissionMenu, Loc.T("tip.missions"));
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.missions_btn"), _game.ToggleMissionMenu, Loc.T("tip.missions"), false, true, "missions");
             by += 32f;
-            Button(ui, bx, by, bw, 26f, Loc.T("hud.language_btn"), _game.ToggleLanguage, Loc.T("tip.language"));
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.language_btn"), _game.ToggleLanguage, Loc.T("tip.language"), false, true, "language");
             by += 32f;
-            Button(ui, bx, by, bw, 26f, Loc.T("hud.exit_btn"), _game.ExitGame, Loc.T("tip.exit"));
+            Button(ui, bx, by, bw, 26f, Loc.T("hud.exit_btn"), _game.ExitGame, Loc.T("tip.exit"), false, true, "exit");
         }
 
         /// <summary>Draws the modal mission/faction selection overlay.</summary>
@@ -2557,7 +2601,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 _regions.Add(new Region { X = bx, Y = by, W = bw, H = rowH, OnClick = () => _game.StartMissionById(missionId) });
             }
 
-            Button(ui, x + width - 130f, y + height - 34f, 116f, 22f, Loc.T("hud.designer_cancel"), _game.CloseMissionMenu, Loc.T("tip.close_missions"));
+            Button(ui, x + width - 130f, y + height - 34f, 116f, 22f, Loc.T("hud.designer_cancel"), _game.CloseMissionMenu, Loc.T("tip.close_missions"), false, true, "back");
         }
 
         /// <summary>Draws the modal unit designer overlay for choosing a unit loadout and training it.</summary>
@@ -2627,8 +2671,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             bool canTrain = plan.IsValid && world.CanAfford(player, plan.Gold, plan.Wood, plan.Food);
-            Button(ui, x + 14f, y + height - 38f, 150f, 24f, Loc.T("hud.designer_train"), _game.ConfirmUnitDesign, Loc.T("cmd.train_tip", def.Name, def.Description, plan.IsValid ? CostFull(plan.Gold, plan.Wood, plan.Food) : Loc.T("common.none"), plan.Seconds), false, canTrain);
-            Button(ui, x + width - 130f, y + height - 38f, 116f, 24f, Loc.T("hud.designer_cancel"), _game.CloseUnitDesigner, Loc.T("tip.cancel", Loc.T("hud.designer_cancel")));
+            Button(ui, x + 14f, y + height - 38f, 150f, 24f, Loc.T("hud.designer_train"), _game.ConfirmUnitDesign, Loc.T("cmd.train_tip", def.Name, def.Description, plan.IsValid ? CostFull(plan.Gold, plan.Wood, plan.Food) : Loc.T("common.none"), plan.Seconds), false, canTrain, "train");
+            Button(ui, x + width - 130f, y + height - 38f, 116f, 24f, Loc.T("hud.designer_cancel"), _game.CloseUnitDesigner, Loc.T("tip.cancel", Loc.T("hud.designer_cancel")), false, true, "back");
         }
 
         /// <summary>Draws one equipment slot row of the unit designer with previous/next buttons.</summary>
@@ -2636,8 +2680,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             ui.Text(label, x, y + 5f, TextMain, 1f, UiTextAlign.Left, false);
             float leftX = x + 92f;
-            Button(ui, leftX, y, 24f, 22f, "<", () => _game.CycleDesignerSlot(slot, -1), Loc.T("tip.equip_prev"));
-            Button(ui, x + width - 24f, y, 24f, 22f, ">", () => _game.CycleDesignerSlot(slot, 1), Loc.T("tip.equip_next"));
+            Button(ui, leftX, y, 24f, 22f, "<", () => _game.CycleDesignerSlot(slot, -1), Loc.T("tip.equip_prev"), false, true, "arrow_left");
+            Button(ui, x + width - 24f, y, 24f, 22f, ">", () => _game.CycleDesignerSlot(slot, 1), Loc.T("tip.equip_next"), false, true, "arrow_right");
 
             float boxX = leftX + 28f;
             int stock = player.LootStockOf(currentId);
@@ -2652,10 +2696,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 int sellGold = UnitDesigner.SellValue(sellDef);
                 string itemId = currentId;
-                Button(ui, x + width - 100f, y, 21f, 22f, "x1", () => _game.SellLoot(itemId, 1), Loc.T("tip.sell_loot", sellDef.Name, sellGold));
+                Button(ui, x + width - 100f, y, 21f, 22f, "x1", () => _game.SellLoot(itemId, 1), Loc.T("tip.sell_loot", sellDef.Name, sellGold), false, true, "sell");
                 if (stock >= 5)
                 {
-                    Button(ui, x + width - 76f, y, 21f, 22f, "x5", () => _game.SellLoot(itemId, 5), Loc.T("tip.sell_loot", sellDef.Name, sellGold * 5));
+                    Button(ui, x + width - 76f, y, 21f, 22f, "x5", () => _game.SellLoot(itemId, 5), Loc.T("tip.sell_loot", sellDef.Name, sellGold * 5), false, true, "sell");
                 }
             }
         }
@@ -2673,13 +2717,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="subtitleColor">The subtitle color</param>
         /// <param name="onClick">The on click</param>
         /// <param name="tooltip">The tooltip</param>
-        private void DrawSmallCommandButton(UiBatch ui, float x, float y, float w, float h, string title, string subtitle, Color subtitleColor, Action onClick, string tooltip)
+        private void DrawSmallCommandButton(UiBatch ui, float x, float y, float w, float h, string title, string subtitle, Color subtitleColor, Action onClick, string tooltip, string cursorIcon = null)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
             ui.Panel(x, y, w, h, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : ButtonBorder, 1f);
             ui.Text(title, x + 4f, y + 1f, TextMain, 1f, UiTextAlign.Left, false);
             ui.Text(subtitle, x + 4f, y + 13f, subtitleColor, 1f, UiTextAlign.Left, false);
-            _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, OnClick = onClick });
+            _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, CursorIcon = cursorIcon, OnClick = onClick });
         }
 
         /// <summary>
@@ -2876,7 +2920,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(Loc.T("end.restart_hint"), frame.ViewportWidth * 0.5f, y + 158f, TextMuted, 1f, UiTextAlign.Center, false);
             float bw = 180f;
             float bx = frame.ViewportWidth * 0.5f - bw * 0.5f;
-            Button(ui, bx, y + 198f, bw, 28f, Loc.T("end.play_again"), _game.RestartMission, Loc.T("tip.play_again"));
+            Button(ui, bx, y + 198f, bw, 28f, Loc.T("end.play_again"), _game.RestartMission, Loc.T("tip.play_again"), false, true, "play");
         }
 
         // ----------------------------------------------------------------------
@@ -2897,7 +2941,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="active">The active</param>
         /// <param name="enabled">The enabled</param>
         /// <returns>The hovered</returns>
-        private bool Button(UiBatch ui, float x, float y, float w, float h, string label, Action onClick, string tooltip, bool active = false, bool enabled = true)
+        private bool Button(UiBatch ui, float x, float y, float w, float h, string label, Action onClick, string tooltip, bool active = false, bool enabled = true, string cursorIcon = null)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
             Color fill = active ? ButtonActive : (hovered && enabled ? ButtonHover : ButtonFill);
@@ -2907,7 +2951,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(label, x + w * 0.5f, y + (h - 13f) * 0.5f, text, 1f, UiTextAlign.Center, false);
             if (enabled)
             {
-                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, OnClick = onClick });
+                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, CursorIcon = cursorIcon, OnClick = onClick });
             }
 
             return hovered;
@@ -3146,6 +3190,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             /// The tooltip
             /// </summary>
             public string Tooltip;
+            /// <summary>Contextual cursor icon shown while hovering this region, or null for the pointer arrow.</summary>
+            public string CursorIcon;
             /// <summary>
             /// The on click
             /// </summary>

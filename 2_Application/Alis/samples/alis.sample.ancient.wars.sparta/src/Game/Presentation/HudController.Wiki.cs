@@ -247,7 +247,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 ui.Text(UiTheme.FitText(entry.Name, rowW - 38f, 0.92f), rowX + 32f, rowY + 5f, isSelected ? UiTheme.GoldBright : UiTheme.Parchment, 0.92f, UiTextAlign.Left, isSelected);
-                _regions.Add(new Region { X = rowX, Y = rowY, W = rowW, H = rowH, Tooltip = entry.Name, OnClick = () => _game.SelectWikiEntry(index) });
+                _regions.Add(new Region { X = rowX, Y = rowY, W = rowW, H = rowH, Tooltip = entry.Name, CursorIcon = "guide", OnClick = () => _game.SelectWikiEntry(index) });
             }
 
             if (count > visible)
@@ -445,7 +445,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     Y = y - 1f,
                     W = linkW + 2f,
                     H = hitH,
-                    Tooltip = Loc.T("wiki.link_tip", link.TargetName),
+                    Tooltip = Loc.T("wiki.link_tip", link.TargetName), CursorIcon = "guide",
                     OnClick = () => _game.NavigateWikiLink(category, entryId)
                 });
                 cursor = link.Start + link.Length;

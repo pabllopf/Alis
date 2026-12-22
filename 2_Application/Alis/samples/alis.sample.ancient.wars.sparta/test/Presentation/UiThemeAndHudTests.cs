@@ -44,6 +44,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Null(UiAssets.Icon("missing_icon_name"));
         }
 
+        /// <summary>Contextual cursor keys map to the right action artwork and the custom arrow exists.</summary>
+        [Fact]
+        public void ContextualCursorIcons_ShouldMapActionsAndExposeArtwork()
+        {
+            Assert.Equal("attack", HudController.CursorIconForKey("cursor.attack"));
+            Assert.Equal("repair", HudController.CursorIconForKey("cursor.repair"));
+            Assert.Equal("build", HudController.CursorIconForKey("cursor.build"));
+            Assert.Equal("building", HudController.CursorIconForKey("cursor.production"));
+            Assert.Equal("axe", HudController.CursorIconForKey("cursor.gather"));
+            Assert.Equal("hunt", HudController.CursorIconForKey("cursor.hunt"));
+            Assert.Equal("build", HudController.CursorIconForKey("cursor.gold_hint"));
+            Assert.Equal("move", HudController.CursorIconForKey("cursor.move"));
+            Assert.Equal("worker", HudController.CursorIconForKey("cursor.crew"));
+            Assert.Equal("mount", HudController.CursorIconForKey("cursor.mount"));
+            Assert.Equal("embark", HudController.CursorIconForKey("cursor.embark"));
+            Assert.Equal(string.Empty, HudController.CursorIconForKey(null));
+            Assert.Equal(string.Empty, HudController.CursorIconForKey("cursor.unknown"));
+
+            foreach (string icon in new[] { "axe", "hunt", "attack", "repair", "build", "move", "mount", "embark", "worker" })
+            {
+                Assert.NotNull(UiAssets.Icon(icon));
+            }
+
+            Assert.NotNull(UiAssets.Load("ui_cursor_arrow.bmp"));
+        }
+
         /// <summary>FitText keeps labels inside fixed-width buttons and truncates long strings with an ellipsis.</summary>
         [Fact]
         public void UiTheme_FitText_ShouldTruncateToAvailableWidth()

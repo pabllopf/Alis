@@ -9,7 +9,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using Alis.Core.Graphic.Ui;
 using Alis.Sample.Ancient.Wars.Sparta.Game;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer;
@@ -748,6 +750,55 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal(0, game.BestStarsForMission("thermopylae"));
                 Assert.Empty(game.Profile.MissionBestStars);
                 Assert.Empty(ProfileStore.Load().MissionBestStars);
+            });
+        }
+
+        /// <summary>HUD cursor resolution changes the pointer icon over world orders and HUD action buttons.</summary>
+        [Fact]
+        public void Hud_ShouldResolveContextualCursorIconsOverWorldAndHud()
+        {
+            WithGame(game =>
+            {
+                MissionDef mission = TestWorld.FlatMission(20, 14);
+                TestWorld.AddWoodNode(mission, 5, 6);
+                SimWorld world = SimWorld.Create(TestWorld.Database(), mission);
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { world.Db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                Unit worker = TestWorld.AddUnit(world, "helot", 0, 5.5f, 5.5f);
+                Building wall = world.SpawnBuilding("stone_wall", 1, 8, 6, true);
+                Building storehouse = world.SpawnBuilding("storehouse", 0, 6, 9, true);
+                storehouse.Hp = storehouse.MaxHp * 0.5f;
+                world.UpdateVisibility();
+                game.Selection.SetUnits(new[] { worker.Id }, false);
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame
+                {
+                    ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720,
+                    HasPointer = true, PointerX = 640f, PointerY = 300f, PointerSim = new System.Numerics.Vector2(5.5f, 6.5f)
+                };
+
+                hud.Build(batch, frame);
+                Assert.Equal("axe", hud.CurrentCursorIcon);
+
+                frame.PointerSim = new System.Numerics.Vector2(wall.Center.X, wall.Center.Y);
+                hud.Build(batch, frame);
+                Assert.Equal("attack", hud.CurrentCursorIcon);
+
+                frame.PointerSim = new System.Numerics.Vector2(storehouse.Center.X, storehouse.Center.Y);
+                hud.Build(batch, frame);
+                Assert.Equal("repair", hud.CurrentCursorIcon);
+
+                frame.PointerSim = new System.Numerics.Vector2(2.5f, 12.5f);
+                hud.Build(batch, frame);
+                Assert.Equal("move", hud.CurrentCursorIcon);
+
+                frame.PointerX = 80f;
+                frame.PointerY = 15f;
+                hud.Build(batch, frame);
+                Assert.Equal("options", hud.CurrentCursorIcon);
+                Assert.True(batch.Images.Count > 0);
             });
         }
 

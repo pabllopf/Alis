@@ -120,13 +120,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(fitted, w * 0.5f, 7f, UiTheme.GoldBright, scale, UiTextAlign.Center, true);
         }
 
-        private bool MenuButton(UiBatch ui, float x, float y, float w, float h, string label, Action action, string icon = null, bool active = false, bool enabled = true, string tooltip = null, float scale = 1f)
+        private bool MenuButton(UiBatch ui, float x, float y, float w, float h, string label, Action action, string icon = null, bool active = false, bool enabled = true, string tooltip = null, float scale = 1f, string cursorIcon = null)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
             UiTheme.DrawButton(ui, x, y, w, h, label, hovered, active, enabled, scale, icon);
             if (enabled)
             {
-                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip ?? label, OnClick = action });
+                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip ?? label, CursorIcon = cursorIcon ?? icon, OnClick = action });
             }
 
             return hovered;
@@ -138,7 +138,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawIconCell(ui, x, y, w, h, icon, hovered, active, enabled);
             if (enabled)
             {
-                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, OnClick = action });
+                _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, CursorIcon = icon, OnClick = action });
             }
 
             return hovered;
@@ -322,12 +322,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 string captured = name;
-                _regions.Add(new Region { X = leftX + 4f, Y = rowY, W = leftW - 8f, H = 32f, Tooltip = name, OnClick = () => _game.SelectProfileRow(captured) });
+                _regions.Add(new Region { X = leftX + 4f, Y = rowY, W = leftW - 8f, H = 32f, Tooltip = name, CursorIcon = "profile", OnClick = () => _game.SelectProfileRow(captured) });
             }
 
             ui.Text(Loc.T("profile.new_profile"), leftX, y + 390f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
             DrawTextInput(ui, leftX, y + 410f, leftW, 34f, _game.ProfileNameInput.Text, true);
-            _regions.Add(new Region { X = leftX, Y = y + 410f, W = leftW, H = 34f, Tooltip = Loc.T("profile.name_hint"), OnClick = () => { } });
+            _regions.Add(new Region { X = leftX, Y = y + 410f, W = leftW, H = 34f, Tooltip = Loc.T("profile.name_hint"), CursorIcon = "profile", OnClick = () => { } });
             MenuButton(ui, leftX, y + 452f, leftW, 32f, Loc.T("profile.create"), _game.CreateProfileFromInput, "ok", false, true, Loc.T("profile.name_hint"));
             List<string> hintLines = Wrap(Loc.T("profile.name_hint"), 46).ToList();
             for (int i = 0; i < hintLines.Count && i < 2; i++)
@@ -437,7 +437,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Text(UiTheme.FitText(subtitle[line], bannerW - 126f, 0.88f), centerX, plateY + 44f + line * 14f, UiTheme.Parchment, 0.88f, UiTextAlign.Center, true);
                 }
 
-                _regions.Add(new Region { X = x, Y = bannerY, W = bannerW, H = bannerH, Tooltip = factionName, OnClick = () => _game.ChooseFaction(campaignIndex) });
+                _regions.Add(new Region { X = x, Y = bannerY, W = bannerW, H = bannerH, Tooltip = factionName, CursorIcon = "faction", OnClick = () => _game.ChooseFaction(campaignIndex) });
             }
 
             MenuButton(ui, w * 0.5f - 110f, 614f, 220f, 38f, Loc.T("faction.back"), _game.GoBackFromFrontEnd, "back", false, true);
@@ -490,7 +490,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     selected ? UiTheme.GoldBright : (unlocked ? UiTheme.Parchment : UiTheme.Muted), 1f, UiTextAlign.Left, selected);
                 string missionId = info.Id;
                 string rowTip = Loc.T(info.Name) + "\n" + Loc.T("campaign.stars_tip", bestStars, MissionStars.Max);
-                _regions.Add(new Region { X = 50f, Y = y, W = 410f, H = 34f, Tooltip = rowTip, OnClick = () => _game.SelectCampaignMission(missionId) });
+                _regions.Add(new Region { X = 50f, Y = y, W = 410f, H = 34f, Tooltip = rowTip, CursorIcon = "missions", OnClick = () => _game.SelectCampaignMission(missionId) });
             }
 
             float listEnd = rowY + chain.Count * 38f + 8f;
@@ -932,7 +932,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 Color rowColor = selected ? UiTheme.GoldBright : (map.IsSpecial ? (mapUnlocked ? UiTheme.Gold : UiTheme.Muted) : UiTheme.Parchment);
                 ui.Text(UiTheme.FitText(text, 336f, 0.82f), 58f, rowY + 4f, rowColor, 0.82f, UiTextAlign.Left, true);
                 int index = i;
-                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 19f, Tooltip = Loc.T(map.Name), OnClick = () => _game.SelectCustomMap(index) });
+                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 19f, Tooltip = Loc.T(map.Name), CursorIcon = "map", OnClick = () => _game.SelectCustomMap(index) });
             }
 
             CustomMapInfo selectedMap = FrontEndCatalog.MapAt(_game.SelectedMap);
@@ -958,7 +958,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(UiTheme.FitText(_game.Profile.ProfileName, 80f, 0.76f), colPlayer + 6f, humanY + 6f, UiTheme.Parchment, 0.76f, UiTextAlign.Left, true);
             MenuButton(ui, colRace, humanY, 88f, 22f, FactionLabel(_game.CustomFactionIndex), () => _game.CycleCustomFaction(1), null, false, true, Loc.T(faction.Name), 0.76f);
             DrawColorCell(ui, colColour, humanY, 42f, 22f, _game.CustomColorIndex, _game.CycleCustomColor);
-            MenuButton(ui, colTeam, humanY, 98f, 22f, TeamLabel(_game.CustomTeam), _game.CycleCustomTeam, null, false, true, Loc.T("custom.team"), 0.76f);
+            MenuButton(ui, colTeam, humanY, 98f, 22f, TeamLabel(_game.CustomTeam), _game.CycleCustomTeam, null, false, true, Loc.T("custom.team"), 0.76f, "team");
 
             int maxOpponentRows = System.Math.Min(SkirmishBuilder.MaxPlayers - 1, selectedMap.Players - 1);
             for (int i = 0; i < maxOpponentRows; i++)
@@ -969,9 +969,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     int index = i;
                     ui.Rect(colPlayer, rowY, 92f, 22f, new Color(20, 24, 28, 230));
                     ui.Text(Loc.T("custom.ai_row", i + 1), colPlayer + 6f, rowY + 6f, UiTheme.Dim, 0.76f, UiTextAlign.Left, false);
-                    MenuButton(ui, colRace, rowY, 88f, 22f, FactionLabel(_game.CustomOpponentFaction(i)), () => _game.CycleCustomOpponentFaction(index, 1), null, false, true, Loc.T("custom.race") + " " + Loc.T("custom.ai_row", index + 1), 0.74f);
+                    MenuButton(ui, colRace, rowY, 88f, 22f, FactionLabel(_game.CustomOpponentFaction(i)), () => _game.CycleCustomOpponentFaction(index, 1), null, false, true, Loc.T("custom.race") + " " + Loc.T("custom.ai_row", index + 1), 0.74f, "faction");
                     DrawColorCell(ui, colColour, rowY, 42f, 22f, _game.CustomOpponentColour(i), () => _game.CycleCustomOpponentColour(index, 1));
-                    MenuButton(ui, colTeam, rowY, 98f, 22f, TeamLabel(_game.CustomOpponentTeam(i)), () => _game.CycleCustomOpponentTeam(index, 1), null, false, true, Loc.T("custom.team"), 0.74f);
+                    MenuButton(ui, colTeam, rowY, 98f, 22f, TeamLabel(_game.CustomOpponentTeam(i)), () => _game.CycleCustomOpponentTeam(index, 1), null, false, true, Loc.T("custom.team"), 0.74f, "team");
                 }
                 else
                 {
@@ -1066,7 +1066,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x, y, w, 1f, hovered ? UiTheme.GoldBright : UiTheme.Bronze);
             ui.Rect(x + 5f, y + 6f, w - 10f, h - 12f, color);
             ui.Rect(x + 5f, y + 6f, w - 10f, 1f, UiTheme.Parchment);
-            _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = Loc.T("custom.colour"), OnClick = onClick });
+            _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = Loc.T("custom.colour"), CursorIcon = "color", OnClick = onClick });
         }
 
         // ------------------------------------------------------------------
@@ -1361,7 +1361,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             ui.Text(Loc.T(active ? "options.on" : "options.off"), bx + 64f, by + 8f, active ? UiTheme.GoldBright : UiTheme.Dim, 0.9f, UiTextAlign.Center, true);
-            _regions.Add(new Region { X = bx, Y = by, W = 132f, H = 30f, Tooltip = label, OnClick = toggle });
+            _regions.Add(new Region { X = bx, Y = by, W = 132f, H = 30f, Tooltip = label, CursorIcon = active ? "check" : "cross", OnClick = toggle });
             ui.Rect(x, y + 35f, width, 1f, new Color(70, 64, 52, 120));
         }
 
@@ -1562,7 +1562,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPanel(ui, 936f, 82f, 290f, 470f, true);
             ui.Text(Loc.T("save.name_label"), 954f, 102f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
             DrawTextInput(ui, 954f, 124f, 254f, 36f, _game.SaveNameInput.Text, true);
-            _regions.Add(new Region { X = 954f, Y = 124f, W = 254f, H = 36f, Tooltip = Loc.T("save.name_label"), OnClick = () => { } });
+            _regions.Add(new Region { X = 954f, Y = 124f, W = 254f, H = 36f, Tooltip = Loc.T("save.name_label"), CursorIcon = "save", OnClick = () => { } });
             ui.Text(Loc.T("save.select_slot"), 954f, 172f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
             MenuButton(ui, 954f, 198f, 254f, 38f, Loc.T("pause.save_game"), _game.SaveCurrentGame, "save", false, true);
             ui.Rect(954f, 254f, 254f, 1f, new Color(76, 68, 54, 170));
@@ -1718,7 +1718,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             ui.Text(Loc.T("mp.game_name"), 180f, 130f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
             DrawTextInput(ui, 180f, 152f, 430f, 36f, _game.MultiplayerNameInput.Text, _game.MultiplayerInputFocus == 0);
-            _regions.Add(new Region { X = 180f, Y = 152f, W = 430f, H = 36f, Tooltip = Loc.T("mp.game_name"), OnClick = () => _game.SetMultiplayerInputFocus(0) });
+            _regions.Add(new Region { X = 180f, Y = 152f, W = 430f, H = 36f, Tooltip = Loc.T("mp.game_name"), CursorIcon = "network", OnClick = () => _game.SetMultiplayerInputFocus(0) });
 
             int mapIndex = lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length);
             CustomMapInfo map = FrontEndCatalog.Maps[mapIndex];
@@ -1746,7 +1746,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(Loc.T("custom.suggested_faction", FactionLabel(map.SuggestedFaction)), 180f, 364f, UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
             ui.Text(Loc.T("mp.host_address"), 180f, 396f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
             DrawTextInput(ui, 180f, 418f, 430f, 34f, _game.MultiplayerHostAddressInput.Text, _game.MultiplayerInputFocus == 1);
-            _regions.Add(new Region { X = 180f, Y = 418f, W = 430f, H = 34f, Tooltip = Loc.T("mp.address_hint"), OnClick = () => _game.SetMultiplayerInputFocus(1) });
+            _regions.Add(new Region { X = 180f, Y = 418f, W = 430f, H = 34f, Tooltip = Loc.T("mp.address_hint"), CursorIcon = "network", OnClick = () => _game.SetMultiplayerInputFocus(1) });
             List<string> offlineNoteLines = Wrap(Loc.T("mp.offline_note"), 56).ToList();
             for (int i = 0; i < offlineNoteLines.Count && i < 2; i++)
             {
@@ -1773,7 +1773,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             ui.Text(Loc.T("mp.join_address"), 116f, 124f, UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
             DrawTextInput(ui, 116f, 142f, 380f, 32f, _game.MultiplayerJoinAddressInput.Text, _game.MultiplayerInputFocus == 0);
-            _regions.Add(new Region { X = 116f, Y = 142f, W = 380f, H = 32f, Tooltip = Loc.T("mp.address_hint"), OnClick = () => _game.SetMultiplayerInputFocus(0) });
+            _regions.Add(new Region { X = 116f, Y = 142f, W = 380f, H = 32f, Tooltip = Loc.T("mp.address_hint"), CursorIcon = "network", OnClick = () => _game.SetMultiplayerInputFocus(0) });
             MenuButton(ui, 504f, 142f, 140f, 32f, Loc.T("mp.refresh"), _game.LobbyRefresh, "load", false, true, Loc.T("mp.refresh"), 0.84f);
 
             IReadOnlyList<LobbySessionInfo> sessions = lobby.Sessions;
@@ -1808,7 +1808,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 ui.Text(UiTheme.FitText(roomState, 496f, 0.82f), 130f, rowY + 47f, UiTheme.Info, 0.82f, UiTextAlign.Left, false);
                 int index = i;
-                _regions.Add(new Region { X = 116f, Y = rowY, W = 528f, H = 70f, Tooltip = session.Name, OnClick = () => { _game.LobbySelectSession(index); _game.Audio?.PlayUi("ui.tab", 0.7f); } });
+                _regions.Add(new Region { X = 116f, Y = rowY, W = 528f, H = 70f, Tooltip = session.Name, CursorIcon = "network", OnClick = () => { _game.LobbySelectSession(index); _game.Audio?.PlayUi("ui.tab", 0.7f); } });
             }
 
             LobbySessionInfo selectedSession = sessions.Count > 0 ? sessions[Math.Clamp(lobby.SelectedSession, 0, sessions.Count - 1)] : null;
@@ -1882,9 +1882,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 bool isLocal = i == localIndex;
                 string name = player.Name + (player.IsHost ? " [" + Loc.T("mp.host_badge") + "]" : player.IsAi ? " [" + Loc.T("mp.ai") + "]" : string.Empty);
                 ui.Text(UiTheme.FitText(name, colRace - colPlayer - 10f, 0.86f), colPlayer, rowY + 12f, isLocal ? UiTheme.GoldBright : player.IsAi ? UiTheme.Dim : UiTheme.Parchment, 0.86f, UiTextAlign.Left, true);
-                MenuButton(ui, colRace, rowY + 5f, 114f, 28f, FactionLabel(player.FactionIndex), () => _game.LobbyCycleFaction(index, 1), null, false, true, Loc.T("mp.race_col"), 0.78f);
+                MenuButton(ui, colRace, rowY + 5f, 114f, 28f, FactionLabel(player.FactionIndex), () => _game.LobbyCycleFaction(index, 1), null, false, true, Loc.T("mp.race_col"), 0.78f, "faction");
                 DrawColorCell(ui, colColour, rowY + 5f, 44f, 28f, player.ColourIndex, () => _game.LobbyCycleColour(index, 1));
-                MenuButton(ui, colTeam, rowY + 5f, 94f, 28f, TeamLabel(player.Team), () => _game.LobbyCycleTeam(index, 1), null, false, true, Loc.T("mp.team_col"), 0.78f);
+                MenuButton(ui, colTeam, rowY + 5f, 94f, 28f, TeamLabel(player.Team), () => _game.LobbyCycleTeam(index, 1), null, false, true, Loc.T("mp.team_col"), 0.78f, "team");
                 Color statusColor = player.Ready ? UiTheme.Good : UiTheme.Warning;
                 string status = player.Ready ? Loc.T("mp.ready") : Loc.T("mp.not_ready_status");
                 if (isLocal && player.IsHuman)
@@ -1917,7 +1917,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             DrawTextInput(ui, 728f, 418f, 340f, 34f, _game.MultiplayerChatInput.Text, true);
-            _regions.Add(new Region { X = 728f, Y = 418f, W = 340f, H = 34f, Tooltip = Loc.T("mp.chat_hint"), OnClick = () => { } });
+            _regions.Add(new Region { X = 728f, Y = 418f, W = 340f, H = 34f, Tooltip = Loc.T("mp.chat_hint"), CursorIcon = "chat", OnClick = () => { } });
             MenuButton(ui, 1076f, 418f, 116f, 34f, Loc.T("mp.chat_send"), _game.LobbySendChat, "chat", false, true, Loc.T("mp.chat_hint"), 0.85f);
             ui.Text(Loc.T("mp.chat_hint"), 728f, 462f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
             List<string> offlineLines = Wrap(Loc.T("mp.offline_note"), 64).ToList();
