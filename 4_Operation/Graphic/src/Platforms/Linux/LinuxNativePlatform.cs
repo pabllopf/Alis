@@ -44,8 +44,10 @@ namespace Alis.Core.Graphic.Platforms.Linux
     /// The linux native platform class
     /// </summary>
     /// <seealso cref="INativePlatform"/>
-    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
+    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
     {
+        /// <summary>True while the X11 window hides its system pointer for the custom game cursor.</summary>
+        private bool cursorHidden;
         /// <summary>
         /// 
         /// </summary>
@@ -256,6 +258,41 @@ namespace Alis.Core.Graphic.Platforms.Linux
         [DllImport("libX11.so.6")]
         
         private static extern int XFlush(IntPtr display);
+
+        /// <summary>Assigns the cursor displayed inside a window.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("libX11.so.6")]
+        private static extern int XDefineCursor(IntPtr display, IntPtr window, IntPtr cursor);
+
+        /// <summary>Restores the default cursor of a window.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("libX11.so.6")]
+        private static extern int XUndefineCursor(IntPtr display, IntPtr window);
+
+        /// <summary>
+        /// Shows or hides the X11 system pointer inside the game window while a custom cursor is drawn.
+        /// </summary>
+        /// <param name="visible">True to restore the default pointer, false to hide it inside the window.</param>
+        public void SetCursorVisible(bool visible)
+        {
+            if (display == IntPtr.Zero || window == IntPtr.Zero || visible == !cursorHidden)
+            {
+                return;
+            }
+
+            if (visible)
+            {
+                XUndefineCursor(display, window);
+                cursorHidden = false;
+            }
+            else
+            {
+                XDefineCursor(display, window, IntPtr.Zero);
+                cursorHidden = true;
+            }
+
+            XFlush(display);
+        }
 
         /// <summary>
         /// 
@@ -1218,6 +1255,12 @@ namespace Alis.Core.Graphic.Platforms.Linux
         {
             if (display != IntPtr.Zero)
             {
+                if (cursorHidden && window != IntPtr.Zero)
+                {
+                    XUndefineCursor(display, window);
+                    cursorHidden = false;
+                }
+
                 if (glxContext != IntPtr.Zero)
                 {
                     glXMakeCurrent(display, window, IntPtr.Zero);

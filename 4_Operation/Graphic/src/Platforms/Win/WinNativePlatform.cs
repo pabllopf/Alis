@@ -43,8 +43,10 @@ namespace Alis.Core.Graphic.Platforms.Win
     ///     Provides a Win32 implementation for native platform window and OpenGL context management.
     ///     Designed for scalability and maintainability.
     /// </summary>
-    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource
+    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform
     {
+        /// <summary>True while the Win32 system pointer was hidden for the custom game cursor.</summary>
+        private bool cursorHidden;
         /// <summary>
         /// </summary>
         private const string WindowClassName = "AlisWin32GLWindow";
@@ -471,10 +473,44 @@ namespace Alis.Core.Graphic.Platforms.Win
         }
 
         /// <summary>
+        ///     Shows or hides the Win32 system pointer while the game draws its own cursor.
+        /// </summary>
+        /// <param name="visible">True to show the pointer, false to hide it.</param>
+        public void SetCursorVisible(bool visible)
+        {
+            if (visible == !cursorHidden)
+            {
+                return;
+            }
+
+            if (visible)
+            {
+                while (ShowCursor(true) < 0)
+                {
+                }
+
+                cursorHidden = false;
+            }
+            else
+            {
+                while (ShowCursor(false) >= 0)
+                {
+                }
+
+                cursorHidden = true;
+            }
+        }
+
+        /// <summary>
         ///     Cleans up resources and destroys the window and OpenGL context.
         /// </summary>
         public void Cleanup()
         {
+            if (cursorHidden)
+            {
+                SetCursorVisible(true);
+            }
+
             if (hGlrc != IntPtr.Zero)
             {
                 Opengl32.wglMakeCurrent(IntPtr.Zero, IntPtr.Zero);
@@ -785,6 +821,17 @@ namespace Alis.Core.Graphic.Platforms.Win
         
         private static extern IntPtr LoadImage(IntPtr hInst, string lpszName, uint uType, int cxDesired, int cyDesired, uint fuLoad);
 
+        /// <summary>
+        ///     Shows or hides the Win32 cursor counter for the given mode.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("user32.dll")]
+        private static extern int ShowCursor(bool bShow);
+
+        /// <summary>
+        ///     Gets the cursor position.
+        /// </summary>
+        /// <param name="lpPoint">The output point.</param>
         [ExcludeFromCodeCoverage]
 
         [DllImport("user32.dll")]
