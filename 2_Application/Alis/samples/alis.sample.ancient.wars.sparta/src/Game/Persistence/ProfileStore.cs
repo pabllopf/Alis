@@ -394,6 +394,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.ActorTextureQuality = JsonRead.StringValue(root, "ActorTextureQuality", profile.ActorTextureQuality);
             profile.SelectedMission = JsonRead.StringValue(root, "SelectedMission", profile.SelectedMission);
             profile.CompletedMissions = JsonRead.StringList(root, "CompletedMissions");
+            profile.MissionBestStars = new Dictionary<string, int>();
+            if (JsonRead.TryGet(root, "MissionBestStars", out JsonElement bestStars) && bestStars.ValueKind == JsonValueKind.Object)
+            {
+                foreach (JsonProperty pair in bestStars.EnumerateObject())
+                {
+                    if (pair.Value.ValueKind == JsonValueKind.Number && pair.Value.TryGetInt32(out int stars))
+                    {
+                        profile.MissionBestStars[pair.Name] = stars;
+                    }
+                }
+            }
+
             profile.MasterVolume = JsonRead.FloatValue(root, "MasterVolume", profile.MasterVolume);
             profile.MusicVolume = JsonRead.FloatValue(root, "MusicVolume", profile.MusicVolume);
             profile.AmbienceVolume = JsonRead.FloatValue(root, "AmbienceVolume", profile.AmbienceVolume);
@@ -462,6 +474,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 }
 
                 writer.WriteEndArray();
+                writer.WriteStartObject("MissionBestStars");
+                if (profile.MissionBestStars != null)
+                {
+                    List<string> starKeys = new List<string>(profile.MissionBestStars.Keys);
+                    starKeys.Sort(StringComparer.Ordinal);
+                    foreach (string missionId in starKeys)
+                    {
+                        writer.WriteNumber(missionId, profile.MissionBestStars[missionId]);
+                    }
+                }
+
+                writer.WriteEndObject();
                 writer.WriteNumber("MasterVolume", profile.MasterVolume);
                 writer.WriteNumber("MusicVolume", profile.MusicVolume);
                 writer.WriteNumber("AmbienceVolume", profile.AmbienceVolume);
@@ -530,6 +554,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
 
             profile.CompletedMissions ??= new List<string>();
             profile.CompletedMissions.RemoveAll(id => MissionCatalog.Find(id) == null);
+            profile.MissionBestStars ??= new Dictionary<string, int>();
+            List<string> invalidStars = new List<string>();
+            foreach (KeyValuePair<string, int> pair in profile.MissionBestStars)
+            {
+                if (MissionCatalog.Find(pair.Key) == null || pair.Value <= 0)
+                {
+                    invalidStars.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < invalidStars.Count; i++)
+            {
+                profile.MissionBestStars.Remove(invalidStars[i]);
+            }
+
+            foreach (string missionId in profile.CompletedMissions)
+            {
+                int stars = profile.MissionBestStars.TryGetValue(missionId, out int stored) ? Math.Clamp(stored, 1, 3) : 1;
+                profile.MissionBestStars[missionId] = stars;
+            }
+
+            foreach (string missionId in new List<string>(profile.MissionBestStars.Keys))
+            {
+                profile.MissionBestStars[missionId] = Math.Clamp(profile.MissionBestStars[missionId], 1, 3);
+                if (!profile.CompletedMissions.Contains(missionId))
+                {
+                    profile.CompletedMissions.Add(missionId);
+                }
+            }
+
             profile.MasterVolume = Math.Clamp(profile.MasterVolume, 0f, 1f);
             profile.MusicVolume = Math.Clamp(profile.MusicVolume, 0f, 1f);
             profile.AmbienceVolume = Math.Clamp(profile.AmbienceVolume, 0f, 1f);

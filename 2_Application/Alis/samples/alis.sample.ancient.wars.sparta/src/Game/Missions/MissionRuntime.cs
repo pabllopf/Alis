@@ -43,6 +43,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// <summary>Human readable reason for the end of the mission in the active language.</summary>
         public string EndReason => Localization.Loc.T(EndReasonKey);
 
+        /// <summary>Star rating in [0, 3] derived from completed primary and secondary tasks.</summary>
+        public int Stars => MissionStars.Evaluate(Victory && IsFinished, Objectives);
+
+        /// <summary>Number of mission tasks fulfilled at the current state.</summary>
+        public int CompletedTasks => MissionStars.CompletedTasks(Victory && IsFinished, Objectives);
+
+        /// <summary>Total objective tasks that define the three-star rating.</summary>
+        public int TotalTasks => Objectives.Count;
+
         /// <summary>Creates the runtime for a mission.</summary>
         /// <param name="world">Simulation world being evaluated.</param>
         /// <param name="definition">Mission definition.</param>
@@ -588,7 +597,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             IsFinished = true;
             Victory = victory;
             EndReasonKey = reasonKey;
-            _world.Emit(new MissionEndedEvent { Victory = victory, ReasonKey = reasonKey });
+            _world.Emit(new MissionEndedEvent
+            {
+                Victory = victory,
+                ReasonKey = reasonKey,
+                Stars = MissionStars.Evaluate(victory, Objectives),
+                CompletedTasks = MissionStars.CompletedTasks(victory, Objectives),
+                TotalTasks = Objectives.Count
+            });
         }
     }
 }

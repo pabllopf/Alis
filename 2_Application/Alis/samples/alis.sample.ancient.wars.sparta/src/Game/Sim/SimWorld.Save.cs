@@ -52,6 +52,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 save.Techs.AddRange(player.Techs);
                 save.AvailableEquipment.AddRange(player.AvailableEquipment);
                 save.CraftedEquipment.AddRange(player.CraftedEquipment);
+                save.UnlockedUnits.AddRange(player.UnlockedUnits);
                 foreach (KeyValuePair<string, int> pair in player.LootStock)
                 {
                     save.LootStock.Add(new KeyCountSave { Key = pair.Key, Count = pair.Value });
@@ -264,6 +265,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 foreach (string tech in save.Techs) player.Techs.Add(tech);
                 foreach (string equipment in save.AvailableEquipment) player.AvailableEquipment.Add(equipment);
                 foreach (string equipment in save.CraftedEquipment) player.CraftedEquipment.Add(equipment);
+                foreach (string unit in save.UnlockedUnits) player.UnlockedUnits.Add(unit);
                 foreach (KeyCountSave pair in save.LootStock) player.LootStock[pair.Key] = pair.Count;
                 foreach (string hero in save.FallenHeroes) player.FallenHeroes.Add(hero);
                 world.Players[save.Id] = player;

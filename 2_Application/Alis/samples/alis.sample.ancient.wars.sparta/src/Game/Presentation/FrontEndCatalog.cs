@@ -7,6 +7,7 @@
 using System.Collections.Generic;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
@@ -71,6 +72,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public string Art { get; set; } = string.Empty;
         /// <summary>Campaign index suggested by default when this map is selected.</summary>
         public int SuggestedFaction { get; set; }
+        /// <summary>True when the map is a special reward unlocked by finishing a campaign.</summary>
+        public bool IsSpecial { get; set; }
+        /// <summary>Zero-based campaign required to unlock a special map, or -1 for regular maps.</summary>
+        public int UnlockCampaign { get; set; } = -1;
+
+        /// <summary>True when the map is playable for the profile.</summary>
+        /// <param name="profile">Player profile.</param>
+        /// <returns>True for regular maps and special maps whose campaign is complete.</returns>
+        public bool IsUnlocked(PlayerProfile profile)
+        {
+            return !IsSpecial || CampaignProgress.IsCampaignCompleted(profile, UnlockCampaign);
+        }
     }
 
     /// <summary>Static catalog of front-end campaigns and custom maps backed by translation keys.</summary>
@@ -121,6 +134,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             Map("lake_of_war", 2, "sparta_coast", "ui_loading_thermopylae.bmp", 0),
             Map("eternal_enmity", 2, "persia_desert", "ui_loading_egypt.bmp", 2)
         };
+
+        /// <summary>Three special maps unlocked by finishing each campaign.</summary>
+        public static readonly CustomMapInfo[] SpecialMaps =
+        {
+            SpecialMap("special_hot_gates", 4, "ui_loading_thermopylae.bmp", 0, 0),
+            SpecialMap("special_royal_road", 6, "ui_loading_persia.bmp", 1, 1),
+            SpecialMap("special_nile_delta", 4, "ui_loading_egypt.bmp", 2, 2)
+        };
+
+        /// <summary>All regular and special custom maps in display order.</summary>
+        public static readonly CustomMapInfo[] AllMaps = BuildAllMaps();
 
         /// <summary>Difficulty identifiers in display order.</summary>
         public static readonly string[] Difficulties = { "easy", "normal", "hard" };
@@ -189,6 +213,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>Number of regular and special custom maps.</summary>
+        public static int MapCount => AllMaps.Length;
+
+        /// <summary>Returns a custom map by index, wrapping safely to the catalogue bounds.</summary>
+        /// <param name="index">Zero-based map index.</param>
+        /// <returns>Map entry.</returns>
+        public static CustomMapInfo MapAt(int index)
+        {
+            int count = AllMaps.Length;
+            int wrapped = ((index % count) + count) % count;
+            return AllMaps[wrapped];
+        }
+
+        /// <summary>Finds a custom map whose template mission id matches.</summary>
+        /// <param name="missionId">Template mission id.</param>
+        /// <returns>The map entry or null.</returns>
+        public static CustomMapInfo FindMapByTemplate(string missionId)
+        {
+            for (int i = 0; i < AllMaps.Length; i++)
+            {
+                if (AllMaps[i].MissionId == missionId)
+                {
+                    return AllMaps[i];
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>Returns the campaign chain missions in unlock order.</summary>
         /// <param name="campaignIndex">Zero-based campaign index.</param>
         /// <returns>Mission info list.</returns>
@@ -202,9 +255,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public static int DistinctCustomMapCount()
         {
             HashSet<string> ids = new HashSet<string>();
-            for (int i = 0; i < Maps.Length; i++)
+            for (int i = 0; i < AllMaps.Length; i++)
             {
-                ids.Add(Maps[i].MissionId);
+                ids.Add(AllMaps[i].MissionId);
             }
 
             return ids.Count;
@@ -254,6 +307,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 Art = art,
                 SuggestedFaction = suggestedFaction
             };
+        }
+
+        private static CustomMapInfo SpecialMap(string key, int players, string art, int suggestedFaction, int unlockCampaign)
+        {
+            return new CustomMapInfo
+            {
+                Name = LocalizedText.FromKey("map." + key + ".name"),
+                Description = LocalizedText.FromKey("map." + key + ".description"),
+                Players = players,
+                MissionId = key,
+                Art = art,
+                SuggestedFaction = suggestedFaction,
+                IsSpecial = true,
+                UnlockCampaign = unlockCampaign
+            };
+        }
+
+        private static CustomMapInfo[] BuildAllMaps()
+        {
+            CustomMapInfo[] all = new CustomMapInfo[Maps.Length + SpecialMaps.Length];
+            Maps.CopyTo(all, 0);
+            SpecialMaps.CopyTo(all, Maps.Length);
+            return all;
         }
     }
 }

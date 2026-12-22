@@ -102,6 +102,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// </summary>
         public readonly HashSet<string> CraftedEquipment = new HashSet<string>();
 
+        /// <summary>Campaign-reward units (special and unique) unlocked for this player this match.</summary>
+        public readonly HashSet<string> UnlockedUnits = new HashSet<string>();
+
         // Passive technology modifiers
         /// <summary>
         /// The armor bonus

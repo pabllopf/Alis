@@ -311,6 +311,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteNumber("BuildSpeedBonus", p.BuildSpeedBonus); w.WriteNumber("UpkeepReduction", p.UpkeepReduction);
                 WriteStringArray(w, "Techs", p.Techs); WriteStringArray(w, "AvailableEquipment", p.AvailableEquipment);
                 WriteStringArray(w, "CraftedEquipment", p.CraftedEquipment); WriteStringArray(w, "FallenHeroes", p.FallenHeroes);
+                WriteStringArray(w, "UnlockedUnits", p.UnlockedUnits);
                 WriteKeyCounts(w, "LootStock", p.LootStock);
                 w.WriteEndObject();
             }
@@ -585,6 +586,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 p.BuildSpeedBonus = Float(e, "BuildSpeedBonus", 0f); p.UpkeepReduction = Float(e, "UpkeepReduction", 0f);
                 p.Techs = StrList(e, "Techs"); p.AvailableEquipment = StrList(e, "AvailableEquipment");
                 p.CraftedEquipment = StrList(e, "CraftedEquipment"); p.FallenHeroes = StrList(e, "FallenHeroes");
+                p.UnlockedUnits = StrList(e, "UnlockedUnits");
                 p.LootStock = KeyCounts(e, "LootStock");
                 st.Players.Add(p);
             }

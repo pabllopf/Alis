@@ -1139,6 +1139,63 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public bool IsEquipmentAvailable(PlayerState player, string equipmentId)
             => UnitDesigner.HasAccess(player, equipmentId);
 
+        /// <summary>True when a unit can be trained by the player, including gated reward units.</summary>
+        /// <param name="player">Player attempting to train the unit.</param>
+        /// <param name="unitId">Unit definition id.</param>
+        /// <returns>False when the unit is a reward locked for this player.</returns>
+        public bool IsUnitUnlocked(PlayerState player, string unitId)
+        {
+            if (player == null || !Db.TryUnit(unitId, out UnitDef def))
+            {
+                return false;
+            }
+
+            if (!Missions.CampaignRewardCatalog.IsGatedUnit(def.Id))
+            {
+                return true;
+            }
+
+            return player.UnlockedUnits.Contains(def.Id);
+        }
+
+        /// <summary>Unlocks a campaign-reward unit for a player in this match.</summary>
+        /// <param name="player">Target player.</param>
+        /// <param name="unitId">Unit definition id.</param>
+        /// <returns>True when the unit was newly unlocked.</returns>
+        public bool UnlockUnitForPlayer(PlayerState player, string unitId)
+        {
+            if (player == null || !Db.TryUnit(unitId, out UnitDef def) || def.Faction != player.Faction ||
+                !Missions.CampaignRewardCatalog.IsGatedUnit(def.Id))
+            {
+                return false;
+            }
+
+            return player.UnlockedUnits.Add(def.Id);
+        }
+
+        /// <summary>Unlocks several campaign-reward units for a player, ignoring ids of other factions.</summary>
+        /// <param name="player">Target player.</param>
+        /// <param name="unitIds">Unit ids to unlock.</param>
+        /// <returns>Number of newly unlocked units.</returns>
+        public int UnlockUnitsForPlayer(PlayerState player, IEnumerable<string> unitIds)
+        {
+            if (player == null || unitIds == null)
+            {
+                return 0;
+            }
+
+            int added = 0;
+            foreach (string unitId in unitIds)
+            {
+                if (UnlockUnitForPlayer(player, unitId))
+                {
+                    added++;
+                }
+            }
+
+            return added;
+        }
+
         /// <summary>True when the equipment is researchable now and has not been crafted yet.</summary>
         public bool CanCraftEquipment(PlayerState player, string equipmentId)
         {
@@ -1181,6 +1238,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 }
 
                 player.CraftedEquipment.Add(equipment.Id);
+            }
+
+            foreach (string unitId in Missions.CampaignRewardCatalog.AllGatedUnitIds())
+            {
+                if (Db.TryUnit(unitId, out UnitDef def) && def.Faction == player.Faction && player.UnlockedUnits.Add(def.Id))
+                {
+                    added++;
+                }
             }
 
             return added;

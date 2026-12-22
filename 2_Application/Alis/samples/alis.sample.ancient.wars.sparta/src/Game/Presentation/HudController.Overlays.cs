@@ -69,34 +69,100 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float h = frame.ViewportHeight;
             ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 188));
             BlockRegion(w, h, () => { });
+            bool victory = world.LocalVictory;
+            bool campaign = !_game.CurrentIsSkirmish && MissionCatalog.Find(_game.CurrentMissionId) != null;
+            List<string> unlocks = victory && campaign ? BuildUnlockLines(_game.LastUnlocks) : new List<string>();
             float pw = 560f;
-            float ph = 330f;
+            float ph = victory && unlocks.Count > 0 ? 404f : 340f;
             float x = (w - pw) * 0.5f;
             float y = (h - ph) * 0.5f - 10f;
-            bool victory = world.LocalVictory;
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
-            ui.Text(Loc.T(victory ? "end.victory" : "end.defeat"), x + pw * 0.5f, y + 24f, victory ? UiTheme.GoldBright : UiTheme.Danger, 2.2f, UiTextAlign.Center, true);
-            UiTheme.DrawOrnament(ui, x + 48f, y + 68f, pw - 96f, victory ? UiTheme.Gold : UiTheme.Danger);
+            ui.Text(Loc.T(victory ? "end.victory" : "end.defeat"), x + pw * 0.5f, y + 20f, victory ? UiTheme.GoldBright : UiTheme.Danger, 2.2f, UiTextAlign.Center, true);
+            UiTheme.DrawOrnament(ui, x + 48f, y + 64f, pw - 96f, victory ? UiTheme.Gold : UiTheme.Danger);
             string reason = Loc.T(victory ? "end.victory_reason" : "end.defeat_reason");
             int line = 0;
             foreach (string wrapped in Wrap(reason, 64).ToList())
             {
-                ui.Text(wrapped, x + pw * 0.5f, y + 86f + line * 16f, UiTheme.Parchment, 1f, UiTextAlign.Center, false);
+                ui.Text(wrapped, x + pw * 0.5f, y + 78f + line * 16f, UiTheme.Parchment, 1f, UiTextAlign.Center, false);
                 line++;
             }
 
-            ui.Text(Loc.T("end.mission_time", FormatTime(world.Time)), x + pw * 0.5f, y + 148f, UiTheme.Gold, 1.15f, UiTextAlign.Center, true);
-            ui.Text(Loc.T("end.restart_hint"), x + pw * 0.5f, y + 172f, UiTheme.Dim, 1f, UiTextAlign.Center, false);
-            int completed = 0;
-            foreach (ObjectiveRuntime objective in world.Mission.Objectives)
+            float statsY = y + 120f;
+            if (victory && campaign)
             {
-                if (objective.State == ObjectiveState.Completed) completed++;
+                int stars = Math.Clamp(_game.LastMissionStars > 0 ? _game.LastMissionStars : world.Mission.Stars, 0, MissionStars.Max);
+                int completed = MissionStars.CompletedTasks(true, world.Mission.Objectives);
+                ui.Text(Loc.T("end.stars_value", stars, MissionStars.Max) + "   [" + MissionStars.Glyphs(stars) + "]", x + pw * 0.5f, statsY, UiTheme.GoldBright, 1.3f, UiTextAlign.Center, true);
+                ui.Text(Loc.T("end.tasks_completed", completed, world.Mission.Objectives.Count), x + pw * 0.5f, statsY + 24f, UiTheme.Parchment, 1f, UiTextAlign.Center, false);
+                ui.Text(Loc.T("end.mission_time", FormatTime(world.Time)), x + pw * 0.5f, statsY + 44f, UiTheme.Gold, 1.08f, UiTextAlign.Center, true);
+                ui.Text(Loc.T("end.restart_hint"), x + pw * 0.5f, statsY + 64f, UiTheme.Dim, 0.95f, UiTextAlign.Center, false);
+            }
+            else
+            {
+                ui.Text(Loc.T("end.mission_time", FormatTime(world.Time)), x + pw * 0.5f, statsY, UiTheme.Gold, 1.15f, UiTextAlign.Center, true);
+                ui.Text(Loc.T("end.restart_hint"), x + pw * 0.5f, statsY + 24f, UiTheme.Dim, 1f, UiTextAlign.Center, false);
+                int completed = MissionStars.CompletedTasks(victory && !campaign, world.Mission.Objectives);
+                ui.Text(Loc.T("end.tasks_completed", completed, world.Mission.Objectives.Count), x + pw * 0.5f, statsY + 48f, UiTheme.Parchment, 1f, UiTextAlign.Center, false);
             }
 
-            ui.Text(Loc.T("hud.objectives") + ": " + completed + "/" + world.Mission.Objectives.Count, x + pw * 0.5f, y + 194f, UiTheme.Parchment, 1f, UiTextAlign.Center, false);
-            MenuButton(ui, x + 70f, y + ph - 66f, 190f, 38f, Loc.T("end.play_again"), _game.RestartMission, "play", false, true, Loc.T("tip.play_again"));
-            MenuButton(ui, x + pw - 260f, y + ph - 66f, 190f, 38f, Loc.T("end.main_menu"), _game.ReturnToMainMenu, "back", false, true);
+            if (unlocks.Count > 0)
+            {
+                float unlockY = y + 218f;
+                ui.Text(Loc.T("end.unlocked_title"), x + pw * 0.5f, unlockY, UiTheme.Gold, 1.05f, UiTextAlign.Center, true);
+                for (int i = 0; i < unlocks.Count && i < 5; i++)
+                {
+                    ui.Text(UiTheme.FitText(unlocks[i], pw - 56f, 0.94f), x + pw * 0.5f, unlockY + 20f + i * 17f, UiTheme.Good, 0.94f, UiTextAlign.Center, true);
+                }
+            }
+
+            MenuButton(ui, x + 70f, y + ph - 62f, 190f, 38f, Loc.T("end.play_again"), _game.RestartMission, "play", false, true, Loc.T("tip.play_again"));
+            MenuButton(ui, x + pw - 260f, y + ph - 62f, 190f, 38f, Loc.T("end.main_menu"), _game.ReturnToMainMenu, "back", false, true);
+        }
+
+        private List<string> BuildUnlockLines(CampaignUnlockResult result)
+        {
+            List<string> lines = new List<string>();
+            if (result == null)
+            {
+                return lines;
+            }
+
+            for (int i = 0; i < result.UnlockedSpecialMapIds.Count; i++)
+            {
+                CustomMapInfo map = FrontEndCatalog.FindMapByTemplate(result.UnlockedSpecialMapIds[i]);
+                if (map != null)
+                {
+                    lines.Add(Loc.T("end.unlocked_map", Loc.T(map.Name)));
+                }
+            }
+
+            for (int i = 0; i < result.UnlockedSpecialUnitIds.Count; i++)
+            {
+                if (_game.Database != null && _game.Database.TryUnit(result.UnlockedSpecialUnitIds[i], out UnitDef unit))
+                {
+                    lines.Add(Loc.T("end.unlocked_special_unit", Loc.T(unit.Name)));
+                }
+            }
+
+            for (int i = 0; i < result.UnlockedUniqueUnitIds.Count; i++)
+            {
+                if (_game.Database != null && _game.Database.TryUnit(result.UnlockedUniqueUnitIds[i], out UnitDef unit))
+                {
+                    lines.Add(Loc.T("end.unlocked_unique_unit", Loc.T(unit.Name)));
+                }
+            }
+
+            if (!string.IsNullOrEmpty(result.NextMissionId))
+            {
+                Missions.MissionInfo next = MissionCatalog.Find(result.NextMissionId);
+                if (next != null)
+                {
+                    lines.Add(Loc.T("end.next_mission_unlocked", Loc.T(next.Name)));
+                }
+            }
+
+            return lines;
         }
 
         private void DrawHelpOverlay(UiBatch ui, HudFrame frame)

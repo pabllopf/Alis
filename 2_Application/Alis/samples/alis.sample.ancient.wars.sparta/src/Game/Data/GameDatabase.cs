@@ -50,7 +50,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         /// <returns>The mission definition.</returns>
         public static MissionDef LoadMission(string missionId)
         {
-            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId);
+            Missions.MissionInfo info = Missions.MissionCatalog.Find(missionId) ?? Missions.MissionCatalog.FindSpecialTemplate(missionId);
             string file = info != null && !string.IsNullOrEmpty(info.File) ? info.File : "mission_thermopylae.json";
             return MissionFromJson(ReadEmbeddedResource(file));
         }

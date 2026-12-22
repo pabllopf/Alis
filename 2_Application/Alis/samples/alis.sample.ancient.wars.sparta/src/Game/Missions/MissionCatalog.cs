@@ -102,6 +102,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         };
 
+        /// <summary>Additional map templates used by unlockable special skirmish maps.</summary>
+        public static readonly IReadOnlyList<MissionInfo> SpecialTemplates = new[]
+        {
+            new MissionInfo
+            {
+                Id = "special_hot_gates",
+                Campaign = -1,
+                Order = 0,
+                File = "mission_special_hot_gates.json",
+                Name = LocalizedText.FromKey("map.special_hot_gates.name"),
+                Description = LocalizedText.FromKey("map.special_hot_gates.description")
+            },
+            new MissionInfo
+            {
+                Id = "special_royal_road",
+                Campaign = -1,
+                Order = 1,
+                File = "mission_special_royal_road.json",
+                Name = LocalizedText.FromKey("map.special_royal_road.name"),
+                Description = LocalizedText.FromKey("map.special_royal_road.description")
+            },
+            new MissionInfo
+            {
+                Id = "special_nile_delta",
+                Campaign = -1,
+                Order = 2,
+                File = "mission_special_nile_delta.json",
+                Name = LocalizedText.FromKey("map.special_nile_delta.name"),
+                Description = LocalizedText.FromKey("map.special_nile_delta.description")
+            }
+        };
+
         /// <summary>Returns missions of a campaign ordered by their chain position.</summary>
         /// <param name="campaign">Zero-based campaign index.</param>
         /// <returns>Mission entries in unlock order.</returns>
@@ -164,6 +196,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return null;
         }
 
+        /// <summary>True when the mission is the first of its campaign or the previous episode earned at least one star.</summary>
+        /// <param name="profile">Player profile with star ratings.</param>
+        /// <param name="missionId">Mission id to check.</param>
+        /// <returns>True when the mission can be selected.</returns>
+        public static bool IsUnlocked(Game.Persistence.PlayerProfile profile, string missionId)
+        {
+            MissionInfo info = Find(missionId);
+            if (info == null)
+            {
+                return false;
+            }
+
+            if (info.Order <= 0 || CampaignProgress.HasAtLeastOneStar(profile, missionId))
+            {
+                return true;
+            }
+
+            MissionInfo previous = PreviousMission(missionId);
+            return previous == null || CampaignProgress.HasAtLeastOneStar(profile, previous.Id);
+        }
+
         /// <summary>True when the mission is the first of its campaign or the previous episode is completed.</summary>
         /// <param name="completedMissions">Completed mission ids from the profile.</param>
         /// <param name="missionId">Mission id to check.</param>
@@ -183,6 +236,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 
             MissionInfo previous = PreviousMission(missionId);
             return previous == null || (completedMissions != null && completedMissions.Contains(previous.Id));
+        }
+
+        /// <summary>True when a mission can be selected using star-based profile progression.</summary>
+        /// <param name="unlockAll">True to ignore progression locks (debug builds).</param>
+        /// <param name="profile">Player profile with star ratings.</param>
+        /// <param name="missionId">Mission id to check.</param>
+        /// <returns>True when the mission exists and may be selected.</returns>
+        public static bool IsSelectable(bool unlockAll, Game.Persistence.PlayerProfile profile, string missionId)
+        {
+            return Find(missionId) != null && (unlockAll || IsUnlocked(profile, missionId));
         }
 
         /// <summary>True when a mission can be selected, optionally ignoring normal campaign locks.</summary>
@@ -209,6 +272,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
 
             return null;
+        }
+
+        /// <summary>Finds a special map template by id, or null when unknown.</summary>
+        /// <param name="id">Template id.</param>
+        /// <returns>The template entry or null.</returns>
+        public static MissionInfo FindSpecialTemplate(string id)
+        {
+            for (int i = 0; i < SpecialTemplates.Count; i++)
+            {
+                if (SpecialTemplates[i].Id == id)
+                {
+                    return SpecialTemplates[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>True when a mission or special map template exists for skirmish generation.</summary>
+        /// <param name="id">Mission or template id.</param>
+        /// <returns>True when the template file can be resolved.</returns>
+        public static bool HasTemplate(string id)
+        {
+            return Find(id) != null || FindSpecialTemplate(id) != null;
         }
     }
 }

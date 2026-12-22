@@ -1,0 +1,572 @@
+{
+  "id": "special_hot_gates",
+  "name": {
+    "en": "The Hot Gates",
+    "es": "Las Termópilas Eternas",
+    "fr": "Les Thermopyles éternelles"
+  },
+  "briefing": {
+    "en": "The pass has been reforged for champions. Mirror the enemy line, hold the narrows and prove that the last stand can become a lasting victory.",
+    "es": "El paso ha sido reconstruido para campeones. Refleja la línea enemiga, sostén el desfiladero y demuestra que la última resistencia puede convertirse en una victoria duradera.",
+    "fr": "Le passage a été reconstruit pour les champions. Renversez la ligne ennemie, tenez le défilé et prouvez que le dernier rempart peut devenir une victoire durable."
+  },
+  "weather": "clear",
+  "map": {
+    "width": 36,
+    "height": 28,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "mapId": "special_hot_gates",
+    "tiles": [
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..###.........~~~~~~..............~",
+      "~.#####........~~~~~~..fff...#.....~",
+      "~..###.........~~~~~~.fffff........~",
+      "~..fff.........~~~~~~..fff.........~",
+      "~.fffff........~~~~~~..............~",
+      "~..fff.........~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~........f.....~~~~~~.......f......~",
+      "~......fffff...~~~~~~.....fffff....~",
+      "~......fffff...~~~~~~.....fffff....~",
+      "~......fffff...~~~~~~.....fffff....~",
+      "~........f.....~~~~~~.......f......~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~..............,,,,,,..............~",
+      "~..,,,,,.......,,,,,,.......,,,,,..~",
+      "~.,,,,,,,......~~~~~~......,,,,,,,.~",
+      "~..,,,,,.......~~~~~~.......,,,,,..~",
+      "~..............~~~~~~..............~",
+      "~..............~~~~~~..............~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 24,
+      "row": 6,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 3,
+      "row": 8,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 30,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 27,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 9,
+      "row": 12,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 30,
+      "row": 14,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 27,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 23,
+      "row": 4,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 28,
+      "row": 8,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 27,
+      "row": 10,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 12,
+      "row": 16,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 17,
+      "row": 20,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 24,
+      "row": 11,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 8,
+      "row": 18,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 29,
+      "row": 18,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
+      },
+      "faction": "lacedaemonians",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Persians",
+        "es": "Persas",
+        "fr": "Perses"
+      },
+      "faction": "persians",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "acropolis",
+      "owner": 0,
+      "col": 30,
+      "row": 4
+    },
+    {
+      "def": "tachara",
+      "owner": 1,
+      "col": 8,
+      "row": 4
+    },
+    {
+      "def": "persian_barracks",
+      "owner": 1,
+      "col": 8,
+      "row": 14
+    },
+    {
+      "def": "persian_gate",
+      "owner": 1,
+      "col": 9,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 12,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 11,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 10,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 9,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 8,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 7,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 6,
+      "row": 2
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 3
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 6,
+      "row": 3
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 6,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 5
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 6,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 6,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 6,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 13,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 12,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 11,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 10,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 8,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 7,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 6,
+      "row": 9
+    },
+    {
+      "def": "persian_stake_trap",
+      "owner": 1,
+      "col": 9,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_trap",
+      "owner": 1,
+      "col": 10,
+      "row": 11
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "helot",
+      "owner": 0,
+      "x": 28.5,
+      "y": 10.5
+    },
+    {
+      "def": "helot",
+      "owner": 0,
+      "x": 28.5,
+      "y": 11.5
+    },
+    {
+      "def": "helot",
+      "owner": 0,
+      "x": 27.5,
+      "y": 11.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 0,
+      "x": 28.5,
+      "y": 13.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 0,
+      "x": 27.5,
+      "y": 13.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 0,
+      "x": 26.5,
+      "y": 13.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 0,
+      "x": 28.5,
+      "y": 13.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 0,
+      "x": 27.5,
+      "y": 13.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 0,
+      "x": 26.5,
+      "y": 13.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 7.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 6.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 7.5,
+      "y": 12.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 6.5,
+      "y": 14.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 5.5,
+      "y": 14.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 6.5,
+      "y": 14.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 5.5,
+      "y": 14.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "tachara",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the Tachara palace",
+        "es": "Destruye el palacio Tachara",
+        "fr": "Détruire le palais Tachara"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "acropolis",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
+      }
+    },
+    {
+      "id": "hold_crossing",
+      "primary": false,
+      "kind": "CaptureArea",
+      "owner": 0,
+      "col": 19,
+      "row": 10,
+      "radius": 2.5,
+      "amount": 12,
+      "text": {
+        "en": "Hold the crossing for 12 seconds (optional)",
+        "es": "Controla el cruce durante 12 segundos (opcional)",
+        "fr": "Tenir le passage pendant 12 secondes (facultatif)"
+      },
+      "reward": {
+        "gold": 70,
+        "wood": 70,
+        "food": 120
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "The Sea Road: secure the approaches and prepare the assault.",
+        "es": "El camino del mar: asegura los accesos y prepara el asalto.",
+        "fr": "La route des mers: sécurisez les accès et préparez l’assaut."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 28.5,
+      "spawnY": 15.5,
+      "units": [
+        "hoplite",
+        "psiloi"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "normal",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "persian_barracks",
+    "composition": [
+      "persian_archer",
+      "persian_spearman",
+      "persian_archer",
+      "immortal",
+      "persian_archer"
+    ],
+    "supportBuilding": "ritual_hall",
+    "supportUnits": [
+      "fire_acolyte"
+    ],
+    "siegeBuilding": "hall_of_records",
+    "siegeUnits": [
+      "persian_battering_ram"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 7.5,
+    "rallyY": 15.5
+  }
+}

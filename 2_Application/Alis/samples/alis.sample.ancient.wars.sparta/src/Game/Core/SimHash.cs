@@ -65,6 +65,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 {
                     hash = MixString(hash, fallenKeys[i]);
                 }
+
+                List<string> unlockedKeys = new List<string>(player.UnlockedUnits);
+                unlockedKeys.Sort(StringComparer.Ordinal);
+                hash = Mix(hash, unlockedKeys.Count);
+                for (int i = 0; i < unlockedKeys.Count; i++)
+                {
+                    hash = MixString(hash, unlockedKeys[i]);
+                }
             }
 
             foreach (Unit unit in world.Units)
