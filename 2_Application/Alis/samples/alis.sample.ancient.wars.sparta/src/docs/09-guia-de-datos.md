@@ -8,7 +8,7 @@ Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqu
 - **`strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
   `clave: texto` de la UI, avisos, tooltips, ayuda y wiki (`Game/Localization/Loc.cs`, fachada del
   módulo `Alis.Extension.Language.Translator` con `JsonTranslationProvider`). Las tres deben tener
-  exactamente las mismas 1037 claves y ningún valor vacío.
+  exactamente las mismas 1068 claves y ningún valor vacío.
 - **`campaign_dialogues.json`** → historias `lacedaemonian`, `persian`, `egyptian` y `skirmish`,
   cada una con `id`, `start` y `nodes[]` (`id`, `speaker` como clave, `text` como clave,
   `options[]` con `text` y `next` = id de nodo o `end`). Se resuelve con
@@ -40,6 +40,15 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 > misiones embebidas `mission_persia.json` y `mission_egypt.json`; y el perfil JSON de usuario
 > (`ProfileStore`, fuera de `Assets/Data`). El estado real y la brecha frente a la Enciclopedia
 > documental están en `02-estado-actual.md` y `11-enciclopedia-y-brecha.md`.
+>
+> **Recompensas de campaña:** `CampaignRewardCatalog` asigna a cada facción un mapa especial
+> (`special_hot_gates`, `special_royal_road`, `special_nile_delta`), una unidad especial y una
+> unidad única; los ids de unidad deben existir en `gamedata.json`, pertenecer a la facción y
+> estar en `trains` de su cuartel. Las plantillas `mission_special_*.json` se cargan mediante
+> `MissionCatalog.SpecialTemplates` y necesitan sus chunks `chunk_<mapId>_r*_c*.bmp`. El perfil
+> guarda `MissionBestStars`; `CampaignProgress` deriva de ahí el desbloqueo de la siguiente misión
+> (≥1 estrella), los mapas/unidades especiales (campaña completa) y las unidades únicas (3
+> estrellas en las 12 misiones).
 
 
 ---
@@ -268,7 +277,7 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 1. Crea el mapa: define límites/zonas en `tools/generate_assets.py`/`tools/generate_campaigns.py`
    (o pinta la rejilla a mano), añade `mapId` al JSON de misión y ejecuta
    `python3 tools/generate_terrain_assets.py` para generar sus chunks
-   (`chunk_{mapId}_r*_c*.bmp`, 256×256 para `chunkSize: 8`; 102 chunks en total para los 5 layouts).
+   (`chunk_{mapId}_r*_c*.bmp`, 256×256 para `chunkSize: 8`; 154 chunks en total para los 5 layouts).
 2. Añade el JSON en `Assets/Data/`: el target del `.csproj` lo incluye en `assets.pack` y el
    parser AOT-safe (`GameDataJson` + `JsonRead`) debe mapear sus campos (sin `JsonSerializer`).
 3. Carga la misión: hoy `GameDatabase.LoadDefaultMission()` lee `mission_thermopylae.json`; para
@@ -317,7 +326,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   código. El código los resuelve con `Loc.T(texto)` en el idioma activo. La validación exige los
   tres campos (o la clave en las tres tablas).
 - **UI:** botones, paneles, tooltips, ayuda, avisos y motivos de victoria/derrota viven en
-  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1037 claves idénticas en los
+  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1068 claves idénticas en los
   tres). En el código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra
   `!clave` (y las pruebas vigilan mismas claves, ningún valor vacío y mismos marcadores `{n}`).
 - **Alertas y eventos:** `AlertEvent` y `MissionEndedEvent` guardan la clave (y argumentos) y
@@ -341,11 +350,11 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   (con textos `{ en, es, fr }`), `Assets/Sprites/units/*.bmp`, `Assets/Sprites/buildings/*.bmp`
   y `Assets/Sprites/props/*.bmp` (`p_tree`, `p_gold`, `p_hunt`, `p_water`, `p_construction`,
   `p_rubble`, `p_corpse`, `p_arrow`). Las otras 9 misiones salen de
-  `tools/generate_campaigns.py` y los 102 chunks de los 5 mapas de
+  `tools/generate_campaigns.py` y los 154 chunks de los 8 `mapId` (5 mapas base + 3 plantillas especiales) de
   `tools/generate_terrain_assets.py` (`chunk_{mapId}_r{r}_c{c}.bmp`). Las animaciones se generan
-  aparte con `tools/generate_animation_assets.py`: 134 hojas `u_*_sheet.bmp` (61),
+  aparte con `tools/generate_animation_assets.py`: 140 hojas `u_*_sheet.bmp` (67),
   `b_*_sheet.bmp` (67) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
-  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (211 BMP, 72 iconos, 128 retratos, 3 estandartes de facción y fondos) y el
+  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (217 BMP, 72 iconos, 134 retratos, 3 estandartes de facción y fondos) y el
   audio base (99 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
   (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
@@ -381,7 +390,7 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
 | Unidades | `crewRequired`, `crewSlots`, `vehicleKind` (carro/carro de batalla/torre/catapulta/máquina lanzadora/ariete), `mountSlots`, `mountable`, `weaponsAllowed[]`, `veteranLevels`, `heroMaxLevel` (6), `summonUnit` |
 | Héroes | `heroSkills` por nivel con hasta 3 opciones; veteranos con 3 niveles; habilidades propias documentadas con valores `ND` definidos como balance propio |
 | Misiones | `triggers[]` ampliados (diálogo con retrato, oleada por trigger, condiciones de héroe), `campaignId`/`order`, `difficulty`, `weather`/`wind`, `allowsNoBaseStart` |
-| Perfil/guardado | `SaveGame` versionado (`F5-01`) con estado completo de `SimWorld`, misión y perfil; opciones de vídeo/audio/teclas persistentes (`F5-02`). Perfil actual (`profile.json`): `ProfileName`, `Language`, `Difficulty`, `AlwaysShowHealthBars`, `Brightness`, `CameraPanSpeed`, `Quality`, `SelectedMission`, `CompletedMissions[]`, `MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`, `VoicesVolume`, `Muted`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (volúmenes en `[0,1]`, normalizados al cargar; claves ausentes toman el valor por defecto) |
+| Perfil/guardado | `SaveGame` versionado (`F5-01`) con estado completo de `SimWorld`, misión y perfil; opciones de vídeo/audio/teclas persistentes (`F5-02`). Perfil actual (`profile.json`): `ProfileName`, `Language`, `Difficulty`, `AlwaysShowHealthBars`, `Brightness`, `CameraPanSpeed`, `Quality`, `SelectedMission`, `CompletedMissions[]`, `MissionBestStars{id:0..3}`, `MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`, `VoicesVolume`, `Muted`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (volúmenes en `[0,1]`, estrellas 1–3 normalizadas, claves ausentes toman el valor por defecto; perfiles antiguos con `CompletedMissions` reciben 1 estrella) |
 | Campañas | 3 campañas × 9/8/9 posiciones (26) y 13 títulos documentados como referencia; datos de mapas propios (`F4-45`) |
 
 

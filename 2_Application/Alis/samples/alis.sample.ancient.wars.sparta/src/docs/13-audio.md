@@ -164,8 +164,8 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
   On/Off, botón **Probar audio** y nota informativa; todo cambio se aplica al instante y se guarda.
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
-- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (211 BMP de UI en
-  total); textos ampliados actualmente a **1037 claves** EN/ES/FR.
+- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (217 BMP de UI en
+  total); textos ampliados actualmente a **1068 claves** EN/ES/FR.
 
 ## 4. Arte sonoro original
 
@@ -198,8 +198,8 @@ El catálogo base (99 WAV) se genera de forma determinista con `tools/generate_a
 
 Validación realizada:
 
-- **Sample:** **459/459** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
-  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1037 claves.
+- **Sample:** **467/467** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1068 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.

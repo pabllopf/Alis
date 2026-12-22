@@ -1032,3 +1032,42 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   interpolación de cámara y helpers de fundido/subtítulo; `GameAudioTests` verifica los 222 clips y
   la narración. Suite del sample **459/459** en `net8.0` y `net10.0` (Debug y Release), AOT
   `osx-arm64` y `browser-wasm` verificados; captura nativa de `loading` revisada en español.
+
+## 2026-12-22 — Estrellas de campaña, mapas especiales y unidades desbloqueables
+
+- **Puntuación de estrellas:** nuevo `Game/Missions/MissionStars.cs` (máximo 3; 0 en derrota,
+  proporcional a tareas cumplidas en victoria, 2 con victoria parcial y 3 solo con todas las
+  tareas; `ProtectBuilding` cuenta como cumplida si el edificio sobrevive). `MissionRuntime` expone
+  `Stars`/`CompletedTasks`/`TotalTasks` y `MissionEndedEvent` los incluye; la siguiente misión de
+  una campaña solo se desbloquea con al menos 1 estrella (`MissionCatalog.IsUnlocked(profile, id)`).
+- **Perfil y desbloqueos:** `PlayerProfile.MissionBestStars` guarda la mejor nota de 0–3 por misión;
+  `ProfileStore` la serializa con `Utf8JsonWriter`/`JsonDocument` (AOT-safe), normaliza valores y
+  compatibiliza perfiles antiguos (`CompletedMissions` recibe 1 estrella). `CampaignProgress`
+  registra victorias sin bajar la mejor nota y calcula los desbloqueos; `CampaignRewardCatalog`
+  define por facción un mapa especial, una unidad especial (campaña completada) y una unidad única
+  (3 estrellas en las 12 misiones). El reinicio de progreso limpia también las estrellas.
+- **Contenido nuevo:** 6 unidades (`spartan_royal_guard`, `spartan_myrmidon`,
+  `persian_royal_cavalry`, `persian_savaran`, `egyptian_nile_guard`, `egyptian_royal_medjay`) con
+  nombres/descripciones EN/ES/FR, sprites, hojas 6×6 y retratos procedurales propios (total
+  **67 unidades**, 140 hojas, 134 retratos, 217 BMP de UI); se entrenan en el cuartel de su facción
+  y quedan bloqueadas en simulación/HUD hasta cumplir el requisito. Tres plantillas especiales
+  propias (`mission_special_hot_gates.json`, `mission_special_royal_road.json`,
+  `mission_special_nile_delta.json`, espejos/rotaciones de mapas propios con clima y nodos
+  ajustados) y 52 chunks de terreno nuevos (`special_hot_gates`, `special_royal_road`,
+  `special_nile_delta`; total **154 chunks**), seleccionables en Partida personalizada al completar
+  la campaña correspondiente (3 mapas especiales, 12 mapas en total).
+- **Interfaz y flujo:** `RtsGame` aplica los desbloqueos del perfil al crear/cargar la partida,
+  registra la victoria de campaña, guarda el perfil y anuncia mapas/unidades/misiones nuevas;
+  `FrontEndCatalog` añade `SpecialMaps`/`AllMaps`; el selector de campaña muestra estrellas y panel
+  de recompensas; resultados muestra estrellas, tareas y desbloqueos; el listado de fuerzas del
+  cuartel indica unidades bloqueadas y su requisito; Partida personalizada muestra los 12 mapas con
+  etiqueta especial/bloqueada. Nuevas claves EN/ES/FR (**1068** claves idénticas).
+- **Persistencia/determinismo:** `PlayerState.UnlockedUnits` (solo unidades de recompensa de la
+  facción) se aplica a jugadores humanos en partidas locales; las órdenes de entrenamiento de una
+  unidad bloqueada se rechazan con `alert.unit_locked`; `SaveState`/`SaveStore` y `SimHash` incluyen
+  el conjunto ordenado para roundtrip exacto; en red no se aplican desbloqueos de perfil local.
+- **Pruebas y verificación:** nuevo `test/Missions/CampaignStarsTests.cs` (7 casos) y ampliación de
+  `ProfileStoreTests`, `FrontEndCatalogTests` y `RtsGameStateTests`; suite del sample **467/467** en
+  `net8.0` y `net10.0` (Debug y Release), AOT `osx-arm64` y `browser-wasm` verificados; capturas
+  nativas revisadas del selector de campaña (estrellas y recompensas) y de la partida personalizada
+  (12 mapas con mapas especiales bloqueados/desbloqueados) y humo web en Chrome headless.
