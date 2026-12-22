@@ -273,7 +273,7 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | Selector de campaña y misiones | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
 | Carga | Ilustración y diálogo narrativo de la campaña con hablante y opciones; clic, `Intro` o `Espacio` elige la opción (o avanza el diálogo) y `Esc` entra directamente en la batalla. |
 | Partida personalizada | Nueve mapas documentados con su capacidad original (Waterway 8, Thirst 8, Six Roads 6, Oasis/Archipelago/Ancient Sign 4, Over the River/Lake of War/Eternal Enmity 2), vista previa/descripción, tabla Jugador/Raza/Color/Equipo con fila humana y hasta siete filas de IA/plazas según el mapa, contadores de rivales IA y plazas abiertas, equipos 1–4, dificultad, Iniciar/Volver. |
-| Opciones | Pestañas Vídeo/Audio/Juego/Red/Controles en tarjetas agrupadas: calidad (preajustes que activan todos los efectos), resolución (redimensiona la ventana al instante), sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas, partículas, volúmenes y silencios, cámara/escala UI, red y remap. Todo se aplica en vivo y se guarda en el perfil. |
+| Opciones | Pestañas Vídeo/Audio/Juego/Red/Controles en tarjetas agrupadas: calidad (preajustes que activan todos los efectos), resolución para modo ventana, **modo de pantalla Pantalla completa (por defecto) / Ventana**, sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas, partículas, volúmenes y silencios, cámara/escala UI, red y remap. Todo se aplica en vivo y se guarda en el perfil. |
 | `N` | Silenciar / activar todo el audio (también botón de altavoz en la barra superior del HUD). |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
 | `L` | Ciclar el idioma inglés → español → francés (también botones `EN`/`ES`/`FR` en la barra superior y en el menú). |
@@ -327,7 +327,7 @@ El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
 - **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
   planas `{"clave":"texto"}` de forma AOT-safe con `JsonNativeAot` de `Alis.Core.Aspect.Data.Json` y expone CRUD/consulta;
   `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
-  `strings-en.json`, `strings-es.json` y `strings-fr.json` (1078 claves idénticas) con inglés como
+  `strings-en.json`, `strings-es.json` y `strings-fr.json` (1082 claves idénticas) con inglés como
   reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
   `LocalizedText.FromKey(...)` para que los textos de código, misiones, mapa y escaramuza vivan en
   las tablas.
@@ -500,7 +500,7 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
-│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (1078 claves idénticas).
+│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (1082 claves idénticas).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 222 WAV originales (música, ambientes, 70 SFX, 139 voces; 123 son narración de cinemática).
 │  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 140 hojas *_sheet.bmp / fx_world.bmp de animación (67 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
@@ -729,13 +729,24 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   filtra tecnologías de facción con bloqueo por prerequisito. Nuevos
   `UnlockProgressionTests` (4), prueba de unicidad de iconos y prueba de la paleta de los ilotas
   que refleja iconos y desbloqueos; **498/498** pruebas, 290 BMP de UI y 144 iconos.
+- **Pantalla completa por defecto y opción Ventana (2026-12-22):** el juego abre en pantalla
+  completa salvo que el perfil tenga `Windowed=true` (Opciones → Vídeo → Modo de pantalla:
+  Pantalla completa / Ventana, persistido en `profile.json`; los perfiles existentes sin el campo
+  también abren en pantalla completa). Nuevo contrato opcional `IWindowModePlatform` +
+  `GraphicManager.SetFullscreen/IsFullscreen`: macOS usa `toggleFullScreen:` y espera la transición
+  para restaurar el tamaño ventana; Windows aplica `WS_POPUP` sobre el monitor actual; Linux envía
+  EWMH `_NET_WM_STATE_FULLSCREEN`; web llama a la Fullscreen API. La resolución guardada se aplica
+  al entrar en modo ventana. Nuevas claves EN/ES/FR (`options.display_mode`,
+  `options.display_fullscreen`, `options.display_windowed`, `options.display_mode_applied`;
+  1082 claves idénticas); suite **498/498** en `net8.0`/`net10.0` Debug y Release, AOT
+  `osx-arm64` (arranque nativo por defecto a 3840×2160 framebuffer) y `browser-wasm`.
 - **Vista previa táctica de Partida personalizada (2026-12-22):** la pantalla de configuración
   muestra el mapa real (`SkirmishBuilder.BuildPreview` → `SkirmishPreview`): forma del terreno,
   nodos de madera/oro/comida con contadores, bases iniciales de cada jugador coloreadas y
   numeradas, tamaño en casillas y leyenda de recursos/bases; se actualiza al cambiar mapa,
   facciones o número de rivales. Nuevas claves EN/ES/FR (`custom.map_size`,
   `custom.resources_title`, `custom.bases_title`, `custom.resource_summary`, `custom.base_you`;
-  1078 claves idénticas) y pruebas `MapPreviewTests` (2) +
+  1082 claves idénticas) y pruebas `MapPreviewTests` (2) +
   `RtsGameStateTests.CustomGame_ShouldRenderTacticalMapPreviewAndRefreshLegend`; **498/498**
   pruebas en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
 - **Estrellas de campaña y recompensas (2026-12-22):** sistema de 0–3 estrellas por misión según tareas cumplidas (`MissionStars`), mejor nota persistente por misión, desbloqueo de la siguiente misión con al menos 1 estrella; cada campaña completada desbloquea un mapa especial y una unidad especial, y las 12 misiones con 3 estrellas desbloquean una unidad única por facción. Incluye 6 unidades nuevas con sprites/hojas/retratos procedurales, 3 plantillas especiales con chunks propios, bloqueo real en simulación/HUD, selector de campaña con estrellas y recompensas, resultados con desglose y notificaciones, y `CampaignStarsTests` (7 pruebas; suite **498/498**).
@@ -757,7 +768,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 ## Resumen v1.0 (2026-12-21)
 
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 1078 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
+  (4 por facción) en 5 mapas propios, 1082 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–8 jugadores según mapa (hasta 7 rivales IA/plazas), guardado/carga JSON v1 con nombre (6 plazas), perfiles locales múltiples,

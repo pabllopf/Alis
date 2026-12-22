@@ -13,7 +13,7 @@
   151/151 de `Alis.Extension.Language.Dialogue`; 693/693 del módulo de audio; AOT `osx-arm64`
   verificado con captura nativa.
 - **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades, 12 misiones
-  (4 por facción) sobre 5 mapas propios, 1078 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
+  (4 por facción) sobre 5 mapas propios, 1082 claves trilingües EN/ES/FR, diálogos de campaña con el módulo
   `Dialogue` y una fuente bitmap ampliada con los acentos franceses y el apóstrofo tipográfico.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas (bases enemigas fortificadas en campaña y escaramuza), tripulación y embarque desde HUD
@@ -85,10 +85,14 @@
   **290 BMP de UI** (144 iconos 32×32, 134 retratos 96×96, 8 fondos/marcos/halo y anillo de
   minimapa ornamentado), **partículas y sombras procedurales** (`Effects/`), **154 chunks de
   terreno** y 222 WAV propios; assets heredados sin licencia retirados del sample (D-20).
-- **Resolución adaptable y opciones gráficas reales:** ventana redimensionable (6 resoluciones
-  4:3/16:9, persistida y forzable con `ALIS_RTS_RESOLUTION`); front-end sobre lienzo lógico
-  1280×720 con letterbox y partida con viewport lógico según ventana y escala UI (`ScreenLayout`,
-  puntero convertido a coordenadas lógicas, `UiBatch.Transform`, `CameraRig.SetViewportSize`).
+- **Resolución adaptable y opciones gráficas reales:** el juego arranca por defecto en **pantalla
+  completa** (`Windowed=false`) mediante `IWindowModePlatform`/`GraphicManager.SetFullscreen`
+  (macOS `toggleFullScreen:`, Windows sin bordes sobre el monitor, Linux EWMH, web Fullscreen API);
+  Opciones → Vídeo incluye **Modo de pantalla** (Pantalla completa / Ventana) persistido en el
+  perfil. En modo ventana se usan 6 resoluciones 4:3/16:9, persistidas y forzables con
+  `ALIS_RTS_RESOLUTION`; front-end sobre lienzo lógico 1280×720 con letterbox y partida con
+  viewport lógico según ventana y escala UI (`ScreenLayout`, puntero convertido a coordenadas
+  lógicas, `UiBatch.Transform`, `CameraRig.SetViewportSize`).
   Contraste global en shaders (`Sprite`/`WorldEffectsRenderer`), calidad de texturas con
   `TextureUploader.ResourceScaleProvider`/`Downscale` y recarga de sprites, sombras/agua/luces/
   huellas/partículas gobernadas por `ViewSync`/`HudController`, y panel de Opciones reorganizado en
@@ -147,12 +151,12 @@
 | Exportación Web | ✅ `dotnet publish -c Release -f net10.0 -r browser-wasm` genera `AppBundle/` con WebGL2/OpenAL; canvas ajustado al viewport del navegador con DPR 1×/2×, resize en vivo, clics escalados, menú, partida, wiki, audio, `F5` y `localStorage` verificados en Chrome headless (900×600, 1920×1080 y 1280×720); también `net8.0` y `Debug` |
 | Pruebas del sample | ✅ **498/498** en `net8.0` y `net10.0`; **1151/1151** de `Alis.Extension.Network` |
 | Pruebas de motor relacionadas | ✅ **4681/4681** de `Alis.Core.Physic` + 50 filtradas en `net8.0` + **180/180** de `Alis.Extension.Language.Translator` + **151/151** de `Alis.Extension.Language.Dialogue` + **693/693** del módulo `Alis.Core.Audio` + **1010/1014** de `Alis.Test` (4 omitidas), **3191/3191** de `Alis.Core.Ecs.Test` y **1583/2196** (613 omitidas) de `Alis.Core.Graphic.Test`, con viewport/redimensionado, `UiBatch.Transform`, `Downscale` y contraste de efectos |
-| Ejecución real | ✅ Ventana redimensionable (probadas 1024×768, 1280×720 y 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
+| Ejecución real | ✅ Arranque por defecto en pantalla completa (AOT macOS 1920×1080 lógico / 3840×2160 framebuffer; opción Ventana persistida en el perfil) y ventana redimensionable (1024×768, 1280×720, 1600×900 con `ALIS_RTS_RESOLUTION`); ratón y teclado validados en macOS; capturas nativas verificadas de menú, opciones (5 pestañas), wiki, carga narrativa (EN/ES/FR), partida y mapas |
 | Facciones | **3**: Lacedemonios, Persas y Egipcios (todas jugables) |
 | Misiones jugables | **12** (4 por facción) en 5 mapas propios + **3 mapas especiales** desbloqueables; catálogo `MissionCatalog` con estrellas, desbloqueo y campañas |
 | Datos | 3 facciones · 16 equipos · 14 tecnologías · 67 edificios · 67 unidades · 12 misiones |
 | Idiomas | Inglés (por defecto), español y francés; código, identificadores, assets y datos fuente en inglés; documentación en español |
-| Perfil | `ProfileStore` JSON: idioma, última misión, completadas, **mejor puntuación de 0–3 estrellas por misión (`MissionBestStars`)**, mezclador, vídeo/juego, **remap de 20 teclas, escala UI, tutorial, autoguardado, pausa por foco**; **guardado/carga v1 en 6 plazas (`SaveStore`)** |
+| Perfil | `ProfileStore` JSON: idioma, última misión, completadas, **mejor puntuación de 0–3 estrellas por misión (`MissionBestStars`)**, mezclador, vídeo/juego (**`Windowed` falso = pantalla completa por defecto**), **remap de 20 teclas, escala UI, tutorial, autoguardado, pausa por foco**; **guardado/carga v1 en 6 plazas (`SaveStore`)** |
 | Arte activo | 67 BMP de unidades + 67 de edificios + props + **154 chunks de terreno** + **140 hojas de animación** + atlas `fx_world.bmp` 4×24 + **290 BMP de interfaz** (144 iconos, 134 retratos, 7 fondos/marcos y 3 estandartes de facción) + **222 WAV de audio**; assets heredados retirados (D-20) |
 | Documentación | `src/README.md` + `src/docs/` (español) |
 | Referencias originales | manual PDF + **Enciclopedia documental PDF** + artículo de Wikipedia (en `original_game/` y `01`/`11`) |
@@ -164,7 +168,7 @@ src/
 ├─ Program.cs                      # Compone ajustes/escena con RtsGame
 ├─ Assets/
 │  ├─ Data/gamedata.json           # Facciones, equipo, tecnologías, edificios, unidades (textos {en,es,fr})
-│  ├─ Data/strings-{en,es,fr}.json  # 1078 claves idénticas de UI, avisos, ayuda, tooltips y wiki
+│  ├─ Data/strings-{en,es,fr}.json  # 1082 claves idénticas de UI, avisos, ayuda, tooltips y wiki
 │  ├─ Audio/{Music,Ambience,Sfx,Voice}/       # Música, ambientes, SFX y voces WAV originales
 │  ├─ Data/mission_*.json · mission_special_*.json  # 12 misiones de campaña + 3 plantillas especiales
 │  ├─ Data/campaign_dialogues.json # Árboles de diálogo de las 3 campañas y la escaramuza
@@ -281,7 +285,7 @@ y en inglés.
 - **Feedback:** marcadores de órdenes en mundo, pistas contextuales de cursor, pings de minimapa,
   barras de vida con Alt para todo lo visible, notificaciones posicionadas.
 - **Trilingüe:** `Loc` es una fachada sobre `Alis.Extension.Language.Translator` con tablas
-  `strings-{en,es,fr}.json` (1078 claves idénticas, inglés por defecto y reserva); botones
+  `strings-{en,es,fr}.json` (1082 claves idénticas, inglés por defecto y reserva); botones
   `EN`/`ES`/`FR`, tecla `L` (ciclo inglés → español → francés) y variable `ALIS_RTS_LANG`; eventos
   guardan clave + argumentos y resuelven al leerse; todos los textos de datos/misión y los diálogos
   están en los tres idiomas. `LocTests` exige mismas claves, sin huecos y mismos marcadores de

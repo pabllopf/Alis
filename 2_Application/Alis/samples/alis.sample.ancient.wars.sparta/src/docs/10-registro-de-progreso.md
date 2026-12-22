@@ -1239,3 +1239,19 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `RtsGameStateTests.CustomGame_ShouldRenderTacticalMapPreviewAndRefreshLegend`; suite
   **498/498** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
   captura nativa de `custom` revisada.
+
+## 2026-12-22 — Pantalla completa por defecto y opción Ventana
+
+- **Motor:** nuevo contrato opcional `IWindowModePlatform` (`SetFullscreen`/`IsFullscreen`) y
+  `GraphicManager.SetFullscreen`/`IsFullscreen`; implementado en macOS (`toggleFullScreen:` con
+  control de transición), Windows (ventana `WS_POPUP` sobre `rcMonitor`), Linux (mensaje EWMH
+  `_NET_WM_STATE_FULLSCREEN`) y web (Fullscreen API).
+- **Juego:** `PlayerProfile.Windowed` (falso por defecto) y persistencia en `ProfileStore`;
+  `RtsGame.ApplyResolutionFromProfile` abre en pantalla completa salvo `Windowed=true`, y
+  `ToggleWindowMode` en Opciones → Vídeo → Modo de pantalla alterna y guarda la preferencia. En
+  macOS la resolución de ventana se aplica tras completar la salida de pantalla completa.
+- **Textos, pruebas y verificación:** 4 claves EN/ES/FR nuevas (1082 idénticas); pruebas de
+  persistencia y alternancia en `MultiProfileAndOptionsTests`/`RtsGameStateTests`; suite
+  **498/498** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`;
+  verificados arranque por defecto a pantalla completa (3840×2160 framebuffer) y perfil
+  `Windowed=true` a 1280×720, con captura nativa de Opciones.
