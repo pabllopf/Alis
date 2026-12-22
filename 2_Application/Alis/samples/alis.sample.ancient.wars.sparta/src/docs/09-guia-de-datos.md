@@ -354,7 +354,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   `tools/generate_terrain_assets.py` (`chunk_{mapId}_r{r}_c{c}.bmp`). Las animaciones se generan
   aparte con `tools/generate_animation_assets.py`: 140 hojas `u_*_sheet.bmp` (67),
   `b_*_sheet.bmp` (67) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
-  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (223 BMP, 77 iconos, 134 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
+  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (290 BMP, 144 iconos, 134 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
   audio base (99 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
   (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
@@ -372,7 +372,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
 | Una unidad no aparece en la tarjeta de entrenar | No está en `trains` del edificio seleccionado, o el edificio es `ranged` y no hay ningún arco disponible (el botón lo indica en rojo). |
 | La tarjeta de un edificio no muestra botones de investigación | `research` es `false`, o el edificio aún no está completo. |
 | El `BitmapFont` dibuja `?` | Carácter fuera del conjunto soportado (sustituir por `|`, `-`, `...`). |
-| Un edificio no se puede colocar y no se sabe por qué | El fantasma muestra el motivo (`IsPlacementValid`): fuera del mapa, terreno no edificable, espacio ocupado, recursos en el terreno, solo sobre yacimiento o recursos insuficientes. |
+| Un edificio no se puede colocar y no se sabe por qué | El fantasma muestra el motivo (`IsPlacementValid`): falta el edificio prerrequisito completado o la tecnología investigada (`place.requires_building`/`place.requires_tech`), fuera del mapa, terreno no edificable, espacio ocupado, recursos en el terreno, solo sobre yacimiento o recursos insuficientes. |
 | La IA no lanza oleadas | `ai` ausente/inválida, sin unidades suficientes por encima de la guarnición o sin objetivo humano vivo; el HUD muestra la cuenta atrás. |
 | Las pruebas de test no compilan tras mover/renombrar | Revisar `using Alis.Sample.Ancient.Wars.Sparta.Game.*` en los ficheros de `test/`. |
 
@@ -406,6 +406,11 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
 - **Edificio:** `requiresTech`, `requiresCoast`, `buildsShipsOnCoast`, `isWall`, `isGate`,
   `isTrap`, `trapDamage`, `trapRadius`, `fireVulnerable`, `auraEnemySlow`, `auraHealPerSecond`
   (además de `auraRadius`, `auraDamageMultiplier`).
+- **Desbloqueo de edificios:** `requiresBuilding` exige que el edificio prerrequisito esté
+  **completado** (incluida su forma mejorada `palace`, `sanctuary` o `palace_of_the_pharaoh`) y
+  `requiresTech` la tecnología investigada. `SimWorld.IsBuildingUnlocked`/`GetUnlockedBuildings`
+  alimentan la paleta de los ilotas (que oculta lo bloqueado), la validación de colocación, la IA
+  y las alertas; cada edificio construible tiene un icono 32×32 único `ui_i_b_<id>.bmp`.
 - **Unidad:** `crewRequired`, `transportCapacity`, `isNaval`, `isStationary`, `isAnimal`,
   `woodPerShot`, `chargeDamage`, `splashDamage`, `splashRadius`, `deathSplashDamage`,
   `deathSplashRadius`, `canCrossWalls`, `captureable`.
