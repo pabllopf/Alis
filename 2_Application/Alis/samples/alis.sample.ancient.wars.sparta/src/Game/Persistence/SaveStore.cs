@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:SaveStore.cs
-//  Versioned JSON save/load store using manual AOT-safe JsonDocument/Utf8JsonWriter
+//  Versioned JSON save/load store using manual AOT-safe JsonDocument/JsonWriter
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using System.Text.Json;
+using Alis.Core.Aspect.Data.Json;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Ai;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
@@ -256,7 +256,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         private static string WriteSaveFile(SaveFile file)
         {
             using MemoryStream stream = new MemoryStream();
-            using (Utf8JsonWriter w = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = false }))
+            using (JsonWriter w = new JsonWriter(stream, new JsonWriterOptions { Indented = false }))
             {
                 w.WriteStartObject();
                 w.WriteNumber("Version", file.Version);
@@ -281,7 +281,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return Encoding.UTF8.GetString(stream.ToArray());
         }
 
-        private static void WriteState(Utf8JsonWriter w, SaveState s)
+        private static void WriteState(JsonWriter w, SaveState s)
         {
             w.WriteStartObject("State");
             w.WriteNumber("Tick", s.Tick);
@@ -480,28 +480,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             w.WriteEndObject();
         }
 
-        private static void WriteStringArray(Utf8JsonWriter w, string name, List<string> values)
+        private static void WriteStringArray(JsonWriter w, string name, List<string> values)
         {
             w.WriteStartArray(name);
             if (values != null) foreach (string value in values) w.WriteStringValue(value ?? string.Empty);
             w.WriteEndArray();
         }
 
-        private static void WriteIntArray(Utf8JsonWriter w, string name, List<int> values)
+        private static void WriteIntArray(JsonWriter w, string name, List<int> values)
         {
             w.WriteStartArray(name);
             if (values != null) foreach (int value in values) w.WriteNumberValue(value);
             w.WriteEndArray();
         }
 
-        private static void WriteFloatArray(Utf8JsonWriter w, string name, List<float> values)
+        private static void WriteFloatArray(JsonWriter w, string name, List<float> values)
         {
             w.WriteStartArray(name);
             if (values != null) foreach (float value in values) w.WriteNumberValue(value);
             w.WriteEndArray();
         }
 
-        private static void WriteKeyCounts(Utf8JsonWriter w, string name, List<KeyCountSave> values)
+        private static void WriteKeyCounts(JsonWriter w, string name, List<KeyCountSave> values)
         {
             w.WriteStartArray(name);
             if (values != null)

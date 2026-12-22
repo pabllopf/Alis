@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using System.Text.Json;
+using Alis.Core.Aspect.Data.Json;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 
@@ -438,7 +438,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         private static string ProfileToJson(PlayerProfile profile)
         {
             using MemoryStream stream = new MemoryStream();
-            using (Utf8JsonWriter writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+            using (JsonWriter writer = new JsonWriter(stream, new JsonWriterOptions { Indented = true }))
             {
                 writer.WriteStartObject();
                 writer.WriteString("ProfileName", string.IsNullOrWhiteSpace(profile.ProfileName) ? "Player" : profile.ProfileName);

@@ -10,7 +10,8 @@ using System.Globalization;
 using System.IO;
 using System.Numerics;
 using System.Text;
-using System.Text.Json;
+using Alis.Core.Aspect.Data.Json;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
@@ -117,7 +118,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
     }
 
     /// <summary>
-    ///     Encodes and decodes all multiplayer payloads using <see cref="Utf8JsonWriter" /> and
+    ///     Encodes and decodes all multiplayer payloads using <see cref="JsonWriter" /> and
     ///     <see cref="JsonDocument" /> so the protocol stays compatible with native AOT and browser builds.
     /// </summary>
     public static class NetworkProtocol
@@ -525,7 +526,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         }
 
         /// <summary>Writes the lobby player fields into an open JSON object.</summary>
-        private static void WriteLobbyPlayer(Utf8JsonWriter writer, LobbyPlayer player)
+        private static void WriteLobbyPlayer(JsonWriter writer, LobbyPlayer player)
         {
             writer.WriteStartObject();
             writer.WriteString("id", player.Id ?? string.Empty);
@@ -540,7 +541,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             writer.WriteEndObject();
         }
 
-        private static void WriteCommands(Utf8JsonWriter writer, IReadOnlyList<SimCommand> commands)
+        private static void WriteCommands(JsonWriter writer, IReadOnlyList<SimCommand> commands)
         {
             writer.WriteStartArray("commands");
             if (commands != null)
@@ -558,7 +559,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             writer.WriteEndArray();
         }
 
-        private static void WriteCommand(Utf8JsonWriter writer, SimCommand command)
+        private static void WriteCommand(JsonWriter writer, SimCommand command)
         {
             writer.WriteStartObject();
             writer.WriteString("kind", KindOf(command));
@@ -745,7 +746,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
-        private static void WriteInts(Utf8JsonWriter writer, string name, int[] values)
+        private static void WriteInts(JsonWriter writer, string name, int[] values)
         {
             writer.WriteStartArray(name);
             if (values != null)
@@ -759,7 +760,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             writer.WriteEndArray();
         }
 
-        private static void WriteVector(Utf8JsonWriter writer, Vector2 value)
+        private static void WriteVector(JsonWriter writer, Vector2 value)
         {
             writer.WriteNumber("x", value.X);
             writer.WriteNumber("y", value.Y);
@@ -1001,10 +1002,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return fallback;
         }
 
-        private static string Write(Action<Utf8JsonWriter> write)
+        private static string Write(Action<JsonWriter> write)
         {
             using MemoryStream stream = new MemoryStream();
-            using (Utf8JsonWriter writer = new Utf8JsonWriter(stream))
+            using (JsonWriter writer = new JsonWriter(stream))
             {
                 writer.WriteStartObject();
                 write(writer);

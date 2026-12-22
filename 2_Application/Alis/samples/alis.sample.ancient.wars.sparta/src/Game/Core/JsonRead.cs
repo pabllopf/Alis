@@ -6,24 +6,21 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
+using Alis.Core.Aspect.Data.Json;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
 {
     /// <summary>
-    ///     Small case-insensitive helpers over <see cref="JsonDocument" />. They replace reflection-based
-    ///     <c>System.Text.Json.JsonSerializer</c> so the game keeps working with AOT and reflection
-    ///     disabled, while preserving the permissive parsing rules used by the data files.
+    ///     Small case-insensitive helpers over the sample's typed JSON tree, whose parser is backed by
+    ///     <c>Alis.Core.Aspect.Data.Json.JsonNativeAot</c>. They avoid reflection-based serializers so
+    ///     the game stays compatible with native AOT and browser builds while preserving permissive
+    ///     comment/trailing-comma rules used by hand-edited data files.
     /// </summary>
     internal static class JsonRead
     {
         /// <summary>Options shared by every JSON document parsed by the game.</summary>
-        internal static readonly JsonDocumentOptions DocumentOptions = new JsonDocumentOptions
-        {
-            CommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true
-        };
+        internal static readonly JsonDocumentOptions DocumentOptions = default;
 
         /// <summary>Finds a property by exact or case-insensitive name.</summary>
         /// <param name="element">Object element to inspect.</param>
