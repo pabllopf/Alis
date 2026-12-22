@@ -36,6 +36,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         /// <summary>Deterministic rotation counter for acknowledgement variants.</summary>
         private int _ackCounter;
 
+        /// <summary>Active cinematic narration handle, or 0.</summary>
+        private long _narrationHandle;
+
         /// <summary>True after disposal.</summary>
         private bool _disposed;
 
@@ -168,6 +171,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
             _ambienceId = string.Empty;
         }
 
+        /// <summary>True while a cinematic narration clip is still playing.</summary>
+        public bool IsNarrationPlaying => _narrationHandle > 0 && _engine.IsHandleActive(_narrationHandle);
+
+        /// <summary>Starts a non-positional cinematic narration clip, stopping the previous line.</summary>
+        /// <param name="clipId">Localized cinematic voice clip id.</param>
+        /// <param name="gain">Additional gain scale.</param>
+        public void PlayNarration(string clipId, float gain = 0.95f)
+        {
+            if (!_enabled || _disposed || string.IsNullOrWhiteSpace(clipId))
+            {
+                return;
+            }
+
+            StopNarration();
+            _narrationHandle = _engine.Play(clipId, gain);
+        }
+
+        /// <summary>Stops the active cinematic narration clip, if any.</summary>
+        public void StopNarration()
+        {
+            if (_narrationHandle > 0)
+            {
+                if (_engine.IsHandleActive(_narrationHandle))
+                {
+                    _engine.StopHandle(_narrationHandle);
+                }
+
+                _narrationHandle = 0;
+            }
+        }
+
         /// <summary>Plays a non-positional interface clip.</summary>
         /// <param name="clipId">Clip identifier.</param>
         /// <param name="gain">Additional gain scale.</param>
@@ -287,6 +321,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
                 _engine.Dispose();
             }
 
+            _narrationHandle = 0;
             _ambienceHandle = 0;
             _ambienceId = string.Empty;
         }

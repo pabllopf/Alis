@@ -61,6 +61,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Campaign dialogue catalogue and active Alis dialog manager.</summary>
         public CampaignDialogue Dialogue { get; private set; }
 
+        /// <summary>Directed cinematic intro for the mission or skirmish being loaded.</summary>
+        public CinematicDirector Cinematic { get; private set; }
+
         /// <summary>Camera controller.</summary>
         public CameraRig Camera { get; private set; }
 
@@ -407,6 +410,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The initialized
         /// </summary>
         private bool _initialized;
+        private int _cinematicShotRevision = -1;
+        private string _cinematicLanguage = string.Empty;
+        private float _cinematicClock;
         /// <summary>
         /// The last real dt
         /// </summary>
@@ -543,6 +549,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (Screen == GameScreen.Loading)
             {
                 LoadingTimer += dt;
+                UpdateCinematic(dt);
             }
 
             if (Screen == GameScreen.InGame)
@@ -835,6 +842,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             Database = GameDatabase.LoadDefault();
             Dialogue = new CampaignDialogue();
+            Cinematic = new CinematicDirector();
             string missionId = Environment.GetEnvironmentVariable("ALIS_RTS_MISSION") ?? Profile.SelectedMission ?? Missions.MissionCatalog.DefaultId;
             if (Missions.MissionCatalog.Find(missionId) == null)
             {
@@ -1033,8 +1041,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     break;
                 case "loading":
                     Screen = GameScreen.Loading;
-                    LoadingTimer = 0f;
-                    Dialogue?.StartForMission(CurrentMissionId, CurrentIsSkirmish);
+                    StartCinematicForCurrentMission();
                     break;
                 case "custom":
                 case "customgame":
@@ -1179,20 +1186,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             ApplyGraphicsProfile(false);
             Camera.Resize(_missionDef.Map.Width, _missionDef.Map.Height);
             Camera.SetZoom(1.6f);
-            Building home = null;
-            foreach (Building building in World.Buildings)
-            {
-                if (!building.IsDead && building.OwnerId == World.LocalPlayerId && building.DefId == "acropolis")
-                {
-                    home = building;
-                    break;
-                }
-            }
-
-            if (home != null)
-            {
-                Camera.MoveTo(home.Center.X + 2.0f, home.Center.Y + 0.8f);
-            }
+            FocusCameraOnHome();
 
             Selection.Clear();
             PlacingDefId = null;
@@ -1237,6 +1231,156 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             GameBuild.Trace($"mission_start mission={(CurrentIsSkirmish ? "skirmish" : CurrentMissionId)} template={_skirmishTemplate} faction={_skirmishFaction} difficulty={(CurrentIsSkirmish ? _skirmishDifficulty : Profile?.Difficulty)} seed={MissionSeed} human={World.LocalPlayerId} players={World.Players.Count} ais={World.Ais.Count} units={World.Units.Count} buildings={World.Buildings.Count} nodes={World.Nodes.Count} hash={SimHash.ComputeHex(World)}");
             Screen = GameScreen.InGame;
+        }
+
+        private void FocusCameraOnHome()
+        {
+            if (World == null || Camera == null)
+            {
+                return;
+            }
+
+            Building home = null;
+            for (int i = 0; i < World.Buildings.Count; i++)
+            {
+                Building building = World.Buildings[i];
+                if (building.IsDead || building.Def == null || building.OwnerId != World.LocalPlayerId)
+                {
+                    continue;
+                }
+
+                if (building.Def.PopCapBonus > 0 || building.DefId == "acropolis" || building.DefId == "tachara" || building.DefId == "pharaohs_house")
+                {
+                    home = building;
+                    break;
+                }
+            }
+
+            if (home != null)
+            {
+                Camera.MoveTo(home.Center.X + 2.0f, home.Center.Y + 0.8f);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Cinematics
+        // ------------------------------------------------------------------
+
+        /// <summary>Starts the directed cinematic intro for the current mission or skirmish.</summary>
+        private void StartCinematicForCurrentMission()
+        {
+            LoadingTimer = 0f;
+            _cinematicClock = 0f;
+            _cinematicShotRevision = -1;
+            _cinematicLanguage = string.Empty;
+            if (Cinematic == null)
+            {
+                return;
+            }
+
+            if (!Cinematic.StartForMission(CurrentMissionId, CurrentIsSkirmish))
+            {
+                LoadingDuration = 1f;
+                return;
+            }
+
+            LoadingDuration = MathF.Max(1f, Cinematic.TotalDuration);
+            PlayCinematicVoiceForCurrentShot();
+            ApplyCinematicCamera();
+        }
+
+        private void ApplyCinematicCamera()
+        {
+            if (World == null || Camera == null || Cinematic == null || Cinematic.CurrentShot == null)
+            {
+                return;
+            }
+
+            CinematicCamera.Apply(Camera, Cinematic.CurrentShot, World, World.LocalPlayerId, Cinematic.ShotElapsed, _cinematicClock);
+        }
+
+        private void PlayCinematicVoiceForCurrentShot()
+        {
+            if (Cinematic == null || Cinematic.CurrentShot == null)
+            {
+                return;
+            }
+
+            _cinematicShotRevision = Cinematic.ShotRevision;
+            _cinematicLanguage = Loc.CurrentCode;
+            _audio?.PlayNarration(Cinematic.CurrentVoiceClipId, 0.95f);
+        }
+
+        private void UpdateCinematic(float dt)
+        {
+            if (Cinematic == null || !Cinematic.HasSequence)
+            {
+                return;
+            }
+
+            _cinematicClock += dt;
+            if (!Cinematic.IsActive)
+            {
+                return;
+            }
+
+            bool languageChanged = !string.Equals(_cinematicLanguage, Loc.CurrentCode, StringComparison.OrdinalIgnoreCase);
+            bool changed = Cinematic.Update(dt);
+            if (changed || languageChanged || _cinematicShotRevision != Cinematic.ShotRevision)
+            {
+                if (Cinematic.IsActive)
+                {
+                    PlayCinematicVoiceForCurrentShot();
+                    ApplyCinematicCamera();
+                }
+                else
+                {
+                    _audio?.StopNarration();
+                }
+            }
+            else if (Cinematic.IsActive)
+            {
+                ApplyCinematicCamera();
+            }
+
+            if (!Cinematic.IsActive && Cinematic.IsFinished)
+            {
+                FinishLoading();
+            }
+        }
+
+        /// <summary>Advances to the next cinematic shot, or starts the battle after the last one.</summary>
+        public void AdvanceCinematic()
+        {
+            if (Screen != GameScreen.Loading)
+            {
+                return;
+            }
+
+            if (Cinematic == null || !Cinematic.HasSequence || !Cinematic.IsActive)
+            {
+                FinishLoading();
+                return;
+            }
+
+            if (!Cinematic.Advance())
+            {
+                FinishLoading();
+                return;
+            }
+
+            PlayCinematicVoiceForCurrentShot();
+            ApplyCinematicCamera();
+            _audio?.PlayUi("ui.tab", 0.75f);
+        }
+
+        /// <summary>Skips the rest of the cinematic and enters the battle immediately.</summary>
+        public void SkipCinematic()
+        {
+            if (Screen == GameScreen.Loading)
+            {
+                FinishLoading();
+            }
         }
 
         // ------------------------------------------------------------------
@@ -1460,6 +1604,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (Screen == GameScreen.Loading)
             {
+                if (Cinematic != null && Cinematic.HasSequence)
+                {
+                    if (pointer.LeftPressed)
+                    {
+                        if (!_hud.HandleClick(_pointerX, _pointerY))
+                        {
+                            AdvanceCinematic();
+                        }
+                    }
+                    else if (pointer.RightPressed)
+                    {
+                        FinishLoading();
+                    }
+
+                    return;
+                }
+
                 if (pointer.LeftPressed && Dialogue != null && Dialogue.IsActive)
                 {
                     _hud.HandleClick(_pointerX, _pointerY);
@@ -1640,6 +1801,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (Screen == GameScreen.Loading)
             {
+                if (Cinematic != null && Cinematic.HasSequence)
+                {
+                    if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
+                    {
+                        AdvanceCinematic();
+                    }
+                    else if (key == ConsoleKey.Escape)
+                    {
+                        FinishLoading();
+                    }
+
+                    return;
+                }
+
                 if (Dialogue != null && Dialogue.IsActive)
                 {
                     if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
@@ -3075,7 +3250,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         {
             if (Screen == GameScreen.Loading)
             {
-                return AudioCatalog.LoadingMusicState(CurrentMissionId);
+                return CurrentIsSkirmish
+                    ? AudioCatalog.LoadingMusicStateForCampaign(SkirmishFactionIndex)
+                    : AudioCatalog.LoadingMusicState(CurrentMissionId);
             }
 
             if (Screen == GameScreen.CampaignSelect || Screen == GameScreen.FactionSelect || Screen == GameScreen.CustomGame)
@@ -5017,8 +5194,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.confirm");
             StartMission();
             Screen = GameScreen.Loading;
-            LoadingTimer = 0f;
-            Dialogue?.StartForMission("skirmish", true);
+            StartCinematicForCurrentMission();
         }
 
         /// <summary>Opens the options screen from a front-end screen or from the pause menu.</summary>
@@ -6154,8 +6330,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.confirm");
             StartMission();
             Screen = GameScreen.Loading;
-            LoadingTimer = 0f;
-            Dialogue?.StartForMission("skirmish", true);
+            StartCinematicForCurrentMission();
         }
 
         // ------------------------------------------------------------------
@@ -6325,8 +6500,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.confirm");
             StartMission();
             Screen = GameScreen.Loading;
-            LoadingTimer = 0f;
-            Dialogue?.StartForMission("skirmish", true);
+            StartCinematicForCurrentMission();
         }
 
         /// <summary>Loads a mission and enters the narrative loading screen.</summary>
@@ -6343,8 +6517,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             GameBuild.Trace($"mission_load mission={info.Id}");
             StartMission();
             Screen = GameScreen.Loading;
-            LoadingTimer = 0f;
-            Dialogue?.StartForMission(info.Id, false);
+            StartCinematicForCurrentMission();
         }
 
         /// <summary>Selects an option in the active campaign dialogue, starting the battle after the last one.</summary>
@@ -6378,6 +6551,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (Screen == GameScreen.Loading)
             {
                 Dialogue?.Cancel();
+                Cinematic?.Cancel();
+                _audio?.StopNarration();
+                FocusCameraOnHome();
                 Screen = GameScreen.InGame;
                 LoadingTimer = 0f;
                 Paused = false;

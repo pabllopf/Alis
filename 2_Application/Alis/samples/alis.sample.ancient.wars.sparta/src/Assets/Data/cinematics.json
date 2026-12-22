@@ -1,0 +1,630 @@
+{
+  "campaigns": [
+    {
+      "id": "lacedaemonian",
+      "title": "campaign.lacedaemonian.name",
+      "subtitle": "campaign.lacedaemonian.subtitle",
+      "music": "loading.thermopylae",
+      "art": "ui_loading_thermopylae.bmp",
+      "shots": [
+        {
+          "id": "campaign_lacedaemonian",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.campaign.lacedaemonian",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.72,
+          "zoomTo": 1.0,
+          "duration": 13.0,
+          "easing": "easeInOut",
+          "effect": "dawn"
+        }
+      ]
+    },
+    {
+      "id": "persian",
+      "title": "campaign.persian.name",
+      "subtitle": "campaign.persian.subtitle",
+      "music": "loading.persia",
+      "art": "ui_loading_persia.bmp",
+      "shots": [
+        {
+          "id": "campaign_persian",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.campaign.persian",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.72,
+          "zoomTo": 1.0,
+          "duration": 10.4,
+          "easing": "easeInOut",
+          "effect": "sand"
+        }
+      ]
+    },
+    {
+      "id": "egyptian",
+      "title": "campaign.egyptian.name",
+      "subtitle": "campaign.egyptian.subtitle",
+      "music": "loading.egypt",
+      "art": "ui_loading_egypt.bmp",
+      "shots": [
+        {
+          "id": "campaign_egyptian",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.campaign.egyptian",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.72,
+          "zoomTo": 1.0,
+          "duration": 10.3,
+          "easing": "easeInOut",
+          "effect": "dawn"
+        }
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "thermopylae",
+      "campaign": "lacedaemonian",
+      "title": "mission.thermopylae.name",
+      "subtitle": "mission.thermopylae.description",
+      "shots": [
+        {
+          "id": "thermopylae_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.thermopylae.1",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.78,
+          "zoomTo": 1.12,
+          "duration": 10.6,
+          "easing": "easeInOut",
+          "effect": "dawn"
+        },
+        {
+          "id": "thermopylae_2",
+          "speaker": "dialogue.speaker.leonidas",
+          "text": "cine.thermopylae.2",
+          "from": "player_hq",
+          "to": "player_hero",
+          "zoomFrom": 1.35,
+          "zoomTo": 2.0,
+          "duration": 8.3,
+          "easing": "easeOut",
+          "effect": "march"
+        },
+        {
+          "id": "thermopylae_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.thermopylae.3",
+          "from": "enemy_army",
+          "to": "enemy_gate",
+          "zoomFrom": 1.0,
+          "zoomTo": 1.65,
+          "duration": 9.9,
+          "easing": "easeInOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "sparta_coast",
+      "campaign": "lacedaemonian",
+      "title": "mission.sparta_coast.name",
+      "subtitle": "mission.sparta_coast.description",
+      "shots": [
+        {
+          "id": "sparta_coast_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.sparta_coast.1",
+          "from": "map_overview",
+          "to": "enemy_hq",
+          "zoomFrom": 0.8,
+          "zoomTo": 1.05,
+          "duration": 10.2,
+          "easing": "easeInOut",
+          "effect": "storm"
+        },
+        {
+          "id": "sparta_coast_2",
+          "speaker": "dialogue.speaker.leonidas",
+          "text": "cine.sparta_coast.2",
+          "from": "player_army",
+          "to": "player_hero",
+          "zoomFrom": 1.2,
+          "zoomTo": 1.9,
+          "duration": 7.4,
+          "easing": "easeOut",
+          "effect": "battle"
+        },
+        {
+          "id": "sparta_coast_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.sparta_coast.3",
+          "from": "enemy_hq",
+          "to": "enemy_gate",
+          "zoomFrom": 1.3,
+          "zoomTo": 1.85,
+          "duration": 8.1,
+          "easing": "easeInOut",
+          "effect": "sea"
+        }
+      ]
+    },
+    {
+      "id": "sparta_plain",
+      "campaign": "lacedaemonian",
+      "title": "mission.sparta_plain.name",
+      "subtitle": "mission.sparta_plain.description",
+      "shots": [
+        {
+          "id": "sparta_plain_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.sparta_plain.1",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.75,
+          "zoomTo": 1.1,
+          "duration": 9.2,
+          "easing": "easeInOut",
+          "effect": "dawn"
+        },
+        {
+          "id": "sparta_plain_2",
+          "speaker": "dialogue.speaker.leonidas",
+          "text": "cine.sparta_plain.2",
+          "from": "enemy_army",
+          "to": "enemy_hq",
+          "zoomFrom": 1.0,
+          "zoomTo": 1.55,
+          "duration": 8.7,
+          "easing": "easeInOut",
+          "effect": "march"
+        },
+        {
+          "id": "sparta_plain_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.sparta_plain.3",
+          "from": "player_army",
+          "to": "player_hero",
+          "zoomFrom": 1.25,
+          "zoomTo": 2.0,
+          "duration": 7.5,
+          "easing": "easeOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "sparta_islands",
+      "campaign": "lacedaemonian",
+      "title": "mission.sparta_islands.name",
+      "subtitle": "mission.sparta_islands.description",
+      "shots": [
+        {
+          "id": "sparta_islands_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.sparta_islands.1",
+          "from": "map_overview",
+          "to": "map_overview",
+          "zoomFrom": 0.78,
+          "zoomTo": 0.95,
+          "duration": 8.4,
+          "easing": "linear",
+          "effect": "sea"
+        },
+        {
+          "id": "sparta_islands_2",
+          "speaker": "dialogue.speaker.leonidas",
+          "text": "cine.sparta_islands.2",
+          "from": "enemy_gate",
+          "to": "enemy_hq",
+          "zoomFrom": 1.1,
+          "zoomTo": 1.8,
+          "duration": 8.7,
+          "easing": "easeInOut",
+          "effect": "battle"
+        },
+        {
+          "id": "sparta_islands_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.sparta_islands.3",
+          "from": "player_army",
+          "to": "player_hq",
+          "zoomFrom": 1.1,
+          "zoomTo": 1.6,
+          "duration": 6.8,
+          "easing": "easeInOut",
+          "effect": "storm"
+        }
+      ]
+    },
+    {
+      "id": "persia",
+      "campaign": "persian",
+      "title": "mission.persia.name",
+      "subtitle": "mission.persia.description",
+      "shots": [
+        {
+          "id": "persia_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia.1",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.8,
+          "zoomTo": 1.1,
+          "duration": 9.0,
+          "easing": "easeInOut",
+          "effect": "sand"
+        },
+        {
+          "id": "persia_2",
+          "speaker": "dialogue.speaker.xerxes",
+          "text": "cine.persia.2",
+          "from": "player_hq",
+          "to": "player_hero",
+          "zoomFrom": 1.3,
+          "zoomTo": 2.0,
+          "duration": 8.5,
+          "easing": "easeOut",
+          "effect": "march"
+        },
+        {
+          "id": "persia_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia.3",
+          "from": "enemy_hq",
+          "to": "enemy_gate",
+          "zoomFrom": 1.2,
+          "zoomTo": 1.7,
+          "duration": 7.3,
+          "easing": "easeInOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "persia_desert",
+      "campaign": "persian",
+      "title": "mission.persia_desert.name",
+      "subtitle": "mission.persia_desert.description",
+      "shots": [
+        {
+          "id": "persia_desert_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia_desert.1",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.76,
+          "zoomTo": 1.08,
+          "duration": 8.6,
+          "easing": "easeInOut",
+          "effect": "sand"
+        },
+        {
+          "id": "persia_desert_2",
+          "speaker": "dialogue.speaker.xerxes",
+          "text": "cine.persia_desert.2",
+          "from": "player_army",
+          "to": "enemy_hq",
+          "zoomFrom": 0.95,
+          "zoomTo": 1.5,
+          "duration": 7.4,
+          "easing": "easeInOut",
+          "effect": "march"
+        },
+        {
+          "id": "persia_desert_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia_desert.3",
+          "from": "enemy_gate",
+          "to": "enemy_hq",
+          "zoomFrom": 1.2,
+          "zoomTo": 1.8,
+          "duration": 6.8,
+          "easing": "easeOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "persia_coast",
+      "campaign": "persian",
+      "title": "mission.persia_coast.name",
+      "subtitle": "mission.persia_coast.description",
+      "shots": [
+        {
+          "id": "persia_coast_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia_coast.1",
+          "from": "map_overview",
+          "to": "enemy_hq",
+          "zoomFrom": 0.85,
+          "zoomTo": 1.1,
+          "duration": 8.2,
+          "easing": "easeInOut",
+          "effect": "storm"
+        },
+        {
+          "id": "persia_coast_2",
+          "speaker": "dialogue.speaker.xerxes",
+          "text": "cine.persia_coast.2",
+          "from": "player_army",
+          "to": "player_hq",
+          "zoomFrom": 1.15,
+          "zoomTo": 1.65,
+          "duration": 8.5,
+          "easing": "easeInOut",
+          "effect": "sea"
+        },
+        {
+          "id": "persia_coast_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia_coast.3",
+          "from": "enemy_gate",
+          "to": "enemy_hq",
+          "zoomFrom": 1.3,
+          "zoomTo": 1.85,
+          "duration": 6.0,
+          "easing": "easeInOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "persia_plain",
+      "campaign": "persian",
+      "title": "mission.persia_plain.name",
+      "subtitle": "mission.persia_plain.description",
+      "shots": [
+        {
+          "id": "persia_plain_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia_plain.1",
+          "from": "map_overview",
+          "to": "player_army",
+          "zoomFrom": 0.85,
+          "zoomTo": 1.2,
+          "duration": 7.5,
+          "easing": "easeInOut",
+          "effect": "march"
+        },
+        {
+          "id": "persia_plain_2",
+          "speaker": "dialogue.speaker.xerxes",
+          "text": "cine.persia_plain.2",
+          "from": "enemy_army",
+          "to": "player_army",
+          "zoomFrom": 0.95,
+          "zoomTo": 1.45,
+          "duration": 7.8,
+          "easing": "easeInOut",
+          "effect": "battle"
+        },
+        {
+          "id": "persia_plain_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.persia_plain.3",
+          "from": "enemy_hq",
+          "to": "enemy_gate",
+          "zoomFrom": 1.25,
+          "zoomTo": 1.8,
+          "duration": 5.5,
+          "easing": "easeOut",
+          "effect": "smoke"
+        }
+      ]
+    },
+    {
+      "id": "egypt",
+      "campaign": "egyptian",
+      "title": "mission.egypt.name",
+      "subtitle": "mission.egypt.description",
+      "shots": [
+        {
+          "id": "egypt_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt.1",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.78,
+          "zoomTo": 1.1,
+          "duration": 8.0,
+          "easing": "easeInOut",
+          "effect": "dawn"
+        },
+        {
+          "id": "egypt_2",
+          "speaker": "dialogue.speaker.inaros",
+          "text": "cine.egypt.2",
+          "from": "player_hq",
+          "to": "player_hero",
+          "zoomFrom": 1.3,
+          "zoomTo": 2.0,
+          "duration": 9.2,
+          "easing": "easeOut",
+          "effect": "sand"
+        },
+        {
+          "id": "egypt_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt.3",
+          "from": "enemy_hq",
+          "to": "enemy_gate",
+          "zoomFrom": 1.2,
+          "zoomTo": 1.75,
+          "duration": 9.0,
+          "easing": "easeInOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "egypt_desert",
+      "campaign": "egyptian",
+      "title": "mission.egypt_desert.name",
+      "subtitle": "mission.egypt_desert.description",
+      "shots": [
+        {
+          "id": "egypt_desert_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt_desert.1",
+          "from": "map_overview",
+          "to": "player_hq",
+          "zoomFrom": 0.76,
+          "zoomTo": 1.08,
+          "duration": 8.0,
+          "easing": "easeInOut",
+          "effect": "sand"
+        },
+        {
+          "id": "egypt_desert_2",
+          "speaker": "dialogue.speaker.inaros",
+          "text": "cine.egypt_desert.2",
+          "from": "enemy_army",
+          "to": "enemy_hq",
+          "zoomFrom": 1.0,
+          "zoomTo": 1.55,
+          "duration": 7.0,
+          "easing": "easeInOut",
+          "effect": "march"
+        },
+        {
+          "id": "egypt_desert_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt_desert.3",
+          "from": "player_army",
+          "to": "player_hero",
+          "zoomFrom": 1.25,
+          "zoomTo": 2.0,
+          "duration": 5.4,
+          "easing": "easeOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "egypt_coast",
+      "campaign": "egyptian",
+      "title": "mission.egypt_coast.name",
+      "subtitle": "mission.egypt_coast.description",
+      "shots": [
+        {
+          "id": "egypt_coast_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt_coast.1",
+          "from": "map_overview",
+          "to": "enemy_hq",
+          "zoomFrom": 0.85,
+          "zoomTo": 1.1,
+          "duration": 8.2,
+          "easing": "easeInOut",
+          "effect": "storm"
+        },
+        {
+          "id": "egypt_coast_2",
+          "speaker": "dialogue.speaker.inaros",
+          "text": "cine.egypt_coast.2",
+          "from": "player_army",
+          "to": "player_hq",
+          "zoomFrom": 1.15,
+          "zoomTo": 1.65,
+          "duration": 8.1,
+          "easing": "easeInOut",
+          "effect": "sea"
+        },
+        {
+          "id": "egypt_coast_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt_coast.3",
+          "from": "enemy_gate",
+          "to": "enemy_hq",
+          "zoomFrom": 1.3,
+          "zoomTo": 1.85,
+          "duration": 6.8,
+          "easing": "easeInOut",
+          "effect": "battle"
+        }
+      ]
+    },
+    {
+      "id": "egypt_islands",
+      "campaign": "egyptian",
+      "title": "mission.egypt_islands.name",
+      "subtitle": "mission.egypt_islands.description",
+      "shots": [
+        {
+          "id": "egypt_islands_1",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt_islands.1",
+          "from": "map_overview",
+          "to": "enemy_hq",
+          "zoomFrom": 0.78,
+          "zoomTo": 0.98,
+          "duration": 8.1,
+          "easing": "easeInOut",
+          "effect": "sea"
+        },
+        {
+          "id": "egypt_islands_2",
+          "speaker": "dialogue.speaker.inaros",
+          "text": "cine.egypt_islands.2",
+          "from": "player_army",
+          "to": "player_hero",
+          "zoomFrom": 1.2,
+          "zoomTo": 1.85,
+          "duration": 7.9,
+          "easing": "easeOut",
+          "effect": "dawn"
+        },
+        {
+          "id": "egypt_islands_3",
+          "speaker": "dialogue.speaker.narrator",
+          "text": "cine.egypt_islands.3",
+          "from": "enemy_gate",
+          "to": "enemy_hq",
+          "zoomFrom": 1.25,
+          "zoomTo": 1.8,
+          "duration": 7.2,
+          "easing": "easeInOut",
+          "effect": "battle"
+        }
+      ]
+    }
+  ],
+  "skirmish": {
+    "id": "skirmish",
+    "campaign": "lacedaemonian",
+    "title": "custom.title",
+    "subtitle": "skirmish.name",
+    "music": "loading.thermopylae",
+    "shots": [
+      {
+        "id": "skirmish_1",
+        "speaker": "dialogue.speaker.narrator",
+        "text": "cine.skirmish.1",
+        "from": "map_overview",
+        "to": "player_hq",
+        "zoomFrom": 0.78,
+        "zoomTo": 1.15,
+        "duration": 6.5,
+        "easing": "easeInOut",
+        "effect": "dawn"
+      },
+      {
+        "id": "skirmish_2",
+        "speaker": "dialogue.speaker.narrator",
+        "text": "cine.skirmish.2",
+        "from": "enemy_army",
+        "to": "enemy_hq",
+        "zoomFrom": 1.05,
+        "zoomTo": 1.65,
+        "duration": 7.3,
+        "easing": "easeInOut",
+        "effect": "battle"
+      }
+    ]
+  }
+}
