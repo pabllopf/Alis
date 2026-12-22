@@ -342,6 +342,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal("high", game.Profile.Quality);
                 game.CycleResolution();
                 Assert.Equal("1366x768", game.Profile.Resolution);
+                Assert.False(game.Profile.Windowed);
+                game.ToggleWindowMode();
+                Assert.True(game.Profile.Windowed);
+                Assert.True(ProfileStore.Load().Windowed);
+                game.ToggleWindowMode();
+                Assert.False(game.Profile.Windowed);
+                Assert.False(ProfileStore.Load().Windowed);
                 game.CycleShadowsQuality();
                 game.CycleTerrainTextureQuality();
                 game.CycleObjectTextureQuality();
@@ -402,6 +409,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal(1f, game.Profile.MouseSensitivity, 3);
                 Assert.Equal("high", game.Profile.Quality);
                 Assert.Equal("1280x720", game.Profile.Resolution);
+                Assert.False(game.Profile.Windowed);
                 Assert.Equal("high", game.Profile.ShadowsQuality);
                 Assert.True(game.Profile.WaterReflections);
                 Assert.True(game.Profile.WaterRefraction);

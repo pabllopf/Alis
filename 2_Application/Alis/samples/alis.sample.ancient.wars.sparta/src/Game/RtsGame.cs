@@ -419,6 +419,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private ScreenLayout _layout = new ScreenLayout(1f, 0f, 0f, 1280, 720);
         private int _windowLogicalWidth = 1280;
         private int _windowLogicalHeight = 720;
+        private int _pendingWindowedWidth;
+        private int _pendingWindowedHeight;
         /// <summary>
         /// The map height
         /// </summary>
@@ -560,6 +562,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _fpsSmooth = _fpsSmooth * 0.92f + (1f / dt) * 0.08f;
 
             UpdateLayout();
+            if ((_pendingWindowedWidth > 0 || _pendingWindowedHeight > 0) && Context.GraphicManager != null && !Context.GraphicManager.IsFullscreen)
+            {
+                int pendingWidth = _pendingWindowedWidth;
+                int pendingHeight = _pendingWindowedHeight;
+                _pendingWindowedWidth = 0;
+                _pendingWindowedHeight = 0;
+                Context.GraphicManager.ResizeWindow(pendingWidth, pendingHeight);
+                UpdateLayout();
+            }
+
             UpdatePointer();
             Context.GraphicManager.SetCursorVisible(!_hasPointer);
             UpdateMultiplayerNetwork();
@@ -962,7 +974,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (Context?.GraphicManager != null)
             {
-                Context.GraphicManager.ResizeWindow(width, height);
+                bool windowed = Profile == null || Profile.Windowed;
+                Context.GraphicManager.SetFullscreen(!windowed);
+                if (windowed)
+                {
+                    if (Context.GraphicManager.IsFullscreen)
+                    {
+                        _pendingWindowedWidth = width;
+                        _pendingWindowedHeight = height;
+                    }
+                    else
+                    {
+                        _pendingWindowedWidth = 0;
+                        _pendingWindowedHeight = 0;
+                        Context.GraphicManager.ResizeWindow(width, height);
+                    }
+                }
+                else
+                {
+                    _pendingWindowedWidth = 0;
+                    _pendingWindowedHeight = 0;
+                }
             }
 
             UpdateLayout(true);
@@ -5617,12 +5649,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
-        /// <summary>Cycles the display resolution and resizes the native window immediately.</summary>
+        /// <summary>Cycles the display resolution and resizes the native window immediately when windowed.</summary>
         public void CycleResolution()
         {
             Profile.Resolution = GraphicsOptions.CycleResolution(Profile.Resolution, 1);
             Persistence.ProfileStore.Save(Profile);
             ApplyResolutionFromProfile(true);
+            _audio?.PlayUi("ui.toggle");
+        }
+
+        /// <summary>Switches between fullscreen (default) and windowed mode and persists the choice.</summary>
+        public void ToggleWindowMode()
+        {
+            Profile.Windowed = !Profile.Windowed;
+            Persistence.ProfileStore.Save(Profile);
+            ApplyResolutionFromProfile(false);
+            FrontEndStatus = Loc.T("options.display_mode_applied",
+                Loc.T(Profile.Windowed ? "options.display_windowed" : "options.display_fullscreen"));
             _audio?.PlayUi("ui.toggle");
         }
 
@@ -5821,6 +5864,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.MouseSensitivity = 1f;
             Profile.Quality = "high";
             Profile.Resolution = "1280x720";
+            Profile.Windowed = false;
             Profile.ShadowsQuality = "high";
             Profile.WaterReflections = true;
             Profile.WaterRefraction = true;

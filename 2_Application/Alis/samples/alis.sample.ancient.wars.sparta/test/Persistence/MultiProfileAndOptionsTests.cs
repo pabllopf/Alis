@@ -32,6 +32,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     ProfileName = "Options",
                     Quality = "medium",
                     Resolution = "1600x900",
+                    Windowed = true,
                     Brightness = 1.1f,
                     Contrast = 1.2f,
                     ShadowsQuality = "medium",
@@ -53,6 +54,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 PlayerProfile loaded = ProfileStore.Load(path);
 
                 Assert.Equal("1600x900", loaded.Resolution);
+                Assert.True(loaded.Windowed);
                 Assert.Equal(1.1f, loaded.Brightness, 3);
                 Assert.Equal(1.2f, loaded.Contrast, 3);
                 Assert.Equal("medium", loaded.ShadowsQuality);

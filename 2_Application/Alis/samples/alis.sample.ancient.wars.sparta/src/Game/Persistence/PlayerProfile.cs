@@ -39,8 +39,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Graphics quality label ("low", "medium" or "high").</summary>
         public string Quality { get; set; } = "high";
 
-        /// <summary>Display resolution label ("1280x720", "1600x900" or "1920x1080").</summary>
+        /// <summary>Display resolution label ("1280x720", "1600x900" or "1920x1080") used in windowed mode.</summary>
         public string Resolution { get; set; } = "1280x720";
+
+        /// <summary>True to run in a resizable window; false (default) opens the game in fullscreen.</summary>
+        public bool Windowed { get; set; }
 
         /// <summary>Visual contrast multiplier in [0.7, 1.3].</summary>
         public float Contrast { get; set; } = 1f;
