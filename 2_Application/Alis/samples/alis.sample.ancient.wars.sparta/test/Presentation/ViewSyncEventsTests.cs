@@ -120,7 +120,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             float emptyAnimation = ViewSync.UnitAnimationSpeedFor(horse);
             float emptyScale = ViewSync.UnitVisualScaleFor(horse);
             Assert.Equal(1.25f, emptyAnimation, 3);
-            Assert.Equal(1f, emptyScale, 3);
+            Assert.Equal(ViewSync.UnitBaseVisualScale(horse.Def), emptyScale, 3);
+            Assert.True(emptyScale > 1f, "Mounts should render larger than line infantry.");
 
             world.Enqueue(new MountCommand { PlayerId = 0, UnitIds = new[] { rider.Id }, TargetId = horse.Id });
             world.Step();

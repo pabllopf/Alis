@@ -12,9 +12,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
     public sealed partial class SimWorld
     {
-        private const float AnimalThreatRadius = 3.6f;
-        private const float AnimalHomeRadius = 6.2f;
-        private const float AnimalWanderRadius = 4.2f;
+        /// <summary>Territory radius used to keep a herd within its local ecosystem.</summary>
+        public const float AnimalHomeRadius = 13f;
+        private const float AnimalThreatRadius = 4.8f;
+        private const float AnimalWanderRadius = 8f;
         private const float AnimalHuntReach = 1.75f;
 
         /// <summary>Initializes the species, home and idle state of a newly spawned hunt node.</summary>
@@ -33,8 +34,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             node.Home = node.Center;
             node.MoveTarget = node.Center;
             node.Facing = node.Id % 2 == 0 ? 0f : MathF.PI;
+            AnimalSpeciesDef species = AnimalSpecies.Resolve(node.Species);
             node.IdleTimer = consumeRng
-                ? Rng.Range(AnimalSpecies.Resolve(node.Species).IdleMin, AnimalSpecies.Resolve(node.Species).IdleMax)
+                ? Rng.Range(0.15f, MathF.Max(0.6f, species.IdleMax * 0.5f))
                 : 0f;
         }
 
@@ -172,12 +174,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             away = Vector2.Normalize(away);
-            for (int attempt = 0; attempt < 5; attempt++)
+            for (int attempt = 0; attempt < 7; attempt++)
             {
-                float angle = attempt == 0 ? 0f : (attempt % 2 == 0 ? 1f : -1f) * ((attempt + 1) / 2) * 0.65f;
+                float angle = attempt == 0 ? 0f : (attempt % 2 == 0 ? 1f : -1f) * ((attempt + 1) / 2) * 0.55f;
                 Vector2 direction = Rotate(away, angle);
-                Vector2 candidate = ClampToHome(node.Home, node.Center + direction * 3.2f, AnimalHomeRadius);
-                if (IsAnimalCellFree(node, candidate))
+                Vector2 candidate = ClampToHome(node.Home, node.Center + direction * 4.4f, AnimalHomeRadius);
+                if (IsAnimalCellFree(node, candidate) && IsAnimalPathClear(node, node.Center, candidate))
                 {
                     target = candidate;
                     return true;
@@ -191,18 +193,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private bool TryChooseWanderTarget(ResourceNode node, out Vector2 target)
         {
             AnimalSpeciesDef species = AnimalSpecies.Resolve(node.Species);
-            for (int attempt = 0; attempt < 10; attempt++)
+            for (int attempt = 0; attempt < 18; attempt++)
             {
                 float angle = Rng.Range(0f, MathF.PI * 2f);
-                float distance = Rng.Range(1.4f, AnimalWanderRadius);
+                float distance = Rng.Range(2.0f, AnimalWanderRadius);
                 Vector2 candidate = ClampToHome(node.Home,
                     node.Home + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance, AnimalHomeRadius);
-                if (Vector2.DistanceSquared(candidate, node.Center) < 0.6f * 0.6f)
+                if (Vector2.DistanceSquared(candidate, node.Center) < 0.8f * 0.8f)
                 {
                     continue;
                 }
 
-                if (IsAnimalCellFree(node, candidate))
+                if (IsAnimalCellFree(node, candidate) && IsAnimalPathClear(node, node.Center, candidate))
+                {
+                    target = candidate;
+                    return true;
+                }
+            }
+
+            // Tight spaces (islets, peninsulas): try a short step into an adjacent free cell.
+            float baseAngle = Rng.Range(0f, MathF.PI * 2f);
+            for (int step = 0; step < 8; step++)
+            {
+                float angle = baseAngle + step * MathF.PI / 4f;
+                Vector2 candidate = ClampToHome(node.Home,
+                    node.Center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * 1.35f, AnimalHomeRadius);
+                if (IsAnimalCellFree(node, candidate) &&
+                    Map.NodeAt((int) MathF.Floor(candidate.X), (int) MathF.Floor(candidate.Y)) != node.Id)
                 {
                     target = candidate;
                     return true;
@@ -210,8 +227,40 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             target = node.Center;
-            node.IdleTimer = species.IdleMin;
+            node.IdleTimer = MathF.Max(0.4f, species.IdleMin * 0.6f);
             return false;
+        }
+
+        private bool IsAnimalPathClear(ResourceNode node, Vector2 from, Vector2 to)
+        {
+            float distance = Vector2.Distance(from, to);
+            int steps = Math.Max(1, (int) MathF.Ceiling(distance / 0.35f));
+            int lastCol = int.MinValue;
+            int lastRow = int.MinValue;
+            for (int i = 1; i <= steps; i++)
+            {
+                Vector2 point = Vector2.Lerp(from, to, i / (float) steps);
+                Map.ToCell(point, out int col, out int row);
+                if (col == lastCol && row == lastRow)
+                {
+                    continue;
+                }
+
+                lastCol = col;
+                lastRow = row;
+                if (!Map.InBounds(col, row) || !Map.IsTerrainWalkable(col, row) || Map.HasBuilding(col, row))
+                {
+                    return false;
+                }
+
+                int occupant = Map.NodeAt(col, row);
+                if (occupant >= 0 && occupant != node.Id)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private void MoveAnimal(ResourceNode node, float dt, float speed, AnimalSpeciesDef species)
@@ -232,8 +281,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 if (!IsAnimalCellFree(node, nextCol, nextRow))
                 {
-                    node.MoveTarget = node.Center;
-                    node.IdleTimer = species.IdleMin;
+                    if (!TryChooseWanderTarget(node, out Vector2 detour))
+                    {
+                        node.MoveTarget = node.Center;
+                        node.IdleTimer = MathF.Max(0.35f, species.IdleMin * 0.5f);
+                        return;
+                    }
+
+                    node.MoveTarget = detour;
                     return;
                 }
             }

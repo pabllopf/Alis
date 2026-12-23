@@ -1143,6 +1143,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     opacity = 0.36f;
                 }
 
+                float baseShadow = UnitBaseVisualScale(unit.Def);
+                width *= baseShadow;
+                height *= baseShadow;
                 if (unit.HasSlotIndicator)
                 {
                     float loadShadow = 1f + 0.12f * unit.SlotLoadFraction;
@@ -1376,12 +1379,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return unit != null && unit.HasSlotIndicator ? 1.25f - 0.5f * unit.SlotLoadFraction : 1f;
         }
 
-        /// <summary>Sprite scale multiplier for the current crew and passenger load.</summary>
+        /// <summary>Base visual scale that keeps mounts, beasts and vehicles coherent with infantry.</summary>
+        /// <param name="def">Unit definition to inspect.</param>
+        /// <returns>Base multiplier applied before the crew/passenger load scale.</returns>
+        internal static float UnitBaseVisualScale(UnitDef def)
+        {
+            if (def == null)
+            {
+                return 1f;
+            }
+
+            switch (def.Id)
+            {
+                case "horse":
+                case "persian_horse":
+                case "egyptian_horse":
+                case "racer":
+                case "armoured_racer":
+                case "camel":
+                    return 1.18f;
+                default:
+                    return 1f;
+            }
+        }
+
+        /// <summary>Sprite scale multiplier combining coherent base size and current crew/passenger load.</summary>
         /// <param name="unit">Unit to inspect.</param>
-        /// <returns>1 for ordinary units; loaded vehicles and animals look slightly bulkier.</returns>
+        /// <returns>Base visual scale; loaded vehicles and animals look slightly bulkier.</returns>
         internal static float UnitVisualScaleFor(Unit unit)
         {
-            return unit != null && unit.HasSlotIndicator ? 1f + 0.06f * unit.SlotLoadFraction : 1f;
+            if (unit == null)
+            {
+                return 1f;
+            }
+
+            float scale = UnitBaseVisualScale(unit.Def);
+            return unit.HasSlotIndicator ? scale * (1f + 0.06f * unit.SlotLoadFraction) : scale;
         }
 
         /// <summary>Copies hit flash, pending-skill and load tint from a unit to its body view.</summary>

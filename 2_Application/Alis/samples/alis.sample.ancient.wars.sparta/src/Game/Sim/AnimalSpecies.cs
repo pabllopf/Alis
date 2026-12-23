@@ -45,12 +45,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
     {
         private static readonly AnimalSpeciesDef[] Definitions =
         {
-            new AnimalSpeciesDef { Id = "deer", Ecosystems = new[] { "highlands", "forest", "plains", "coast" }, WalkSpeed = 0.95f, FleeSpeed = 1.62f, Scale = 1.0f, ShadowWidth = 0.86f, ShadowHeight = 0.27f, IdleMin = 2.4f, IdleMax = 6.0f },
-            new AnimalSpeciesDef { Id = "ibex", Ecosystems = new[] { "highlands", "islands" }, WalkSpeed = 0.82f, FleeSpeed = 1.45f, Scale = 0.98f, ShadowWidth = 0.78f, ShadowHeight = 0.25f, IdleMin = 2.8f, IdleMax = 6.4f },
-            new AnimalSpeciesDef { Id = "boar", Ecosystems = new[] { "forest", "plains", "coast", "islands" }, WalkSpeed = 0.78f, FleeSpeed = 1.38f, Scale = 0.94f, ShadowWidth = 0.76f, ShadowHeight = 0.24f, IdleMin = 2.2f, IdleMax = 5.2f },
-            new AnimalSpeciesDef { Id = "gazelle", Ecosystems = new[] { "desert", "nile", "wetlands" }, WalkSpeed = 1.05f, FleeSpeed = 1.78f, Scale = 0.95f, ShadowWidth = 0.8f, ShadowHeight = 0.24f, IdleMin = 2.0f, IdleMax = 5.0f },
-            new AnimalSpeciesDef { Id = "oryx", Ecosystems = new[] { "desert", "nile", "wetlands" }, WalkSpeed = 0.92f, FleeSpeed = 1.58f, Scale = 1.0f, ShadowWidth = 0.85f, ShadowHeight = 0.26f, IdleMin = 2.6f, IdleMax = 6.0f },
-            new AnimalSpeciesDef { Id = "ostrich", Ecosystems = new[] { "desert", "nile", "wetlands" }, WalkSpeed = 1.0f, FleeSpeed = 1.72f, Scale = 1.0f, ShadowWidth = 0.74f, ShadowHeight = 0.25f, IdleMin = 2.2f, IdleMax = 5.4f },
+            new AnimalSpeciesDef { Id = "deer", Ecosystems = new[] { "highlands", "forest", "plains", "coast" }, WalkSpeed = 1.08f, FleeSpeed = 1.65f, Scale = 1.0f, ShadowWidth = 0.86f, ShadowHeight = 0.27f, IdleMin = 1.3f, IdleMax = 3.6f },
+            new AnimalSpeciesDef { Id = "ibex", Ecosystems = new[] { "highlands", "islands" }, WalkSpeed = 0.96f, FleeSpeed = 1.48f, Scale = 0.98f, ShadowWidth = 0.78f, ShadowHeight = 0.25f, IdleMin = 1.4f, IdleMax = 3.8f },
+            new AnimalSpeciesDef { Id = "boar", Ecosystems = new[] { "forest", "plains", "coast", "islands" }, WalkSpeed = 0.90f, FleeSpeed = 1.42f, Scale = 0.94f, ShadowWidth = 0.76f, ShadowHeight = 0.24f, IdleMin = 1.2f, IdleMax = 3.4f },
+            new AnimalSpeciesDef { Id = "gazelle", Ecosystems = new[] { "desert", "nile", "wetlands" }, WalkSpeed = 1.18f, FleeSpeed = 1.85f, Scale = 0.95f, ShadowWidth = 0.8f, ShadowHeight = 0.24f, IdleMin = 1.1f, IdleMax = 3.2f },
+            new AnimalSpeciesDef { Id = "oryx", Ecosystems = new[] { "desert", "nile", "wetlands" }, WalkSpeed = 1.04f, FleeSpeed = 1.60f, Scale = 1.0f, ShadowWidth = 0.85f, ShadowHeight = 0.26f, IdleMin = 1.4f, IdleMax = 3.8f },
+            new AnimalSpeciesDef { Id = "ostrich", Ecosystems = new[] { "desert", "nile", "wetlands" }, WalkSpeed = 1.12f, FleeSpeed = 1.78f, Scale = 1.0f, ShadowWidth = 0.74f, ShadowHeight = 0.25f, IdleMin = 1.2f, IdleMax = 3.4f },
         };
 
         private static readonly Dictionary<string, AnimalSpeciesDef> ById = BuildLookup();

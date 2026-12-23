@@ -818,19 +818,19 @@ def build_unit_sheets():
                     _paste_directional_unit(sheet, cell, f, clip_row, direction, 48, 48)
         sheet.save_bmp(os.path.join(UNIT_DIR, name + "_sheet.bmp"))
 
-    # Battering ram: 56x48 frames with the same five canonical directions.
-    ram = Img(56 * UNIT_COLS, 48 * UNIT_ROWS)
+    # Battering ram: 64x48 frames with the same five canonical directions.
+    ram = Img(64 * UNIT_COLS, 48 * UNIT_ROWS)
     for clip_row, clip in enumerate(clips):
         frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
         base_cells = []
         for f in range(frames):
-            cell = Img(56, 48)
+            cell = Img(64, 48)
             art.draw_ram_frame(cell, "sparta", clip, f)
             base_cells.append(cell)
         for direction in range(UNIT_DIRECTIONS):
             for f, base_cell in enumerate(base_cells):
                 cell = base_cell if direction == 0 else art.directional_transform(base_cell, direction, back=direction >= 3)
-                _paste_directional_unit(ram, cell, f, clip_row, direction, 56, 48)
+                _paste_directional_unit(ram, cell, f, clip_row, direction, 64, 48)
     ram.save_bmp(os.path.join(UNIT_DIR, "u_battering_ram_sheet.bmp"))
 
     # Sacred panther: 48x48 frames with all canonical directions.

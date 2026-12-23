@@ -2172,24 +2172,27 @@ def draw_panther_frame(img, clip="idle", frame=0):
 # Battering ram (56x48, baseline y=40)
 # ---------------------------------------------------------------------------
 def draw_ram_frame(img, faction="sparta", clip="idle", frame=0):
+    """Draws a 64x48 battering ram with a clear log, bronze head, roof and two wheels."""
     cloth = RED_M if faction == "sparta" else (GOLD_D if faction == "egypt" else BLUE_M)
     cloth_l = RED_L if faction == "sparta" else (GOLD_M if faction == "egypt" else BLUE_L)
     trim = GOLD_M if faction != "egypt" else BLUE_M
-    img.ellipse(28, 41, 25, 3.5, (0, 0, 0, 68))
+    img.ellipse(32, 45, 29, 3.2, (0, 0, 0, 64))
     if clip == "death" and frame >= 1:
-        layer = Img(56, 48)
+        layer = Img(64, 48)
         settle = frame - 1
-        layer.rect(7, 27 + settle, 40, 5, WOOD_D)
-        layer.rect(12, 32 + settle, 32, 3, WOOD_M)
-        layer.poly([(8, 27 + settle), (14, 18 + settle), (42, 20 + settle), (47, 27 + settle)], shade(cloth, 0.72))
-        layer.rect(9, 24 + settle, 37, 2, shade(cloth_l, 0.75))
-        layer.rect(41, 28 + settle, 9, 4, BRONZE_D)
-        layer.disc(12, 38, 4, WOOD_XD)
-        layer.disc(43, 38, 3.5, WOOD_XD)
+        layer.rect(7, 29 + settle, 48, 5, WOOD_D)
+        layer.rect(11, 34 + settle, 39, 3, WOOD_M)
+        layer.poly([(10, 29 + settle), (17, 19 + settle), (46, 21 + settle), (54, 29 + settle)], shade(cloth, 0.72))
+        layer.rect(12, 25 + settle, 41, 2, shade(cloth_l, 0.75))
+        layer.rect(46, 29 + settle, 13, 4, BRONZE_D)
+        for wx in (19, 49):
+            layer.disc(wx, 38 + settle, 5.2, WOOD_XD)
+            layer.disc(wx, 38 + settle, 3.8, WOOD_M)
+            layer.disc(wx, 38 + settle, 1.2, BRONZE_D)
         for k in range(5):
-            layer.set(15 + k * 6, 22 + settle + (k % 2), STONE_L)
+            layer.set(17 + k * 7, 23 + settle + (k % 2), STONE_L)
         if frame >= 3:
-            layer.ellipse(28, 43, 22, 4, rgba("#c9b892", 80))
+            layer.ellipse(32, 45, 24, 3.5, rgba("#c9b892", 80))
         add_outline(layer)
         composite(img, layer)
         return
@@ -2202,90 +2205,98 @@ def draw_ram_frame(img, faction="sparta", clip="idle", frame=0):
         roll = (-2, 0, 4, 1)[frame % 4]
     elif clip == "work":
         roll = 1 if frame % 2 else 0
-    layer = Img(56, 48)
-    ox = roll
-    cx0 = 5 + ox
-    # chassis beams
-    layer.rect(cx0 + 3, 29 - bob, 42, 4, WOOD_D)
-    layer.rect(cx0 + 5, 28 - bob, 38, 2, WOOD_M)
-    layer.rect(cx0 + 8, 33 - bob, 31, 3, WOOD_D)
-    # protective roof (peaked hide/planks with cloth)
-    layer.poly([(cx0 + 3, 27 - bob), (cx0 + 10, 13 - bob), (cx0 + 37, 13 - bob), (cx0 + 47, 27 - bob)], cloth)
-    layer.poly([(cx0 + 5, 25 - bob), (cx0 + 11, 15 - bob), (cx0 + 35, 15 - bob), (cx0 + 41, 25 - bob)], cloth_l)
-    # roof ridge + timber ribs
-    layer.rect(cx0 + 10, 12 - bob, 28, 3, WOOD_M)
-    layer.rect(cx0 + 10, 12 - bob, 28, 1, WOOD_L)
-    for k in range(4):
-        rx = cx0 + 13 + k * 7
-        layer.line(rx, 15 - bob, rx - 3, 26 - bob, shade(cloth, 0.68), 1)
-        layer.set(rx, 15 - bob, WOOD_L)
-    # cloth scallop trim and hanging round shields
-    trim_wob = int(round(math.sin(phase) * 1.0))
-    layer.rect(cx0 + 4 + trim_wob, 26 - bob, 42, 2, trim)
-    for k, sx in enumerate((cx0 + 10, cx0 + 20, cx0 + 30, cx0 + 40)):
-        layer.disc(sx, 28 - bob, 3.2, BRONZE_D)
-        layer.disc(sx, 28 - bob, 2.3, cloth if k % 2 == 0 else cloth_l)
-        layer.set(sx - 1, 27 - bob, GOLD_L)
-    # beams / outriggers
-    layer.line(cx0 + 14, 16 - bob, cx0 + 14, 27 - bob, WOOD_D, 2)
-    layer.line(cx0 + 38, 16 - bob, cx0 + 38, 27 - bob, WOOD_D, 2)
-    # ram log with bronze ram head
-    log_x = cx0 + 8
-    layer.rect(log_x, 26 - bob, 36, 4, WOOD_M)
-    layer.rect(log_x, 26 - bob, 36, 1, WOOD_L)
-    layer.rect(log_x + 6, 25 - bob, 2, 6, WOOD_XD)
-    layer.rect(log_x + 26, 25 - bob, 2, 6, WOOD_XD)
-    hx = cx0 + 44
-    layer.poly([(hx - 2, 24 - bob), (hx + 4, 22 - bob), (hx + 9, 26 - bob), (hx + 8, 31 - bob), (hx + 1, 31 - bob)],
-               BRONZE_M)
-    layer.poly([(hx + 1, 24 - bob), (hx + 5, 23 - bob), (hx + 8, 26 - bob), (hx + 5, 27 - bob)], BRONZE_L)
-    layer.line(hx + 4, 24 - bob, hx + 6, 25 - bob, BRONZE_D, 1)
-    layer.set(hx + 4, 26 - bob, BLACK)
-    layer.set(hx + 2, 25 - bob, RED_L if faction == "sparta" else CREAM_L)
-    # horns
-    layer.line(hx + 1, 23 - bob, hx - 2, 19 - bob, BRONZE_L, 2)
-    layer.line(hx + 5, 22 - bob, hx + 8, 18 - bob, BRONZE_L, 2)
-    # wheels (rotating spokes)
+    layer = Img(64, 48)
+    cx0 = 4 + roll
+    # Underframe and axles.
+    layer.rect(cx0 + 3, 31 - bob, 49, 4, WOOD_D)
+    layer.rect(cx0 + 5, 30 - bob, 45, 2, WOOD_M)
+    layer.rect(cx0 + 7, 35 - bob, 42, 2, WOOD_XD)
+    layer.rect(cx0 + 16, 35 - bob, 2, 4, WOOD_D)
+    layer.rect(cx0 + 38, 35 - bob, 2, 4, WOOD_D)
+    # Large spoked wheels.
     wheel_phase = phase if clip in ("walk", "work", "attack") else (math.tau * frame / 4.0)
-    for wx in (cx0 + 12, cx0 + 26, cx0 + 40):
-        wy = 37 - bob
-        layer.disc(wx, wy, 6.0, WOOD_XD)
-        layer.disc(wx, wy, 4.6, WOOD_M)
-        layer.disc(wx, wy, 1.6, BRONZE_D)
+    for wx in (cx0 + 14, cx0 + 44):
+        wy = 39 - bob
+        layer.disc(wx, wy, 7.2, WOOD_XD)
+        layer.disc(wx, wy, 5.8, WOOD_M)
+        layer.disc(wx, wy, 4.6, shade(WOOD_M, 0.88))
+        layer.disc(wx, wy, 1.9, BRONZE_M)
+        layer.disc(wx, wy, 1.0, GOLD_M)
         for k in range(6):
             a = wheel_phase + k * math.pi / 3.0
-            layer.line(wx, wy, wx + math.cos(a) * 4.0, wy + math.sin(a) * 4.0, WOOD_D, 1)
-        layer.set(wx - 2, wy - 3, WOOD_L)
-    # crew peeking from under the eaves
-    for k, hx2 in enumerate((cx0 + 18, cx0 + 31)):
-        layer.disc(hx2, 22 - bob, 2.2, SKIN_M)
-        layer.rect(hx2 - 2, 19 - bob, 5, 2, BRONZE_M if faction == "sparta" else GOLD_D)
+            layer.line(wx, wy, wx + math.cos(a) * 5.0, wy + math.sin(a) * 5.0, WOOD_D, 1)
+        layer.set(wx - 2, wy - 4, WOOD_L)
+        layer.set(wx + 2, wy + 3, WOOD_XD)
+    # Dark interior and crew peeking from under the eaves.
+    layer.rect(cx0 + 8, 19 - bob, 38, 10, rgba("#2a1d14"))
+    for hx2 in (cx0 + 22, cx0 + 33):
+        layer.disc(hx2, 22 - bob, 2.5, SKIN_M)
+        layer.rect(hx2 - 3, 19 - bob, 6, 2, BRONZE_M if faction == "sparta" else trim)
         layer.set(hx2 + 1, 22 - bob, BLACK)
+        layer.set(hx2 + 1, 24 - bob, SKIN_D)
         if faction == "sparta":
             layer.rect(hx2 - 1, 17 - bob, 2, 2, RED_L)
-    # pennant on roof
+    # Protective peaked roof with ribs and cloth trim.
+    layer.poly([(cx0 + 5, 29 - bob), (cx0 + 12, 13 - bob), (cx0 + 36, 13 - bob), (cx0 + 45, 29 - bob)], cloth)
+    layer.poly([(cx0 + 8, 27 - bob), (cx0 + 14, 15 - bob), (cx0 + 34, 15 - bob), (cx0 + 40, 27 - bob)], cloth_l)
+    layer.rect(cx0 + 12, 12 - bob, 25, 3, WOOD_M)
+    layer.rect(cx0 + 12, 12 - bob, 25, 1, WOOD_L)
+    for rx in (cx0 + 17, cx0 + 25, cx0 + 33):
+        layer.line(rx, 15 - bob, rx - 3, 27 - bob, shade(cloth, 0.68), 1)
+        layer.set(rx, 15 - bob, WOOD_L)
+    trim_wob = int(round(math.sin(phase) * 1.0))
+    layer.rect(cx0 + 6 + trim_wob, 27 - bob, 38, 2, trim)
+    layer.rect(cx0 + 6 + trim_wob, 29 - bob, 38, 1, shade(cloth, 0.72))
+    # Two hanging round shields on the flank.
+    for k, sx in enumerate((cx0 + 15, cx0 + 37)):
+        layer.disc(sx, 25 - bob, 3.0, BRONZE_D)
+        layer.disc(sx, 25 - bob, 2.1, cloth if k == 0 else cloth_l)
+        layer.set(sx - 1, 24 - bob, GOLD_L)
+    # Prominent ram log and bronze ram head protruding to the right.
+    layer.rect(cx0 + 6, 29 - bob, 43, 4, WOOD_M)
+    layer.rect(cx0 + 6, 29 - bob, 43, 1, WOOD_L)
+    layer.rect(cx0 + 6, 32 - bob, 43, 1, WOOD_XD)
+    layer.rect(cx0 + 13, 28 - bob, 2, 6, WOOD_XD)
+    layer.rect(cx0 + 36, 28 - bob, 2, 6, WOOD_XD)
+    layer.rect(cx0 + 13, 28 - bob, 1, 5, WOOD_L)
+    layer.rect(cx0 + 36, 28 - bob, 1, 5, WOOD_L)
+    hx = cx0 + 47
+    layer.poly([(hx - 1, 27 - bob), (hx + 5, 23 - bob), (hx + 11, 27 - bob), (hx + 10, 33 - bob),
+                (hx + 1, 34 - bob), (hx - 2, 31 - bob)], BRONZE_M)
+    layer.poly([(hx + 1, 27 - bob), (hx + 5, 25 - bob), (hx + 9, 27 - bob), (hx + 7, 30 - bob),
+                (hx + 2, 30 - bob)], BRONZE_L)
+    layer.line(hx + 3, 30 - bob, hx + 8, 30 - bob, BRONZE_D, 1)
+    layer.set(hx + 5, 28 - bob, BLACK)
+    layer.set(hx + 4, 29 - bob, CREAM_L)
+    layer.set(hx + 2, 32 - bob, RED_L if faction == "sparta" else CREAM_L)
+    # Horns / ears on the ram head.
+    layer.line(hx + 2, 24 - bob, hx - 1, 19 - bob, BRONZE_L, 2)
+    layer.line(hx + 7, 23 - bob, hx + 10, 18 - bob, BRONZE_L, 2)
+    layer.set(hx - 1, 18 - bob, GOLD_L)
+    layer.set(hx + 10, 17 - bob, GOLD_L)
+    # Pennant above the roof.
     wave = int(round(math.sin(phase) * 1.2))
-    layer.rect(cx0 + 24, 3 - bob, 1, 10, WOOD_D)
-    layer.poly([(cx0 + 25, 4 - bob), (cx0 + 34 + wave, 5 - bob), (cx0 + 24, 9 - bob)], cloth_l)
-    layer.set(cx0 + 25, 4 - bob, trim)
-    layer.set(cx0 + 28, 6 - bob, trim)
-    # dust / motion / impact
+    layer.rect(cx0 + 25, 3 - bob, 1, 10, WOOD_D)
+    layer.poly([(cx0 + 26, 4 - bob), (cx0 + 35 + wave, 5 - bob), (cx0 + 25, 9 - bob)], cloth_l)
+    layer.set(cx0 + 26, 4 - bob, trim)
+    layer.set(cx0 + 29, 6 - bob, trim)
+    # Motion dust and action flourishes.
     if clip == "walk":
         for k in range(3):
-            layer.set(cx0 + 2 - frame % 2 - k * 2, 39 - (k % 2), rgba("#d9c9a3", 170 - k * 30))
+            layer.set(cx0 + 2 - frame % 2 - k * 2, 40 - (k % 2), rgba("#d9c9a3", 170 - k * 30))
     if clip == "attack" and frame in (1, 2):
         for k in range(4):
-            layer.line(hx + 10 + k, 22 - bob + k * 2, hx + 15 + k, 20 - bob + k * 2,
+            layer.line(hx + 12 + k, 23 - bob + k * 2, hx + 17 + k, 21 - bob + k * 2,
                        (255, 244, 208, 200 - k * 35), 1)
-        layer.set(hx + 10, 27 - bob, CREAM_L)
+        layer.set(hx + 12, 28 - bob, CREAM_L)
     if clip == "work":
-        layer.set(hx + 2, 18 - bob - frame % 2, GOLD_L)
-        layer.set(cx0 + 24, 1 - bob, trim)
+        layer.set(hx + 3, 19 - bob - frame % 2, GOLD_L)
+        layer.set(cx0 + 25, 1 - bob, trim)
     if clip == "cast":
-        blend_ellipse(layer, cx0 + 26, 24, 22, 9, rgba("#ffe08a", 60))
+        blend_ellipse(layer, cx0 + 25, 24, 24, 9, rgba("#ffe08a", 60))
         for k in range(4):
             a = math.tau * (k / 4.0 + frame / 4.0)
-            layer.set(int(round(cx0 + 26 + math.cos(a) * 19)), int(round(24 + math.sin(a) * 6)), GOLD_L)
+            layer.set(int(round(cx0 + 25 + math.cos(a) * 21)), int(round(24 + math.sin(a) * 6)), GOLD_L)
     add_outline(layer)
     composite(img, layer)
 
@@ -2666,91 +2677,103 @@ def draw_siege_frame(img, kind, faction="sparta"):
 
 
 def draw_chariot_frame(img, kind="chariot", faction="sparta"):
-    """Draws a 56x48 chariot with horse(s), cart and crew facing right."""
-    w = img.w
+    """Draws a 72x56 chariot with full-size horse(s), cart, crew and optional scythes."""
+    w, h = img.w, img.h
     cloth, trim, cloth_d = _faction_trim(faction)
-    layer = Img(w, 48)
-    img.ellipse(28, 40, 24, 3.4, (0, 0, 0, 64))
     heavy = kind == "heavy"
     battle = kind == "battle" or heavy
-    pal = _horse_palette(faction if faction != "sparta" or not heavy else "egypt")
-    coat, lit, dark, mane = pal["coat"], pal["lit"], pal["dark"], pal["mane"]
-    # optional second horse for heavy chariot
-    if heavy:
-        ox, oy, shade_f = -3, -1, 0.8
-        _mini_horse(layer, 24 + ox, 38 + oy, coat, lit, dark, mane, pal, armored=True, throwback=shade_f, scale=0.94)
-    # primary horse
-    hx = 22 if heavy else 25
-    _mini_horse(layer, hx, 39, coat, lit, dark, mane, pal, armored=battle, throwback=1.0, scale=1.0)
-    # pole and yoke from cart to horse
-    layer.line(15, 29, hx + 12, 27, WOOD_M, 2)
-    layer.line(15, 30, hx + 12, 28, WOOD_D, 1)
-    layer.line(10, 25, hx + 2, 22, WOOD_XD, 1)  # reins
-    # cart body at back
-    cx0 = 2 if not heavy else 0
-    layer.rect(cx0 + 1, 23, 15, 11, WOOD_M)
-    layer.rect(cx0 + 1, 23, 15, 2, WOOD_L)
-    layer.rect(cx0 + 2, 30, 13, 3, WOOD_D)
-    # woven/plank pattern and painted panels
-    for k in range(3):
-        layer.line(cx0 + 3 + k * 4, 25, cx0 + 3 + k * 4, 33, WOOD_D, 1)
-    layer.rect(cx0 + 2, 26, 13, 2, cloth)
-    layer.rect(cx0 + 2, 26, 13, 1, trim)
+    img.ellipse(36, 52, 31, 3.4, (0, 0, 0, 64))
+    layer = Img(w, h)
+    pal_faction = "egypt" if heavy else faction
+    # Full-size side-profile horses first so the cart and crew overlap their rear.
     if battle:
-        layer.line(cx0 + 1, 23, cx0 - 1, 20, WOOD_L, 2)  # curved prow of the car
-    # wheels with spokes
-    wx = cx0 + 9
-    layer.disc(wx, 35, 5.8, WOOD_XD)
-    layer.disc(wx, 35, 4.5, WOOD_M)
-    layer.disc(wx, 35, 1.6, BRONZE_M)
-    for k in range(6):
-        a = k * math.pi / 3.0 + 0.25
-        layer.line(wx, 35, wx + math.cos(a) * 3.8, 35 + math.sin(a) * 3.8, WOOD_D, 1)
-    layer.set(wx - 2, 32, WOOD_L)
+        far = Img(48, 48)
+        draw_horse_frame(far, pal_faction, armor=True, armored_full=False)
+        composite(layer, far, 15, 4)
+    near = Img(48, 48)
+    draw_horse_frame(near, pal_faction, armor=battle, armored_full=False)
+    near_dx = 22 if battle else 23
+    near_dy = 5
+    composite(layer, near, near_dx, near_dy)
+    # Cart body at the left.
+    cx0 = 2 if not heavy else 1
+    layer.rect(cx0 + 1, 27, 27, 12, WOOD_D)
+    layer.rect(cx0 + 2, 25, 25, 8, WOOD_M)
+    layer.rect(cx0 + 2, 25, 25, 2, WOOD_L)
+    layer.rect(cx0 + 3, 33, 23, 4, WOOD_D)
+    for k in range(4):
+        px = cx0 + 5 + k * 6
+        layer.line(px, 27, px, 35, WOOD_XD, 1)
+        layer.set(px, 27, WOOD_L)
+    # Painted side panel and emblem.
+    layer.rect(cx0 + 4, 29, 21, 5, cloth)
+    layer.rect(cx0 + 4, 29, 21, 1, trim)
+    layer.rect(cx0 + 4, 33, 21, 1, shade(cloth, 0.72))
+    layer.disc(cx0 + 8, 31, 2.6, BRONZE_D)
+    layer.disc(cx0 + 8, 31, 1.8, shade(cloth, 1.18) if battle else trim)
+    layer.set(cx0 + 7, 30, GOLD_L)
+    # Front curved rail and ramming lip.
+    layer.line(cx0 + 28, 27, cx0 + 31, 24, WOOD_L, 2)
+    layer.line(cx0 + 28, 28, cx0 + 31, 25, WOOD_D, 1)
+    # Wheel: far wheel first, then large near spoked wheel.
+    wx = cx0 + 14
+    layer.disc(wx + 5, 43, 7.0, shade(WOOD_XD, 0.9))
+    layer.disc(wx, 43, 9.0, WOOD_XD)
+    layer.disc(wx, 43, 7.4, WOOD_M)
+    layer.disc(wx, 43, 6.2, shade(WOOD_M, 0.86))
+    layer.disc(wx, 43, 2.2, BRONZE_M)
+    layer.disc(wx, 43, 1.1, GOLD_M)
+    for k in range(8):
+        a = k * math.pi / 4.0 + 0.2
+        layer.line(wx, 43, wx + math.cos(a) * 6.5, 43 + math.sin(a) * 6.5, WOOD_D, 1)
+    layer.set(wx - 3, 38, WOOD_L)
     if battle:
-        # scythe blades on hubs
-        layer.line(wx, 35, wx - 5, 39, STEEL_L, 2)
-        layer.line(wx, 35, wx + 5, 39, STEEL_L, 2)
-        # armored front / shields
-        layer.disc(cx0 + 3, 27, 2.8, BRONZE_D)
-        layer.disc(cx0 + 3, 27, 2.0, cloth)
-        layer.set(cx0 + 2, 26, trim)
-    # driver and archer / warrior crew
-    if heavy:
-        crews = [(cx0 + 5, 22, 1.0, True), (cx0 + 11, 19, 1.05, False)]
-    elif battle:
-        crews = [(cx0 + 5, 22, 1.0, True), (cx0 + 11, 20, 1.0, False)]
-    else:
-        crews = [(cx0 + 7, 21, 1.0, False)]
-    for (px, py, sc, is_driver) in crews:
-        # torso
-        layer.rect(px - 3, py, 6, 7, cloth if not battle else cloth_d)
-        layer.rect(px - 3, py, 6, 2, cloth)
-        layer.rect(px - 3, py + 5, 6, 1, trim)
-        # head and helmet
-        layer.disc(px, py - 3, 2.7, SKIN_M)
-        layer.rect(px - 2, py - 6, 5, 2, BRONZE_M if faction == "sparta" else trim)
+        layer.line(wx, 43, wx - 10, 50, STEEL_L, 2)
+        layer.line(wx - 6, 46, wx - 11, 50, STEEL_M, 1)
+        layer.line(wx, 43, wx + 9, 51, STEEL_L, 2)
+        layer.line(wx + 5, 47, wx + 10, 51, STEEL_M, 1)
+    # Shaft/yoke to the horse and reins back to the driver.
+    layer.line(cx0 + 27, 35, near_dx + 31, 34, WOOD_M, 2)
+    layer.line(cx0 + 27, 36, near_dx + 31, 35, WOOD_XD, 1)
+    layer.line(cx0 + 18, 26, near_dx + 38, 26, WOOD_XD, 1)
+    # Crew: driver plus optional archer/warrior, standing behind the front panel.
+    crew = [(cx0 + 10, True)]
+    if battle:
+        crew.append((cx0 + 19, False))
+    for (px, is_driver) in crew:
+        layer.rect(px - 3, 19, 6, 9, cloth_d if battle else cloth)
+        layer.rect(px - 3, 19, 6, 2, cloth)
+        layer.rect(px - 3, 27, 6, 1, trim)
+        layer.disc(px, 15, 3.0, SKIN_M)
+        layer.rect(px - 3, 11, 7, 3, BRONZE_M if faction == "sparta" else trim)
+        layer.set(px + 1, 15, BLACK)
         if faction == "sparta" and battle:
-            layer.rect(px - 1, py - 8, 3, 2, RED_L)
-            layer.set(px - 1, py - 7, RED_M)
-        layer.set(px + 1, py - 3, BLACK)
+            layer.rect(px - 1, 9, 3, 2, RED_L)
+            layer.set(px - 1, 10, RED_M)
+        elif heavy:
+            layer.rect(px - 2, 9, 5, 2, BLUE_M)
         if is_driver:
-            layer.line(px + 2, py + 2, px + 10, py + 1, WOOD_XD, 1)
-        elif heavy or battle:
-            # archer with bow
-            for i in range(-4, 5):
-                t = i / 4.0
-                bx = px + 6 + int(round(math.cos(t * math.pi / 2) * 2.2))
-                by = py + 1 + i
-                layer.set(bx, by, WOOD_L)
-                layer.set(bx + 1, by, WOOD_D)
-            layer.line(px + 5, py - 3, px + 5, py + 5, CREAM_M, 1)
-        else:
-            layer.line(px + 2, py + 1, px + 5, py - 4, WOOD_L, 1)
-    # crew pennant
-    layer.rect(cx0 + 15, 12, 1, 12, WOOD_D)
-    layer.poly([(cx0 + 16, 12), (cx0 + 23, 14), (cx0 + 16, 17)], cloth)
-    layer.set(cx0 + 16, 12, trim)
+            layer.line(px + 3, 22, px + 10, 23, WOOD_XD, 1)
+        elif battle:
+            bx = px + 7
+            for i in range(-5, 6):
+                layer.set(bx + int(round(math.cos(i / 5.0 * math.pi / 2) * 2.4)), 18 + i, WOOD_L)
+                layer.set(bx + 1 + int(round(math.cos(i / 5.0 * math.pi / 2) * 2.4)), 18 + i, WOOD_D)
+            layer.line(bx - 1, 13, bx - 1, 23, CREAM_M, 1)
+    # Front panel lip drawn over the crew waists so they sit inside the cart.
+    layer.rect(cx0 + 2, 25, 25, 3, WOOD_L)
+    layer.rect(cx0 + 2, 28, 25, 1, WOOD_D)
+    layer.rect(cx0 + 4, 25, 21, 2, cloth)
+    layer.rect(cx0 + 4, 25, 21, 1, trim)
+    # Banner behind the crew.
+    layer.rect(cx0 + 3, 14, 1, 13, WOOD_D)
+    layer.poly([(cx0 + 4, 14), (cx0 + 12, 16), (cx0 + 4, 20)], cloth)
+    layer.set(cx0 + 4, 14, trim)
+    layer.set(cx0 + 6, 17, trim)
+    if heavy:
+        layer.disc(cx0 + 24, 29, 3.2, BRONZE_D)
+        layer.disc(cx0 + 24, 29, 2.2, BLUE_M)
+        layer.set(cx0 + 23, 28, GOLD_L)
     add_outline(layer)
     composite(img, layer)
 
@@ -2845,17 +2868,17 @@ def build_all_units(assets_dir):
     img = Img(64, 64)
     draw_elephant_frame(img, True, "persia")
     img.save_bmp(os.path.join(unit_dir, "u_war_elephant.bmp"))
-    # Battering rams (56x48)
+    # Battering rams (64x48)
     for name, faction in (("u_battering_ram", "sparta"), ("u_persian_battering_ram", "persia"),
                           ("u_egyptian_battering_ram", "egypt")):
-        img = Img(56, 48)
+        img = Img(64, 48)
         draw_ram_frame(img, faction, "idle", 0)
         img.save_bmp(os.path.join(unit_dir, name + ".bmp"))
-    # Chariots (56x48)
+    # Chariots (72x56)
     for name, kind, faction in (("u_chariot", "chariot", "sparta"),
                                 ("u_battle_chariot", "battle", "sparta"),
                                 ("u_heavy_battle_chariot", "heavy", "egypt")):
-        img = Img(56, 48)
+        img = Img(72, 56)
         draw_chariot_frame(img, kind, faction)
         img.save_bmp(os.path.join(unit_dir, name + ".bmp"))
     # Ships
