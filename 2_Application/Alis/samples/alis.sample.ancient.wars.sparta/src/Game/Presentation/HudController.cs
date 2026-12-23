@@ -176,6 +176,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private readonly List<MinimapPing> _pings = new List<MinimapPing>();
         private readonly List<OrderMarker> _markers = new List<OrderMarker>();
         private readonly List<EventLogEntry> _eventLog = new List<EventLogEntry>();
+        private readonly List<MinimapTerrainRun> _minimapTerrainRuns = new List<MinimapTerrainRun>();
+        private readonly List<MinimapFogRun> _minimapFogRuns = new List<MinimapFogRun>();
+        private MapGrid _minimapTerrainMap;
+        private MapGrid _minimapFogMap;
+        private int _minimapFogPlayer = int.MinValue;
+        private float _minimapFogTime = float.NaN;
+        private const float MinimapFogRefreshInterval = 0.2f;
 
         /// <summary>
         /// The pointer
@@ -348,6 +355,104 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _pings.Clear();
             _markers.Clear();
             _eventLog.Clear();
+            ResetMinimapCaches();
+        }
+
+        private void ResetMinimapCaches()
+        {
+            _minimapTerrainRuns.Clear();
+            _minimapFogRuns.Clear();
+            _minimapTerrainMap = null;
+            _minimapFogMap = null;
+            _minimapFogPlayer = int.MinValue;
+            _minimapFogTime = float.NaN;
+        }
+
+        /// <summary>
+        ///     Builds run-length terrain spans once per map so large maps do not rescan every tile
+        ///     on every HUD frame. Rows remain stable because terrain never changes during a battle.
+        /// </summary>
+        private void EnsureMinimapTerrainRuns(MapGrid map)
+        {
+            if (map == null || ReferenceEquals(_minimapTerrainMap, map))
+            {
+                return;
+            }
+
+            _minimapTerrainMap = map;
+            _minimapTerrainRuns.Clear();
+            for (int row = 0; row < map.Height; row++)
+            {
+                int start = 0;
+                char value = map.TerrainAt(0, row);
+                for (int col = 1; col < map.Width; col++)
+                {
+                    char current = map.TerrainAt(col, row);
+                    if (current != value)
+                    {
+                        _minimapTerrainRuns.Add(new MinimapTerrainRun { Row = row, Start = start, End = col, Terrain = value });
+                        start = col;
+                        value = current;
+                    }
+                }
+
+                _minimapTerrainRuns.Add(new MinimapTerrainRun { Row = row, Start = start, End = map.Width, Terrain = value });
+            }
+        }
+
+        /// <summary>
+        ///     Rebuilds visible/explored fog spans at a low cadence, amortizing large-map minimap
+        ///     updates while keeping pings, units and the camera rectangle live every frame.
+        /// </summary>
+        private void EnsureMinimapFogRuns(SimWorld world, int humanId)
+        {
+            VisibilityGrid fog = world.VisibilityFor(humanId);
+            if (fog == null)
+            {
+                if (!ReferenceEquals(_minimapFogMap, world.Map) || _minimapFogRuns.Count > 0)
+                {
+                    _minimapFogMap = world.Map;
+                    _minimapFogPlayer = humanId;
+                    _minimapFogTime = world.Time;
+                    _minimapFogRuns.Clear();
+                }
+
+                return;
+            }
+
+            float now = world.Time;
+            if (ReferenceEquals(_minimapFogMap, world.Map) && _minimapFogPlayer == humanId &&
+                !float.IsNaN(_minimapFogTime) && MathF.Abs(now - _minimapFogTime) < MinimapFogRefreshInterval)
+            {
+                return;
+            }
+
+            _minimapFogMap = world.Map;
+            _minimapFogPlayer = humanId;
+            _minimapFogTime = now;
+            _minimapFogRuns.Clear();
+            for (int row = 0; row < fog.Height; row++)
+            {
+                int col = 0;
+                while (col < fog.Width)
+                {
+                    VisibilityState state = world.GetVisibilityState(humanId, col, row);
+                    if (state == VisibilityState.Visible)
+                    {
+                        col++;
+                        continue;
+                    }
+
+                    int start = col;
+                    while (col + 1 < fog.Width && world.GetVisibilityState(humanId, col + 1, row) == state)
+                    {
+                        col++;
+                    }
+
+                    _minimapFogRuns.Add(new MinimapFogRun { Row = row, Start = start, End = col + 1, State = state });
+                    col++;
+                }
+            }
         }
 
         /// <summary>Updates timers and income rate estimates.</summary>
@@ -815,6 +920,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
+                Vector2 unitScreen = camera.SimToScreen(unit.Pos);
+                if (unitScreen.X < -40f || unitScreen.Y < -40f || unitScreen.X > frame.ViewportWidth + 40f || unitScreen.Y > frame.ViewportHeight + 40f)
+                {
+                    continue;
+                }
+
                 if (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId))
                 {
                     continue;
@@ -830,12 +941,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                Vector2 screen = camera.SimToScreen(unit.Pos);
-                if (screen.X < -30f || screen.Y < -30f || screen.X > frame.ViewportWidth + 30f || screen.Y > frame.ViewportHeight + 30f)
-                {
-                    continue;
-                }
-
+                Vector2 screen = unitScreen;
                 float spritePx = camera.PixelsPerTile;
                 float top = screen.Y - spritePx * 0.74f - 6f;
                 float barWidth = MathF.Max(20f, spritePx * 0.7f);
@@ -882,6 +988,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
+                Vector2 screen = camera.SimToScreen(unit.Pos);
+                if (screen.X < -30f || screen.Y < -30f || screen.X > frame.ViewportWidth + 30f || screen.Y > frame.ViewportHeight + 30f)
+                {
+                    continue;
+                }
+
                 if (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId))
                 {
                     continue;
@@ -889,12 +1001,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 int stars = ExperienceStarCount(unit);
                 if (stars <= 0)
-                {
-                    continue;
-                }
-
-                Vector2 screen = camera.SimToScreen(unit.Pos);
-                if (screen.X < -30f || screen.Y < -30f || screen.X > frame.ViewportWidth + 30f || screen.Y > frame.ViewportHeight + 30f)
                 {
                     continue;
                 }
@@ -912,6 +1018,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
+                Vector2 screen = camera.SimToScreen(building.Center);
+                float pixels = camera.PixelsPerTile;
+                float screenSpan = MathF.Max(building.Width, building.Height) * pixels * 0.5f + 48f;
+                if (screen.X < -screenSpan || screen.Y < -screenSpan ||
+                    screen.X > frame.ViewportWidth + screenSpan || screen.Y > frame.ViewportHeight + screenSpan)
+                {
+                    continue;
+                }
+
                 if (building.OwnerId != humanId && !world.IsBuildingVisibleTo(building, humanId))
                 {
                     continue;
@@ -924,8 +1039,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                Vector2 screen = camera.SimToScreen(building.Center);
-                float pixels = camera.PixelsPerTile;
                 float top = screen.Y - building.Height * pixels * 0.5f - 10f;
                 float barWidth = MathF.Min(120f, MathF.Max(30f, building.Width * pixels * 0.65f));
                 if (!building.Complete)
@@ -1114,7 +1227,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float night = NightStrength(time);
             foreach (Building building in world.Buildings)
             {
-                if (building.IsDead || (building.OwnerId != humanId && !world.IsBuildingVisibleTo(building, humanId)))
+                if (building.IsDead)
+                {
+                    continue;
+                }
+
+                Vector2 center = camera.SimToScreen(building.Center + new Vector2(0f, -building.Height * 0.15f));
+                float baseSize = MathF.Max(32f, MathF.Max(building.Width, building.Height) * camera.PixelsPerTile);
+                if (center.X + baseSize < 0f || center.Y + baseSize < 0f ||
+                    center.X - baseSize > frame.ViewportWidth || center.Y - baseSize > frame.ViewportHeight)
+                {
+                    continue;
+                }
+
+                if (building.OwnerId != humanId && !world.IsBuildingVisibleTo(building, humanId))
                 {
                     continue;
                 }
@@ -1125,8 +1251,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                Vector2 center = camera.SimToScreen(building.Center + new Vector2(0f, -building.Height * 0.15f));
-                float baseSize = MathF.Max(32f, MathF.Max(building.Width, building.Height) * camera.PixelsPerTile);
                 if (burning)
                 {
                     float size = baseSize * 1.75f * pulse;
@@ -1143,7 +1267,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             foreach (Unit unit in world.Units)
             {
-                if (unit.IsDead || unit.GarrisonBuildingId >= 0 || (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId)))
+                if (unit.IsDead || unit.GarrisonBuildingId >= 0)
+                {
+                    continue;
+                }
+
+                Vector2 center = camera.SimToScreen(unit.Pos);
+                float size = camera.PixelsPerTile * 1.55f * pulse;
+                if (center.X + size < 0f || center.Y + size < 0f ||
+                    center.X - size > frame.ViewportWidth || center.Y - size > frame.ViewportHeight)
+                {
+                    continue;
+                }
+
+                if (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId))
                 {
                     continue;
                 }
@@ -1163,8 +1300,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                Vector2 center = camera.SimToScreen(unit.Pos);
-                float size = camera.PixelsPerTile * 1.55f * pulse;
                 ui.Image(glow, center.X - size * 0.5f, center.Y - size * 0.5f, size, size,
                     new Color(255, 150, 66, (int) Math.Clamp(145f * pulse, 0f, 255f)));
             }
@@ -1749,21 +1884,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float cellW = MinimapWidth / map.Width;
             float cellH = MinimapHeight / map.Height;
 
-            // Terrain runs per row (far fewer rectangles than one per cell).
-            for (int row = 0; row < map.Height; row++)
+            // Cached terrain runs per row (far fewer rectangles than one per cell).
+            EnsureMinimapTerrainRuns(map);
+            for (int i = 0; i < _minimapTerrainRuns.Count; i++)
             {
-                int runStart = 0;
-                Color runColor = TerrainColor(map.TerrainAt(0, row));
-                for (int col = 1; col <= map.Width; col++)
-                {
-                    Color current = col < map.Width ? TerrainColor(map.TerrainAt(col, row)) : new Color(0, 0, 0, 0);
-                    if (col == map.Width || current.R != runColor.R || current.G != runColor.G || current.B != runColor.B)
-                    {
-                        ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart) * cellW + 0.5f, cellH + 0.5f, runColor);
-                        runStart = col;
-                        runColor = current;
-                    }
-                }
+                MinimapTerrainRun run = _minimapTerrainRuns[i];
+                ui.Rect(mx + run.Start * cellW, my + run.Row * cellH, (run.End - run.Start) * cellW + 0.5f, cellH + 0.5f,
+                    TerrainColor(run.Terrain));
             }
 
             int humanId = world.LocalPlayerId;
@@ -1799,30 +1926,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             VisibilityGrid fog = world.VisibilityFor(humanId);
             if (fog != null)
             {
+                EnsureMinimapFogRuns(world, humanId);
                 Color unknown = new Color(5, 7, 10, 238);
                 Color explored = new Color(5, 7, 10, 118);
-                for (int row = 0; row < fog.Height; row++)
+                for (int i = 0; i < _minimapFogRuns.Count; i++)
                 {
-                    int col = 0;
-                    while (col < fog.Width)
-                    {
-                        VisibilityState state = world.GetVisibilityState(humanId, col, row);
-                        if (state == VisibilityState.Visible)
-                        {
-                            col++;
-                            continue;
-                        }
-
-                        int runStart = col;
-                        while (col + 1 < fog.Width && world.GetVisibilityState(humanId, col + 1, row) == state)
-                        {
-                            col++;
-                        }
-
-                        ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart + 1) * cellW + 0.5f, cellH + 0.5f,
-                            state == VisibilityState.Unknown ? unknown : explored);
-                        col++;
-                    }
+                    MinimapFogRun run = _minimapFogRuns[i];
+                    ui.Rect(mx + run.Start * cellW, my + run.Row * cellH, (run.End - run.Start) * cellW + 0.5f, cellH + 0.5f,
+                        run.State == VisibilityState.Unknown ? unknown : explored);
                 }
             }
 
@@ -3503,6 +3614,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             public float JumpX;
             /// <summary>Jump target Y in simulation tiles.</summary>
             public float JumpY;
+        }
+
+        private struct MinimapTerrainRun
+        {
+            public int Row;
+            public int Start;
+            public int End;
+            public char Terrain;
+        }
+
+        private struct MinimapFogRun
+        {
+            public int Row;
+            public int Start;
+            public int End;
+            public VisibilityState State;
         }
 
         /// <summary>Transient minimap ping marking a recent positioned alert.</summary>

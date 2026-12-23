@@ -27,7 +27,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 559 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
+## 2. Catálogo actual — 561 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -110,6 +110,7 @@ fronteras y estados sin renderizado:
 | `test/Presentation/RtsGameStateTests.cs` | Órdenes de tripulación/desembarque desde la selección, **columnas responsivas sin solape para objetivos/consejos/registro de eventos (consejo visible junto al registro) y pausa sin cambio rápido de misión (19 acciones remapeables)**, **validación de colocación de torre sobre muralla, botón de puerta abierta/cerrada, guarnición/liberación de torre y render de su tarjeta de comandos**, **cursor contextual solo para acciones de ilotas en mundo (flecha por defecto en HUD, menús y UI)**, **confirmaciones modales con panel opaco y scrim a pantalla completa**, **rejillas de entrenamiento/investigación con previews `unit_<id>` e iconos `tech_<id>`**, **previsualización orientable de formación con clic derecho y pips de plazas ocupadas/libres sobre portadores**, **actitud aplicada a toda la selección mixta**, y barra superior reducida a ayuda/audio, paleta de construcción con iconos únicos que se actualiza al desbloquear edificios, vista previa táctica detallada a escala (terreno texturizado, rejilla de chunks, reglas, barra de escala, iconos y bases) que se actualiza al cambiar mapa/rivales, **campo de pruebas solo Debug con etiqueta/nota y selección de las tres facciones**, **menú principal con placa de título opaca bajo la franja y tooltip opaco acotado**, **overlays sin solape con objetivos y tutorial oculto**, navegación headless de menús, estrellas de campaña/mapas especiales y reinicio de progreso con confirmación, selector de facción previo a campaña y retorno seguro, **diálogos modales de confirmación** para salir/abandonar/reiniciar/cambiar misión/cargar/sobrescribir/borrar/progreso y sala, **Opciones en partida sin resolución/modo de pantalla/Red y Reset conservando ventana**, **límite de FPS 30/60/120 en Opciones → Vídeo aplicado en vivo a `GraphicSetting.TargetFrames` y persistido**, escaramuza (capacidades 2–8, ciclos de rivales IA/plazas abiertas y equipos 1–4), créditos/carga, pestañas y opciones (volúmenes, vídeo, calidad, modo de pantalla con persistencia de `Windowed`, límite de FPS, red, teclas, reset persistido), salas reales anfitrión/invitado por loopback (crear/unirse/Listo/chat/salida), validación de direcciones, desconexión y wiki con enlaces/historial. |
 | `test/Presentation/SelectionStateTests.cs` | Selección simple/aditiva/alterna, limpieza y poda de muertos, filtrado por propietario/rol y edificios destruidos. |
 | `test/Presentation/UiThemeAndHudTests.cs` | Carga/caché de arte UI y rechazo de recursos ausentes, mapeo de iconos de cursor contextual (`axe`, `hunt`, `attack`, `repair`, `build`, `move`, `mount`, `embark`, `worker`) y arte del puntero, iconos únicos de los 60 edificios construibles (`ui_i_b_<id>.bmp`), cola de paneles/botones/iconos/barras/retratos/estrellas pixel-art de experiencia (`ExperienceStars_ShouldUseHeroLevelsVeteranRanksAndDrawYellowPixelStars`), `UiTheme.FitText` con truncado por ancho/escala, temporizadores/minimapa del HUD, nombres cortos de edificios, **partido de palabras largas en `Wrap`, **paleta y paneles opacos con alfa 255**, **iconos de edificio en la wiki** y ajuste de líneas/enlaces de la wiki. |
+| `test/Presentation/LargeMapStreamingTests.cs` | 2 | Sobre un mapa de 160×112 comprueba que `ViewSync` solo activa chunks/costas/unidades/nodos cercanos a la cámara, que la lógica del mapa completo y las órdenes siguen activas fuera de pantalla, que la costa se activa al desplazar la vista y que la caché de texturas retiradas de chunks permanece acotada (`MaxInactiveTerrainTextures`). |
 | `test/Presentation/ViewSyncEventsTests.cs` | Traducción determinista de eventos de simulación a efectos, proyectiles, casteos, estados y muertes; escala de animación, tamaño y sombra de portadores según ocupación. |
 | `test/Sim/MapGridAndVisibilityTests.cs` | `MapGrid` (filas mal formadas, terreno/ocupación, celdas/centros, celda libre más cercana y colocación), `VisibilityGrid` (revelar/limpiar/restaurar) y `SimPhysics` (cuerpos dinámicos, consulta AABB, limpieza de resultados y sincronización de posiciones externas). |
 | `test/Sim/SimPhysicsTests.cs` | 4 | Raycasts filtrados de muros/puertas/cruce de muros, dominio agua-tierra para barcos/unidades terrestres, separación suave por sensor y sincronización de colisionadores de nodos/edificios. |
@@ -122,7 +123,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **559/559** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **561/561** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -138,7 +139,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **559/559 en verde** en `net8.0` y `net10.0` para el sample y
+Estado de ejecución: **561/561 en verde** en `net8.0` y `net10.0` para el sample y
 **4681/4681** en `Alis.Core.Physic` (net8.0); `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
@@ -293,7 +294,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **559 pruebas del sample** (incluidas las 4 de `CinematicTests`, las 7 de `CampaignStarsTests`, las 3 de `MapLayoutTests` y las 5 de `TestingGroundsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 193 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **561 pruebas del sample** (incluidas las 4 de `CinematicTests`, las 7 de `CampaignStarsTests`, las 3 de `MapLayoutTests` y las 5 de `TestingGroundsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 193 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests` (incluye trabajadores que caminan a tripular
 una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,

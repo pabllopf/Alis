@@ -1228,6 +1228,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             UpdateLayout();
+            _views.SetCameraView(Camera);
             _views.Sync(_lastRealDt);
             Camera.Apply(_cameraEntity);
 
@@ -1784,11 +1785,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             LastUnlocks = null;
             World.DrainEvents(); // discard initial spawn events; views are built by diffing state
             _mapHeight = _missionDef.Map.Height;
-            _views.Bind(World, _mapHeight);
-            ApplyGraphicsProfile(false);
             Camera.Resize(_missionDef.Map.Width, _missionDef.Map.Height);
             Camera.SetZoom(1.6f);
             FocusCameraOnHome();
+            _views.SetCameraView(Camera);
+            _views.Bind(World, _mapHeight);
+            ApplyGraphicsProfile(false);
 
             Selection.Clear();
             PlacingDefId = null;
@@ -7075,8 +7077,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             _mapHeight = loaded.Mission.Map.Height;
-            _views.Bind(World, _mapHeight);
-            ApplyGraphicsProfile(false);
             Camera.Resize(loaded.Mission.Map.Width, loaded.Mission.Map.Height);
             Camera.SetZoom(1.6f);
             Building home = null;
@@ -7093,6 +7093,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 Camera.MoveTo(home.Center.X + 2.0f, home.Center.Y + 0.8f);
             }
+
+            _views.SetCameraView(Camera);
+            _views.Bind(World, _mapHeight);
+            ApplyGraphicsProfile(false);
 
             Selection.Clear();
             PlacingDefId = null;

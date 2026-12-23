@@ -33,6 +33,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private const int MaxTransientEffects = 72;
 
+        /// <summary>Number of off-screen terrain chunk textures kept cached for fast panning.</summary>
+        public const int DefaultMaxInactiveTerrainTextures = 48;
+
+        private const int TerrainChunkMargin = 1;
+        private const float EntityViewMarginTiles = 2.5f;
+
         private readonly Context _context;
         private readonly Scene _scene;
         private readonly GameDatabase _database;
@@ -46,16 +52,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private readonly List<TransientView> _transientViews = new List<TransientView>();
         private readonly Dictionary<string, AttachedEffect> _attachedEffects = new Dictionary<string, AttachedEffect>(StringComparer.Ordinal);
         private readonly List<string> _staleAttachmentKeys = new List<string>();
-        private readonly List<GameObject> _rubble = new List<GameObject>();
-        private readonly List<GameObject> _terrainViews = new List<GameObject>();
-        private readonly List<AnimatedView> _waterViews = new List<AnimatedView>();
-        private readonly List<Vector2F> _waterBasePositions = new List<Vector2F>();
+        private readonly List<RubbleEntry> _rubbleEntries = new List<RubbleEntry>();
+        private readonly Dictionary<int, GameObject> _rubbleViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> _terrainViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, WaterOverlayView> _waterViews = new Dictionary<int, WaterOverlayView>();
+        private readonly HashSet<string> _activeTerrainTextures = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<string> _inactiveTerrainTextures = new List<string>();
+        private readonly List<int> _staleTerrainKeys = new List<int>();
+        private readonly List<int> _staleWaterKeys = new List<int>();
         private readonly List<int> _staleIds = new List<int>();
         private readonly ParticleEffects _particles = new ParticleEffects();
 
         private SimWorld _world;
         private float _mapHeight;
         private int _attachmentSerial;
+
+        private bool _hasViewBounds;
+        private float _viewMinX;
+        private float _viewMinY;
+        private float _viewMaxX;
+        private float _viewMaxY;
+
+        private bool _hasTerrainLayout;
+        private string _terrainMapId = string.Empty;
+        private int _terrainChunkSize = 8;
+        private int _terrainColumns;
+        private int _terrainRows;
+        private int _terrainMapWidth;
+        private int _terrainMapHeight;
+        private int _terrainActivations;
+        private int _terrainDeactivations;
+        private int _terrainTextureEvictions;
+        private bool _waterBuiltAll;
+
+        /// <summary>Maximum number of retired terrain chunk textures kept before GPU eviction.</summary>
+        public int MaxInactiveTerrainTextures { get; set; } = DefaultMaxInactiveTerrainTextures;
 
         /// <summary>Creates the sync helper for a scene.</summary>
         /// <param name="context">Game context (sprite components need it).</param>
@@ -98,8 +129,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>True to animate shoreline refraction sway on water overlays.</summary>
         public bool WaterRefraction { get; set; } = true;
 
-        /// <summary>Number of animated shoreline water overlays created for the bound map.</summary>
+        /// <summary>Number of animated shoreline water overlays currently active for the view.</summary>
         public int WaterViewCount => _waterViews.Count;
+
+        /// <summary>Number of terrain chunk sprites currently instantiated near the camera.</summary>
+        public int ActiveTerrainChunkCount => _terrainViews.Count;
+
+        /// <summary>Total number of logical 8x8 terrain chunks of the bound map.</summary>
+        public int TotalTerrainChunkCount => _hasTerrainLayout ? _terrainColumns * _terrainRows : 0;
+
+        /// <summary>Cumulative terrain chunk views created while streaming the current map.</summary>
+        public int TerrainChunkActivations => _terrainActivations;
+
+        /// <summary>Cumulative terrain chunk views released while streaming the current map.</summary>
+        public int TerrainChunkDeactivations => _terrainDeactivations;
+
+        /// <summary>Number of off-screen terrain chunk textures released from the bounded GPU cache.</summary>
+        public int TerrainTextureEvictions => _terrainTextureEvictions;
+
+        /// <summary>Number of recently retired terrain textures still kept warm for fast panning.</summary>
+        public int InactiveTerrainTextureCount => _inactiveTerrainTextures.Count;
+
+        /// <summary>Number of active resource-node/animal views (near the camera).</summary>
+        public int NodeViewCount => _nodeViews.Count;
+
+        /// <summary>True when viewport-based graphics streaming is active.</summary>
+        public bool ViewStreamingEnabled => _hasViewBounds;
 
         /// <summary>Number of ground shadows queued during the last sync.</summary>
         public int LastShadowCount { get; private set; }
@@ -109,18 +164,104 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             get
             {
-                if (_waterViews.Count == 0)
+                foreach (KeyValuePair<int, WaterOverlayView> pair in _waterViews)
                 {
-                    return false;
+                    ref Transform transform = ref pair.Value.View.Transform;
+                    return transform.Scale.X > 0.01f && transform.Scale.Y > 0.01f;
                 }
 
-                ref Transform transform = ref _waterViews[0].Transform;
-                return transform.Scale.X > 0.01f && transform.Scale.Y > 0.01f;
+                return false;
             }
         }
 
         /// <summary>Rotation in degrees applied to the first water overlay by refraction sway.</summary>
-        public float FirstWaterOverlayRotation => _waterViews.Count > 0 ? _waterViews[0].Transform.Rotation : 0f;
+        public float FirstWaterOverlayRotation
+        {
+            get
+            {
+                foreach (KeyValuePair<int, WaterOverlayView> pair in _waterViews)
+                {
+                    return pair.Value.View.Transform.Rotation;
+                }
+
+                return 0f;
+            }
+        }
+
+        /// <summary>
+        ///     Sets the visible simulation-space rectangle. Terrain, shoreline overlays, nodes,
+        ///     units, buildings and transient sprites outside this rectangle (plus a margin) are
+        ///     deactivated at the graphics layer; the simulation remains fully active.
+        /// </summary>
+        /// <param name="minX">Left edge in simulation tiles.</param>
+        /// <param name="minY">Top edge in simulation tiles.</param>
+        /// <param name="maxX">Right edge in simulation tiles.</param>
+        /// <param name="maxY">Bottom edge in simulation tiles.</param>
+        public void SetViewBounds(float minX, float minY, float maxX, float maxY)
+        {
+            if (maxX < minX)
+            {
+                (minX, maxX) = (maxX, minX);
+            }
+
+            if (maxY < minY)
+            {
+                (minY, maxY) = (maxY, minY);
+            }
+
+            _viewMinX = minX;
+            _viewMinY = minY;
+            _viewMaxX = maxX;
+            _viewMaxY = maxY;
+            _hasViewBounds = true;
+        }
+
+        /// <summary>Copies the visible rectangle of the RTS camera into the streaming viewport.</summary>
+        /// <param name="camera">Camera rig controlling the battlefield.</param>
+        public void SetCameraView(CameraRig camera)
+        {
+            if (camera == null)
+            {
+                ClearViewBounds();
+                return;
+            }
+
+            float halfW = camera.VisibleWidth * 0.5f;
+            float halfH = camera.VisibleHeight * 0.5f;
+            SetViewBounds(camera.CenterX - halfW, camera.CenterY - halfH, camera.CenterX + halfW, camera.CenterY + halfH);
+        }
+
+        /// <summary>Disables viewport culling and keeps every view active (tests/headless tooling).</summary>
+        public void ClearViewBounds()
+        {
+            _hasViewBounds = false;
+            _waterBuiltAll = false;
+        }
+
+        private bool IsPointInView(float simX, float simY, float margin)
+        {
+            if (!_hasViewBounds)
+            {
+                return true;
+            }
+
+            return simX >= _viewMinX - margin && simX <= _viewMaxX + margin &&
+                   simY >= _viewMinY - margin && simY <= _viewMaxY + margin;
+        }
+
+        private bool IsSegmentInView(Vector2 from, Vector2 to, float margin)
+        {
+            if (!_hasViewBounds)
+            {
+                return true;
+            }
+
+            float minX = MathF.Min(from.X, to.X) - margin;
+            float maxX = MathF.Max(from.X, to.X) + margin;
+            float minY = MathF.Min(from.Y, to.Y) - margin;
+            float maxY = MathF.Max(from.Y, to.Y) + margin;
+            return maxX >= _viewMinX && minX <= _viewMaxX && maxY >= _viewMinY && minY <= _viewMaxY;
+        }
 
         /// <summary>Binds a new simulation world, deleting every view of the previous one.</summary>
         /// <param name="world">Simulation world.</param>
@@ -131,75 +272,125 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _world = world;
             _mapHeight = mapHeight;
             _particles.Bind(mapHeight);
-            CreateTerrainViews();
-            CreateWaterViews();
+            SetupTerrainLayout();
+            SyncTerrain();
+            SyncWater(0f);
         }
 
-        /// <summary>Creates one sprite per 8x8 chunk of pre-rendered terrain.</summary>
-        private void CreateTerrainViews()
+        /// <summary>Reads the map chunk layout without creating graphics for the whole map.</summary>
+        private void SetupTerrainLayout()
         {
+            _hasTerrainLayout = false;
+            _terrainMapId = string.Empty;
+            _terrainColumns = 0;
+            _terrainRows = 0;
+            _terrainActivations = 0;
+            _terrainDeactivations = 0;
+            _terrainTextureEvictions = 0;
+            _waterBuiltAll = false;
             if (_world?.MissionDef?.Map == null)
             {
                 return;
             }
 
             MapDef map = _world.MissionDef.Map;
-            int chunk = Math.Max(1, map.ChunkSize);
-            int columns = (map.Width + chunk - 1) / chunk;
-            int rows = (map.Height + chunk - 1) / chunk;
-            string mapId = string.IsNullOrWhiteSpace(map.MapId) ? "mountain_pass" : map.MapId;
-            int index = 0;
-            for (int cr = 0; cr < rows; cr++)
-            {
-                for (int cc = 0; cc < columns; cc++)
-                {
-                    float centerX = cc * chunk + chunk * 0.5f;
-                    float centerY = cr * chunk + chunk * 0.5f;
-                    GameObject view = _scene.Create<Transform, Sprite>(
-                        new Transform(new Vector2F(centerX, _mapHeight - centerY), 0f, new Vector2F(SpriteScale, SpriteScale)),
-                        new Sprite(_context, $"chunk_{mapId}_r{cr}_c{cc}.bmp", -100000 + index));
-                    _terrainViews.Add(view);
-                    index++;
-                }
-            }
+            _terrainMapId = string.IsNullOrWhiteSpace(map.MapId) ? "mountain_pass" : map.MapId;
+            _terrainChunkSize = Math.Max(1, map.ChunkSize);
+            _terrainMapWidth = Math.Max(0, map.Width);
+            _terrainMapHeight = Math.Max(0, map.Height);
+            _terrainColumns = (_terrainMapWidth + _terrainChunkSize - 1) / _terrainChunkSize;
+            _terrainRows = (_terrainMapHeight + _terrainChunkSize - 1) / _terrainChunkSize;
+            _hasTerrainLayout = _terrainColumns > 0 && _terrainRows > 0;
         }
 
-        /// <summary>Creates animated ripple overlays on shoreline water cells for living terrain.</summary>
-        private void CreateWaterViews()
+        private string TerrainChunkResourceName(int key)
         {
-            if (_world?.Map == null)
+            int row = key / _terrainColumns;
+            int col = key % _terrainColumns;
+            return $"chunk_{_terrainMapId}_r{row}_c{col}.bmp";
+        }
+
+        /// <summary>Streams terrain chunks around the visible rectangle with one chunk of prefetch.</summary>
+        private void SyncTerrain()
+        {
+            if (!_hasTerrainLayout)
             {
                 return;
             }
 
-            SpriteAnimationClip clip = AnimationLibrary.Ambient("p_water_sheet.bmp");
-            int width = _world.Map.Width;
-            int height = _world.Map.Height;
-            for (int row = 0; row < height; row++)
+            int minCol = 0;
+            int maxCol = _terrainColumns - 1;
+            int minRow = 0;
+            int maxRow = _terrainRows - 1;
+            if (_hasViewBounds)
             {
-                for (int col = 0; col < width; col++)
+                float chunk = _terrainChunkSize;
+                minCol = Math.Clamp((int) MathF.Floor(_viewMinX / chunk) - TerrainChunkMargin, 0, _terrainColumns - 1);
+                maxCol = Math.Clamp((int) MathF.Floor((_viewMaxX - 0.001f) / chunk) + TerrainChunkMargin, 0, _terrainColumns - 1);
+                minRow = Math.Clamp((int) MathF.Floor(_viewMinY / chunk) - TerrainChunkMargin, 0, _terrainRows - 1);
+                maxRow = Math.Clamp((int) MathF.Floor((_viewMaxY - 0.001f) / chunk) + TerrainChunkMargin, 0, _terrainRows - 1);
+            }
+
+            _staleTerrainKeys.Clear();
+            foreach (int key in _terrainViews.Keys)
+            {
+                int row = key / _terrainColumns;
+                int col = key % _terrainColumns;
+                if (col < minCol || col > maxCol || row < minRow || row > maxRow)
                 {
-                    if (_world.Map.TerrainAt(col, row) != '~')
+                    _staleTerrainKeys.Add(key);
+                }
+            }
+
+            for (int i = 0; i < _staleTerrainKeys.Count; i++)
+            {
+                int key = _staleTerrainKeys[i];
+                if (!_terrainViews.TryGetValue(key, out GameObject view))
+                {
+                    continue;
+                }
+
+                _terrainViews.Remove(key);
+                DeleteView(view);
+                string resourceName = TerrainChunkResourceName(key);
+                _activeTerrainTextures.Remove(resourceName);
+                _inactiveTerrainTextures.Add(resourceName);
+                _terrainDeactivations++;
+            }
+
+            while (_inactiveTerrainTextures.Count > Math.Max(0, MaxInactiveTerrainTextures))
+            {
+                string oldest = _inactiveTerrainTextures[0];
+                _inactiveTerrainTextures.RemoveAt(0);
+                if (_activeTerrainTextures.Contains(oldest))
+                {
+                    continue;
+                }
+
+                TextureUploader.ReleaseSpriteTexture(oldest);
+                _terrainTextureEvictions++;
+            }
+
+            for (int cr = minRow; cr <= maxRow; cr++)
+            {
+                for (int cc = minCol; cc <= maxCol; cc++)
+                {
+                    int key = cr * _terrainColumns + cc;
+                    if (_terrainViews.ContainsKey(key))
                     {
                         continue;
                     }
 
-                    bool shoreline = _world.Map.TerrainAt(col - 1, row) != '~' ||
-                                     _world.Map.TerrainAt(col + 1, row) != '~' ||
-                                     _world.Map.TerrainAt(col, row - 1) != '~' ||
-                                     _world.Map.TerrainAt(col, row + 1) != '~';
-                    if (!shoreline || ((col + row) & 1) != 0)
-                    {
-                        continue;
-                    }
-
-                    float centerX = col + 0.5f;
-                    float centerY = row + 0.5f;
-                    Vector2F waterPos = new Vector2F(centerX, _mapHeight - centerY);
-                    AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
-                        waterPos, 1f, 1f, -90000 + row * width + col);
-                    _waterViews.Add(view);
-                    _waterBasePositions.Add(waterPos);
+                    float centerX = cc * _terrainChunkSize + _terrainChunkSize * 0.5f;
+                    float centerY = cr * _terrainChunkSize + _terrainChunkSize * 0.5f;
+                    string resourceName = TerrainChunkResourceName(key);
+                    GameObject view = _scene.Create<Transform, Sprite>(
+                        new Transform(new Vector2F(centerX, _mapHeight - centerY), 0f, new Vector2F(SpriteScale, SpriteScale)),
+                        new Sprite(_context, resourceName, -100000 + key));
+                    _terrainViews[key] = view;
+                    _activeTerrainTextures.Add(resourceName);
+                    _inactiveTerrainTextures.Remove(resourceName);
+                    _terrainActivations++;
                 }
             }
         }
@@ -214,10 +405,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (ProjectileView projectile in _projectiles) DeleteView(projectile.View.GameObject);
             foreach (TransientView transient in _transientViews) DeleteView(transient.View.GameObject);
             foreach (AttachedEffect attached in _attachedEffects.Values) DeleteView(attached.View.GameObject);
-            foreach (GameObject go in _rubble) DeleteView(go);
-            foreach (GameObject go in _terrainViews) DeleteView(go);
-            foreach (AnimatedView water in _waterViews) DeleteView(water.GameObject);
-            _waterBasePositions.Clear();
+            foreach (GameObject go in _rubbleViews.Values) DeleteView(go);
+            foreach (KeyValuePair<int, GameObject> pair in _terrainViews)
+            {
+                DeleteView(pair.Value);
+                string resourceName = TerrainChunkResourceName(pair.Key);
+                _activeTerrainTextures.Remove(resourceName);
+                TextureUploader.ReleaseSpriteTexture(resourceName);
+            }
+
+            foreach (string resourceName in _inactiveTerrainTextures)
+            {
+                _activeTerrainTextures.Remove(resourceName);
+                TextureUploader.ReleaseSpriteTexture(resourceName);
+            }
+
+            foreach (KeyValuePair<int, WaterOverlayView> pair in _waterViews) DeleteView(pair.Value.View.GameObject);
             _unitViews.Clear();
             _buildingViews.Clear();
             _buildingSpriteName.Clear();
@@ -227,10 +430,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _transientViews.Clear();
             _attachedEffects.Clear();
             _staleAttachmentKeys.Clear();
-            _rubble.Clear();
+            _rubbleEntries.Clear();
+            _rubbleViews.Clear();
             _terrainViews.Clear();
+            _activeTerrainTextures.Clear();
+            _inactiveTerrainTextures.Clear();
             _waterViews.Clear();
             _staleIds.Clear();
+            _staleTerrainKeys.Clear();
+            _staleWaterKeys.Clear();
+            _hasTerrainLayout = false;
+            _terrainColumns = 0;
+            _terrainRows = 0;
+            _waterBuiltAll = false;
             _particles.Clear();
             _context.WorldEffects.Clear();
         }
@@ -257,7 +469,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="torch">True for a fire torch, false for an arrow.</param>
         private void AddProjectile(Vector2 from, Vector2 to, bool torch)
         {
-            if (_projectiles.Count > 150 || Vector2.DistanceSquared(from, to) < 0.25f)
+            if (_projectiles.Count > 150 || Vector2.DistanceSquared(from, to) < 0.25f ||
+                !IsSegmentInView(from, to, 1.5f))
             {
                 return;
             }
@@ -279,10 +492,48 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="height">Footprint height in tiles.</param>
         public void AddRubble(Vector2 center, int width, int height)
         {
-            GameObject view = _scene.Create<Transform, Sprite>(
-                new Transform(new Vector2F(center.X, _mapHeight - center.Y), 0f, new Vector2F(SpriteScale * width * 0.9f, SpriteScale * height * 0.9f)),
-                new Sprite(_context, "p_rubble.bmp", (int) (center.Y * 100f) - 4));
-            _rubble.Add(view);
+            _rubbleEntries.Add(new RubbleEntry { Center = center, Width = width, Height = height });
+            SyncRubbleViews();
+        }
+
+        /// <summary>Streams static rubble sprites for destroyed buildings around the visible rectangle.</summary>
+        private void SyncRubbleViews()
+        {
+            _staleIds.Clear();
+            foreach (KeyValuePair<int, GameObject> pair in _rubbleViews)
+            {
+                if (pair.Key < 0 || pair.Key >= _rubbleEntries.Count || !IsRubbleInView(_rubbleEntries[pair.Key]))
+                {
+                    _staleIds.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < _staleIds.Count; i++)
+            {
+                int id = _staleIds[i];
+                DeleteView(_rubbleViews[id]);
+                _rubbleViews.Remove(id);
+            }
+
+            for (int i = 0; i < _rubbleEntries.Count; i++)
+            {
+                if (_rubbleViews.ContainsKey(i) || !IsRubbleInView(_rubbleEntries[i]))
+                {
+                    continue;
+                }
+
+                RubbleEntry entry = _rubbleEntries[i];
+                GameObject view = _scene.Create<Transform, Sprite>(
+                    new Transform(new Vector2F(entry.Center.X, _mapHeight - entry.Center.Y), 0f,
+                        new Vector2F(SpriteScale * entry.Width * 0.9f, SpriteScale * entry.Height * 0.9f)),
+                    new Sprite(_context, "p_rubble.bmp", (int) (entry.Center.Y * 100f) - 4));
+                _rubbleViews[i] = view;
+            }
+        }
+
+        private bool IsRubbleInView(RubbleEntry entry)
+        {
+            return IsPointInView(entry.Center.X, entry.Center.Y, MathF.Max(entry.Width, entry.Height) * 0.5f + 1.5f);
         }
 
         /// <summary>Spawns a short-lived world effect from the <c>fx_world.bmp</c> atlas.</summary>
@@ -295,7 +546,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public void AddEffect(string effectName, Vector2 position, float scale = 1f, float rotation = 0f,
             float durationOverride = 0f, bool flipX = false)
         {
-            if (_world == null || _transientViews.Count >= MaxTransientEffects)
+            if (_world == null || _transientViews.Count >= MaxTransientEffects ||
+                !IsPointInView(position.X, position.Y, 2f))
             {
                 return;
             }
@@ -322,6 +574,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="count">Number of dust puffs.</param>
         public void AddDustParticles(Vector2 simPosition, int count = 4)
         {
+            if (!IsPointInView(simPosition.X, simPosition.Y, 2f))
+            {
+                return;
+            }
+
             _particles.EmitDust(simPosition, count);
         }
 
@@ -332,6 +589,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="heavy">True for heavy impacts (siege, elephants or rams).</param>
         public void AddAttackParticles(Vector2 simPosition, string damageType, bool targetBuilding, bool heavy = false)
         {
+            if (!IsPointInView(simPosition.X, simPosition.Y, 2f))
+            {
+                return;
+            }
+
             _particles.EmitMeleeImpact(simPosition, damageType ?? string.Empty, targetBuilding, heavy);
         }
 
@@ -341,6 +603,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="fire">True for fire/orb effects, false for stone and dust.</param>
         public void AddAreaParticles(Vector2 simPosition, float radius, bool fire = false)
         {
+            if (!IsPointInView(simPosition.X, simPosition.Y, radius + 1f))
+            {
+                return;
+            }
+
             _particles.EmitAreaImpact(simPosition, radius, fire);
         }
 
@@ -350,6 +617,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="height">Footprint height in tiles.</param>
         public void AddBuildingCollapse(Vector2 center, int width, int height)
         {
+            if (!IsPointInView(center.X, center.Y, MathF.Max(width, height) + 1f))
+            {
+                return;
+            }
+
             float size = MathF.Max(1f, MathF.Min(width, height) * 0.5f);
             Vector2 basePos = center + new Vector2(0f, height * 0.15f);
             AddEffect("dust", basePos + new Vector2(-0.3f, 0f), size * 1.5f, 0f, 0.7f);
@@ -385,6 +657,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="kind">Applied status kind.</param>
         public void AddStatusEffect(Vector2 position, StatusKind kind)
         {
+            if (!IsPointInView(position.X, position.Y, 2f))
+            {
+                return;
+            }
+
             _particles.EmitStatus(position, kind);
             switch (kind)
             {
@@ -420,6 +697,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             _context.WorldEffects.Clear();
+            SyncTerrain();
             if (ParticlesEnabled)
             {
                 _particles.SetWind(_world.WindX, _world.WindY);
@@ -435,6 +713,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SyncBuildings(dt);
             SyncNodes(dt);
             SyncCorpses();
+            SyncRubbleViews();
             SyncProjectiles(dt);
             SyncTransientViews(dt);
             SyncWater(dt);
@@ -447,6 +726,52 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             CleanupAttachments();
         }
 
+        private bool IsUnitViewEligible(Unit unit, int humanId)
+        {
+            if (unit == null || unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
+            {
+                return false;
+            }
+
+            if (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId))
+            {
+                return false;
+            }
+
+            return IsPointInView(unit.Pos.X, unit.Pos.Y, EntityViewMarginTiles);
+        }
+
+        private bool IsBuildingViewEligible(Building building, int humanId)
+        {
+            if (building == null || building.IsDead)
+            {
+                return false;
+            }
+
+            if (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId))
+            {
+                return false;
+            }
+
+            float margin = MathF.Max(building.Width, building.Height) * 0.5f + EntityViewMarginTiles;
+            return IsPointInView(building.Center.X, building.Center.Y, margin);
+        }
+
+        private bool IsNodeViewEligible(ResourceNode node, int humanId)
+        {
+            if (node == null || node.Depleted || node.Covered)
+            {
+                return false;
+            }
+
+            if (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row))
+            {
+                return false;
+            }
+
+            return IsPointInView(node.Center.X, node.Center.Y, EntityViewMarginTiles);
+        }
+
         /// <summary>Syncs and animates unit views, spawns death/work/attack effects and attachments.</summary>
         private void SyncUnits(float dt)
         {
@@ -454,9 +779,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _staleIds.Clear();
             foreach (KeyValuePair<int, AnimatedView> pair in _unitViews)
             {
-                if (!_world.UnitsById.TryGetValue(pair.Key, out Unit unit) || unit.IsDead ||
-                    unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 ||
-                    (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
+                if (!_world.UnitsById.TryGetValue(pair.Key, out Unit unit) || !IsUnitViewEligible(unit, humanId))
                 {
                     _staleIds.Add(pair.Key);
                 }
@@ -472,8 +795,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Units.Count; i++)
             {
                 Unit unit = _world.Units[i];
-                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 ||
-                    (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
+                if (!IsUnitViewEligible(unit, humanId))
                 {
                     continue;
                 }
@@ -599,8 +921,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _staleIds.Clear();
             foreach (KeyValuePair<int, AnimatedView> pair in _buildingViews)
             {
-                if (!_world.BuildingsById.TryGetValue(pair.Key, out Building building) || building.IsDead ||
-                    (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)))
+                if (!_world.BuildingsById.TryGetValue(pair.Key, out Building building) || !IsBuildingViewEligible(building, humanId))
                 {
                     _staleIds.Add(pair.Key);
                 }
@@ -617,7 +938,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Buildings.Count; i++)
             {
                 Building building = _world.Buildings[i];
-                if (building.IsDead || (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)))
+                if (!IsBuildingViewEligible(building, humanId))
                 {
                     continue;
                 }
@@ -706,8 +1027,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _staleIds.Clear();
             foreach (KeyValuePair<int, AnimatedView> pair in _nodeViews)
             {
-                if (!_world.NodesById.TryGetValue(pair.Key, out ResourceNode node) || node.Depleted || node.Covered ||
-                    (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
+                if (!_world.NodesById.TryGetValue(pair.Key, out ResourceNode node) || !IsNodeViewEligible(node, humanId))
                 {
                     _staleIds.Add(pair.Key);
                 }
@@ -722,7 +1042,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Nodes.Count; i++)
             {
                 ResourceNode node = _world.Nodes[i];
-                if (node.Depleted || node.Covered || (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
+                if (!IsNodeViewEligible(node, humanId))
                 {
                     continue;
                 }
@@ -765,7 +1085,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _staleIds.Clear();
             foreach (KeyValuePair<int, GameObject> pair in _corpseViews)
             {
-                if (!_world.CorpsesById.TryGetValue(pair.Key, out Corpse corpse) || corpse.Removed)
+                if (!_world.CorpsesById.TryGetValue(pair.Key, out Corpse corpse) || corpse.Removed ||
+                    !IsPointInView(corpse.Pos.X, corpse.Pos.Y, EntityViewMarginTiles))
                 {
                     _staleIds.Add(pair.Key);
                 }
@@ -780,7 +1101,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Corpses.Count; i++)
             {
                 Corpse corpse = _world.Corpses[i];
-                if (corpse.Removed || _corpseViews.ContainsKey(corpse.Id))
+                if (corpse.Removed || _corpseViews.ContainsKey(corpse.Id) ||
+                    !IsPointInView(corpse.Pos.X, corpse.Pos.Y, EntityViewMarginTiles))
                 {
                     continue;
                 }
@@ -864,12 +1186,140 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>Advances animated shoreline water overlays and applies reflection/refraction settings.</summary>
+        /// <summary>Creates an animated shoreline overlay for one water cell.</summary>
+        private void CreateWaterView(int col, int row, int mapWidth)
+        {
+            SpriteAnimationClip clip = AnimationLibrary.Ambient("p_water_sheet.bmp");
+            float centerX = col + 0.5f;
+            float centerY = row + 0.5f;
+            Vector2F waterPos = new Vector2F(centerX, _mapHeight - centerY);
+            int key = row * mapWidth + col;
+            AnimatedView view = AnimatedView.Create(_scene, _context, clip.Resource, clip.Name, clip,
+                waterPos, 1f, 1f, -90000 + key);
+            _waterViews[key] = new WaterOverlayView
+            {
+                View = view,
+                BasePosition = waterPos,
+                Phase = col * 0.73f + row * 1.37f
+            };
+        }
+
+        /// <summary>
+        ///     Streams shoreline water overlays around the visible rectangle and advances their
+        ///     reflection/refraction sway only while active.
+        /// </summary>
         private void SyncWater(float dt)
         {
-            for (int i = 0; i < _waterViews.Count; i++)
+            if (_world?.Map == null)
             {
-                AnimatedView water = _waterViews[i];
+                return;
+            }
+
+            int width = _world.Map.Width;
+            int height = _world.Map.Height;
+            bool fullMap = !_hasViewBounds;
+            if (fullMap)
+            {
+                if (_waterBuiltAll)
+                {
+                    UpdateWaterViews(dt);
+                    return;
+                }
+
+                for (int row = 0; row < height; row++)
+                {
+                    for (int col = 0; col < width; col++)
+                    {
+                        if (_world.Map.TerrainAt(col, row) != '~')
+                        {
+                            continue;
+                        }
+
+                        bool shoreline = _world.Map.TerrainAt(col - 1, row) != '~' ||
+                                         _world.Map.TerrainAt(col + 1, row) != '~' ||
+                                         _world.Map.TerrainAt(col, row - 1) != '~' ||
+                                         _world.Map.TerrainAt(col, row + 1) != '~';
+                        if (!shoreline || ((col + row) & 1) != 0)
+                        {
+                            continue;
+                        }
+
+                        int key = row * width + col;
+                        if (!_waterViews.ContainsKey(key))
+                        {
+                            CreateWaterView(col, row, width);
+                        }
+                    }
+                }
+
+                _waterBuiltAll = true;
+                UpdateWaterViews(dt);
+                return;
+            }
+
+            _waterBuiltAll = false;
+            int minCol = Math.Clamp((int) MathF.Floor(_viewMinX) - 1, 0, width - 1);
+            int maxCol = Math.Clamp((int) MathF.Floor((_viewMaxX - 0.001f)) + 1, 0, width - 1);
+            int minRow = Math.Clamp((int) MathF.Floor(_viewMinY) - 1, 0, height - 1);
+            int maxRow = Math.Clamp((int) MathF.Floor((_viewMaxY - 0.001f)) + 1, 0, height - 1);
+
+            _staleWaterKeys.Clear();
+            foreach (KeyValuePair<int, WaterOverlayView> pair in _waterViews)
+            {
+                int col = pair.Key % width;
+                int row = pair.Key / width;
+                if (col < minCol || col > maxCol || row < minRow || row > maxRow)
+                {
+                    _staleWaterKeys.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < _staleWaterKeys.Count; i++)
+            {
+                int key = _staleWaterKeys[i];
+                if (_waterViews.TryGetValue(key, out WaterOverlayView stale))
+                {
+                    DeleteView(stale.View.GameObject);
+                    _waterViews.Remove(key);
+                }
+            }
+
+            for (int row = minRow; row <= maxRow; row++)
+            {
+                for (int col = minCol; col <= maxCol; col++)
+                {
+                    if (_world.Map.TerrainAt(col, row) != '~')
+                    {
+                        continue;
+                    }
+
+                    bool shoreline = _world.Map.TerrainAt(col - 1, row) != '~' ||
+                                     _world.Map.TerrainAt(col + 1, row) != '~' ||
+                                     _world.Map.TerrainAt(col, row - 1) != '~' ||
+                                     _world.Map.TerrainAt(col, row + 1) != '~';
+                    if (!shoreline || ((col + row) & 1) != 0)
+                    {
+                        continue;
+                    }
+
+                    int key = row * width + col;
+                    if (!_waterViews.ContainsKey(key))
+                    {
+                        CreateWaterView(col, row, width);
+                    }
+                }
+            }
+
+            UpdateWaterViews(dt);
+        }
+
+        /// <summary>Advances only the currently active shoreline overlays.</summary>
+        private void UpdateWaterViews(float dt)
+        {
+            foreach (KeyValuePair<int, WaterOverlayView> pair in _waterViews)
+            {
+                WaterOverlayView overlay = pair.Value;
+                AnimatedView water = overlay.View;
                 ref Transform transform = ref water.Transform;
                 if (!WaterReflections)
                 {
@@ -878,10 +1328,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 water.Update(dt);
-                Vector2F basePos = i < _waterBasePositions.Count ? _waterBasePositions[i] : transform.Position;
+                Vector2F basePos = overlay.BasePosition;
                 if (WaterRefraction)
                 {
-                    float phase = i * 0.73f + _world.Time * 1.4f;
+                    float phase = overlay.Phase + _world.Time * 1.4f;
                     transform.Position = new Vector2F(basePos.X + MathF.Sin(phase) * 0.03f, basePos.Y + MathF.Cos(phase * 0.8f) * 0.015f);
                     transform.Scale = new Vector2F(1f + MathF.Sin(phase * 1.7f) * 0.025f, 1f + MathF.Cos(phase * 1.2f) * 0.02f);
                     transform.Rotation = MathF.Sin(phase * 1.3f) * 2.4f;
@@ -902,6 +1352,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public void RefreshSpriteTextures()
         {
             TextureUploader.ClearSpriteTextureCache();
+            _inactiveTerrainTextures.Clear();
             foreach (AnimatedView view in _unitViews.Values)
             {
                 InvalidateSprite(view.GameObject);
@@ -911,13 +1362,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             foreach (AnimatedView view in _buildingViews.Values) InvalidateSprite(view.GameObject);
             foreach (AnimatedView view in _nodeViews.Values) InvalidateSprite(view.GameObject);
-            foreach (AnimatedView view in _waterViews) InvalidateSprite(view.GameObject);
+            foreach (KeyValuePair<int, WaterOverlayView> pair in _waterViews) InvalidateSprite(pair.Value.View.GameObject);
             foreach (TransientView transient in _transientViews) InvalidateSprite(transient.View.GameObject);
             foreach (AttachedEffect attached in _attachedEffects.Values) InvalidateSprite(attached.View.GameObject);
             foreach (ProjectileView projectile in _projectiles) InvalidateSprite(projectile.View.GameObject);
             foreach (GameObject go in _corpseViews.Values) InvalidateSprite(go);
-            foreach (GameObject go in _terrainViews) InvalidateSprite(go);
-            foreach (GameObject go in _rubble) InvalidateSprite(go);
+            foreach (GameObject go in _terrainViews.Values) InvalidateSprite(go);
+            foreach (GameObject go in _rubbleViews.Values) InvalidateSprite(go);
         }
 
         private static void InvalidateSprite(GameObject gameObject)
@@ -1055,7 +1506,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="position">Position in simulation coordinates.</param>
         public void AddUnitDeath(string defId, Vector2 position)
         {
-            if (_world == null || _transientViews.Count >= MaxTransientEffects || string.IsNullOrEmpty(defId))
+            if (_world == null || _transientViews.Count >= MaxTransientEffects || string.IsNullOrEmpty(defId) ||
+                !IsPointInView(position.X, position.Y, 2f))
             {
                 return;
             }
@@ -1098,7 +1550,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 Unit unit = _world.Units[i];
                 if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 || unit.Def == null || unit.Def.IsNaval ||
-                    (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
+                    (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)) ||
+                    !IsPointInView(unit.Pos.X, unit.Pos.Y, EntityViewMarginTiles))
                 {
                     continue;
                 }
@@ -1160,7 +1613,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Buildings.Count; i++)
             {
                 Building building = _world.Buildings[i];
-                if (building.IsDead || (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)))
+                if (building.IsDead || (humanId >= 0 && building.OwnerId != humanId && !_world.IsBuildingVisibleTo(building, humanId)) ||
+                    !IsPointInView(building.Center.X, building.Center.Y, MathF.Max(building.Width, building.Height) * 0.5f + EntityViewMarginTiles))
                 {
                     continue;
                 }
@@ -1174,7 +1628,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Nodes.Count; i++)
             {
                 ResourceNode node = _world.Nodes[i];
-                if (node.Depleted || node.Covered || (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)))
+                if (node.Depleted || node.Covered || (humanId >= 0 && !_world.IsCellExploredTo(humanId, node.Col, node.Row)) ||
+                    !IsPointInView(node.Center.X, node.Center.Y, EntityViewMarginTiles))
                 {
                     continue;
                 }
@@ -1190,7 +1645,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 for (int i = 0; i < _world.Corpses.Count; i++)
                 {
                     Corpse corpse = _world.Corpses[i];
-                    if (corpse.Removed)
+                    if (corpse.Removed || !IsPointInView(corpse.Pos.X, corpse.Pos.Y, EntityViewMarginTiles))
                     {
                         continue;
                     }
@@ -1568,6 +2023,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             public AnimatedView View;
             public int SeenSerial;
+        }
+
+        /// <summary>Active shoreline overlay view with its base position and refraction phase.</summary>
+        private sealed class WaterOverlayView
+        {
+            public AnimatedView View;
+            public Vector2F BasePosition;
+            public float Phase;
+        }
+
+        /// <summary>Persistent rubble metadata streamed into a sprite when near the camera.</summary>
+        private struct RubbleEntry
+        {
+            public Vector2 Center;
+            public int Width;
+            public int Height;
         }
 
         /// <summary>Temporary effect or death animation with a lifetime.</summary>

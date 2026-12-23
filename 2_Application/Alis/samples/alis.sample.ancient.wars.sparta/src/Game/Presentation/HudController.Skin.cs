@@ -568,20 +568,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int humanId = world.LocalPlayerId;
             if (_game.MinimapShowTerrain)
             {
-                for (int row = 0; row < map.Height; row++)
+                EnsureMinimapTerrainRuns(map);
+                for (int i = 0; i < _minimapTerrainRuns.Count; i++)
                 {
-                    int runStart = 0;
-                    Color runColor = MinimapTerrainColor(map.TerrainAt(0, row));
-                    for (int col = 1; col <= map.Width; col++)
-                    {
-                        Color current = col < map.Width ? MinimapTerrainColor(map.TerrainAt(col, row)) : new Color(0, 0, 0, 0);
-                        if (col == map.Width || current.R != runColor.R || current.G != runColor.G || current.B != runColor.B)
-                        {
-                            ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart) * cellW + 0.6f, cellH + 0.6f, runColor);
-                            runStart = col;
-                            runColor = current;
-                        }
-                    }
+                    MinimapTerrainRun run = _minimapTerrainRuns[i];
+                    ui.Rect(mx + run.Start * cellW, my + run.Row * cellH, (run.End - run.Start) * cellW + 0.6f, cellH + 0.6f,
+                        MinimapTerrainColor(run.Terrain));
                 }
             }
             else
@@ -619,25 +611,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             VisibilityGrid fog = world.VisibilityFor(humanId);
             if (fog != null)
             {
+                EnsureMinimapFogRuns(world, humanId);
                 Color unknown = new Color(5, 7, 10, 238);
                 Color explored = new Color(5, 7, 10, 118);
-                for (int row = 0; row < fog.Height; row++)
+                for (int i = 0; i < _minimapFogRuns.Count; i++)
                 {
-                    int col = 0;
-                    while (col < fog.Width)
-                    {
-                        VisibilityState state = world.GetVisibilityState(humanId, col, row);
-                        if (state == VisibilityState.Visible)
-                        {
-                            col++;
-                            continue;
-                        }
-
-                        int runStart = col;
-                        while (col + 1 < fog.Width && world.GetVisibilityState(humanId, col + 1, row) == state) col++;
-                        ui.Rect(mx + runStart * cellW, my + row * cellH, (col - runStart + 1) * cellW + 0.6f, cellH + 0.6f, state == VisibilityState.Unknown ? unknown : explored);
-                        col++;
-                    }
+                    MinimapFogRun run = _minimapFogRuns[i];
+                    ui.Rect(mx + run.Start * cellW, my + run.Row * cellH, (run.End - run.Start) * cellW + 0.6f, cellH + 0.6f,
+                        run.State == VisibilityState.Unknown ? unknown : explored);
                 }
             }
 

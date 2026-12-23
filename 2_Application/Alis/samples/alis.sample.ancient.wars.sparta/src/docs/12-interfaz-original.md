@@ -136,7 +136,7 @@ avisos:
 - **Verificación visual:** capturas nativas de todas las pantallas en EN/ES/FR a 1280×720 y de
   partida/pausa/diseñador a 1024×768 y 1920×1080; prueba web en Chrome headless a 900×600,
   1920×1080 y 1280×720 a DPR 2× con selección de edificio, ayuda F1 y clics escalados. Suite del
-  sample: **559/559** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
+  sample: **561/561** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
 
 ### 2.2 Pulido visual y tooltips opacos (2026-12-23)
 
@@ -170,13 +170,13 @@ avisos:
 - **Pruebas:** `UiThemeAndHudTests` comprueba que `Ink`, `InkSolid`, `Panel` y `PanelLight` son
   opacos (alfa 255) y que el panel sólido se encola con ese relleno; `RtsGameStateTests` verifica
   al construir el diálogo de confirmación que existe el panel `InkSolid` opaco y el scrim oscuro
-  a pantalla completa. Sin cambios en strings (1181 claves); la suite queda en **559** pruebas.
+  a pantalla completa. Sin cambios en strings (1181 claves); la suite queda en **561** pruebas.
 
 ### 2.2.1.1 Cámara con márgenes seguros de HUD y campo de pruebas centrado (2026-12-23)
 
 - **Sin zonas no jugables en los bordes:** `CameraRig.SetScreenMargins` y `Clamp` amplían el rango de paneo para que el borde superior del mapa pueda desplazarse hasta `340 px` por debajo del borde superior de la pantalla (barra superior, columna de héroes, objetivos/avisos, tutorial y registro F12) y el borde inferior hasta `192 px` por encima del borde (barra inferior más el botón flotante de holgazanes). `RtsGame` configura `TopPlayfieldInset=340` y `BottomPlayfieldInset=192` al crear/reajustar la cámara, de modo que cualquier casilla del mapa puede llevarse con paneo/zoom a una zona libre de HUD y ser seleccionada o usada.
 - **Campo de pruebas:** el campamento de 29×23 casillas se desplaza desde `(2,2)` a `(8,8)` (margen de 8 casillas al borde superior/izquierdo y holguras amplias al resto), al igual que su dársena privada (`x=36..45`, `y=19..30`), carretera y decoración; `SkirmishBuilder` usa `TestingCampMinCol/Row=8`, límite exclusivo `37×31` y anclas de base a 8 casillas de todos los bordes (`BaseAnchors`). Los nodos de recursos del campo de pruebas y las anclas de escaramuza quedan reservados con al menos 6 casillas de margen, y `mission_testing_grounds.json` + los 63 chunks de `custom_testing_grounds` se regeneran con el nuevo layout.
-- **Pruebas:** `TestingGroundsTests` verifica que edificios, unidades y nodos humanos quedan a ≥6 casillas de los bordes y las bases del modo completo a ≥4; `CameraRigTests.ShouldClampCenterWhenZoomedIn` comprueba que con márgenes `340/192` el borde superior llega a `y≥340` y el inferior a `y≤528`. Sin cambios de strings (1181) ni de recuento (559).
+- **Pruebas:** `TestingGroundsTests` verifica que edificios, unidades y nodos humanos quedan a ≥6 casillas de los bordes y las bases del modo completo a ≥4; `CameraRigTests.ShouldClampCenterWhenZoomedIn` comprueba que con márgenes `340/192` el borde superior llega a `y≥340` y el inferior a `y≤528`. Sin cambios de strings (1181) ni de recuento (561).
 
 ### 2.2.1.2 Formaciones por rangos, preview orientable y actitud para toda la selección (2026-12-23)
 
@@ -201,7 +201,7 @@ avisos:
 - **Pruebas:** `FormationTests` (orden por rangos en línea y columna, orientación explícita),
   `OrdersTests` (giro al llegar y roundtrip de guardado con `Facing`), `RtsGameStateTests`
   (previsualización/render/confirmación orientada y actitud aplicada a toda la selección) y
-  `NetworkProtocolTests` (`MoveCommand.Facing`). Total **559**.
+  `NetworkProtocolTests` (`MoveCommand.Facing`). Total **561**.
 
 ### 2.2.1.3 Plazas visibles y carga dinámica en portadores (2026-12-23)
 
@@ -221,7 +221,7 @@ avisos:
 - **Pruebas:** `TransportAndSiegeTests.LoadedCarriers_ShouldUseSlotOccupancyAndModifyLoadStats`
   (ocupación, modificadores y velocidad real en movimiento), `ViewSyncEventsTests` (animación,
   escala y sombra al montar) y `RtsGameStateTests.Hud_ShouldDrawOccupiedAndFreeSlotPipsAboveCarriers`
-  (conteo y colores de pips). Total **559**.
+  (conteo y colores de pips). Total **561**.
 
 ### 2.2.1.4 Indicador de selección discreto y overlays ocultos bajo menús (2026-12-23)
 
@@ -237,7 +237,7 @@ avisos:
   cursor vuelve a la flecha por defecto al estar suprimido el mundo.
 - **Pruebas:** `RtsGameStateTests.PauseOverlay_ShouldHideWorldSelectionMarkersAndUseSubtleRing`
   comprueba el alfa reducido, la presencia de ambos trazos en juego y la ausencia total de líneas
-  de selección con la pausa abierta. Total **559**.
+  de selección con la pausa abierta. Total **561**.
 
 ### 2.2.2 Iconos de confirmación rediseñados (2026-12-23)
 
@@ -249,7 +249,7 @@ avisos:
   (`ConfirmDialog` usa `ok` y `back`; los toggles usan `check`/`cross`).
 - **Pruebas:** `UiThemeAndHudTests.UiAssets_ShouldLoadCacheAndRejectMissingArt` comprueba que
   `ok`, `check` y `cross` cargan como imágenes 32×32 del pack. Sin cambios de strings (1181) ni
-  de recuento (559).
+  de recuento (561).
 
 ### 2.3 Reentrenamiento pagado y temporizado (2026-12-23)
 
@@ -310,7 +310,7 @@ avisos:
 - `Esc` en partida abre Pausa táctica; en pantallas frontales vuelve atrás; en el panel de jugadores cierra; en chat cierra el chat; en multijugador vuelve al navegador o al menú. En campos de texto (perfil, guardar, nombre de sala, chat) las teclas imprimibles editan el campo, `Intro` confirma/envía y `Esc` cancela.
 - `L` cicla idioma EN→ES→FR y persiste; `N` silencia/activa todo; `F1`/`F3`/`F12` en partida; **`F2`** abre/cierra la wiki; **`F5`** guardado rápido; `1`–`6` y flechas seleccionan ranura en Guardar.
 - Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|faction|campaign|campaign-missions|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|retrain-designer|wiki|chat|diplomacy|hidden|eventlog|help` (`faction`/`campaign`/`factions`/`missions` abren el selector de facción; `campaign-missions`/`campaign-select`/`mission-select` abren directamente el de misiones) con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`, `ALIS_RTS_CAMERA=x,y[,zoom]`, `ALIS_RTS_SELECT_UNIT=<defId>`, `ALIS_RTS_SELECT_BUILDING=<defId>`, `ALIS_RTS_TRAILER=1`, `ALIS_RTS_RECORD=/ruta/raw.rgba`, `ALIS_RTS_RECORD_FRAMES=1800`. Las 20 capturas están en `screenshoots/` y los 3 tráilers en `videos/`.
-- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests`, `MapLayoutTests`, `TestingGroundsTests`, `RtsGameStateTests` (navegación, opciones en partida, HUD compacto, confirmaciones, campo de pruebas Debug y reentrenamiento), `RetrainingTests`, `EquipmentVisualTests` y el resto (**559/559** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
+- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests`, `MapLayoutTests`, `TestingGroundsTests`, `RtsGameStateTests` (navegación, opciones en partida, HUD compacto, confirmaciones, campo de pruebas Debug y reentrenamiento), `RetrainingTests`, `EquipmentVisualTests` y el resto (**561/561** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
 
 ## 4. Órdenes de asedio, tripulación y transporte (2026-12-22)
 
