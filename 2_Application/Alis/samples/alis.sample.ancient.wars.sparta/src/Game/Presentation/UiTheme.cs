@@ -17,7 +17,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     internal static class UiTheme
     {
         internal static readonly Color Ink = new Color(12, 9, 7, 236);
-        internal static readonly Color InkSolid = new Color(16, 12, 9, 250);
+        internal static readonly Color InkSolid = new Color(16, 12, 9, 255);
         internal static readonly Color Panel = new Color(29, 22, 17, 242);
         internal static readonly Color PanelLight = new Color(47, 36, 26, 244);
         internal static readonly Color Steel = new Color(128, 108, 80, 255);

@@ -274,8 +274,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawWikiDetail(ui, entries[selected], selected, count, WikiDetailX, WikiLeftY, detailW);
             }
 
-            ui.Text(UiTheme.FitText(Loc.T("wiki.hint"), 960f, 0.86f), WikiLeftX, 620f, UiTheme.Dim, 0.86f, UiTextAlign.Left, true);
             float wikiBackX = w - WikiLeftX - 172f;
+            ui.Text(UiTheme.FitText(Loc.T("wiki.hint"), MathF.Max(80f, wikiBackX - 84f - WikiLeftX - 12f), 0.86f), WikiLeftX, 620f, UiTheme.Dim, 0.86f, UiTextAlign.Left, true);
             MenuIconButton(ui, wikiBackX - 84f, 610f, 36f, 30f, "arrow_left", _game.WikiGoBack, Loc.T("wiki.history_back"), false, _game.CanWikiGoBack);
             MenuIconButton(ui, wikiBackX - 44f, 610f, 36f, 30f, "arrow_right", _game.WikiGoForward, Loc.T("wiki.history_forward"), false, _game.CanWikiGoForward);
             MenuButton(ui, wikiBackX, 610f, 172f, 30f, Loc.T("wiki.back"), _game.CloseWiki, "back", false, true, Loc.T("wiki.back"));

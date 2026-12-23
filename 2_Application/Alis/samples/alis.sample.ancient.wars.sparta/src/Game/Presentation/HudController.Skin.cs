@@ -170,10 +170,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            MenuIconButton(ui, 174f, frame.ViewportHeight - HudBarHeight + 8f, 28f, 28f, "worker", _game.SelectNextIdleWorker, Loc.T("tip.idle_workers"));
+            MenuIconButton(ui, 8f, frame.ViewportHeight - HudBarHeight - 30f, 28f, 28f, "worker", _game.SelectNextIdleWorker, Loc.T("tip.idle_workers"));
             if (idleWorkers > 0)
             {
-                ui.Text(idleWorkers.ToString(), 189f, frame.ViewportHeight - HudBarHeight + 30f, UiTheme.GoldBright, 1f, UiTextAlign.Center, true);
+                ui.Text(idleWorkers.ToString(), 40f, frame.ViewportHeight - HudBarHeight - 23f, UiTheme.GoldBright, 1f, UiTextAlign.Left, true);
             }
         }
 
@@ -1051,7 +1051,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (building.Complete && !string.IsNullOrEmpty(building.Def.UpgradesTo) && string.IsNullOrEmpty(building.UpgradingTo) && cell < 12)
                 {
-                    string tooltip = Loc.T("tip.upgrade_building", building.Def.UpgradesTo, CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
+                    string tooltip = Loc.T("tip.upgrade_building",
+                        world.Db.TryBuilding(building.Def.UpgradesTo, out BuildingDef upgradeTarget) ? Loc.T(upgradeTarget.Name) : building.Def.UpgradesTo,
+                        CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
                     int buildingId = building.Id;
                     add(cell++, "upgrade", null, tooltip, () => _game.UpgradeBuilding(buildingId), false,
                         world.CanAfford(player, building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), -1f, null);
@@ -1106,7 +1108,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (building.Complete && !string.IsNullOrEmpty(building.Def.UpgradesTo) && string.IsNullOrEmpty(building.UpgradingTo))
             {
-                string tooltip = Loc.T("tip.upgrade_building", building.Def.UpgradesTo, CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
+                string tooltip = Loc.T("tip.upgrade_building",
+                    world.Db.TryBuilding(building.Def.UpgradesTo, out BuildingDef upgradeDef) ? Loc.T(upgradeDef.Name) : building.Def.UpgradesTo,
+                    CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
                 int buildingId = building.Id;
                 add(cell++, "upgrade", null, tooltip, () => _game.UpgradeBuilding(buildingId), false,
                     world.CanAfford(player, building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), -1f, null);

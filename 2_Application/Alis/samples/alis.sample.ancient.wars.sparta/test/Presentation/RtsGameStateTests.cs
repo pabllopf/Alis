@@ -1046,6 +1046,92 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
+        /// <summary>Main menu title sits below the top strip inside an opaque plaque and tooltips are opaque and clamped.</summary>
+        [Fact]
+        public void MainMenu_ShouldRenderUnsplitOpaqueTitleAndOpaqueClampedTooltip()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                game.GoToMainMenu();
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame
+                {
+                    ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720,
+                    HasPointer = true, PointerX = 60f, PointerY = 25f
+                };
+
+                hud.Build(batch, frame);
+                UiText title = batch.Texts.First(t => t.Text == Loc.T("menu.title_main"));
+                UiText subtitle = batch.Texts.First(t => t.Text == Loc.T("menu.title_sub"));
+                Assert.True(title.Y > 56f, "Main menu title must sit below the top strip.");
+                Assert.True(subtitle.Y > title.Y);
+                Assert.DoesNotContain("...", title.Text);
+                Assert.DoesNotContain("...", subtitle.Text);
+                Assert.Contains(batch.Rects, r => r.Color.A == 255 && MathF.Abs(r.Width - 500f) < 0.1f && MathF.Abs(r.Height - 146f) < 0.1f && r.Y > 56f);
+
+                Assert.Contains(batch.Rects, r => r.Color.A == 255 && r.Color.R == 6 && r.Color.G == 8 && r.Color.B == 11 && r.Width > 80f && r.Height >= 28f);
+                Assert.Contains(batch.Texts, t => t.Color.A == 255 && t.Color.R == 246 && t.Color.G == 238 && t.Color.B == 216);
+                foreach (UiRect rect in batch.Rects.Where(r => r.Color.A == 255 && r.Color.R == 6 && r.Color.G == 8 && r.Color.B == 11))
+                {
+                    Assert.InRange(rect.X, 0f, 1280f);
+                    Assert.InRange(rect.Y, 0f, 720f);
+                    Assert.True(rect.X + rect.Width <= 1280f);
+                    Assert.True(rect.Y + rect.Height <= 720f);
+                }
+
+                batch = new UiBatch();
+                frame.PointerX = 1200f;
+                frame.PointerY = 30f;
+                hud.Build(batch, frame);
+                foreach (UiRect rect in batch.Rects.Where(r => r.Color.A == 255 && r.Color.R == 6 && r.Color.G == 8 && r.Color.B == 11))
+                {
+                    Assert.True(rect.X >= 0f && rect.Y >= 0f && rect.X + rect.Width <= 1280f && rect.Y + rect.Height <= 720f);
+                }
+            });
+        }
+
+        /// <summary>In-game overlays hide the tutorial hint and the event log/diplomacy panels clear the objectives column.</summary>
+        [Fact]
+        public void HudOverlays_ShouldHideTutorialAndAvoidObjectivesColumn()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                HudController hud = new HudController(game);
+                HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
+
+                UiBatch batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("tutorial.early_tip")));
+
+                game.ToggleEventLog();
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("hud.event_log_title"));
+                Assert.DoesNotContain(batch.Texts, t => t.Text.Contains(Loc.T("tutorial.early_tip")));
+                Assert.Contains(batch.Rects, r => r.Color.A == 255 && MathF.Abs(r.Width - 470f) < 0.1f && r.X >= 362f);
+                game.ToggleEventLog();
+
+                game.ToggleDiplomacy();
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("diplo.title"));
+                Assert.DoesNotContain(batch.Texts, t => t.Text.Contains(Loc.T("tutorial.early_tip")));
+                Assert.Contains(batch.Rects, r => r.Color.A == 255 && MathF.Abs(r.Width - 580f) < 0.1f && r.X >= 362f && r.X + r.Width <= 1280f);
+                game.ToggleDiplomacy();
+            });
+        }
+
         /// <summary>Wiki navigation records history, traverses links and closes back to the previous screen.</summary>
         [Fact]
         public void Wiki_ShouldNavigateEntriesLinksAndHistoryWithoutRendering()

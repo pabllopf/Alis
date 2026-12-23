@@ -254,7 +254,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int shown = Math.Min(12, _eventLog.Count);
             float width = 470f;
             float height = 40f + Math.Max(1, shown) * 16f;
-            float x = 56f;
+            float x = MathF.Max(12f, frame.ViewportWidth - width - 12f);
             float y = HudTopHeight + 12f;
             UiTheme.DrawPanel(ui, x, y, width, height, true);
             _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
@@ -311,7 +311,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
             ui.Rect(x + 6f, y + 6f, pw - 12f, 1f, UiTheme.GoldDim);
-            ui.Text(UiTheme.FitText(Loc.T("hud.designer_title", def.Name), pw - 36f, 1.12f), x + pw * 0.5f, y + 12f, UiTheme.GoldBright, 1.12f, UiTextAlign.Center, true);
+            ui.Text(UiTheme.FitText(Loc.T("hud.designer_title", Loc.T(def.Name)), pw - 36f, 1.12f), x + pw * 0.5f, y + 12f, UiTheme.GoldBright, 1.12f, UiTextAlign.Center, true);
 
             // Portrait and stats.
             UiTheme.DrawPortrait(ui, UiAssets.Portrait(def.Sprite), x + 18f, y + 36f, 112f, 112f, -1f, true);
@@ -332,7 +332,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 foreach (string wrapped in Wrap(Loc.T(def.Description), descChars).ToList())
                 {
                     if (line >= 2) break;
-                    ui.Text(wrapped, sx, y + 106f + line * 12f, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
+                    ui.Text(wrapped, sx, y + 106f + line * 13f, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
                     line++;
                 }
             }
@@ -449,7 +449,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float availableTop = HudTopHeight + 6f;
             float availableBottom = h - HudBarHeight - 6f;
             float ph = MathF.Min(410f, MathF.Max(300f, availableBottom - availableTop));
-            float x = (w - pw) * 0.5f;
+            // Keep clear of the objectives/notifications column on the left edge.
+            float x = MathF.Min(MathF.Max(374f, (w - pw) * 0.5f), MathF.Max(12f, w - pw - 12f));
             float y = MathF.Max(availableTop, (availableTop + availableBottom - ph) * 0.5f);
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             BlockRegion(w, h, _game.ToggleDiplomacy);
