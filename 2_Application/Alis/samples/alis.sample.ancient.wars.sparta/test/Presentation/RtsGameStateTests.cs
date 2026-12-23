@@ -1241,9 +1241,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
-        /// <summary>In-game overlays hide the tutorial hint and the event log/diplomacy panels clear the objectives column.</summary>
+        /// <summary>Objectives, tutorial hints and the event log occupy separate responsive columns; modal overlays hide the hint.</summary>
         [Fact]
-        public void HudOverlays_ShouldHideTutorialAndAvoidObjectivesColumn()
+        public void HudOverlays_ShouldKeepObjectivesTutorialAndEventLogSeparated()
         {
             WithGame(game =>
             {
@@ -1252,19 +1252,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
                 typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
                 typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                typeof(RtsGame).GetProperty("Screen").GetSetMethod(true).Invoke(game, new object[] { GameScreen.InGame });
                 HudController hud = new HudController(game);
                 HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
 
                 UiBatch batch = new UiBatch();
                 hud.Build(batch, frame);
-                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("tutorial.early_tip")));
+                Assert.Contains(Loc.T("tutorial.early_tip"), string.Join(" ", batch.Texts.Select(t => t.Text)));
+                float objectivesRight = HudController.HudObjectivesX + HudController.HudObjectivesWidth(frame);
+                Assert.True(HudController.TryGetHudTutorialBounds(frame, false, out float tutX, out float tutY, out float tutW));
+                Assert.True(tutX >= objectivesRight + HudController.HudPanelGap - 0.01f);
+                Assert.Equal(HudController.HudTopPanelY, tutY, 3);
 
                 game.ToggleEventLog();
                 batch = new UiBatch();
                 hud.Build(batch, frame);
                 Assert.Contains(batch.Texts, t => t.Text == Loc.T("hud.event_log_title"));
-                Assert.DoesNotContain(batch.Texts, t => t.Text.Contains(Loc.T("tutorial.early_tip")));
-                Assert.Contains(batch.Rects, r => r.Color.A == 255 && MathF.Abs(r.Width - 470f) < 0.1f && r.X >= 362f);
+                Assert.Contains(Loc.T("tutorial.early_tip"), string.Join(" ", batch.Texts.Select(t => t.Text)));
+                Assert.True(HudController.TryGetHudTutorialBounds(frame, true, out float eventTutX, out float eventTutY, out float eventTutW));
+                float eventX = HudController.HudEventLogX(frame);
+                float eventW = HudController.HudEventLogWidth(frame);
+                Assert.True(eventX >= objectivesRight + HudController.HudPanelGap - 0.01f);
+                Assert.True(eventTutX >= objectivesRight + HudController.HudPanelGap - 0.01f);
+                Assert.True(eventTutX + eventTutW <= eventX - HudController.HudPanelGap + 0.01f);
+                Assert.Contains(batch.Rects, r => r.Color.A == 255 && MathF.Abs(r.Width - eventW) < 0.1f && MathF.Abs(r.X - eventX) < 0.1f);
                 game.ToggleEventLog();
 
                 game.ToggleDiplomacy();
@@ -1274,6 +1285,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.DoesNotContain(batch.Texts, t => t.Text.Contains(Loc.T("tutorial.early_tip")));
                 Assert.Contains(batch.Rects, r => r.Color.A == 255 && MathF.Abs(r.Width - 580f) < 0.1f && r.X >= 362f && r.X + r.Width <= 1280f);
                 game.ToggleDiplomacy();
+
+                // At 1024 logical pixels all three floating panels still fit side by side.
+                HudFrame small = new HudFrame { ViewportWidth = 1024, ViewportHeight = 768, WindowWidth = 1024, WindowHeight = 768 };
+                Assert.True(HudController.TryGetHudTutorialBounds(small, true, out float smallX, out _, out float smallW));
+                Assert.True(smallX >= HudController.HudObjectivesX + HudController.HudObjectivesWidth(small) + HudController.HudPanelGap - 0.01f);
+                Assert.True(smallX + smallW <= HudController.HudEventLogX(small) - HudController.HudPanelGap + 0.01f);
+                Assert.True(HudController.HudEventLogX(small) > HudController.HudObjectivesX + HudController.HudObjectivesWidth(small));
+            });
+        }
+
+        /// <summary>The tactical pause menu no longer offers a quick mission switch and the action is unbound.</summary>
+        [Fact]
+        public void PauseMenu_ShouldNotOfferQuickMissionSwitching()
+        {
+            WithGame(game =>
+            {
+                SimWorld world = SimWorld.Create(TestWorld.Database(), TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { world.Db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                typeof(RtsGame).GetProperty("Screen").GetSetMethod(true).Invoke(game, new object[] { GameScreen.InGame });
+                Assert.DoesNotContain("mission_menu", KeyBindingCatalog.Actions);
+                Assert.Equal(ConsoleKey.None, KeyBindingCatalog.DefaultKey("mission_menu"));
+                Assert.False(game.Profile.KeyBindings.ContainsKey("mission_menu"));
+                game.OpenPauseMenu();
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                hud.Build(batch, new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 });
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("pause.resume"));
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("pause.save_game"));
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("pause.options"));
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("pause.wiki"));
+                Assert.DoesNotContain(batch.Texts, t => t.Text == Loc.T("pause.missions"));
             });
         }
 

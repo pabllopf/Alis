@@ -20,6 +20,69 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     {
         private const float HudBarHeight = 152f;
         private const float HudTopHeight = 42f;
+        internal const float HudObjectivesX = 56f;
+        internal const float HudTopPanelY = 50f;
+        internal const float HudPanelGap = 12f;
+
+        /// <summary>Responsive width of the left objectives/notifications column.</summary>
+        /// <param name="frame">Current HUD frame.</param>
+        /// <returns>Width in logical pixels.</returns>
+        internal static float HudObjectivesWidth(HudFrame frame)
+        {
+            return Math.Clamp(frame.ViewportWidth * 0.24f, 230f, 306f);
+        }
+
+        /// <summary>Responsive width of the right-side F12 event log panel.</summary>
+        /// <param name="frame">Current HUD frame.</param>
+        /// <returns>Width in logical pixels.</returns>
+        internal static float HudEventLogWidth(HudFrame frame)
+        {
+            return Math.Clamp(frame.ViewportWidth * 0.34f, 300f, 430f);
+        }
+
+        /// <summary>Left edge of the right-side F12 event log panel.</summary>
+        /// <param name="frame">Current HUD frame.</param>
+        /// <returns>X position in logical pixels.</returns>
+        internal static float HudEventLogX(HudFrame frame)
+        {
+            return frame.ViewportWidth - HudEventLogWidth(frame) - HudPanelGap;
+        }
+
+        /// <summary>Bottom edge allowed for floating HUD panels above the bottom bar.</summary>
+        /// <param name="frame">Current HUD frame.</param>
+        /// <returns>Y limit in logical pixels.</returns>
+        internal static float HudPanelsBottom(HudFrame frame)
+        {
+            return frame.ViewportHeight - HudBarHeight - 8f;
+        }
+
+        /// <summary>
+        ///     Computes the dedicated top-centre tutorial column between the objectives/notifications
+        ///     column and the right event log, so none of the three panels can overlap.
+        /// </summary>
+        /// <param name="frame">Current HUD frame.</param>
+        /// <param name="eventLogVisible">True when the F12 event log occupies the right column.</param>
+        /// <param name="x">Receives the left edge.</param>
+        /// <param name="y">Receives the top edge.</param>
+        /// <param name="width">Receives the available width.</param>
+        /// <returns>True when at least 220 logical pixels remain for the hint.</returns>
+        internal static bool TryGetHudTutorialBounds(HudFrame frame, bool eventLogVisible, out float x, out float y, out float width)
+        {
+            y = HudTopPanelY;
+            float left = HudObjectivesX + HudObjectivesWidth(frame) + HudPanelGap;
+            float right = (eventLogVisible ? HudEventLogX(frame) : frame.ViewportWidth - HudPanelGap) - HudPanelGap;
+            float available = right - left;
+            if (available < 220f)
+            {
+                x = 0f;
+                width = 0f;
+                return false;
+            }
+
+            width = MathF.Min(640f, available);
+            x = left + (available - width) * 0.5f;
+            return true;
+        }
 
         private void HudActionCell(UiBatch ui, float x, float y, float w, float h, string icon, string portraitSprite, string tooltip, Action onClick,
             bool active = false, bool enabled = true, string label = null, float progress = -1f)
@@ -254,9 +317,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            float x = 56f;
-            float y = 50f;
-            float width = 306f;
+            float x = HudObjectivesX;
+            float y = HudTopPanelY;
+            float width = HudObjectivesWidth(frame);
+            float bottomLimit = HudPanelsBottom(frame);
             if (!_game.ObjectivesHudVisible)
             {
                 MenuButton(ui, x, y, 142f, 28f, Loc.T("hud.objectives"), _game.ToggleObjectivesHud, "panel_show", false, true,
@@ -269,6 +333,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             List<Color> colors = new List<Color>();
             lines.Add(Loc.T("hud.objectives"));
             colors.Add(UiTheme.Gold);
+            int objectiveWrapChars = Math.Clamp((int) ((width - 46f) / 6f), 24, 38);
             foreach (ObjectiveRuntime objective in world.Mission.Objectives)
             {
                 Color color = objective.State == ObjectiveState.Completed ? UiTheme.Good : objective.State == ObjectiveState.Failed ? UiTheme.Danger : (objective.Def.Primary ? UiTheme.Parchment : UiTheme.Dim);
@@ -279,14 +344,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     text += Loc.T("hud.objective_progress", MathF.Floor(objective.Progress), objective.Def.Amount);
                 }
 
-                foreach (string wrapped in Wrap(text, 38))
+                foreach (string wrapped in Wrap(text, objectiveWrapChars))
                 {
                     lines.Add(wrapped);
                     colors.Add(color);
                 }
             }
 
-            float height = lines.Count * 14f + 14f;
+            float height = MathF.Min(lines.Count * 14f + 14f, MathF.Max(28f, bottomLimit - y));
             ui.Rect(x + 3f, y + 4f, width, height, new Color(0, 0, 0, 135));
             ui.Rect(x, y, width, height, new Color(8, 10, 13, 196));
             ui.Rect(x, y, width, 2f, new Color(168, 128, 68, 235));
@@ -302,12 +367,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             for (int i = 0; i < lines.Count; i++)
             {
+                float lineY = y + 4f + i * 14f;
+                if (lineY + 13f > y + height)
+                {
+                    break;
+                }
+
                 if (i > 0)
                 {
                     UiTheme.DrawDiamond(ui, x + 28f, y + 10f + i * 14f, 2.5f, colors[i]);
                 }
 
-                ui.Text(lines[i], x + 34f, y + 4f + i * 14f, colors[i], 1f, UiTextAlign.Left, true);
+                ui.Text(lines[i], x + 34f, lineY, colors[i], 1f, UiTextAlign.Left, true);
             }
 
             _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
@@ -324,6 +395,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawNotificationsHudAt(UiBatch ui, HudFrame frame, float x, float y, float width)
         {
             int shown = Math.Min(4, _notifications.Count);
+            float bottomLimit = HudPanelsBottom(frame);
+            int wrapChars = Math.Clamp((int) ((width - 32f) / 6f), 22, 42);
             for (int i = 0; i < shown; i++)
             {
                 Notification notification = _notifications[_notifications.Count - 1 - i];
@@ -333,8 +406,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                List<string> wrapped = Wrap(text, 42).ToList();
+                List<string> wrapped = Wrap(text, wrapChars).ToList();
                 float h = wrapped.Count * 13f + 6f;
+                if (y + h > bottomLimit)
+                {
+                    break;
+                }
+
                 Color accent = notification.Kind == AlertKind.Danger ? UiTheme.Danger : notification.Kind == AlertKind.Warning ? UiTheme.Warning : notification.Kind == AlertKind.Success ? UiTheme.Good : UiTheme.Info;
                 ui.Rect(x + 2f, y + 2f, width, h, new Color(0, 0, 0, 95));
                 ui.Rect(x, y, width, h, new Color(8, 10, 13, 176));

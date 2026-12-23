@@ -1677,7 +1677,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (key == GetKeyBinding("patrol")) { TogglePatrol(); return; }
             if (key == GetKeyBinding("stop")) { IssueStop(); return; }
             if (key == GetKeyBinding("toggle_weapon")) { IssueToggleWeapon(); return; }
-            if (key == GetKeyBinding("mission_menu")) { ToggleMissionMenu(); return; }
             if (key == GetKeyBinding("select_idle")) { SelectNextIdleWorker(); return; }
             if (key == GetKeyBinding("stance_aggressive")) { IssueStance(Stance.Aggressive); return; }
             if (key == GetKeyBinding("stance_defensive")) { IssueStance(Stance.Defensive); return; }
