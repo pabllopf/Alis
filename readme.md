@@ -55,9 +55,10 @@ and audio, save/load, LAN/LAN-style multiplayer and a full reconstructed interfa
 
 | Trailer | Length | Content |
 |---|---|---|
-| [`ancient_wars_sparta_trailer_15s.mp4`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_15s.mp4) | 15 s | Title, cinematic, base, march, combat and naval quick cuts. |
-| [`ancient_wars_sparta_trailer_30s.mp4`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_30s.mp4) | 30 s | Menus, cinematic, economy, battle, fleet and diplomacy. |
-| [`ancient_wars_sparta_trailer_60s.mp4`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 60 s | Full tour with menu, campaign selection, cinematic, gameplay, battle, navy and HUD panels. |
+| [`Launch spot 15 s`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_15s_en.mp4) · [ES](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_15s_es.mp4) | 15 s | Walled cities, three factions, all 67 units, land & naval combat, 3 languages, 4-player online. |
+| [`Reveal 30 s`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_30s_en.mp4) · [ES](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_30s_es.mp4) | 30 s | Factions, 12 campaigns, three walled capitals, full roster, sieges, fleets and multiplayer lobby. |
+| [`Epic trailer 60 s`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_60s_en.mp4) · [ES](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_60s_es.mp4) | 60 s | Complete cinematic showcase with exclusive epic trailer score and localized marketing cards. |
+| [`Legacy trailer 15/30/60 s`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/README.md) | 15/30/60 s | Original documentation tours of the game flow. |
 
 ### 📸 Screenshots
 

@@ -666,6 +666,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
+            if (_game.HideGameplayHud)
+            {
+                _worldCursorIcon = string.Empty;
+                CurrentCursorIcon = string.Empty;
+                return;
+            }
+
             if (IsWorldOverlaySuppressed(world))
             {
                 _worldCursorIcon = string.Empty;

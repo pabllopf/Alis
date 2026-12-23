@@ -1898,3 +1898,24 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y verificación:** `LargeMapStreamingTests` (2) sobre un mapa de 160×112 validan
   activación/desactivación de chunks, lógica activa fuera de pantalla, streaming de costa y cupo
   de texturas retiradas (+2; total **561**). Paridad EN/ES/FR mantenida (1181 claves).
+
+## 2026-12-23 — Campaña de lanzamiento: 6 tráilers EN/ES con música épica original
+
+- **Spots:** `ancient_wars_sparta_trailer_{15,30,60}s_{en,es}.mp4` (1920×1080, 30 fps,
+  H.264/AAC 48 kHz, `+faststart`), 2 por duración y 2 idiomas, con portada, contracartela,
+  rótulos localizados, letterbox y llamada a la acción. Cubren las 3 facciones, 12 campañas,
+  ciudades amuralladas con todos los edificios de cada facción, murallas completas con puerta y
+  torres, las 67 unidades (58 terrestres y 9 navales), batallas terrestres con HUD y navales,
+  los 3 idiomas y el multijugador de hasta 4 jugadores.
+- **Música original de tráiler:** `tools/generate_trailer_music.py` compone y sintetiza tres cues
+  épicos exclusivos (96 BPM, tambores de guerra, cuerdas, metales, coro, risers e impactos) en
+  `docs/videos/audio/trailer_epic_{15,30,60}s.wav`; no reutiliza `music_menu.wav` ni el resto de
+  la banda sonora del juego.
+- **Automatización:** nuevas escenas de captura en `RtsGame` (`ALIS_RTS_CAPTURE=1` +
+  `ALIS_RTS_TRAILER_SCENE=ui|city_sparta|city_persia|city_egypt|units_land|units_naval|battle_land|battle_naval`)
+  con HUD cinematográfico ocultable (`HideGameplayHud`), construcción de ciudades completas y
+  oleadas; tipografía PNG renderizada con `tools/render_trailer_overlays.swift` y montaje con
+  `tools/generate_trailers.py` (captura FIFO 2560×1440→1080p, recorte, fundidos, overlays y mezcla).
+- **Verificación:** clips fuente capturados de escenas reales, 6 MP4 finales validados con
+  `ffprobe` (duraciones 15/30/60 s, 1920×1080, 30 fps, audio estéreo 48 kHz) y muestras de
+  fotogramas revisadas; documentación, galería y README actualizados.

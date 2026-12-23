@@ -16,11 +16,13 @@
 
 ### Tráilers y galería de capturas
 
-- **Tráilers** en [`videos/`](videos/README.md):
-  [`15 s`](videos/ancient_wars_sparta_trailer_15s.mp4),
-  [`30 s`](videos/ancient_wars_sparta_trailer_30s.mp4) y
-  [`60 s`](videos/ancient_wars_sparta_trailer_60s.mp4) (1920×1080, 30 fps,
-  H.264/AAC con música original del juego).
+- **Tráilers** en [`videos/`](videos/README.md): **campaña de lanzamiento con 6 spots
+  localizados EN/ES** de `15 s`, `30 s` y `60 s`
+  ([`15 s EN`](videos/ancient_wars_sparta_trailer_15s_en.mp4) · [`15 s ES`](videos/ancient_wars_sparta_trailer_15s_es.mp4) ·
+  [`30 s EN`](videos/ancient_wars_sparta_trailer_30s_en.mp4) · [`30 s ES`](videos/ancient_wars_sparta_trailer_30s_es.mp4) ·
+  [`60 s EN`](videos/ancient_wars_sparta_trailer_60s_en.mp4) · [`60 s ES`](videos/ancient_wars_sparta_trailer_60s_es.mp4))
+  con **banda sonora épica original exclusiva** (`videos/audio/`), además de los 3 tráilers
+  originales de documentación (`15/30/60 s`). Todos en 1920×1080, 30 fps, H.264/AAC `+faststart`.
 - **20 capturas de juego real** en [`screenshoots/`](screenshoots/README.md)
   (menú, facción, campaña, cinemática, partida personalizada, opciones, wiki, guardado, partida,
   economía, marcha, combate, héroe, naval, diplomacia, registro F12, pausa y diseñador).

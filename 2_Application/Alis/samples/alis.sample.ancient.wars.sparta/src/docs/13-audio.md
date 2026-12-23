@@ -92,6 +92,13 @@ histéresis para evitar oscilaciones. Las opciones abiertas desde la pausa conse
 la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan eventos de simulación
 (no suenan SFX de juego); la música continúa y los clics de interfaz siguen respondiendo.
 
+### 3.2.1 Banda sonora de tráiler (exclusiva)
+
+`tools/generate_trailer_music.py` sintetiza desde cero tres *cues* épicos de **15, 30 y 60 s**
+(96 BPM, tambores de guerra, cuerdas graves, metales, coro, risers e impactos) para la campaña de
+marketing, versionados aparte en `docs/videos/audio/trailer_epic_{15,30,60}s.wav`. No se cargan en
+partida ni sustituyen a `music_menu.wav` ni al resto de la banda sonora del juego.
+
 ### 3.3 Ambiente y vida del mundo
 
 - Ambiente en bucle por misión (`amb_coast` olas/viento/gaviotas; `amb_desert` viento seco/arena;
