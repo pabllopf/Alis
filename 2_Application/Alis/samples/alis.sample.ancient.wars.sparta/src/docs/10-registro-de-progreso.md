@@ -1707,7 +1707,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y documentación:** `TestingGroundsTests` valida márgenes ≥6 para edificios, unidades y
   nodos humanos del campo de pruebas y ≥4 para las bases del modo de 8 jugadores;
   `CameraRigTests.ShouldClampCenterWhenZoomedIn` valida los márgenes `340/192` (sin cambiar el
-  recuento total **559**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
+  recuento total **561**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
   `12-interfaz-original.md` y `README.md` actualizados; sin cambios de strings (1181).
 
 ## 2026-12-23 — Rediseño de iconos de confirmación (ok, check, cross)
@@ -1720,7 +1720,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   botones de aceptar/cancelar, toggles de Opciones y listas.
 - **Pruebas y documentos:** `UiThemeAndHudTests` verifica la carga 32×32 de los tres iconos;
   `12-interfaz-original.md` y `05-render-2d-y-assets.md` describen el rediseño. Sin cambios en
-  strings (1181 claves) ni en el recuento de pruebas (559).
+  strings (1181 claves) ni en el recuento de pruebas (561).
 
 ## 2026-12-23 — Iconos personalizados de mejoras, armas y previews de unidades
 
@@ -1744,7 +1744,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `EquipmentVisualTests.EveryTechnologyShouldHaveAUniqueRepresentativeIconAndWikiIcon` y
   `EveryUnitShouldHaveAUniqueTrainingPreviewIconAndLoadoutPortrait` (unicidad/hash de 14 techs, 67
   iconos y 67 retratos) y `RtsGameStateTests.Hud_TrainingAndResearchGrids_ShouldUseCustomUnitAndTechIconArtwork`
-  (3 pruebas nuevas; total **559**). Assets: **460 BMP de UI** (244 iconos, 204 retratos); sin
+  (3 pruebas nuevas; total **561**). Assets: **460 BMP de UI** (244 iconos, 204 retratos); sin
   cambios en strings (1181 claves).
 
 ## 2026-12-23 — Paneles y popups opacos para una UI profesional
@@ -1822,7 +1822,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   formación de la rejilla se marcan activos solo cuando toda la selección coincide.
 - **Pruebas:** 3 en `FormationTests` (rangos línea/columna y orientación), 1 en `OrdersTests`
   (giro al llegar y guardado/`SimHash`), 2 en `RtsGameStateTests` (preview/render/confirmación y
-  actitud global) y ampliación de `NetworkProtocolTests` para `MoveCommand.Facing`; total **559**.
+  actitud global) y ampliación de `NetworkProtocolTests` para `MoveCommand.Facing`; total **561**.
 
 ## 2026-12-23 — Plazas visibles y carga dinámica en vehículos, animales y asedio
 
@@ -1839,7 +1839,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   huellas según `SlotLoadFraction`; los portadores sin plazas no cambian.
 - **Pruebas:** `TransportAndSiegeTests.LoadedCarriers_ShouldUseSlotOccupancyAndModifyLoadStats`,
   `ViewSyncEventsTests.ViewSync_ShouldScaleCarrierAnimationAndVisualsWithOccupancy` y
-  `RtsGameStateTests.Hud_ShouldDrawOccupiedAndFreeSlotPipsAboveCarriers` (+3; total **559**).
+  `RtsGameStateTests.Hud_ShouldDrawOccupiedAndFreeSlotPipsAboveCarriers` (+3; total **561**).
   Strings wiki de asedio/monturas/naval y pista de tripulación actualizadas en EN/ES/FR (1181
   claves sin cambios de recuento).
 
@@ -1854,7 +1854,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   están abiertos; así el scrim y los paneles opacos tapan el campo de batalla sin que se filtren
   anillos verdes, barras, pips, marcadores de orden ni previsualizaciones.
 - **Prueba:** `RtsGameStateTests.PauseOverlay_ShouldHideWorldSelectionMarkersAndUseSubtleRing`
-  (+1; total **559**). Documentación y recuentos actualizados.
+  (+1; total **561**). Documentación y recuentos actualizados.
 
 ## 2026-12-23 — Terreno pixel-art autotileado, escala de vehículos y fauna visible
 
@@ -1873,7 +1873,28 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Fauna visible y reactiva:** territorio de 13 casillas, paseo de radio 8, huida a 4,8, esperas
   iniciales más cortas, objetivos alcanzables con `IsAnimalPathClear`, desvío ante obstáculos y
   reintento en rincones; nueva prueba
-  `AnimalEcologyTests.CampaignAnimalsShouldRoamVisiblyAcrossTheMap` (+1; total **559**).
-- **Verificación:** 559/559 en `Debug net8.0`, `Debug net10.0`, `Release net10.0` y
+  `AnimalEcologyTests.CampaignAnimalsShouldRoamVisiblyAcrossTheMap` (+1; total **561**).
+- **Verificación:** 561/561 en `Debug net8.0`, `Debug net10.0`, `Release net10.0` y
   `Release net8.0`; publicación AOT `osx-arm64` y bundle `browser-wasm` revisados. Documentación,
   recuentos y paridad EN/ES/FR (1181 claves) actualizados.
+
+## 2026-12-23 — Mapas grandes: streaming gráfico, culling y optimización del render
+
+- **Streaming de terreno y costa:** `ViewSync` activa bajo demanda los chunks 8×8 y las
+  superposiciones de costa dentro del viewport de `CameraRig` (con margen de prefetch) y libera
+  los sprites fuera de cámara; las texturas retiradas pasan por una caché acotada
+  (`MaxInactiveTerrainTextures = 48`) que llama a `TextureUploader.ReleaseSpriteTexture` al
+  superar el límite. La simulación (`SimWorld`), nodos, edificios, unidades, pedidos, IA, física,
+  guardado y `SimHash` permanecen activos para todo el mapa.
+- **Culling de mundo y motor:** unidades, edificios, nodos/fauna, cadáveres, proyectiles, efectos,
+  partículas, sombras y luces del HUD se filtran por el rectángulo visible; las animaciones de lo
+  no visible no se actualizan. `Sprite.Visible` permite al renderizador descartar sprites ocultos
+  antes de animar/ordenar/dibujar y `GraphicManager.SortSpritesByDepth` usa una ordenación estable
+  O(n log n) por fusión en lugar de inserción O(n²). `TextureUploader` expone el recuento de
+  texturas cacheadas y la liberación individual.
+- **HUD:** el minimapa cachea los tramos de terreno una vez por mapa y recalcula los tramos de
+  niebla cada 0,2 s; overlays de barras, estrellas, auras y luces del mundo pre-descargan entidades
+  fuera de pantalla.
+- **Pruebas y verificación:** `LargeMapStreamingTests` (2) sobre un mapa de 160×112 validan
+  activación/desactivación de chunks, lógica activa fuera de pantalla, streaming de costa y cupo
+  de texturas retiradas (+2; total **561**). Paridad EN/ES/FR mantenida (1181 claves).

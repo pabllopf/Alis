@@ -354,6 +354,13 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
 - **Assets y datos** → `assets.pack` generado por el target del `.csproj` e incrustado por el
   generador de recursos; `AssetRegistry` resuelve los nombres (`gamedata.json`, misiones, strings,
   iconos…) desde el pack. Los JSON se excluyen de `None` para no duplicarlos como recursos.
+- **Render de mapas grandes:** `ViewSync.SetCameraView(CameraRig)` acota el trabajo gráfico al
+  viewport de simulación; `SyncTerrain` y `SyncWater` crean/reciclan chunks y overlays de costa
+  visibles, las entidades fuera de cámara no actualizan animaciones/efectos y
+  `TextureUploader.ReleaseSpriteTexture` devuelve texturas de chunks lejanos a la GPU. El estado
+  lógico (unidades, edificios, nodos, IA, física, pedidos, guardado y `SimHash`) nunca depende del
+  streaming gráfico. `Sprite.Visible` y la ordenación estable O(n log n) en `GraphicManager`
+  reducen el coste de los sprites activos; el HUD cachea los tramos del minimapa.
 - **Perfil de usuario** (`ProfileStore`): lectura/escritura con el JSON de ALIS
   (`Alis.Core.Aspect.Data.Json` + `AlisJson`; formato JSON indentado, nombres de propiedad
   estables, normalización al cargar).

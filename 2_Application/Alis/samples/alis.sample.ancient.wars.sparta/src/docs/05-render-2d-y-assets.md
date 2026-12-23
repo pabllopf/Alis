@@ -74,6 +74,14 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   indexado de 8 bits, paleta ≤256 colores, ~65 KB) y los
   bordes parciales de mapas que no son múltiplo de 8 quedan transparentes fuera del mapa; el
   `mapId` viaja en el JSON de misión y `ViewSync` usa `ceil(width/chunk)` × `ceil(height/chunk)`.
+- **Streaming de terreno para mapas grandes:** aunque los `MissionDef.Map` pueden declarar
+  rejillas arbitrariamente grandes (el generador produce los chunks necesarios), `ViewSync` solo
+  instancia los chunks 8×8 dentro del rectángulo visible de `CameraRig` más 1 chunk de margen.
+  Al salir de cámara el sprite se elimina y la textura permanece en una caché acotada
+  (`MaxInactiveTerrainTextures`, 48 por defecto) hasta liberarse con
+  `TextureUploader.ReleaseSpriteTexture`; las superposiciones animadas de costa y las vistas de
+  unidades/edificios/nodos/cadáveres/escombros se transmiten con el mismo rectángulo. La simulación no se trocea:
+  toda la lógica del mapa sigue activa y solo cambia qué se dibuja/actualiza.
 - **Props y nodos:** árbol (`p_tree.bmp`), yacimiento de oro (`p_gold.bmp`), obra en construcción
   (`p_construction.bmp`, 64×64 estirado a la huella), escombros (`p_rubble.bmp`), cadáver
   (`p_corpse.bmp`), flecha (`p_arrow.bmp`).
@@ -397,7 +405,7 @@ volumen y materiales:
   composición. La UI mantiene **460 BMP** y los **1181 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (4 casos) comprueba las 67 unidades, los 70
   edificios (incluidas 12 hojas de fortificación 4×32 con máscaras y estados distintos), las 165
-  hojas y los props; el sample queda en **559/559** pruebas en `net8.0` y
+  hojas y los props; el sample queda en **561/561** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -417,4 +425,4 @@ los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuel
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 460 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**559 pruebas** del sample en verde.
+**561 pruebas** del sample en verde.
