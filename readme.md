@@ -108,7 +108,7 @@ All 20 gameplay and interface captures live in [`docs/screenshoots/`](2_Applicat
   cinematic lines in EN/ES/FR).
 - **Engineering:** deterministic 30 Hz fixed-step simulation tested for 500 units + 200 buildings
   under a 4 ms tick budget, AOT-safe JSON/persistence, AOT `osx-arm64` publication, WebAssembly
-  `browser-wasm` build, `Net8.0`/`Net10.0` Debug/Release, **557/557 sample tests**, and engine
+  `browser-wasm` build, `Net8.0`/`Net10.0` Debug/Release, **558/558 sample tests**, and engine
   improvements for OpenGL entry-point caching, shared sprite textures, sprite pass state reuse,
   precise 60/120 Hz frame pacing and selectable FPS limits.
 

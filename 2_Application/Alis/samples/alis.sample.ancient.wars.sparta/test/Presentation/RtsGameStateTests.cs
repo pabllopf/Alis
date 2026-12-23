@@ -1656,5 +1656,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal(2, greyPips);
             });
         }
+
+        /// <summary>Selected unit rings use a subtle double stroke and disappear completely under modal menus.</summary>
+        [Fact]
+        public void PauseOverlay_ShouldHideWorldSelectionMarkersAndUseSubtleRing()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                typeof(RtsGame).GetProperty("Screen").GetSetMethod(true).Invoke(game, new object[] { GameScreen.InGame });
+                Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
+                world.UpdateVisibility();
+                game.Selection.SetUnits(new[] { hoplite.Id }, false);
+                HudController hud = new HudController(game);
+                HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
+                UiBatch openWorld = new UiBatch();
+                hud.Build(openWorld, frame);
+                Assert.True(UiTheme.Selection.A <= 200);
+                Assert.Contains(openWorld.Lines, line => line.Color.Equals(UiTheme.Selection));
+                Assert.Contains(openWorld.Lines, line => line.Color.Equals(UiTheme.SelectionShadow));
+
+                game.OpenPauseMenu();
+                UiBatch paused = new UiBatch();
+                hud.Build(paused, frame);
+                Assert.Contains(paused.Texts, text => text.Text == Loc.T("pause.title"));
+                Assert.DoesNotContain(paused.Lines, line => line.Color.Equals(UiTheme.Selection) || line.Color.Equals(UiTheme.SelectionShadow));
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
+            });
+        }
     }
 }
