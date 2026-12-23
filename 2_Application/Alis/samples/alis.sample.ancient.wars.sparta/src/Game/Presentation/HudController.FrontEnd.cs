@@ -219,20 +219,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            // Left title block over the illustration.
-            ui.Rect(0f, 0f, 500f, 190f, new Color(5, 7, 10, 105));
+            // Keep the title plaque below the top quick-access strip so the frame line never cuts it.
             ui.Rect(0f, 0f, w, 56f, new Color(5, 7, 10, 155));
             ui.Rect(0f, 56f, w, 2f, new Color(133, 105, 63, 150));
+            float titleX = 26f;
+            float titleY = 74f;
+            float titleW = 500f;
+            float titleH = 146f;
+            ui.Rect(titleX + 3f, titleY + 4f, titleW, titleH, new Color(0, 0, 0, 110));
+            ui.Rect(titleX, titleY, titleW, titleH, new Color(9, 11, 15, 255));
+            ui.Outline(titleX, titleY, titleW, titleH, 2f, new Color(150, 114, 60, 255));
+            ui.Rect(titleX + 6f, titleY + 6f, titleW - 12f, 1f, new Color(214, 178, 108, 110));
+            ui.Rect(titleX + 6f, titleY + titleH - 7f, titleW - 12f, 1f, new Color(58, 44, 28, 220));
             var emblem = UiAssets.Load("ui_emblem.bmp");
             if (emblem != null)
             {
-                ui.Image(emblem, 42f, 48f, 100f, 100f);
+                ui.Image(emblem, titleX + 20f, titleY + 20f, 104f, 104f);
             }
 
-            ui.Text(Loc.T("menu.title_main"), 156f, 48f, UiTheme.GoldBright, 2.3f, UiTextAlign.Left, true);
-            ui.Text(Loc.T("menu.title_sub"), 158f, 102f, UiTheme.Gold, 1.8f, UiTextAlign.Left, true);
-            ui.Text(Loc.T("menu.subtitle"), 158f, 136f, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
-            UiTheme.DrawOrnament(ui, 40f, 172f, 430f, UiTheme.GoldDim);
+            string titleMain = UiTheme.FitText(Loc.T("menu.title_main"), 330f, 2f);
+            string titleSub = UiTheme.FitText(Loc.T("menu.title_sub"), 330f, 1.7f);
+            ui.Text(titleMain, 162f, titleY + 20f, UiTheme.GoldBright, 2f, UiTextAlign.Left, true);
+            ui.Text(titleSub, 164f, titleY + 54f, UiTheme.Gold, 1.7f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(Loc.T("menu.subtitle"), 332f, 0.88f), 164f, titleY + 88f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+            UiTheme.DrawOrnament(ui, titleX + 26f, titleY + 126f, titleW - 52f, UiTheme.GoldDim);
 
             // Top quick-access strip.
             MenuButton(ui, 18f, 12f, 112f, 30f, Loc.T("menu.language"), _game.ToggleLanguage, "language", false, true, Loc.T("tip.language"), 0.85f);
@@ -357,6 +367,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             IReadOnlyList<MissionInfo> missions = MissionCatalog.Missions;
             int columns = missions.Count > 6 ? 2 : 1;
             int perColumn = (missions.Count + columns - 1) / columns;
+            float missionColW = rightW * 0.5f - 34f;
             for (int i = 0; i < missions.Count; i++)
             {
                 MissionInfo info = missions[i];
@@ -367,7 +378,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float mx = rightX + 22f + col * (rightW * 0.5f);
                 float my = y + 224f + row * 18f;
                 string prefix = done ? "[" + MissionStars.Glyphs(bestStars) + "] " : "[  ] ";
-                ui.Text(UiTheme.FitText(prefix + Loc.T(info.Name), rightW * 0.5f - 10f, 0.86f), mx, my, done ? UiTheme.Good : UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(prefix + Loc.T(info.Name), missionColW, 0.86f), mx, my, done ? UiTheme.Good : UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
             }
 
             // Footer actions.
@@ -729,7 +740,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Rect(px - 1f, barY - 2f, 2f, 10f, i == cinematic.ShotIndex ? UiTheme.GoldBright : UiTheme.Bronze);
             }
 
-            ui.Text(UiTheme.FitText(Loc.T("cine.hint"), w - 230f, 0.85f), subX, h - 38f, UiTheme.Muted, 0.85f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(Loc.T("cine.hint"), MathF.Max(80f, w - subX - 220f), 0.85f), subX, h - 38f, UiTheme.Muted, 0.85f, UiTextAlign.Left, true);
             MenuButton(ui, w - 196f, h - 54f, 168f, 30f, Loc.T("cine.next"), _game.AdvanceCinematic, "arrow_right", false, true, Loc.T("cine.hint"), 0.85f);
         }
 
@@ -911,16 +922,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 CustomMapInfo map = FrontEndCatalog.MapAt(i);
                 bool mapUnlocked = _game.IsMapUnlocked(i);
-                float rowY = 85f + i * 20f;
+                float rowY = 86f + i * 19f;
                 bool selected = i == _game.SelectedMap;
                 if (selected)
                 {
-                    ui.Rect(48f, rowY, 354f, 19f, new Color(62, 76, 90, 242));
+                    ui.Rect(48f, rowY, 354f, 18f, new Color(62, 76, 90, 242));
                     ui.Rect(48f, rowY, 354f, 2f, UiTheme.SteelLight);
                 }
-                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + 19f)
+                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + 18f)
                 {
-                    ui.Rect(48f, rowY, 354f, 19f, new Color(42, 50, 58, 210));
+                    ui.Rect(48f, rowY, 354f, 18f, new Color(42, 50, 58, 210));
                 }
 
                 string text = Loc.T("custom.map_row", i + 1, Loc.T(map.Name), map.Players);
@@ -930,9 +941,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 Color rowColor = selected ? UiTheme.GoldBright : (map.IsSpecial ? (mapUnlocked ? UiTheme.Gold : UiTheme.Muted) : UiTheme.Parchment);
-                ui.Text(UiTheme.FitText(text, 336f, 0.82f), 58f, rowY + 4f, rowColor, 0.82f, UiTextAlign.Left, true);
+                ui.Text(UiTheme.FitText(text, 336f, 0.82f), 58f, rowY + 3f, rowColor, 0.82f, UiTextAlign.Left, true);
                 int index = i;
-                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 19f, Tooltip = Loc.T(map.Name), CursorIcon = "map", OnClick = () => _game.SelectCustomMap(index) });
+                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 18f, Tooltip = Loc.T(map.Name), CursorIcon = "map", OnClick = () => _game.SelectCustomMap(index) });
             }
 
             CustomMapInfo selectedMap = FrontEndCatalog.MapAt(_game.SelectedMap);
@@ -986,14 +997,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
-            float footerY = 560f;
+            float footerY = 557f;
             MenuIconButton(ui, 48f, footerY, 24f, 24f, "arrow_left", () => _game.CycleCustomOpponents(-1), Loc.T("custom.opponents"));
             ui.Text(UiTheme.FitText(Loc.T("custom.opponents_value", _game.CustomOpponentCount), 116f, 0.72f), 76f, footerY + 7f, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
             MenuIconButton(ui, 196f, footerY, 24f, 24f, "arrow_right", () => _game.CycleCustomOpponents(1), Loc.T("custom.opponents"));
             MenuIconButton(ui, 230f, footerY, 24f, 24f, "arrow_left", () => _game.CycleCustomOpenSlots(-1), Loc.T("custom.open_slots"));
             ui.Text(UiTheme.FitText(Loc.T("custom.open_slots_value", _game.CustomOpenSlots), 118f, 0.72f), 258f, footerY + 7f, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
             MenuIconButton(ui, 380f, footerY, 24f, 24f, "arrow_right", () => _game.CycleCustomOpenSlots(1), Loc.T("custom.open_slots"));
-            ui.Text(UiTheme.FitText(Loc.T("custom.table_hint"), 354f, 0.7f), 50f, 588f, UiTheme.Muted, 0.7f, UiTextAlign.Left, false);
+            ui.Text(UiTheme.FitText(Loc.T("custom.table_hint"), 354f, 0.7f), 50f, 585f, UiTheme.Muted, 0.7f, UiTextAlign.Left, false);
 
             // Preview + description panel.
             UiTheme.DrawPanel(ui, 424f, 82f, 816f, 522f, true);
@@ -1017,10 +1028,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawCustomPreviewLegend(ui, selectedPreview, 1014f, frameY, 210f, frameH);
 
             float infoY = 432f;
-            List<string> desc = Wrap(Loc.T(selectedMap.Description), 92).ToList();
+            int descriptionChars = Math.Clamp((int) (766f / (6f * 0.92f)), 24, 140);
+            List<string> desc = Wrap(Loc.T(selectedMap.Description), descriptionChars).ToList();
             for (int i = 0; i < desc.Count && i < 3; i++)
             {
-                ui.Text(desc[i], 446f, infoY, UiTheme.Parchment, 0.92f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(desc[i], 766f, 0.92f), 446f, infoY, UiTheme.Parchment, 0.92f, UiTextAlign.Left, false);
                 infoY += 14f;
             }
 
@@ -1041,24 +1053,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float summaryY = diffY + 42f;
             string summary = Loc.T("custom.player") + ": " + _game.Profile.ProfileName + "  |  " + Loc.T("custom.race") + ": " + FactionLabel(_game.CustomFactionIndex) +
                              "  |  " + Loc.T("custom.team") + ": " + TeamLabel(_game.CustomTeam) + "  |  " + Loc.T("custom.opponents_value", _game.CustomOpponentCount) + "  |  " + Loc.T("custom.open_slots_value", _game.CustomOpenSlots);
+            int summaryChars = Math.Clamp((int) (766f / (6f * 0.86f)), 32, 160);
             int summaryLine = 0;
-            foreach (string wrapped in Wrap(summary, 112))
+            foreach (string wrapped in Wrap(summary, summaryChars))
             {
                 if (summaryLine >= 2) break;
                 ui.Text(UiTheme.FitText(wrapped, 766f, 0.86f), 446f, summaryY + summaryLine * 14f, UiTheme.Dim, 0.86f, UiTextAlign.Left, false);
                 summaryLine++;
             }
 
-            float rosterY = summaryY + System.Math.Max(1, summaryLine) * 14f + 4f;
-            List<string> roster = Wrap(Loc.T("custom.note"), 120).ToList();
+            float rosterY = summaryY + Math.Max(1, summaryLine) * 14f + 4f;
+            int rosterChars = Math.Clamp((int) (766f / (6f * 0.78f)), 32, 180);
+            List<string> roster = Wrap(Loc.T("custom.note"), rosterChars).ToList();
+            int rosterDrawn = 0;
             for (int i = 0; i < roster.Count && i < 2; i++)
             {
                 ui.Text(UiTheme.FitText(roster[i], 766f, 0.78f), 446f, rosterY + i * 13f, UiTheme.Muted, 0.78f, UiTextAlign.Left, false);
+                rosterDrawn++;
             }
 
             if (!string.IsNullOrEmpty(_game.FrontEndStatus))
             {
-                float statusY = System.Math.Min(rosterY + System.Math.Min(2, System.Math.Max(1, roster.Count)) * 13f + 2f, 588f);
+                float statusY = MathF.Min(rosterY + rosterDrawn * 13f + 2f, 590f);
                 ui.Text(UiTheme.FitText(_game.FrontEndStatus, 766f, 0.9f), 446f, statusY, UiTheme.Gold, 0.9f, UiTextAlign.Left, true);
             }
 
@@ -1161,14 +1177,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawOptionNote(UiBatch ui, float x, float y, float width, string text, int maxLines = 3)
         {
             int line = 0;
-            foreach (string wrapped in Wrap(text, Math.Max(24, (int) (width / 6.2f))).ToList())
+            int chars = Math.Max(24, (int) (width / (6f * 0.86f)));
+            foreach (string wrapped in Wrap(text, chars).ToList())
             {
                 if (line >= maxLines)
                 {
                     break;
                 }
 
-                ui.Text(wrapped, x, y + line * 14f, UiTheme.Muted, 0.86f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(wrapped, width, 0.86f), x, y + line * 14f, UiTheme.Muted, 0.86f, UiTextAlign.Left, false);
                 line++;
             }
         }
@@ -1512,10 +1529,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             UiTheme.DrawPanel(ui, 936f, 82f, 290f, 352f, true);
-            List<string> note = Wrap(Loc.T("load.note"), 36).ToList();
+            int noteChars = Math.Clamp((int) (254f / (6f * 0.9f)), 24, 60);
+            List<string> note = Wrap(Loc.T("load.note"), noteChars).ToList();
             for (int i = 0; i < note.Count && i < 6; i++)
             {
-                ui.Text(note[i], 954f, 102f + i * 15f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(note[i], 254f, 0.9f), 954f, 102f + i * 15f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
             }
 
             ui.Text(Loc.T("profile.list"), 954f, 214f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
@@ -1523,10 +1541,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int completed = _game.Profile.CompletedMissions != null ? _game.Profile.CompletedMissions.Count : 0;
             ui.Text(UiTheme.FitText(Loc.T("profile.progress_value", completed, MissionCatalog.Missions.Count), 250f, 0.9f), 954f, 258f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
             int f5Line = 0;
-            foreach (string line in Wrap(Loc.T("save.f5_hint"), 36))
+            int f5Chars = Math.Clamp((int) (254f / (6f * 0.85f)), 24, 60);
+            foreach (string line in Wrap(Loc.T("save.f5_hint"), f5Chars))
             {
                 if (f5Line >= 2) break;
-                ui.Text(line, 954f, 300f + f5Line * 14f, UiTheme.Muted, 0.85f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(line, 254f, 0.85f), 954f, 300f + f5Line * 14f, UiTheme.Muted, 0.85f, UiTextAlign.Left, false);
                 f5Line++;
             }
 
@@ -1598,16 +1617,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, 954f, 198f, 254f, 38f, Loc.T("pause.save_game"), _game.SaveCurrentGame, "save", false, true);
             ui.Rect(954f, 254f, 254f, 1f, new Color(76, 68, 54, 170));
             int line = 0;
-            foreach (string wrapped in Wrap(Loc.T("save.info"), 36).ToList())
+            int infoChars = Math.Clamp((int) (254f / (6f * 0.88f)), 24, 60);
+            foreach (string wrapped in Wrap(Loc.T("save.info"), infoChars).ToList())
             {
                 if (line >= 8) break;
-                ui.Text(wrapped, 954f, 268f + line * 15f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(wrapped, 254f, 0.88f), 954f, 268f + line * 15f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
                 line++;
             }
 
-            ui.Text(Loc.T("save.f5_hint"), 954f, 430f, UiTheme.Muted, 0.85f, UiTextAlign.Left, false);
-            ui.Text(Loc.T("load.slot", _game.SaveSlotIndex), 954f, 460f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
-            ui.Text(FormatTime(_game.World != null ? _game.World.Time : 0f), 954f, 480f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, false);
+            int f5Line = 0;
+            int f5Chars = Math.Clamp((int) (254f / (6f * 0.85f)), 24, 60);
+            foreach (string wrapped in Wrap(Loc.T("save.f5_hint"), f5Chars))
+            {
+                if (f5Line >= 2) break;
+                ui.Text(UiTheme.FitText(wrapped, 254f, 0.85f), 954f, 428f + f5Line * 14f, UiTheme.Muted, 0.85f, UiTextAlign.Left, false);
+                f5Line++;
+            }
+
+            ui.Text(Loc.T("load.slot", _game.SaveSlotIndex), 954f, 466f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
+            ui.Text(FormatTime(_game.World != null ? _game.World.Time : 0f), 954f, 486f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, false);
 
             if (!string.IsNullOrEmpty(_game.FrontEndStatus))
             {
@@ -1756,7 +1784,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(Loc.T("mp.select_map"), 180f, 212f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
             MenuIconButton(ui, 180f, 234f, 34f, 34f, "arrow_left", () => _game.LobbyCycleMap(-1), Loc.T("campaign.campaign_prev"));
             ui.Rect(218f, 234f, 356f, 34f, new Color(14, 17, 20, 240));
-            ui.Text(Loc.T("custom.map_row", mapIndex + 1, Loc.T(map.Name), map.Players), 228f, 243f, UiTheme.GoldBright, 0.98f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(Loc.T("custom.map_row", mapIndex + 1, Loc.T(map.Name), map.Players), 336f, 0.98f), 228f, 243f, UiTheme.GoldBright, 0.98f, UiTextAlign.Left, true);
             MenuIconButton(ui, 578f, 234f, 34f, 34f, "arrow_right", () => _game.LobbyCycleMap(1), Loc.T("campaign.campaign_next"));
 
             float frameX = 670f;
@@ -1768,17 +1796,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             var preview = UiAssets.Load(map.Art);
             if (preview != null) ui.Image(preview, frameX + 8f, frameY + 8f, frameW - 16f, frameH - 16f);
 
-            List<string> desc = Wrap(Loc.T(map.Description), 50).ToList();
+            int descChars = Math.Clamp((int) (474f / (6f * 0.9f)), 24, 96);
+            List<string> desc = Wrap(Loc.T(map.Description), descChars).ToList();
             for (int i = 0; i < desc.Count && i < 4; i++)
             {
-                ui.Text(desc[i], 180f, 296f + i * 15f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(desc[i], 474f, 0.9f), 180f, 296f + i * 15f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
             }
 
-            ui.Text(Loc.T("custom.suggested_faction", FactionLabel(map.SuggestedFaction)), 180f, 364f, UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
+            ui.Text(UiTheme.FitText(Loc.T("custom.suggested_faction", FactionLabel(map.SuggestedFaction)), 474f, 0.9f), 180f, 364f, UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
             ui.Text(Loc.T("mp.host_address"), 180f, 396f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
             DrawTextInput(ui, 180f, 418f, 430f, 34f, _game.MultiplayerHostAddressInput.Text, _game.MultiplayerInputFocus == 1);
             _regions.Add(new Region { X = 180f, Y = 418f, W = 430f, H = 34f, Tooltip = Loc.T("mp.address_hint"), CursorIcon = "network", OnClick = () => _game.SetMultiplayerInputFocus(1) });
-            List<string> offlineNoteLines = Wrap(Loc.T("mp.offline_note"), 56).ToList();
+            int offlineChars = Math.Clamp((int) (430f / (6f * 0.82f)), 24, 96);
+            List<string> offlineNoteLines = Wrap(Loc.T("mp.offline_note"), offlineChars).ToList();
             for (int i = 0; i < offlineNoteLines.Count && i < 2; i++)
             {
                 ui.Text(UiTheme.FitText(offlineNoteLines[i], 430f, 0.82f), 180f, 466f + i * 13f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
@@ -1813,10 +1843,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(UiTheme.FitText(_game.FrontEndStatus.Length > 0 ? _game.FrontEndStatus : Loc.T("mp.no_games"), 512f, 0.95f), 124f, 196f, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
             }
 
-            for (int i = 0; i < sessions.Count; i++)
+            int visibleSessions = Math.Min(5, sessions.Count);
+            int firstSession = sessions.Count <= visibleSessions ? 0 : Math.Clamp(lobby.SelectedSession - visibleSessions / 2, 0, sessions.Count - visibleSessions);
+            for (int row = 0; row < visibleSessions; row++)
             {
+                int i = firstSession + row;
                 LobbySessionInfo session = sessions[i];
-                float rowY = 186f + i * 80f;
+                float rowY = 186f + row * 80f;
                 bool selected = i == lobby.SelectedSession;
                 if (selected)
                 {
@@ -1828,9 +1861,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Rect(116f, rowY, 528f, 70f, new Color(42, 50, 58, 210));
                 }
 
-                ui.Text(session.Name, 130f, rowY + 8f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 1.05f, UiTextAlign.Left, true);
+                ui.Text(UiTheme.FitText(session.Name, 502f, 1.05f), 130f, rowY + 8f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 1.05f, UiTextAlign.Left, true);
                 CustomMapInfo map = FrontEndCatalog.Maps[Math.Clamp(session.MapIndex, 0, FrontEndCatalog.Maps.Length - 1)];
-                ui.Text(Loc.T(map.Name) + "  |  " + Loc.T("mp.host") + ": " + session.Host, 130f, rowY + 29f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitText(Loc.T(map.Name) + "  |  " + Loc.T("mp.host") + ": " + session.Host, 502f, 0.88f), 130f, rowY + 29f, UiTheme.Dim, 0.88f, UiTextAlign.Left, false);
                 string roomState = session.Players + "/" + session.MaxPlayers + " " + Loc.T("custom.players_count", session.MaxPlayers);
                 if (!session.CanJoin)
                 {
@@ -1850,12 +1883,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Rect(700f, 122f, 460f, 2f, UiTheme.Bronze);
                 var preview = UiAssets.Load(map.Art);
                 if (preview != null) ui.Image(preview, 708f, 130f, 444f, 234f);
-                ui.Text(selectedSession.Name, 700f, 386f, UiTheme.GoldBright, 1.15f, UiTextAlign.Left, true);
-                ui.Text(Loc.T(map.Name) + "  |  " + Loc.T("custom.map_players", map.Players), 700f, 410f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
-                List<string> desc = Wrap(Loc.T(map.Description), 58).ToList();
-                for (int i = 0; i < desc.Count && i < 3; i++)
+                ui.Text(UiTheme.FitText(selectedSession.Name, 460f, 1.15f), 700f, 386f, UiTheme.GoldBright, 1.15f, UiTextAlign.Left, true);
+                ui.Text(UiTheme.FitText(Loc.T(map.Name) + "  |  " + Loc.T("custom.map_players", map.Players), 460f, 0.9f), 700f, 410f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
+                int descChars = Math.Clamp((int) (468f / (6f * 0.88f)), 24, 96);
+                List<string> desc = Wrap(Loc.T(map.Description), descChars).ToList();
+                for (int i = 0; i < desc.Count && i < 4; i++)
                 {
-                    ui.Text(desc[i], 700f, 432f + i * 14f, UiTheme.Parchment, 0.88f, UiTextAlign.Left, false);
+                    ui.Text(UiTheme.FitText(desc[i], 468f, 0.88f), 700f, 432f + i * 14f, UiTheme.Parchment, 0.88f, UiTextAlign.Left, false);
                 }
 
                 MenuButton(ui, 700f, 512f, 260f, 40f, Loc.T("mp.join_selected"), _game.LobbyJoinSelected, "ok", false, selectedSession.CanJoin, selectedSession.CanJoin ? Loc.T("mp.join_selected") : Loc.T("mp.room_started"));
@@ -1869,7 +1903,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, 100f, 604f, 196f, 36f, Loc.T("mp.back"), _game.LobbyBackToBrowser, "back", false, true);
             if (!string.IsNullOrEmpty(_game.FrontEndStatus))
             {
-                ui.Text(UiTheme.FitText(_game.FrontEndStatus, 680f, 0.93f), 640f, 590f, UiTheme.Gold, 0.93f, UiTextAlign.Center, true);
+                string statusText = _game.FrontEndStatus;
+                if (sessions.Count == 0 && string.Equals(statusText, Loc.T("mp.no_games"), StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                ui.Text(UiTheme.FitText(statusText, 680f, 0.93f), 640f, 612f, UiTheme.Gold, 0.93f, UiTextAlign.Center, true);
             }
         }
 

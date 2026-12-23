@@ -260,6 +260,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             }
         }
 
+        /// <summary>Long unbroken words are split so wrapped text and tooltips never overflow their boxes.</summary>
+        [Fact]
+        public void HudController_Wrap_ShouldSplitLongWords()
+        {
+            List<string> lines = HudController.Wrap("alpha " + new string('x', 20) + " omega", 10).ToList();
+            Assert.Contains("alpha", lines);
+            Assert.Contains("xxxxxxxxxx", lines);
+            Assert.All(lines, line => Assert.True(line.Length <= 10, line));
+            Assert.Empty(HudController.Wrap(null, 10));
+            Assert.Empty(HudController.Wrap(string.Empty, 10));
+            Assert.Equal(new[] { "one", "two" }, HudController.Wrap("one\ntwo", 10).ToList());
+        }
+
         /// <summary>Wiki display wrapping preserves headings, blank separators, newlines and link offsets.</summary>
         [Fact]
         public void HudController_ShouldWrapWikiLinesAndRemapLinks()

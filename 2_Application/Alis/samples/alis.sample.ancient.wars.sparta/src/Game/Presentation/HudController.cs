@@ -577,6 +577,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawNotificationsHud(ui, frame);
             DrawBottomHud(ui, frame, world);
             DrawDebug(ui, frame);
+            if (_game.EventLogVisible)
+            {
+                DrawEventLogOverlay(ui, frame);
+            }
+
             if (frame.HelpVisible)
             {
                 DrawHelpOverlay(ui, frame);
@@ -585,11 +590,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (world.Mission != null && world.Mission.IsFinished)
             {
                 DrawEndOverlayHud(ui, frame, world);
-            }
-
-            if (_game.EventLogVisible)
-            {
-                DrawEventLogOverlay(ui, frame);
             }
 
             if (_game.PauseMenuVisible && !world.Ended)
@@ -682,7 +682,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Shows a contextual tutorial line during the opening of a battle when enabled.</summary>
         private void DrawTutorialHint(UiBatch ui, HudFrame frame, SimWorld world)
         {
-            if (!_game.TutorialHintsVisible || world.Ended || world.Time > 110f || _game.PauseMenuVisible || frame.HelpVisible)
+            if (!_game.TutorialHintsVisible || world.Ended || world.Time > 110f || _game.PauseMenuVisible || frame.HelpVisible ||
+                _game.ChatVisible || _game.DiplomacyVisible || _game.EventLogVisible || _game.ConfirmDialogVisible ||
+                !string.IsNullOrEmpty(_game.DesignerUnitId))
             {
                 return;
             }
@@ -2838,7 +2840,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             List<string> lines = new List<string>();
             foreach (string raw in hovered.Tooltip.Split('\n'))
             {
-                lines.AddRange(Wrap(raw, 48));
+                lines.AddRange(Wrap(raw, 46));
             }
 
             int widest = 0;
@@ -2847,18 +2849,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (line.Length > widest) widest = line.Length;
             }
 
-            float boxW = widest * 6f + 14f;
-            float boxH = lines.Count * 14f + 8f;
+            float boxW = widest * 6f + 20f;
+            float boxH = lines.Count * 14f + 14f;
+            float margin = 6f;
             float bx = _pointerX + 14f;
             float by = _pointerY + 16f;
-            if (bx + boxW > frame.ViewportWidth - 4f) bx = _pointerX - boxW - 8f;
-            if (by + boxH > frame.ViewportHeight - 4f) by = _pointerY - boxH - 8f;
-            if (bx < 4f) bx = 4f;
-            if (by < 4f) by = 4f;
-            ui.Panel(bx, by, boxW, boxH, new Color(14, 17, 22, 246), PanelBorder, 1f);
+            if (bx + boxW > frame.ViewportWidth - margin) bx = _pointerX - boxW - 8f;
+            if (by + boxH > frame.ViewportHeight - margin) by = _pointerY - boxH - 8f;
+            bx = Math.Clamp(bx, margin, MathF.Max(margin, frame.ViewportWidth - margin - boxW));
+            by = Math.Clamp(by, margin, MathF.Max(margin, frame.ViewportHeight - margin - boxH));
+            // Opaque tooltip so battlefield and UI underneath never bleed through the text.
+            ui.Rect(bx + 3f, by + 4f, boxW, boxH, new Color(0, 0, 0, 165));
+            ui.Panel(bx, by, boxW, boxH, new Color(6, 8, 11, 255), new Color(205, 163, 92, 255), 1f);
+            ui.Rect(bx + 3f, by + 3f, boxW - 6f, 1f, new Color(232, 198, 128, 110));
             for (int i = 0; i < lines.Count; i++)
             {
-                ui.Text(lines[i], bx + 7f, by + 4f + i * 14f, i == 0 ? TextMain : TextDim, 1f, UiTextAlign.Left, false);
+                ui.Text(lines[i], bx + 10f, by + 7f + i * 14f, i == 0 ? new Color(246, 238, 216, 255) : new Color(220, 212, 194, 255), 1f, UiTextAlign.Left, false);
             }
         }
 
@@ -3011,7 +3017,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="text">The text</param>
         /// <param name="maxChars">The max chars</param>
         /// <returns>An enumerable of string</returns>
-        private static IEnumerable<string> Wrap(string text, int maxChars)
+        internal static IEnumerable<string> Wrap(string text, int maxChars)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -3035,7 +3041,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 StringBuilder line = new StringBuilder();
                 foreach (string word in paragraph.Split(' '))
                 {
-                    if (line.Length > 0 && line.Length + 1 + word.Length > maxChars)
+                    string remaining = word;
+                    while (remaining.Length > maxChars)
+                    {
+                        if (line.Length > 0)
+                        {
+                            yield return line.ToString();
+                            line.Clear();
+                        }
+
+                        yield return remaining.Substring(0, maxChars);
+                        remaining = remaining.Substring(maxChars);
+                    }
+
+                    if (line.Length > 0 && line.Length + 1 + remaining.Length > maxChars)
                     {
                         yield return line.ToString();
                         line.Clear();
@@ -3046,7 +3065,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         line.Append(' ');
                     }
 
-                    line.Append(word);
+                    line.Append(remaining);
                 }
 
                 if (line.Length > 0)
