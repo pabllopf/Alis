@@ -247,8 +247,8 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   `BitmapFontData` se amplió para que el francés se dibuje sin signos de sustitución. El archivo
   `Assets/font/mono.bmp` heredado del motor ya no lo usa el juego (se puede mantener por
   compatibilidad o retirar).
-- **Audio:** **222 WAV originales (~53 MB) en `Assets/Audio/{Music,Ambience,Sfx,Voice}`**
-  (99 del catálogo base + 123 narraciones de cinemática EN/ES/FR en `Voice/Cinematics`, 16 kHz),
+- **Audio:** **289 WAV originales (~54 MB) en `Assets/Audio/{Music,Ambience,Sfx,Voice}`**
+  (166 del catálogo base + 123 narraciones de cinemática EN/ES/FR en `Voice/Cinematics`, 16 kHz),
   generados por `tools/generate_audio_assets.py` (WAV PCM 16 bits 22.050 Hz; estéreo para música y
   ambientes, mono para SFX/voces) y cargados vía `AssetRegistry` por `Alis.Core.Audio`. El juego
   usa `Game/Audio/GameAudio.cs` + `AudioCatalog.cs`; los WAV heredados de `Assets/Sounds/` siguen
@@ -376,7 +376,7 @@ volumen y materiales:
   composición. La UI mantiene **312 BMP** y los **1179 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (4 casos) comprueba las 67 unidades, los 70
   edificios (incluidas 12 hojas de fortificación 4×32 con máscaras y estados distintos), las 165
-  hojas y los props; el sample queda en **541/541** pruebas en `net8.0` y
+  hojas y los props; el sample queda en **542/542** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -386,7 +386,7 @@ volumen y materiales:
 Activos vigentes: 67 BMP de unidades + 67 hojas 6×30 (6 clips × 5 vistas canónicas), **16 hojas `e_*_sheet.bmp`** de overlay de equipo (armas/escudos), 70 BMP de edificios + 70 hojas (58 estándar 4×8 de 2 clips × 4 fachadas 2,5D y 12 de fortificación 4×32 con 16 máscaras de vecinos y 2 estados), 6 hojas
 de props/obra/agua/flecha, `fx_world.bmp` 4×24 redibujado (incluye `stone`, `orb`, `wreck`),
 **748 chunks** de terreno (25 layouts: 24 públicos + 1 campo de pruebas solo Debug), **312 BMP de interfaz** (163 iconos 32×32 + 137 retratos
-96×96 + 3 estandartes de facción + 8 fondos/marcos/emblema/halo) y 222 WAV. Totales: 165 hojas `*_sheet.bmp`. Los assets
+96×96 + 3 estandartes de facción + 8 fondos/marcos/emblema/halo) y 289 WAV. Totales: 165 hojas `*_sheet.bmp`. Los assets
 heredados sin origen/licencia (`Assets/Sounds`, `Sprites/{Company,Dungeons,Enemys,…}` y
 subcarpetas antiguas de `Sprites/UI`) se **retiraron** (D-20); todo el arte se genera con
 `tools/generate_assets.py` (+ `tools/game_art.py`, `tools/animal_art.py`), `generate_animation_assets.py` y
@@ -396,4 +396,4 @@ los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuel
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 312 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**541 pruebas** del sample en verde.
+**542 pruebas** del sample en verde.

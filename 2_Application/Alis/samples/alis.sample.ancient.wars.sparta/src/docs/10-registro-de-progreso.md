@@ -254,8 +254,8 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Tareas completadas:** F4-70, F4-71 y F4-72 (audio del original; sin copiar OST/voces).
 - **Qué se hizo:**
   - **Motor (`Alis.Core.Audio`):** nuevos `AudioMixer` (buses maestro/música/ambiente/efectos/voces con volumen y *mute*), `AudioClip`, `AudioLibrary`, `AudioEngine` (pool de voces sobre `IPlayer`, handles, cooldowns, límite de instancias, robo por prioridad, atenuación posicional `smoothstep`, refresco de bucles, tolerancia a fallos) y `MusicDirector` (estados musicales con solape de 0,8 s y reintento). 10 pruebas nuevas en `4_Operation/Audio/test/AudioEngineTests.cs`; suite del módulo **691/691** en `net8.0`.
-  - **Arte sonoro propio:** `tools/generate_audio_assets.py` (Python estándar, determinista) sintetiza **222 WAV (~20,6 MB)** en `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 pistas (menú, campaña, 3 cargas por facción, calma, tensión, guerra, victoria, derrota), 3 ambientes (costa/desierto/Nilo) y 70 SFX + 139 voces formantes de facción. Síntesis Karplus-Strong, tablas aditivas de cuernos/aulos/flautas/coros/bajos, tambores de membrana, metales inarmónicos y voces por formantes; bucles circulares/sin costura.
-  - **Integración en el sample:** `Game/Audio/AudioCatalog.cs` (222 clips con bus/ganancia/cooldown/prioridad) y `Game/Audio/GameAudio.cs` (fachada). `RtsGame.UpdateAudio` adapta la música por pantalla y **calor de combate** (calma/tensión/guerra con histéresis), inicia ambientes por misión, para el ambiente en pausa y reproduce SFX de eventos de simulación (ataques, proyectiles, bajas, obras, destrucción, tecnología, fabricación, oleada, objetivos, alertas, saqueo). Sonidos de selección/órdenes/economía/combate, voces de confirmación/ataque/selección por facción y actividad visible (tala/mina/granja/martilleo/crepitar de fuego).
+  - **Arte sonoro propio:** `tools/generate_audio_assets.py` (Python estándar, determinista) sintetiza **166 WAV base (~21 MB)** en `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 pistas (menú, campaña, 3 cargas por facción, calma, tensión, guerra, victoria, derrota), 3 ambientes (costa/desierto/Nilo) y 70 SFX + 83 voces formantes de unidad. Síntesis Karplus-Strong, tablas aditivas de cuernos/aulos/flautas/coros/bajos, tambores de membrana, metales inarmónicos y voces por formantes; bucles circulares/sin costura.
+  - **Integración en el sample:** `Game/Audio/AudioCatalog.cs` (289 clips con bus/ganancia/cooldown/prioridad) y `Game/Audio/GameAudio.cs` (fachada). `RtsGame.UpdateAudio` adapta la música por pantalla y **calor de combate** (calma/tensión/guerra con histéresis), inicia ambientes por misión, para el ambiente en pausa y reproduce SFX de eventos de simulación (ataques, proyectiles, bajas, obras, destrucción, tecnología, fabricación, oleada, objetivos, alertas, saqueo). Sonidos de selección/órdenes/economía/combate, voces de confirmación/ataque/selección por facción y actividad visible (tala/mina/granja/martilleo/crepitar de fuego).
   - **Interfaz y opciones:** pestaña **Audio** con 5 deslizadores (general/música/ambiente/efectos/voces), 5 silencios por categoría, «Probar audio» y nota; tecla `N` y botón de altavoz en la barra superior del HUD (iconos `ui_i_sound/mute/audio.bmp`, 207 BMP de UI); clics/confirmaciones/cancelaciones/pestañas/deslizadores en pantallas y HUD. `PlayerProfile` añade `MasterVolume`, `AmbienceVolume`, `VoicesVolume`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (más los previos), persistidos y normalizados en `ProfileStore` con compatibilidad de perfiles heredados.
   - **Textos:** 439 claves bilingües EN/ES (+10) con paridad en `LocTests`.
   - **Automatización:** `ALIS_RTS_NO_AUDIO=1` (modo silencioso sin reproductores) y `ALIS_RTS_OPTIONS_TAB=1` para capturar la pestaña Audio.
@@ -1017,7 +1017,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Voz localizada:** `tools/generate_cinematic_audio.py` genera 123 WAV mono 16 kHz (~32 MB) en
   `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` con las voces del sistema macOS
   (`Daniel`, `Reed`, `Thomas`), pausas teatrales, tono grave por remuestreo, EQ de pecho,
-  compresión, reverb de sala y duración ajustada de cada plano. `AudioCatalog` registra los 123 clips (catálogo total **222**, 139 en el bus de voces) y
+  compresión, reverb de sala y duración ajustada de cada plano. `AudioCatalog` registra los 123 clips (catálogo total **289**, 206 en el bus de voces) y
   `GameAudio.PlayNarration`/`StopNarration` reproducen la línea activa; `RtsGame` la cambia al
   avanzar de plano, la repite si se pulsa `L` durante la cinemática y detiene la voz al omitir o
   terminar. `LoadingMusicState` reconoce los ids de las 12 misiones y la escaramuza usa la música
@@ -1029,7 +1029,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   existente y sus pruebas.
 - **Pruebas y verificación:** `test/Missions/CinematicTests.cs` (4 casos) cubre catálogo,
   localización/recurso de voces en los tres idiomas, reproducción/prólogo/avance/omisión, anclas e
-  interpolación de cámara y helpers de fundido/subtítulo; `GameAudioTests` verifica los 222 clips y
+  interpolación de cámara y helpers de fundido/subtítulo; `GameAudioTests` verifica los 289 clips y
   la narración. Suite del sample **459/459** en `net8.0` y `net10.0` (Debug y Release), AOT
   `osx-arm64` y `browser-wasm` verificados; captura nativa de `loading` revisada en español.
 
@@ -1470,7 +1470,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   al moverse, sombra proporcional y profundidad por `Y`.
 - **Pruebas y documentación:** `AnimalEcologyTests` (4: ecosistemas/especies, paseo determinista
   y celdas, caza de presa que huye, guardado con `SimHash`) y `AnimalArtTests` (1: arte único y
-  escala); suite del sample **541/541** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y
+  escala); suite del sample **542/542** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y
   `browser-wasm` publicados; docs `03`, `04`, `05`, `07`, `09`, `14`, `README` actualizadas y
   total de hojas **165** (67 unidades + 16 equipo + 6 fauna + 70 edificios + 6 props).
 
@@ -1486,7 +1486,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   cálida y reverb de sala de tres líneas con cola de 0,32 s; normalización a -0,5 dBFS.
 - **Assets:** se regeneran los **123 WAV** (`Assets/Audio/Voice/Cinematics/`, 16 kHz mono,
   ~32 MB) y se actualizan las duraciones de los 41 planos en `cinematics.json` para acomodar las
-  pausas y el ritmo más pausado; el catálogo sigue en 222 WAV (~53 MB).
+  pausas y el ritmo más pausado; el catálogo sigue en 289 WAV (~54 MB).
 - **Documentación y pruebas:** `13-audio.md`, `05-render-2d-y-assets.md`, `02-estado-actual.md`
   y este registro actualizados; suite del sample en `net8.0`/`net10.0` Debug y Release, AOT
   `osx-arm64` y `browser-wasm` publicados.
@@ -1516,7 +1516,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `GameDataValidationTests.ValidateMission_ShouldRequireNavalStartsOnWaterAndLandStartsOnLand` y
   conteos condicionales Debug/Release en `FrontEndCatalogTests`, `MapLayoutTests`, `CampaignTests`,
   `CampaignStarsTests` y `SkirmishGoldDistributionTests`; 1179 claves EN/ES/FR; suite del sample
-  **541/541** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados;
+  **542/542** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados;
   captura Debug de Partida personalizada revisada con la fila `(8) The Testing Grounds [DEBUG]`.
 
 ## 2026-12-23 — Vista previa de mapas detallada y a escala para Partida personalizada
@@ -1536,7 +1536,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `MapPreviewTests` comprueba `ChunkSize` y la nueva prueba
   `RtsGameStateTests.CustomGame_MapPreview_ShouldRenderTerrainDetailsScaleAndResourceIcons`
   valida tamaño/barra de escala, densidad de rects del terreno y los iconos de leyenda; suite del
-  sample **541/541** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm`
+  sample **542/542** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm`
   publicados; captura Debug de Partida personalizada revisada con el nuevo tablero táctico.
 
 ## 2026-12-23 — Murallas conectadas, puertas abatibles y torres de muralla con guarnición
@@ -1572,5 +1572,33 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   y liberación al destruir), `AnimationTests.FortificationClipsShouldCoverEveryMaskAndState`,
   `RtsGameStateTests.FortificationControls_ShouldValidatePlacementToggleGatesAndGarrisonTowers`,
   ampliaciones de `ArtScaleTests`/`NetworkProtocolTests`/`GameDataTests`/`WikiCatalogTests` y
-  suite del sample **541/541** en `net8.0`/`net10.0` Debug y Release, con AOT `osx-arm64` y
+  suite del sample **542/542** en `net8.0`/`net10.0` Debug y Release, con AOT `osx-arm64` y
   `browser-wasm` publicados.
+
+## 2026-12-23 — Voces de selección cortas y personalizadas para las 67 unidades
+
+- **67 voces propias:** `tools/generate_audio_assets.py` añade `generate_unit_voices`/`make_unit_voice`,
+  que leen `gamedata.json` y sintetizan una vocalización corta y distinta por unidad en
+  `Assets/Audio/Voice/Units/voice_unit_<id>.wav` (22,05 kHz mono 16 bits, pico normalizado 0,60,
+  duración **0,19–0,43 s**, 67 archivos únicos, ~0,9 MB). El perfil deriva de facción, clase y rol:
+  graves para héroes/pesados, más agudas para ligeros, obreros, sacerdotes y sacerdotisas, y
+  llamadas propias para caballos, camellos, elefantes y pantera; asedio y barcos reciben una
+  vocalización breve de tripulación.
+- **Catálogo y reproducción ocasional:** `AudioCatalog.UnitVoiceIds`/`UnitVoiceId`/`UnitVoiceResource`
+  registran los 67 clips `voice.unit.<id>` en el bus `Voices` (ganancia 0,5, *cooldown* 9 s, 1
+  instancia); `AudioCatalog` suma **289 clips** (10 música, 3 ambientes, 70 SFX, 206 voces = 83
+  cues de unidad + 123 narraciones) y **289 WAV (~54 MB)**. `GameAudio.PlayUnitSelectVoice` impone
+  un intervalo global de **2,4 s** (`UnitSelectVoiceGap`), ignora peticiones durante narración y
+  cae a la voz de facción si faltara el clip. `RtsGame.PlayUnitSelectVoice` alterna selecciones
+  (héroes siempre lo intentan) y se invoca en clic individual, caja, mismo tipo, grupo, trabajador
+  ocioso y retrato de héroe, además de mantener el clic corto `select.unit`/`select.hero`; las
+  unidades trabajadoras ya no quedan excluidas.
+- **Sin saturación:** picos limitados por clip, duraciones mínimas, una sola instancia por voz,
+  9 s de *cooldown* por unidad, 2,4 s entre voces de selección, ~50 % de selecciones habladas y
+  silencio durante cinemáticas; el volumen sigue pasando por el bus `Voices` y la mezcla del perfil.
+- **Pruebas y documentación:** `GameAudioTests` (4 casos: catálogo 289/206, 67 voces únicas
+  emparejadas con `gamedata.json` y duración ≤0,5 s en `assets.pack`, intervalo global y supresión
+  durante narración); `13-audio.md`, `07-plan-de-pruebas.md`, `02-estado-actual.md`, `05-render-2d-y-assets.md`,
+  `09-guia-de-datos.md`, `11-enciclopedia-y-brecha.md`, `15-lanzamiento-v1.md`, `README.md` y este
+  registro actualizados; suite del sample **542/542** en `net8.0`/`net10.0` Debug y Release, AOT
+  `osx-arm64` y `browser-wasm` publicados.

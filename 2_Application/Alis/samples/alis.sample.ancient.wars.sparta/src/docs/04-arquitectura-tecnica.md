@@ -65,7 +65,7 @@ Game/
 │  ├─ CampaignDialogue.cs    # Árboles de diálogo de campaña sobre Alis.Extension.Language.Dialogue
 │  ├─ CinematicCatalog.cs    # Catálogo data-driven de prólogos, 12 misiones y escaramuza (JSON AOT-safe)
 │  └─ CinematicDirector.cs   # Reproducción de planos, subtítulos, voces, avance/omisión
-├─ Audio/                    # AudioCatalog (222 clips propios) + GameAudio (música adaptativa, SFX, voces y narración)
+├─ Audio/                    # AudioCatalog (289 clips propios) + GameAudio (música adaptativa, SFX, voces y narración)
 └─ Presentation/
    ├─ CameraRig.cs           # Centro/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply al GameObject cámara
    ├─ CinematicCamera.cs     # Anclas semánticas, interpolación de centro/zoom, deriva y sacudida de planos
@@ -359,7 +359,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `AudioMixer` (buses maestro/música/ambiente/efectos/voces), `AudioClip`/`AudioLibrary`,
   `AudioEngine` (pool de `IPlayer` inyectable, cooldowns, límites/prioridad, atenuación posicional,
   handles y refresco de bucles) y `MusicDirector` (transiciones solapadas con reintento). El sample
-  los envuelve en `Game/Audio/AudioCatalog.cs` (222 clips propios) y `GameAudio.cs`, actualizados
+  los envuelve en `Game/Audio/AudioCatalog.cs` (289 clips propios) y `GameAudio.cs`, actualizados
   cada fotograma desde `RtsGame.UpdateAudio` (música adaptativa por calor de combate, ambiente por
   misión, SFX/voces/eventos y opciones persistentes). No usa reflexión; ver `13-audio.md`.
 

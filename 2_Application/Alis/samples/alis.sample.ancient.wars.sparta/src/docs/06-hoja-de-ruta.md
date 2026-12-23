@@ -241,7 +241,7 @@
   (trabajo, martilleo, fuego en edificios dañados).
 - [x] **F4-72 Música y ambientes.** Tema de menú, tema de campaña, tres cargas narrativas por
   facción, música adaptativa calma/tensa/guerra por calor de combate, victoria/derrota y ambientes
-  de mapa (costa/desierto/Nilo); **222 WAV propios** (99 base con `tools/generate_audio_assets.py`
+  de mapa (costa/desierto/Nilo); **289 WAV propios** (166 base con `tools/generate_audio_assets.py`
   + 123 narraciones de cinemática EN/ES/FR con `tools/generate_cinematic_audio.py`)
   (los WAV heredados de `Assets/Sounds/` siguen sin usar). Detalle en `13-audio.md`.
 
@@ -356,7 +356,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **541 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **542 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|
