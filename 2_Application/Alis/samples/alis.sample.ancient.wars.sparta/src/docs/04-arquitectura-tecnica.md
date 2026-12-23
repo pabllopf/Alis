@@ -4,6 +4,12 @@
 > archivos citados están bajo `src/Game/` con espacio de nombres
 > `Alis.Sample.Ancient.Wars.Sparta.Game.*`.
 
+<p align="center"><img src="../../../../../../docs/screenshoots/11_gameplay_base.png" alt="Render 2D de la base y HUD inmediato sobre el mundo simulado." width="760"><br><sub>Render 2D de la base y HUD inmediato sobre el mundo simulado.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/18_gameplay_event_log.png" alt="Registro de eventos F12 en su columna derecha sin solapes." width="760"><br><sub>Registro de eventos F12 en su columna derecha sin solapes.</sub></p>
+
+
 ## 1. Principios
 
 1. **La simulación es C# puro.** `Game/Sim`, `Game/Ai` y `Game/Missions` no usan OpenGL ni el ECS
@@ -146,9 +152,11 @@ ramas de navegador salvo la persistencia y el título:
   `main.js`, `_framework/`, `app.ico` y `app.bmp`; se sirve por HTTP(s), nunca `file://`.
 - **Bucle:** `ContextHandler` comprueba `OperatingSystem.IsBrowser()` y llama a
   `Emscripten.SetMainLoopArg` con un callback `[UnmanagedCallersOnly]` y un `GCHandle` al handler.
-  Cada `requestAnimationFrame` ejecuta un frame (`RunFrame`) y, al terminar la partida, cancela el
-  bucle y ejecuta `OnStop`/`OnExit` una sola vez; no hay `Thread.Sleep` ni bucle bloqueante. El
-  runtime JavaScript/Mono devuelve el control al navegador entre frames.
+  Cada `requestAnimationFrame` ejecuta un frame (`RunFrame`) salvo que el límite de FPS configurado
+  (`GraphicSetting.TargetFrames`, 30/60/120) pida saltar ese callback por llegar demasiado pronto;
+  al terminar la partida cancela el bucle y ejecuta `OnStop`/`OnExit` una sola vez. No hay
+  `Thread.Sleep` ni bucle bloqueante: el runtime JavaScript/Mono devuelve el control al navegador
+  entre frames.
 - **Entrada:** `WebAssemblyPlatform` registra callbacks mediante punteros `[UnmanagedCallersOnly]`
   (evitando `Marshal.GetFunctionPointerForDelegate`, que falla en wasm) y conserva la instancia
   actual en `s_current`. `alis_web.c` registra los listeners de Emscripten sobre `#canvas`/ventana,
@@ -328,7 +336,7 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `skirmish` con planos (`id`, `speaker`, `text`, anclas, zoom, duración, easing y efecto). Los
   textos se resuelven con `Loc`; los clips de voz viven en `Assets/Audio/Voice/Cinematics/`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 1179 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 1181 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonNativeAot` de `Alis.Core.Aspect.Data.Json`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
@@ -428,15 +436,24 @@ Presupuestos objetivo:
 |---|---|---|
 | Simulación | ≤ 4 ms/tick a 500 unidades + 200 edificios | Medir con escenario headless; perfilado por sistema. |
 | Pathfinding | ≤ 1 ms/tick de media | Presupuesto 24 peticiones/tick; A* hasta 3000 expansiones; caché de línea recta. |
-| Render | 60 FPS con 300 unidades y zoom bajo | Un draw call por sprite (el motor no tiene batching ni atlas); el HUD añade 2 draw calls. |
+| Render | 30/60/120 FPS seleccionables (hasta 300 unidades y zoom bajo) | Límite preciso con `Stopwatch` y espera híbrida; estado GL compartido en pasadas contiguas de sprites, texturas de sprites compartidas por recurso y UI en lotes (sólidos/texto/imágenes). |
 | Memoria | Sin asignaciones por tick en el bucle caliente | Evitar LINQ/`new` en `UpdateCombat/Movement/Economy` (hoy hay `List` temporales en algunos handlers y `GetAuraMultiplier` recorre todas las unidades por ataque). |
 
-Puntos calientes conocidos a optimizar en Fase 4–5: `GetAuraMultiplier` (O(n) por golpe → cachear
-por tick con marca), `FindAutoTarget` (consulta AABB del broadphase de `Alis.Core.Physic` cada
-0,2 s por unidad; solo proveedores de aura consultan en `RefreshCombatCaches`), separación suave
-por contactos sensor, creación de listas en handlers de comandos, texturas duplicadas al cambiar
-sprites de edificios (hoy se sustituye el componente `Sprite`: la textura anterior no se libera) y
-chunks de terreno como hasta 35 sprites por mapa (un `Tilemap`/instancing sería más eficiente).
+Optimizaciones aplicadas en el bucle de render y presentación: `Gl.GetCommand` resuelve cada
+puntero OpenGL una sola vez por generación de resolver (antes cada llamada hacía `dlsym` y creaba
+un delegate nuevo); `TextureUploader.GetOrCreateSpriteTexture` comparte texturas de sprites por
+recurso (las hojas de unidades/agua ya no se suben una vez por vista); `Sprite.BeginRenderPass`/
+`EndRenderPass` reutilizan programa, VAO, mezcla y binding de textura en pasadas contiguas;
+`UiRenderer` cachea las localizaciones de sampler y `BitmapFont` usa una tabla ASCII directa;
+`AnimationLibrary` cachea nombres de hoja y clips para no asignar por entidad y frame; y
+`ViewSync.RefreshSpriteTextures` libera la caché compartida al cambiar la calidad de textura.
+`ContextHandler` lee `GraphicSetting.TargetFrames` en cada frame y espera con `Stopwatch` +
+sueño corto + giro fino (`ResolveTargetFrameDuration`/`WaitForFrameDeadline`) para sostener 30, 60
+o 120 FPS; en macOS desactiva el vsync del contexto (`ISwapIntervalPlatform`) para que el límite
+del juego controle el ritmo, y en web salta callbacks rAF sobrantes. Siguen como puntos conocidos
+`GetAuraMultiplier` (ya cacheado por tick en F4-92), la creación de listas en algunos handlers de
+comandos y los chunks de terreno como hasta 35 sprites por mapa (un `Tilemap`/instancing sería más
+eficiente).
 
 ## 9. Guardado y carga (Fase 5)
 

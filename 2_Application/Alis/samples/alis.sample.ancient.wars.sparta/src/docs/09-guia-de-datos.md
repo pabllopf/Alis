@@ -3,12 +3,18 @@
 Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqueta en
 `assets.pack` (carga AOT-safe con `AssetRegistry` + `Alis.Core.Aspect.Data.Json`, sin reflexión):
 
+<p align="center"><img src="../../../../../../docs/screenshoots/05_custom_game_preview.png" alt="Mapas y datos reflejados en la vista previa táctica." width="760"><br><sub>Mapas y datos reflejados en la vista previa táctica.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/09_wiki_units.png" alt="Wiki generada desde los datos: unidades con retrato y estadísticas." width="760"><br><sub>Wiki generada desde los datos: unidades con retrato y estadísticas.</sub></p>
+
+
 - **`gamedata.json`** → `GameDatabase` (facciones, equipo, tecnologías, edificios, unidades).
 - **`mission_thermopylae.json`** → `MissionDef` (una misión).
 - **`strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
   `clave: texto` de la UI, avisos, tooltips, ayuda y wiki (`Game/Localization/Loc.cs`, fachada del
   módulo `Alis.Extension.Language.Translator` con `JsonTranslationProvider`). Las tres deben tener
-  exactamente las mismas 1179 claves y ningún valor vacío.
+  exactamente las mismas 1181 claves y ningún valor vacío.
 - **`campaign_dialogues.json`** → historias `lacedaemonian`, `persian`, `egyptian` y `skirmish`,
   cada una con `id`, `start` y `nodes[]` (`id`, `speaker` como clave, `text` como clave,
   `options[]` con `text` y `next` = id de nodo o `end`). Se resuelve con
@@ -333,7 +339,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   código. El código los resuelve con `Loc.T(texto)` en el idioma activo. La validación exige los
   tres campos (o la clave en las tres tablas).
 - **UI:** botones, paneles, tooltips, ayuda, avisos y motivos de victoria/derrota viven en
-  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1179 claves idénticas en los
+  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1181 claves idénticas en los
   tres). En el código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra
   `!clave` (y las pruebas vigilan mismas claves, ningún valor vacío y mismos marcadores `{n}`).
 - **Alertas y eventos:** `AlertEvent` y `MissionEndedEvent` guardan la clave (y argumentos) y

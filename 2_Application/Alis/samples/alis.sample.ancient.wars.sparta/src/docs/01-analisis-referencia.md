@@ -2,6 +2,12 @@
 
 Fuentes estudiadas:
 
+<p align="center"><img src="../../../../../../docs/screenshoots/02_faction_select.png" alt="Selector de facción: Lacedemonios, Persas y Egipcios." width="760"><br><sub>Selector de facción: Lacedemonios, Persas y Egipcios.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/03_campaign_select.png" alt="Selector de campaña y misiones con progreso y estrellas." width="760"><br><sub>Selector de campaña y misiones con progreso y estrellas.</sub></p>
+
+
 - **Manual original** (`original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf`, 28 páginas):
   «The Main Screen», «Units» (1. Unit control, 2. Battles, 3. Formations, 4. Unit producing,
   5. Heroes, 6. Siege weapons / War animals / Stationary weapons, 7. Ships, 8. Workers), «Controls»,

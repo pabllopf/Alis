@@ -6,6 +6,12 @@
 > Leyenda: `[x]` hecho · `[ ]` pendiente. Contexto de cada sistema: `03-diseno-juego.md`;
 > detalle técnico: `04-arquitectura-tecnica.md`.
 
+<p align="center"><img src="../../../../../../docs/screenshoots/06_options_video_fps.png" alt="Opciones → Vídeo con el límite de FPS 30/60/120." width="760"><br><sub>Opciones → Vídeo con el límite de FPS 30/60/120.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/12_gameplay_economy.png" alt="Economía, construcción y recolección en partida." width="760"><br><sub>Economía, construcción y recolección en partida.</sub></p>
+
+
 ## Resumen de fases
 
 | Fase | Contenido | Estado | % aprox. |
@@ -218,7 +224,7 @@
 - [x] **F4-65 Feedback de órdenes.** (parcial: marcadores de destino, ping de minimapa, avisos contextuales y de ociosos; faltan cola con Shift y patrullar) Marcadores de destino/ataque/recolección/construcción en el
   mundo, cursores contextuales, cola de órdenes con Shift, patrullar, avisos de trabajadores ociosos.
 - [x] **F4-66 Localización.** Textos de UI, avisos, ayuda, tooltips y wiki fuera del código
-  (`Assets/Data/strings-{en,es,fr}.json`, 1179 claves idénticas); datos y misión con textos
+  (`Assets/Data/strings-{en,es,fr}.json`, 1181 claves idénticas); datos y misión con textos
   trilingües `{ "en": …, "es": …, "fr": … }` (`LocalizedText`) o claves `FromKey`; `Loc` sobre
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` AOT-safe + `TranslationManager`)
   con inglés por defecto y reserva, cambio en caliente con botones `EN`/`ES`/`FR`, tecla `L`
@@ -268,7 +274,7 @@
 > (`GameScreen.Wiki`, F2/menú/pausa/HUD), 163 iconos 32×32 redibujados con supermuestreo y 128
 > retratos 96×96, 748 chunks de terreno (25 layouts: 24 públicos + campo de pruebas Debug) y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
-> **Ampliación trilingüe:** inglés/español/francés (1179 claves), ids/assets/datos con nombres
+> **Ampliación trilingüe:** inglés/español/francés (1181 claves), ids/assets/datos con nombres
 > ingleses, `JsonTranslationProvider` + `DialogManager` (resolvedor de texto y `NextDialogId`),
 > diálogos de campaña en la pantalla de carga y 141 glifos en `BitmapFontData`.
 - [x] **F4-83 Decidir el destino de los assets extra.** Revisar las carpetas no integradas
@@ -298,8 +304,10 @@
 - [x] **F5-02 Opciones y perfil persistentes** (parcial: pantalla de opciones y perfil JSON con idioma, dificultad, misión, completadas, 5 volúmenes + silencios por categoría, brillo, velocidad de cámara, calidad y barras de vida; faltan remap de teclas y más ajustes de vídeo) en directorio de datos del usuario.
 - [x] **F5-03 Equilibrio con telemetría** (simulaciones headless, veces de partida, composiciones
   dominantes, ajustes de costes/tiempos).
-- [x] **F5-04 Rendimiento y memoria** (presupuesto: 500 unidades + 200 edificios, tick ≤ 4 ms, 60 FPS;
-  perfilado y ajustes).
+- [x] **F5-04 Rendimiento y memoria** (presupuesto: 500 unidades + 200 edificios, tick ≤ 4 ms,
+  30/60/120 FPS seleccionables en Opciones → Vídeo; caché de punteros OpenGL, texturas de sprites
+  compartidas, estado GL reutilizado en pasadas de sprites, caché de samplers/glifos y de clips;
+  limitador preciso con `Stopwatch` y vsync del driver desactivado en macOS).
 - [x] **F5-05 Gestión de texturas** (liberar al sustituir sprites, al borrar vistas y al reiniciar;
   revisar errores GL conocidos).
 - [x] **F5-06 Pulido visual final** (animaciones, efectos, transiciones de pantalla, consistencia de
@@ -356,7 +364,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **543 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **545 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|

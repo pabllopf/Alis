@@ -4,6 +4,12 @@ El juego es **2D cenital ortográfico sobre rejilla de tiles**. Todo lo visible 
 (`Transform + Sprite` del ECS de Alis) más el overlay inmediato `UiBatch`. No hay modelos, altura
 ni iluminación 3D.
 
+<p align="center"><img src="../../../../../../docs/screenshoots/05_custom_game_preview.png" alt="Vista previa táctica del mapa con terreno, recursos y bases." width="760"><br><sub>Vista previa táctica del mapa con terreno, recursos y bases.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/15_gameplay_hero_battle.png" alt="Héroe y tropas en combate con animaciones procedurales." width="760"><br><sub>Héroe y tropas en combate con animaciones procedurales.</sub></p>
+
+
 ## 1. Sistema de coordenadas y cámara
 
 | Concepto | Valor |
@@ -177,7 +183,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   con estadísticas, ayuda por pestañas. Todas se construirán con el mismo `UiBatch` (o una capa
   `Screen` que lo use) sin tocar GL.
 - **Internacionalización:** hecha en F4-66 y ampliada a tres idiomas. Los textos de UI, avisos,
-  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (1179 claves idénticas en los
+  ayuda, tooltips y wiki están en `Assets/Data/strings-{en,es,fr}.json` (1181 claves idénticas en los
   tres) y se resuelven con `Loc.T(clave, args)` sobre el módulo
   `Alis.Extension.Language.Translator` (`JsonTranslationProvider` + `TranslationManager`); los
   textos de datos y misión son `LocalizedText` (`{ "en": …, "es": …, "fr": … }`) o
@@ -261,9 +267,12 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   atlas si se sube a mapas 96×96+.
 - El culling del motor es conservador (dibuja sprites fuera de pantalla); `Sprite.Render` aun así
   recorta. Se corrigió el semiextenso para no perder sprites en los bordes.
-- Cambiar el `Sprite` de un edificio al completarse deja la textura antigua sin liberar (fuga
-  menor: una por edificio y partida); al reiniciar la misión las vistas se borran sin llamar a
-  `OnExit`. Anotado para Fase 5 (gestión de texturas).
+- Las texturas de sprites se comparten por recurso en `TextureUploader.GetOrCreateSpriteTexture`
+  (una sola subida GPU por hoja/recurso, liberada al cambiar la calidad o cerrar el mundo) y
+  `Sprite.BeginRenderPass`/`EndRenderPass` reutilizan programa, VAO, mezcla y binding de textura en
+  pasadas contiguas; los punteros OpenGL se cachean en `Gl.GetCommand` y los clips/nombres de hoja
+  en `AnimationLibrary`. Queda como límite conocido el dibujo de un `glDrawElements` por sprite
+  (sin instancing ni atlas de todas las hojas) y el culling conservador del motor.
 - Captura de fotograma (`CaptureFramePath`): lee el back buffer con `glReadPixels` y escribe BMP;
   en pantallas Retina la captura sale con el tamaño real del framebuffer (p. ej. 2560×1440). Es una
   herramienta de QA/documentación.
@@ -373,10 +382,10 @@ volumen y materiales:
   bloqueo, impactos, humo, fuego, curación, veneno, estados, fardos, piedra, orbe y restos).
 - **Retratos y pantallas:** `generate_ui_assets.py` ajusta los nuevos sprites al marco 96×96
   (72 px de arte) y las pantallas de carga usan los nuevos sprites a 2× (96 px) conservando la
-  composición. La UI mantiene **312 BMP** y los **1179 textos** EN/ES/FR.
+  composición. La UI mantiene **312 BMP** y los **1181 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (4 casos) comprueba las 67 unidades, los 70
   edificios (incluidas 12 hojas de fortificación 4×32 con máscaras y estados distintos), las 165
-  hojas y los props; el sample queda en **543/543** pruebas en `net8.0` y
+  hojas y los props; el sample queda en **545/545** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -391,9 +400,9 @@ heredados sin origen/licencia (`Assets/Sounds`, `Sprites/{Company,Dungeons,Enemy
 subcarpetas antiguas de `Sprites/UI`) se **retiraron** (D-20); todo el arte se genera con
 `tools/generate_assets.py` (+ `tools/game_art.py`, `tools/animal_art.py`), `generate_animation_assets.py` y
 `generate_ui_assets.py` y `generate_cinematic_audio.py` para las voces de cinemática.
-**Actualización posterior:** la localización pasa a EN/ES/FR (1179 claves),
+**Actualización posterior:** la localización pasa a EN/ES/FR (1181 claves),
 los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuelven con
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 312 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**543 pruebas** del sample en verde.
+**545 pruebas** del sample en verde.

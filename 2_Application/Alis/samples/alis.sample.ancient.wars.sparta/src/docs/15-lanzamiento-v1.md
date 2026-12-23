@@ -1,10 +1,29 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (98/101 tareas; las 3 restantes son
-> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 543/543 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
+> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 545/545 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
 > 193 entradas EN/ES/FR, F2/menú/pausa/HUD; 312 BMP de UI, 748 chunks de terreno, 165 hojas de animación y 141 glifos de fuente.
 > **Arte:** pase pixel-art con 67 unidades de 48/56/64 px, 70 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
+
+<p align="center"><img src="../../../../../../docs/screenshoots/01_main_menu.png" alt="Menú principal de Ancient Wars: Sparta" width="760"><br><sub>Ancient Wars: Sparta — menú principal.</sub></p>
+
+<p align="center"><img src="../../../../../../docs/screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real" width="760"><br><sub>Combate en tiempo real con HUD completo.</sub></p>
+
+
+
+---
+
+### Tráilers y galería de capturas
+
+- **Tráilers** en [`docs/videos/`](../../../../../../docs/videos/README.md):
+  [`15 s`](../../../../../../docs/videos/ancient_wars_sparta_trailer_15s.mp4),
+  [`30 s`](../../../../../../docs/videos/ancient_wars_sparta_trailer_30s.mp4) y
+  [`60 s`](../../../../../../docs/videos/ancient_wars_sparta_trailer_60s.mp4) (1920×1080, 30 fps,
+  H.264/AAC con música original del juego).
+- **20 capturas de juego real** en [`docs/screenshoots/`](../../../../../../docs/screenshoots/README.md)
+  (menú, facción, campaña, cinemática, partida personalizada, opciones, wiki, guardado, partida,
+  economía, marcha, combate, héroe, naval, diplomacia, registro F12, pausa y diseñador).
 
 ---
 
@@ -128,7 +147,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 
 - **Guardado/carga:** formato JSON v1 con metadatos y estado completo; el roundtrip reproduce
   exactamente `SimHash` y la evolución posterior (incluidas IA, colas, pathfinding y visibilidad).
-- **Opciones:** Vídeo (calidad, resolución para ventana, **modo de pantalla Pantalla completa por
+- **Opciones:** Vídeo (calidad, **límite de FPS 30/60/120**, resolución para ventana, **modo de pantalla Pantalla completa por
   defecto / Ventana**, brillo, velocidad de cámara, escala UI 0,8–1,3×), Audio (5
   volúmenes + 5 silencios + prueba), Juego (dificultad, idioma, barras de vida, consejos de
   tutorial, autoguardado, pausa al perder foco), Controles (remap de 19 acciones).
@@ -157,8 +176,8 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
 | Audio y animaciones completos | 289 WAV/693 pruebas audio; 165 hojas de animación y atlas de 24 efectos | ✅ |
 | Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 193 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
-| Interfaz trilingüe EN/ES/FR con paridad | 1179 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
-| Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (física `Alis.Core.Physic` + caché de auras) | ✅ |
+| Interfaz trilingüe EN/ES/FR con paridad | 1181 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
+| Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms y límite 30/60/120 FPS | `PerformanceBudgetTests` (física `Alis.Core.Physic` + caché de auras), `GraphicsOptionsTests` y pacing preciso de `ContextHandler` | ✅ |
 | AOT nativo sin diagnósticos ALIS/IL | `dotnet publish -c Release -f net10.0 -r osx-arm64` + arranque/captura | ✅ |
 | CI multiplataforma net8/net10 + AOT | `.github/workflows/[ALIS][SAMPLE][ANCIENT_WARS][CI].yml` | ✅ |
 | Documentación viva y manual | `docs/00`…`15`, README del sample y del plan | ✅ |

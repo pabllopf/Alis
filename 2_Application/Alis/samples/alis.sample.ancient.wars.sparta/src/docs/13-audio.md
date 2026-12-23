@@ -5,6 +5,9 @@
 > locución y música adaptativa) y **pp. 107–108** (opciones). No se copia ningún audio, voz, texto
 > hablado ni partitura del original: todo el material se sintetiza desde cero.
 
+<p align="center"><img src="../../../../../../docs/screenshoots/07_options_audio.png" alt="Opciones → Audio: cinco volúmenes, silencios por categoría y prueba." width="760"><br><sub>Opciones → Audio: cinco volúmenes, silencios por categoría y prueba.</sub></p>
+
+
 ## 1. Qué pide el original y cómo se cubre
 
 | Fuente documental | Original | Nuestra implementación |
@@ -185,7 +188,7 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
 - Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (290 BMP de UI en
-  total); textos ampliados actualmente a **1179 claves** EN/ES/FR.
+  total); textos ampliados actualmente a **1181 claves** EN/ES/FR.
 
 ## 4. Arte sonoro original
 
@@ -219,8 +222,8 @@ propio de tono grave, compresión, saturación cálida y reverb de sala:
 
 Validación realizada:
 
-- **Sample:** **543/543** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
-  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1179 claves.
+- **Sample:** **545/545** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1181 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.
