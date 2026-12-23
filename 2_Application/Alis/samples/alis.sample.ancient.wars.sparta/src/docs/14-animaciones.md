@@ -86,7 +86,7 @@ selección y un destello expansivo cuando `Unit.HitFlash > 0`; esto no altera el
 
 `tools/generate_animation_assets.py` (Python estándar, determinista) reutiliza la paleta y la
 herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.py`, y escribe
-**140 hojas BMP** (celdas direccionales ampliadas y `fx_world.bmp`):
+**165 hojas BMP** (celdas direccionales ampliadas y `fx_world.bmp`):
 
 - **67 hojas de unidades** (6×30; celdas del tamaño exacto del sprite base: 48×48 humanoides,
   caballos, camellos, carros, pantera y máquinas; 56×48 arietes y naves pesadas; 64×64 elefantes;
@@ -100,31 +100,61 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
     colgantes, tripulación, choque y colapso.
   - Pantera sagrada: 48×48, cuadrúpedo negro con collar de oro, cola, zancada, embestida con
     zarpas/fauces, casteo con aura dorada y muerte.
+  - El **equipo dinámico** (armas y escudos) se compone en tiempo real: las 14 unidades militares
+    humanoides usan una hoja de cuerpo sin arma/escudo horneados y `ViewSync` superpone la hoja de
+    animación `e_<id>_sheet.bmp` del loadout vivo (idle, caminar, ataque, trabajo, muerte y casteo
+    en las mismas 5 vistas). Cada una de las 16 piezas de equipo tiene su hoja propia 6×30 con
+    animación diferenciada (estoque de lanza, tajo de espada, hachazo, arco corto/largo con tensado
+    distinto, espadas dobles, lanza pesada, escudos pelta/aspis, ariete, piedra de catapulta,
+    espolón naval, colmillos y ballesta).
   - Resto de unidades (caballos, camellos, elefantes, carros, naves, máquinas): hoja 6×30 (6 clips × 5 vistas canónicas) generada
     desde el sprite base detallado con mecido, avance, ataque, trabajo, muerte y casteo.
-- **67 hojas de edificios** (4×8 = 2 clips × 4 fachadas 2,5D; cada edificio conserva su BMP base
-  detallado por facción y añade por frame estandarte de facción ondeante, antorchas/llamas, humo de
-  chimenea, resplandor de forja y chispas, cultivos meciéndose y animales en granjas/rediles, ondas
-  en el oasis, destellos de oro y farol en minas, flechas volando en campos de tiro,
-  lanzas/escudos en cuarteles y orbes/estrellas en santuarios y palacios). La fila `active`
-  intensifica estos efectos; las cuatro fachadas aplican espejo/oblicuidad y sombreado volumétrico
-  para que los edificios lean como volúmenes 2,5D junto a las unidades direccionales.
+- **Hojas de equipo** (16, 6×30 de 48×48): una por cada arma/escudo de `gamedata.json`
+    (`e_fists_sheet.bmp`, `e_short_spear_sheet.bmp`, ..., `e_heavy_spear_sheet.bmp`), con dibujo y
+    movimiento propios por clip y dirección; se usan como capa de arma/escudo sobre las unidades
+    con `AnimationLibrary.UsesEquipmentOverlay` y se validan en `EquipmentVisualTests`.
+- **Hojas de fauna** (6, 4×1 de 64×48): una por especie de caza (`p_animal_deer_sheet.bmp`,
+  `p_animal_ibex_sheet.bmp`, `p_animal_boar_sheet.bmp`, `p_animal_gazelle_sheet.bmp`,
+  `p_animal_oryx_sheet.bmp` y `p_animal_ostrich_sheet.bmp`) con 4 frames de zancada/pastoreo,
+  dibujadas por `tools/animal_art.py`; sus BMP base homónimos (`p_animal_<id>.bmp`) y las hojas se
+  validan en `AnimalArtTests`.
+- **70 hojas de edificios:** 58 edificios estándar usan **4×8** (2 clips idle/active × 4 fachadas
+  2,5D; cada edificio conserva su BMP base detallado por facción y añade por frame estandarte de
+  facción ondeante, antorchas/llamas, humo de chimenea, resplandor de forja y chispas, cultivos
+  meciéndose y animales en granjas/rediles, ondas en el oasis, destellos de oro y farol en minas,
+  flechas volando en campos de tiro, lanzas/escudos en cuarteles y orbes/estrellas en santuarios y
+  palacios). Las **12 hojas de fortificación** (`wooden_wall`, `stone_wall`, `gate`, `watchtower`
+  y sus variantes persa y egipcia) usan **4×32**: 16 máscaras de conexión N/E/S/O por 2 estados
+  (puerta cerrada/abierta o torre inactiva/ocupada) con 4 frames de banderín/antorcha; las puertas
+  abiertas muestran vano oscuro, rastrillo alzado y hojas plegadas. `ViewSync` mantiene la fachada
+  frontal fija en edificios normales y elige máscara/estado de fortificación en cada tick. La fila
+  `active` intensifica los efectos de los edificios estándar; las cuatro fachadas aplican
+  espejo/oblicuidad y sombreado volumétrico para que lean como volúmenes 2,5D junto a las unidades
+  direccionales.
+- **Herramienta `tools/animal_art.py` (fauna):** 6 especies de caza (`deer`, `ibex`, `boar`,
+  `gazelle`, `oryx`, `ostrich`) en celdas de 64×48 con contorno, sombreado y 4 frames de
+  zancada/pastoreo; escribe `p_animal_<id>.bmp` y `p_animal_<id>_sheet.bmp` (4×1). El ciervo,
+  el íbice y el órix llevan astas/cuernos ramificados, el jabalí cerdas y colmillos, la gacela
+  franja lateral y el avestruz cuello/patas rosadas; la escala 0,94–1,0 deja cuerpos de ~1,5
+  casillas junto a los humanoides de 48 px.
 - **Hojas de props/obra/proyectil** (4×1): árbol 48×56 con copa desplazada por seno, oro 48×40
-  con destellos, íbice 48×40 con respiración, agua 32×32 con ondas/brillos, obra 64×64 con
-  farol/banderín/polvo y flecha 16×6 con estela; `p_construction_sheet` mantiene 64×64.
+  con destellos, íbice 48×40 con respiración (legado `p_hunt`), agua 32×32 con ondas/brillos, obra
+  64×64 con farol/banderín/polvo y flecha 16×6 con estela; `p_construction_sheet` mantiene 64×64.
 - **Atlas `fx/fx_world.bmp`** (4×24 frames de 32×32) redibujado con la paleta nueva: arcos,
   estocadas, herramientas (hacha/pico/martillo/azada), bloqueo con escudo lambda, impactos,
   polvo, humo, fuego, curación, veneno, quemadura, aturdimiento, rotura de armadura, aura, arco,
-  fardos de carga (madera/oro/alimento), `stone`, `orb` y `wreck`. Total: **140 hojas
+  fardos de carga (madera/oro/alimento), `stone`, `orb` y `wreck`. Total: **165 hojas
   `*_sheet.bmp`** más `fx_world.bmp` (4×24).
 
 ## 3. Validación
 
-- **Sample:** **512/512** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
+- **Sample:** **541/541** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
   las 8 direcciones, espejo oeste, clips por fachada y `ReplaceClip`; `ArtScaleTests` con 4 casos
-  que verifican celdas 6×30/4×8, escala de las 67 unidades y 67 edificios, 140 hojas, props y que
-  las vistas direccionales/fachadas tienen píxeles distintos; `WikiCatalogTests` e
-  `ImageLoadingTests`). La
+  que verifican celdas 6×30/4×8, escala de las 67 unidades y 70 edificios, 165 hojas, props y que
+  las vistas direccionales/fachadas tienen píxeles distintos; `EquipmentVisualTests` (3) que
+  exige un icono único y una hoja 6×30 única por cada uno de los 16 equipos, y que las 14
+  unidades militares humanoides compongan overlays de su loadout; `AnimalArtTests` (1) valida los
+  6 sprites base y hojas 4×1 de fauna; `WikiCatalogTests` e `ImageLoadingTests`). La
   lectura de BMP en `Image.LoadFromStream` salta al `pixelDataOffset`, de modo que las hojas y
   efectos ya no se dibujan con 5 px de desplazamiento por fila ni con el borde derecho reapareciendo
   a la izquierda.

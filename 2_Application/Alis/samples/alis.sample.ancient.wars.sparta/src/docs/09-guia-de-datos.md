@@ -8,7 +8,7 @@ Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqu
 - **`strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
   `clave: texto` de la UI, avisos, tooltips, ayuda y wiki (`Game/Localization/Loc.cs`, fachada del
   módulo `Alis.Extension.Language.Translator` con `JsonTranslationProvider`). Las tres deben tener
-  exactamente las mismas 1127 claves y ningún valor vacío.
+  exactamente las mismas 1179 claves y ningún valor vacío.
 - **`campaign_dialogues.json`** → historias `lacedaemonian`, `persian`, `egyptian` y `skirmish`,
   cada una con `id`, `start` y `nodes[]` (`id`, `speaker` como clave, `text` como clave,
   `options[]` con `text` y `next` = id de nodo o `end`). Se resuelve con
@@ -46,7 +46,12 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 > unidad única; los ids de unidad deben existir en `gamedata.json`, pertenecer a la facción y
 > estar en `trains` de su cuartel. Las plantillas `mission_special_*.json` se cargan mediante
 > `MissionCatalog.SpecialTemplates` y las 9 plantillas personalizadas `mission_custom_*.json` mediante
-> `MissionCatalog.CustomTemplates`; todas necesitan sus chunks `chunk_<mapId>_r*_c*.bmp`. El perfil
+> `MissionCatalog.CustomTemplates`; todas necesitan sus chunks `chunk_<mapId>_r*_c*.bmp`. En
+> compilación `Debug`, `MissionCatalog.CustomTemplates` y `FrontEndCatalog.DebugMaps` añaden la
+> plantilla `mission_testing_grounds.json` (`testing_grounds`, 72×56, 8 plazas), oculta en
+> `Release`; `SkirmishBuilder` rellena la facción elegida con todos sus edificios y unidades,
+> tripulación en máquinas/naves, 5000 de cada recurso y modo libre sin oponentes, mientras
+> `RtsGame.ApplyDebugUnlocks` concede todas las tecnologías y equipos. El perfil
 > guarda `MissionBestStars`; `CampaignProgress` deriva de ahí el desbloqueo de la siguiente misión
 > (≥1 estrella), los mapas/unidades especiales (campaña completa) y las unidades únicas (3
 > estrellas en las 12 misiones).
@@ -150,7 +155,7 @@ y excluye los JSON de `None`; `GameDatabase.ReadEmbeddedResource` los lee por no
 | `pop`, `upkeep` | Población y alimento por minuto. |
 | `carryCapacity`, `gatherRate`, `buildPower` | Tala/carga, ritmo de recolección y velocidad de construcción (trabajadores). |
 | `defaultPrimaryWeapon` / `defaultSecondaryWeapon` / `defaultShield` | Loadout inicial. Para trabajadores/apoyo con `canEquip* = false` son su equipo fijo. |
-| `canEquipWeapons`, `canEquipShield` | Habilitan las ranuras y el ciclo de equipo en el HUD. |
+| `canEquipWeapons`, `canEquipShield` | Habilitan las ranuras y el reentrenamiento de equipo en el HUD. |
 | `aura`, `auraDamageMultiplier` | Aura de daño (Flautista: radio 5,5, ×1,2). |
 | `isHero`, `ability*` | Habilidad activa del héroe (Arenga: id `warcry`, radio 6, ×1,3, 10 s, 45 s). Un héroe debe tener `abilityId` y `abilityName` trilingüe. |
 | `sprite` | Nombre de archivo BMP en `Assets/Sprites/units/` (por convención `u_<id>.bmp`). Su hoja animada es `u_<id>_sheet.bmp` (6 columnas × 6 filas: idle, walk, attack, work, death, cast), generada por `tools/generate_animation_assets.py`. |
@@ -207,7 +212,8 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
   `mapId` identifica el layout de terreno (por defecto `mountain_pass`) y selecciona los chunks
   `chunk_{mapId}_r{fila}_c{col}.bmp`; `ViewSync` redondea hacia arriba (`ceil`) y los chunks de
   borde son transparentes fuera del mapa, por lo que `width`/`height` ya no necesitan ser
-  múltiplos de `chunkSize`; los 24 layouts actuales miden 56×40, 48×40, 48×32 o 40×32.
+  múltiplos de `chunkSize`; los 25 layouts actuales miden 56×40, 48×40, 48×32, 40×32 o 72×56
+  (el campo de pruebas solo Debug).
 - **`nodes`**: `kind` `wood`, `gold` o `hunt`; dentro del mapa; sobre terreno transitable; `amount > 0`.
   Los nodos de oro se cubren al construir una mina encima.
 - **`players`**: deben incluir el jugador `0` (humano en la UI actual); facción existente; recursos
@@ -278,7 +284,7 @@ se entrena en la Acrópolis). Las clases de armadura, daño y costes deben cuadr
 1. Crea el mapa: define límites/zonas en `tools/generate_assets.py`/`tools/generate_campaigns.py`
    (o pinta la rejilla a mano), añade `mapId` al JSON de misión y ejecuta
    `python3 tools/generate_terrain_assets.py` para generar sus chunks
-   (`chunk_{mapId}_r*_c*.bmp`, 256×256 para `chunkSize: 8`; 685 chunks en total para los 24 layouts únicos).
+   (`chunk_{mapId}_r*_c*.bmp`, 256×256 para `chunkSize: 8`; 748 chunks en total para los 25 layouts únicos: 24 públicos + 1 de pruebas Debug).
 2. Añade el JSON en `Assets/Data/`: el target del `.csproj` lo incluye en `assets.pack` y el
    parser AOT-safe (`GameDataJson` + `JsonRead`) debe mapear sus campos (sin `JsonSerializer`).
 3. Carga la misión: hoy `GameDatabase.LoadDefaultMission()` lee `mission_thermopylae.json`; para
@@ -327,7 +333,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   código. El código los resuelve con `Loc.T(texto)` en el idioma activo. La validación exige los
   tres campos (o la clave en las tres tablas).
 - **UI:** botones, paneles, tooltips, ayuda, avisos y motivos de victoria/derrota viven en
-  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1127 claves idénticas en los
+  `Assets/Data/strings-en.json`, `strings-es.json` y `strings-fr.json` (1179 claves idénticas en los
   tres). En el código se usan con `Loc.T("clave", args...)`. Si falta una clave se muestra
   `!clave` (y las pruebas vigilan mismas claves, ningún valor vacío y mismos marcadores `{n}`).
 - **Alertas y eventos:** `AlertEvent` y `MissionEndedEvent` guardan la clave (y argumentos) y
@@ -350,14 +356,18 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
 - Genera: `Assets/Data/mission_thermopylae.json` (`mountain_pass`), `mission_persia.json`
   (`persian_heartlands`) y `mission_egypt.json` (`nile_valley`) con textos `{ en, es, fr }`,
   `Assets/Sprites/units/*.bmp`, `Assets/Sprites/buildings/*.bmp` y `Assets/Sprites/props/*.bmp`
-  (`p_tree`, `p_gold`, `p_hunt`, `p_water`, `p_construction`, `p_rubble`, `p_corpse`, `p_arrow`).
-  `tools/map_layouts.py` define los 24 layouts únicos y los nodos; `tools/generate_campaigns.py`
-  genera las otras 9 misiones de campaña, las 9 plantillas personalizadas y las 3 especiales; y
-  `tools/generate_terrain_assets.py` genera los 685 chunks BMP indexados de 8 bits de los 24
+  (`p_tree`, `p_gold`, `p_hunt`, `p_water`, `p_construction`, `p_rubble`, `p_corpse`, `p_arrow`,
+  `p_animal_{deer,ibex,boar,gazelle,oryx,ostrich}`).
+  `tools/map_layouts.py` define los 25 layouts únicos y los nodos; `tools/generate_campaigns.py`
+  genera las otras 9 misiones de campaña, las 9 plantillas personalizadas, las 3 especiales y la
+  plantilla de pruebas `mission_testing_grounds.json` (solo expuesta en Debug); y
+  `tools/generate_terrain_assets.py` genera los 748 chunks BMP indexados de 8 bits de los 25
   `mapId` con transiciones y 12 decoraciones temáticas por mapa (`chunk_{mapId}_r{r}_c{c}.bmp`). Las animaciones se generan
-  aparte con `tools/generate_animation_assets.py`: 140 hojas `u_*_sheet.bmp` (67),
-  `b_*_sheet.bmp` (67) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
-  `Assets/Sprites/fx/fx_world.bmp` (4×24). El UI (290 BMP, 144 iconos, 134 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
+  aparte con `tools/generate_animation_assets.py`: 165 hojas `*_sheet.bmp` (67 de unidades, 16 de equipo, 70 de edificios, 6 de props/obra/agua/flecha y 6 de especies animales) y
+  `b_*_sheet.bmp` (70: 58 estándar 4×8 y 12 de muralla/puerta/torre 4×32) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
+  `Assets/Sprites/fx/fx_world.bmp` (4×24), más **16 hojas de overlay de equipo** `e_*_sheet.bmp`
+  (6×30 de 48×48, armas y escudos) que `ViewSync` compone sobre el cuerpo de las unidades
+  militares humanoides según su loadout vivo. El UI (312 BMP, 163 iconos, 137 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
   audio base (99 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
   (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
@@ -407,8 +417,11 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
 - **Tecnología:** `faction`, `requiresTech`, `unlocks` (equipo) o `effect`
   (`armorBonus|gatherMultiplier|damageMultiplier|rangedDamageMultiplier|speedBonus|sightBonus|abilityBonus|siegeDamageMultiplier|buildSpeedBonus|upkeepReduction`) + `effectValue`.
 - **Edificio:** `requiresTech`, `requiresCoast`, `buildsShipsOnCoast`, `isWall`, `isGate`,
-  `isTrap`, `trapDamage`, `trapRadius`, `fireVulnerable`, `auraEnemySlow`, `auraHealPerSecond`
-  (además de `auraRadius`, `auraDamageMultiplier`).
+  `isTower`, `garrisonCapacity`, `towerRange`, `towerDamage`, `towerCooldown`, `isTrap`,
+  `trapDamage`, `trapRadius`, `fireVulnerable`, `auraEnemySlow`, `auraHealPerSecond`
+  (además de `auraRadius`, `auraDamageMultiplier`). Las puertas admiten `GateOpen` en runtime
+  (`ToggleGateCommand`) y las torres se construyen sobre un tramo de muralla propio completado,
+  lo sustituyen y alojan unidades/artillería (`GarrisonCommand`).
 - **Desbloqueo de edificios:** `requiresBuilding` exige que el edificio prerrequisito esté
   **completado** (incluida su forma mejorada `palace`, `sanctuary` o `palace_of_the_pharaoh`) y
   `requiresTech` la tecnología investigada. `SimWorld.IsBuildingUnlocked`/`GetUnlockedBuildings`
@@ -436,8 +449,9 @@ en las próximas iteraciones (se documentarán aquí al implementarse):
   `SimWorld.CreateSaveState()/FromSave`; incluye jugadores, unidades (incluidas tripulación/
   pasajeros/estados/loadout), edificios (cola, `burnTime`, mejoras), nodos, cadáveres, visibilidad,
   peticiones de pathfinding, objetivos/triggers, contadores de bajas y estado de todas las IA.
-- **Mapas propios:** 24 layouts únicos (12 campaña, 9 personalizados y 3 especiales) generados
-  por `tools/map_layouts.py`: `mountain_pass`, `persian_heartlands` y `nile_valley` (56×40);
-  `sparta_*`/`persia_*`/`egypt_*` de campaña (48×40); personalizados `custom_*` de 56×40 (8
-  plazas), 48×40 (6 plazas), 48×32 (4 plazas) y 40×32 (2 plazas); y `special_*` (48×32/48×40);
+- **Mapas propios:** 25 layouts únicos (12 campaña, 9 personalizados, 3 especiales y 1 campo de
+  pruebas solo Debug) generados por `tools/map_layouts.py`: `mountain_pass`, `persian_heartlands`
+  y `nile_valley` (56×40); `sparta_*`/`persia_*`/`egypt_*` de campaña (48×40); personalizados
+  `custom_*` de 56×40 (8 plazas), 48×40 (6 plazas), 48×32 (4 plazas) y 40×32 (2 plazas);
+  `custom_testing_grounds` (72×56, 8 plazas, solo Debug); y `special_*` (48×32/48×40);
   cada uno con nodos `wood`/`gold`/`hunt` validados y decoración procedural temática.

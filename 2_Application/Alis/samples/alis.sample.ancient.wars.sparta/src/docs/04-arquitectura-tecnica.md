@@ -244,7 +244,8 @@ Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no
   agua/tierra/roca/edificio/muro (`Cat17`–`Cat21`) y sensor unidad-unidad (`Cat22`). Las
   categorías y máscaras reproducen las reglas de `MapGrid`: barcos solo en agua, tierra solo en
   tierra, muros infranqueables salvo `CanCrossWalls`, puertas permeables para dueño/aliados y
-  bloqueantes para enemigos, y nodos/edificios sólidos para todos.
+  bloqueantes para enemigos (abiertas no tienen fixture y dejan pasar a todos), torres sólidas y
+  nodos/edificios sólidos para todos; las unidades guarnecidas en torres no generan cuerpo.
 - **Separación suave:** cada unidad lleva además un fixture sensor con `OnCollision` que devuelve
   `false` (sin bloqueo del solver) y aplica una velocidad de empuje de hasta 0,03 casillas por
   tick a cada miembro del par, respetando el orden determinista de ids. Así las unidades pueden
@@ -257,6 +258,8 @@ Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no
   cero con el mismo orden de cuerpos (terreno, nodos, edificios, unidades), eliminando contactos
   e impulsos cacheados; el roundtrip mantiene `SimHash` exacto y el replay de 3000 ticks es
   determinista.
+- **Animaciones:** `AnimationLibrary`/`SpriteAnimationPlayer` reproducen hojas 6×30 por unidad y **16 hojas de overlay de equipo** (`e_<id>_sheet.bmp`) que `ViewSync` compone sobre las 14 unidades militares humanoides según su loadout, además de edificios, props y `fx_world.bmp`.
+- **Simulación de fauna:** `AnimalSpecies` define 6 especies nativas y `SimWorld.Animals.cs` actualiza cada tick su paseo territorial, huida/acorralamiento, ocupación de celda y física; los nodos `hunt` guardan `Species`, `Center`, `Home`, `MoveTarget`, `IdleTimer` y `Facing` en `NodeSave`/`SaveStore` y `SimHash`; `ViewSync` elige `p_animal_<especie>_sheet.bmp`, lo espeja según `Facing` y ajusta sombra/altura. `UpdateHunting` persigue y esquila animales en movimiento.
 - **Rendimiento:** el presupuesto de 500 unidades + 200 edificios sigue ≤ 4 ms/tick (medido ~2,7 ms
   en Debug en la suite `PerformanceBudgetTests`).
 - **Proyectiles:** el daño es **instantáneo** en el tick del ataque; el proyectil visual de las armas
@@ -270,8 +273,15 @@ Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no
 `GatherCommand` (nodeId), `BuildCommand` (buildingId), `SalvageCommand` (corpseId),
 `AssignWorkerCommand` (buildingId), `PlaceBuildingCommand` (defId, col, row), `TrainUnitCommand`
 (buildingId, unitDefId), `ResearchCommand` (buildingId, techId), `CraftCommand` (buildingId,
-equipmentId), `EquipCommand` (unitIds, slot, equipmentId), `StanceCommand`, `FormationCommand`,
+equipmentId), `RetrainUnitCommand` (buildingId, unitIds, unitDefId, loadout), `StanceCommand`, `FormationCommand`,
 `HeroAbilityCommand` (unitId), `RallyCommand` (buildingId, destino). Todos llevan `PlayerId`.
+
+`RetrainUnitCommand` sustituye al antiguo `EquipCommand`: valida que el edificio pertenezca al
+jugador, esté completo y entrene la clase; cobra recursos y stock de botín por cada unidad
+(`UnitDesigner.PlanRetrain`) de forma atómica; pasa las unidades a `UnitState.Retraining` con
+temporizador, las bloquea para órdenes/combate y las mantiene atacables; al completar
+`UpdateRetraining` aplica el loadout. Los campos de reentrenamiento se guardan, hashean (`SimHash`)
+y viajan por red.
 
 Los comandos inválidos del jugador humano generan `AlertEvent` (recurso insuficiente, cola llena,
 sin arco, población, máximo de héroe/edificio…).
@@ -318,11 +328,16 @@ quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/ba
   `skirmish` con planos (`id`, `speaker`, `text`, anclas, zoom, duración, easing y efecto). Los
   textos se resuelven con `Loc`; los clips de voz viven en `Assets/Audio/Voice/Cinematics/`.
 - **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 1127 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
+  de 1179 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
   `JsonNativeAot` de `Alis.Core.Aspect.Data.Json`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
   `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
   escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
   `GameDatabase`/`LocTests`.
+- **Catálogo de mapas Debug/Release:** `FrontEndCatalog.DebugMaps` y la entrada extra de
+  `MissionCatalog.CustomTemplates` (`testing_grounds`, `mission_testing_grounds.json`) solo se
+  compilan en `DEBUG`; Partida personalizada los muestra con `[DEBUG]` y `SkirmishBuilder` coloca
+  todos los edificios/unidades de la facción elegida con recursos de prueba. En `Release` el
+  catálogo conserva 12 mapas personalizados públicos y `HasTemplate("testing_grounds")` es falso.
 - **`Assets/Data/campaign_dialogues.json`** → historias de diálogo (`lacedaemonian`, `persian`,
   `egyptian`, `skirmish`) con nodos, hablante, texto, opciones y `next` (otro nodo o `end`). El
   módulo reutilizable `Alis.Extension.Language.Dialogue` aporta `DialogManager.SetTextResolver`,
@@ -476,7 +491,7 @@ No existe todavía. Diseño propuesto:
 | Modificadores de teclado (Shift/Ctrl/Alt) | ⬜ | Añadir modificadores a `KeyEventInfo` y al sondeo de la plataforma. |
 | Atajos con dígitos y teclado numérico | 🟡 (`allKeys` ampliado a D0–D9, F1–F4, flechas, Tab, +/−) | Verificar mapeo de dígitos en macOS/Windows/Linux. |
 | Subrects de textura / atlas / `Tint` | ✅ UV por frame (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`) y tinte multiplicativo por shader (`Sprite.Tint`/`TintR,G,B,A`, uniforme `tint`) | — |
-| Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (140 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
+| Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (165 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
 | `Tilemap` / render de terreno más rápido | ⬜ (hasta 35 sprites de chunk por mapa) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
 | Partículas/decals 2D | ✅ `Alis.Core.Graphic.Effects`: `ParticleSystem`, `WorldEffectsBatch`, `WorldEffectsRenderer` (formas procedurales, sombras suaves y lotes GL) | — |
 | Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 693 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
