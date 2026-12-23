@@ -80,10 +80,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            const float size = 30f;
+            const float size = 22f;
             float x = px - size * 0.5f;
             float y = py - size * 0.5f;
-            ui.Image(image, x + 2f, y + 2f, size, size, new Color(0, 0, 0, 130));
+            ui.Image(image, x + 1f, y + 1f, size, size, new Color(0, 0, 0, 125));
             ui.Image(image, x, y, size, size, new Color(255, 255, 255, 255));
         }
 
@@ -96,13 +96,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             var arrow = UiAssets.Load("ui_cursor_arrow.bmp");
             if (arrow != null)
             {
-                ui.Image(arrow, px - 2f, py - 2f, 28f, 28f);
+                const float size = 20f;
+                ui.Image(arrow, px - 1.5f, py - 1.25f, size, size);
                 return;
             }
 
-            ui.Rect(px, py, 2f, 14f, new Color(250, 242, 218, 255));
-            ui.Rect(px, py, 8f, 2f, new Color(250, 242, 218, 255));
-            ui.Rect(px + 2f, py + 2f, 2f, 8f, new Color(250, 242, 218, 255));
+            ui.Rect(px, py, 2f, 12f, new Color(250, 242, 218, 255));
+            ui.Rect(px, py, 7f, 2f, new Color(250, 242, 218, 255));
+            ui.Rect(px + 2f, py + 2f, 2f, 7f, new Color(250, 242, 218, 255));
         }
     }
 }

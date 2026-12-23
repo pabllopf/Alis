@@ -54,11 +54,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <returns>The plan with cost, time, stock usage or the first validation error.</returns>
         public static UnitTrainPlan Plan(GameDatabase db, PlayerState player, UnitDef def, BuildingDef building, Loadout loadout, bool custom)
         {
+            return PlanCopies(db, player, def, building, loadout, custom, 1);
+        }
+
+        /// <summary>
+        ///     Plans a retraining order for existing units. Each copy pays the training cost and the
+        ///     shape is trained in parallel; stock pieces are consumed per copy and researched pieces
+        ///     add their surcharge to every copy that cannot use loot stock.
+        /// </summary>
+        /// <param name="db">Game database.</param>
+        /// <param name="player">Player paying for the retraining.</param>
+        /// <param name="def">Unit definition being retrained.</param>
+        /// <param name="building">Training building performing the order.</param>
+        /// <param name="loadout">New loadout.</param>
+        /// <param name="copies">Number of selected units to retrain.</param>
+        /// <returns>The combined plan with cost, time, stock usage or the first validation error.</returns>
+        public static UnitTrainPlan PlanRetrain(GameDatabase db, PlayerState player, UnitDef def, BuildingDef building, Loadout loadout, int copies)
+        {
+            if (copies < 1)
+            {
+                return UnitTrainPlan.Invalid("alert.retrain_no_units");
+            }
+
+            return PlanCopies(db, player, def, building, loadout, true, copies);
+        }
+
+        private static UnitTrainPlan PlanCopies(GameDatabase db, PlayerState player, UnitDef def, BuildingDef building, Loadout loadout, bool custom, int copies)
+        {
+            int safeCopies = Math.Max(1, copies);
             UnitTrainPlan plan = new UnitTrainPlan
             {
-                Gold = def.Gold,
-                Wood = def.Wood,
-                Food = def.Food,
+                Gold = def.Gold * safeCopies,
+                Wood = def.Wood * safeCopies,
+                Food = def.Food * safeCopies,
                 Seconds = def.TrainSeconds,
                 ErrorKey = string.Empty,
                 StockPieces = Array.Empty<string>()
@@ -157,17 +185,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             List<string> stockPieces = new List<string>();
-            if (!AddPieceCost(player, primaryDef, ref plan, stockPieces))
+            if (!AddPieceCost(player, primaryDef, ref plan, stockPieces, safeCopies))
             {
                 return plan;
             }
 
-            if (!AddPieceCost(player, secondaryDef, ref plan, stockPieces))
+            if (!AddPieceCost(player, secondaryDef, ref plan, stockPieces, safeCopies))
             {
                 return plan;
             }
 
-            if (!AddPieceCost(player, shieldDef, ref plan, stockPieces))
+            if (!AddPieceCost(player, shieldDef, ref plan, stockPieces, safeCopies))
             {
                 return plan;
             }
@@ -251,28 +279,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return db.TryEquipment(equipmentId, out def) && def.Kind == kind && !def.Hidden;
         }
 
-        private static bool AddPieceCost(PlayerState player, EquipmentDef piece, ref UnitTrainPlan plan, List<string> stockPieces)
+        private static bool AddPieceCost(PlayerState player, EquipmentDef piece, ref UnitTrainPlan plan, List<string> stockPieces, int copies)
         {
             if (piece == null)
             {
                 return true;
             }
 
-            if (player.LootStockOf(piece.Id) > 0)
+            int useStock = Math.Min(player.LootStockOf(piece.Id), Math.Max(1, copies));
+            for (int i = 0; i < useStock; i++)
             {
                 stockPieces.Add(piece.Id);
-                return true;
             }
 
-            if (!player.AvailableEquipment.Contains(piece.Id))
+            int researched = Math.Max(0, copies - useStock);
+            if (researched > 0)
             {
-                plan.ErrorKey = "alert.equipment_not_available";
-                return false;
+                if (!player.AvailableEquipment.Contains(piece.Id))
+                {
+                    plan.ErrorKey = "alert.equipment_not_available";
+                    return false;
+                }
+
+                plan.Gold += (int) MathF.Ceiling(piece.CostGold * GoldSurchargeFactor) * researched;
+                plan.Wood += (int) MathF.Ceiling(piece.CostWood * WoodSurchargeFactor) * researched;
+                plan.Seconds += piece.CraftSeconds * TimeSurchargeFactor;
             }
 
-            plan.Gold += (int) MathF.Ceiling(piece.CostGold * GoldSurchargeFactor);
-            plan.Wood += (int) MathF.Ceiling(piece.CostWood * WoodSurchargeFactor);
-            plan.Seconds += piece.CraftSeconds * TimeSurchargeFactor;
             return true;
         }
     }

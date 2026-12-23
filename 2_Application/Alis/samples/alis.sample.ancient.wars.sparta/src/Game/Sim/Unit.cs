@@ -148,6 +148,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The loadout
         /// </summary>
         public Loadout Loadout;
+        /// <summary>True while the unit is undergoing retraining under a new loadout.</summary>
+        public bool IsRetraining;
+        /// <summary>Seconds left until the active retraining order finishes.</summary>
+        public float RetrainRemaining;
+        /// <summary>Total duration in seconds of the active retraining order.</summary>
+        public float RetrainTotal;
+        /// <summary>Loadout that becomes active when retraining completes.</summary>
+        public Loadout RetrainLoadout;
+        /// <summary>Building where the active retraining order started, or -1.</summary>
+        public int RetrainBuildingId = -1;
         /// <summary>Manual weapon choice used in combat (Auto by default).</summary>
         public WeaponPreference WeaponPreference = WeaponPreference.Auto;
         /// <summary>Active timed statuses (poison, burn, blindness, buffs and debuffs).</summary>
@@ -241,6 +251,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         public List<int> Passengers = new List<int>();
         /// <summary>Machine unit id this worker is crewing, or -1 when free.</summary>
         public int CrewOf = -1;
+        /// <summary>Wall tower building id sheltering this unit, or -1 when on the map.</summary>
+        public int GarrisonBuildingId = -1;
         /// <summary>Workers assigned as operators of this machine.</summary>
         public List<int> CrewUnitIds = new List<int>();
         /// <summary>Distance travelled since the last charge attack, used for charge damage.</summary>
@@ -273,8 +285,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>True when the unit is sheltered inside a wall tower rather than standing on the map.</summary>
+        public bool IsGarrisoned => GarrisonBuildingId >= 0;
+
         /// <summary>True when the unit can receive orders, move, fight and be targeted.</summary>
-        public bool IsActive => !IsDead && BoardedIn < 0 && CrewOf < 0 && IsCrewed;
+        public bool IsActive => !IsDead && !IsRetraining && BoardedIn < 0 && CrewOf < 0 && GarrisonBuildingId < 0 && IsCrewed;
 
         /// <summary>Current health fraction in [0, 1].</summary>
         public float HealthFraction => MaxHp > 0 ? SimMath.Clamp(Hp / MaxHp, 0f, 1f) : 0f;

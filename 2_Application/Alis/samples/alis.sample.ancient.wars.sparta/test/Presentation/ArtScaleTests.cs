@@ -64,7 +64,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         public void BuildingsShouldFillTheirTileFootprintWithMatchingSheets()
         {
             GameDatabase database = GameDatabase.LoadDefault();
-            Assert.Equal(67, database.Buildings.Count);
+            Assert.Equal(70, database.Buildings.Count);
             foreach (BuildingDef building in database.Buildings)
             {
                 Image baseSprite = Image.LoadImageFromResources("b_" + building.Id + ".bmp");
@@ -75,10 +75,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 string sheetName = AnimationLibrary.BuildingSheet(building.Id);
                 Image sheet = Image.LoadImageFromResources(sheetName);
                 Assert.NotNull(sheet);
-                Assert.Equal(baseSprite.Width, sheet.Width / AnimationLibrary.BuildingColumns);
-                Assert.Equal(baseSprite.Height, sheet.Height / AnimationLibrary.BuildingRows);
-                Assert.Equal(0, sheet.Width % AnimationLibrary.BuildingColumns);
-                Assert.Equal(0, sheet.Height % AnimationLibrary.BuildingRows);
+                int columns = AnimationLibrary.UsesFortificationSheet(building.Id)
+                    ? AnimationLibrary.FortificationColumns
+                    : AnimationLibrary.BuildingColumns;
+                int rows = AnimationLibrary.UsesFortificationSheet(building.Id)
+                    ? AnimationLibrary.FortificationRows
+                    : AnimationLibrary.BuildingRows;
+                Assert.Equal(baseSprite.Width, sheet.Width / columns);
+                Assert.Equal(baseSprite.Height, sheet.Height / rows);
+                Assert.Equal(0, sheet.Width % columns);
+                Assert.Equal(0, sheet.Height % rows);
             }
 
             Assert.Equal(128, Image.LoadImageFromResources("b_acropolis.bmp").Width);
@@ -158,6 +164,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             }
 
             Assert.True(facadeHashes.Count >= 3, "The 2.5D building facades should differ visually.");
+
+            Image wallSheet = Image.LoadImageFromResources("b_stone_wall_sheet.bmp");
+            Assert.NotNull(wallSheet);
+            int ww = wallSheet.Width / AnimationLibrary.FortificationColumns;
+            int wh = wallSheet.Height / AnimationLibrary.FortificationRows;
+            HashSet<int> maskHashes = new HashSet<int>();
+            for (int mask = 0; mask < AnimationLibrary.FortificationMasks; mask++)
+            {
+                maskHashes.Add(HashCell(wallSheet, 0, mask * wh, ww, wh));
+            }
+
+            Assert.True(maskHashes.Count >= 8, "Wall connection masks should produce distinct corners and junctions.");
+
+            Image gateSheet = Image.LoadImageFromResources("b_gate_sheet.bmp");
+            Assert.NotNull(gateSheet);
+            int closedHash = HashCell(gateSheet, 0, 10 * wh, ww, wh);
+            int openHash = HashCell(gateSheet, 0, (AnimationLibrary.FortificationMasks + 10) * wh, ww, wh);
+            Assert.NotEqual(closedHash, openHash);
         }
 
         private static int HashCell(Image sheet, int x0, int y0, int w, int h)

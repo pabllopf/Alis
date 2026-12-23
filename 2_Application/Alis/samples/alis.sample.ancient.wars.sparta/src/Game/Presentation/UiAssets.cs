@@ -52,6 +52,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <returns>The image or null.</returns>
         internal static Image Icon(string name) => Load("ui_i_" + name + ".bmp");
 
+        /// <summary>Returns the representative icon name (ui_i_equip_&lt;id&gt;.bmp) for an equipment piece.</summary>
+        /// <param name="equipmentId">Equipment definition id.</param>
+        /// <returns>Icon name without file name prefix, or empty.</returns>
+        internal static string EquipmentIconName(string equipmentId)
+        {
+            return string.IsNullOrWhiteSpace(equipmentId) ? string.Empty : "equip_" + equipmentId;
+        }
+
+        /// <summary>Returns the representative icon image for an equipment piece.</summary>
+        /// <param name="equipmentId">Equipment definition id.</param>
+        /// <returns>The cached image, or null.</returns>
+        internal static Image EquipmentIcon(string equipmentId)
+        {
+            string name = EquipmentIconName(equipmentId);
+            return string.IsNullOrEmpty(name) ? null : Icon(name);
+        }
+
         /// <summary>Returns the portrait card generated for a unit or building sprite.</summary>
         /// <param name="spriteFile">Sprite file name such as u_hoplite.bmp.</param>
         /// <returns>The portrait image or null.</returns>

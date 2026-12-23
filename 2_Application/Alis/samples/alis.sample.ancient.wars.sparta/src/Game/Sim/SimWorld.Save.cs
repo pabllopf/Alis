@@ -78,6 +78,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     ReturningCargo = unit.ReturningCargo, WorkBuildingId = unit.WorkBuildingId, GatherTimer = unit.GatherTimer,
                     BuildTimer = unit.BuildTimer, LoadoutPrimary = unit.Loadout.Primary ?? string.Empty,
                     LoadoutSecondary = unit.Loadout.Secondary ?? string.Empty, LoadoutShield = unit.Loadout.Shield ?? string.Empty,
+                    IsRetraining = unit.IsRetraining, RetrainRemaining = unit.RetrainRemaining, RetrainTotal = unit.RetrainTotal,
+                    RetrainLoadoutPrimary = unit.RetrainLoadout.Primary ?? string.Empty,
+                    RetrainLoadoutSecondary = unit.RetrainLoadout.Secondary ?? string.Empty,
+                    RetrainLoadoutShield = unit.RetrainLoadout.Shield ?? string.Empty,
+                    RetrainBuildingId = unit.RetrainBuildingId,
                     WeaponPreference = (int) unit.WeaponPreference, Stance = (int) unit.Stance,
                     AnchorX = unit.Anchor.X, AnchorY = unit.Anchor.Y, HasAnchor = unit.HasAnchor,
                     BuffDamageMultiplier = unit.BuffDamageMultiplier, BuffDamageUntil = unit.BuffDamageUntil,
@@ -88,7 +93,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     SkillArmorBonus = unit.SkillArmorBonus, SkillAbilityRadiusBonus = unit.SkillAbilityRadiusBonus,
                     SkillCooldownReduction = unit.SkillCooldownReduction, SkillAbilityPowerBonus = unit.SkillAbilityPowerBonus,
                     AnimPhase = unit.AnimPhase, HitFlash = unit.HitFlash, IsDead = unit.IsDead, BoardedIn = unit.BoardedIn,
-                    CrewOf = unit.CrewOf, ChargeTravel = unit.ChargeTravel
+                    CrewOf = unit.CrewOf, ChargeTravel = unit.ChargeTravel, GarrisonBuildingId = unit.GarrisonBuildingId
                 };
                 if (unit.Path != null) save.Path.AddRange(unit.Path);
                 foreach (StatusEffect status in unit.Statuses)
@@ -122,9 +127,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     MaxHp = building.MaxHp, Complete = building.Complete, BuildProgress = building.BuildProgress,
                     HasRally = building.HasRally, RallyX = building.RallyX, RallyY = building.RallyY,
                     GoldNodeId = building.GoldNodeId, UnderAttackAlerted = building.UnderAttackAlerted,
-                    BurnTime = building.BurnTime, IsDead = building.IsDead
+                    BurnTime = building.BurnTime, IsDead = building.IsDead,
+                    GateOpen = building.GateOpen, AttackCooldown = building.AttackCooldown
                 };
                 save.Workers.AddRange(building.Workers);
+                save.Garrison.AddRange(building.Garrison);
                 foreach (QueueItem item in building.Queue)
                 {
                     QueueSave q = new QueueSave
@@ -152,7 +159,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 state.Nodes.Add(new NodeSave
                 {
                     Id = node.Id, Kind = node.Kind, Col = node.Col, Row = node.Row, Amount = node.Amount,
-                    MaxAmount = node.MaxAmount, Depleted = node.Depleted, Covered = node.Covered, ReservedBy = node.ReservedBy
+                    MaxAmount = node.MaxAmount, Depleted = node.Depleted, Covered = node.Covered, ReservedBy = node.ReservedBy,
+                    Species = node.Species ?? string.Empty, PosX = node.Center.X, PosY = node.Center.Y,
+                    HomeX = node.Home.X, HomeY = node.Home.Y, TargetX = node.MoveTarget.X, TargetY = node.MoveTarget.Y,
+                    IdleTimer = node.IdleTimer, Facing = node.Facing
                 });
             }
 
@@ -275,14 +285,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             world.LocalPlayerId = state.HumanPlayerId;
             world.Nodes.Clear();
             world.NodesById.Clear();
+            string restoreEcosystem = AnimalSpecies.EcosystemFor(mission);
+            int restoreHuntSlot = 0;
             foreach (NodeSave save in state.Nodes)
             {
                 ResourceNode node = new ResourceNode
                 {
                     Id = save.Id, Kind = save.Kind, Col = save.Col, Row = save.Row, Amount = save.Amount,
                     MaxAmount = save.MaxAmount, Depleted = save.Depleted, Covered = save.Covered, ReservedBy = save.ReservedBy,
-                    Center = MapGrid.CellCenter(save.Col, save.Row)
+                    Center = MapGrid.CellCenter(save.Col, save.Row), Species = save.Species ?? string.Empty
                 };
+                if (node.IsHunt)
+                {
+                    if (string.IsNullOrEmpty(node.Species))
+                    {
+                        world.RestoreAnimalNode(node, string.Empty, node.Center, node.Center, node.Center, 0f, 0f, restoreEcosystem, restoreHuntSlot);
+                    }
+                    else
+                    {
+                        world.RestoreAnimalNode(node, node.Species,
+                            new Vector2(save.PosX, save.PosY), new Vector2(save.HomeX, save.HomeY),
+                            new Vector2(save.TargetX, save.TargetY), save.IdleTimer, save.Facing,
+                            restoreEcosystem, restoreHuntSlot);
+                    }
+
+                    restoreHuntSlot++;
+                }
+
                 world.Nodes.Add(node);
                 world.NodesById[node.Id] = node;
                 if (!node.Depleted && !node.Covered)
@@ -304,9 +333,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     Center = new Vector2(save.Col + def.Width * 0.5f, save.Row + def.Height * 0.5f),
                     Hp = save.Hp, MaxHp = save.MaxHp, Complete = save.Complete, BuildProgress = save.BuildProgress,
                     HasRally = save.HasRally, RallyX = save.RallyX, RallyY = save.RallyY, GoldNodeId = save.GoldNodeId,
-                    UnderAttackAlerted = save.UnderAttackAlerted, BurnTime = save.BurnTime, IsDead = save.IsDead
+                    UnderAttackAlerted = save.UnderAttackAlerted, BurnTime = save.BurnTime, IsDead = save.IsDead,
+                    GateOpen = save.GateOpen, AttackCooldown = save.AttackCooldown
                 };
                 building.Workers.AddRange(save.Workers);
+                building.Garrison.AddRange(save.Garrison);
                 foreach (QueueSave q in save.Queue)
                 {
                     QueueItem item = new QueueItem((QueueKind) q.Kind, q.DefId, q.Total)
@@ -352,6 +383,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     ReturningCargo = save.ReturningCargo, WorkBuildingId = save.WorkBuildingId,
                     GatherTimer = save.GatherTimer, BuildTimer = save.BuildTimer,
                     Loadout = new Loadout(save.LoadoutPrimary, save.LoadoutSecondary, save.LoadoutShield),
+                    IsRetraining = save.IsRetraining, RetrainRemaining = save.RetrainRemaining, RetrainTotal = save.RetrainTotal,
+                    RetrainLoadout = new Loadout(save.RetrainLoadoutPrimary, save.RetrainLoadoutSecondary, save.RetrainLoadoutShield),
+                    RetrainBuildingId = save.RetrainBuildingId,
                     WeaponPreference = (WeaponPreference) save.WeaponPreference, Stance = (Stance) save.Stance,
                     Anchor = new Vector2(save.AnchorX, save.AnchorY), HasAnchor = save.HasAnchor,
                     BuffDamageMultiplier = save.BuffDamageMultiplier, BuffDamageUntil = save.BuffDamageUntil,
@@ -363,7 +397,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     SkillArmorBonus = save.SkillArmorBonus, SkillAbilityRadiusBonus = save.SkillAbilityRadiusBonus,
                     SkillCooldownReduction = save.SkillCooldownReduction, SkillAbilityPowerBonus = save.SkillAbilityPowerBonus,
                     AnimPhase = save.AnimPhase, HitFlash = save.HitFlash, IsDead = save.IsDead,
-                    BoardedIn = save.BoardedIn, CrewOf = save.CrewOf, ChargeTravel = save.ChargeTravel
+                    BoardedIn = save.BoardedIn, CrewOf = save.CrewOf, ChargeTravel = save.ChargeTravel,
+                    GarrisonBuildingId = save.GarrisonBuildingId
                 };
                 if (save.Path.Count > 0)
                 {

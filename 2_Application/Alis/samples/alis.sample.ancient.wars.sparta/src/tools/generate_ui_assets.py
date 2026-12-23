@@ -4,6 +4,7 @@
 All artwork is produced procedurally (or reuses the sample's own generated sprites); no pixels
 from the reference game are copied. Usage: python3 tools/generate_ui_assets.py
 """
+import json
 import math
 import os
 import random
@@ -1791,6 +1792,258 @@ def make_icons():
         style_icon(name, pen.finish()).save_bmp(os.path.join(UI, "ui_i_" + name + ".bmp"))
 
 
+def draw_equipment_icon(eid, p):
+    """Draws one distinct, representative 32x32 icon for an equipment id."""
+    gold = c("#f5c84f"); gold_hi = c("#fff2b2"); gold_dk = c("#a9701b"); gold_sh = c("#4a2e0a")
+    bronze = c("#c18e47"); bronze_dk = c("#735023"); bronze_hi = c("#f0cb88")
+    wood = c("#b97838"); wood_dk = c("#673c18"); wood_hi = c("#e6ad6c")
+    steel = c("#d3dce2"); steel_hi = c("#f8fcff"); steel_dk = c("#6d7d88"); steel_sh = c("#252e36")
+    cream = c("#f7eed9"); parchment = c("#e7d6b2"); parch_dk = c("#ac966d")
+    blue = c("#3d78b8"); blue_hi = c("#92c8f4"); blue_dk = c("#1e426b")
+    red = c("#c93629"); red_hi = c("#ff8464"); red_dk = c("#741c16")
+    wicker = c("#d8b06b"); wicker_dk = c("#9a6b2f"); wicker_hi = c("#f2d79a")
+    ivory = c("#f4e8cf"); ivory_dk = c("#b9a27a")
+    stone = c("#918b7e"); stone_hi = c("#c7c0b0"); stone_dk = c("#5d584e")
+    ink = c("#17110c"); shadow = (0, 0, 0, 140)
+
+    def blade(cx, cy, length, angle, width, fill=steel, hi=steel_hi, hilt=gold, guard=7.0, grip=5.0, out=steel_sh):
+        a = math.radians(angle)
+        dx, dy = math.cos(a), math.sin(a)
+        nx, ny = -dy, dx
+        tip = (cx + dx * length * 0.55, cy + dy * length * 0.55)
+        base = (cx - dx * length * 0.38, cy - dy * length * 0.38)
+        w = width * 0.5
+        p.shape([tip, (base[0] + nx * w, base[1] + ny * w), (base[0] - nx * w, base[1] - ny * w)], fill, out, 0.9)
+        p.line(base[0] + nx * w * 0.55, base[1] + ny * w * 0.55, tip[0] - dx * 1.2, tip[1] - dy * 1.2, 0.8, hi)
+        gb = (base[0] - dx * 0.3, base[1] - dy * 0.3)
+        p.line(gb[0] + nx * guard * 0.5, gb[1] + ny * guard * 0.5,
+               gb[0] - nx * guard * 0.5, gb[1] - ny * guard * 0.5, 2.5, ink)
+        p.line(gb[0] + nx * guard * 0.5, gb[1] + ny * guard * 0.5,
+               gb[0] - nx * guard * 0.5, gb[1] - ny * guard * 0.5, 1.5, hilt)
+        ge = (gb[0] - dx * grip, gb[1] - dy * grip)
+        p.line(gb[0], gb[1], ge[0], ge[1], 2.6, ink)
+        p.line(gb[0], gb[1], ge[0], ge[1], 1.6, wood_dk)
+        p.disc(ge[0], ge[1], 1.7, 1.7, hilt)
+        p.disc(ge[0] - dx * 0.5, ge[1] - dy * 0.5, 0.7, 0.7, gold_hi)
+
+    def spear(x0, y0, x1, y1, shaft_w, head_len, head_w, shaft=wood, head=steel, bands=False, butt=False, broad=False):
+        p.line(x0 + 0.7, y0 + 0.9, x1 + 0.7, y1 + 0.9, shaft_w + 1.2, ink)
+        p.line(x0, y0, x1, y1, shaft_w, shaft)
+        p.line(x0 + 0.6, y0 - 0.4, x1 + 0.6, y1 - 0.4, max(0.6, shaft_w * 0.35), wood_hi)
+        dx, dy = x1 - x0, y1 - y0
+        d = max(0.001, math.hypot(dx, dy))
+        dx, dy = dx / d, dy / d
+        nx, ny = -dy, dx
+        base = (x1 - dx * 1.2, y1 - dy * 1.2)
+        tip = (x1 + dx * head_len, y1 + dy * head_len)
+        hw = head_w * 0.5
+        if broad:
+            pts = [tip, (base[0] + nx * hw, base[1] + ny * hw), (base[0] - nx * hw, base[1] - ny * hw)]
+            p.shape(pts, head, ink, 1.0)
+            p.line(base[0], base[1], tip[0] - dx * 1.0, tip[1] - dy * 1.0, 0.7, steel_hi)
+            p.line(base[0] - nx * hw, base[1] - ny * hw, base[0] + nx * hw, base[1] + ny * hw, 1.6, bronze_dk)
+        else:
+            pts = [tip, (base[0] + nx * hw, base[1] + ny * hw), (base[0] - nx * hw, base[1] - ny * hw)]
+            p.shape(pts, head, ink, 0.8)
+            p.line(base[0], base[1], tip[0] - dx * 0.8, tip[1] - dy * 0.8, 0.6, steel_hi)
+            p.line(base[0] + nx * hw * 0.7, base[1] + ny * hw * 0.7, base[0] - nx * hw * 0.7, base[1] - ny * hw * 0.7, 1.3, bronze_dk)
+        if bands:
+            for t in (0.12, 0.28):
+                bx = x1 - dx * (d * t)
+                by = y1 - dy * (d * t)
+                p.line(bx + nx * shaft_w * 0.8, by + ny * shaft_w * 0.8, bx - nx * shaft_w * 0.8, by - ny * shaft_w * 0.8, 1.5, gold_dk)
+        if butt:
+            p.disc(x0, y0, 1.7, 1.7, bronze_dk)
+            p.disc(x0 - 0.4, y0 - 0.4, 0.8, 0.8, bronze_hi)
+
+    def shield_round(cx, cy, r, fill, rim, emblem=None, wicker_weave=False):
+        p.disc(cx + 0.6, cy + 0.8, r + 0.8, r + 0.8, shadow)
+        p.disc(cx, cy, r + 1.0, r + 1.0, rim)
+        p.disc(cx, cy, r, r, fill)
+        p.ring(cx, cy, r - 1.2, 1.3, shade_icon(rim, 0.72), 220, 25, 170)
+        p.ring(cx, cy, r - 1.2, 1.1, shade_icon(rim, 1.25), 190, 200, 335)
+        if wicker_weave:
+            for off in (-r * 0.55, -r * 0.2, r * 0.2, r * 0.55):
+                span = math.sqrt(max(0.0, (r - 1.6) ** 2 - off ** 2))
+                p.line(cx - span, cy + off, cx + span, cy + off, 0.7, wicker_dk, 180)
+                p.line(cx + off, cy - span, cx + off, cy + span, 0.7, wicker_hi, 150)
+        if emblem == "lambda":
+            p.line(cx - 2.7, cy + 3.8, cx, cy - 3.6, 1.8, gold_hi)
+            p.line(cx, cy - 3.6, cx + 2.8, cy + 3.8, 1.8, gold_hi)
+            p.line(cx - 2.9, cy + 4.2, cx - 0.2, cy - 3.4, 0.7, gold_dk)
+        p.disc(cx, cy, r * 0.24, r * 0.24, gold_sh)
+        p.disc(cx, cy - 0.2, r * 0.2, r * 0.2, gold)
+        p.disc(cx - 0.6, cy - 0.7, r * 0.08, r * 0.08, gold_hi)
+        p.disc(cx - r * 0.45, cy - r * 0.48, 0.9, 0.9, cream, 200)
+
+    def shade_icon(col, factor):
+        return (max(0, min(255, int(col[0] * factor))), max(0, min(255, int(col[1] * factor))),
+                max(0, min(255, int(col[2] * factor))), col[3])
+
+    if eid == "fists":
+        # Raised gauntleted fist and bronze wrist bracer.
+        p.rect(9.5, 12.5, 13.0, 11.5, ink, 4.0)
+        p.rect(10.2, 13.2, 11.6, 10.1, c("#d39a6c"), 3.4)
+        for i in range(4):
+            p.line(12.2 + i * 2.5, 14.0, 12.2 + i * 2.5, 17.8, 0.8, c("#8a5a35"), 220)
+        p.line(11.6, 18.4, 20.6, 18.4, 0.9, c("#f1c49d"), 200)
+        p.rect(10.4, 21.4, 11.2, 4.8, ink, 2.0)
+        p.rect(11.0, 21.8, 10.0, 3.9, bronze, 1.8)
+        p.line(12.0, 22.8, 20.0, 22.8, 0.8, gold_hi, 190)
+        p.rect(20.8, 15.4, 3.0, 4.6, c("#d39a6c"), 1.5)
+    elif eid == "short_spear":
+        spear(7.0, 25.0, 23.5, 9.0, 1.9, 4.2, 4.4, shaft=wood, bands=False)
+        p.line(10.6, 21.4, 13.0, 23.0, 1.3, red_dk)
+        p.disc(8.2, 24.2, 1.2, 1.2, bronze_dk)
+    elif eid == "sword":
+        blade(15.0, 16.5, 22.0, -48.0, 4.0, guard=7.4, grip=5.0)
+        p.star(10.3, 22.8, 4, 2.0, 0.8, gold_hi, rotation=-20)
+    elif eid == "long_spear":
+        spear(5.0, 27.0, 24.5, 7.5, 2.0, 4.6, 3.9, shaft=wood_dk, bands=True, butt=True)
+        p.line(13.0, 19.0, 15.0, 21.4, 1.4, gold)
+    elif eid == "short_bow":
+        # Compact recurve bow facing right with a short arrow.
+        for i in range(-9, 10):
+            t = i / 9.0
+            x = 13.0 + math.cos(t * math.pi / 2) * 6.4 - abs(t) * 2.0
+            y = 16.0 + t * 9.0
+            p.line(x, y, x + 0.9, y + 0.4, 2.0, wood if abs(i) < 7 else bronze)
+        p.line(13.4, 9.0, 13.4, 23.0, 0.8, cream, 220)
+        p.line(11.0, 16.0, 25.0, 16.0, 1.2, wood_hi)
+        p.poly([(24.0, 14.6), (27.0, 16.0), (24.0, 17.4)], steel, 255)
+        p.line(8.0, 16.0, 13.0, 16.0, 0.9, red, 220)
+    elif eid == "war_axe":
+        # Long two-handed bearded axe with dark steel head.
+        p.line(8.5, 26.0, 20.5, 6.0, 3.3, ink)
+        p.line(8.5, 26.0, 20.5, 6.0, 2.1, wood)
+        p.line(9.2, 25.6, 21.0, 6.4, 0.7, wood_hi, 190)
+        for y in (18.5, 21.5, 24.0):
+            p.line(8.0, y, 13.0, y - 2.0, 1.6, red_dk)
+        p.shape([(18.0, 8.6), (21.0, 4.6), (26.5, 6.0), (25.6, 12.2), (22.2, 15.0), (19.0, 12.8)], steel, ink, 1.2)
+        p.line(21.2, 6.2, 25.2, 7.2, 0.8, steel_hi)
+        p.line(22.4, 12.4, 25.0, 8.4, 0.8, steel_dk)
+        p.rect(18.7, 9.2, 3.0, 3.6, bronze_dk, 1.0)
+        p.disc(20.5, 6.0, 1.4, 1.4, bronze)
+    elif eid == "long_bow":
+        # Tall composite bow with gold tips and a long nocked arrow.
+        for i in range(-12, 13):
+            t = i / 12.0
+            x = 13.5 + math.cos(t * math.pi / 2) * 8.0 - abs(t) * 2.6
+            y = 16.0 + t * 12.0
+            col = gold if abs(i) > 9 else wood_dk
+            p.line(x, y, x + 1.0, y + 0.4, 2.2, col)
+        p.line(13.2, 4.4, 13.2, 27.6, 0.8, cream, 230)
+        p.line(9.0, 16.0, 26.0, 16.0, 1.3, wood_hi)
+        p.poly([(25.2, 14.5), (28.0, 16.0), (25.2, 17.5)], steel_hi, 255)
+        p.line(10.0, 16.0, 13.2, 16.0, 0.9, gold, 240)
+        p.disc(10.0, 16.0, 1.0, 1.0, blue_hi)
+    elif eid == "battering_ram":
+        # Wheeled timber ram with bronze ram head.
+        p.rect(5.0, 14.0, 23.0, 3.0, ink, 1.2)
+        p.rect(5.6, 14.5, 21.8, 2.0, wood_dk, 0.9)
+        p.line(6.0, 17.0, 6.0, 22.0, 1.4, wood_dk)
+        p.line(26.5, 17.0, 26.5, 22.0, 1.4, wood_dk)
+        p.rect(9.0, 17.0, 15.5, 5.0, ink, 2.2)
+        p.rect(9.6, 17.5, 14.3, 4.0, wood, 1.8)
+        p.line(10.5, 18.6, 22.5, 18.6, 0.8, wood_hi, 200)
+        p.rect(19.5, 15.8, 2.6, 7.4, bronze_dk, 0.8)
+        p.shape([(23.0, 15.6), (28.6, 17.0), (28.6, 21.6), (23.0, 22.4), (21.8, 19.0)], bronze, ink, 1.1)
+        p.line(24.0, 17.2, 27.2, 17.8, 0.8, gold_hi, 220)
+        for cx in (11.2, 22.0):
+            p.disc(cx, 23.4, 3.3, 3.3, ink)
+            p.disc(cx, 23.4, 2.5, 2.5, wood_dk)
+            p.disc(cx, 23.4, 1.1, 1.1, bronze)
+    elif eid == "pelta":
+        # Light wicker crescent-round peltast shield.
+        shield_round(16.0, 16.2, 9.8, wicker, bronze_dk, emblem=None, wicker_weave=True)
+        p.ring(16.0, 16.2, 7.4, 1.0, wicker_hi, 220, 190, 340)
+        p.poly([(10.0, 19.0), (12.0, 22.5), (16.0, 24.8), (20.0, 22.5), (22.0, 19.0), (18.5, 22.2), (16.0, 23.4), (13.5, 22.2)], wicker_dk, 190)
+    elif eid == "aspis":
+        shield_round(16.0, 16.0, 12.0, red, bronze, emblem="lambda")
+        p.ring(16.0, 16.0, 9.8, 0.7, gold_hi, 160, 200, 330)
+    elif eid == "dual_swords":
+        blade(10.8, 18.6, 19.2, -52.0, 3.4, hilt=gold, guard=6.0, grip=4.2)
+        blade(21.2, 18.6, 19.2, -128.0, 3.4, hilt=gold, guard=6.0, grip=4.2)
+        p.line(10.5, 24.0, 8.2, 26.4, 1.8, red_dk)
+        p.line(21.5, 24.0, 23.8, 26.4, 1.8, red_dk)
+        p.disc(16.0, 25.0, 1.4, 1.4, gold_dk)
+    elif eid == "catapult_stone":
+        # Hurled stone with trails and a small bronze band.
+        p.disc(17.0, 16.5, 8.8, 8.8, ink)
+        p.disc(16.6, 16.0, 7.8, 7.8, stone)
+        p.disc(14.0, 13.4, 3.0, 3.0, stone_hi, 190)
+        p.disc(19.2, 18.6, 2.2, 2.2, stone_dk, 180)
+        p.line(12.0, 18.0, 19.0, 12.0, 1.5, bronze_dk)
+        p.line(12.0, 18.0, 19.0, 12.0, 0.7, bronze_hi)
+        for k in range(3):
+            p.line(2.0 + k, 12.0 + k * 4.0, 8.0 + k * 0.5, 12.2 + k * 3.4, 1.4, cream, 170 - k * 25)
+            p.disc(4.0 + k * 1.2, 12.0 + k * 4.0, 0.7, 0.7, gold_hi, 180)
+    elif eid == "naval_ram":
+        # Bronze warship beak over a small wave.
+        p.line(4.0, 20.0, 26.0, 13.0, 3.0, wood_dk)
+        p.line(4.0, 19.2, 25.0, 12.4, 1.0, wood_hi, 190)
+        p.shape([(23.0, 10.5), (29.0, 14.5), (25.5, 18.0), (21.5, 17.0), (20.0, 13.2)], bronze, ink, 1.2)
+        p.line(23.5, 12.0, 27.0, 14.2, 0.8, gold_hi, 230)
+        p.disc(23.2, 14.6, 1.0, 1.0, ink)
+        p.rect(7.0, 16.0, 5.0, 5.0, red_dk, 1.0)
+        p.line(9.5, 17.0, 9.5, 12.0, 1.2, wood_dk)
+        p.shape([(9.5, 12.0), (15.0, 13.6), (9.5, 15.4)], cream, ink, 0.8)
+        for k in range(3):
+            p.ring(7.0 + k * 8.0, 25.0 - (k % 2), 4.2 - k * 0.3, 1.0, blue_hi, 210 - k * 25, 200, 340)
+    elif eid == "tusks":
+        # Two curved ivory tusks, ivory elevated and outlined.
+        for x, flip in ((11.2, -1), (20.8, 1)):
+            pts = [(x, 25.0), (x + flip * 0.2, 18.0), (x + flip * 2.5, 12.0), (x + flip * 6.0, 8.6),
+                   (x + flip * 3.8, 13.6), (x + flip * 2.4, 19.0), (x + flip * 2.2, 25.0)]
+            p.shape(pts, ivory, ink, 1.1)
+            p.line(x + flip * 1.0, 21.0, x + flip * 3.2, 12.2, 0.8, ivory_dk, 210)
+            p.line(x + flip * 0.4, 20.0, x + flip * 1.6, 14.0, 0.6, cream, 220)
+        p.rect(9.4, 23.6, 13.4, 2.8, bronze_dk, 1.0)
+        p.line(10.5, 24.8, 21.8, 24.8, 0.8, gold_hi, 200)
+        p.disc(16.0, 25.2, 1.5, 1.5, gold)
+    elif eid == "bolt_thrower":
+        # Mounted heavy crossbow with loaded bolt.
+        p.rect(13.8, 18.0, 4.4, 8.0, ink, 1.2)
+        p.rect(14.4, 18.4, 3.2, 7.2, wood)
+        p.rect(10.0, 23.8, 12.0, 2.8, wood_dk, 1.0)
+        p.line(8.0, 11.0, 24.0, 11.0, 2.6, ink)
+        p.line(8.0, 11.0, 24.0, 11.0, 1.6, wood_hi)
+        p.polyline([(8.0, 10.0), (6.0, 16.0), (8.0, 21.0)], 1.6, wood)
+        p.polyline([(24.0, 10.0), (26.0, 16.0), (24.0, 21.0)], 1.6, wood)
+        p.line(6.0, 16.0, 16.0, 16.0, 0.8, cream, 220)
+        p.line(16.0, 16.0, 26.0, 16.0, 0.8, cream, 220)
+        p.line(6.0, 22.0, 26.0, 22.0, 0.8, cream, 200)
+        p.line(15.0, 16.0, 27.0, 16.0, 1.8, wood_dk)
+        p.poly([(26.0, 14.2), (29.0, 16.0), (26.0, 17.8)], steel_hi, 255)
+        p.rect(15.6, 9.5, 3.2, 2.8, bronze, 0.8)
+        p.disc(13.8, 16.0, 1.4, 1.4, gold_dk)
+        p.disc(13.8, 16.0, 0.8, 0.8, gold_hi)
+    elif eid == "heavy_spear":
+        # Thick two-handed war spear with broad bronze-collared head.
+        spear(6.0, 26.5, 23.0, 8.5, 2.8, 5.6, 6.2, shaft=wood_dk, bands=True, butt=True, broad=True)
+        p.line(18.8, 12.0, 21.4, 14.4, 1.7, gold)
+        p.line(17.6, 13.4, 20.2, 15.8, 1.4, bronze_dk)
+        p.rect(7.0, 22.4, 5.5, 3.0, red_dk, 1.0)
+        p.line(8.4, 24.0, 12.0, 21.2, 0.7, red_hi, 190)
+    else:
+        # Deterministic fallback emblem for future equipment ids.
+        shield_round(16.0, 16.0, 9.5, wicker, bronze_dk)
+        p.star(16.0, 16.0, 5, 5.0, 2.2, gold)
+
+
+def make_equipment_icons():
+    """Generates one unique 32x32 representative icon per equipment entry."""
+    with open(os.path.join(ASSETS, "Data", "gamedata.json"), encoding="utf-8") as fh:
+        equipment = json.load(fh).get("equipment", [])
+    for item in equipment:
+        eid = str(item.get("id", "")).strip()
+        if not eid:
+            continue
+        pen = IconPen()
+        draw_equipment_icon(eid, pen)
+        style_icon("equip_" + eid, pen.finish()).save_bmp(os.path.join(UI, "ui_i_equip_" + eid + ".bmp"))
+
+
 def _downscale_area(src, dw, dh):
     """Area-averaged downscale that preserves alpha and avoids noisy pixel skipping."""
     out = Img(dw, dh)
@@ -2178,6 +2431,7 @@ def main():
     make_loading_missions()
     make_portraits()
     make_icons()
+    make_equipment_icons()
     make_building_icons()
     make_cursor_arrow()
     make_minimap_ring()

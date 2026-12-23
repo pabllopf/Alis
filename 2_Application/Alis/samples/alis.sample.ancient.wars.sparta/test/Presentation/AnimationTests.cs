@@ -24,6 +24,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(string.Empty, AnimationLibrary.UnitSheet(""));
             Assert.Equal("b_acropolis_sheet.bmp", AnimationLibrary.BuildingSheet("acropolis"));
             Assert.Equal(string.Empty, AnimationLibrary.BuildingSheet(null));
+            Assert.Equal("e_war_axe_sheet.bmp", AnimationLibrary.EquipmentSheet("war_axe"));
+            Assert.Equal(string.Empty, AnimationLibrary.EquipmentSheet(""));
+            Assert.True(AnimationLibrary.UsesEquipmentOverlay("hoplite"));
+            Assert.False(AnimationLibrary.UsesEquipmentOverlay("helot"));
         }
 
         /// <summary>Every unit clip stays inside the 6x30 directional sheet and defines coherent playback metadata.</summary>
@@ -139,6 +143,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal("fx_world.bmp", AnimationLibrary.TorchProjectile().Resource);
             Assert.Equal("fire", AnimationLibrary.TorchProjectile().Name);
             Assert.Equal("construct", AnimationLibrary.Construction().Name);
+        }
+
+        /// <summary>Connection-aware wall, gate and tower clips cover all masks and both states.</summary>
+        [Fact]
+        public void FortificationClipsShouldCoverEveryMaskAndState()
+        {
+            Assert.Equal(16, AnimationLibrary.FortificationMasks);
+            Assert.Equal(32, AnimationLibrary.FortificationRows);
+            Assert.True(AnimationLibrary.UsesFortificationSheet("wooden_wall"));
+            Assert.True(AnimationLibrary.UsesFortificationSheet("gate"));
+            Assert.True(AnimationLibrary.UsesFortificationSheet("watchtower"));
+            Assert.True(AnimationLibrary.UsesFortificationSheet("persian_watchtower"));
+            Assert.False(AnimationLibrary.UsesFortificationSheet("acropolis"));
+            for (int state = 0; state < 2; state++)
+            {
+                for (int mask = 0; mask < AnimationLibrary.FortificationMasks; mask++)
+                {
+                    SpriteAnimationClip clip = AnimationLibrary.FortificationClip("b_gate_sheet.bmp", mask, state);
+                    Assert.Equal((state * AnimationLibrary.FortificationMasks + mask) * AnimationLibrary.FortificationColumns, clip.StartFrame);
+                    Assert.Equal(AnimationLibrary.FortificationFrames, clip.FrameCount);
+                    Assert.Equal(AnimationLibrary.FortificationColumns, clip.Columns);
+                    Assert.Equal(AnimationLibrary.FortificationRows, clip.Rows);
+                    Assert.True(clip.StartFrame + clip.FrameCount <= clip.Columns * clip.Rows);
+                    Assert.True(clip.Loop);
+                }
+            }
+
+            Assert.Equal("link_idle", AnimationLibrary.FortificationClip("b_wall_sheet.bmp", 0, 0).Name);
+            Assert.Equal("link_active", AnimationLibrary.FortificationClip("b_wall_sheet.bmp", 0, 1).Name);
         }
 
         /// <summary>The world effect atlas exposes all 21 rows with unique names and valid ranges.</summary>

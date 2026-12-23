@@ -145,7 +145,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <param name="unit">Unit to track.</param>
         public void TrackUnit(Unit unit)
         {
-            if (unit == null || unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+            if (unit == null || unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
             {
                 if (unit != null)
                 {
@@ -214,7 +214,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             RemoveBuilding(building.Id);
-            if (building.IsDead || building.Def == null || building.Def.IsTrap)
+            if (building.IsDead || building.Def == null || building.Def.IsTrap ||
+                (building.Def.IsGate && building.GateOpen))
             {
                 return;
             }
@@ -271,7 +272,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            Body body = AddStaticBox(node.Center.X, node.Center.Y, 1f, 1f, BuildingCategory,
+            Body body = AddStaticBox(MapGrid.CellCenter(node.Col, node.Row).X, MapGrid.CellCenter(node.Col, node.Row).Y, 1f, 1f, BuildingCategory,
                 new PhysicsObstacleTag(PhysicsObstacleKind.Node));
             _nodeBodies[node.Id] = body;
         }
@@ -300,7 +301,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
-                bool active = !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0;
+                bool active = !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && unit.GarrisonBuildingId < 0;
                 if (!active)
                 {
                     RemoveUnit(unit.Id);
@@ -366,7 +367,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
-                if (_unitBodies.TryGetValue(unit.Id, out Body body) && !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0)
+                if (_unitBodies.TryGetValue(unit.Id, out Body body) && !unit.IsDead && unit.BoardedIn < 0 &&
+                    unit.CrewOf < 0 && unit.GarrisonBuildingId < 0)
                 {
                     Vector2F position = body.Position;
                     unit.Pos = new Vector2(position.X, position.Y);
@@ -613,8 +615,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         private bool IsSeparationParticipant(Unit unit)
         {
-            return !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && _owner.CanUnitAct(unit) &&
-                   unit.State != UnitState.Working && unit.State != UnitState.Building &&
+            return !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && unit.GarrisonBuildingId < 0 &&
+                   _owner.CanUnitAct(unit) && unit.State != UnitState.Working && unit.State != UnitState.Building &&
                    unit.Def != null && !unit.Def.IsStationary;
         }
 
@@ -627,7 +629,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             Body body = fixture.GetBody;
             if (body != null && body.Tag is Unit unit && !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 &&
-                _queryResults != null)
+                unit.GarrisonBuildingId < 0 && _queryResults != null)
             {
                 _queryResults.Add(unit.Id);
             }

@@ -165,29 +165,109 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal("war_axe", TestWorld.FindUnit(world, 0, "hoplite").Loadout.Primary);
         }
 
-        /// <summary>Equipping a loot-only piece consumes stock and warns when no copies remain.</summary>
+        /// <summary>Retraining a unit with a loot-only piece consumes stock, starts a timed lock and applies the new loadout when done.</summary>
         [Fact]
-        public void ShouldConsumeStockWhenEquippingLootOnlyWeapon()
+        public void ShouldConsumeStockWhenRetrainingLootOnlyWeapon()
         {
             SimWorld world = TestWorld.Create();
             PlayerState player = world.Player(0);
-            Unit first = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
-            Unit second = TestWorld.AddUnit(world, "hoplite", 0, 9.5f, 8.5f);
+            player.Gold = 500f;
+            player.Wood = 500f;
+            player.Food = 500f;
+            Building barracks = world.SpawnBuilding("barracks", 0, 8, 5, true);
+            Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 12.5f, 9.5f);
+            hoplite.Stance = Stance.Passive;
             UnitDesigner.AddStock(player, "war_axe");
 
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { first.Id, second.Id }, Slot = "secondary", EquipmentId = "war_axe" });
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracks.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { hoplite.Id },
+                Loadout = new Loadout("long_spear", "war_axe", string.Empty)
+            });
             world.Step();
-            Assert.Equal("war_axe", first.Loadout.Secondary);
-            Assert.Equal(string.Empty, second.Loadout.Secondary);
+            Assert.True(hoplite.IsRetraining);
+            Assert.Equal(UnitState.Retraining, hoplite.State);
+            Assert.Equal("long_spear", hoplite.Loadout.Primary);
+            Assert.Equal(string.Empty, hoplite.Loadout.Secondary);
             Assert.Equal(0, player.LootStockOf("war_axe"));
-            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.equipment_stock_empty");
+            Assert.Equal(465f, player.Gold, 3);
+            Assert.Equal(420f, player.Food, 1);
+            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.retrain_started");
+
+            Assert.True(TestWorld.RunUntil(world, () => !hoplite.IsRetraining, 25f));
+            Assert.Equal("war_axe", hoplite.Loadout.Secondary);
+            Assert.Equal(UnitState.Idle, hoplite.State);
         }
-        /// <summary>Two-handed weapons reject shields in the designer and clear them when equipped.</summary>
+
+        /// <summary>Group retraining rejects the whole order when there is not enough loot stock or the loadout is unchanged.</summary>
+        [Fact]
+        public void ShouldRejectRetrainingWhenStockIsInsufficientOrLoadoutIsUnchanged()
+        {
+            SimWorld world = TestWorld.Create();
+            PlayerState player = world.Player(0);
+            player.Gold = 500f;
+            player.Wood = 500f;
+            player.Food = 500f;
+            Building barracks = world.SpawnBuilding("barracks", 0, 8, 5, true);
+            Unit first = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
+            Unit second = TestWorld.AddUnit(world, "hoplite", 0, 9.5f, 8.5f);
+            player.AvailableEquipment.Remove("war_axe");
+            UnitDesigner.AddStock(player, "war_axe");
+
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracks.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { first.Id, second.Id },
+                Loadout = new Loadout("long_spear", "war_axe", string.Empty)
+            });
+            world.Step();
+            Assert.False(first.IsRetraining);
+            Assert.False(second.IsRetraining);
+            Assert.Equal(500f, player.Gold, 3);
+            Assert.Equal(1, player.LootStockOf("war_axe"));
+            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.equipment_not_available");
+
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracks.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { first.Id },
+                Loadout = first.Loadout
+            });
+            world.Step();
+            Assert.False(first.IsRetraining);
+            Assert.Equal(500f, player.Gold, 3);
+            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.retrain_same_loadout");
+
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = 9999,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { first.Id },
+                Loadout = new Loadout("sword", string.Empty, "aspis")
+            });
+            world.Step();
+            Assert.False(first.IsRetraining);
+            Assert.Equal(500f, player.Gold, 3);
+            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.retrain_needs_building");
+        }
+
+        /// <summary>Two-handed weapons reject shields in the designer and clear them when retraining completes.</summary>
         [Fact]
         public void ShouldRejectShieldWithTwoHandedWeapon()
         {
             SimWorld world = TestWorld.Create();
             PlayerState player = world.Player(0);
+            player.Gold = 500f;
+            player.Wood = 500f;
+            player.Food = 500f;
             player.AvailableEquipment.Add("war_axe");
             UnitDef hoplite = world.Db.Unit("hoplite");
             BuildingDef barracks = world.Db.Building("barracks");
@@ -197,16 +277,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal("alert.no_shield_with_two_handed", invalid.ErrorKey);
             Assert.True(UnitDesigner.Plan(world.Db, player, hoplite, barracks, new Loadout("war_axe", string.Empty, string.Empty), true).IsValid);
 
+            Building barracksBuilding = world.SpawnBuilding("barracks", 0, 8, 5, true);
             Unit unit = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { unit.Id }, Slot = "primary", EquipmentId = "war_axe" });
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracksBuilding.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { unit.Id },
+                Loadout = new Loadout("war_axe", string.Empty, "aspis")
+            });
             world.Step();
+            Assert.False(unit.IsRetraining);
+            Assert.Equal("long_spear", unit.Loadout.Primary);
+            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.no_shield_with_two_handed");
+
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracksBuilding.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { unit.Id },
+                Loadout = new Loadout("war_axe", string.Empty, string.Empty)
+            });
+            world.Step();
+            Assert.True(unit.IsRetraining);
+            Assert.True(TestWorld.RunUntil(world, () => !unit.IsRetraining, 30f));
             Assert.Equal("war_axe", unit.Loadout.Primary);
             Assert.Equal(string.Empty, unit.Loadout.Shield);
-            world.DrainEvents();
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { unit.Id }, Slot = "shield", EquipmentId = "aspis" });
-            world.Step();
-            Assert.Equal(string.Empty, unit.Loadout.Shield);
-            Assert.Contains(world.DrainEvents(), e => e is AlertEvent alert && alert.Key == "alert.no_shield_with_two_handed");
         }
 
         /// <summary>Recovered loot can be sold individually or in batches of five at half value.</summary>

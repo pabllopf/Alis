@@ -206,7 +206,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Deletes every view entity and clears all tracking collections.</summary>
         public void ClearAll()
         {
-            foreach (AnimatedView view in _unitViews.Values) DeleteView(view.GameObject);
+            foreach (AnimatedView view in _unitViews.Values) DeleteUnitView(view);
             foreach (AnimatedView view in _buildingViews.Values) DeleteView(view.GameObject);
             foreach (AnimatedView view in _nodeViews.Values) DeleteView(view.GameObject);
             foreach (GameObject go in _corpseViews.Values) DeleteView(go);
@@ -454,7 +454,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (KeyValuePair<int, AnimatedView> pair in _unitViews)
             {
                 if (!_world.UnitsById.TryGetValue(pair.Key, out Unit unit) || unit.IsDead ||
-                    unit.BoardedIn >= 0 || unit.CrewOf >= 0 ||
+                    unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 ||
                     (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
                 {
                     _staleIds.Add(pair.Key);
@@ -464,14 +464,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _staleIds.Count; i++)
             {
                 int id = _staleIds[i];
-                DeleteView(_unitViews[id].GameObject);
+                DeleteUnitView(_unitViews[id]);
                 _unitViews.Remove(id);
             }
 
             for (int i = 0; i < _world.Units.Count; i++)
             {
                 Unit unit = _world.Units[i];
-                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 ||
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 ||
                     (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
                 {
                     continue;
@@ -516,19 +516,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 SpriteAnimationClip clip = AnimationLibrary.UnitClip(sheet, desired, direction);
-                if (desired == "attack")
+                bool startAttack = desired == "attack" && view.PrevAttackWindup <= 0f && view.ClipName != "attack";
+                view.PlayClip(clip, startAttack);
+
+                int baseDepth = (int) (unit.Pos.Y * 100f);
+                bool overlayUnit = AnimationLibrary.UsesEquipmentOverlay(unit.DefId);
+                string weaponSheet = string.Empty;
+                string shieldSheet = string.Empty;
+                if (overlayUnit)
                 {
-                    bool startAttack = view.PrevAttackWindup <= 0f && view.ClipName != "attack";
-                    view.PlayClip(clip, startAttack);
+                    if (!string.IsNullOrEmpty(unit.Loadout.Primary) && _database != null && _database.TryEquipment(unit.Loadout.Primary, out _))
+                    {
+                        weaponSheet = AnimationLibrary.EquipmentSheet(unit.Loadout.Primary);
+                    }
+
+                    if (!string.IsNullOrEmpty(unit.Loadout.Shield) && _database != null && _database.TryEquipment(unit.Loadout.Shield, out _))
+                    {
+                        shieldSheet = AnimationLibrary.EquipmentSheet(unit.Loadout.Shield);
+                    }
                 }
-                else
-                {
-                    view.PlayClip(clip, false);
-                }
+
+                SyncEquipmentOverlay(unit, ref view.WeaponOverlay, ref view.WeaponSheet, weaponSheet, desired, direction, startAttack, baseDepth + 1, flip, dt);
+                SyncEquipmentOverlay(unit, ref view.ShieldOverlay, ref view.ShieldSheet, shieldSheet, desired, direction, startAttack, baseDepth + 2, flip, dt);
 
                 int previousFrame = view.Player.Frame;
                 string previousClip = view.ClipName;
                 view.Update(dt);
+                ApplyUnitTint(unit, view);
+                ApplyOverlayTint(unit, view.WeaponOverlay);
+                ApplyOverlayTint(unit, view.ShieldOverlay);
                 view.PrevAttackWindup = unit.AttackWindup;
                 view.FxTimer -= dt;
                 if (desired == "walk" && view.FxTimer <= 0f)
@@ -554,34 +570,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 transform.Position = new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y);
                 transform.Scale = new Vector2F(SpriteScale * flip, SpriteScale);
                 transform.Rotation = 0f;
-                view.Sprite.Depth = (int) (unit.Pos.Y * 100f);
-                if (unit.HitFlash > 0f)
-                {
-                    view.Sprite.SetTint(1f, 0.72f, 0.65f, 1f);
-                }
-                else if (unit.Def.IsHero && unit.PendingSkillPicks > 0)
-                {
-                    view.Sprite.SetTint(1f, 0.97f, 0.78f, 1f);
-                }
-                else
-                {
-                    view.Sprite.ResetTint();
-                }
-
+                view.Sprite.Depth = baseDepth;
                 UpdateUnitAttachments(unit, view, dt);
             }
         }
 
         /// <summary>
-        ///     Deterministic 2.5D facade orientation for a building footprint. Static buildings use one
-        ///     of the four generated facades based on their map position so settlements read with variety.
+        ///     Front facade orientation for ordinary placed buildings. Buildings always keep their
+        ///     authored front facade so doors, gates and courtyards face the camera consistently;
+        ///     walls, gates and towers instead select connection-aware link clips from their neighbours.
         /// </summary>
         /// <param name="col">Building left tile column.</param>
         /// <param name="row">Building top tile row.</param>
-        /// <returns>Facade index in [0, 3].</returns>
+        /// <returns>Facade index 0 (front-facing).</returns>
         internal static int BuildingFacadeDirection(int col, int row)
         {
-            return (((col * 3 + row * 5) % AnimationLibrary.BuildingDirections) + AnimationLibrary.BuildingDirections) % AnimationLibrary.BuildingDirections;
+            return 0;
         }
 
         /// <summary>Syncs building views with idle/active sheet animations and damage overlays.</summary>
@@ -627,8 +631,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 bool active = building.Complete &&
                               (building.Queue.Count > 0 || building.Workers.Count > 0 || !string.IsNullOrEmpty(building.UpgradingTo));
-                int facade = building.Complete ? BuildingFacadeDirection(building.Col, building.Row) : 0;
-                SpriteAnimationClip clip = building.Complete ? AnimationLibrary.BuildingClip(desiredSheet, active, facade) : AnimationLibrary.Construction();
+                SpriteAnimationClip clip;
+                if (!building.Complete)
+                {
+                    clip = AnimationLibrary.Construction();
+                }
+                else if (AnimationLibrary.UsesFortificationSheet(building.DefId))
+                {
+                    int mask = _world.WallConnectionMask(building);
+                    int state = building.Def.IsGate ? (building.GateOpen ? 1 : 0)
+                        : building.Def.IsTower ? (building.Garrison.Count > 0 ? 1 : 0) : 0;
+                    clip = AnimationLibrary.FortificationClip(desiredSheet, mask, state);
+                }
+                else
+                {
+                    int facade = BuildingFacadeDirection(building.Col, building.Row);
+                    clip = AnimationLibrary.BuildingClip(desiredSheet, active, facade);
+                }
                 if (view == null)
                 {
                     float scaleX = building.Complete ? SpriteScale : SpriteScale * building.Width * 0.5f;
@@ -706,15 +725,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (!_nodeViews.TryGetValue(node.Id, out AnimatedView view))
                 {
-                    string resource = node.IsGold ? "p_gold_sheet.bmp" : node.IsHunt ? "p_hunt_sheet.bmp" : "p_tree_sheet.bmp";
+                    string resource = node.IsGold ? "p_gold_sheet.bmp"
+                        : node.IsHunt ? AnimalSpecies.Resolve(AnimalSpecies.SpeciesOf(node)).Sheet
+                        : "p_tree_sheet.bmp";
                     SpriteAnimationClip clip = AnimationLibrary.Ambient(resource);
+                    float nodeScale = node.IsHunt ? AnimalSpecies.Resolve(node.Species).Scale : 1f;
+                    int depth = node.IsHunt ? (int) (node.Center.Y * 100f) - 2 : (int) ((node.Row + 0.98f) * 100f);
                     view = AnimatedView.Create(_scene, _context, resource, clip.Name, clip,
-                        new Vector2F(node.Center.X, _mapHeight - node.Center.Y), SpriteScale, SpriteScale,
-                        (int) ((node.Row + 0.98f) * 100f));
+                        new Vector2F(node.Center.X, _mapHeight - node.Center.Y), SpriteScale * nodeScale, SpriteScale * nodeScale,
+                        depth);
                     _nodeViews[node.Id] = view;
                 }
 
-                view.Update(dt);
+                if (node.IsHunt)
+                {
+                    AnimalSpeciesDef species = AnimalSpecies.Resolve(node.Species);
+                    bool mirror = MathF.Cos(node.Facing) < -0.01f;
+                    ref Transform animalTransform = ref view.Transform;
+                    animalTransform.Position = new Vector2F(node.Center.X, _mapHeight - node.Center.Y);
+                    animalTransform.Scale = new Vector2F(mirror ? -SpriteScale * species.Scale : SpriteScale * species.Scale, SpriteScale * species.Scale);
+                    animalTransform.Rotation = 0f;
+                    view.Sprite.Depth = (int) (node.Center.Y * 100f) - 2;
+                    view.Update(node.IsAnimalMoving ? dt * 1.35f : dt * 0.55f);
+                }
+                else
+                {
+                    view.Update(dt);
+                }
             }
         }
 
@@ -860,7 +897,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// </summary>
         public void RefreshSpriteTextures()
         {
-            foreach (AnimatedView view in _unitViews.Values) InvalidateSprite(view.GameObject);
+            foreach (AnimatedView view in _unitViews.Values)
+            {
+                InvalidateSprite(view.GameObject);
+                if (view.WeaponOverlay != null) InvalidateSprite(view.WeaponOverlay.GameObject);
+                if (view.ShieldOverlay != null) InvalidateSprite(view.ShieldOverlay.GameObject);
+            }
+
             foreach (AnimatedView view in _buildingViews.Values) InvalidateSprite(view.GameObject);
             foreach (AnimatedView view in _nodeViews.Values) InvalidateSprite(view.GameObject);
             foreach (AnimatedView view in _waterViews) InvalidateSprite(view.GameObject);
@@ -1049,7 +1092,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < _world.Units.Count; i++)
             {
                 Unit unit = _world.Units[i];
-                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.Def == null || unit.Def.IsNaval ||
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 || unit.Def == null || unit.Def.IsNaval ||
                     (humanId >= 0 && unit.OwnerId != humanId && !_world.IsUnitVisibleTo(unit, humanId)))
                 {
                     continue;
@@ -1121,9 +1164,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                float width = node.IsGold || node.IsHunt ? 0.52f : 0.66f;
-                float height = node.IsGold || node.IsHunt ? 0.2f : 0.24f;
-                _context.WorldEffects.Shadow(new Vector2F(node.Center.X, _mapHeight - node.Center.Y - 0.35f), width, height,
+                float width = node.IsGold ? 0.52f : node.IsHunt ? AnimalSpecies.Resolve(node.Species).ShadowWidth : 0.66f;
+                float height = node.IsGold ? 0.2f : node.IsHunt ? AnimalSpecies.Resolve(node.Species).ShadowHeight : 0.24f;
+                _context.WorldEffects.Shadow(new Vector2F(node.Center.X, _mapHeight - node.Center.Y - (node.IsHunt ? 0.36f : 0.35f)), width, height,
                     0f, 0.32f * opacityScale, 0.92f, null, (int) ((node.Row + 0.98f) * 100f) - 8);
             }
 
@@ -1271,6 +1314,99 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             AddEffect(effect, pos, scale, rotation, effect == "impact" ? 0.35f : 0f, MathF.Cos(unit.Facing) < -0.05f);
         }
 
+        /// <summary>Keeps one weapon or shield overlay view in sync with the unit's live loadout and clip.</summary>
+        private void SyncEquipmentOverlay(Unit unit, ref AnimatedView overlay, ref string currentSheet, string sheet,
+            string desired, int direction, bool startAttack, int depth, float flip, float dt)
+        {
+            if (string.IsNullOrEmpty(sheet))
+            {
+                if (overlay != null)
+                {
+                    DeleteView(overlay.GameObject);
+                    overlay = null;
+                }
+
+                currentSheet = string.Empty;
+                return;
+            }
+
+            if (overlay == null || !string.Equals(currentSheet, sheet, StringComparison.Ordinal))
+            {
+                if (overlay != null)
+                {
+                    DeleteView(overlay.GameObject);
+                }
+
+                SpriteAnimationClip initial = AnimationLibrary.EquipmentClip(sheet, desired, direction);
+                overlay = AnimatedView.Create(_scene, _context, sheet, initial.Name, initial,
+                    new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y), SpriteScale * flip, SpriteScale, depth);
+                currentSheet = sheet;
+            }
+            else
+            {
+                SpriteAnimationClip clip = AnimationLibrary.EquipmentClip(sheet, desired, direction);
+                overlay.PlayClip(clip, startAttack);
+            }
+
+            overlay.Update(dt);
+            ref Transform transform = ref overlay.Transform;
+            transform.Position = new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y);
+            transform.Scale = new Vector2F(SpriteScale * flip, SpriteScale);
+            transform.Rotation = 0f;
+            overlay.Sprite.Depth = depth;
+        }
+
+        /// <summary>Copies hit flash and pending-skill tint from a unit to its body view.</summary>
+        private static void ApplyUnitTint(Unit unit, AnimatedView view)
+        {
+            if (view == null)
+            {
+                return;
+            }
+
+            if (unit.HitFlash > 0f)
+            {
+                view.Sprite.SetTint(1f, 0.72f, 0.65f, 1f);
+            }
+            else if (unit.Def.IsHero && unit.PendingSkillPicks > 0)
+            {
+                view.Sprite.SetTint(1f, 0.97f, 0.78f, 1f);
+            }
+            else
+            {
+                view.Sprite.ResetTint();
+            }
+        }
+
+        /// <summary>Copies hit flash and pending-skill tint from a unit to an equipment overlay.</summary>
+        private static void ApplyOverlayTint(Unit unit, AnimatedView overlay)
+        {
+            ApplyUnitTint(unit, overlay);
+        }
+
+        /// <summary>Deletes a unit view together with its weapon and shield overlays.</summary>
+        private void DeleteUnitView(AnimatedView view)
+        {
+            if (view == null)
+            {
+                return;
+            }
+
+            if (view.WeaponOverlay != null)
+            {
+                DeleteView(view.WeaponOverlay.GameObject);
+                view.WeaponOverlay = null;
+            }
+
+            if (view.ShieldOverlay != null)
+            {
+                DeleteView(view.ShieldOverlay.GameObject);
+                view.ShieldOverlay = null;
+            }
+
+            DeleteView(view.GameObject);
+        }
+
         /// <summary>Deletes the view using the specified view</summary>
         private void DeleteView(GameObject view)
         {
@@ -1287,6 +1423,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             public readonly SpriteAnimationPlayer Player = new SpriteAnimationPlayer();
             public string SheetResource = string.Empty;
             public string ClipName = string.Empty;
+            public AnimatedView WeaponOverlay;
+            public AnimatedView ShieldOverlay;
+            public string WeaponSheet = string.Empty;
+            public string ShieldSheet = string.Empty;
             public float CastTimer;
             public float PrevAttackWindup;
             public float FxTimer;

@@ -229,6 +229,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         public const int BuildingDirections = 4;
         /// <summary>Total rows in every building animation sheet (2 clips × 4 facades).</summary>
         public const int BuildingRows = BuildingClipRows * BuildingDirections;
+        /// <summary>Columns in every connection-aware wall/gate/tower sheet.</summary>
+        public const int FortificationColumns = 4;
+        /// <summary>Number of four-neighbour connection masks stored in a fortification sheet.</summary>
+        public const int FortificationMasks = 16;
+        /// <summary>Rows in a fortification sheet: 16 masks for state A and 16 for state B.</summary>
+        public const int FortificationRows = FortificationMasks * 2;
+        /// <summary>Frames in each animated fortification clip row.</summary>
+        public const int FortificationFrames = 4;
         /// <summary>Columns in prop, construction, arrow and effect sheets.</summary>
         public const int EffectColumns = 4;
         /// <summary>Rows in the world effect atlas.</summary>
@@ -277,6 +285,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         public static string BuildingSheet(string buildingDefId)
         {
             return string.IsNullOrWhiteSpace(buildingDefId) ? string.Empty : "b_" + buildingDefId + "_sheet.bmp";
+        }
+
+        /// <summary>Returns the overlay animation-sheet resource name for an equipment piece.</summary>
+        /// <param name="equipmentId">Equipment definition id such as <c>war_axe</c>.</param>
+        /// <returns>Sheet name such as <c>e_war_axe_sheet.bmp</c>.</returns>
+        public static string EquipmentSheet(string equipmentId)
+        {
+            return string.IsNullOrWhiteSpace(equipmentId) ? string.Empty : "e_" + equipmentId + "_sheet.bmp";
+        }
+
+        /// <summary>
+        ///     True for humanoid military units whose body sheet is generated without baked equipment
+        ///     so the runtime composes the animated weapon and shield overlays of their live loadout.
+        /// </summary>
+        /// <param name="unitDefId">Unit definition id.</param>
+        /// <returns>True when the unit uses equipment overlay sheets.</returns>
+        public static bool UsesEquipmentOverlay(string unitDefId)
+        {
+            switch (unitDefId)
+            {
+                case "psiloi":
+                case "spartiate":
+                case "hoplite":
+                case "leonidas":
+                case "xerxes":
+                case "inaros":
+                case "mighty_nadsez":
+                case "kara":
+                case "noble":
+                case "persian_archer":
+                case "persian_spearman":
+                case "immortal":
+                case "pharaohs_guard":
+                case "egyptian_archer":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Builds an equipment overlay clip with the same directional grid as unit sheets.</summary>
+        /// <param name="sheetResource">Equipment sheet resource name.</param>
+        /// <param name="clipName">Clip name from <see cref="UnitClipNames" />.</param>
+        /// <param name="direction">Compass direction in [0, 7] clockwise from south.</param>
+        /// <returns>Clip definition.</returns>
+        public static SpriteAnimationClip EquipmentClip(string sheetResource, string clipName, int direction = 0)
+        {
+            return UnitClip(string.IsNullOrEmpty(sheetResource) ? "u_placeholder_sheet.bmp" : sheetResource, clipName, direction);
         }
 
         /// <summary>Maps one of the eight compass directions to its canonical stored row.</summary>
@@ -378,6 +434,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
             return active
                 ? new SpriteAnimationClip("active", sheetResource, BuildingColumns, BuildingRows, row * BuildingColumns, 4, 8f, true)
                 : new SpriteAnimationClip("idle", sheetResource, BuildingColumns, BuildingRows, row * BuildingColumns, 4, 4f, true);
+        }
+
+        /// <summary>True for wall, gate and tower definition ids that use connection-aware sheets.</summary>
+        /// <param name="buildingDefId">Building definition id.</param>
+        /// <returns>True when the id is a fortification.</returns>
+        public static bool UsesFortificationSheet(string buildingDefId)
+        {
+            switch (buildingDefId)
+            {
+                case "wooden_wall":
+                case "stone_wall":
+                case "gate":
+                case "watchtower":
+                case "persian_wooden_wall":
+                case "persian_stone_wall":
+                case "persian_gate":
+                case "persian_watchtower":
+                case "egyptian_wooden_wall":
+                case "egyptian_stone_wall":
+                case "egyptian_gate":
+                case "egyptian_watchtower":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Builds a clip for a connection-aware wall/gate/tower mask and state row.</summary>
+        /// <param name="sheetResource">Fortification sheet resource name.</param>
+        /// <param name="connectionMask">North/east/south/west bitmask in [0, 15].</param>
+        /// <param name="state">0 for gates closed or walls/towers idle, 1 for gates open or towers occupied.</param>
+        /// <returns>Clip definition with four animation frames.</returns>
+        public static SpriteAnimationClip FortificationClip(string sheetResource, int connectionMask, int state = 0)
+        {
+            int mask = ((connectionMask % FortificationMasks) + FortificationMasks) % FortificationMasks;
+            int clampedState = state == 0 ? 0 : 1;
+            int row = clampedState * FortificationMasks + mask;
+            string name = clampedState == 0 ? "link_idle" : "link_active";
+            return new SpriteAnimationClip(name, sheetResource, FortificationColumns, FortificationRows,
+                row * FortificationColumns, FortificationFrames, 4f, true);
         }
 
         /// <summary>Construction-site loop.</summary>

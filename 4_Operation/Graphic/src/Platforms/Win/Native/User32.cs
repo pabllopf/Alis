@@ -292,6 +292,16 @@ namespace Alis.Core.Graphic.Platforms.Win.Native
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, SetLastError = true, EntryPoint = "GetMonitorInfoW")]
         public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MonitorInfo lpmi);
+
+        /// <summary>Sets the cursor shape for the current Win32 window.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, SetLastError = true, EntryPoint = "SetCursor")]
+        public static extern IntPtr SetCursor(IntPtr hCursor);
+
+        /// <summary>Loads a standard Win32 cursor resource.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, SetLastError = true, EntryPoint = "LoadCursorW")]
+        public static extern IntPtr LoadCursor(IntPtr hInstance, IntPtr lpCursorName);
     }
 }
 

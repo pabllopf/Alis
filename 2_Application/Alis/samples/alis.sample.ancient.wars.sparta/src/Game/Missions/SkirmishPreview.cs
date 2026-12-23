@@ -47,6 +47,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         public int Width { get; set; }
         /// <summary>Map height in cells.</summary>
         public int Height { get; set; }
+        /// <summary>Terrain chunk size in cells, used by the preview grid and ruler.</summary>
+        public int ChunkSize { get; set; } = 8;
         /// <summary>Terrain rows using the same symbols as <c>MapGrid</c>.</summary>
         public List<string> Tiles { get; set; } = new List<string>();
         /// <summary>Resource spots present on the map.</summary>

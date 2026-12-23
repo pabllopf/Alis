@@ -54,7 +54,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             if (building.Def.IsGate)
             {
-                return ownerId >= 0 && AreAllied(building.OwnerId, ownerId);
+                return building.GateOpen || (ownerId >= 0 && AreAllied(building.OwnerId, ownerId));
             }
 
             if (building.Def.IsWall)
@@ -148,7 +148,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit other = Units[i];
-                if (other.IsDead || other.Id == ignoreUnitId || other.BoardedIn >= 0 || other.CrewOf >= 0)
+                if (other.IsDead || other.Id == ignoreUnitId || other.BoardedIn >= 0 || other.CrewOf >= 0 || other.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -287,7 +287,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <returns>True for free, crewed units.</returns>
         public bool CanUnitAct(Unit unit)
         {
-            return unit != null && !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && HasEnoughCrew(unit);
+            return unit != null && !unit.IsDead && !unit.IsRetraining && unit.BoardedIn < 0 && unit.CrewOf < 0 &&
+                   unit.GarrisonBuildingId < 0 && HasEnoughCrew(unit);
         }
 
         /// <summary>True when an unmanned machine, empty ship or riderless animal can be captured.</summary>
@@ -332,6 +333,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             target.LastAttackerId = -1;
             target.Order = UnitOrder.None;
             target.State = UnitState.Idle;
+            target.IsRetraining = false;
+            target.RetrainRemaining = 0f;
+            target.RetrainTotal = 0f;
+            target.RetrainBuildingId = -1;
+            target.RetrainLoadout = new Loadout(string.Empty, string.Empty, string.Empty);
             target.HasPath = false;
             target.Path = null;
             target.DirectMove = false;
@@ -552,7 +558,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             if (attacker == null || target == null || attacker.IsDead || target.IsDead || attacker.Def == null || target.Def == null ||
                 !attacker.Def.IsNaval || !target.Def.IsNaval || attacker.Def.TransportCapacity <= 0 || target.Def.TransportCapacity <= 0 ||
                 attacker.Def.DefaultPrimaryWeapon == "fists" || !AreHostile(attacker.OwnerId, target.OwnerId) ||
-                target.BoardedIn >= 0 || !HasEnoughCrew(attacker))
+                target.BoardedIn >= 0 || target.GarrisonBuildingId >= 0 || attacker.BoardedIn >= 0 ||
+                attacker.GarrisonBuildingId >= 0 || !HasEnoughCrew(attacker))
             {
                 return false;
             }
@@ -702,7 +709,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         private void BoardOntoTransport(int playerId, int[] unitIds, int targetId, bool animalsOnly)
         {
             if (!TryGetUnit(targetId, out Unit transport) || transport.OwnerId != playerId || transport.IsDead ||
-                transport.BoardedIn >= 0 || transport.Def == null || transport.Def.TransportCapacity <= 0)
+                transport.BoardedIn >= 0 || transport.GarrisonBuildingId >= 0 || transport.Def == null || transport.Def.TransportCapacity <= 0)
             {
                 return;
             }
@@ -783,6 +790,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
+                if (unit.GarrisonBuildingId >= 0)
+                {
+                    continue;
+                }
+
                 if (unit.BoardedIn >= 0)
                 {
                     if (TryGetUnit(unit.BoardedIn, out Unit transport))
@@ -835,7 +847,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int j = 0; j < Units.Count; j++)
                 {
                     Unit unit = Units[j];
-                    if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || AreAllied(unit.OwnerId, trap.OwnerId) || unit.Def.IsNaval)
+                    if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 ||
+                        AreAllied(unit.OwnerId, trap.OwnerId) || unit.Def.IsNaval)
                     {
                         continue;
                     }
@@ -881,8 +894,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < snapshot.Length; i++)
             {
                 Unit target = snapshot[i];
-                if (target.IsDead || target.BoardedIn >= 0 || target.CrewOf >= 0 || target.Id == excludeUnitId ||
-                    (sourceUnit != null && target.Id == sourceUnit.Id))
+                if (target.IsDead || target.BoardedIn >= 0 || target.CrewOf >= 0 || target.GarrisonBuildingId >= 0 ||
+                    target.Id == excludeUnitId || (sourceUnit != null && target.Id == sourceUnit.Id))
                 {
                     continue;
                 }

@@ -192,6 +192,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Pathfinder = new Pathfinder(Map);
             Pathfinder.SetPassability(IsCellPassable);
 
+            string ecosystem = AnimalSpecies.EcosystemFor(MissionDef);
+            int huntSlot = 0;
             foreach (NodeDef nodeDef in MissionDef.Nodes)
             {
                 ResourceNode node = new ResourceNode
@@ -204,6 +206,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     MaxAmount = nodeDef.Amount,
                     Center = MapGrid.CellCenter(nodeDef.Col, nodeDef.Row)
                 };
+                if (node.IsHunt)
+                {
+                    InitializeAnimalNode(node, ecosystem, huntSlot++, true);
+                }
+
                 Nodes.Add(node);
                 NodesById[node.Id] = node;
                 Map.SetNode(node.Col, node.Row, node.Id);
@@ -414,7 +421,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             foreach (Unit unit in Units)
             {
-                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.OwnerId < 0 || unit.OwnerId >= _visibility.Count)
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 || unit.OwnerId < 0 || unit.OwnerId >= _visibility.Count)
                 {
                     continue;
                 }
@@ -569,7 +576,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return false;
             }
 
-            if (unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+            if (unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
             {
                 return false;
             }
@@ -785,8 +792,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Time += dt;
 
             ApplyCommands();
+            UpdateRetraining(dt);
             ProcessPathQueue();
             UpdateMovement(dt);
+            UpdateAnimals(dt);
             SyncBoardedUnits();
             UpdateTraps();
             for (int i = 0; i < Ais.Count; i++)
@@ -853,7 +862,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             if (TryGetUnit(id, out Unit unit))
             {
-                if (unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                if (unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
                 {
                     position = default;
                     radius = 0f;
@@ -1542,7 +1551,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit unit = Units[i];
-                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -1573,7 +1582,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit provider = Units[i];
-                if (provider.IsDead || provider.BoardedIn >= 0 || provider.CrewOf >= 0 || provider.Def == null)
+                if (provider.IsDead || provider.BoardedIn >= 0 || provider.CrewOf >= 0 || provider.GarrisonBuildingId >= 0 || provider.Def == null)
                 {
                     continue;
                 }
@@ -1597,7 +1606,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 Physics.QueryUnits(provider.Pos, radius, _queryScratch);
                 for (int k = 0; k < _queryScratch.Count; k++)
                 {
-                    if (!TryGetUnit(_queryScratch[k], out Unit other) || other.BoardedIn >= 0 || other.CrewOf >= 0 ||
+                    if (!TryGetUnit(_queryScratch[k], out Unit other) || other.BoardedIn >= 0 || other.CrewOf >= 0 || other.GarrisonBuildingId >= 0 ||
                         !AreAllied(other.OwnerId, provider.OwnerId))
                     {
                         continue;

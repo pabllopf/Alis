@@ -90,8 +90,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Seconds of active fire remaining (0 when not burning).</summary>
         public float BurnTime;
 
-        /// <summary>True while the structure is burning and gradually losing health.</summary>
+        /// <summary>True when the structure is burning and gradually losing health.</summary>
         public bool IsBurning => BurnTime > 0f;
+
+        /// <summary>True while a gate is open to every unit; closed gates block enemies but let owners and allies pass.</summary>
+        public bool GateOpen;
+
+        /// <summary>Seconds until the next arrow volley for a garrisoned wall tower.</summary>
+        public float AttackCooldown;
+
+        /// <summary>Unit ids stationed inside a wall tower.</summary>
+        public List<int> Garrison = new List<int>();
 
         /// <summary>
         /// The is dead

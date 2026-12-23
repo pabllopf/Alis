@@ -300,10 +300,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             PlayerState player = world.Player(world.LocalPlayerId);
+            bool retraining = _game.DesignerRetraining;
+            int copies = retraining ? Math.Max(1, _game.DesignerRetrainUnitCount) : 1;
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
             float pw = 580f;
-            float ph = 316f;
+            float ph = retraining ? 340f : 316f;
             float x = (w - pw) * 0.5f;
             float y = MathF.Max(HudTopHeight + 20f, h - HudBarHeight - ph - 10f);
             BlockRegion(w, h, () => { });
@@ -311,7 +313,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
             ui.Rect(x + 6f, y + 6f, pw - 12f, 1f, UiTheme.GoldDim);
-            ui.Text(UiTheme.FitText(Loc.T("hud.designer_title", Loc.T(def.Name)), pw - 36f, 1.12f), x + pw * 0.5f, y + 12f, UiTheme.GoldBright, 1.12f, UiTextAlign.Center, true);
+            string designerTitle = retraining
+                ? Loc.T("hud.retrain_title", Loc.T(def.Name))
+                : Loc.T("hud.designer_title", Loc.T(def.Name));
+            ui.Text(UiTheme.FitText(designerTitle, pw - 36f, 1.12f), x + pw * 0.5f, y + 12f, UiTheme.GoldBright, 1.12f, UiTextAlign.Center, true);
 
             // Portrait and stats.
             UiTheme.DrawPortrait(ui, UiAssets.Portrait(def.Sprite), x + 18f, y + 36f, 112f, 112f, -1f, true);
@@ -351,21 +356,62 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 DrawDesignerRowHud(ui, world, player, "shield", Loc.T("equip.shield"), _game.DesignerLoadout.Shield, x + 16f, rowY, pw - 32f);
             }
 
-            UnitTrainPlan plan = UnitDesigner.Plan(world.Db, player, def, building.Def, _game.DesignerLoadout, true);
+            if (retraining)
+            {
+                int hintChars = Math.Clamp((int) ((pw - 40f) / (6f * 0.84f)), 32, 120);
+                int hintLine = 0;
+                foreach (string wrapped in Wrap(Loc.T("hud.retrain_hint"), hintChars))
+                {
+                    if (hintLine >= 2) break;
+                    ui.Text(UiTheme.FitText(wrapped, pw - 40f, 0.84f), x + 20f, y + 244f + hintLine * 13f, UiTheme.Warning, 0.84f, UiTextAlign.Left, false);
+                    hintLine++;
+                }
+            }
+
+            UnitTrainPlan plan;
+            if (retraining)
+            {
+                plan = _game.DesignerRetrainHasChanges
+                    ? UnitDesigner.PlanRetrain(world.Db, player, def, building.Def, _game.DesignerLoadout, copies)
+                    : UnitTrainPlan.Invalid("alert.retrain_same_loadout");
+            }
+            else
+            {
+                plan = UnitDesigner.Plan(world.Db, player, def, building.Def, _game.DesignerLoadout, true);
+            }
+
             float summaryY = y + ph - 66f;
             if (plan.IsValid)
             {
                 bool affordable = world.CanAfford(player, plan.Gold, plan.Wood, plan.Food);
-                ui.Text(UiTheme.FitText(Loc.T("hud.designer_cost", CostFull(plan.Gold, plan.Wood, plan.Food), plan.Seconds), pw - 40f, 0.95f), x + 20f, summaryY, affordable ? UiTheme.Good : UiTheme.Danger, 0.95f, UiTextAlign.Left, false);
+                string summary = retraining
+                    ? Loc.T("hud.retrain_cost", copies, CostFull(plan.Gold, plan.Wood, plan.Food), plan.Seconds)
+                    : Loc.T("hud.designer_cost", CostFull(plan.Gold, plan.Wood, plan.Food), plan.Seconds);
+                ui.Text(UiTheme.FitText(summary, pw - 40f, 0.95f), x + 20f, summaryY, affordable ? UiTheme.Good : UiTheme.Danger, 0.95f, UiTextAlign.Left, false);
             }
             else
             {
                 ui.Text(UiTheme.FitText(Loc.T(plan.ErrorKey), pw - 40f, 0.95f), x + 20f, summaryY, UiTheme.Danger, 0.95f, UiTextAlign.Left, false);
             }
 
-            bool canTrain = plan.IsValid && world.CanAfford(player, plan.Gold, plan.Wood, plan.Food);
-            MenuButton(ui, x + 18f, y + ph - 42f, 176f, 30f, Loc.T("hud.designer_train"), _game.ConfirmUnitDesign, "train", false, canTrain,
-                Loc.T("cmd.train_tip", def.Name, def.Description, plan.IsValid ? CostFull(plan.Gold, plan.Wood, plan.Food) : Loc.T("common.none"), plan.Seconds));
+            bool canConfirm = plan.IsValid && world.CanAfford(player, plan.Gold, plan.Wood, plan.Food) &&
+                              (!retraining || _game.DesignerRetrainHasChanges);
+            string confirmLabel = retraining ? Loc.T("hud.retrain_confirm") : Loc.T("hud.designer_train");
+            string confirmTip;
+            if (retraining)
+            {
+                string targetLoadout = EquipmentLabel(world, _game.DesignerLoadout.Primary) + " | " +
+                                       EquipmentLabel(world, _game.DesignerLoadout.Secondary) + " | " +
+                                       EquipmentLabel(world, _game.DesignerLoadout.Shield);
+                confirmTip = Loc.T("cmd.retrain_tip", Loc.T(def.Name), copies, targetLoadout,
+                    plan.IsValid ? CostFull(plan.Gold, plan.Wood, plan.Food) : Loc.T("common.none"), plan.Seconds);
+            }
+            else
+            {
+                confirmTip = Loc.T("cmd.train_tip", def.Name, def.Description, plan.IsValid ? CostFull(plan.Gold, plan.Wood, plan.Food) : Loc.T("common.none"), plan.Seconds);
+            }
+
+            MenuButton(ui, x + 18f, y + ph - 42f, 176f, 30f, confirmLabel, _game.ConfirmUnitDesign, "train", false, canConfirm, confirmTip);
             MenuButton(ui, x + pw - 146f, y + ph - 42f, 128f, 30f, Loc.T("hud.designer_cancel"), _game.CloseUnitDesigner, "back", false, true,
                 Loc.T("tip.cancel", Loc.T("hud.designer_cancel")));
         }
@@ -386,7 +432,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(boxX, y + 23f, MathF.Max(40f, boxW), 1f, UiTheme.SteelDeep);
             string name = string.IsNullOrEmpty(currentId) ? Loc.T("hud.designer_empty") : EquipmentLabel(world, currentId);
             string stockText = stock > 0 ? " | " + Loc.T("hud.designer_stock", stock) : string.Empty;
-            ui.Text(UiTheme.FitText(name + stockText, boxW - 12f, 0.92f), boxX + 6f, y + 5f, stock > 0 ? UiTheme.Good : UiTheme.Parchment, 0.92f, UiTextAlign.Left, false);
+            if (!string.IsNullOrEmpty(currentId))
+            {
+                var icon = UiAssets.EquipmentIcon(currentId);
+                if (icon != null)
+                {
+                    ui.Image(icon, boxX + 4f, y + 3f, 18f, 18f);
+                }
+            }
+
+            ui.Text(UiTheme.FitText(name + stockText, boxW - 30f, 0.9f), boxX + 26f, y + 5f, stock > 0 ? UiTheme.Good : UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
             if (sellable && world.Db.TryEquipment(currentId, out EquipmentDef sellDef))
             {
                 int sellGold = UnitDesigner.SellValue(sellDef);

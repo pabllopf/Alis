@@ -7,6 +7,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Alis.Core.Graphic;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
@@ -41,9 +42,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 Assert.Contains("#", string.Concat(mission.Map.Tiles));
             }
 
-            Assert.Equal(12, FrontEndCatalog.AllMaps.Select(m => m.MissionId).Distinct().Count());
-            Assert.Equal(12, FrontEndCatalog.DistinctCustomMapCount());
-            Assert.Equal(9, MissionCatalog.CustomTemplates.Count);
+            int expectedCustomMaps = GameBuild.IsDebug ? 13 : 12;
+            int expectedCustomTemplates = GameBuild.IsDebug ? 10 : 9;
+            Assert.Equal(expectedCustomMaps, FrontEndCatalog.AllMaps.Select(m => m.MissionId).Distinct().Count());
+            Assert.Equal(expectedCustomMaps, FrontEndCatalog.DistinctCustomMapCount());
+            Assert.Equal(expectedCustomTemplates, MissionCatalog.CustomTemplates.Count);
             Assert.Equal(3, MissionCatalog.SpecialTemplates.Count);
 
             foreach (CustomMapInfo map in FrontEndCatalog.AllMaps)
@@ -86,8 +89,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 }
             }
 
-            Assert.Equal(24, mapIds.Count);
-            Assert.Equal(24, signatures.Count);
+            int expectedLayouts = GameBuild.IsDebug ? 25 : 24;
+            Assert.Equal(expectedLayouts, mapIds.Count);
+            Assert.Equal(expectedLayouts, signatures.Count);
         }
 
         /// <summary>Every unique map id has all its pre-rendered 256x256 terrain chunks embedded.</summary>
@@ -123,8 +127,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 }
             }
 
-            Assert.Equal(24, seen.Count);
-            Assert.True(chunks >= 600, "Expected all larger customized maps to embed at least 600 chunks but found " + chunks);
+            Assert.Equal(GameBuild.IsDebug ? 25 : 24, seen.Count);
+            Assert.Equal(GameBuild.IsDebug ? 748 : 685, chunks);
         }
 
         /// <summary>Main bases stay connected by walkable ground, using fords and causeways where needed.</summary>

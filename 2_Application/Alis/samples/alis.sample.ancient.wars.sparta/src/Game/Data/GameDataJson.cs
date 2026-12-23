@@ -191,6 +191,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             def.AuraHealPerSecond = JsonRead.FloatValue(element, "auraHealPerSecond", def.AuraHealPerSecond);
             def.IsWall = JsonRead.BoolValue(element, "isWall", def.IsWall);
             def.IsGate = JsonRead.BoolValue(element, "isGate", def.IsGate);
+            def.IsTower = JsonRead.BoolValue(element, "isTower", def.IsTower);
+            def.GarrisonCapacity = JsonRead.IntValue(element, "garrisonCapacity", def.GarrisonCapacity);
+            def.TowerRange = JsonRead.FloatValue(element, "towerRange", def.TowerRange);
+            def.TowerDamage = JsonRead.FloatValue(element, "towerDamage", def.TowerDamage);
+            def.TowerCooldown = JsonRead.FloatValue(element, "towerCooldown", def.TowerCooldown);
             def.IsTrap = JsonRead.BoolValue(element, "isTrap", def.IsTrap);
             def.TrapDamage = JsonRead.FloatValue(element, "trapDamage", def.TrapDamage);
             def.TrapRadius = JsonRead.FloatValue(element, "trapRadius", def.TrapRadius);

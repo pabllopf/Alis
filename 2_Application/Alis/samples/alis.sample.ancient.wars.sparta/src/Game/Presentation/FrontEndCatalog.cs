@@ -74,6 +74,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public int SuggestedFaction { get; set; }
         /// <summary>True when the map is a special reward unlocked by finishing a campaign.</summary>
         public bool IsSpecial { get; set; }
+        /// <summary>True for debug-only testing maps that disappear from Release builds.</summary>
+        public bool IsDebugOnly { get; set; }
         /// <summary>Zero-based campaign required to unlock a special map, or -1 for regular maps.</summary>
         public int UnlockCampaign { get; set; } = -1;
 
@@ -143,7 +145,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SpecialMap("special_nile_delta", 4, "ui_loading_egypt.bmp", 2, 2)
         };
 
-        /// <summary>All regular and special custom maps in display order.</summary>
+        /// <summary>Debug-only proving grounds map; empty in public Release builds.</summary>
+        public static readonly CustomMapInfo[] DebugMaps = BuildDebugMaps();
+
+        /// <summary>All regular, special and debug custom maps in display order.</summary>
         public static readonly CustomMapInfo[] AllMaps = BuildAllMaps();
 
         /// <summary>Difficulty identifiers in display order.</summary>
@@ -326,10 +331,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private static CustomMapInfo[] BuildAllMaps()
         {
-            CustomMapInfo[] all = new CustomMapInfo[Maps.Length + SpecialMaps.Length];
+            CustomMapInfo[] all = new CustomMapInfo[Maps.Length + SpecialMaps.Length + DebugMaps.Length];
             Maps.CopyTo(all, 0);
             SpecialMaps.CopyTo(all, Maps.Length);
+            DebugMaps.CopyTo(all, Maps.Length + SpecialMaps.Length);
             return all;
+        }
+
+        private static CustomMapInfo[] BuildDebugMaps()
+        {
+#if DEBUG
+            return new[]
+            {
+                new CustomMapInfo
+                {
+                    Name = LocalizedText.FromKey("map.testing_grounds.name"),
+                    Description = LocalizedText.FromKey("map.testing_grounds.description"),
+                    Players = 8,
+                    MissionId = MissionCatalog.TestingGroundsId,
+                    Art = "ui_loading_thermopylae.bmp",
+                    SuggestedFaction = 0,
+                    IsDebugOnly = true
+                }
+            };
+#else
+            return new CustomMapInfo[0];
+#endif
         }
     }
 }

@@ -46,7 +46,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal(MissionCatalog.Missions.Count, missions.Count);
                 Assert.Equal(11, guide.Count);
                 Assert.Equal(67, units.Count);
-                Assert.Equal(67, buildings.Count);
+                Assert.Equal(70, buildings.Count);
                 Assert.Equal(14, techs.Count);
                 Assert.Equal(16, equipment.Count);
                 Assert.Equal(3, factions.Count);

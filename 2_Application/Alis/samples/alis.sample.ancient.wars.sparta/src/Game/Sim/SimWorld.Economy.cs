@@ -29,7 +29,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 Unit unit = Units[i];
-                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || !unit.Def.IsWorker)
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 || !unit.Def.IsWorker)
                 {
                     continue;
                 }
@@ -251,6 +251,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.CarryNodeId = nextNodeId;
                 unit.State = UnitState.Moving;
                 RequestMoveTo(unit, FindSpotNearNode(NodesById[nextNodeId], unit.Pos));
+                return;
+            }
+
+            // The animal wanders and flees: keep chasing while it is out of melee reach.
+            if (Vector2.DistanceSquared(unit.Pos, node.Center) > AnimalHuntReach * AnimalHuntReach)
+            {
+                unit.State = UnitState.Moving;
+                RequestMoveTo(unit, FindSpotNearNode(node, unit.Pos));
                 return;
             }
 

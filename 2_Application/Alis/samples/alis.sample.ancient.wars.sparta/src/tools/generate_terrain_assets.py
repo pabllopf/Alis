@@ -49,6 +49,7 @@ MAP_THEMES = {
     "custom_over_the_river": "over_the_river",
     "custom_lake_of_war": "lake_of_war",
     "custom_eternal_enmity": "eternal_enmity",
+    "custom_testing_grounds": "sparta",
     "special_hot_gates": "hot_gates",
     "special_royal_road": "royal_road",
     "special_nile_delta": "nile_delta",
@@ -395,6 +396,10 @@ def reserved_cells(mission):
     w = mission["map"]["width"]
     h = mission["map"]["height"]
     cells |= map_layouts.reserved_for_skirmish(w, h)
+    if mission.get("id") == "testing_grounds":
+        for y in range(2, 25):
+            for x in range(2, 31):
+                cells.add((x, y))
     return cells
 
 

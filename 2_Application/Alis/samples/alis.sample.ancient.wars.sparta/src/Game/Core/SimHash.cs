@@ -104,6 +104,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = MixString(hash, unit.Loadout.Primary);
                 hash = MixString(hash, unit.Loadout.Secondary);
                 hash = MixString(hash, unit.Loadout.Shield);
+                hash = Mix(hash, unit.IsRetraining ? 1 : 0);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.RetrainRemaining));
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.RetrainTotal));
+                hash = Mix(hash, unit.RetrainBuildingId);
+                hash = MixString(hash, unit.RetrainLoadout.Primary ?? string.Empty);
+                hash = MixString(hash, unit.RetrainLoadout.Secondary ?? string.Empty);
+                hash = MixString(hash, unit.RetrainLoadout.Shield ?? string.Empty);
+                hash = Mix(hash, unit.GarrisonBuildingId);
                 hash = Mix(hash, unit.Statuses.Count);
                 for (int i = 0; i < unit.Statuses.Count; i++)
                 {
@@ -126,6 +134,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, building.Queue.Count);
                 hash = Mix(hash, building.Workers.Count);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(building.BurnTime));
+                hash = Mix(hash, building.GateOpen ? 1 : 0);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(building.AttackCooldown));
+                hash = Mix(hash, building.Garrison.Count);
+                for (int i = 0; i < building.Garrison.Count; i++)
+                {
+                    hash = Mix(hash, building.Garrison[i]);
+                }
             }
 
             foreach (ResourceNode node in world.Nodes)
@@ -133,6 +148,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, node.Id);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(node.Amount));
                 hash = Mix(hash, node.Depleted ? 1 : 0);
+                if (node.IsHunt)
+                {
+                    hash = MixString(hash, node.Species ?? string.Empty);
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.Center.X));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.Center.Y));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.Home.X));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.Home.Y));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.MoveTarget.X));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.MoveTarget.Y));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.IdleTimer));
+                    hash = Mix(hash, BitConverter.SingleToInt32Bits(node.Facing));
+                }
             }
 
             foreach (Corpse corpse in world.Corpses)

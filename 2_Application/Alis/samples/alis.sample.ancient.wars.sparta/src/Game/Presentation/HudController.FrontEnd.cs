@@ -914,36 +914,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawOriginalFrame(ui, frame);
             DrawScreenTitle(ui, w, Loc.T("custom.title"), 1.3f);
 
-            // Map list: nine regular maps plus three special reward maps.
+            // Map list: nine regular maps, three special reward maps and the Debug-only testing grounds.
             ui.Text(Loc.T("custom.select_map"), 48f, 62f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
             UiTheme.DrawPanel(ui, 40f, 82f, 370f, 246f, true);
             _regions.Add(new Region { X = 40f, Y = 82f, W = 370f, H = 246f, OnClick = () => { } });
+            float mapRowStep = FrontEndCatalog.MapCount > 12 ? 18f : 19f;
             for (int i = 0; i < FrontEndCatalog.MapCount; i++)
             {
                 CustomMapInfo map = FrontEndCatalog.MapAt(i);
                 bool mapUnlocked = _game.IsMapUnlocked(i);
-                float rowY = 86f + i * 19f;
+                float rowY = 86f + i * mapRowStep;
                 bool selected = i == _game.SelectedMap;
                 if (selected)
                 {
-                    ui.Rect(48f, rowY, 354f, 18f, new Color(62, 76, 90, 242));
+                    ui.Rect(48f, rowY, 354f, mapRowStep - 1f, new Color(62, 76, 90, 242));
                     ui.Rect(48f, rowY, 354f, 2f, UiTheme.SteelLight);
                 }
-                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + 18f)
+                else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + mapRowStep - 1f)
                 {
-                    ui.Rect(48f, rowY, 354f, 18f, new Color(42, 50, 58, 210));
+                    ui.Rect(48f, rowY, 354f, mapRowStep - 1f, new Color(42, 50, 58, 210));
                 }
 
                 string text = Loc.T("custom.map_row", i + 1, Loc.T(map.Name), map.Players);
+                if (map.IsDebugOnly)
+                {
+                    text += " [" + Loc.T("custom.debug_tag") + "]";
+                }
+
                 if (map.IsSpecial)
                 {
                     text += " [" + Loc.T(mapUnlocked ? "custom.special_tag" : "custom.special_locked") + "]";
                 }
 
-                Color rowColor = selected ? UiTheme.GoldBright : (map.IsSpecial ? (mapUnlocked ? UiTheme.Gold : UiTheme.Muted) : UiTheme.Parchment);
+                Color rowColor = selected ? UiTheme.GoldBright : (map.IsDebugOnly ? UiTheme.Good : (map.IsSpecial ? (mapUnlocked ? UiTheme.Gold : UiTheme.Muted) : UiTheme.Parchment));
                 ui.Text(UiTheme.FitText(text, 336f, 0.82f), 58f, rowY + 3f, rowColor, 0.82f, UiTextAlign.Left, true);
                 int index = i;
-                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = 18f, Tooltip = Loc.T(map.Name), CursorIcon = "map", OnClick = () => _game.SelectCustomMap(index) });
+                _regions.Add(new Region { X = 48f, Y = rowY, W = 354f, H = mapRowStep - 1f, Tooltip = Loc.T(map.Name), CursorIcon = "map", OnClick = () => _game.SelectCustomMap(index) });
             }
 
             CustomMapInfo selectedMap = FrontEndCatalog.MapAt(_game.SelectedMap);
@@ -1009,7 +1015,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             // Preview + description panel.
             UiTheme.DrawPanel(ui, 424f, 82f, 816f, 522f, true);
             _regions.Add(new Region { X = 424f, Y = 82f, W = 816f, H = 522f, OnClick = () => { } });
-            string mapTitle = Loc.T(selectedMap.Name) + (selectedMap.IsSpecial ? " [" + Loc.T("custom.special_tag") + "]" : string.Empty);
+            string mapTitle = Loc.T(selectedMap.Name) + (selectedMap.IsDebugOnly ? " [" + Loc.T("custom.debug_tag") + "]" : string.Empty) + (selectedMap.IsSpecial ? " [" + Loc.T("custom.special_tag") + "]" : string.Empty);
             ui.Text(UiTheme.FitText(mapTitle, 760f, 1.22f), 446f, 98f, UiTheme.GoldBright, 1.22f, UiTextAlign.Left, true);
             SkirmishPreview selectedPreview = GetCustomPreview(selectedMap);
             string meta = Loc.T("custom.map_players", selectedMap.Players) + "  |  " + Loc.T("custom.suggested_faction", FactionLabel(selectedMap.SuggestedFaction));
@@ -1041,6 +1047,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 int rewardCampaign = System.Math.Clamp(selectedMap.UnlockCampaign, 0, FrontEndCatalog.Campaigns.Length - 1);
                 string specialNote = Loc.T("custom.map_special_note", Loc.T(FrontEndCatalog.Campaigns[rewardCampaign].Name));
                 ui.Text(UiTheme.FitText(specialNote, 760f, 0.84f), 446f, infoY, UiTheme.Gold, 0.84f, UiTextAlign.Left, false);
+                infoY += 16f;
+            }
+            else if (selectedMap.IsDebugOnly)
+            {
+                string debugNote = Loc.T("custom.map_debug_note");
+                ui.Text(UiTheme.FitText(debugNote, 760f, 0.84f), 446f, infoY, UiTheme.Good, 0.84f, UiTextAlign.Left, false);
                 infoY += 16f;
             }
 

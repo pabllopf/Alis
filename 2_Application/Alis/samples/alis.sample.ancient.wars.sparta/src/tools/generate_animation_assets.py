@@ -3,7 +3,10 @@
 
 Outputs:
   Assets/Sprites/units/u_<id>_sheet.bmp      6 columns x 30 rows (6 clips x 5 canonical directions)
+  Assets/Sprites/units/e_<equip>_sheet.bmp   6 columns x 30 rows (per-equipment dynamic overlay)
   Assets/Sprites/buildings/b_<id>_sheet.bmp  4 columns x 8 rows (2 clips x 4 2.5D facades)
+  Assets/Sprites/buildings/b_<id>_sheet.bmp  4 columns x 32 rows for walls/gates/towers
+                                             (16 neighbour masks x closed/idle and open/active states)
   Assets/Sprites/buildings/p_construction_sheet.bmp  4 columns x 1 row (construction loop)
   Assets/Sprites/props/p_*_sheet.bmp         4 columns x 1 row (tree/gold/hunt/water)
   Assets/Sprites/props/p_arrow_sheet.bmp    4 columns x 1 row (arrow flight)
@@ -33,9 +36,18 @@ FX_DIR = os.path.join(ASSETS, "Sprites", "fx")
 UNIT_COLS, UNIT_CLIP_ROWS = 6, 6
 UNIT_DIRECTIONS = getattr(art, "UNIT_CANONICAL_DIRECTIONS", 5)
 UNIT_ROWS = UNIT_CLIP_ROWS * UNIT_DIRECTIONS
+# Military humanoid units whose body sheet is generated without baked weapon/shield so the
+# runtime composes the animated equipment overlay matching the live loadout.
+DYNAMIC_EQUIPMENT_UNITS = {
+    "u_psiloi", "u_spartiate", "u_hoplite", "u_leonidas", "u_xerxes", "u_inaros",
+    "u_mighty_nadsez", "u_kara", "u_noble", "u_persian_archer", "u_persian_spearman",
+    "u_immortal", "u_pharaohs_guard", "u_egyptian_archer",
+}
 BUILD_COLS, BUILD_CLIP_ROWS = 4, 2
 BUILD_DIRECTIONS = getattr(art, "BUILDING_DIRECTIONS", 4)
 BUILD_ROWS = BUILD_CLIP_ROWS * BUILD_DIRECTIONS
+FORT_COLS, FORT_MASKS, FORT_STATES = 4, 16, 2
+FORT_ROWS = FORT_MASKS * FORT_STATES
 AMBIENT_COLS, AMBIENT_ROWS = 4, 1
 EFFECT_COLS, EFFECT_ROWS = 4, 24
 
@@ -793,6 +805,7 @@ def build_unit_sheets():
     clips = ("idle", "walk", "attack", "work", "death", "cast")
     for name, spec in spec_map.items():
         sheet = Img(48 * UNIT_COLS, 48 * UNIT_ROWS)
+        dynamic = name in DYNAMIC_EQUIPMENT_UNITS
         for direction in range(UNIT_DIRECTIONS):
             for clip_row, clip in enumerate(clips):
                 frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
@@ -801,7 +814,7 @@ def build_unit_sheets():
                     if clip == "death":
                         art.draw_actor_death_frame(cell, spec, f, direction)
                     else:
-                        art.draw_actor_frame(cell, spec, clip, f, direction)
+                        art.draw_actor_frame(cell, spec, clip, f, direction, show_equipment=not dynamic)
                     _paste_directional_unit(sheet, cell, f, clip_row, direction, 48, 48)
         sheet.save_bmp(os.path.join(UNIT_DIR, name + "_sheet.bmp"))
 
@@ -835,6 +848,35 @@ def build_unit_sheets():
                 _paste_directional_unit(panther, cell, f, clip_row, direction, 48, 48)
     panther.save_bmp(os.path.join(UNIT_DIR, "u_sacred_panther_sheet.bmp"))
     print("  unit sheets:", len(spec_map) + 2, "x", UNIT_DIRECTIONS, "directions")
+
+
+def build_equipment_sheets():
+    """Generates one 6x30 overlay sheet per equipment piece so each weapon/shield animates distinctly."""
+    os.makedirs(UNIT_DIR, exist_ok=True)
+    data = json.load(open(os.path.join(ASSETS, "Data", "gamedata.json"), encoding="utf-8"))
+    equipment = data.get("equipment", [])
+    clips = ("idle", "walk", "attack", "work", "death", "cast")
+    for item in equipment:
+        eid = item.get("id", "")
+        if not eid:
+            continue
+        is_shield = item.get("kind") == "shield"
+        spec = {"skin": SKIN, "weapon": eid} if not is_shield else {"skin": SKIN}
+        if eid in ("short_bow", "long_bow"):
+            spec["quiver"] = True
+        sheet = Img(48 * UNIT_COLS, 48 * UNIT_ROWS)
+        for direction in range(UNIT_DIRECTIONS):
+            for clip_row, clip in enumerate(clips):
+                frames = 6 if clip == "walk" else (5 if clip == "death" else 4)
+                for f in range(frames):
+                    cell = Img(48, 48)
+                    if is_shield:
+                        art.draw_actor_shield_frame(cell, spec, clip, f, direction, eid)
+                    else:
+                        art.draw_actor_weapon_frame(cell, spec, clip, f, direction, eid)
+                    _paste_directional_unit(sheet, cell, f, clip_row, direction, 48, 48)
+        sheet.save_bmp(os.path.join(UNIT_DIR, "e_" + eid + "_sheet.bmp"))
+    print("  equipment overlay sheets:", len(equipment))
 
 
 # ---------------------------------------------------------------------------
@@ -941,6 +983,19 @@ def build_building_sheets():
         base_path = os.path.join(BUILDING_DIR, "b_" + bid + ".bmp")
         base_img = load_bmp(base_path)
         w, h = base_img.w, base_img.h
+        fort = art.FORTIFICATION_KINDS.get(bid)
+        if fort is not None:
+            kind, faction_key, stone = fort
+            sheet = Img(w * FORT_COLS, h * FORT_ROWS)
+            for state in range(FORT_STATES):
+                for mask in range(FORT_MASKS):
+                    row = state * FORT_MASKS + mask
+                    for col in range(FORT_COLS):
+                        cell = art.Img(w, h)
+                        art.paint_fortification_cell(cell, kind, faction_key, stone, mask, state, col)
+                        paste_cell(sheet, cell, col * w, row * h)
+            sheet.save_bmp(os.path.join(BUILDING_DIR, "b_" + bid + "_sheet.bmp"))
+            continue
         top = top_opaque_y(base_img)
         kind = _building_kind(bid)
         sheet = Img(w * BUILD_COLS, h * BUILD_ROWS)
@@ -1209,6 +1264,9 @@ def build_prop_sheets():
         paste_cell(sheet, cell, f * arrow.w, 0)
     sheet.save_bmp(os.path.join(PROP_DIR, "p_arrow_sheet.bmp"))
     print("  prop/construction sheets: 7")
+    import animal_art
+    animal_art.build_species_sheets(PROP_DIR)
+    print("  animal species sheets: 6")
 
 
 # Effect rows: (name, fps, loop)
@@ -1507,6 +1565,7 @@ def build_generic_unit_sheets():
 
 def main():
     build_unit_sheets()
+    build_equipment_sheets()
     build_generic_unit_sheets()
     build_building_sheets()
     build_construction_sheet()

@@ -386,6 +386,26 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
         public static extern uint CGMainDisplayID();
 
+        /// <summary>Hides the AppKit cursor for the custom in-game pointer.</summary>
+        public static void NSCursorHide()
+        {
+            IntPtr cursorClass = Class("NSCursor");
+            if (cursorClass != IntPtr.Zero)
+            {
+                objc_msgSend_void(cursorClass, Sel("hide"));
+            }
+        }
+
+        /// <summary>Restores the AppKit cursor hidden by <see cref="NSCursorHide" />.</summary>
+        public static void NSCursorUnhide()
+        {
+            IntPtr cursorClass = Class("NSCursor");
+            if (cursorClass != IntPtr.Zero)
+            {
+                objc_msgSend_void(cursorClass, Sel("unhide"));
+            }
+        }
+
         /// <summary>Hides the system pointer for the given display.</summary>
         [ExcludeFromCodeCoverage]
         [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]

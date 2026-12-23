@@ -38,6 +38,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>
         /// The dead unit state
         /// </summary>
-        Dead
+        Dead,
+        /// <summary>
+        /// The unit is being retrained and cannot act while remaining attackable
+        /// </summary>
+        Retraining
     }
 }

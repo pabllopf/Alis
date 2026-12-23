@@ -302,30 +302,53 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             world.Step();
             Assert.Empty(workshop.Queue);
 
-            // Equip it on a fresh hoplite as secondary weapon.
+            // Retrain it on a fresh hoplite with the researched axe as secondary weapon.
+            PlayerState player = world.Player(0);
+            player.Gold = 500f;
+            player.Wood = 500f;
+            player.Food = 500f;
+            Building barracks = world.SpawnBuilding("barracks", 0, 12, 8, true);
             Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 12.5f, 9.5f);
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, Slot = "secondary", EquipmentId = "war_axe" });
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracks.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { hoplite.Id },
+                Loadout = new Loadout("long_spear", "war_axe", string.Empty)
+            });
             world.Step();
+            Assert.True(hoplite.IsRetraining);
+            Assert.True(TestWorld.RunUntil(world, () => !hoplite.IsRetraining, 30f));
             Assert.Equal("war_axe", hoplite.Loadout.Secondary);
 
-            // Equipping it as primary frees the secondary slot.
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, Slot = "primary", EquipmentId = "war_axe" });
+            // Retraining with the axe as primary frees the secondary slot.
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracks.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { hoplite.Id },
+                Loadout = new Loadout("war_axe", string.Empty, string.Empty)
+            });
             world.Step();
+            Assert.True(hoplite.IsRetraining);
+            Assert.True(TestWorld.RunUntil(world, () => !hoplite.IsRetraining, 30f));
             Assert.Equal("war_axe", hoplite.Loadout.Primary);
             Assert.Equal(string.Empty, hoplite.Loadout.Secondary);
 
-            // A bow as primary removes the shield and blocks equipping one afterwards.
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, Slot = "primary", EquipmentId = "short_bow" });
+            // Equipment that is not available yet is rejected without starting retraining.
+            world.Enqueue(new RetrainUnitCommand
+            {
+                PlayerId = 0,
+                BuildingId = barracks.Id,
+                UnitDefId = "hoplite",
+                UnitIds = new[] { hoplite.Id },
+                Loadout = new Loadout("long_spear", "long_bow", string.Empty)
+            });
             world.Step();
-            Assert.Equal("short_bow", hoplite.Loadout.Primary);
-            Assert.Equal(string.Empty, hoplite.Loadout.Shield);
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, Slot = "shield", EquipmentId = "aspis" });
-            world.Step();
-            Assert.Equal(string.Empty, hoplite.Loadout.Shield);
-
-            // Equipment that is not available yet is rejected.
-            world.Enqueue(new EquipCommand { PlayerId = 0, UnitIds = new[] { hoplite.Id }, Slot = "secondary", EquipmentId = "long_bow" });
-            world.Step();
+            Assert.False(hoplite.IsRetraining);
+            Assert.Equal("war_axe", hoplite.Loadout.Primary);
             Assert.Equal(string.Empty, hoplite.Loadout.Secondary);
         }
 

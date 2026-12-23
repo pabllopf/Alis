@@ -35,6 +35,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 Assert.Equal(mission.Map.MapId, preview.MapId);
                 Assert.Equal(mission.Map.Width, preview.Width);
                 Assert.Equal(mission.Map.Height, preview.Height);
+                Assert.Equal(mission.Map.ChunkSize, preview.ChunkSize);
                 Assert.Equal(mission.Map.Tiles, preview.Tiles);
                 Assert.Equal(mission.Nodes.Count(n => n.Kind == "wood"), preview.WoodNodeCount);
                 Assert.Equal(mission.Nodes.Count(n => n.Kind == "gold"), preview.GoldNodeCount);

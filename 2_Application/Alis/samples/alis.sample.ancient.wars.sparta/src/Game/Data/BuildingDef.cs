@@ -46,6 +46,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
         public bool IsWall { get; set; }
         /// <summary>True for gates: they block enemies but let their owner pass through.</summary>
         public bool IsGate { get; set; }
+        /// <summary>True for wall towers that replace an own wall cell, garrison units and shoot arrows.</summary>
+        public bool IsTower { get; set; }
+        /// <summary>Maximum number of units or artillery pieces a tower can garrison.</summary>
+        public int GarrisonCapacity { get; set; }
+        /// <summary>Attack range in tiles of a garrisoned tower.</summary>
+        public float TowerRange { get; set; }
+        /// <summary>Base arrow damage of a garrisoned tower.</summary>
+        public float TowerDamage { get; set; }
+        /// <summary>Seconds between tower volleys.</summary>
+        public float TowerCooldown { get; set; } = 1f;
         /// <summary>True for hidden traps that trigger when an enemy walks over them.</summary>
         public bool IsTrap { get; set; }
         /// <summary>Remaining trigger damage of a trap.</summary>

@@ -71,7 +71,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
         [Fact]
         public void ShouldUseAtLeastFiveDistinctMapLayouts()
         {
-            Assert.Equal(12, FrontEndCatalog.DistinctCustomMapCount());
+            Assert.Equal(GameBuild.IsDebug ? 13 : 12, FrontEndCatalog.DistinctCustomMapCount());
             HashSet<string> layouts = new HashSet<string>();
             HashSet<string> mapIds = new HashSet<string>();
             foreach (MissionInfo info in MissionCatalog.Missions)
