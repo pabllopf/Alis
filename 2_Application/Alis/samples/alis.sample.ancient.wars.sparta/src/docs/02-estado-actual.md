@@ -36,6 +36,21 @@
   **física de juego sobre `Alis.Core.Physic`** (cuerpos dinámicos circulares, estáticos de
   terreno/agua/muros/puertas/edificios/nodos, filtros, raycasts, consultas AABB y separación suave
   por sensor), caché de auras y presupuesto de rendimiento ≤4 ms con 500 unidades + 200 edificios.
+- **Campaña de marketing: 6 tráilers profesionalizados EN/ES (2026-12-23):** se estrena una
+  campaña de lanzamiento con **2 spots de 15 s, 2 de 30 s y 2 de 60 s** (versiones inglesa y
+  española): `ancient_wars_sparta_trailer_{15,30,60}s_{en,es}.mp4` (1920×1080, 30 fps,
+  H.264/AAC `+faststart`). Incluyen portada y contracartela localizadas, rótulos de
+  características (3 imperios, 12 campañas, 67 unidades, 70 edificios, ciudades y murallas
+  completas, guerra terrestre/naval, economía/diplomacia/formaciones, 3 idiomas y multijugador
+  de hasta 4 jugadores), letterbox cinematográfico y **música épica original exclusiva para
+  tráiler** (`docs/videos/audio/trailer_epic_{15,30,60}s.wav`, sintetizada desde cero en
+  `tools/generate_trailer_music.py`, sin reutilizar la música del menú). El material se captura
+  del juego real con escenas automatizadas (`ALIS_RTS_CAPTURE=1` + `ALIS_RTS_TRAILER_SCENE`:
+  `ui`, `city_sparta/persia/egypt`, `units_land`, `units_naval`, `battle_land`, `battle_naval`)
+  que muestran las 3 capitales amuralladas con todos sus edificios, las 67 unidades en desfile,
+  combates con HUD y la lobby de 4 jugadores; los rótulos se componen con CoreText/AppKit
+  (`tools/render_trailer_overlays.swift`) y el montaje se automatiza con `tools/generate_trailers.py`.
+  Los 3 tráilers originales de documentación se conservan.
 - **Mapas grandes con streaming gráfico y culling (2026-12-23):** `ViewSync` deja de instanciar
   todos los chunks del mapa al inicio y mantiene activas solo las porciones visibles (con 1 chunk
   de prefetch): `SetCameraView`/`SetViewBounds` transmiten el rectángulo visible de la cámara y

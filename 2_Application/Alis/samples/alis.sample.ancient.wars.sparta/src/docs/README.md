@@ -19,10 +19,12 @@ a medida que se avanza**: cada tarea completada se marca en `06-hoja-de-ruta.md`
 
 ## Galería y tráilers
 
-Tráilers en [`videos/`](videos/): [`15 s`](videos/ancient_wars_sparta_trailer_15s.mp4),
-[`30 s`](videos/ancient_wars_sparta_trailer_30s.mp4) y
-[`60 s`](videos/ancient_wars_sparta_trailer_60s.mp4). Todas las capturas están en
-[`screenshoots/README.md`](screenshoots/README.md) (20 imágenes de juego real).
+Tráilers en [`videos/`](videos/): campaña de lanzamiento con 6 spots EN/ES de 15/30/60 s
+([EN 15 s](videos/ancient_wars_sparta_trailer_15s_en.mp4) · [ES 15 s](videos/ancient_wars_sparta_trailer_15s_es.mp4) ·
+[EN 30 s](videos/ancient_wars_sparta_trailer_30s_en.mp4) · [ES 30 s](videos/ancient_wars_sparta_trailer_30s_es.mp4) ·
+[EN 60 s](videos/ancient_wars_sparta_trailer_60s_en.mp4) · [ES 60 s](videos/ancient_wars_sparta_trailer_60s_es.mp4))
+con música épica original exclusiva, además de los 3 tráilers originales de documentación.
+Todas las capturas están en [`screenshoots/README.md`](screenshoots/README.md) (20 imágenes de juego real).
 
 | | |
 |---|---|

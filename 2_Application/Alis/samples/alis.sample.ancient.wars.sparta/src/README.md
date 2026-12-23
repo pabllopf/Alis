@@ -24,9 +24,15 @@ Tráilers de juego reales (campaña, economía, asedio/naval, combate y paneles 
 
 | Tráiler | Duración | Resumen |
 |---|---|---|
-| [`ancient_wars_sparta_trailer_15s.mp4`](docs/videos/ancient_wars_sparta_trailer_15s.mp4) | 15 s | Montaje rápido: título, cinemática, base, marcha, combate y naval. |
-| [`ancient_wars_sparta_trailer_30s.mp4`](docs/videos/ancient_wars_sparta_trailer_30s.mp4) | 30 s | Recorrido por menús, cinemática, economía, batalla, flota y diplomacia. |
-| [`ancient_wars_sparta_trailer_60s.mp4`](docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 60 s | Tráiler completo con el recorrido íntegro de juego y música original. |
+| [`ancient_wars_sparta_trailer_15s_en.mp4`](docs/videos/ancient_wars_sparta_trailer_15s_en.mp4) · [`_es.mp4`](docs/videos/ancient_wars_sparta_trailer_15s_es.mp4) | 15 s | Spot promocional EN/ES: ciudades amuralladas, facciones, 67 unidades, combate terrestre/naval, idiomas y 4p online. |
+| [`ancient_wars_sparta_trailer_30s_en.mp4`](docs/videos/ancient_wars_sparta_trailer_30s_en.mp4) · [`_es.mp4`](docs/videos/ancient_wars_sparta_trailer_30s_es.mp4) | 30 s | Reveal EN/ES: facciones, 12 campañas, las 3 capitales amuralladas, unidades, batallas, idiomas y multijugador 4p. |
+| [`ancient_wars_sparta_trailer_60s_en.mp4`](docs/videos/ancient_wars_sparta_trailer_60s_en.mp4) · [`_es.mp4`](docs/videos/ancient_wars_sparta_trailer_60s_es.mp4) | 60 s | Tráiler épico completo EN/ES con banda sonora original exclusiva y todos los pilares del juego. |
+| [`ancient_wars_sparta_trailer_15s.mp4`](docs/videos/ancient_wars_sparta_trailer_15s.mp4) · [`_30s`](docs/videos/ancient_wars_sparta_trailer_30s.mp4) · [`_60s`](docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 15/30/60 s | Tráilers originales de documentación del recorrido de juego. |
+
+Los 6 spots localizados usan una **banda sonora épica original creada sólo para los tráilers**
+(`docs/videos/audio/trailer_epic_{15,30,60}s.wav`, sintetizada por `tools/generate_trailer_music.py`),
+tipografía cinematográfica (`tools/render_trailer_overlays.swift`) y captura automatizada de escenas
+(`tools/generate_trailers.py`).
 
 Las 20 capturas de juego están en [`docs/screenshoots/`](docs/screenshoots/) (galería completa en
 [`docs/screenshoots/README.md`](docs/screenshoots/README.md)). Muestra:
@@ -722,7 +728,8 @@ textos `{ en, es, fr }`) y todos los BMP base (edificios, unidades, props, obra,
 y flecha, 32 bits BGRA estándar). `tools/generate_campaigns.py` genera las 9 misiones adicionales
 (también trilingües), 9 plantillas personalizadas, 3 especiales y la de pruebas solo Debug;
 `tools/generate_terrain_assets.py` los 748 chunks de terreno de los 25 layouts (más de 600 en
-cualquier caso),
+cualquier caso), `tools/generate_trailer_music.py` la banda sonora original de los tráilers y
+`tools/generate_trailers.py` + `tools/render_trailer_overlays.swift` los 6 spots EN/ES,
 `tools/generate_animation_assets.py` las hojas animadas, `tools/generate_ui_assets.py` fondos,
 retratos e iconos, y `tools/generate_audio_assets.py` los 166 WAV base; `tools/generate_cinematic_audio.py`
 genera las 123 narraciones de cinemática con voces neuronales `edge-tts` (24 kHz, requiere

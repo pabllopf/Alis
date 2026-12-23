@@ -355,6 +355,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when the lower selection and command panels are hidden.</summary>
         public bool BottomHudHidden { get; private set; }
 
+        /// <summary>True while a marketing trailer scene renders clean cinematic footage without HUD.</summary>
+        public bool HideGameplayHud { get; private set; }
+
         /// <summary>True when the campaign objectives panel is visible in battle.</summary>
         public bool ObjectivesHudVisible => Profile == null || Profile.ShowObjectivesHud;
 
@@ -628,6 +631,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private int _frameCounter;
         private bool _demoMode;
         private bool _trailerMode;
+        private string _trailerScene = string.Empty;
+        private bool _trailerRevealAll;
 
         // ------------------------------------------------------------------
         // Engine lifecycle callbacks
@@ -697,7 +702,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             UpdateAudio(dt);
             UpdateDebug(dt);
             _heldNow.Clear();
-            if (_trailerMode)
+            if (!string.IsNullOrEmpty(_trailerScene))
+            {
+                RunTrailerSceneScript();
+            }
+            else if (_trailerMode)
             {
                 RunTrailerScript();
             }
@@ -1188,6 +1197,758 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Camera.SetZoom(z0 + (z1 - z0) * t);
         }
 
+        // ------------------------------------------------------------------
+        // Marketing trailer capture scenes (ALIS_RTS_TRAILER_SCENE)
+        // ------------------------------------------------------------------
+        private void BeginTrailerScene(string scene)
+        {
+            _trailerScene = scene;
+            _trailerRevealAll = false;
+            HideGameplayHud = false;
+            Camera?.SetScreenMargins(0f, 0f, 0f, 0f);
+            PauseMenuVisible = false;
+            MissionMenuVisible = false;
+            PlacingDefId = null;
+            AttackMoveArmed = false;
+            PatrolArmed = false;
+            switch (scene)
+            {
+                case "ui":
+                    Screen = GameScreen.MainMenu;
+                    SelectedCampaign = 0;
+                    SelectedMissionId = MissionCatalog.DefaultId;
+                    break;
+                case "city_sparta":
+                    StartTrailerCityScene("lacedaemonians");
+                    break;
+                case "city_persia":
+                    StartTrailerCityScene("persians");
+                    break;
+                case "city_egypt":
+                    StartTrailerCityScene("egyptians");
+                    break;
+                case "units_land":
+                    StartTrailerUnitsLandScene();
+                    break;
+                case "units_naval":
+                    StartTrailerUnitsNavalScene();
+                    break;
+                case "battle_land":
+                    StartTrailerBattleLandScene();
+                    break;
+                case "battle_naval":
+                    StartTrailerBattleNavalScene();
+                    break;
+                default:
+                    StartTrailerCityScene("lacedaemonians");
+                    break;
+            }
+        }
+
+        private MissionDef BuildTrailerMission(string templateMissionId)
+        {
+            MissionDef template = GameDatabase.LoadMission(string.IsNullOrWhiteSpace(templateMissionId) ? MissionCatalog.DefaultId : templateMissionId);
+            MissionDef mission = new MissionDef
+            {
+                Id = "trailer_" + templateMissionId,
+                Name = template.Name,
+                Briefing = template.Briefing,
+                Weather = "clear",
+                WindX = 0.35f,
+                WindY = 0.14f,
+                Map = new MapDef
+                {
+                    Width = template.Map.Width,
+                    Height = template.Map.Height,
+                    TileSize = template.Map.TileSize,
+                    ChunkSize = template.Map.ChunkSize,
+                    MapId = template.Map.MapId,
+                    Tiles = new List<string>(template.Map.Tiles)
+                },
+                Nodes = new List<NodeDef>(),
+                Players = new List<PlayerDef>(),
+                InitialBuildings = new List<StartBuildingDef>(),
+                InitialUnits = new List<StartUnitDef>(),
+                Objectives = new List<ObjectiveDef>(),
+                Triggers = new List<TriggerDef>(),
+                Ais = new List<AiConfig>(),
+                Ai = null
+            };
+            mission.Players.Add(new PlayerDef { Id = 0, Name = new LocalizedText("Lacedaemonians", "Lacedemonios", "Lacédémoniens"), Faction = "lacedaemonians", Human = true, Gold = 99999, Wood = 99999, Food = 99999 });
+            mission.Players.Add(new PlayerDef { Id = 1, Name = new LocalizedText("Persians", "Persas", "Perses"), Faction = "persians", Human = false, Gold = 99999, Wood = 99999, Food = 99999 });
+            mission.Players.Add(new PlayerDef { Id = 2, Name = new LocalizedText("Egyptians", "Egipcios", "Égyptiens"), Faction = "egyptians", Human = false, Gold = 99999, Wood = 99999, Food = 99999 });
+            mission.Objectives.Add(new ObjectiveDef
+            {
+                Id = "trailer_hold",
+                Primary = true,
+                Kind = "SurviveTime",
+                Amount = 3600f,
+                Text = new LocalizedText("Forge your legend", "Forja tu leyenda", "Forgez votre légende")
+            });
+            return mission;
+        }
+
+        private void ActivateTrailerMission(MissionDef mission, float cameraX, float cameraY, float zoom, bool hideHud)
+        {
+            _missionDef = mission;
+            World = SimWorld.Create(Database, mission, MissionSeed);
+            World.DrainEvents();
+            _mapHeight = mission.Map.Height;
+            Camera.Resize(mission.Map.Width, mission.Map.Height);
+            Camera.SetZoom(zoom);
+            Camera.MoveTo(cameraX, cameraY);
+            _views.SetCameraView(Camera);
+            _views.Bind(World, _mapHeight);
+            ApplyGraphicsProfile(false);
+            Screen = GameScreen.InGame;
+            Paused = false;
+            Speed = 1;
+            _accumulator = 0f;
+            Selection.Clear();
+            PlacingDefId = null;
+            AttackMoveArmed = false;
+            PatrolArmed = false;
+            _hud.Reset();
+            HideGameplayHud = hideHud;
+            _views.SetCameraView(Camera);
+        }
+
+        private void RevealTrailerField()
+        {
+            if (_trailerRevealAll && World != null)
+            {
+                World.VisibilityFor(0)?.Reveal(new Vector2(World.Map.Width * 0.5f, World.Map.Height * 0.5f), 2048f);
+            }
+        }
+
+        private string TrailerWorkerId(string faction)
+        {
+            foreach (UnitDef def in Database.Units)
+            {
+                if (def.Faction == faction && def.Class == "worker")
+                {
+                    return def.Id;
+                }
+            }
+
+            return "helot";
+        }
+
+        private Unit SpawnTrailerShip(int ownerId, string defId, float x, float y)
+        {
+            Unit ship = SpawnTrailerUnit(ownerId, defId, x, y);
+            if (ship == null)
+            {
+                return null;
+            }
+
+            ship.Facing = 0f;
+            if (ship.Def.CrewRequired <= 0)
+            {
+                return ship;
+            }
+
+            string faction = World.Player(ownerId).Faction;
+            string workerDef = TrailerWorkerId(faction);
+            List<int> crewIds = new List<int>();
+            for (int i = 0; i < ship.Def.CrewRequired; i++)
+            {
+                Unit crew = SpawnTrailerUnit(ownerId, workerDef, x + 0.35f + i * 0.3f, y + 0.2f);
+                if (crew != null)
+                {
+                    Vector2 deck = new Vector2(x + 0.35f + i * 0.3f, y + 0.2f);
+                    crew.Pos = deck;
+                    crew.PrevPos = deck;
+                    crew.Anchor = deck;
+                    crewIds.Add(crew.Id);
+                }
+            }
+
+            if (crewIds.Count > 0)
+            {
+                World.Enqueue(new CrewCommand { PlayerId = ownerId, UnitIds = crewIds.ToArray(), TargetId = ship.Id });
+            }
+
+            return ship;
+        }
+
+        private int[] SpawnTrailerSquad(int ownerId, string[] defs, float startX, float startY, int columns, float stepX, float stepY, float facing, bool crewed)
+        {
+            List<int> ids = new List<int>();
+            for (int i = 0; i < defs.Length; i++)
+            {
+                if (string.IsNullOrEmpty(defs[i]))
+                {
+                    continue;
+                }
+
+                float x = startX + (i % Math.Max(1, columns)) * stepX;
+                float y = startY + (i / Math.Max(1, columns)) * stepY;
+                Unit unit = SpawnTrailerUnit(ownerId, defs[i], x, y);
+                if (unit == null)
+                {
+                    continue;
+                }
+
+                unit.Facing = facing;
+                ids.Add(unit.Id);
+                if (crewed && unit.Def.CrewRequired > 0)
+                {
+                    string faction = World.Player(ownerId).Faction;
+                    string workerDef = TrailerWorkerId(faction);
+                    List<int> crewIds = new List<int>();
+                    for (int c = 0; c < unit.Def.CrewRequired; c++)
+                    {
+                        Unit crew = SpawnTrailerUnit(ownerId, workerDef, x + 0.3f + c * 0.28f, y + 0.25f);
+                        if (crew != null)
+                        {
+                            crewIds.Add(crew.Id);
+                        }
+                    }
+
+                    if (crewIds.Count > 0)
+                    {
+                        World.Enqueue(new CrewCommand { PlayerId = ownerId, UnitIds = crewIds.ToArray(), TargetId = unit.Id });
+                    }
+                }
+            }
+
+            return ids.ToArray();
+        }
+
+        private void TrailerAttackMove(int ownerId, int[] ids, Vector2 destination)
+        {
+            if (ids == null || ids.Length == 0)
+            {
+                return;
+            }
+
+            World.Enqueue(new MoveCommand
+            {
+                PlayerId = ownerId,
+                UnitIds = ids,
+                Destination = destination,
+                AttackMove = true,
+                Formation = Formation.Free
+            });
+        }
+
+        private bool TrailerFootprintFree(bool[,] occupied, int w, int h, int x, int y, int bw, int bh)
+        {
+            if (x < 1 || y < 1 || x + bw > w - 1 || y + bh > h - 1)
+            {
+                return false;
+            }
+
+            for (int yy = Math.Max(1, y - 2); yy <= Math.Min(h - 2, y + bh + 1); yy++)
+            {
+                for (int xx = Math.Max(1, x - 2); xx <= Math.Min(w - 2, x + bw + 1); xx++)
+                {
+                    if (occupied[xx, yy])
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private void BuildTrailerCity(string faction, int ownerId, int originX, int originY)
+        {
+            const int width = 35;
+            const int height = 19;
+            BuildingDef wallDef = null;
+            BuildingDef gateDef = null;
+            BuildingDef towerDef = null;
+            List<BuildingDef> traps = new List<BuildingDef>();
+            List<BuildingDef> interior = new List<BuildingDef>();
+            foreach (BuildingDef def in Database.Buildings)
+            {
+                if (!string.Equals(def.Faction, faction, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (def.IsGate)
+                {
+                    gateDef = def;
+                }
+                else if (def.IsTower)
+                {
+                    towerDef = def;
+                }
+                else if (def.IsWall && (wallDef == null || !def.Id.Contains("wooden")))
+                {
+                    wallDef = def;
+                }
+                else if (def.IsTrap)
+                {
+                    traps.Add(def);
+                }
+                else if (!def.IsWall && !def.IsGate && !def.IsTower)
+                {
+                    interior.Add(def);
+                }
+            }
+
+            if (wallDef == null)
+            {
+                wallDef = Database.Buildings.FirstOrDefault(d => d.IsWall);
+            }
+
+            if (gateDef == null)
+            {
+                gateDef = Database.Buildings.FirstOrDefault(d => d.IsGate);
+            }
+
+            if (towerDef == null)
+            {
+                towerDef = Database.Buildings.FirstOrDefault(d => d.IsTower);
+            }
+
+            int gateCol = originX + width / 2;
+            int gateRow = originY + height - 1;
+            for (int y = originY; y < originY + height; y++)
+            {
+                for (int x = originX; x < originX + width; x++)
+                {
+                    bool perimeter = x == originX || x == originX + width - 1 || y == originY || y == originY + height - 1;
+                    if (!perimeter)
+                    {
+                        continue;
+                    }
+
+                    bool corner = (x == originX || x == originX + width - 1) && (y == originY || y == originY + height - 1);
+                    bool gateFlank = y == gateRow && (x == gateCol - 1 || x == gateCol + 1);
+                    if (y == gateRow && x == gateCol && gateDef != null)
+                    {
+                        World.SpawnBuilding(gateDef.Id, ownerId, x, y, true);
+                    }
+                    else if ((corner || gateFlank) && towerDef != null)
+                    {
+                        World.SpawnBuilding(towerDef.Id, ownerId, x, y, true);
+                    }
+                    else if (wallDef != null)
+                    {
+                        World.SpawnBuilding(wallDef.Id, ownerId, x, y, true);
+                    }
+                }
+            }
+
+            interior.Sort((a, b) =>
+            {
+                int areaA = a.Width * a.Height;
+                int areaB = b.Width * b.Height;
+                if (areaA != areaB)
+                {
+                    return areaB.CompareTo(areaA);
+                }
+
+                return string.CompareOrdinal(a.Id, b.Id);
+            });
+            bool[,] occupied = new bool[width, height];
+            foreach (BuildingDef def in interior)
+            {
+                bool placed = false;
+                for (int y = 1; y + def.Height <= height - 1 && !placed; y++)
+                {
+                    for (int x = 1; x + def.Width <= width - 1; x++)
+                    {
+                        if (!TrailerFootprintFree(occupied, width, height, x, y, def.Width, def.Height))
+                        {
+                            continue;
+                        }
+
+                        World.SpawnBuilding(def.Id, ownerId, originX + x, originY + y, true);
+                        for (int yy = y; yy < y + def.Height; yy++)
+                        {
+                            for (int xx = x; xx < x + def.Width; xx++)
+                            {
+                                occupied[xx, yy] = true;
+                            }
+                        }
+
+                        placed = true;
+                        break;
+                    }
+                }
+            }
+
+            for (int i = 0; i < traps.Count; i++)
+            {
+                int tx = gateCol + (i % 2 == 0 ? -3 - i : 3 + i);
+                int ty = gateRow + 2 + (i / 2);
+                if (tx > 0 && tx < World.Map.Width - 1 && ty < World.Map.Height - 1)
+                {
+                    World.SpawnBuilding(traps[i].Id, ownerId, tx, ty, true);
+                }
+            }
+        }
+
+        private void StartTrailerCityScene(string faction)
+        {
+            MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
+            mission.Nodes.Add(new NodeDef { Kind = "wood", Col = 7, Row = 24, Amount = 70 });
+            mission.Nodes.Add(new NodeDef { Kind = "wood", Col = 32, Row = 24, Amount = 70 });
+            mission.Nodes.Add(new NodeDef { Kind = "gold", Col = 28, Row = 22, Amount = 99999 });
+            ActivateTrailerMission(mission, 21.5f, 21.2f, 1.62f, true);
+            BuildTrailerCity(faction, 0, 4, 1);
+            string[] guards = faction == "lacedaemonians"
+                ? new[] { "leonidas", "spartan_royal_guard", "spartan_myrmidon", "hoplite", "spartiate", "psiloi", "flute_player" }
+                : faction == "persians"
+                    ? new[] { "xerxes", "immortal", "noble", "persian_spearman", "persian_archer", "camel", "war_elephant" }
+                    : new[] { "inaros", "pharaohs_guard", "egyptian_royal_medjay", "egyptian_archer", "nubian_mercenary", "egyptian_horse", "sacred_panther" };
+            SpawnTrailerSquad(0, guards, 15.2f, 22.5f, 7, 1.62f, 1.5f, MathF.PI * 0.5f, false);
+            string factionId = faction;
+            string workerDef = TrailerWorkerId(factionId);
+            int[] woodWorkers = SpawnTrailerSquad(0, new[] { workerDef, workerDef }, 8.0f, 24.0f, 2, 1.2f, 0f, 0f, false);
+            int[] goldWorkers = SpawnTrailerSquad(0, new[] { workerDef }, 27.2f, 22.8f, 1, 0f, 0f, 0f, false);
+            ResourceNode woodA = World.Nodes.FirstOrDefault(n => n.Kind == "wood" && n.Col == 7 && n.Row == 24);
+            ResourceNode goldNode = World.Nodes.FirstOrDefault(n => n.Kind == "gold" && n.Col == 28 && n.Row == 22);
+            if (woodA != null && woodWorkers.Length > 0)
+            {
+                World.Enqueue(new GatherCommand { PlayerId = 0, UnitIds = new[] { woodWorkers[0] }, NodeId = woodA.Id });
+            }
+
+            if (goldNode != null && goldWorkers.Length > 0)
+            {
+                World.Enqueue(new GatherCommand { PlayerId = 0, UnitIds = goldWorkers, NodeId = goldNode.Id });
+            }
+
+            BuildingDef siteDef = Database.Buildings.FirstOrDefault(d => d.Faction == factionId && d.Buildable && !d.RequiresGoldNode && !d.RequiresCoast && d.Width <= 2 && d.Height <= 2 && !d.IsTrap);
+            if (siteDef != null)
+            {
+                Building site = World.SpawnBuilding(siteDef.Id, 0, 14, 25, false);
+                int[] builder = SpawnTrailerSquad(0, new[] { workerDef }, 16.6f, 25.4f, 1, 0f, 0f, 0f, false);
+                if (builder.Length > 0)
+                {
+                    World.Enqueue(new BuildCommand { PlayerId = 0, UnitIds = builder, BuildingId = site.Id });
+                }
+            }
+
+            World.DrainEvents();
+            _trailerRevealAll = true;
+        }
+
+        private void StartTrailerUnitsLandScene()
+        {
+            MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
+            ActivateTrailerMission(mission, 21.2f, 10.2f, 1.03f, true);
+            string[] factions = { "lacedaemonians", "persians", "egyptians" };
+            int row = 0;
+            foreach (string faction in factions)
+            {
+                int col = 0;
+                foreach (UnitDef def in Database.Units)
+                {
+                    if (!string.Equals(def.Faction, faction, StringComparison.Ordinal) || def.IsNaval)
+                    {
+                        continue;
+                    }
+
+                    if (col >= 11)
+                    {
+                        col = 0;
+                        row++;
+                    }
+
+                    Unit unit = SpawnTrailerUnit(0, def.Id, 10.5f + col * 2.15f, 4.2f + row * 2.15f);
+                    if (unit != null)
+                    {
+                        unit.Facing = MathF.PI * 0.5f;
+                    }
+
+                    col++;
+                }
+
+                if (col > 0)
+                {
+                    row++;
+                }
+            }
+
+            World.DrainEvents();
+            _trailerRevealAll = true;
+        }
+
+        private void StartTrailerUnitsNavalScene()
+        {
+            MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
+            ActivateTrailerMission(mission, 40.4f, 25.3f, 1.64f, true);
+            string[] factions = { "lacedaemonians", "persians", "egyptians" };
+            int index = 0;
+            foreach (string faction in factions)
+            {
+                foreach (UnitDef def in Database.Units)
+                {
+                    if (!string.Equals(def.Faction, faction, StringComparison.Ordinal) || !def.IsNaval)
+                    {
+                        continue;
+                    }
+
+                    Unit ship = SpawnTrailerShip(0, def.Id, 38.2f + (index % 3) * 2.15f, 22.2f + (index / 3) * 2.85f);
+                    if (ship != null)
+                    {
+                        ship.Facing = 0f;
+                    }
+
+                    index++;
+                }
+            }
+
+            World.DrainEvents();
+            _trailerRevealAll = true;
+        }
+
+        private void StartTrailerBattleLandScene()
+        {
+            MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
+            ActivateTrailerMission(mission, 13.0f, 24.2f, 1.68f, false);
+            BuildTrailerCity("lacedaemonians", 0, 4, 1);
+            string[] spartans =
+            {
+                "hoplite", "hoplite", "spartiate", "spartiate", "spartan_royal_guard", "spartan_myrmidon",
+                "psiloi", "psiloi", "leonidas", "flute_player", "horse", "battle_chariot", "battering_ram",
+                "catapult", "siege_tower", "siege_ladders", "stationary_shield", "stationary_bow", "helot"
+            };
+            string[] persians =
+            {
+                "immortal", "immortal", "persian_spearman", "persian_spearman", "persian_archer", "persian_archer",
+                "kara", "noble", "xerxes", "racer", "armoured_racer", "camel", "elephant", "war_elephant",
+                "persian_battering_ram", "fire_acolyte"
+            };
+            string[] egyptians =
+            {
+                "nubian_mercenary", "inaros", "pharaohs_guard", "egyptian_archer", "priest_of_horus",
+                "priest_of_anubis", "priestess_of_bastet", "sacred_panther", "mighty_nadsez", "egyptian_horse",
+                "heavy_battle_chariot", "stone_thrower", "egyptian_battering_ram", "egyptian_nile_guard"
+            };
+            int[] own = SpawnTrailerSquad(0, spartans, 7.0f, 22.2f, 4, 1.9f, 1.6f, 0f, true);
+            int[] enemyA = SpawnTrailerSquad(1, persians, 26.2f, 22.0f, 4, 1.8f, 1.6f, MathF.PI, true);
+            int[] enemyB = SpawnTrailerSquad(2, egyptians, 26.5f, 27.8f, 4, 1.8f, 1.55f, MathF.PI, true);
+            TrailerAttackMove(0, own, new Vector2(30f, 26.0f));
+            TrailerAttackMove(1, enemyA, new Vector2(14.5f, 26.0f));
+            TrailerAttackMove(2, enemyB, new Vector2(17.5f, 27.2f));
+            World.DrainEvents();
+            if (own.Length > 8)
+            {
+                Selection.SetUnits(new[] { own[8], own[0], own[1], own[4] }, false);
+            }
+
+            _trailerRevealAll = true;
+        }
+
+        private void StartTrailerBattleNavalScene()
+        {
+            MissionDef mission = BuildTrailerMission("sparta_coast");
+            ActivateTrailerMission(mission, 23.6f, 33.0f, 1.56f, true);
+            List<int> own = new List<int>();
+            List<int> persia = new List<int>();
+            List<int> egypt = new List<int>();
+            string[] factions = { "lacedaemonians", "persians", "egyptians" };
+            for (int fi = 0; fi < factions.Length; fi++)
+            {
+                string faction = factions[fi];
+                int slot = 0;
+                foreach (UnitDef def in Database.Units)
+                {
+                    if (!string.Equals(def.Faction, faction, StringComparison.Ordinal) || !def.IsNaval)
+                    {
+                        continue;
+                    }
+
+                    float x = fi == 0 ? 12.8f + slot * 3.0f : fi == 1 ? 27.6f + slot * 3.0f : 18.8f + slot * 3.2f;
+                    float y = fi == 2 ? 34.4f : 35.4f;
+                    Unit ship = SpawnTrailerShip(fi, def.Id, x, y);
+                    if (ship != null)
+                    {
+                        ship.Facing = fi == 1 ? MathF.PI : 0f;
+                        if (fi == 0) own.Add(ship.Id);
+                        else if (fi == 1) persia.Add(ship.Id);
+                        else egypt.Add(ship.Id);
+                    }
+
+                    slot++;
+                }
+            }
+
+            TrailerAttackMove(0, own.ToArray(), new Vector2(24.0f, 35.8f));
+            TrailerAttackMove(1, persia.ToArray(), new Vector2(24.0f, 35.8f));
+            TrailerAttackMove(2, egypt.ToArray(), new Vector2(24.0f, 35.2f));
+            World.DrainEvents();
+            _trailerRevealAll = true;
+        }
+
+        private void RunTrailerSceneScript()
+        {
+            int f = _frameCounter;
+            switch (_trailerScene)
+            {
+                case "ui":
+                    RunTrailerUiScene(f);
+                    return;
+                case "city_sparta":
+                case "city_persia":
+                case "city_egypt":
+                    if (f < 90)
+                    {
+                        LerpTrailerCamera(f, 0, 90, 15.5f, 7.8f, 1.45f, 20.5f, 11.8f, 1.25f);
+                    }
+                    else if (f < 190)
+                    {
+                        LerpTrailerCamera(f, 90, 190, 20.5f, 11.8f, 1.25f, 22f, 10.6f, 0.93f);
+                    }
+                    else
+                    {
+                        LerpTrailerCamera(f, 190, 260, 22f, 10.6f, 0.93f, 23.3f, 10.9f, 0.99f);
+                    }
+
+                    RevealTrailerField();
+                    return;
+                case "units_land":
+                    if (f < 110)
+                    {
+                        LerpTrailerCamera(f, 0, 110, 21.6f, 9.8f, 1.36f, 21.0f, 10.2f, 1.25f);
+                    }
+                    else
+                    {
+                        LerpTrailerCamera(f, 110, 250, 21.0f, 10.2f, 1.25f, 21.5f, 10.1f, 1.3f);
+                    }
+
+                    RevealTrailerField();
+                    return;
+                case "units_naval":
+                    if (f < 90)
+                    {
+                        LerpTrailerCamera(f, 0, 90, 40.2f, 24.4f, 1.72f, 40.4f, 25.6f, 1.58f);
+                    }
+                    else
+                    {
+                        LerpTrailerCamera(f, 90, 179, 40.4f, 25.6f, 1.58f, 40.4f, 25.9f, 1.53f);
+                    }
+
+                    RevealTrailerField();
+                    return;
+                case "battle_land":
+                    RunTrailerBattleLandScene(f);
+                    RevealTrailerField();
+                    return;
+                case "battle_naval":
+                    RunTrailerBattleNavalScene(f);
+                    RevealTrailerField();
+                    return;
+            }
+        }
+
+        private void RunTrailerUiScene(int f)
+        {
+            if (f == 70) OpenCampaignSelect();
+            else if (f == 100) CycleFactionSelection(1);
+            else if (f == 135) CycleFactionSelection(1);
+            else if (f == 170) CycleFactionSelection(1);
+            else if (f == 200) ChooseFaction(0);
+            else if (f == 240) CycleCampaign(1);
+            else if (f == 280) CycleCampaign(1);
+            else if (f == 320)
+            {
+                CycleCampaign(1);
+                SelectCampaignMission("sparta_coast");
+            }
+            else if (f == 355) ToggleLanguage();
+            else if (f == 415) ToggleLanguage();
+            else if (f == 475) ToggleLanguage();
+            else if (f == 520) OpenMultiplayer();
+            else if (f == 545) LobbyOpenCreate();
+            else if (f == 565)
+            {
+                MultiplayerNameInput.SetText("Aegean Host");
+                Lobby.CreateGame("Aegean Host", 0, 0);
+                Screen = GameScreen.Multiplayer;
+            }
+            else if (f == 595) LobbyAddAi();
+            else if (f == 620) LobbyAddAi();
+            else if (f == 645) LobbyAddAi();
+            else if (f == 675) LobbyCycleFaction(1, 1);
+            else if (f == 695) LobbyCycleFaction(2, 1);
+        }
+
+        private void RunTrailerBattleLandScene(int f)
+        {
+            if (f == 90)
+            {
+                HideGameplayHud = true;
+            }
+
+            if (f == 130)
+            {
+                int[] waveA = SpawnTrailerSquad(0, new[] { "hoplite", "spartiate", "psiloi" }, 7.5f, 27.5f, 3, 1.4f, 0f, 0f, true);
+                int[] waveB = SpawnTrailerSquad(1, new[] { "immortal", "persian_archer", "persian_spearman" }, 30.5f, 26.5f, 3, 1.3f, 0f, MathF.PI, true);
+                TrailerAttackMove(0, waveA, new Vector2(28f, 26f));
+                TrailerAttackMove(1, waveB, new Vector2(16f, 26f));
+            }
+            else if (f == 240)
+            {
+                int[] waveA = SpawnTrailerSquad(0, new[] { "hoplite", "spartan_royal_guard", "horse" }, 8.0f, 24.0f, 3, 1.4f, 0f, 0f, true);
+                int[] waveB = SpawnTrailerSquad(2, new[] { "pharaohs_guard", "egyptian_archer", "heavy_battle_chariot" }, 32.0f, 29.0f, 3, 1.4f, 0f, MathF.PI, true);
+                TrailerAttackMove(0, waveA, new Vector2(26f, 27f));
+                TrailerAttackMove(2, waveB, new Vector2(17f, 27f));
+            }
+            else if (f == 360)
+            {
+                int[] waveA = SpawnTrailerSquad(0, new[] { "spartiate", "hoplite", "catapult" }, 9.0f, 28.5f, 3, 1.5f, 0f, 0f, true);
+                int[] waveB = SpawnTrailerSquad(1, new[] { "persian_spearman", "persian_archer", "war_elephant" }, 32.0f, 24.5f, 3, 1.4f, 0f, MathF.PI, true);
+                TrailerAttackMove(0, waveA, new Vector2(28f, 27f));
+                TrailerAttackMove(1, waveB, new Vector2(15f, 26f));
+            }
+
+            if (f < 110)
+            {
+                LerpTrailerCamera(f, 0, 110, 11.5f, 24.2f, 1.68f, 15.5f, 25.0f, 1.48f);
+            }
+            else if (f < 300)
+            {
+                LerpTrailerCamera(f, 110, 300, 15.5f, 25.0f, 1.48f, 23.0f, 25.8f, 1.32f);
+            }
+            else if (f < 430)
+            {
+                LerpTrailerCamera(f, 300, 430, 23.0f, 25.8f, 1.32f, 21.5f, 23.5f, 1.12f);
+            }
+            else
+            {
+                LerpTrailerCamera(f, 430, 539, 21.5f, 23.5f, 1.12f, 23.5f, 13.6f, 0.86f);
+            }
+        }
+
+        private void RunTrailerBattleNavalScene(int f)
+        {
+            if (f == 120)
+            {
+                Unit a = SpawnTrailerShip(0, "trireme", 15.5f, 32.8f);
+                Unit b = SpawnTrailerShip(1, "persian_heavy_ship", 32.5f, 32.8f);
+                if (a != null) TrailerAttackMove(0, new[] { a.Id }, new Vector2(24f, 35.5f));
+                if (b != null) TrailerAttackMove(1, new[] { b.Id }, new Vector2(24f, 35.5f));
+            }
+            else if (f == 230)
+            {
+                Unit a = SpawnTrailerShip(2, "egyptian_heavy_ship", 22.4f, 33.0f);
+                if (a != null) TrailerAttackMove(2, new[] { a.Id }, new Vector2(24f, 35.5f));
+            }
+
+            if (f < 140)
+            {
+                LerpTrailerCamera(f, 0, 140, 22.8f, 33.4f, 1.64f, 24.6f, 33.2f, 1.52f);
+            }
+            else if (f < 300)
+            {
+                LerpTrailerCamera(f, 140, 300, 24.6f, 33.2f, 1.52f, 25.6f, 33.2f, 1.58f);
+            }
+            else
+            {
+                LerpTrailerCamera(f, 300, 419, 25.6f, 33.2f, 1.58f, 23.6f, 33.3f, 1.46f);
+            }
+        }
+
         /// <summary>Optional screenshot automation for visual checks (environment variable ALIS_RTS_SHOT).</summary>
         private void ProcessAutoShot()
         {
@@ -1299,6 +2060,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _scene = gameObject.Scene;
 
             Profile = Persistence.ProfileStore.Load();
+            if (Environment.GetEnvironmentVariable("ALIS_RTS_CAPTURE") == "1")
+            {
+                Profile.Windowed = true;
+                Profile.Resolution = "1280x720";
+                Profile.FpsLimit = 30;
+                Profile.PauseOnFocusLost = false;
+                if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ALIS_RTS_LANG")))
+                {
+                    Profile.Language = "en";
+                }
+            }
+
             SelectedProfileName = Profile.ProfileName;
             ProfileNameInput.SetText(Profile.ProfileName);
             Lobby = new LocalLobby(Profile.ProfileName);
@@ -1381,6 +2154,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             else
             {
                 Screen = GameScreen.MainMenu;
+            }
+
+            string trailerScene = Environment.GetEnvironmentVariable("ALIS_RTS_TRAILER_SCENE");
+            if (!string.IsNullOrWhiteSpace(trailerScene))
+            {
+                BeginTrailerScene(trailerScene.Trim().ToLowerInvariant());
             }
 
             ApplyDocumentationStaging();

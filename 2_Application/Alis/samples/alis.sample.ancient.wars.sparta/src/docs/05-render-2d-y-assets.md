@@ -261,7 +261,9 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   `generate_campaigns.py` genera las otras
   9 misiones de campaña, 9 plantillas personalizadas, 3 especiales y la plantilla de pruebas solo
   Debug (`mission_testing_grounds.json`); `generate_terrain_assets.py`
-  pinta los **748 chunks** con autotiles de terreno, iluminación de rocas y decoración temática.
+  pinta los **748 chunks** con autotiles de terreno, iluminación de rocas y decoración temática;
+  `generate_trailer_music.py`, `render_trailer_overlays.swift` y `generate_trailers.py`
+  producen la banda sonora original, los rótulos y los 6 spots promocionales EN/ES.
   Todos son deterministas
   (semillas fijas) y reproducen los nombres ingleses de assets, ids y datos. Al añadir arte
   procedural, ampliar el script correspondiente y sus pruebas.
