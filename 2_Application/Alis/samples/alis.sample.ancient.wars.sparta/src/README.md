@@ -57,7 +57,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **541 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **542 pruebas**:
 reglas y validación de datos/misiones, lectura JSON AOT-safe, localización (EN/ES/FR), diálogos de
 campaña, misión embebida, pathfinding, física de juego sobre `Alis.Core.Physic`, economía, combate,
 auras/estadísticas, estados, niebla y cuadrícula, IA, determinismo, cámara, UI/HUD inmediato,
@@ -314,8 +314,8 @@ Detalle completo, correspondencia con el PDF y capturas en [`docs/12-interfaz-or
 
 ## 2.2 Audio original y mezclador
 
-El juego tiene **banda sonora adaptativa, ambientes, 70 efectos, 16 voces de unidad y 123
-narraciones de cinemática EN/ES/FR** (222 WAV, ~47 MB: 99 sintetizados con
+El juego tiene **banda sonora adaptativa, ambientes, 70 efectos, 83 voces de unidad (16 de facción/héroe y 67 selecciones personalizadas) y 123
+narraciones de cinemática EN/ES/FR** (289 WAV, ~54 MB: 166 sintetizados con
 `tools/generate_audio_assets.py` y 123 con `tools/generate_cinematic_audio.py`). El módulo
 `Alis.Core.Audio` se amplió con piezas reutilizables: `AudioMixer` (buses maestro/música/ambiente/
 efectos/voces con volumen y *mute*), `AudioClip`/`AudioLibrary` (catálogo con *cooldown*, límite de
@@ -520,7 +520,7 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
 │  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (1179 claves idénticas).
-│  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 222 WAV originales (música, ambientes, 70 SFX, 139 voces; 123 son narración de cinemática).
+│  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 289 WAV originales (música, ambientes, 70 SFX, 206 voces; 123 son narración de cinemática).
 │  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 165 hojas *_sheet.bmp / fx_world.bmp de animación (67 unidades, 70 edificios, props, fauna, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
 │  │  ├─ Data/mission_testing_grounds.json # Campo de pruebas solo Debug (72×56, 8 plazas).
@@ -544,7 +544,7 @@ alis.sample.ancient.wars.sparta/
 │  │  ├─ Ai/                     # Pathfinder A* con presupuesto, formaciones, AiDirector.
 │  │  ├─ Missions/MissionRuntime.cs  # Objetivos, recompensas, victoria/derrota.
 │  │  ├─ Multiplayer/              # LocalLobby (modelo de sala), NetworkProtocol (DTO/codec JSON), NetworkAddress y NetworkMultiplayerSession (anfitrión/invitado y lockstep).
-│  │  ├─ Audio/                  # AudioCatalog (222 clips) y GameAudio (mezclador, música adaptativa, SFX/voces/narración).
+│  │  ├─ Audio/                  # AudioCatalog (289 clips) y GameAudio (mezclador, música adaptativa, SFX/voces/narración).
 │  │  ├─ Missions/CampaignDialogue.cs  # Diálogos de campaña sobre Alis.Extension.Language.Dialogue.
 │  │  ├─ Missions/CinematicCatalog.cs / CinematicDirector.cs  # Cinemáticas data-driven y reproducción de planos.
 │  │  └─ Presentation/           # CameraRig, CinematicCamera, ViewSync (vistas animadas/efectos), Selection, HudController,
@@ -649,7 +649,7 @@ y flecha, 32 bits BGRA estándar). `tools/generate_campaigns.py` genera las 9 mi
 `tools/generate_terrain_assets.py` los 748 chunks de terreno de los 25 layouts (más de 600 en
 cualquier caso),
 `tools/generate_animation_assets.py` las hojas animadas, `tools/generate_ui_assets.py` fondos,
-retratos e iconos, y `tools/generate_audio_assets.py` los 99 WAV base; `tools/generate_cinematic_audio.py`
+retratos e iconos, y `tools/generate_audio_assets.py` los 166 WAV base; `tools/generate_cinematic_audio.py`
 genera las 123 narraciones de cinemática (macOS `say`). Ejecutar desde la carpeta del sample:
 
 ```bash
@@ -711,7 +711,8 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 
 - Una sola misión y una sola facción jugable.
 - Las animaciones son hojas de frames pixel-art procedurales (sin huesos ni subframes); el audio
-  combina música adaptativa, ambientes, SFX, 16 cues formantes de unidad y narración hablada de
+  combina música adaptativa, ambientes, SFX, 83 cues formantes de unidad (16 de facción/héroe y 67
+  voces de selección personalizadas) y narración hablada de
   cinemáticas en EN/ES/FR con subtítulos.
 - **Cinemáticas locutadas y subtituladas (2026-12-22):** nuevo sistema `cinematics.json` +
   `CinematicCatalog`/`CinematicDirector`/`CinematicCamera` con 3 prólogos de campaña, 12
@@ -833,7 +834,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 67 unidades detalladas (48/56/64 px), 70 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 541/541 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 542/542 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
   y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados

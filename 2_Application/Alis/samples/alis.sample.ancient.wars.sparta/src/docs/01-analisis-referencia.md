@@ -269,6 +269,6 @@ de implementación, está en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-b
 | HUD tipo original (minimapa con marcadores, cola cancelable, grupos, Alt, notificaciones clicables, feedback) | ✅ (retrato/iconos, F12, cola Shift, patrullar y audio integrados) |
 | Pantallas: menú principal, carga, opciones, créditos, resultados | ✅ (clon completo con arte procedural propio; ver `12-interfaz-original.md`) |
 | Guardado/carga y opciones persistentes | 🟡 (perfil JSON de idioma/misión/completadas/volúmenes; falta guardado de partida) |
-| Audio y música | ✅ (222 WAV propios: música adaptativa, 3 ambientes, 70 SFX, 139 voces; `Alis.Core.Audio` + opciones persistentes; ver `13-audio.md`) |
+| Audio y música | ✅ (289 WAV propios: música adaptativa, 3 ambientes, 70 SFX, 206 voces; `Alis.Core.Audio` + opciones persistentes; ver `13-audio.md`) |
 | Animaciones y efectos 2D | 🟡 (sprites estáticos, marcadores/proyectiles; faltan frames y efectos) |
 | Multijugador y editor/mods | 🟡 Multijugador en red ✅ (`F6-01`); editor/mods pendientes (`F6-02`…`F6-04`) |

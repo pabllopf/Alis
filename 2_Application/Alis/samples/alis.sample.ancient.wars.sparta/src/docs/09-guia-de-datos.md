@@ -368,7 +368,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   `Assets/Sprites/fx/fx_world.bmp` (4×24), más **16 hojas de overlay de equipo** `e_*_sheet.bmp`
   (6×30 de 48×48, armas y escudos) que `ViewSync` compone sobre el cuerpo de las unidades
   militares humanoides según su loadout vivo. El UI (312 BMP, 163 iconos, 137 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
-  audio base (99 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
+  audio base (166 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
   (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los
   nodos; ejecuta los tests de datos (la misión embebida cambia).

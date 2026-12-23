@@ -11,7 +11,7 @@
 |---|---|---|
 | p. 100 §98 | Canales independientes de voces, música y ambiente/efectos; opción de silenciar categorías. | `AudioMixer` con buses `Master`, `Music`, `Ambience`, `Effects` y `Voices`; volumen y *mute* independientes por bus, persistidos en el perfil. |
 | p. 104 §102 | Música adaptativa que cambia según la acción de la partida. | `MusicDirector` + intensidad de combate en `RtsGame`: estados `calm` → `tense` → `war` con histéresis, más `menu`, `campaign`, `loading.*`, `victory` y `defeat`. |
-| p. 39 §37 | Bandas de música, voces (órdenes, respuestas, narración) y efectos de combate/actividad/destrucción. | 10 pistas originales, 3 ambientes, 70 efectos, 16 locuciones de facción sintetizadas con formantes y **123 narraciones habladas de cinemática EN/ES/FR**. |
+| p. 39 §37 | Bandas de música, voces (órdenes, respuestas, narración) y efectos de combate/actividad/destrucción. | 10 pistas originales, 3 ambientes, 70 efectos, 83 locuciones de facción y selección sintetizadas con formantes y **123 narraciones habladas de cinemática EN/ES/FR**. |
 | pp. 101–102 §99–100 | Choques de metal, armas de tiro/asedio, impactos, colapso, trabajo (talar, minar, cultivar), edificación y avisos. | Catálogo posicional con atenuación, *cooldowns*, límite de instancias y robo por prioridad; sonidos de trabajo y martilleo periódicos en el mundo visible. |
 | pp. 98, 102 | Avisos/objetivos momentáneos, señales de minimapa, color y lectura sonora. | `alert.*`, `objective.complete`, `minimap.ping`, `wave.horn` y voces de confirmación/ataque por facción. |
 | pp. 107–108 | Pantalla de opciones con audio. | Pestaña **Audio** de `GameScreen.Options` con 5 deslizadores, 5 interruptores de silencio, prueba de audio y persistencia JSON. |
@@ -53,17 +53,21 @@ y añade una fachada reutilizable por cualquier juego:
 
 ### 3.1 Catálogo y fachada
 
-- `Game/Audio/AudioCatalog.cs`: **222 clips** — 10 pistas (`music.*`), 3 ambientes (`amb.*`),
-  70 efectos (`Audio/Sfx`), 16 voces de unidad (`voice.*`) y 123 narraciones de cinemática
+- `Game/Audio/AudioCatalog.cs`: **289 clips** — 10 pistas (`music.*`), 3 ambientes (`amb.*`),
+  70 efectos (`Audio/Sfx`), 83 voces de unidad (`voice.*`) y 123 narraciones de cinemática
   (`cinematic.<línea>.<en|es|fr>`). Cada clip declara bus, ganancia base, *cooldown*, máximo de
   instancias y prioridad. Utilidades: `LoadingMusicState(missionId)`,
   `LoadingMusicStateForCampaign(factionIndex)`, `AmbienceForMission(missionId)`
   (`thermopylae→amb.coast`, `persia→amb.desert`, `egypt→amb.nile`) y
-  `VoiceSuffix(factionIndex)` (`spartan`/`persian`/`egyptian`).
+  `VoiceSuffix(factionIndex)` (`spartan`/`persian`/`egyptian`) y `UnitVoiceIds`/`UnitVoiceId`/
+  `UnitVoiceResource` para las 67 voces personalizadas `voice.unit.<id>`.
 - `Game/Audio/GameAudio.cs`: crea `AudioEngine` (pool de 28 voces) + `MusicDirector`, aplica el
   perfil con `ApplyProfile`, gestiona el bucle de ambiente y la narración activa (`PlayNarration`,
   `StopNarration`, `IsNarrationPlaying`), expone `PlayUi`, `PlayAt`,
-  `PlayAck`/`PlaySelectVoice`/`PlayAttackVoice` y se libera en `Dispose`.
+  `PlayAck`/`PlaySelectVoice`/`PlayUnitSelectVoice`/`PlayAttackVoice` y se libera en `Dispose`.
+  `PlayUnitSelectVoice` elige `voice.unit.<id>`, respeta un intervalo global de **2,4 s**
+  (`GameAudio.UnitSelectVoiceGap`), un *cooldown* de 9 s por unidad, una sola instancia por clip y
+  no suena si hay una narración cinematográfica activa.
 - `RtsGame` posee la fachada (`RtsGame.Audio`), la actualiza cada fotograma y la destruye en
   `ExitGame`/`OnExit`.
 
@@ -115,7 +119,12 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 
 - **Selección:** clic/doble clic/caja/grupo/retratos de héroe y grupo/minimapa/notificaciones/F12
   emiten `select.unit`, `select.building`, `select.hero`, `select.enemy` o `minimap.ping`; las
-  selecciones de unidades no trabajadoras incluyen vocalización de facción (`voice.<facción>.select`).
+  selecciones de unidades propias incluyen de forma ocasional su **voz corta personalizada**
+  `voice.unit.<id>`: `RtsGame.PlayUnitSelectVoice` alterna las selecciones (los héroes siempre lo
+  intentan), de modo que aproximadamente una de cada dos selecciones habla, y `GameAudio` impone
+  el intervalo global de 2,4 s y el *cooldown* de 9 s por unidad para que nunca sature. También se
+  usa al seleccionar por caja, mismo tipo, grupo, trabajador ocioso y retrato de héroe; el sonido
+  corto de interfaz sigue sonando siempre. Las unidades trabajadoras también tienen voz propia.
 - **Órdenes:** movimiento (`order.move`, `order.queue` con Shift), ataque (`order.attack`), patrullar
   (`order.patrol`), alto (`order.stop`), estancias/formaciones/arma (`order.stance`,
   `order.formation`, `order.weapon`), recolección/construcción/reparación/asignación/reunión
@@ -128,9 +137,16 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 - **Navegación:** todas las acciones de `RtsGame` reproducen `ui.click`, `ui.open`, `ui.close`,
   `ui.tab`, `ui.toggle`, `ui.confirm`, `ui.cancel`, `ui.slider` o `ui.error` según corresponda,
   incluidas pestañas, deslizadores, scroll del relato, pausa, ayuda, F12 y diseñador.
-- **Voces sintéticas de unidad:** 16 cues no lingüísticos (5 espartanos, 4 persas, 4 egipcios,
-  3 de héroe) hechos con tabla de armónicos moldeada por formantes vocálicos (`ah`, `eh`, `oh`,
-  `ee`) y variación de tono; son independientes del idioma.
+- **Voces sintéticas de unidad:** 83 cues no lingüísticos (5 espartanos, 4 persas, 4 egipcios,
+  3 de héroe y **67 voces de selección personalizadas**, una por definición de `gamedata.json`)
+  hechos con tabla de armónicos moldeada por formantes vocálicos (`ah`, `eh`, `oh`, `ee`, `oo`,
+  `ae`) y variación de tono; son independientes del idioma. Las 67 voces propias viven en
+  `Assets/Audio/Voice/Units/voice_unit_<id>.wav` (22,05 kHz mono, normalizadas a pico 0,60, entre
+  **0,19 y 0,43 s**), con perfil distinto por facción/clase/rol: graves para héroes y pesados,
+  más agudas para ligeros, obreros, sacerdotes y sacerdotisas, y llamadas breves propias para
+  caballos, camellos, elefantes y pantera; las tripulaciones de asedio y barcos reciben una
+  vocalización corta de tripulación. Se generan de forma determinista en
+  `tools/generate_audio_assets.py` (`generate_unit_voices`/`make_unit_voice`).
 - **Narración de cinemática:** 123 clips hablados (41 líneas × 3 idiomas) en
   `Voice/Cinematics/`; el texto equivalente se muestra siempre como subtítulo traducido y se
   cambia en caliente con `L` (`en`/`es`/`fr`).
@@ -173,7 +189,7 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 
 ## 4. Arte sonoro original
 
-El catálogo base (99 WAV) se genera de forma determinista con `tools/generate_audio_assets.py`
+El catálogo base (166 WAV) se genera de forma determinista con `tools/generate_audio_assets.py`
 (Python estándar, sin dependencias); la narración de cinemáticas (123 WAV) se genera con
 `tools/generate_cinematic_audio.py` usando las voces del sistema en macOS y un post-procesado
 propio de tono grave, compresión, saturación cálida y reverb de sala:
@@ -184,10 +200,10 @@ propio de tono grave, compresión, saturación cálida y reverb de sala:
 - **Composición:** 10 pistas propias en modos dórico/frigio con melodías originales (menú 22,9 s,
   campaña 20,9 s, cargas de Esparta/Persia/Egipto 10/9,2/10,9 s, calma 21,3 s, tensión 18,5 s,
   guerra 14,5 s, victoria 12 s, derrota 14,5 s), 3 ambientes de 22 s con bucle sin costura
-  (plegado con fundido), 70 efectos, 16 locuciones formantes de unidad y 123 narraciones de
-  cinemática.
+  (plegado con fundido), 70 efectos, 83 locuciones formantes de unidad (16 de facción/héroe y 67
+  selecciones cortas personalizadas) y 123 narraciones de cinemática.
 - **Formato:** WAV PCM 16 bits; el catálogo base usa 22.050 Hz (música/ambientes en estéreo,
-  SFX/voces en mono) y la narración usa 16 kHz mono. Total **222 archivos / ~53 MB** en
+  SFX/voces en mono) y la narración usa 16 kHz mono. Total **289 archivos / ~54 MB** en
   `Assets/Audio/{Music,Ambience,Sfx,Voice}` (incluye `Voice/Cinematics/`).
 - Los bucles musicales se escriben con mezcla circular (las colas envuelven al inicio) y los
   ambientes se pliegan con fundido igual-potencia para evitar clics en el punto de unión.
@@ -203,7 +219,7 @@ propio de tono grave, compresión, saturación cálida y reverb de sala:
 
 Validación realizada:
 
-- **Sample:** **541/541** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+- **Sample:** **542/542** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
   localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1179 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
