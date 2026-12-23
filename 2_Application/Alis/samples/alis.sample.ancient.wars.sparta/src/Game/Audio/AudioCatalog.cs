@@ -39,6 +39,44 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         /// <summary>Defeat results music.</summary>
         public const string StateDefeat = "defeat";
 
+        /// <summary>Names of the 67 unit definitions, in data order, that own a short selection voice clip.</summary>
+        public static readonly string[] UnitVoiceIds =
+        {
+            "helot", "psiloi", "spartiate", "hoplite",
+            "leonidas", "flute_player", "battering_ram", "persian_archer",
+            "persian_spearman", "immortal", "healer", "persian_slave",
+            "xerxes", "mystery", "fire_acolyte", "nubian_mercenary",
+            "inaros", "pharaohs_guard", "egyptian_archer", "priest_of_horus",
+            "priest_of_anubis", "priestess_of_bastet", "sacred_panther", "mighty_nadsez",
+            "horse", "chariot", "battle_chariot", "siege_tower",
+            "catapult", "barge", "bireme", "trireme",
+            "siege_ladders", "stationary_shield", "stationary_bow", "kara",
+            "noble", "racer", "armoured_racer", "camel",
+            "elephant", "war_elephant", "bolt_thrower", "persian_siege_ladders",
+            "persian_stationary_shield", "persian_stationary_bow", "persian_battering_ram", "persian_barge",
+            "persian_light_ship", "persian_heavy_ship", "egyptian_horse", "heavy_battle_chariot",
+            "stone_thrower", "egyptian_battering_ram", "egyptian_siege_ladders", "egyptian_stationary_shield",
+            "egyptian_stationary_bow", "egyptian_barge", "egyptian_light_ship", "egyptian_heavy_ship",
+            "persian_horse", "spartan_royal_guard", "persian_royal_cavalry", "egyptian_nile_guard",
+            "spartan_myrmidon", "persian_savaran", "egyptian_royal_medjay"
+        };
+
+        /// <summary>Returns the catalogue id of a unit's short selection voice.</summary>
+        /// <param name="unitId">Unit definition id.</param>
+        /// <returns>Catalogue id such as <c>voice.unit.hoplite</c>.</returns>
+        public static string UnitVoiceId(string unitId)
+        {
+            return string.IsNullOrWhiteSpace(unitId) ? string.Empty : "voice.unit." + unitId;
+        }
+
+        /// <summary>Returns the packed WAV resource path of a unit's short selection voice.</summary>
+        /// <param name="unitId">Unit definition id.</param>
+        /// <returns>Asset path under <c>Assets/Audio/Voice/Units</c>.</returns>
+        public static string UnitVoiceResource(string unitId)
+        {
+            return string.IsNullOrWhiteSpace(unitId) ? string.Empty : "Audio/Voice/Units/voice_unit_" + unitId + ".wav";
+        }
+
         /// <summary>Builds a library with every clip used by the sample.</summary>
         /// <returns>A fresh audio library.</returns>
         public static AudioLibrary BuildLibrary()
@@ -157,6 +195,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
             Voice(library, "voice.hero.spartan", "voice_hero_spartan.wav", 0.72f, 1.0f);
             Voice(library, "voice.hero.persian", "voice_hero_persian.wav", 0.72f, 1.0f);
             Voice(library, "voice.hero.egyptian", "voice_hero_egyptian.wav", 0.72f, 1.0f);
+            for (int i = 0; i < UnitVoiceIds.Length; i++)
+            {
+                UnitVoice(library, UnitVoiceIds[i]);
+            }
+
             RegisterCinematicNarration(library);
 
             return library;
@@ -244,6 +287,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         private static void Voice(AudioLibrary library, string id, string file, float baseVolume, float cooldown)
         {
             library.Register(id, "Audio/Voice/" + file, AudioBus.Voices, false, baseVolume, cooldown, 2, 45);
+        }
+
+        private static void UnitVoice(AudioLibrary library, string unitId)
+        {
+            library.Register(UnitVoiceId(unitId), UnitVoiceResource(unitId), AudioBus.Voices, false, 0.5f, 9f, 1, 45);
         }
 
         private static void RegisterCinematicNarration(AudioLibrary library)

@@ -8,6 +8,7 @@ reference game or any third party is copied. Usage:
     python3 tools/generate_audio_assets.py            # generate everything
     python3 tools/generate_audio_assets.py music_     # only clips whose name contains prefix
 """
+import json
 import math
 import os
 import random
@@ -21,6 +22,7 @@ MUSIC_DIR = os.path.join(AUDIO_ROOT, "Music")
 AMBIENCE_DIR = os.path.join(AUDIO_ROOT, "Ambience")
 SFX_DIR = os.path.join(AUDIO_ROOT, "Sfx")
 VOICE_DIR = os.path.join(AUDIO_ROOT, "Voice")
+VOICE_UNIT_DIR = os.path.join(VOICE_DIR, "Units")
 
 SR = 22050
 TAU = math.pi * 2.0
@@ -1654,6 +1656,120 @@ def generate_voices():
         write_voice(name, make_voice_cue(segments))
 
 
+def _unit_hash(text, salt=0):
+    """Small deterministic FNV-style hash used to personalise each unit selection voice."""
+    h = 2166136261 ^ (salt & 0xFFFFFFFF)
+    for ch in text:
+        h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def _unit_voice_segments(unit):
+    """Builds 1-2 very short formant segments tailored to a unit's id, class and faction."""
+    uid = unit.get("id", "")
+    faction = unit.get("faction", "lacedaemonians")
+    cls = unit.get("class", "light")
+    h = _unit_hash(uid)
+    h2 = _unit_hash(uid, 7919)
+    vowels = ("ah", "eh", "oh", "ee", "oo", "ae")
+    base = {"lacedaemonians": 126.0, "persians": 112.0, "egyptians": 148.0}.get(faction, 130.0)
+    if uid in ("horse", "racer", "persian_horse", "egyptian_horse"):
+        pitch = 310.0 + (h % 5) * 14.0
+        vowel = ("ee", "ae", "ee")[h % 3]
+        bend = 0.16 + (h2 % 9) * 0.012
+        return [(vowel, 0.11 + (h2 % 4) * 0.01, pitch, bend, 1.0, 0.10, 0.02),
+                ("eh", 0.12 + (h % 3) * 0.01, pitch * 0.82, -bend * 0.8, 0.9, 0.10, 0.02)]
+    if uid == "camel":
+        pitch = 132.0 + (h % 20)
+        return [("oh", 0.16 + (h2 % 4) * 0.01, pitch, -0.12, 1.0, 0.12, 0.03),
+                ("ah", 0.14, pitch * 0.86, 0.08, 0.85, 0.12, 0.025)]
+    if uid in ("elephant", "war_elephant"):
+        pitch = 74.0 + (h % 12)
+        return [("oo", 0.20 + (h2 % 3) * 0.015, pitch, 0.16, 1.0, 0.15, 0.035),
+                ("oh", 0.13, pitch * 1.18, -0.10, 0.9, 0.15, 0.03)]
+    if uid == "sacred_panther":
+        pitch = 86.0 + (h % 14)
+        return [("ah", 0.17 + (h2 % 3) * 0.01, pitch, -0.14, 1.0, 0.16, 0.04),
+                ("oh", 0.12, pitch * 0.82, 0.10, 0.85, 0.16, 0.035)]
+    if unit.get("isAnimal"):
+        pitch = 180.0 + (h % 11) * 9.0
+        return [(vowels[h % 3], 0.13 + (h2 % 3) * 0.01, pitch, 0.14, 1.0, 0.12, 0.025),
+                (vowels[(h2 + 1) % 3], 0.11, pitch * 0.84, -0.10, 0.85, 0.12, 0.02)]
+    if unit.get("isHero"):
+        pitch = {"lacedaemonians": 98.0, "persians": 90.0, "egyptians": 118.0}.get(faction, 96.0)
+        pitch *= 0.94 + ((h % 9) / 40.0)
+        vowel = vowels[h % len(vowels)]
+        vowel2 = vowels[(h2 + 1) % len(vowels)]
+        bend = 0.10 + (h2 % 7) * 0.014
+        return [(vowel, 0.20 + (h % 4) * 0.01, pitch, bend, 1.0, 0.08, 0.02),
+                (vowel2, 0.15, pitch * 0.88, -bend * 0.7, 0.95, 0.08, 0.018)]
+
+    pitch = base
+    if cls == "heavy":
+        pitch *= 0.9
+    elif cls == "light":
+        pitch *= 1.13
+    elif cls == "medium":
+        pitch *= 1.02
+    elif cls == "support":
+        pitch *= 1.20
+    elif cls == "worker":
+        pitch *= 1.18
+    elif cls == "siege":
+        pitch *= 0.96
+    if unit.get("isNaval") or unit.get("isStationary") or unit.get("crewRequired", 0) > 0:
+        pitch *= 0.96
+    if "priestess" in uid:
+        pitch *= 1.45
+    elif "priest" in uid:
+        pitch *= 1.22
+    elif "flute" in uid:
+        pitch *= 1.12
+    # Give every definition a distinct pitch offset in about a fourth of range.
+    pitch *= 2.0 ** (((h % 17) - 8) / 36.0)
+    vowel = vowels[h % len(vowels)]
+    vowel2 = vowels[(h2 + 2) % len(vowels)]
+    bend = (0.10 + (h2 % 6) * 0.018) * (1.0 if (h2 & 1) == 0 else -1.0)
+    if cls == "worker" or cls == "light" or (h2 % 5) == 0:
+        return [(vowel, 0.16 + (h % 5) * 0.014, pitch, bend, 1.0, 0.055, 0.014)]
+    return [(vowel, 0.14 + (h % 4) * 0.012, pitch, bend, 1.0, 0.055, 0.014),
+            (vowel2, 0.11 + (h2 % 4) * 0.010, pitch * 0.9, -bend * 0.75, 0.9, 0.055, 0.012)]
+
+
+def make_unit_voice(unit):
+    """Synthesises one short, softly limited custom selection cue for a unit definition."""
+    segments = _unit_voice_segments(unit)
+    gap = 0.025
+    total_dur = sum(s[1] for s in segments) + gap * (len(segments) - 1)
+    buf = [0.0] * int((total_dur + 0.03) * SR)
+    cursor = 0.0
+    seed = _unit_hash(unit.get("id", "")) % 100000
+    for idx, (vowel, dur, f0, bend, gain, breath, vibrato_depth) in enumerate(segments):
+        samples = render_voice(vowel, dur, f0, bend, min(0.016, dur * 0.18), min(0.045, dur * 0.30),
+                               seed + idx * 37, breath, vibrato_depth)
+        mix_mono(buf, cursor, samples, gain)
+        cursor += dur + gap
+    apply_fade(buf, 0.004, 0.02)
+    return buf
+
+
+def generate_unit_voices():
+    """Generates a short custom selection vocalisation for every unit in gamedata.json."""
+    data_path = os.path.join(ROOT, "Assets", "Data", "gamedata.json")
+    with open(data_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    count = 0
+    for unit in data["units"]:
+        uid = unit.get("id", "")
+        if not uid:
+            continue
+        samples = make_unit_voice(unit)
+        write_wav(os.path.join(VOICE_UNIT_DIR, "voice_unit_" + uid + ".wav"), samples, peak=0.60)
+        count += 1
+    print("  unit voices: %d short custom selection cues" % count)
+    return count
+
+
 # ---------------------------------------------------------------------------
 # SFX table & entry point
 # ---------------------------------------------------------------------------
@@ -1761,10 +1877,14 @@ def main():
         write_sfx(name, factory())
         sfx_count += 1
     voice_count = 0
-    if not FILTER or "voice" in FILTER.lower():
+    if not FILTER or "voice" in FILTER.lower() or "unit" in FILTER.lower():
         generate_voices()
         voice_count = 16
-    print("Done: %d music, %d ambience, %d sfx, %d voice cues." % (music_count, amb_count, sfx_count, voice_count))
+    unit_voice_count = 0
+    if not FILTER or "voice" in FILTER.lower() or "unit" in FILTER.lower():
+        unit_voice_count = generate_unit_voices()
+    print("Done: %d music, %d ambience, %d sfx, %d voice cues, %d unit voices." %
+          (music_count, amb_count, sfx_count, voice_count, unit_voice_count))
 
 
 if __name__ == "__main__":

@@ -5,11 +5,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Alis.Core.Aspect.Memory;
 using Alis.Core.Audio;
 using Alis.Core.Audio.Interfaces;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Audio;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 using Xunit;
 
@@ -23,7 +26,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
         public void CatalogShouldRegisterEveryOriginalClip()
         {
             AudioLibrary library = AudioCatalog.BuildLibrary();
-            Assert.Equal(222, library.Count);
+            Assert.Equal(289, library.Count);
             int music = 0;
             int ambience = 0;
             int effects = 0;
@@ -60,11 +63,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
             Assert.Equal(10, music);
             Assert.Equal(3, ambience);
             Assert.Equal(70, effects);
-            Assert.Equal(139, voices);
+            Assert.Equal(206, voices);
             Assert.True(library.TryGet("music.menu", out _));
             Assert.True(library.TryGet("amb.coast", out _));
             Assert.True(library.TryGet("sword.clash1", out _));
             Assert.True(library.TryGet("voice.hero.spartan", out _));
+            Assert.True(library.TryGet("voice.unit.hoplite", out AudioClip hopliteSelectionVoice));
+            Assert.Equal("Audio/Voice/Units/voice_unit_hoplite.wav", hopliteSelectionVoice.Resource);
+            Assert.Equal("voice.unit.kara", AudioCatalog.UnitVoiceId("kara"));
+            Assert.Equal("Audio/Voice/Units/voice_unit_kara.wav", AudioCatalog.UnitVoiceResource("kara"));
+            Assert.Equal(string.Empty, AudioCatalog.UnitVoiceId(null));
+            Assert.Equal(67, AudioCatalog.UnitVoiceIds.Length);
             Assert.True(library.TryGet("cinematic.thermopylae_1.es", out AudioClip spanishNarration));
             Assert.Equal("Audio/Voice/Cinematics/cine_thermopylae_1_es.wav", spanishNarration.Resource);
             Assert.Equal("loading.persia", AudioCatalog.LoadingMusicState("persia"));
@@ -164,6 +173,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
             Assert.Equal("amb.nile", audio.CurrentAmbience);
             audio.Dispose();
             Assert.Equal(0, audio.Engine.ActiveVoices);
+        }
+
+        /// <summary>Every unit owns a distinct short selection voice, throttled by a global gap.</summary>
+        [Fact]
+        public void UnitSelectionVoicesShouldBeCustomShortAndThrottled()
+        {
+            GameDatabase database = GameDatabase.LoadDefault();
+            Assert.Equal(database.Units.Count, AudioCatalog.UnitVoiceIds.Length);
+            Assert.Equal(database.Units.Count, AudioCatalog.UnitVoiceIds.Distinct().Count());
+            Assert.True(AudioCatalog.UnitVoiceIds.ToHashSet().SetEquals(database.Units.Select(unit => unit.Id)));
+            foreach (string unitId in AudioCatalog.UnitVoiceIds)
+            {
+                using Stream stream = AssetRegistry.GetResourceMemoryStreamByName(AudioCatalog.UnitVoiceResource(unitId));
+                Assert.NotNull(stream);
+                Assert.True(stream.Length > 1000, unitId + " selection voice should not be empty.");
+                stream.Position = 0;
+                byte[] header = new byte[44];
+                int read = stream.Read(header, 0, header.Length);
+                Assert.Equal(44, read);
+                int sampleRate = BitConverter.ToInt32(header, 24);
+                int dataBytes = BitConverter.ToInt32(header, 40);
+                float duration = dataBytes / (float) (sampleRate * 2);
+                Assert.InRange(duration, 0.08f, 0.5f);
+            }
+
+            FakeBackend backend = new FakeBackend();
+            using GameAudio audio = new GameAudio(new PlayerProfile(), backend.Create);
+            audio.PlayUnitSelectVoice("hoplite", 0, 10f, 10f, 10f, 10f);
+            Assert.Equal("Audio/Voice/Units/voice_unit_hoplite.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            int playersBefore = backend.Players.Count;
+            audio.PlayUnitSelectVoice("psiloi", 0, 10f, 10f, 10f, 10f);
+            Assert.Equal(playersBefore, backend.Players.Count);
+            audio.Update(GameAudio.UnitSelectVoiceGap + 0.05f);
+            audio.PlayUnitSelectVoice("psiloi", 0, 10f, 10f, 10f, 10f);
+            Assert.Equal("Audio/Voice/Units/voice_unit_psiloi.wav", backend.Players[backend.Players.Count - 1].LastPlay);
+            audio.PlayNarration("cinematic.thermopylae_1.en", 0.9f);
+            int beforeNarration = backend.Players.Count;
+            audio.Update(GameAudio.UnitSelectVoiceGap + 0.05f);
+            audio.PlayUnitSelectVoice("leonidas", 0, 10f, 10f, 10f, 10f);
+            Assert.Equal(beforeNarration, backend.Players.Count);
         }
 
         /// <summary>A disabled facade creates no players and ignores requests.</summary>

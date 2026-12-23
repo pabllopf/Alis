@@ -154,6 +154,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         _game.Selection.SetUnits(new[] { captured.Id }, false);
                         _game.Camera.MoveTo(captured.Pos.X, captured.Pos.Y);
                         _game.Audio?.PlayUi("select.hero");
+                        _game.PlayUnitSelectVoice(captured);
                     }
                 });
                 ui.Text("L" + unit.Level, 10f, qy + 28f, UiTheme.GoldBright, 1f, UiTextAlign.Left, true);
