@@ -365,7 +365,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   formaciones alternas y ataque a la sede enemiga para múltiples IA.
 - **Guardado y opciones (F5-01/02/07):** `SaveStore` JSON versionado v1 con 6 plazas, guardado
   rápido en pausa, carga/borrado desde el menú y autoguardado opcional al ganar; roundtrip exacto
-  de `SimHash` y misma evolución. Perfil ampliado con remap de 20 acciones, escalado de UI
+  de `SimHash` y misma evolución. Perfil ampliado con remap de 19 acciones, escalado de UI
   (0,8–1,3×, motor `UiBatch.Scale`), consejos de tutorial, pausa al perder foco y opciones de vídeo.
 - **Presentación y motor (F4-60/80/82/83/91/92/93, F5-05/06):** sprites/hojas/retratos procedurales
   para todo el contenido nuevo (61 unidades, 70 edificios, 207 BMP de UI), atlas de efectos de
@@ -489,7 +489,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Opciones completas:** cinco pestañas Vídeo/Audio/Juego/Red/Controles. Vídeo añade resolución,
   contraste, calidad de sombras, texturas de terreno/objetos/actores, reflejos, refracción, luces,
   huellas y partículas; Juego añade velocidad de cámara por teclado, sensibilidad de ratón;
-  Red añade adaptador y puerto; Controles mantiene el remap de 20 acciones. `PlayerProfile` y
+  Red añade adaptador y puerto; Controles mantiene el remap de 19 acciones. `PlayerProfile` y
   `ProfileStore` persisten y normalizan todos los campos; brillo/contraste, velocidades/ratón,
   partículas/huellas y audio se aplican en vivo.
 - **Guardado con nombre y carga:** nueva pantalla `GameScreen.SaveGame` accesible desde la pausa
@@ -1470,7 +1470,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   al moverse, sombra proporcional y profundidad por `Y`.
 - **Pruebas y documentación:** `AnimalEcologyTests` (4: ecosistemas/especies, paseo determinista
   y celdas, caza de presa que huye, guardado con `SimHash`) y `AnimalArtTests` (1: arte único y
-  escala); suite del sample **542/542** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y
+  escala); suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y
   `browser-wasm` publicados; docs `03`, `04`, `05`, `07`, `09`, `14`, `README` actualizadas y
   total de hojas **165** (67 unidades + 16 equipo + 6 fauna + 70 edificios + 6 props).
 
@@ -1516,7 +1516,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `GameDataValidationTests.ValidateMission_ShouldRequireNavalStartsOnWaterAndLandStartsOnLand` y
   conteos condicionales Debug/Release en `FrontEndCatalogTests`, `MapLayoutTests`, `CampaignTests`,
   `CampaignStarsTests` y `SkirmishGoldDistributionTests`; 1179 claves EN/ES/FR; suite del sample
-  **542/542** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados;
+  **543/543** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados;
   captura Debug de Partida personalizada revisada con la fila `(8) The Testing Grounds [DEBUG]`.
 
 ## 2026-12-23 — Vista previa de mapas detallada y a escala para Partida personalizada
@@ -1536,7 +1536,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `MapPreviewTests` comprueba `ChunkSize` y la nueva prueba
   `RtsGameStateTests.CustomGame_MapPreview_ShouldRenderTerrainDetailsScaleAndResourceIcons`
   valida tamaño/barra de escala, densidad de rects del terreno y los iconos de leyenda; suite del
-  sample **542/542** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm`
+  sample **543/543** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm`
   publicados; captura Debug de Partida personalizada revisada con el nuevo tablero táctico.
 
 ## 2026-12-23 — Murallas conectadas, puertas abatibles y torres de muralla con guarnición
@@ -1572,7 +1572,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   y liberación al destruir), `AnimationTests.FortificationClipsShouldCoverEveryMaskAndState`,
   `RtsGameStateTests.FortificationControls_ShouldValidatePlacementToggleGatesAndGarrisonTowers`,
   ampliaciones de `ArtScaleTests`/`NetworkProtocolTests`/`GameDataTests`/`WikiCatalogTests` y
-  suite del sample **542/542** en `net8.0`/`net10.0` Debug y Release, con AOT `osx-arm64` y
+  suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release, con AOT `osx-arm64` y
   `browser-wasm` publicados.
 
 ## 2026-12-23 — Voces de selección cortas y personalizadas para las 67 unidades
@@ -1600,5 +1600,28 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   emparejadas con `gamedata.json` y duración ≤0,5 s en `assets.pack`, intervalo global y supresión
   durante narración); `13-audio.md`, `07-plan-de-pruebas.md`, `02-estado-actual.md`, `05-render-2d-y-assets.md`,
   `09-guia-de-datos.md`, `11-enciclopedia-y-brecha.md`, `15-lanzamiento-v1.md`, `README.md` y este
-  registro actualizados; suite del sample **542/542** en `net8.0`/`net10.0` Debug y Release, AOT
+  registro actualizados; suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release, AOT
   `osx-arm64` y `browser-wasm` publicados.
+
+## 2026-12-23 — HUD en columnas sin solapes y pausa sin cambio rápido de misión
+
+- **Columnas responsivas separadas:** `HudController` calcula límites compartidos
+  (`HudObjectivesWidth`, `HudEventLogWidth/X`, `HudPanelsBottom`,
+  `TryGetHudTutorialBounds`): objetivos y avisos quedan en la columna izquierda (`x=56`, ancho
+  230–306), los consejos en la columna central superior entre ambos (ancho hasta 640, texto
+  ajustado y sigue visible cuando el registro F12 está abierto) y el registro de eventos en la
+  columna derecha (ancho 300–430). Las notificaciones y el registro recortan texto/filas y se
+  detienen por encima de la barra inferior; a 1280×720 y 1024×768 los tres paneles no se solapan
+  al abrir/cerrar objetivos, consejos o registro. Los overlays modales (diplomacia, ayuda, pausa,
+  diseñador, confirmación) siguen ocultando el consejo.
+- **Sin acceso rápido a cambiar de misión:** se elimina el botón «Campaña» de la pausa táctica
+  (ahora 8 botones), la tecla `M`/`mission_menu` sale de `KeyBindingCatalog` y del manejo de
+  teclas en partida (19 acciones remapeables); se actualizan los consejos y la wiki EN/ES/FR para
+  no anunciar `M`.
+- **Pruebas y documentación:** `HudOverlays_ShouldKeepObjectivesTutorialAndEventLogSeparated`
+  (comprueba límites y ausencia de solapes a 1280×720 y 1024×768, consejo visible junto al
+  registro y oculto en diplomacia) y `PauseMenu_ShouldNotOfferQuickMissionSwitching` (pausa sin
+  «Campaña» y acción desvinculada); `12-interfaz-original.md`, `02-estado-actual.md`,
+  `07-plan-de-pruebas.md`, `11-enciclopedia-y-brecha.md`, `15-lanzamiento-v1.md`, `README.md` y
+  este registro actualizados; suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release,
+  AOT `osx-arm64` y `browser-wasm` publicados.

@@ -1,7 +1,7 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (98/101 tareas; las 3 restantes son
-> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 542/542 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
+> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 543/543 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
 > 193 entradas EN/ES/FR, F2/menú/pausa/HUD; 312 BMP de UI, 748 chunks de terreno, 165 hojas de animación y 141 glifos de fuente.
 > **Arte:** pase pixel-art con 67 unidades de 48/56/64 px, 70 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
@@ -131,7 +131,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 - **Opciones:** Vídeo (calidad, resolución para ventana, **modo de pantalla Pantalla completa por
   defecto / Ventana**, brillo, velocidad de cámara, escala UI 0,8–1,3×), Audio (5
   volúmenes + 5 silencios + prueba), Juego (dificultad, idioma, barras de vida, consejos de
-  tutorial, autoguardado, pausa al perder foco), Controles (remap de 20 acciones).
+  tutorial, autoguardado, pausa al perder foco), Controles (remap de 19 acciones).
 - **Tutorial:** consejos contextuales durante los primeros 110 s (desactivables).
 - **Wiki / Enciclopedia (`GameScreen.Wiki`):** 7 capítulos (Unidades, Edificios, Tecnologías,
   Equipo, Facciones, Misiones, Guía) con 193 entradas generadas desde los JSON y las tablas
