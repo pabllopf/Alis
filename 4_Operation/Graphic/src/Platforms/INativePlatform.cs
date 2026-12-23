@@ -213,6 +213,18 @@ namespace Alis.Core.Graphic.Platforms
     }
 
     /// <summary>
+    ///     Optional platform contract for controlling buffer-swap vertical synchronization. When
+    ///     the engine paces frames itself, the platform can disable driver vsync so 30/60/120 Hz
+    ///     caps are not disturbed by missed vblank deadlines.
+    /// </summary>
+    public interface ISwapIntervalPlatform
+    {
+        /// <summary>Sets the buffer swap interval (0 disables vsync, 1 enables it).</summary>
+        /// <param name="interval">Swap interval.</param>
+        void SetSwapInterval(int interval);
+    }
+
+    /// <summary>
     ///     Optional platform contract for switching the native window between fullscreen and
     ///     windowed modes.
     /// </summary>

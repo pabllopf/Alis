@@ -434,6 +434,11 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         [ExcludeFromCodeCoverage]
         [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
         public static extern IntPtr objc_msgSend(IntPtr receiver, IntPtr selector, IntPtr arg1);
+
+        /// <summary>Sends an Objective-C message with a pointer and an integer argument.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+        public static extern void objc_msgSend_void_IntPtr_Long(IntPtr receiver, IntPtr selector, IntPtr arg1, long arg2);
         /// <summary>
         ///     objc_msgSend_double
         /// </summary>

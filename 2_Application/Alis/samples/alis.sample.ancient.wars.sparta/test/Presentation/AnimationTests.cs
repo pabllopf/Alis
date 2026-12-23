@@ -30,6 +30,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.False(AnimationLibrary.UsesEquipmentOverlay("helot"));
         }
 
+        /// <summary>Repeated lookups reuse cached sheet names and clip instances to avoid per-frame allocations.</summary>
+        [Fact]
+        public void SheetAndClipLookupsShouldReuseCachedInstances()
+        {
+            Assert.Same(AnimationLibrary.UnitSheet("u_hoplite.bmp"), AnimationLibrary.UnitSheet("u_hoplite.bmp"));
+            Assert.Same(AnimationLibrary.BuildingSheet("acropolis"), AnimationLibrary.BuildingSheet("acropolis"));
+            Assert.Same(AnimationLibrary.EquipmentSheet("war_axe"), AnimationLibrary.EquipmentSheet("war_axe"));
+            Assert.Same(AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "walk", 3), AnimationLibrary.UnitClip("u_hoplite_sheet.bmp", "walk", 3));
+            Assert.Same(AnimationLibrary.BuildingClip("b_acropolis_sheet.bmp", true, 2), AnimationLibrary.BuildingClip("b_acropolis_sheet.bmp", true, 2));
+            Assert.Same(AnimationLibrary.FortificationClip("b_stone_wall_sheet.bmp", 5, 1), AnimationLibrary.FortificationClip("b_stone_wall_sheet.bmp", 5, 1));
+            Assert.Same(AnimationLibrary.Ambient("p_tree_sheet.bmp"), AnimationLibrary.Ambient("p_tree_sheet.bmp"));
+            Assert.Same(AnimationLibrary.Effect("fire"), AnimationLibrary.Effect("fire"));
+            Assert.Same(AnimationLibrary.Construction(), AnimationLibrary.Construction());
+        }
+
         /// <summary>Every unit clip stays inside the 6x30 directional sheet and defines coherent playback metadata.</summary>
         [Fact]
         public void UnitClipsShouldFitTheSheetAndCoverAllRows()

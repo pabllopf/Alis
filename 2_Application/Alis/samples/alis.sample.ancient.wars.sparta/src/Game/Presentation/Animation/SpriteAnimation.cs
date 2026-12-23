@@ -5,6 +5,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Alis.Core.Ecs.Components.Render;
 
@@ -263,6 +264,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
             false, true, true, true, false, false, false
         };
 
+        /// <summary>Cached unit sheet names derived from static sprite file names.</summary>
+        private static readonly ConcurrentDictionary<string, string> UnitSheetCache = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Cached building sheet names derived from building definition ids.</summary>
+        private static readonly ConcurrentDictionary<string, string> BuildingSheetCache = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Cached equipment overlay sheet names.</summary>
+        private static readonly ConcurrentDictionary<string, string> EquipmentSheetCache = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Cached unit clip tables indexed by [clip, canonical direction] for each sheet.</summary>
+        private static readonly ConcurrentDictionary<string, SpriteAnimationClip[,]> UnitClipCache = new ConcurrentDictionary<string, SpriteAnimationClip[,]>(StringComparer.Ordinal);
+
+        /// <summary>Cached building clip tables indexed by [active, facade] for each sheet.</summary>
+        private static readonly ConcurrentDictionary<string, SpriteAnimationClip[,]> BuildingClipCache = new ConcurrentDictionary<string, SpriteAnimationClip[,]>(StringComparer.Ordinal);
+
+        /// <summary>Cached fortification clip tables indexed by [state, connection mask] for each sheet.</summary>
+        private static readonly ConcurrentDictionary<string, SpriteAnimationClip[,]> FortificationClipCache = new ConcurrentDictionary<string, SpriteAnimationClip[,]>(StringComparer.Ordinal);
+
+        /// <summary>Cached ambient prop, water and animal clips keyed by resource name.</summary>
+        private static readonly ConcurrentDictionary<string, SpriteAnimationClip> AmbientClipCache = new ConcurrentDictionary<string, SpriteAnimationClip>(StringComparer.Ordinal);
+
+        /// <summary>Cached world effect clips in <see cref="EffectNames" /> order.</summary>
+        private static readonly SpriteAnimationClip[] EffectClips = new SpriteAnimationClip[EffectNames.Length];
+
+        /// <summary>Shared construction-site clip.</summary>
+        private static readonly SpriteAnimationClip ConstructionClip = new SpriteAnimationClip("construct", "p_construction_sheet.bmp", 4, 1, 0, 4, 6f, true);
+
         /// <summary>Returns the animation-sheet resource name for a unit sprite file.</summary>
         /// <param name="spriteFile">Static sprite name such as <c>u_hoplite.bmp</c>.</param>
         /// <returns>Sheet name such as <c>u_hoplite_sheet.bmp</c>.</returns>
@@ -273,10 +301,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
                 return string.Empty;
             }
 
+            if (UnitSheetCache.TryGetValue(spriteFile, out string cached))
+            {
+                return cached;
+            }
+
             string name = spriteFile.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase)
                 ? spriteFile.Substring(0, spriteFile.Length - 4)
                 : spriteFile;
-            return name + "_sheet.bmp";
+            return UnitSheetCache.GetOrAdd(spriteFile, name + "_sheet.bmp");
         }
 
         /// <summary>Returns the animation-sheet resource name for a building definition.</summary>
@@ -284,7 +317,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         /// <returns>Sheet name such as <c>b_acropolis_sheet.bmp</c>.</returns>
         public static string BuildingSheet(string buildingDefId)
         {
-            return string.IsNullOrWhiteSpace(buildingDefId) ? string.Empty : "b_" + buildingDefId + "_sheet.bmp";
+            if (string.IsNullOrWhiteSpace(buildingDefId))
+            {
+                return string.Empty;
+            }
+
+            if (BuildingSheetCache.TryGetValue(buildingDefId, out string cached))
+            {
+                return cached;
+            }
+
+            return BuildingSheetCache.GetOrAdd(buildingDefId, "b_" + buildingDefId + "_sheet.bmp");
         }
 
         /// <summary>Returns the overlay animation-sheet resource name for an equipment piece.</summary>
@@ -292,7 +335,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         /// <returns>Sheet name such as <c>e_war_axe_sheet.bmp</c>.</returns>
         public static string EquipmentSheet(string equipmentId)
         {
-            return string.IsNullOrWhiteSpace(equipmentId) ? string.Empty : "e_" + equipmentId + "_sheet.bmp";
+            if (string.IsNullOrWhiteSpace(equipmentId))
+            {
+                return string.Empty;
+            }
+
+            if (EquipmentSheetCache.TryGetValue(equipmentId, out string cached))
+            {
+                return cached;
+            }
+
+            return EquipmentSheetCache.GetOrAdd(equipmentId, "e_" + equipmentId + "_sheet.bmp");
         }
 
         /// <summary>
@@ -394,19 +447,61 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         /// <returns>Clip definition.</returns>
         public static SpriteAnimationClip UnitClip(string sheetResource, string clipName, int direction)
         {
-            string key = clipName ?? "idle";
-            int rowOffset = CanonicalDirection(direction) * UnitClipRows;
-            switch (key)
+            string key = string.IsNullOrEmpty(sheetResource) ? "u_placeholder_sheet.bmp" : sheetResource;
+            SpriteAnimationClip[,] table = UnitClipCache.GetOrAdd(key, CreateUnitClipTable);
+            int clipIndex = ClipIndex(clipName);
+            int dir = CanonicalDirection(direction);
+            SpriteAnimationClip cached = table[clipIndex, dir];
+            if (cached != null)
             {
-                case "walk":
+                return cached;
+            }
+
+            lock (table)
+            {
+                cached = table[clipIndex, dir];
+                if (cached == null)
+                {
+                    cached = CreateUnitClip(key, clipIndex, dir);
+                    table[clipIndex, dir] = cached;
+                }
+            }
+
+            return cached;
+        }
+
+        private static SpriteAnimationClip[,] CreateUnitClipTable(string sheet)
+        {
+            return new SpriteAnimationClip[UnitClipRows, UnitCanonicalDirections];
+        }
+
+        private static int ClipIndex(string clipName)
+        {
+            switch (clipName)
+            {
+                case "walk": return 1;
+                case "attack": return 2;
+                case "work": return 3;
+                case "death": return 4;
+                case "cast": return 5;
+                default: return 0;
+            }
+        }
+
+        private static SpriteAnimationClip CreateUnitClip(string sheetResource, int clipIndex, int canonicalDirection)
+        {
+            int rowOffset = canonicalDirection * UnitClipRows;
+            switch (clipIndex)
+            {
+                case 1:
                     return new SpriteAnimationClip("walk", sheetResource, UnitColumns, UnitRows, (rowOffset + 1) * UnitColumns, 6, 12f, true);
-                case "attack":
+                case 2:
                     return new SpriteAnimationClip("attack", sheetResource, UnitColumns, UnitRows, (rowOffset + 2) * UnitColumns, 4, 14f, true);
-                case "work":
+                case 3:
                     return new SpriteAnimationClip("work", sheetResource, UnitColumns, UnitRows, (rowOffset + 3) * UnitColumns, 4, 9f, true);
-                case "death":
+                case 4:
                     return new SpriteAnimationClip("death", sheetResource, UnitColumns, UnitRows, (rowOffset + 4) * UnitColumns, 5, 10f, false);
-                case "cast":
+                case 5:
                     return new SpriteAnimationClip("cast", sheetResource, UnitColumns, UnitRows, (rowOffset + 5) * UnitColumns, 4, 10f, true);
                 default:
                     return new SpriteAnimationClip("idle", sheetResource, UnitColumns, UnitRows, rowOffset * UnitColumns, 4, 6f, true);
@@ -430,10 +525,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         public static SpriteAnimationClip BuildingClip(string sheetResource, bool active, int direction)
         {
             int facade = ((direction % BuildingDirections) + BuildingDirections) % BuildingDirections;
-            int row = facade * BuildingClipRows + (active ? 1 : 0);
-            return active
-                ? new SpriteAnimationClip("active", sheetResource, BuildingColumns, BuildingRows, row * BuildingColumns, 4, 8f, true)
-                : new SpriteAnimationClip("idle", sheetResource, BuildingColumns, BuildingRows, row * BuildingColumns, 4, 4f, true);
+            int activeIndex = active ? 1 : 0;
+            SpriteAnimationClip[,] table = BuildingClipCache.GetOrAdd(sheetResource, _ => new SpriteAnimationClip[BuildingClipRows, BuildingDirections]);
+            SpriteAnimationClip cached = table[activeIndex, facade];
+            if (cached != null)
+            {
+                return cached;
+            }
+
+            lock (table)
+            {
+                cached = table[activeIndex, facade];
+                if (cached == null)
+                {
+                    int row = facade * BuildingClipRows + activeIndex;
+                    cached = active
+                        ? new SpriteAnimationClip("active", sheetResource, BuildingColumns, BuildingRows, row * BuildingColumns, 4, 8f, true)
+                        : new SpriteAnimationClip("idle", sheetResource, BuildingColumns, BuildingRows, row * BuildingColumns, 4, 4f, true);
+                    table[activeIndex, facade] = cached;
+                }
+            }
+
+            return cached;
         }
 
         /// <summary>True for wall, gate and tower definition ids that use connection-aware sheets.</summary>
@@ -470,17 +583,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         {
             int mask = ((connectionMask % FortificationMasks) + FortificationMasks) % FortificationMasks;
             int clampedState = state == 0 ? 0 : 1;
-            int row = clampedState * FortificationMasks + mask;
-            string name = clampedState == 0 ? "link_idle" : "link_active";
-            return new SpriteAnimationClip(name, sheetResource, FortificationColumns, FortificationRows,
-                row * FortificationColumns, FortificationFrames, 4f, true);
+            SpriteAnimationClip[,] table = FortificationClipCache.GetOrAdd(sheetResource, _ => new SpriteAnimationClip[2, FortificationMasks]);
+            SpriteAnimationClip cached = table[clampedState, mask];
+            if (cached != null)
+            {
+                return cached;
+            }
+
+            lock (table)
+            {
+                cached = table[clampedState, mask];
+                if (cached == null)
+                {
+                    int row = clampedState * FortificationMasks + mask;
+                    string name = clampedState == 0 ? "link_idle" : "link_active";
+                    cached = new SpriteAnimationClip(name, sheetResource, FortificationColumns, FortificationRows,
+                        row * FortificationColumns, FortificationFrames, 4f, true);
+                    table[clampedState, mask] = cached;
+                }
+            }
+
+            return cached;
         }
 
         /// <summary>Construction-site loop.</summary>
         /// <returns>Clip definition.</returns>
         public static SpriteAnimationClip Construction()
         {
-            return new SpriteAnimationClip("construct", "p_construction_sheet.bmp", 4, 1, 0, 4, 6f, true);
+            return ConstructionClip;
         }
 
         /// <summary>Returns the ambient sheet clip for a prop or projectile resource.</summary>
@@ -488,23 +618,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
         /// <returns>Clip definition.</returns>
         public static SpriteAnimationClip Ambient(string resource)
         {
-            switch (resource)
+            string key = resource ?? string.Empty;
+            if (AmbientClipCache.TryGetValue(key, out SpriteAnimationClip cached))
+            {
+                return cached;
+            }
+
+            switch (key)
             {
                 case "p_tree_sheet.bmp":
-                    return new SpriteAnimationClip("sway", resource, 4, 1, 0, 4, 4f, true);
+                    cached = new SpriteAnimationClip("sway", key, 4, 1, 0, 4, 4f, true);
+                    break;
                 case "p_gold_sheet.bmp":
-                    return new SpriteAnimationClip("glint", resource, 4, 1, 0, 4, 5f, true);
+                    cached = new SpriteAnimationClip("glint", key, 4, 1, 0, 4, 5f, true);
+                    break;
                 case "p_hunt_sheet.bmp":
-                    return new SpriteAnimationClip("graze", resource, 4, 1, 0, 4, 4f, true);
+                    cached = new SpriteAnimationClip("graze", key, 4, 1, 0, 4, 4f, true);
+                    break;
                 case "p_water_sheet.bmp":
-                    return new SpriteAnimationClip("ripple", resource, 4, 1, 0, 4, 5f, true);
+                    cached = new SpriteAnimationClip("ripple", key, 4, 1, 0, 4, 5f, true);
+                    break;
                 case "p_arrow_sheet.bmp":
-                    return new SpriteAnimationClip("fly", resource, 4, 1, 0, 4, 16f, true);
+                    cached = new SpriteAnimationClip("fly", key, 4, 1, 0, 4, 16f, true);
+                    break;
                 case "p_construction_sheet.bmp":
                     return Construction();
                 default:
-                    return new SpriteAnimationClip("loop", resource, 4, 1, 0, 4, 6f, true);
+                    cached = new SpriteAnimationClip("loop", key, 4, 1, 0, 4, 6f, true);
+                    break;
             }
+
+            return AmbientClipCache.GetOrAdd(key, cached);
         }
 
         /// <summary>Arrow projectile flight clip.</summary>
@@ -532,8 +676,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
                 index = 0;
             }
 
-            return new SpriteAnimationClip(EffectNames[index], "fx_world.bmp", EffectColumns, EffectRows,
-                index * EffectColumns, EffectColumns, EffectFps[index], EffectLoop[index]);
+            SpriteAnimationClip cached = EffectClips[index];
+            if (cached != null)
+            {
+                return cached;
+            }
+
+            lock (EffectClips)
+            {
+                cached = EffectClips[index];
+                if (cached == null)
+                {
+                    cached = new SpriteAnimationClip(EffectNames[index], "fx_world.bmp", EffectColumns, EffectRows,
+                        index * EffectColumns, EffectColumns, EffectFps[index], EffectLoop[index]);
+                    EffectClips[index] = cached;
+                }
+            }
+
+            return cached;
         }
 
         /// <summary>Enumerates every effect name defined by the library.</summary>

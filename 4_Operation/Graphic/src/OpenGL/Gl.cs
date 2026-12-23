@@ -98,6 +98,19 @@ namespace Alis.Core.Graphic.OpenGL
         private static GetProcAddressDelegate _getProcAddress;
 
         /// <summary>
+        ///     Resolver for which the cached delegates were created. Kept as a reference so tests
+        ///     that replace <see cref="_getProcAddress" /> through reflection still resolve fresh
+        ///     commands instead of invoking stale native pointers.
+        /// </summary>
+        private static GetProcAddressDelegate _cachedResolver;
+
+        /// <summary>
+        ///     Monotonic generation used to invalidate every per-type delegate cache when the
+        ///     resolver changes.
+        /// </summary>
+        private static int _commandGeneration;
+
+        /// <summary>
         ///     Temporary array for single uint OpenGL operations
         /// </summary>
         private static readonly uint[] Uint1 = new uint[1];
@@ -446,6 +459,13 @@ namespace Alis.Core.Graphic.OpenGL
         public static bool WebGLMode { get; set; }
 
         /// <summary>
+        ///     Monotonic generation that changes whenever the GL command resolver is replaced.
+        ///     Caches that own GPU objects (such as shared sprite textures) can use it to discard
+        ///     stale handles after a context reset.
+        /// </summary>
+        internal static int ResolverGeneration => _commandGeneration;
+
+        /// <summary>
         ///     Gets the value of glGetError
         /// </summary>
         internal static GetError GlGetErrorDelegate => GetCommand<GetError>("glGetError");
@@ -467,6 +487,26 @@ namespace Alis.Core.Graphic.OpenGL
         public static void Initialize(GetProcAddressDelegate getProcAddress)
         {
             _getProcAddress = getProcAddress;
+            _cachedResolver = null;
+            _commandGeneration++;
+        }
+
+        /// <summary>
+        ///     Per-delegate-type cache of resolved OpenGL entry points. Resolving a symbol with
+        ///     dlsym and building a new marshalling stub on every GL call is extremely expensive,
+        ///     so each command is resolved once per resolver generation.
+        /// </summary>
+        /// <typeparam name="T">Delegate type of the OpenGL command.</typeparam>
+        private static class CommandSlot<T> where T : class
+        {
+            /// <summary>Generation in which <see cref="Value" /> was resolved.</summary>
+            public static int Generation = -1;
+
+            /// <summary>Command name associated with <see cref="Value" />.</summary>
+            public static string Name;
+
+            /// <summary>Cached marshalling delegate.</summary>
+            public static T Value;
         }
 
         /// <summary>
@@ -479,18 +519,35 @@ namespace Alis.Core.Graphic.OpenGL
         /// <returns>The delegate wrapping the native function pointer</returns>
         private static T GetCommand<T>(string command) where T : class
         {
-            if (_getProcAddress == null)
+            GetProcAddressDelegate resolver = _getProcAddress;
+            if (resolver == null)
             {
                 throw new InvalidOperationException("Inicialize called before Initialize");
             }
 
-            IntPtr ptr = _getProcAddress(command);
+            if (!ReferenceEquals(_cachedResolver, resolver))
+            {
+                _cachedResolver = resolver;
+                _commandGeneration++;
+            }
+
+            if (CommandSlot<T>.Generation == _commandGeneration && CommandSlot<T>.Name == command &&
+                CommandSlot<T>.Value != null)
+            {
+                return CommandSlot<T>.Value;
+            }
+
+            IntPtr ptr = resolver(command);
             if (ptr == IntPtr.Zero)
             {
                 throw new ExternalException($"{command} from {nameof(T)}");
             }
 
-            return Marshal.GetDelegateForFunctionPointer<T>(ptr);
+            T value = Marshal.GetDelegateForFunctionPointer<T>(ptr);
+            CommandSlot<T>.Generation = _commandGeneration;
+            CommandSlot<T>.Name = command;
+            CommandSlot<T>.Value = value;
+            return value;
         }
 
         /// <summary>
@@ -829,20 +886,12 @@ namespace Alis.Core.Graphic.OpenGL
         /// <param name="data">The data to upload.</param>
         /// <param name="usage">The usage hint.</param>
         [EditorBrowsable(EditorBrowsableState.Advanced)]
-        public static void GlBufferDataSpan(BufferTarget target, Span<float> data, BufferUsageHint usage)
+        public static unsafe void GlBufferDataSpan(BufferTarget target, Span<float> data, BufferUsageHint usage)
         {
             BufferData command = GlBufferData;
-            float[] buffer = ArrayPool<float>.Shared.Rent(data.Length);
-            data.CopyTo(buffer);
-            GCHandle handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
-            try
+            fixed (float* pointer = data)
             {
-                command(target, new IntPtr(data.Length * sizeof(float)), handle.AddrOfPinnedObject(), usage);
-            }
-            finally
-            {
-                handle.Free();
-                ArrayPool<float>.Shared.Return(buffer);
+                command(target, new IntPtr(data.Length * sizeof(float)), new IntPtr(pointer), usage);
             }
         }
 

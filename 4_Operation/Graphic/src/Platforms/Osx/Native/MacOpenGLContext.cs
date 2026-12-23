@@ -81,6 +81,13 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         internal static Action<IntPtr, IntPtr> SendMessageNoReturn { get; set; } = ObjectiveCInterop.objc_msgSend_void;
 
         /// <summary>
+        ///     The message send used for setValues:forParameter: with a pointer to an int value and a
+        ///     long parameter constant. Tests can replace it.
+        /// </summary>
+        internal static Action<IntPtr, IntPtr, IntPtr, long> SendMessageWithPointerAndLong { get; set; } =
+            ObjectiveCInterop.objc_msgSend_void_IntPtr_Long;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="MacOpenGLContext" /> class
         /// </summary>
         /// <param name="window">The window</param>
@@ -144,6 +151,30 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         ///     Makes the current
         /// </summary>
         public void MakeCurrent() => SendMessageNoReturn(Context, SelectorLookup("makeCurrentContext"));
+
+        /// <summary>
+        ///     Sets the NSOpenGLContext swap interval used by <see cref="SwapBuffers" />.
+        /// </summary>
+        /// <param name="interval">0 disables vsync; 1 synchronizes with the display refresh.</param>
+        public void SetSwapInterval(int interval)
+        {
+            if (Context == IntPtr.Zero)
+            {
+                return;
+            }
+
+            IntPtr valuePointer = Marshal.AllocHGlobal(sizeof(int));
+            try
+            {
+                Marshal.WriteInt32(valuePointer, interval);
+                SendMessageWithPointerAndLong(Context, SelectorLookup("setValues:forParameter:"), valuePointer,
+                    MacConstants.NsOpenGlContextParameterSwapInterval);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(valuePointer);
+            }
+        }
 
         /// <summary>
         ///     Swaps the buffers

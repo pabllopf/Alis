@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math;
 using Alis.Core.Graphic.OpenGL.Enums;
@@ -47,6 +48,30 @@ namespace Alis.Core.Graphic.OpenGL
         /// </summary>
         public static Func<string, float> ResourceScaleProvider { get; set; }
 
+        /// <summary>Cached sprite texture and the source image dimensions used for frame sizing.</summary>
+        private readonly struct CachedSpriteTexture
+        {
+            public CachedSpriteTexture(uint texture, int width, int height)
+            {
+                Texture = texture;
+                Width = width;
+                Height = height;
+            }
+
+            public uint Texture { get; }
+
+            public int Width { get; }
+
+            public int Height { get; }
+        }
+
+        /// <summary>Shared GPU textures for sprite resources, avoiding duplicate uploads per view.</summary>
+        private static readonly Dictionary<string, CachedSpriteTexture> SpriteTextures =
+            new Dictionary<string, CachedSpriteTexture>(StringComparer.Ordinal);
+
+        /// <summary>Resolver generation for which <see cref="SpriteTextures" /> was populated.</summary>
+        private static int _spriteCacheGeneration = -1;
+
         /// <summary>
         ///     Creates an OpenGL texture from the given image at full resolution.
         /// </summary>
@@ -55,6 +80,86 @@ namespace Alis.Core.Graphic.OpenGL
         public static uint CreateTexture(Image image)
         {
             return CreateTexture(image, null);
+        }
+
+        /// <summary>
+        ///     Returns a shared GPU texture for a sprite resource, loading and uploading the image only
+        ///     on the first request. Many units can share the same animation sheet without uploading
+        ///     (and storing in VRAM) one copy per view instance.
+        /// </summary>
+        /// <param name="resourceName">Stable resource name or file path used as the cache key.</param>
+        /// <param name="imageLoader">Delegate that decodes the image on a cache miss.</param>
+        /// <param name="width">Receives the source image width in pixels.</param>
+        /// <param name="height">Receives the source image height in pixels.</param>
+        /// <returns>The shared OpenGL texture handle.</returns>
+        public static uint GetOrCreateSpriteTexture(string resourceName, Func<Image> imageLoader, out int width, out int height)
+        {
+            if (imageLoader == null)
+            {
+                width = 0;
+                height = 0;
+                return 0;
+            }
+
+            int generation = Gl.ResolverGeneration;
+            if (_spriteCacheGeneration != generation)
+            {
+                SpriteTextures.Clear();
+                _spriteCacheGeneration = generation;
+            }
+
+            if (!string.IsNullOrEmpty(resourceName) &&
+                SpriteTextures.TryGetValue(resourceName, out CachedSpriteTexture cached) && cached.Texture != 0)
+            {
+                width = cached.Width;
+                height = cached.Height;
+                return cached.Texture;
+            }
+
+            Image image = imageLoader();
+            if (image == null)
+            {
+                width = 0;
+                height = 0;
+                return 0;
+            }
+
+            width = image.Width;
+            height = image.Height;
+            uint texture = CreateTexture(image, resourceName);
+            if (!string.IsNullOrEmpty(resourceName))
+            {
+                SpriteTextures[resourceName] = new CachedSpriteTexture(texture, width, height);
+            }
+
+            return texture;
+        }
+
+        /// <summary>
+        ///     Releases every shared sprite texture so they are re-uploaded with the current
+        ///     texture-quality scale on their next render. Safe to call without an active GL context.
+        /// </summary>
+        public static void ClearSpriteTextureCache()
+        {
+            foreach (CachedSpriteTexture cached in SpriteTextures.Values)
+            {
+                if (cached.Texture == 0)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Gl.DeleteTexture(cached.Texture);
+                }
+                catch (Exception)
+                {
+                    // Ignore when no GL context is active (headless tests).
+                }
+            }
+
+            SpriteTextures.Clear();
+            _spriteCacheGeneration = Gl.ResolverGeneration;
         }
 
         /// <summary>

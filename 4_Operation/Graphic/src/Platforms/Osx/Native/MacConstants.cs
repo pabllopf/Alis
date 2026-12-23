@@ -95,6 +95,9 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         /// </summary>
         public const int NsOpenGlpfaDepthSize = 12;
 
+        /// <summary>NSOpenGLContextParameterSwapInterval: controls vsync on flushBuffer.</summary>
+        public const long NsOpenGlContextParameterSwapInterval = 222;
+
         /// <summary>
         ///     The cf string encoding utf
         /// </summary>

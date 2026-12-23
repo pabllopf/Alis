@@ -35,6 +35,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     Brightness = 1.15f,
                     CameraPanSpeed = 1.25f,
                     Quality = "medium",
+                    FpsLimit = 120,
                     SelectedMission = "persia",
                     CompletedMissions = { "thermopylae", "egypt" },
                     MissionBestStars = { { "thermopylae", 3 }, { "egypt", 2 } },
@@ -61,6 +62,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal(1.15f, loaded.Brightness, 3);
                 Assert.Equal(1.25f, loaded.CameraPanSpeed, 3);
                 Assert.Equal("medium", loaded.Quality);
+                Assert.Equal(120, loaded.FpsLimit);
                 Assert.Equal("persia", loaded.SelectedMission);
                 Assert.Equal(new[] { "thermopylae", "egypt" }, loaded.CompletedMissions);
                 Assert.Equal(3, loaded.MissionBestStars["thermopylae"]);
@@ -167,6 +169,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                     SelectedMission = "unknown",
                     CompletedMissions = { "thermopylae", "bogus" },
                     MissionBestStars = { { "thermopylae", 9 }, { "bogus", 2 }, { "persia", 0 } },
+                    FpsLimit = 37,
                     MasterVolume = 9f,
                     MusicVolume = 4f,
                     AmbienceVolume = -1f,
@@ -178,6 +181,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
 
                 Assert.Equal("en", loaded.Language);
                 Assert.Equal(MissionCatalog.DefaultId, loaded.SelectedMission);
+                Assert.Equal(60, loaded.FpsLimit);
                 Assert.Equal(new[] { "thermopylae" }, loaded.CompletedMissions);
                 Assert.Single(loaded.MissionBestStars);
                 Assert.Equal(3, loaded.MissionBestStars["thermopylae"]);

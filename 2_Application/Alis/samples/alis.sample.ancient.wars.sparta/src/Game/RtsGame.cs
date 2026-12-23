@@ -16,6 +16,7 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Components;
 using Alis.Core.Ecs.Components.Render;
+using Alis.Core.Ecs.Systems.Configuration.Graphic;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic.Effects;
@@ -588,6 +589,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private int _frameCounter;
         private bool _demoMode;
+        private bool _trailerMode;
 
         // ------------------------------------------------------------------
         // Engine lifecycle callbacks
@@ -656,7 +658,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             UpdateAudio(dt);
             UpdateDebug(dt);
             _heldNow.Clear();
-            if (_demoMode && Screen == GameScreen.InGame)
+            if (_trailerMode)
+            {
+                RunTrailerScript();
+            }
+            else if (_demoMode && Screen == GameScreen.InGame)
             {
                 RunDemoScript();
             }
@@ -801,6 +807,348 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        ///     Applies optional documentation capture environment overrides: camera framing, unit or
+        ///     building selection and mission templates. These are read-only presentation helpers and
+        ///     never alter simulation rules.
+        /// </summary>
+        private void ApplyDocumentationStaging()
+        {
+            if (Camera != null)
+            {
+                string cameraEnv = Environment.GetEnvironmentVariable("ALIS_RTS_CAMERA");
+                if (!string.IsNullOrWhiteSpace(cameraEnv))
+                {
+                    string[] parts = cameraEnv.Split(',');
+                    if (parts.Length >= 2 &&
+                        float.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float cx) &&
+                        float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float cy))
+                    {
+                        Camera.MoveTo(cx, cy);
+                        if (parts.Length >= 3 &&
+                            float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float zoom))
+                        {
+                            Camera.SetZoom(zoom);
+                        }
+                    }
+                }
+            }
+
+            if (World == null)
+            {
+                return;
+            }
+
+            string selectUnit = Environment.GetEnvironmentVariable("ALIS_RTS_SELECT_UNIT");
+            if (!string.IsNullOrWhiteSpace(selectUnit))
+            {
+                for (int i = 0; i < World.Units.Count; i++)
+                {
+                    Unit unit = World.Units[i];
+                    if (!unit.IsDead && unit.OwnerId == World.LocalPlayerId && unit.DefId == selectUnit)
+                    {
+                        Selection.SetUnits(new[] { unit.Id }, false);
+                        break;
+                    }
+                }
+            }
+
+            string selectBuilding = Environment.GetEnvironmentVariable("ALIS_RTS_SELECT_BUILDING");
+            if (!string.IsNullOrWhiteSpace(selectBuilding))
+            {
+                for (int i = 0; i < World.Buildings.Count; i++)
+                {
+                    Building building = World.Buildings[i];
+                    if (!building.IsDead && building.OwnerId == World.LocalPlayerId && building.DefId == selectBuilding)
+                    {
+                        Selection.SelectBuilding(building.Id);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Runs the scripted trailer sequence used for documentation videos: menu tour, mission
+        ///     selection, cinematic intro, economy, army march, battle, naval showcase and HUD panels.
+        /// </summary>
+        private void RunTrailerScript()
+        {
+            int f = _frameCounter;
+            if (f == 90) OpenCampaignSelect();
+            else if (f == 160) CycleFactionSelection(1);
+            else if (f == 190) CycleFactionSelection(-1);
+            else if (f == 220) ChooseFaction(0);
+            else if (f == 270) SelectCampaignMission("thermopylae");
+            else if (f == 300) ConfirmCampaign();
+            else if (f == 450) SkipCinematic();
+
+            if (f >= 455 && Screen == GameScreen.InGame && World != null && !World.Ended)
+            {
+                RunTrailerBattleScript(f);
+                UpdateTrailerCamera(f);
+            }
+        }
+
+        private Unit SpawnTrailerUnit(int ownerId, string defId, float x, float y)
+        {
+            if (!Database.TryUnit(defId, out UnitDef def) || ownerId < 0 || ownerId >= World.Players.Count)
+            {
+                return null;
+            }
+
+            return World.SpawnUnit(def, ownerId, new Vector2(x, y), false, World.DefaultLoadout(def, null, World.Player(ownerId)));
+        }
+
+        private void RunTrailerBattleScript(int f)
+        {
+            int humanId = World.LocalPlayerId;
+            if (humanId < 0)
+            {
+                return;
+            }
+
+            if (f == 455)
+            {
+                SetSpeed(1);
+                ResourceNode tree = null;
+                float best = float.MaxValue;
+                foreach (ResourceNode node in World.Nodes)
+                {
+                    if (node.Kind != "wood") continue;
+                    float d = Vector2.DistanceSquared(node.Center, new Vector2(8.5f, 15.5f));
+                    if (d < best)
+                    {
+                        best = d;
+                        tree = node;
+                    }
+                }
+
+                List<int> workers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.Def.IsWorker) workers.Add(unit.Id);
+                }
+
+                if (tree != null && workers.Count >= 2)
+                {
+                    QueueCommand(new GatherCommand { PlayerId = humanId, UnitIds = new[] { workers[0], workers[1] }, NodeId = tree.Id });
+                }
+
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && building.DefId == "acropolis")
+                    {
+                        Selection.SelectBuilding(building.Id);
+                        break;
+                    }
+                }
+            }
+            else if (f == 470)
+            {
+                QueueCommand(new PlaceBuildingCommand { PlayerId = humanId, DefId = "farm", Col = 9, Row = 12 });
+            }
+            else if (f == 482)
+            {
+                List<int> workers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.Def.IsWorker) workers.Add(unit.Id);
+                }
+
+                Building site = null;
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && !building.Complete) site = building;
+                }
+
+                if (site != null && workers.Count > 2)
+                {
+                    QueueCommand(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[2] }, BuildingId = site.Id });
+                }
+
+                QueueCommand(new PlaceBuildingCommand { PlayerId = humanId, DefId = "barracks", Col = 11, Row = 19 });
+            }
+            else if (f == 492)
+            {
+                List<int> workers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && unit.Def.IsWorker) workers.Add(unit.Id);
+                }
+
+                Building site = null;
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && !building.Complete) site = building;
+                }
+
+                if (site != null && workers.Count > 3)
+                {
+                    QueueCommand(new BuildCommand { PlayerId = humanId, UnitIds = new[] { workers[3] }, BuildingId = site.Id });
+                }
+
+                foreach (Building building in World.Buildings)
+                {
+                    if (building.OwnerId == humanId && building.DefId == "acropolis")
+                    {
+                        IssueTrain(building.Id, "hoplite");
+                        break;
+                    }
+                }
+            }
+            else if (f == 510)
+            {
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && !unit.IsDead && unit.DefId == "hoplite")
+                    {
+                        Selection.SetUnits(new[] { unit.Id }, false);
+                        break;
+                    }
+                }
+            }
+            else if (f == 630)
+            {
+                List<int> soldiers = new List<int>();
+                foreach (Unit unit in World.Units)
+                {
+                    if (unit.OwnerId == humanId && !unit.IsDead && unit.Def.IsMilitary) soldiers.Add(unit.Id);
+                }
+
+                if (soldiers.Count > 0)
+                {
+                    QueueCommand(new MoveCommand
+                    {
+                        PlayerId = humanId,
+                        UnitIds = soldiers.ToArray(),
+                        Destination = new Vector2(22.0f, 17.0f),
+                        AttackMove = true,
+                        Formation = Formation.Line
+                    });
+                }
+
+                SetSpeed(2);
+            }
+            else if (f == 720)
+            {
+                List<Unit> ownGroup = new List<Unit>();
+                List<Unit> enemyGroup = new List<Unit>();
+                string[] ownDefs = { "hoplite", "hoplite", "hoplite", "spartiate", "spartiate", "psiloi", "psiloi" };
+                for (int i = 0; i < ownDefs.Length; i++)
+                {
+                    Unit unit = SpawnTrailerUnit(humanId, ownDefs[i], 18.0f + (i % 4) * 0.9f, 16.4f + (i / 4) * 1.1f);
+                    if (unit != null) ownGroup.Add(unit);
+                }
+
+                Unit hero = SpawnTrailerUnit(humanId, "leonidas", 17.0f, 17.0f);
+                if (hero != null) ownGroup.Add(hero);
+                string[] enemyDefs = { "immortal", "immortal", "persian_spearman", "persian_spearman", "persian_spearman", "persian_archer", "persian_archer", "persian_archer" };
+                for (int i = 0; i < enemyDefs.Length; i++)
+                {
+                    Unit unit = SpawnTrailerUnit(1, enemyDefs[i], 23.0f + (i % 4) * 0.9f, 15.8f + (i / 4) * 1.2f);
+                    if (unit != null) enemyGroup.Add(unit);
+                }
+
+                if (ownGroup.Count > 0)
+                {
+                    int[] ids = new int[ownGroup.Count];
+                    for (int i = 0; i < ids.Length; i++) ids[i] = ownGroup[i].Id;
+                    if (enemyGroup.Count > 0)
+                    {
+                        QueueCommand(new AttackCommand { PlayerId = humanId, UnitIds = ids, TargetId = enemyGroup[0].Id });
+                    }
+                }
+
+                if (enemyGroup.Count > 0 && ownGroup.Count > 2)
+                {
+                    int[] enemyIds = new int[enemyGroup.Count];
+                    for (int i = 0; i < enemyIds.Length; i++) enemyIds[i] = enemyGroup[i].Id;
+                    QueueCommand(new AttackCommand { PlayerId = 1, UnitIds = enemyIds, TargetId = ownGroup[2].Id });
+                }
+
+                Selection.SetUnits(new[] { ownGroup[0].Id, ownGroup[1].Id, ownGroup[2].Id, ownGroup[3].Id }, false);
+            }
+            else if (f == 780)
+            {
+                SpawnTrailerUnit(1, "persian_archer", 25.4f, 17.0f);
+                SpawnTrailerUnit(1, "persian_archer", 25.6f, 18.2f);
+                SpawnTrailerUnit(0, "psiloi", 18.4f, 18.2f);
+            }
+            else if (f == 900)
+            {
+                SetSpeed(1);
+            }
+            else if (f == 1200)
+            {
+                ToggleBottomHud();
+                Unit shipA = SpawnTrailerUnit(humanId, "trireme", 18.5f, 36.9f);
+                Unit shipB = SpawnTrailerUnit(humanId, "bireme", 21.5f, 36.7f);
+                Unit shipC = SpawnTrailerUnit(humanId, "barge", 16.5f, 36.6f);
+                Unit enemyA = SpawnTrailerUnit(1, "persian_heavy_ship", 29.5f, 36.8f);
+                Unit enemyB = SpawnTrailerUnit(1, "persian_light_ship", 27.0f, 36.4f);
+                List<int> ownShips = new List<int>();
+                if (shipA != null) ownShips.Add(shipA.Id);
+                if (shipB != null) ownShips.Add(shipB.Id);
+                if (shipC != null) ownShips.Add(shipC.Id);
+                if (ownShips.Count > 0)
+                {
+                    QueueCommand(new MoveCommand { PlayerId = humanId, UnitIds = ownShips.ToArray(), Destination = new Vector2(25.5f, 36.7f), Formation = Formation.Line });
+                    Selection.SetUnits(ownShips, false);
+                }
+
+                List<int> enemyShips = new List<int>();
+                if (enemyA != null) enemyShips.Add(enemyA.Id);
+                if (enemyB != null) enemyShips.Add(enemyB.Id);
+                if (enemyShips.Count > 0)
+                {
+                    QueueCommand(new MoveCommand { PlayerId = 1, UnitIds = enemyShips.ToArray(), Destination = new Vector2(19.5f, 36.7f), Formation = Formation.Line });
+                }
+            }
+            else if (f == 1410) ToggleBottomHud();
+            else if (f == 1440) ToggleDiplomacy();
+            else if (f == 1500) ToggleDiplomacy();
+            else if (f == 1510) ToggleEventLog();
+            else if (f == 1560) ToggleEventLog();
+            else if (f == 1580) ToggleHelp();
+            else if (f == 1630) ToggleHelp();
+            else if (f == 1640) OpenPauseMenu();
+            else if (f == 1700) ResumeFromPauseMenu();
+        }
+
+        private void UpdateTrailerCamera(int f)
+        {
+            if (f < 630)
+            {
+                LerpTrailerCamera(f, 455, 630, 6.5f, 15.3f, 1.55f, 9.6f, 16.3f, 1.34f);
+            }
+            else if (f < 760)
+            {
+                LerpTrailerCamera(f, 630, 760, 9.6f, 16.3f, 1.34f, 21.5f, 17.0f, 1.62f);
+            }
+            else if (f < 1200)
+            {
+                LerpTrailerCamera(f, 760, 1200, 21.5f, 17.0f, 1.62f, 23.0f, 16.8f, 1.48f);
+            }
+            else if (f < 1410)
+            {
+                LerpTrailerCamera(f, 1200, 1410, 21.0f, 36.5f, 1.42f, 24.0f, 36.8f, 1.56f);
+            }
+            else
+            {
+                LerpTrailerCamera(f, 1410, 1799, 21.8f, 17.0f, 1.55f, 22.8f, 16.6f, 1.38f);
+            }
+        }
+
+        private void LerpTrailerCamera(int f, int startFrame, int endFrame, float x0, float y0, float z0,
+            float x1, float y1, float z1)
+        {
+            float t = endFrame <= startFrame ? 1f : Math.Clamp((f - startFrame) / (float) (endFrame - startFrame), 0f, 1f);
+            t = t * t * (3f - 2f * t);
+            Camera.MoveTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+            Camera.SetZoom(z0 + (z1 - z0) * t);
+        }
+
         /// <summary>Optional screenshot automation for visual checks (environment variable ALIS_RTS_SHOT).</summary>
         private void ProcessAutoShot()
         {
@@ -823,6 +1171,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Context.GraphicManager?.SetCursorVisible(true);
             CloseNetworkSession();
             _views?.ClearAll();
+            TextureUploader.ClearSpriteTextureCache();
             if (_audio != null)
             {
                 _audio.Dispose();
@@ -918,6 +1267,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio = new GameAudio(Profile, null, Environment.GetEnvironmentVariable("ALIS_RTS_NO_AUDIO") != "1");
             PlayProfilePreferences();
             _demoMode = Environment.GetEnvironmentVariable("ALIS_RTS_DEMO") == "1";
+            _trailerMode = Environment.GetEnvironmentVariable("ALIS_RTS_TRAILER") == "1";
+            string recordPath = Environment.GetEnvironmentVariable("ALIS_RTS_RECORD");
+            if (!string.IsNullOrWhiteSpace(recordPath) && Context?.GraphicManager != null)
+            {
+                Context.GraphicManager.RecordRawPath = recordPath;
+                int.TryParse(Environment.GetEnvironmentVariable("ALIS_RTS_RECORD_FRAMES"), out int recordFrames);
+                Context.GraphicManager.RecordFrameLimit = Math.Max(0, recordFrames);
+                Context.GraphicManager.ExitAfterRecord = recordFrames > 0;
+            }
+
             _autoShotPath = Environment.GetEnvironmentVariable("ALIS_RTS_SHOT");
             string shotFrame = Environment.GetEnvironmentVariable("ALIS_RTS_SHOT_FRAME");
             if (!string.IsNullOrEmpty(shotFrame) && int.TryParse(shotFrame, out int parsedFrame) && parsedFrame > 0)
@@ -931,7 +1290,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Dialogue = new CampaignDialogue();
             Cinematic = new CinematicDirector();
             string missionId = Environment.GetEnvironmentVariable("ALIS_RTS_MISSION") ?? Profile.SelectedMission ?? Missions.MissionCatalog.DefaultId;
-            if (Missions.MissionCatalog.Find(missionId) == null)
+            if (Missions.MissionCatalog.FindTemplate(missionId) == null)
             {
                 missionId = Missions.MissionCatalog.DefaultId;
             }
@@ -960,6 +1319,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 ApplyStartupScreen(screenEnv.Trim().ToLowerInvariant());
             }
+            else if (_trailerMode)
+            {
+                Screen = GameScreen.MainMenu;
+            }
             else if (_demoMode || !string.IsNullOrEmpty(_autoShotPath))
             {
                 Screen = GameScreen.InGame;
@@ -969,6 +1332,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 Screen = GameScreen.MainMenu;
             }
 
+            ApplyDocumentationStaging();
             UpdateLayout(true);
             GameBuild.Trace($"startup mode={GameBuild.ModeLabel} unlockAll={GameBuild.UnlockAllContent} profile={Profile.ProfileName} language={Loc.CurrentCode} difficulty={Profile.Difficulty} resolution={Profile.Resolution} window={_windowLogicalWidth}x{_windowLogicalHeight} framebuffer={FramebufferWidth}x{FramebufferHeight} mission={CurrentMissionId} screen={Screen} demo={_demoMode} autoshot={!string.IsNullOrEmpty(_autoShotPath)}");
         }
@@ -1073,6 +1437,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+            ApplyFpsLimit();
             float contrast = Math.Clamp(Profile.Contrast, 0.7f, 1.3f);
             Sprite.GlobalContrast = contrast;
             WorldEffectsRenderer.GlobalContrast = contrast;
@@ -1089,6 +1454,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     _views.RefreshSpriteTextures();
                 }
             }
+        }
+
+        /// <summary>Pushes the active profile's frame-rate cap into the engine loop immediately.</summary>
+        public void ApplyFpsLimit()
+        {
+            if (Profile == null)
+            {
+                return;
+            }
+
+            int fps = GraphicsOptions.NormalizeFpsLimit(Profile.FpsLimit);
+            Profile.FpsLimit = fps;
+            if (Context?.Setting == null)
+            {
+                return;
+            }
+
+            GraphicSetting graphic = Context.Setting.Graphic;
+            if (Math.Abs(graphic.TargetFrames - fps) > 0.001)
+            {
+                graphic.TargetFrames = fps;
+                Context.Setting.Graphic = graphic;
+            }
+        }
+
+        /// <summary>Cycles the frame-rate cap through 30, 60 and 120 FPS and applies it live.</summary>
+        /// <param name="direction">+1 for the next cap, -1 for the previous one.</param>
+        public void CycleFpsLimit(int direction = 1)
+        {
+            int next = GraphicsOptions.CycleFpsLimit(Profile.FpsLimit, direction);
+            if (next == Profile.FpsLimit)
+            {
+                return;
+            }
+
+            Profile.FpsLimit = next;
+            Persistence.ProfileStore.Save(Profile);
+            ApplyFpsLimit();
+            FrontEndStatus = Loc.T("options.fps_applied", next);
+            _audio?.PlayUi("ui.toggle");
         }
 
         private float ResolveTextureScale(string resourceName)
@@ -1210,6 +1615,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 case "hud-hidden":
                     Screen = GameScreen.InGame;
                     ToggleBottomHud();
+                    break;
+                case "eventlog":
+                case "event-log":
+                    Screen = GameScreen.InGame;
+                    ToggleEventLog();
+                    break;
+                case "help":
+                    Screen = GameScreen.InGame;
+                    ToggleHelp();
                     break;
                 case "mp-create":
                     Screen = GameScreen.Multiplayer;
@@ -6236,6 +6650,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.Quality = "high";
             Profile.Resolution = inGame ? previousResolution : "1280x720";
             Profile.Windowed = inGame && previousWindowed;
+            Profile.FpsLimit = GraphicsOptions.DefaultFpsLimit;
             Profile.ShadowsQuality = "high";
             Profile.WaterReflections = true;
             Profile.WaterRefraction = true;

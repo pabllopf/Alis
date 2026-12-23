@@ -41,7 +41,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
     /// <summary>
     ///     Plataforma nativa para macOS, coordinando ventana y contexto OpenGL
     /// </summary>
-    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
+    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, ISwapIntervalPlatform
     {
         /// <summary>True while the native system pointer was hidden for the custom game cursor.</summary>
         private bool cursorHidden;
@@ -156,6 +156,13 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <summary>
         /// </summary>
         public void SwapBuffers() => SwapNativeBuffers(glContext);
+
+        /// <summary>Disables driver vsync so the engine's FPS limiter can pace 30/60/120 Hz deterministically.</summary>
+        /// <param name="interval">Swap interval (0 disables vsync).</param>
+        public void SetSwapInterval(int interval) => SetNativeSwapInterval(glContext, interval);
+
+        [ExcludeFromCodeCoverage]
+        private static void SetNativeSwapInterval(MacOpenGLContext target, int interval) => target?.SetSwapInterval(interval);
 
         /// <summary>
         /// </summary>

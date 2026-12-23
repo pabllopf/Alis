@@ -12,6 +12,7 @@ using Alis.Core.Ecs;
 using Alis.Core.Ecs.Components;
 using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems.Scope;
+using Alis.Core.Graphic.OpenGL;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
@@ -897,6 +898,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// </summary>
         public void RefreshSpriteTextures()
         {
+            TextureUploader.ClearSpriteTextureCache();
             foreach (AnimatedView view in _unitViews.Values)
             {
                 InvalidateSprite(view.GameObject);

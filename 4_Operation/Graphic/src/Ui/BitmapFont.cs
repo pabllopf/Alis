@@ -63,6 +63,18 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Normalized atlas coordinates for each glyph slot.</summary>
         private readonly Dictionary<int, AtlasRect> _uv = new Dictionary<int, AtlasRect>();
 
+        /// <summary>Fast lookup table for ASCII glyphs, avoiding a dictionary probe per rendered character.</summary>
+        private readonly AtlasRect[] _asciiRects = new AtlasRect[128];
+
+        /// <summary>True when the matching ASCII slot has a drawable glyph.</summary>
+        private readonly bool[] _asciiHasGlyph = new bool[128];
+
+        /// <summary>Fallback glyph rectangle used for unsupported characters.</summary>
+        private readonly AtlasRect _fallbackRect;
+
+        /// <summary>True when the fallback '?' glyph exists.</summary>
+        private readonly bool _hasFallbackGlyph;
+
         /// <summary>Initializes the generated atlas and glyph lookup tables.</summary>
         private BitmapFont()
         {
@@ -111,6 +123,24 @@ namespace Alis.Core.Graphic.Ui
                 }
             }
 
+            for (int slot = 0; slot < glyphCount; slot++)
+            {
+                char c = characters[slot];
+                if (c >= 128)
+                {
+                    continue;
+                }
+
+                _asciiRects[c] = _uv[slot];
+                _asciiHasGlyph[c] = true;
+            }
+
+            if (_glyphSlots.TryGetValue('?', out int fallbackSlot))
+            {
+                _hasFallbackGlyph = true;
+                _fallbackRect = _uv[fallbackSlot];
+            }
+
             AtlasImage = Image.FromRgba(AtlasWidth, AtlasHeight, pixels);
         }
 
@@ -134,17 +164,26 @@ namespace Alis.Core.Graphic.Ui
         /// <returns>True when the character has a drawable glyph.</returns>
         public bool TryGetGlyph(char c, out AtlasRect rect)
         {
-            if (!_glyphSlots.TryGetValue(c, out int slot))
+            if (c < 128)
             {
-                if (!_glyphSlots.TryGetValue('?', out slot))
+                if (_asciiHasGlyph[c])
                 {
-                    rect = default;
-                    return false;
+                    rect = _asciiRects[c];
+                    return true;
                 }
+
+                rect = _fallbackRect;
+                return _hasFallbackGlyph;
             }
 
-            rect = _uv[slot];
-            return true;
+            if (_glyphSlots.TryGetValue(c, out int slot))
+            {
+                rect = _uv[slot];
+                return true;
+            }
+
+            rect = _fallbackRect;
+            return _hasFallbackGlyph;
         }
 
         /// <summary>

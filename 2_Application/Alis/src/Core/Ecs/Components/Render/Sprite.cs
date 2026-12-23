@@ -118,6 +118,15 @@ namespace Alis.Core.Ecs.Components.Render
         /// <summary>True once the sprite texture has been loaded (prevents per-frame reloads/leaks).</summary>
         private bool TextureLoaded;
 
+        /// <summary>True when the texture handle is owned by <see cref="TextureUploader" />'s shared cache.</summary>
+        private bool TextureShared;
+
+        /// <summary>True while <see cref="GraphicManager" /> draws a contiguous sprite pass.</summary>
+        private static bool InRenderPass;
+
+        /// <summary>True once the sprite program, VAO and blend state were applied for the current pass.</summary>
+        private static bool PassStateReady;
+
         /// <summary>
         /// Binds the texture using the specified texture
         /// </summary>
@@ -274,6 +283,31 @@ namespace Alis.Core.Ecs.Components.Render
         }
 
         /// <summary>
+        ///     Begins a contiguous sprite render pass. Visible sprites then share the program,
+        ///     VAO, blend state and consecutive texture bindings instead of resetting GL state for
+        ///     every draw call.
+        /// </summary>
+        internal static void BeginRenderPass()
+        {
+            InRenderPass = true;
+            PassStateReady = false;
+        }
+
+        /// <summary>Ends the sprite render pass and restores the OpenGL state touched by it.</summary>
+        internal static void EndRenderPass()
+        {
+            if (InRenderPass && PassStateReady)
+            {
+                Gl.GlBindVertexArray(0);
+                Gl.GlUseProgram(0);
+                Gl.GlDisable(EnableCap.Blend);
+            }
+
+            InRenderPass = false;
+            PassStateReady = false;
+        }
+
+        /// <summary>
         ///     Ons the exit using the specified self
         /// </summary>
         /// <param name="self">The self</param>
@@ -283,7 +317,11 @@ namespace Alis.Core.Ecs.Components.Render
             {
                 if (Texture != 0)
                 {
-                    Gl.DeleteTexture(Texture);
+                    if (!TextureShared)
+                    {
+                        Gl.DeleteTexture(Texture);
+                    }
+
                     Texture = 0;
                 }
             }
@@ -294,6 +332,7 @@ namespace Alis.Core.Ecs.Components.Render
 
             Path = string.Empty;
             TextureLoaded = false;
+            TextureShared = false;
             Logger.Info("Sprite instance resources have been released.");
         }
 
@@ -438,27 +477,32 @@ namespace Alis.Core.Ecs.Components.Render
         /// <exception cref="FileNotFoundException">Texture file not found </exception>
         internal void LoadTexture(string imagePath)
         {
-            Image image;
-            if (File.Exists(imagePath))
+            bool fromFile = File.Exists(imagePath);
+            string nameToLoadFile = imagePath;
+            if (!fromFile)
             {
-                image = Image.Load(imagePath);
-            }
-            else
-            {
-                string nameToLoadFile = imagePath == string.Empty ? NameFile : imagePath;
+                nameToLoadFile = imagePath == string.Empty ? NameFile : imagePath;
                 if ((NameFile != string.Empty) && (imagePath != string.Empty) && (NameFile != imagePath))
                 {
                     nameToLoadFile = imagePath;
                     NameFile = imagePath;
                 }
-
-                image = Image.LoadImageFromResources(nameToLoadFile);
             }
 
+            string resourceName = fromFile ? imagePath : (!string.IsNullOrEmpty(imagePath) ? imagePath : NameFile);
+            int width;
+            int height;
+            Texture = TextureUploader.GetOrCreateSpriteTexture(resourceName, () =>
+            {
+                if (fromFile)
+                {
+                    return Image.Load(imagePath);
+                }
 
-            Size = new Vector2F(image.Width, image.Height);
-            string resourceName = File.Exists(imagePath) ? imagePath : (!string.IsNullOrEmpty(imagePath) ? imagePath : NameFile);
-            Texture = TextureUploader.CreateTexture(image, resourceName);
+                return Image.LoadImageFromResources(nameToLoadFile);
+            }, out width, out height);
+            Size = new Vector2F(width, height);
+            TextureShared = Texture != 0 && !string.IsNullOrEmpty(resourceName);
         }
 
         /// <summary>
@@ -469,19 +513,23 @@ namespace Alis.Core.Ecs.Components.Render
         {
             if (Texture != 0)
             {
-                try
+                if (!TextureShared)
                 {
-                    Gl.DeleteTexture(Texture);
-                }
-                catch (Exception)
-                {
-                    // Ignore when no GL context is active (headless tests).
+                    try
+                    {
+                        Gl.DeleteTexture(Texture);
+                    }
+                    catch (Exception)
+                    {
+                        // Ignore when no GL context is active (headless tests).
+                    }
                 }
 
                 Texture = 0;
             }
 
             TextureLoaded = false;
+            TextureShared = false;
             Path = string.Empty;
         }
 
@@ -495,12 +543,14 @@ namespace Alis.Core.Ecs.Components.Render
         /// <param name="pixelsPerMeter">The pixels per meter</param>
         public void Render(GameObject gameobject, Vector2F cameraPosition, Vector2F cameraResolution, float pixelsPerMeter)
         {
+            bool textureLoadedNow = false;
             if (!string.IsNullOrEmpty(NameFile) && !TextureLoaded)
             {
                 InitializeSharedResources(Context);
                 LoadTexture(NameFile);
                 Path = NameFile;
                 TextureLoaded = true;
+                textureLoadedNow = true;
             }
 
             Vector2F position = gameobject.Get<Transform>().Position;
@@ -528,8 +578,23 @@ namespace Alis.Core.Ecs.Components.Render
                 worldHeight / (cameraResolution.Y / pixelsPerMeter)
             );
 
-            Gl.GlUseProgram(SharedShaderProgram);
-            Gl.GlBindVertexArray(SharedVao);
+            if (InRenderPass)
+            {
+                if (!PassStateReady)
+                {
+                    Gl.GlUseProgram(SharedShaderProgram);
+                    Gl.GlBindVertexArray(SharedVao);
+                    Gl.GlEnable(EnableCap.Blend);
+                    Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
+                    PassStateReady = true;
+                    textureLoadedNow = true;
+                }
+            }
+            else
+            {
+                Gl.GlUseProgram(SharedShaderProgram);
+                Gl.GlBindVertexArray(SharedVao);
+            }
 
             Gl.GlUniform2F(OffsetLocation, ndcOffset.X, ndcOffset.Y);
             Gl.GlUniform2F(ScaleLocation, ndcScale.X, ndcScale.Y);
@@ -541,15 +606,32 @@ namespace Alis.Core.Ecs.Components.Render
             Gl.GlUniform1F(ContrastLocation, GlobalContrast);
             Gl.GlUniform1I(TextureLocation, 0); // textura en unidad 0
 
-            BindTexture(Texture);
+            if (textureLoadedNow)
+            {
+                LastBoundTexture = 0;
+            }
 
-            Gl.GlEnable(EnableCap.Blend);
-            Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
-            Gl.GlDrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, IntPtr.Zero);
-            Gl.GlDisable(EnableCap.Blend);
+            if (InRenderPass)
+            {
+                if (Texture != LastBoundTexture)
+                {
+                    BindTexture(Texture);
+                }
 
-            Gl.GlBindVertexArray(0);
-            Gl.GlUseProgram(0);
+                Gl.GlDrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, IntPtr.Zero);
+            }
+            else
+            {
+                BindTexture(Texture);
+
+                Gl.GlEnable(EnableCap.Blend);
+                Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
+                Gl.GlDrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, IntPtr.Zero);
+                Gl.GlDisable(EnableCap.Blend);
+
+                Gl.GlBindVertexArray(0);
+                Gl.GlUseProgram(0);
+            }
         }
 
 
