@@ -919,6 +919,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { world.Db });
                 typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
                 Unit worker = TestWorld.AddUnit(world, "helot", 0, 5.5f, 5.5f);
+                Unit soldier = TestWorld.AddUnit(world, "hoplite", 0, 6.5f, 5.5f);
                 Building wall = world.SpawnBuilding("stone_wall", 1, 8, 6, true);
                 Building storehouse = world.SpawnBuilding("storehouse", 0, 6, 9, true);
                 storehouse.Hp = storehouse.MaxHp * 0.5f;
@@ -935,9 +936,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 hud.Build(batch, frame);
                 Assert.Equal("axe", hud.CurrentCursorIcon);
 
+                // Enemy targets do not turn a helot's pointer into an attack icon.
                 frame.PointerSim = new System.Numerics.Vector2(wall.Center.X, wall.Center.Y);
                 hud.Build(batch, frame);
-                Assert.Equal("attack", hud.CurrentCursorIcon);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
 
                 frame.PointerSim = new System.Numerics.Vector2(storehouse.Center.X, storehouse.Center.Y);
                 hud.Build(batch, frame);
@@ -947,17 +949,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 hud.Build(batch, frame);
                 Assert.Equal("move", hud.CurrentCursorIcon);
 
+                // Military-only selections keep the default pointer arrow too.
+                game.Selection.SetUnits(new[] { soldier.Id }, false);
+                frame.PointerSim = new System.Numerics.Vector2(2.5f, 12.5f);
+                hud.Build(batch, frame);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
+                game.Selection.SetUnits(new[] { worker.Id }, false);
+
+                // HUD/UI regions always keep the default arrow, never an action icon.
                 frame.PointerX = 60f;
                 frame.PointerY = 15f;
                 hud.Build(batch, frame);
-                Assert.Equal("help", hud.CurrentCursorIcon);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
                 frame.PointerX = 80f;
                 frame.PointerY = 15f;
                 hud.Build(batch, frame);
-                Assert.Equal("sound", hud.CurrentCursorIcon);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
                 Assert.True(batch.Images.Count > 0);
-                Assert.Equal(22f, batch.Images[batch.Images.Count - 1].Width, 3);
-                Assert.Equal(22f, batch.Images[batch.Images.Count - 1].Height, 3);
+                Assert.Equal(20f, batch.Images[batch.Images.Count - 1].Width, 3);
+                Assert.Equal(20f, batch.Images[batch.Images.Count - 1].Height, 3);
+
+                // Front-end menus also keep the default arrow over buttons.
+                game.GoToMainMenu();
+                frame.PointerX = 1000f;
+                frame.PointerY = 160f;
+                hud.Build(batch, frame);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
+                Assert.Equal(20f, batch.Images[batch.Images.Count - 1].Width, 3);
             });
         }
 
@@ -1135,15 +1153,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 List<string> initial = world.GetUnlockedBuildings(world.Player(0)).Select(b => b.Id).ToList();
                 Assert.True(initial.Count >= 8);
                 hud.Build(batch, frame);
-                Assert.Equal("b_" + initial[6], hud.CurrentCursorIcon);
-                Assert.NotNull(UiAssets.Icon(hud.CurrentCursorIcon));
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
 
                 List<string> allBuildings = world.Db.BuildableBuildings("lacedaemonians").Select(b => b.Id).ToList();
                 string firstLocked = allBuildings.First(id => !initial.Contains(id));
                 frame.PointerX = 1080f;
                 frame.PointerY = 682f;
                 hud.Build(batch, frame);
-                Assert.Equal("b_" + firstLocked, hud.CurrentCursorIcon);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
                 Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("hud.cost_locked")));
                 Assert.True(hud.HandleClick(1080f, 682f));
                 Assert.Null(game.PlacingDefId);
@@ -1157,8 +1174,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Contains("granary", unlocked);
                 Assert.NotEqual(initial[6], unlocked[6]);
                 hud.Build(batch, frame);
-                Assert.Equal("b_" + unlocked[6], hud.CurrentCursorIcon);
-                Assert.NotNull(UiAssets.Icon(hud.CurrentCursorIcon));
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
             });
         }
 

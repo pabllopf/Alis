@@ -34,7 +34,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>Draws the custom pointer arrow or the contextual action icon at the pointer.</summary>
+        /// <summary>
+        ///     Draws the custom pointer arrow or, during gameplay only, a contextual helot action
+        ///     icon at the pointer. Menus, HUD buttons, overlays and any UI region always keep the
+        ///     default arrow pointer; region cursor icons are intentionally ignored.
+        /// </summary>
         /// <param name="ui">Overlay batch drawn above the HUD.</param>
         /// <param name="frame">Per-frame pointer state.</param>
         private void DrawCursor(UiBatch ui, HudFrame frame)
@@ -54,7 +58,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     _pointerY >= region.Y && _pointerY <= region.Y + region.H)
                 {
                     overRegion = true;
-                    icon = region.CursorIcon;
                     break;
                 }
             }

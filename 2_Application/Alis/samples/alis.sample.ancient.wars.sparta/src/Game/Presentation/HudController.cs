@@ -963,12 +963,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             if (frame.AttackMoveArmed && frame.HasPointer)
             {
-                _worldCursorIcon = "attack_move";
+                _worldCursorIcon = string.Empty;
                 ui.Text(Loc.T("hud.attack_move_hint"), frame.PointerX + 24f, frame.PointerY + 16f, Gold, 1f, UiTextAlign.Left, true);
             }
             else if (frame.PatrolArmed && frame.HasPointer)
             {
-                _worldCursorIcon = "patrol";
+                _worldCursorIcon = string.Empty;
                 ui.Text(Loc.T("hud.patrol_hint"), frame.PointerX + 24f, frame.PointerY + 16f, Gold, 1f, UiTextAlign.Left, true);
             }
             else if (frame.HasPointer && !frame.BoxSelecting && !_game.MissionMenuVisible && string.IsNullOrEmpty(_game.DesignerUnitId))
@@ -1075,16 +1075,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             cursorIcon = string.Empty;
             SelectionState selection = _game.Selection;
             bool hasOwnUnits = false;
+            bool hasSelectedWorker = false;
             foreach (int id in selection.UnitIds)
             {
-                if (world.TryGetUnit(id, out Unit selected) && selected.OwnerId == humanId && world.CanUnitAct(selected))
+                if (world.TryGetUnit(id, out Unit selected) && selected.OwnerId == humanId &&
+                    selected.Def != null && world.CanUnitAct(selected))
                 {
                     hasOwnUnits = true;
-                    break;
+                    if (selected.Def.IsWorker)
+                    {
+                        hasSelectedWorker = true;
+                    }
                 }
             }
 
-            if (!hasOwnUnits || !string.IsNullOrEmpty(frame.PlacingDefId))
+            // Contextual action icons belong exclusively to the helots/workers during gameplay.
+            if (!hasOwnUnits || !hasSelectedWorker || !string.IsNullOrEmpty(frame.PlacingDefId))
             {
                 return string.Empty;
             }
@@ -1138,7 +1144,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     if (unit.Def.IsAnimal && hasRider)
                     {
-                        cursorIcon = CursorIconForKey("cursor.mount");
+                        cursorIcon = string.Empty;
                         return Loc.T("cursor.mount");
                     }
 
@@ -1188,14 +1194,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                         if (hasLandUnits)
                         {
-                            cursorIcon = "b_" + building.Def.Id;
+                            cursorIcon = string.Empty;
                             return Loc.T("cursor.garrison");
                         }
                     }
 
                     if (building.Def.Trains.Count > 0 || building.Def.Research)
                     {
-                        cursorIcon = building.Def.Trains.Count > 0 ? "train" : "research";
+                        cursorIcon = string.Empty;
                         return Loc.T("cursor.production");
                     }
 
@@ -1206,8 +1212,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (world.IsBuildingVisibleTo(building, humanId))
                 {
-                    cursorIcon = CursorIconForKey("cursor.attack");
-                    return Loc.T("cursor.attack");
+                    cursorIcon = string.Empty;
+                    return string.Empty;
                 }
             }
 
@@ -1224,8 +1230,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (!unit.IsDead && unit.GarrisonBuildingId < 0 && !world.AreAllied(unit.OwnerId, humanId) && world.IsUnitVisibleTo(unit, humanId) &&
                     Vector2.DistanceSquared(unit.Pos, sim) <= 0.6f * 0.6f)
                 {
-                    cursorIcon = CursorIconForKey("cursor.attack");
-                    return Loc.T("cursor.attack");
+                    cursorIcon = string.Empty;
+                    return string.Empty;
                 }
             }
 
