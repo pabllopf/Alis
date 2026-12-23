@@ -57,7 +57,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **504 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **541 pruebas**:
 reglas y validación de datos/misiones, lectura JSON AOT-safe, localización (EN/ES/FR), diálogos de
 campaña, misión embebida, pathfinding, física de juego sobre `Alis.Core.Physic`, economía, combate,
 auras/estadísticas, estados, niebla y cuadrícula, IA, determinismo, cámara, UI/HUD inmediato,
@@ -163,8 +163,8 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/thermopylae.bmp ALIS_RTS_SHOT_FRAME=226 \
 ## 1.5 Wiki / Enciclopedia (F2)
 
 Pulsa **F2** en cualquier pantalla (o abre **Wiki / Enciclopedia** desde el menú principal, la pausa
-o el botón de libro del HUD) para consultar 7 capítulos trilingües EN/ES/FR con 190 entradas generadas
-desde los datos del juego: **Unidades** (67), **Edificios** (67), **Tecnologías** (14), **Equipo**
+o el botón de libro del HUD) para consultar 7 capítulos trilingües EN/ES/FR con 193 entradas generadas
+desde los datos del juego: **Unidades** (67), **Edificios** (70 incluidas las 3 torres de muralla), **Tecnologías** (14), **Equipo**
 (16), **Facciones** (3), **Misiones** (12) y **Guía** (11). Cada ficha muestra retrato 96×96 o icono,
 descripción, costes/tiempos, estadísticas, armas/escudo, habilidades, requisitos, bonus de facción,
 fuerzas iniciales, objetivos con recompensa, composición y oleadas de la IA.
@@ -236,6 +236,24 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
   Coraza de bronce, Logística, Disciplina). Una vez investigada, una pieza de equipo se **fabrica
   una sola vez** y queda disponible para todo el ejército. Las piezas básicas (lanza corta, espada,
   lanza, arco, pelta, aspis) están disponibles desde el inicio.
+- **Reentrenamiento pagado y temporizado:** las unidades entrenadas no cambian de equipo gratis.
+  El panel de selección muestra el equipo en solo lectura con su icono y un botón **Reentrenar** que abre el
+  diseñador en modo reentrenamiento: requiere un edificio propio completado que entrene la clase,
+  cobra recursos y stock de botín por cada unidad del grupo (todo o nada) y las bloquea durante el
+  tiempo de entrenamiento. Mientras reentrenan permanecen inmóviles, ignoran órdenes y no combaten,
+  pero siguen siendo atacables y pueden morir; el nuevo loadout solo se aplica al terminar.
+- **Iconos y animaciones por equipo:** las 16 armas y escudos tienen icono 32×32 único
+  (`ui_i_equip_<id>.bmp`) en selección, diseñador, taller y wiki, y hoja de animación 6×30 propia
+  (`e_<id>_sheet.bmp`) compuesta sobre las unidades militares humanoides según el loadout.
+- **Fauna de caza por ecosistema:** seis especies nativas (ciervo, íbice, jabalí, gacela, órix y
+  avestruz) con sprites 64×48 y hojas de 4 frames propias; pasean por su territorio, huyen de los
+  cazadores, se acorralan y se esquilan para obtener alimento. La especie se elige por bioma
+  (`highlands`, `plains`, `desert`, `nile`, `wetlands`, `coast`, `islands`, `forest`).
+- **Campo de pruebas solo Debug:** Partida personalizada añade en compilación `Debug` el mapa
+  `The Testing Grounds [DEBUG]` (72×56, 8 plazas) con cualquier facción jugable; coloca todos sus
+  edificios y unidades, tripula máquinas/naves, deja los barcos en el agua, da 5000 de cada recurso
+  y, con el desbloqueo Debug, todas las tecnologías y equipos. Sin rivales ofrece un modo libre de
+  24 h; en `Release` la plantilla y la fila desaparecen del catálogo.
 - **Botín de guerra:** al morir una unidad militar deja un cadáver con su equipo. Un ilota puede
   saquearlo (clic derecho sobre el cadáver) y el equipo que aún no tengas se desbloquea gratis. El
   botón **Auto-saqueo** hace que los ilotas inactivos recojan cadáveres cercanos solos.
@@ -272,7 +290,7 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | Selector de facción | Tres estandartes ilustrados en el orden original (Espartanos, Egipcios, Persas) con medallón y subtítulo; clic o `1`–`3` eligen facción y abren el selector de misiones; flechas `←`/`→` cambian el resaltado y Volver regresa al menú o a la pausa. |
 | Selector de campaña y misiones | Flechas de campaña (Lacedemonios/Persas/Egipcios), lista de misiones, vista previa, relato con flechas de desplazamiento, dificultad IA y OK/Volver. |
 | Carga | Ilustración y diálogo narrativo de la campaña con hablante y opciones; clic, `Intro` o `Espacio` elige la opción (o avanza el diálogo) y `Esc` entra directamente en la batalla. |
-| Partida personalizada | Nueve mapas documentados con su capacidad original (Waterway 8, Thirst 8, Six Roads 6, Oasis/Archipelago/Ancient Sign 4, Over the River/Lake of War/Eternal Enmity 2), vista previa/descripción, tabla Jugador/Raza/Color/Equipo con fila humana y hasta siete filas de IA/plazas según el mapa, contadores de rivales IA y plazas abiertas, equipos 1–4, dificultad, Iniciar/Volver. |
+| Partida personalizada | Nueve mapas documentados con su capacidad original (Waterway 8, Thirst 8, Six Roads 6, Oasis/Archipelago/Ancient Sign 4, Over the River/Lake of War/Eternal Enmity 2), tres especiales desbloqueables y, solo en Debug, el campo de pruebas `[DEBUG]` (8 plazas, todos los edificios/unidades/opciones de la facción elegida), vista previa táctica detallada a escala (terreno texturizado, rejilla de chunks, reglas, barra de 8 casillas, nodos con iconos y bases con muralla/número), tabla Jugador/Raza/Color/Equipo con fila humana y hasta siete filas de IA/plazas según el mapa, contadores de rivales IA y plazas abiertas, equipos 1–4, dificultad, Iniciar/Volver. |
 | Opciones | Pestañas Vídeo/Audio/Juego/Red/Controles en tarjetas agrupadas: calidad (preajustes que activan todos los efectos), resolución para modo ventana, **modo de pantalla Pantalla completa (por defecto) / Ventana**, sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas, partículas, volúmenes y silencios, cámara/escala UI, red y remap. Todo se aplica en vivo y se guarda en el perfil. |
 | `N` | Silenciar / activar todo el audio (también botón de altavoz en la barra superior del HUD). |
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
@@ -289,9 +307,9 @@ La interfaz reproduce la esencia visual del original con **arte procedural propi
 píxeles ni textos ajenos): menú principal con perfil y barra lateral, selector de facción con
 tres estandartes y medallones, selector de campaña/misiones con ilustración, relato desplazable y
 dificultad, carga narrativa por facción, partida personalizada
-con los nueve mapas documentados, opciones persistentes, cargar, créditos, sala multijugador, HUD
+con los nueve mapas documentados, tres especiales y el campo de pruebas solo Debug, opciones persistentes, cargar, créditos, sala multijugador, HUD
 con minimapa circular, retrato/estadísticas/equipo/experiencia, retratos de grupo y rejilla de
-órdenes 4×3, diseñador de unidad inferior, pausa táctica, ayuda, registro F12 y resultados.
+órdenes 4×3, diseñador de unidad inferior (también en modo reentrenamiento), pausa táctica, ayuda, registro F12 y resultados.
 Detalle completo, correspondencia con el PDF y capturas en [`docs/12-interfaz-original.md`](docs/12-interfaz-original.md).
 
 ## 2.2 Audio original y mezclador
@@ -317,7 +335,7 @@ frames propia: `Sprite` del motor admite región UV (`SetSheetFrame`) y el sampl
 unidades tienen hojas 6×30 (6 clips × 5 vistas canónicas) (`idle`, `walk`, `attack`, `work`, `death`, `cast`); los edificios 4×8 (2 clips × 4 fachadas 2,5D)
 (`idle`, `active`: estandartes, antorchas, humo, forja, cultivos, oasis, flechas…); la obra,
 props, agua y flechas usan hojas 4×1; y `fx_world.bmp` (4×24) contiene golpes, herramientas,
-impactos, humo, fuego, estados, auras, fardos, piedra, orbe y restos navales. 140 hojas (~31 MB) y atlas de 24 efectos generados por
+impactos, humo, fuego, estados, auras, fardos, piedra, orbe y restos navales. 165 hojas y atlas de 24 efectos generados por
 `tools/generate_animation_assets.py`. Detalle en [`docs/14-animaciones.md`](docs/14-animaciones.md).
 
 ## 2.4 Traducción y diálogos de campaña
@@ -327,7 +345,7 @@ El sample usa dos módulos genéricos de `1_Presentation/Extension/Language`:
 - **Translator** (`Alis.Extension.Language.Translator`): `JsonTranslationProvider` importa tablas
   planas `{"clave":"texto"}` de forma AOT-safe con `JsonNativeAot` de `Alis.Core.Aspect.Data.Json` y expone CRUD/consulta;
   `TranslationManager` añade `GetKeys(código)` y `HasLanguage(código)`. El sample carga
-  `strings-en.json`, `strings-es.json` y `strings-fr.json` (1082 claves idénticas) con inglés como
+  `strings-en.json`, `strings-es.json` y `strings-fr.json` (1179 claves idénticas) con inglés como
   reserva; `Loc` es una fachada sobre el manager y `LocalizedText` acepta `{ en, es, fr }` o
   `LocalizedText.FromKey(...)` para que los textos de código, misiones, mapa y escaramuza vivan en
   las tablas.
@@ -393,7 +411,8 @@ procedural propio y navegación real:
   carga narrativa con diálogo y opciones traducidas.
 - **Partida personalizada:** nueve mapas documentados con plazas `(8) The Waterway`… más tres mapas
   especiales (`The Hot Gates`, `The Royal Road`, `The Nile Delta`) bloqueados hasta completar su
-  campaña, vista previa y tabla
+  campaña y, solo en Debug, `(8) The Testing Grounds [DEBUG]` con todos los edificios/unidades/
+  opciones de la facción elegida, vista previa y tabla
   Jugador/Raza/Color/Equipo con fila humana y filas IA cíclicas, contadores de IA/plazas abiertas y
   dificultad; facciones por oponente pasan a `SkirmishBuilder` y al guardado.
 - **Opciones:** pestañas Vídeo/Audio/Juego/Red/Controles con cabecera de perfil, tarjetas por
@@ -446,7 +465,7 @@ automatizadas de todas las pantallas con `ALIS_RTS_SCREEN=...`, incluidas `multi
 
 - **Escala legible y fiel al original 3D:** las **67 unidades** usan lienzos de 48×48 px con pies
   anclados a media tile (elefantes y elefante de guerra 64×64; arietes y naves pesadas 56×48); los
-  **67 edificios** llenan exactamente su huella (32/64/96/128 px) y los props ganan presencia
+  **70 edificios** llenan exactamente su huella (32/64/96/128 px) y los props ganan presencia
   (árbol 48×56, oro/caza 48×40, obra 64×64). El renderizador vive en `tools/game_art.py` y
   mantiene el pipeline determinista de `generate_assets.py` / `generate_animation_assets.py`.
 - **Unidades y animales:** contornos de 1 px, sombreado por materiales, hoplitas con corintio y
@@ -500,10 +519,11 @@ alis.sample.ancient.wars.sparta/
 │  ├─ Program.cs                 # Solo compone ajustes del motor y la escena con RtsGame.
 │  ├─ Assets/
 │  │  ├─ Data/gamedata.json      # Facciones, edificios, unidades, equipo y tecnologías (textos {en, es, fr}).
-│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (1082 claves idénticas).
+│  │  ├─ Data/strings-{en,es,fr}.json  # Textos de UI, avisos, ayuda, wiki, opciones y multijugador (1179 claves idénticas).
 │  │  ├─ Audio/{Music,Ambience,Sfx,Voice}/  # 222 WAV originales (música, ambientes, 70 SFX, 139 voces; 123 son narración de cinemática).
-│  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 140 hojas *_sheet.bmp / fx_world.bmp de animación (67 unidades, 67 edificios, props, obra, agua, flechas y 24 efectos).
+│  │  ├─ Sprites/{units,buildings,props,fx}/ # BMP base + 165 hojas *_sheet.bmp / fx_world.bmp de animación (67 unidades, 70 edificios, props, fauna, obra, agua, flechas y 24 efectos).
 │  │  ├─ Data/mission_thermopylae.json  # Mapa, nodos, jugadores, objetivos y configuración de IA.
+│  │  ├─ Data/mission_testing_grounds.json # Campo de pruebas solo Debug (72×56, 8 plazas).
 │  │  ├─ Data/campaign_dialogues.json  # Árboles de diálogo de las 3 campañas y de la escaramuza.
 │  │  ├─ Data/cinematics.json          # 3 prólogos de campaña + 12 cinemáticas de misión + escaramuza (41 planos).
 │  │  ├─ Sprites/…               # BMP 32bpp originales generados por tools/generate_assets.py.
@@ -625,7 +645,9 @@ Todo el contenido es datos:
 base y las misiones `mission_thermopylae.json`, `mission_persia.json` y `mission_egypt.json` (con
 textos `{ en, es, fr }`) y todos los BMP base (edificios, unidades, props, obra, escombros, cadáver
 y flecha, 32 bits BGRA estándar). `tools/generate_campaigns.py` genera las 9 misiones adicionales
-(también trilingües), `tools/generate_terrain_assets.py` los 154 chunks de terreno por mapa,
+(también trilingües), 9 plantillas personalizadas, 3 especiales y la de pruebas solo Debug;
+`tools/generate_terrain_assets.py` los 748 chunks de terreno de los 25 layouts (más de 600 en
+cualquier caso),
 `tools/generate_animation_assets.py` las hojas animadas, `tools/generate_ui_assets.py` fondos,
 retratos e iconos, y `tools/generate_audio_assets.py` los 99 WAV base; `tools/generate_cinematic_audio.py`
 genera las 123 narraciones de cinemática (macOS `say`). Ejecutar desde la carpeta del sample:
@@ -716,7 +738,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   `ui_i_axe.bmp`, `ui_i_move.bmp`, `ui_i_mount.bmp`, `ui_i_embark.bmp` y `ui_cursor_arrow.bmp`
   (290 BMP de UI, 144 iconos); pruebas en `RtsGameStateTests` y `UiThemeAndHudTests`; suite
   **504/504** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
-- **Iconos de construcción y desbloqueo lógico (2026-12-22):** 67 iconos 32×32 únicos de edificio
+- **Iconos de construcción y desbloqueo lógico (2026-12-22):** 70 iconos 32×32 únicos de edificio
   (`ui_i_b_<id>.bmp`) para la paleta de los ilotas y el cursor; se corrigen iconos poco legibles
   (`gather` pasa a cesta de cosecha, `sell` a monedas con flecha verde y `train` a yelmo con
   cresta) y se mantiene la proporción cuadrada en `UiTheme.DrawIconCell`. Las construcciones se
@@ -768,6 +790,16 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   1082 claves idénticas) y pruebas `MapPreviewTests` (2) +
   `RtsGameStateTests.CustomGame_ShouldRenderTacticalMapPreviewAndRefreshLegend`; **504/504**
   pruebas en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
+- **Vista previa de mapas detallada y a escala (2026-12-23):** `HudController.MapPreview.cs`
+  sustituye los bloques planos por un tablero táctico con texturas procedurales deterministas
+  (hierba, copas de bosque, motas de arena, facetas de roca, oleaje y espuma en costas), rejilla
+  de chunks, reglas cada 4/8 casillas, barra de escala de 8 casillas, etiquetas de tamaño,
+  marcadores con forma propia para madera/oro/caza, bases con muralla/bandera/número (marco dorado
+  para el jugador humano) e iconos reales de recursos en la leyenda. Todos los mapas públicos usan
+  la misma escala para comparar su forma y tamaño real; el campo de pruebas 72×56 se ajusta al
+  marco. `SkirmishPreview` expone `ChunkSize`; nueva clave `custom.map_scale` (1179 claves) y
+  prueba `RtsGameStateTests.CustomGame_MapPreview_ShouldRenderTerrainDetailsScaleAndResourceIcons`
+  (+ `MapPreviewTests` actualizado).
 - **Estrellas de campaña y recompensas (2026-12-22):** sistema de 0–3 estrellas por misión según tareas cumplidas (`MissionStars`), mejor nota persistente por misión, desbloqueo de la siguiente misión con al menos 1 estrella; cada campaña completada desbloquea un mapa especial y una unidad especial, y las 12 misiones con 3 estrellas desbloquean una unidad única por facción. Incluye 6 unidades nuevas con sprites/hojas/retratos procedurales, 3 plantillas especiales con chunks propios, bloqueo real en simulación/HUD, selector de campaña con estrellas y recompensas, resultados con desglose y notificaciones, y `CampaignStarsTests` (7 pruebas; suite **504/504**).
 - **Asedio y bases fortificadas (2026-12-22):** tripulación desde el HUD y por clic derecho (los trabajadores caminan hasta la máquina), embarque/montura y desembarque contextuales, escalas de asalto con dos plazas que cruzan murallas, bases enemigas de las 12 misiones y escaramuzas con anillo de muralla de piedra, puerta y dos trampas, y asignación de tripulación por la IA (Egipto entrena también carro pesado y lanzapiedras); suite **504/504** en `net8.0`/`net10.0` Debug y Release, AOT y web.
 - **Física de juego sobre `Alis.Core.Physic` (2026-12-22):** se elimina el `SpatialGrid` y la separación manual del sample y se integra el módulo 4_Operation/Physic: mundo Box2D sin gravedad con cuerpos dinámicos circulares para unidades, colisionadores estáticos fusionados para agua/terreno/rocas, edificios, muros, puertas y nodos, filtrado por categorías (dueño, naval, cruzar muros, puertas aliadas), raycasts para línea transitable, consultas AABB para objetivos/auras y sensor de separación suave. Guardado/carga reconstruye un estado frío idéntico y mantiene el roundtrip exacto de `SimHash`; verificado con **504/504** pruebas del sample, **4681/4681** del módulo de física, AOT `osx-arm64` y `browser-wasm`.
@@ -786,8 +818,8 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
 
 ## Resumen v1.0 (2026-12-21)
 
-- **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades, 12 misiones
-  (4 por facción) en 5 mapas propios, 1082 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
+- **Contenido:** 3 facciones, 16 equipos, 14 tecnologías, 70 edificios, 67 unidades, 12 misiones
+  (4 por facción) en 5 mapas propios, 1179 claves trilingües EN/ES/FR y diálogos de campaña con el módulo Dialogue.
 - **Sistemas:** tripulación/captura, monturas/transporte, armas estacionarias, murallas/puertas/
   trampas, naval/costas, IA económica por defecto y adaptativa para las 3 facciones, escaramuza
   0–8 jugadores según mapa (hasta 7 rivales IA/plazas), guardado/carga JSON v1 con nombre (6 plazas), perfiles locales múltiples,
@@ -800,8 +832,8 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   convertido a coordenadas lógicas, contraste/calidad de sombras/texturas/agua/luces/huellas/
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
-- **Arte pixel-art:** 67 unidades detalladas (48/56/64 px), 67 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 504/504 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
+- **Arte pixel-art:** 67 unidades detalladas (48/56/64 px), 70 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
+- **Pruebas:** 541/541 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
   y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados

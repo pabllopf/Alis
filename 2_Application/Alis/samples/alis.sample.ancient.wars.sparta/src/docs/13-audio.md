@@ -141,11 +141,15 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
   de las 12 misiones y 2 de escaramuza), agrupadas en 41 planos con cámara, subtítulo y clave de
   texto. Cada línea tiene su versión hablada en inglés, español y francés en
   `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` (**123 WAV PCM mono 16 bits a 16 kHz,
-  ~26 MB**).
-- **Generación:** `tools/generate_cinematic_audio.py` resuelve las tres tablas de idioma, sintetiza
-  cada línea con las voces del sistema macOS (`Daniel`/`Mónica`/`Thomas`), recorta silencios,
-  normaliza picos y actualiza las duraciones de los planos (`--update-durations`). Los WAV
-  resultantes se versionan en el repo; no se necesita TTS en tiempo de ejecución.
+  ~32 MB**).
+- **Generación:** `tools/generate_cinematic_audio.py` resuelve las tres tablas de idioma y elige
+  la mejor voz masculina instalada por idioma (`Daniel`/`Reed`/`Thomas`, con alternativas y
+  reserva `Mónica`/`Paulina`), añade pausas teatrales tras puntuación (`[[slnc]]`), baja el tono
+  y la velocidad (~11 % por remuestreo, ~158 wpm de base), recorta silencios, aplica EQ de pecho
+  (paso alto 68 Hz, realce 165 Hz, suavizado 3,1 kHz), compresión suave, saturación cálida y una
+  cola de sala tenue. El resultado busca un narrador de tráiler épico en vez de un TTS plano y
+  actualiza las duraciones de los planos (`--update-durations`). Los WAV resultantes se versionan
+  en el repo; no se necesita TTS en tiempo de ejecución.
 - **Reproducción:** `RtsGame` inicia el clip de la línea activa con `GameAudio.PlayNarration`
   al entrar en cada plano, detiene el anterior al avanzar u omitir y lo reproduce de nuevo si se
   cambia el idioma con `L` durante la cinemática. Los subtítulos se resuelven con `Loc.T` y se
@@ -165,13 +169,14 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
 - Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (290 BMP de UI en
-  total); textos ampliados actualmente a **1082 claves** EN/ES/FR.
+  total); textos ampliados actualmente a **1179 claves** EN/ES/FR.
 
 ## 4. Arte sonoro original
 
 El catálogo base (99 WAV) se genera de forma determinista con `tools/generate_audio_assets.py`
 (Python estándar, sin dependencias); la narración de cinemáticas (123 WAV) se genera con
-`tools/generate_cinematic_audio.py` usando las voces del sistema en macOS:
+`tools/generate_cinematic_audio.py` usando las voces del sistema en macOS y un post-procesado
+propio de tono grave, compresión, saturación cálida y reverb de sala:
 
 - **Síntesis:** cuerdas pulsadas Karplus-Strong (lira/cítara), tablas de onda aditivas para
   cuernos, trompas, aulos doble caña, flautas, coros y bajos; tambores de membrana con caída de
@@ -182,7 +187,7 @@ El catálogo base (99 WAV) se genera de forma determinista con `tools/generate_a
   (plegado con fundido), 70 efectos, 16 locuciones formantes de unidad y 123 narraciones de
   cinemática.
 - **Formato:** WAV PCM 16 bits; el catálogo base usa 22.050 Hz (música/ambientes en estéreo,
-  SFX/voces en mono) y la narración usa 16 kHz mono. Total **222 archivos / ~47 MB** en
+  SFX/voces en mono) y la narración usa 16 kHz mono. Total **222 archivos / ~53 MB** en
   `Assets/Audio/{Music,Ambience,Sfx,Voice}` (incluye `Voice/Cinematics/`).
 - Los bucles musicales se escriben con mezcla circular (las colas envuelven al inicio) y los
   ambientes se pliegan con fundido igual-potencia para evitar clics en el punto de unión.
@@ -198,8 +203,8 @@ El catálogo base (99 WAV) se genera de forma determinista con `tools/generate_a
 
 Validación realizada:
 
-- **Sample:** **504/504** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
-  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1082 claves.
+- **Sample:** **541/541** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+  localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1179 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
 - **Compilación:** sin errores `ALIS`/AOT en `Alis.Core.Audio` y en el sample.

@@ -1,10 +1,10 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (98/101 tareas; las 3 restantes son
-> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 512/512 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
+> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 541/541 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
-> 190 entradas EN/ES/FR, F2/menú/pausa/HUD; 290 BMP de UI, 685 chunks de terreno, 140 hojas de animación y 141 glifos de fuente.
-> **Arte:** pase pixel-art con 67 unidades de 48/56/64 px, 67 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
+> 193 entradas EN/ES/FR, F2/menú/pausa/HUD; 312 BMP de UI, 748 chunks de terreno, 165 hojas de animación y 141 glifos de fuente.
+> **Arte:** pase pixel-art con 67 unidades de 48/56/64 px, 70 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
 
 ---
 
@@ -35,15 +35,19 @@ Variables de automatización principales: `ALIS_RTS_SCREEN=main|profile|faction|
   misión está disponible; cada victoria desbloquea la siguiente y se guarda en el perfil. Un
   jugador elige primero la facción (Espartanos, Egipcios o Persas) y luego el selector de
   campaña/misiones muestra bloqueo (`[Locked]`/`[Bloqueada]`) y completadas (`[OK]`).
-- **Escaramuza (Custom Game):** elige mapa (9 mapas documentados y 3 especiales, cada uno con
-  plantilla, tamaño y decoración propios: 40×32–56×40), facción,
+- **Escaramuza (Custom Game):** elige mapa (9 mapas documentados, 3 especiales y, solo en
+  compilación Debug, el campo de pruebas de 72×56; los públicos con plantilla, tamaño y decoración
+  propios: 40×32–56×40), facción,
   dificultad (fácil/normal/difícil), **número de rivales IA (0 a capacidad−1, hasta 7)** y
   **plazas abiertas** respetando la capacidad original de cada mapa: 8 plazas en Waterway y
   Thirst, 6 en Six Roads, 4 en Oasis/Archipelago/Ancient Sign y 2 en Over the River/Lake of
   War/Eternal Enmity. La tabla muestra fila humana y hasta siete filas de IA/plazas con raza,
-  color y equipo (1–4). Con 0 rivales se juega un escenario de resistencia de dos minutos; con
+  color y equipo (1–4). Con 0 rivales se juega un escenario de resistencia de dos minutos (o un
+  modo libre de 24 h en el campo de pruebas); con
   1–7 IA se genera una misión validada al vuelo (`SkirmishBuilder`), con base y cuartel para cada
-  jugador y un director de IA por oponente.
+  jugador y un director de IA por oponente. En Debug, el campo de pruebas sustituye la base mínima
+  por todos los edificios y unidades de la facción elegida, con tripulación y naves, recursos
+  abundantes y todas las tecnologías/equipos desbloqueados.
 - **Cargar:** 6 plazas JSON versionadas; muestra misión, tiempo y `SimHash`. En pausa táctica se
   guarda en la primera plaza libre (o en la 1 si están llenas); opcionalmente se autoguarda en la
   plaza 6 al ganar (`Opciones → Juego → Autoguardado`).
@@ -130,7 +134,7 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
   tutorial, autoguardado, pausa al perder foco), Controles (remap de 20 acciones).
 - **Tutorial:** consejos contextuales durante los primeros 110 s (desactivables).
 - **Wiki / Enciclopedia (`GameScreen.Wiki`):** 7 capítulos (Unidades, Edificios, Tecnologías,
-  Equipo, Facciones, Misiones, Guía) con 190 entradas generadas desde los JSON y las tablas
+  Equipo, Facciones, Misiones, Guía) con 193 entradas generadas desde los JSON y las tablas
   trilingües: descripciones, costes/tiempos, estadísticas, armas/escudos, habilidades y efectos,
   requisitos, bonus de facción, fuerzas iniciales, objetivos con recompensas, composición/oleadas
   de la IA y 11 guías de sistemas. Lista desplazable con miniaturas, ficha con retrato 96×96 o
@@ -143,17 +147,17 @@ salud; clic derecho da órdenes contextuales; `Shift+clic derecho` encadena dest
 
 | Criterio de `00-vision-y-alcance.md` / plan | Evidencia | Estado |
 |---|---|---|
-| 3 facciones jugables con catálogo propio completo | 3 facciones, 16 equipos, 14 tecnologías, 67 edificios, 67 unidades; validación y pruebas | ✅ |
-| Mínimo 3–5 misiones por facción y mapas propios | 4 por facción = 12 misiones en 12 mapas únicos + 12 plantillas personalizadas/especiales con decoración temática | ✅ |
+| 3 facciones jugables con catálogo propio completo | 3 facciones, 16 equipos, 14 tecnologías, 70 edificios, 67 unidades; validación y pruebas | ✅ |
+| Mínimo 3–5 misiones por facción y mapas propios | 4 por facción = 12 misiones en 12 mapas únicos + 12 plantillas personalizadas/especiales públicas (+1 de pruebas solo Debug) con decoración temática | ✅ |
 | Economía, trabajadores, almacenes, diseñador, botín, colas, reparación, investigación/fabricación | Sim + `EconomyTests`, `UnitDesignerTests`, `StorageTests`, `UpgradeTests`, `QueueAndFeedbackTests` | ✅ |
 | Combate, estancias, formaciones, veteranos, héroes, apoyo, estados/área | Sim + `CombatTests`, `SupportAbilityTests`, `HeroSkillTests`, `VeterancyTests`, `ReviveHeroTests` | ✅ |
 | Asedio con tripulación/captura, estacionarias, muros/puertas/trampas, monturas y naval | `SimWorld.Transport`, `SimWorld.Weather`, `TransportAndSiegeTests` | ✅ |
 | IA económica por defecto, militar adaptativa, retirada, apoyo/asedio, 3 facciones | `AiDirector`, `AiAdaptiveTests`, `BalanceTelemetryTests` | ✅ |
 | Escaramuza configurable 0–8 jugadores según mapa y progresión de campañas | `SkirmishBuilder`, `MissionCatalog`, `CampaignTests` | ✅ |
 | Guardado/carga, opciones persistentes, remap, escala UI, tutorial, autoguardado | `SaveStore`/`SaveState`, `ProfileStore`, `OptionsAndRemapTests`, `SaveStoreTests` | ✅ |
-| Audio y animaciones completos | 222 WAV/693 pruebas audio; 140 hojas de animación y atlas de 24 efectos | ✅ |
-| Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 190 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
-| Interfaz trilingüe EN/ES/FR con paridad | 1127 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
+| Audio y animaciones completos | 222 WAV/693 pruebas audio; 165 hojas de animación y atlas de 24 efectos | ✅ |
+| Wiki / enciclopedia completa y trilingüe | `WikiCatalog` + `GameScreen.Wiki`: 7 capítulos, 193 entradas, retratos/iconos y pruebas `WikiCatalogTests` | ✅ |
+| Interfaz trilingüe EN/ES/FR con paridad | 1179 claves EN/ES/FR, `LocTests`, `CampaignDialogueTests` | ✅ |
 | Presupuesto de rendimiento 500 unidades + 200 edificios ≤4 ms | `PerformanceBudgetTests` (física `Alis.Core.Physic` + caché de auras) | ✅ |
 | AOT nativo sin diagnósticos ALIS/IL | `dotnet publish -c Release -f net10.0 -r osx-arm64` + arranque/captura | ✅ |
 | CI multiplataforma net8/net10 + AOT | `.github/workflows/[ALIS][SAMPLE][ANCIENT_WARS][CI].yml` | ✅ |

@@ -13,8 +13,8 @@
 ## 1. Bucle de juego
 
 1. **Reclutar** trabajadores en el edificio principal.
-2. **Recolectar** oro (minas sobre yacimientos), madera (talar árboles) y alimento (granjas; caza en
-   Fase 4) y transportarlo a la Acrópolis/almacenes.
+2. **Recolectar** oro (minas sobre yacimientos), madera (talar árboles) y alimento (granjas y
+   caza de animales por ecosistema) y transportarlo a la Acrópolis/almacenes.
 3. **Construir** edificios económicos y militares; los edificios productivos necesitan trabajadores
    dentro.
 4. **Investigar** tecnologías y **fabricar** equipo una sola vez; el equipo queda disponible para
@@ -29,7 +29,7 @@
 |---|---|---|---|
 | **Oro** | Mina sobre yacimiento (1×1); trabajadores dentro producen +0,55/s cada uno (3 plazas). | En el original cada raza tiene su edificio (mina/refinería/tamiz). | ✅ Lacedemonios |
 | **Madera** | Ilotas talan árboles (nodo con 70 de madera), cargan 10 y descargan en Acrópolis/almacén. | Se puede mandar cualquier número de trabajadores. | ✅ |
-| **Alimento** | Granjas (2×2, 2 plazas, +0,95/s por trabajador). Caza (nodos de animales) y granjas de más plazas por raza en Fase 4. | | ✅ granja · ⬜ caza |
+| **Alimento** | Granjas (2×2, 2 plazas, +0,95/s por trabajador). Caza de fauna nativa por ecosistema (ciervo, íbice, jabalí, gacela, órix, avestruz) que vaga y huye por el mapa. | El cazador persigue a la presa; el animal se detiene acorralado y su carne se lleva al depósito. | ✅ granja · ✅ caza |
 | **Almacenamiento** | Capacidad base 200 por recurso + 200 de la Acrópolis + 150 por almacén. | Original: espartanos necesitan almacén para los 3 recursos; egipcios/persas tienen almacenes separados de madera y alimento. | ✅ global · ⬜ por raza |
 | **Mantenimiento** | Cada unidad consume alimento por minuto (campos `upkeep`). | | ✅ |
 | **Hambruna** | Si el alimento llega a 0 durante >6 s, la vida baja un 2 % del máximo por segundo hasta el 10 %. Al volver el alimento se recupera el aviso; la vida no se regenera sola. | Igual que el original (suelo del 10 %). | ✅ |
@@ -43,7 +43,8 @@ Cifras iniciales de la misión: 140 oro, 190 madera, 230 alimento (tope 400 con 
   vida, velocidad 3,0, visión 5, mantenimiento 2/min, carga 10, recolección 0,8/s, construcción 1,0.
   Se entrenan **de uno en uno** en la Acrópolis. ✅
 - **Tareas:** talar (✅), construir/terminar obras (✅), trabajar en granja/mina (✅), saquear
-  cadáveres (✅), **reparar** edificios y máquinas (⬜), **cazar** (⬜), **operar máquinas de asedio
+  cadáveres (✅), **reparar** edificios y máquinas (⬜), **cazar** (✅: persiguen animales por
+  ecosistema, los acorralan y recogen carne), **operar máquinas de asedio
   y moverlas** (⬜), **recoger armas y llevarlas al edificio principal** (🟡: hoy el saqueo añade el
   equipo al inventario global), **construir barcos** (⬜), **luchar** (⬜: hoy no combaten),
   **auto-reparar / auto-recoger** (⬜; existe auto-saqueo ✅).
@@ -171,7 +172,24 @@ tiempos en `gamedata.json` (45/15 alim/oro 11 s; 60/25 15 s; 80/35 20 s).
 | **Animales** | Caballo (1), camello (2), elefante (2), elefante de guerra (4); embisten; al morir el elefante daña a los cercanos | Entidades «montura» con plazas; un guerrero hace clic derecho para montar; capturables | ⬜ |
 | **Armas de botín** | Equipo de caídos, con stock limitado | Ver §6 | 🟡 |
 
-### 5.5 Barcos (Fase 4)
+### 5.5 Animales de caza por ecosistema
+
+- **Especies nativas:** `deer` (ciervo), `ibex` (íbice), `boar` (jabalí), `gazelle` (gacela),
+  `oryx` (órix) y `ostrich` (avestruz). `AnimalSpecies.EcosystemFor` clasifica cada mapa
+  (`highlands`, `desert`, `nile`, `wetlands`, `coast`, `islands`, `forest`, `plains`) por
+  `mapId`, clima y mezcla de terreno; cada nodo `hunt` recibe una especie nativa determinista y
+  los biomas mezclan al menos dos especies.
+- **Movimiento:** cada animal tiene un territorio (`Home`, radio ~6 casillas), alterna pastoreo y
+  paseo aleatorio determinista por celdas transitables y actualiza su celda/ocupación del mapa;
+  si un trabajador o soldado se acerca (≤3,6 casillas) huye a mayor velocidad, y al verse
+  acorralado (≤2,25) se detiene para poder ser cazado. `UpdateAnimals` corre cada tick a 30 Hz y
+  su estado viaja en guardado y `SimHash`.
+- **Caza:** el trabajador persigue al animal si se aleja más de 1,75 casillas, lo esquila
+  mientras está en alcance y devuelve la carne al depósito; al agotar el nodo el animal
+  desaparece y libera su celda. Escala visual 64×48 por especie (`p_animal_<id>.bmp` y hoja de 4
+  frames `p_animal_<id>_sheet.bmp`), con espejo horizontal según `Facing` y sombra suave acorde.
+
+### 5.6 Barcos (Fase 4)
 
 | Barco | Tripulantes / función | Disponible en |
 |---|---|---|
@@ -200,10 +218,22 @@ se pueden atacar con máquinas de largo alcance.
   el taller (coste y tiempo únicos) y queda disponible para todas las unidades. Las piezas
   iniciales (lanza corta, espada, lanza, arco, pelta, aspis) están disponibles desde el inicio.
 - **Coste variable:** el coste/tiempo de entrenar una unidad depende del equipo elegido (más equipo
-  = más caro/lento). ⬜
+  = más caro/lento). ✅
 - **Diseñador de unidad (UI):** antes de entrenar se elige clase + equipo en una ventana con las
-  tres ranuras y la lista de equipo disponible, con coste total y stock. ⬜ (hoy el equipo se cambia
-  después de entrenar, desde el panel de selección con cicladores `<` `>`).
+  tres ranuras y la lista de equipo disponible, con coste total y stock. ✅
+- **Reentrenamiento con coste y tiempo:** una unidad ya entrenada **no cambia de equipo gratis**.
+  Desde el panel de selección se abre el mismo diseñador en modo reentrenamiento: elegir un loadout
+  distinto cobra al instante los recursos y el stock de botín de cada unidad del grupo (todo o
+  nada) y la encierra en `UnitState.Retraining` durante un tiempo proporcional al cambio. Mientras
+  reentrena permanece inmóvil, ignora órdenes y no combate, pero sigue siendo atacable y puede
+  morir; el nuevo loadout solo se aplica al terminar el temporizador. Requiere un edificio propio
+  completado que entrene esa clase (cuartel/escuela para cuerpo a cuerpo, campo de tiro para
+  arqueros). ✅
+- **Identificación visual:** cada pieza de equipo tiene un **icono representativo único**
+  (`ui_i_equip_<id>.bmp`) visible en el panel de selección, las filas del diseñador/reentrenamiento,
+  el taller y la wiki, y cada arma/escudo tiene su **hoja de animación direccional propia**
+  (`e_<id>_sheet.bmp`) que se compone sobre la unidad según su loadout vivo (ataque distinto para
+  lanza, espada, hachas, arcos, espadas dobles, escudos, etc.). ✅
 - **Botín de armas (Fase 4):** las armas de los caídos se recogen (hoy se desbloquean
   globalmente y gratis 🟡). El objetivo fiel al original es un **stock limitado por pieza** (p. ej.
   «hacha ×3»), que abarata la unidad, no requiere investigación y se agota; si se agota y no está
@@ -348,8 +378,9 @@ asedio, etc.) y mejoras de edificio.
 - Minimapa con terreno, nodos, edificios, unidades y rectángulo de cámara; clic/arrastre mueve la
   cámara.
 - Panel de selección: título, vida, estadísticas de combate, estancia/formación/estado, carga del
-  trabajador, filas de equipo con `<` `>`; inspección de enemigos; edificio con progreso, cola,
-  trabajadores y descripción.
+  trabajador, filas de equipo de solo lectura con botón **Reentrenar** (o estado y progreso de
+  reentrenamiento); inspección de enemigos; edificio con progreso, cola, trabajadores y
+  descripción.
 - Tarjeta de comandos contextual: paleta de construcción (trabajadores), órdenes militares
   (estancias, formaciones, atacar-mover, alto, Arenga, auto-saqueo), entrenar (edificios con
   cola), investigar y fabricar (taller).
@@ -361,7 +392,7 @@ asedio, etc.) y mejoras de edificio.
 
 - Retrato 2D de la unidad seleccionada y del edificio; ficha con estadísticas y equipo.
 - **Diseñador de unidad** integrado en la tarjeta de entrenamiento (clase + 3 ranuras + coste total
-  + stock de botín).
+  + stock de botín) y reutilizado en modo **reentrenamiento** desde el panel de selección.
 - **Grupos:** Ctrl+1…9 crear, 1…9 seleccionar, Shift/Ctrl/Alt+clic para añadir/quitar; barra de
   grupos.
 - **Alt** para mostrar barras de vida de todo; **Tab** para alternar unidades ociosas.
@@ -456,10 +487,11 @@ completo y las tareas están en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-
 ### 14.2 Diseñador, equipo y tecnología
 
 - Tres ranuras (principal, secundaria, escudo). Las armas pueden ser de **una o dos manos**; el
-  escudo es incompatible con armas de dos manos (hoy sólo comprobamos arco+escudo → añadir
-  `TwoHanded`).
-- Atributos mostrados: daño mín./máx., cuerpo a cuerpo/distancia, armadura, salud, nivel, coste y
-  tiempo. El diseño queda como plantilla de reclutamiento de la instalación.
+  escudo es incompatible con armas de dos manos (`TwoHanded` implementado).
+- El cambio de loadout tras entrenar exige **reentrenamiento pagado y temporizado** en un edificio
+  de entrenamiento propio (`RetrainUnitCommand`, `UnitState.Retraining`); no se cambia gratis desde
+  el panel de selección. Atributos mostrados: daño mín./máx., cuerpo a cuerpo/distancia, armadura,
+  salud, nivel, coste y tiempo. El diseño queda como plantilla de reclutamiento de la instalación.
 - Familias documentadas: asta, espadas, proyectiles, escudos y hachas (observadas); valores y
   listado completo `ND`.
 - Cadenas de conocimiento: mejoras del centro (Acrópolis→Palacio, Casa del Faraón→Palacio),
@@ -524,7 +556,8 @@ completo y las tareas están en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-
   nieve, viento y ciclo día/noche según escenario (⬜), incendios propagados por viento (⬜),
   destrucción → escombros (✅ básico).
 - **Modos:** campaña de 3 facciones con 26 posiciones documentadas (9 Esparta, 8 Persia, 9 Egipto)
-  y 13 títulos identificados; batalla personalizada con plazas IA/humano, facción, color y equipos;
+  y 13 títulos identificados; batalla personalizada con plazas IA/humano, facción, color y equipos
+  (en Debug incluye el campo de pruebas con todos los edificios/unidades/opciones de la facción elegida);
   dificultad fácil/media/difícil; multijugador en red de hasta 4 jugadores con `Alis.Extension.Network` (`F6-01`). Perfil y guardados por
   perfil. En nuestro juego: 3 misiones sueltas, perfil de opciones/completadas; falta el resto.
 - **Controles de referencia:** cámara con botón central/flechas/rueda; selección y grupos como ya

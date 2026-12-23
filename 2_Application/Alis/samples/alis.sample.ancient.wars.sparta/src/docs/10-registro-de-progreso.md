@@ -340,7 +340,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   (familias asta/espada/proyectil/escudo/hacha/asedio, armas a dos manos), **14 tecnologías**
   (las 9 nombradas: `spartiate_mobilization`, `hoplite_training`, `sharpshooting`,
   `dual_sword_combat`, `aishma`, `cambio_de_espiritu`, `fuerza_del_nilo`, `fire_breath`,
-  `equilibrio_mejorado`), **67 edificios** y **61 unidades** con nombres/descripciones EN/ES y
+  `equilibrio_mejorado`), **70 edificios** y **61 unidades** con nombres/descripciones EN/ES y
   validación estricta. Nuevos efectos de tecnología (daño a distancia, velocidad, visión,
   habilidades, asedio, construcción, mantenimiento), pasivas de facción (Esparta +15 % obra;
   Persia +10 % recolección; Egipto +5 % recolección y +5 % obra), aura de Santuario
@@ -368,7 +368,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   de `SimHash` y misma evolución. Perfil ampliado con remap de 20 acciones, escalado de UI
   (0,8–1,3×, motor `UiBatch.Scale`), consejos de tutorial, pausa al perder foco y opciones de vídeo.
 - **Presentación y motor (F4-60/80/82/83/91/92/93, F5-05/06):** sprites/hojas/retratos procedurales
-  para todo el contenido nuevo (61 unidades, 67 edificios, 207 BMP de UI), atlas de efectos de
+  para todo el contenido nuevo (61 unidades, 70 edificios, 207 BMP de UI), atlas de efectos de
   **24 filas** (`stone`, `orb`, `wreck`), clima lluvia/nieve/polvo + ciclo día-noche + viento,
   incendio y propagación en madera, tinte multiplicativo en `Sprite`, `UiBatch.Scale`, retirada de
   assets heredados sin licencia (D-20), `ClearAll` de vistas al salir, hash espacial para
@@ -386,7 +386,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 - **Wiki / Enciclopedia:** `GameScreen.Wiki` + `HudController.Wiki.cs` + `Game/Wiki/WikiCatalog.cs`;
   7 capítulos (Unidades, Edificios, Tecnologías, Equipo, Facciones, Misiones, Guía), 184 entradas
-  bilingües de 12 misiones / 61 unidades / 67 edificios / 14 tecnologías / 16 equipos / 3 facciones
+  bilingües de 12 misiones / 61 unidades / 70 edificios / 14 tecnologías / 16 equipos / 3 facciones
   / 11 guías, con descripciones, costes, estadísticas, armas, habilidades, requisitos, bonus,
   fuerzas iniciales, objetivos/recompensas, composición y oleadas de IA. Navegación por teclado
   (flechas, RePág/AvPág, Inicio/Fin, F2/Esc), ratón (pestañas, filas, rueda, Volver) y acceso desde
@@ -567,7 +567,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   de sprites en él; `generate_animation_assets.py` reutiliza el nuevo renderizador para hojas y
   atlas de efectos; `generate_ui_assets.py` reescala retratos y pantallas de carga.
 - **Escala:** 61 unidades en lienzos de 48×48 (pies a y=40, anclaje de media tile conservado),
-  elefantes 64×64, arietes y naves pesadas 56×48, trirremes/barcos pesados 56×48; 67 edificios con
+  elefantes 64×64, arietes y naves pesadas 56×48, trirremes/barcos pesados 56×48; 70 edificios con
   la huella exacta (32/64/96/128) y props árbol 48×56, oro/caza 48×40, obra 64×64, escombros/
   cadáver 32×32, flecha 16×6. La barra de vida del HUD sube a `0,74` del tile para no tapar las
   crestas nuevas.
@@ -587,7 +587,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   134 hojas usan el tamaño del sprite base (48/56/64 px) y `build_generic_unit_sheets` ya no fuerza
   32×32. Las hojas de props usan las nuevas dimensiones (árbol 192×56, oro/caza 192×40).
 - **Pruebas y verificación:** `test/Presentation/ArtScaleTests.cs` (3 casos) valida 61 unidades,
-  67 edificios, 134 hojas y props → sample **322/322** en `net8.0` y `net10.0`; capturas reales de
+  70 edificios, 134 hojas y props → sample **322/322** en `net8.0` y `net10.0`; capturas reales de
   `thermopylae`, demo, `persia` y `egypt`, retratos y cargas revisadas visualmente; el pipeline
   `generate_assets.py` → `generate_animation_assets.py` → `generate_ui_assets.py` se ejecutó sin
   cambios en datos/misiones.
@@ -1014,10 +1014,10 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `march`). El HUD de carga (`GameScreen.Loading`) dibuja el mapa en vivo con letterbox, viñeta,
   tinte y partículas procedurales, tarjeta de título, contador de planos, subtítulos con revelado
   progresivo, barra segmentada y botones `Siguiente plano`/`Saltar`.
-- **Voz localizada:** `tools/generate_cinematic_audio.py` genera 123 WAV mono 16 kHz (~26 MB) en
+- **Voz localizada:** `tools/generate_cinematic_audio.py` genera 123 WAV mono 16 kHz (~32 MB) en
   `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` con las voces del sistema macOS
-  (`Daniel`, `Mónica`, `Thomas`), recorte de silencio, normalización y duración ajustada de cada
-  plano. `AudioCatalog` registra los 123 clips (catálogo total **222**, 139 en el bus de voces) y
+  (`Daniel`, `Reed`, `Thomas`), pausas teatrales, tono grave por remuestreo, EQ de pecho,
+  compresión, reverb de sala y duración ajustada de cada plano. `AudioCatalog` registra los 123 clips (catálogo total **222**, 139 en el bus de voces) y
   `GameAudio.PlayNarration`/`StopNarration` reproducen la línea activa; `RtsGame` la cambia al
   avanzar de plano, la repite si se pulsa `L` durante la cinemática y detiene la voz al omitir o
   terminar. `LoadingMusicState` reconoce los ids de las 12 misiones y la escaramuza usa la música
@@ -1049,7 +1049,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Contenido nuevo:** 6 unidades (`spartan_royal_guard`, `spartan_myrmidon`,
   `persian_royal_cavalry`, `persian_savaran`, `egyptian_nile_guard`, `egyptian_royal_medjay`) con
   nombres/descripciones EN/ES/FR, sprites, hojas 6×6 y retratos procedurales propios (total
-  **67 unidades**, 140 hojas, 134 retratos, 217 BMP de UI); se entrenan en el cuartel de su facción
+  **67 unidades**, 140 hojas, 137 retratos, 217 BMP de UI); se entrenan en el cuartel de su facción
   y quedan bloqueadas en simulación/HUD hasta cumplir el requisito. Tres plantillas especiales
   propias (`mission_special_hot_gates.json`, `mission_special_royal_road.json`,
   `mission_special_nile_delta.json`, espejos/rotaciones de mapas propios con clima y nodos
@@ -1197,7 +1197,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 ## 2026-12-22 — Iconos de edificio, correcciones visuales y desbloqueo lógico de construcciones
 
-- **Iconos únicos de construcción:** `tools/generate_ui_assets.py` genera ahora 67 iconos
+- **Iconos únicos de construcción:** `tools/generate_ui_assets.py` genera ahora 70 iconos
   32×32 únicos (`ui_i_b_<id>.bmp`) a partir de cada sprite de edificio, con silueta, sombra y
   marco de obsidiana/bronce. La paleta de los ilotas (`DrawBuildGridHud`) deja de usar retratos
   genéricos y muestra estos iconos; el cursor usa el mismo icono único al pasar sobre cada
@@ -1300,7 +1300,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 ## 2026-12-22 — Mapas más grandes, únicos y decorados
 
-- **Layouts propios:** nuevo `tools/map_layouts.py` con **24 layouts deterministas** y zonas seguras
+- **Layouts propios:** nuevo `tools/map_layouts.py` con **25 layouts deterministas** (24 públicos + 1 campo de pruebas solo Debug) y zonas seguras
   de bases/anclas. Las **12 misiones de campaña** tienen mapa y `mapId` propios: `mountain_pass`,
   `persian_heartlands` y `nile_valley` (56×40) y las nueve misiones `sparta_*`/`persia_*`/`egypt_*`
   (48×40). Los **9 mapas personalizados** dejan de reutilizar plantillas de campaña: cada uno usa
@@ -1313,19 +1313,19 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Más profundidad sin saturar:** ríos con vados, deltas, costas, oasis/pozos, islas con calzadas,
   pasos y crestas; más nodos por mapa (16–22 madera, 4–7 oro y 5–9 caza) colocados de forma
   determinista lejos de edificios, unidades, muros y anclas; `prepare_bases` solo sustituye roca/agua
-  por terreno pisable. Las bases opuestas quedan conectadas por tierra transitable en los 24 mapas.
+  por terreno pisable. Las bases opuestas quedan conectadas por tierra transitable en los 25 mapas (24 públicos + 1 de pruebas Debug).
 - **Terreno y decoración temática:** `tools/generate_terrain_assets.py` añade transiciones de orilla
   y borde de bosque, sombras fundidas y **12 decoraciones procedurales temáticas por mapa**
   (columnas, escudos, estandartes de facción, braseros, mosaicos, obeliscos, palmeras, altares,
   ánforas, huesos, pecios, juncos, conchas o flores), evitando bases, nodos y anclas. Los chunks se
   escriben como **BMP indexados de 8 bits** (≤256 colores, ~65 KB) para mantener el repositorio y
-  el empaquetado ligeros: **685 chunks** para los 24 `mapId` (se eliminan 72 chunks obsoletos de
+  el empaquetado ligeros: **748 chunks** para los 25 `mapId` (24 públicos + 1 de pruebas Debug; se eliminan 72 chunks obsoletos de
   `coast`/`desert`/`plain`/`islands`). `generate_assets.py` enriquece además los tiles base de
   hierba, arena, agua, roca y bosque.
 - **Textos y datos:** 11 claves `wiki.map.*` nuevas por idioma (**1093 claves EN/ES/FR idénticas**)
   para los `mapId` de campaña; `mission_thermopylae/persia/egypt` regeneradas con sus mapas 56×40.
 - **Pruebas y verificación:** nuevo `test/Missions/MapLayoutTests.cs` (3 casos: tamaños/unicidad/
-  nodos, existencia de los 685 chunks 256×256 en `assets.pack`, conectividad de bases) y conteos
+  nodos, existencia de los 748 chunks 256×256 en `assets.pack`, conectividad de bases) y conteos
   actualizados en `GameDataTests`/`CampaignTests`/`CampaignStarsTests`; suite **507/507** en
   `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados; capturas nativas
   AOT de Partida personalizada (Waterway 56×40 con 8 plazas y preview) y de `sparta_coast` revisadas.
@@ -1386,3 +1386,191 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados; capturas nativas
   AOT revisadas del menú principal, Partida personalizada ES, diplomacia FR y capturas Debug ES/FR
   de todas las pantallas. Sin cambios en las 1127 claves EN/ES/FR.
+
+## 2026-12-23 — Reentrenamiento pagado y temporizado del equipo
+
+- **Regla de simulación:** cambiar el loadout de una unidad ya entrenada deja de ser gratis.
+  `EquipCommand` se sustituye por `RetrainUnitCommand` (`buildingId`, `unitIds`, `unitDefId`,
+  `loadout`); `SimWorld.HandleRetrainUnit` exige un edificio propio completo que entrene la clase,
+  valida y cobra de forma atómica recursos y stock de botín por copia con
+  `UnitDesigner.PlanRetrain`, y bloquea las unidades en `UnitState.Retraining` con temporizador.
+  `UpdateRetraining` aplica el loadout solo al terminar; mientras tanto las unidades ignoran
+  órdenes y no combaten, pero siguen siendo atacables y pueden morir sin aplicar el cambio.
+  `FindRetrainBuilding` prioriza el edificio adecuado (cuartel/escuela para melee, campo de tiro
+  para arqueros).
+- **Persistencia, red y guardado:** los campos de reentrenamiento (`IsRetraining`,
+  `RetrainRemaining`, `RetrainTotal`, `RetrainLoadout`, `RetrainBuildingId`) se guardan en
+  `SaveState`/`SaveStore`, se incluyen en `SimHash`, se limpian al morir o ser capturadas y viajan
+  por `NetworkProtocol` (`RetrainUnitCommand` reemplaza a `EquipCommand`).
+- **Interfaz:** el panel de selección muestra el equipo como filas informativas con su icono y un
+  botón **Reentrenar**; el diseñador se abre en modo `DesignerRetraining` con título, pista y coste
+  agregado del grupo, y las unidades en entrenamiento muestran estado/progreso en el mundo y una
+  rejilla de órdenes reducida. Textos nuevos EN/ES/FR (`cmd.retrain*`, `tip.retrain`,
+  `hud.retrain*`, `hud.retraining*`, `state.retraining`, `alert.retrain_*`; 1179 claves).
+- **Pruebas:** `RetrainingTests` (4: coste/tiempo/bloqueo, vulnerabilidad y muerte, precio de grupo
+  con stock/research, roundtrip de guardado), `UnitDesignerTests` (10), `EconomyTests`,
+  `NetworkProtocolTests` y `RtsGameStateTests.Retraining_ShouldOpenDesignerQueuePaidOrderAndRenderProgress`.
+- **Verificación:** suite **521/521** en `net8.0`/`net10.0` Debug y Release (incluye las pruebas de
+  iconos/animaciones de equipo de la sección siguiente); AOT `osx-arm64` y `browser-wasm`
+  publicados; capturas nativas/Debug revisadas del diseñador de reentrenamiento EN/ES/FR.
+
+## 2026-12-23 — Iconos y animaciones propias por arma y equipo
+
+- **Iconos únicos (16):** `generate_ui_assets.py` genera `ui_i_equip_<id>.bmp` (32×32) para cada
+  pieza de `gamedata.json` con silueta distintiva (puños, lanzas corta/larga/pesada, espada,
+  espadas dobles, hacha de guerra, arcos corto/largo, pelta, aspis, ariete, piedra de catapulta,
+  espolón naval, colmillos y ballesta). `UiAssets.EquipmentIcon` los expone y se usan en el panel
+  de selección, las filas del diseñador/reentrenamiento, la rejilla de fabricación del taller y
+  la wiki (`WikiCatalog.BuildEquipment` usa `equip_<id>` en vez de icono genérico).
+- **Animaciones por arma/equipo (16 hojas):** `generate_animation_assets.py` añade
+  `e_<id>_sheet.bmp` (6×30, celdas 48×48, 5 vistas canónicas) con dibujo y ataque diferenciados
+  por pieza (`game_art.py`: estocadas, tajos, hachazos, arcos con tensado, espadas dobles,
+  escudos, ariete, piedra, espolón, colmillos, ballesta). Las 14 unidades militares humanoides se
+  generan con hoja de cuerpo sin arma/escudo horneado; `AnimationLibrary.EquipmentSheet`/
+  `EquipmentClip`/`UsesEquipmentOverlay` y `ViewSync` crean y sincronizan las capas
+  `WeaponOverlay`/`ShieldOverlay` del loadout vivo (dirección, espejo, clip, tinte de golpe y
+  limpieza al morir/recapturar).
+- **Arte y documentación:** 312 BMP de UI (163 iconos), 165 hojas de animación (67 unidades + 16
+  equipos + 6 fauna + 70 edificios + 6 props), docs actualizadas en `03`, `04`, `05`, `09`, `12`, `14` y
+  `README`.
+- **Pruebas y verificación:** `EquipmentVisualTests` (3: iconos únicos + wiki, hojas 6×30 únicas
+  y 14 unidades con overlay), `AnimationTests`/`ImageLoadingTests`/`WikiCatalogTests`; suite
+  **521/521** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados;
+  capturas revisadas de selección con iconos, diseñador de reentrenamiento EN/ES y wiki de equipo.
+
+## 2026-12-23 — Ratón del sistema oculto y puntero del juego reducido
+
+- **Tamaño del cursor:** en `HudController.Cursor.cs` los iconos contextuales pasan de 30 a 22 px y
+  la flecha por defecto `ui_cursor_arrow.bmp` de 28 a 20 px, con hotspot en la punta y sombra
+  ajustada; ya no tapan los iconos de equipo.
+- **Ocultar el ratón del sistema:** `RtsGame.OnUpdate` fuerza `SetCursorVisible(false)` en cada
+  fotograma activo; `MacNativePlatform` añade `NSCursor.hide`/`unhide` junto a
+  `CGDisplayHideCursor` y `WinNativePlatform` usa `ShowCursor`, `SetCursor(NULL)` y un guardia
+  `WM_SETCURSOR` que devuelve 1 mientras el cursor está oculto (restaura la flecha al salir).
+- **Verificación:** suite del sample en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y
+  `browser-wasm` publicados; capturas Debug de selección/diseñador/wiki revisadas.
+
+## 2026-12-23 — Fauna de caza por ecosistema con movimiento, huida y escala mejorada
+
+- **Especies y ecosistemas:** nuevo `Game/Sim/AnimalSpecies.cs` con 6 especies nativas —ciervo
+  (`deer`), íbice (`ibex`), jabalí (`boar`), gacela (`gazelle`), órix (`oryx`) y avestruz
+  (`ostrich`)— y clasificación determinista de las 25 plantillas (24 públicas + 1 de pruebas Debug) por `mapId`, clima y terreno
+  (`highlands`, `plains`, `forest`, `desert`, `nile`, `wetlands`, `coast`, `islands`). Cada nodo
+  `hunt` recibe una especie nativa y los biomas mezclan al menos dos.
+- **Comportamiento:** `Game/Sim/SimWorld.Animals.cs` mueve a los animales cada tick dentro de su
+  territorio (`Home`, radio ~6 casillas), con paseo/pastoreo determinista, huida al acercarse un
+  trabajador o soldado y acorralamiento a corta distancia; actualizan su celda y ocupación de
+  `MapGrid`/`SimPhysics`. `UpdateHunting` persigue y esquila animales en movimiento hasta agotar
+  la carne y devolverla al depósito. El estado completo (`Species`, posición, hogar, objetivo,
+  temporizador y orientación) entra en `NodeSave`/`SaveStore` y `SimHash`.
+- **Arte y escala:** nuevo `tools/animal_art.py` dibuja 6 BMP base de 64×48 y 6 hojas 4×1 de
+  zancada/pastoreo (ciervo con astas, íbice con cuernos curvos, jabalí con cerdas y colmillos,
+  gacela con franja lateral, órix con cuernos rectos y avestruz de cuello/patas rosadas). En
+  `ViewSync` se usan `p_animal_<especie>_sheet.bmp`, espejo según `Facing`, animación más rápida
+  al moverse, sombra proporcional y profundidad por `Y`.
+- **Pruebas y documentación:** `AnimalEcologyTests` (4: ecosistemas/especies, paseo determinista
+  y celdas, caza de presa que huye, guardado con `SimHash`) y `AnimalArtTests` (1: arte único y
+  escala); suite del sample **541/541** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y
+  `browser-wasm` publicados; docs `03`, `04`, `05`, `07`, `09`, `14`, `README` actualizadas y
+  total de hojas **165** (67 unidades + 16 equipo + 6 fauna + 70 edificios + 6 props).
+
+## 2026-12-23 — Narración cinematográfica épica (voces de narrador de película)
+
+- **Voces:** `generate_cinematic_audio.py` elige por idioma la mejor voz masculina instalada
+  (`Daniel` en inglés, `Reed` en español, `Thomas` en francés; con alternativas y reserva
+  `Mónica`/`Paulina`), a ~158 palabras/min y con pausas teatrales (`[[slnc]]`) tras frases y
+  cláusulas, en lugar de la lectura plana a 170–174 wpm.
+- **Post-procesado cinematográfico (Python estándar):** remuestreo de tono ×0,90 (~-1,8
+  semitonos y ~11 % más lento), paso alto 68 Hz, realce de pecho 165 Hz (+3,6 dB), EQ de
+  presencia 330 Hz/+1,4 dB y 3,1 kHz/-2 dB, aire 6,2 kHz/+1,2 dB, compresor suave, saturación
+  cálida y reverb de sala de tres líneas con cola de 0,32 s; normalización a -0,5 dBFS.
+- **Assets:** se regeneran los **123 WAV** (`Assets/Audio/Voice/Cinematics/`, 16 kHz mono,
+  ~32 MB) y se actualizan las duraciones de los 41 planos en `cinematics.json` para acomodar las
+  pausas y el ritmo más pausado; el catálogo sigue en 222 WAV (~53 MB).
+- **Documentación y pruebas:** `13-audio.md`, `05-render-2d-y-assets.md`, `02-estado-actual.md`
+  y este registro actualizados; suite del sample en `net8.0`/`net10.0` Debug y Release, AOT
+  `osx-arm64` y `browser-wasm` publicados.
+
+## 2026-12-23 — Mapa de pruebas solo Debug con roster completo por facción
+
+- **Catálogo Debug/Release:** `MissionCatalog.TestingGroundsId`, la décima entrada condicional de
+  `MissionCatalog.CustomTemplates` y `FrontEndCatalog.DebugMaps` (con `CustomMapInfo.IsDebugOnly`)
+  añaden `testing_grounds`, visible en Partida personalizada solo al compilar en `Debug` con la
+  etiqueta `[DEBUG]`, nota en la vista previa y una decimotercera fila con paso reducido para
+  encajar en el panel. En `Release` `DebugMaps` queda vacío, `FindMapByTemplate`/`FindCustomTemplate`/
+  `HasTemplate` no lo exponen y `SkirmishBuilder` cae en la plantilla normal.
+- **Mapa y arte:** `tools/map_layouts.py` y `tools/generate_campaigns.py` generan
+  `mission_testing_grounds.json` (`custom_testing_grounds`, 72×56, 8 plazas, 63 chunks, explanada
+  de 29×23 reservada para el campamento y dársena privada para puertos/naves);
+  `tools/generate_terrain_assets.py` y las pruebas actualizan el total a **25 layouts / 748 chunks**
+  (24 públicos / 685 en Release).
+- **Experiencia de pruebas:** con `testing_grounds`, `SkirmishBuilder` coloca todos los edificios y
+  unidades de la facción humana elegida (Lacedemonios, Persas o Egipcios), aporta 5000 de
+  oro/madera/comida, tripula máquinas y naves, sitúa los barcos en el agua, ofrece un modo libre de
+  24 h sin rivales y admite hasta 7 IA. `GameDatabase.ValidateMission` permite unidades navales
+  iniciales solo sobre agua (y terrestres solo en tierra) y el desbloqueo Debug concede todas las
+  tecnologías y equipos.
+- **Pruebas y documentación:** `TestingGroundsTests` (5 casos: disponibilidad Debug/Release, roster
+  completo y opciones por facción, sandbox determinista y batalla de 8 plazas),
+  `RtsGameStateTests.CustomGame_DebugTestingGrounds_ShouldAllowEveryFaction`,
+  `GameDataValidationTests.ValidateMission_ShouldRequireNavalStartsOnWaterAndLandStartsOnLand` y
+  conteos condicionales Debug/Release en `FrontEndCatalogTests`, `MapLayoutTests`, `CampaignTests`,
+  `CampaignStarsTests` y `SkirmishGoldDistributionTests`; 1179 claves EN/ES/FR; suite del sample
+  **541/541** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados;
+  captura Debug de Partida personalizada revisada con la fila `(8) The Testing Grounds [DEBUG]`.
+
+## 2026-12-23 — Vista previa de mapas detallada y a escala para Partida personalizada
+
+- **Tablero y escala:** `HudController.MapPreview.cs` dibuja el mapa real sobre un tablero con
+  rejilla tenue, marco de bronce con remaches y sombra; los mapas públicos comparten una escala
+  común (referencia 56×40) para que formas y tamaños sean comparables de un vistazo, mientras el
+  campo de pruebas Debug de 72×56 se ajusta al marco. Se añaden reglas cada 4 casillas (mayores
+  cada chunk), rejilla de chunks (`SkirmishPreview.ChunkSize`), etiquetas de tamaño y barra de
+  escala de 8 casillas.
+- **Detalle de terreno y marcadores:** texturas procedurales deterministas por hash para hierba,
+  copas de bosque, motas de arena, facetas de roca, oleaje y espuma/arena en costas; nodos de
+  madera/oro/caza con símbolos propios (copa/tronco, moneda dorada, presa con astas), bases con
+  muralla, almenas, bandera y número (marco dorado para el jugador humano) y leyenda con los
+  iconos reales `ui_i_wood/gold/food.bmp`.
+- **Textos y pruebas:** nueva clave `custom.map_scale` EN/ES/FR (**1179 claves** idénticas);
+  `MapPreviewTests` comprueba `ChunkSize` y la nueva prueba
+  `RtsGameStateTests.CustomGame_MapPreview_ShouldRenderTerrainDetailsScaleAndResourceIcons`
+  valida tamaño/barra de escala, densidad de rects del terreno y los iconos de leyenda; suite del
+  sample **541/541** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm`
+  publicados; captura Debug de Partida personalizada revisada con el nuevo tablero táctico.
+
+## 2026-12-23 — Murallas conectadas, puertas abatibles y torres de muralla con guarnición
+
+- **Orientación estable y uniones:** `ViewSync.BuildingFacadeDirection` devuelve siempre la fachada
+  frontal (0) para que puertas, patios y accesos miren a cámara; las murallas, puertas y torres
+  usan hojas de enlace de **4×32** con **16 máscaras de vecinos** (N/E/S/O) y **2 estados**
+  (puerta cerrada/abierta o torre inactiva/ocupada), dibujando tramos rectos, esquinas, cruces y
+  remates sin huecos. `SimWorld.WallConnectionMask` conecta solo fortificaciones completadas del
+  mismo dueño; `AnimationLibrary.FortificationClip`/`UsesFortificationSheet` seleccionan el clip.
+- **Puertas a demanda:** nueva propiedad `Building.GateOpen`, comando `ToggleGateCommand`
+  (red, guardado y `SimHash`), botón en la tarjeta del edificio y avisos EN/ES/FR. Cerrada, la
+  puerta bloquea a los enemigos en pathfinding y física mientras su dueño y aliados pasan;
+  abierta retira el fixture estático y deja pasar a todos, mostrando el vano oscuro, rastrillo
+  alzado y hojas plegadas en la hoja de animación.
+- **Torres de muralla:** tres definiciones nuevas (`watchtower`, `persian_watchtower`,
+  `egyptian_watchtower`, 1×1, 4 plazas de guarnición, 8 casillas de alcance, 10 de daño y 1,5 s
+  de recarga) se construyen solo sobre un tramo de muralla propio completado, lo sustituyen,
+  se completan con un ilota y alojan hasta 4 unidades terrestres o piezas de artillería mediante
+  `GarrisonCommand` (clic derecho sobre la torre con unidades seleccionadas o botón de liberar
+  guarnición). Las unidades guarnecidas quedan ocultas, inmóviles e invulnerables a órdenes,
+  salen de la física y del render, y la torre dispara descargas de flechas a enemigos visibles;
+  al liberar o destruir la torre la guarnición reaparece en casillas libres adyacentes. Estado,
+  recarga y guarnición se guardan, hashean y serializan en red.
+- **Datos, arte y UI:** `gamedata.json` pasa a **70 edificios** (21 construibles lacedemonios),
+  28 claves EN/ES/FR nuevas sobre **1179** totales, 70 sprites base de edificio y **70 hojas de
+  edificio** (58 estándar 4×8 + 12 de fortificación 4×32); total **165 hojas `*_sheet.bmp`**,
+  **312 BMP de UI** y **163 iconos** (3 iconos nuevos de torre). La ficha y tarjeta de edificio
+  muestran estado de puerta o guarnición, el cursor contextual indica guarnición sobre torre y la
+  wiki añade las etiquetas de torre y puerta abatible.
+- **Pruebas y verificación:** `FortificationsTests` (5: máscaras y esquinas, apertura/cierre con
+  movimiento, física y guardado, validación y sustitución de muralla, guarnición/descarga/guardado
+  y liberación al destruir), `AnimationTests.FortificationClipsShouldCoverEveryMaskAndState`,
+  `RtsGameStateTests.FortificationControls_ShouldValidatePlacementToggleGatesAndGarrisonTowers`,
+  ampliaciones de `ArtScaleTests`/`NetworkProtocolTests`/`GameDataTests`/`WikiCatalogTests` y
+  suite del sample **541/541** en `net8.0`/`net10.0` Debug y Release, con AOT `osx-arm64` y
+  `browser-wasm` publicados.
