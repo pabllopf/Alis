@@ -1707,7 +1707,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y documentación:** `TestingGroundsTests` valida márgenes ≥6 para edificios, unidades y
   nodos humanos del campo de pruebas y ≥4 para las bases del modo de 8 jugadores;
   `CameraRigTests.ShouldClampCenterWhenZoomedIn` valida los márgenes `340/192` (sin cambiar el
-  recuento total **558**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
+  recuento total **559**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
   `12-interfaz-original.md` y `README.md` actualizados; sin cambios de strings (1181).
 
 ## 2026-12-23 — Rediseño de iconos de confirmación (ok, check, cross)
@@ -1720,7 +1720,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   botones de aceptar/cancelar, toggles de Opciones y listas.
 - **Pruebas y documentos:** `UiThemeAndHudTests` verifica la carga 32×32 de los tres iconos;
   `12-interfaz-original.md` y `05-render-2d-y-assets.md` describen el rediseño. Sin cambios en
-  strings (1181 claves) ni en el recuento de pruebas (558).
+  strings (1181 claves) ni en el recuento de pruebas (559).
 
 ## 2026-12-23 — Iconos personalizados de mejoras, armas y previews de unidades
 
@@ -1744,7 +1744,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `EquipmentVisualTests.EveryTechnologyShouldHaveAUniqueRepresentativeIconAndWikiIcon` y
   `EveryUnitShouldHaveAUniqueTrainingPreviewIconAndLoadoutPortrait` (unicidad/hash de 14 techs, 67
   iconos y 67 retratos) y `RtsGameStateTests.Hud_TrainingAndResearchGrids_ShouldUseCustomUnitAndTechIconArtwork`
-  (3 pruebas nuevas; total **558**). Assets: **460 BMP de UI** (244 iconos, 204 retratos); sin
+  (3 pruebas nuevas; total **559**). Assets: **460 BMP de UI** (244 iconos, 204 retratos); sin
   cambios en strings (1181 claves).
 
 ## 2026-12-23 — Paneles y popups opacos para una UI profesional
@@ -1822,7 +1822,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   formación de la rejilla se marcan activos solo cuando toda la selección coincide.
 - **Pruebas:** 3 en `FormationTests` (rangos línea/columna y orientación), 1 en `OrdersTests`
   (giro al llegar y guardado/`SimHash`), 2 en `RtsGameStateTests` (preview/render/confirmación y
-  actitud global) y ampliación de `NetworkProtocolTests` para `MoveCommand.Facing`; total **558**.
+  actitud global) y ampliación de `NetworkProtocolTests` para `MoveCommand.Facing`; total **559**.
 
 ## 2026-12-23 — Plazas visibles y carga dinámica en vehículos, animales y asedio
 
@@ -1839,7 +1839,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   huellas según `SlotLoadFraction`; los portadores sin plazas no cambian.
 - **Pruebas:** `TransportAndSiegeTests.LoadedCarriers_ShouldUseSlotOccupancyAndModifyLoadStats`,
   `ViewSyncEventsTests.ViewSync_ShouldScaleCarrierAnimationAndVisualsWithOccupancy` y
-  `RtsGameStateTests.Hud_ShouldDrawOccupiedAndFreeSlotPipsAboveCarriers` (+3; total **558**).
+  `RtsGameStateTests.Hud_ShouldDrawOccupiedAndFreeSlotPipsAboveCarriers` (+3; total **559**).
   Strings wiki de asedio/monturas/naval y pista de tripulación actualizadas en EN/ES/FR (1181
   claves sin cambios de recuento).
 
@@ -1854,4 +1854,26 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   están abiertos; así el scrim y los paneles opacos tapan el campo de batalla sin que se filtren
   anillos verdes, barras, pips, marcadores de orden ni previsualizaciones.
 - **Prueba:** `RtsGameStateTests.PauseOverlay_ShouldHideWorldSelectionMarkersAndUseSubtleRing`
-  (+1; total **558**). Documentación y recuentos actualizados.
+  (+1; total **559**). Documentación y recuentos actualizados.
+
+## 2026-12-23 — Terreno pixel-art autotileado, escala de vehículos y fauna visible
+
+- **Terreno con autotiles integrados:** `tools/generate_terrain_assets.py` reemplaza las
+  transiciones rectas por suelos de ruido continuo a 2 px (hierba, tierra/arena, bosque y roca)
+  con paleta suave y detalles deterministas, y aplica máscaras de 8 vecinos para esquinas
+  redondeadas y bordes tramados entre hierba/arena/bosque, playa húmeda y orillas de mar con
+  espuma y agua somera (el oleaje profundo conserva el flujo RNG heredado), además de mesetas de
+  roca con bisel iluminado, acantilados con estratos, sombra proyectada y pedruscos. Se regeneran
+  los **748 chunks** de los 25 layouts.
+- **Arietes, carros y monturas a escala coherente:** `draw_ram_frame` pasa a 64×48 y
+  `draw_chariot_frame` a 72×56 (caballos completos, carro radiado, tripulación y guadañas);
+  `ViewSync.UnitBaseVisualScale` aplica 1,18× a caballos, camellos y corceles también en su sombra;
+  se regeneran sprites base, hojas de animación y previews de UI; `ArtScaleTests` y
+  `ViewSyncEventsTests` actualizados.
+- **Fauna visible y reactiva:** territorio de 13 casillas, paseo de radio 8, huida a 4,8, esperas
+  iniciales más cortas, objetivos alcanzables con `IsAnimalPathClear`, desvío ante obstáculos y
+  reintento en rincones; nueva prueba
+  `AnimalEcologyTests.CampaignAnimalsShouldRoamVisiblyAcrossTheMap` (+1; total **559**).
+- **Verificación:** 559/559 en `Debug net8.0`, `Debug net10.0`, `Release net10.0` y
+  `Release net8.0`; publicación AOT `osx-arm64` y bundle `browser-wasm` revisados. Documentación,
+  recuentos y paridad EN/ES/FR (1181 claves) actualizados.

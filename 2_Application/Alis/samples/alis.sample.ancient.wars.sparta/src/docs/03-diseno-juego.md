@@ -185,9 +185,10 @@ tiempos en `gamedata.json` (45/15 alim/oro 11 s; 60/25 15 s; 80/35 20 s).
   (`highlands`, `desert`, `nile`, `wetlands`, `coast`, `islands`, `forest`, `plains`) por
   `mapId`, clima y mezcla de terreno; cada nodo `hunt` recibe una especie nativa determinista y
   los biomas mezclan al menos dos especies.
-- **Movimiento:** cada animal tiene un territorio (`Home`, radio ~6 casillas), alterna pastoreo y
-  paseo aleatorio determinista por celdas transitables y actualiza su celda/ocupación del mapa;
-  si un trabajador o soldado se acerca (≤3,6 casillas) huye a mayor velocidad, y al verse
+- **Movimiento:** cada animal tiene un territorio (`Home`, radio 13 casillas), alterna pastoreo y
+  paseo aleatorio determinista (radio 8) por celdas transitables con comprobación de camino
+  (`IsAnimalPathClear`) y rodeo de obstáculos, y actualiza su celda/ocupación del mapa; si un
+  trabajador o soldado se acerca (≤4,8 casillas) huye más lejos y a mayor velocidad, y al verse
   acorralado (≤2,25) se detiene para poder ser cazado. `UpdateAnimals` corre cada tick a 30 Hz y
   su estado viaja en guardado y `SimHash`.
 - **Caza:** el trabajador persigue al animal si se aleja más de 1,75 casillas, lo esquila

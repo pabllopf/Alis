@@ -57,6 +57,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.True(elephant.Width > hoplite.Width);
             Assert.True(trireme.Width > bireme.Width);
             Assert.True(horse.Height >= 48);
+            Image chariot = Image.LoadImageFromResources("u_battle_chariot.bmp");
+            Image ram = Image.LoadImageFromResources("u_battering_ram.bmp");
+            Image camel = Image.LoadImageFromResources("u_camel.bmp");
+            Assert.NotNull(chariot);
+            Assert.NotNull(ram);
+            Assert.NotNull(camel);
+            Assert.True(chariot.Width > hoplite.Width, "Chariots with crew and horses must read wider than infantry.");
+            Assert.True(chariot.Height > 48, "Chariot canvas should leave room for full-size horses and crew.");
+            Assert.True(ram.Width >= 64, "The battering ram needs a clear canvas for wheels, roof and bronze head.");
+            Assert.True(camel.Width >= 48 && camel.Height >= 48);
         }
 
         /// <summary>Every building sprite and sheet cell spans exactly its simulated footprint.</summary>

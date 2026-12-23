@@ -102,7 +102,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                     moved = true;
                 }
 
-                Assert.True(Vector2.Distance(a.Center, a.Home) <= 6.5f, "Animal wandered outside its territory");
+                Assert.True(Vector2.Distance(a.Center, a.Home) <= 13.5f, "Animal wandered outside its territory");
                 MapGrid map = first.Map;
                 Assert.True(map.IsTerrainWalkable(a.Col, a.Row), "Animal entered blocked terrain");
                 Assert.Equal((int) System.MathF.Floor(a.Center.X), a.Col);
@@ -174,6 +174,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.Equal(node.IdleTimer, restored.IdleTimer, 3);
             Assert.Equal(node.Facing, restored.Facing, 3);
             Assert.Equal(node.Id, loaded.Map.NodeAt(restored.Col, restored.Row));
+        }
+
+        /// <summary>Campaign animals roam visibly across their map territory and stay on walkable cells.</summary>
+        [Fact]
+        public void CampaignAnimalsShouldRoamVisiblyAcrossTheMap()
+        {
+            GameDatabase db = TestWorld.Database();
+            foreach (string missionId in new[] { "thermopylae", "persia_desert", "egypt" })
+            {
+                SimWorld world = SimWorld.Create(db, GameDatabase.LoadMission(missionId));
+                List<ResourceNode> hunts = world.Nodes.Where(n => n.IsHunt).ToList();
+                Dictionary<int, Vector2> starts = hunts.ToDictionary(n => n.Id, n => n.Center);
+                TestWorld.Run(world, 14f);
+                float maxTravel = 0f;
+                foreach (ResourceNode hunt in hunts)
+                {
+                    if (hunt.Depleted)
+                    {
+                        continue;
+                    }
+
+                    maxTravel = System.MathF.Max(maxTravel, Vector2.Distance(hunt.Center, starts[hunt.Id]));
+                    Assert.True(world.Map.IsTerrainWalkable(hunt.Col, hunt.Row));
+                    Assert.Equal(hunt.Id, world.Map.NodeAt(hunt.Col, hunt.Row));
+                }
+
+                Assert.True(maxTravel > 2.2f, $"{missionId}: animals should visibly roam the map (max {maxTravel:0.00}).");
+            }
         }
     }
 }

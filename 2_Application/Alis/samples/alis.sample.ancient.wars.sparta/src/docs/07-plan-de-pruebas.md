@@ -27,7 +27,7 @@ Convenciones (según `docs/testing-conventions.md` del repositorio): xUnit, nomb
 prueba, sin `Thread.Sleep`/`DateTime.Now`, tiempo y azar inyectados (tick fijo y `Rng` con semilla).
 Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego excluye de la compilación.
 
-## 2. Catálogo actual — 558 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
+## 2. Catálogo actual — 559 pruebas del sample (net8.0 y net10.0) + 1151 del módulo de red
 
 | Archivo | Casos | Qué cubre |
 |---|---|---|
@@ -37,7 +37,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Sim/RetrainingTests.cs` | 4 | Reentrenamiento con coste/tiempo, bloqueo de órdenes y combate, ataque/muerte durante el entrenamiento, planificación de coste/stock para grupos (`PlanRetrain`) y roundtrip de guardado con `SimHash` idéntico. |
 | `test/Presentation/AnimalArtTests.cs` | 1 | Los 6 sprites base 64×48 y las hojas 4×1 de fauna son únicos y tienen píxeles visibles; escalas y velocidades de huida coherentes. |
 | `test/Presentation/EquipmentVisualTests.cs` | 5 | Iconos 32×32 únicos por equipo y su uso en la wiki, **iconos únicos de tecnología con su entrada de wiki**, **previews de entrenamiento y retratos de carga únicos por unidad con sus armas**, hojas de animación 6×30 únicas por arma/escudo y las 14 unidades militares humanoides con overlays de loadout. |
-| `test/Sim/AnimalEcologyTests.cs` | 4 | Ecosistema→especies nativas por misión, paseo determinista dentro del territorio con celda sincronizada, caza de animales que huyen y roundtrip de guardado con `SimHash`. |
+| `test/Sim/AnimalEcologyTests.cs` | 5 | Ecosistema→especies nativas por misión, paseo determinista dentro del territorio ampliado con celda sincronizada, caza de animales que huyen, roundtrip de guardado con `SimHash` y paseo visible de la fauna en campaña (`CampaignAnimalsShouldRoamVisiblyAcrossTheMap`). |
 | `test/Sim/ManagementTests.cs` | 4 | Talleres con trabajadores (1×/1,5×), reparación con madera, auto-reparación y caza con depósito de alimento. |
 | `test/Sim/TorchSiegeTests.cs` | 5 | Toda unidad que ataca un muro de madera, muro de piedra o edificio lanza una antorcha (`AttackEvent.Torch`), el fuego lo deteriora gradualmente sin reparación, el trabajador que repara sofoca las llamas y restaura salud, y el estado ardiente sobrevive al roundtrip de guardado con `SimHash` idéntico. |
 | `test/Sim/UnlockProgressionTests.cs` | 4 | Las construcciones se desbloquean solo al completar el edificio prerrequisito o investigar la tecnología exigida; las cadenas de muros, mejoras (`palace`, `sanctuary`, `palace_of_the_pharaoh`) y tecnologías funcionan; la colocación bloqueada emite `place.requires_tech`; cada facción empieza con un subconjunto básico. |
@@ -78,7 +78,7 @@ Las pruebas viven en `test/` (fuera de `src/`), que el `.csproj` del juego exclu
 | `test/Presentation/ScreenLayoutTests.cs` | 28 | Lienzo 16:9/4:3/ultrapanorámico, mínimos legibles con escala UI, letterbox de front-end, conversión de puntero ida y vuelta, las 6 resoluciones soportadas, métricas irregulares (ultra-ancho, 800×600, 640×360) y parseo estricto de resoluciones. |
 | `test/Presentation/GraphicsOptionsTests.cs` | 7 | Preajustes `high`/`medium`/`low` sobre sombras, agua, luces, huellas, partículas y texturas; ciclos de calidad y resolución; escala de texturas por recurso (terreno/agua, actor, objeto); límites FPS 30/60/120, normalización y ciclo con envoltura. |
 | `test/Ui/TextureQualityTests.cs` | 2 | `TextureUploader.Downscale` con promedio ponderado por alfa y casos sin reducción/nulos. |
-| `test/Presentation/ArtScaleTests.cs` | 4 | Cada una de las 67 unidades tiene sprite base ≥48 px y hoja 6×30 (6 clips × 5 vistas canónicas) con celdas de su tamaño; elefante de guerra, caballo y trirreme mantienen su escala relativa; los 70 edificios ocupan exactamente su huella (32/64/96/128 px) con 58 hojas 4×8 (2 clips × 4 fachadas 2,5D) y 12 hojas de fortificación 4×32 (16 máscaras × 2 estados) coherentes; props refinados (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_construction` 64×64, `p_arrow` 16×6) y hojas ambientales coincidentes; las vistas direccionales, fachadas 2,5D, máscaras de muro y puerta abierta/cerrada tienen píxeles distintos. |
+| `test/Presentation/ArtScaleTests.cs` | 4 | Cada una de las 67 unidades tiene sprite base ≥48 px y hoja 6×30 (6 clips × 5 vistas canónicas) con celdas de su tamaño; elefante de guerra, caballo, trirreme, carro de batalla (72×56), ariete (64×48) y camello mantienen su escala relativa; los 70 edificios ocupan exactamente su huella (32/64/96/128 px) con 58 hojas 4×8 (2 clips × 4 fachadas 2,5D) y 12 hojas de fortificación 4×32 (16 máscaras × 2 estados) coherentes; props refinados (`p_tree` 48×56, `p_gold`/`p_hunt` 48×40, `p_construction` 64×64, `p_arrow` 16×6) y hojas ambientales coincidentes; las vistas direccionales, fachadas 2,5D, máscaras de muro y puerta abierta/cerrada tienen píxeles distintos. |
 | `test/Persistence/SaveMetadataUiTests.cs` | 1 | Nombre de guardado y facciones por oponente en metadatos/ranuras, reconstrucción de la escaramuza guardada. |
 | `test/Presentation/LocalLobbyTests.cs` | 4 | Sala anfitriona con plazas IA hasta capacidad 4, ciclos de raza/color/equipo/mapa; invitados, snapshots `LobbyRoomState`, índice local por id, equipos, estado Listo, chat, recorte y límites de capacidad. |
 | `test/Sim/TransferResourcesTests.cs` | 2 | Transferencia válida de oro/madera/comida entre jugadores y rechazo seguro de transferencias inválidas o sin recursos. |
@@ -122,7 +122,7 @@ Defectos de producción corregidos al añadir estas pruebas: la selección de au
 pierde cuando un aura aliada más débil con radio mayor aparece antes en la lista; `LocalLobby.SetLocalName`
 calcula el índice antes de cambiar el nombre local; `GameDatabase.Try*` rechaza ids nulos/vacíos;
 `PersistentStorage.GetFiles` normaliza patrones nulos/vacíos; y los contadores de `SimWorld` ignoran
-claves mal formadas sin lanzar excepción. Suites ejecutadas: **558/558** en `net8.0` y `net10.0`,
+claves mal formadas sin lanzar excepción. Suites ejecutadas: **559/559** en `net8.0` y `net10.0`,
 Debug y Release.
 
 ### Pruebas de motor añadidas en la Fase 0
@@ -138,7 +138,7 @@ Debug y Release.
 También existen pruebas de la UI en el proyecto del sample (`test/Ui/UiBatchTests.cs`, 39 casos)
 porque el overlay forma parte del contrato que usa el juego.
 
-Estado de ejecución: **558/558 en verde** en `net8.0` y `net10.0` para el sample y
+Estado de ejecución: **559/559 en verde** en `net8.0` y `net10.0` para el sample y
 **4681/4681** en `Alis.Core.Physic` (net8.0); `Alis.Test`
 **1010/1014** (4 omitidas), `Alis.Core.Ecs.Test` **3191/3191**, `Alis.Core.Graphic.Test`
 **1583/2196** (613 omitidas) y `WorldEffectsTests` **9/9** ejecutando con
@@ -293,7 +293,7 @@ ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/ne
 
 ## Actualización v1.0 (2026-12-21)
 
-El catálogo ejecutable suma **558 pruebas del sample** (incluidas las 4 de `CinematicTests`, las 7 de `CampaignStarsTests`, las 3 de `MapLayoutTests` y las 5 de `TestingGroundsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 193 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
+El catálogo ejecutable suma **559 pruebas del sample** (incluidas las 4 de `CinematicTests`, las 7 de `CampaignStarsTests`, las 3 de `MapLayoutTests` y las 5 de `TestingGroundsTests`) en `net8.0` y `net10.0` (+ **1151/1151** del módulo `Alis.Extension.Network`, con integración loopback real de sesiones y desconexión + **4681/4681** de `Alis.Core.Physic`): incluye `SimPhysicsTests` (cuerpos, filtros, raycasts, agua/tierra y separación), `ParticlesAndShadowsTests` (partículas, sombras y ajustes de agua), `LocTests`/`CampaignDialogueTests` (paridad EN/ES/FR y diálogos), `WikiCatalogTests` (cobertura de las 193 entradas, paridad trilingüe, iconos/retratos), `ImageLoadingTests` (offset de píxeles BMP y carga de iconos),
 `FactionDifferentialTests`, `TransportAndSiegeTests` (incluye trabajadores que caminan a tripular
 una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, `AiAdaptiveTests`,
 `SaveStoreTests`, `OptionsAndRemapTests`, `BalanceTelemetryTests`, `WeatherAndEffectsTests`,

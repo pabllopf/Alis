@@ -375,6 +375,920 @@ def draw_transition(img, ox, oy, tiles, gx, gy, rng):
             _pp(img, ox, oy, fx + 1, fy, C.FOREST_C)
 
 
+
+# ---------------------------------------------------------------------------
+# Seamless pixel-art ground and neighbour-aware autotile overlays
+# ---------------------------------------------------------------------------
+_PAL_CACHE = {}
+_GEOM_CACHE = {}
+_OVERLAY_CACHE = {}
+
+
+def _sh(c, f):
+    return (max(0, min(255, int(c[0] * f))), max(0, min(255, int(c[1] * f))),
+            max(0, min(255, int(c[2] * f))), 255)
+
+
+def _pal(ch):
+    pal = _PAL_CACHE.get(ch)
+    if pal is not None:
+        return pal
+    C = base
+    if ch == ".":
+        b = C.GRASS_A
+        pal = {"deep": _sh(b, 0.88), "dark": _sh(b, 0.925), "base": b,
+               "soft": _sh(b, 1.035), "light": _sh(b, 1.075), "blade": _sh(b, 0.74),
+               "outline": _sh(b, 0.64)}
+    elif ch == ",":
+        b = C.SAND_A
+        pal = {"deep": _sh(b, 0.90), "dark": _sh(b, 0.95), "base": b,
+               "soft": _sh(b, 1.035), "light": _sh(C.SAND_B, 0.99), "blade": _sh(C.SAND_C, 0.9),
+               "outline": _sh(C.SAND_C, 0.72)}
+    elif ch == "f":
+        b = C.FOREST_A
+        pal = {"deep": _sh(b, 0.86), "dark": _sh(b, 0.92), "base": b,
+               "soft": _sh(b, 1.07), "light": _sh(b, 1.14), "blade": _sh(C.FOREST_C, 0.76),
+               "outline": _sh(C.FOREST_C, 0.68)}
+    else:
+        b = C.ROCK_A
+        pal = {"deep": _sh(b, 0.88), "dark": _sh(b, 0.93), "base": b,
+               "soft": _sh(b, 1.045), "light": _sh(b, 1.085), "blade": _sh(b, 0.82),
+               "hi": _sh(C.ROCK_B, 1.02), "outline": _sh(C.ROCK_C, 0.86),
+               "cliff_light": C.ROCK_B, "cliff_mid": C.ROCK_A,
+               "cliff_dark": _sh(C.ROCK_C, 0.92), "cliff_seam": _sh(C.ROCK_C, 0.74),
+               "cliff_outline": _sh(C.ROCK_C, 0.64)}
+    _PAL_CACHE[ch] = pal
+    return pal
+
+
+def _thash(x, y, salt=0):
+    n = (x * 374761393 + y * 668265263 + salt * 1442695041) & 0xffffffff
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff
+    return (n ^ (n >> 16)) & 0xffffffff
+
+
+def _value_noise(wx, wy, cell, seed):
+    gx = wx / float(cell)
+    gy = wy / float(cell)
+    x0 = int(math.floor(gx))
+    y0 = int(math.floor(gy))
+    fx = gx - x0
+    fy = gy - y0
+    fx = fx * fx * (3.0 - 2.0 * fx)
+    fy = fy * fy * (3.0 - 2.0 * fy)
+    v00 = _thash(x0, y0, seed) / 4294967295.0
+    v10 = _thash(x0 + 1, y0, seed) / 4294967295.0
+    v01 = _thash(x0, y0 + 1, seed) / 4294967295.0
+    v11 = _thash(x0 + 1, y0 + 1, seed) / 4294967295.0
+    top = v00 + (v10 - v00) * fx
+    bot = v01 + (v11 - v01) * fx
+    return top + (bot - top) * fy
+
+
+def _ground_params(ch):
+    if ch == ".":
+        return 15, 26, 5, 7
+    if ch == ",":
+        return 16, 31, 5, 11
+    if ch == "f":
+        return 17, 37, 5, 19
+    return 14, 43, 4, 23
+
+
+def _ground_noise(ch, sx, sy, seed):
+    cell, salt, micro_cell, micro_salt = _ground_params(ch)
+    if ch == "#":
+        n = _value_noise(sx * 0.85, sy * 1.6, cell, seed + salt) * 0.58 + \
+            _value_noise(sx, sy, micro_cell, seed + micro_salt) * 0.42
+    else:
+        n = _value_noise(sx, sy, cell, seed + salt) * 0.56 + \
+            _value_noise(sx, sy, micro_cell, seed + micro_salt) * 0.44
+    # Quantized ordered dither keeps the palette bands soft without looking noisy.
+    bayer = (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+    bx = int(sx) >> 1
+    by = int(sy) >> 1
+    n += (bayer[(by & 3) * 4 + (bx & 3)] / 15.0 - 0.5) * 0.06
+    return n
+
+
+def _ground_tone_index(n):
+    if n < 0.27:
+        return 0
+    if n < 0.41:
+        return 1
+    if n < 0.69:
+        return 2
+    if n < 0.87:
+        return 3
+    return 4
+
+
+def _ground_tone_at(ch, wx, wy, seed):
+    bx = wx & ~1
+    by = wy & ~1
+    n = _ground_noise(ch, bx + 1, by + 1, seed)
+    pal = _pal(ch)
+    tones = (pal["deep"], pal["dark"], pal["base"], pal["soft"], pal["light"])
+    return tones[_ground_tone_index(n)]
+
+
+def _next_rand(state):
+    state = (state * 1664525 + 1013904223) & 0xffffffff
+    return state, state
+
+
+def _draw_ground_tile(img, ch, ox, oy, gx, gy, map_seed):
+    """Draws one seamless 32x32 pixel-art ground tile before edge overlays."""
+    pal = _pal(ch)
+    tones = (pal["deep"], pal["dark"], pal["base"], pal["soft"], pal["light"])
+    px = img.px
+    for by in range(0, TILE, 2):
+        wy = gy * TILE + by + 1
+        rows = (px[oy + by], px[oy + by + 1])
+        for bx in range(0, TILE, 2):
+            wx = gx * TILE + bx + 1
+            n = _ground_noise(ch, wx, wy, map_seed)
+            c = tones[_ground_tone_index(n)]
+            rows[0][ox + bx] = c
+            rows[0][ox + bx + 1] = c
+            rows[1][ox + bx] = c
+            rows[1][ox + bx + 1] = c
+
+    state = _thash(gx, gy, map_seed + 211) or 1
+    if ch == ".":
+        motes = 1 + (state % 2)
+        for _ in range(motes):
+            state, r = _next_rand(state)
+            x = 3 + r % 26
+            y = 6 + (r >> 8) % 21
+            state, r = _next_rand(state)
+            if r & 1:
+                img.set(ox + x, oy + y, pal["blade"])
+                img.set(ox + x, oy + y - 1, pal["dark"])
+                img.set(ox + x, oy + y - 2, pal["soft"])
+                img.set(ox + x - 1, oy + y - 1, pal["dark"])
+                img.set(ox + x + 1, oy + y - 1, pal["dark"])
+                img.set(ox + x + 2, oy + y - 2, pal["soft"])
+            else:
+                img.set(ox + x, oy + y, pal["blade"])
+                img.set(ox + x, oy + y + 1, pal["blade"])
+                img.set(ox + x, oy + y - 1, pal["dark"])
+                img.set(ox + x - 1, oy + y, pal["dark"])
+                img.set(ox + x + 1, oy + y, pal["soft"])
+        if (state & 7) == 0:
+            state, r = _next_rand(state)
+            fx = 4 + r % 23
+            fy = 7 + (r >> 8) % 19
+            flower = ((224, 217, 168, 255), (217, 196, 106, 255), (185, 166, 201, 255))[(state >> 5) % 3]
+            img.set(ox + fx, oy + fy + 1, pal["dark"])
+            img.set(ox + fx, oy + fy, pal["soft"])
+            img.set(ox + fx, oy + fy - 1, flower)
+            img.set(ox + fx - 1, oy + fy - 1, flower)
+            img.set(ox + fx + 1, oy + fy, flower)
+            img.set(ox + fx, oy + fy - 2, _sh(flower, 1.12))
+    elif ch == ",":
+        for _ in range(2):
+            state, r = _next_rand(state)
+            y = 7 + r % 18
+            x = 4 + (r >> 8) % 13
+            length = 6 + (r >> 16) % 6
+            for i in range(length):
+                if (i * 5 + state) % 11 == 0:
+                    continue
+                yy = y + (1 if (i > length * 0.45 and i < length * 0.8) else 0)
+                xx = x + i
+                if yy >= TILE or xx >= TILE - 1:
+                    break
+                img.set(ox + xx, oy + yy, pal["light"] if i % 3 else pal["soft"])
+                if i in (1, 2):
+                    img.set(ox + xx, oy + yy - 1, pal["soft"])
+                elif (i + state) % 5 == 0:
+                    img.set(ox + xx, oy + yy + 1, pal["dark"])
+        if (state & 7) == 0:
+            state, r = _next_rand(state)
+            sx = 5 + r % 20
+            sy = 6 + (r >> 8) % 19
+            sw = 2 + (r >> 16) % 2
+            img.rect(ox + sx + 1, oy + sy + 2, sw, 1, pal["deep"])
+            img.rect(ox + sx, oy + sy + 1, sw, 1, pal["dark"])
+            img.set(ox + sx, oy + sy, pal["soft"])
+            img.set(ox + sx + 1, oy + sy, pal["light"])
+        elif (state & 31) == 5:
+            state, r = _next_rand(state)
+            x0 = 6 + r % 14
+            y0 = 9 + (r >> 8) % 13
+            for i in range(5):
+                img.set(ox + x0 + i, oy + y0 + (1 if i in (2, 3) else 0), pal["dark"])
+                if i in (1, 4):
+                    img.set(ox + x0 + i, oy + y0 + 1 + (1 if i in (2, 3) else 0), pal["soft"])
+    elif ch == "f":
+        for k in range(3):
+            state, r = _next_rand(state)
+            x = 3 + r % 25
+            y = 5 + (r >> 8) % 22
+            c = pal["soft"] if k != 1 else pal["light"]
+            img.set(ox + x, oy + y, c)
+            img.set(ox + x + 1, oy + y, pal["soft"])
+            img.set(ox + x, oy + y + 1, pal["dark"])
+            if (r >> 16) & 1:
+                img.set(ox + x + 1, oy + y + 1, pal["base"])
+        if (state & 1) == 0:
+            state, r = _next_rand(state)
+            fx = 4 + r % 20
+            fy = 8 + (r >> 8) % 16
+            for i in range(5):
+                img.set(ox + fx + i, oy + fy - (i // 2), pal["dark"])
+                img.set(ox + fx + i + 1, oy + fy - (i // 2) - 1, pal["light"] if i % 2 == 0 else pal["soft"])
+        if (state & 15) == 3:
+            mx, my = ox + 10 + (state >> 5) % 12, oy + 22 + (state >> 11) % 4
+            img.rect(mx, my, 2, 3, (216, 205, 174, 255))
+            img.rect(mx - 1, my - 1, 4, 2, (164, 71, 58, 255))
+            img.set(mx, my - 1, (232, 222, 196, 255))
+    else:  # rock plateau details
+        for k in range(2):
+            state, r = _next_rand(state)
+            x = 4 + r % 20
+            y = 5 + (r >> 8) % 20
+            length = 4 + (r >> 16) % 4
+            dx = 1 if (r >> 24) & 1 else -1
+            for i in range(length):
+                xx = x + i * dx
+                yy = y + i // 3
+                img.set(ox + xx, oy + yy, pal["blade"])
+                if i in (1, 2):
+                    img.set(ox + xx, oy + yy - 1, pal["soft"])
+        state, r = _next_rand(state)
+        if r % 3 == 0:
+            sx = 4 + (r >> 8) % 20
+            sy = 6 + (r >> 16) % 20
+            for i in range(6):
+                img.set(ox + sx + i, oy + sy, pal["dark"] if i & 1 else pal["base"])
+                img.set(ox + sx + i, oy + sy - 1, pal["light"] if i in (1, 4) else pal["soft"])
+        if (state & 7) == 1:
+            mx = 6 + (state >> 4) % 19
+            my = 6 + (state >> 10) % 19
+            moss = ((91, 104, 68, 255), (106, 119, 78, 255))
+            img.set(ox + mx, oy + my, moss[0])
+            img.set(ox + mx + 1, oy + my, moss[1])
+            img.set(ox + mx, oy + my + 1, moss[0])
+            img.set(ox + mx + 2, oy + my + 1, moss[0])
+
+
+def _neighbor(tiles, gx, gy, dx, dy, default):
+    h, w = len(tiles), len(tiles[0])
+    nx, ny = gx + dx, gy + dy
+    if nx < 0 or ny < 0 or nx >= w or ny >= h:
+        return default
+    return tiles[ny][nx]
+
+
+_BITS = ((1, 0, -1), (2, 1, -1), (4, 1, 0), (8, 1, 1),
+         (16, 0, 1), (32, -1, 1), (64, -1, 0), (128, -1, -1))
+
+
+def _neighbor_mask(tiles, gx, gy, ch, predicate):
+    mask = 0
+    for bit, dx, dy in _BITS:
+        if predicate(_neighbor(tiles, gx, gy, dx, dy, ch)):
+            mask |= bit
+    return mask
+
+
+def _blend_pixel(img, x, y, color):
+    r, g, b, a = color
+    if a >= 250:
+        img.px[y][x] = (r, g, b, 255)
+        return
+    dr, dg, db, _ = img.px[y][x]
+    f = a / 255.0
+    img.px[y][x] = (int(dr + (r - dr) * f), int(dg + (g - dg) * f), int(db + (b - db) * f), 255)
+
+
+def _cardinal_distance(cx, cy, mask):
+    d = 99.0
+    if mask & 1:
+        d = min(d, cy)
+    if mask & 4:
+        d = min(d, 32.0 - cx)
+    if mask & 16:
+        d = min(d, 32.0 - cy)
+    if mask & 64:
+        d = min(d, cx)
+    return d
+
+
+def _corner_local(px, py, name):
+    cx = px + 0.5
+    cy = py + 0.5
+    if name == "NW":
+        return cx, cy
+    if name == "NE":
+        return 32.0 - cx, cy
+    if name == "SW":
+        return cx, 32.0 - cy
+    return 32.0 - cx, 32.0 - cy
+
+
+def _corner_cuts(mask, radius_adj=8.0, radius_diag=5.0):
+    cuts = []
+    for a, b, name in ((1, 64, "NW"), (1, 4, "NE"), (16, 64, "SW"), (16, 4, "SE")):
+        if mask & a and mask & b:
+            cuts.append((name, radius_adj))
+    for bit, a, b, name in ((128, 1, 64, "NW"), (2, 1, 4, "NE"),
+                            (32, 16, 64, "SW"), (8, 16, 4, "SE")):
+        if (mask & bit) and not (mask & a) and not (mask & b):
+            if not any(n == name for n, _ in cuts):
+                cuts.append((name, radius_diag))
+    return tuple(cuts)
+
+
+def _blend_field(mask):
+    key = ("blend", mask)
+    arr = _GEOM_CACHE.get(key)
+    if arr is not None:
+        return arr
+    band = 3.1
+    bulge = 4.8
+    out = [0.0] * (TILE * TILE)
+    pairs = ((1, 64, "NW"), (1, 4, "NE"), (16, 64, "SW"), (16, 4, "SE"))
+    diags = ((128, 1, 64, "NW"), (2, 1, 4, "NE"), (32, 16, 64, "SW"), (8, 16, 4, "SE"))
+    i = 0
+    for py in range(TILE):
+        cy = py + 0.5
+        for px in range(TILE):
+            cx = px + 0.5
+            v = band - _cardinal_distance(cx, cy, mask)
+            for a, b, name in pairs:
+                if (mask & a) and (mask & b):
+                    u, w = _corner_local(px, py, name)
+                    if name in ("NW", "SW"):
+                        u = max(0.0, u - band)
+                    else:
+                        u = max(0.0, (32.0 - band) - (px + 0.5)) if name in ("NE", "SE") else 0.0
+                    if name in ("NW", "NE"):
+                        w = max(0.0, w - band)
+                    else:
+                        w = max(0.0, (32.0 - band) - (py + 0.5))
+                    dd = math.hypot(u, w)
+                    if bulge - dd > v:
+                        v = bulge - dd
+            for bit, a, b, name in diags:
+                if (mask & bit) and not (mask & a) and not (mask & b):
+                    if name == "NW":
+                        dd = math.hypot(cx, cy)
+                    elif name == "NE":
+                        dd = math.hypot(32.0 - cx, cy)
+                    elif name == "SW":
+                        dd = math.hypot(cx, 32.0 - cy)
+                    else:
+                        dd = math.hypot(32.0 - cx, 32.0 - cy)
+                    if 4.6 - dd > v:
+                        v = 4.6 - dd
+            out[i] = v
+            i += 1
+    _GEOM_CACHE[key] = out
+    return out
+
+
+_CORNER_PAIRS = ((1, 64, "NW", -1, -1), (1, 4, "NE", 1, -1),
+                 (16, 64, "SW", -1, 1), (16, 4, "SE", 1, 1))
+
+
+def _apply_land_corners(img, ox, oy, tiles, gx, gy, ch, map_seed):
+    own = _RANK[ch]
+    if own <= 1:
+        return
+    radius = 7.0
+    lower_pairs = []
+    for _, _, name, dx, dy in _CORNER_PAIRS:
+        # Resolve both adjacent cardinal neighbours explicitly.
+        if name in ("NW", "SW"):
+            n1 = _neighbor(tiles, gx, gy, -1, 0, ch)
+        else:
+            n1 = _neighbor(tiles, gx, gy, 1, 0, ch)
+        if name in ("NW", "NE"):
+            n2 = _neighbor(tiles, gx, gy, 0, -1, ch)
+        else:
+            n2 = _neighbor(tiles, gx, gy, 0, 1, ch)
+        if _RANK.get(n1, 0) < own and _RANK.get(n2, 0) < own:
+            diag = _neighbor(tiles, gx, gy, dx, dy, ch)
+            cands = [n1, n2]
+            if _RANK.get(diag, 0) < own and diag in ".,f":
+                cands.append(diag)
+            cands = [c for c in cands if c in ".,f" and _RANK.get(c, 0) < own]
+            if not cands:
+                continue
+            fill = max(cands, key=lambda c: _RANK[c])
+            lower_pairs.append((name, fill))
+    if not lower_pairs:
+        return
+    px_rows = img.px
+    for py in range(TILE):
+        row = px_rows[oy + py]
+        for px in range(TILE):
+            for name, fill in lower_pairs:
+                u, v = _corner_local(px, py, name)
+                if u >= radius or v >= radius:
+                    continue
+                edge = math.hypot(u - radius, v - radius) - radius
+                if edge <= -2.1:
+                    continue
+                wx = gx * TILE + px
+                wy = gy * TILE + py
+                wob = ((_thash(wx >> 1, wy >> 1, map_seed + 227) & 255) / 255.0 - 0.5) * 1.8
+                e = edge + wob
+                if e <= -1.9:
+                    continue
+                if e > 0.8:
+                    paint = True
+                elif e > -0.9:
+                    paint = ((_thash(wx, wy, map_seed + 229) & 255) / 255.0) < 0.64
+                else:
+                    paint = ((_thash(wx, wy, map_seed + 229) & 255) / 255.0) < 0.26
+                if paint:
+                    row[ox + px] = _ground_tone_at(fill, wx, wy, map_seed)
+                break
+
+
+def _apply_land_blends(img, ox, oy, tiles, gx, gy, ch, map_seed):
+    if ch == "f":
+        return
+    for nbr in ((".", "f") if ch == "," else ("f",)):
+        mask = _neighbor_mask(tiles, gx, gy, ch, lambda n, nbr=nbr: n == nbr)
+        if not mask:
+            continue
+        field = _blend_field(mask)
+        pal = _pal(nbr)
+        px_rows = img.px
+        i = 0
+        for py in range(TILE):
+            row = px_rows[oy + py]
+            for px in range(TILE):
+                v = field[i]
+                i += 1
+                if v <= -3.3:
+                    continue
+                wx = gx * TILE + px
+                wy = gy * TILE + py
+                wob = ((_thash(wx >> 1, wy >> 1, map_seed + 53) & 255) / 255.0 - 0.5) * 1.8
+                g = v + wob
+                if g <= -2.0:
+                    continue
+                if g > 0.5:
+                    pass
+                elif g > -0.9:
+                    if ((_thash(wx, wy, map_seed + 71) & 255) / 255.0) > 0.56:
+                        continue
+                else:
+                    if ((_thash(wx, wy, map_seed + 71) & 255) / 255.0) > 0.2:
+                        continue
+                h = _thash(wx >> 1, wy >> 1, map_seed + 97) % 10
+                if h < 7:
+                    c = pal["base"]
+                elif h < 9:
+                    c = pal["soft"]
+                else:
+                    c = pal["dark"]
+                row[ox + px] = c
+
+
+def _apply_shore_on_land(img, ox, oy, tiles, gx, gy, ch, map_seed):
+    wmask = _neighbor_mask(tiles, gx, gy, ch, lambda n: n == "~")
+    if not wmask:
+        return
+    cuts = _OVERLAY_CACHE.get(("cuts", wmask))
+    if cuts is None:
+        cuts = _corner_cuts(wmask, 8.0, 5.0)
+        _OVERLAY_CACHE[("cuts", wmask)] = cuts
+    card = wmask & 0x55
+    pal = _pal(ch)
+    C = base
+    wet_dark = (138, 120, 84, 255)
+    wet_mid = (158, 139, 99, 255)
+    px_rows = img.px
+    for py in range(TILE):
+        row = px_rows[oy + py]
+        for px in range(TILE):
+            wx = gx * TILE + px
+            wy = gy * TILE + py
+            cut_done = False
+            for name, radius in cuts:
+                u, v = _corner_local(px, py, name)
+                if u < radius and v < radius and (u - radius) ** 2 + (v - radius) ** 2 > radius * radius:
+                    dc = math.hypot(u - radius, v - radius)
+                    edge = dc - radius
+                    if edge <= 0.95:
+                        c = (232, 241, 236, 255) if ((wx * 3 + wy * 5) % 9) < 5 else (176, 214, 220, 255)
+                    elif edge <= 2.3:
+                        c = (111, 165, 188, 255) if ((wx + wy) & 1) == 0 else (138, 190, 202, 255)
+                    elif edge <= 3.9:
+                        c = (70, 130, 155, 255) if ((wx + wy * 2) % 3) else (92, 156, 178, 255)
+                    else:
+                        c = C.WATER_A if ((wx + wy) % 5) else C.WATER_B
+                    row[ox + px] = c
+                    cut_done = True
+                    break
+            if cut_done or card == 0:
+                continue
+            cx = px + 0.5
+            cy = py + 0.5
+            d = _cardinal_distance(cx, cy, card)
+            wob = ((_thash(wx >> 1, wy >> 1, map_seed + 131) & 255) / 255.0 - 0.5) * 1.9
+            t = d + wob
+            if ch == ",":
+                if t <= 1.15:
+                    row[ox + px] = wet_dark
+                elif t <= 2.6:
+                    if ((_thash(wx, wy, map_seed + 137) & 255) / 255.0) < 0.72:
+                        row[ox + px] = wet_mid
+                elif t <= 4.2:
+                    if ((_thash(wx, wy, map_seed + 139) & 255) / 255.0) < 0.28:
+                        row[ox + px] = wet_mid
+            else:
+                if t <= 1.25:
+                    row[ox + px] = wet_dark
+                elif t <= 2.6:
+                    if ((_thash(wx, wy, map_seed + 137) & 255) / 255.0) < 0.82:
+                        row[ox + px] = wet_mid if ((wx + wy) & 1) else C.SAND_C
+                elif t <= 4.3:
+                    if ((_thash(wx, wy, map_seed + 139) & 255) / 255.0) < 0.55:
+                        row[ox + px] = C.SAND_A if ((wx >> 1) + wy) & 1 else C.SAND_C
+                elif t <= 5.8:
+                    if ((_thash(wx, wy, map_seed + 141) & 255) / 255.0) < 0.22:
+                        row[ox + px] = C.SAND_C
+
+
+def _water_field(lm):
+    key = ("water", lm)
+    arr = _GEOM_CACHE.get(key)
+    if arr is not None:
+        return arr
+    land_cells = []
+    for bit, dx, dy in _BITS:
+        if lm & bit:
+            land_cells.append((dx, dy))
+    out = [-99.0] * (TILE * TILE)
+    if land_cells:
+        i = 0
+        for py in range(TILE):
+            cy = py + 0.5
+            for px in range(TILE):
+                cx = px + 0.5
+                best = 99.0
+                for dx, dy in land_cells:
+                    if dx == 0:
+                        ddx = 0.0
+                    elif dx > 0:
+                        ddx = 32.0 - cx
+                    else:
+                        ddx = cx
+                    if dy == 0:
+                        ddy = 0.0
+                    elif dy > 0:
+                        ddy = 32.0 - cy
+                    else:
+                        ddy = cy
+                    dd = math.hypot(ddx, ddy)
+                    if dd < best:
+                        best = dd
+                out[i] = 9.2 - best
+                i += 1
+    _GEOM_CACHE[key] = out
+    return out
+
+
+def _apply_water_shore(img, ox, oy, tiles, gx, gy, map_seed):
+    lm = _neighbor_mask(tiles, gx, gy, "~", lambda n: n != "~")
+    if not lm:
+        return
+    field = _water_field(lm)
+    px_rows = img.px
+    foam_a = (222, 236, 233)
+    foam_b = (177, 212, 218)
+    shallow_l = (117, 178, 195)
+    shallow_m = (80, 143, 166)
+    shallow_d = (60, 116, 141)
+    i = 0
+    for py in range(TILE):
+        row = px_rows[oy + py]
+        for px in range(TILE):
+            v = field[i]
+            i += 1
+            if v <= -1.0:
+                continue
+            wx = gx * TILE + px
+            wy = gy * TILE + py
+            wob = ((_thash(wx >> 1, wy >> 1, map_seed + 157) & 255) / 255.0 - 0.5) * 2.2
+            g = v + wob
+            if g <= 0.1:
+                continue
+            h = _thash(wx, wy, map_seed + 163) & 255
+            if g > 7.3:
+                c = foam_a if h < 135 else foam_b
+                _blend_pixel(img, ox + px, oy + py, (c[0], c[1], c[2], 225 if h < 135 else 185))
+            elif g > 4.8:
+                if h < 140:
+                    c = shallow_l
+                else:
+                    c = (147, 201, 212)
+                _blend_pixel(img, ox + px, oy + py, (c[0], c[1], c[2], 205))
+            elif g > 1.8:
+                if (h & 3) == 0:
+                    c = shallow_m
+                else:
+                    c = shallow_l
+                _blend_pixel(img, ox + px, oy + py, (c[0], c[1], c[2], 195))
+            elif h < 45:
+                _blend_pixel(img, ox + px, oy + py, (shallow_d[0], shallow_d[1], shallow_d[2], 145))
+
+
+def _rock_edge_data(mask):
+    key = ("rockedge", mask)
+    data = _GEOM_CACHE.get(key)
+    if data is not None:
+        return data
+    cuts = _corner_cuts(mask, 9.0, 5.0)
+    shape = [True] * (TILE * TILE)
+    for py in range(TILE):
+        for px in range(TILE):
+            for name, radius in cuts:
+                u, v = _corner_local(px, py, name)
+                if u < radius and v < radius and (u - radius) ** 2 + (v - radius) ** 2 > radius * radius:
+                    shape[py * TILE + px] = False
+                    break
+
+    def outside(nx, ny):
+        if nx < 0:
+            return bool(mask & 64)
+        if nx >= TILE:
+            return bool(mask & 4)
+        if ny < 0:
+            return bool(mask & 1)
+        if ny >= TILE:
+            return bool(mask & 16)
+        return not shape[ny * TILE + nx]
+
+    level = [0] * (TILE * TILE)
+    lit = [False] * (TILE * TILE)
+    near_open = [False] * (TILE * TILE)
+    for py in range(TILE):
+        for px in range(TILE):
+            idx = py * TILE + px
+            if not shape[idx]:
+                continue
+            touches = False
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if dx or dy:
+                        if outside(px + dx, py + dy):
+                            touches = True
+                            break
+                if touches:
+                    break
+            if touches:
+                level[idx] = 1
+    for py in range(TILE):
+        for px in range(TILE):
+            idx = py * TILE + px
+            if not shape[idx]:
+                continue
+            lv = level[idx]
+            if lv == 0:
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if dx or dy:
+                            nx, ny = px + dx, py + dy
+                            if 0 <= nx < TILE and 0 <= ny < TILE and level[ny * TILE + nx] == 1:
+                                lv = 2
+                                break
+                    if lv == 2:
+                        break
+            # Near-open info for rim lighting.
+            best_lit = False
+            for dy in (-2, -1, 0, 1, 2):
+                for dx in (-2, -1, 0, 1, 2):
+                    if dx == 0 and dy == 0:
+                        continue
+                    if outside(px + dx, py + dy):
+                        near_open[idx] = True
+                        if dy < 0 or dx < 0:
+                            best_lit = True
+            if lv:
+                level[idx] = lv
+            if best_lit:
+                lit[idx] = True
+    data = (tuple(shape), tuple(level), tuple(lit), tuple(near_open), cuts)
+    _GEOM_CACHE[key] = data
+    return data
+
+
+def _open_kind_at_corner(tiles, gx, gy, px, py):
+    left = px < 16
+    top = py < 16
+    dx = -1 if left else 1
+    dy = -1 if top else 1
+    cand = ((dx, dy), (dx, 0), (0, dy), (-dx, dy), (dx, -dy), (-dx, 0), (0, -dy))
+    for ox2, oy2 in cand:
+        n = _neighbor(tiles, gx, gy, ox2, oy2, "#")
+        if n != "#":
+            return n
+    return "."
+
+
+def _apply_rock_edges(img, ox, oy, tiles, gx, gy, ch, map_seed):
+    mask = _neighbor_mask(tiles, gx, gy, ch, lambda n: n != "#")
+    if not mask:
+        return
+    shape, level, lit, near_open, cuts = _rock_edge_data(mask)
+    has_south = bool(mask & 16)
+    pal = _pal("#")
+    px_rows = img.px
+    for py in range(TILE):
+        row = px_rows[oy + py]
+        for px in range(TILE):
+            idx = py * TILE + px
+            wx = gx * TILE + px
+            wy = gy * TILE + py
+            if not shape[idx]:
+                kind = _open_kind_at_corner(tiles, gx, gy, px, py)
+                if kind == "~":
+                    c = base.WATER_A if ((wx + wy) % 5) else base.WATER_B
+                else:
+                    c = _ground_tone_at(kind, wx, wy, map_seed)
+                    # Contact shadow where the rounded rock silhouette meets the ground.
+                    contact = False
+                    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        nx, ny = px + dx, py + dy
+                        if 0 <= nx < TILE and 0 <= ny < TILE and shape[ny * TILE + nx]:
+                            contact = True
+                            break
+                    if contact:
+                        c = _sh(c, 0.74)
+                row[ox + px] = c
+                continue
+            if has_south:
+                col_hash = _thash(wx >> 1, gy, map_seed + 173) & 255
+                top = 23 + (1 if col_hash % 5 == 0 else 0) - (1 if col_hash % 19 == 0 else 0)
+                if py >= top:
+                    if py <= top:
+                        c = pal["hi"] if ((wx >> 1) + py) % 3 else pal["cliff_light"]
+                    elif py <= top + 1:
+                        c = pal["cliff_light"] if ((wx + py) & 1) else pal["soft"]
+                    elif py >= 31:
+                        c = pal["cliff_outline"]
+                    elif py >= 30:
+                        c = pal["cliff_seam"]
+                    else:
+                        seam = (_thash(wx >> 1, gy * 2, map_seed + 179) % 8) == 0
+                        if seam:
+                            c = pal["cliff_seam"] if py >= top + 3 else pal["cliff_dark"]
+                        else:
+                            grad = (py - top) / float(max(1, 31 - top))
+                            if grad > 0.74:
+                                c = pal["cliff_dark"] if ((wx >> 1) + py) & 1 else pal["cliff_mid"]
+                            elif grad > 0.42:
+                                c = pal["cliff_mid"] if ((wx >> 1) + py) & 1 else pal["soft"]
+                            else:
+                                c = pal["soft"] if ((wx + py) & 1) else pal["cliff_mid"]
+                            if (_thash(wx >> 1, gy * 3, map_seed + 181) & 15) == 0:
+                                c = pal["cliff_light"]
+                    row[ox + px] = c
+                    continue
+            lv = level[idx]
+            if lv == 1:
+                row[ox + px] = pal["outline"]
+            elif lv == 2:
+                row[ox + px] = pal["hi"] if lit[idx] else pal["soft"]
+            elif lv == 3 and near_open[idx]:
+                row[ox + px] = pal["soft"] if lit[idx] else pal["base"]
+
+
+def _apply_rock_shadows(img, ox, oy, tiles, gx, gy, ch, map_seed):
+    rmask = _neighbor_mask(tiles, gx, gy, ch, lambda n: n == "#")
+    if not rmask:
+        return
+    px_rows = img.px
+    if rmask & 1:
+        for px in range(TILE):
+            wx = gx * TILE + px
+            depth = 6 + (_thash(wx >> 1, gy, map_seed + 191) % 3) - 1
+            for py in range(depth + 1):
+                frac = 1.0 - py / float(depth + 1)
+                alpha = int(105 * frac)
+                if alpha <= 4:
+                    continue
+                h = _thash(wx, gy * TILE + py, map_seed + 193) & 255
+                a = int(alpha * (0.65 + 0.55 * (h / 255.0)))
+                _blend_pixel(img, ox + px, oy + py, (24, 21, 17, a))
+    if rmask & 64:
+        for py in range(TILE):
+            wy = gy * TILE + py
+            depth = 4 + (_thash(gx, wy >> 1, map_seed + 197) % 2)
+            for px in range(depth + 1):
+                frac = 1.0 - px / float(depth + 1)
+                alpha = int(70 * frac)
+                if alpha <= 4:
+                    continue
+                h = _thash(gx * TILE + px, wy, map_seed + 199) & 255
+                a = int(alpha * (0.65 + 0.5 * (h / 255.0)))
+                _blend_pixel(img, ox + px, oy + py, (24, 21, 17, a))
+    if (rmask & 128) and not (rmask & 1) and not (rmask & 64):
+        for py in range(7):
+            for px in range(7):
+                dist = math.hypot(px + 0.5, py + 0.5)
+                if dist < 6.4:
+                    a = int(70 * (1.0 - dist / 6.4))
+                    if a > 4:
+                        _blend_pixel(img, ox + px, oy + py, (24, 21, 17, a))
+    # Scattered scree pebbles near the cliff base.
+    if rmask & (1 | 2 | 128):
+        state = _thash(gx, gy, map_seed + 223) or 1
+        state, r = _next_rand(state)
+        count = 1 + (r & 1)
+        rock_stone = (141, 134, 121, 255)
+        rock_hi = (174, 166, 150, 255)
+        rock_dark = (89, 82, 70, 255)
+        for k in range(count):
+            state, r = _next_rand(state)
+            sx = 3 + r % 24
+            sy = 8 + (r >> 8) % 12
+            w = 2 + (r >> 16) % 2
+            img.set(ox + sx + 1, oy + sy + 2, rock_dark)
+            img.set(ox + sx + w, oy + sy + 2, rock_dark)
+            img.rect(ox + sx, oy + sy + 1, w, 1, rock_stone)
+            img.set(ox + sx, oy + sy, rock_hi)
+            img.set(ox + sx + 1, oy + sy, rock_stone)
+            if (r >> 20) & 1:
+                img.set(ox + sx + w + 1, oy + sy + 2, rock_stone)
+                img.set(ox + sx + w + 1, oy + sy + 3, rock_dark)
+
+
+def _draw_ground_tile_or_water(img, ch, ox, oy, gx, gy, map_seed):
+    if ch == "~":
+        return
+    _draw_ground_tile(img, ch, ox, oy, gx, gy, map_seed)
+
+
+def draw_ground_tile(img, ch, ox, oy, gx, gy, map_seed):
+    """Draws a seamless 32x32 pixel-art ground tile (water keeps the legacy sea)."""
+    if ch == "~":
+        return
+    _draw_ground_tile(img, ch, ox, oy, gx, gy, map_seed)
+
+
+_RANK = {".": 2, ",": 1, "f": 3, "#": 4, "~": 0}
+
+
+def draw_autotile_overlay(img, ox, oy, tiles, gx, gy, ch, map_seed):
+    """Applies rounded corners, soft land blends, shorelines, cliffs and shadows."""
+    if ch == "~":
+        _apply_water_shore(img, ox, oy, tiles, gx, gy, map_seed)
+        return
+    if ch == "#":
+        _apply_rock_edges(img, ox, oy, tiles, gx, gy, ch, map_seed)
+        return
+    _apply_land_corners(img, ox, oy, tiles, gx, gy, ch, map_seed)
+    _apply_land_blends(img, ox, oy, tiles, gx, gy, ch, map_seed)
+    _apply_shore_on_land(img, ox, oy, tiles, gx, gy, ch, map_seed)
+    _apply_rock_shadows(img, ox, oy, tiles, gx, gy, ch, map_seed)
+
+
+def advance_legacy_transition_rng(tiles, gx, gy, rng):
+    """Consumes the same RNG calls as the legacy draw_transition without drawing it.
+
+    Keeping the stream identical preserves the original sea wave placement and
+    decoration choices while the new autotile renderer replaces the visible edges.
+    """
+    h, w = len(tiles), len(tiles[0])
+
+    def at(x, y):
+        if 0 <= x < w and 0 <= y < h:
+            return tiles[y][x]
+        return "#"
+
+    if at(gx, gy) != "f":
+        return
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if at(gx + dx, gy + dy) in "f":
+            continue
+        for _ in range(4):
+            if dx == 1:
+                rng.randint(1, 4)
+                rng.randint(1, TILE - 3)
+            elif dx == -1:
+                rng.randint(0, 3)
+                rng.randint(1, TILE - 3)
+            elif dy == 1:
+                rng.randint(1, TILE - 3)
+                rng.randint(1, 4)
+            else:
+                rng.randint(1, TILE - 3)
+                rng.randint(0, 3)
+    for _ in range(4):
+        rng.randint(1, TILE - 3)
+        rng.randint(1, TILE - 3)
+
+
 def reserved_cells(mission):
     cells = set()
     for building in mission.get("initialBuildings", []):
@@ -504,6 +1418,7 @@ def generate_layout(map_id, tiles, mission, decor):
     rows = (height + CHUNK - 1) // CHUNK
     decor_at = {(x, y): kind for x, y, kind in decor}
     theme = theme_for(map_id)
+    map_seed = sum((i + 1) * ord(c) for i, c in enumerate(map_id)) + 911
     for cr in range(rows):
         for cc in range(cols):
             img = base.Img(CHUNK * TILE, CHUNK * TILE)
@@ -512,17 +1427,13 @@ def generate_layout(map_id, tiles, mission, decor):
                 for tx in range(CHUNK):
                     gx, gy = cc * CHUNK + tx, cr * CHUNK + ty
                     if 0 <= gx < width and 0 <= gy < height:
-                        base.draw_tile(img, tiles[gy][gx], tx * TILE, ty * TILE, gx, gy, rng)
-                        draw_transition(img, tx * TILE, ty * TILE, tiles, gx, gy, rng)
+                        ch = tiles[gy][gx]
+                        base.draw_tile(img, ch, tx * TILE, ty * TILE, gx, gy, rng)
+                        advance_legacy_transition_rng(tiles, gx, gy, rng)
+                        draw_ground_tile(img, ch, tx * TILE, ty * TILE, gx, gy, map_seed)
+                        draw_autotile_overlay(img, tx * TILE, ty * TILE, tiles, gx, gy, ch, map_seed)
                         if (gx, gy) in decor_at:
                             draw_decoration(img, tx * TILE, ty * TILE, decor_at[(gx, gy)], theme, rng)
-            for ty in range(CHUNK):
-                for tx in range(CHUNK):
-                    gx, gy = cc * CHUNK + tx, cr * CHUNK + ty
-                    if 0 <= gx < width and 0 <= gy < height and tiles[gy][gx] != "#" and gy > 0 and tiles[gy - 1][gx] == "#":
-                        for i in range(5):
-                            blend_dark_rect(img, tx * TILE + i, ty * TILE, TILE - i * 2, 1, 70 / 255.0)
-                        blend_dark_rect(img, tx * TILE, ty * TILE + 4, TILE, 2, 35 / 255.0)
             save_indexed_bmp(img, os.path.join(OUT, f"chunk_{map_id}_r{cr}_c{cc}.bmp"))
     return cols, rows
 

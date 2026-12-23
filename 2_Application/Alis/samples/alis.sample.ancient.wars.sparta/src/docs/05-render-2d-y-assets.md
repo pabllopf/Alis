@@ -16,7 +16,7 @@ ni iluminación 3D.
 |---|---|
 | Unidad de simulación | 1 tile = 1 unidad de mundo. Origen arriba-izquierda, **Y hacia abajo** (como la rejilla). |
 | Mundo del motor | X igual; **Y invertida**: `engineY = MapHeight − simY`. |
-| Arte | 32 px por tile de terreno. Unidades de 48×48 px (pies a media tile; elefantes 64×64, arietes/naves pesadas 56×48); edificios de 32/64/96/128 px según huella. Escala de sprites de mundo: `1.0`. |
+| Arte | 32 px por tile de terreno. Unidades de 48×48 px (pies a media tile; elefantes 64×64, arietes 64×48, carros 72×56, naves pesadas 56×48); edificios de 32/64/96/128 px según huella. Escala base 1.0 y 1,18× para caballos/camellos/corceles (`ViewSync.UnitBaseVisualScale`). |
 | Cámara | Centro `(CenterX, CenterY)` en coordenadas de simulación y `Zoom ∈ [0,6 … 2,6]` (defecto 1,25; la misión arranca a 1,6 sobre la Acrópolis). |
 | Píxeles por tile | `32 × Zoom` lógicos. A zoom 1 el arte se ve 1:1; a 2 se ve al doble. |
 | Vista visible | `ViewportWidth / (32·Zoom)` × `ViewportHeight / (32·Zoom)` tiles. A 1280×720 y zoom 1,25 → 32 × 18 tiles. |
@@ -62,8 +62,11 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   `generate_campaigns.py` (otras 21 misiones/plantillas + la de pruebas Debug) escriben los JSON.
   `tools/generate_terrain_assets.py` recorre las misiones y
   genera `chunk_{mapId}_r{fila}_c{col}.bmp` (**748 chunks**; 20–35 por mapa y 63 para el campo de
-  pruebas): pinta cada tile con textura propia, añade transiciones de orilla (rocío/espuma) y
-  bordes de bosque irregulares, y coloca **12 decoraciones procedurales temáticas** por mapa
+  pruebas): pinta cada tile con ruido continuo de 2 px y paleta suave (hierba, tierra/arena,
+  bosque y roca), añade autotiles por máscara de 8 vecinos con esquinas redondeadas y bordes
+  tramados entre suelos, playa húmeda y orillas con espuma/agua somera (conservando el oleaje del
+  mar profundo), acantilados con estratos, sombra proyectada y pedruscos, y coloca **12
+  decoraciones procedurales temáticas** por mapa
   (columnas, escudos, estandartes de facción, braseros, mosaicos, obeliscos, palmeras, altares,
   ánforas, armas, huesos, pecios, juncos, conchas o flores) evitando bases, unidades, nodos y
   anclas de escaramuza; el campo de pruebas reserva su explanada de 29×23 casillas desde `(8,8)` (a 8 casillas del borde) con dársena en `x=36..45`, `y=19..30`, sin decoración en el campamento ni en los márgenes de borde.
@@ -90,8 +93,8 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 ### 4.1 Estado actual
 
 - **Unidades:** sprites pixel-art de 48×48 px (`u_<id>.bmp`, pies a y=40 para conservar el anclaje
-  de media tile; elefantes y elefantes de guerra 64×64; arietes y naves pesadas 56×48; pantera
-  48×48). Cada unidad usa una hoja **6×30** (`u_<id>_sheet.bmp`) con celdas del tamaño exacto de su
+  de media tile; elefantes y elefantes de guerra 64×64; arietes 64×48; carros de batalla 72×56;
+  naves pesadas 56×48; pantera 48×48). Cada unidad usa una hoja **6×30** (`u_<id>_sheet.bmp`) con celdas del tamaño exacto de su
   sprite base: 6 clips (`idle`, `walk`, `attack`, `work`, `death`, `cast`) × 5 vistas canónicas
   (sur, sureste, este, noreste y norte). `ViewSync` calcula la dirección de 8 rumbos con
   `AnimationLibrary.UnitDirection(facing)`, selecciona la fila canónica y espeja horizontalmente
@@ -126,8 +129,8 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
 - **Silueta y legibilidad:** cada clase se lee por silueta y paleta (pelta/escudo redondo con
   emblema, lanza larga, arco recurvo, cresta del héroe, máscaras de Horus/Anubis/Bastet, cetros con
   gema, elefantes con torre de guerra, naves con ram de bronce y velas de facción). Tamaño mínimo
-  de unidad 48×48 px; animales grandes y máquinas llegan a 56/64 px y los edificios principales
-  ocupan 4×4 tiles.
+  de unidad 48×48 px; carros 72×56, elefantes 64×64, arietes 64×48, naves pesadas 56×48 y los
+  edificios principales ocupan 4×4 tiles.
 - **Efectos visuales 2D:** destellos de golpe (rectángulo/estrella breve sobre el objetivo), arcos
   de ataque cuerpo a cuerpo (sprite o línea en overlay), números de daño opcionales, aura del
   flautista (círculo tenue en overlay), círculo de Arenga, humo de obra, polvo al caminar, sangre
@@ -234,7 +237,7 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   `generate_assets.py` y el renderizador `tools/game_art.py`; genera de forma determinista las
   **165 hojas de animación (~185 MB en BMP antes de comprimir en `assets.pack`)**:
   67 de unidades (6×30 con 5 vistas canónicas/espejo a 8 direcciones, celdas de 48×48, ariete
-  56×48, elefantes 64×64, naves 48/56×48), 16 de overlay de equipo `e_*_sheet.bmp` (6×30 de
+  64×48, carros 72×56, elefantes 64×64, naves 48/56×48), 16 de overlay de equipo `e_*_sheet.bmp` (6×30 de
   48×48, armas/escudos), 70 de edificios: 58 estándar 4×8 (4 fachadas 2,5D) y 12 hojas de
   fortificación 4×32 (16 máscaras de vecinos × 2 estados) con celdas 32×32, `p_construction_sheet`
   (64×64) y props/agua/flecha
@@ -250,7 +253,8 @@ de selección, de modo que no hace falta duplicar sprites para el feedback.
   `generate_campaigns.py` genera las otras
   9 misiones de campaña, 9 plantillas personalizadas, 3 especiales y la plantilla de pruebas solo
   Debug (`mission_testing_grounds.json`); `generate_terrain_assets.py`
-  pinta los **748 chunks** con transiciones y decoración temática. Todos son deterministas
+  pinta los **748 chunks** con autotiles de terreno, iluminación de rocas y decoración temática.
+  Todos son deterministas
   (semillas fijas) y reproducen los nombres ingleses de assets, ids y datos. Al añadir arte
   procedural, ampliar el script correspondiente y sus pruebas.
 - **Fuentes:** el HUD usa el `BitmapFont` embebido en el motor (glifos 7×13, **141 caracteres**:
@@ -361,8 +365,9 @@ volumen y materiales:
 
 - **Escala y anclaje:** unidades humanoides 48×48 (pies a y=40, +0,5 tile del centro para conservar
   la selección y las barras de vida; estas se elevaron a `0,74` del tile sobre el centro);
-  elefantes/elefante de guerra 64×64; arietes y naves pesadas 56×48; caballos, camellos, carros,
-  máquinas y armas estacionarias 48×48. Los edificios mantienen exactamente la huella simulada
+  elefantes/elefante de guerra 64×64; arietes 64×48; carros 72×56; naves pesadas 56×48; caballos,
+  camellos, máquinas y armas estacionarias 48×48 (caballos, camellos y corceles se dibujan a 1,18×
+  en `ViewSync.UnitBaseVisualScale`). Los edificios mantienen exactamente la huella simulada
   (32/64/96/128 px) y los props ganan presencia: árbol 48×56, oro y caza 48×40, obra 64×64.
 - **Unidades:** soldados con armadura musculada o escamas, escudos redondos con lambda/sol/ankh,
   yelmos corintios con cresta ondeante, tiaras/coronas persas, nemes rayado egipcio, máscaras de
@@ -371,8 +376,9 @@ volumen y materiales:
   emblemas; animación 6×30 completa (incluida la fila `cast`, antes tapada por `death`).
 - **Animales y máquinas:** caballos con brida/manta/musculatura y variantes blindadas; camellos con
   albarda y borlas; elefantes con colmillos, arnés y torre de guerra con arqueros; pantera negra con
-  collar de oro; carros con caballos, ruedas/sierpes y tripulación; ariete cubierto con testa de
-  bronce; catapultas, torres de asedio, ballestas, escalas y escudos/bow estacionarios; naves
+  collar de oro; carros 72×56 con caballos completos, rueda radiada y tripulación; ariete 64×48
+  con ruedas grandes, tejado, escudos, tripulación y testa de bronce; catapultas, torres de asedio,
+  ballestas, escalas y escudos/bow estacionarios; naves
   (barcaza, birreme, trirreme, ligera/pesada) con ram de bronce, remos, velas rayadas/emblema y
   estandarte.
 - **Edificios:** Acrópolis/Palacio griego con columnata, frontón, tejado de teja y estatuas; Tachara
@@ -391,7 +397,7 @@ volumen y materiales:
   composición. La UI mantiene **460 BMP** y los **1181 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (4 casos) comprueba las 67 unidades, los 70
   edificios (incluidas 12 hojas de fortificación 4×32 con máscaras y estados distintos), las 165
-  hojas y los props; el sample queda en **558/558** pruebas en `net8.0` y
+  hojas y los props; el sample queda en **559/559** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -411,4 +417,4 @@ los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuel
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 460 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**558 pruebas** del sample en verde.
+**559 pruebas** del sample en verde.

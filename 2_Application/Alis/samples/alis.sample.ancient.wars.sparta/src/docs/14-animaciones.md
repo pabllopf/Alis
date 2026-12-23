@@ -95,15 +95,16 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 **165 hojas BMP** (celdas direccionales ampliadas y `fx_world.bmp`):
 
 - **67 hojas de unidades** (6×30; celdas del tamaño exacto del sprite base: 48×48 humanoides,
-  caballos, camellos, carros, pantera y máquinas; 56×48 arietes y naves pesadas; 64×64 elefantes;
-  56×48 trirremes/barcos pesados):
+  caballos, camellos, pantera y máquinas; 64×48 arietes; 72×56 carros; 64×64 elefantes; 56×48
+  naves pesadas, trirremes y barcos pesados):
   - Humanoides: pose por frame con el nuevo arte detallado (respiración, zancada, inclinación,
     escudo con emblema, lanza/espada/arco/flauta/bastón con gema, herramientas hacha/pico/
     martillo/azada, cresta, capa y armadura), ataque con windup/golpe/recuperación, trabajo con
     impacto y virutas/chispas, muerte en 5 fases y fila `cast` con aura (antes quedaba tapada por
     `death`; ahora las 6 filas están completas).
-  - Ariete: 56×48 con ruedas giratorias, cabezal de bronce con cuernos, lona/tejado, escudos
-    colgantes, tripulación, choque y colapso.
+  - Ariete: 64×48 con dos ruedas grandes giratorias, cabezal de bronce con cuernos, tronco largo,
+    lona/tejado con costillas, escudos colgantes, tripulación, choque y colapso; los carros usan
+    celdas de 72×56 con caballos a tamaño completo, carro y tripulación.
   - Pantera sagrada: 48×48, cuadrúpedo negro con collar de oro, cola, zancada, embestida con
     zarpas/fauces, casteo con aura dorada y muerte.
   - El **equipo dinámico** (armas y escudos) se compone en tiempo real: las 14 unidades militares
@@ -154,7 +155,7 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 
 ## 3. Validación
 
-- **Sample:** **558/558** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
+- **Sample:** **559/559** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
   las 8 direcciones, espejo oeste, clips por fachada y `ReplaceClip`; `ArtScaleTests` con 4 casos
   que verifican celdas 6×30/4×8, escala de las 67 unidades y 70 edificios, 165 hojas, props y que
   las vistas direccionales/fachadas tienen píxeles distintos; `EquipmentVisualTests` (5) que
