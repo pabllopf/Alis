@@ -378,6 +378,19 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             platform.MakeContextCurrent();
 
             Gl.Initialize(platform.GetProcAddress);
+            if (platform is ISwapIntervalPlatform swapIntervalPlatform)
+            {
+                try
+                {
+                    // The engine paces frames with its own high-resolution limiter; driver vsync
+                    // would otherwise quantize 30/60/120 caps to missed display deadlines.
+                    swapIntervalPlatform.SetSwapInterval(0);
+                }
+                catch (Exception)
+                {
+                    // A headless or unsupported driver simply keeps its default swap interval.
+                }
+            }
 
             if (!string.IsNullOrEmpty(Context.Setting.General.Name))
             {
@@ -464,6 +477,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             RenderScene();
             RenderUiOverlay();
             ProcessFrameCapture();
+            ProcessRawRecording();
 
             // Swap the buffers to display the triangle
             platform.SwapBuffers();
@@ -524,6 +538,102 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 
         /// <summary>When true the game loop exits right after the frame capture completes.</summary>
         public bool ExitAfterCapture { get; set; }
+
+        /// <summary>
+        ///     Optional output path (regular file or FIFO) that receives every rendered frame as raw
+        ///     bottom-up RGBA pixels. Used by the documentation/trailer capture tooling together with
+        ///     an external ffmpeg rawvideo reader.
+        /// </summary>
+        public string RecordRawPath { get; set; }
+
+        /// <summary>Number of raw frames to record before stopping; zero records until exit.</summary>
+        public int RecordFrameLimit { get; set; }
+
+        /// <summary>When true the game loop exits once <see cref="RecordFrameLimit" /> frames are written.</summary>
+        public bool ExitAfterRecord { get; set; }
+
+        private FileStream _recordStream;
+        private byte[] _recordPixels;
+        private int _recordedFrames;
+        private bool _recordCompleted;
+
+        /// <summary>
+        ///     Captures the current frame to <see cref="RecordRawPath" /> as raw RGBA pixels. The
+        ///     stream is opened lazily so a FIFO can be connected to ffmpeg before the first frame.
+        /// </summary>
+        private void ProcessRawRecording()
+        {
+            if (string.IsNullOrEmpty(RecordRawPath) || _recordCompleted ||
+                (RecordFrameLimit > 0 && _recordedFrames >= RecordFrameLimit))
+            {
+                return;
+            }
+
+            try
+            {
+                if (_recordStream == null)
+                {
+                    _recordStream = new FileStream(RecordRawPath, FileMode.Open, FileAccess.Write,
+                        FileShare.ReadWrite, 1 << 20, FileOptions.SequentialScan);
+                }
+
+                int[] viewport = new int[4];
+                Gl.GlGetIntegerv(0x0BA2, viewport);
+                int width = viewport[2];
+                int height = viewport[3];
+                if (width <= 0 || height <= 0)
+                {
+                    return;
+                }
+
+                int byteCount = width * height * 4;
+                if (_recordPixels == null || _recordPixels.Length != byteCount)
+                {
+                    _recordPixels = new byte[byteCount];
+                }
+
+                System.Runtime.InteropServices.GCHandle pin = System.Runtime.InteropServices.GCHandle.Alloc(
+                    _recordPixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+                try
+                {
+                    Gl.GlReadPixels(0, 0, width, height, PixelFormat.Rgba, PixelType.UnsignedByte, pin.AddrOfPinnedObject());
+                }
+                finally
+                {
+                    pin.Free();
+                }
+
+                _recordStream.Write(_recordPixels, 0, byteCount);
+                _recordedFrames++;
+                if (RecordFrameLimit > 0 && _recordedFrames >= RecordFrameLimit)
+                {
+                    _recordCompleted = true;
+                    _recordStream.Flush();
+                    _recordStream.Dispose();
+                    _recordStream = null;
+                    RecordRawPath = null;
+                    if (ExitAfterRecord)
+                    {
+                        Context.Exit();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning($"No se pudo grabar el fotograma: {ex.Message}");
+                _recordCompleted = true;
+                try
+                {
+                    _recordStream?.Dispose();
+                }
+                catch (Exception)
+                {
+                    // Ignore cleanup failures after a broken pipe.
+                }
+
+                _recordStream = null;
+            }
+        }
 
         /// <summary>
         ///     Captures the frame when a capture has been requested and the delay elapsed. The frame is
@@ -894,11 +1004,19 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         {
             Vector2F cameraPosition = camera.Item1.Value.Position;
             Vector2F cameraResolution = camera.Item1.Value.Resolution;
-            for (int i = start; i < end; i++)
+            Sprite.BeginRenderPass();
+            try
             {
-                GameObject spriteGameobject = SpriteDrawBuffer[i];
-                ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
-                sprite.Render(spriteGameobject, cameraPosition, cameraResolution, pixelsPerMeter);
+                for (int i = start; i < end; i++)
+                {
+                    GameObject spriteGameobject = SpriteDrawBuffer[i];
+                    ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
+                    sprite.Render(spriteGameobject, cameraPosition, cameraResolution, pixelsPerMeter);
+                }
+            }
+            finally
+            {
+                Sprite.EndRenderPass();
             }
         }
 

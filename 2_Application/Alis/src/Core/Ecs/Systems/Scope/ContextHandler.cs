@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics;
 using System.Threading;
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Execution;
@@ -83,11 +84,6 @@ namespace Alis.Core.Ecs.Systems.Scope
         internal float smoothDeltaTimeSum;
 
         /// <summary>
-        ///     The target frame duration
-        /// </summary>
-        private double targetFrameDuration;
-
-        /// <summary>
         ///     The total time
         /// </summary>
         private double totalTime;
@@ -101,6 +97,12 @@ namespace Alis.Core.Ecs.Systems.Scope
 
         /// <summary>True once OnStop/OnExit have been invoked for the browser loop.</summary>
         private bool _webLoopStopped;
+
+        /// <summary>Timestamp of the last executed browser frame, used to honour the FPS limit.</summary>
+        private long _lastWebFrameTimestamp;
+
+        /// <summary>True once at least one browser frame has been executed.</summary>
+        private bool _webFrameHasRun;
 #endif
 
         /// <summary>
@@ -120,14 +122,12 @@ namespace Alis.Core.Ecs.Systems.Scope
         public void Run()
         {
             InternalRuntime<AManager> internalRuntime = _context.InternalRuntime;
-            Setting setting = _context.Setting;
             TimeManager timeManager = _context.TimeManager;
 
             internalRuntime.OnInit();
             internalRuntime.OnAwake();
             internalRuntime.OnStart();
 
-            targetFrameDuration = 1 / setting.Graphic.TargetFrames;
             currentTime = timeManager.Clock.Elapsed.TotalSeconds;
             accumulator = 0;
             lastTime = timeManager.Clock.Elapsed.TotalSeconds;
@@ -202,6 +202,16 @@ namespace Alis.Core.Ecs.Systems.Scope
 
             if (_context.IsRunning)
             {
+                double desiredFrameDuration = ResolveTargetFrameDuration(_context.Setting.Graphic.TargetFrames);
+                long now = Stopwatch.GetTimestamp();
+                if (_webFrameHasRun && desiredFrameDuration > 0.0 &&
+                    (now - _lastWebFrameTimestamp) < (long) (desiredFrameDuration * Stopwatch.Frequency * 0.85))
+                {
+                    return;
+                }
+
+                _lastWebFrameTimestamp = now;
+                _webFrameHasRun = true;
                 RunFrame(_context.InternalRuntime, _context.TimeManager);
             }
 
@@ -238,6 +248,7 @@ namespace Alis.Core.Ecs.Systems.Scope
         /// <param name="timeManager">The time manager.</param>
         private void RunFrame(InternalRuntime<AManager> internalRuntime, TimeManager timeManager)
         {
+                long frameStartTimestamp = Stopwatch.GetTimestamp();
                 double frameStartTime = timeManager.Clock.Elapsed.TotalSeconds;
                 double newTime = frameStartTime;
 
@@ -299,15 +310,74 @@ namespace Alis.Core.Ecs.Systems.Scope
                 timeManager.SmoothDeltaTime = smoothDeltaTimeSum / smoothDeltaTimeCount;
                 lastDeltaTime = timeManager.DeltaTime;
 
-                double frameEndTime = timeManager.Clock.Elapsed.TotalSeconds;
-                double frameDuration = frameEndTime - frameStartTime;
 #if !browserwasm
-                if (frameDuration < targetFrameDuration)
-                {
-                    Thread.Sleep((int) ((targetFrameDuration - frameDuration) * timeManager.MillisecondsInSecond));
-                }
+                double desiredFrameDuration = ResolveTargetFrameDuration(_context.Setting.Graphic.TargetFrames);
+                WaitForFrameDeadline(frameStartTimestamp, desiredFrameDuration);
 #endif
         }
+
+        /// <summary>
+        ///     Converts a target frame rate into the duration of one frame. Non-positive, NaN or
+        ///     infinite values disable the limiter; very high values are clamped so the wait loop
+        ///     cannot spin forever.
+        /// </summary>
+        /// <param name="targetFrames">Target frames per second.</param>
+        /// <returns>Frame duration in seconds, or zero when uncapped.</returns>
+        internal static double ResolveTargetFrameDuration(double targetFrames)
+        {
+            if (double.IsNaN(targetFrames) || double.IsInfinity(targetFrames) || targetFrames <= 0.0)
+            {
+                return 0.0;
+            }
+
+            if (targetFrames > 1000.0)
+            {
+                targetFrames = 1000.0;
+            }
+
+            return 1.0 / targetFrames;
+        }
+
+#if !browserwasm
+        /// <summary>
+        ///     Holds the current frame until its target deadline using a short OS sleep followed by
+        ///     a fine spin. This avoids the coarse millisecond truncation of a single Thread.Sleep,
+        ///     which otherwise undershoots 60 Hz and cannot pace 120 Hz accurately.
+        /// </summary>
+        /// <param name="frameStartTimestamp">Stopwatch timestamp captured at the start of the frame.</param>
+        /// <param name="targetFrameDuration">Desired frame duration in seconds, or zero to disable pacing.</param>
+        internal static void WaitForFrameDeadline(long frameStartTimestamp, double targetFrameDuration)
+        {
+            if (targetFrameDuration <= 0.0)
+            {
+                return;
+            }
+
+            long deadline = frameStartTimestamp + (long) (targetFrameDuration * Stopwatch.Frequency);
+            while (true)
+            {
+                long remaining = deadline - Stopwatch.GetTimestamp();
+                if (remaining <= 0)
+                {
+                    return;
+                }
+
+                double remainingMs = remaining * 1000.0 / Stopwatch.Frequency;
+                if (remainingMs > 2.0)
+                {
+                    int sleepMs = (int) (remainingMs - 1.0);
+                    if (sleepMs > 0)
+                    {
+                        Thread.Sleep(sleepMs);
+                    }
+                }
+                else
+                {
+                    Thread.SpinWait(64);
+                }
+            }
+        }
+#endif
 
 
         /// <summary>
@@ -349,7 +419,6 @@ namespace Alis.Core.Ecs.Systems.Scope
         public void InitPreview()
         {
             InternalRuntime<AManager> internalRuntime = _context.InternalRuntime;
-            Setting setting = _context.Setting;
             TimeManager timeManager = _context.TimeManager;
 
             _context.Setting.Graphic = _context.Setting.Graphic with {PreviewMode = true};
@@ -358,7 +427,6 @@ namespace Alis.Core.Ecs.Systems.Scope
             internalRuntime.OnAwake();
             internalRuntime.OnStart();
 
-            targetFrameDuration = 1 / setting.Graphic.TargetFrames;
             currentTime = timeManager.Clock.Elapsed.TotalSeconds;
             accumulator = 0;
             lastTime = timeManager.Clock.Elapsed.TotalSeconds;

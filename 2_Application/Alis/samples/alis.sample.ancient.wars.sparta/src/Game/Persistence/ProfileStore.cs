@@ -11,6 +11,7 @@ using System.Text;
 using Alis.Core.Aspect.Data.Json;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
 {
@@ -383,6 +384,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.Quality = JsonRead.StringValue(root, "Quality", profile.Quality);
             profile.Resolution = JsonRead.StringValue(root, "Resolution", profile.Resolution);
             profile.Windowed = JsonRead.BoolValue(root, "Windowed", profile.Windowed);
+            profile.FpsLimit = JsonRead.IntValue(root, "FpsLimit", profile.FpsLimit);
             profile.Contrast = JsonRead.FloatValue(root, "Contrast", profile.Contrast);
             profile.ShadowsQuality = JsonRead.StringValue(root, "ShadowsQuality", profile.ShadowsQuality);
             profile.WaterReflections = JsonRead.BoolValue(root, "WaterReflections", profile.WaterReflections);
@@ -456,6 +458,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 writer.WriteString("Quality", profile.Quality ?? "high");
                 writer.WriteString("Resolution", profile.Resolution ?? "1280x720");
                 writer.WriteBoolean("Windowed", profile.Windowed);
+                writer.WriteNumber("FpsLimit", profile.FpsLimit);
                 writer.WriteNumber("Contrast", profile.Contrast);
                 writer.WriteString("ShadowsQuality", profile.ShadowsQuality ?? "high");
                 writer.WriteBoolean("WaterReflections", profile.WaterReflections);
@@ -607,6 +610,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             {
                 profile.Resolution = "1280x720";
             }
+
+            profile.FpsLimit = GraphicsOptions.NormalizeFpsLimit(profile.FpsLimit);
 
             if (profile.ShadowsQuality != "low" && profile.ShadowsQuality != "medium" && profile.ShadowsQuality != "high")
             {

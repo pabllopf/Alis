@@ -1238,6 +1238,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 y += 40f;
             }
 
+            DrawCycleRow(ui, x, y, width, Loc.T("options.fps_limit"), _game.Profile.FpsLimit + " FPS", () => _game.CycleFpsLimit(1), Loc.T("options.fps_limit"));
+            y += 40f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.shadows"), QualityLabel(_game.Profile.ShadowsQuality), _game.CycleShadowsQuality, Loc.T("options.shadows"));
             y += 40f;
             DrawCycleRow(ui, x, y, width, Loc.T("options.terrain_textures"), QualityLabel(_game.Profile.TerrainTextureQuality), _game.CycleTerrainTextureQuality, Loc.T("options.terrain_textures"));
@@ -1247,11 +1249,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawCycleRow(ui, x, y, width, Loc.T("options.actor_textures"), QualityLabel(_game.Profile.ActorTextureQuality), _game.CycleActorTextureQuality, Loc.T("options.actor_textures"));
             if (_game.OptionsOpenedFromGame)
             {
-                DrawOptionNote(ui, x, 382f, width, Loc.T("options.in_game_window_note"), 3);
+                DrawOptionNote(ui, x, 410f, width, Loc.T("options.in_game_window_note"), 3);
             }
             else
             {
-                DrawDisplayInfo(ui, x, 468f, width);
+                DrawDisplayInfo(ui, x, 484f, width);
             }
 
             DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.visuals"), "speed");

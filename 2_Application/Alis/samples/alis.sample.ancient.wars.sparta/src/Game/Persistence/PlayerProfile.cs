@@ -45,6 +45,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>True to run in a resizable window; false (default) opens the game in fullscreen.</summary>
         public bool Windowed { get; set; }
 
+        /// <summary>Frame-rate cap in frames per second (30, 60 or 120).</summary>
+        public int FpsLimit { get; set; } = 60;
+
         /// <summary>Visual contrast multiplier in [0.7, 1.3].</summary>
         public float Contrast { get; set; } = 1f;
 

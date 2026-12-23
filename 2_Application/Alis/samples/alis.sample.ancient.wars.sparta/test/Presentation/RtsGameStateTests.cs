@@ -10,6 +10,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using Alis.Core.Ecs.Systems.Configuration;
+using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic.Ui;
 using Alis.Sample.Ancient.Wars.Sparta.Game;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
@@ -344,6 +346,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 game.CycleResolution();
                 Assert.Equal("1366x768", game.Profile.Resolution);
                 Assert.False(game.Profile.Windowed);
+                game.Context = new Context(new Setting());
+                Assert.Equal(60, game.Profile.FpsLimit);
+                Assert.Equal(60.0, game.Context.Setting.Graphic.TargetFrames, 3);
+                game.CycleFpsLimit(1);
+                Assert.Equal(120, game.Profile.FpsLimit);
+                Assert.Equal(120.0, game.Context.Setting.Graphic.TargetFrames, 3);
+                Assert.Equal(120, ProfileStore.Load().FpsLimit);
+                game.CycleFpsLimit(1);
+                Assert.Equal(30, game.Profile.FpsLimit);
+                Assert.Equal(30.0, game.Context.Setting.Graphic.TargetFrames, 3);
+                game.CycleFpsLimit(-1);
+                Assert.Equal(120, game.Profile.FpsLimit);
                 game.ToggleWindowMode();
                 Assert.True(game.Profile.Windowed);
                 Assert.True(ProfileStore.Load().Windowed);
@@ -411,6 +425,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal("high", game.Profile.Quality);
                 Assert.Equal("1280x720", game.Profile.Resolution);
                 Assert.False(game.Profile.Windowed);
+                Assert.Equal(60, game.Profile.FpsLimit);
+                Assert.Equal(60.0, game.Context.Setting.Graphic.TargetFrames, 3);
+                game.Context = null;
                 Assert.Equal("high", game.Profile.ShadowsQuality);
                 Assert.True(game.Profile.WaterReflections);
                 Assert.True(game.Profile.WaterRefraction);
@@ -1059,7 +1076,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                     Assert.DoesNotContain(batch.Texts, t => t.Text == Loc.T("options.network"));
                     Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("options.in_game_window_note")));
                     Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.quality"));
+                    Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.fps_limit"));
+                    Assert.Contains(batch.Texts, t => t.Text == "60 FPS");
+                    game.CycleFpsLimit(1);
+                    Assert.Equal(120, game.Profile.FpsLimit);
+                    batch = new UiBatch();
+                    hud.Build(batch, frame);
+                    Assert.Contains(batch.Texts, t => t.Text == "120 FPS");
+                    Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("options.fps_applied", 120)));
                     game.ResetOptions();
+                    Assert.Equal(60, game.Profile.FpsLimit);
                     Assert.Equal("1600x900", game.Profile.Resolution);
                     Assert.True(game.Profile.Windowed);
                     game.GoBackFromFrontEnd();
@@ -1074,6 +1100,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                     Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.resolution"));
                     Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.display_mode"));
                     Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.network"));
+                    Assert.Contains(batch.Texts, t => t.Text == Loc.T("options.fps_limit"));
                 });
             }
             finally

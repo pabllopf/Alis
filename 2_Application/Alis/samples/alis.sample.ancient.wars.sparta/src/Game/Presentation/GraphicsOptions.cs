@@ -21,6 +21,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             "1024x768", "1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440"
         };
 
+        /// <summary>Supported frame-rate caps in ascending order.</summary>
+        public static readonly int[] FpsLimits = { 30, 60, 120 };
+
+        /// <summary>Default frame-rate cap used by new and reset profiles.</summary>
+        public const int DefaultFpsLimit = 60;
+
         /// <summary>Returns true when a resolution label is in the supported list.</summary>
         /// <param name="resolution">Resolution label such as 1600x900.</param>
         /// <returns>True when supported.</returns>
@@ -40,6 +46,50 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             return false;
+        }
+
+        /// <summary>Returns true when a frame-rate cap is one of the supported values.</summary>
+        /// <param name="fps">Frame-rate cap in frames per second.</param>
+        /// <returns>True when supported.</returns>
+        public static bool IsSupportedFpsLimit(int fps)
+        {
+            for (int i = 0; i < FpsLimits.Length; i++)
+            {
+                if (FpsLimits[i] == fps)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Returns the given frame-rate cap when supported, otherwise the default cap.</summary>
+        /// <param name="fps">Requested frame-rate cap.</param>
+        /// <returns>A supported cap (30, 60 or 120).</returns>
+        public static int NormalizeFpsLimit(int fps)
+        {
+            return IsSupportedFpsLimit(fps) ? fps : DefaultFpsLimit;
+        }
+
+        /// <summary>Cycles the frame-rate cap list forward or backward.</summary>
+        /// <param name="current">Current cap in frames per second.</param>
+        /// <param name="direction">+1 next or -1 previous.</param>
+        /// <returns>The next supported cap.</returns>
+        public static int CycleFpsLimit(int current, int direction)
+        {
+            int index = 1;
+            for (int i = 0; i < FpsLimits.Length; i++)
+            {
+                if (FpsLimits[i] == current)
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            int next = ((index + direction) % FpsLimits.Length + FpsLimits.Length) % FpsLimits.Length;
+            return FpsLimits[next];
         }
 
         /// <summary>Cycles the resolution list forward or backward.</summary>

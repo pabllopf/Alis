@@ -71,6 +71,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(1f, GraphicsOptions.TextureScaleForResource("anything.bmp", null));
         }
 
+        /// <summary>Frame-rate caps accept only 30, 60 and 120 FPS and cycle with wrap-around.</summary>
+        [Fact]
+        public void ShouldValidateAndCycleFpsLimits()
+        {
+            Assert.Equal(new[] { 30, 60, 120 }, GraphicsOptions.FpsLimits);
+            Assert.Equal(60, GraphicsOptions.DefaultFpsLimit);
+            Assert.All(GraphicsOptions.FpsLimits, fps => Assert.True(GraphicsOptions.IsSupportedFpsLimit(fps)));
+            Assert.False(GraphicsOptions.IsSupportedFpsLimit(0));
+            Assert.False(GraphicsOptions.IsSupportedFpsLimit(144));
+            Assert.Equal(60, GraphicsOptions.NormalizeFpsLimit(37));
+            Assert.Equal(30, GraphicsOptions.NormalizeFpsLimit(30));
+            Assert.Equal(120, GraphicsOptions.CycleFpsLimit(60, 1));
+            Assert.Equal(30, GraphicsOptions.CycleFpsLimit(120, 1));
+            Assert.Equal(60, GraphicsOptions.CycleFpsLimit(30, 1));
+            Assert.Equal(30, GraphicsOptions.CycleFpsLimit(60, -1));
+            Assert.Equal(120, GraphicsOptions.CycleFpsLimit(30, -1));
+        }
+
         /// <summary>Resolution cycling moves through the supported list and wraps around.</summary>
         [Fact]
         public void ShouldCycleSupportedResolutions()

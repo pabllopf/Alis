@@ -150,6 +150,9 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Uniform location of the viewport size in the text program.</summary>
         private static int _textViewportLocation;
 
+        /// <summary>Cached uniform location of the font atlas sampler.</summary>
+        private static int _textSamplerLocation;
+
         /// <summary>Vertex array used for text geometry.</summary>
         private static uint _textVao;
 
@@ -164,6 +167,9 @@ namespace Alis.Core.Graphic.Ui
 
         /// <summary>Uniform location of the viewport size in the image program.</summary>
         private static int _imageViewportLocation;
+
+        /// <summary>Cached uniform location of the image sampler.</summary>
+        private static int _imageSamplerLocation;
 
         /// <summary>Vertex array used for textured images.</summary>
         private static uint _imageVao;
@@ -338,12 +344,14 @@ namespace Alis.Core.Graphic.Ui
 
             _textProgram = CreateProgram(TextVertexShader, TextFragmentShader);
             _textViewportLocation = Gl.GlGetUniformLocation(_textProgram, "uViewport");
+            _textSamplerLocation = Gl.GlGetUniformLocation(_textProgram, "uFont");
             _textVao = Gl.GenVertexArray();
             _textVbo = Gl.GenBuffer();
             ConfigureVertexLayout(_textVao, _textVbo, TextFloatsPerVertex, textured: true);
 
             _imageProgram = CreateProgram(ImageVertexShader, ImageFragmentShader);
             _imageViewportLocation = Gl.GlGetUniformLocation(_imageProgram, "uViewport");
+            _imageSamplerLocation = Gl.GlGetUniformLocation(_imageProgram, "uImage");
             _imageVao = Gl.GenVertexArray();
             _imageVbo = Gl.GenBuffer();
             ConfigureVertexLayout(_imageVao, _imageVbo, TextFloatsPerVertex, textured: true);
@@ -437,7 +445,7 @@ namespace Alis.Core.Graphic.Ui
             Gl.GlUniform2F(_textViewportLocation, viewportWidth, viewportHeight);
             Gl.GlActiveTexture(TextureUnit.Texture0);
             Gl.GlBindTexture(TextureTarget.Texture2D, _fontTexture);
-            Gl.GlUniform1I(Gl.GlGetUniformLocation(_textProgram, "uFont"), 0);
+            Gl.GlUniform1I(_textSamplerLocation, 0);
             Gl.GlBindVertexArray(_textVao);
             Gl.GlBindBuffer(BufferTarget.ArrayBuffer, _textVbo);
             Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, new Span<float>(_textVertices, 0, _textCount), BufferUsageHint.DynamicDraw);
@@ -498,7 +506,7 @@ namespace Alis.Core.Graphic.Ui
             Gl.GlUniform2F(_imageViewportLocation, viewportWidth, viewportHeight);
             Gl.GlActiveTexture(TextureUnit.Texture0);
             Gl.GlBindTexture(TextureTarget.Texture2D, texture);
-            Gl.GlUniform1I(Gl.GlGetUniformLocation(_imageProgram, "uImage"), 0);
+            Gl.GlUniform1I(_imageSamplerLocation, 0);
             Gl.GlBindVertexArray(_imageVao);
             Gl.GlBindBuffer(BufferTarget.ArrayBuffer, _imageVbo);
             Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, new Span<float>(_imageVertices, 0, _imageCount), BufferUsageHint.DynamicDraw);
