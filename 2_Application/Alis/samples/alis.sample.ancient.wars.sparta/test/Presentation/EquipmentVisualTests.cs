@@ -43,6 +43,64 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             }
         }
 
+        /// <summary>Every faction technology owns a distinct representative icon used by research and wiki.</summary>
+        [Fact]
+        public void EveryTechnologyShouldHaveAUniqueRepresentativeIconAndWikiIcon()
+        {
+            GameDatabase db = GameDatabase.LoadDefault();
+            HashSet<int> hashes = new HashSet<int>();
+            foreach (TechDef tech in db.Techs)
+            {
+                Image icon = Image.LoadImageFromResources("ui_i_tech_" + tech.Id + ".bmp");
+                Assert.NotNull(icon);
+                Assert.Equal(32, icon.Width);
+                Assert.Equal(32, icon.Height);
+                Assert.True(hashes.Add(HashImage(icon)), tech.Id + " technology icon must be distinct");
+                Assert.Equal("tech_" + tech.Id, UiAssets.TechIconName(tech.Id));
+                Assert.NotNull(UiAssets.TechIcon(tech.Id));
+            }
+
+            List<WikiEntry> entries = WikiCatalog.Build(db, (int) WikiCategory.Technologies);
+            Assert.Equal(db.Techs.Count, entries.Count);
+            foreach (WikiEntry entry in entries)
+            {
+                Assert.Equal("tech_" + entry.Id, entry.Icon);
+            }
+        }
+
+        /// <summary>Every unit owns a distinct training preview icon and loadout portrait with its weapon icons.</summary>
+        [Fact]
+        public void EveryUnitShouldHaveAUniqueTrainingPreviewIconAndLoadoutPortrait()
+        {
+            GameDatabase db = GameDatabase.LoadDefault();
+            HashSet<int> iconHashes = new HashSet<int>();
+            HashSet<int> portraitHashes = new HashSet<int>();
+            foreach (UnitDef unit in db.Units)
+            {
+                Image icon = Image.LoadImageFromResources("ui_i_unit_" + unit.Id + ".bmp");
+                Assert.NotNull(icon);
+                Assert.Equal(32, icon.Width);
+                Assert.Equal(32, icon.Height);
+                Assert.True(iconHashes.Add(HashImage(icon)), unit.Id + " training preview icon must be distinct");
+                Image preview = Image.LoadImageFromResources("ui_p_unit_" + unit.Id + ".bmp");
+                Assert.NotNull(preview);
+                Assert.Equal(96, preview.Width);
+                Assert.Equal(96, preview.Height);
+                Assert.True(portraitHashes.Add(HashImage(preview)), unit.Id + " loadout portrait must be distinct");
+                Assert.Equal("unit_" + unit.Id, UiAssets.UnitPreviewIconName(unit.Id));
+                Assert.NotNull(UiAssets.UnitPreviewIcon(unit.Id));
+                Assert.NotNull(UiAssets.UnitPreviewPortrait(unit.Id));
+            }
+
+            List<WikiEntry> entries = WikiCatalog.Build(db, (int) WikiCategory.Units);
+            Assert.Equal(db.Units.Count, entries.Count);
+            foreach (WikiEntry entry in entries)
+            {
+                Assert.Equal("unit_" + entry.Id, entry.Icon);
+                Assert.NotNull(UiAssets.UnitPreviewPortrait(entry.Id));
+            }
+        }
+
         /// <summary>Every weapon and shield has its own directional 6x30 animation sheet.</summary>
         [Fact]
         public void EveryEquipmentShouldHaveItsOwnAnimationSheet()

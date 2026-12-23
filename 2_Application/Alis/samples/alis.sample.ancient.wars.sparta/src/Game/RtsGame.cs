@@ -49,6 +49,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The bottom bar height
         /// </summary>
         private const float BottomBarHeight = 152f;
+        /// <summary>
+        ///     Top HUD-safe inset in logical pixels: lets the camera pan top map edges below the
+        ///     top bar, hero column, objectives/notifications column, tutorial strip and event log.
+        /// </summary>
+        private const float TopPlayfieldInset = 340f;
+        /// <summary>
+        ///     Bottom HUD-safe inset in logical pixels: clears the bottom bar plus the floating
+        ///     idle-worker button above it so the bottom-left map corner stays interactable.
+        /// </summary>
+        private const float BottomPlayfieldInset = 192f;
 
         /// <summary>Injected by the scene manager: the game context.</summary>
         public Context Context { get; set; }
@@ -1301,6 +1311,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _mapHeight = _missionDef.Map.Height;
 
             Camera = new CameraRig(_viewportW, _viewportH, _missionDef.Map.Width, _missionDef.Map.Height);
+            Camera.SetScreenMargins(0f, TopPlayfieldInset, 0f, BottomPlayfieldInset);
             Camera.Resize(_missionDef.Map.Width, _missionDef.Map.Height);
             _cameraEntity = _scene.Create<Transform, Camera>(
                 new Transform(new Vector2F(Camera.CenterX, _mapHeight - Camera.CenterY), 0f, new Vector2F(1f, 1f)),
@@ -1375,9 +1386,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _layout = next;
             _viewportW = next.LogicalWidth;
             _viewportH = next.LogicalHeight;
-            if (Camera != null && (previousWidth != _viewportW || previousHeight != _viewportH))
+            if (Camera != null)
             {
-                Camera.SetViewportSize(_viewportW, _viewportH);
+                Camera.SetScreenMargins(0f, TopPlayfieldInset, 0f, BottomPlayfieldInset);
+                if (previousWidth != _viewportW || previousHeight != _viewportH)
+                {
+                    Camera.SetViewportSize(_viewportW, _viewportH);
+                }
             }
         }
 

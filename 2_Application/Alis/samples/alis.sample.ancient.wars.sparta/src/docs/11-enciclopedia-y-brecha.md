@@ -15,22 +15,22 @@
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4 en aquel corte; estado actual F4 53/53, F5 10/10, F6 1/4).
 >
-> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **545/545 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **98/101 tareas** hechas (sólo quedan `F6-02`…`F6-04`; `F6-01` multijugador en red completado). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
+> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **548/548 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **98/101 tareas** hechas (sólo quedan `F6-02`…`F6-04`; `F6-01` multijugador en red completado). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 >
 > **Ampliación de mecánicas originales (mismo día):** equipos/alianzas con visión, auras,
 > objetivos, IA y minimapa compartidos; abordaje naval con superioridad de marines y tripulación
 > de presa; aura de armadura de escudos estacionarios; habilidades de héroe de niveles 4–6
 > (potencia/radio/recarga/armadura); campamento de curación persistente del sanador; IA que usa
-> habilidades de héroe y revive caídos. 1181 claves trilingües y **545/545 pruebas** del sample.
+> habilidades de héroe y revive caídos. 1181 claves trilingües y **548/548 pruebas** del sample.
 >
 > **Ampliación de asedio y fortificación (2026-12-22):** tripulación seleccionable desde el HUD y
 > por clic derecho (los trabajadores caminan hasta la máquina), embarque/montura y desembarque con
 > botones contextuales, escalas de asalto con dos plazas para cruzar murallas, bases enemigas de
 > campaña y escaramuza con anillo de muralla de piedra, puerta y dos trampas, y asignación de
-> tripulación por la IA. Suite del sample **545/545**; 1181 claves EN/ES/FR.
+> tripulación por la IA. Suite del sample **548/548**; 1181 claves EN/ES/FR.
 >
 > **Ampliación de cinemáticas (2026-12-22):** 3 prólogos de campaña + 12 cinemáticas de misión +
-> escaramuza con 41 líneas trilingües EN/ES/FR, voz hablada (123 WAV), subtítulos y cámara
+> escaramuza con 41 líneas trilingües EN/ES/FR, voz hablada neuronal (123 WAV, 24 kHz), subtítulos y cámara
 > dinámica sobre el mapa vivo; `CinematicCatalog`/`CinematicDirector`/`CinematicCamera`,
 > `cinematics.json`, `generate_cinematic_audio.py` y `CinematicTests`.
 >
@@ -38,14 +38,14 @@
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **545/545 pruebas** del sample + **1151/1151** de `Alis.Extension.Network` (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **98 tareas hechas · 3 pendientes** (`F6-02`…`F6-04`). Las
+> Contadores actuales: **548/548 pruebas** del sample + **1151/1151** de `Alis.Extension.Network` (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **98 tareas hechas · 3 pendientes** (`F6-02`…`F6-04`). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
 
-<p align="center"><img src="../../../../../../docs/screenshoots/09_wiki_units.png" alt="Enciclopedia en juego: capítulo de unidades." width="760"><br><sub>Enciclopedia en juego: capítulo de unidades.</sub></p>
+<p align="center"><img src="screenshoots/09_wiki_units.png" alt="Enciclopedia en juego: capítulo de unidades." width="760"><br><sub>Enciclopedia en juego: capítulo de unidades.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/12_gameplay_economy.png" alt="Gestión de trabajadores, recursos y construcción." width="760"><br><sub>Gestión de trabajadores, recursos y construcción.</sub></p>
+<p align="center"><img src="screenshoots/12_gameplay_economy.png" alt="Gestión de trabajadores, recursos y construcción." width="760"><br><sub>Gestión de trabajadores, recursos y construcción.</sub></p>
 
 
 ---
@@ -292,7 +292,7 @@
   (ver `13-audio.md`).
 - **Arte/animaciones:** 95 sprites base de mundo + **165 hojas de animación procedurales**
   unidades 6×30 (6 clips × 5 vistas canónicas; 8 direcciones con espejo), edificios 4×8 (2 clips × 4 fachadas 2,5D), obra/props/agua/flecha y `fx_world.bmp` 4×24 para
-  herramientas/efectos/estados; 312 BMP de interfaz; ver `05-render-2d-y-assets.md` y
+  herramientas/efectos/estados; 460 BMP de interfaz; ver `05-render-2d-y-assets.md` y
   `14-animaciones.md`.
 - **Pruebas:** 199 pruebas del sample en `net8.0` y `net10.0` + 693 del módulo de audio + pruebas
   de motor (incluidas UV de `Sprite`).

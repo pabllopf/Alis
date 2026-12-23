@@ -249,9 +249,18 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_key, name, b
     reserved = map_layouts.reserved_for_buildings(initial_buildings, initial_units, BUILDING_SIZES)
     reserved |= map_layouts.reserved_for_skirmish(w, h)
     if mission_id == "testing_grounds":
-        for y in range(2, 25):
-            for x in range(2, 31):
+        for y in range(8, 31):
+            for x in range(8, 37):
                 reserved.add((x, y))
+        for col, row in map_layouts.testing_anchor_cells(w, h):
+            for y in range(row - 2, row + 7):
+                for x in range(col - 2, col + 7):
+                    reserved.add((x, y))
+        # Keep resource nodes at least six tiles away from every map edge.
+        for y in range(h):
+            for x in range(w):
+                if x < 6 or y < 6 or x >= w - 6 or y >= h - 6:
+                    reserved.add((x, y))
     nodes = map_layouts.build_nodes(map_key, tiles, reserved=reserved, extra_reserved=avoided)
 
     rally_x, rally_y = find_walkable(tiles, e_base[0], e_base[1] + 4, avoided)

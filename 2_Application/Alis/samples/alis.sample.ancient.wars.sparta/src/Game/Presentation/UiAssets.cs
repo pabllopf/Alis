@@ -69,6 +69,56 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return string.IsNullOrEmpty(name) ? null : Icon(name);
         }
 
+        /// <summary>Returns the unique 32x32 icon name (ui_i_tech_&lt;id&gt;.bmp) for a technology.</summary>
+        /// <param name="techId">Technology definition id.</param>
+        /// <returns>Icon name without file name prefix, or empty.</returns>
+        internal static string TechIconName(string techId)
+        {
+            return string.IsNullOrWhiteSpace(techId) ? string.Empty : "tech_" + techId;
+        }
+
+        /// <summary>Returns the unique representative icon for a technology or upgrade.</summary>
+        /// <param name="techId">Technology definition id.</param>
+        /// <returns>The cached image, or null.</returns>
+        internal static Image TechIcon(string techId)
+        {
+            string name = TechIconName(techId);
+            return string.IsNullOrEmpty(name) ? null : Icon(name);
+        }
+
+        /// <summary>Returns the unique building icon name (ui_i_b_&lt;id&gt;.bmp).</summary>
+        /// <param name="buildingId">Building definition id.</param>
+        /// <returns>Icon name without file name prefix, or empty.</returns>
+        internal static string BuildingIconName(string buildingId)
+        {
+            return string.IsNullOrWhiteSpace(buildingId) ? string.Empty : "b_" + buildingId;
+        }
+
+        /// <summary>Returns the custom 32x32 training preview icon name for a unit loadout.</summary>
+        /// <param name="unitId">Unit definition id.</param>
+        /// <returns>Icon name without file name prefix, or empty.</returns>
+        internal static string UnitPreviewIconName(string unitId)
+        {
+            return string.IsNullOrWhiteSpace(unitId) ? string.Empty : "unit_" + unitId;
+        }
+
+        /// <summary>Returns the custom 32x32 training preview icon with weapon badges for a unit.</summary>
+        /// <param name="unitId">Unit definition id.</param>
+        /// <returns>The cached image, or null.</returns>
+        internal static Image UnitPreviewIcon(string unitId)
+        {
+            string name = UnitPreviewIconName(unitId);
+            return string.IsNullOrEmpty(name) ? null : Icon(name);
+        }
+
+        /// <summary>Returns the 96x96 loadout preview portrait (unit plus weapon icons) for a unit.</summary>
+        /// <param name="unitId">Unit definition id.</param>
+        /// <returns>The cached image, or null.</returns>
+        internal static Image UnitPreviewPortrait(string unitId)
+        {
+            return string.IsNullOrWhiteSpace(unitId) ? null : Load("ui_p_unit_" + unitId + ".bmp");
+        }
+
         /// <summary>Returns the portrait card generated for a unit or building sprite.</summary>
         /// <param name="spriteFile">Sprite file name such as u_hoplite.bmp.</param>
         /// <returns>The portrait image or null.</returns>

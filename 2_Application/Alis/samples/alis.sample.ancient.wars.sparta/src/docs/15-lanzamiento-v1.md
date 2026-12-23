@@ -1,14 +1,14 @@
 # 15 — Lanzamiento v1.0: manual, release y deuda post-1.0
 
 > **Fecha:** 2026-12-21 · **Estado:** v1.0 del sample completada (98/101 tareas; las 3 restantes son
-> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 545/545 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
+> `F6-02`…`F6-04`, post-1.0; `F6-01` multijugador en red completado) · **Pruebas:** 548/548 sample (`net8.0` y `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > UV/tinte/contraste de `Sprite`, viewport y `UiBatch.Transform` en el motor · **Wiki trilingüe:** 7 capítulos,
-> 193 entradas EN/ES/FR, F2/menú/pausa/HUD; 312 BMP de UI, 748 chunks de terreno, 165 hojas de animación y 141 glifos de fuente.
+> 193 entradas EN/ES/FR, F2/menú/pausa/HUD; 460 BMP de UI, 748 chunks de terreno, 165 hojas de animación y 141 glifos de fuente.
 > **Arte:** pase pixel-art con 67 unidades de 48/56/64 px, 70 edificios detallados por facción y props/efectos redibujados (`tools/game_art.py`, `ArtScaleTests`).
 
-<p align="center"><img src="../../../../../../docs/screenshoots/01_main_menu.png" alt="Menú principal de Ancient Wars: Sparta" width="760"><br><sub>Ancient Wars: Sparta — menú principal.</sub></p>
+<p align="center"><img src="screenshoots/01_main_menu.png" alt="Menú principal de Ancient Wars: Sparta" width="760"><br><sub>Ancient Wars: Sparta — menú principal.</sub></p>
 
-<p align="center"><img src="../../../../../../docs/screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real" width="760"><br><sub>Combate en tiempo real con HUD completo.</sub></p>
+<p align="center"><img src="screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real" width="760"><br><sub>Combate en tiempo real con HUD completo.</sub></p>
 
 
 
@@ -16,12 +16,12 @@
 
 ### Tráilers y galería de capturas
 
-- **Tráilers** en [`docs/videos/`](../../../../../../docs/videos/README.md):
-  [`15 s`](../../../../../../docs/videos/ancient_wars_sparta_trailer_15s.mp4),
-  [`30 s`](../../../../../../docs/videos/ancient_wars_sparta_trailer_30s.mp4) y
-  [`60 s`](../../../../../../docs/videos/ancient_wars_sparta_trailer_60s.mp4) (1920×1080, 30 fps,
+- **Tráilers** en [`videos/`](videos/README.md):
+  [`15 s`](videos/ancient_wars_sparta_trailer_15s.mp4),
+  [`30 s`](videos/ancient_wars_sparta_trailer_30s.mp4) y
+  [`60 s`](videos/ancient_wars_sparta_trailer_60s.mp4) (1920×1080, 30 fps,
   H.264/AAC con música original del juego).
-- **20 capturas de juego real** en [`docs/screenshoots/`](../../../../../../docs/screenshoots/README.md)
+- **20 capturas de juego real** en [`screenshoots/`](screenshoots/README.md)
   (menú, facción, campaña, cinemática, partida personalizada, opciones, wiki, guardado, partida,
   economía, marcha, combate, héroe, naval, diplomacia, registro F12, pausa y diseñador).
 

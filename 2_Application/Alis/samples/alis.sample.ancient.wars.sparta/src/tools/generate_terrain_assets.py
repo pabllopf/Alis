@@ -397,9 +397,17 @@ def reserved_cells(mission):
     h = mission["map"]["height"]
     cells |= map_layouts.reserved_for_skirmish(w, h)
     if mission.get("id") == "testing_grounds":
-        for y in range(2, 25):
-            for x in range(2, 31):
+        for y in range(8, 31):
+            for x in range(8, 37):
                 cells.add((x, y))
+        for col, row in map_layouts.testing_anchor_cells(w, h):
+            for y in range(row - 2, row + 7):
+                for x in range(col - 2, col + 7):
+                    cells.add((x, y))
+        for y in range(h):
+            for x in range(w):
+                if x < 6 or y < 6 or x >= w - 6 or y >= h - 6:
+                    cells.add((x, y))
     return cells
 
 

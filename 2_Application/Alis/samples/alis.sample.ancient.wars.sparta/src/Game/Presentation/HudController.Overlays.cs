@@ -22,7 +22,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
-            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 176));
+            ui.Rect(0f, 0f, w, h, ModalScrim);
             BlockRegion(w, h, () => { });
             float pw = MathF.Min(384f, w - 48f);
             float availableTop = HudTopHeight + 8f;
@@ -70,7 +70,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
-            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 188));
+            ui.Rect(0f, 0f, w, h, ModalScrim);
             BlockRegion(w, h, () => { });
             bool victory = world.LocalVictory;
             bool campaign = !_game.CurrentIsSkirmish && MissionCatalog.Find(_game.CurrentMissionId) != null;
@@ -174,7 +174,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
-            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 160));
+            ui.Rect(0f, 0f, w, h, ModalScrim);
             const int wrapChars = 54;
             string[] controlKeys =
             {
@@ -310,7 +310,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float x = (w - pw) * 0.5f;
             float y = MathF.Max(HudTopHeight + 20f, h - HudBarHeight - ph - 10f);
             BlockRegion(w, h, () => { });
-            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 120));
+            ui.Rect(0f, 0f, w, h, ModalScrim);
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
             ui.Rect(x + 6f, y + 6f, pw - 12f, 1f, UiTheme.GoldDim);
@@ -319,8 +319,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 : Loc.T("hud.designer_title", Loc.T(def.Name));
             ui.Text(UiTheme.FitText(designerTitle, pw - 36f, 1.12f), x + pw * 0.5f, y + 12f, UiTheme.GoldBright, 1.12f, UiTextAlign.Center, true);
 
-            // Portrait and stats.
+            // Portrait and stats; weapon/shield icons preview the active loadout.
             UiTheme.DrawPortrait(ui, UiAssets.Portrait(def.Sprite), x + 18f, y + 36f, 112f, 112f, -1f, true);
+            DrawDesignerLoadoutBadges(ui, x + 18f, y + 36f, 112f, 112f, _game.DesignerLoadout.Primary, _game.DesignerLoadout.Secondary, _game.DesignerLoadout.Shield);
             float sx = x + 148f;
             float statsW = pw - 148f - 18f;
             ui.Text(UiTheme.FitText(Loc.T(def.Name), statsW, 1.22f), sx, y + 36f, UiTheme.Gold, 1.22f, UiTextAlign.Left, true);
@@ -417,6 +418,43 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 Loc.T("tip.cancel", Loc.T("hud.designer_cancel")));
         }
 
+        private void DrawDesignerLoadoutBadges(UiBatch ui, float x, float y, float w, float h, string primary, string secondary, string shield)
+        {
+            List<string> ids = new List<string>();
+            AddBadgeId(ids, primary);
+            AddBadgeId(ids, secondary);
+            AddBadgeId(ids, shield);
+            if (ids.Count == 0)
+            {
+                return;
+            }
+
+            float stripH = 27f;
+            float stripY = y + h - stripH - 5f;
+            ui.Rect(x + 6f, stripY, w - 12f, stripH, new Color(8, 6, 5, 245));
+            ui.Rect(x + 6f, stripY, w - 12f, 1f, new Color(222, 184, 106, 230));
+            const float iconSize = 21f;
+            const float gap = 4f;
+            float total = ids.Count * iconSize + (ids.Count - 1) * gap;
+            float startX = x + (w - total) * 0.5f;
+            for (int i = 0; i < ids.Count; i++)
+            {
+                var icon = UiAssets.EquipmentIcon(ids[i]);
+                if (icon != null)
+                {
+                    ui.Image(icon, startX + i * (iconSize + gap), stripY + 3f, iconSize, iconSize);
+                }
+            }
+        }
+
+        private static void AddBadgeId(List<string> ids, string equipmentId)
+        {
+            if (!string.IsNullOrWhiteSpace(equipmentId) && !ids.Contains(equipmentId))
+            {
+                ids.Add(equipmentId);
+            }
+        }
+
         private void DrawDesignerRowHud(UiBatch ui, SimWorld world, PlayerState player, string slot, string label, string currentId, float x, float y, float width)
         {
             ui.Text(label, x, y + 5f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
@@ -428,7 +466,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int stock = player.LootStockOf(currentId);
             bool sellable = stock > 0 && !string.IsNullOrEmpty(currentId) && world.Db.TryEquipment(currentId, out _);
             float boxW = (sellable ? sell1X - 4f : prevX - 4f) - boxX;
-            ui.Rect(boxX, y, MathF.Max(40f, boxW), 24f, new Color(26, 30, 35, 245));
+            ui.Rect(boxX, y, MathF.Max(40f, boxW), 24f, new Color(26, 30, 35, 255));
             ui.Rect(boxX, y, MathF.Max(40f, boxW), 1f, UiTheme.Bronze);
             ui.Rect(boxX, y + 23f, MathF.Max(40f, boxW), 1f, UiTheme.SteelDeep);
             string name = string.IsNullOrEmpty(currentId) ? Loc.T("hud.designer_empty") : EquipmentLabel(world, currentId);
@@ -468,7 +506,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, x + 96f, y + 7f, 112f, 24f, Loc.T(_game.ChatAlliesOnly ? "chat.allies" : "chat.all"), _game.ToggleChatChannel, "chat", _game.ChatAlliesOnly, true, Loc.T("chat.all"), 0.78f);
             MenuIconButton(ui, x + panelW - 34f, y + 7f, 24f, 24f, "cross", _game.CloseChat, Loc.T("chat.hint"));
 
-            ui.Rect(x + 12f, y + 38f, panelW - 24f, 112f, new Color(10, 13, 16, 240));
+            ui.Rect(x + 12f, y + 38f, panelW - 24f, 112f, new Color(10, 13, 16, 255));
             IReadOnlyList<string> log = _game.ChatLog;
             if (log.Count == 0)
             {
@@ -500,7 +538,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
-            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 120));
+            ui.Rect(0f, 0f, w, h, ModalScrim);
             float pw = MathF.Min(580f, w - 48f);
             float availableTop = HudTopHeight + 6f;
             float availableBottom = h - HudBarHeight - 6f;
@@ -532,7 +570,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             PlayerState human = world.Players[humanId];
             ui.Text(Loc.T("diplo.recipient"), x + 34f, y + 66f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
             MenuIconButton(ui, x + 34f, y + 90f, 30f, 30f, "arrow_left", () => _game.CycleDiplomacyTarget(-1), Loc.T("campaign.campaign_prev"));
-            ui.Rect(x + 70f, y + 90f, 440f, 30f, new Color(18, 22, 26, 245));
+            ui.Rect(x + 70f, y + 90f, 440f, 30f, new Color(18, 22, 26, 255));
             string faction = Loc.T(world.Db.Faction(recipient.Faction).Name);
             ui.Text(UiTheme.FitText(Loc.T("diplo.recipient_line", Loc.T(recipient.Name), faction), 420f, 0.94f), x + 82f, y + 97f, UiTheme.Parchment, 0.94f, UiTextAlign.Left, true);
             MenuIconButton(ui, x + pw - 64f, y + 90f, 30f, 30f, "arrow_right", () => _game.CycleDiplomacyTarget(1), Loc.T("campaign.campaign_next"));
@@ -557,7 +595,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             ui.Text(label, x, y + 8f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
             MenuButton(ui, x + 132f, y, 62f, 30f, "-50", () => _game.AdjustDiplomacyAmount(resource, -50), null, false, true, label, 0.8f, "diplomacy");
-            ui.Rect(x + 202f, y, 104f, 30f, new Color(14, 18, 22, 245));
+            ui.Rect(x + 202f, y, 104f, 30f, new Color(14, 18, 22, 255));
             ui.Text(value.ToString(), x + 254f, y + 8f, UiTheme.GoldBright, 1f, UiTextAlign.Center, true);
             MenuButton(ui, x + 314f, y, 62f, 30f, "+50", () => _game.AdjustDiplomacyAmount(resource, 50), null, false, true, label, 0.8f, "diplomacy");
         }

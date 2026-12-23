@@ -10,10 +10,10 @@
 > «propuesta» son puntos de partida para balancear; los implementados viven en
 > `Assets/Data/gamedata.json`.
 
-<p align="center"><img src="../../../../../../docs/screenshoots/14_gameplay_combat.png" alt="Combate con formaciones, estancias y habilidades." width="760"><br><sub>Combate con formaciones, estancias y habilidades.</sub></p>
+<p align="center"><img src="screenshoots/14_gameplay_combat.png" alt="Combate con formaciones, estancias y habilidades." width="760"><br><sub>Combate con formaciones, estancias y habilidades.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/20_gameplay_unit_designer.png" alt="Diseñador de unidad con loadout, coste y stock de botín." width="760"><br><sub>Diseñador de unidad con loadout, coste y stock de botín.</sub></p>
+<p align="center"><img src="screenshoots/20_gameplay_unit_designer.png" alt="Diseñador de unidad con loadout, coste y stock de botín." width="760"><br><sub>Diseñador de unidad con loadout, coste y stock de botín.</sub></p>
 
 
 ## 1. Bucle de juego

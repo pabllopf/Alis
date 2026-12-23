@@ -2,10 +2,10 @@
 
 ## 1. Visión
 
-<p align="center"><img src="../../../../../../docs/screenshoots/01_main_menu.png" alt="Menú principal de Ancient Wars: Sparta." width="760"><br><sub>Menú principal de Ancient Wars: Sparta.</sub></p>
+<p align="center"><img src="screenshoots/01_main_menu.png" alt="Menú principal de Ancient Wars: Sparta." width="760"><br><sub>Menú principal de Ancient Wars: Sparta.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real con infantería, arqueros y efectos procedurales." width="760"><br><sub>Combate en tiempo real con infantería, arqueros y efectos procedurales.</sub></p>
+<p align="center"><img src="screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real con infantería, arqueros y efectos procedurales." width="760"><br><sub>Combate en tiempo real con infantería, arqueros y efectos procedurales.</sub></p>
 
 
 **Ancient Wars: Sparta** es un RTS **2D** de gestión y combate en tiempo real ambientado en el

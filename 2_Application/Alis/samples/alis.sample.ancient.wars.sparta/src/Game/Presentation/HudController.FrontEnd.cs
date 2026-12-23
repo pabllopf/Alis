@@ -88,10 +88,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
             float margin = 16f;
-            ui.Rect(margin, margin, w - margin * 2f, 10f, new Color(18, 20, 23, 248));
-            ui.Rect(margin, h - margin - 10f, w - margin * 2f, 10f, new Color(18, 20, 23, 248));
-            ui.Rect(margin, margin, 10f, h - margin * 2f, new Color(18, 20, 23, 248));
-            ui.Rect(w - margin - 10f, margin, 10f, h - margin * 2f, new Color(18, 20, 23, 248));
+            ui.Rect(margin, margin, w - margin * 2f, 10f, new Color(18, 20, 23, 255));
+            ui.Rect(margin, h - margin - 10f, w - margin * 2f, 10f, new Color(18, 20, 23, 255));
+            ui.Rect(margin, margin, 10f, h - margin * 2f, new Color(18, 20, 23, 255));
+            ui.Rect(w - margin - 10f, margin, 10f, h - margin * 2f, new Color(18, 20, 23, 255));
             ui.Rect(margin + 2f, margin + 2f, w - margin * 2f - 4f, 2f, UiTheme.Bronze);
             ui.Rect(margin + 2f, h - margin - 4f, w - margin * 2f - 4f, 2f, UiTheme.Bronze);
             ui.Rect(margin + 2f, margin + 2f, 2f, h - margin * 2f - 4f, UiTheme.Bronze);
@@ -114,7 +114,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             string fitted = UiTheme.FitText(title, w - 180f, scale);
             float width = fitted.Length * 6f * scale + 38f;
             float x = (w - width) * 0.5f;
-            ui.Rect(x, 3f, width, 25f, new Color(12, 10, 8, 242));
+            ui.Rect(x, 3f, width, 25f, new Color(12, 10, 8, 255));
             ui.Rect(x, 3f, width, 1f, new Color(133, 105, 63, 220));
             ui.Rect(x, 27f, width, 1f, UiTheme.Bronze);
             ui.Text(fitted, w * 0.5f, 7f, UiTheme.GoldBright, scale, UiTextAlign.Center, true);
@@ -151,7 +151,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private void DrawTextInput(UiBatch ui, float x, float y, float w, float h, string text, bool focused = true)
         {
-            ui.Rect(x, y, w, h, new Color(12, 15, 18, 248));
+            ui.Rect(x, y, w, h, new Color(12, 15, 18, 255));
             ui.Rect(x, y, w, 1f, focused ? UiTheme.Gold : UiTheme.Bronze);
             ui.Rect(x, y + h - 1f, w, 1f, UiTheme.SteelDeep);
             ui.Rect(x, y, 1f, h, new Color(84, 75, 57, 220));
@@ -289,7 +289,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
-            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 178));
+            ui.Rect(0f, 0f, w, h, new Color(3, 5, 8, 225));
             BlockRegion(w, h, _game.ToggleProfilePanel);
 
             float pw = 820f;
@@ -305,7 +305,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float leftX = x + 22f;
             float leftW = 350f;
             ui.Text(Loc.T("profile.list"), leftX, y + 58f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
-            ui.Rect(leftX, y + 76f, leftW, 298f, new Color(12, 15, 18, 248));
+            ui.Rect(leftX, y + 76f, leftW, 298f, new Color(12, 15, 18, 255));
             ui.Rect(leftX, y + 76f, leftW, 1f, UiTheme.Bronze);
             ui.Rect(leftX, y + 373f, leftW, 1f, UiTheme.SteelDeep);
             IReadOnlyList<string> profiles = ProfileStore.ListProfiles();
@@ -317,12 +317,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 bool active = string.Equals(name, _game.Profile.ProfileName, StringComparison.OrdinalIgnoreCase);
                 if (selected)
                 {
-                    ui.Rect(leftX + 4f, rowY, leftW - 8f, 32f, new Color(62, 76, 90, 240));
+                    ui.Rect(leftX + 4f, rowY, leftW - 8f, 32f, new Color(62, 76, 90, 255));
                     ui.Rect(leftX + 4f, rowY, leftW - 8f, 2f, UiTheme.SteelLight);
                 }
                 else if (_pointerX >= leftX + 4f && _pointerX <= leftX + leftW - 4f && _pointerY >= rowY && _pointerY <= rowY + 32f)
                 {
-                    ui.Rect(leftX + 4f, rowY, leftW - 8f, 32f, new Color(42, 50, 58, 210));
+                    ui.Rect(leftX + 4f, rowY, leftW - 8f, 32f, new Color(42, 50, 58, 255));
                 }
 
                 ui.Text(UiTheme.FitText(name, leftW - 100f, 1.05f), leftX + 14f, rowY + 8f, active ? UiTheme.GoldBright : UiTheme.Parchment, 1.05f, UiTextAlign.Left, true);
@@ -432,13 +432,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
                 else
                 {
-                    ui.Rect(x + 50f, bannerY + 20f, bannerW - 100f, bannerH - 60f, new Color(50, 42, 30, 245));
+                    ui.Rect(x + 50f, bannerY + 20f, bannerW - 100f, bannerH - 60f, new Color(50, 42, 30, 255));
                     ui.Rect(x + 50f, bannerY + 20f, bannerW - 100f, 2f, UiTheme.Bronze);
                 }
 
                 float centerX = x + bannerW * 0.5f;
                 float plateY = bannerY + 286f;
-                ui.Rect(x + 58f, plateY, bannerW - 116f, 88f, new Color(8, 10, 12, 150));
+                ui.Rect(x + 58f, plateY, bannerW - 116f, 88f, new Color(8, 10, 12, 255));
                 ui.Rect(x + 58f, plateY, bannerW - 116f, 1f, new Color(222, 184, 106, 125));
                 string factionName = Loc.T(FrontEndCatalog.FactionSelectNameKey(campaignIndex));
                 ui.Text(UiTheme.FitText(factionName, bannerW - 128f, 1.5f), centerX, plateY + 9f, UiTheme.GoldBright, 1.5f, UiTextAlign.Center, true);
@@ -487,13 +487,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float y = rowY + i * 38f;
                 if (selected)
                 {
-                    ui.Rect(50f, y, 410f, 34f, new Color(62, 76, 90, 242));
+                    ui.Rect(50f, y, 410f, 34f, new Color(62, 76, 90, 255));
                     ui.Rect(50f, y, 410f, 2f, UiTheme.SteelLight);
                     ui.Rect(50f, y + 32f, 410f, 2f, UiTheme.SteelDeep);
                 }
                 else if (_pointerX >= 50f && _pointerX <= 460f && _pointerY >= y && _pointerY <= y + 34f)
                 {
-                    ui.Rect(50f, y, 410f, 34f, new Color(42, 50, 58, 210));
+                    ui.Rect(50f, y, 410f, 34f, new Color(42, 50, 58, 255));
                 }
 
                 string marker = !unlocked ? Loc.T("campaign.locked") : "[" + MissionStars.Glyphs(bestStars) + "]";
@@ -587,7 +587,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float barX = 1206f;
             float trackY = 430f;
             float trackH = 128f;
-            ui.Rect(barX - 2f, 402f, 22f, trackH + 54f, new Color(18, 20, 22, 235));
+            ui.Rect(barX - 2f, 402f, 22f, trackH + 54f, new Color(18, 20, 22, 255));
             ui.Rect(barX + 2f, trackY, 14f, trackH, new Color(50, 53, 57, 250));
             float thumbH = maxScroll == 0 ? trackH : Math.Max(22f, trackH * visibleLines / lines.Count);
             float thumbY = trackY + (maxScroll == 0 ? 0f : (trackH - thumbH) * _campaignScroll / maxScroll);
@@ -664,9 +664,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float topH = MathF.Max(54f, h * 0.085f);
             float bottomH = MathF.Max(142f, h * 0.24f);
-            ui.Rect(0f, 0f, w, topH, new Color(5, 6, 8, 232));
+            ui.Rect(0f, 0f, w, topH, new Color(5, 6, 8, 255));
             ui.Rect(0f, topH, w, 2f, UiTheme.Bronze);
-            ui.Rect(0f, h - bottomH, w, bottomH, new Color(5, 6, 8, 236));
+            ui.Rect(0f, h - bottomH, w, bottomH, new Color(5, 6, 8, 255));
             ui.Rect(0f, h - bottomH - 2f, w, 2f, UiTheme.Bronze);
 
             string campaignTitle = Loc.T(campaign.Name).ToUpperInvariant();
@@ -732,7 +732,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float barX = subX;
             float barW = MathF.Max(120f, w - subX - 230f);
             float barY = h - 16f;
-            ui.Rect(barX, barY, barW, 6f, new Color(24, 28, 32, 240));
+            ui.Rect(barX, barY, barW, 6f, new Color(24, 28, 32, 255));
             ui.Rect(barX, barY, barW * cinematic.TotalProgress, 6f, UiTheme.Gold);
             for (int i = 0; i < cinematic.ShotCount; i++)
             {
@@ -837,7 +837,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Rect(0f, 0f, w, h, UiTheme.InkSolid);
             }
 
-            ui.Rect(0f, 0f, w, 44f, new Color(6, 8, 10, 220));
+            ui.Rect(0f, 0f, w, 44f, new Color(6, 8, 10, 255));
             ui.Rect(0f, 44f, w, 2f, new Color(100, 82, 54, 150));
             ui.Text(UiTheme.FitText(Loc.T(campaign.Name), 420f, 0.95f), 24f, 15f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
             ui.Text(UiTheme.FitText(Loc.T(campaign.Subtitle), 420f, 0.9f), w - 24f, 16f, UiTheme.Dim, 0.9f, UiTextAlign.Right, false);
@@ -847,7 +847,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float panelY = 102f;
             float panelW = 392f;
             float panelH = 480f;
-            ui.Rect(panelX, panelY, panelW, panelH, new Color(10, 9, 8, 212));
+            ui.Rect(panelX, panelY, panelW, panelH, new Color(10, 9, 8, 255));
             ui.Rect(panelX, panelY, panelW, 2f, new Color(118, 98, 66, 240));
             ui.Rect(panelX, panelY + panelH - 2f, panelW, 2f, new Color(42, 36, 28, 240));
             ui.Rect(panelX, panelY, 2f, panelH, new Color(98, 82, 56, 240));
@@ -885,7 +885,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             // Bottom title strip and progress.
-            ui.Rect(0f, h - 132f, w, 132f, new Color(5, 6, 8, 220));
+            ui.Rect(0f, h - 132f, w, 132f, new Color(5, 6, 8, 255));
             ui.Rect(0f, h - 132f, w, 2f, UiTheme.Bronze);
             var emblem = UiAssets.Load("ui_emblem.bmp");
             if (emblem != null)
@@ -927,12 +927,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 bool selected = i == _game.SelectedMap;
                 if (selected)
                 {
-                    ui.Rect(48f, rowY, 354f, mapRowStep - 1f, new Color(62, 76, 90, 242));
+                    ui.Rect(48f, rowY, 354f, mapRowStep - 1f, new Color(62, 76, 90, 255));
                     ui.Rect(48f, rowY, 354f, 2f, UiTheme.SteelLight);
                 }
                 else if (_pointerX >= 48f && _pointerX <= 402f && _pointerY >= rowY && _pointerY <= rowY + mapRowStep - 1f)
                 {
-                    ui.Rect(48f, rowY, 354f, mapRowStep - 1f, new Color(42, 50, 58, 210));
+                    ui.Rect(48f, rowY, 354f, mapRowStep - 1f, new Color(42, 50, 58, 255));
                 }
 
                 string text = Loc.T("custom.map_row", i + 1, Loc.T(map.Name), map.Players);
@@ -970,7 +970,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             CampaignInfo faction = FrontEndCatalog.Campaigns[_game.CustomFactionIndex];
             float humanY = 366f;
-            ui.Rect(colPlayer, humanY, 92f, 22f, new Color(24, 28, 32, 240));
+            ui.Rect(colPlayer, humanY, 92f, 22f, new Color(24, 28, 32, 255));
             ui.Rect(colPlayer, humanY, 92f, 1f, UiTheme.Bronze);
             ui.Text(UiTheme.FitText(_game.Profile.ProfileName, 80f, 0.76f), colPlayer + 6f, humanY + 6f, UiTheme.Parchment, 0.76f, UiTextAlign.Left, true);
             MenuButton(ui, colRace, humanY, 88f, 22f, FactionLabel(_game.CustomFactionIndex), () => _game.CycleCustomFaction(1), null, false, true, Loc.T(faction.Name), 0.76f);
@@ -984,7 +984,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (i < _game.CustomOpponentCount)
                 {
                     int index = i;
-                    ui.Rect(colPlayer, rowY, 92f, 22f, new Color(20, 24, 28, 230));
+                    ui.Rect(colPlayer, rowY, 92f, 22f, new Color(20, 24, 28, 255));
                     ui.Text(Loc.T("custom.ai_row", i + 1), colPlayer + 6f, rowY + 6f, UiTheme.Dim, 0.76f, UiTextAlign.Left, false);
                     MenuButton(ui, colRace, rowY, 88f, 22f, FactionLabel(_game.CustomOpponentFaction(i)), () => _game.CycleCustomOpponentFaction(index, 1), null, false, true, Loc.T("custom.race") + " " + Loc.T("custom.ai_row", index + 1), 0.74f, "faction");
                     DrawColorCell(ui, colColour, rowY, 42f, 22f, _game.CustomOpponentColour(i), () => _game.CycleCustomOpponentColour(index, 1));
@@ -1098,7 +1098,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             Color color = ArmyColor(colourIndex);
             bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
-            ui.Rect(x, y, w, h, hovered ? new Color(74, 84, 96, 246) : new Color(30, 34, 39, 244));
+            ui.Rect(x, y, w, h, hovered ? new Color(74, 84, 96, 255) : new Color(30, 34, 39, 255));
             ui.Rect(x, y, w, 1f, hovered ? UiTheme.GoldBright : UiTheme.Bronze);
             ui.Rect(x + 5f, y + 6f, w - 10f, h - 12f, color);
             ui.Rect(x + 5f, y + 6f, w - 10f, 1f, UiTheme.Parchment);
@@ -1168,7 +1168,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawOptionCard(UiBatch ui, float x, float y, float w, float h, string title, string icon)
         {
             ui.Rect(x + 3f, y + 4f, w, h, new Color(0, 0, 0, 80));
-            ui.Rect(x, y, w, h, new Color(15, 18, 22, 236));
+            ui.Rect(x, y, w, h, new Color(15, 18, 22, 255));
             ui.Rect(x, y, w, 2f, UiTheme.Bronze);
             ui.Rect(x, y + h - 2f, w, 2f, UiTheme.SteelDeep);
             ui.Rect(x, y, 2f, h, new Color(92, 78, 54, 255));
@@ -1204,7 +1204,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private void DrawDisplayInfo(UiBatch ui, float x, float y, float width)
         {
-            ui.Rect(x, y, width, 52f, new Color(10, 13, 16, 225));
+            ui.Rect(x, y, width, 52f, new Color(10, 13, 16, 255));
             ui.Rect(x, y, width, 1f, new Color(88, 74, 52, 200));
             ui.Rect(x, y + 51f, width, 1f, UiTheme.SteelDeep);
             var gm = _game.Context != null ? _game.Context.GraphicManager : null;
@@ -1409,7 +1409,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float by = y;
             bool buttonHover = _pointerX >= bx && _pointerX <= bx + 132f && _pointerY >= by && _pointerY <= by + 30f;
             ui.Rect(bx + 2f, by + 2f, 132f, 30f, new Color(0, 0, 0, 110));
-            ui.Rect(bx, by, 132f, 30f, active ? new Color(58, 76, 44, 242) : new Color(28, 32, 38, 242));
+            ui.Rect(bx, by, 132f, 30f, active ? new Color(58, 76, 44, 255) : new Color(28, 32, 38, 255));
             ui.Rect(bx, by, 132f, 2f, active ? UiTheme.Good : new Color(80, 78, 72, 255));
             ui.Rect(bx, by + 28f, 132f, 2f, active ? new Color(26, 52, 26, 255) : UiTheme.SteelDeep);
             ui.Rect(bx, by, 2f, 30f, active ? UiTheme.Good : new Color(74, 72, 66, 255));
@@ -1440,13 +1440,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuIconButton(ui, controlX, y, 28f, 28f, "arrow_left", lower, Loc.T("tip.equip_prev"));
             float trackX = controlX + 36f;
             float trackW = 104f;
-            ui.Rect(trackX, y + 8f, trackW, 12f, new Color(8, 10, 13, 240));
+            ui.Rect(trackX, y + 8f, trackW, 12f, new Color(8, 10, 13, 255));
             ui.Rect(trackX, y + 8f, trackW, 1f, new Color(60, 56, 48, 220));
             float clamped = Math.Clamp(fraction, 0f, 1f);
             ui.Rect(trackX + 1f, y + 10f, (trackW - 2f) * clamped, 8f, UiTheme.Gold);
             ui.Rect(trackX + 1f, y + 10f, (trackW - 2f) * clamped, 1f, UiTheme.GoldBright);
             ui.Rect(trackX + 1f + (trackW - 6f) * clamped, y + 6f, 4f, 16f, UiTheme.Parchment);
-            ui.Rect(x + width - 104f, y + 2f, 68f, 24f, new Color(14, 17, 21, 235));
+            ui.Rect(x + width - 104f, y + 2f, 68f, 24f, new Color(14, 17, 21, 255));
             ui.Rect(x + width - 104f, y + 2f, 68f, 1f, new Color(84, 74, 54, 220));
             ui.Text(value, x + width - 70f, y + 8f, UiTheme.GoldBright, 0.88f, UiTextAlign.Center, true);
             MenuIconButton(ui, x + width - 32f, y, 28f, 28f, "arrow_right", higher, Loc.T("tip.equip_next"));
@@ -1527,7 +1527,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 int slot = i + 1;
                 float rowY = 98f + i * 72f;
                 SaveSlotInfo slotInfo = SaveStore.SlotInfo(slot);
-                ui.Rect(74f, rowY, 824f, 64f, new Color(26, 30, 34, 232));
+                ui.Rect(74f, rowY, 824f, 64f, new Color(26, 30, 34, 255));
                 ui.Rect(74f, rowY, 824f, 1f, new Color(92, 82, 62, 220));
                 ui.Text(Loc.T("load.slot", slot), 90f, rowY + 9f, UiTheme.Gold, 1.05f, UiTextAlign.Left, true);
                 string title = !slotInfo.Exists ? Loc.T("load.empty") : string.IsNullOrEmpty(slotInfo.Name) ? DefaultSlotTitle(slotInfo) : slotInfo.Name;
@@ -1608,7 +1608,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float rowY = 98f + i * 72f;
                 SaveSlotInfo slotInfo = SaveStore.SlotInfo(slot);
                 bool selected = _game.SaveSlotIndex == slot;
-                ui.Rect(74f, rowY, 824f, 64f, selected ? new Color(54, 68, 82, 242) : new Color(26, 30, 34, 232));
+                ui.Rect(74f, rowY, 824f, 64f, selected ? new Color(54, 68, 82, 255) : new Color(26, 30, 34, 255));
                 ui.Rect(74f, rowY, 824f, selected ? 2f : 1f, selected ? UiTheme.GoldBright : new Color(92, 82, 62, 220));
                 ui.Text(Loc.T("load.slot", slot), 90f, rowY + 9f, selected ? UiTheme.GoldBright : UiTheme.Gold, 1.05f, UiTextAlign.Left, true);
                 string title = !slotInfo.Exists ? Loc.T("load.empty") : string.IsNullOrEmpty(slotInfo.Name) ? DefaultSlotTitle(slotInfo) : slotInfo.Name;
@@ -1744,9 +1744,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(Loc.T("mp.browser_title"), 640f, 98f, UiTheme.Gold, 1.1f, UiTextAlign.Center, true);
             UiTheme.DrawOrnament(ui, 164f, 124f, 952f, UiTheme.GoldDim);
 
-            ui.Rect(164f, 150f, 456f, 320f, new Color(20, 24, 28, 240));
+            ui.Rect(164f, 150f, 456f, 320f, new Color(20, 24, 28, 255));
             ui.Rect(164f, 150f, 456f, 2f, UiTheme.Bronze);
-            ui.Rect(660f, 150f, 456f, 320f, new Color(20, 24, 28, 240));
+            ui.Rect(660f, 150f, 456f, 320f, new Color(20, 24, 28, 255));
             ui.Rect(660f, 150f, 456f, 2f, UiTheme.Bronze);
             var createIcon = UiAssets.Icon("network");
             if (createIcon != null) ui.Image(createIcon, 368f, 176f, 48f, 48f);
@@ -1797,7 +1797,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             CustomMapInfo map = FrontEndCatalog.Maps[mapIndex];
             ui.Text(Loc.T("mp.select_map"), 180f, 212f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);
             MenuIconButton(ui, 180f, 234f, 34f, 34f, "arrow_left", () => _game.LobbyCycleMap(-1), Loc.T("campaign.campaign_prev"));
-            ui.Rect(218f, 234f, 356f, 34f, new Color(14, 17, 20, 240));
+            ui.Rect(218f, 234f, 356f, 34f, new Color(14, 17, 20, 255));
             ui.Text(UiTheme.FitText(Loc.T("custom.map_row", mapIndex + 1, Loc.T(map.Name), map.Players), 336f, 0.98f), 228f, 243f, UiTheme.GoldBright, 0.98f, UiTextAlign.Left, true);
             MenuIconButton(ui, 578f, 234f, 34f, 34f, "arrow_right", () => _game.LobbyCycleMap(1), Loc.T("campaign.campaign_next"));
 
@@ -1805,7 +1805,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float frameY = 130f;
             float frameW = 430f;
             float frameH = 250f;
-            ui.Rect(frameX, frameY, frameW, frameH, new Color(8, 10, 12, 250));
+            ui.Rect(frameX, frameY, frameW, frameH, new Color(8, 10, 12, 255));
             ui.Rect(frameX, frameY, frameW, 2f, UiTheme.Bronze);
             var preview = UiAssets.Load(map.Art);
             if (preview != null) ui.Image(preview, frameX + 8f, frameY + 8f, frameW - 16f, frameH - 16f);
@@ -1867,12 +1867,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 bool selected = i == lobby.SelectedSession;
                 if (selected)
                 {
-                    ui.Rect(116f, rowY, 528f, 70f, new Color(62, 76, 90, 242));
+                    ui.Rect(116f, rowY, 528f, 70f, new Color(62, 76, 90, 255));
                     ui.Rect(116f, rowY, 528f, 2f, UiTheme.SteelLight);
                 }
                 else if (_pointerX >= 116f && _pointerX <= 644f && _pointerY >= rowY && _pointerY <= rowY + 70f)
                 {
-                    ui.Rect(116f, rowY, 528f, 70f, new Color(42, 50, 58, 210));
+                    ui.Rect(116f, rowY, 528f, 70f, new Color(42, 50, 58, 255));
                 }
 
                 ui.Text(UiTheme.FitText(session.Name, 502f, 1.05f), 130f, rowY + 8f, selected ? UiTheme.GoldBright : UiTheme.Parchment, 1.05f, UiTextAlign.Left, true);
@@ -1893,7 +1893,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (selectedSession != null)
             {
                 CustomMapInfo map = FrontEndCatalog.Maps[Math.Clamp(selectedSession.MapIndex, 0, FrontEndCatalog.Maps.Length - 1)];
-                ui.Rect(700f, 122f, 460f, 250f, new Color(8, 10, 12, 250));
+                ui.Rect(700f, 122f, 460f, 250f, new Color(8, 10, 12, 255));
                 ui.Rect(700f, 122f, 460f, 2f, UiTheme.Bronze);
                 var preview = UiAssets.Load(map.Art);
                 if (preview != null) ui.Image(preview, 708f, 130f, 444f, 234f);
@@ -1991,7 +1991,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             UiTheme.DrawPanel(ui, 710f, 82f, 500f, 448f, true);
             _regions.Add(new Region { X = 710f, Y = 82f, W = 500f, H = 448f, OnClick = () => { } });
             ui.Text(Loc.T("mp.chat"), 730f, 96f, UiTheme.Gold, 1.05f, UiTextAlign.Left, true);
-            ui.Rect(728f, 120f, 464f, 284f, new Color(10, 13, 16, 245));
+            ui.Rect(728f, 120f, 464f, 284f, new Color(10, 13, 16, 255));
             IReadOnlyList<string> chat = lobby.Chat;
             int shown = Math.Min(chat.Count, 16);
             for (int i = 0; i < shown; i++)

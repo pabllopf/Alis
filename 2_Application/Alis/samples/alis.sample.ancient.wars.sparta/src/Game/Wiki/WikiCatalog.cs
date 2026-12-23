@@ -460,7 +460,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
                 Name = Loc.T(unit.Name),
                 Subtitle = FactionName(db, unit.Faction) + " | " + Loc.T(ClassKey(unit.Class)),
                 PortraitSprite = unit.Sprite,
-                Icon = "soldier"
+                Icon = "unit_" + unit.Id
             };
             Normal(entry, Loc.T("wiki.label.faction") + ": " + FactionName(db, unit.Faction) + "  |  " + Loc.T("wiki.label.class") + ": " + Loc.T(ClassKey(unit.Class)));
             if (!string.IsNullOrWhiteSpace(Loc.T(unit.Description))) Normal(entry, Loc.T(unit.Description));
@@ -565,7 +565,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
                 Name = Loc.T(building.Name),
                 Subtitle = FactionName(db, building.Faction) + " | " + Loc.T("wiki.section.roster") + " " + building.Width + "x" + building.Height,
                 PortraitSprite = "b_" + building.Id + ".bmp",
-                Icon = "building"
+                Icon = "b_" + building.Id
             };
             Normal(entry, Loc.T("wiki.label.faction") + ": " + FactionName(db, building.Faction));
             if (!string.IsNullOrWhiteSpace(Loc.T(building.Description))) Normal(entry, Loc.T(building.Description));
@@ -656,7 +656,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
                 Id = tech.Id,
                 Name = Loc.T(tech.Name),
                 Subtitle = Loc.T("wiki.tab.technologies"),
-                Icon = "tech"
+                Icon = "tech_" + tech.Id
             };
             if (!string.IsNullOrWhiteSpace(Loc.T(tech.Description))) Normal(entry, Loc.T(tech.Description));
             Heading(entry, "wiki.section.economy");

@@ -3,10 +3,10 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
-<p align="center"><img src="../../../../../../docs/screenshoots/06_options_video_fps.png" alt="Límite de FPS seleccionable en Opciones → Vídeo." width="760"><br><sub>Límite de FPS seleccionable en Opciones → Vídeo.</sub></p>
+<p align="center"><img src="screenshoots/06_options_video_fps.png" alt="Límite de FPS seleccionable en Opciones → Vídeo." width="760"><br><sub>Límite de FPS seleccionable en Opciones → Vídeo.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/17_gameplay_diplomacy.png" alt="Diplomacia en partida con panel modal dedicado." width="760"><br><sub>Diplomacia en partida con panel modal dedicado.</sub></p>
+<p align="center"><img src="screenshoots/17_gameplay_diplomacy.png" alt="Diplomacia en partida con panel modal dedicado." width="760"><br><sub>Diplomacia en partida con panel modal dedicado.</sub></p>
 
 
 Progreso global a la última fecha: **98 tareas hechas · 3 pendientes (post-1.0)**
@@ -1676,12 +1676,129 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `ALIS_RTS_SELECT_BUILDING`, pantallas `eventlog`/`help` y resolución de `ALIS_RTS_MISSION`
   mediante `MissionCatalog.FindTemplate` (misiones, personalizadas, especiales y `testing_grounds`
   Debug). Sin cambios en reglas, simulación, `SimHash`, guardado ni red.
-- **20 capturas y 3 tráilers:** `docs/screenshoots/` reúne 20 PNG 1280×720 de juego real (menú,
+- **20 capturas y 3 tráilers:** `screenshoots/` reúne 20 PNG 1280×720 de juego real (menú,
   facción, campaña, cinemática, partida personalizada, Opciones Vídeo/Audio/Controles, wiki,
   guardado, base, economía, marcha, combate, héroe, naval, diplomacia, registro F12, pausa y
-  diseñador) con índice en `docs/screenshoots/README.md`; `docs/videos/` contiene
+  diseñador) con índice en `screenshoots/README.md`; `videos/` contiene
   `ancient_wars_sparta_trailer_15s.mp4`, `_30s.mp4` y `_60s.mp4` (1920×1080, 30 fps, H.264/AAC,
-  música `music_war.wav` original) con índice en `docs/videos/README.md`. Todos los documentos de
+  música `music_war.wav` original) con índice en `videos/README.md`. Todos los documentos de
   `src/docs/`, el README del sample y el README raíz incluyen las capturas y enlaces a los tráilers;
   el README raíz añade una sección completa de Ancient Wars: Sparta con características, contenido
   y galería. Suite del sample **545/545** sin cambios y verificación AOT/web mantenida.
+
+## 2026-12-23 — Campo de pruebas centrado y cámara con márgenes seguros de HUD
+
+- **Mapa de pruebas:** `tools/map_layouts.py` desplaza el campamento de `custom_testing_grounds` de
+  `(2,2)` a `(8,8)` (29×23 casillas), su dársena privada de `x=30..39/y=13..24` a
+  `x=36..45/y=19..30`, la carretera y la decoración; `base_coords` para `custom_testing_grounds`
+  usa `p_main=(8,8)`, `e_main=(60,8)`, `p_base=(12,12)`. `SkirmishBuilder` actualiza
+  `TestingCampMinCol/Row=8`, `TestingCampMaxColExclusive=37`, `TestingCampMaxRowExclusive=31`,
+  añade `BaseAnchors` con margen de 8 casillas para las 8 bases del mapa de pruebas (también en
+  multijugador) y limita las unidades terrestres al campamento y las navales al agua con margen 6.
+  `generate_campaigns.py`/`generate_terrain_assets.py` reservan el nuevo campamento, las anclas y
+  un anillo de borde de 6 casillas para nodos/decoración; se regeneran
+  `mission_testing_grounds.json` y los 63 chunks `custom_testing_grounds` (47 BMP modificados).
+- **Sin zonas no jugables por HUD:** `CameraRig` incorpora `SetScreenMargins` y `Clamp` amplía el
+  rango de paneo en píxeles lógicos: `RtsGame` fija `TopPlayfieldInset=340` y
+  `BottomPlayfieldInset=192` al crear/reajustar la cámara, permitiendo llevar el borde superior del
+  mapa hasta `y≥340` (debajo de barra superior, héroes, objetivos/avisos, tutorial y registro F12) y
+  el borde inferior hasta `y≤528` (encima de la barra inferior y del botón flotante de holgazanes). Cualquier casilla o unidad puede
+  desplazarse con paneo/zoom fuera de las superposiciones del HUD y sigue siendo interactiva.
+- **Pruebas y documentación:** `TestingGroundsTests` valida márgenes ≥6 para edificios, unidades y
+  nodos humanos del campo de pruebas y ≥4 para las bases del modo de 8 jugadores;
+  `CameraRigTests.ShouldClampCenterWhenZoomedIn` valida los márgenes `340/192` (sin cambiar el
+  recuento total **548**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
+  `12-interfaz-original.md` y `README.md` actualizados; sin cambios de strings (1181).
+
+## 2026-12-23 — Rediseño de iconos de confirmación (ok, check, cross)
+
+- **De trazo fino a sello:** en `tools/generate_ui_assets.py` los casos `ok`, `check` y `cross` de
+  `draw_icon` dejan el check poligonal con línea interior (que se veía como hilo/sombra) y pasan a
+  medallones de 32×32 con aro dorado/bronce, remaches, campo oscuro (carmesí/verde/rojo) y glifo
+  central grueso con contorno oscuro y brillo biselado. Mantienen sus nombres
+  (`ui_i_ok.bmp`, `ui_i_check.bmp`, `ui_i_cross.bmp`) y se usan en diálogos de confirmación,
+  botones de aceptar/cancelar, toggles de Opciones y listas.
+- **Pruebas y documentos:** `UiThemeAndHudTests` verifica la carga 32×32 de los tres iconos;
+  `12-interfaz-original.md` y `05-render-2d-y-assets.md` describen el rediseño. Sin cambios en
+  strings (1181 claves) ni en el recuento de pruebas (548).
+
+## 2026-12-23 — Iconos personalizados de mejoras, armas y previews de unidades
+
+- **Iconos de mejoras por facción:** `tools/generate_ui_assets.py` añade `draw_tech_icon` y
+  `make_tech_icons`, que generan **14 iconos únicos** `ui_i_tech_<id>.bmp` (forja de hachas, arco
+  largo, coraza de bronce, logística, disciplina espartana, movilización espartiata, instrucción
+  hoplita, tiro de precisión, combate a dos espadas, Aishma, cambio de espíritu, fuerza del Nilo,
+  aliento de fuego y equilibrio mejorado). La rejilla de investigación usa
+  `UiAssets.TechIconName(techId)` y la wiki asigna `entry.Icon = "tech_" + id`; los botones de
+  mejora de edificio usan el icono `b_<id>` de la construcción destino.
+- **Previews de unidades y armas:** `make_unit_previews` genera para las 67 unidades un icono
+  32×32 `ui_i_unit_<id>.bmp` (sprite de la unidad con insignia del arma principal, secundaria y
+  escudo) y un retrato 96×96 `ui_p_unit_<id>.bmp` con la fila de iconos de su loadout (más un
+  acento determinista por unidad para distinguir incluso sprites compartidos como `racer` y
+  `persian_horse`). La rejilla de entrenamiento muestra `unit_<id>` en lugar del retrato genérico;
+  el diseñador superpone los iconos del loadout activo al retrato; la ficha de selección y el
+  taller ya mostraban los iconos `equip_<id>` de las 16 armas/escudos.
+- **Wiki y pruebas:** la wiki usa primero `entry.Icon` (unidad `unit_<id>`, edificio `b_<id>`,
+  tecnología `tech_<id>`, equipo `equip_<id>`) y el detalle de unidad usa el retrato de carga
+  `ui_p_unit_<id>.bmp`; `WikiCatalog.BuildBuilding` emite `b_<id>`. Nuevas pruebas
+  `EquipmentVisualTests.EveryTechnologyShouldHaveAUniqueRepresentativeIconAndWikiIcon` y
+  `EveryUnitShouldHaveAUniqueTrainingPreviewIconAndLoadoutPortrait` (unicidad/hash de 14 techs, 67
+  iconos y 67 retratos) y `RtsGameStateTests.Hud_TrainingAndResearchGrids_ShouldUseCustomUnitAndTechIconArtwork`
+  (3 pruebas nuevas; total **548**). Assets: **460 BMP de UI** (244 iconos, 204 retratos); sin
+  cambios en strings (1181 claves).
+
+## 2026-12-23 — Paneles y popups opacos para una UI profesional
+
+- **Fin de la transparencia en menús y overlays:** `UiTheme` hace opacos `Ink`, `InkSolid`, `Panel`
+  y `PanelLight` (alfa 255) y `DrawPanel`/`DrawButton`/`DrawIconCell` usan rellenos opacos; se
+  refuerzan las sombras exteriores y se mantienen los marcos bronce/oro. `HudController` hace
+  opacos `PanelFill` y `PanelSolid`, y elimina las alfas parciales de objetivos, avisos, tutorial,
+  barra superior, cajas de recursos, ficha de selección, minimapa, tarjetas de héroe, paleta de
+  construcción, listas de wiki/opciones/perfiles/guardado y paneles de chat/diplomacia/diseñador.
+- **Confirmaciones y popups:** `HudController.Confirm.cs` usa un panel `InkSolid` totalmente opaco
+  y un `ModalScrim` oscuro (alfa 230) sobre el fondo, con mensaje sombreado y botones opacos de
+  alto contraste; pausa, fin de misión, ayuda, diseñador y diplomacia comparten el mismo scrim
+  modal. `DrawPanel` con `solid` y sin `solid` ya nunca transparenta el mundo o el menú de atrás.
+- **Pruebas:** `UiThemeAndHudTests` verifica alfa 255 en la paleta y el relleno del panel sólido;
+  `RtsGameStateTests.ConfirmationDialogs_ShouldGuardLeavingAndDiscardingBattle` comprueba que el
+  popup encola el panel `InkSolid` opaco y el scrim a pantalla completa. Sin cambios de strings
+  (1181 claves) ni de recuento (545 pruebas); `12-interfaz-original.md`, `02-estado-actual.md` y
+  `README.md` actualizados.
+
+## 2026-12-23 — Voces neuronales fluidas para las cinemáticas
+
+- **TTS neuronal en lugar de `say`:** `tools/generate_cinematic_audio.py` regenera los **123 WAV**
+  de narración (41 líneas × EN/ES/FR) con `edge-tts` (voces neuronales de Microsoft Edge) y
+  `ffmpeg`, a 24 kHz mono 16 bits, eliminando el remuestreo de tono, la compresión/saturación y la
+  reverb que volvían robótica la locución anterior. El casting usa `en-US-ChristopherNeural`
+  (narrador), `Guy` (Leónidas), `Andrew` (Jerjes) y `Eric` (Inaros) en inglés, `es-ES-AlvaroNeural`
+  en español y `fr-FR-YvesNeural` en francés, con dirección natural de ritmo/tono por hablante.
+- **Masterizado y dependencias:** recorte de silencios, eliminación de DC, fundidos breves y
+  normalización de pico a 0,91; `tools/requirements-cinematic-voice.txt` fija `edge-tts>=7.4.2` y
+  `ffmpeg` se usa para decodificar el MP3 neural. Los 123 WAV (~45 MB) quedan
+  versionados y no requieren red en ejecución; `--update-durations` recalcula los 41 planos de
+  `cinematics.json`. `13-audio.md`, `02-estado-actual.md`, `05-render-2d-y-assets.md`,
+  `06-hoja-de-ruta.md`, `08-riesgos-y-decisiones.md`, `09-guia-de-datos.md`,
+  `11-enciclopedia-y-brecha.md`, `docs/README.md` y `README.md` actualizados.
+
+## 2026-12-23 — El cursor solo cambia en partida para acciones de ilotas
+
+- **Sin cambios de cursor en menús ni UI:** `HudController.DrawCursor` ya no lee
+  `Region.CursorIcon`; cualquier región de HUD, botón, paleta de construcción, menú, opciones,
+  wiki, pausa, chat, diplomacia o overlay mantiene la flecha por defecto
+  `ui_cursor_arrow.bmp` aunque el puntero esté encima. Las regiones conservan sus datos de icono
+  para tooltips/arte, pero no afectan al puntero.
+- **Solo acciones de ilotas en el mundo:** `GetCursorHint` exige al menos un ilota/trabajador
+  propio seleccionado y actable. Muestra iconos contextuales únicamente para acciones de
+  trabajadores: madera/oro/caza (`axe`, `build`, `hunt`), obra (`build`), reparación (`repair`),
+  tripular (`worker`), embarcar (`embark`), mover (`move`) y colocación de edificio (`build`).
+  Las selecciones exclusivamente militares no cambian el cursor, y los objetivos enemigos,
+  edificios propios en producción, guarnición o montura muestran como máximo su pista de texto con
+  la flecha por defecto. `AttackMoveArmed`/`PatrolArmed` tampoco cambian el icono.
+- **Pruebas actualizadas:** `RtsGameStateTests.Hud_ShouldResolveContextualCursorIconsOverWorldAndHud`
+  cubre ilotas (axe/repair/move), selección militar sin icono, regiones HUD y menú principal con
+  flecha por defecto; `Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked`
+  comprueba que la paleta de ilotas no altera el cursor. Sin cambios de strings (1181 claves) ni de
+  recuento de pruebas (545/545); `12-interfaz-original.md`, `02-estado-actual.md`,
+  `05-render-2d-y-assets.md`, `07-plan-de-pruebas.md`, `08-riesgos-y-decisiones.md` y `README.md`
+  actualizados.

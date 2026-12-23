@@ -55,20 +55,20 @@ and audio, save/load, LAN/LAN-style multiplayer and a full reconstructed interfa
 
 | Trailer | Length | Content |
 |---|---|---|
-| [`ancient_wars_sparta_trailer_15s.mp4`](docs/videos/ancient_wars_sparta_trailer_15s.mp4) | 15 s | Title, cinematic, base, march, combat and naval quick cuts. |
-| [`ancient_wars_sparta_trailer_30s.mp4`](docs/videos/ancient_wars_sparta_trailer_30s.mp4) | 30 s | Menus, cinematic, economy, battle, fleet and diplomacy. |
-| [`ancient_wars_sparta_trailer_60s.mp4`](docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 60 s | Full tour with menu, campaign selection, cinematic, gameplay, battle, navy and HUD panels. |
+| [`ancient_wars_sparta_trailer_15s.mp4`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_15s.mp4) | 15 s | Title, cinematic, base, march, combat and naval quick cuts. |
+| [`ancient_wars_sparta_trailer_30s.mp4`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_30s.mp4) | 30 s | Menus, cinematic, economy, battle, fleet and diplomacy. |
+| [`ancient_wars_sparta_trailer_60s.mp4`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 60 s | Full tour with menu, campaign selection, cinematic, gameplay, battle, navy and HUD panels. |
 
 ### 📸 Screenshots
 
-All 20 gameplay and interface captures live in [`docs/screenshoots/`](docs/screenshoots/)
-(gallery in [`docs/screenshoots/README.md`](docs/screenshoots/README.md)).
+All 20 gameplay and interface captures live in [`docs/screenshoots/`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/)
+(gallery in [`docs/screenshoots/README.md`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/README.md)).
 
 | | |
 |---|---|
-| <img src="docs/screenshoots/01_main_menu.png" alt="Main menu" width="420"> | <img src="docs/screenshoots/06_options_video_fps.png" alt="Video options with FPS limit" width="420"> |
-| <img src="docs/screenshoots/11_gameplay_base.png" alt="Gameplay base and HUD" width="420"> | <img src="docs/screenshoots/14_gameplay_combat.png" alt="Real-time combat" width="420"> |
-| <img src="docs/screenshoots/16_gameplay_naval.png" alt="Navy and coast" width="420"> | <img src="docs/screenshoots/20_gameplay_unit_designer.png" alt="Unit designer" width="420"> |
+| <img src="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/01_main_menu.png" alt="Main menu" width="420"> | <img src="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/06_options_video_fps.png" alt="Video options with FPS limit" width="420"> |
+| <img src="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/11_gameplay_base.png" alt="Gameplay base and HUD" width="420"> | <img src="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/14_gameplay_combat.png" alt="Real-time combat" width="420"> |
+| <img src="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/16_gameplay_naval.png" alt="Navy and coast" width="420"> | <img src="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/screenshoots/20_gameplay_unit_designer.png" alt="Unit designer" width="420"> |
 
 ### 🧩 What the game includes
 
@@ -76,8 +76,8 @@ All 20 gameplay and interface captures live in [`docs/screenshoots/`](docs/scree
   buildings, units, ships, technologies, equipment and campaigns.
 - **Content:** 67 units, 70 buildings, 16 equipment pieces, 14 technologies, 12 campaign missions
   (4 per faction) across 12 unique maps, 9 custom maps, 3 special maps and a Debug-only testing
-  grounds (25 map layouts, 748 terrain chunks, 165 animation sheets, 312 UI BMPs, 163 icons,
-  137 portraits).
+  grounds (25 map layouts, 748 terrain chunks, 165 animation sheets, 460 UI BMPs, 244 icons,
+  204 portraits).
 - **RTS gameplay:** workers, gold/wood/food economy, warehouses, population and upkeep,
   construction queues, research, crafting with loot stock, workshops, repair, auto-salvage and
   auto-repair, hunting with fleeing fauna, unit designer with variable loadouts, paid retraining,
@@ -90,7 +90,7 @@ All 20 gameplay and interface captures live in [`docs/screenshoots/`](docs/scree
   with drivers, transports and multiple ship classes.
 - **Modes:** campaign with stars and unlocks, custom skirmish for 0–8 players on map-dependent
   slots (teams, colours, factions, difficulty, AI opponents and open human slots), narrated
-  cinematic loading sequences, Debug testing grounds and **network multiplayer up to 4 players**
+  neural-voiced cinematic loading sequences, Debug testing grounds and **network multiplayer up to 4 players**
   over `Alis.Extension.Network` (WebSocket lobby, host/guest, chat, deterministic lockstep).
 - **Persistence and options:** six-slot JSON save/load with exact `SimHash` roundtrip, quick-save
   `F5`, multiple local profiles, campaign progress, **selectable 30 / 60 / 120 FPS cap**,
@@ -106,7 +106,7 @@ All 20 gameplay and interface captures live in [`docs/screenshoots/`](docs/scree
   cinematic lines in EN/ES/FR).
 - **Engineering:** deterministic 30 Hz fixed-step simulation tested for 500 units + 200 buildings
   under a 4 ms tick budget, AOT-safe JSON/persistence, AOT `osx-arm64` publication, WebAssembly
-  `browser-wasm` build, `Net8.0`/`Net10.0` Debug/Release, **545/545 sample tests**, and engine
+  `browser-wasm` build, `Net8.0`/`Net10.0` Debug/Release, **548/548 sample tests**, and engine
   improvements for OpenGL entry-point caching, shared sprite textures, sprite pass state reuse,
   precise 60/120 Hz frame pacing and selectable FPS limits.
 

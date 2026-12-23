@@ -20,22 +20,22 @@ y `docs/` están en español.
 ## Galería y tráilers
 
 Tráilers de juego reales (campaña, economía, asedio/naval, combate y paneles de interfaz) en
-[`docs/videos/`](../../../../../docs/videos/):
+[`docs/videos/`](docs/videos/):
 
 | Tráiler | Duración | Resumen |
 |---|---|---|
-| [`ancient_wars_sparta_trailer_15s.mp4`](../../../../../docs/videos/ancient_wars_sparta_trailer_15s.mp4) | 15 s | Montaje rápido: título, cinemática, base, marcha, combate y naval. |
-| [`ancient_wars_sparta_trailer_30s.mp4`](../../../../../docs/videos/ancient_wars_sparta_trailer_30s.mp4) | 30 s | Recorrido por menús, cinemática, economía, batalla, flota y diplomacia. |
-| [`ancient_wars_sparta_trailer_60s.mp4`](../../../../../docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 60 s | Tráiler completo con el recorrido íntegro de juego y música original. |
+| [`ancient_wars_sparta_trailer_15s.mp4`](docs/videos/ancient_wars_sparta_trailer_15s.mp4) | 15 s | Montaje rápido: título, cinemática, base, marcha, combate y naval. |
+| [`ancient_wars_sparta_trailer_30s.mp4`](docs/videos/ancient_wars_sparta_trailer_30s.mp4) | 30 s | Recorrido por menús, cinemática, economía, batalla, flota y diplomacia. |
+| [`ancient_wars_sparta_trailer_60s.mp4`](docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 60 s | Tráiler completo con el recorrido íntegro de juego y música original. |
 
-Las 20 capturas de juego están en [`docs/screenshoots/`](../../../../../docs/screenshoots/) (galería completa en
-[`docs/screenshoots/README.md`](../../../../../docs/screenshoots/README.md)). Muestra:
+Las 20 capturas de juego están en [`docs/screenshoots/`](docs/screenshoots/) (galería completa en
+[`docs/screenshoots/README.md`](docs/screenshoots/README.md)). Muestra:
 
 | | |
 |---|---|
-| <img src="../../../../../docs/screenshoots/01_main_menu.png" alt="Menú principal" width="420"> | <img src="../../../../../docs/screenshoots/06_options_video_fps.png" alt="Opciones Vídeo con límite de FPS" width="420"> |
-| <img src="../../../../../docs/screenshoots/11_gameplay_base.png" alt="Base y HUD de partida" width="420"> | <img src="../../../../../docs/screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real" width="420"> |
-| <img src="../../../../../docs/screenshoots/16_gameplay_naval.png" alt="Flota y costa" width="420"> | <img src="../../../../../docs/screenshoots/20_gameplay_unit_designer.png" alt="Diseñador de unidad" width="420"> |
+| <img src="docs/screenshoots/01_main_menu.png" alt="Menú principal" width="420"> | <img src="docs/screenshoots/06_options_video_fps.png" alt="Opciones Vídeo con límite de FPS" width="420"> |
+| <img src="docs/screenshoots/11_gameplay_base.png" alt="Base y HUD de partida" width="420"> | <img src="docs/screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real" width="420"> |
+| <img src="docs/screenshoots/16_gameplay_naval.png" alt="Flota y costa" width="420"> | <img src="docs/screenshoots/20_gameplay_unit_designer.png" alt="Diseñador de unidad" width="420"> |
 
 ### Todo lo que incluye el juego
 
@@ -67,11 +67,11 @@ Las 20 capturas de juego están en [`docs/screenshoots/`](../../../../../docs/sc
   panel de objetivos, autoguardado, pausa al perder foco, cámara y escala UI) y Controles (remap de
   19 acciones).
 - **Presentación propia:** arte procedural 2D (67 unidades, 70 edificios, 165 hojas de animación,
-  748 chunks de terreno, 312 BMP de interfaz, 137 retratos y 163 iconos), partículas/sombras,
+  748 chunks de terreno, 460 BMP de interfaz, 204 retratos y 244 iconos), partículas/sombras,
   minimapa circular, HUD en columnas sin solapes, wiki/enciclopedia de 193 entradas y
   **289 WAV originales** (música adaptativa, ambientes, SFX, voces de selección por unidad y
   narración de cinemáticas EN/ES/FR).
-- **3 idiomas** (inglés, español y francés) con 1181 claves idénticas, y **545/545 pruebas** del
+- **3 idiomas** (inglés, español y francés) con 1181 claves idénticas, y **548/548 pruebas** del
   sample en `net8.0`/`net10.0` más verificación AOT `osx-arm64` y web `browser-wasm`.
 
 ---
@@ -116,7 +116,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **545 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **548 pruebas**:
 reglas y validación de datos/misiones, lectura JSON AOT-safe, localización (EN/ES/FR), diálogos de
 campaña, misión embebida, pathfinding, física de juego sobre `Alis.Core.Physic`, economía, combate,
 auras/estadísticas, estados, niebla y cuadrícula, IA, determinismo, cámara, UI/HUD inmediato,
@@ -378,8 +378,9 @@ Detalle completo, correspondencia con el PDF y capturas en [`docs/12-interfaz-or
 ## 2.2 Audio original y mezclador
 
 El juego tiene **banda sonora adaptativa, ambientes, 70 efectos, 83 voces de unidad (16 de facción/héroe y 67 selecciones personalizadas) y 123
-narraciones de cinemática EN/ES/FR** (289 WAV, ~54 MB: 166 sintetizados con
-`tools/generate_audio_assets.py` y 123 con `tools/generate_cinematic_audio.py`). El módulo
+narraciones de cinemática EN/ES/FR** (289 WAV, ~68 MB: 166 sintetizados con
+`tools/generate_audio_assets.py` y 123 con `tools/generate_cinematic_audio.py` usando voces
+neuronales `edge-tts` a 24 kHz). El módulo
 `Alis.Core.Audio` se amplió con piezas reutilizables: `AudioMixer` (buses maestro/música/ambiente/
 efectos/voces con volumen y *mute*), `AudioClip`/`AudioLibrary` (catálogo con *cooldown*, límite de
 instancias y prioridad), `AudioEngine` (pool de voces, atenuación posicional, robo por prioridad y
@@ -718,7 +719,9 @@ y flecha, 32 bits BGRA estándar). `tools/generate_campaigns.py` genera las 9 mi
 cualquier caso),
 `tools/generate_animation_assets.py` las hojas animadas, `tools/generate_ui_assets.py` fondos,
 retratos e iconos, y `tools/generate_audio_assets.py` los 166 WAV base; `tools/generate_cinematic_audio.py`
-genera las 123 narraciones de cinemática (macOS `say`). Ejecutar desde la carpeta del sample:
+genera las 123 narraciones de cinemática con voces neuronales `edge-tts` (24 kHz, requiere
+`pip install -r tools/requirements-cinematic-voice.txt`, `ffmpeg` y red solo al regenerar).
+Ejecutar desde la carpeta del sample:
 
 ```bash
 python3 tools/generate_assets.py
@@ -807,6 +810,50 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   `ui_i_axe.bmp`, `ui_i_move.bmp`, `ui_i_mount.bmp`, `ui_i_embark.bmp` y `ui_cursor_arrow.bmp`
   (290 BMP de UI, 144 iconos); pruebas en `RtsGameStateTests` y `UiThemeAndHudTests`; suite
   **504/504** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
+- **Campo de pruebas centrado y bordes jugables (2026-12-23):** el campamento de
+  `custom_testing_grounds` pasa a `(8,8)` (29×23 casillas) con dársena en `x=36..45`, `y=19..30`,
+  anclas de base a 8 casillas de los bordes y nodos reservados a ≥6 casillas (misión y 63 chunks
+  regenerados). La cámara añade
+  `SetScreenMargins`/`TopPlayfieldInset=340` y `BottomPlayfieldInset=192` para panear los bordes
+  del mapa fuera de la barra superior, héroes, objetivos, avisos, barra inferior y botón flotante
+  de holgazanes, eliminando zonas no jugables. Pruebas en `TestingGroundsTests` y
+  `CameraRigTests`.
+- **Iconos de confirmación rediseñados (2026-12-23):** `ok` (oro), `check` (verde) y `cross`
+  (rojo) pasan de trazos con línea interior a sellos circulares con aro dorado/bronce, remaches,
+  campo oscuro y glifo biselado, coherentes con los medallones del juego y legibles en botones de
+  aceptar/cancelar, toggles y diálogos de confirmación. Prueba de carga 32×32 en
+  `UiThemeAndHudTests`.
+- **Iconos personalizados de mejoras, armas y unidades (2026-12-23):** `tools/generate_ui_assets.py`
+  crea 14 iconos únicos de tecnología (`ui_i_tech_<id>.bmp`), 67 previews de entrenamiento
+  (`ui_i_unit_<id>.bmp`) que combinan el sprite de cada unidad con las insignias de su arma/escudo
+  y 67 retratos de carga (`ui_p_unit_<id>.bmp`) con la fila de iconos del equipamiento. Las
+  rejillas de investigación, entrenamiento y mejora de edificio, el diseñador (loadout activo sobre
+  el retrato), la ficha de selección y la wiki usan estos iconos personalizados; la wiki muestra
+  `unit_<id>`, `b_<id>`, `tech_<id>` y `equip_<id>` en listas y detalle. Assets: **460 BMP de UI**
+  (244 iconos, 204 retratos); pruebas en `EquipmentVisualTests` y `RtsGameStateTests` (total
+  **548**).
+- **Paneles y popups opacos (2026-12-23):** `UiTheme` pasa a fondos opacos (alfa 255) en paneles,
+  botones, celdas de icono, listas y overlays; `HudController` elimina las alfas parciales de HUD,
+  objetivos, avisos, tutorial, selección, wiki, opciones, perfiles, guardado, chat y diplomacia.
+  Confirmaciones, pausa, ayuda, resultados, diseñador y diplomacia comparten un scrim modal oscuro
+  (`ModalScrim` alfa 230) y el popup de Sí/Cancelar usa panel `InkSolid` opaco con mensaje
+  sombreado y botones de alto contraste. Pruebas de opacidad en `UiThemeAndHudTests` y
+  `RtsGameStateTests`.
+- **Voces neuronales de campaña (2026-12-23):** `tools/generate_cinematic_audio.py` usa
+  `edge-tts` y `ffmpeg` para regenerar los 123 WAV de las cinemáticas (41 líneas × EN/ES/FR) a
+  24 kHz mono 16 bits con voces neuronales fluidas: narrador y personajes con casting por hablante
+  en inglés (`Christopher`, `Guy`, `Andrew`, `Eric`) y dirección natural de ritmo/tono en español
+  (`Álvaro`) y francés (`Yves`), sin remuestreo de tono, saturación ni reverb artificial. Se
+  recortan silencios, se aplican fundidos breves y normalización de pico; `--update-durations`
+  ajusta los 41 planos de `cinematics.json`. `tools/requirements-cinematic-voice.txt` documenta la
+  dependencia; los WAV quedan versionados y no requieren red en ejecución.
+- **Cursor restringido a acciones de ilotas (2026-12-23):** en menús, opciones, wiki, pausa,
+  overlays, HUD, botones y paleta de construcción el puntero es siempre la flecha por defecto
+  `ui_cursor_arrow.bmp`; `HudController.DrawCursor` ignora `Region.CursorIcon`. Durante la partida
+  solo cambia cuando hay ilotas/trabajadores propios seleccionados y el puntero está sobre el mundo
+  para una acción suya: hacha al talar, arco al cazar, construir/reparar, oro, tripular, embarcar,
+  mover o colocar edificio. Las selecciones militares o los objetivos enemigos mantienen la flecha.
+  Pruebas actualizadas en `RtsGameStateTests` (cursor y paleta de construcción).
 - **Iconos de construcción y desbloqueo lógico (2026-12-22):** 70 iconos 32×32 únicos de edificio
   (`ui_i_b_<id>.bmp`) para la paleta de los ilotas y el cursor; se corrigen iconos poco legibles
   (`gather` pasa a cesta de cosecha, `sell` a monedas con flecha verde y `train` a yelmo con
@@ -902,7 +949,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 67 unidades detalladas (48/56/64 px), 70 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 545/545 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 548/548 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
   y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados

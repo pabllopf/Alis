@@ -46,6 +46,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
 
             Assert.Equal(expectedX, camera.CenterX, 3);
             Assert.Equal(expectedY, camera.CenterY, 3);
+
+            CameraRig hudSafe = NewCamera();
+            hudSafe.SetScreenMargins(0f, 340f, 0f, 192f);
+            hudSafe.MoveTo(-100f, -100f);
+            Assert.True(hudSafe.SimToScreen(new Vector2(0f, 0f)).Y >= 339.9f,
+                "Top map edge should be pannable below the top HUD safe inset.");
+            hudSafe.MoveTo(1000f, 1000f);
+            Assert.True(hudSafe.SimToScreen(new Vector2(0f, 40f)).Y <= 528.1f,
+                "Bottom map edge should be pannable above the bottom HUD bar.");
         }
 
         /// <summary>When the visible area is larger than the map the camera stays centred.</summary>

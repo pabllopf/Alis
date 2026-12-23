@@ -66,7 +66,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Draws the tactical map preview with detailed terrain, scale, resource spots and starting bases.</summary>
         private void DrawCustomMapPreview(UiBatch ui, CustomMapInfo map, float x, float y, float w, float h)
         {
-            ui.Rect(x, y, w, h, new Color(8, 10, 12, 252));
+            ui.Rect(x, y, w, h, new Color(8, 10, 12, 255));
             ui.Rect(x, y, w, 2f, UiTheme.Bronze);
             ui.Rect(x, y + h - 2f, w, 2f, UiTheme.SteelDeep);
             ui.Rect(x, y, 2f, h, UiTheme.Bronze);
@@ -120,7 +120,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Draws the resource counts and player-base colour legend beside the map preview.</summary>
         private void DrawCustomPreviewLegend(UiBatch ui, SkirmishPreview preview, float x, float y, float w, float h)
         {
-            ui.Rect(x, y, w, h, new Color(12, 15, 19, 218));
+            ui.Rect(x, y, w, h, new Color(12, 15, 19, 255));
             ui.Rect(x, y, w, 2f, UiTheme.Bronze);
             ui.Rect(x, y + h - 2f, w, 2f, UiTheme.SteelDeep);
             ui.Rect(x, y, 2f, h, UiTheme.Bronze);
@@ -177,7 +177,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private static void DrawPreviewBoard(UiBatch ui, float x, float y, float w, float h)
         {
-            ui.Rect(x, y, w, h, new Color(10, 14, 18, 205));
+            ui.Rect(x, y, w, h, new Color(10, 14, 18, 255));
             ui.Rect(x, y, w, 1f, new Color(72, 78, 82, 130));
             ui.Rect(x, y, 1f, h, new Color(72, 78, 82, 130));
             for (float gx = x + 24f; gx < x + w; gx += 24f)

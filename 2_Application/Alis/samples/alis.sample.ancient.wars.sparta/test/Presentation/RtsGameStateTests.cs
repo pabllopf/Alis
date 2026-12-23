@@ -965,6 +965,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 frame.PointerY = 15f;
                 hud.Build(batch, frame);
                 Assert.Equal(string.Empty, hud.CurrentCursorIcon);
+                // HUD bar backgrounds (not just buttons) also keep the default arrow.
+                frame.PointerX = 300f;
+                frame.PointerY = 15f;
+                hud.Build(batch, frame);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
+                frame.PointerX = 640f;
+                frame.PointerY = 690f;
+                hud.Build(batch, frame);
+                Assert.Equal(string.Empty, hud.CurrentCursorIcon);
                 Assert.True(batch.Images.Count > 0);
                 Assert.Equal(20f, batch.Images[batch.Images.Count - 1].Width, 3);
                 Assert.Equal(20f, batch.Images[batch.Images.Count - 1].Height, 3);
@@ -1024,6 +1033,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 hud.Build(batch, new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 });
                 Assert.Contains(batch.Texts, t => t.Text == Loc.T("confirm.exit_title"));
                 Assert.Contains(batch.Texts, t => t.Text == Loc.T("confirm.cancel"));
+                // Modal popups use a fully opaque panel fill and a strong dark scrim over the battlefield.
+                Assert.Contains(batch.Rects, r => r.Color.Equals(UiTheme.InkSolid) && r.Color.A == 255);
+                Assert.Contains(batch.Rects, r => r.Width >= 1280f && r.Height >= 720f && r.Color.A >= 220);
                 Assert.True(hud.HandleClick(10f, 10f));
                 Assert.False(game.ConfirmDialogVisible);
                 Assert.Equal(GameScreen.InGame, game.Screen);
@@ -1175,6 +1187,40 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.NotEqual(initial[6], unlocked[6]);
                 hud.Build(batch, frame);
                 Assert.Equal(string.Empty, hud.CurrentCursorIcon);
+            });
+        }
+
+        /// <summary>Training and research grids render each unit preview and technology icon with weapon badges.</summary>
+        [Fact]
+        public void Hud_TrainingAndResearchGrids_ShouldUseCustomUnitAndTechIconArtwork()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                HudController hud = new HudController(game);
+                HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
+
+                Building barracks = world.SpawnBuilding("barracks", 0, 8, 5, true);
+                barracks.Complete = true;
+                game.Selection.SelectBuilding(barracks.Id);
+                UiBatch batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Images, image => ReferenceEquals(image.Image, UiAssets.UnitPreviewIcon("hoplite")));
+                Assert.Contains(batch.Images, image => ReferenceEquals(image.Image, UiAssets.UnitPreviewIcon("spartan_royal_guard")));
+
+                Building workshop = world.SpawnBuilding("workshop", 0, 12, 8, true);
+                workshop.Complete = true;
+                game.Selection.SelectBuilding(workshop.Id);
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Images, image => ReferenceEquals(image.Image, UiAssets.TechIcon("discipline")));
+                Assert.Contains(batch.Images, image => ReferenceEquals(image.Image, UiAssets.TechIcon("spartiate_mobilization")));
+                Assert.Contains(batch.Images, image => ReferenceEquals(image.Image, UiAssets.TechIcon("axe_forge")));
+                Assert.Contains(batch.Images, image => ReferenceEquals(image.Image, UiAssets.EquipmentIcon("war_axe")));
             });
         }
 

@@ -8,46 +8,46 @@
 > (opciones, guardar/cargar, créditos, sala LAN, chat y diplomacia) siguen el mismo lenguaje
 > visual y la descripción funcional documentada (pp. 62–65, 105–108).
 
-<p align="center"><img src="../../../../../../docs/screenshoots/01_main_menu.png" alt="Menú principal con placa de título y perfiles." width="760"><br><sub>Menú principal con placa de título y perfiles.</sub></p>
+<p align="center"><img src="screenshoots/01_main_menu.png" alt="Menú principal con placa de título y perfiles." width="760"><br><sub>Menú principal con placa de título y perfiles.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/02_faction_select.png" alt="Selector de facción." width="760"><br><sub>Selector de facción.</sub></p>
+<p align="center"><img src="screenshoots/02_faction_select.png" alt="Selector de facción." width="760"><br><sub>Selector de facción.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/03_campaign_select.png" alt="Selector de campaña y misiones." width="760"><br><sub>Selector de campaña y misiones.</sub></p>
+<p align="center"><img src="screenshoots/03_campaign_select.png" alt="Selector de campaña y misiones." width="760"><br><sub>Selector de campaña y misiones.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/05_custom_game_preview.png" alt="Partida personalizada y vista previa táctica." width="760"><br><sub>Partida personalizada y vista previa táctica.</sub></p>
+<p align="center"><img src="screenshoots/05_custom_game_preview.png" alt="Partida personalizada y vista previa táctica." width="760"><br><sub>Partida personalizada y vista previa táctica.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/06_options_video_fps.png" alt="Opciones → Vídeo con calidad, resolución, modo de pantalla y FPS." width="760"><br><sub>Opciones → Vídeo con calidad, resolución, modo de pantalla y FPS.</sub></p>
+<p align="center"><img src="screenshoots/06_options_video_fps.png" alt="Opciones → Vídeo con calidad, resolución, modo de pantalla y FPS." width="760"><br><sub>Opciones → Vídeo con calidad, resolución, modo de pantalla y FPS.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/07_options_audio.png" alt="Opciones → Audio con mezclador y prueba de sonido." width="760"><br><sub>Opciones → Audio con mezclador y prueba de sonido.</sub></p>
+<p align="center"><img src="screenshoots/07_options_audio.png" alt="Opciones → Audio con mezclador y prueba de sonido." width="760"><br><sub>Opciones → Audio con mezclador y prueba de sonido.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/08_options_controls.png" alt="Opciones → Controles con remap de las 19 acciones." width="760"><br><sub>Opciones → Controles con remap de las 19 acciones.</sub></p>
+<p align="center"><img src="screenshoots/08_options_controls.png" alt="Opciones → Controles con remap de las 19 acciones." width="760"><br><sub>Opciones → Controles con remap de las 19 acciones.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/09_wiki_units.png" alt="Wiki / Enciclopedia (F2)." width="760"><br><sub>Wiki / Enciclopedia (F2).</sub></p>
+<p align="center"><img src="screenshoots/09_wiki_units.png" alt="Wiki / Enciclopedia (F2)." width="760"><br><sub>Wiki / Enciclopedia (F2).</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/10_save_game.png" alt="Guardar partida en seis ranuras." width="760"><br><sub>Guardar partida en seis ranuras.</sub></p>
+<p align="center"><img src="screenshoots/10_save_game.png" alt="Guardar partida en seis ranuras." width="760"><br><sub>Guardar partida en seis ranuras.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/11_gameplay_base.png" alt="HUD de partida en columnas separadas." width="760"><br><sub>HUD de partida en columnas separadas.</sub></p>
+<p align="center"><img src="screenshoots/11_gameplay_base.png" alt="HUD de partida en columnas separadas." width="760"><br><sub>HUD de partida en columnas separadas.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/17_gameplay_diplomacy.png" alt="Panel de diplomacia." width="760"><br><sub>Panel de diplomacia.</sub></p>
+<p align="center"><img src="screenshoots/17_gameplay_diplomacy.png" alt="Panel de diplomacia." width="760"><br><sub>Panel de diplomacia.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/18_gameplay_event_log.png" alt="Registro de eventos F12." width="760"><br><sub>Registro de eventos F12.</sub></p>
+<p align="center"><img src="screenshoots/18_gameplay_event_log.png" alt="Registro de eventos F12." width="760"><br><sub>Registro de eventos F12.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/19_gameplay_pause_menu.png" alt="Pausa táctica sin cambio rápido de misión." width="760"><br><sub>Pausa táctica sin cambio rápido de misión.</sub></p>
+<p align="center"><img src="screenshoots/19_gameplay_pause_menu.png" alt="Pausa táctica sin cambio rápido de misión." width="760"><br><sub>Pausa táctica sin cambio rápido de misión.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/20_gameplay_unit_designer.png" alt="Diseñador de unidad." width="760"><br><sub>Diseñador de unidad.</sub></p>
+<p align="center"><img src="screenshoots/20_gameplay_unit_designer.png" alt="Diseñador de unidad." width="760"><br><sub>Diseñador de unidad.</sub></p>
 
 
 ## 1. Inventario de pantallas
@@ -81,8 +81,9 @@
 - **Paleta:** acero azul-gris `#2a333b`/`#677784`, piedra oscura `#0a0c0f`/`#191b1f`, bronce `#85693f`, oro `#e0b862`, pergamino `#e6dcc6`, rojo y verde de facción, selección verde brillante.
 - **Marcos:** paneles con borde exterior oscuro, filo metálico superior, sombra inferior, remaches dorados y greca decorativa (`UiTheme.DrawPanel`, `DrawOrnament`).
 - **Botones:** biselados con brillo superior, sombra inferior, estado activo ámbar y texto con sombra; botones de icono con celda oscura y marco de bronce/acero; campos de texto con cursor `_`.
-- **Cursor contextual:** el juego oculta el puntero del sistema mediante `ICursorVisibilityPlatform`/`GraphicManager.SetCursorVisible` (macOS, Windows, Linux X11 y web) y dibuja su propio puntero (`HudController.CursorDraw`). Por defecto muestra `ui_cursor_arrow.bmp`; al pasar sobre una acción del HUD o un objetivo del mundo lo sustituye por el icono de esa acción: hacha al talar madera, arco y flecha al cazar, espada al atacar, martillo al construir, llave/martillo al reparar, flecha de movimiento al mover, montura/embarque para transporte, etc. Los botones de la rejilla 4×3, menús, opciones, wiki y overlays adjuntan su icono a la región de hover para que el cursor cambie en todas las acciones. La paleta de construcciones de los ilotas muestra un icono único por edificio (`ui_i_b_<id>.bmp`) y el cursor usa ese mismo icono al pasar sobre cada construcción.
-- **Iconos e ilustraciones:** **312 BMP propios** en `Assets/Sprites/UI/ui_*.bmp`: **163 iconos 32×32** con supermuestreo 4× (recursos, órdenes, estancias, equipo genérico, sistema, `keys`, `faction`, `tech`, `guide`, `chat`, `diplomacy`, `home`, `map`, `color`, `panel_hide`, `panel_show`, `wind`, `network`, `profile`, `team`, `tips`, `axe`, `move`, `mount`, `embark`, **70 iconos únicos de edificio** `b_<id>` y **16 iconos únicos de equipo** `equip_<id>`), `ui_cursor_arrow.bmp` (puntero transparente con hotspot arriba-izquierda), 137 retratos 96×96 con fondo/rayos/marco metálico, 5 fondos (menú, campaña, 3 cargas), **3 estandartes de facción 280×500** (`ui_faction_lacedaemonian.bmp`, `ui_faction_egyptian.bmp`, `ui_faction_persian.bmp`) con medallón procedural, emblema, anillo de minimapa y `ui_light_glow.bmp` (halo de luces dinámicas). Los sprites se dibujan con `Image.LoadFromStream`, corregido para leer desde `pixelDataOffset`.
+- **Cursor contextual (solo acciones de ilotas en partida):** el juego oculta el puntero del sistema mediante `ICursorVisibilityPlatform`/`GraphicManager.SetCursorVisible` (macOS, Windows, Linux X11 y web) y dibuja su propio puntero (`HudController.Cursor.cs`). En **menús, opciones, wiki, pausa, overlays, botones del HUD, paleta de construcción y cualquier interacción con la UI** el cursor es siempre la flecha por defecto `ui_cursor_arrow.bmp`: `DrawCursor` ignora `Region.CursorIcon` y no cambia el puntero al pasar por encima. Durante la partida sólo cambia cuando hay **ilotas/trabajadores propios seleccionados** y el puntero está sobre el mundo para una acción suya: `axe` al talar, `hunt` al cazar, `build` al construir o señalar un yacimiento de oro, `repair` al reparar, `worker` al tripular máquinas, `embark` al embarcar, `move` al desplazarse y `build` durante la colocación de un edificio; las selecciones militares, los enemigos o el terreno sin ilotas mantienen la flecha. La paleta de construcciones de los ilotas conserva sus iconos únicos por edificio (`ui_i_b_<id>.bmp`) como arte de botón, sin afectar al cursor.
+- **Iconos e ilustraciones:** **460 BMP propios** en `Assets/Sprites/UI/ui_*.bmp`: **244 iconos 32×32** con supermuestreo 4× (recursos, órdenes, estancias, sistema, `keys`, `faction`, `tech`, `guide`, `chat`, `diplomacy`, `home`, `map`, `color`, `panel_hide`, `panel_show`, `wind`, `network`, `profile`, `team`, `tips`, `axe`, `move`, `mount`, `embark`, **14 iconos únicos de tecnología** `tech_<id>`, **67 iconos de unidad** `unit_<id>` para entrenamiento con insignia de arma/escudo, **70 iconos únicos de edificio** `b_<id>` y **16 iconos únicos de equipo** `equip_<id>`), `ui_cursor_arrow.bmp` (puntero transparente con hotspot arriba-izquierda), **204 retratos 96×96** (137 base con fondo/rayos/marco metálico + 67 `ui_p_unit_<id>.bmp` con la carga de armas/escudos), 5 fondos (menú, campaña, 3 cargas), **3 estandartes de facción 280×500** (`ui_faction_lacedaemonian.bmp`, `ui_faction_egyptian.bmp`, `ui_faction_persian.bmp`) con medallón procedural, emblema, anillo de minimapa y `ui_light_glow.bmp` (halo de luces dinámicas). Los sprites se dibujan con `Image.LoadFromStream`, corregido para leer desde `pixelDataOffset`.
+- **Iconos personalizados de mejoras, armas y unidades (2026-12-23):** cada tecnología tiene su icono propio (`ui_i_tech_<id>.bmp`, 14 únicos: forja de hachas, arco largo, coraza de bronce, logística, disciplina espartana, movilización, instrucción hoplita, tiro de precisión, combate a dos espadas, Aishma, cambio de espíritu, fuerza del Nilo, aliento de fuego y equilibrio mejorado), usado en la rejilla de investigación y en la wiki. Las 16 piezas de equipo (armas y escudos) conservan sus iconos `equip_<id>`, visibles al fabricar, en el diseñador, en la ficha de selección y en la wiki. Cada una de las 67 unidades tiene un **preview de entrenamiento** `ui_i_unit_<id>.bmp` (sprite de la unidad + insignias de su arma principal, secundaria y escudo) y un **retrato de carga** `ui_p_unit_<id>.bmp` 96×96 con la fila de iconos de su loadout; el diseñador muestra además los iconos del loadout activo sobre el retrato. La wiki usa primero el icono personalizado de cada entrada (unidad, edificio `b_<id>`, tecnología, equipo) y el detalle de unidad muestra el retrato de carga con sus armas.
 - **Render:** `UiBatch` con capas de imagen (`BackgroundImage` e `Image`) y `UiRenderer` con shader y caché de texturas; `BitmapFontData` cubre **141 glifos** (acentos franceses, `œŒ`, apóstrofo `’` y `°`).
 - **Mundo (pixel-art refinado):** unidades de 48×48 px (elefantes 64×64; arietes y naves pesadas 56×48) con contorno, sombreado, escudos con emblema de facción, armaduras/escudos/máscaras divinas y héroes con capa; edificios de 32/64/96/128 px con arquitectura griega, persa y egipcia detallada (columnas, azulejos, pilonos, esfinges, palmeras, fraguas, oasis, rediles, puertos); props y efectos redibujados. Anillo verde elíptico pulsante, destello de golpe, barras de vida con salud verde→amarillo→rojo, estrellas amarillas pixel-art de nivel/veteranía con sombra encima de las unidades, banderín rojo/dorado de reunión, sombras suaves y partículas procedurales.
 - **Minimapa:** mapa circular con terreno opcional, niebla desconocida/explorada, nodos, edificios, unidades, colores por ejército o aliado/enemigo, pings de alertas, trapecio de cámara y botones de anillo.
@@ -121,11 +122,12 @@ avisos:
 - **Multijugador y wiki:** título de sala dentro de la franja libre, tabla de sala con hasta 4
   plazas sin invadir los botones, chat con entrada y notas dentro del panel, y wiki con 19 filas
   visibles, 22 líneas de detalle y pie (ayuda + historial + Volver) sobre el friso inferior.
-- **Diálogos de confirmación:** `RtsGame` mantiene una confirmación modal (`ConfirmDialogVisible`, `AskConfirmation`, `AcceptConfirmation`, `CancelConfirmation`) dibujada por `HudController.Confirm.cs` sobre cualquier pantalla; bloquea clics/teclado de fondo, pausa la simulación y exige Sí/Cancelar (o Intro/Esc) antes de salir del juego, abandonar la batalla, reiniciar escenario, cambiar de misión, cargar sobre una batalla en curso, sobrescribir/borrar una ranura, borrar un perfil, reiniciar progreso o abandonar una sala multijugador.
+- **Diálogos de confirmación:** `RtsGame` mantiene una confirmación modal (`ConfirmDialogVisible`, `AskConfirmation`, `AcceptConfirmation`, `CancelConfirmation`) dibujada por `HudController.Confirm.cs` sobre cualquier pantalla; bloquea clics/teclado de fondo, pausa la simulación y exige Sí/Cancelar (o Intro/Esc) antes de salir del juego, abandonar la batalla, reiniciar escenario, cambiar de misión, cargar sobre una batalla en curso, sobrescribir/borrar una ranura, borrar un perfil, reiniciar progreso o abandonar una sala multijugador. El popup usa panel totalmente opaco (`InkSolid` alfa 255), scrim oscuro reforzado (`ModalScrim` alfa 230), título dorado, mensaje con sombra y botones opacos de alto contraste.
 - **HUD de partida:** inspirado directamente en la captura del original: marcos de bronce/oro con
   greca (meandro griego), botones con remaches y bisel, panel de objetivos flotante con icono de
   pergamino, minimapa circular ornamentado con puntos cardinales, rejilla de órdenes 4×3 con marco
-  de greca, tira de recursos enmarcada y paneles translúcidos que dejan ver el campo de batalla.
+  de greca, tira de recursos enmarcada y paneles flotantes **opacos** con contraste alto para que
+  el campo de batalla y las superposiciones no transparenten los textos.
   El panel de selección/información se limita a 780 px lógicos (con columna de grupo dinámica) para
   no estirarse en ultra-ancho; los títulos de retrato se centran y ajustan; las instrucciones de
   «sin selección» se muestran completas; la columna lateral de minimapa cabe con margen; el aviso
@@ -134,7 +136,7 @@ avisos:
 - **Verificación visual:** capturas nativas de todas las pantallas en EN/ES/FR a 1280×720 y de
   partida/pausa/diseñador a 1024×768 y 1920×1080; prueba web en Chrome headless a 900×600,
   1920×1080 y 1280×720 a DPR 2× con selección de edificio, ayuda F1 y clics escalados. Suite del
-  sample: **545/545** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
+  sample: **548/548** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
 
 ### 2.2 Pulido visual y tooltips opacos (2026-12-23)
 
@@ -152,6 +154,41 @@ avisos:
   filas centradas en la selección; los textos de notas, descripciones, filas de lobby, perfil,
   guardado y Partida personalizada se ajustan con el ancho real en píxeles o `FitText` (incluida
   la pista de la tabla de jugadores y los nombres de mejora localizados en tooltips).
+
+### 2.2.1 Paneles y popups opacos (2026-12-23)
+
+- **Sin transparencia en menús superpuestos:** `UiTheme.Ink`, `InkSolid`, `Panel` y `PanelLight`
+  pasan a alfa 255; `UiTheme.DrawPanel` pinta siempre el fondo opaco con sombra exterior y marco
+  de bronce/oro, y `DrawButton`/`DrawIconCell` usan rellenos opacos (255) con estados hover/activo
+  diferenciados por color y no por transparencia.
+- **HUD y overlays legibles:** `PanelFill` y `PanelSolid` pasan a alfa 255; objetivos, avisos,
+  tutorial, barra superior, cajas de recursos, ficha de selección, minimapa, tarjetas de héroe,
+  paleta de construcción, registro de eventos, pausa, fin de misión, ayuda, diseñador, chat,
+  diplomacia, wiki, perfiles, opciones, carga/guardado y partida personalizada usan fondos
+  opacos. Los scrims modales se unifican en `ModalScrim` (alfa 230) para separar claramente el
+  popup del campo de batalla o del menú subyacente; el texto de confirmación lleva sombra.
+- **Pruebas:** `UiThemeAndHudTests` comprueba que `Ink`, `InkSolid`, `Panel` y `PanelLight` son
+  opacos (alfa 255) y que el panel sólido se encola con ese relleno; `RtsGameStateTests` verifica
+  al construir el diálogo de confirmación que existe el panel `InkSolid` opaco y el scrim oscuro
+  a pantalla completa. Sin cambios en strings (1181 claves); la suite queda en **548** pruebas.
+
+### 2.2.1.1 Cámara con márgenes seguros de HUD y campo de pruebas centrado (2026-12-23)
+
+- **Sin zonas no jugables en los bordes:** `CameraRig.SetScreenMargins` y `Clamp` amplían el rango de paneo para que el borde superior del mapa pueda desplazarse hasta `340 px` por debajo del borde superior de la pantalla (barra superior, columna de héroes, objetivos/avisos, tutorial y registro F12) y el borde inferior hasta `192 px` por encima del borde (barra inferior más el botón flotante de holgazanes). `RtsGame` configura `TopPlayfieldInset=340` y `BottomPlayfieldInset=192` al crear/reajustar la cámara, de modo que cualquier casilla del mapa puede llevarse con paneo/zoom a una zona libre de HUD y ser seleccionada o usada.
+- **Campo de pruebas:** el campamento de 29×23 casillas se desplaza desde `(2,2)` a `(8,8)` (margen de 8 casillas al borde superior/izquierdo y holguras amplias al resto), al igual que su dársena privada (`x=36..45`, `y=19..30`), carretera y decoración; `SkirmishBuilder` usa `TestingCampMinCol/Row=8`, límite exclusivo `37×31` y anclas de base a 8 casillas de todos los bordes (`BaseAnchors`). Los nodos de recursos del campo de pruebas y las anclas de escaramuza quedan reservados con al menos 6 casillas de margen, y `mission_testing_grounds.json` + los 63 chunks de `custom_testing_grounds` se regeneran con el nuevo layout.
+- **Pruebas:** `TestingGroundsTests` verifica que edificios, unidades y nodos humanos quedan a ≥6 casillas de los bordes y las bases del modo completo a ≥4; `CameraRigTests.ShouldClampCenterWhenZoomedIn` comprueba que con márgenes `340/192` el borde superior llega a `y≥340` y el inferior a `y≤528`. Sin cambios de strings (1181) ni de recuento (548).
+
+### 2.2.2 Iconos de confirmación rediseñados (2026-12-23)
+
+- **Sellos heráldicos coherentes:** `ok` (oro), `check` (verde) y `cross` (rojo) dejan de ser
+  trazos con una línea interior fina que parecía un hilo/sombra y pasan a ser **medallones
+  circulares** con aro dorado/bronce, campo oscuro, remaches y glifo central grueso con bisel y
+  brillo. Encajan con la paleta piedra/bronce/oro/carmesí de `help`, `gold`, `lock` y los iconos
+  de recurso, y se leen con claridad sobre botones, toggles de Opciones y diálogos de confirmación
+  (`ConfirmDialog` usa `ok` y `back`; los toggles usan `check`/`cross`).
+- **Pruebas:** `UiThemeAndHudTests.UiAssets_ShouldLoadCacheAndRejectMissingArt` comprueba que
+  `ok`, `check` y `cross` cargan como imágenes 32×32 del pack. Sin cambios de strings (1181) ni
+  de recuento (548).
 
 ### 2.3 Reentrenamiento pagado y temporizado (2026-12-23)
 
@@ -181,7 +218,7 @@ avisos:
   tienen la hoja de cuerpo sin arma/escudo horneados y `ViewSync` dibuja y sincroniza las capas
   `WeaponOverlay`/`ShieldOverlay` del loadout vivo (dirección, espejo, tinte de golpe y frame de
   ataque). Armaduras y herramientas de obreros/apoyo conservan su arte horneado.
-- **Pruebas:** `EquipmentVisualTests` (3) verifica iconos 32×32 únicos, hojas 6×30 únicas y las 14
+- **Pruebas:** `EquipmentVisualTests` (5) verifica iconos 32×32 únicos de equipo, hojas 6×30 únicas, las 14
   unidades con overlay; capturas Debug revisadas de selección, diseñador de reentrenamiento EN/ES
   y wiki de equipo EN.
 
@@ -191,6 +228,11 @@ avisos:
   sombra de 1 px y el puntero por defecto `ui_cursor_arrow.bmp` a 20 px (antes 28), manteniendo el
   hotspot en la punta de la flecha. El dibujo se hace centrado en el puntero o con el hotspot
   superior izquierdo, sin tapar los iconos de equipo ni la rejilla de órdenes.
+- **Sólo acciones de ilotas durante la partida (2026-12-23):** el puntero ignora por completo los
+  iconos de región/hover de menús y UI; sólo cambia en el mundo de juego con ilotas/trabajadores
+  propios seleccionados para sus acciones (talar, cazar, oro, construir, reparar, tripular,
+  embarcar o mover). Sin ilotas seleccionados, con unidades militares o sobre cualquier botón,
+  panel o menú siempre se dibuja la flecha por defecto.
 - **Ratón del sistema oculto:** `RtsGame.OnUpdate` llama a `GraphicManager.SetCursorVisible(false)`
   en cada fotograma mientras la aplicación está activa (y lo restaura a `true` en `OnExit`). En
   macOS `MacNativePlatform` combina `CGDisplayHideCursor` con `NSCursor.hide`/`unhide`; en Windows
@@ -206,8 +248,8 @@ avisos:
 - Flujo: Menú → Un jugador → Selector de facción → Selector de campaña/misiones → OK → Carga → Partida; Menú → Partida personalizada → Iniciar → Carga → Partida; Menú → Multijugador → Crear/Unirse → Sala → Iniciar → Carga → Partida. Cambiar de misión a mitad de partida ya no tiene acceso rápido en la pausa ni con `M`; para salir de la batalla se usa Menú principal (con confirmación) y desde allí se elige otra misión.
 - `Esc` en partida abre Pausa táctica; en pantallas frontales vuelve atrás; en el panel de jugadores cierra; en chat cierra el chat; en multijugador vuelve al navegador o al menú. En campos de texto (perfil, guardar, nombre de sala, chat) las teclas imprimibles editan el campo, `Intro` confirma/envía y `Esc` cancela.
 - `L` cicla idioma EN→ES→FR y persiste; `N` silencia/activa todo; `F1`/`F3`/`F12` en partida; **`F2`** abre/cierra la wiki; **`F5`** guardado rápido; `1`–`6` y flechas seleccionan ranura en Guardar.
-- Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|faction|campaign|campaign-missions|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|retrain-designer|wiki|chat|diplomacy|hidden|eventlog|help` (`faction`/`campaign`/`factions`/`missions` abren el selector de facción; `campaign-missions`/`campaign-select`/`mission-select` abren directamente el de misiones) con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`, `ALIS_RTS_CAMERA=x,y[,zoom]`, `ALIS_RTS_SELECT_UNIT=<defId>`, `ALIS_RTS_SELECT_BUILDING=<defId>`, `ALIS_RTS_TRAILER=1`, `ALIS_RTS_RECORD=/ruta/raw.rgba`, `ALIS_RTS_RECORD_FRAMES=1800`. Las 20 capturas están en `docs/screenshoots/` y los 3 tráilers en `docs/videos/`.
-- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests`, `MapLayoutTests`, `TestingGroundsTests`, `RtsGameStateTests` (navegación, opciones en partida, HUD compacto, confirmaciones, campo de pruebas Debug y reentrenamiento), `RetrainingTests`, `EquipmentVisualTests` y el resto (**545/545** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
+- Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|faction|campaign|campaign-missions|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|retrain-designer|wiki|chat|diplomacy|hidden|eventlog|help` (`faction`/`campaign`/`factions`/`missions` abren el selector de facción; `campaign-missions`/`campaign-select`/`mission-select` abren directamente el de misiones) con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`, `ALIS_RTS_CAMERA=x,y[,zoom]`, `ALIS_RTS_SELECT_UNIT=<defId>`, `ALIS_RTS_SELECT_BUILDING=<defId>`, `ALIS_RTS_TRAILER=1`, `ALIS_RTS_RECORD=/ruta/raw.rgba`, `ALIS_RTS_RECORD_FRAMES=1800`. Las 20 capturas están en `screenshoots/` y los 3 tráilers en `videos/`.
+- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests`, `MapLayoutTests`, `TestingGroundsTests`, `RtsGameStateTests` (navegación, opciones en partida, HUD compacto, confirmaciones, campo de pruebas Debug y reentrenamiento), `RetrainingTests`, `EquipmentVisualTests` y el resto (**548/548** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
 
 ## 4. Órdenes de asedio, tripulación y transporte (2026-12-22)
 

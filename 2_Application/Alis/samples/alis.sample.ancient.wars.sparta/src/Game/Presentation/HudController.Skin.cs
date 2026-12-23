@@ -91,7 +91,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             var portrait = !string.IsNullOrEmpty(portraitSprite) ? UiAssets.Portrait(portraitSprite) : null;
             if (portrait != null)
             {
-                Color fill = active ? new Color(112, 80, 40, 246) : hovered && enabled ? new Color(72, 86, 98, 246) : new Color(30, 34, 39, 244);
+                Color fill = active ? new Color(112, 80, 40, 255) : hovered && enabled ? new Color(72, 86, 98, 255) : new Color(30, 34, 39, 255);
                 ui.Rect(x, y, w, h, fill);
                 ui.Rect(x, y, w, 1f, active ? UiTheme.GoldBright : hovered ? UiTheme.SteelLight : UiTheme.Bronze);
                 ui.Rect(x, y + h - 1f, w, 1f, UiTheme.SteelDeep);
@@ -103,7 +103,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
             else
             {
-                UiTheme.DrawIconCell(ui, x, y, w, h, icon, hovered, active, enabled, progress, string.IsNullOrEmpty(label) ? 0f : 12f);
+                UiTheme.DrawIconCell(ui, x, y, w, h, icon, hovered, active, enabled, progress, string.IsNullOrEmpty(label) ? 0f : 10f);
             }
 
             if (!string.IsNullOrEmpty(label))
@@ -123,17 +123,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             float w = frame.ViewportWidth;
             // Original-style floating medallions instead of a full-width opaque slab.
-            ui.Rect(4f, 3f, 102f, 34f, new Color(8, 10, 13, 188));
+            ui.Rect(4f, 3f, 102f, 34f, new Color(10, 12, 15, 255));
             ui.Rect(4f, 3f, 102f, 1f, UiTheme.Bronze);
             ui.Rect(4f, 3f, 1f, 34f, UiTheme.Bronze);
             ui.Rect(4f, 36f, 102f, 1f, new Color(30, 23, 16, 220));
             UiTheme.DrawCornerOrnaments(ui, 4f, 3f, 102f, 34f, new Color(180, 136, 72, 220));
             float speedPanelX = w * 0.5f - 92f;
             float windPanelX = w * 0.5f - 224f;
-            ui.Rect(windPanelX, 4f, 132f, 32f, new Color(10, 13, 16, 200));
+            ui.Rect(windPanelX, 4f, 132f, 32f, new Color(10, 13, 16, 255));
             ui.Rect(windPanelX, 4f, 132f, 1f, new Color(184, 140, 74, 220));
             ui.Rect(windPanelX, 35f, 132f, 1f, new Color(30, 22, 15, 230));
-            ui.Rect(speedPanelX, 4f, 148f, 32f, new Color(10, 13, 16, 200));
+            ui.Rect(speedPanelX, 4f, 148f, 32f, new Color(10, 13, 16, 255));
             ui.Rect(speedPanelX, 4f, 148f, 1f, new Color(184, 140, 74, 220));
             ui.Rect(speedPanelX, 35f, 148f, 1f, new Color(30, 22, 15, 230));
             UiTheme.DrawCornerOrnaments(ui, speedPanelX, 4f, 148f, 32f, new Color(180, 136, 72, 200));
@@ -285,7 +285,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawResourceBox(UiBatch ui, float x, float y, float w, string icon, Color accent, string value, string extra)
         {
             ui.Rect(x + 3f, y + 3f, w, 32f, new Color(0, 0, 0, 110));
-            ui.Rect(x, y, w, 32f, new Color(12, 15, 18, 232));
+            ui.Rect(x, y, w, 32f, new Color(12, 15, 18, 255));
             ui.Rect(x, y, w, 2f, new Color(180, 136, 72, 240));
             ui.Rect(x, y + 30f, w, 2f, new Color(38, 27, 17, 245));
             ui.Rect(x, y, 2f, 32f, new Color(108, 84, 48, 230));
@@ -353,7 +353,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float height = MathF.Min(lines.Count * 14f + 14f, MathF.Max(28f, bottomLimit - y));
             ui.Rect(x + 3f, y + 4f, width, height, new Color(0, 0, 0, 135));
-            ui.Rect(x, y, width, height, new Color(8, 10, 13, 196));
+            ui.Rect(x, y, width, height, new Color(10, 12, 16, 255));
             ui.Rect(x, y, width, 2f, new Color(168, 128, 68, 235));
             ui.Rect(x, y + height - 2f, width, 2f, new Color(44, 31, 19, 235));
             ui.Rect(x, y, 3f, height, UiTheme.Bronze);
@@ -415,7 +415,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 Color accent = notification.Kind == AlertKind.Danger ? UiTheme.Danger : notification.Kind == AlertKind.Warning ? UiTheme.Warning : notification.Kind == AlertKind.Success ? UiTheme.Good : UiTheme.Info;
                 ui.Rect(x + 2f, y + 2f, width, h, new Color(0, 0, 0, 95));
-                ui.Rect(x, y, width, h, new Color(8, 10, 13, 176));
+                ui.Rect(x, y, width, h, new Color(10, 12, 16, 255));
                 ui.Rect(x, y, 3f, h, accent);
                 ui.Rect(x + 3f, y, width - 3f, 1f, new Color(146, 112, 62, 115));
                 UiTheme.DrawDiamond(ui, x + 15f, y + 9f, 3f, accent);
@@ -458,16 +458,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float bottom = h - HudBarHeight;
             if (_game.BottomHudHidden)
             {
-                ui.Rect(0f, bottom + HudBarHeight - 8f, w, 12f, new Color(12, 15, 18, 140));
+                ui.Rect(0f, bottom + HudBarHeight - 8f, w, 12f, new Color(12, 15, 18, 240));
                 DrawMinimapHud(ui, frame, world, bottom);
                 MenuButton(ui, w - 178f, bottom + 104f, 164f, 32f, Loc.T("hud.show_panels"), _game.ToggleBottomHud, "panel_show", false, true, Loc.T("hud.show_panels_tip"), 0.82f);
                 return;
             }
 
             // Floating ornate panels leave the battlefield visible like the original HUD.
-            ui.Rect(0f, bottom, w, 32f, new Color(5, 8, 10, 26));
-            ui.Rect(0f, bottom + 32f, w, 64f, new Color(5, 8, 10, 58));
-            ui.Rect(0f, bottom + 96f, w, HudBarHeight + 4f - 96f, new Color(5, 8, 10, 104));
+            ui.Rect(0f, bottom, w, 32f, new Color(5, 8, 10, 235));
+            ui.Rect(0f, bottom + 32f, w, 64f, new Color(5, 8, 10, 235));
+            ui.Rect(0f, bottom + 96f, w, HudBarHeight + 4f - 96f, new Color(5, 8, 10, 242));
 
             DrawMinimapHud(ui, frame, world, bottom);
 
@@ -692,7 +692,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float bx = 178f;
             float bh = 22f;
-            ui.Rect(bx - 3f, bottom + 2f, 30f, 148f, new Color(8, 10, 13, 210));
+            ui.Rect(bx - 3f, bottom + 2f, 30f, 148f, new Color(8, 10, 13, 255));
             ui.Rect(bx - 3f, bottom + 2f, 30f, 1f, new Color(168, 128, 68, 230));
             ui.Rect(bx - 3f, bottom + 2f, 1f, 148f, new Color(168, 128, 68, 200));
             ui.Rect(bx - 3f, bottom + 149f, 30f, 1f, new Color(40, 28, 18, 230));
@@ -743,7 +743,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float portraitX, float portraitY, float portraitW, float portraitH, float infoX, float infoY, float infoW, float infoH)
         {
             ui.Rect(infoX + 3f, infoY + 4f, infoW, infoH, new Color(0, 0, 0, 130));
-            ui.Rect(infoX, infoY, infoW, infoH, new Color(12, 15, 19, 222));
+            ui.Rect(infoX, infoY, infoW, infoH, new Color(12, 15, 19, 255));
             ui.Rect(infoX, infoY, infoW, 2f, new Color(176, 134, 70, 238));
             ui.Rect(infoX, infoY + infoH - 2f, infoW, 2f, new Color(40, 28, 18, 240));
             ui.Rect(infoX, infoY, 2f, infoH, new Color(108, 84, 48, 230));
@@ -844,7 +844,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     {
                         float px = infoX + infoW - 12f - (slots - wi) * 11f;
                         bool occupied = wi < ownBuilding.Workers.Count;
-                        ui.Rect(px, infoY + 39f, 8f, 8f, occupied ? UiTheme.GoldBright : new Color(22, 26, 30, 240));
+                        ui.Rect(px, infoY + 39f, 8f, 8f, occupied ? UiTheme.GoldBright : new Color(22, 26, 30, 255));
                         ui.Rect(px, infoY + 39f, 8f, 1f, occupied ? UiTheme.Gold : UiTheme.Bronze);
                         ui.Rect(px, infoY + 46f, 8f, 1f, UiTheme.SteelDeep);
                     }
@@ -998,7 +998,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     float ex = gx + col * (cw + gap);
                     float ey = gy + row * (ch + gap);
-                    ui.Rect(ex, ey, cw, ch, new Color(9, 12, 16, 236));
+                    ui.Rect(ex, ey, cw, ch, new Color(9, 12, 16, 255));
                     ui.Rect(ex, ey, cw, 2f, new Color(102, 84, 52, 238));
                     ui.Rect(ex, ey, 2f, ch, new Color(94, 76, 46, 220));
                     ui.Rect(ex + cw - 1f, ey, 1f, ch, new Color(28, 20, 13, 240));
@@ -1208,7 +1208,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         else _game.IssueTrain(buildingId, defId);
                     };
                     string cost = !unlocked ? Loc.T("cmd.unit_locked") : fallenHero ? CostShort(reviveGold, reviveWood, reviveFood) : CostShort(def.Gold, def.Wood, def.Food);
-                    add(cell++, "train", def.Sprite, tooltip, click, false, affordable && !rangedUnavailable, -1f, cost);
+                    add(cell++, UiAssets.UnitPreviewIconName(def.Id), null, tooltip, click, false, affordable && !rangedUnavailable, -1f, cost);
                 }
 
                 if (building.Complete && !string.IsNullOrEmpty(building.Def.UpgradesTo) && string.IsNullOrEmpty(building.UpgradingTo) && cell < 12)
@@ -1217,7 +1217,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         world.Db.TryBuilding(building.Def.UpgradesTo, out BuildingDef upgradeTarget) ? Loc.T(upgradeTarget.Name) : building.Def.UpgradesTo,
                         CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
                     int buildingId = building.Id;
-                    add(cell++, "upgrade", null, tooltip, () => _game.UpgradeBuilding(buildingId), false,
+                    string upgradeIcon = UiAssets.BuildingIconName(building.Def.UpgradesTo);
+                    add(cell++, string.IsNullOrEmpty(upgradeIcon) ? "upgrade" : upgradeIcon, null, tooltip, () => _game.UpgradeBuilding(buildingId), false,
                         world.CanAfford(player, building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), -1f, null);
                 }
 
@@ -1243,7 +1244,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     }
 
                     string cost = done ? Loc.T("hud.cost_ok") : !prerequisiteMet ? Loc.T("hud.cost_locked") : CostShort(tech.CostGold, tech.CostWood, 0);
-                    add(cell++, "research", null, tooltip, () => _game.IssueResearch(buildingId, techId), done || queued, !done && prerequisiteMet && affordable, -1f, cost);
+                    add(cell++, UiAssets.TechIconName(techId), null, tooltip, () => _game.IssueResearch(buildingId, techId), done || queued, !done && prerequisiteMet && affordable, -1f, cost);
                 }
 
                 foreach (EquipmentDef equipment in world.Db.Equipment)
@@ -1274,7 +1275,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     world.Db.TryBuilding(building.Def.UpgradesTo, out BuildingDef upgradeDef) ? Loc.T(upgradeDef.Name) : building.Def.UpgradesTo,
                     CostFull(building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), building.Def.UpgradeSeconds);
                 int buildingId = building.Id;
-                add(cell++, "upgrade", null, tooltip, () => _game.UpgradeBuilding(buildingId), false,
+                string upgradeIcon = UiAssets.BuildingIconName(building.Def.UpgradesTo);
+                add(cell++, string.IsNullOrEmpty(upgradeIcon) ? "upgrade" : upgradeIcon, null, tooltip, () => _game.UpgradeBuilding(buildingId), false,
                     world.CanAfford(player, building.Def.UpgradeCostGold, building.Def.UpgradeCostWood, 0), -1f, null);
             }
         }

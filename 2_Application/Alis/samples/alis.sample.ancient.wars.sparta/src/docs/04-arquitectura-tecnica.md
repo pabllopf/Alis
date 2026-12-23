@@ -4,10 +4,10 @@
 > archivos citados están bajo `src/Game/` con espacio de nombres
 > `Alis.Sample.Ancient.Wars.Sparta.Game.*`.
 
-<p align="center"><img src="../../../../../../docs/screenshoots/11_gameplay_base.png" alt="Render 2D de la base y HUD inmediato sobre el mundo simulado." width="760"><br><sub>Render 2D de la base y HUD inmediato sobre el mundo simulado.</sub></p>
+<p align="center"><img src="screenshoots/11_gameplay_base.png" alt="Render 2D de la base y HUD inmediato sobre el mundo simulado." width="760"><br><sub>Render 2D de la base y HUD inmediato sobre el mundo simulado.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/18_gameplay_event_log.png" alt="Registro de eventos F12 en su columna derecha sin solapes." width="760"><br><sub>Registro de eventos F12 en su columna derecha sin solapes.</sub></p>
+<p align="center"><img src="screenshoots/18_gameplay_event_log.png" alt="Registro de eventos F12 en su columna derecha sin solapes." width="760"><br><sub>Registro de eventos F12 en su columna derecha sin solapes.</sub></p>
 
 
 ## 1. Principios

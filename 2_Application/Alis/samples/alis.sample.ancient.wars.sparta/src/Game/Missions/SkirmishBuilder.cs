@@ -34,10 +34,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// <summary>Maximum number of players in a custom battle (one human plus seven opponent/open slots).</summary>
         public const int MaxPlayers = 8;
 
-        private const int TestingCampMinCol = 2;
-        private const int TestingCampMinRow = 2;
-        private const int TestingCampMaxColExclusive = 31;
-        private const int TestingCampMaxRowExclusive = 25;
+        private const int TestingCampMinCol = 8;
+        private const int TestingCampMinRow = 8;
+        private const int TestingCampMaxColExclusive = 37;
+        private const int TestingCampMaxRowExclusive = 31;
+        private const int TestingAnchorMargin = 8;
+        private const int BaseBorderMargin = 4;
+
+        private static List<(int Col, int Row)> BaseAnchors(int width, int height, bool testingGrounds)
+        {
+            if (testingGrounds)
+            {
+                const int m = TestingAnchorMargin;
+                return new List<(int, int)>
+                {
+                    (m, m), (width - m - 4, m), (m, height - m - 4), (width - m - 4, height - m - 4),
+                    (m, height / 2 - 2), (width - m - 4, height / 2 - 2),
+                    (width / 2 - 2, m), (width / 2 - 2, height - m - 4)
+                };
+            }
+
+            return new List<(int, int)>
+            {
+                (2, 2), (width - 7, 2), (2, height - 7), (width - 7, height - 7),
+                (2, height / 2 - 2), (width - 7, height / 2 - 2), (width / 2 - 2, 2), (width / 2 - 2, height - 7)
+            };
+        }
 
         /// <summary>Builds a skirmish mission definition.</summary>
         /// <param name="db">Validated game database.</param>
@@ -171,12 +193,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Food = testingGrounds ? 5000 : 260
             });
 
-            List<(int Col, int Row)> anchors = new List<(int, int)>
-            {
-                (2, 2), (width - 7, 2), (2, height - 7), (width - 7, height - 7),
-                (2, height / 2 - 2), (width - 7, height / 2 - 2), (width / 2 - 2, 2), (width / 2 - 2, height - 7)
-            };
-            int humanCol = 2, humanRow = 2;
+            List<(int Col, int Row)> anchors = BaseAnchors(width, height, testingGrounds);
+            int humanCol = anchors[0].Col, humanRow = anchors[0].Row;
             if (!TryPlaceBase(tiles, width, height, used, anchors[0].Col, anchors[0].Row, out humanCol, out humanRow))
             {
                 throw new InvalidOperationException("The map has no free 4x4 area for the player's main building.");
@@ -529,11 +547,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 }
             }
 
-            List<(int Col, int Row)> anchors = new List<(int, int)>
-            {
-                (2, 2), (width - 7, 2), (2, height - 7), (width - 7, height - 7),
-                (2, height / 2 - 2), (width - 7, height / 2 - 2), (width / 2 - 2, 2), (width / 2 - 2, height - 7)
-            };
+            bool testingGroundsTemplate = templateMissionId == MissionCatalog.TestingGroundsId && MissionCatalog.HasTemplate(templateMissionId);
+            List<(int Col, int Row)> anchors = BaseAnchors(width, height, testingGroundsTemplate);
 
             int hostOwner = -1;
             int hostTeam = 0;
@@ -1013,7 +1028,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         private static bool TryPlaceBase(List<string> tiles, int width, int height, bool[,] used, int prefCol, int prefRow,
             out int col, out int row)
         {
-            return TryPlaceRect(tiles, width, height, new List<NodeDef>(), used, 4, 4, prefCol, prefRow, 1000, out col, out row, true);
+            return TryPlaceRect(tiles, width, height, new List<NodeDef>(), used, 4, 4, prefCol, prefRow, 1000, out col, out row, true, BaseBorderMargin);
         }
 
         private static bool TryPlaceBuilding(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
@@ -1023,14 +1038,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         }
 
         private static bool TryPlaceRect(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
-            int sizeW, int sizeH, int prefCol, int prefRow, int maxDistance, out int bestCol, out int bestRow, bool reserveMargin)
+            int sizeW, int sizeH, int prefCol, int prefRow, int maxDistance, out int bestCol, out int bestRow, bool reserveMargin,
+            int borderMargin = 0)
         {
             bestCol = -1;
             bestRow = -1;
             int bestDistance = int.MaxValue;
-            for (int row = 0; row + sizeH <= height; row++)
+            for (int row = borderMargin; row + sizeH <= height - borderMargin; row++)
             {
-                for (int col = 0; col + sizeW <= width; col++)
+                for (int col = borderMargin; col + sizeW <= width - borderMargin; col++)
                 {
                     int distance = DistanceToCorner(col, row, prefCol, prefRow);
                     if (distance > maxDistance || distance >= bestDistance)
@@ -1478,9 +1494,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             int bestCol = -1;
             int bestRow = -1;
             float bestDistance = float.MaxValue;
-            for (int row = 0; row < height; row++)
+            int minCol = naval ? 6 : TestingCampMinCol;
+            int maxCol = naval ? width - 6 : TestingCampMaxColExclusive;
+            int minRow = naval ? 6 : TestingCampMinRow;
+            int maxRow = naval ? height - 6 : TestingCampMaxRowExclusive;
+            for (int row = minRow; row < maxRow; row++)
             {
-                for (int col = 0; col < width; col++)
+                for (int col = minCol; col < maxCol; col++)
                 {
                     if (used[col, row])
                     {

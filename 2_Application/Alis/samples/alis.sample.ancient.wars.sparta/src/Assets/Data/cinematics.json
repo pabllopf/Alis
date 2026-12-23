@@ -15,7 +15,7 @@
           "to": "player_hq",
           "zoomFrom": 0.72,
           "zoomTo": 1.0,
-          "duration": 15.5,
+          "duration": 13.3,
           "easing": "easeInOut",
           "effect": "dawn"
         }
@@ -36,7 +36,7 @@
           "to": "player_hq",
           "zoomFrom": 0.72,
           "zoomTo": 1.0,
-          "duration": 12.0,
+          "duration": 11.1,
           "easing": "easeInOut",
           "effect": "sand"
         }
@@ -57,7 +57,7 @@
           "to": "player_hq",
           "zoomFrom": 0.72,
           "zoomTo": 1.0,
-          "duration": 11.9,
+          "duration": 11.4,
           "easing": "easeInOut",
           "effect": "dawn"
         }
@@ -79,7 +79,7 @@
           "to": "player_hq",
           "zoomFrom": 0.78,
           "zoomTo": 1.12,
-          "duration": 13.1,
+          "duration": 12.5,
           "easing": "easeInOut",
           "effect": "dawn"
         },
@@ -91,7 +91,7 @@
           "to": "player_hero",
           "zoomFrom": 1.35,
           "zoomTo": 2.0,
-          "duration": 10.7,
+          "duration": 9.4,
           "easing": "easeOut",
           "effect": "march"
         },
@@ -103,7 +103,7 @@
           "to": "enemy_gate",
           "zoomFrom": 1.0,
           "zoomTo": 1.65,
-          "duration": 11.5,
+          "duration": 11.2,
           "easing": "easeInOut",
           "effect": "battle"
         }
@@ -123,7 +123,7 @@
           "to": "enemy_hq",
           "zoomFrom": 0.8,
           "zoomTo": 1.05,
-          "duration": 11.9,
+          "duration": 11.7,
           "easing": "easeInOut",
           "effect": "storm"
         },
@@ -135,7 +135,7 @@
           "to": "player_hero",
           "zoomFrom": 1.2,
           "zoomTo": 1.9,
-          "duration": 9.2,
+          "duration": 8.6,
           "easing": "easeOut",
           "effect": "battle"
         },
@@ -147,7 +147,7 @@
           "to": "enemy_gate",
           "zoomFrom": 1.3,
           "zoomTo": 1.85,
-          "duration": 10.2,
+          "duration": 9.2,
           "easing": "easeInOut",
           "effect": "sea"
         }
@@ -167,7 +167,7 @@
           "to": "player_hq",
           "zoomFrom": 0.75,
           "zoomTo": 1.1,
-          "duration": 11.8,
+          "duration": 10.7,
           "easing": "easeInOut",
           "effect": "dawn"
         },
@@ -179,7 +179,7 @@
           "to": "enemy_hq",
           "zoomFrom": 1.0,
           "zoomTo": 1.55,
-          "duration": 10.9,
+          "duration": 9.7,
           "easing": "easeInOut",
           "effect": "march"
         },
@@ -191,7 +191,7 @@
           "to": "player_hero",
           "zoomFrom": 1.25,
           "zoomTo": 2.0,
-          "duration": 8.8,
+          "duration": 8.1,
           "easing": "easeOut",
           "effect": "battle"
         }
@@ -211,7 +211,7 @@
           "to": "map_overview",
           "zoomFrom": 0.78,
           "zoomTo": 0.95,
-          "duration": 10.1,
+          "duration": 10.2,
           "easing": "linear",
           "effect": "sea"
         },
@@ -223,7 +223,7 @@
           "to": "enemy_hq",
           "zoomFrom": 1.1,
           "zoomTo": 1.8,
-          "duration": 11.3,
+          "duration": 10.2,
           "easing": "easeInOut",
           "effect": "battle"
         },
@@ -235,7 +235,7 @@
           "to": "player_hq",
           "zoomFrom": 1.1,
           "zoomTo": 1.6,
-          "duration": 7.8,
+          "duration": 7.1,
           "easing": "easeInOut",
           "effect": "storm"
         }
@@ -255,7 +255,7 @@
           "to": "player_hq",
           "zoomFrom": 0.8,
           "zoomTo": 1.1,
-          "duration": 10.9,
+          "duration": 10.5,
           "easing": "easeInOut",
           "effect": "sand"
         },
@@ -267,7 +267,7 @@
           "to": "player_hero",
           "zoomFrom": 1.3,
           "zoomTo": 2.0,
-          "duration": 10.0,
+          "duration": 9.0,
           "easing": "easeOut",
           "effect": "march"
         },
@@ -279,7 +279,7 @@
           "to": "enemy_gate",
           "zoomFrom": 1.2,
           "zoomTo": 1.7,
-          "duration": 8.5,
+          "duration": 7.7,
           "easing": "easeInOut",
           "effect": "battle"
         }
@@ -299,7 +299,7 @@
           "to": "player_hq",
           "zoomFrom": 0.76,
           "zoomTo": 1.08,
-          "duration": 10.0,
+          "duration": 9.5,
           "easing": "easeInOut",
           "effect": "sand"
         },
@@ -311,7 +311,7 @@
           "to": "enemy_hq",
           "zoomFrom": 0.95,
           "zoomTo": 1.5,
-          "duration": 8.8,
+          "duration": 8.4,
           "easing": "easeInOut",
           "effect": "march"
         },
@@ -323,7 +323,7 @@
           "to": "enemy_hq",
           "zoomFrom": 1.2,
           "zoomTo": 1.8,
-          "duration": 7.8,
+          "duration": 7.2,
           "easing": "easeOut",
           "effect": "battle"
         }
@@ -343,7 +343,7 @@
           "to": "enemy_hq",
           "zoomFrom": 0.85,
           "zoomTo": 1.1,
-          "duration": 10.5,
+          "duration": 9.5,
           "easing": "easeInOut",
           "effect": "storm"
         },
@@ -355,7 +355,7 @@
           "to": "player_hq",
           "zoomFrom": 1.15,
           "zoomTo": 1.65,
-          "duration": 10.2,
+          "duration": 9.2,
           "easing": "easeInOut",
           "effect": "sea"
         },
@@ -367,7 +367,7 @@
           "to": "enemy_hq",
           "zoomFrom": 1.3,
           "zoomTo": 1.85,
-          "duration": 6.9,
+          "duration": 6.2,
           "easing": "easeInOut",
           "effect": "battle"
         }
@@ -387,7 +387,7 @@
           "to": "player_army",
           "zoomFrom": 0.85,
           "zoomTo": 1.2,
-          "duration": 9.7,
+          "duration": 9.1,
           "easing": "easeInOut",
           "effect": "march"
         },
@@ -399,7 +399,7 @@
           "to": "player_army",
           "zoomFrom": 0.95,
           "zoomTo": 1.45,
-          "duration": 9.5,
+          "duration": 8.9,
           "easing": "easeInOut",
           "effect": "battle"
         },
@@ -411,7 +411,7 @@
           "to": "enemy_gate",
           "zoomFrom": 1.25,
           "zoomTo": 1.8,
-          "duration": 7.0,
+          "duration": 6.3,
           "easing": "easeOut",
           "effect": "smoke"
         }
@@ -431,7 +431,7 @@
           "to": "player_hq",
           "zoomFrom": 0.78,
           "zoomTo": 1.1,
-          "duration": 10.4,
+          "duration": 9.7,
           "easing": "easeInOut",
           "effect": "dawn"
         },
@@ -443,7 +443,7 @@
           "to": "player_hero",
           "zoomFrom": 1.3,
           "zoomTo": 2.0,
-          "duration": 11.1,
+          "duration": 10.7,
           "easing": "easeOut",
           "effect": "sand"
         },
@@ -455,7 +455,7 @@
           "to": "enemy_gate",
           "zoomFrom": 1.2,
           "zoomTo": 1.75,
-          "duration": 10.3,
+          "duration": 8.8,
           "easing": "easeInOut",
           "effect": "battle"
         }
@@ -475,7 +475,7 @@
           "to": "player_hq",
           "zoomFrom": 0.76,
           "zoomTo": 1.08,
-          "duration": 9.7,
+          "duration": 9.2,
           "easing": "easeInOut",
           "effect": "sand"
         },
@@ -487,7 +487,7 @@
           "to": "enemy_hq",
           "zoomFrom": 1.0,
           "zoomTo": 1.55,
-          "duration": 8.9,
+          "duration": 8.4,
           "easing": "easeInOut",
           "effect": "march"
         },
@@ -499,7 +499,7 @@
           "to": "player_hero",
           "zoomFrom": 1.25,
           "zoomTo": 2.0,
-          "duration": 6.3,
+          "duration": 5.7,
           "easing": "easeOut",
           "effect": "battle"
         }
@@ -519,7 +519,7 @@
           "to": "enemy_hq",
           "zoomFrom": 0.85,
           "zoomTo": 1.1,
-          "duration": 9.7,
+          "duration": 9.1,
           "easing": "easeInOut",
           "effect": "storm"
         },
@@ -531,7 +531,7 @@
           "to": "player_hq",
           "zoomFrom": 1.15,
           "zoomTo": 1.65,
-          "duration": 9.5,
+          "duration": 9.0,
           "easing": "easeInOut",
           "effect": "sea"
         },
@@ -543,7 +543,7 @@
           "to": "enemy_hq",
           "zoomFrom": 1.3,
           "zoomTo": 1.85,
-          "duration": 7.8,
+          "duration": 6.7,
           "easing": "easeInOut",
           "effect": "battle"
         }
@@ -563,7 +563,7 @@
           "to": "enemy_hq",
           "zoomFrom": 0.78,
           "zoomTo": 0.98,
-          "duration": 10.5,
+          "duration": 9.8,
           "easing": "easeInOut",
           "effect": "sea"
         },
@@ -575,7 +575,7 @@
           "to": "player_hero",
           "zoomFrom": 1.2,
           "zoomTo": 1.85,
-          "duration": 10.5,
+          "duration": 9.2,
           "easing": "easeOut",
           "effect": "dawn"
         },
@@ -587,7 +587,7 @@
           "to": "enemy_hq",
           "zoomFrom": 1.25,
           "zoomTo": 1.8,
-          "duration": 8.2,
+          "duration": 6.8,
           "easing": "easeInOut",
           "effect": "battle"
         }
@@ -609,7 +609,7 @@
         "to": "player_hq",
         "zoomFrom": 0.78,
         "zoomTo": 1.15,
-        "duration": 8.0,
+        "duration": 7.4,
         "easing": "easeInOut",
         "effect": "dawn"
       },
@@ -621,7 +621,7 @@
         "to": "enemy_hq",
         "zoomFrom": 1.05,
         "zoomTo": 1.65,
-        "duration": 8.8,
+        "duration": 8.2,
         "easing": "easeInOut",
         "effect": "battle"
       }
