@@ -1467,6 +1467,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             multiplier *= 1f + commandBonus;
             multiplier *= buildingAura;
             multiplier *= unitAura;
+            multiplier *= GetUnitLoadDamageMultiplier(attacker);
             return multiplier;
         }
 

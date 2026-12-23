@@ -268,6 +268,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         // Crew, transport and capture helpers
         // ------------------------------------------------------------------
 
+        /// <summary>Movement speed multiplier for the current crew and passenger load.</summary>
+        /// <param name="unit">Unit to inspect.</param>
+        /// <returns>1 for ordinary units; carrier speed falls as occupied slots rise.</returns>
+        public float GetUnitLoadSpeedMultiplier(Unit unit)
+        {
+            if (unit == null || !unit.HasSlotIndicator)
+            {
+                return 1f;
+            }
+
+            return 1f - 0.18f * unit.SlotLoadFraction;
+        }
+
+        /// <summary>Attack damage multiplier from embarked riders and passengers.</summary>
+        /// <param name="unit">Attacker to inspect.</param>
+        /// <returns>1 for ordinary or empty carriers; up to 1.2 for full passenger loads.</returns>
+        public float GetUnitLoadDamageMultiplier(Unit unit)
+        {
+            if (unit == null || !unit.HasSlotIndicator)
+            {
+                return 1f;
+            }
+
+            return 1f + 0.2f * unit.PassengerLoadFraction;
+        }
+
+        /// <summary>Attack cooldown multiplier from embarked riders and passengers.</summary>
+        /// <param name="unit">Attacker to inspect.</param>
+        /// <returns>1 for ordinary or empty carriers; loaded carriers recover slightly faster.</returns>
+        public float GetUnitLoadCooldownMultiplier(Unit unit)
+        {
+            if (unit == null || !unit.HasSlotIndicator)
+            {
+                return 1f;
+            }
+
+            return 1f - 0.15f * unit.PassengerLoadFraction;
+        }
+
         /// <summary>True when a machine, ship or mount has the minimum crew to operate.</summary>
         /// <param name="unit">Unit to check.</param>
         /// <returns>True when the unit can move and fight.</returns>

@@ -144,6 +144,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public float PrevPosX { get; set; }
         public float PrevPosY { get; set; }
         public float Facing { get; set; }
+        public float FormationFacing { get; set; }
+        public bool HasFormationFacing { get; set; }
         public float Hp { get; set; }
         public float MaxHp { get; set; }
         public int State { get; set; }

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Ai;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
+using Alis.Sample.Ancient.Wars.Sparta.Test.Sim;
 using Xunit;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
@@ -97,6 +98,64 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
             {
                 Assert.Equal(12f, slots[i].X, 3);
             }
+        }
+
+        /// <summary>Mixed selections place melee and animals in front, then ranged, siege and workers.</summary>
+        [Fact]
+        public void ShouldArrangeMixedSelectionByLogicalRoleFromFrontToRear()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(30, 20));
+            Unit worker = TestWorld.AddUnit(world, "helot", 0, 5.5f, 5.5f);
+            Unit archer = TestWorld.AddUnit(world, "persian_archer", 0, 5.5f, 5.5f);
+            Unit siege = TestWorld.AddUnit(world, "catapult", 0, 5.5f, 5.5f);
+            Unit melee = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 5.5f);
+            Unit animal = TestWorld.AddUnit(world, "elephant", 0, 5.5f, 5.5f);
+            List<Unit> units = new List<Unit> { worker, archer, siege, melee, animal };
+            Vector2 destination = new Vector2(18f, 10f);
+
+            List<Vector2> slots = FormationLayouts.ComputeSlots(world, units, destination, Formation.Line, new Vector2(1f, 0f));
+
+            Assert.Equal(destination.X, slots[3].X, 3);
+            Assert.Equal(destination.X, slots[4].X, 3);
+            Assert.Equal(destination.X - FormationLayouts.Spacing, slots[1].X, 3);
+            Assert.Equal(destination.X - FormationLayouts.Spacing * 2f, slots[2].X, 3);
+            Assert.Equal(destination.X - FormationLayouts.Spacing * 3f, slots[0].X, 3);
+            Assert.NotEqual(slots[3].Y, slots[4].Y);
+            Assert.Equal(destination.Y, (slots[3].Y + slots[4].Y) * 0.5f, 3);
+        }
+
+        /// <summary>Column formation keeps the same logical role order from the front unit to the rear.</summary>
+        [Fact]
+        public void ShouldOrderColumnByRoleBehindTheFrontSlot()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(30, 20));
+            Unit worker = TestWorld.AddUnit(world, "helot", 0, 5.5f, 5.5f);
+            Unit archer = TestWorld.AddUnit(world, "persian_archer", 0, 5.5f, 5.5f);
+            Unit siege = TestWorld.AddUnit(world, "catapult", 0, 5.5f, 5.5f);
+            Unit melee = TestWorld.AddUnit(world, "hoplite", 0, 5.5f, 5.5f);
+            List<Unit> units = new List<Unit> { worker, archer, siege, melee };
+            Vector2 destination = new Vector2(14f, 9f);
+
+            List<Vector2> slots = FormationLayouts.ComputeSlots(world, units, destination, Formation.Column, new Vector2(0f, 1f));
+
+            Assert.Equal(destination.Y, slots[3].Y, 3);
+            Assert.Equal(destination.Y - FormationLayouts.Spacing, slots[1].Y, 3);
+            Assert.Equal(destination.Y - FormationLayouts.Spacing * 2f, slots[2].Y, 3);
+            Assert.Equal(destination.Y - FormationLayouts.Spacing * 3f, slots[0].Y, 3);
+            Assert.Equal(destination.X, slots[0].X, 3);
+        }
+
+        /// <summary>An explicit facing vector rotates the line perpendicular to the chosen battle front.</summary>
+        [Fact]
+        public void ShouldOrientLineUsingExplicitFacingVector()
+        {
+            Vector2 destination = new Vector2(10f, 10f);
+            List<Vector2> facingDown = FormationLayouts.ComputeSlots(Group(2), destination, Formation.Line, new Vector2(0f, 1f));
+
+            Assert.Equal(destination.Y, facingDown[0].Y, 3);
+            Assert.Equal(destination.Y, facingDown[1].Y, 3);
+            Assert.Equal(destination.X + FormationLayouts.Spacing * 0.5f, facingDown[0].X, 3);
+            Assert.Equal(destination.X - FormationLayouts.Spacing * 0.5f, facingDown[1].X, 3);
         }
 
         /// <summary>An empty group produces no slots.</summary>

@@ -71,7 +71,7 @@ Las 20 capturas de juego están en [`docs/screenshoots/`](docs/screenshoots/) (g
   minimapa circular, HUD en columnas sin solapes, wiki/enciclopedia de 193 entradas y
   **289 WAV originales** (música adaptativa, ambientes, SFX, voces de selección por unidad y
   narración de cinemáticas EN/ES/FR).
-- **3 idiomas** (inglés, español y francés) con 1181 claves idénticas, y **548/548 pruebas** del
+- **3 idiomas** (inglés, español y francés) con 1181 claves idénticas, y **557/557 pruebas** del
   sample en `net8.0`/`net10.0` más verificación AOT `osx-arm64` y web `browser-wasm`.
 
 ---
@@ -116,7 +116,7 @@ cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/aot.bmp ALIS_RTS_SHOT_FRAME=50 bin/Release/net10.0/osx-arm64/publish/Alis.Sample.Ancient.Wars.Sparta
 ```
 
-El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **548 pruebas**:
+El proyecto `test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj` (dado de alta en `alis.slnx`) contiene **557 pruebas**:
 reglas y validación de datos/misiones, lectura JSON AOT-safe, localización (EN/ES/FR), diálogos de
 campaña, misión embebida, pathfinding, física de juego sobre `Alis.Core.Physic`, economía, combate,
 auras/estadísticas, estados, niebla y cuadrícula, IA, determinismo, cámara, UI/HUD inmediato,
@@ -810,6 +810,19 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   `ui_i_axe.bmp`, `ui_i_move.bmp`, `ui_i_mount.bmp`, `ui_i_embark.bmp` y `ui_cursor_arrow.bmp`
   (290 BMP de UI, 144 iconos); pruebas en `RtsGameStateTests` y `UiThemeAndHudTests`; suite
   **504/504** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm`.
+- **Formaciones por rangos, preview orientable y actitud global (2026-12-23):** las selecciones
+  mixtas se ordenan por rango en Línea/Columna (cuerpo a cuerpo y animales delante, arqueros y
+  distancia, artillería/asedio y héroes/ilotas al final). Mantener el clic derecho en el suelo
+  muestra los destinos fantasma y permite orientar la formación con el ratón antes de soltar
+  (`MoveCommand.Facing` también en red y guardado); las unidades giran hacia esa dirección al
+  llegar. Cambiar la actitud de combate afecta a todas las unidades seleccionadas y los botones de
+  actitud/formación reflejan la selección completa. Pruebas en `FormationTests`, `OrdersTests`,
+  `NetworkProtocolTests` y `RtsGameStateTests`.
+- **Plazas visibles y carga dinámica (2026-12-23):** cada vehículo, animal, nave o arma de asedio
+  muestra encima un cuadrado por plaza (amarillo ocupada, gris libre). La ocupación frena el
+  movimiento (hasta -18 %), añade daño con pasajeros (hasta +20 %), acelera la recarga (hasta -15 %)
+  y refuerza embestidas; `ViewSync` cambia velocidad de animación, escala, tinte, sombra y huellas
+  según la carga. Pruebas en `TransportAndSiegeTests`, `ViewSyncEventsTests` y `RtsGameStateTests`.
 - **Campo de pruebas centrado y bordes jugables (2026-12-23):** el campamento de
   `custom_testing_grounds` pasa a `(8,8)` (29×23 casillas) con dársena en `x=36..45`, `y=19..30`,
   anclas de base a 8 casillas de los bordes y nodos reservados a ≥6 casillas (misión y 63 chunks
@@ -831,7 +844,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   el retrato), la ficha de selección y la wiki usan estos iconos personalizados; la wiki muestra
   `unit_<id>`, `b_<id>`, `tech_<id>` y `equip_<id>` en listas y detalle. Assets: **460 BMP de UI**
   (244 iconos, 204 retratos); pruebas en `EquipmentVisualTests` y `RtsGameStateTests` (total
-  **548**).
+  **557**).
 - **Paneles y popups opacos (2026-12-23):** `UiTheme` pasa a fondos opacos (alfa 255) en paneles,
   botones, celdas de icono, listas y overlays; `HudController` elimina las alfas parciales de HUD,
   objetivos, avisos, tutorial, selección, wiki, opciones, perfiles, guardado, chat y diplomacia.
@@ -949,7 +962,7 @@ píxeles lógicos (`CameraRig`). El sprite de arte mide 32 px = 1 tile.
   partículas conectados al render y panel de Opciones reorganizado en tarjetas con información de
   pantalla.
 - **Arte pixel-art:** 67 unidades detalladas (48/56/64 px), 70 edificios por facción y huella, props y efectos redibujados, retratos/carga actualizados y `ArtScaleTests` de regresión.
-- **Pruebas:** 548/548 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
+- **Pruebas:** 557/557 del sample en `net8.0` y `net10.0`, 1151/1151 de `Alis.Extension.Network`, 4681/4681 de `Alis.Core.Physic`, 180/180 de `Alis.Extension.Language.Translator`, 151/151 de `Alis.Extension.Language.Dialogue`, 693/693 de `Alis.Core.Audio`, UV/tinte,
   `UiBatch.Scale`/`Transform`, viewport y calidad de texturas en el motor; AOT `osx-arm64` verificada y CI multiplataforma añadida.
 - **Exportación Web:** bundle `browser-wasm` (WebGL2, OpenAL, `localStorage`) con `index.html`/`main.js`
   y puente `src/web/native/alis_web.c`; menú, partida, wiki, entrada, audio, guardado y F5 verificados

@@ -5,6 +5,7 @@
 //  --------------------------------------------------------------------------
 
 using System.Numerics;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
@@ -61,6 +62,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         public bool AttackMoveArmed;
         /// <summary>True while the next left click will issue a patrol order.</summary>
         public bool PatrolArmed;
+        /// <summary>True while holding the right button on the ground to preview and orient a formation.</summary>
+        public bool FormationPreviewActive;
+        /// <summary>Formation anchor in simulation coordinates while the right-button drag preview is active.</summary>
+        public Vector2 FormationPreviewDestination;
+        /// <summary>Resolved forward direction of the formation preview.</summary>
+        public Vector2 FormationPreviewFacing;
+        /// <summary>Formation style shown by the active ground preview.</summary>
+        public Formation FormationPreviewFormation;
+        /// <summary>Destination slot for every selected movable unit, aligned with selection order.</summary>
+        public Vector2[] FormationPreviewSlots;
         /// <summary>
         /// The help visible
         /// </summary>

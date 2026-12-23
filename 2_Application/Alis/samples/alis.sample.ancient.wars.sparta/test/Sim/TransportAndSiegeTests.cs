@@ -312,5 +312,51 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.True(enemyNear.Hp < enemyNear.MaxHp || enemyNear.IsDead || allyNear.Hp < allyNear.MaxHp || allyNear.IsDead,
                 "Stone thrower splash must hurt units around the impact, allies included.");
         }
+
+        /// <summary>Slot occupancy drives carrier load modifiers for speed, damage, cooldown and actual travel.</summary>
+        [Fact]
+        public void LoadedCarriers_ShouldUseSlotOccupancyAndModifyLoadStats()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(30, 20));
+            Unit chariot = TestWorld.AddCrewedUnit(world, "chariot", 0, 8.5f, 8.5f, "helot");
+            Assert.Equal(3, chariot.SlotCapacity);
+            Assert.Equal(1, chariot.OccupiedSlots);
+            Assert.Equal(2, chariot.FreeSlots);
+            float lightSpeed = world.GetUnitLoadSpeedMultiplier(chariot);
+            float lightDamage = world.GetUnitLoadDamageMultiplier(chariot);
+            float lightCooldown = world.GetUnitLoadCooldownMultiplier(chariot);
+
+            Unit first = TestWorld.AddUnit(world, "hoplite", 0, 8.8f, 8.5f);
+            Unit second = TestWorld.AddUnit(world, "hoplite", 0, 9.2f, 8.9f);
+            world.Enqueue(new EmbarkCommand { PlayerId = 0, UnitIds = new[] { first.Id, second.Id }, TargetId = chariot.Id });
+            world.Step();
+            Assert.Equal(3, chariot.OccupiedSlots);
+            Assert.Equal(0, chariot.FreeSlots);
+            Assert.Equal(1f, chariot.SlotLoadFraction, 3);
+            Assert.Equal(1f, chariot.PassengerLoadFraction, 3);
+            Assert.True(world.GetUnitLoadSpeedMultiplier(chariot) < lightSpeed);
+            Assert.True(world.GetUnitLoadDamageMultiplier(chariot) > lightDamage);
+            Assert.True(world.GetUnitLoadCooldownMultiplier(chariot) < lightCooldown);
+
+            Unit emptyCatapult = TestWorld.AddUnit(world, "catapult", 0, 14.5f, 12.5f);
+            Assert.Equal(2, emptyCatapult.SlotCapacity);
+            Assert.Equal(0, emptyCatapult.OccupiedSlots);
+            Unit crewedCatapult = TestWorld.AddCrewedUnit(world, "catapult", 0, 17.5f, 12.5f, "helot");
+            Assert.Equal(2, crewedCatapult.OccupiedSlots);
+            Assert.Equal(0, crewedCatapult.FreeSlots);
+
+            SimWorld movement = TestWorld.Create(TestWorld.FlatMission(30, 20));
+            Unit lightChariot = TestWorld.AddCrewedUnit(movement, "chariot", 0, 5.5f, 8.5f, "helot");
+            Unit loadedChariot = TestWorld.AddCrewedUnit(movement, "chariot", 0, 5.5f, 12.5f, "helot");
+            Unit riderOne = TestWorld.AddUnit(movement, "hoplite", 0, 5.8f, 12.5f);
+            Unit riderTwo = TestWorld.AddUnit(movement, "hoplite", 0, 6.2f, 12.8f);
+            movement.Enqueue(new EmbarkCommand { PlayerId = 0, UnitIds = new[] { riderOne.Id, riderTwo.Id }, TargetId = loadedChariot.Id });
+            movement.Step();
+            movement.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { lightChariot.Id }, Destination = new Vector2(20.5f, 8.5f), Formation = Formation.Free });
+            movement.Enqueue(new MoveCommand { PlayerId = 0, UnitIds = new[] { loadedChariot.Id }, Destination = new Vector2(20.5f, 12.5f), Formation = Formation.Free });
+            TestWorld.Run(movement, 1f);
+            Assert.True(lightChariot.Pos.X > loadedChariot.Pos.X + 0.15f,
+                $"A loaded chariot must move slower than a light one ({lightChariot.Pos.X:0.00} vs {loadedChariot.Pos.X:0.00}).");
+        }
     }
 }

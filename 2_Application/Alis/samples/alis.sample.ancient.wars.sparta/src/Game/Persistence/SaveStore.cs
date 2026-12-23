@@ -323,7 +323,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteStartObject();
                 w.WriteNumber("Id", u.Id); w.WriteNumber("OwnerId", u.OwnerId); w.WriteString("DefId", u.DefId ?? string.Empty);
                 w.WriteNumber("PosX", u.PosX); w.WriteNumber("PosY", u.PosY); w.WriteNumber("PrevPosX", u.PrevPosX); w.WriteNumber("PrevPosY", u.PrevPosY);
-                w.WriteNumber("Facing", u.Facing); w.WriteNumber("Hp", u.Hp); w.WriteNumber("MaxHp", u.MaxHp);
+                w.WriteNumber("Facing", u.Facing); w.WriteNumber("FormationFacing", u.FormationFacing);
+                w.WriteBoolean("HasFormationFacing", u.HasFormationFacing); w.WriteNumber("Hp", u.Hp); w.WriteNumber("MaxHp", u.MaxHp);
                 w.WriteNumber("State", u.State); w.WriteNumber("Order", u.Order);
                 w.WriteNumber("DestinationX", u.DestinationX); w.WriteNumber("DestinationY", u.DestinationY); w.WriteNumber("TargetId", u.TargetId);
                 WriteIntArray(w, "Path", u.Path); w.WriteBoolean("HasPath", u.HasPath); w.WriteNumber("PathIndex", u.PathIndex);
@@ -608,7 +609,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 UnitSave u = new UnitSave();
                 u.Id = Int(e, "Id", 0); u.OwnerId = Int(e, "OwnerId", 0); u.DefId = Str(e, "DefId", string.Empty);
                 u.PosX = Float(e, "PosX", 0f); u.PosY = Float(e, "PosY", 0f); u.PrevPosX = Float(e, "PrevPosX", u.PosX); u.PrevPosY = Float(e, "PrevPosY", u.PosY);
-                u.Facing = Float(e, "Facing", 0f); u.Hp = Float(e, "Hp", 0f); u.MaxHp = Float(e, "MaxHp", 0f);
+                u.Facing = Float(e, "Facing", 0f); u.FormationFacing = Float(e, "FormationFacing", 0f);
+                u.HasFormationFacing = Bool(e, "HasFormationFacing", false);
+                u.Hp = Float(e, "Hp", 0f); u.MaxHp = Float(e, "MaxHp", 0f);
                 u.State = Int(e, "State", 0); u.Order = Int(e, "Order", 0);
                 u.DestinationX = Float(e, "DestinationX", 0f); u.DestinationY = Float(e, "DestinationY", 0f); u.TargetId = Int(e, "TargetId", -1);
                 u.Path = IntList(e, "Path"); u.HasPath = Bool(e, "HasPath", false); u.PathIndex = Int(e, "PathIndex", 0);

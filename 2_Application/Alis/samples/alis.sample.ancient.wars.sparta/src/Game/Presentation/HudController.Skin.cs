@@ -1051,7 +1051,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 for (int i = 0; i < 4; i++)
                 {
                     Stance stance = stances[i];
-                    add(cell++, stanceIcons[i], null, stanceTips[i], () => _game.IssueStance(stance), first.Stance == stance, true, -1f, null);
+                    add(cell++, stanceIcons[i], null, stanceTips[i], () => _game.IssueStance(stance), ownUnits.TrueForAll(u => u.Stance == stance), true, -1f, null);
                 }
 
                 Formation[] formations = { Formation.Line, Formation.Column, Formation.Free };
@@ -1060,7 +1060,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 for (int i = 0; i < 3; i++)
                 {
                     Formation form = formations[i];
-                    add(cell++, formationIcons[i], null, formationTips[i], () => _game.IssueFormation(form), first.Formation == form, true, -1f, null);
+                    add(cell++, formationIcons[i], null, formationTips[i], () => _game.IssueFormation(form), ownUnits.TrueForAll(u => u.Formation == form), true, -1f, null);
                 }
 
                 add(cell++, "attack_move", null, Loc.T("tip.attack_move"), _game.ToggleAttackMove, _game.AttackMoveArmed, true, -1f, null);

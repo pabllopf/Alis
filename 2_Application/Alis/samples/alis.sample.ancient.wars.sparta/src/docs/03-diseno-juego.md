@@ -293,7 +293,10 @@ asedio, etc.) y mejoras de edificio.
   6 casillas de su ancla y vuelve), Mantener posición (no persigue; solo lo que tenga a alcance),
   Pasiva (no inicia; responde si la atacan). ✅
 - **Formaciones** de grupo: Línea (hasta 8 por fila, luego envuelve), Columna (detrás del destino),
-  Libre (todos al punto). ✅
+  Libre (todos al punto). Las selecciones mixtas se ordenan por rango: cuerpo a cuerpo y animales
+  delante, arqueros/unidades a distancia, artillería/asedio y héroes/ilotas al final. Mantener el
+  clic derecho en el suelo previsualiza las plazas y permite orientar la formación con el ratón
+  antes de soltar. La actitud de combate se aplica a todas las unidades seleccionadas. ✅
 - **Adquisición automática:** cada 0,2 s en el radio de visión (`sight`); el ariete prioriza
   edificios. ✅
 - **Buffs/estados:** aura del flautista, Arenga del héroe. Fase 4: curación, ceguera, quemadura,
@@ -545,6 +548,10 @@ completo y las tareas están en [`11-enciclopedia-y-brecha.md`](11-enciclopedia-
   muros), carro (conductor + 1 a distancia), carro de batalla (reforzado; Egipto: conductor + 2 a
   distancia), ariete (protege operarios), máquina lanzadora egipcia (área, puede dañar aliados).
   Sin operarios la máquina queda inerte y **capturable** si se elimina la tripulación enemiga.
+- **Plazas y carga:** cada portador muestra encima un cuadrado por plaza (amarillo ocupado, gris
+  libre). Más ocupación reduce la velocidad hasta un 18 %, mientras los pasajeros aumentan daño
+  hasta un 20 %, aceleran la recarga hasta un 15 % y refuerzan embestidas un 25 %; la animación,
+  escala, tinte y sombra cambian con la carga.
 - **Animales/monturas:** caballo/racer (1), racer blindado, camello (2, embestida con daño propio),
   elefante (2, embestida, daño cercano al morir), elefante de guerra (4, blindado). Armas permitidas
   según montura; algunos animales son capturables.

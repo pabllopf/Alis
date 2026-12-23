@@ -572,6 +572,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
                     writer.WriteBoolean("attack", move.AttackMove);
                     writer.WriteNumber("formation", (int) move.Formation);
                     writer.WriteBoolean("queue", move.Queue);
+                    writer.WriteNumber("fx", move.Facing.X);
+                    writer.WriteNumber("fy", move.Facing.Y);
                     break;
                 case PatrolCommand patrol:
                     WriteInts(writer, "u", patrol.UnitIds);
@@ -808,7 +810,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
                         Destination = ReadVector(item),
                         AttackMove = ReadBool(item, "attack", false),
                         Formation = (Formation) ReadInt(item, "formation", 0),
-                        Queue = ReadBool(item, "queue", false)
+                        Queue = ReadBool(item, "queue", false),
+                        Facing = new Vector2(ReadFloat(item, "fx", 0f), ReadFloat(item, "fy", 0f))
                     };
                     break;
                 case "patrol":

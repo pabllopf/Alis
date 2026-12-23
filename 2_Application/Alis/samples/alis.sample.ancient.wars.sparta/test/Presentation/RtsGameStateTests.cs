@@ -8,12 +8,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Reflection;
 using System.Threading;
+using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic.Ui;
 using Alis.Sample.Ancient.Wars.Sparta.Game;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Ai;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
@@ -1532,6 +1535,125 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 world.Step();
                 Assert.Empty(tower.Garrison);
                 Assert.Equal(-1, guardian.GarrisonBuildingId);
+            });
+        }
+
+        /// <summary>Holding a right-button formation drag previews oriented ranked slots and commits the facing.</summary>
+        [Fact]
+        public void FormationDragPreview_ShouldOrientSlotsCommitFacingAndRenderPreview()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(30, 20));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 30, 20) });
+                typeof(RtsGame).GetProperty("Screen").GetSetMethod(true).Invoke(game, new object[] { GameScreen.InGame });
+                Unit worker = TestWorld.AddUnit(world, "helot", 0, 8.5f, 10.5f);
+                Unit archer = TestWorld.AddUnit(world, "persian_archer", 0, 9.5f, 10.5f);
+                Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 10.5f);
+                Unit catapult = TestWorld.AddCrewedUnit(world, "catapult", 0, 11.5f, 10.5f);
+                world.UpdateVisibility();
+                int[] ids = { worker.Id, archer.Id, hoplite.Id, catapult.Id };
+                Vector2 destination = new Vector2(18f, 10f);
+                game.Selection.SetUnits(ids, false);
+
+                game.BeginFormationDrag(ids, destination, false);
+                Assert.True(game.FormationPreviewActive);
+                game.UpdateFormationDrag(destination + new Vector2(0f, 4f));
+                Assert.True(game.FormationPreviewFacing.Y > 0.99f);
+                Vector2[] slots = game.FormationPreviewSlots;
+                Assert.Equal(4, slots.Length);
+                Assert.Equal(destination.Y, slots[2].Y, 3);
+                Assert.Equal(destination.Y - FormationLayouts.Spacing, slots[1].Y, 3);
+                Assert.Equal(destination.Y - FormationLayouts.Spacing * 2f, slots[3].Y, 3);
+                Assert.Equal(destination.Y - FormationLayouts.Spacing * 3f, slots[0].Y, 3);
+
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame
+                {
+                    ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720,
+                    HasPointer = true, PointerX = 640f, PointerY = 300f,
+                    FormationPreviewActive = true,
+                    FormationPreviewDestination = destination,
+                    FormationPreviewFacing = game.FormationPreviewFacing,
+                    FormationPreviewFormation = Formation.Line,
+                    FormationPreviewSlots = slots
+                };
+                hud.Build(batch, frame);
+                Assert.NotEmpty(batch.Lines);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("formation.line"));
+
+                game.CommitFormationDrag();
+                Assert.False(game.FormationPreviewActive);
+                world.Step();
+                Assert.True(hoplite.HasFormationFacing);
+                Assert.Equal(MathF.PI * 0.5f, hoplite.FormationFacing, 3);
+                Assert.Equal(slots[2], hoplite.Destination);
+                Assert.Equal(slots[0], worker.Destination);
+            });
+        }
+
+        /// <summary>Combat stance changes apply to every selected unit, including mixed military and workers.</summary>
+        [Fact]
+        public void IssueStance_ShouldApplyToEverySelectedUnit()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 8.5f, 8.5f);
+                Unit archer = TestWorld.AddUnit(world, "persian_archer", 0, 9.5f, 8.5f);
+                Unit worker = TestWorld.AddUnit(world, "helot", 0, 10.5f, 8.5f);
+                worker.Stance = Stance.HoldGround;
+                game.Selection.SetUnits(new[] { hoplite.Id, archer.Id, worker.Id }, false);
+
+                game.IssueStance(Stance.Aggressive);
+                world.Step();
+                Assert.All(game.Selection.OwnUnits(world, 0), unit => Assert.Equal(Stance.Aggressive, unit.Stance));
+
+                hoplite.Stance = Stance.Passive;
+                game.IssueStance(Stance.Defensive);
+                world.Step();
+                Assert.All(game.Selection.OwnUnits(world, 0), unit => Assert.Equal(Stance.Defensive, unit.Stance));
+            });
+        }
+
+        /// <summary>Carriers draw one pip per slot above them, yellow when occupied and grey when free.</summary>
+        [Fact]
+        public void Hud_ShouldDrawOccupiedAndFreeSlotPipsAboveCarriers()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                typeof(RtsGame).GetProperty("Screen").GetSetMethod(true).Invoke(game, new object[] { GameScreen.InGame });
+                Unit horse = TestWorld.AddUnit(world, "horse", 0, 7.5f, 8.5f);
+                Unit chariot = TestWorld.AddCrewedUnit(world, "chariot", 0, 12.5f, 8.5f, "helot");
+                Unit rider = TestWorld.AddUnit(world, "hoplite", 0, 12.8f, 8.8f);
+                world.Enqueue(new EmbarkCommand { PlayerId = 0, UnitIds = new[] { rider.Id }, TargetId = chariot.Id });
+                world.Step();
+                world.UpdateVisibility();
+                Assert.Equal(0, horse.OccupiedSlots);
+                Assert.Equal(2, chariot.OccupiedSlots);
+
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
+                hud.Build(batch, frame);
+                Color yellow = new Color(246, 206, 82, 255);
+                Color grey = new Color(90, 94, 99, 255);
+                int yellowPips = batch.Rects.Count(r => r.Color.Equals(yellow) && r.Width <= 6f && r.Height <= 6f);
+                int greyPips = batch.Rects.Count(r => r.Color.Equals(grey) && r.Width <= 6f && r.Height <= 6f);
+                Assert.Equal(2, yellowPips);
+                Assert.Equal(2, greyPips);
             });
         }
     }

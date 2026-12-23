@@ -68,7 +68,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 {
                     Id = unit.Id, OwnerId = unit.OwnerId, DefId = unit.DefId,
                     PosX = unit.Pos.X, PosY = unit.Pos.Y, PrevPosX = unit.PrevPos.X, PrevPosY = unit.PrevPos.Y,
-                    Facing = unit.Facing, Hp = unit.Hp, MaxHp = unit.MaxHp, State = (int) unit.State, Order = (int) unit.Order,
+                    Facing = unit.Facing, FormationFacing = unit.FormationFacing,
+                    HasFormationFacing = unit.HasFormationFacing, Hp = unit.Hp, MaxHp = unit.MaxHp,
+                    State = (int) unit.State, Order = (int) unit.Order,
                     DestinationX = unit.Destination.X, DestinationY = unit.Destination.Y, TargetId = unit.TargetId,
                     HasPath = unit.HasPath, PathIndex = unit.PathIndex, DirectMove = unit.DirectMove, PathPending = unit.PathPending,
                     PathTargetX = unit.PathTarget.X, PathTargetY = unit.PathTarget.Y, Formation = (int) unit.Formation,
@@ -371,7 +373,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 {
                     Id = save.Id, OwnerId = save.OwnerId, DefId = save.DefId, Def = def,
                     Pos = new Vector2(save.PosX, save.PosY), PrevPos = new Vector2(save.PrevPosX, save.PrevPosY),
-                    Facing = save.Facing, Hp = save.Hp, MaxHp = save.MaxHp, State = (UnitState) save.State,
+                    Facing = save.Facing, FormationFacing = save.FormationFacing,
+                    HasFormationFacing = save.HasFormationFacing, Hp = save.Hp, MaxHp = save.MaxHp,
+                    State = (UnitState) save.State,
                     Order = (UnitOrder) save.Order, Destination = new Vector2(save.DestinationX, save.DestinationY),
                     TargetId = save.TargetId, HasPath = save.HasPath, PathIndex = save.PathIndex,
                     DirectMove = save.DirectMove, PathPending = save.PathPending,

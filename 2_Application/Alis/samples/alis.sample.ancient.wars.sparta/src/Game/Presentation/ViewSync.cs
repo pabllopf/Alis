@@ -542,7 +542,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 int previousFrame = view.Player.Frame;
                 string previousClip = view.ClipName;
-                view.Update(dt);
+                view.Update(dt * UnitAnimationSpeedFor(unit));
                 ApplyUnitTint(unit, view);
                 ApplyOverlayTint(unit, view.WeaponOverlay);
                 ApplyOverlayTint(unit, view.ShieldOverlay);
@@ -550,13 +550,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 view.FxTimer -= dt;
                 if (desired == "walk" && view.FxTimer <= 0f)
                 {
+                    bool heavy = unit.Def.Class == "heavy" || unit.Def.IsHero || unit.Def.Class == "siege" || unit.Def.IsAnimal ||
+                                 (unit.HasSlotIndicator && unit.SlotLoadFraction > 0.5f);
                     if (FootprintsEnabled)
                     {
-                        bool heavy = unit.Def.Class == "heavy" || unit.Def.IsHero || unit.Def.Class == "siege" || unit.Def.IsAnimal;
                         _particles.EmitFootstep(unit.Pos, unit.Def.IsNaval, heavy);
                     }
 
-                    view.FxTimer = unit.Def.IsNaval ? 0.2f + (unit.Id % 5) * 0.02f : (unit.Def.Class == "heavy" || unit.Def.IsHero || unit.Def.Class == "siege" || unit.Def.IsAnimal ? 0.3f : 0.36f) + (unit.Id % 5) * 0.015f;
+                    float loadPace = unit.HasSlotIndicator ? 1f + 0.35f * unit.SlotLoadFraction : 1f;
+                    view.FxTimer = (unit.Def.IsNaval ? 0.2f + (unit.Id % 5) * 0.02f : (heavy ? 0.3f : 0.36f) + (unit.Id % 5) * 0.015f) * loadPace;
                 }
                 if (view.ClipName == "work" && view.Player.Frame == 2 && previousFrame != 2)
                 {
@@ -569,7 +571,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 ref Transform transform = ref view.Transform;
                 transform.Position = new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y);
-                transform.Scale = new Vector2F(SpriteScale * flip, SpriteScale);
+                float slotScale = UnitVisualScaleFor(unit);
+                transform.Scale = new Vector2F(SpriteScale * flip * slotScale, SpriteScale * slotScale);
                 transform.Rotation = 0f;
                 view.Sprite.Depth = baseDepth;
                 UpdateUnitAttachments(unit, view, dt);
@@ -1140,6 +1143,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     opacity = 0.36f;
                 }
 
+                if (unit.HasSlotIndicator)
+                {
+                    float loadShadow = 1f + 0.12f * unit.SlotLoadFraction;
+                    width *= loadShadow;
+                    height *= loadShadow;
+                }
+
                 _context.WorldEffects.Shadow(new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y - 0.3f), width, height,
                     0f, opacity * opacityScale, 0.92f, null, (int) (unit.Pos.Y * 100f) - 8);
             }
@@ -1358,7 +1368,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             overlay.Sprite.Depth = depth;
         }
 
-        /// <summary>Copies hit flash and pending-skill tint from a unit to its body view.</summary>
+        /// <summary>Animation playback multiplier for the current crew and passenger load.</summary>
+        /// <param name="unit">Unit to inspect.</param>
+        /// <returns>1 for ordinary units; empty slot carriers move briskly and loaded ones are heavier.</returns>
+        internal static float UnitAnimationSpeedFor(Unit unit)
+        {
+            return unit != null && unit.HasSlotIndicator ? 1.25f - 0.5f * unit.SlotLoadFraction : 1f;
+        }
+
+        /// <summary>Sprite scale multiplier for the current crew and passenger load.</summary>
+        /// <param name="unit">Unit to inspect.</param>
+        /// <returns>1 for ordinary units; loaded vehicles and animals look slightly bulkier.</returns>
+        internal static float UnitVisualScaleFor(Unit unit)
+        {
+            return unit != null && unit.HasSlotIndicator ? 1f + 0.06f * unit.SlotLoadFraction : 1f;
+        }
+
+        /// <summary>Copies hit flash, pending-skill and load tint from a unit to its body view.</summary>
         private static void ApplyUnitTint(Unit unit, AnimatedView view)
         {
             if (view == null)
@@ -1373,6 +1399,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             else if (unit.Def.IsHero && unit.PendingSkillPicks > 0)
             {
                 view.Sprite.SetTint(1f, 0.97f, 0.78f, 1f);
+            }
+            else if (unit.HasSlotIndicator && unit.SlotLoadFraction > 0.01f)
+            {
+                float load = unit.SlotLoadFraction;
+                view.Sprite.SetTint(1f, 1f - 0.06f * load, 1f - 0.12f * load, 1f);
             }
             else
             {

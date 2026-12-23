@@ -161,7 +161,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
         {
             List<SimCommand> commands = new List<SimCommand>
             {
-                new MoveCommand { PlayerId = 1, UnitIds = new[] { 2, 3 }, Destination = new Vector2(4.5f, 6.25f), AttackMove = true, Formation = Formation.Column, Queue = true },
+                new MoveCommand { PlayerId = 1, UnitIds = new[] { 2, 3 }, Destination = new Vector2(4.5f, 6.25f), AttackMove = true, Formation = Formation.Column, Facing = new Vector2(0.6f, 0.8f), Queue = true },
                 new PatrolCommand { PlayerId = 1, UnitIds = new[] { 4 }, Destination = new Vector2(1f, 2f) },
                 new AttackCommand { PlayerId = 1, UnitIds = new[] { 5 }, TargetId = 6 },
                 new StopCommand { PlayerId = 1, UnitIds = new[] { 7 } },
@@ -214,6 +214,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             Assert.Equal(new Vector2(4.5f, 6.25f), move.Destination);
             Assert.True(move.AttackMove);
             Assert.Equal(Formation.Column, move.Formation);
+            Assert.Equal(new Vector2(0.6f, 0.8f), move.Facing);
             Assert.True(move.Queue);
             PatrolCommand patrol = Assert.IsType<PatrolCommand>(turn.Commands[1]);
             Assert.Equal(new Vector2(1f, 2f), patrol.Destination);
@@ -312,6 +313,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             Assert.Equal(new[] { 4 }, move.UnitIds);
             Assert.Equal(2.5f, move.Destination.Y);
             Assert.Equal(0f, move.Destination.X);
+            Assert.Equal(Vector2.Zero, move.Facing);
             Assert.True(NetworkProtocol.TryDecodeTurn("{\"tick\":0,\"commands\":{}}", out NetworkGameTurn noArray));
             Assert.Empty(noArray.Commands);
             string nullCommandTurn = NetworkProtocol.EncodeTurn(0, new SimCommand[] { null, new StopCommand { UnitIds = null } });

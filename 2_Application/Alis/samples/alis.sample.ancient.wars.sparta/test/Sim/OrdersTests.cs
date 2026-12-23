@@ -3,7 +3,11 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Numerics;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 using Xunit;
 
@@ -53,6 +57,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
                 "The queued destination should be reached after the first one.");
             Assert.Empty(unit.QueuedMoves);
             Assert.Equal(UnitOrder.None, unit.Order);
+        }
+        /// <summary>An oriented formation move turns the unit on arrival and survives an exact save roundtrip.</summary>
+        [Fact]
+        public void ShouldApplyFormationFacingAndRoundtripOrientedMoveState()
+        {
+            GameDatabase db = TestWorld.Database();
+            SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(30, 20));
+            Unit unit = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 10.5f);
+            world.Enqueue(new MoveCommand
+            {
+                PlayerId = 0,
+                UnitIds = new[] { unit.Id },
+                Destination = new Vector2(14.5f, 10.5f),
+                Formation = Formation.Line,
+                Facing = new Vector2(0f, 1f)
+            });
+            world.Step();
+            Assert.True(unit.HasFormationFacing);
+            Assert.Equal(MathF.PI * 0.5f, unit.FormationFacing, 3);
+
+            string json = SaveStore.SaveToJson(world, new SaveMetadata { MissionId = "test" }, out string hash);
+            SimWorld loaded = SaveStore.LoadFromJson(json, db, out _, TestWorld.FlatMission(30, 20));
+            Assert.Equal(hash, SimHash.ComputeHex(loaded));
+            Unit restored = loaded.Units.Find(u => u.Id == unit.Id);
+            Assert.NotNull(restored);
+            Assert.True(restored.HasFormationFacing);
+            Assert.Equal(unit.FormationFacing, restored.FormationFacing, 3);
+
+            Assert.True(TestWorld.RunUntil(world, () => unit.Order == UnitOrder.None && unit.State == UnitState.Idle, 12f));
+            Assert.False(unit.HasFormationFacing);
+            Assert.Equal(MathF.PI * 0.5f, unit.Facing, 2);
         }
     }
 }

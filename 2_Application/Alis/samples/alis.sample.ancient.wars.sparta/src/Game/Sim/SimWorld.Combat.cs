@@ -234,7 +234,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 shooter.Wood = MathF.Max(0f, shooter.Wood - attacker.Def.WoodPerShot);
             }
 
-            attacker.AttackCooldown = MathF.Max(0.2f, weapon.Cooldown);
+            attacker.AttackCooldown = MathF.Max(0.2f, weapon.Cooldown * GetUnitLoadCooldownMultiplier(attacker));
             attacker.AttackWindup = 0.28f;
 
             if (targetIsBuilding)
@@ -302,7 +302,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             float dealt = ComputeDamageAgainstUnit(attacker, weapon, target);
             if (attacker.Def.ChargeDamage > 0f && attacker.ChargeTravel >= 1.0f)
             {
-                dealt += MathF.Max(1f, attacker.Def.ChargeDamage * (1f - GetUnitArmor(target)));
+                float chargeLoad = 1f + 0.25f * attacker.PassengerLoadFraction;
+                dealt += MathF.Max(1f, attacker.Def.ChargeDamage * GetUnitLoadDamageMultiplier(attacker) * chargeLoad *
+                                       (1f - GetUnitArmor(target)));
                 attacker.ChargeTravel = 0f;
             }
 

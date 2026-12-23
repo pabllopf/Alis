@@ -109,5 +109,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             views.AddUnitDeath("hoplite", new Vector2(1f, 1f));
             Assert.Equal(0, views.TransientEffectCount);
         }
+
+        /// <summary>Carrier animation speed, visual scale and shadow load change as riders mount.</summary>
+        [Fact]
+        public void ViewSync_ShouldScaleCarrierAnimationAndVisualsWithOccupancy()
+        {
+            SimWorld world = TestWorld.Create(TestWorld.FlatMission(20, 14));
+            Unit horse = TestWorld.AddUnit(world, "horse", 0, 9.5f, 8.5f);
+            Unit rider = TestWorld.AddUnit(world, "hoplite", 0, 10.0f, 8.5f);
+            float emptyAnimation = ViewSync.UnitAnimationSpeedFor(horse);
+            float emptyScale = ViewSync.UnitVisualScaleFor(horse);
+            Assert.Equal(1.25f, emptyAnimation, 3);
+            Assert.Equal(1f, emptyScale, 3);
+
+            world.Enqueue(new MountCommand { PlayerId = 0, UnitIds = new[] { rider.Id }, TargetId = horse.Id });
+            world.Step();
+            Assert.Equal(1, horse.OccupiedSlots);
+            Assert.Equal(1, horse.SlotCapacity);
+            Assert.True(ViewSync.UnitAnimationSpeedFor(horse) < emptyAnimation);
+            Assert.True(ViewSync.UnitVisualScaleFor(horse) > emptyScale);
+            Assert.Equal(1f, ViewSync.UnitAnimationSpeedFor(rider), 3);
+            Assert.Equal(1f, ViewSync.UnitVisualScaleFor(rider), 3);
+
+            ViewSync views = new ViewSync(new Context(), new Scene(), world.Db);
+            views.Bind(world, 14f);
+            views.Sync(0.05f);
+            Assert.True(views.LastShadowCount > 0);
+            views.ClearAll();
+        }
     }
 }
