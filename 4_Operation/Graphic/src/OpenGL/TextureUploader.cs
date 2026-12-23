@@ -162,6 +162,54 @@ namespace Alis.Core.Graphic.OpenGL
             _spriteCacheGeneration = Gl.ResolverGeneration;
         }
 
+        /// <summary>Number of shared sprite textures currently cached for rendering diagnostics.</summary>
+        public static int CachedSpriteTextureCount => SpriteTextures.Count;
+
+        /// <summary>
+        ///     Releases one shared sprite texture from the cache and GPU memory. Used by large-map
+        ///     streaming when an off-screen terrain chunk leaves its bounded texture budget. Safe
+        ///     to call without an active GL context.
+        /// </summary>
+        /// <param name="resourceName">Resource name used as the cache key.</param>
+        /// <returns>True when a cached entry was found and removed.</returns>
+        public static bool ReleaseSpriteTexture(string resourceName)
+        {
+            if (string.IsNullOrEmpty(resourceName))
+            {
+                return false;
+            }
+
+            int generation = Gl.ResolverGeneration;
+            if (_spriteCacheGeneration != generation)
+            {
+                SpriteTextures.Clear();
+                _spriteCacheGeneration = generation;
+                return false;
+            }
+
+            if (!SpriteTextures.TryGetValue(resourceName, out CachedSpriteTexture cached))
+            {
+                return false;
+            }
+
+            SpriteTextures.Remove(resourceName);
+            if (cached.Texture == 0)
+            {
+                return true;
+            }
+
+            try
+            {
+                Gl.DeleteTexture(cached.Texture);
+            }
+            catch (Exception)
+            {
+                // Ignore when no GL context is active (headless tests).
+            }
+
+            return true;
+        }
+
         /// <summary>
         ///     Creates an OpenGL texture from the given image, optionally downscaling it according
         ///     to <see cref="ResourceScaleProvider"/> and the resource name.
