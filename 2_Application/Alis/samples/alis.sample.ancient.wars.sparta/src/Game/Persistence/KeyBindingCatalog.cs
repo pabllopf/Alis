@@ -15,7 +15,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Action ids in options display order.</summary>
         public static readonly string[] Actions =
         {
-            "pause", "speed", "language", "mute", "attack_move", "patrol", "stop", "select_idle", "toggle_weapon", "mission_menu",
+            "pause", "speed", "language", "mute", "attack_move", "patrol", "stop", "select_idle", "toggle_weapon",
             "stance_aggressive", "stance_defensive", "stance_hold", "stance_passive", "formation_line", "formation_column",
             "formation_free", "help", "debug", "event_log"
         };
@@ -31,7 +31,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             { "stop", ConsoleKey.S },
             { "select_idle", ConsoleKey.Tab },
             { "toggle_weapon", ConsoleKey.V },
-            { "mission_menu", ConsoleKey.M },
             { "stance_aggressive", ConsoleKey.Q },
             { "stance_defensive", ConsoleKey.E },
             { "stance_hold", ConsoleKey.H },

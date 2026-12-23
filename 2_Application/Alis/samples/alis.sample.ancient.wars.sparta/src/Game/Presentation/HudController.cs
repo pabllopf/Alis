@@ -683,8 +683,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawTutorialHint(UiBatch ui, HudFrame frame, SimWorld world)
         {
             if (!_game.TutorialHintsVisible || world.Ended || world.Time > 110f || _game.PauseMenuVisible || frame.HelpVisible ||
-                _game.ChatVisible || _game.DiplomacyVisible || _game.EventLogVisible || _game.ConfirmDialogVisible ||
+                _game.ChatVisible || _game.DiplomacyVisible || _game.ConfirmDialogVisible ||
                 !string.IsNullOrEmpty(_game.DesignerUnitId))
+            {
+                return;
+            }
+
+            // Dedicated top-centre column between objectives/notifications and the event log.
+            if (!TryGetHudTutorialBounds(frame, _game.EventLogVisible, out float x, out float y, out float width))
             {
                 return;
             }
@@ -692,18 +698,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             string key = world.Time < 30f ? "tutorial.early_tip" : world.Time < 70f ? "tutorial.mid_tip" : "tutorial.late_tip";
             string text = Loc.T(key);
             const float scale = 0.88f;
-            float width = MathF.Min(frame.ViewportWidth - 414f, 700f);
-            float x = MathF.Max((frame.ViewportWidth - width) * 0.5f, 374f);
-            width = MathF.Min(width, frame.ViewportWidth - x - 20f);
-            if (width < 220f)
+            int charsPerLine = Math.Max(24, (int) ((width - 48f) / (6f * scale)));
+            List<string> lines = Wrap(text, charsPerLine).ToList();
+            float boxH = lines.Count * 14f + 10f;
+            if (y + boxH > HudPanelsBottom(frame))
             {
                 return;
             }
 
-            int charsPerLine = Math.Max(24, (int) ((width - 48f) / (6f * scale)));
-            List<string> lines = Wrap(text, charsPerLine).ToList();
-            float y = 72f;
-            float boxH = lines.Count * 14f + 10f;
             ui.Rect(x, y, width, boxH, new Color(10, 12, 15, 186));
             ui.Outline(x, y, width, boxH, 1f, new Color(120, 100, 64, 210));
             for (int i = 0; i < lines.Count; i++)

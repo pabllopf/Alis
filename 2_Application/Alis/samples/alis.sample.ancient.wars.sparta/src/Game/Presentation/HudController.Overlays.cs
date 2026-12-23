@@ -28,10 +28,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float availableTop = HudTopHeight + 8f;
             float availableBottom = h - HudBarHeight - 8f;
             float available = MathF.Max(260f, availableBottom - availableTop);
-            int buttons = 9;
-            float gap = Math.Clamp((available - 92f - buttons * 30f) / MathF.Max(1, buttons - 1), 3f, 8f);
-            float buttonH = Math.Clamp((available - 92f - gap * (buttons - 1)) / buttons, 24f, 32f);
-            float ph = MathF.Min(500f, 54f + buttons * buttonH + (buttons - 1) * gap + 40f);
+            int panes = 8;
+            float gap = Math.Clamp((available - 92f - panes * 30f) / MathF.Max(1, panes - 1), 3f, 8f);
+            float buttonH = Math.Clamp((available - 92f - gap * (panes - 1)) / panes, 24f, 36f);
+            float ph = MathF.Min(500f, 54f + panes * buttonH + (panes - 1) * gap + 40f);
             float x = (w - pw) * 0.5f;
             float y = MathF.Max(availableTop, (availableTop + availableBottom - ph) * 0.5f);
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
@@ -51,8 +51,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.restart"), _game.RestartMission, "upgrade", false, true);
             by += buttonH + gap;
             MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.options"), _game.OpenOptions, "options", false, true);
-            by += buttonH + gap;
-            MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.missions"), _game.OpenCampaignSelectFromGame, "missions", false, true);
             by += buttonH + gap;
             MenuButton(ui, bx, by, bw, buttonH, Loc.T("pause.wiki"), _game.OpenWiki, "guide", false, true, Loc.T("wiki.open_tip"));
             by += buttonH + gap;
@@ -251,11 +249,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         private void DrawEventLogOverlay(UiBatch ui, HudFrame frame)
         {
-            int shown = Math.Min(12, _eventLog.Count);
-            float width = 470f;
+            float width = HudEventLogWidth(frame);
+            float x = HudEventLogX(frame);
+            float y = HudTopPanelY;
+            float bottomLimit = HudPanelsBottom(frame);
+            int maxRows = Math.Max(1, (int) MathF.Floor((bottomLimit - y - 40f) / 16f));
+            int shown = Math.Min(Math.Min(12, _eventLog.Count), maxRows);
             float height = 40f + Math.Max(1, shown) * 16f;
-            float x = MathF.Max(12f, frame.ViewportWidth - width - 12f);
-            float y = HudTopHeight + 12f;
             UiTheme.DrawPanel(ui, x, y, width, height, true);
             _regions.Add(new Region { X = x, Y = y, W = width, H = height, OnClick = () => { } });
             ui.Text(Loc.T("hud.event_log_title"), x + 12f, y + 8f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
@@ -265,13 +265,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
+            int maxChars = Math.Clamp((int) ((width - 34f) / 6f), 24, 62);
             for (int i = 0; i < shown; i++)
             {
                 EventLogEntry entry = _eventLog[_eventLog.Count - 1 - i];
                 float rowY = y + 28f + i * 16f;
                 Color color = entry.Kind == AlertKind.Danger ? UiTheme.Danger : entry.Kind == AlertKind.Warning ? UiTheme.Warning : entry.Kind == AlertKind.Success ? UiTheme.Good : UiTheme.Info;
                 string text = entry.Resolve();
-                if (text.Length > 66) text = text.Substring(0, 65) + "...";
+                if (text.Length > maxChars) text = text.Substring(0, maxChars - 1) + "...";
                 UiTheme.DrawDiamond(ui, x + 13f, rowY + 5f, 2.5f, color);
                 ui.Text(text, x + 22f, rowY, color, 1f, UiTextAlign.Left, false);
                 if (entry.HasJump)
