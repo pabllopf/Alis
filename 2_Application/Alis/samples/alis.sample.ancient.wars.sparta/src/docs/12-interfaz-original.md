@@ -8,6 +8,48 @@
 > (opciones, guardar/cargar, créditos, sala LAN, chat y diplomacia) siguen el mismo lenguaje
 > visual y la descripción funcional documentada (pp. 62–65, 105–108).
 
+<p align="center"><img src="../../../../../../docs/screenshoots/01_main_menu.png" alt="Menú principal con placa de título y perfiles." width="760"><br><sub>Menú principal con placa de título y perfiles.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/02_faction_select.png" alt="Selector de facción." width="760"><br><sub>Selector de facción.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/03_campaign_select.png" alt="Selector de campaña y misiones." width="760"><br><sub>Selector de campaña y misiones.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/05_custom_game_preview.png" alt="Partida personalizada y vista previa táctica." width="760"><br><sub>Partida personalizada y vista previa táctica.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/06_options_video_fps.png" alt="Opciones → Vídeo con calidad, resolución, modo de pantalla y FPS." width="760"><br><sub>Opciones → Vídeo con calidad, resolución, modo de pantalla y FPS.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/07_options_audio.png" alt="Opciones → Audio con mezclador y prueba de sonido." width="760"><br><sub>Opciones → Audio con mezclador y prueba de sonido.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/08_options_controls.png" alt="Opciones → Controles con remap de las 19 acciones." width="760"><br><sub>Opciones → Controles con remap de las 19 acciones.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/09_wiki_units.png" alt="Wiki / Enciclopedia (F2)." width="760"><br><sub>Wiki / Enciclopedia (F2).</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/10_save_game.png" alt="Guardar partida en seis ranuras." width="760"><br><sub>Guardar partida en seis ranuras.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/11_gameplay_base.png" alt="HUD de partida en columnas separadas." width="760"><br><sub>HUD de partida en columnas separadas.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/17_gameplay_diplomacy.png" alt="Panel de diplomacia." width="760"><br><sub>Panel de diplomacia.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/18_gameplay_event_log.png" alt="Registro de eventos F12." width="760"><br><sub>Registro de eventos F12.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/19_gameplay_pause_menu.png" alt="Pausa táctica sin cambio rápido de misión." width="760"><br><sub>Pausa táctica sin cambio rápido de misión.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/20_gameplay_unit_designer.png" alt="Diseñador de unidad." width="760"><br><sub>Diseñador de unidad.</sub></p>
+
+
 ## 1. Inventario de pantallas
 
 | Pantalla | Referencia PDF | Implementación | Contenido y acciones |
@@ -18,7 +60,7 @@
 | **Selector de campaña y misiones** | p. 51 | `GameScreen.CampaignSelect` | Se abre tras elegir facción. Marco metálico exterior, título de campaña con flechas entre Esparta/Persia/Egipto y subtítulo; lista «Select Mission» con estrellas `[***]`/`[**-]`/`[*--]` o bloqueo (≥1 estrella para avanzar), descripción del seleccionado, panel de recompensas (mapa especial, unidad especial y unidad única con estado); vista previa ilustrada; panel de relato desplazable con flechas; selector «Select Difficulty» (IA Fácil/Normal/Difícil) y botones OK/Volver. |
 | **Carga / cinemática de misión** | pp. 52–54 | `GameScreen.Loading` + `CinematicDirector`/`CinematicCamera` | Plano cinematográfico sobre el mapa real con barras de cine, viñeta, atmósfera dinámica por efecto (amanecer, tormenta, mar, arena, batalla), título de campaña/misión, contador de planos y controles `Saltar`/`Siguiente plano`. Los planos interpolan anclas semánticas y zoom (base propia, héroe/ejército, base enemiga, puerta/muralla) con fundidos, cámara portátil y sacudida de impacto; subtítulos con revelado progresivo y voz hablada EN/ES/FR de la línea activa. Clic/`Intro`/`Espacio` avanzan, `Esc`/clic derecho omiten; al terminar se restaura la cámara en la base propia y empieza la batalla. |
 | **Partida personalizada** | pp. 56–57 | `GameScreen.CustomGame` | Lista de los nueve mapas documentados más tres especiales desbloqueables (`The Hot Gates`, `The Royal Road`, `The Nile Delta`) con formato `(plazas) Nombre` (The Waterway 8, Thirst 8, Six Roads 6, The Oasis 4, The Archipelago 4, The Ancient Sign 4, Over the River 2, The Lake of War 2, The Eternal Enmity 2); en compilación **Debug** añade una fila 13 `(8) The Testing Grounds [DEBUG]` con nota de mapa solo Debug y reduce el paso de fila para que quepa en el panel, permitiendo elegir cualquiera de las tres facciones con todos sus edificios, unidades, tecnologías y equipos. **Vista previa táctica del mapa real** (`SkirmishBuilder.BuildPreview`) con terreno, nodos de madera/oro/comida, bases iniciales numeradas y coloreadas por jugador, leyenda de recursos y bases, tamaño en casillas y descripción; tabla Jugador/Raza/Color/Equipo con fila humana y hasta **siete** filas de IA/plazas (capacidad 2–8 por mapa), celdas cíclicas para raza, color y equipo (1–4) de cada fila, contadores de plazas IA y plazas abiertas, dificultad, Iniciar y Volver. Cada mapa público tiene su propio layout ampliado (40×32–56×40), y el campo de pruebas uno de 72×56 con dársena privada; coloca base y cuartel para todos los participantes y un director de IA por rival; las facciones por oponente se pasan a `SkirmishBuilder` y se guardan en metadatos. Además de los trabajadores y soldados iniciales, cada participante recibe un grupo de exhibición para ver rápidamente las opciones: 1 caballo de su facción con 1 jinete, 1 montura especial con sus jinetes (carro de batalla lacedemonio, elefante de guerra persa o carro pesado egipcio, con conductor si lo requiere) y 1 máquina de asedio con su tripulación (catapulta, ariete persa o lanzapiedras). Cada base recibe además un yacimiento de oro propio cerca de ella (sin solaparse con muros ni edificios) y la IA elige el depósito más cercano a su sede que no esté más cerca de otra base. |
-| **Opciones** | pp. 64, 107–108 | `GameScreen.Options` | Cabecera con perfil activo y aviso de guardado automático; cinco pestañas con tarjetas agrupadas y pie de estado (abiertas desde una partida solo se muestran Vídeo/Audio/Juego/Controles, se ocultan resolución, modo de pantalla y la pestaña Red, y Restaurar valores conserva el modo de ventana y la resolución para no cambiar ventanas a mitad de batalla): **Vídeo** (preajuste de calidad, resolución 4:3/16:9 para modo ventana, **modo de pantalla Pantalla completa —por defecto— / Ventana**, calidad de sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas/estelas y partículas/clima; ficha de ventana/framebuffer/escala de render), **Audio** (5 volúmenes, 5 silencios por categoría y «Probar audio»), **Juego** (dificultad, idioma, barras de vida, consejos de partida, autoguardado, pausa al perder foco, mostrar/ocultar panel de objetivos, cámara/ratón y escala UI), **Red** (adaptador, puerto y acceso a Multijugador) y **Controles** (remap de 19 acciones). Restaurar valores y Volver; todo persiste en el JSON del perfil y se aplica en vivo al render: contraste (shaders), resolución, sombras, agua, luces, texturas, partículas/huellas y audio; los preajustes actualizan todas las opciones dependientes y editarlas pasa el perfil a `custom`. |
+| **Opciones** | pp. 64, 107–108 | `GameScreen.Options` | Cabecera con perfil activo y aviso de guardado automático; cinco pestañas con tarjetas agrupadas y pie de estado (abiertas desde una partida solo se muestran Vídeo/Audio/Juego/Controles, se ocultan resolución, modo de pantalla y la pestaña Red, y Restaurar valores conserva el modo de ventana y la resolución para no cambiar ventanas a mitad de batalla): **Vídeo** (preajuste de calidad, **límite de FPS 30/60/120**, resolución 4:3/16:9 para modo ventana, **modo de pantalla Pantalla completa —por defecto— / Ventana**, calidad de sombras, texturas de terreno/objetos/actores, brillo, contraste, reflejos y refracción del agua, luces dinámicas, huellas/estelas y partículas/clima; ficha de ventana/framebuffer/escala de render), **Audio** (5 volúmenes, 5 silencios por categoría y «Probar audio»), **Juego** (dificultad, idioma, barras de vida, consejos de partida, autoguardado, pausa al perder foco, mostrar/ocultar panel de objetivos, cámara/ratón y escala UI), **Red** (adaptador, puerto y acceso a Multijugador) y **Controles** (remap de 19 acciones). Restaurar valores y Volver; todo persiste en el JSON del perfil y se aplica en vivo al render: contraste (shaders), resolución, sombras, agua, luces, texturas, partículas/huellas y audio; los preajustes actualizan todas las opciones dependientes y editarlas pasa el perfil a `custom`. |
 | **Guardar partida** | pp. 64, 108 | `GameScreen.SaveGame` | Accesible desde la pausa táctica; seis ranuras con nombre, misión, tiempo y hash; campo editable por teclado para nombrar la partida, botón Guardar aquí por ranura, Guardar partida para la seleccionada, Eliminar, Volver y aviso de `F5` para guardado rápido. `Intro` guarda y `Esc` vuelve a la pausa; `1`–`6`/flechas seleccionan ranura. |
 | **Cargar partida** | pp. 64, 108 | `GameScreen.LoadGame` | Seis ranuras con nombre guardado, misión, tiempo y `SimHash`; botones Cargar/Eliminar deshabilitados en ranuras vacías; ficha lateral con nota, perfil activo y avance; Volver. |
 | **Créditos** | pp. 50, 64 | `GameScreen.Credits` | Panel centrado con créditos propios, referencia documental y Volver. |
@@ -92,7 +134,7 @@ avisos:
 - **Verificación visual:** capturas nativas de todas las pantallas en EN/ES/FR a 1280×720 y de
   partida/pausa/diseñador a 1024×768 y 1920×1080; prueba web en Chrome headless a 900×600,
   1920×1080 y 1280×720 a DPR 2× con selección de edificio, ayuda F1 y clics escalados. Suite del
-  sample: **543/543** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
+  sample: **545/545** en `net8.0`/`net10.0` Debug y Release (incluye `UiTheme_FitText_ShouldTruncateToAvailableWidth`).
 
 ### 2.2 Pulido visual y tooltips opacos (2026-12-23)
 
@@ -164,8 +206,8 @@ avisos:
 - Flujo: Menú → Un jugador → Selector de facción → Selector de campaña/misiones → OK → Carga → Partida; Menú → Partida personalizada → Iniciar → Carga → Partida; Menú → Multijugador → Crear/Unirse → Sala → Iniciar → Carga → Partida. Cambiar de misión a mitad de partida ya no tiene acceso rápido en la pausa ni con `M`; para salir de la batalla se usa Menú principal (con confirmación) y desde allí se elige otra misión.
 - `Esc` en partida abre Pausa táctica; en pantallas frontales vuelve atrás; en el panel de jugadores cierra; en chat cierra el chat; en multijugador vuelve al navegador o al menú. En campos de texto (perfil, guardar, nombre de sala, chat) las teclas imprimibles editan el campo, `Intro` confirma/envía y `Esc` cancela.
 - `L` cicla idioma EN→ES→FR y persiste; `N` silencia/activa todo; `F1`/`F3`/`F12` en partida; **`F2`** abre/cierra la wiki; **`F5`** guardado rápido; `1`–`6` y flechas seleccionan ranura en Guardar.
-- Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|faction|campaign|campaign-missions|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|retrain-designer|wiki|chat|diplomacy|hidden` (`faction`/`campaign`/`factions`/`missions` abren el selector de facción; `campaign-missions`/`campaign-select`/`mission-select` abren directamente el de misiones) con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`.
-- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests`, `MapLayoutTests`, `TestingGroundsTests`, `RtsGameStateTests` (navegación, opciones en partida, HUD compacto, confirmaciones, campo de pruebas Debug y reentrenamiento), `RetrainingTests`, `EquipmentVisualTests` y el resto (**543/543** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
+- Capturas automatizadas: `ALIS_RTS_SCREEN=main|profile|faction|campaign|campaign-missions|loading|custom|options|load|save|credits|multiplayer|mp-create|mp-join|mp-room|game|pause|designer|retrain-designer|wiki|chat|diplomacy|hidden|eventlog|help` (`faction`/`campaign`/`factions`/`missions` abren el selector de facción; `campaign-missions`/`campaign-select`/`mission-select` abren directamente el de misiones) con `ALIS_RTS_SHOT`, `ALIS_RTS_SHOT_FRAME`, `ALIS_RTS_LANG`, `ALIS_RTS_MISSION`, `ALIS_RTS_RESOLUTION=WxH`, `ALIS_RTS_OPTIONS_TAB=0..4`, `ALIS_RTS_WIKI_CAT=0..6`, `ALIS_RTS_WIKI_ENTRY=<índice>`, `ALIS_RTS_NO_AUDIO=1`, `ALIS_RTS_CAMERA=x,y[,zoom]`, `ALIS_RTS_SELECT_UNIT=<defId>`, `ALIS_RTS_SELECT_BUILDING=<defId>`, `ALIS_RTS_TRAILER=1`, `ALIS_RTS_RECORD=/ruta/raw.rgba`, `ALIS_RTS_RECORD_FRAMES=1800`. Las 20 capturas están en `docs/screenshoots/` y los 3 tráilers en `docs/videos/`.
+- Pruebas: `FrontEndCatalogTests`, `CampaignDialogueTests`, `WikiCatalogTests`, `ImageLoadingTests`, `UiBatchTests` (incluye `Transform`), `ProfileStoreTests`, `MultiProfileAndOptionsTests`, `SaveMetadataUiTests`, `LocalLobbyTests`, `NetworkProtocolTests`, `NetworkAddressTests`, `NetworkMultiplayerSessionTests`, `NetworkLockstepMatchTests`, `NetworkSessionRobustnessTests`, `NetworkSessionBranchTests`, `TextInputBufferTests`, `TransferResourcesTests`, `GameAudioTests`, `ParticlesAndShadowsTests` (sombras/agua), `ScreenLayoutTests`, `GraphicsOptionsTests`, `TextureQualityTests`, `ArtScaleTests`, `AnimationTests`, `MapLayoutTests`, `TestingGroundsTests`, `RtsGameStateTests` (navegación, opciones en partida, HUD compacto, confirmaciones, campo de pruebas Debug y reentrenamiento), `RetrainingTests`, `EquipmentVisualTests` y el resto (**545/545** en `net8.0` y `net10.0`). Módulos: Network **1151/1151**, Translator 180/180, Dialogue 151/151, Audio 693/693 y `WorldEffectsTests` 9/9; motor: `Alis.Test` 1010/1014, `Alis.Core.Ecs.Test` 3191/3191 y `Alis.Core.Graphic.Test` 1583/2196 (613 omitidas).
 
 ## 4. Órdenes de asedio, tripulación y transporte (2026-12-22)
 

@@ -24,6 +24,7 @@
 ## 📚 Table of Contents
 
 - [Description](#-description)
+- [Sample Game — Ancient Wars: Sparta](#-sample-game--ancient-wars-sparta)
 - [Getting Started](#-getting-started)
 - [Features](#features)
 - [NuGet Packages Overview](#-nuget-packages-overview)
@@ -39,6 +40,78 @@
 Alis is a cross-platform framework designed to help developers create video games effortlessly. It includes a wide range
 of packages tailored for different functionalities like graphics, physics, networking, audio, and extensions for cloud
 integrations, AI, and more.
+
+---
+
+## 🎮 Sample Game — Ancient Wars: Sparta
+
+Alis ships with a complete open-source sample RTS built on the framework:
+**Ancient Wars: Sparta**, a 2D real-time strategy and management game set in the ancient Aegean.
+It is fully playable on **Windows, macOS, Linux and the browser (WebGL2)** and demonstrates the
+engine end to end: deterministic fixed-tick simulation, data-driven JSON content, procedural art
+and audio, save/load, LAN/LAN-style multiplayer and a full reconstructed interface.
+
+### 🎬 Trailers
+
+| Trailer | Length | Content |
+|---|---|---|
+| [`ancient_wars_sparta_trailer_15s.mp4`](docs/videos/ancient_wars_sparta_trailer_15s.mp4) | 15 s | Title, cinematic, base, march, combat and naval quick cuts. |
+| [`ancient_wars_sparta_trailer_30s.mp4`](docs/videos/ancient_wars_sparta_trailer_30s.mp4) | 30 s | Menus, cinematic, economy, battle, fleet and diplomacy. |
+| [`ancient_wars_sparta_trailer_60s.mp4`](docs/videos/ancient_wars_sparta_trailer_60s.mp4) | 60 s | Full tour with menu, campaign selection, cinematic, gameplay, battle, navy and HUD panels. |
+
+### 📸 Screenshots
+
+All 20 gameplay and interface captures live in [`docs/screenshoots/`](docs/screenshoots/)
+(gallery in [`docs/screenshoots/README.md`](docs/screenshoots/README.md)).
+
+| | |
+|---|---|
+| <img src="docs/screenshoots/01_main_menu.png" alt="Main menu" width="420"> | <img src="docs/screenshoots/06_options_video_fps.png" alt="Video options with FPS limit" width="420"> |
+| <img src="docs/screenshoots/11_gameplay_base.png" alt="Gameplay base and HUD" width="420"> | <img src="docs/screenshoots/14_gameplay_combat.png" alt="Real-time combat" width="420"> |
+| <img src="docs/screenshoots/16_gameplay_naval.png" alt="Navy and coast" width="420"> | <img src="docs/screenshoots/20_gameplay_unit_designer.png" alt="Unit designer" width="420"> |
+
+### 🧩 What the game includes
+
+- **3 playable factions:** Lacedaemonians (Sparta), Persians and Egyptians, each with its own
+  buildings, units, ships, technologies, equipment and campaigns.
+- **Content:** 67 units, 70 buildings, 16 equipment pieces, 14 technologies, 12 campaign missions
+  (4 per faction) across 12 unique maps, 9 custom maps, 3 special maps and a Debug-only testing
+  grounds (25 map layouts, 748 terrain chunks, 165 animation sheets, 312 UI BMPs, 163 icons,
+  137 portraits).
+- **RTS gameplay:** workers, gold/wood/food economy, warehouses, population and upkeep,
+  construction queues, research, crafting with loot stock, workshops, repair, auto-salvage and
+  auto-repair, hunting with fleeing fauna, unit designer with variable loadouts, paid retraining,
+  stances, formations, attack-move, patrol, weapon preference, veterancy, heroes with level-up
+  abilities and revive, support units, area damage, statuses, fog of war, day/night and weather
+  (rain, snow, dust, wind).
+- **Siege, fortifications and navy:** connected walls with 16 neighbour masks, open/close gates,
+  garrisonable wall towers firing arrow volleys, traps, fire torches that damage and burn
+  structures, sieges with crews, stationary weapons, boarding/capture, mounts and war chariots
+  with drivers, transports and multiple ship classes.
+- **Modes:** campaign with stars and unlocks, custom skirmish for 0–8 players on map-dependent
+  slots (teams, colours, factions, difficulty, AI opponents and open human slots), narrated
+  cinematic loading sequences, Debug testing grounds and **network multiplayer up to 4 players**
+  over `Alis.Extension.Network` (WebSocket lobby, host/guest, chat, deterministic lockstep).
+- **Persistence and options:** six-slot JSON save/load with exact `SimHash` roundtrip, quick-save
+  `F5`, multiple local profiles, campaign progress, **selectable 30 / 60 / 120 FPS cap**,
+  6 resolutions, fullscreen/windowed mode, graphics quality presets, shadows, water
+  reflections/refraction, dynamic lights, footprints, particles, texture quality, contrast,
+  brightness, camera/mouse sensitivity, UI scale tutorial hints, objective panel, autosave,
+  pause-on-focus-loss, audio mixer (5 volumes + 5 mutes) and remapping of 19 actions.
+- **Presentation:** original procedural pixel art (no copied assets), directional 6×30 unit
+  sheets, 4×8 building sheets, 4×32 fortification sheets, 24-row FX atlas, particles and soft
+  shadows, circular minimap, non-overlapping HUD columns, contextual cursor icons, 7-chapter
+  encyclopedia with 193 entries, 3-language UI (**English, Spanish, French**, 1181 keys each) and
+  **289 original WAV clips** (adaptive music, ambience, 70 SFX, 83 unit cues and 123 narrated
+  cinematic lines in EN/ES/FR).
+- **Engineering:** deterministic 30 Hz fixed-step simulation tested for 500 units + 200 buildings
+  under a 4 ms tick budget, AOT-safe JSON/persistence, AOT `osx-arm64` publication, WebAssembly
+  `browser-wasm` build, `Net8.0`/`Net10.0` Debug/Release, **545/545 sample tests**, and engine
+  improvements for OpenGL entry-point caching, shared sprite textures, sprite pass state reuse,
+  precise 60/120 Hz frame pacing and selectable FPS limits.
+
+Documentation (Spanish): [`2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/README.md`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/README.md)
+and [`src/docs/`](2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/docs/README.md).
 
 ### Features:
 

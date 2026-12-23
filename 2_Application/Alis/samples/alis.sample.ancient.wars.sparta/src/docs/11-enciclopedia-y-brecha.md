@@ -15,19 +15,19 @@
 > **Estado del repo al redactar:** 170/170 pruebas en `net8.0` y `net10.0`; 56 tareas hechas y 45
 > pendientes en `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4 en aquel corte; estado actual F4 53/53, F5 10/10, F6 1/4).
 >
-> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **543/543 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **98/101 tareas** hechas (sólo quedan `F6-02`…`F6-04`; `F6-01` multijugador en red completado). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
+> **Actualización 2026-12-21:** la Fase 4 (53/53) y la Fase 5 (10/10) están completas; **545/545 pruebas** del sample + 180 de Translator + 151 de Dialogue + 693 de audio y **98/101 tareas** hechas (sólo quedan `F6-02`…`F6-04`; `F6-01` multijugador en red completado). La exportación web (`browser-wasm`, WebGL2/OpenAL/localStorage) queda añadida como soporte de plataforma. El inventario y la matriz de brecha siguientes se conservan como diagnóstico inicial; el estado vigente está en `02-estado-actual.md`, `06-hoja-de-ruta.md` y `15-lanzamiento-v1.md`.
 >
 > **Ampliación de mecánicas originales (mismo día):** equipos/alianzas con visión, auras,
 > objetivos, IA y minimapa compartidos; abordaje naval con superioridad de marines y tripulación
 > de presa; aura de armadura de escudos estacionarios; habilidades de héroe de niveles 4–6
 > (potencia/radio/recarga/armadura); campamento de curación persistente del sanador; IA que usa
-> habilidades de héroe y revive caídos. 1179 claves trilingües y **543/543 pruebas** del sample.
+> habilidades de héroe y revive caídos. 1181 claves trilingües y **545/545 pruebas** del sample.
 >
 > **Ampliación de asedio y fortificación (2026-12-22):** tripulación seleccionable desde el HUD y
 > por clic derecho (los trabajadores caminan hasta la máquina), embarque/montura y desembarque con
 > botones contextuales, escalas de asalto con dos plazas para cruzar murallas, bases enemigas de
 > campaña y escaramuza con anillo de muralla de piedra, puerta y dos trampas, y asignación de
-> tripulación por la IA. Suite del sample **543/543**; 1179 claves EN/ES/FR.
+> tripulación por la IA. Suite del sample **545/545**; 1181 claves EN/ES/FR.
 >
 > **Ampliación de cinemáticas (2026-12-22):** 3 prólogos de campaña + 12 cinemáticas de misión +
 > escaramuza con 41 líneas trilingües EN/ES/FR, voz hablada (123 WAV), subtítulos y cámara
@@ -38,9 +38,15 @@
 > correcciones de plazas/apoyos/clases; F4-07 almacenes por raza; F4-09 mejoras/requisitos/auras;
 > equipo a dos manos y venta de botín; veteranos de 3 rangos y héroes de nivel 6; IA económica
 > opcional y perfiles de dificultad (F4-52); patrulla, cola Shift y registro F12 (F4-65).
-> Contadores actuales: **543/543 pruebas** del sample + **1151/1151** de `Alis.Extension.Network` (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **98 tareas hechas · 3 pendientes** (`F6-02`…`F6-04`). Las
+> Contadores actuales: **545/545 pruebas** del sample + **1151/1151** de `Alis.Extension.Network` (+180 de Translator + 151 de Dialogue + 693 del módulo de audio), **98 tareas hechas · 3 pendientes** (`F6-02`…`F6-04`). Las
 > tablas siguientes conservan el diagnóstico original; el estado vigente está en `02`, `06` y
 > `10-registro-de-progreso.md`.
+
+<p align="center"><img src="../../../../../../docs/screenshoots/09_wiki_units.png" alt="Enciclopedia en juego: capítulo de unidades." width="760"><br><sub>Enciclopedia en juego: capítulo de unidades.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/12_gameplay_economy.png" alt="Gestión de trabajadores, recursos y construcción." width="760"><br><sub>Gestión de trabajadores, recursos y construcción.</sub></p>
+
 
 ---
 
@@ -433,10 +439,10 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente.
 | Elemento | Estado 2D | Brecha / tarea |
 |---|---|---|
 | Modificadores de teclado y UI overlay | ✅ | `F4-91` parcial: rect UV por frame ✅ en `Sprite`; falta tinte por shader |
-| Rendimiento/optimización | ⬜ | `F4-92/F4-93`, `F5-04` (presupuesto 500 unidades + 200 edificios, tick ≤ 4 ms, 60 FPS) |
+| Rendimiento/optimización | ✅ | `F4-92/F4-93`, `F5-04`: presupuesto 500 unidades + 200 edificios, tick ≤ 4 ms, límite de FPS 30/60/120 seleccionable, caché de punteros OpenGL/texturas/clips y pacing preciso |
 | Guardado/carga de partida | ⬜ | `F5-01` (JSON versionado, roundtrip con `SimHash` y misma evolución) |
 | Opciones y perfil | 🟡 | `F5-02` (remap de teclas y más ajustes); audio/vídeo/juego/idioma/progreso ya persisten en el perfil |
-| Gestión de texturas/errores GL | ⬜ | `F5-05` |
+| Gestión de texturas/errores GL | ✅ | `F5-05`: texturas de sprites compartidas por recurso, caché invalidada al cambiar calidad y liberación al borrar vistas/salir |
 | Pulido visual/accesibilidad/calidad de vida | ⬜ | `F5-06/F5-07` |
 | Empaquetado/CI/docs finales/release | ⬜ | `F5-08/F5-09/F5-10` |
 | Interfaz clonada del original | ✅ | Pantallas y HUD con arte procedural propio (`12-interfaz-original.md`, D-17) |

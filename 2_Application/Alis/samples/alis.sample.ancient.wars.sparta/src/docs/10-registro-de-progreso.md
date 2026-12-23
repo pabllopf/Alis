@@ -3,6 +3,12 @@
 Bitácora del avance del plan. Cada entrada indica fecha, qué se hizo, archivos/pruebas clave y el
 siguiente paso. Las tareas concretas y su casilla viven en `06-hoja-de-ruta.md`.
 
+<p align="center"><img src="../../../../../../docs/screenshoots/06_options_video_fps.png" alt="Límite de FPS seleccionable en Opciones → Vídeo." width="760"><br><sub>Límite de FPS seleccionable en Opciones → Vídeo.</sub></p>
+
+
+<p align="center"><img src="../../../../../../docs/screenshoots/17_gameplay_diplomacy.png" alt="Diplomacia en partida con panel modal dedicado." width="760"><br><sub>Diplomacia en partida con panel modal dedicado.</sub></p>
+
+
 Progreso global a la última fecha: **98 tareas hechas · 3 pendientes (post-1.0)**
 (F0: 8/8 · F1: 12/12 · F2: 7/7 · F3: 7/7 · F4: 53/53 · F5: 10/10 · F6: 1/4).
 
@@ -1406,7 +1412,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   botón **Reentrenar**; el diseñador se abre en modo `DesignerRetraining` con título, pista y coste
   agregado del grupo, y las unidades en entrenamiento muestran estado/progreso en el mundo y una
   rejilla de órdenes reducida. Textos nuevos EN/ES/FR (`cmd.retrain*`, `tip.retrain`,
-  `hud.retrain*`, `hud.retraining*`, `state.retraining`, `alert.retrain_*`; 1179 claves).
+  `hud.retrain*`, `hud.retraining*`, `state.retraining`, `alert.retrain_*`; 1181 claves).
 - **Pruebas:** `RetrainingTests` (4: coste/tiempo/bloqueo, vulnerabilidad y muerte, precio de grupo
   con stock/research, roundtrip de guardado), `UnitDesignerTests` (10), `EconomyTests`,
   `NetworkProtocolTests` y `RtsGameStateTests.Retraining_ShouldOpenDesignerQueuePaidOrderAndRenderProgress`.
@@ -1470,7 +1476,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   al moverse, sombra proporcional y profundidad por `Y`.
 - **Pruebas y documentación:** `AnimalEcologyTests` (4: ecosistemas/especies, paseo determinista
   y celdas, caza de presa que huye, guardado con `SimHash`) y `AnimalArtTests` (1: arte único y
-  escala); suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y
+  escala); suite del sample **545/545** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y
   `browser-wasm` publicados; docs `03`, `04`, `05`, `07`, `09`, `14`, `README` actualizadas y
   total de hojas **165** (67 unidades + 16 equipo + 6 fauna + 70 edificios + 6 props).
 
@@ -1515,8 +1521,8 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `RtsGameStateTests.CustomGame_DebugTestingGrounds_ShouldAllowEveryFaction`,
   `GameDataValidationTests.ValidateMission_ShouldRequireNavalStartsOnWaterAndLandStartsOnLand` y
   conteos condicionales Debug/Release en `FrontEndCatalogTests`, `MapLayoutTests`, `CampaignTests`,
-  `CampaignStarsTests` y `SkirmishGoldDistributionTests`; 1179 claves EN/ES/FR; suite del sample
-  **543/543** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados;
+  `CampaignStarsTests` y `SkirmishGoldDistributionTests`; 1181 claves EN/ES/FR; suite del sample
+  **545/545** en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados;
   captura Debug de Partida personalizada revisada con la fila `(8) The Testing Grounds [DEBUG]`.
 
 ## 2026-12-23 — Vista previa de mapas detallada y a escala para Partida personalizada
@@ -1532,11 +1538,11 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   madera/oro/caza con símbolos propios (copa/tronco, moneda dorada, presa con astas), bases con
   muralla, almenas, bandera y número (marco dorado para el jugador humano) y leyenda con los
   iconos reales `ui_i_wood/gold/food.bmp`.
-- **Textos y pruebas:** nueva clave `custom.map_scale` EN/ES/FR (**1179 claves** idénticas);
+- **Textos y pruebas:** nueva clave `custom.map_scale` EN/ES/FR (**1181 claves** idénticas);
   `MapPreviewTests` comprueba `ChunkSize` y la nueva prueba
   `RtsGameStateTests.CustomGame_MapPreview_ShouldRenderTerrainDetailsScaleAndResourceIcons`
   valida tamaño/barra de escala, densidad de rects del terreno y los iconos de leyenda; suite del
-  sample **543/543** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm`
+  sample **545/545** en `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm`
   publicados; captura Debug de Partida personalizada revisada con el nuevo tablero táctico.
 
 ## 2026-12-23 — Murallas conectadas, puertas abatibles y torres de muralla con guarnición
@@ -1562,7 +1568,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   al liberar o destruir la torre la guarnición reaparece en casillas libres adyacentes. Estado,
   recarga y guarnición se guardan, hashean y serializan en red.
 - **Datos, arte y UI:** `gamedata.json` pasa a **70 edificios** (21 construibles lacedemonios),
-  28 claves EN/ES/FR nuevas sobre **1179** totales, 70 sprites base de edificio y **70 hojas de
+  28 claves EN/ES/FR nuevas sobre **1181** totales, 70 sprites base de edificio y **70 hojas de
   edificio** (58 estándar 4×8 + 12 de fortificación 4×32); total **165 hojas `*_sheet.bmp`**,
   **312 BMP de UI** y **163 iconos** (3 iconos nuevos de torre). La ficha y tarjeta de edificio
   muestran estado de puerta o guarnición, el cursor contextual indica guarnición sobre torre y la
@@ -1572,7 +1578,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   y liberación al destruir), `AnimationTests.FortificationClipsShouldCoverEveryMaskAndState`,
   `RtsGameStateTests.FortificationControls_ShouldValidatePlacementToggleGatesAndGarrisonTowers`,
   ampliaciones de `ArtScaleTests`/`NetworkProtocolTests`/`GameDataTests`/`WikiCatalogTests` y
-  suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release, con AOT `osx-arm64` y
+  suite del sample **545/545** en `net8.0`/`net10.0` Debug y Release, con AOT `osx-arm64` y
   `browser-wasm` publicados.
 
 ## 2026-12-23 — Voces de selección cortas y personalizadas para las 67 unidades
@@ -1600,7 +1606,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   emparejadas con `gamedata.json` y duración ≤0,5 s en `assets.pack`, intervalo global y supresión
   durante narración); `13-audio.md`, `07-plan-de-pruebas.md`, `02-estado-actual.md`, `05-render-2d-y-assets.md`,
   `09-guia-de-datos.md`, `11-enciclopedia-y-brecha.md`, `15-lanzamiento-v1.md`, `README.md` y este
-  registro actualizados; suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release, AOT
+  registro actualizados; suite del sample **545/545** en `net8.0`/`net10.0` Debug y Release, AOT
   `osx-arm64` y `browser-wasm` publicados.
 
 ## 2026-12-23 — HUD en columnas sin solapes y pausa sin cambio rápido de misión
@@ -1623,5 +1629,59 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   registro y oculto en diplomacia) y `PauseMenu_ShouldNotOfferQuickMissionSwitching` (pausa sin
   «Campaña» y acción desvinculada); `12-interfaz-original.md`, `02-estado-actual.md`,
   `07-plan-de-pruebas.md`, `11-enciclopedia-y-brecha.md`, `15-lanzamiento-v1.md`, `README.md` y
-  este registro actualizados; suite del sample **543/543** en `net8.0`/`net10.0` Debug y Release,
+  este registro actualizados; suite del sample **545/545** en `net8.0`/`net10.0` Debug y Release,
   AOT `osx-arm64` y `browser-wasm` publicados.
+
+## 2026-12-23 — Optimización de render/UI y límite de FPS 30/60/120 seleccionable
+
+- **Punteros OpenGL y texturas compartidas:** `Gl.GetCommand` cachea los delegates nativos por
+  generación de resolver (antes cada llamada GL ejecutaba `dlsym` y creaba un nuevo stub de
+  marshalling; el perfil real pasó de ~24 FPS a ~60 FPS solo con esta caché). `TextureUploader`
+  añade `GetOrCreateSpriteTexture`/`ClearSpriteTextureCache` para compartir una textura GPU por
+  recurso entre todas las vistas (unidades, agua, efectos) en lugar de subir una copia por sprite;
+  `Sprite.BeginRenderPass`/`EndRenderPass` reutilizan programa, VAO, mezcla y binding de textura en
+  pasadas contiguas, y `ViewSync.RefreshSpriteTextures` invalida la caché al cambiar la calidad.
+- **Menos trabajo por frame en UI y animación:** `UiRenderer` cachea las localizaciones de los
+  samplers (`uFont`/`uImage`) y `GlBufferDataSpan` fija el span sin copiar a `ArrayPool`; `BitmapFont`
+  usa una tabla ASCII directa para glifos; `AnimationLibrary` cachea nombres de hoja y clips de
+  unidad/edificio/fortificación/ambiente/efecto para no asignar objetos ni concatenar cadenas por
+  entidad y frame.
+- **Límite de FPS seleccionable:** nuevo `PlayerProfile.FpsLimit` (por defecto **60**, válido
+  **30/60/120**) persistido en JSON y normalizado; `GraphicsOptions.FpsLimits`,
+  `IsSupportedFpsLimit`, `NormalizeFpsLimit` y `CycleFpsLimit`; `RtsGame.CycleFpsLimit`/
+  `ApplyFpsLimit` empujan el valor a `GraphicSetting.TargetFrames` en vivo y Opciones → Vídeo añade
+  la fila «Límite de fotogramas» con estado `options.fps_applied` (EN/ES/FR, **1181 claves**).
+  `ContextHandler` lee el objetivo en cada frame, usa `Stopwatch` + espera híbrida sueño/giro
+  (`ResolveTargetFrameDuration`/`WaitForFrameDeadline`) para sostener 30/60/120 FPS, desactiva
+  vsync del driver en macOS mediante `ISwapIntervalPlatform` (`NSOpenGLContext setValues:forParameter:`)
+  y limita el bucle web saltando callbacks `requestAnimationFrame` sobrantes.
+- **Pruebas y documentación:** `GraphicsOptionsTests.ShouldValidateAndCycleFpsLimits`,
+  `AnimationTests.SheetAndClipLookupsShouldReuseCachedInstances`, ampliaciones de
+  `ProfileStoreTests` (`FpsLimit` roundtrip/legado/inválido) y `RtsGameStateTests` (Opciones en
+  partida y menú principal muestran el límite, `ApplyFpsLimit` actualiza `TargetFrames` y Reset
+  vuelve a 60); `04-arquitectura-tecnica.md`, `02-estado-actual.md`, `06-hoja-de-ruta.md`,
+  `07-plan-de-pruebas.md`, `11-enciclopedia-y-brecha.md`, `12-interfaz-original.md`,
+  `15-lanzamiento-v1.md`, `README.md` y este registro actualizados; suite del sample **545/545**
+  en `net8.0`/`net10.0` Debug y Release, AOT `osx-arm64` y `browser-wasm` publicados.
+
+## 2026-12-23 — Capturas, tráilers y README con galería completa
+
+- **Captura reproducible en el motor:** `GraphicManager` añade `RecordRawPath`,
+  `RecordFrameLimit`, `ExitAfterRecord` y `ProcessRawRecording`, que leen el back buffer
+  (`glReadPixels`, RGBA) antes de `SwapBuffers` y lo escriben a un archivo o FIFO; `RtsGame` lo
+  activa con `ALIS_RTS_RECORD`/`ALIS_RTS_RECORD_FRAMES` y añade `ALIS_RTS_TRAILER=1` con un guion
+  de 60 s (menú principal → selector de facción → campaña → cinemática → base/economía → marcha →
+  batalla con refuerzos → flota → diplomacia → registro F12 → ayuda → pausa → batalla final).
+  También se añaden `ALIS_RTS_CAMERA=x,y[,zoom]`, `ALIS_RTS_SELECT_UNIT`/
+  `ALIS_RTS_SELECT_BUILDING`, pantallas `eventlog`/`help` y resolución de `ALIS_RTS_MISSION`
+  mediante `MissionCatalog.FindTemplate` (misiones, personalizadas, especiales y `testing_grounds`
+  Debug). Sin cambios en reglas, simulación, `SimHash`, guardado ni red.
+- **20 capturas y 3 tráilers:** `docs/screenshoots/` reúne 20 PNG 1280×720 de juego real (menú,
+  facción, campaña, cinemática, partida personalizada, Opciones Vídeo/Audio/Controles, wiki,
+  guardado, base, economía, marcha, combate, héroe, naval, diplomacia, registro F12, pausa y
+  diseñador) con índice en `docs/screenshoots/README.md`; `docs/videos/` contiene
+  `ancient_wars_sparta_trailer_15s.mp4`, `_30s.mp4` y `_60s.mp4` (1920×1080, 30 fps, H.264/AAC,
+  música `music_war.wav` original) con índice en `docs/videos/README.md`. Todos los documentos de
+  `src/docs/`, el README del sample y el README raíz incluyen las capturas y enlaces a los tráilers;
+  el README raíz añade una sección completa de Ancient Wars: Sparta con características, contenido
+  y galería. Suite del sample **545/545** sin cambios y verificación AOT/web mantenida.
