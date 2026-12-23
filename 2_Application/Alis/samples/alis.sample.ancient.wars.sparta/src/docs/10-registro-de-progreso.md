@@ -1355,6 +1355,34 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `options.in_game_window_note`; **1127 claves idénticas**). Nuevas pruebas en
   `RtsGameStateTests` para abandonar/salir/reiniciar/cambiar misión con cancelación y aceptación,
   render del diálogo, sobrescritura/borrado/carga de ranuras, opciones en partida y reset sin
-  cambiar ventana; cursor de barra superior actualizado a ayuda/audio. Suite **509/509** en
+  cambiar ventana; cursor de barra superior actualizado a ayuda/audio. Suite **512/512** en
   `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados; captura nativa
   AOT de partida revisada con la barra superior limpia.
+
+## 2026-12-23 — Pulido global de UI: tooltips opacos, sin solapes y textos ajustados
+
+- **Tooltips legibles:** `HudController.DrawTooltip` cambia el fondo translúcido por uno **opaco**
+  (`Color(6, 8, 11, 255)`) con borde dorado, filete interior, sombra y relleno de 10 px; envuelve
+  el texto a 46 columnas, parte palabras largas en `Wrap` y mantiene la caja dentro del viewport.
+- **Menú principal sin título partido:** el emblema y el título (`ANCIENT WARS` / `SPARTA` /
+  subtítulo) viven en una **placa opaca propia** con marco, filete y ornamento, situada **debajo**
+  de la franja superior (`y = 74`), con `FitText` para los tres idiomas; el emblema de 104×104 y
+  los textos ya no cruzan la línea del menú.
+- **Sin solapes en HUD y overlays:** el icono de trabajadores ociosos deja la columna lateral del
+  minimapa y se coloca encima de ésta; el registro F12 se dibuja a la derecha (sin tapar objetivos
+  ni avisos) y antes de pausa/fin; el panel de diplomacia se desplaza para dejar libre la columna
+  de objetivos; el consejo tutorial se oculta cuando hay algún overlay modal o de juego (chat,
+  diplomacia, registro, diseñador, confirmación); `InkSolid` pasa a alfa 255 para que los paneles
+  sólidos no transparenten el fondo.
+- **Textos e iconos dentro de su celda:** anchos reales en píxeles para descripciones/notas de
+  Opciones, Partida personalizada, Cargar/Guardar, Multijugador (crear/unirse), perfiles y créditos;
+  `FitText` en filas de sesiones, mapa de sala, logros de perfil, avisos de estado y ayudas de wiki
+  y cinemáticas; los textos de nombres/equipo del diseñador y la pista de Partida personalizada se
+  separan del borde; los tooltips de mejora de edificio usan el nombre localizado; la lista de
+  salas de Unirse muestra como máximo 5 filas centradas en la selección.
+- **Pruebas y verificación:** nuevas pruebas `MainMenu_ShouldRenderUnsplitOpaqueTitleAndOpaqueClampedTooltip`,
+  `HudOverlays_ShouldHideTutorialAndAvoidObjectivesColumn` (RtsGameStateTests) y
+  `HudController_Wrap_ShouldSplitLongWords` (UiThemeAndHudTests); suite **512/512** en
+  `net8.0`/`net10.0` Debug y Release; AOT `osx-arm64` y `browser-wasm` publicados; capturas nativas
+  AOT revisadas del menú principal, Partida personalizada ES, diplomacia FR y capturas Debug ES/FR
+  de todas las pantallas. Sin cambios en las 1127 claves EN/ES/FR.
