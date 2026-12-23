@@ -3,10 +3,10 @@
 Todo el contenido de juego vive en JSON dentro de `src/Assets/Data/` y se empaqueta en
 `assets.pack` (carga AOT-safe con `AssetRegistry` + `Alis.Core.Aspect.Data.Json`, sin reflexión):
 
-<p align="center"><img src="../../../../../../docs/screenshoots/05_custom_game_preview.png" alt="Mapas y datos reflejados en la vista previa táctica." width="760"><br><sub>Mapas y datos reflejados en la vista previa táctica.</sub></p>
+<p align="center"><img src="screenshoots/05_custom_game_preview.png" alt="Mapas y datos reflejados en la vista previa táctica." width="760"><br><sub>Mapas y datos reflejados en la vista previa táctica.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/09_wiki_units.png" alt="Wiki generada desde los datos: unidades con retrato y estadísticas." width="760"><br><sub>Wiki generada desde los datos: unidades con retrato y estadísticas.</sub></p>
+<p align="center"><img src="screenshoots/09_wiki_units.png" alt="Wiki generada desde los datos: unidades con retrato y estadísticas." width="760"><br><sub>Wiki generada desde los datos: unidades con retrato y estadísticas.</sub></p>
 
 
 - **`gamedata.json`** → `GameDatabase` (facciones, equipo, tecnologías, edificios, unidades).
@@ -327,9 +327,10 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   `from`/`to` (anclas semánticas o `tile:x:y`), `zoomFrom`/`zoomTo`, `duration` en segundos,
   `easing` (`linear`, `easeIn`, `easeOut`, `easeInOut`, `smooth`) y `effect` (`dawn`, `battle`,
   `storm`, `sea`, `sand`, `smoke`, `march`).
-- Los WAV de voz se guardan en `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` y se
-  regeneran con `tools/generate_cinematic_audio.py` (macOS `say`); `--update-durations` ajusta la
-  duración de cada plano a la locución más larga + margen.
+- Los WAV de voz se guardan en `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` (24 kHz
+  mono 16 bits) y se regeneran con `tools/generate_cinematic_audio.py` usando `edge-tts` y
+  `ffmpeg` (instalar `tools/requirements-cinematic-voice.txt`; red solo al regenerar);
+  `--update-durations` ajusta la duración de cada plano a la locución más larga + margen.
 
 ## 4. Textos e idioma
 
@@ -373,7 +374,7 @@ proyecto exige compatibilidad AOT (D-16). Campos previstos (orientativos):
   `b_*_sheet.bmp` (70: 58 estándar 4×8 y 12 de muralla/puerta/torre 4×32) y `p_{tree,gold,hunt,water,arrow,construction}_sheet.bmp`, más
   `Assets/Sprites/fx/fx_world.bmp` (4×24), más **16 hojas de overlay de equipo** `e_*_sheet.bmp`
   (6×30 de 48×48, armas y escudos) que `ViewSync` compone sobre el cuerpo de las unidades
-  militares humanoides según su loadout vivo. El UI (312 BMP, 163 iconos, 137 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
+  militares humanoides según su loadout vivo. El UI (460 BMP, 244 iconos, 204 retratos, 3 estandartes de facción, fondos y anillo de minimapa ornamentado) y el
   audio base (166 WAV) y la narración de cinemáticas (123 WAV) tienen sus propios scripts
   (`generate_ui_assets.py`, `generate_audio_assets.py`, `generate_cinematic_audio.py`).
 - Es determinista (semillas fijas). Si cambias el mapa, se regeneran también los chunks y los

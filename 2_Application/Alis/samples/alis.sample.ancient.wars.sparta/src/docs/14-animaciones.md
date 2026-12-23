@@ -5,10 +5,10 @@
 > destrucción). Todo el arte de animación es **procedural propio**, generado por
 > `tools/generate_animation_assets.py`; no se copian frames, sprites ni animaciones del original.
 
-<p align="center"><img src="../../../../../../docs/screenshoots/15_gameplay_hero_battle.png" alt="Héroes y soldados animados por hojas procedurales en combate." width="760"><br><sub>Héroes y soldados animados por hojas procedurales en combate.</sub></p>
+<p align="center"><img src="screenshoots/15_gameplay_hero_battle.png" alt="Héroes y soldados animados por hojas procedurales en combate." width="760"><br><sub>Héroes y soldados animados por hojas procedurales en combate.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/13_gameplay_marching_army.png" alt="Infantería en marcha con animación direccional." width="760"><br><sub>Infantería en marcha con animación direccional.</sub></p>
+<p align="center"><img src="screenshoots/13_gameplay_marching_army.png" alt="Infantería en marcha con animación direccional." width="760"><br><sub>Infantería en marcha con animación direccional.</sub></p>
 
 
 ## 1. Arquitectura
@@ -154,10 +154,10 @@ herramienta de imagen de `generate_assets.py` y el renderizador `tools/game_art.
 
 ## 3. Validación
 
-- **Sample:** **545/545** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
+- **Sample:** **548/548** pruebas en `net8.0` y `net10.0` (incluye `AnimationTests` con mapeo de
   las 8 direcciones, espejo oeste, clips por fachada y `ReplaceClip`; `ArtScaleTests` con 4 casos
   que verifican celdas 6×30/4×8, escala de las 67 unidades y 70 edificios, 165 hojas, props y que
-  las vistas direccionales/fachadas tienen píxeles distintos; `EquipmentVisualTests` (3) que
+  las vistas direccionales/fachadas tienen píxeles distintos; `EquipmentVisualTests` (5) que
   exige un icono único y una hoja 6×30 única por cada uno de los 16 equipos, y que las 14
   unidades militares humanoides compongan overlays de su loadout; `AnimalArtTests` (1) valida los
   6 sprites base y hojas 4×1 de fauna; `WikiCatalogTests` e `ImageLoadingTests`). La

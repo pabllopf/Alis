@@ -31,7 +31,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float y = (h - ph) * 0.5f;
 
             _regions.Clear();
-            ui.Rect(0f, 0f, w, h, new Color(4, 6, 8, 190));
+            ui.Rect(0f, 0f, w, h, ModalScrim);
             BlockRegion(w, h, _game.CancelConfirmation);
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
@@ -42,7 +42,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < lines.Count; i++)
             {
                 ui.Text(UiTheme.FitText(lines[i], pw - 56f, 0.94f), x + pw * 0.5f, y + 58f + i * 16f,
-                    UiTheme.Parchment, 0.94f, UiTextAlign.Center, false);
+                    UiTheme.Parchment, 0.94f, UiTextAlign.Center, true);
             }
 
             float gap = 16f;

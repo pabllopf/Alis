@@ -50,19 +50,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             string icon = null;
-            bool overRegion = false;
-            for (int i = _regions.Count - 1; i >= 0; i--)
+            bool overUi = _pointerY <= HudTopHeight || _pointerY >= frame.ViewportHeight - HudBarHeight;
+            if (!overUi)
             {
-                Region region = _regions[i];
-                if (_pointerX >= region.X && _pointerX <= region.X + region.W &&
-                    _pointerY >= region.Y && _pointerY <= region.Y + region.H)
+                for (int i = _regions.Count - 1; i >= 0; i--)
                 {
-                    overRegion = true;
-                    break;
+                    Region region = _regions[i];
+                    if (_pointerX >= region.X && _pointerX <= region.X + region.W &&
+                        _pointerY >= region.Y && _pointerY <= region.Y + region.H)
+                    {
+                        overUi = true;
+                        break;
+                    }
                 }
             }
 
-            if (!overRegion)
+            if (!overUi)
             {
                 icon = _worldCursorIcon;
             }

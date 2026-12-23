@@ -44,6 +44,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Null(UiAssets.Portrait(null));
             Assert.Null(UiAssets.Portrait(string.Empty));
             Assert.Null(UiAssets.Icon("missing_icon_name"));
+            foreach (string confirmationIcon in new[] { "ok", "check", "cross" })
+            {
+                Image glyph = UiAssets.Icon(confirmationIcon);
+                Assert.NotNull(glyph);
+                Assert.Equal(32, glyph.Width);
+                Assert.Equal(32, glyph.Height);
+            }
         }
 
         /// <summary>Contextual cursor keys map to the right action artwork and the custom arrow exists.</summary>
@@ -97,6 +104,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                     Assert.True(hashes.Add(hash), "Duplicate building icon for " + building.Id);
                 }
             }
+
+            foreach (WikiEntry entry in WikiCatalog.Build(database, (int) WikiCategory.Buildings))
+            {
+                Assert.Equal("b_" + entry.Id, entry.Icon);
+            }
         }
 
         /// <summary>FitText keeps labels inside fixed-width buttons and truncates long strings with an ellipsis.</summary>
@@ -149,6 +161,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.All(batch.Rects, rect => Assert.True(rect.Width > 0f && rect.Height > 0f));
             Assert.NotEqual(UiTheme.Ink, UiTheme.InkSolid);
             Assert.Equal(255, UiTheme.Gold.A);
+            Assert.Equal((byte)255, UiTheme.Ink.A);
+            Assert.Equal((byte)255, UiTheme.InkSolid.A);
+            Assert.Equal((byte)255, UiTheme.Panel.A);
+            Assert.Equal((byte)255, UiTheme.PanelLight.A);
+            Assert.Contains(batch.Rects, rect => rect.Color.Equals(UiTheme.InkSolid) && rect.Color.A == 255);
         }
 
         /// <summary>Experience stars count hero levels and warrior veteran ranks and draw yellow pixel stars.</summary>

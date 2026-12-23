@@ -75,11 +75,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>
         /// The color
         /// </summary>
-        private static readonly Color PanelFill = new Color(18, 22, 28, 206);
+        private static readonly Color PanelFill = new Color(15, 18, 23, 255);
         /// <summary>
         /// The color
         /// </summary>
-        private static readonly Color PanelSolid = new Color(22, 27, 34, 242);
+        private static readonly Color PanelSolid = new Color(18, 22, 27, 255);
         /// <summary>
         /// The color
         /// </summary>
@@ -87,7 +87,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>
         /// The color
         /// </summary>
-        private static readonly Color BarBackground = new Color(8, 10, 12, 225);
+        private static readonly Color BarBackground = new Color(8, 10, 12, 255);
         /// <summary>
         /// The color
         /// </summary>
@@ -135,15 +135,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>
         /// The color
         /// </summary>
-        private static readonly Color ButtonFill = new Color(36, 42, 50, 232);
+        private static readonly Color ButtonFill = new Color(36, 42, 50, 255);
         /// <summary>
         /// The color
         /// </summary>
-        private static readonly Color ButtonHover = new Color(54, 60, 70, 240);
+        private static readonly Color ButtonHover = new Color(54, 60, 70, 255);
         /// <summary>
         /// The color
         /// </summary>
-        private static readonly Color ButtonActive = new Color(74, 62, 34, 242);
+        private static readonly Color ButtonActive = new Color(84, 66, 34, 255);
         /// <summary>
         /// The color
         /// </summary>
@@ -155,7 +155,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>
         /// The color
         /// </summary>
-        private static readonly Color DimOverlay = new Color(6, 8, 12, 170);
+        private static readonly Color DimOverlay = new Color(4, 6, 9, 210);
+        /// <summary>
+        /// The scrim used behind modal popups and confirmation dialogs.
+        /// </summary>
+        private static readonly Color ModalScrim = new Color(3, 5, 8, 230);
 
         /// <summary>
         /// The game
@@ -706,7 +710,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            ui.Rect(x, y, width, boxH, new Color(10, 12, 15, 186));
+            ui.Rect(x, y, width, boxH, new Color(10, 12, 15, 255));
             ui.Outline(x, y, width, boxH, 1f, new Color(120, 100, 64, 210));
             for (int i = 0; i < lines.Count; i++)
             {
@@ -1504,7 +1508,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float height = lines.Count * 14f + 6f;
                 float alpha = MathF.Min(1f, notification.TimeLeft / 1.2f);
                 Color accent = notification.Kind == AlertKind.Danger ? Bad : notification.Kind == AlertKind.Warning ? Warn : notification.Kind == AlertKind.Success ? Good : Info;
-                byte panelAlpha = (byte) (205 * SimMath.Clamp(alpha, 0.25f, 1f));
+                byte panelAlpha = (byte) (255 * SimMath.Clamp(alpha, 0.25f, 1f));
                 ui.Rect(x, y, width, height, new Color(16, 20, 26, (int)panelAlpha));
                 ui.Rect(x, y, 3f, height, accent);
                 for (int line = 0; line < lines.Count; line++)
@@ -2951,7 +2955,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float x = 8f;
             float y = frame.ViewportHeight - BottomBarHeight - lines.Length * 14f - 18f;
-            ui.Panel(x, y, width, lines.Length * 14f + 8f, new Color(8, 12, 18, 220), new Color(70, 110, 90, 255), 1f);
+            ui.Panel(x, y, width, lines.Length * 14f + 8f, new Color(8, 12, 18, 255), new Color(70, 110, 90, 255), 1f);
             for (int i = 0; i < lines.Length; i++)
             {
                 ui.Text(lines[i], x + 7f, y + 4f + i * 14f, new Color(180, 232, 200, 255), 1f, UiTextAlign.Left, false);
@@ -2995,7 +2999,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 "| " + Loc.T("help.tip7")
             };
             float height = lines.Length * 14f + 12f;
-            ui.Panel(x, y, width, height, new Color(14, 18, 24, 240), PanelBorder, 1f);
+            ui.Panel(x, y, width, height, PanelSolid, PanelBorder, 1f);
             for (int i = 0; i < lines.Length; i++)
             {
                 bool header = i == 0 || (i == 15 && lines.Length > 15);
@@ -3021,7 +3025,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float x = (frame.ViewportWidth - width) * 0.5f;
             float y = (frame.ViewportHeight - height) * 0.5f - 20f;
             bool victory = world.LocalVictory;
-            ui.Panel(x, y, width, height, new Color(18, 22, 28, 248), victory ? Gold : Bad, 2f);
+            ui.Panel(x, y, width, height, new Color(18, 22, 28, 255), victory ? Gold : Bad, 2f);
             ui.Text(Loc.T(victory ? "end.victory" : "end.defeat"), frame.ViewportWidth * 0.5f, y + 18f, victory ? Gold : Bad, 3f, UiTextAlign.Center, true);
             string reason = Loc.T(victory ? "end.victory_reason" : "end.defeat_reason");
             string[] lines = Wrap(reason, 74).ToArray();

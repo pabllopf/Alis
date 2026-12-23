@@ -72,6 +72,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Zoom factor (1 = whole map, 2 = default close view).</summary>
         public float Zoom { get; private set; }
 
+        /// <summary>Left HUD-safe margin in logical screen pixels that the camera may expose.</summary>
+        public float ScreenMarginLeft { get; private set; }
+
+        /// <summary>Top HUD-safe margin in logical screen pixels that the camera may expose.</summary>
+        public float ScreenMarginTop { get; private set; }
+
+        /// <summary>Right HUD-safe margin in logical screen pixels that the camera may expose.</summary>
+        public float ScreenMarginRight { get; private set; }
+
+        /// <summary>Bottom HUD-safe margin in logical screen pixels that the camera may expose.</summary>
+        public float ScreenMarginBottom { get; private set; }
+
         /// <summary>Visible width of the world in tiles.</summary>
         public float VisibleWidth => ViewportWidth / (PixelsPerTilePerZoom * Zoom);
 
@@ -137,27 +149,51 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             Clamp();
         }
 
-        /// <summary>Keeps the camera inside the map when zoomed in, or centred when the map fits.</summary>
+        /// <summary>
+        ///     Sets HUD-safe screen margins in logical pixels. The camera may pan the map edges
+        ///     inward by these margins so border tiles are not trapped under fixed overlays.
+        /// </summary>
+        /// <param name="left">Left inset in logical pixels.</param>
+        /// <param name="top">Top inset in logical pixels.</param>
+        /// <param name="right">Right inset in logical pixels.</param>
+        /// <param name="bottom">Bottom inset in logical pixels.</param>
+        public void SetScreenMargins(float left, float top, float right, float bottom)
+        {
+            ScreenMarginLeft = Math.Max(0f, left);
+            ScreenMarginTop = Math.Max(0f, top);
+            ScreenMarginRight = Math.Max(0f, right);
+            ScreenMarginBottom = Math.Max(0f, bottom);
+            Clamp();
+        }
+
+        /// <summary>
+        ///     Keeps the camera inside the map when zoomed in, or centred when the map fits.
+        ///     Configured screen margins widen the pan range so map edges can clear fixed HUD panels.
+        /// </summary>
         public void Clamp()
         {
             float halfW = VisibleWidth * 0.5f;
             float halfH = VisibleHeight * 0.5f;
-            if (VisibleWidth >= MapWidth)
+            float minX = halfW - ScreenMarginLeft / PixelsPerTile;
+            float maxX = MapWidth - halfW + ScreenMarginRight / PixelsPerTile;
+            if (minX > maxX)
             {
                 CenterX = MapWidth * 0.5f;
             }
             else
             {
-                CenterX = SimMathClamp(CenterX, halfW, MapWidth - halfW);
+                CenterX = SimMathClamp(CenterX, minX, maxX);
             }
 
-            if (VisibleHeight >= MapHeight)
+            float minY = halfH - ScreenMarginTop / PixelsPerTile;
+            float maxY = MapHeight - halfH + ScreenMarginBottom / PixelsPerTile;
+            if (minY > maxY)
             {
                 CenterY = MapHeight * 0.5f;
             }
             else
             {
-                CenterY = SimMathClamp(CenterY, halfH, MapHeight - halfH);
+                CenterY = SimMathClamp(CenterY, minY, maxY);
             }
         }
 

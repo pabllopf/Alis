@@ -615,21 +615,22 @@ def map_custom_eternal_enmity():
 
 
 def map_custom_testing_grounds():
-    """Debug-only proving grounds with a clean 29x23 camp area and a private inlet for ships."""
+    """Debug-only proving grounds with a 29x23 camp inset 8 tiles from edges and a private inlet."""
     w, h = 72, 56
     g = grid(w, h)
-    # Private shoreline beside the human camp: coastal buildings and ships can be tested here.
-    fill_rect(g, 30, 13, 10, 12, ",")
-    fill_rect(g, 31, 14, 8, 10, "~")
+    # Private shoreline beside the human camp (camp occupies columns 8..36, rows 8..30).
+    fill_rect(g, 36, 19, 10, 12, ",")
+    fill_rect(g, 37, 20, 8, 10, "~")
     shore(g, 1)
-    road(g, [(8, 12), (28, 12), (44, 11), (60, 8)], ",", False)
-    # Forest patches and decorative rock outcrops stay outside the camp and AI base anchors.
-    for cx, cy, rx, ry in ((52, 10, 4, 3), (60, 24, 4, 3), (46, 38, 5, 3),
-                           (12, 42, 5, 3), (22, 50, 4, 2), (64, 42, 3, 2),
-                           (60, 54, 3, 2), (8, 34, 3, 2)):
+    road(g, [(14, 12), (34, 12), (46, 15), (62, 8)], ",", False)
+    # Forest patches and decorative rock outcrops stay outside the camp/AI anchors and
+    # at least six tiles away from every map border.
+    for cx, cy, rx, ry in ((54, 10, 4, 3), (62, 27, 4, 3), (48, 41, 5, 3),
+                           (14, 44, 5, 3), (24, 48, 4, 2), (62, 46, 3, 2),
+                           (42, 48, 3, 2), (10, 36, 3, 2)):
         fill_ellipse(g, cx, cy, rx, ry, "f")
-    for cx, cy, rx, ry in ((69, 12, 1.5, 2.0), (69, 34, 1.5, 2.5), (48, 54, 3.0, 1.2),
-                           (27, 54, 3.0, 1.2), (42, 22, 2.0, 1.2)):
+    for cx, cy, rx, ry in ((64, 12, 1.5, 2.0), (64, 34, 1.5, 2.5), (50, 48, 3.0, 1.2),
+                           (30, 48, 3.0, 1.2), (8, 40, 1.5, 2.0), (32, 34, 1.5, 1.5)):
         fill_ellipse(g, cx, cy, rx, ry, "#")
     shore(g, 1)
     return w, h, g
@@ -730,6 +731,12 @@ LAYOUTS = {
 
 def base_coords(map_key, w, h):
     """Returns main/barracks/base anchors suited to a layout key."""
+    if map_key == "custom_testing_grounds":
+        return {
+            "p_main": (8, 8), "e_main": (w - 12, 8),
+            "p_barracks": (14, 15), "e_barracks": (w - 12, 17),
+            "p_base": (12, 12), "e_base": (w - 16, 12),
+        }
     if map_key in ("sparta_islands", "egypt_islands"):
         return {
             "p_main": (3, 4), "e_main": (w - 12, 5),
@@ -812,6 +819,16 @@ def anchor_cells(w, h):
         (2, 2), (w - 7, 2), (2, h - 7), (w - 7, h - 7),
         (2, h // 2 - 2), (w - 7, h // 2 - 2),
         (w // 2 - 2, 2), (w // 2 - 2, h - 7),
+    ]
+
+
+def testing_anchor_cells(w, h):
+    """Bases on the proving grounds stay 8 tiles away from every map edge."""
+    m = 8
+    return [
+        (m, m), (w - m - 4, m), (m, h - m - 4), (w - m - 4, h - m - 4),
+        (m, h // 2 - 2), (w - m - 4, h // 2 - 2),
+        (w // 2 - 2, m), (w // 2 - 2, h - m - 4),
     ]
 
 

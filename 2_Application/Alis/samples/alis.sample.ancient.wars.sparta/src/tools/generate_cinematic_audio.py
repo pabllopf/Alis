@@ -1,58 +1,67 @@
 #!/usr/bin/env python3
-"""Generates localized voice-over WAV clips for every cinematic shot.
+"""Generates localized cinematic voice-over WAV clips with neural voices.
 
 Each shot in `Assets/Data/cinematics.json` references a localization key. The script resolves
-the English, Spanish and French strings and synthesises one original narration clip per
-language under `Assets/Audio/Voice/Cinematics/` as 16-bit mono PCM WAV (16 kHz).
-On macOS it uses the built-in `say` voices and normalises/trims the result with the standard
-`wave` module; no third-party packages are required.
+the English, Spanish and French strings and synthesises one narration clip per language under
+`Assets/Audio/Voice/Cinematics/` as 16-bit mono PCM WAV (24 kHz).
+
+Voices come from Microsoft Edge's neural TTS service through the `edge-tts` package
+(`pip install edge-tts`), decoded and normalised with `ffmpeg` and the standard `wave` module.
+Unlike macOS `say`, these voices are transformer neural voices: they keep natural prosody,
+pronunciation and formants, and slow down/pitch down without resampling artefacts. Requests
+need network access while regenerating assets; the committed WAV files are offline at runtime.
 
 Usage (from the sample directory):
-    python3 tools/generate_cinematic_audio.py [--update-durations] [substring-filter]
+    python3 tools/generate_cinematic_audio.py [--update-durations] [--out-dir DIR] [substring-filter]
 """
+import argparse
+import asyncio
 import json
 import math
 import os
-import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import wave
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DATA = os.path.join(ROOT, "Assets", "Data")
 OUT_DIR = os.path.join(ROOT, "Assets", "Audio", "Voice", "Cinematics")
+SAMPLE_RATE = 24000
+TARGET_PEAK = 0.91
 
-# Per-language narrator candidates (first installed voice wins) and dramatic pacing.
-# The speech is pitched down and shaped with a warm chest EQ, gentle compression and a subtle
-# hall tail so the narration reads as a film-trailer voice instead of a flat system TTS.
-LANGUAGES = (
-    ("en", "en", 158, (
-        ("Daniel (Inglés (RU))", 0.90),
-        ("Daniel", 0.90),
-        ("Reed (Inglés (RU))", 0.91),
-        ("Grandpa (Inglés (RU))", 0.93),
-    )),
-    ("es", "es", 158, (
-        ("Reed (Español (España))", 0.90),
-        ("Eddy (Español (España))", 0.90),
-        ("Grandpa (Español (España))", 0.93),
-        ("Mónica (Español (España))", 0.85),
-        ("Mónica", 0.85),
-        ("Paulina", 0.85),
-    )),
-    ("fr", "fr", 158, (
-        ("Thomas (Francés (Francia))", 0.90),
-        ("Thomas", 0.90),
-        ("Jacques", 0.90),
-        ("Grandpa (Francés (Francia))", 0.93),
-    )),
-)
-
-args = [a for a in sys.argv[1:] if not a.startswith("--")]
-FILTER = args[0].lower() if args else ""
-UPDATE_DURATIONS = "--update-durations" in sys.argv
-SAMPLE_RATE = 16000
+# Per-language neural voices and per-speaker delivery. English has a full cast; Spanish and
+# French expose a single masculine Spain/France voice in the neural catalogue, so their
+# characters share the voice with subtle pitch/pace direction instead of robotic formant shifts.
+LANGUAGE_VOICES = {
+    "en": {
+        "narrator": "en-US-ChristopherNeural",
+        "leonidas": "en-US-GuyNeural",
+        "xerxes": "en-US-AndrewNeural",
+        "inaros": "en-US-EricNeural",
+    },
+    "es": {
+        "narrator": "es-ES-AlvaroNeural",
+        "leonidas": "es-ES-AlvaroNeural",
+        "xerxes": "es-ES-AlvaroNeural",
+        "inaros": "es-ES-AlvaroNeural",
+    },
+    "fr": {
+        "narrator": "fr-FR-YvesNeural",
+        "leonidas": "fr-FR-YvesNeural",
+        "xerxes": "fr-FR-YvesNeural",
+        "inaros": "fr-FR-YvesNeural",
+    },
+}
+LANGUAGES = ("en", "es", "fr")
+SPEAKER_DELIVERY = {
+    "narrator": ("-8%", "-3Hz"),
+    "leonidas": ("-6%", "-5Hz"),
+    "xerxes": ("-9%", "-5Hz"),
+    "inaros": ("-7%", "-2Hz"),
+}
 
 
 def load_json(name):
@@ -73,7 +82,37 @@ def all_shots(catalog):
             yield shot
 
 
-def parse_wav(path):
+def speaker_key(speaker):
+    if not speaker:
+        return "narrator"
+    key = speaker.rsplit(".", 1)[-1].strip().lower()
+    return key if key in SPEAKER_DELIVERY else "narrator"
+
+
+def voice_for(language, speaker):
+    voices = LANGUAGE_VOICES[language]
+    return voices.get(speaker_key(speaker), voices["narrator"])
+
+
+def delivery_for(speaker):
+    return SPEAKER_DELIVERY[speaker_key(speaker)]
+
+
+def is_neural_wav(path):
+    try:
+        with wave.open(path, "rb") as wav:
+            return (wav.getnchannels() == 1 and wav.getsampwidth() == 2
+                    and wav.getframerate() == SAMPLE_RATE and wav.getnframes() > 0)
+    except (OSError, EOFError, wave.Error):
+        return False
+
+
+def wave_duration(path):
+    with wave.open(path, "rb") as wav:
+        return wav.getnframes() / float(wav.getframerate())
+
+
+def read_wav(path):
     with wave.open(path, "rb") as wav:
         if wav.getnchannels() != 1 or wav.getsampwidth() != 2:
             raise RuntimeError("Expected 16-bit mono WAV: " + path)
@@ -84,7 +123,7 @@ def parse_wav(path):
         value = raw[i] | (raw[i + 1] << 8)
         if value >= 0x8000:
             value -= 0x10000
-        samples.append(value)
+        samples.append(value / 32768.0)
     return rate, samples
 
 
@@ -95,254 +134,143 @@ def write_wav(path, rate, samples):
         wav.setsampwidth(2)
         wav.setframerate(rate)
         raw = bytearray()
-        for s in samples:
-            s = max(-32767, min(32767, int(round(s))))
-            raw.append(s & 0xFF)
-            raw.append((s >> 8) & 0xFF)
+        for sample in samples:
+            value = max(-32767, min(32767, int(round(sample * 32767.0))))
+            raw.append(value & 0xFF)
+            raw.append((value >> 8) & 0xFF)
         wav.writeframes(bytes(raw))
 
 
-def available_voices():
-    if not shutil.which("say"):
-        raise RuntimeError("macOS `say` is required to regenerate cinematic voice clips.")
-    listed = subprocess.run(["say", "-v", "?"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    names = set()
-    for line in listed.stdout.splitlines():
-        match = re.search(r"\s+[a-z]{2}_[A-Z]{2}\s+#", line)
-        if match:
-            names.add(line[:match.start()].strip())
-    return names
-
-
-def resolve_voice(language, candidates, installed):
-    for name, pitch in candidates:
-        if name in installed:
-            return name, pitch
-    # Short aliases such as "Daniel" or "Thomas" are accepted by `say -v` even when the
-    # locale-qualified display name is missing from the listing.
-    for name, pitch in candidates:
-        if "(" not in name:
-            probe = subprocess.run(["say", "-v", name, "-o", os.devnull, "ok"],
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            if probe.returncode == 0:
-                return name, pitch
-    raise RuntimeError("No narration voice available for %s." % language)
-
-
-def dramatic_text(text):
-    """Adds film-trailer breathing room after sentence and clause punctuation."""
-    text = text.replace("\u2026", "...")
-    text = re.sub(r"([.!?])\s+", lambda m: m.group(1) + " [[slnc 280]] ", text)
-    text = re.sub(r"([;:])\s+", lambda m: m.group(1) + " [[slnc 130]] ", text)
-    return text
-
-
-def trim_silence(samples, rate=16000, threshold=0.008, margin_seconds=0.09):
+def trim_silence(samples, rate=SAMPLE_RATE, threshold=0.006, start_margin=0.08, end_margin=0.12):
     start = 0
     while start < len(samples) and abs(samples[start]) < threshold:
         start += 1
     end = len(samples) - 1
     while end > start and abs(samples[end]) < threshold:
         end -= 1
-    margin = int(margin_seconds * rate)
-    start = max(0, start - margin)
-    end = min(len(samples) - 1, end + margin)
     if end <= start:
-        return list(samples)
-    return list(samples[start:end + 1])
+        raise RuntimeError("Neural TTS returned an empty or silent clip.")
+    start = max(0, start - int(start_margin * rate))
+    end = min(len(samples), end + 1 + int(end_margin * rate))
+    return samples[start:end]
 
 
-def resample_pitch(samples, factor):
-    """Resamples by lowering playback speed/pitch while preserving harmonics (movie-trailer gravitas)."""
-    if len(samples) < 2 or abs(factor - 1.0) < 1e-4:
-        return list(samples)
-    out_length = max(1, int(round(len(samples) / factor)))
-    last = len(samples) - 1
-    out = [0.0] * out_length
-    pos = 0.0
-    for i in range(out_length):
-        idx = int(pos)
-        if idx > last:
-            idx = last
-        frac = pos - idx
-        nxt = idx + 1 if idx < last else idx
-        out[i] = samples[idx] + (samples[nxt] - samples[idx]) * frac
-        pos += factor
-    return out
-
-
-def biquad(samples, b0, b1, b2, a1, a2):
-    x1 = x2 = y1 = y2 = 0.0
-    out = [0.0] * len(samples)
-    for i, x in enumerate(samples):
-        y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
-        x2, x1 = x1, x
-        y2, y1 = y1, y
-        out[i] = y
-    return out
-
-
-def highpass(samples, rate, freq, q=0.707):
-    w0 = 2.0 * math.pi * freq / rate
-    cosw = math.cos(w0)
-    alpha = math.sin(w0) / (2.0 * q)
-    a0 = 1.0 + alpha
-    return biquad(samples, ((1.0 + cosw) * 0.5) / a0, (-(1.0 + cosw)) / a0, ((1.0 + cosw) * 0.5) / a0,
-                  (-2.0 * cosw) / a0, (1.0 - alpha) / a0)
-
-
-def low_shelf(samples, rate, freq, gain_db, slope=0.85):
-    amp = 10.0 ** (gain_db / 40.0)
-    w0 = 2.0 * math.pi * freq / rate
-    cosw, sinw = math.cos(w0), math.sin(w0)
-    alpha = sinw / 2.0 * math.sqrt((amp + 1.0 / amp) * (1.0 / slope - 1.0) + 2.0)
-    root = 2.0 * math.sqrt(amp) * alpha
-    a0 = (amp + 1.0) + (amp - 1.0) * cosw + root
-    b0 = amp * ((amp + 1.0) - (amp - 1.0) * cosw + root)
-    b1 = 2.0 * amp * ((amp - 1.0) - (amp + 1.0) * cosw)
-    b2 = amp * ((amp + 1.0) - (amp - 1.0) * cosw - root)
-    a1 = -2.0 * ((amp - 1.0) + (amp + 1.0) * cosw)
-    a2 = (amp + 1.0) + (amp - 1.0) * cosw - root
-    return biquad(samples, b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0)
-
-
-def peaking_eq(samples, rate, freq, gain_db, q=1.0):
-    amp = 10.0 ** (gain_db / 40.0)
-    w0 = 2.0 * math.pi * freq / rate
-    cosw, sinw = math.cos(w0), math.sin(w0)
-    alpha = sinw / (2.0 * q)
-    a0 = 1.0 + alpha / amp
-    return biquad(samples,
-                  (1.0 + alpha * amp) / a0, (-2.0 * cosw) / a0, (1.0 - alpha * amp) / a0,
-                  (-2.0 * cosw) / a0, (1.0 - alpha / amp) / a0)
-
-
-def compress_voice(samples, rate, threshold=0.14, ratio=2.6, attack_ms=12.0, release_ms=180.0, makeup=1.45):
-    attack = math.exp(-1.0 / (rate * attack_ms / 1000.0))
-    release = math.exp(-1.0 / (rate * release_ms / 1000.0))
-    envelope = 0.0
-    out = [0.0] * len(samples)
-    for i, sample in enumerate(samples):
-        level = abs(sample)
-        if level > envelope:
-            envelope = attack * envelope + (1.0 - attack) * level
-        else:
-            envelope = release * envelope + (1.0 - release) * level
-        gain = 1.0 if envelope <= threshold or envelope <= 1e-9 else (threshold + (envelope - threshold) / ratio) / envelope
-        out[i] = sample * gain * makeup
-    return out
-
-
-def hall_reverb(samples, rate, mix=0.13, tail_seconds=0.32):
-    """Lightweight three-line damped feedback hall for cinematic space."""
-    delays = (int(rate * 0.049), int(rate * 0.077), int(rate * 0.121))
-    tails = [[0.0] * d for d in delays]
-    positions = [0, 0, 0]
-    damped = [0.0, 0.0, 0.0]
-    weights = (0.52, 0.31, 0.17)
-    feedback = (0.29, 0.25, 0.21)
-    tail = int(rate * tail_seconds)
-    out = [0.0] * (len(samples) + tail)
-    for n in range(len(out)):
-        x = samples[n] if n < len(samples) else 0.0
-        wet = 0.0
-        for k in range(3):
-            line = tails[k]
-            pos = positions[k]
-            tap = line[pos]
-            damped[k] = 0.72 * tap + 0.28 * damped[k]
-            line[pos] = x + damped[k] * feedback[k]
-            positions[k] = pos + 1 if pos + 1 < delays[k] else 0
-            wet += tap * weights[k]
-        out[n] = x + wet * mix
-    return out
-
-
-def master_voice(samples, rate, pitch_factor):
-    # Resample down for a deeper, slower narrator; EQ warm chest, tame sibilance, add hall.
-    samples = resample_pitch(samples, pitch_factor)
-    samples = highpass(samples, rate, 68.0)
-    samples = low_shelf(samples, rate, 165.0, 3.6)
-    samples = peaking_eq(samples, rate, 330.0, 1.4, 0.9)
-    samples = peaking_eq(samples, rate, 3100.0, -2.0, 1.15)
-    samples = peaking_eq(samples, rate, 6200.0, 1.2, 1.0)
-    samples = compress_voice(samples, rate)
-    samples = hall_reverb(samples, rate)
-    peak = max(abs(s) for s in samples) or 1.0
-    scale = 0.9 / peak
-    samples = [max(-1.0, min(1.0, s * scale)) for s in samples]
-    # Soft saturation rounds harsh digital peaks without audible clipping.
-    drive = 1.12
-    norm = math.tanh(drive)
-    samples = [math.tanh(s * drive) / norm for s in samples]
-    fade_in = int(0.025 * rate)
-    fade_out = int(0.09 * rate)
-    count = len(samples)
-    for i in range(min(fade_in, count)):
+def master_voice(samples, rate):
+    """Keeps the neural voice untouched apart from DC removal, fades and consistent peak level."""
+    samples = list(samples)
+    mean = sum(samples) / max(1, len(samples))
+    samples = [s - mean for s in samples]
+    fade_in = min(len(samples), int(0.025 * rate))
+    fade_out = min(len(samples), int(0.09 * rate))
+    for i in range(fade_in):
         samples[i] *= i / max(1, fade_in)
-    for i in range(min(fade_out, count)):
-        samples[count - 1 - i] *= i / max(1, fade_out)
-    return samples
-
-
-def normalise_and_trim(path, pitch_factor=0.9):
-    rate, raw = parse_wav(path)
-    if rate != SAMPLE_RATE:
-        raise RuntimeError("Unexpected TTS sample rate %d in %s" % (rate, path))
-    if not raw:
-        raise RuntimeError("Empty TTS clip: " + path)
-    samples = [v / 32768.0 for v in raw]
-    samples = trim_silence(samples, rate)
-    samples = master_voice(samples, rate, pitch_factor)
+    for i in range(fade_out):
+        samples[len(samples) - 1 - i] *= i / max(1, fade_out)
     peak = max(abs(s) for s in samples) or 1.0
-    pcm = [int(round(s / peak * 0.94 * 32767.0)) for s in samples]
-    write_wav(path, rate, pcm)
-    return len(samples) / float(rate)
+    scale = TARGET_PEAK / peak
+    return [max(-1.0, min(1.0, s * scale)) for s in samples]
 
 
-def synthesize(text, language, voice, rate, pitch_factor, output_path):
-    if not shutil.which("say"):
-        raise RuntimeError("macOS `say` is required to regenerate cinematic voice clips.")
-    spoken = dramatic_text(text)
-    result = subprocess.run(
-        ["say", "-v", voice, "-r", str(rate), "--file-format=WAVE",
-         "--data-format=LEI16@%d" % SAMPLE_RATE, "-o", output_path, spoken],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if result.returncode != 0 or not os.path.exists(output_path):
-        raise RuntimeError("say failed for %s: %s" % (language, result.stderr.strip()))
-    return normalise_and_trim(output_path, pitch_factor)
+async def _synthesize_edge(text, voice, rate, pitch, mp3_path):
+    import edge_tts
+
+    communicate = edge_tts.Communicate(
+        text,
+        voice,
+        rate=rate,
+        pitch=pitch,
+        connect_timeout=20,
+        receive_timeout=120,
+        max_retries=4,
+        retry_delay=2.0,
+    )
+    await communicate.save(mp3_path)
+
+
+def synthesize(text, language, speaker, output_path):
+    try:
+        import edge_tts  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError("Install `edge-tts` to regenerate neural narration: pip install edge-tts") from exc
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("`ffmpeg` is required to decode the neural TTS stream.")
+    voice = voice_for(language, speaker)
+    rate, pitch = delivery_for(speaker)
+    with tempfile.TemporaryDirectory(prefix="alis_voice_") as tmp:
+        mp3_path = os.path.join(tmp, "voice.mp3")
+        raw_wav = os.path.join(tmp, "voice.wav")
+        last_error = None
+        for attempt in range(4):
+            try:
+                if os.path.exists(mp3_path):
+                    os.remove(mp3_path)
+                asyncio.run(_synthesize_edge(text.replace("\u2026", "..."), voice, rate, pitch, mp3_path))
+                if not os.path.exists(mp3_path) or os.path.getsize(mp3_path) < 1000:
+                    raise RuntimeError("edge-tts returned an empty stream for %s (%s)" % (language, voice))
+                last_error = None
+                break
+            except Exception as exc:  # transient service disconnects and throttling
+                last_error = exc
+                if attempt == 3:
+                    break
+                time.sleep(2.0 * (attempt + 1))
+        if last_error is not None:
+            raise last_error
+        subprocess.run(
+            ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mp3_path,
+             "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", raw_wav],
+            check=True,
+        )
+        rate_hz, raw = read_wav(raw_wav)
+        if rate_hz != SAMPLE_RATE or not raw:
+            raise RuntimeError("Unexpected decoded sample rate %d." % rate_hz)
+        samples = trim_silence(raw, rate_hz)
+        samples = master_voice(samples, rate_hz)
+        tmp_out = output_path + ".tmp.wav"
+        write_wav(tmp_out, rate_hz, samples)
+        os.replace(tmp_out, output_path)
+        return len(samples) / float(rate_hz)
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Regenerate neural cinematic voice clips.")
+    parser.add_argument("filter", nargs="?", default="", help="optional shot id substring filter")
+    parser.add_argument("--update-durations", action="store_true", help="update cinematics.json shot durations")
+    parser.add_argument("--out-dir", default=OUT_DIR, help="output directory for generated WAV files")
+    parser.add_argument("--resume", action="store_true", help="skip clips that already have the 24 kHz neural format")
+    options = parser.parse_args()
+    substring = options.filter.lower()
+    out_dir = os.path.abspath(options.out_dir)
+
     catalog = load_json("cinematics.json")
-    strings = {lang: load_json("strings-%s.json" % lang) for lang, _, _, _ in LANGUAGES}
-    installed = available_voices()
-    voices = {}
-    for lang, locale, rate, candidates in LANGUAGES:
-        voice, pitch = resolve_voice(lang, candidates, installed)
-        voices[lang] = (voice, rate, pitch)
-        print("voice %s: %s (rate %d, pitch x%.2f)" % (lang, voice, rate, pitch))
-    os.makedirs(OUT_DIR, exist_ok=True)
+    strings = {lang: load_json("strings-%s.json" % lang) for lang in LANGUAGES}
+    os.makedirs(out_dir, exist_ok=True)
     generated = 0
     durations = {}
     for shot in all_shots(catalog):
         shot_id = shot["id"]
         text_key = shot["text"]
-        if FILTER and FILTER not in shot_id.lower():
+        if substring and substring not in shot_id.lower():
             continue
+        speaker = shot.get("speaker", "dialogue.speaker.narrator")
         max_duration = 0.0
-        for lang, locale, rate, candidates in LANGUAGES:
+        for lang in LANGUAGES:
             text = strings[lang].get(text_key)
             if not text:
                 raise RuntimeError("Missing translation %s for %s" % (text_key, lang))
-            voice, voice_rate, pitch = voices[lang]
-            output_path = os.path.join(OUT_DIR, "cine_%s_%s.wav" % (shot_id, lang))
-            duration = synthesize(text, lang, voice, voice_rate, pitch, output_path)
+            output_path = os.path.join(out_dir, "cine_%s_%s.wav" % (shot_id, lang))
+            if options.resume and is_neural_wav(output_path):
+                duration = wave_duration(output_path)
+                max_duration = max(max_duration, duration)
+                print("  %-26s %s %s %6.2fs (kept)" % (shot_id, lang, voice_for(lang, speaker), duration), flush=True)
+                continue
+            duration = synthesize(text, lang, speaker, output_path)
             max_duration = max(max_duration, duration)
             generated += 1
-            print("  %-26s %s %6.2fs" % (shot_id, lang, duration))
+            print("  %-26s %s %s %6.2fs" % (shot_id, lang, voice_for(lang, speaker), duration), flush=True)
+            time.sleep(0.25)
         durations[shot_id] = max_duration
-    if UPDATE_DURATIONS:
+    if options.update_durations:
         for shot in all_shots(catalog):
             if shot["id"] in durations:
                 shot["duration"] = round(max(5.0, math.ceil((durations[shot["id"]] + 0.9) * 10.0) / 10.0), 1)
@@ -350,7 +278,7 @@ def main():
             json.dump(catalog, fh, ensure_ascii=False, indent=2)
             fh.write("\n")
         print("updated cinematic durations")
-    print("Done: %d cinematic voice clips." % generated)
+    print("Done: %d neural cinematic voice clips." % generated)
 
 
 if __name__ == "__main__":

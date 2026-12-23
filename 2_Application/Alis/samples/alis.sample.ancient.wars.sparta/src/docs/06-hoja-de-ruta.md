@@ -6,10 +6,10 @@
 > Leyenda: `[x]` hecho · `[ ]` pendiente. Contexto de cada sistema: `03-diseno-juego.md`;
 > detalle técnico: `04-arquitectura-tecnica.md`.
 
-<p align="center"><img src="../../../../../../docs/screenshoots/06_options_video_fps.png" alt="Opciones → Vídeo con el límite de FPS 30/60/120." width="760"><br><sub>Opciones → Vídeo con el límite de FPS 30/60/120.</sub></p>
+<p align="center"><img src="screenshoots/06_options_video_fps.png" alt="Opciones → Vídeo con el límite de FPS 30/60/120." width="760"><br><sub>Opciones → Vídeo con el límite de FPS 30/60/120.</sub></p>
 
 
-<p align="center"><img src="../../../../../../docs/screenshoots/12_gameplay_economy.png" alt="Economía, construcción y recolección en partida." width="760"><br><sub>Economía, construcción y recolección en partida.</sub></p>
+<p align="center"><img src="screenshoots/12_gameplay_economy.png" alt="Economía, construcción y recolección en partida." width="760"><br><sub>Economía, construcción y recolección en partida.</sub></p>
 
 
 ## Resumen de fases
@@ -248,7 +248,7 @@
 - [x] **F4-72 Música y ambientes.** Tema de menú, tema de campaña, tres cargas narrativas por
   facción, música adaptativa calma/tensa/guerra por calor de combate, victoria/derrota y ambientes
   de mapa (costa/desierto/Nilo); **289 WAV propios** (166 base con `tools/generate_audio_assets.py`
-  + 123 narraciones de cinemática EN/ES/FR con `tools/generate_cinematic_audio.py`)
+  + 123 narraciones de cinemática EN/ES/FR con voces neuronales y `tools/generate_cinematic_audio.py`)
   (los WAV heredados de `Assets/Sounds/` siguen sin usar). Detalle en `13-audio.md`.
 
 ### 4.8 Arte 2D
@@ -271,7 +271,7 @@
   proyectiles (flecha, piedra, orbe), restos de barcos.
 
 > **Extra v1.0 (2026-12-21):** wiki/enciclopedia en 7 capítulos y 193 entradas trilingües
-> (`GameScreen.Wiki`, F2/menú/pausa/HUD), 163 iconos 32×32 redibujados con supermuestreo y 128
+> (`GameScreen.Wiki`, F2/menú/pausa/HUD), 244 iconos 32×32 redibujados con supermuestreo y 128
 > retratos 96×96, 748 chunks de terreno (25 layouts: 24 públicos + campo de pruebas Debug) y corrección de `Image.LoadFromStream` (offset
 > `pixelDataOffset`) que elimina el desplazamiento/recorte de 5 px por fila en todos los BMP.
 > **Ampliación trilingüe:** inglés/español/francés (1181 claves), ids/assets/datos con nombres
@@ -364,7 +364,7 @@ concreta los sistemas de la Fase 4. El análisis completo está en
 
 ## Backlog priorizado (estado tras la v1.0)
 
-> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **545 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
+> Estado actual: **98 tareas hechas · 3 pendientes** (F4 53/53 · F5 10/10 · F6 1/4; **548 pruebas del sample** en `net8.0` y `net10.0` + **1151 del módulo `Alis.Extension.Network`** + 180 del Translator + 151 del Dialogue + 693 del módulo de audio; exportación web `browser-wasm` y AOT `osx-arm64` verificadas). Las tareas post-1.0 restantes (`F6-02`…`F6-04`: editor, más contenido y mods) quedan documentadas como trabajo futuro; `F6-01` (multijugador en red) está completado.
 
 | Prioridad | Tarea | Estado |
 |---|---|---|

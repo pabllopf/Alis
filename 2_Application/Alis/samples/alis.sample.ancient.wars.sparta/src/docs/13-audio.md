@@ -5,7 +5,7 @@
 > locución y música adaptativa) y **pp. 107–108** (opciones). No se copia ningún audio, voz, texto
 > hablado ni partitura del original: todo el material se sintetiza desde cero.
 
-<p align="center"><img src="../../../../../../docs/screenshoots/07_options_audio.png" alt="Opciones → Audio: cinco volúmenes, silencios por categoría y prueba." width="760"><br><sub>Opciones → Audio: cinco volúmenes, silencios por categoría y prueba.</sub></p>
+<p align="center"><img src="screenshoots/07_options_audio.png" alt="Opciones → Audio: cinco volúmenes, silencios por categoría y prueba." width="760"><br><sub>Opciones → Audio: cinco volúmenes, silencios por categoría y prueba.</sub></p>
 
 
 ## 1. Qué pide el original y cómo se cubre
@@ -14,7 +14,7 @@
 |---|---|---|
 | p. 100 §98 | Canales independientes de voces, música y ambiente/efectos; opción de silenciar categorías. | `AudioMixer` con buses `Master`, `Music`, `Ambience`, `Effects` y `Voices`; volumen y *mute* independientes por bus, persistidos en el perfil. |
 | p. 104 §102 | Música adaptativa que cambia según la acción de la partida. | `MusicDirector` + intensidad de combate en `RtsGame`: estados `calm` → `tense` → `war` con histéresis, más `menu`, `campaign`, `loading.*`, `victory` y `defeat`. |
-| p. 39 §37 | Bandas de música, voces (órdenes, respuestas, narración) y efectos de combate/actividad/destrucción. | 10 pistas originales, 3 ambientes, 70 efectos, 83 locuciones de facción y selección sintetizadas con formantes y **123 narraciones habladas de cinemática EN/ES/FR**. |
+| p. 39 §37 | Bandas de música, voces (órdenes, respuestas, narración) y efectos de combate/actividad/destrucción. | 10 pistas originales, 3 ambientes, 70 efectos, 83 locuciones de facción y selección sintetizadas con formantes y **123 narraciones habladas con voces neuronales de cinemática EN/ES/FR**. |
 | pp. 101–102 §99–100 | Choques de metal, armas de tiro/asedio, impactos, colapso, trabajo (talar, minar, cultivar), edificación y avisos. | Catálogo posicional con atenuación, *cooldowns*, límite de instancias y robo por prioridad; sonidos de trabajo y martilleo periódicos en el mundo visible. |
 | pp. 98, 102 | Avisos/objetivos momentáneos, señales de minimapa, color y lectura sonora. | `alert.*`, `objective.complete`, `minimap.ping`, `wave.horn` y voces de confirmación/ataque por facción. |
 | pp. 107–108 | Pantalla de opciones con audio. | Pestaña **Audio** de `GameScreen.Options` con 5 deslizadores, 5 interruptores de silencio, prueba de audio y persistencia JSON. |
@@ -57,7 +57,7 @@ y añade una fachada reutilizable por cualquier juego:
 ### 3.1 Catálogo y fachada
 
 - `Game/Audio/AudioCatalog.cs`: **289 clips** — 10 pistas (`music.*`), 3 ambientes (`amb.*`),
-  70 efectos (`Audio/Sfx`), 83 voces de unidad (`voice.*`) y 123 narraciones de cinemática
+  70 efectos (`Audio/Sfx`), 83 voces de unidad (`voice.*`) y 123 narraciones neurales de cinemática
   (`cinematic.<línea>.<en|es|fr>`). Cada clip declara bus, ganancia base, *cooldown*, máximo de
   instancias y prioridad. Utilidades: `LoadingMusicState(missionId)`,
   `LoadingMusicStateForCampaign(factionIndex)`, `AmbienceForMission(missionId)`
@@ -150,25 +150,27 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
   caballos, camellos, elefantes y pantera; las tripulaciones de asedio y barcos reciben una
   vocalización corta de tripulación. Se generan de forma determinista en
   `tools/generate_audio_assets.py` (`generate_unit_voices`/`make_unit_voice`).
-- **Narración de cinemática:** 123 clips hablados (41 líneas × 3 idiomas) en
-  `Voice/Cinematics/`; el texto equivalente se muestra siempre como subtítulo traducido y se
-  cambia en caliente con `L` (`en`/`es`/`fr`).
+- **Narración de cinemática:** 123 clips hablados con voces neuronales (41 líneas × 3 idiomas) en
+  `Voice/Cinematics/` a 24 kHz; el texto equivalente se muestra siempre como subtítulo traducido y
+  se cambia en caliente con `L` (`en`/`es`/`fr`).
 
 ### 3.6 Cinemáticas y narración localizada
 
 - **Fuente:** `src/Assets/Data/cinematics.json` define 41 líneas (3 prólogos de campaña, 36 líneas
   de las 12 misiones y 2 de escaramuza), agrupadas en 41 planos con cámara, subtítulo y clave de
   texto. Cada línea tiene su versión hablada en inglés, español y francés en
-  `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` (**123 WAV PCM mono 16 bits a 16 kHz,
-  ~32 MB**).
-- **Generación:** `tools/generate_cinematic_audio.py` resuelve las tres tablas de idioma y elige
-  la mejor voz masculina instalada por idioma (`Daniel`/`Reed`/`Thomas`, con alternativas y
-  reserva `Mónica`/`Paulina`), añade pausas teatrales tras puntuación (`[[slnc]]`), baja el tono
-  y la velocidad (~11 % por remuestreo, ~158 wpm de base), recorta silencios, aplica EQ de pecho
-  (paso alto 68 Hz, realce 165 Hz, suavizado 3,1 kHz), compresión suave, saturación cálida y una
-  cola de sala tenue. El resultado busca un narrador de tráiler épico en vez de un TTS plano y
-  actualiza las duraciones de los planos (`--update-durations`). Los WAV resultantes se versionan
-  en el repo; no se necesita TTS en tiempo de ejecución.
+  `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` (**123 WAV PCM mono 16 bits a 24 kHz,
+  ~45 MB**).
+- **Generación:** `tools/generate_cinematic_audio.py` usa `edge-tts` (voces neuronales de Microsoft
+  Edge) y `ffmpeg`; instalar la dependencia con `pip install -r tools/requirements-cinematic-voice.txt`
+  y disponer de red solo al regenerar. El casting por hablante elige voces naturales: en inglés
+  `en-US-ChristopherNeural` (narrador), `Guy` (Leónidas), `Andrew` (Jerjes) y `Eric` (Inaros); en
+  español `es-ES-AlvaroNeural`; en francés `fr-FR-YvesNeural`, con dirección de ritmo y tono suave
+  (`-6..-9 %`, `-2..-5 Hz`) por personaje. Se eliminan silencios y DC, se aplican fundidos cortos y
+  normalización de pico a 0,91 sin remuestreo de tono, saturación ni reverb artificial, para
+  conservar la prosodia y los formantes neuronales fluidos. `--update-durations` ajusta las
+  duraciones de los 41 planos (`cinematics.json`). Los WAV resultantes se versionan en el repo; no
+  se necesita TTS ni red en tiempo de ejecución.
 - **Reproducción:** `RtsGame` inicia el clip de la línea activa con `GameAudio.PlayNarration`
   al entrar en cada plano, detiene el anterior al avanzar u omitir y lo reproduce de nuevo si se
   cambia el idioma con `L` durante la cinemática. Los subtítulos se resuelven con `Loc.T` y se
@@ -187,15 +189,15 @@ la partida. En pausa/menú de pausa se detiene el ambiente y no se procesan even
   On/Off, botón **Probar audio** y nota informativa; todo cambio se aplica al instante y se guarda.
 - Tecla **N** (menú y partida) y botón de altavoz en la barra superior del HUD alternan el silencio
   maestro; el icono cambia entre `ui_i_sound.bmp` y `ui_i_mute.bmp`.
-- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (290 BMP de UI en
+- Clips nuevos de interfaz: `ui_i_sound.bmp`, `ui_i_mute.bmp` y `ui_i_audio.bmp` (460 BMP de UI en
   total); textos ampliados actualmente a **1181 claves** EN/ES/FR.
 
 ## 4. Arte sonoro original
 
 El catálogo base (166 WAV) se genera de forma determinista con `tools/generate_audio_assets.py`
 (Python estándar, sin dependencias); la narración de cinemáticas (123 WAV) se genera con
-`tools/generate_cinematic_audio.py` usando las voces del sistema en macOS y un post-procesado
-propio de tono grave, compresión, saturación cálida y reverb de sala:
+`tools/generate_cinematic_audio.py` usando las voces neuronales de `edge-tts`, `ffmpeg` y un
+masterizado limpio de recorte de silencios, fundidos y normalización de pico:
 
 - **Síntesis:** cuerdas pulsadas Karplus-Strong (lira/cítara), tablas de onda aditivas para
   cuernos, trompas, aulos doble caña, flautas, coros y bajos; tambores de membrana con caída de
@@ -206,7 +208,7 @@ propio de tono grave, compresión, saturación cálida y reverb de sala:
   (plegado con fundido), 70 efectos, 83 locuciones formantes de unidad (16 de facción/héroe y 67
   selecciones cortas personalizadas) y 123 narraciones de cinemática.
 - **Formato:** WAV PCM 16 bits; el catálogo base usa 22.050 Hz (música/ambientes en estéreo,
-  SFX/voces en mono) y la narración usa 16 kHz mono. Total **289 archivos / ~54 MB** en
+  SFX/voces en mono) y la narración usa 24 kHz mono. Total **289 archivos / ~68 MB** en
   `Assets/Audio/{Music,Ambience,Sfx,Voice}` (incluye `Voice/Cinematics/`).
 - Los bucles musicales se escriben con mezcla circular (las colas envuelven al inicio) y los
   ambientes se pliegan con fundido igual-potencia para evitar clics en el punto de unión.
@@ -222,7 +224,7 @@ propio de tono grave, compresión, saturación cálida y reverb de sala:
 
 Validación realizada:
 
-- **Sample:** **545/545** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
+- **Sample:** **548/548** pruebas en `net8.0` y `net10.0` (en el cierre del audio eran 199; hoy incluye
   localización trilingüe, diálogos y glifos franceses). `LocTests` exige paridad de las 1181 claves.
 - **Motor de audio:** 693/693 pruebas en `net8.0` (+10 de `AudioEngineTests` y +2 de
   `BrowserPlayerLoopSemanticsTests`).
@@ -243,8 +245,9 @@ Validación realizada:
 ## 6. Límites y siguientes pasos
 
 - Las confirmaciones de unidad siguen siendo locuciones formantes no lingüísticas; la narración
-  de las cinemáticas sí está hablada y subtitulada en EN/ES/FR. Regenerar esos WAV requiere macOS
-  con `say` (los archivos actuales están versionados).
+  de las cinemáticas sí está hablada con voces neuronales y subtitulada en EN/ES/FR. Regenerar esos
+  WAV requiere `edge-tts`, `ffmpeg` y conexión (los archivos actuales están versionados y son
+  offline en ejecución).
 - El backend por procesos (`afplay`/MCI) es el existente del motor; el motor ya abstrae el pool y
   el mezclador, por lo que un backend nativo de mezcla podría sustituirlo sin cambiar el juego.
 - Pendiente de otros sistemas: sonidos de clima/fuego más ricos ligados a mecánicas futuras,

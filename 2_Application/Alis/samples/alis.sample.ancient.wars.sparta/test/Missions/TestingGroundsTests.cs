@@ -71,6 +71,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.Equal(expectedBuildings.Count, humanBuildings.Count);
             Assert.True(expectedBuildings.SetEquals(humanBuildings.Select(b => b.Def)));
             Assert.All(humanBuildings.GroupBy(b => b.Def), group => Assert.Single(group));
+            const int safeMargin = 6;
+            foreach (StartBuildingDef start in humanBuildings)
+            {
+                BuildingDef def = db.Building(start.Def);
+                Assert.True(start.Col >= safeMargin && start.Row >= safeMargin,
+                    $"{faction}: {def.Id} is too close to the top/left testing map edge at ({start.Col},{start.Row}).");
+                Assert.True(start.Col + def.Width <= mission.Map.Width - safeMargin &&
+                            start.Row + def.Height <= mission.Map.Height - safeMargin,
+                    $"{faction}: {def.Id} is too close to the bottom/right testing map edge.");
+            }
 
             HashSet<string> expectedUnits = new HashSet<string>(db.Units.Where(u => u.Faction == faction).Select(u => u.Id));
             List<StartUnitDef> humanUnits = mission.InitialUnits.Where(u => u.Owner == 0).ToList();
@@ -83,6 +93,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 char terrain = mission.Map.Tiles[row][col];
                 Assert.True(def.IsNaval ? terrain == '~' : terrain == '.' || terrain == ',' || terrain == 'f',
                     $"{faction}: {def.Id} was placed on invalid terrain '{terrain}' at ({col},{row}).");
+                Assert.True(col >= safeMargin && row >= safeMargin &&
+                            col < mission.Map.Width - safeMargin && row < mission.Map.Height - safeMargin,
+                    $"{faction}: {def.Id} is too close to a testing map edge at ({col},{row}).");
+            }
+
+            foreach (NodeDef node in mission.Nodes)
+            {
+                Assert.True(node.Col >= safeMargin && node.Row >= safeMargin &&
+                            node.Col < mission.Map.Width - safeMargin && node.Row < mission.Map.Height - safeMargin,
+                    $"{faction}: {node.Kind} node is too close to a testing map edge at ({node.Col},{node.Row}).");
             }
 
             SimWorld world = SimWorld.Create(db, mission, 20261223UL);
@@ -151,6 +171,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.Empty(db.ValidateMission(full));
             Assert.Equal(8, full.Players.Count);
             Assert.Equal(7, full.Ais.Count);
+            foreach (StartBuildingDef start in full.InitialBuildings)
+            {
+                BuildingDef def = db.Building(start.Def);
+                Assert.True(start.Col >= 4 && start.Row >= 4 &&
+                            start.Col + def.Width <= full.Map.Width - 4 && start.Row + def.Height <= full.Map.Height - 4,
+                    $"Testing base building {def.Id} is too close to a map edge at ({start.Col},{start.Row}).");
+            }
             SimWorld fullWorld = SimWorld.Create(db, full, 99UL);
             TestWorld.Run(fullWorld, 1f);
             Assert.False(fullWorld.Ended);

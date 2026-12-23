@@ -221,7 +221,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float rowH = 22f;
                 bool hovered = _pointerX >= rowX && _pointerX <= rowX + rowW && _pointerY >= rowY && _pointerY <= rowY + rowH;
                 bool isSelected = index == selected;
-                Color fill = isSelected ? new Color(78, 94, 108, 240) : hovered ? new Color(46, 55, 64, 220) : new Color(20, 24, 29, 120);
+                Color fill = isSelected ? new Color(78, 94, 108, 255) : hovered ? new Color(46, 55, 64, 255) : new Color(20, 24, 29, 255);
                 ui.Rect(rowX, rowY, rowW, rowH, fill);
                 if (isSelected)
                 {
@@ -232,18 +232,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float iconSize = 16f;
                 float iconX = rowX + 8f;
                 float iconY = rowY + 3f;
+                var iconImage = !string.IsNullOrEmpty(entry.Icon) ? UiAssets.Icon(entry.Icon) : null;
                 var portrait = !string.IsNullOrEmpty(entry.PortraitSprite) ? UiAssets.Portrait(entry.PortraitSprite) : null;
-                if (portrait != null)
+                if (iconImage != null)
+                {
+                    ui.Image(iconImage, iconX, iconY, iconSize, iconSize);
+                }
+                else if (portrait != null)
                 {
                     ui.Image(portrait, iconX, iconY, iconSize, iconSize);
-                }
-                else if (!string.IsNullOrEmpty(entry.Icon))
-                {
-                    var iconImage = UiAssets.Icon(entry.Icon);
-                    if (iconImage != null)
-                    {
-                        ui.Image(iconImage, iconX, iconY, iconSize, iconSize);
-                    }
                 }
 
                 ui.Text(UiTheme.FitText(entry.Name, rowW - 38f, 0.92f), rowX + 32f, rowY + 5f, isSelected ? UiTheme.GoldBright : UiTheme.Parchment, 0.92f, UiTextAlign.Left, isSelected);
@@ -286,7 +283,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float pad = 18f;
             float px = x + pad;
             float py = y + 16f;
-            var portrait = !string.IsNullOrEmpty(entry.PortraitSprite) ? UiAssets.Portrait(entry.PortraitSprite) : null;
+            var portrait = !string.IsNullOrEmpty(entry.Icon) && entry.Icon.StartsWith("unit_", StringComparison.Ordinal)
+                ? UiAssets.UnitPreviewPortrait(entry.Id)
+                : null;
+
+            if (portrait == null && !string.IsNullOrEmpty(entry.PortraitSprite))
+            {
+                portrait = UiAssets.Portrait(entry.PortraitSprite);
+            }
+
             if (portrait != null)
             {
                 UiTheme.DrawPortrait(ui, portrait, px, py, 108f, 108f, -1f, false);
