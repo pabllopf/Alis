@@ -36,6 +36,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         /// <summary>Deterministic rotation counter for acknowledgement variants.</summary>
         private int _ackCounter;
 
+        /// <summary>Minimum seconds between two per-unit selection vocalisations.</summary>
+        public const float UnitSelectVoiceGap = 2.4f;
+
+        /// <summary>Elapsed real time feeding unit selection voice throttling.</summary>
+        private float _audioTime;
+
+        /// <summary>Audio time of the last per-unit selection vocalisation.</summary>
+        private float _lastUnitSelectTime = -100f;
+
         /// <summary>Active cinematic narration handle, or 0.</summary>
         private long _narrationHandle;
 
@@ -115,6 +124,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
                 return;
             }
 
+            _audioTime += MathF.Max(0f, deltaTime);
             _engine.Update(deltaTime);
             _music.Update(deltaTime);
         }
@@ -287,6 +297,39 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
 
             string suffix = AudioCatalog.VoiceSuffix(factionIndex);
             _engine.PlayAt("voice." + suffix + ".select", x, y, listenerX, listenerY, 20f, 0.8f);
+        }
+
+        /// <summary>
+        ///     Plays the short custom selection voice of a unit definition, throttled globally so rapid
+        ///     selections never pile up or overwhelm the mix. Falls back to the faction cue if missing.
+        /// </summary>
+        /// <param name="unitDefId">Unit definition id such as <c>hoplite</c>.</param>
+        /// <param name="factionIndex">0 Spartans, 1 Persians, 2 Egyptians.</param>
+        /// <param name="x">Source X in simulation tiles.</param>
+        /// <param name="y">Source Y in simulation tiles.</param>
+        /// <param name="listenerX">Listener X in simulation tiles.</param>
+        /// <param name="listenerY">Listener Y in simulation tiles.</param>
+        public void PlayUnitSelectVoice(string unitDefId, int factionIndex, float x, float y, float listenerX, float listenerY)
+        {
+            if (!_enabled || _disposed || string.IsNullOrWhiteSpace(unitDefId) || IsNarrationPlaying)
+            {
+                return;
+            }
+
+            if (_audioTime - _lastUnitSelectTime < UnitSelectVoiceGap)
+            {
+                return;
+            }
+
+            string clipId = AudioCatalog.UnitVoiceId(unitDefId);
+            if (!Library.TryGet(clipId, out _))
+            {
+                PlaySelectVoice(factionIndex, x, y, listenerX, listenerY);
+                return;
+            }
+
+            _lastUnitSelectTime = _audioTime;
+            _engine.PlayAt(clipId, x, y, listenerX, listenerY, 20f, 0.9f);
         }
 
         /// <summary>Plays an attack vocalisation for a faction unit.</summary>

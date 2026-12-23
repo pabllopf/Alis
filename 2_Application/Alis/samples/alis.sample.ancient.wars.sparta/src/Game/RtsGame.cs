@@ -522,6 +522,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private readonly List<KeyEventInfo> _pressedQueue = new List<KeyEventInfo>();
         private readonly SelectionGroups _groups = new SelectionGroups();
         private int _idleWorkerCursor;
+        private int _selectVoiceCounter;
         /// <summary>
         /// The console key
         /// </summary>
@@ -1355,6 +1356,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             BuildPalettePage = 0;
             _groups.Clear();
             _idleWorkerCursor = 0;
+            _selectVoiceCounter = 0;
             BuildingCommandPage = 0;
             _hud.Reset();
             _hud.AddLocalizedNotification(_missionDef.Briefing, AlertKind.Info);
@@ -2292,6 +2294,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 Selection.SetUnits(ids, additive);
                 _audio?.PlayUi("select.unit");
+                if (World.TryGetUnit(ids[0], out Unit firstSameType))
+                {
+                    PlayUnitSelectVoice(firstSameType);
+                }
             }
             else if (!additive)
             {
@@ -2328,6 +2334,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 Selection.SetUnits(ids, additive);
                 _audio?.PlayUi("select.unit");
+                if (World.TryGetUnit(ids[0], out Unit firstBoxed))
+                {
+                    PlayUnitSelectVoice(firstBoxed);
+                }
             }
             else if (!additive)
             {
@@ -3720,11 +3730,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             _audio.PlayUi(unit.Def != null && unit.Def.IsHero ? "select.hero" : "select.unit");
-            if (withVoice && unit.Def != null && unit.OwnerId == World.LocalPlayerId && !unit.Def.IsWorker)
+            if (withVoice)
             {
-                int factionIndex = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
-                _audio.PlaySelectVoice(factionIndex, unit.Pos.X, unit.Pos.Y, Camera.CenterX, Camera.CenterY);
+                PlayUnitSelectVoice(unit);
             }
+        }
+
+        /// <summary>
+        ///     Occasionally plays the short custom selection voice of an owned unit, alternating
+        ///     selections (heroes always attempt it) while <see cref="GameAudio" /> throttles the
+        ///     global gap and per-clip cooldown so repeated clicks never become heavy.
+        /// </summary>
+        /// <param name="unit">Owned unit just selected.</param>
+        public void PlayUnitSelectVoice(Unit unit)
+        {
+            if (_audio == null || World == null || unit == null || unit.Def == null ||
+                unit.OwnerId != World.LocalPlayerId)
+            {
+                return;
+            }
+
+            int selectionIndex = _selectVoiceCounter++;
+            if (!unit.Def.IsHero && (selectionIndex & 1) != 0)
+            {
+                return;
+            }
+
+            int factionIndex = FrontEndCatalog.CampaignIndexForMission(CurrentMissionId);
+            float cx = Camera != null ? Camera.CenterX : unit.Pos.X;
+            float cy = Camera != null ? Camera.CenterY : unit.Pos.Y;
+            _audio.PlayUnitSelectVoice(unit.Def.Id, factionIndex, unit.Pos.X, unit.Pos.Y, cx, cy);
         }
 
         /// <summary>
@@ -4247,6 +4282,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (Selection.UnitIds.Count > 0)
             {
                 _audio?.PlayUi("select.unit");
+                int[] selected = Selection.OwnUnitIds(World, World.LocalPlayerId);
+                if (selected.Length > 0 && World.TryGetUnit(selected[0], out Unit firstGroupUnit))
+                {
+                    PlayUnitSelectVoice(firstGroupUnit);
+                }
             }
         }
 
@@ -7260,7 +7300,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _idleWorkerCursor = (_idleWorkerCursor + 1) % idle.Count;
             Selection.SetUnits(new[] { chosen.Id }, false);
             Camera.MoveTo(chosen.Pos.X, chosen.Pos.Y);
-            PlaySelectSound(chosen, false);
+            PlaySelectSound(chosen);
         }
 
         /// <summary>Cycles the game language through English, Spanish and French.</summary>
