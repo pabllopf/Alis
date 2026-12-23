@@ -614,6 +614,27 @@ def map_custom_eternal_enmity():
     return w, h, g
 
 
+def map_custom_testing_grounds():
+    """Debug-only proving grounds with a clean 29x23 camp area and a private inlet for ships."""
+    w, h = 72, 56
+    g = grid(w, h)
+    # Private shoreline beside the human camp: coastal buildings and ships can be tested here.
+    fill_rect(g, 30, 13, 10, 12, ",")
+    fill_rect(g, 31, 14, 8, 10, "~")
+    shore(g, 1)
+    road(g, [(8, 12), (28, 12), (44, 11), (60, 8)], ",", False)
+    # Forest patches and decorative rock outcrops stay outside the camp and AI base anchors.
+    for cx, cy, rx, ry in ((52, 10, 4, 3), (60, 24, 4, 3), (46, 38, 5, 3),
+                           (12, 42, 5, 3), (22, 50, 4, 2), (64, 42, 3, 2),
+                           (60, 54, 3, 2), (8, 34, 3, 2)):
+        fill_ellipse(g, cx, cy, rx, ry, "f")
+    for cx, cy, rx, ry in ((69, 12, 1.5, 2.0), (69, 34, 1.5, 2.5), (48, 54, 3.0, 1.2),
+                           (27, 54, 3.0, 1.2), (42, 22, 2.0, 1.2)):
+        fill_ellipse(g, cx, cy, rx, ry, "#")
+    shore(g, 1)
+    return w, h, g
+
+
 def map_special_hot_gates():
     w, h = 48, 32
     g = grid(w, h)
@@ -700,6 +721,7 @@ LAYOUTS = {
     "custom_over_the_river": map_custom_over_the_river,
     "custom_lake_of_war": map_custom_lake_of_war,
     "custom_eternal_enmity": map_custom_eternal_enmity,
+    "custom_testing_grounds": map_custom_testing_grounds,
     "special_hot_gates": map_special_hot_gates,
     "special_royal_road": map_special_royal_road,
     "special_nile_delta": map_special_nile_delta,

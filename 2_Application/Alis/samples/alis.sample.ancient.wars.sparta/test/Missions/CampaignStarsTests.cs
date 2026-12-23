@@ -251,9 +251,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             }
 
             Assert.Equal(3, MissionCatalog.SpecialTemplates.Count);
-            Assert.Equal(9, MissionCatalog.CustomTemplates.Count);
-            Assert.Equal(12, FrontEndCatalog.AllMaps.Length);
-            Assert.Equal(12, FrontEndCatalog.DistinctCustomMapCount());
+            Assert.Equal(GameBuild.IsDebug ? 10 : 9, MissionCatalog.CustomTemplates.Count);
+            Assert.Equal(GameBuild.IsDebug ? 13 : 12, FrontEndCatalog.AllMaps.Length);
+            Assert.Equal(GameBuild.IsDebug ? 13 : 12, FrontEndCatalog.DistinctCustomMapCount());
             foreach (CustomMapInfo map in FrontEndCatalog.SpecialMaps)
             {
                 Assert.True(map.IsSpecial);

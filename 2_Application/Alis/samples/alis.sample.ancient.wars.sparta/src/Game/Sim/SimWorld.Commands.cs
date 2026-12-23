@@ -75,6 +75,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case PlaceBuildingCommand place:
                         HandlePlaceBuilding(place);
                         break;
+                    case ToggleGateCommand toggleGate:
+                        HandleToggleGate(toggleGate);
+                        break;
+                    case GarrisonCommand garrison:
+                        HandleGarrison(garrison);
+                        break;
                     case TrainUnitCommand train:
                         HandleTrainUnit(train);
                         break;
@@ -84,8 +90,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     case CraftCommand craft:
                         HandleCraft(craft);
                         break;
-                    case EquipCommand equip:
-                        HandleEquip(equip);
+                    case RetrainUnitCommand retrain:
+                        HandleRetrainUnit(retrain);
                         break;
                     case StanceCommand stance:
                         HandleStance(stance);
@@ -173,7 +179,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
             for (int i = 0; i < unitIds.Length; i++)
             {
-                if (TryGetUnit(unitIds[i], out Unit unit) && unit.OwnerId == playerId)
+                if (TryGetUnit(unitIds[i], out Unit unit) && unit.OwnerId == playerId && unit.GarrisonBuildingId < 0)
                 {
                     if (!includeInactive && !CanUnitAct(unit)) continue;
                     if (workersOnly && !unit.Def.IsWorker) continue;
@@ -520,7 +526,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            if (!Map.IsAreaFreeForBuilding(command.Col, command.Row, def.Width, def.Height, def.RequiresGoldNode, out PlacementError error))
+            Building wallToReplace = null;
+            if (def.IsTower)
+            {
+                if (!TryGetTowerBase(player, command.Col, command.Row, out wallToReplace))
+                {
+                    if (player.IsHuman) Alert("place.tower_needs_wall", AlertKind.Warning, def.Name);
+                    return;
+                }
+            }
+            else if (!Map.IsAreaFreeForBuilding(command.Col, command.Row, def.Width, def.Height, def.RequiresGoldNode, out PlacementError error))
             {
                 if (player.IsHuman)
                 {
@@ -547,6 +562,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Spend(player, def.Gold, def.Wood, 0);
+            if (def.IsTower && wallToReplace != null)
+            {
+                RemoveWallForTower(wallToReplace);
+            }
+
             Building building = SpawnBuilding(def.Id, player.Id, command.Col, command.Row, false);
 
             // Automatically send the closest idle worker to the new site.
@@ -825,113 +845,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 RefundGold = equipment.CostGold,
                 RefundWood = equipment.CostWood
             });
-        }
-
-        /// <summary>
-        /// Handles the equip using the specified command
-        /// </summary>
-        /// <param name="command">The command</param>
-        private void HandleEquip(EquipCommand command)
-        {
-            PlayerState player = Player(command.PlayerId);
-            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
-            string slot = command.Slot ?? string.Empty;
-            string equipmentId = command.EquipmentId ?? string.Empty;
-
-            EquipmentDef equipment = null;
-            if (!string.IsNullOrEmpty(equipmentId))
-            {
-                if (!Db.TryEquipment(equipmentId, out equipment) || equipment.Hidden || !UnitDesigner.HasAccess(player, equipmentId))
-                {
-                    if (player.IsHuman) Alert("alert.equipment_not_available", AlertKind.Warning);
-                    return;
-                }
-            }
-
-            bool needsStock = equipment != null && !player.AvailableEquipment.Contains(equipment.Id);
-            bool stockWarned = false;
-            foreach (Unit unit in units)
-            {
-                Loadout loadout = unit.Loadout;
-                switch (slot)
-                {
-                    case "primary":
-                        if (!unit.Def.CanEquipWeapons || equipment == null || equipment.Kind != "weapon" || equipment.Id == "fists")
-                        {
-                            continue;
-                        }
-
-                        loadout.Primary = equipment.Id;
-                        if (loadout.Secondary == equipment.Id) loadout.Secondary = string.Empty;
-                        if (equipment.Ranged || equipment.TwoHanded) loadout.Shield = string.Empty;
-                        break;
-                    case "secondary":
-                        if (!unit.Def.CanEquipWeapons || (equipment != null && equipment.Kind != "weapon" || equipmentId == "fists"))
-                        {
-                            continue;
-                        }
-
-                        if (equipment != null && equipment.Id == loadout.Primary)
-                        {
-                            if (player.IsHuman) Alert("alert.weapon_two_slots", AlertKind.Warning);
-                            continue;
-                        }
-
-                        loadout.Secondary = equipment?.Id ?? string.Empty;
-                        if (equipment != null && (equipment.TwoHanded || equipment.Ranged))
-                        {
-                            loadout.Shield = string.Empty;
-                        }
-
-                        break;
-                    case "shield":
-                        if (!unit.Def.CanEquipShield || (equipment != null && equipment.Kind != "shield"))
-                        {
-                            continue;
-                        }
-
-                        if (equipment != null && Db.TryEquipment(loadout.Primary, out EquipmentDef primary) &&
-                            (primary.Ranged || primary.TwoHanded || (Db.TryEquipment(loadout.Secondary, out EquipmentDef secondary) && secondary.TwoHanded)))
-                        {
-                            if (player.IsHuman)
-                            {
-                                Alert(primary.Ranged ? "alert.no_shield_with_bow" : "alert.no_shield_with_two_handed", AlertKind.Warning);
-                            }
-
-                            continue;
-                        }
-
-                        loadout.Shield = equipment?.Id ?? string.Empty;
-                        break;
-                    default:
-                        continue;
-                }
-
-                string current = slot == "primary" ? unit.Loadout.Primary : slot == "secondary" ? unit.Loadout.Secondary : unit.Loadout.Shield;
-                if (current == (equipment?.Id ?? string.Empty) && loadout.Primary == unit.Loadout.Primary &&
-                    loadout.Secondary == unit.Loadout.Secondary && loadout.Shield == unit.Loadout.Shield)
-                {
-                    continue;
-                }
-
-                if (needsStock)
-                {
-                    if (player.LootStockOf(equipment.Id) <= 0)
-                    {
-                        if (player.IsHuman && !stockWarned)
-                        {
-                            stockWarned = true;
-                            Alert("alert.equipment_stock_empty", AlertKind.Warning, equipment.Name);
-                        }
-
-                        continue;
-                    }
-
-                    UnitDesigner.ConsumeOne(player, equipment.Id);
-                }
-
-                unit.Loadout = loadout;
-            }
         }
 
         /// <summary>
@@ -1512,7 +1425,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         {
             foreach (Unit unit in Units)
             {
-                if (!unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && Vector2.DistanceSquared(unit.Pos, position) < 0.55f * 0.55f)
+                if (!unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && unit.GarrisonBuildingId < 0 && Vector2.DistanceSquared(unit.Pos, position) < 0.55f * 0.55f)
                 {
                     return false;
                 }
@@ -1565,6 +1478,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             Physics?.AddBuilding(building);
             Emit(new BuildingPlacedEvent { BuildingId = building.Id, DefId = defId, OwnerId = ownerId, Col = col, Row = row, Complete = complete });
             return building;
+        }
+
+        /// <summary>Marks the existing wall segment removed when a tower construction site replaces it.</summary>
+        /// <param name="wall">Owned completed wall segment to replace.</param>
+        private void RemoveWallForTower(Building wall)
+        {
+            if (wall == null || wall.IsDead)
+            {
+                return;
+            }
+
+            wall.IsDead = true;
+            wall.Hp = 0f;
+            Map.UnregisterBuilding(wall.Col, wall.Row, wall.Width, wall.Height);
+            Physics?.RemoveBuilding(wall.Id);
+            Buildings.Remove(wall);
+            BuildingsById.Remove(wall.Id);
         }
 
         /// <summary>Marks a construction site as finished.</summary>

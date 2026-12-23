@@ -678,7 +678,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             List<int> available = new List<int>();
             foreach (Unit unit in _world.Units)
             {
-                if (unit.IsDead || unit.OwnerId != ai.Id || !unit.Def.IsMilitary)
+                if (unit.IsDead || unit.OwnerId != ai.Id || !unit.Def.IsMilitary || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -898,7 +898,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             int enemyCount = 0;
             foreach (Unit unit in _world.Units)
             {
-                if (unit.IsDead || _world.AreAllied(unit.OwnerId, ai.Id) || unit.Def == null || unit.Def.IsWorker)
+                if (unit.IsDead || _world.AreAllied(unit.OwnerId, ai.Id) || unit.Def == null || unit.Def.IsWorker ||
+                    unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -1051,7 +1052,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                     foreach (Unit target in _world.Units)
                     {
                         if (!target.IsDead && _world.AreHostile(target.OwnerId, ai.Id) && target.BoardedIn < 0 && target.CrewOf < 0 &&
-                            Vector2.Distance(target.Pos, caster.Pos) <= radius + 3.5f)
+                            target.GarrisonBuildingId < 0 && Vector2.Distance(target.Pos, caster.Pos) <= radius + 3.5f)
                         {
                             useful = nearbyAllies > 1;
                             break;
@@ -1076,7 +1077,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
                     foreach (Unit target in _world.Units)
                     {
                         if (!target.IsDead && _world.AreHostile(target.OwnerId, ai.Id) && target.BoardedIn < 0 && target.CrewOf < 0 &&
-                            Vector2.Distance(target.Pos, caster.Pos) <= radius)
+                            target.GarrisonBuildingId < 0 && Vector2.Distance(target.Pos, caster.Pos) <= radius)
                         {
                             useful = true;
                             break;
@@ -1141,7 +1142,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         {
             foreach (Unit unit in _world.Units)
             {
-                if (unit.IsDead || unit.OwnerId != ai.Id || unit.Def == null || !unit.Def.IsMilitary || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                if (unit.IsDead || unit.OwnerId != ai.Id || unit.Def == null || !unit.Def.IsMilitary ||
+                    unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }

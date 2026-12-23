@@ -372,6 +372,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Current loadout selected in the unit designer.</summary>
         public Loadout DesignerLoadout { get; private set; }
 
+        /// <summary>True when the designer overlay is retraining selected existing units instead of training a new one.</summary>
+        public bool DesignerRetraining { get; private set; }
+
+        /// <summary>Number of selected units queued for the active retraining order.</summary>
+        public int DesignerRetrainUnitCount => _designerRetrainUnitIds.Count;
+
+        /// <summary>True when the selected retraining loadout differs from at least one targeted unit.</summary>
+        public bool DesignerRetrainHasChanges
+        {
+            get
+            {
+                if (!DesignerRetraining || World == null)
+                {
+                    return false;
+                }
+
+                for (int i = 0; i < _designerRetrainUnitIds.Count; i++)
+                {
+                    if (World.TryGetUnit(_designerRetrainUnitIds[i], out Unit unit) && !unit.Loadout.Equals(DesignerLoadout))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        private readonly List<int> _designerRetrainUnitIds = new List<int>();
+
         /// <summary>True when idle workers automatically salvage nearby corpses.</summary>
         public bool AutoSalvage => World != null && World.LocalPlayerId >= 0 && World.Player(World.LocalPlayerId).AutoSalvage;
 
@@ -598,7 +628,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             UpdatePointer();
-            Context.GraphicManager.SetCursorVisible(!_hasPointer);
+            Context.GraphicManager?.SetCursorVisible(false);
             UpdateMultiplayerNetwork();
             ProcessPressedKeys();
             if (Screen == GameScreen.Loading)
@@ -1195,6 +1225,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     LobbyAddAi();
                     LobbyCycleFaction(0, 1);
                     break;
+                case "retrain-designer":
+                    Screen = GameScreen.InGame;
+                    foreach (Unit candidate in World.Units)
+                    {
+                        if (candidate.IsDead || candidate.OwnerId != World.LocalPlayerId || !UnitDesigner.CanDesign(candidate.Def))
+                        {
+                            continue;
+                        }
+
+                        Building trainer = World.FindRetrainBuilding(World.LocalPlayerId, candidate.DefId, candidate.Loadout);
+                        if (trainer == null)
+                        {
+                            continue;
+                        }
+
+                        Selection.SetUnits(new[] { candidate.Id }, false);
+                        OpenRetrainDesigner();
+                        if (DesignerRetraining)
+                        {
+                            break;
+                        }
+                    }
+
+                    break;
                 case "designer":
                     Screen = GameScreen.InGame;
                     bool opened = false;
@@ -1284,6 +1338,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _lastClickEntityId = -1;
             DesignerUnitId = null;
             DesignerBuildingId = -1;
+            DesignerRetraining = false;
+            _designerRetrainUnitIds.Clear();
             MissionMenuVisible = false;
             PauseMenuVisible = false;
             ClearConfirmation();
@@ -2293,7 +2349,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             float bestDistanceSq = radius * radius;
             foreach (Unit unit in World.Units)
             {
-                if (unit.IsDead)
+                if (unit.IsDead || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -2391,7 +2447,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     }
 
                     if (!World.TryGetUnit(id, out Unit passenger) || passenger.IsDead || passenger.BoardedIn >= 0 ||
-                        passenger.CrewOf >= 0 || passenger.Def == null || passenger.Def.IsNaval ||
+                        passenger.CrewOf >= 0 || passenger.GarrisonBuildingId >= 0 || passenger.Def == null || passenger.Def.IsNaval ||
                         passenger.Def.IsStationary || !World.CanUnitAct(passenger))
                     {
                         continue;
@@ -2497,7 +2553,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 foreach (Unit worker in World.Units)
                 {
                     if (worker.IsDead || worker.OwnerId != humanId || worker.Def == null || !worker.Def.IsWorker ||
-                        worker.BoardedIn >= 0 || worker.CrewOf >= 0)
+                        worker.BoardedIn >= 0 || worker.CrewOf >= 0 || worker.GarrisonBuildingId >= 0)
                     {
                         continue;
                     }
@@ -2677,6 +2733,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             if (targetBuilding != null && targetBuilding.OwnerId == humanId)
             {
+                if (targetBuilding.Def != null && targetBuilding.Def.IsTower && targetBuilding.Complete && allUnits.Length > 0)
+                {
+                    QueueCommand(new GarrisonCommand { PlayerId = humanId, BuildingId = targetBuilding.Id, UnitIds = allUnits });
+                    _hud.AddOrderMarker(targetBuilding.Center, 2);
+                    _audio?.PlayUi("order.gather", 0.85f);
+                    PlaySelectionAck();
+                    return;
+                }
+
                 if (!targetBuilding.Complete && workers.Length > 0)
                 {
                     QueueCommand(new BuildCommand { PlayerId = humanId, UnitIds = workers, BuildingId = targetBuilding.Id });
@@ -2934,7 +2999,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return false;
             }
 
-            if (!World.Map.IsAreaFreeForBuilding(col, row, def.Width, def.Height, def.RequiresGoldNode, out PlacementError error))
+            Building towerBase = null;
+            if (def.IsTower)
+            {
+                if (!World.TryGetTowerBase(player, col, row, out towerBase))
+                {
+                    reason = Loc.T("place.tower_needs_wall", def.Name);
+                    return false;
+                }
+            }
+            else if (!World.Map.IsAreaFreeForBuilding(col, row, def.Width, def.Height, def.RequiresGoldNode, out PlacementError error))
             {
                 reason = Loc.T(MapGrid.PlacementErrorKey(error));
                 return false;
@@ -3665,11 +3739,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 PlacingDefId = null;
             }
 
-            if (DesignerUnitId != null && (World.Ended || !World.TryGetBuilding(DesignerBuildingId, out Building designerBuilding) ||
-                                           designerBuilding.OwnerId != World.LocalPlayerId || designerBuilding.IsDead ||
-                                           !designerBuilding.Complete || !designerBuilding.Def.Trains.Contains(DesignerUnitId)))
+            if (DesignerUnitId != null)
             {
-                CloseUnitDesigner();
+                bool buildingValid = World.TryGetBuilding(DesignerBuildingId, out Building designerBuilding) &&
+                                     designerBuilding.OwnerId == World.LocalPlayerId && !designerBuilding.IsDead &&
+                                     designerBuilding.Complete && designerBuilding.Def.Trains.Contains(DesignerUnitId);
+                bool retrainUnitsValid = true;
+                if (DesignerRetraining)
+                {
+                    retrainUnitsValid = false;
+                    for (int i = 0; i < _designerRetrainUnitIds.Count; i++)
+                    {
+                        if (World.TryGetUnit(_designerRetrainUnitIds[i], out Unit selectedUnit) &&
+                            selectedUnit.OwnerId == World.LocalPlayerId && !selectedUnit.IsRetraining)
+                        {
+                            retrainUnitsValid = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (World.Ended || !buildingValid || (DesignerRetraining && !retrainUnitsValid))
+                {
+                    CloseUnitDesigner();
+                }
             }
         }
 
@@ -3887,7 +3980,52 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
             DesignerBuildingId = buildingId;
             DesignerUnitId = unitDefId;
+            DesignerRetraining = false;
+            _designerRetrainUnitIds.Clear();
             DesignerLoadout = World.DefaultLoadout(def, building.Def, World.Player(World.LocalPlayerId));
+            _audio?.PlayUi("ui.open", 0.8f);
+        }
+
+        /// <summary>Opens the designer to retrain the selected units with a new loadout.</summary>
+        public void OpenRetrainDesigner()
+        {
+            if (World == null || World.Ended || World.LocalPlayerId < 0)
+            {
+                return;
+            }
+
+            List<Unit> selected = Selection.OwnUnits(World, World.LocalPlayerId);
+            if (selected.Count == 0)
+            {
+                return;
+            }
+
+            string defId = selected[0].DefId;
+            selected.RemoveAll(u => u.DefId != defId || u.IsRetraining || !World.CanUnitAct(u));
+            if (selected.Count == 0 || !Database.TryUnit(defId, out UnitDef def) || !UnitDesigner.CanDesign(def))
+            {
+                return;
+            }
+
+            PlayerState player = World.Player(World.LocalPlayerId);
+            Building building = World.FindRetrainBuilding(player.Id, defId, selected[0].Loadout);
+            if (building == null)
+            {
+                _hud?.AddLocalizedNotification("alert.retrain_needs_building", AlertKind.Warning, Loc.T(def.Name));
+                _audio?.PlayUi("alert.warning", 0.7f);
+                return;
+            }
+
+            DesignerRetraining = true;
+            DesignerBuildingId = building.Id;
+            DesignerUnitId = defId;
+            DesignerLoadout = selected[0].Loadout;
+            _designerRetrainUnitIds.Clear();
+            for (int i = 0; i < selected.Count; i++)
+            {
+                _designerRetrainUnitIds.Add(selected[i].Id);
+            }
+
             _audio?.PlayUi("ui.open", 0.8f);
         }
 
@@ -3897,6 +4035,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             bool wasOpen = DesignerUnitId != null;
             DesignerUnitId = null;
             DesignerBuildingId = -1;
+            DesignerRetraining = false;
+            _designerRetrainUnitIds.Clear();
             if (wasOpen)
             {
                 _audio?.PlayUi("ui.close", 0.75f);
@@ -3958,7 +4098,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             if (slot == "primary")
             {
                 loadout.Primary = chosen;
-                if (Database.TryEquipment(chosen, out EquipmentDef primary) && primary.Ranged)
+                if (Database.TryEquipment(chosen, out EquipmentDef primary) && (primary.Ranged || primary.TwoHanded))
                 {
                     loadout.Shield = string.Empty;
                 }
@@ -3966,6 +4106,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             else if (slot == "secondary")
             {
                 loadout.Secondary = chosen;
+                if (Database.TryEquipment(chosen, out EquipmentDef secondary) && secondary.TwoHanded)
+                {
+                    loadout.Shield = string.Empty;
+                }
             }
             else
             {
@@ -3973,23 +4117,52 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             DesignerLoadout = loadout;
+            if (DesignerRetraining && World != null)
+            {
+                Building retrainBuilding = World.FindRetrainBuilding(World.LocalPlayerId, DesignerUnitId, DesignerLoadout);
+                if (retrainBuilding != null)
+                {
+                    DesignerBuildingId = retrainBuilding.Id;
+                }
+            }
+
             _audio?.PlayUi("ui.tab", 0.75f);
         }
 
-        /// <summary>Enqueues training of the unit designed in the overlay and closes it.</summary>
+        /// <summary>Enqueues training or retraining from the designer overlay and closes it.</summary>
         public void ConfirmUnitDesign()
         {
             if (DesignerUnitId != null && DesignerBuildingId >= 0)
             {
-                QueueCommand(new TrainUnitCommand
+                if (DesignerRetraining)
                 {
-                    PlayerId = World.LocalPlayerId,
-                    BuildingId = DesignerBuildingId,
-                    UnitDefId = DesignerUnitId,
-                    Loadout = DesignerLoadout
-                });
-                _audio?.PlayUi("train.start");
-                PlaySelectionAck();
+                    if (_designerRetrainUnitIds.Count > 0)
+                    {
+                        QueueCommand(new RetrainUnitCommand
+                        {
+                            PlayerId = World.LocalPlayerId,
+                            BuildingId = DesignerBuildingId,
+                            UnitDefId = DesignerUnitId,
+                            UnitIds = _designerRetrainUnitIds.ToArray(),
+                            Loadout = DesignerLoadout
+                        });
+                        _audio?.PlayUi("train.start");
+                        PlaySelectionAck();
+                    }
+                }
+                else
+                {
+                    QueueCommand(new TrainUnitCommand
+                    {
+                        PlayerId = World.LocalPlayerId,
+                        BuildingId = DesignerBuildingId,
+                        UnitDefId = DesignerUnitId,
+                        Loadout = DesignerLoadout
+                    });
+                    _audio?.PlayUi("train.start");
+                    PlaySelectionAck();
+                }
+
                 CloseUnitDesigner();
             }
         }
@@ -4043,64 +4216,6 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 QueueCommand(new CancelQueueCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId, QueueIndex = queueIndex });
                 _audio?.PlayUi("train.cancel");
             }
-        }
-
-        /// <summary>Cycles an equipment slot of the selected units through the available options.</summary>
-        /// <param name="slot">primary, secondary or shield.</param>
-        /// <param name="direction">+1 next, -1 previous.</param>
-        public void CycleEquipment(string slot, int direction)
-        {
-            int humanId = World.LocalPlayerId;
-            List<Unit> units = Selection.OwnUnits(World, humanId);
-            if (units.Count == 0)
-            {
-                return;
-            }
-
-            string defId = units[0].DefId;
-            units.RemoveAll(u => u.DefId != defId);
-            int[] ids = units.Select(u => u.Id).ToArray();
-            PlayerState player = World.Player(humanId);
-            Unit first = units[0];
-
-            List<string> options = new List<string>();
-            if (slot == "primary")
-            {
-                if (!first.Def.CanEquipWeapons) return;
-                options.AddRange(player.AvailableForSlot("primary", Database));
-            }
-            else if (slot == "secondary")
-            {
-                if (!first.Def.CanEquipWeapons) return;
-                options.Add(string.Empty);
-                options.AddRange(player.AvailableForSlot("secondary", Database));
-            }
-            else if (slot == "shield")
-            {
-                if (!first.Def.CanEquipShield) return;
-                options.Add(string.Empty);
-                options.AddRange(player.AvailableForSlot("shield", Database));
-            }
-            else
-            {
-                return;
-            }
-
-            if (options.Count == 0)
-            {
-                return;
-            }
-
-            string current = slot == "primary" ? first.Loadout.Primary : slot == "secondary" ? first.Loadout.Secondary : first.Loadout.Shield;
-            int index = options.IndexOf(current ?? string.Empty);
-            if (index < 0)
-            {
-                index = 0;
-            }
-
-            index = ((index + direction) % options.Count + options.Count) % options.Count;
-            QueueCommand(new EquipCommand { PlayerId = humanId, UnitIds = ids, Slot = slot, EquipmentId = options[index] ?? string.Empty });
-            _audio?.PlayUi("order.weapon", 0.7f);
         }
 
         /// <summary>Assigns the currently selected own units to a control group.</summary>
@@ -4176,6 +4291,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 QueueCommand(new ToggleWeaponCommand { PlayerId = World.LocalPlayerId, UnitIds = ids });
                 _audio?.PlayUi("order.weapon", 0.85f);
+            }
+        }
+
+        /// <summary>Toggles an owned completed gate between closed and open.</summary>
+        /// <param name="buildingId">Gate building id.</param>
+        public void IssueToggleGate(int buildingId)
+        {
+            if (!World.Ended)
+            {
+                QueueCommand(new ToggleGateCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId });
+                _audio?.PlayUi("order.build", 0.85f);
+            }
+        }
+
+        /// <summary>Releases every unit and artillery piece garrisoned in an owned tower.</summary>
+        /// <param name="buildingId">Tower building id.</param>
+        public void IssueUngarrison(int buildingId)
+        {
+            if (!World.Ended)
+            {
+                QueueCommand(new GarrisonCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId, Ungarrison = true });
+                _audio?.PlayUi("order.build", 0.85f);
+            }
+        }
+
+        /// <summary>Garrisons the selected own units inside an owned completed tower.</summary>
+        /// <param name="buildingId">Tower building id.</param>
+        public void IssueGarrisonSelected(int buildingId)
+        {
+            if (World.Ended)
+            {
+                return;
+            }
+
+            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId);
+            if (ids.Length > 0)
+            {
+                QueueCommand(new GarrisonCommand { PlayerId = World.LocalPlayerId, BuildingId = buildingId, UnitIds = ids });
+                _audio?.PlayUi("order.gather", 0.85f);
+                PlaySelectionAck();
             }
         }
 
@@ -7082,7 +7237,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             List<Unit> idle = new List<Unit>();
             foreach (Unit unit in World.Units)
             {
-                if (!unit.IsDead && unit.OwnerId == World.LocalPlayerId && unit.Def.IsWorker &&
+                if (!unit.IsDead && unit.GarrisonBuildingId < 0 && unit.OwnerId == World.LocalPlayerId && unit.Def.IsWorker &&
                     unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
                 {
                     idle.Add(unit);

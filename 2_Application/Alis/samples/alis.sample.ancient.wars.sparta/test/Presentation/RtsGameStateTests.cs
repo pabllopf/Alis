@@ -770,6 +770,93 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
+        /// <summary>The custom battle preview renders textured terrain, chunk grid, rulers, scale and resource icons.</summary>
+        [Fact]
+        public void CustomGame_MapPreview_ShouldRenderTerrainDetailsScaleAndResourceIcons()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                game.OpenCustomGame();
+                game.SelectCustomMap(2); // Six Roads: 48x40
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame
+                {
+                    ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720
+                };
+
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.map_size", 48, 40)));
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.map_scale", 8)));
+                Assert.True(batch.Rects.Count > 600, "Detailed map preview should draw terrain texture, grid and markers: " + batch.Rects.Count);
+                Assert.True(batch.Images.Count >= 3, "Legend should use the wood, gold and food resource icons.");
+
+                game.SelectCustomMap(6); // Over the River: 40x32
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.map_size", 40, 32)));
+            });
+        }
+
+        /// <summary>Debug builds list the debug-only testing grounds and allow choosing every playable faction.</summary>
+        [Fact]
+        public void CustomGame_DebugTestingGrounds_ShouldAllowEveryFaction()
+        {
+            WithGame(game =>
+            {
+                game.OpenCustomGame();
+#if DEBUG
+                int testingIndex = -1;
+                for (int i = 0; i < FrontEndCatalog.MapCount; i++)
+                {
+                    if (FrontEndCatalog.MapAt(i).IsDebugOnly)
+                    {
+                        testingIndex = i;
+                        break;
+                    }
+                }
+
+                Assert.True(testingIndex >= 0);
+                game.SelectCustomMap(testingIndex);
+                Assert.Equal(testingIndex, game.SelectedMap);
+                Assert.True(game.IsMapUnlocked(testingIndex));
+
+                HashSet<int> factions = new HashSet<int>();
+                for (int i = 0; i < FrontEndCatalog.Campaigns.Length; i++)
+                {
+                    factions.Add(game.CustomFactionIndex);
+                    game.CycleCustomFaction(1);
+                }
+
+                Assert.Equal(3, factions.Count);
+                Assert.Equal(new[] { 0, 1, 2 }, factions.OrderBy(index => index).ToArray());
+
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame
+                {
+                    ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720
+                };
+
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.debug_tag")));
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("map.testing_grounds.name")));
+                Assert.Contains(batch.Texts, t => t.Text.Contains(Loc.T("custom.map_debug_note")));
+#else
+                Assert.Empty(FrontEndCatalog.DebugMaps);
+                Assert.DoesNotContain(Enumerable.Range(0, FrontEndCatalog.MapCount), i => FrontEndCatalog.MapAt(i).IsDebugOnly);
+#endif
+            });
+        }
+
         /// <summary>Campaign stars persist in the profile, gate special maps and reset with progress.</summary>
         [Fact]
         public void CampaignStarsAndSpecialMaps_ShouldFollowProfileProgress()
@@ -852,6 +939,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 hud.Build(batch, frame);
                 Assert.Equal("sound", hud.CurrentCursorIcon);
                 Assert.True(batch.Images.Count > 0);
+                Assert.Equal(22f, batch.Images[batch.Images.Count - 1].Width, 3);
+                Assert.Equal(22f, batch.Images[batch.Images.Count - 1].Height, 3);
             });
         }
 
@@ -1046,6 +1135,62 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             });
         }
 
+        /// <summary>Selecting an editable unit shows Retrain, opens a loadout overlay and queues paid retraining.</summary>
+        [Fact]
+        public void Retraining_ShouldOpenDesignerQueuePaidOrderAndRenderProgress()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                Building barracks = world.SpawnBuilding("barracks", 0, 8, 5, true);
+                Unit hoplite = TestWorld.AddUnit(world, "hoplite", 0, 10.5f, 8.5f);
+                hoplite.Stance = Stance.Passive;
+                world.Player(0).Gold = 500f;
+                world.Player(0).Food = 500f;
+                game.Selection.SetUnits(new[] { hoplite.Id }, false);
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
+
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("cmd.retrain"));
+
+                game.OpenRetrainDesigner();
+                Assert.True(game.DesignerRetraining);
+                Assert.Equal(barracks.Id, game.DesignerBuildingId);
+                Assert.Equal("hoplite", game.DesignerUnitId);
+                Assert.Equal(1, game.DesignerRetrainUnitCount);
+                Assert.False(game.DesignerRetrainHasChanges);
+                game.CycleDesignerSlot("primary", -1);
+                Assert.True(game.DesignerRetrainHasChanges);
+                Assert.Equal("sword", game.DesignerLoadout.Primary);
+
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("hud.retrain_title", Loc.T(hoplite.Def.Name)));
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("hud.retrain_confirm"));
+
+                game.ConfirmUnitDesign();
+                world.Step();
+                Assert.False(game.DesignerRetraining);
+                Assert.True(hoplite.IsRetraining);
+                Assert.Equal(UnitState.Retraining, hoplite.State);
+                Assert.Equal("sword", hoplite.RetrainLoadout.Primary);
+                Assert.Equal("long_spear", hoplite.Loadout.Primary);
+                Assert.Equal(465f, world.Player(0).Gold, 3);
+                Assert.Equal(420f, world.Player(0).Food, 1);
+
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("hud.retraining_title"));
+                Assert.DoesNotContain(batch.Texts, t => t.Text == Loc.T("cmd.retrain"));
+            });
+        }
+
         /// <summary>Main menu title sits below the top strip inside an opaque plaque and tooltips are opaque and clamped.</summary>
         [Fact]
         public void MainMenu_ShouldRenderUnsplitOpaqueTitleAndOpaqueClampedTooltip()
@@ -1196,6 +1341,64 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal(GameScreen.MainMenu, game.Screen);
                 game.WikiGoBack();
                 Assert.Equal(GameScreen.MainMenu, game.Screen);
+            });
+        }
+
+        /// <summary>Gate and tower controls validate wall placement, toggle gates, garrison units and render their commands.</summary>
+        [Fact]
+        public void FortificationControls_ShouldValidatePlacementToggleGatesAndGarrisonTowers()
+        {
+            WithGame(game =>
+            {
+                GameDatabase db = TestWorld.Database();
+                SimWorld world = SimWorld.Create(db, TestWorld.FlatMission(20, 14));
+                typeof(RtsGame).GetProperty("World").GetSetMethod(true).Invoke(game, new object[] { world });
+                typeof(RtsGame).GetProperty("Database").GetSetMethod(true).Invoke(game, new object[] { db });
+                typeof(RtsGame).GetProperty("Camera").GetSetMethod(true).Invoke(game, new object[] { new CameraRig(1280, 720, 20, 14) });
+                typeof(RtsGame).GetProperty("Screen").GetSetMethod(true).Invoke(game, new object[] { GameScreen.InGame });
+                Building wall = world.SpawnBuilding("stone_wall", 0, 10, 7, true);
+                Building gate = world.SpawnBuilding("gate", 0, 11, 7, true);
+                Building tower = world.SpawnBuilding("watchtower", 0, 12, 7, true);
+                Unit guardian = TestWorld.AddUnit(world, "hoplite", 0, 13.5f, 8.5f);
+                world.UpdateVisibility();
+
+                Assert.True(game.IsPlacementValid("watchtower", 10, 7, out string validReason), validReason);
+                Assert.False(game.IsPlacementValid("watchtower", 5, 5, out string invalidReason));
+                Assert.Contains("wall", invalidReason.ToLowerInvariant());
+                Assert.False(game.IsPlacementValid("watchtower", 11, 7, out _));
+                game.BeginPlacement("watchtower");
+                Assert.Equal("watchtower", game.PlacingDefId);
+                typeof(RtsGame).GetProperty("PlacingDefId").GetSetMethod(true).Invoke(game, new object[] { null });
+
+                game.IssueToggleGate(gate.Id);
+                world.Step();
+                Assert.True(gate.GateOpen);
+
+                HudController hud = new HudController(game);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame { ViewportWidth = 1280, ViewportHeight = 720, WindowWidth = 1280, WindowHeight = 720 };
+                game.Selection.SelectBuilding(gate.Id);
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("hud.gate_open"));
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("cmd.gate_close_short"));
+
+                game.Selection.SetUnits(new[] { guardian.Id }, false);
+                game.IssueGarrisonSelected(tower.Id);
+                world.Step();
+                Assert.Contains(guardian.Id, tower.Garrison);
+                Assert.Equal(tower.Id, guardian.GarrisonBuildingId);
+                game.Selection.Prune(world, world.LocalPlayerId);
+                Assert.Empty(game.Selection.UnitIds);
+
+                game.Selection.SelectBuilding(tower.Id);
+                batch = new UiBatch();
+                hud.Build(batch, frame);
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("hud.tower_garrison", 1, 4));
+                Assert.Contains(batch.Texts, t => t.Text == Loc.T("cmd.tower_ungarrison_short"));
+                game.IssueUngarrison(tower.Id);
+                world.Step();
+                Assert.Empty(tower.Garrison);
+                Assert.Equal(-1, guardian.GarrisonBuildingId);
             });
         }
     }

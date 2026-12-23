@@ -335,7 +335,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteBoolean("ReturningCargo", u.ReturningCargo); w.WriteNumber("WorkBuildingId", u.WorkBuildingId);
                 w.WriteNumber("GatherTimer", u.GatherTimer); w.WriteNumber("BuildTimer", u.BuildTimer);
                 w.WriteString("LoadoutPrimary", u.LoadoutPrimary ?? string.Empty); w.WriteString("LoadoutSecondary", u.LoadoutSecondary ?? string.Empty);
-                w.WriteString("LoadoutShield", u.LoadoutShield ?? string.Empty); w.WriteNumber("WeaponPreference", u.WeaponPreference);
+                w.WriteString("LoadoutShield", u.LoadoutShield ?? string.Empty);
+                w.WriteBoolean("IsRetraining", u.IsRetraining); w.WriteNumber("RetrainRemaining", u.RetrainRemaining);
+                w.WriteNumber("RetrainTotal", u.RetrainTotal); w.WriteString("RetrainLoadoutPrimary", u.RetrainLoadoutPrimary ?? string.Empty);
+                w.WriteString("RetrainLoadoutSecondary", u.RetrainLoadoutSecondary ?? string.Empty);
+                w.WriteString("RetrainLoadoutShield", u.RetrainLoadoutShield ?? string.Empty);
+                w.WriteNumber("RetrainBuildingId", u.RetrainBuildingId);
+                w.WriteNumber("WeaponPreference", u.WeaponPreference);
                 w.WriteStartArray("Statuses");
                 foreach (StatusSave st in u.Statuses)
                 {
@@ -357,6 +363,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteNumber("AnimPhase", u.AnimPhase); w.WriteNumber("HitFlash", u.HitFlash); w.WriteBoolean("IsDead", u.IsDead);
                 w.WriteNumber("BoardedIn", u.BoardedIn); WriteIntArray(w, "Passengers", u.Passengers); w.WriteNumber("CrewOf", u.CrewOf);
                 WriteIntArray(w, "CrewUnitIds", u.CrewUnitIds); w.WriteNumber("ChargeTravel", u.ChargeTravel);
+                w.WriteNumber("GarrisonBuildingId", u.GarrisonBuildingId);
                 w.WriteEndObject();
             }
             w.WriteEndArray();
@@ -390,6 +397,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteBoolean("HasRally", b.HasRally); w.WriteNumber("RallyX", b.RallyX); w.WriteNumber("RallyY", b.RallyY);
                 w.WriteNumber("GoldNodeId", b.GoldNodeId); w.WriteBoolean("UnderAttackAlerted", b.UnderAttackAlerted);
                 w.WriteNumber("BurnTime", b.BurnTime); w.WriteBoolean("IsDead", b.IsDead);
+                w.WriteBoolean("GateOpen", b.GateOpen); w.WriteNumber("AttackCooldown", b.AttackCooldown);
+                WriteIntArray(w, "Garrison", b.Garrison);
                 w.WriteEndObject();
             }
             w.WriteEndArray();
@@ -401,6 +410,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 w.WriteNumber("Id", n.Id); w.WriteString("Kind", n.Kind ?? string.Empty); w.WriteNumber("Col", n.Col); w.WriteNumber("Row", n.Row);
                 w.WriteNumber("Amount", n.Amount); w.WriteNumber("MaxAmount", n.MaxAmount); w.WriteBoolean("Depleted", n.Depleted);
                 w.WriteBoolean("Covered", n.Covered); w.WriteNumber("ReservedBy", n.ReservedBy);
+                w.WriteString("Species", n.Species ?? string.Empty); w.WriteNumber("PosX", n.PosX); w.WriteNumber("PosY", n.PosY);
+                w.WriteNumber("HomeX", n.HomeX); w.WriteNumber("HomeY", n.HomeY); w.WriteNumber("TargetX", n.TargetX); w.WriteNumber("TargetY", n.TargetY);
+                w.WriteNumber("IdleTimer", n.IdleTimer); w.WriteNumber("Facing", n.Facing);
                 w.WriteEndObject();
             }
             w.WriteEndArray();
@@ -610,7 +622,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 u.ReturningCargo = Bool(e, "ReturningCargo", false); u.WorkBuildingId = Int(e, "WorkBuildingId", -1);
                 u.GatherTimer = Float(e, "GatherTimer", 0f); u.BuildTimer = Float(e, "BuildTimer", 0f);
                 u.LoadoutPrimary = Str(e, "LoadoutPrimary", string.Empty); u.LoadoutSecondary = Str(e, "LoadoutSecondary", string.Empty);
-                u.LoadoutShield = Str(e, "LoadoutShield", string.Empty); u.WeaponPreference = Int(e, "WeaponPreference", 0);
+                u.LoadoutShield = Str(e, "LoadoutShield", string.Empty);
+                u.IsRetraining = Bool(e, "IsRetraining", false); u.RetrainRemaining = Float(e, "RetrainRemaining", 0f);
+                u.RetrainTotal = Float(e, "RetrainTotal", 0f); u.RetrainLoadoutPrimary = Str(e, "RetrainLoadoutPrimary", string.Empty);
+                u.RetrainLoadoutSecondary = Str(e, "RetrainLoadoutSecondary", string.Empty);
+                u.RetrainLoadoutShield = Str(e, "RetrainLoadoutShield", string.Empty);
+                u.RetrainBuildingId = Int(e, "RetrainBuildingId", -1);
+                u.WeaponPreference = Int(e, "WeaponPreference", 0);
                 foreach (JsonElement se in Arr(e, "Statuses"))
                 {
                     u.Statuses.Add(new StatusSave
@@ -632,6 +650,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 u.AnimPhase = Float(e, "AnimPhase", 0f); u.HitFlash = Float(e, "HitFlash", 0f); u.IsDead = Bool(e, "IsDead", false);
                 u.BoardedIn = Int(e, "BoardedIn", -1); u.Passengers = IntList(e, "Passengers"); u.CrewOf = Int(e, "CrewOf", -1);
                 u.CrewUnitIds = IntList(e, "CrewUnitIds"); u.ChargeTravel = Float(e, "ChargeTravel", 0f);
+                u.GarrisonBuildingId = Int(e, "GarrisonBuildingId", -1);
                 st.Units.Add(u);
             }
 
@@ -663,6 +682,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 b.HasRally = Bool(e, "HasRally", false); b.RallyX = Float(e, "RallyX", 0f); b.RallyY = Float(e, "RallyY", 0f);
                 b.GoldNodeId = Int(e, "GoldNodeId", -1); b.UnderAttackAlerted = Bool(e, "UnderAttackAlerted", false);
                 b.BurnTime = Float(e, "BurnTime", 0f); b.IsDead = Bool(e, "IsDead", false);
+                b.GateOpen = Bool(e, "GateOpen", false); b.AttackCooldown = Float(e, "AttackCooldown", 0f);
+                b.Garrison = IntList(e, "Garrison");
                 st.Buildings.Add(b);
             }
 
@@ -672,7 +693,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 {
                     Id = Int(e, "Id", 0), Kind = Str(e, "Kind", "wood"), Col = Int(e, "Col", 0), Row = Int(e, "Row", 0),
                     Amount = Float(e, "Amount", 0f), MaxAmount = Float(e, "MaxAmount", 0f), Depleted = Bool(e, "Depleted", false),
-                    Covered = Bool(e, "Covered", false), ReservedBy = Int(e, "ReservedBy", -1)
+                    Covered = Bool(e, "Covered", false), ReservedBy = Int(e, "ReservedBy", -1),
+                    Species = Str(e, "Species", string.Empty), PosX = Float(e, "PosX", 0f), PosY = Float(e, "PosY", 0f),
+                    HomeX = Float(e, "HomeX", 0f), HomeY = Float(e, "HomeY", 0f), TargetX = Float(e, "TargetX", 0f),
+                    TargetY = Float(e, "TargetY", 0f), IdleTimer = Float(e, "IdleTimer", 0f), Facing = Float(e, "Facing", 0f)
                 });
             }
 

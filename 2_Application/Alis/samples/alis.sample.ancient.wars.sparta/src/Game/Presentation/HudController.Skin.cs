@@ -164,7 +164,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             int idleWorkers = 0;
             foreach (Unit unit in world.Units)
             {
-                if (!unit.IsDead && unit.OwnerId == humanId && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
+                if (!unit.IsDead && unit.GarrisonBuildingId < 0 && unit.OwnerId == humanId && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
                 {
                     idleWorkers++;
                 }
@@ -689,7 +689,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Text(UiTheme.FitText(statsLine, textMax, 0.95f), infoX + 10f, infoY + 24f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, false);
                 string statusLine = Loc.T("hud.unit_status_compact", (world.GetUnitArmor(first) * 100f).ToString("0"), first.Def.Speed.ToString("0.#"), StanceName(first.Stance), FormationName(first.Formation));
                 ui.Text(UiTheme.FitText(statusLine, textMax, 0.92f), infoX + 10f, infoY + 38f, UiTheme.Dim, 0.92f, UiTextAlign.Left, false);
-                if (first.Def.IsHero)
+                if (first.IsRetraining)
+                {
+                    string retraining = Loc.T("hud.retraining_status", (int) MathF.Ceiling(first.RetrainRemaining));
+                    ui.Text(UiTheme.FitText(retraining, textMax, 0.95f), infoX + 10f, infoY + 52f, UiTheme.Warning, 0.95f, UiTextAlign.Left, false);
+                    float fraction = first.RetrainTotal > 0f ? 1f - first.RetrainRemaining / first.RetrainTotal : 1f;
+                    UiTheme.DrawBar(ui, infoX + 10f, infoY + 66f, MathF.Min(180f, infoW - 24f), 5f, fraction, UiTheme.Info);
+                }
+                else if (first.Def.IsHero)
                 {
                     int xp = (int) MathF.Round(first.Xp);
                     ui.Text(UiTheme.FitText(Loc.T("hud.xp") + " " + xp + "  " + Loc.T("hud.hero_level", first.Level), textMax, 0.95f), infoX + 10f, infoY + 52f, UiTheme.GoldBright, 0.95f, UiTextAlign.Left, false);
@@ -708,23 +715,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Text(UiTheme.FitText(StateName(first), textMax, 0.95f), infoX + 10f, infoY + 52f, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
                 }
 
-                // Equipment cycle controls (keeps the designer/loadout accessible in-game).
+                bool sameType = ownUnits.TrueForAll(u => u.DefId == first.DefId);
+                bool designable = UnitDesigner.CanDesign(first.Def);
+                bool showRetrainButton = designable && sameType && !first.IsRetraining;
+                float retrainButtonW = 132f;
+                float retrainX = infoX + infoW - retrainButtonW - 10f;
+                float equipWidth = showRetrainButton ? infoW - 16f - retrainButtonW - 16f : infoW - 16f;
                 float rowY = infoY + 72f;
                 if (first.Def.CanEquipWeapons)
                 {
-                    DrawHudEquipRow(ui, world, "primary", "P", first.Loadout.Primary, infoX + 8f, infoW - 16f, rowY);
-                    rowY += 17f;
-                    DrawHudEquipRow(ui, world, "secondary", "S", first.Loadout.Secondary, infoX + 8f, infoW - 16f, rowY);
-                    rowY += 17f;
+                    DrawHudEquipRow(ui, world, Loc.T("equip.primary"), first.Loadout.Primary, infoX + 8f, equipWidth, rowY);
+                    rowY += 16f;
+                    DrawHudEquipRow(ui, world, Loc.T("equip.secondary"), first.Loadout.Secondary, infoX + 8f, equipWidth, rowY);
+                    rowY += 16f;
                 }
 
                 if (first.Def.CanEquipShield)
                 {
-                    DrawHudEquipRow(ui, world, "shield", "D", first.Loadout.Shield, infoX + 8f, infoW - 16f, rowY);
+                    DrawHudEquipRow(ui, world, Loc.T("equip.shield"), first.Loadout.Shield, infoX + 8f, equipWidth, rowY);
                 }
                 else if (first.Def.IsWorker)
                 {
                     MenuIconButton(ui, infoX + infoW - 36f, infoY + 80f, 26f, 24f, "repair", _game.ToggleAutoRepair, Loc.T("tip.auto_repair"), _game.AutoRepair);
+                }
+
+                if (showRetrainButton)
+                {
+                    MenuButton(ui, retrainX, infoY + 70f, retrainButtonW, 44f, Loc.T("cmd.retrain"), _game.OpenRetrainDesigner, "train", false, true, Loc.T("tip.retrain"), 0.82f);
                 }
             }
             else if (ownBuilding != null)
@@ -778,6 +795,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 else
                 {
                     string hint = !ownBuilding.Complete ? Loc.T("cmd.site_1")
+                        : ownBuilding.Def.IsGate ? Loc.T(ownBuilding.GateOpen ? "hud.gate_open" : "hud.gate_closed")
+                        : ownBuilding.Def.IsTower ? Loc.T("hud.tower_garrison", ownBuilding.Garrison.Count, ownBuilding.Def.GarrisonCapacity)
                         : ownBuilding.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workers")
                         : ownBuilding.Def.Trains.Count > 0 || ownBuilding.Def.Research ? Loc.T("hud.building_hint_production")
                         : Loc.T("cmd.no_commands_line");
@@ -834,19 +853,61 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        private void DrawHudEquipRow(UiBatch ui, SimWorld world, string slot, string shortLabel, string equipmentId, float x, float width, float y)
+        private void DrawHudEquipRow(UiBatch ui, SimWorld world, string label, string equipmentId, float x, float width, float y)
         {
-            ui.Text(shortLabel + ":", x, y + 2f, UiTheme.Dim, 0.9f, UiTextAlign.Left, false);
-            MenuIconButton(ui, x + 24f, y, 18f, 16f, "arrow_left", () => _game.CycleEquipment(slot, -1), Loc.T("tip.equip_prev"));
+            if (!string.IsNullOrEmpty(equipmentId))
+            {
+                var icon = UiAssets.EquipmentIcon(equipmentId);
+                if (icon != null)
+                {
+                    ui.Image(icon, x, y - 2f, 16f, 16f);
+                }
+            }
+
+            ui.Text(UiTheme.FitText(label + ":", 56f, 0.8f), x + 18f, y + 1f, UiTheme.Dim, 0.8f, UiTextAlign.Left, false);
             string name = string.IsNullOrEmpty(equipmentId) ? Loc.T("hud.designer_empty") : EquipmentLabel(world, equipmentId);
-            ui.Text(UiTheme.FitText(name, width - 76f, 0.9f), x + 48f, y + 2f, string.IsNullOrEmpty(equipmentId) ? UiTheme.Muted : UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
-            MenuIconButton(ui, x + width - 20f, y, 18f, 16f, "arrow_right", () => _game.CycleEquipment(slot, 1), Loc.T("tip.equip_next"));
+            ui.Text(UiTheme.FitText(name, MathF.Max(24f, width - 80f), 0.88f), x + 78f, y + 1f, string.IsNullOrEmpty(equipmentId) ? UiTheme.Muted : UiTheme.Parchment, 0.88f, UiTextAlign.Left, false);
+        }
+
+        private void DrawRetrainingGridHud(UiBatch ui, Unit unit, float x, float y, float w, float h)
+        {
+            float gx = x + 12f;
+            float gy = y + 12f;
+            float innerW = w - 24f;
+            ui.Text(UiTheme.FitText(Loc.T("hud.retraining_title"), innerW, 1f), gx, gy, UiTheme.Info, 1f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitText(Loc.T("hud.retraining_target", Loc.T(unit.Def.Name)), innerW, 0.86f), gx, gy + 17f, UiTheme.Parchment, 0.86f, UiTextAlign.Left, false);
+            float fraction = unit.RetrainTotal > 0f ? Math.Clamp(1f - unit.RetrainRemaining / unit.RetrainTotal, 0f, 1f) : 1f;
+            UiTheme.DrawBar(ui, gx, gy + 36f, innerW, 8f, fraction, UiTheme.Info);
+            ui.Text(UiTheme.FitText(Loc.T("hud.retraining_remaining", (int) MathF.Ceiling(unit.RetrainRemaining)), innerW, 0.9f), gx, gy + 50f, UiTheme.GoldBright, 0.9f, UiTextAlign.Left, true);
+            int chars = Math.Clamp((int) (innerW / (6f * 0.82f)), 24, 60);
+            int line = 0;
+            foreach (string wrapped in Wrap(Loc.T("hud.retraining_hint"), chars))
+            {
+                if (line >= 3) break;
+                ui.Text(UiTheme.FitText(wrapped, innerW, 0.82f), gx, gy + 68f + line * 13f, UiTheme.Dim, 0.82f, UiTextAlign.Left, false);
+                line++;
+            }
         }
 
         private void DrawCommandGridHud(UiBatch ui, SimWorld world, int humanId, List<Unit> ownUnits, Building ownBuilding, Unit inspected, float x, float y, float w, float h)
         {
             UiTheme.DrawPanel(ui, x, y, w, h, true);
             _regions.Add(new Region { X = x, Y = y, W = w, H = h, OnClick = () => { } });
+            if (ownUnits.Count > 0 && ownUnits.TrueForAll(u => u.IsRetraining))
+            {
+                DrawRetrainingGridHud(ui, ownUnits[0], x, y, w, h);
+                return;
+            }
+
+            if (ownUnits.Count > 0)
+            {
+                ownUnits = ownUnits.FindAll(u => !u.IsRetraining);
+                if (ownUnits.Count == 0)
+                {
+                    return;
+                }
+            }
+
             float gx = x + 10f;
             float gy = y + 10f;
             float cw = 48f;
@@ -1009,6 +1070,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             PlayerState player = world.Player(building.OwnerId);
+            if (building.Def.IsGate)
+            {
+                int gateId = building.Id;
+                add(cell++, "b_" + building.Def.Id, null, Loc.T("tip.gate_toggle"),
+                    () => _game.IssueToggleGate(gateId), building.GateOpen, true, -1f,
+                    Loc.T(building.GateOpen ? "cmd.gate_close_short" : "cmd.gate_open_short"));
+                return;
+            }
+
+            if (building.Def.IsTower)
+            {
+                int towerId = building.Id;
+                if (building.Garrison.Count > 0)
+                {
+                    add(cell++, "b_" + building.Def.Id, null, Loc.T("tip.tower_ungarrison"),
+                        () => _game.IssueUngarrison(towerId), false, true, -1f,
+                        Loc.T("cmd.tower_ungarrison_short"));
+                }
+
+                return;
+            }
+
             if (building.Def.Trains.Count > 0)
             {
                 for (int i = 0; i < building.Def.Trains.Count && i < 12; i++)
@@ -1100,7 +1183,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     string tooltip = Loc.T("cmd.equip_tip", equipment.Name, equipment.Description,
                         string.IsNullOrEmpty(equipment.Tech) ? Loc.T("common.none") : Loc.T(world.Db.Tech(equipment.Tech).Name),
                         CostFull(equipment.CostGold, equipment.CostWood, 0), equipment.CraftSeconds);
-                    add(cell++, "craft", null, tooltip, () => _game.IssueCraft(buildingId, equipmentId), crafted || queued, !crafted && unlocked && affordable, -1f, crafted ? Loc.T("hud.cost_ok") : !unlocked ? Loc.T("hud.cost_locked") : CostShort(equipment.CostGold, equipment.CostWood, 0));
+                    add(cell++, UiAssets.EquipmentIconName(equipment.Id), null, tooltip, () => _game.IssueCraft(buildingId, equipmentId), crafted || queued, !crafted && unlocked && affordable, -1f, crafted ? Loc.T("hud.cost_ok") : !unlocked ? Loc.T("hud.cost_locked") : CostShort(equipment.CostGold, equipment.CostWood, 0));
                 }
 
                 return;

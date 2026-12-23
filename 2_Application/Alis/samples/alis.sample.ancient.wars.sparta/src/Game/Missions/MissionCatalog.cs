@@ -16,6 +16,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// <summary>Id of the default Thermopylae mission.</summary>
         public const string DefaultId = "thermopylae";
 
+        /// <summary>Id of the debug-only testing grounds template.</summary>
+        public const string TestingGroundsId = "testing_grounds";
+
         /// <summary>All selectable missions in display order.</summary>
         public static readonly IReadOnlyList<MissionInfo> Missions = new[]
         {
@@ -103,7 +106,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         };
 
         /// <summary>Nine map templates used by the regular custom battle catalogue.</summary>
-        public static readonly IReadOnlyList<MissionInfo> CustomTemplates = new[]
+        private static readonly MissionInfo[] RegularCustomTemplates = new[]
         {
             new MissionInfo
             {
@@ -160,6 +163,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Description = LocalizedText.FromKey("map.eternal_enmity.description")
             }
         };
+
+        /// <summary>Regular custom templates plus the debug-only testing grounds when compiled in Debug.</summary>
+        public static readonly IReadOnlyList<MissionInfo> CustomTemplates = BuildCustomTemplates();
 
         /// <summary>Additional map templates used by unlockable special skirmish maps.</summary>
         public static readonly IReadOnlyList<MissionInfo> SpecialTemplates = new[]
@@ -371,6 +377,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         public static MissionInfo FindTemplate(string id)
         {
             return Find(id) ?? FindSpecialTemplate(id) ?? FindCustomTemplate(id);
+        }
+
+        private static IReadOnlyList<MissionInfo> BuildCustomTemplates()
+        {
+            List<MissionInfo> templates = new List<MissionInfo>(RegularCustomTemplates);
+#if DEBUG
+            templates.Add(new MissionInfo
+            {
+                Id = TestingGroundsId,
+                Campaign = -1,
+                Order = 9,
+                File = "mission_testing_grounds.json",
+                Name = LocalizedText.FromKey("map.testing_grounds.name"),
+                Description = LocalizedText.FromKey("map.testing_grounds.description")
+            });
+#endif
+            return templates;
         }
 
         /// <summary>True when a mission or skirmish template exists for skirmish generation.</summary>

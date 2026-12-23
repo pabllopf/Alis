@@ -214,19 +214,24 @@ namespace Alis.Core.Graphic.Platforms.Osx
         public void SetCursorVisible(bool visible)
         {
             uint display = ObjectiveCInterop.CGMainDisplayID();
-            if (display == 0)
-            {
-                return;
-            }
-
             if (visible && cursorHidden)
             {
-                ObjectiveCInterop.CGDisplayShowCursor(display);
+                ObjectiveCInterop.NSCursorUnhide();
+                if (display != 0)
+                {
+                    ObjectiveCInterop.CGDisplayShowCursor(display);
+                }
+
                 cursorHidden = false;
             }
             else if (!visible && !cursorHidden)
             {
-                ObjectiveCInterop.CGDisplayHideCursor(display);
+                if (display != 0)
+                {
+                    ObjectiveCInterop.CGDisplayHideCursor(display);
+                }
+
+                ObjectiveCInterop.NSCursorHide();
                 cursorHidden = true;
             }
         }

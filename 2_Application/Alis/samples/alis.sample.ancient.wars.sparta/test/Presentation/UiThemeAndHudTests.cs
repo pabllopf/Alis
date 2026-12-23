@@ -78,7 +78,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         {
             GameDatabase database = TestWorld.Database();
             List<BuildingDef> buildable = database.Buildings.Where(b => b.Buildable).ToList();
-            Assert.Equal(60, buildable.Count);
+            Assert.Equal(63, buildable.Count);
             HashSet<int> hashes = new HashSet<int>();
             foreach (BuildingDef building in buildable)
             {

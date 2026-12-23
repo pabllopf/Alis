@@ -613,6 +613,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
                     writer.WriteNumber("col", place.Col);
                     writer.WriteNumber("row", place.Row);
                     break;
+                case ToggleGateCommand gate:
+                    writer.WriteNumber("building", gate.BuildingId);
+                    break;
+                case GarrisonCommand garrison:
+                    writer.WriteNumber("building", garrison.BuildingId);
+                    WriteInts(writer, "u", garrison.UnitIds);
+                    writer.WriteBoolean("ungarrison", garrison.Ungarrison);
+                    break;
                 case TrainUnitCommand train:
                     writer.WriteNumber("building", train.BuildingId);
                     writer.WriteString("def", train.UnitDefId ?? string.Empty);
@@ -633,10 +641,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
                     writer.WriteNumber("building", craft.BuildingId);
                     writer.WriteString("equipment", craft.EquipmentId ?? string.Empty);
                     break;
-                case EquipCommand equip:
-                    WriteInts(writer, "u", equip.UnitIds);
-                    writer.WriteString("slot", equip.Slot ?? string.Empty);
-                    writer.WriteString("equipment", equip.EquipmentId ?? string.Empty);
+                case RetrainUnitCommand retrain:
+                    writer.WriteNumber("building", retrain.BuildingId);
+                    WriteInts(writer, "u", retrain.UnitIds);
+                    writer.WriteString("def", retrain.UnitDefId ?? string.Empty);
+                    writer.WriteString("primary", retrain.Loadout.Primary ?? string.Empty);
+                    writer.WriteString("secondary", retrain.Loadout.Secondary ?? string.Empty);
+                    writer.WriteString("shield", retrain.Loadout.Shield ?? string.Empty);
                     break;
                 case StanceCommand stance:
                     WriteInts(writer, "u", stance.UnitIds);
@@ -721,10 +732,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
                 case SalvageCommand _: return "salvage";
                 case AssignWorkerCommand _: return "assign";
                 case PlaceBuildingCommand _: return "place";
+                case ToggleGateCommand _: return "toggleGate";
+                case GarrisonCommand _: return "garrison";
                 case TrainUnitCommand _: return "train";
                 case ResearchCommand _: return "research";
                 case CraftCommand _: return "craft";
-                case EquipCommand _: return "equip";
+                case RetrainUnitCommand _: return "retrain";
                 case StanceCommand _: return "stance";
                 case FormationCommand _: return "formation";
                 case ToggleWeaponCommand _: return "toggleWeapon";
@@ -828,6 +841,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
                 case "place":
                     command = new PlaceBuildingCommand { DefId = ReadString(item, "def"), Col = ReadInt(item, "col", 0), Row = ReadInt(item, "row", 0) };
                     break;
+                case "toggleGate":
+                    command = new ToggleGateCommand { BuildingId = ReadInt(item, "building", -1) };
+                    break;
+                case "garrison":
+                    command = new GarrisonCommand
+                    {
+                        BuildingId = ReadInt(item, "building", -1),
+                        UnitIds = ReadInts(item, "u"),
+                        Ungarrison = ReadBool(item, "ungarrison", false)
+                    };
+                    break;
                 case "train":
                     Loadout? loadout = null;
                     if (ReadBool(item, "hasLoadout", false))
@@ -843,8 +867,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
                 case "craft":
                     command = new CraftCommand { BuildingId = ReadInt(item, "building", -1), EquipmentId = ReadString(item, "equipment") };
                     break;
-                case "equip":
-                    command = new EquipCommand { UnitIds = ReadInts(item, "u"), Slot = ReadString(item, "slot"), EquipmentId = ReadString(item, "equipment") };
+                case "retrain":
+                    command = new RetrainUnitCommand
+                    {
+                        BuildingId = ReadInt(item, "building", -1),
+                        UnitIds = ReadInts(item, "u"),
+                        UnitDefId = ReadString(item, "def"),
+                        Loadout = new Loadout(ReadString(item, "primary"), ReadString(item, "secondary"), ReadString(item, "shield"))
+                    };
                     break;
                 case "stance":
                     command = new StanceCommand { UnitIds = ReadInts(item, "u"), Stance = (Stance) ReadInt(item, "stance", 0) };

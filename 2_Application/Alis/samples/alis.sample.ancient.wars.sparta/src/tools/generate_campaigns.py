@@ -248,6 +248,10 @@ def make_mission(mission_id, file_name, faction, enemy_faction, map_key, name, b
 
     reserved = map_layouts.reserved_for_buildings(initial_buildings, initial_units, BUILDING_SIZES)
     reserved |= map_layouts.reserved_for_skirmish(w, h)
+    if mission_id == "testing_grounds":
+        for y in range(2, 25):
+            for x in range(2, 31):
+                reserved.add((x, y))
     nodes = map_layouts.build_nodes(map_key, tiles, reserved=reserved, extra_reserved=avoided)
 
     rally_x, rally_y = find_walkable(tiles, e_base[0], e_base[1] + 4, avoided)
@@ -360,6 +364,10 @@ SPECIAL_MAPS = [
     ("special_nile_delta", "mission_special_nile_delta.json", "egyptians", "persians", "special_nile_delta", "rain", "area", "normal"),
 ]
 
+DEBUG_MAPS = [
+    ("testing_grounds", "mission_testing_grounds.json", "lacedaemonians", "persians", "custom_testing_grounds", "clear", "area", "normal"),
+]
+
 
 def main():
     os.makedirs(DATA, exist_ok=True)
@@ -376,7 +384,11 @@ def main():
         name, briefing = map_strings(key)
         make_mission(key, file_name, faction, enemy_faction, map_key, name, briefing,
                      difficulty, optional, weather)
-    print("missions generated:", len(NEW_MISSIONS) + len(CUSTOM_MAPS) + len(SPECIAL_MAPS))
+    for key, file_name, faction, enemy_faction, map_key, weather, optional, difficulty in DEBUG_MAPS:
+        name, briefing = map_strings(key)
+        make_mission(key, file_name, faction, enemy_faction, map_key, name, briefing,
+                     difficulty, optional, weather)
+    print("missions generated:", len(NEW_MISSIONS) + len(CUSTOM_MAPS) + len(SPECIAL_MAPS) + len(DEBUG_MAPS))
 
 
 if __name__ == "__main__":

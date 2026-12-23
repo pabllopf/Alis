@@ -14,6 +14,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
     public sealed partial class HudController
     {
+        private const int PreviewReferenceWidth = 56;
+        private const int PreviewReferenceHeight = 40;
+        private const int PreviewRulerStep = 4;
+        private const int PreviewScaleTiles = 8;
+
         private SkirmishPreview _customPreview;
         private string _customPreviewKey = string.Empty;
 
@@ -58,7 +63,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return _customPreview;
         }
 
-        /// <summary>Draws the tactical map preview with terrain, resource spots and starting bases.</summary>
+        /// <summary>Draws the tactical map preview with detailed terrain, scale, resource spots and starting bases.</summary>
         private void DrawCustomMapPreview(UiBatch ui, CustomMapInfo map, float x, float y, float w, float h)
         {
             ui.Rect(x, y, w, h, new Color(8, 10, 12, 252));
@@ -79,77 +84,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            const float pad = 8f;
-            float availableW = MathF.Max(1f, w - pad * 2f);
-            float availableH = MathF.Max(1f, h - pad * 2f);
-            float cell = MathF.Min(availableW / preview.Width, availableH / preview.Height);
+            const float padX = 14f;
+            const float padTop = 10f;
+            const float bottomReserve = 34f;
+            float contentX = x + padX;
+            float contentY = y + padTop;
+            float contentW = MathF.Max(1f, w - padX * 2f);
+            float contentH = MathF.Max(1f, h - padTop - bottomReserve);
+            DrawPreviewBoard(ui, contentX, contentY, contentW, contentH);
+
+            // Public maps all share one scale so their real footprints are comparable; the 72x56
+            // Debug testing ground only scales down when it would otherwise overflow the frame.
+            float referenceCell = MathF.Min(contentW / PreviewReferenceWidth, contentH / PreviewReferenceHeight);
+            float cell = referenceCell;
+            if (preview.Width > PreviewReferenceWidth || preview.Height > PreviewReferenceHeight)
+            {
+                cell = MathF.Min(contentW / preview.Width, contentH / preview.Height);
+            }
+
+            cell = MathF.Max(1f, cell);
             float mapW = cell * preview.Width;
             float mapH = cell * preview.Height;
-            float mapX = x + (w - mapW) * 0.5f;
-            float mapY = y + (h - mapH) * 0.5f;
+            float mapX = contentX + (contentW - mapW) * 0.5f;
+            float mapY = contentY + (contentH - mapH) * 0.5f;
 
-            ui.Rect(mapX - 3f, mapY - 3f, mapW + 6f, mapH + 6f, new Color(22, 26, 30, 255));
-            for (int row = 0; row < preview.Height; row++)
-            {
-                string line = preview.Tiles[row] ?? string.Empty;
-                Color runColor = PreviewTerrainColor(line.Length > 0 ? line[0] : '.');
-                int runStart = 0;
-                for (int col = 1; col <= preview.Width; col++)
-                {
-                    Color current = col < preview.Width
-                        ? PreviewTerrainColor(col < line.Length ? line[col] : '.')
-                        : new Color(0, 0, 0, 0);
-                    if (col == preview.Width || !SamePreviewColor(current, runColor))
-                    {
-                        ui.Rect(mapX + runStart * cell, mapY + row * cell,
-                            (col - runStart) * cell + 0.35f, cell + 0.35f, runColor);
-                        runStart = col;
-                        runColor = current;
-                    }
-                }
-            }
-
-            float marker = MathF.Max(2.4f, cell * 0.34f);
-            float outline = MathF.Max(0.8f, marker * 0.22f);
-            foreach (SkirmishPreviewResource node in preview.Resources)
-            {
-                if (node.Col < 0 || node.Row < 0 || node.Col >= preview.Width || node.Row >= preview.Height)
-                {
-                    continue;
-                }
-
-                Color color = PreviewResourceColor(node.Kind);
-                float cx = mapX + (node.Col + 0.5f) * cell;
-                float cy = mapY + (node.Row + 0.5f) * cell;
-                ui.Rect(cx - marker * 0.5f - outline, cy - marker * 0.5f - outline,
-                    marker + outline * 2f, marker + outline * 2f, new Color(8, 10, 12, 205));
-                ui.Rect(cx - marker * 0.5f, cy - marker * 0.5f, marker, marker, color);
-            }
-
-            float stroke = MathF.Max(1f, cell * 0.12f);
-            foreach (SkirmishPreviewBase item in preview.Bases)
-            {
-                if (item.Col < 0 || item.Row < 0 || item.Col + item.Width > preview.Width || item.Row + item.Height > preview.Height)
-                {
-                    continue;
-                }
-
-                Color color = BasePreviewColor(item.OwnerId);
-                float bx = mapX + item.Col * cell;
-                float by = mapY + item.Row * cell;
-                float bw = item.Width * cell;
-                float bh = item.Height * cell;
-                ui.Rect(bx - stroke, by - stroke, bw + stroke * 2f, bh + stroke * 2f, new Color(8, 10, 12, 235));
-                ui.Rect(bx, by, bw, bh, new Color(color.R, color.G, color.B, (byte) 220));
-                ui.Rect(bx, by, bw, stroke, new Color(255, 242, 214, 230));
-                ui.Rect(bx, by + bh - stroke, bw, stroke, new Color(25, 20, 14, 210));
-                ui.Rect(bx, by, stroke, bh, new Color(255, 242, 214, 120));
-                ui.Rect(bx + bw - stroke, by, stroke, bh, new Color(25, 20, 14, 150));
-                float labelScale = MathF.Max(0.7f, MathF.Min(0.92f, bw / 32f));
-                ui.Text((item.OwnerId + 1).ToString(), bx + bw * 0.5f,
-                    by + (bh - 9f * labelScale) * 0.5f, new Color(255, 248, 226, 255),
-                    labelScale, UiTextAlign.Center, true);
-            }
+            DrawPreviewFrame(ui, mapX, mapY, mapW, mapH);
+            DrawPreviewTerrain(ui, preview, mapX, mapY, cell);
+            DrawPreviewChunkGrid(ui, preview, mapX, mapY, mapW, mapH, cell);
+            DrawPreviewRulers(ui, preview, mapX, mapY, cell);
+            DrawPreviewResources(ui, preview, mapX, mapY, cell);
+            DrawPreviewBases(ui, preview, mapX, mapY, cell);
+            DrawPreviewScale(ui, preview, x, y, w, h, cell);
         }
 
         /// <summary>Draws the resource counts and player-base colour legend beside the map preview.</summary>
@@ -162,17 +127,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x + w - 2f, y, 2f, h, UiTheme.SteelDeep);
 
             float textX = x + 10f;
-            float maxText = w - 36f;
+            float maxText = w - 38f;
             ui.Text(UiTheme.FitText(Loc.T("custom.resources_title"), maxText + 10f, 0.84f),
                 textX, y + 9f, UiTheme.GoldBright, 0.84f, UiTextAlign.Left, true);
             float rowY = y + 29f;
-            DrawPreviewResourceRow(ui, textX, rowY, PreviewResourceColor("wood"),
+            DrawPreviewResourceRow(ui, textX, rowY, "wood", PreviewResourceColor("wood"),
                 Loc.T("custom.resource_summary", Loc.T("hud.wood"), preview != null ? preview.WoodNodeCount : 0), maxText);
             rowY += 17f;
-            DrawPreviewResourceRow(ui, textX, rowY, PreviewResourceColor("gold"),
+            DrawPreviewResourceRow(ui, textX, rowY, "gold", PreviewResourceColor("gold"),
                 Loc.T("custom.resource_summary", Loc.T("hud.gold"), preview != null ? preview.GoldNodeCount : 0), maxText);
             rowY += 17f;
-            DrawPreviewResourceRow(ui, textX, rowY, PreviewResourceColor("hunt"),
+            DrawPreviewResourceRow(ui, textX, rowY, "food", PreviewResourceColor("hunt"),
                 Loc.T("custom.resource_summary", Loc.T("hud.food"), preview != null ? preview.HuntNodeCount : 0), maxText);
 
             float separatorY = y + 86f;
@@ -210,11 +175,384 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        private static void DrawPreviewResourceRow(UiBatch ui, float x, float y, Color color, string text, float maxText)
+        private static void DrawPreviewBoard(UiBatch ui, float x, float y, float w, float h)
         {
-            ui.Rect(x, y + 2f, 8f, 8f, new Color(8, 10, 12, 235));
-            ui.Rect(x + 1f, y + 3f, 6f, 6f, color);
-            ui.Text(UiTheme.FitText(text, maxText, 0.74f), x + 13f, y, UiTheme.Parchment, 0.74f, UiTextAlign.Left, false);
+            ui.Rect(x, y, w, h, new Color(10, 14, 18, 205));
+            ui.Rect(x, y, w, 1f, new Color(72, 78, 82, 130));
+            ui.Rect(x, y, 1f, h, new Color(72, 78, 82, 130));
+            for (float gx = x + 24f; gx < x + w; gx += 24f)
+            {
+                ui.Rect(gx, y, 1f, h, new Color(88, 102, 110, 24));
+            }
+
+            for (float gy = y + 24f; gy < y + h; gy += 24f)
+            {
+                ui.Rect(x, gy, w, 1f, new Color(88, 102, 110, 24));
+            }
+        }
+
+        private static void DrawPreviewFrame(UiBatch ui, float mapX, float mapY, float mapW, float mapH)
+        {
+            ui.Rect(mapX + 3f, mapY + 4f, mapW, mapH, new Color(0, 0, 0, 125));
+            ui.Rect(mapX - 5f, mapY - 5f, mapW + 10f, mapH + 10f, new Color(18, 22, 27, 255));
+            ui.Rect(mapX - 4f, mapY - 4f, mapW + 8f, mapH + 8f, new Color(116, 98, 64, 255));
+            ui.Rect(mapX - 2.5f, mapY - 2.5f, mapW + 5f, mapH + 5f, new Color(6, 8, 10, 255));
+            Color pin = new Color(236, 214, 160, 210);
+            ui.Rect(mapX - 4f, mapY - 4f, 2f, 2f, pin);
+            ui.Rect(mapX + mapW + 2f, mapY - 4f, 2f, 2f, pin);
+            ui.Rect(mapX - 4f, mapY + mapH + 2f, 2f, 2f, pin);
+            ui.Rect(mapX + mapW + 2f, mapY + mapH + 2f, 2f, 2f, pin);
+        }
+
+        private static void DrawPreviewTerrain(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
+        {
+            for (int row = 0; row < preview.Height; row++)
+            {
+                string line = preview.Tiles[row] ?? string.Empty;
+                Color runColor = PreviewTerrainColor(line.Length > 0 ? line[0] : '.');
+                int runStart = 0;
+                for (int col = 1; col <= preview.Width; col++)
+                {
+                    Color current = col < preview.Width
+                        ? PreviewTerrainColor(col < line.Length ? line[col] : '.')
+                        : new Color(0, 0, 0, 0);
+                    if (col == preview.Width || !SamePreviewColor(current, runColor))
+                    {
+                        ui.Rect(mapX + runStart * cell, mapY + row * cell,
+                            (col - runStart) * cell + 0.35f, cell + 0.35f, runColor);
+                        runStart = col;
+                        runColor = current;
+                    }
+                }
+            }
+
+            float foam = MathF.Max(0.8f, cell * 0.13f);
+            float shore = MathF.Max(0.8f, cell * 0.15f);
+            for (int row = 0; row < preview.Height; row++)
+            {
+                for (int col = 0; col < preview.Width; col++)
+                {
+                    char terrain = PreviewTerrainAt(preview, col, row);
+                    float tx = mapX + col * cell;
+                    float ty = mapY + row * cell;
+                    int hash = PreviewHash(col, row);
+                    switch (terrain)
+                    {
+                        case '~':
+                            if ((hash & 3) == 0)
+                            {
+                                float wx = tx + cell * (0.14f + ((hash >> 2) & 3) * 0.12f);
+                                float wy = ty + cell * (0.34f + ((hash >> 4) & 1) * 0.28f);
+                                float ww = cell * (0.26f + ((hash >> 5) & 1) * 0.18f);
+                                ui.Rect(wx, wy, ww, MathF.Max(0.8f, cell * 0.10f), new Color(108, 156, 186, 150));
+                            }
+                            else if ((hash & 15) == 5)
+                            {
+                                ui.Rect(tx + cell * 0.16f, ty + cell * 0.56f, cell * 0.58f, MathF.Max(0.8f, cell * 0.10f),
+                                    new Color(24, 58, 88, 150));
+                            }
+
+                            Color waterFoam = new Color(178, 214, 226, 175);
+                            if (PreviewTerrainAt(preview, col, row - 1) != '~')
+                            {
+                                ui.Rect(tx, ty, cell + 0.35f, foam, waterFoam);
+                            }
+
+                            if (PreviewTerrainAt(preview, col, row + 1) != '~')
+                            {
+                                ui.Rect(tx, ty + cell - foam, cell + 0.35f, foam, waterFoam);
+                            }
+
+                            if (PreviewTerrainAt(preview, col - 1, row) != '~')
+                            {
+                                ui.Rect(tx, ty, foam, cell + 0.35f, waterFoam);
+                            }
+
+                            if (PreviewTerrainAt(preview, col + 1, row) != '~')
+                            {
+                                ui.Rect(tx + cell - foam, ty, foam, cell + 0.35f, waterFoam);
+                            }
+
+                            break;
+                        case '#':
+                            ui.Rect(tx + cell * 0.12f, ty + cell * 0.12f, cell * 0.44f, cell * 0.30f,
+                                new Color(132, 126, 114, 180));
+                            ui.Rect(tx + cell * 0.48f, ty + cell * 0.48f, cell * 0.36f, cell * 0.34f,
+                                new Color(48, 46, 44, 165));
+                            if ((hash & 7) == 0)
+                            {
+                                ui.Rect(tx + cell * 0.24f, ty + cell * 0.58f, cell * 0.30f, MathF.Max(0.8f, cell * 0.09f),
+                                    new Color(40, 38, 36, 190));
+                            }
+
+                            DrawPreviewShoreEdges(ui, preview, col, row, tx, ty, cell, true);
+                            break;
+                        case 'f':
+                            float leafW = cell * 0.36f;
+                            float leafH = cell * 0.32f;
+                            float ox = ((hash & 3) * 0.18f) * cell;
+                            float oy = (((hash >> 2) & 3) * 0.15f) * cell;
+                            ui.Rect(tx + cell * 0.10f + ox, ty + cell * 0.12f + oy, leafW, leafH, new Color(28, 66, 34, 155));
+                            if ((hash & 1) == 0)
+                            {
+                                ui.Rect(tx + cell * 0.42f, ty + cell * 0.40f, leafW * 0.72f, leafH * 0.72f,
+                                    new Color(86, 140, 66, 160));
+                            }
+
+                            if ((hash & 7) == 0)
+                            {
+                                ui.Rect(tx + cell * 0.45f, ty + cell * 0.72f, MathF.Max(0.8f, cell * 0.11f), cell * 0.22f,
+                                    new Color(96, 72, 42, 175));
+                            }
+
+                            DrawPreviewShoreEdges(ui, preview, col, row, tx, ty, cell, false);
+                            break;
+                        case ',':
+                            if ((hash & 3) == 0)
+                            {
+                                ui.Rect(tx + cell * (0.20f + ((hash >> 2) & 3) * 0.12f),
+                                    ty + cell * (0.20f + ((hash >> 4) & 3) * 0.14f),
+                                    cell * 0.30f, MathF.Max(0.8f, cell * 0.10f), new Color(210, 186, 138, 165));
+                            }
+                            else if ((hash & 7) == 2)
+                            {
+                                ui.Rect(tx + cell * (0.32f + ((hash >> 3) & 1) * 0.18f),
+                                    ty + cell * 0.62f, cell * 0.24f, MathF.Max(0.8f, cell * 0.09f),
+                                    new Color(132, 108, 72, 150));
+                            }
+
+                            DrawPreviewShoreEdges(ui, preview, col, row, tx, ty, cell, false);
+                            break;
+                        default:
+                            if ((hash & 3) == 0)
+                            {
+                                Color speck = (hash & 4) == 0
+                                    ? new Color(122, 158, 86, 155)
+                                    : new Color(72, 108, 52, 150);
+                                ui.Rect(tx + cell * (0.16f + ((hash >> 4) & 3) * 0.16f),
+                                    ty + cell * (0.20f + ((hash >> 6) & 3) * 0.16f),
+                                    MathF.Max(0.8f, cell * 0.16f), MathF.Max(0.8f, cell * 0.12f), speck);
+                            }
+
+                            DrawPreviewShoreEdges(ui, preview, col, row, tx, ty, cell, false);
+                            break;
+                    }
+                }
+            }
+        }
+
+        private static void DrawPreviewShoreEdges(UiBatch ui, SkirmishPreview preview, int col, int row,
+            float x, float y, float cell, bool rock)
+        {
+            bool top = PreviewTerrainAt(preview, col, row - 1) == '~';
+            bool bottom = PreviewTerrainAt(preview, col, row + 1) == '~';
+            bool left = PreviewTerrainAt(preview, col - 1, row) == '~';
+            bool right = PreviewTerrainAt(preview, col + 1, row) == '~';
+            if (!top && !bottom && !left && !right)
+            {
+                return;
+            }
+
+            float thickness = MathF.Max(0.8f, cell * 0.15f);
+            Color color = rock ? new Color(196, 206, 202, 190) : new Color(226, 210, 162, 195);
+            if (top)
+            {
+                ui.Rect(x, y, cell + 0.35f, thickness, color);
+            }
+
+            if (bottom)
+            {
+                ui.Rect(x, y + cell - thickness, cell + 0.35f, thickness, color);
+            }
+
+            if (left)
+            {
+                ui.Rect(x, y, thickness, cell + 0.35f, color);
+            }
+
+            if (right)
+            {
+                ui.Rect(x + cell - thickness, y, thickness, cell + 0.35f, color);
+            }
+        }
+
+        private static void DrawPreviewChunkGrid(UiBatch ui, SkirmishPreview preview, float mapX, float mapY,
+            float mapW, float mapH, float cell)
+        {
+            int step = Math.Max(4, preview.ChunkSize);
+            Color line = new Color(8, 12, 16, 75);
+            for (int col = step; col < preview.Width; col += step)
+            {
+                ui.Rect(mapX + col * cell, mapY, 1f, mapH, line);
+            }
+
+            for (int row = step; row < preview.Height; row += step)
+            {
+                ui.Rect(mapX, mapY + row * cell, mapW, 1f, line);
+            }
+        }
+
+        private static void DrawPreviewRulers(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
+        {
+            int majorStep = Math.Max(8, preview.ChunkSize);
+            Color minorColor = new Color(160, 144, 104, 175);
+            Color majorColor = new Color(236, 214, 160, 215);
+            for (int col = 0; col <= preview.Width; col += PreviewRulerStep)
+            {
+                bool major = col % majorStep == 0;
+                float tx = mapX + col * cell;
+                ui.Rect(tx, mapY - (major ? 9f : 7f), 1f, major ? 5f : 3f, major ? majorColor : minorColor);
+            }
+
+            for (int row = 0; row <= preview.Height; row += PreviewRulerStep)
+            {
+                bool major = row % majorStep == 0;
+                float ty = mapY + row * cell;
+                ui.Rect(mapX - (major ? 9f : 7f), ty, major ? 5f : 3f, 1f, major ? majorColor : minorColor);
+            }
+        }
+
+        private static void DrawPreviewResources(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
+        {
+            float marker = MathF.Max(4.2f, cell * 0.58f);
+            float outline = MathF.Max(0.8f, cell * 0.10f);
+            foreach (SkirmishPreviewResource node in preview.Resources)
+            {
+                if (node.Col < 0 || node.Row < 0 || node.Col >= preview.Width || node.Row >= preview.Height)
+                {
+                    continue;
+                }
+
+                float cx = mapX + (node.Col + 0.5f) * cell;
+                float cy = mapY + (node.Row + 0.5f) * cell;
+                float mx = cx - marker * 0.5f;
+                float my = cy - marker * 0.5f;
+                ui.Rect(mx - outline, my - outline, marker + outline * 2f, marker + outline * 2f,
+                    new Color(8, 10, 12, 225));
+                switch (node.Kind)
+                {
+                    case "gold":
+                        ui.Rect(mx, my, marker, marker, new Color(116, 88, 32, 255));
+                        ui.Rect(mx + marker * 0.14f, my + marker * 0.14f, marker * 0.72f, marker * 0.72f,
+                            new Color(232, 190, 82, 255));
+                        ui.Rect(mx + marker * 0.28f, my + marker * 0.28f, marker * 0.24f, marker * 0.24f,
+                            new Color(255, 234, 150, 235));
+                        ui.Rect(mx + marker * 0.62f, my + marker * 0.62f, marker * 0.18f, marker * 0.18f,
+                            new Color(128, 92, 30, 235));
+                        break;
+                    case "hunt":
+                        ui.Rect(mx, my, marker, marker, new Color(92, 50, 32, 255));
+                        ui.Rect(mx + marker * 0.16f, my + marker * 0.18f, marker * 0.68f, marker * 0.64f,
+                            new Color(206, 126, 74, 255));
+                        ui.Rect(mx + marker * 0.26f, my + marker * 0.10f, marker * 0.12f, marker * 0.28f,
+                            new Color(242, 224, 192, 235));
+                        ui.Rect(mx + marker * 0.62f, my + marker * 0.10f, marker * 0.12f, marker * 0.28f,
+                            new Color(242, 224, 192, 235));
+                        ui.Rect(mx + marker * 0.42f, my + marker * 0.48f, marker * 0.16f, marker * 0.18f,
+                            new Color(88, 44, 28, 235));
+                        break;
+                    default:
+                        ui.Rect(mx, my, marker, marker, new Color(38, 78, 42, 255));
+                        ui.Rect(mx + marker * 0.14f, my + marker * 0.14f, marker * 0.72f, marker * 0.52f,
+                            new Color(92, 158, 80, 255));
+                        ui.Rect(mx + marker * 0.20f, my + marker * 0.20f, marker * 0.28f, marker * 0.20f,
+                            new Color(128, 190, 102, 235));
+                        ui.Rect(mx + marker * 0.42f, my + marker * 0.62f, marker * 0.16f, marker * 0.30f,
+                            new Color(112, 82, 48, 255));
+                        break;
+                }
+            }
+        }
+
+        private void DrawPreviewBases(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
+        {
+            float stroke = MathF.Max(1f, cell * 0.12f);
+            foreach (SkirmishPreviewBase item in preview.Bases)
+            {
+                if (item.Col < 0 || item.Row < 0 || item.Col + item.Width > preview.Width || item.Row + item.Height > preview.Height)
+                {
+                    continue;
+                }
+
+                Color color = BasePreviewColor(item.OwnerId);
+                float bx = mapX + item.Col * cell;
+                float by = mapY + item.Row * cell;
+                float bw = item.Width * cell;
+                float bh = item.Height * cell;
+                ui.Rect(bx - stroke * 1.6f, by - stroke * 1.6f, bw + stroke * 3.2f, bh + stroke * 3.2f,
+                    new Color(8, 10, 12, 240));
+                if (item.IsHuman)
+                {
+                    ui.Rect(bx - stroke * 1.15f, by - stroke * 1.15f, bw + stroke * 2.3f, MathF.Max(1f, stroke * 0.55f),
+                        UiTheme.GoldBright);
+                    ui.Rect(bx - stroke * 1.15f, by + bh + stroke * 0.60f, bw + stroke * 2.3f, MathF.Max(1f, stroke * 0.55f),
+                        UiTheme.GoldBright);
+                }
+
+                ui.Rect(bx, by, bw, bh, PreviewShade(color, 0, 225));
+                float battlement = MathF.Max(1.5f, bh * 0.18f);
+                ui.Rect(bx, by, bw, battlement, PreviewShade(color, 38, 245));
+                for (int crenel = 0; crenel < 3; crenel++)
+                {
+                    float cw = MathF.Max(1f, bw * 0.10f);
+                    ui.Rect(bx + bw * (0.18f + crenel * 0.26f), by - stroke * 0.6f, cw, stroke * 1.2f,
+                        PreviewShade(color, 38, 245));
+                }
+
+                float keepW = bw * 0.42f;
+                float keepH = bh * 0.32f;
+                ui.Rect(bx + (bw - keepW) * 0.5f, by + battlement + bh * 0.08f, keepW, keepH,
+                    PreviewShade(color, 24, 238));
+                ui.Rect(bx + (bw - keepW) * 0.5f, by + battlement + bh * 0.08f, keepW, MathF.Max(1f, stroke * 0.5f),
+                    new Color(255, 242, 214, 130));
+                ui.Rect(bx + bw * 0.5f - bw * 0.05f, by + bh * 0.58f, bw * 0.10f, bh * 0.20f,
+                    new Color(25, 20, 14, 210));
+                ui.Rect(bx, by, bw, stroke, new Color(255, 242, 214, 230));
+                ui.Rect(bx, by + bh - stroke, bw, stroke, new Color(25, 20, 14, 210));
+                ui.Rect(bx, by, stroke, bh, new Color(255, 242, 214, 120));
+                ui.Rect(bx + bw - stroke, by, stroke, bh, new Color(25, 20, 14, 150));
+
+                float plate = MathF.Max(9f, MathF.Min(15f, bh * 0.52f));
+                ui.Rect(bx + (bw - plate) * 0.5f, by + (bh - plate) * 0.5f, plate, plate, new Color(8, 10, 12, 205));
+                ui.Rect(bx + (bw - plate) * 0.5f, by + (bh - plate) * 0.5f, plate, 1f, new Color(236, 214, 160, 150));
+                float labelScale = MathF.Max(0.62f, MathF.Min(0.9f, plate / 14f));
+                ui.Text((item.OwnerId + 1).ToString(), bx + bw * 0.5f,
+                    by + (bh - 9f * labelScale) * 0.5f, new Color(255, 248, 226, 255),
+                    labelScale, UiTextAlign.Center, true);
+            }
+        }
+
+        private static void DrawPreviewScale(UiBatch ui, SkirmishPreview preview, float x, float y, float w, float h, float cell)
+        {
+            float textY = y + h - 21f;
+            ui.Text(Loc.T("custom.map_size", preview.Width, preview.Height), x + 12f, textY,
+                UiTheme.Dim, 0.70f, UiTextAlign.Left, false);
+            float scaleW = MathF.Max(18f, PreviewScaleTiles * cell);
+            float scaleX = x + w - 14f - scaleW;
+            float barY = y + h - 10f;
+            Color barColor = new Color(214, 196, 146, 215);
+            ui.Rect(scaleX, barY, scaleW, 1.5f, barColor);
+            ui.Rect(scaleX, barY - 2.5f, 1.5f, 6f, barColor);
+            ui.Rect(scaleX + scaleW - 1.5f, barY - 2.5f, 1.5f, 6f, barColor);
+            ui.Rect(scaleX + scaleW * 0.5f - 0.5f, barY - 1.5f, 1f, 4.5f, new Color(214, 196, 146, 170));
+            ui.Text(Loc.T("custom.map_scale", PreviewScaleTiles), x + w - 12f, textY,
+                UiTheme.Dim, 0.68f, UiTextAlign.Right, false);
+        }
+
+        private static void DrawPreviewResourceRow(UiBatch ui, float x, float y, string iconName, Color color, string text, float maxText)
+        {
+            var icon = UiAssets.Icon(iconName);
+            if (icon != null)
+            {
+                ui.Image(icon, x - 1f, y - 3f, 15f, 15f);
+            }
+            else
+            {
+                ui.Rect(x, y + 2f, 8f, 8f, new Color(8, 10, 12, 235));
+                ui.Rect(x + 1f, y + 3f, 6f, 6f, color);
+            }
+
+            ui.Text(UiTheme.FitText(text, maxText, 0.72f), x + 16f, y, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
         }
 
         private static void DrawPreviewBaseRow(UiBatch ui, float x, float y, Color color, string text, float maxText)
@@ -251,6 +589,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 case 'f': return new Color(52, 96, 48, 255);
                 default: return new Color(94, 130, 66, 255);
             }
+        }
+
+        private static char PreviewTerrainAt(SkirmishPreview preview, int col, int row)
+        {
+            if (preview == null || col < 0 || row < 0 || row >= preview.Tiles.Count)
+            {
+                return '#';
+            }
+
+            string line = preview.Tiles[row] ?? string.Empty;
+            return col < line.Length ? line[col] : '.';
+        }
+
+        private static int PreviewHash(int col, int row)
+        {
+            unchecked
+            {
+                uint value = (uint) (col * 374761393) ^ (uint) (row * 668265263);
+                value = (value ^ (value >> 13)) * 1274126177u;
+                return (int) ((value ^ (value >> 16)) & 0x7FFFFFFF);
+            }
+        }
+
+        private static Color PreviewShade(Color color, int delta, byte alpha)
+        {
+            return new Color(
+                (byte) Math.Clamp(color.R + delta, 0, 255),
+                (byte) Math.Clamp(color.G + delta, 0, 255),
+                (byte) Math.Clamp(color.B + delta, 0, 255),
+                alpha);
         }
 
         private static bool SamePreviewColor(Color a, Color b)

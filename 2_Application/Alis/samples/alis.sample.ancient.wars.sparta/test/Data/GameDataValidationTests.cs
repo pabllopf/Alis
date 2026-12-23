@@ -221,6 +221,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             });
             db.Buildings.Add(new BuildingDef
             {
+                Id = "bad_tower",
+                Faction = "lacedaemonians",
+                Name = new LocalizedText("Tower", "Torre", "Tour"),
+                Hp = 10f,
+                Width = 2,
+                Height = 1,
+                IsTower = true,
+                GarrisonCapacity = 0,
+                TowerRange = 0f,
+                TowerDamage = 0f,
+                TowerCooldown = 0f
+            });
+            db.Buildings.Add(new BuildingDef
+            {
                 Id = "bad_training",
                 Faction = "lacedaemonians",
                 Name = new LocalizedText("School", "Escuela", "École"),
@@ -268,6 +282,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.True(HasError(errors, "Building bad_trap: traps need damage and radius."));
             Assert.True(HasError(errors, "Building bad_wall: walls must occupy a single cell."));
             Assert.True(HasError(errors, "Building bad_gate: gates cannot be walls or traps."));
+            Assert.True(HasError(errors, "Building bad_tower: towers must be standalone single-cell structures."));
+            Assert.True(HasError(errors, "Building bad_tower: towers need positive garrison, range, damage and cooldown."));
             Assert.True(HasError(errors, "Building bad_gate: upgrades to unknown building 'missing_upgrade'."));
             Assert.True(HasError(errors, "Building bad_gate: upgrade needs a positive time."));
             Assert.True(HasError(errors, "Building bad_training: trains unknown unit 'missing_unit'."));
@@ -541,6 +557,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.Contains(errors, e => e.Contains("owner 9 does not exist."));
             Assert.Contains(errors, e => e.Contains("is outside the map"));
             Assert.Contains(errors, e => e.Contains("is on blocked terrain"));
+        }
+
+        /// <summary>Mission validation accepts starting ships on water while rejecting ships on land and land units on water.</summary>
+        [Fact]
+        public void ValidateMission_ShouldRequireNavalStartsOnWaterAndLandStartsOnLand()
+        {
+            GameDatabase db = Database();
+            MissionDef mission = ValidMission();
+            mission.Map.Tiles[2] = "~" + new string('.', mission.Map.Width - 1);
+            mission.InitialUnits.Clear();
+            mission.InitialUnits.Add(new StartUnitDef { Def = "bireme", Owner = 0, X = 0.5f, Y = 2.5f });
+            Assert.DoesNotContain(db.ValidateMission(mission), e => e.Contains("blocked terrain"));
+
+            mission.InitialUnits.Clear();
+            mission.InitialUnits.Add(new StartUnitDef { Def = "hoplite", Owner = 0, X = 0.5f, Y = 2.5f });
+            Assert.Contains(db.ValidateMission(mission), e => e.Contains("is on blocked terrain"));
+
+            mission.InitialUnits.Clear();
+            mission.InitialUnits.Add(new StartUnitDef { Def = "bireme", Owner = 0, X = 1.5f, Y = 2.5f });
+            Assert.Contains(db.ValidateMission(mission), e => e.Contains("is on blocked terrain"));
         }
 
         /// <summary>Mission validation covers objective kinds, uniqueness, primary rules and localization.</summary>

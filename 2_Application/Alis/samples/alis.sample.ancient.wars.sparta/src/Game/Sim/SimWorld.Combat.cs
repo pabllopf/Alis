@@ -92,6 +92,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                     Engage(unit, targetId, unit.Order == UnitOrder.AttackMove);
                 }
             }
+
+            UpdateTowers(dt);
         }
 
         /// <summary>Starts engaging a target: remembers it and begins chasing/attacking immediately.</summary>
@@ -340,7 +342,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             // A passive unit retaliates against whoever attacked it.
-            if (target.IsCombatant && target.TargetId < 0 && target.Order == UnitOrder.None &&
+            if (target.IsCombatant && !target.IsRetraining && target.TargetId < 0 && target.Order == UnitOrder.None &&
                 target.Stance == Stance.Passive && target.RetaliateTimer > 0f)
             {
                 target.TargetId = attacker.Id;
@@ -494,7 +496,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int k = 0; k < _queryScratch.Count; k++)
                 {
                     if (!UnitsById.TryGetValue(_queryScratch[k], out Unit other) || other.IsDead || other.BoardedIn >= 0 ||
-                        other.CrewOf >= 0 || AreAllied(other.OwnerId, unit.OwnerId) || !IsUnitVisibleTo(other, unit.OwnerId))
+                        other.CrewOf >= 0 || other.GarrisonBuildingId >= 0 || AreAllied(other.OwnerId, unit.OwnerId) || !IsUnitVisibleTo(other, unit.OwnerId))
                     {
                         continue;
                     }
@@ -511,7 +513,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             {
                 foreach (Unit other in Units)
                 {
-                    if (other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0 || AreAllied(other.OwnerId, unit.OwnerId) ||
+                    if (other.IsDead || other.BoardedIn >= 0 || other.CrewOf >= 0 || other.GarrisonBuildingId >= 0 || AreAllied(other.OwnerId, unit.OwnerId) ||
                         !IsUnitVisibleTo(other, unit.OwnerId)) continue;
                     float distanceSq = Vector2.DistanceSquared(other.Pos, unit.Pos);
                     if (distanceSq <= sight * sight && (distanceSq < bestDistanceSq || (distanceSq == bestDistanceSq && targetId >= 0 && other.Id < targetId)))
@@ -552,6 +554,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             victim.Hp = 0f;
             victim.State = UnitState.Dead;
             victim.TargetId = -1;
+            victim.IsRetraining = false;
+            victim.RetrainRemaining = 0f;
+            victim.RetrainTotal = 0f;
+            victim.RetrainBuildingId = -1;
+            victim.RetrainLoadout = new Loadout(string.Empty, string.Empty, string.Empty);
             Physics?.RemoveUnit(victim.Id);
             if (victim.BoardedIn >= 0)
             {
@@ -572,6 +579,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
                 victim.CrewOf = -1;
             }
+
+            if (victim.GarrisonBuildingId >= 0)
+            {
+                if (TryGetBuilding(victim.GarrisonBuildingId, out Building tower))
+                {
+                    tower.Garrison.Remove(victim.Id);
+                }
+
+                victim.GarrisonBuildingId = -1;
+            }
+
             if (victim.Def.IsHero && victim.OwnerId >= 0 && victim.OwnerId < Players.Count && Players[victim.OwnerId] != null)
             {
                 Players[victim.OwnerId].FallenHeroes.Add(victim.DefId);
@@ -662,6 +680,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             building.Hp = 0f;
             Map.UnregisterBuilding(building.Col, building.Row, building.Width, building.Height);
             Physics?.RemoveBuilding(building.Id);
+            if (building.Garrison.Count > 0)
+            {
+                ReleaseGarrison(building);
+            }
             string destructionKey = building.OwnerId + ":" + building.DefId;
             BuildingDestructions[destructionKey] = BuildingDestructions.TryGetValue(destructionKey, out int destroyedCount) ? destroyedCount + 1 : 1;
 

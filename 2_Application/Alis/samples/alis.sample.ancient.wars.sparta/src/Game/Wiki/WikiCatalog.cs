@@ -601,6 +601,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             if (building.BuildsShipsOnCoast) Text(entry, "wiki.label.ships_coast");
             if (building.IsWall) Text(entry, "wiki.label.wall");
             if (building.IsGate) Text(entry, "wiki.label.gate");
+            if (building.IsTower)
+            {
+                Text(entry, "wiki.label.tower");
+                Text(entry, "wiki.label.tower_garrison", building.GarrisonCapacity);
+                Text(entry, "wiki.label.tower_volley", building.TowerDamage, building.TowerRange, building.TowerCooldown);
+            }
             if (building.IsTrap) Text(entry, "wiki.label.trap", building.TrapDamage, building.TrapRadius);
             if (building.FireVulnerable) Text(entry, "wiki.label.fire");
             if (building.MaxCount > 0 && building.Buildable) Normal(entry, Loc.T("wiki.label.maxcount") + ": " + building.MaxCount);
@@ -684,7 +690,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
                 Id = item.Id,
                 Name = Loc.T(item.Name),
                 Subtitle = Loc.T("wiki.kind." + item.Kind) + (string.IsNullOrEmpty(item.Family) ? string.Empty : " | " + Loc.T("wiki.family." + item.Family)),
-                Icon = item.Kind == "shield" ? "shield" : "weapon"
+                Icon = "equip_" + item.Id
             };
             if (!string.IsNullOrWhiteSpace(Loc.T(item.Description))) Normal(entry, Loc.T(item.Description));
             Heading(entry, "wiki.section.stats");

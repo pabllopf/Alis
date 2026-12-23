@@ -1,0 +1,786 @@
+{
+  "id": "testing_grounds",
+  "name": {
+    "en": "The Testing Grounds",
+    "es": "El campo de pruebas",
+    "fr": "Le terrain d’essai"
+  },
+  "briefing": {
+    "en": "Debug-only proving grounds. Choose any faction to control every building, unit, technology and equipment option with generous resources and an endless sandbox.",
+    "es": "Terreno de pruebas solo para Debug. Elige cualquier facción para controlar todos sus edificios, unidades, tecnologías y equipo con recursos abundantes y un modo libre sin fin.",
+    "fr": "Terrain d’essai réservé au mode Debug. Choisissez n’importe quelle faction pour contrôler tous ses bâtiments, unités, technologies et équipements avec de généreuses ressources et un bac à sable sans fin."
+  },
+  "weather": "clear",
+  "map": {
+    "width": 72,
+    "height": 56,
+    "tileSize": 32,
+    "chunkSize": 8,
+    "mapId": "custom_testing_grounds",
+    "tiles": [
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "....................................................f...................",
+      "..................................................fffff...,,,...........",
+      ".................................................fffffff,,..............",
+      "...............................................,fffffffff............#..",
+      ".....................................,,,,,,,,,,..fffffff............###.",
+      "........,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.............fffff.............###.",
+      "..............................,,,,,,,,,,............f...............###.",
+      "..............................,~~~~~~~~,.............................#..",
+      "..............................,~~~~~~~~,................................",
+      "..............................,~~~~~~~~,................................",
+      "..............................,~~~~~~~~,................................",
+      "..............................,~~~~~~~~,................................",
+      "..............................,~~~~~~~~,................................",
+      "..............................,~~~~~~~~,................................",
+      "..............................,~~~~~~~~,.###................f...........",
+      "..............................,~~~~~~~~,#####.............fffff.........",
+      "..............................,~~~~~~~~,.###.............fffffff........",
+      "..............................,,,,,,,,,,................fffffffff.......",
+      ".........................................................fffffff........",
+      "..........................................................fffff.........",
+      "............................................................f...........",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........f............................................................#..",
+      "......fffff.........................................................###.",
+      ".....fffffff........................................................###.",
+      "......fffff...................................f.....................###.",
+      "........f..................................fffffff...................#..",
+      "..........................................fffffffff.....................",
+      ".........................................fffffffffff....................",
+      "............f.............................fffffffff.....................",
+      ".........fffffff...........................fffffff..............f.......",
+      "........fffffffff.............................f...............fffff.....",
+      ".......fffffffffff...........................................fffffff....",
+      "........fffffffff.............................................fffff.....",
+      ".........fffffff................................................f.......",
+      "............f...........................................................",
+      "........................................................................",
+      "........................................................................",
+      "......................f.................................................",
+      "...................fffffff..............................................",
+      "..................fffffffff.............................................",
+      "...................fffffff..............................................",
+      "......................f.....................................f...........",
+      "..........................###..................###........fffff.........",
+      "........................#######..............#######.....fffffff........",
+      "..........................###..................###........fffff........."
+    ]
+  },
+  "nodes": [
+    {
+      "kind": "wood",
+      "col": 49,
+      "row": 9,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 53,
+      "row": 11,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 59,
+      "row": 22,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 60,
+      "row": 26,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 62,
+      "row": 26,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 9,
+      "row": 33,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 7,
+      "row": 34,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 43,
+      "row": 36,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 45,
+      "row": 36,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 48,
+      "row": 36,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 50,
+      "row": 37,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 48,
+      "row": 38,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 12,
+      "row": 39,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 43,
+      "row": 39,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 46,
+      "row": 39,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 64,
+      "row": 40,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 11,
+      "row": 42,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 16,
+      "row": 42,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 9,
+      "row": 43,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 63,
+      "row": 43,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 23,
+      "row": 51,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 62,
+      "row": 53,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 58,
+      "row": 55,
+      "amount": 70
+    },
+    {
+      "kind": "wood",
+      "col": 60,
+      "row": 55,
+      "amount": 70
+    },
+    {
+      "kind": "gold",
+      "col": 36,
+      "row": 9,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 1,
+      "row": 14,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 62,
+      "row": 16,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 39,
+      "row": 19,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 9,
+      "row": 30,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 62,
+      "row": 30,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 18,
+      "row": 41,
+      "amount": 999999
+    },
+    {
+      "kind": "gold",
+      "col": 53,
+      "row": 41,
+      "amount": 999999
+    },
+    {
+      "kind": "hunt",
+      "col": 18,
+      "row": 1,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 53,
+      "row": 7,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 33,
+      "row": 9,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 14,
+      "row": 25,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 56,
+      "row": 25,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 28,
+      "row": 38,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 40,
+      "row": 38,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 11,
+      "row": 47,
+      "amount": 60
+    },
+    {
+      "kind": "hunt",
+      "col": 60,
+      "row": 47,
+      "amount": 60
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "name": {
+        "en": "Lacedaemonians",
+        "es": "Lacedemonios",
+        "fr": "Lacédémoniens"
+      },
+      "faction": "lacedaemonians",
+      "human": true,
+      "gold": 170,
+      "wood": 220,
+      "food": 260
+    },
+    {
+      "id": 1,
+      "name": {
+        "en": "Persians",
+        "es": "Persas",
+        "fr": "Perses"
+      },
+      "faction": "persians",
+      "human": false,
+      "gold": 450,
+      "wood": 450,
+      "food": 2800
+    }
+  ],
+  "initialBuildings": [
+    {
+      "def": "acropolis",
+      "owner": 0,
+      "col": 3,
+      "row": 4
+    },
+    {
+      "def": "tachara",
+      "owner": 1,
+      "col": 60,
+      "row": 6
+    },
+    {
+      "def": "persian_barracks",
+      "owner": 1,
+      "col": 64,
+      "row": 13
+    },
+    {
+      "def": "barracks",
+      "owner": 0,
+      "col": 10,
+      "row": 14
+    },
+    {
+      "def": "persian_gate",
+      "owner": 1,
+      "col": 62,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 59,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 60,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 61,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 62,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 63,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 64,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 4
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 5
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 5
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 6
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 7
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 8
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 9
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 10
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 10
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 58,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 59,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 60,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 61,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 63,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 64,
+      "row": 11
+    },
+    {
+      "def": "persian_stone_wall",
+      "owner": 1,
+      "col": 65,
+      "row": 11
+    },
+    {
+      "def": "persian_stake_trap",
+      "owner": 1,
+      "col": 62,
+      "row": 13
+    },
+    {
+      "def": "persian_stone_trap",
+      "owner": 1,
+      "col": 61,
+      "row": 13
+    }
+  ],
+  "initialUnits": [
+    {
+      "def": "helot",
+      "owner": 0,
+      "x": 8.5,
+      "y": 8.5
+    },
+    {
+      "def": "helot",
+      "owner": 0,
+      "x": 9.5,
+      "y": 8.5
+    },
+    {
+      "def": "helot",
+      "owner": 0,
+      "x": 8.5,
+      "y": 9.5
+    },
+    {
+      "def": "helot",
+      "owner": 0,
+      "x": 9.5,
+      "y": 9.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "psiloi",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 0,
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 0,
+      "x": 9.5,
+      "y": 11.5
+    },
+    {
+      "def": "hoplite",
+      "owner": 0,
+      "x": 10.5,
+      "y": 11.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 58.5,
+      "y": 12.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 59.5,
+      "y": 12.5
+    },
+    {
+      "def": "persian_slave",
+      "owner": 1,
+      "x": 58.5,
+      "y": 13.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 58.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 59.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_archer",
+      "owner": 1,
+      "x": 60.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 58.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 59.5,
+      "y": 15.5
+    },
+    {
+      "def": "persian_spearman",
+      "owner": 1,
+      "x": 60.5,
+      "y": 15.5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "take_enemy_heart",
+      "primary": true,
+      "kind": "DestroyAll",
+      "building": "tachara",
+      "owner": 1,
+      "text": {
+        "en": "Destroy the Tachara palace",
+        "es": "Destruye el palacio Tachara",
+        "fr": "Détruire le palais Tachara"
+      }
+    },
+    {
+      "id": "hold_home",
+      "primary": true,
+      "kind": "ProtectBuilding",
+      "building": "acropolis",
+      "owner": 0,
+      "text": {
+        "en": "Keep your main building standing",
+        "es": "Mantén en pie tu edificio principal",
+        "fr": "Garder votre bâtiment principal debout"
+      }
+    },
+    {
+      "id": "hold_crossing",
+      "primary": false,
+      "kind": "CaptureArea",
+      "owner": 0,
+      "col": 36,
+      "row": 28,
+      "radius": 2.5,
+      "amount": 12,
+      "text": {
+        "en": "Hold the crossing for 12 seconds (optional)",
+        "es": "Controla el cruce durante 12 segundos (opcional)",
+        "fr": "Tenir le passage pendant 12 secondes (facultatif)"
+      },
+      "reward": {
+        "gold": 70,
+        "wood": 70,
+        "food": 120
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "opening_words",
+      "once": true,
+      "condition": "time",
+      "time": 1.5,
+      "action": "message",
+      "message": {
+        "en": "The Testing Grounds: secure the approaches and prepare the assault.",
+        "es": "El campo de pruebas: asegura los accesos y prepara el asalto.",
+        "fr": "Le terrain d’essai: sécurisez les accès et préparez l’assaut."
+      }
+    },
+    {
+      "id": "reinforcements",
+      "once": true,
+      "condition": "time",
+      "time": 100.0,
+      "action": "spawnUnits",
+      "spawnOwner": 0,
+      "spawnX": 8.5,
+      "spawnY": 13.5,
+      "units": [
+        "hoplite",
+        "psiloi"
+      ],
+      "count": 2
+    }
+  ],
+  "ai": {
+    "owner": 1,
+    "economicMode": true,
+    "difficulty": "normal",
+    "incomePerSecond": {
+      "gold": 1.2,
+      "food": 2.4,
+      "wood": 0.4
+    },
+    "barracks": "persian_barracks",
+    "composition": [
+      "persian_archer",
+      "persian_spearman",
+      "persian_archer",
+      "immortal",
+      "persian_archer"
+    ],
+    "supportBuilding": "ritual_hall",
+    "supportUnits": [
+      "fire_acolyte"
+    ],
+    "siegeBuilding": "hall_of_records",
+    "siegeUnits": [
+      "persian_battering_ram"
+    ],
+    "maxUnits": 24,
+    "garrison": 3,
+    "waveFirstSeconds": 95,
+    "waveIntervalSeconds": 60,
+    "waveBaseSize": 3,
+    "waveSizeGrowth": 2,
+    "rallyX": 58.5,
+    "rallyY": 16.5
+  }
+}

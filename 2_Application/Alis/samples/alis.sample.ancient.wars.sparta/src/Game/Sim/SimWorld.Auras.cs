@@ -61,7 +61,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 for (int j = 0; j < Units.Count; j++)
                 {
                     Unit unit = Units[j];
-                    if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || !AreAllied(unit.OwnerId, zone.OwnerId) ||
+                    if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0 || !AreAllied(unit.OwnerId, zone.OwnerId) ||
                         unit.Hp >= unit.MaxHp)
                     {
                         continue;

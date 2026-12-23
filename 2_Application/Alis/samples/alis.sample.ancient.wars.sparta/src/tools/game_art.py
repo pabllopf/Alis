@@ -1091,45 +1091,62 @@ def _draw_weapon(layer, spec, cx, by, waist, pose, hand_r):
     tool = spec.get("tool")
     lean = pose["lean"]
     hx, hy = hand_r
-    # If shield-only style with a javelin, draw a short throwing spear in the right hand.
+    attack = pose.get("attack")
     if weapon is None and not tool:
         return
-    if weapon == "spear" or spec.get("javelin"):
-        short = bool(spec.get("javelin"))
-        if pose.get("attack") in ("strike", "thrust"):
+    if weapon in ("spear", "long_spear", "short_spear", "heavy_spear") or spec.get("javelin"):
+        short = weapon == "short_spear" or bool(spec.get("javelin"))
+        heavy = weapon == "heavy_spear"
+        if attack in ("strike", "thrust"):
             start_x = cx + 2
-            end_x = cx + 16 if not short else cx + 15
+            end_x = cx + (13 if short else (19 if heavy else 16))
             y = by + 4
-            layer.line(start_x, y, end_x, y, WOOD_L, 2)
+            shaft_w = 3 if heavy else 2
+            layer.line(start_x, y, end_x, y, WOOD_L, shaft_w)
             layer.line(start_x, y + 1, end_x, y + 1, WOOD_M, 1)
-            layer.poly([(end_x, y - 2), (end_x + 5, y + 1), (end_x, y + 3)], STEEL_L)
-            layer.line(end_x, y, end_x + 4, y + 1, STEEL_D, 1)
+            head_h = 3 if heavy else 2
+            extra = 2 if heavy else 0
+            layer.poly([(end_x, y - head_h - extra), (end_x + 5 + extra, y + 1), (end_x, y + head_h + 1 + extra)], STEEL_L)
+            layer.line(end_x, y, end_x + 4 + extra, y + 1, STEEL_D, 2)
             layer.set(end_x + 1, y, STEEL_L)
-            # motion lines
-            for k in range(3):
-                layer.line(cx - 2 - k, y - 2 + k * 2, cx + 5 + k * 2, y - 2 + k * 2, (255, 244, 208, 180 - k * 35), 1)
+            if heavy:
+                layer.rect(end_x - 2, y - 4, 2, 9, BRONZE_M)
+            if not short:
+                for k in range(3):
+                    layer.line(cx - 2 - k, y - 2 + k * 2, cx + 5 + k * 2, y - 2 + k * 2, (255, 244, 208, 180 - k * 35), 1)
             return
-        if pose.get("attack") == "windup":
-            layer.line(cx + 6, by + 8, cx + 12, by - 2, WOOD_L, 2)
-            layer.poly([(cx + 12, by - 2), (cx + 15, by - 6), (cx + 14, by + 1), (cx + 10, by - 1)], STEEL_L)
+        if attack == "windup":
+            back = 2 if short else 0
+            layer.line(cx + 6, by + 8, cx + 12 - back, by - 2, WOOD_L, 3 if heavy else 2)
+            layer.poly([(cx + 12 - back, by - 2), (cx + 15 - back, by - 6), (cx + 14 - back, by + 1), (cx + 10 - back, by - 1)], STEEL_L)
+            if heavy:
+                layer.rect(cx + 9 - back, by + 1, 6, 2, BRONZE_M)
             return
-        top_y = by - 14 if not short else by - 2
+        top_y = by - 14 if not short else by - 7
+        if heavy:
+            top_y = by - 16
         bottom_y = 39
         x = hx + 1
-        layer.line(x, top_y + 6, x, bottom_y, WOOD_L, 2)
+        if short:
+            x = hx + 1
+        layer.line(x, top_y + 6, x, bottom_y, WOOD_L, 3 if heavy else 2)
         layer.line(x + 1, top_y + 6, x + 1, bottom_y, WOOD_M, 1)
-        layer.rect(x - 1, bottom_y - 1, 2, 2, BRONZE_D)
+        layer.rect(x - 1, bottom_y - 1, 2 if not heavy else 3, 2, BRONZE_D)
         tip_y = top_y
+        if heavy:
+            layer.rect(x - 2, tip_y + 7, 4, 2, BRONZE_M)
         layer.poly([(x - 2, tip_y + 5), (x, tip_y), (x + 3, tip_y + 5), (x + 1, tip_y + 8)], STEEL_L)
         layer.line(x, tip_y + 1, x, tip_y + 7, STEEL_D, 1)
         layer.set(x - 1, tip_y + 4, CREAM_L)
         layer.rect(x - 1, tip_y + 5, 3, 1, BRONZE_M)
+        if short:
+            layer.rect(x - 1, by + 10, 3, 2, BRONZE_D)
         return
     if weapon == "sword":
-        if pose.get("attack") == "windup":
+        if attack == "windup":
             layer.line(hx - 2, hy, hx - 8, by - 3, STEEL_L, 2)
             layer.rect(hx - 5, hy - 1, 3, 2, BRONZE_M)
-        elif pose.get("attack") in ("strike", "thrust"):
+        elif attack in ("strike", "thrust"):
             layer.line(hx, hy, hx + 11, by - 1, STEEL_L, 2)
             layer.line(hx + 1, hy + 1, hx + 11, by, STEEL_M, 1)
             layer.rect(hx - 1, hy - 1, 2, 3, GOLD_M)
@@ -1142,37 +1159,182 @@ def _draw_weapon(layer, spec, cx, by, waist, pose, hand_r):
             layer.rect(hx - 1, hy - 1, 4, 2, GOLD_M)
             layer.set(hx + 3, hy - 11, CREAM_L)
         return
-    if weapon == "bow":
+    if weapon == "dual_swords":
+        lx, ly = cx - 8, by + 9
+        if attack == "windup":
+            layer.line(hx - 1, hy, hx - 6, by - 4, STEEL_L, 2)
+            layer.line(lx + 1, ly, lx - 5, by - 4, STEEL_L, 2)
+            layer.rect(hx - 3, hy - 1, 3, 2, GOLD_M)
+            layer.rect(lx, ly - 1, 3, 2, GOLD_M)
+        elif attack in ("strike", "thrust"):
+            layer.line(hx, hy, hx + 11, by - 1, STEEL_L, 2)
+            layer.line(hx + 1, hy + 1, hx + 11, by, STEEL_M, 1)
+            layer.line(lx + 2, ly, lx + 14, by + 2, STEEL_L, 2)
+            layer.line(lx + 3, ly - 1, lx + 14, by - 1, STEEL_M, 1)
+            layer.rect(hx - 1, hy - 1, 2, 3, GOLD_M)
+            layer.rect(lx + 1, ly - 1, 2, 3, GOLD_M)
+            layer.set(hx + 11, by - 1, CREAM_L)
+            layer.set(lx + 14, by + 2, CREAM_L)
+            for k in range(3):
+                layer.line(hx + 6 + k, by - 5, hx + 13 + k, by - 7, (255, 244, 208, 180 - k * 40), 1)
+                layer.line(lx + 8 + k, by + 5, lx + 15 + k, by + 6, (255, 220, 150, 160 - k * 35), 1)
+        else:
+            layer.line(hx, hy, hx + 2, hy - 10, STEEL_L, 2)
+            layer.line(hx + 1, hy, hx + 3, hy - 10, STEEL_M, 1)
+            layer.line(lx, ly, lx - 3, ly - 9, STEEL_L, 2)
+            layer.line(lx - 1, ly, lx - 4, ly - 9, STEEL_M, 1)
+            layer.rect(hx - 1, hy - 1, 4, 2, GOLD_M)
+            layer.rect(lx - 1, ly - 1, 4, 2, GOLD_M)
+            layer.set(hx + 3, hy - 10, CREAM_L)
+            layer.set(lx - 4, ly - 9, CREAM_L)
+        return
+    if weapon in ("bow", "short_bow", "long_bow"):
+        long_bow = weapon == "long_bow"
         bx = cx + 10 + lean
         by2 = by + 5
-        drawing = pose.get("attack") in ("windup", "strike")
-        pull = 4 if pose.get("attack") == "windup" else (6 if pose.get("attack") == "thrust" else 1)
-        # recurve bow arc to the right of the hand
-        for i in range(-9, 10):
-            t = i / 9.0
+        drawing = attack in ("windup", "strike")
+        pull = (5 if long_bow else 4) if attack == "windup" else ((7 if long_bow else 6) if attack == "thrust" else 1)
+        span = 12 if long_bow else 9
+        depth = 12.5 if long_bow else 10.5
+        for i in range(-span, span + 1):
+            t = i / float(span)
             x = bx + int(round(math.cos(t * math.pi / 2) * 3.8 - abs(t) * 1.3))
-            y = int(round(by2 + t * 10.5))
-            layer.set(x, y, WOOD_L)
-            layer.set(x + 1, y, WOOD_M if abs(i) < 6 else WOOD_D)
-        # string
+            y = int(round(by2 + t * depth))
+            layer.set(x, y, WOOD_L if not long_bow else (GOLD_M if abs(i) > span - 3 else WOOD_D))
+            layer.set(x + 1, y, WOOD_M if abs(i) < span - 3 else WOOD_D)
         if drawing:
-            layer.line(bx + 2, by2 - 10, bx + 2 - pull, by2, CREAM_M, 1)
-            layer.line(bx + 2 - pull, by2, bx + 2, by2 + 10, CREAM_M, 1)
+            layer.line(bx + 2, by2 - depth, bx + 2 - pull, by2, CREAM_M, 1)
+            layer.line(bx + 2 - pull, by2, bx + 2, by2 + depth, CREAM_M, 1)
             layer.line(bx + 2 - pull, by2, bx + 10, by2, WOOD_M, 1)
-            layer.poly([(bx + 10, by2 - 2), (bx + 14, by2), (bx + 10, by2 + 2)], STEEL_L)
+            layer.poly([(bx + 10, by2 - 2), (bx + (15 if long_bow else 14), by2), (bx + 10, by2 + 2)], STEEL_L)
             if pull >= 5:
-                layer.set(bx + 13, by2, CREAM_L)
+                layer.set(bx + (14 if long_bow else 13), by2, CREAM_L)
         else:
-            layer.line(bx + 2, by2 - 10, bx + 2, by2 + 10, CREAM_M, 1)
+            layer.line(bx + 2, by2 - depth, bx + 2, by2 + depth, CREAM_M, 1)
         if spec.get("quiver"):
             layer.rect(cx - 8 + lean, by + 2, 3, 7, WOOD_D)
             layer.set(cx - 8 + lean, by + 1, CREAM_L)
             layer.set(cx - 6 + lean, by + 1, GOLD_M)
         return
+    if weapon in ("war_axe", "axe"):
+        if attack == "windup":
+            layer.line(hx - 3, hy + 1, hx - 9, by - 8, WOOD_L, 2)
+            layer.line(hx - 3, hy + 1, hx - 9, by - 8, WOOD_M, 1)
+            layer.poly([(hx - 12, by - 8), (hx - 6, by - 12), (hx - 2, by - 9), (hx - 5, by - 5), (hx - 9, by - 5)], STEEL_L)
+            layer.line(hx - 9, by - 8, hx - 6, by - 11, STEEL_D, 1)
+            layer.rect(hx - 5, by - 7, 3, 5, BRONZE_D)
+        elif attack in ("strike", "thrust"):
+            layer.line(hx, hy, hx + 10, by + 1, WOOD_L, 2)
+            layer.line(hx, hy + 1, hx + 10, by + 2, WOOD_M, 1)
+            layer.poly([(hx + 7, by - 4), (hx + 15, by - 2), (hx + 16, by + 4), (hx + 12, by + 7), (hx + 8, by + 4)], STEEL_L)
+            layer.line(hx + 10, by - 1, hx + 14, by + 5, STEEL_D, 1)
+            layer.rect(hx + 7, by + 1, 4, 2, BRONZE_D)
+            layer.set(hx + 15, by, CREAM_L)
+            for k in range(3):
+                layer.line(hx + 9 + k, by - 7 + k, hx + 15 + k, by - 8 + k, (255, 244, 208, 170 - k * 35), 1)
+        else:
+            layer.line(hx - 1, hy + 1, hx + 2, hy - 12, WOOD_L, 2)
+            layer.line(hx, hy + 1, hx + 3, hy - 12, WOOD_M, 1)
+            layer.poly([(hx + 1, hy - 15), (hx + 8, hy - 13), (hx + 7, hy - 7), (hx + 3, hy - 9), (hx + 1, hy - 10)], STEEL_L)
+            layer.line(hx + 2, hy - 14, hx + 7, hy - 12, STEEL_D, 1)
+            layer.rect(hx + 1, hy - 10, 3, 2, BRONZE_D)
+            layer.set(hx + 6, hy - 9, CREAM_L)
+        return
+    if weapon == "battering_ram":
+        shift = 0 if attack != "strike" else 3
+        if attack == "windup":
+            shift = -3
+        y = by + 10
+        layer.line(cx + 2, y, cx + 14 + shift, y, WOOD_L, 3)
+        layer.line(cx + 2, y + 1, cx + 14 + shift, y + 1, WOOD_M, 1)
+        layer.poly([(cx + 13 + shift, y - 3), (cx + 20 + shift, y + 1), (cx + 13 + shift, y + 4)], BRONZE_M)
+        layer.line(cx + 14 + shift, y + 1, cx + 19 + shift, y + 1, BRONZE_L, 1)
+        layer.line(cx + 3, y + 2, cx + 6, y + 7, WOOD_D, 2)
+        layer.line(cx + 11 + shift, y + 2, cx + 14 + shift, y + 7, WOOD_D, 2)
+        layer.disc(cx + 5, y + 8, 2.2, WOOD_D)
+        layer.disc(cx + 13 + shift, y + 8, 2.2, WOOD_D)
+        layer.set(cx + 5, y + 8, BRONZE_M)
+        layer.set(cx + 13 + shift, y + 8, BRONZE_M)
+        return
+    if weapon == "catapult_stone":
+        if attack == "windup":
+            sx, sy = cx + 3, by - 2
+            layer.disc(sx, sy, 4.2, STEEL_D)
+            layer.disc(sx - 1, sy - 1, 3.2, STONE_L)
+            layer.disc(sx - 2, sy - 2, 1.2, CREAM_L)
+        elif attack in ("strike", "thrust"):
+            sx, sy = cx + 13, by - 1
+            layer.disc(sx, sy, 3.8, STONE_L)
+            layer.disc(sx + 1, sy + 1, 2.4, STEEL_D)
+            for k in range(3):
+                layer.line(cx + 3, by + 3 - k * 2, cx + 9, by + 2 - k * 2, (255, 244, 208, 170 - k * 35), 1)
+        else:
+            layer.disc(hx + 1, hy - 1, 3.0, STEEL_D)
+            layer.disc(hx, hy - 2, 2.1, STONE_L)
+            layer.set(hx - 1, hy - 3, CREAM_L)
+        return
+    if weapon == "naval_ram":
+        if attack in ("strike", "thrust"):
+            tip = cx + 19
+            layer.line(cx + 2, by + 4, tip, by + 4, WOOD_L, 3)
+            layer.poly([(tip - 3, by), (tip + 4, by + 4), (tip - 3, by + 8), (tip - 6, by + 4)], BRONZE_M)
+            layer.line(tip - 2, by + 2, tip + 2, by + 4, BRONZE_L, 1)
+            layer.set(tip + 2, by + 4, CREAM_L)
+            for k in range(2):
+                layer.line(cx, by + 8 + k, cx + 8 + k * 3, by + 8 + k, rgba("#8fd6e8", 190 - k * 40), 1)
+        elif attack == "windup":
+            layer.line(cx + 1, by + 7, cx + 10, by, WOOD_L, 3)
+            layer.poly([(cx + 9, by - 3), (cx + 15, by - 1), (cx + 11, by + 3)], BRONZE_M)
+        else:
+            layer.line(hx - 6, by + 9, hx + 11, by + 9, WOOD_L, 3)
+            layer.poly([(hx + 10, by + 6), (hx + 16, by + 9), (hx + 10, by + 12)], BRONZE_M)
+            layer.line(hx + 11, by + 8, hx + 14, by + 9, BRONZE_L, 1)
+        return
+    if weapon == "tusks":
+        shift = 5 if attack in ("strike", "thrust") else (-2 if attack == "windup" else 0)
+        for off, flip in ((1, 1), (12, 1)):
+            base_x = cx + off + shift
+            y = by + 4
+            layer.poly([(base_x, y + 7), (base_x + 2, y - 1), (base_x + 8, y - 7), (base_x + 5, y), (base_x + 4, y + 7)], CREAM_L)
+            layer.line(base_x + 4, y + 3, base_x + 6, y - 3, CREAM_D, 1)
+            layer.line(base_x + 1, y + 5, base_x + 3, y, STEEL_D, 1)
+        if attack in ("strike", "thrust"):
+            for k in range(3):
+                layer.line(cx + 16 + shift, by - 4 + k * 4, cx + 20 + shift, by - 4 + k * 4, (255, 244, 208, 180 - k * 35), 1)
+        return
+    if weapon == "bolt_thrower":
+        recoil = -2 if attack == "strike" else 0
+        if attack == "windup":
+            recoil = -3
+        bx = cx + 3 + recoil
+        y = by + 3
+        layer.line(bx - 3, y, bx + 11, y, WOOD_D, 2)
+        layer.line(bx - 3, y - 3, bx - 1, y + 4, WOOD_L, 2)
+        layer.line(bx - 3, y + 3, bx - 1, y - 4, WOOD_L, 2)
+        layer.line(bx - 2, y - 7, bx + 4, y, CREAM_M, 1)
+        layer.line(bx - 2, y + 7, bx + 4, y, CREAM_M, 1)
+        if attack in ("strike", "thrust"):
+            layer.line(bx + 6, y, bx + 15, y, WOOD_L, 1)
+            layer.poly([(bx + 14, y - 1), (bx + 18, y), (bx + 14, y + 1)], STEEL_L)
+        else:
+            layer.line(bx + 5, y, bx + 10, y, WOOD_L, 1)
+            layer.poly([(bx + 9, y - 1), (bx + 12, y), (bx + 9, y + 1)], STEEL_L)
+        return
+    if weapon == "fists":
+        if attack in ("strike", "thrust"):
+            layer.rect(cx + 9, by + 5, 5, 4, SKIN_M)
+            layer.set(cx + 13, by + 6, CREAM_L)
+            layer.line(cx + 8, by + 4, cx + 13, by + 4, (255, 244, 208, 180), 1)
+        elif attack == "windup":
+            layer.rect(cx + 2, by + 2, 5, 4, SKIN_M)
+            layer.rect(cx + 2, by + 4, 5, 2, BRONZE_D)
+        else:
+            layer.rect(hx, hy, 3, 3, SKIN_M)
+        return
     if weapon == "staff":
         gem = spec.get("staff_gem", GOLD_L)
-        raised = pose.get("cast") is not None or pose.get("work") in ("high", "hit") or pose.get("attack") in ("windup", "strike")
-        if raised and pose.get("attack") in ("strike", "thrust"):
+        raised = pose.get("cast") is not None or pose.get("work") in ("high", "hit") or attack in ("windup", "strike")
+        if raised and attack in ("strike", "thrust"):
             sx = cx + 13
             top_y = by - 4
             layer.line(cx + 5, by + 8, sx, by + 2, WOOD_M, 2)
@@ -1240,38 +1402,20 @@ def _draw_weapon(layer, spec, cx, by, waist, pose, hand_r):
                 layer.line(handle_x - 3, handle_y - 9, handle_x + 5, handle_y - 11, STEEL_L, 2)
             else:
                 layer.line(handle_x, handle_y, handle_x + 2, handle_y - 7, WOOD_L, 2)
-                layer.line(handle_x + 1, handle_y - 8, handle_x + 7, handle_y - 9, STEEL_M, 2)
+                layer.line(handle_x + 1, handle_y - 8, handle_x + 7, handle_y - 9, STEEL_L, 2)
         elif tool == "hoe":
             if wpose == "hit":
                 layer.line(handle_x, handle_y, handle_x + 8, handle_y + 4, WOOD_L, 2)
-                layer.line(handle_x + 8, handle_y + 4, handle_x + 12, handle_y + 7, STEEL_M, 2)
+                layer.line(handle_x + 8, handle_y + 4, handle_x + 12, handle_y + 7, STEEL_L, 2)
             elif wpose in ("high", "raise"):
                 layer.line(handle_x, handle_y, handle_x + 1, handle_y - 9, WOOD_L, 2)
-                layer.line(handle_x + 1, handle_y - 9, handle_x + 6, handle_y - 12, STEEL_M, 2)
+                layer.line(handle_x + 1, handle_y - 9, handle_x + 6, handle_y - 12, STEEL_L, 2)
             else:
                 layer.line(handle_x, handle_y, handle_x + 2, handle_y - 7, WOOD_L, 2)
-                layer.line(handle_x + 2, handle_y - 7, handle_x + 7, handle_y - 8, STEEL_M, 2)
+                layer.line(handle_x + 2, handle_y - 7, handle_x + 7, handle_y - 8, STEEL_L, 2)
 
 
-def draw_actor_frame(img, spec, clip="idle", frame=0, direction=0):
-    """Draws one 48x48 actor frame (feet baseline at y=40) with outline and shading.
-
-    ``direction`` is a canonical view in [0, 4] (south, south-east, east,
-    north-east, north); western directions are produced by mirroring at runtime.
-    """
-    cx, by, waist = 24, 16, 29
-    pose = _pose(clip, frame)
-    cx += pose["lean"]
-    by += pose["bob"]
-    waist += pose["bob"]
-    # shadow on final canvas
-    img.ellipse(24, 40, 11.5, 3.0, (0, 0, 0, 68))
-    layer = Img(48, 48)
-    _draw_cape(layer, spec, 24, by, waist, pose)
-    # back quiver for archers
-    _draw_legs(layer, spec, 24, waist, pose)
-    _draw_torso(layer, spec, 24, by, waist, pose)
-    # compute right hand target depending on pose and weapon
+def _actor_right_hand(spec, cx, by, pose):
     weapon = spec.get("weapon")
     tool = spec.get("tool")
     attack = pose.get("attack")
@@ -1294,17 +1438,48 @@ def draw_actor_frame(img, spec, clip="idle", frame=0, direction=0):
         hand_r = (cx + 8, by + 2)
     if weapon is None and tool is None:
         hand_r = (cx + 7, by + 10)
+    return hand_r
+
+
+def draw_actor_frame(img, spec, clip="idle", frame=0, direction=0, show_equipment=True):
+    """Draws one 48x48 actor frame (feet baseline at y=40) with outline and shading.
+
+    ``direction`` is a canonical view in [0, 4] (south, south-east, east,
+    north-east, north); western directions are produced by mirroring at runtime.
+    ``show_equipment=False`` draws the body-only layer used with dynamic weapon and
+    shield overlay sheets.
+    """
+    cx, by, waist = 24, 16, 29
+    pose = _pose(clip, frame)
+    cx += pose["lean"]
+    by += pose["bob"]
+    waist += pose["bob"]
+    # shadow on final canvas
+    img.ellipse(24, 40, 11.5, 3.0, (0, 0, 0, 68))
+    layer = Img(48, 48)
+    _draw_cape(layer, spec, 24, by, waist, pose)
+    # back quiver for archers
+    _draw_legs(layer, spec, 24, waist, pose)
+    _draw_torso(layer, spec, 24, by, waist, pose)
+    weapon = spec.get("weapon")
+    attack = pose.get("attack")
+    work = pose.get("work")
+    cast = pose.get("cast")
+    hand_r = _actor_right_hand(spec, cx, by, pose)
     hand_l = None if not spec.get("shield") else True
     _draw_arms(layer, spec, 24, by, waist, pose, hand_r, hand_l)
     hx, hy = _draw_head(layer, spec, 24, by, pose, pose["phase"])
     if direction == 4:
         _draw_back_details(layer, spec, 24, by, waist, pose)
-    shield_info = _draw_shield(layer, spec, 24, by, pose)
-    _draw_weapon(layer, spec, 24, by, waist, pose, hand_r)
+    if show_equipment:
+        _draw_shield(layer, spec, 24, by, pose)
+        _draw_weapon(layer, spec, 24, by, waist, pose, hand_r)
     if direction != 0:
         layer = directional_transform(layer, direction, back=direction >= 3)
     add_outline(layer)
     composite(img, layer)
+    if not show_equipment:
+        return
     # Ambient cast / magic effects drawn on top without outline
     if cast and weapon == "staff":
         gem = spec.get("staff_gem", GOLD_L)
@@ -1325,6 +1500,50 @@ def draw_actor_frame(img, spec, clip="idle", frame=0, direction=0):
             py = int(round(24 + math.sin(a) * 4))
             img.set(px, py, GOLD_L)
             img.set(px - 1, py, (228, 181, 69, 190))
+
+
+def draw_actor_weapon_frame(img, spec, clip, frame, direction, weapon_id):
+    """Draws one 48x48 overlay frame containing only the requested weapon.
+
+    The cell baseline, pose and directional transform match :func:`draw_actor_frame`
+    so the overlay aligns pixel-perfectly with the body-only actor sheet.
+    """
+    pose = _pose(clip, frame)
+    by = 16 + pose["bob"]
+    waist = 29 + pose["bob"]
+    cx = 24 + pose["lean"]
+    temp = dict(spec)
+    temp["weapon"] = weapon_id
+    temp["tool"] = None
+    temp.pop("javelin", None)
+    hand_r = _actor_right_hand(temp, cx, by, pose)
+    layer = Img(48, 48)
+    _draw_weapon(layer, temp, 24, by, waist, pose, hand_r)
+    if direction != 0:
+        layer = directional_transform(layer, direction, back=direction >= 3)
+    add_outline(layer)
+    composite(img, layer)
+
+
+def draw_actor_shield_frame(img, spec, clip, frame, direction, shield_id):
+    """Draws one 48x48 overlay frame containing only the requested loadout shield."""
+    pose = _pose(clip, frame)
+    by = 16 + pose["bob"]
+    temp = dict(spec)
+    if shield_id == "pelta":
+        temp.update(shield=rgba("#d8b06b"), shield_rim=BRONZE_M, emblem="boss", shield_size="small")
+    elif shield_id == "aspis":
+        temp.update(shield=RED_M, shield_rim=GOLD_M, emblem="lambda", shield_size="large")
+    elif shield_id == "stationary_shield":
+        temp.update(shield=GOLD_M, shield_rim=BRONZE_D, emblem="sun_gold", shield_size="large")
+    else:
+        temp.update(shield=GOLD_M, shield_rim=BRONZE_D, emblem="boss", shield_size="round")
+    layer = Img(48, 48)
+    _draw_shield(layer, temp, 24, by, pose)
+    if direction != 0:
+        layer = directional_transform(layer, direction, back=direction >= 3)
+    add_outline(layer)
+    composite(img, layer)
 
 
 def draw_actor_death_frame(img, spec, frame, direction=0):
@@ -4890,6 +5109,285 @@ def paint_faction_gate(img, faction="sparta"):
     add_outline(img, rgba("#231b14"), threshold=150, max_alpha=40)
 
 
+FORTIFICATION_KINDS = {
+    "wooden_wall": ("wall", "sparta", False),
+    "stone_wall": ("wall", "sparta", True),
+    "gate": ("gate", "sparta", True),
+    "watchtower": ("tower", "sparta", True),
+    "persian_wooden_wall": ("wall", "persia", False),
+    "persian_stone_wall": ("wall", "persia", True),
+    "persian_gate": ("gate", "persia", True),
+    "persian_watchtower": ("tower", "persia", True),
+    "egyptian_wooden_wall": ("wall", "egypt", False),
+    "egyptian_stone_wall": ("wall", "egypt", True),
+    "egyptian_gate": ("gate", "egypt", True),
+    "egyptian_watchtower": ("tower", "egypt", True),
+}
+
+
+def _fortification_palette(faction):
+    if faction == "persia":
+        return BLUE_M, GOLD_M, BLUE_D, SAND_M, SAND_L, SAND_D
+    if faction == "egypt":
+        return GOLD_M, BLUE_M, BLUE_D, SAND_L, CREAM_L, SAND_D
+    return RED_M, GOLD_M, RED_D, STONE_M, STONE_L, STONE_D
+
+
+def _stone_wall_band(img, x, y, w, h, st, st_l, st_d, crenels="top"):
+    blocks(img, x, y, w, h, st, st_l, st_d, 8, 4, seed=1)
+    img.rect(x, y, w, 1, st_l)
+    img.rect(x, y + h - 1, w, 1, st_d)
+    if crenels == "top":
+        start = int(x) - (int(x) % 8)
+        for cx in range(start, int(x + w), 8):
+            if cx + 8 <= x or cx >= x + w:
+                continue
+            blocks(img, cx + 1, y - 4, 4, 4, st, st_l, st_d, 4, 2, seed=cx + 3)
+            img.rect(cx + 1, y - 4, 4, 1, st_l)
+
+
+def _wood_wall_band(img, x, y, w, h, horizontal=True):
+    img.rect(x, y, w, h, WOOD_D)
+    if horizontal:
+        for px in range(int(x), int(x + w), 4):
+            pw = min(3, int(x + w) - px)
+            if pw <= 0:
+                continue
+            col = WOOD_M if (px // 4) % 2 == 0 else shade(WOOD_M, 0.86)
+            img.rect(px, y, pw, h - 2, col)
+            img.line(px, y, px, y + h - 3, WOOD_L, 1)
+            if y >= 3:
+                img.poly([(px, y), (px + pw - 1, y), (px + (pw - 1) * 0.5, y - 3)], WOOD_L if (px // 4) % 2 == 0 else WOOD_M)
+        img.rect(x, y + 5, w, 2, WOOD_D)
+        img.rect(x, y + 5, w, 1, WOOD_L)
+        img.rect(x, y + h - 6, w, 2, WOOD_D)
+        for rx in range(int(x) + 2, int(x + w), 8):
+            img.rect(rx, y + 5, 2, 2, CREAM_D)
+            img.rect(rx, y + h - 6, 2, 2, CREAM_D)
+    else:
+        for py in range(int(y), int(y + h), 4):
+            ph = min(3, int(y + h) - py)
+            if ph <= 0:
+                continue
+            col = WOOD_M if (py // 4) % 2 == 0 else shade(WOOD_M, 0.86)
+            img.rect(x, py, w, ph, col)
+            img.line(x, py, x + w - 1, py, WOOD_L, 1)
+            img.line(x + w - 2, py, x + w - 2, py + ph - 1, WOOD_D, 1)
+        img.rect(x + 2, y, 2, h, WOOD_D)
+        img.rect(x + w - 4, y, 2, h, WOOD_D)
+    img.rect(x, y, 1, h, WOOD_XD)
+    img.rect(x + w - 1, y, 1, h, WOOD_XD)
+
+
+def paint_fortification_cell(img, kind, faction="sparta", stone=True, mask=0, state=0, frame=0):
+    """Draws one connection-aware wall/gate/tower cell for a 4x32 fortification sheet.
+
+    mask bits: north=1, east=2, south=4, west=8. state 0 is gates closed / towers idle,
+    state 1 is gates open / towers occupied. frame is 0..3 for small banner/torch motion.
+    """
+    cloth, gold, trim, st, st_l, st_d = _fortification_palette(faction)
+    n = bool(mask & 1)
+    e = bool(mask & 2)
+    s = bool(mask & 4)
+    w = bool(mask & 8)
+    phase = frame / 4.0
+
+    if kind == "wall":
+        # Horizontal and vertical bands meet in a central hinge so straights, corners and T/cross
+        # junctions all read as continuous masonry or palisade.
+        if e or w or (not n and not s):
+            x0 = 0 if w else 12
+            x1 = 32 if e else 20
+            if stone:
+                _stone_wall_band(img, x0, 11, x1 - x0, 18, st, st_l, st_d)
+            else:
+                _wood_wall_band(img, x0, 10, x1 - x0, 20, True)
+        if n or s:
+            y0 = 0 if n else 13
+            y1 = 32 if s else 21
+            if stone:
+                blocks(img, 10, y0, 12, y1 - y0, st, st_l, st_d, 6, 4, seed=1)
+                img.rect(10, y0, 1, y1 - y0, st_l)
+                img.rect(21, y0, 1, y1 - y0, st_d)
+                for cy in range(0 if n else 14, 32 if s else 18, 8):
+                    img.rect(8, cy + 1, 2, 4, st_d)
+                    img.rect(22, cy + 1, 2, 4, st_d)
+                    img.rect(9, cy, 14, 2, st_l)
+            else:
+                _wood_wall_band(img, 9, y0, 14, y1 - y0, False)
+        # central hinge block
+        if stone:
+            blocks(img, 9, 9, 14, 21, st, st_l, st_d, 7, 4, seed=2)
+            img.rect(9, 9, 14, 2, st_l)
+            img.rect(9, 29, 14, 1, st_d)
+            for cx in (10, 16, 22):
+                img.rect(cx, 6, 3, 5, st_l if cx != 16 else st)
+                img.rect(cx, 10, 3, 1, st_d)
+            # faction tile band and small sigil on the hinge
+            img.rect(11, 14, 10, 3, trim)
+            for k in range(3):
+                img.rect(12 + k * 3, 15, 2, 1, gold)
+            emblem = "lambda" if faction == "sparta" else ("sun" if faction == "persia" else "ankh")
+            shield_wall(img, 16, 23, 3.2, cloth, gold, emblem)
+        else:
+            img.rect(9, 9, 14, 21, WOOD_D)
+            for px in range(9, 23, 4):
+                img.rect(px, 9, 3, 18, WOOD_M if (px // 4) % 2 == 0 else shade(WOOD_M, 0.86))
+                img.line(px, 9, px, 26, WOOD_L, 1)
+            img.rect(9, 14, 14, 2, gold if faction == "sparta" else cloth)
+            img.rect(9, 26, 14, 2, WOOD_XD)
+        add_outline(img, rgba("#231b14"), threshold=150, max_alpha=36)
+        return
+
+    if kind == "gate":
+        horizontal = e or w or not (n or s)
+        # Low wall arms connect the gatehouse to its neighbouring fortifications.
+        if e or w:
+            x0 = 0 if w else 12
+            x1 = 32 if e else 20
+            _stone_wall_band(img, x0, 12, x1 - x0, 17, st, st_l, st_d)
+        if n or s:
+            y0 = 0 if n else 13
+            y1 = 32 if s else 21
+            blocks(img, 10, y0, 12, y1 - y0, st, st_l, st_d, 6, 4, seed=4)
+            img.rect(10, y0, 1, y1 - y0, st_l)
+            img.rect(21, y0, 1, y1 - y0, st_d)
+
+        if horizontal:
+            blocks(img, 4, 7, 24, 24, st, st_l, st_d, 8, 4, seed=3)
+            blocks(img, 3, 2, 8, 8, st, st_l, st_d, 4, 3, seed=5)
+            blocks(img, 21, 2, 8, 8, st, st_l, st_d, 4, 3, seed=6)
+            img.rect(4, 7, 24, 2, st_l)
+            img.rect(4, 10, 24, 2, trim if faction != "egypt" else BLUE_D)
+            for k in range(4):
+                img.set(6 + k * 6, 11, gold)
+            # arched gate passage
+            img.rect(8, 14, 16, 17, shade(st_d, 0.62))
+            img.disc(16, 15, 8, shade(st_d, 0.62))
+            if state == 1:
+                # open gate: dark passage, raised portcullis and folded door leaves
+                img.rect(10, 25, 12, 6, rgba("#16130f", 235))
+                img.rect(10, 24, 12, 2, rgba("#2a2620", 235))
+                for k in range(3):
+                    img.line(11 + k * 4, 14, 11 + k * 4, 22, IRON_D, 1)
+                    img.set(11 + k * 4, 22, STEEL_M)
+                img.line(10, 17, 21, 17, IRON_D, 1)
+                img.line(10, 20, 21, 20, IRON_D, 1)
+                img.poly([(7, 15), (10, 14), (10, 30), (7, 29)], shade(WOOD_M, 0.72))
+                img.poly([(25, 15), (22, 14), (22, 30), (25, 29)], shade(WOOD_M, 0.72))
+                img.rect(7, 16, 2, 12, WOOD_D)
+                img.rect(23, 16, 2, 12, WOOD_D)
+                # warm torch glow frames above the open passage
+                flick = 0.0 if frame % 2 == 0 else 0.8
+                blend_disc(img, 8, 15, 2.2 + flick, rgba("#ffd166", 95))
+                blend_disc(img, 24, 15, 2.2 + flick, rgba("#ffd166", 95))
+                img.set(8, 14, GOLD_L)
+                img.set(24, 14, GOLD_L)
+            else:
+                arch_door(img, 16, 31, 16, 17, shade(WOOD_M, 0.86), WOOD_D, shade(st_l, 1.02), st_d, trim, True, False)
+                img.rect(14, 15, 4, 16, WOOD_XD)
+                img.line(16, 15, 16, 30, WOOD_XD, 1)
+                for bx in (10, 21):
+                    img.rect(bx, 21, 2, 3, GOLD_M)
+                    img.set(bx, 21, GOLD_L)
+                img.rect(14, 23, 4, 2, gold)
+        else:
+            # north-south gateway: flanking towers with a passage between them
+            blocks(img, 2, 4, 10, 27, st, st_l, st_d, 5, 4, seed=7)
+            blocks(img, 20, 4, 10, 27, st, st_l, st_d, 5, 4, seed=8)
+            blocks(img, 2, 0, 6, 6, st, st_l, st_d, 3, 3, seed=9)
+            blocks(img, 24, 0, 6, 6, st, st_l, st_d, 3, 3, seed=10)
+            img.rect(12, 0, 8, 32, shade(st_d, 0.62))
+            img.rect(12, 4, 8, 3, st_l)
+            if state == 1:
+                img.rect(12, 3, 8, 26, rgba("#16130f", 235))
+                for k in range(2):
+                    img.line(14 + k * 4, 6, 14 + k * 4, 14, IRON_D, 1)
+                    img.set(14 + k * 4, 14, STEEL_M)
+                img.line(12, 10, 19, 10, IRON_D, 1)
+                img.line(12, 13, 19, 13, IRON_D, 1)
+                img.rect(11, 16, 2, 12, WOOD_M)
+                img.rect(19, 16, 2, 12, WOOD_M)
+                blend_disc(img, 13, 21, 2.4, rgba("#ffd166", 92))
+                blend_disc(img, 19, 21, 2.4, rgba("#ffd166", 92))
+            else:
+                img.rect(13, 12, 6, 18, WOOD_M)
+                for py in range(14, 29, 3):
+                    img.line(13, py, 18, py, WOOD_D, 1)
+                img.rect(13, 16, 6, 2, gold)
+                img.rect(13, 24, 6, 2, gold)
+                img.line(16, 12, 16, 29, WOOD_XD, 1)
+        # top faction banner with a gentle frame wave
+        bx = 14 + (1 if frame == 2 else 0)
+        img.rect(bx, 5, 5, 8, cloth)
+        img.line(bx, 5, bx + 4, 5, gold, 1)
+        img.line(bx, 6, bx, 12, gold, 1)
+        if faction == "sparta":
+            img.line(bx + 1, 11, bx + 2, 7, gold, 1)
+            img.line(bx + 3, 11, bx + 2, 7, gold, 1)
+        elif faction == "persia":
+            img.set(bx + 2, 9, gold)
+            img.line(bx + 1, 9, bx + 3, 9, gold, 1)
+        else:
+            img.line(bx + 2, 7, bx + 2, 11, gold, 1)
+            img.line(bx + 1, 9, bx + 3, 9, gold, 1)
+        add_outline(img, rgba("#231b14"), threshold=145, max_alpha=36)
+        return
+
+    # Wall tower: low connection arms, a tall battlemented shaft, arrow loops, banner and brazier.
+    if e or w:
+        x0 = 0 if w else 8
+        x1 = 32 if e else 24
+        _stone_wall_band(img, x0, 19, x1 - x0, 11, st, st_l, st_d, crenels="")
+    if n or s:
+        y0 = 0 if n else 16
+        y1 = 32 if s else 24
+        blocks(img, 11, y0, 10, y1 - y0, st, st_l, st_d, 5, 4, seed=11)
+        img.rect(11, y0, 1, y1 - y0, st_l)
+        img.rect(20, y0, 1, y1 - y0, st_d)
+    # plinth and shaft
+    blocks(img, 5, 24, 22, 8, st, st_l, st_d, 6, 3, seed=12)
+    blocks(img, 8, 10, 16, 16, st, st_l, st_d, 8, 4, seed=13)
+    img.rect(8, 10, 2, 16, st_l)
+    img.rect(22, 10, 2, 16, st_d)
+    # battlements
+    blocks(img, 4, 4, 24, 8, st, st_l, st_d, 6, 3, seed=14)
+    img.rect(4, 4, 24, 2, st_l)
+    for cx in (4, 11, 18, 25):
+        blocks(img, cx, 1, 4, 5, st, st_l, st_d, 4, 2, seed=cx + 1)
+        img.rect(cx, 1, 4, 1, st_l)
+    img.rect(5, 9, 22, 2, trim if faction != "egypt" else BLUE_D)
+    for k in range(4):
+        img.set(7 + k * 5, 10, gold)
+    # arrow slits and door
+    for sx in (11, 20):
+        img.rect(sx, 14, 2, 6, rgba("#17130f", 220))
+        img.set(sx, 14, shade(st_d, 0.7))
+    img.rect(14, 21, 5, 9, rgba("#2d2117"))
+    img.rect(15, 23, 3, 7, WOOD_D)
+    img.line(15, 23, 17, 28, WOOD_M, 1)
+    img.rect(14, 21, 5, 1, GOLD_D)
+    # hanging faction banner
+    banner(img, 13, 12, 3, 7, cloth, gold, "lambda" if faction == "sparta" else ("sun" if faction == "persia" else "ankh"))
+    if state == 1:
+        # occupied tower: lit signal brazier and brighter arrow loops
+        blend_disc(img, 16, 2, 4.2, rgba("#ffd166", 90))
+        sway = (0, 1, 0, -1)[frame % 4]
+        img.poly([(14, 4), (18, 4), (16 + sway, 0)], rgba("#ff9f1c"))
+        img.line(16, 4, 16 + sway, 1, rgba("#ffe49a"), 1)
+        blend_disc(img, 16 + sway, 2, 1.4, rgba("#fff3b0", 160))
+        img.set(11, 15, GOLD_L)
+        img.set(20, 15, GOLD_L)
+    else:
+        img.rect(15, 2, 3, 2, STONE_L)
+    add_outline(img, rgba("#231b14"), threshold=145, max_alpha=36)
+
+
+def paint_faction_watchtower(img, faction="sparta", mask=0, active=False, frame=0):
+    """Draws the 32x32 static base sprite of a faction wall watchtower."""
+    paint_fortification_cell(img, "tower", faction, True, mask, 1 if active else 0, frame)
+
+
 def paint_faction_trap(img, faction="sparta", stone=False):
     img.ellipse(16, 25, 14, 5.0, rgba("#2c241a", 150))
     if faction == "persia":
@@ -5363,16 +5861,19 @@ def build_all_buildings(assets_dir):
         "wooden_wall": lambda im: paint_faction_wall(im, "sparta", False),
         "stone_wall": lambda im: paint_faction_wall(im, "sparta", True),
         "gate": lambda im: paint_faction_gate(im, "sparta"),
+        "watchtower": lambda im: paint_faction_watchtower(im, "sparta"),
         "stake_trap": lambda im: paint_faction_trap(im, "sparta", False),
         "stone_trap": lambda im: paint_faction_trap(im, "sparta", True),
         "persian_wooden_wall": lambda im: paint_faction_wall(im, "persia", False),
         "persian_stone_wall": lambda im: paint_faction_wall(im, "persia", True),
         "persian_gate": lambda im: paint_faction_gate(im, "persia"),
+        "persian_watchtower": lambda im: paint_faction_watchtower(im, "persia"),
         "persian_stake_trap": lambda im: paint_faction_trap(im, "persia", False),
         "persian_stone_trap": lambda im: paint_faction_trap(im, "persia", True),
         "egyptian_wooden_wall": lambda im: paint_faction_wall(im, "egypt", False),
         "egyptian_stone_wall": lambda im: paint_faction_wall(im, "egypt", True),
         "egyptian_gate": lambda im: paint_faction_gate(im, "egypt"),
+        "egyptian_watchtower": lambda im: paint_faction_watchtower(im, "egypt"),
         "egyptian_stake_trap": lambda im: paint_faction_trap(im, "egypt", False),
         "egyptian_stone_trap": lambda im: paint_faction_trap(im, "egypt", True),
     }
@@ -5485,6 +5986,8 @@ def build_all_props(assets_dir):
     img = Img(48, 40)
     draw_hunt_animal(img)
     img.save_bmp(os.path.join(pdir, "p_hunt.bmp"))
+    import animal_art
+    animal_art.build_species_sprites(pdir)
     img = Img(32, 32)
     draw_rubble(img)
     img.save_bmp(os.path.join(pdir, "p_rubble.bmp"))

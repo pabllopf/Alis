@@ -4,6 +4,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Alis.Extension.Network.Core;
@@ -175,7 +176,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
                 new TrainUnitCommand { PlayerId = 1, BuildingId = 23, UnitDefId = "psiloi", Loadout = null },
                 new ResearchCommand { PlayerId = 1, BuildingId = 24, TechId = "bronze" },
                 new CraftCommand { PlayerId = 1, BuildingId = 25, EquipmentId = "aspis" },
-                new EquipCommand { PlayerId = 1, UnitIds = new[] { 26 }, Slot = "primary", EquipmentId = "sword" },
+                new RetrainUnitCommand { PlayerId = 1, BuildingId = 26, UnitIds = new[] { 27 }, UnitDefId = "hoplite", Loadout = new Loadout("war_axe", string.Empty, "aspis") },
                 new StanceCommand { PlayerId = 1, UnitIds = new[] { 27 }, Stance = Stance.Defensive },
                 new FormationCommand { PlayerId = 1, UnitIds = new[] { 28 }, Formation = Formation.Free },
                 new ToggleWeaponCommand { PlayerId = 1, UnitIds = new[] { 29 } },
@@ -192,7 +193,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
                 new DismountCommand { PlayerId = 1, UnitIds = new[] { 40 } },
                 new EmbarkCommand { PlayerId = 1, UnitIds = new[] { 41 }, TargetId = 42 },
                 new DisembarkCommand { PlayerId = 1, UnitIds = new[] { 43 } },
-                new TransferCommand { PlayerId = 1, TargetPlayerId = 2, Gold = 10, Wood = 20, Food = 30 }
+                new TransferCommand { PlayerId = 1, TargetPlayerId = 2, Gold = 10, Wood = 20, Food = 30 },
+                new ToggleGateCommand { PlayerId = 1, BuildingId = 44 },
+                new GarrisonCommand { PlayerId = 1, BuildingId = 45, UnitIds = new[] { 46, 47 }, Ungarrison = false },
+                new GarrisonCommand { PlayerId = 1, BuildingId = 45, Ungarrison = true }
             };
 
             string payload = NetworkProtocol.EncodeTurn(42, commands);
@@ -238,9 +242,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             Assert.Equal("bronze", research.TechId);
             CraftCommand craft = Assert.IsType<CraftCommand>(turn.Commands[14]);
             Assert.Equal("aspis", craft.EquipmentId);
-            EquipCommand equip = Assert.IsType<EquipCommand>(turn.Commands[15]);
-            Assert.Equal("primary", equip.Slot);
-            Assert.Equal("sword", equip.EquipmentId);
+            RetrainUnitCommand retrain = Assert.IsType<RetrainUnitCommand>(turn.Commands[15]);
+            Assert.Equal(26, retrain.BuildingId);
+            Assert.Equal(new[] { 27 }, retrain.UnitIds);
+            Assert.Equal("hoplite", retrain.UnitDefId);
+            Assert.Equal("war_axe", retrain.Loadout.Primary);
+            Assert.Equal(string.Empty, retrain.Loadout.Secondary);
+            Assert.Equal("aspis", retrain.Loadout.Shield);
             StanceCommand stance = Assert.IsType<StanceCommand>(turn.Commands[16]);
             Assert.Equal(Stance.Defensive, stance.Stance);
             FormationCommand formation = Assert.IsType<FormationCommand>(turn.Commands[17]);
@@ -276,6 +284,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             Assert.IsType<HeroAbilityCommand>(turn.Commands[25]);
             Assert.IsType<DismountCommand>(turn.Commands[29]);
             Assert.IsType<DisembarkCommand>(turn.Commands[31]);
+            ToggleGateCommand toggleGate = Assert.IsType<ToggleGateCommand>(turn.Commands[33]);
+            Assert.Equal(44, toggleGate.BuildingId);
+            GarrisonCommand garrison = Assert.IsType<GarrisonCommand>(turn.Commands[34]);
+            Assert.Equal(45, garrison.BuildingId);
+            Assert.Equal(new[] { 46, 47 }, garrison.UnitIds);
+            Assert.False(garrison.Ungarrison);
+            GarrisonCommand release = Assert.IsType<GarrisonCommand>(turn.Commands[35]);
+            Assert.True(release.Ungarrison);
+            Assert.Empty(release.UnitIds ?? Array.Empty<int>());
         }
 
         /// <summary>Unknown, missing and malformed turn payloads are ignored without throwing.</summary>

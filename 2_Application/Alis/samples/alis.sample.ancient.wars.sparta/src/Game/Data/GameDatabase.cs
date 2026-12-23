@@ -200,6 +200,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                     errors.Add($"Building {building.Id}: walls must occupy a single cell.");
                 if (building.IsGate && (building.IsWall || building.IsTrap))
                     errors.Add($"Building {building.Id}: gates cannot be walls or traps.");
+                if (building.IsGate && building.IsTower)
+                    errors.Add($"Building {building.Id}: gates cannot be towers.");
+                if (building.IsTower && (building.IsWall || building.IsGate || building.IsTrap || building.Width != 1 || building.Height != 1))
+                    errors.Add($"Building {building.Id}: towers must be standalone single-cell structures.");
+                if (building.IsTower && (building.GarrisonCapacity <= 0 || building.TowerRange <= 0f ||
+                                         building.TowerDamage <= 0f || building.TowerCooldown <= 0f))
+                    errors.Add($"Building {building.Id}: towers need positive garrison, range, damage and cooldown.");
                 if (!string.IsNullOrEmpty(building.RequiresTech) && !_techs.ContainsKey(building.RequiresTech))
                     errors.Add($"Building {building.Id}: unknown required technology '{building.RequiresTech}'.");
             }
@@ -404,7 +411,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
                 int row = (int) System.MathF.Floor(start.Y);
                 if (col < 0 || row < 0 || col >= width || row >= height) { errors.Add($"Starting unit {start.Def} is outside the map ({start.X},{start.Y})."); continue; }
                 char terrain = mission.Map.Tiles[row][col];
-                if (terrain == '#' || terrain == '~') errors.Add($"Starting unit {start.Def} is on blocked terrain at ({col},{row}).");
+                bool blockedStart = def.IsNaval ? terrain != '~' : terrain == '#' || terrain == '~';
+                if (blockedStart) errors.Add($"Starting unit {start.Def} is on blocked terrain at ({col},{row}).");
                 if (!_factions.ContainsKey(def.Faction))
                 {
                     errors.Add($"Starting unit {start.Def}: undefined faction.");

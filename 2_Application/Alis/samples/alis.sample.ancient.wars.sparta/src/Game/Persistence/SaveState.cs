@@ -175,6 +175,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public string LoadoutPrimary { get; set; } = string.Empty;
         public string LoadoutSecondary { get; set; } = string.Empty;
         public string LoadoutShield { get; set; } = string.Empty;
+        public bool IsRetraining { get; set; }
+        public float RetrainRemaining { get; set; }
+        public float RetrainTotal { get; set; }
+        public string RetrainLoadoutPrimary { get; set; } = string.Empty;
+        public string RetrainLoadoutSecondary { get; set; } = string.Empty;
+        public string RetrainLoadoutShield { get; set; } = string.Empty;
+        public int RetrainBuildingId { get; set; } = -1;
         public int WeaponPreference { get; set; }
         public List<StatusSave> Statuses { get; set; } = new List<StatusSave>();
         public List<float> QueuedMoveX { get; set; } = new List<float>();
@@ -208,6 +215,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public List<int> Passengers { get; set; } = new List<int>();
         public int CrewOf { get; set; }
         public List<int> CrewUnitIds { get; set; } = new List<int>();
+        public int GarrisonBuildingId { get; set; } = -1;
         public float ChargeTravel { get; set; }
     }
 
@@ -253,6 +261,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public bool UnderAttackAlerted { get; set; }
         public float BurnTime { get; set; }
         public bool IsDead { get; set; }
+        public bool GateOpen { get; set; }
+        public float AttackCooldown { get; set; }
+        public List<int> Garrison { get; set; } = new List<int>();
     }
 
     /// <summary>Serialized resource node.</summary>
@@ -267,6 +278,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         public bool Depleted { get; set; }
         public bool Covered { get; set; }
         public int ReservedBy { get; set; }
+        public string Species { get; set; } = string.Empty;
+        public float PosX { get; set; }
+        public float PosY { get; set; }
+        public float HomeX { get; set; }
+        public float HomeY { get; set; }
+        public float TargetX { get; set; }
+        public float TargetY { get; set; }
+        public float IdleTimer { get; set; }
+        public float Facing { get; set; }
     }
 
     /// <summary>Serialized corpse.</summary>

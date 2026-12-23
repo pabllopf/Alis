@@ -23,7 +23,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
             Assert.Equal(3, database.Factions.Count);
             Assert.Equal(16, database.Equipment.Count);
             Assert.Equal(14, database.Techs.Count);
-            Assert.Equal(67, database.Buildings.Count);
+            Assert.Equal(70, database.Buildings.Count);
             Assert.Equal(67, database.Units.Count);
             Assert.Empty(database.Validate());
         }
@@ -88,7 +88,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
 
             List<BuildingDef> lacedemonian = database.BuildableBuildings("lacedaemonians").ToList();
 
-            Assert.Equal(20, lacedemonian.Count);
+            Assert.Equal(21, lacedemonian.Count);
+            Assert.Contains(lacedemonian, b => b.Id == "watchtower");
             Assert.DoesNotContain(lacedemonian, b => b.Id == "acropolis");
             Assert.DoesNotContain(lacedemonian, b => b.Id == "tachara");
             Assert.All(lacedemonian, b => Assert.Equal("lacedaemonians", b.Faction));

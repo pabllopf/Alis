@@ -199,7 +199,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < world.Units.Count; i++)
             {
                 Unit unit = world.Units[i];
-                if (unit.IsDead || unit.Def == null || !unit.Def.IsHero || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                if (unit.IsDead || unit.Def == null || !unit.Def.IsHero || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -221,7 +221,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < world.Units.Count; i++)
             {
                 Unit unit = world.Units[i];
-                if (unit.IsDead || unit.Def == null || !unit.Def.IsMilitary || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                if (unit.IsDead || unit.Def == null || !unit.Def.IsMilitary || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }

@@ -56,6 +56,11 @@ namespace Alis.Core.Graphic.Platforms.Win.Native
         Size = 0x0005,
 
         /// <summary>
+        ///     Sent before the OS sets the cursor shape over the window.
+        /// </summary>
+        SetCursor = 0x0020,
+
+        /// <summary>
         ///     The key up window message
         /// </summary>
         KeyUp = 0x0101

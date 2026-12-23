@@ -503,6 +503,7 @@ namespace Alis.Core.Graphic.Platforms.Win
                 {
                 }
 
+                User32.SetCursor(User32.LoadCursor(IntPtr.Zero, new IntPtr(32512)));
                 cursorHidden = false;
             }
             else
@@ -511,6 +512,7 @@ namespace Alis.Core.Graphic.Platforms.Win
                 {
                 }
 
+                User32.SetCursor(IntPtr.Zero);
                 cursorHidden = true;
             }
         }
@@ -1007,6 +1009,14 @@ namespace Alis.Core.Graphic.Platforms.Win
                     break;
                 case WindowMessage.OnDestroy:
                     running = false;
+                    break;
+                case WindowMessage.SetCursor:
+                    if (cursorHidden)
+                    {
+                        User32.SetCursor(IntPtr.Zero);
+                        return new IntPtr(1);
+                    }
+
                     break;
             }
 

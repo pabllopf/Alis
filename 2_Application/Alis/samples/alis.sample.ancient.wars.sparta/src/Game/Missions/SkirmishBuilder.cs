@@ -34,6 +34,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// <summary>Maximum number of players in a custom battle (one human plus seven opponent/open slots).</summary>
         public const int MaxPlayers = 8;
 
+        private const int TestingCampMinCol = 2;
+        private const int TestingCampMinRow = 2;
+        private const int TestingCampMaxColExclusive = 31;
+        private const int TestingCampMaxRowExclusive = 25;
+
         /// <summary>Builds a skirmish mission definition.</summary>
         /// <param name="db">Validated game database.</param>
         /// <param name="templateMissionId">Mission id whose map and nodes are reused.</param>
@@ -72,6 +77,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             {
                 template = GameDatabase.LoadMission(MissionCatalog.DefaultId);
             }
+
+#if DEBUG
+            bool testingGrounds = templateMissionId == MissionCatalog.TestingGroundsId;
+#else
+            const bool testingGrounds = false;
+#endif
 
             if (!db.TryFaction(factionId, out FactionDef humanFaction))
             {
@@ -115,8 +126,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             MissionDef mission = new MissionDef
             {
                 Id = "skirmish",
-                Name = LocalizedText.FromKey("skirmish.name"),
-                Briefing = LocalizedText.FromKey("skirmish.briefing"),
+                Name = LocalizedText.FromKey(testingGrounds ? "map.testing_grounds.name" : "skirmish.name"),
+                Briefing = LocalizedText.FromKey(testingGrounds ? "map.testing_grounds.description" : "skirmish.briefing"),
                 Weather = template.Weather,
                 WindX = template.WindX,
                 WindY = template.WindY,
@@ -155,9 +166,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 Faction = humanFaction.Id,
                 Human = true,
                 Team = Math.Max(0, humanTeam),
-                Gold = 180,
-                Wood = 220,
-                Food = 260
+                Gold = testingGrounds ? 5000 : 180,
+                Wood = testingGrounds ? 5000 : 220,
+                Food = testingGrounds ? 5000 : 260
             });
 
             List<(int Col, int Row)> anchors = new List<(int, int)>
@@ -174,16 +185,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             string humanMain = MainBuilding(humanFaction.Id);
             string humanBarracks = Barracks(humanFaction.Id);
             mission.InitialBuildings.Add(new StartBuildingDef { Def = humanMain, Owner = 0, Col = humanCol, Row = humanRow });
-            int barracksCol = 0, barracksRow = 0;
-            bool hasHumanBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 6, out barracksCol, out barracksRow) ||
-                                    TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 16, out barracksCol, out barracksRow);
-            if (hasHumanBarracks)
+            List<(int Owner, int Col, int Row)> goldBases = new List<(int, int, int)>();
+            if (testingGrounds)
             {
-                mission.InitialBuildings.Add(new StartBuildingDef { Def = humanBarracks, Owner = 0, Col = barracksCol, Row = barracksRow });
+                List<(int Owner, int Col, int Row)> humanBase = new List<(int, int, int)> { (0, humanCol, humanRow) };
+                EnsureBaseGoldNodes(mission, humanBase, used, width, height);
+                AddTestingGroundsBuildings(mission, db, humanFaction.Id, humanCol, humanRow, used, width, height);
+            }
+            else
+            {
+                int barracksCol = 0, barracksRow = 0;
+                bool hasHumanBarracks = TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 6, out barracksCol, out barracksRow) ||
+                                        TryPlaceBuilding(tiles, width, height, mission.Nodes, used, humanCol, humanRow, 3, 3, 16, out barracksCol, out barracksRow);
+                if (hasHumanBarracks)
+                {
+                    mission.InitialBuildings.Add(new StartBuildingDef { Def = humanBarracks, Owner = 0, Col = barracksCol, Row = barracksRow });
+                }
+
+                goldBases.Add((0, humanCol, humanRow));
             }
 
-            List<(int Owner, int Col, int Row)> goldBases = new List<(int, int, int)>();
-            goldBases.Add((0, humanCol, humanRow));
             List<(string Faction, int Owner, int MainCol, int MainRow)> fortifyBases = new List<(string, int, int, int)>();
             List<(string Faction, int Owner, int MainCol, int MainRow)> enemyUnitBases = new List<(string, int, int, int)>();
             for (int i = 0; i < opponents; i++)
@@ -235,7 +256,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
 
             EnsureBaseGoldNodes(mission, goldBases, used, width, height);
-            AddStartingUnits(mission, db, humanFaction.Id, 0, humanCol, humanRow, used, width, height, 3, 2);
+            if (testingGrounds)
+            {
+                AddTestingGroundsUnits(mission, db, humanFaction.Id, humanCol, humanRow, used, width, height);
+            }
+            else
+            {
+                AddStartingUnits(mission, db, humanFaction.Id, 0, humanCol, humanRow, used, width, height, 3, 2);
+            }
+
             for (int i = 0; i < enemyUnitBases.Count; i++)
             {
                 (string faction, int owner, int mainCol, int mainRow) = enemyUnitBases[i];
@@ -302,8 +331,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                     Id = "sandbox_endure",
                     Primary = true,
                     Kind = "SurviveTime",
-                    Amount = 120f,
-                    Text = LocalizedText.FromKey("skirmish.objective.survive")
+                    Amount = testingGrounds ? 86400f : 120f,
+                    Text = LocalizedText.FromKey(testingGrounds ? "skirmish.objective.testing_grounds" : "skirmish.objective.survive")
                 });
             }
 
@@ -339,6 +368,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 MapId = mission.Map.MapId,
                 Width = mission.Map.Width,
                 Height = mission.Map.Height,
+                ChunkSize = mission.Map.ChunkSize,
                 Tiles = new List<string>(mission.Map.Tiles)
             };
 
@@ -1277,6 +1307,233 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
 
             return false;
+        }
+
+        private static void AddTestingGroundsBuildings(MissionDef mission, GameDatabase db, string factionId,
+            int mainCol, int mainRow, bool[,] used, int width, int height)
+        {
+            string mainDef = MainBuilding(factionId);
+            List<BuildingDef> defs = new List<BuildingDef>();
+            foreach (BuildingDef def in db.Buildings)
+            {
+                if (def.Faction == factionId && def.Id != mainDef)
+                {
+                    defs.Add(def);
+                }
+            }
+
+            defs.Sort((a, b) =>
+            {
+                int coastA = a.RequiresCoast || a.BuildsShipsOnCoast ? 0 : 1;
+                int coastB = b.RequiresCoast || b.BuildsShipsOnCoast ? 0 : 1;
+                if (coastA != coastB)
+                {
+                    return coastA.CompareTo(coastB);
+                }
+
+                int areaA = a.Width * a.Height;
+                int areaB = b.Width * b.Height;
+                if (areaA != areaB)
+                {
+                    return areaB.CompareTo(areaA);
+                }
+
+                return string.CompareOrdinal(a.Id, b.Id);
+            });
+
+            foreach (BuildingDef def in defs)
+            {
+                bool coastal = def.RequiresCoast || def.BuildsShipsOnCoast;
+                if (!TryPlaceTestingBuilding(mission.Map.Tiles, width, height, mission.Nodes, used,
+                        def.Width, def.Height, coastal, mainCol + 2, mainRow + 2, out int col, out int row))
+                {
+                    throw new InvalidOperationException("The testing grounds have no room for building " + def.Id + ".");
+                }
+
+                mission.InitialBuildings.Add(new StartBuildingDef { Def = def.Id, Owner = 0, Col = col, Row = row });
+            }
+        }
+
+        private static bool TryPlaceTestingBuilding(List<string> tiles, int width, int height, List<NodeDef> nodes,
+            bool[,] used, int sizeW, int sizeH, bool coastal, int prefCol, int prefRow, out int bestCol, out int bestRow)
+        {
+            bestCol = -1;
+            bestRow = -1;
+            int bestDistance = int.MaxValue;
+            int endCol = Math.Min(width, TestingCampMaxColExclusive);
+            int endRow = Math.Min(height, TestingCampMaxRowExclusive);
+            for (int row = TestingCampMinRow; row + sizeH <= endRow; row++)
+            {
+                for (int col = TestingCampMinCol; col + sizeW <= endCol; col++)
+                {
+                    if (coastal && !RingHasWater(tiles, width, height, col, row, sizeW, sizeH))
+                    {
+                        continue;
+                    }
+
+                    if (!RectFree(tiles, width, height, nodes, used, col, row, sizeW, sizeH))
+                    {
+                        continue;
+                    }
+
+                    int dx = col - prefCol;
+                    int dy = row - prefRow;
+                    int distance = dx * dx + dy * dy;
+                    if (distance >= bestDistance)
+                    {
+                        continue;
+                    }
+
+                    bestDistance = distance;
+                    bestCol = col;
+                    bestRow = row;
+                }
+            }
+
+            if (bestCol < 0)
+            {
+                return false;
+            }
+
+            for (int y = Math.Max(0, bestRow - 1); y < Math.Min(height, bestRow + sizeH + 1); y++)
+            {
+                for (int x = Math.Max(0, bestCol - 1); x < Math.Min(width, bestCol + sizeW + 1); x++)
+                {
+                    used[x, y] = true;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool RingHasWater(List<string> tiles, int width, int height, int col, int row, int sizeW, int sizeH)
+        {
+            for (int y = row - 1; y <= row + sizeH; y++)
+            {
+                for (int x = col - 1; x <= col + sizeW; x++)
+                {
+                    bool edge = x == col - 1 || x == col + sizeW || y == row - 1 || y == row + sizeH;
+                    if (edge && x >= 0 && y >= 0 && x < width && y < height && tiles[y][x] == '~')
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static void AddTestingGroundsUnits(MissionDef mission, GameDatabase db, string factionId,
+            int mainCol, int mainRow, bool[,] used, int width, int height)
+        {
+            float prefX = mainCol + 2.5f;
+            float prefY = mainRow + 2.5f;
+            foreach (UnitDef def in db.Units)
+            {
+                if (def.Faction != factionId)
+                {
+                    continue;
+                }
+
+                if (!TryFindTestingUnitSpot(mission.Map.Tiles, width, height, mission.Nodes, used,
+                        def.IsNaval, prefX, prefY, out float x, out float y))
+                {
+                    throw new InvalidOperationException("The testing grounds have no free cell for unit " + def.Id + ".");
+                }
+
+                int carrierIndex = mission.InitialUnits.Count;
+                mission.InitialUnits.Add(new StartUnitDef { Def = def.Id, Owner = 0, X = x, Y = y });
+                if (def.CrewRequired <= 0)
+                {
+                    continue;
+                }
+
+                string workerDef = Worker(factionId);
+                for (int crew = 0; crew < def.CrewRequired; crew++)
+                {
+                    if (!TryFindTestingUnitSpot(mission.Map.Tiles, width, height, mission.Nodes, used,
+                            false, x, y, out float crewX, out float crewY))
+                    {
+                        throw new InvalidOperationException("The testing grounds have no free cell for crew of " + def.Id + ".");
+                    }
+
+                    mission.InitialUnits.Add(new StartUnitDef
+                    {
+                        Def = workerDef,
+                        Owner = 0,
+                        X = crewX,
+                        Y = crewY,
+                        CarrierIndex = carrierIndex,
+                        AsCrew = true
+                    });
+                }
+            }
+        }
+
+        private static bool TryFindTestingUnitSpot(List<string> tiles, int width, int height, List<NodeDef> nodes,
+            bool[,] used, bool naval, float prefX, float prefY, out float x, out float y)
+        {
+            x = 0f;
+            y = 0f;
+            int bestCol = -1;
+            int bestRow = -1;
+            float bestDistance = float.MaxValue;
+            for (int row = 0; row < height; row++)
+            {
+                for (int col = 0; col < width; col++)
+                {
+                    if (used[col, row])
+                    {
+                        continue;
+                    }
+
+                    char terrain = tiles[row][col];
+                    if (naval ? terrain != '~' : terrain != '.' && terrain != ',' && terrain != 'f')
+                    {
+                        continue;
+                    }
+
+                    if (!naval)
+                    {
+                        bool onNode = false;
+                        for (int n = 0; n < nodes.Count; n++)
+                        {
+                            if (nodes[n].Col == col && nodes[n].Row == row)
+                            {
+                                onNode = true;
+                                break;
+                            }
+                        }
+
+                        if (onNode)
+                        {
+                            continue;
+                        }
+                    }
+
+                    float dx = col + 0.5f - prefX;
+                    float dy = row + 0.5f - prefY;
+                    float distance = dx * dx + dy * dy;
+                    if (distance >= bestDistance)
+                    {
+                        continue;
+                    }
+
+                    bestDistance = distance;
+                    bestCol = col;
+                    bestRow = row;
+                }
+            }
+
+            if (bestCol < 0)
+            {
+                return false;
+            }
+
+            used[bestCol, bestRow] = true;
+            x = bestCol + 0.5f;
+            y = bestRow + 0.5f;
+            return true;
         }
     }
 }

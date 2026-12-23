@@ -778,7 +778,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             // Health bars and construction progress.
             foreach (Unit unit in world.Units)
             {
-                if (unit.IsDead)
+                if (unit.IsDead || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -789,8 +789,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 bool selected = selection.UnitIds.Contains(unit.Id);
+                bool retraining = unit.IsRetraining;
                 bool alwaysBars = _game.Profile != null && _game.Profile.AlwaysShowHealthBars;
-                if (unit.Hp >= unit.MaxHp - 0.01f && !selected && !frame.AltHeld && !alwaysBars)
+                if (!retraining && unit.Hp >= unit.MaxHp - 0.01f && !selected && !frame.AltHeld && !alwaysBars)
                 {
                     continue;
                 }
@@ -805,6 +806,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float top = screen.Y - spritePx * 0.74f - 6f;
                 float barWidth = MathF.Max(20f, spritePx * 0.7f);
                 DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 3f, unit.Hp / unit.MaxHp, unit.OwnerId == humanId ? Good : Bad, null);
+                if (retraining)
+                {
+                    float fraction = unit.RetrainTotal > 0f ? Math.Clamp(1f - unit.RetrainRemaining / unit.RetrainTotal, 0f, 1f) : 1f;
+                    DrawBar(ui, screen.X - barWidth * 0.5f, top + 5f, barWidth, 3f, fraction, Info, null);
+                }
                 if (selected)
                 {
                     float pulse = 1f + 0.055f * MathF.Sin(_game.RealTime * 4.2f + unit.Id * 0.7f);
@@ -829,7 +835,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             // Small yellow experience stars sit above every visible unit that can earn ranks.
             foreach (Unit unit in world.Units)
             {
-                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0)
+                if (unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
                 {
                     continue;
                 }
@@ -1034,7 +1040,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             foreach (Unit unit in world.Units)
             {
-                if (unit.IsDead || (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId)))
+                if (unit.IsDead || unit.GarrisonBuildingId >= 0 || (unit.OwnerId != humanId && !world.IsUnitVisibleTo(unit, humanId)))
                 {
                     continue;
                 }
@@ -1069,7 +1075,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             bool hasOwnUnits = false;
             foreach (int id in selection.UnitIds)
             {
-                if (world.TryGetUnit(id, out Unit selected) && selected.OwnerId == humanId)
+                if (world.TryGetUnit(id, out Unit selected) && selected.OwnerId == humanId && world.CanUnitAct(selected))
                 {
                     hasOwnUnits = true;
                     break;
@@ -1084,7 +1090,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             Vector2 sim = frame.PointerSim;
             foreach (Unit unit in world.Units)
             {
-                if (unit.IsDead || unit.Def == null || unit.OwnerId != humanId ||
+                if (unit.IsDead || unit.GarrisonBuildingId >= 0 || unit.Def == null || unit.OwnerId != humanId ||
                     Vector2.DistanceSquared(unit.Pos, sim) > 0.65f * 0.65f)
                 {
                     continue;
@@ -1096,7 +1102,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 foreach (int id in selection.UnitIds)
                 {
                     if (id == unit.Id || !world.TryGetUnit(id, out Unit selected) || selected.OwnerId != humanId ||
-                        selected.Def == null || selected.IsDead)
+                        selected.Def == null || selected.IsDead || !world.CanUnitAct(selected))
                     {
                         continue;
                     }
@@ -1165,6 +1171,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         return Loc.T("cursor.repair");
                     }
 
+                    if (building.Def.IsTower && building.Garrison.Count < building.Def.GarrisonCapacity)
+                    {
+                        bool hasLandUnits = false;
+                        foreach (int id in selection.UnitIds)
+                        {
+                            if (world.TryGetUnit(id, out Unit selected) && selected.OwnerId == humanId &&
+                                selected.Def != null && !selected.Def.IsNaval && world.CanUnitAct(selected))
+                            {
+                                hasLandUnits = true;
+                                break;
+                            }
+                        }
+
+                        if (hasLandUnits)
+                        {
+                            cursorIcon = "b_" + building.Def.Id;
+                            return Loc.T("cursor.garrison");
+                        }
+                    }
+
                     if (building.Def.Trains.Count > 0 || building.Def.Research)
                     {
                         cursorIcon = building.Def.Trains.Count > 0 ? "train" : "research";
@@ -1193,7 +1219,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             foreach (Unit unit in world.Units)
             {
-                if (!unit.IsDead && !world.AreAllied(unit.OwnerId, humanId) && world.IsUnitVisibleTo(unit, humanId) &&
+                if (!unit.IsDead && unit.GarrisonBuildingId < 0 && !world.AreAllied(unit.OwnerId, humanId) && world.IsUnitVisibleTo(unit, humanId) &&
                     Vector2.DistanceSquared(unit.Pos, sim) <= 0.6f * 0.6f)
                 {
                     cursorIcon = CursorIconForKey("cursor.attack");
@@ -1599,7 +1625,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             foreach (Unit unit in world.Units)
             {
-                if (unit.IsDead || !world.IsUnitVisibleTo(unit, humanId)) continue;
+                if (unit.IsDead || unit.GarrisonBuildingId >= 0 || !world.IsUnitVisibleTo(unit, humanId)) continue;
                 bool idleWorker = unit.OwnerId == humanId && unit.Def.IsWorker && unit.Order == UnitOrder.None && unit.State == UnitState.Idle;
                 Color color = idleWorker ? new Color(255, 210, 90, 255)
                     : unit.OwnerId == humanId ? new Color(255, 120, 100, 255)
@@ -1851,7 +1877,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 int idleCount = 0;
                 foreach (Unit unit in world.Units)
                 {
-                    if (!unit.IsDead && unit.OwnerId == world.LocalPlayerId && unit.Def.IsWorker &&
+                    if (!unit.IsDead && unit.GarrisonBuildingId < 0 && unit.OwnerId == world.LocalPlayerId && unit.Def.IsWorker &&
                         unit.Order == UnitOrder.None && unit.State == UnitState.Idle)
                     {
                         idleCount++;
@@ -1924,17 +1950,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private void DrawEquipRow(UiBatch ui, SimWorld world, PlayerState player, Unit unit, string slot, string label, float y, float x, float width, float buttonSize)
         {
             ui.Text(label + ":", x, y + 4f, TextDim, 1f);
-            float bx = x + 88f;
-            Button(ui, bx, y, buttonSize, 19f, "<", () => _game.CycleEquipment(slot, -1), Loc.T("tip.equip_prev"), false, true, "arrow_left");
             string current = slot == "primary" ? unit.Loadout.Primary : slot == "secondary" ? unit.Loadout.Secondary : unit.Loadout.Shield;
             string value = EquipmentLabel(world, current);
-            float valueX = bx + buttonSize + 6f;
-            ui.Text(value, valueX, y + 4f, slot == "primary" ? TextMain : (string.IsNullOrEmpty(current) ? TextMuted : TextMain), 1f);
-            float nextX = valueX + 118f;
-            Button(ui, nextX, y, buttonSize, 19f, ">", () => _game.CycleEquipment(slot, 1), Loc.T("tip.equip_next"), false, true, "arrow_right");
+            float valueX = x + 88f;
+            ui.Text(UiTheme.FitText(value, width - 176f, 1f), valueX, y + 4f, slot == "primary" ? TextMain : (string.IsNullOrEmpty(current) ? TextMuted : TextMain), 1f);
             if (slot == "primary")
             {
-                ui.Text(Loc.T("hud.bow_no_shield"), nextX + buttonSize + 8f, y + 4f, TextMuted, 1f);
+                ui.Text(Loc.T("hud.bow_no_shield"), valueX + 118f, y + 4f, TextMuted, 1f);
             }
         }
 
@@ -2005,6 +2027,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float pct = (1f - SimMath.Clamp(building.UpgradeRemaining / building.UpgradeTotal, 0f, 1f)) * 100f;
                 extra = Loc.T("hud.building_upgrading", targetName, (int) pct, (int) MathF.Ceiling(MathF.Max(0f, building.UpgradeRemaining)));
             }
+            else if (building.Complete && building.Def.IsGate)
+            {
+                extra = Loc.T(building.GateOpen ? "hud.gate_open" : "hud.gate_closed");
+            }
+            else if (building.Complete && building.Def.IsTower)
+            {
+                extra = Loc.T("hud.tower_garrison", building.Garrison.Count, building.Def.GarrisonCapacity);
+            }
             else if (building.Queue.Count > 0)
             {
                 QueueItem head = building.Queue[0];
@@ -2073,7 +2103,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             if (own && building.Complete)
             {
                 string hint = !building.Complete ? string.Empty
-                    : building.Def.Research && building.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workshop")
+                    : building.Def.IsGate ? Loc.T("hud.gate_hint")
+                        : building.Def.IsTower ? Loc.T("hud.tower_hint")
+                        : building.Def.Research && building.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workshop")
                         : building.Queue.Count > 0 || building.Def.Trains.Count > 0
                             ? Loc.T("hud.building_hint_production")
                             : building.Def.WorkerSlots > 0 ? Loc.T("hud.building_hint_workers")
@@ -2398,6 +2430,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             PlayerState player = world.Player(building.OwnerId);
+            if (building.Def.IsGate)
+            {
+                ui.Text(Loc.T("cmd.gate_title"), x + 2f, y, Gold, 1f);
+                string gateLabel = Loc.T(building.GateOpen ? "cmd.gate_close" : "cmd.gate_open");
+                Button(ui, x, y + 20f, CommandCardWidth - 8f, 28f, gateLabel, () => _game.IssueToggleGate(building.Id),
+                    Loc.T("tip.gate_toggle"), building.GateOpen, true, "b_" + building.Def.Id);
+                ui.Text(Loc.T(building.GateOpen ? "cmd.gate_open_help" : "cmd.gate_closed_help"), x + 2f, y + 56f, TextDim, 1f);
+                return;
+            }
+
+            if (building.Def.IsTower)
+            {
+                ui.Text(Loc.T("cmd.tower_title"), x + 2f, y, Gold, 1f);
+                ui.Text(Loc.T("cmd.tower_garrison", building.Garrison.Count, building.Def.GarrisonCapacity), x + 2f, y + 20f, TextMain, 1f);
+                ui.Text(Loc.T("cmd.tower_range", building.Def.TowerRange, building.Def.TowerDamage), x + 2f, y + 36f, TextDim, 1f);
+                bool hasGarrison = building.Garrison.Count > 0;
+                Button(ui, x, y + 58f, CommandCardWidth - 8f, 26f, Loc.T("cmd.tower_ungarrison"), () => _game.IssueUngarrison(building.Id),
+                    Loc.T("tip.tower_ungarrison"), false, hasGarrison, "b_" + building.Def.Id);
+                ui.Text(Loc.T("cmd.tower_hint"), x + 2f, y + 91f, TextMuted, 1f);
+                return;
+            }
+
             if (building.Def.Trains.Count > 0)
             {
                 ui.Text(Loc.T(building.Def.TrainingMode == "ranged" ? "cmd.train_ranged" : "cmd.train"), x + 2f, y, Gold, 1f);
@@ -3154,6 +3208,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 case UnitState.Building: return Loc.T("state.building");
                 case UnitState.Working: return Loc.T("state.working");
                 case UnitState.Salvaging: return Loc.T("state.salvaging");
+                case UnitState.Retraining: return Loc.T("state.retraining");
                 case UnitState.Idle: return Loc.T("state.idle");
                 default: return Loc.T("state.idle");
             }

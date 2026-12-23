@@ -31,7 +31,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                 Assert.Empty(db.ValidateMission(mission));
                 SimWorld world = SimWorld.Create(db, mission, 5150UL);
                 List<Building> bases = world.Buildings.Where(b => b.Def.PopCapBonus > 0).ToList();
-                Assert.Equal(opponents + 1, bases.Count);
+                for (int owner = 0; owner <= opponents; owner++)
+                {
+                    Assert.Contains(bases, b => b.OwnerId == owner);
+                }
+
                 foreach (Building ownBase in bases)
                 {
                     bool hasOwnNode = false;
@@ -51,7 +55,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                         bool closerToAnyOtherBase = false;
                         foreach (Building otherBase in bases)
                         {
-                            if (otherBase.Id != ownBase.Id &&
+                            if (otherBase.OwnerId != ownBase.OwnerId &&
                                 Vector2.DistanceSquared(node.Center, otherBase.Center) < ownDistance)
                             {
                                 closerToAnyOtherBase = true;
@@ -69,7 +73,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
                     string detail = string.Join("; ", world.Nodes.Where(n => n.IsGold).Select(n =>
                     {
                         float own = Vector2.Distance(n.Center, ownBase.Center);
-                        float other = bases.Where(o => o.Id != ownBase.Id).Select(o => Vector2.Distance(n.Center, o.Center)).DefaultIfEmpty(float.MaxValue).Min();
+                        float other = bases.Where(o => o.OwnerId != ownBase.OwnerId).Select(o => Vector2.Distance(n.Center, o.Center)).DefaultIfEmpty(float.MaxValue).Min();
                         return $"gold@{n.Col},{n.Row} own={own:0.0} other={other:0.0}";
                     }));
                     Assert.True(hasOwnNode,

@@ -77,7 +77,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             for (int i = UnitIds.Count - 1; i >= 0; i--)
             {
-                if (!world.TryGetUnit(UnitIds[i], out _))
+                if (!world.TryGetUnit(UnitIds[i], out Unit unit) || unit.GarrisonBuildingId >= 0)
                 {
                     UnitIds.RemoveAt(i);
                 }
@@ -98,7 +98,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             List<Unit> result = new List<Unit>();
             foreach (int id in UnitIds)
             {
-                if (world.TryGetUnit(id, out Unit unit) && unit.OwnerId == playerId)
+                if (world.TryGetUnit(id, out Unit unit) && unit.OwnerId == playerId && unit.GarrisonBuildingId < 0)
                 {
                     result.Add(unit);
                 }
