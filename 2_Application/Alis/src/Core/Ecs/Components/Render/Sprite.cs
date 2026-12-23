@@ -156,6 +156,13 @@ namespace Alis.Core.Ecs.Components.Render
 
         public string NameFile { get; set; } = NameFile;
 
+        /// <summary>
+        ///     When false the sprite is skipped by the scene renderer (no GL state, sorting or
+        ///     animation work is spent on it). Used by large-map culling without touching
+        ///     simulation state.
+        /// </summary>
+        public bool Visible { get; set; } = true;
+
         /// <summary>Horizontal texture-coordinate offset used by sprite sheets (0 by default).</summary>
         public float UvOffsetX { get; set; } = 0f;
 
@@ -543,6 +550,11 @@ namespace Alis.Core.Ecs.Components.Render
         /// <param name="pixelsPerMeter">The pixels per meter</param>
         public void Render(GameObject gameobject, Vector2F cameraPosition, Vector2F cameraResolution, float pixelsPerMeter)
         {
+            if (!Visible)
+            {
+                return;
+            }
+
             bool textureLoadedNow = false;
             if (!string.IsNullOrEmpty(NameFile) && !TextureLoaded)
             {

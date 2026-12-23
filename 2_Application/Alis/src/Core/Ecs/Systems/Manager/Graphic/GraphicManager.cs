@@ -935,6 +935,9 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         private static readonly List<GameObject> SpriteDrawBuffer = new List<GameObject>();
 
+        /// <summary>Reusable scratch buffer for the stable O(n log n) depth sort.</summary>
+        private static readonly List<GameObject> SpriteSortBuffer = new List<GameObject>();
+
         /// <summary>
         ///     Renders the sprites using the specified sprite game objects.
         ///     Sprites are drawn in ascending <see cref="Sprite.Depth" /> order (painter's algorithm)
@@ -968,10 +971,15 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                     continue;
                 }
 
+                ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
+                if (!sprite.Visible)
+                {
+                    continue;
+                }
+
                 if (spriteGameobject.Has<Animator>())
                 {
                     ref Animator animator = ref spriteGameobject.Get<Animator>();
-                    ref Sprite sprite = ref spriteGameobject.Get<Sprite>();
                     animator.DrawAnimation(ref sprite);
                 }
 
@@ -1027,23 +1035,74 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <param name="sprites">The list of game objects holding a sprite component.</param>
         internal static void SortSpritesByDepth(List<GameObject> sprites)
         {
-            if (sprites == null)
+            if (sprites == null || sprites.Count < 2)
             {
                 return;
             }
 
-            for (int i = 1; i < sprites.Count; i++)
+            int count = sprites.Count;
+            if (count <= 32)
             {
-                GameObject current = sprites[i];
-                int currentDepth = current.Get<Sprite>().Depth;
-                int j = i - 1;
-                while (j >= 0 && sprites[j].Get<Sprite>().Depth > currentDepth)
+                for (int i = 1; i < count; i++)
                 {
-                    sprites[j + 1] = sprites[j];
-                    j--;
+                    GameObject current = sprites[i];
+                    int currentDepth = current.Get<Sprite>().Depth;
+                    int j = i - 1;
+                    while (j >= 0 && sprites[j].Get<Sprite>().Depth > currentDepth)
+                    {
+                        sprites[j + 1] = sprites[j];
+                        j--;
+                    }
+
+                    sprites[j + 1] = current;
                 }
 
-                sprites[j + 1] = current;
+                return;
+            }
+
+            // Bottom-up stable merge sort keeps equal depths in insertion order while avoiding the
+            // quadratic worst case of insertion sort on maps with hundreds of visible sprites.
+            while (SpriteSortBuffer.Count < count)
+            {
+                SpriteSortBuffer.Add(default);
+            }
+
+            for (int width = 1; width < count; width <<= 1)
+            {
+                for (int left = 0; left < count; left += width << 1)
+                {
+                    int mid = Math.Min(left + width, count);
+                    int right = Math.Min(left + (width << 1), count);
+                    int i = left;
+                    int j = mid;
+                    int k = left;
+                    while (i < mid && j < right)
+                    {
+                        if (sprites[j].Get<Sprite>().Depth < sprites[i].Get<Sprite>().Depth)
+                        {
+                            SpriteSortBuffer[k++] = sprites[j++];
+                        }
+                        else
+                        {
+                            SpriteSortBuffer[k++] = sprites[i++];
+                        }
+                    }
+
+                    while (i < mid)
+                    {
+                        SpriteSortBuffer[k++] = sprites[i++];
+                    }
+
+                    while (j < right)
+                    {
+                        SpriteSortBuffer[k++] = sprites[j++];
+                    }
+                }
+
+                for (int i = 0; i < count; i++)
+                {
+                    sprites[i] = SpriteSortBuffer[i];
+                }
             }
         }
     }
