@@ -37,7 +37,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         internal static readonly Color Danger = new Color(207, 67, 48, 255);
         internal static readonly Color Warning = new Color(232, 164, 74, 255);
         internal static readonly Color Info = new Color(130, 181, 224, 255);
-        internal static readonly Color Selection = new Color(104, 228, 115, 255);
+        internal static readonly Color Selection = new Color(118, 184, 108, 190);
+        internal static readonly Color SelectionShadow = new Color(8, 12, 9, 135);
         internal static readonly Color Shadow = new Color(0, 0, 0, 185);
 
         /// <summary>

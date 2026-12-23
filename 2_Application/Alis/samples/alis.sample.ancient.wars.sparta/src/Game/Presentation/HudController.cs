@@ -561,7 +561,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            DrawWorldOverlays(ui, frame);
+            if (IsWorldOverlaySuppressed(world))
+            {
+                _worldCursorIcon = string.Empty;
+            }
+            else
+            {
+                DrawWorldOverlays(ui, frame);
+            }
+
             DrawWeatherOverlay(ui, frame, world);
             float brightness = _game.Profile != null ? _game.Profile.Brightness : 1f;
             if (brightness < 0.999f)
@@ -624,6 +632,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             DrawTooltip(ui, frame);
             DrawCursor(ui, frame);
+        }
+
+        /// <summary>
+        ///     True when a modal menu, confirmation, results screen or full-screen panel owns the frame
+        ///     and world-space markers (selection rings, health bars, placement ghosts) must stay hidden.
+        /// </summary>
+        /// <param name="world">Current simulation world.</param>
+        /// <returns>True when world overlays should be suppressed.</returns>
+        private bool IsWorldOverlaySuppressed(SimWorld world)
+        {
+            return _game.PauseMenuVisible || _game.MissionMenuVisible || _game.HelpVisible || _game.ConfirmDialogVisible ||
+                   !string.IsNullOrEmpty(_game.DesignerUnitId) || _game.DiplomacyVisible ||
+                   (world != null && world.Mission != null && world.Mission.IsFinished);
         }
 
         /// <summary>Lightweight deterministic weather overlay (rain, snow, dust, wind streaks) and day tint.</summary>
@@ -833,17 +854,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
                 if (selected)
                 {
-                    float pulse = 1f + 0.055f * MathF.Sin(_game.RealTime * 4.2f + unit.Id * 0.7f);
-                    DrawSelectionRing(ui, screen.X, screen.Y + spritePx * 0.33f, spritePx * 0.46f * pulse,
-                        spritePx * 0.20f * pulse, unit.OwnerId == humanId ? UiTheme.Selection : Bad);
+                    float pulse = 1f + 0.035f * MathF.Sin(_game.RealTime * 3.4f + unit.Id * 0.7f);
+                    Color selectionColor = unit.OwnerId == humanId ? UiTheme.Selection : new Color(202, 108, 94, 190);
+                    DrawUnitSelectionRing(ui, screen.X, screen.Y + spritePx * 0.34f, spritePx * 0.40f * pulse,
+                        spritePx * 0.17f * pulse, selectionColor);
                 }
 
                 if (unit.HitFlash > 0f)
                 {
                     float flash = Math.Clamp(unit.HitFlash / 0.18f, 0f, 1f);
                     float ring = spritePx * (0.58f - 0.2f * flash);
-                    Color glow = new Color(255, 240, 205, (int) (220 * flash));
-                    DrawSelectionRing(ui, screen.X, screen.Y - spritePx * 0.08f, ring, ring * 0.62f, glow, 2f);
+                    Color glow = new Color(255, 240, 205, (int) (175 * flash));
+                    DrawSelectionRing(ui, screen.X, screen.Y - spritePx * 0.08f, ring, ring * 0.62f, glow, 1.5f);
                 }
 
                 if (unit.Def.IsHero)
@@ -920,7 +942,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     float left = screen.X - building.Width * pixels * 0.5f;
                     float topY = screen.Y - building.Height * pixels * 0.5f;
-                    ui.Outline(left, topY, building.Width * pixels, building.Height * pixels, 2f, building.OwnerId == humanId ? UiTheme.Selection : Bad);
+                    Color selectionColor = building.OwnerId == humanId ? UiTheme.Selection : new Color(202, 108, 94, 190);
+                    ui.Outline(left - 1f, topY - 1f, building.Width * pixels + 2f, building.Height * pixels + 2f, 2.5f, UiTheme.SelectionShadow);
+                    ui.Outline(left, topY, building.Width * pixels, building.Height * pixels, 1.5f, selectionColor);
                 }
             }
 
@@ -1386,6 +1410,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 px = nx;
                 py = ny;
             }
+        }
+
+        /// <summary>
+        ///     Draws a subtle double-stroked ground ring for selected units: a dark under-stroke
+        ///     keeps contrast on light terrain and a translucent jade/team line marks ownership.
+        /// </summary>
+        /// <param name="ui">Overlay batch.</param>
+        /// <param name="cx">Center X in logical pixels.</param>
+        /// <param name="cy">Center Y in logical pixels.</param>
+        /// <param name="rx">Horizontal radius in logical pixels.</param>
+        /// <param name="ry">Vertical radius in logical pixels.</param>
+        /// <param name="color">Main ring color.</param>
+        private static void DrawUnitSelectionRing(UiBatch ui, float cx, float cy, float rx, float ry, Color color)
+        {
+            DrawSelectionRing(ui, cx, cy, rx, ry, UiTheme.SelectionShadow, 2.6f);
+            DrawSelectionRing(ui, cx, cy, rx, ry, color, 1.25f);
         }
 
         /// <summary>
