@@ -376,7 +376,7 @@ volumen y materiales:
   composición. La UI mantiene **312 BMP** y los **1179 textos** EN/ES/FR.
 - **Pruebas:** `test/Presentation/ArtScaleTests.cs` (4 casos) comprueba las 67 unidades, los 70
   edificios (incluidas 12 hojas de fortificación 4×32 con máscaras y estados distintos), las 165
-  hojas y los props; el sample queda en **542/542** pruebas en `net8.0` y
+  hojas y los props; el sample queda en **543/543** pruebas en `net8.0` y
   `net10.0`.
 
 ---
@@ -396,4 +396,4 @@ los ids/assets/datos usan nombres ingleses y los diálogos de campaña se resuel
 `Alis.Extension.Language.Dialogue`. El pase técnico añade 312 BMP de UI (con `ui_light_glow.bmp`),
 6 resoluciones soportadas, opciones gráficas conectadas al render; el pase de arte refina todos los
 sprites de juego (unidades 48/56/64 px, edificios detallados por facción, props y efectos) y deja
-**542 pruebas** del sample en verde.
+**543 pruebas** del sample en verde.
