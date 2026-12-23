@@ -165,6 +165,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             unit.HasPath = false;
             unit.DirectMove = false;
             unit.PathPending = false;
+            unit.HasFormationFacing = false;
             Pathfinder.Cancel(unit.Id);
         }
 
@@ -205,7 +206,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
 
             Vector2 target = command.Destination;
-            List<Vector2> slots = FormationLayouts.ComputeSlots(units, target, command.Formation);
+            List<Vector2> slots = FormationLayouts.ComputeSlots(this, units, target, command.Formation, command.Facing);
+            bool hasFacing = command.Facing.LengthSquared() > 0.0001f;
+            float formationFacing = hasFacing ? MathF.Atan2(command.Facing.Y, command.Facing.X) : 0f;
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
@@ -224,6 +227,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 unit.HasAnchor = true;
                 unit.State = UnitState.Moving;
                 unit.Formation = command.Formation;
+                unit.HasFormationFacing = hasFacing;
+                unit.FormationFacing = formationFacing;
                 unit.QueuedMoves.Clear();
                 unit.ChargeTravel = 0f;
                 RequestMoveTo(unit, slots[i]);
@@ -853,7 +858,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <param name="command">The command</param>
         private void HandleStance(StanceCommand command)
         {
-            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds, militaryOnly: true);
+            List<Unit> units = ResolveOwnedUnits(command.PlayerId, command.UnitIds);
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];

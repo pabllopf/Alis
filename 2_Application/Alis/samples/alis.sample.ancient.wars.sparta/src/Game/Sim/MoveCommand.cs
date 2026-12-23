@@ -21,6 +21,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// Gets or sets the value of the formation
         /// </summary>
         public Formation Formation { get; set; } = Formation.Line;
+        /// <summary>Optional forward direction used to orient the formation; zero derives it from movement.</summary>
+        public Vector2 Facing { get; set; }
         /// <summary>True to append this destination after the current move instead of replacing it.</summary>
         public bool Queue { get; set; }
     }

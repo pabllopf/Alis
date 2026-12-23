@@ -189,7 +189,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 return;
             }
 
-            float speed = unit.Def.Speed * (1f + MathF.Max(0f, Player(unit.OwnerId).SpeedBonus)) * GetWeatherSpeedMultiplier(unit);
+            float speed = unit.Def.Speed * (1f + MathF.Max(0f, Player(unit.OwnerId).SpeedBonus)) *
+                          GetWeatherSpeedMultiplier(unit) * GetUnitLoadSpeedMultiplier(unit);
             if (TryGetStatusMagnitude(unit, StatusKind.Slow, out float slow))
             {
                 speed *= 1f - SimMath.Clamp(slow, 0f, 0.8f);
@@ -329,6 +330,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                         unit.Order = UnitOrder.None;
                         unit.State = UnitState.Idle;
                         unit.TargetId = -1;
+                        if (unit.HasFormationFacing)
+                        {
+                            unit.Facing = unit.FormationFacing;
+                            unit.HasFormationFacing = false;
+                        }
                     }
 
                     break;

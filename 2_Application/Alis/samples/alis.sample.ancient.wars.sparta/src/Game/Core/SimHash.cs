@@ -87,6 +87,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 hash = Mix(hash, (int) unit.Order);
                 hash = Mix(hash, unit.TargetId);
                 hash = Mix(hash, (int) unit.Stance);
+                hash = Mix(hash, unit.HasFormationFacing ? 1 : 0);
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.FormationFacing));
                 hash = Mix(hash, unit.Level);
                 hash = Mix(hash, BitConverter.SingleToInt32Bits(unit.Xp));
                 hash = Mix(hash, unit.PendingSkillPicks);

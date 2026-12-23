@@ -21,6 +21,7 @@ using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.OpenGL;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Ai;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Audio;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Core;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
@@ -59,6 +60,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         ///     idle-worker button above it so the bottom-left map corner stays interactable.
         /// </summary>
         private const float BottomPlayfieldInset = 192f;
+        /// <summary>Minimum right-button drag distance (tiles) before the formation facing turns.</summary>
+        private const float FormationDragThreshold = 0.35f;
 
         /// <summary>Injected by the scene manager: the game context.</summary>
         public Context Context { get; set; }
@@ -557,6 +560,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         private Vector2 _pointerSim;
 
+        // Right-button formation drag state used for ground move preview and orientation.
+        private bool _formationDragActive;
+        private Vector2 _formationDragDestination;
+        private Vector2 _formationDragFacing;
+        private Vector2 _formationDragPreviewFacing;
+        private int[] _formationDragUnitIds = Array.Empty<int>();
+        private Formation _formationDragFormation = Formation.Line;
+        private bool _formationDragQueue;
+        private Vector2[] _formationDragSlots = Array.Empty<Vector2>();
+
+        /// <summary>True while a right-button ground drag is previewing a formation.</summary>
+        internal bool FormationPreviewActive => _formationDragActive && _formationDragSlots.Length > 0;
+
+        /// <summary>Preview destination slots in selection order while dragging a formation.</summary>
+        internal Vector2[] FormationPreviewSlots => _formationDragSlots;
+
+        /// <summary>Formation anchor in simulation coordinates while dragging.</summary>
+        internal Vector2 FormationPreviewDestination => _formationDragDestination;
+
+        /// <summary>Resolved forward direction of the active formation preview.</summary>
+        internal Vector2 FormationPreviewFacing => _formationDragPreviewFacing;
+
+        /// <summary>Formation style of the active preview.</summary>
+        internal Formation FormationPreviewFormation => _formationDragFormation;
+
         // Left button drag state (world interaction).
         /// <summary>
         /// The left down on world
@@ -661,6 +689,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
             else
             {
+                CancelFormationDrag();
                 HandleFrontEndMouse();
                 _hud.Update(World, dt);
             }
@@ -1217,6 +1246,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _frame.PlacingDefId = PlacingDefId;
             _frame.AttackMoveArmed = AttackMoveArmed;
             _frame.PatrolArmed = PatrolArmed;
+            if (_formationDragActive)
+            {
+                UpdateFormationDrag(_pointerSim);
+            }
+
+            _frame.FormationPreviewActive = FormationPreviewActive && !HasBlockingOverlay;
+            _frame.FormationPreviewDestination = _formationDragDestination;
+            _frame.FormationPreviewFacing = _formationDragPreviewFacing;
+            _frame.FormationPreviewFormation = _formationDragFormation;
+            _frame.FormationPreviewSlots = _frame.FormationPreviewActive ? _formationDragSlots : Array.Empty<Vector2>();
             _frame.HelpVisible = HelpVisible;
             _frame.DebugVisible = DebugVisible;
             _frame.AltHeld = (Context.Modifiers & KeyModifiers.Alt) != 0;
@@ -1755,6 +1794,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlacingDefId = null;
             AttackMoveArmed = false;
             PatrolArmed = false;
+            CancelFormationDrag();
             EventLogVisible = false;
             Paused = false;
             Speed = _demoMode ? 4 : 1;
@@ -2088,6 +2128,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 else if (PlacingDefId != null) PlacingDefId = null;
                 else if (AttackMoveArmed) AttackMoveArmed = false;
                 else if (PatrolArmed) PatrolArmed = false;
+                else if (_formationDragActive) CancelFormationDrag();
                 else if (HelpVisible) ToggleHelp();
                 else OpenPauseMenu();
                 return;
@@ -2531,6 +2572,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PointerState pointer = Context.Pointer;
             if (ConfirmDialogVisible)
             {
+                CancelFormationDrag();
                 if (pointer.LeftPressed)
                 {
                     _hud.HandleClick(_pointerX, _pointerY);
@@ -2544,6 +2586,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             bool overHud = _hud.IsPointerOverHud(_pointerX, _pointerY, _viewportH);
+            if (_formationDragActive && HasBlockingOverlay)
+            {
+                CancelFormationDrag();
+            }
+
+            if (_formationDragActive)
+            {
+                UpdateFormationDrag(_pointerSim);
+                if (pointer.RightReleased || !pointer.Right)
+                {
+                    CommitFormationDrag();
+                }
+            }
 
             if (pointer.LeftPressed)
             {
@@ -2602,7 +2657,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 _leftDownOnWorld = false;
             }
 
-            if (pointer.RightPressed && !overHud && !HasBlockingOverlay)
+            if (pointer.RightPressed && !_formationDragActive && !overHud && !HasBlockingOverlay)
             {
                 if (PlacingDefId != null)
                 {
@@ -3163,7 +3218,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
                 else
                 {
-                    MoveSelected(allUnits, _pointerSim, queueOrder);
+                    BeginFormationDrag(allUnits, _pointerSim, queueOrder);
                 }
 
                 return;
@@ -3218,7 +3273,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 }
                 else
                 {
-                    MoveSelected(allUnits, _pointerSim, queueOrder);
+                    BeginFormationDrag(allUnits, _pointerSim, queueOrder);
                 }
 
                 return;
@@ -3265,7 +3320,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
-            MoveSelected(allUnits, _pointerSim, queueOrder);
+            BeginFormationDrag(allUnits, _pointerSim, queueOrder);
         }
 
         /// <summary>
@@ -3273,10 +3328,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// </summary>
         /// <param name="unitIds">The unit ids</param>
         /// <param name="destination">The destination</param>
-        private void MoveSelected(int[] unitIds, Vector2 destination, bool queue = false)
+        /// <param name="queue">True to append after the current move.</param>
+        /// <param name="facing">Optional forward direction for an oriented formation.</param>
+        /// <param name="formationOverride">Formation captured when the ground drag began.</param>
+        private void MoveSelected(int[] unitIds, Vector2 destination, bool queue = false, Vector2 facing = default, Formation? formationOverride = null)
         {
-            Formation formation = Formation.Line;
-            if (unitIds.Length > 0 && World.TryGetUnit(unitIds[0], out Unit first))
+            Formation formation = formationOverride ?? Formation.Line;
+            if (!formationOverride.HasValue && unitIds.Length > 0 && World.TryGetUnit(unitIds[0], out Unit first))
             {
                 formation = first.Formation;
             }
@@ -3288,11 +3346,107 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 Destination = destination,
                 AttackMove = false,
                 Formation = formation,
+                Facing = facing,
                 Queue = queue
             });
             _hud.AddOrderMarker(destination, 0);
             _audio?.PlayUi(queue ? "order.queue" : "order.move");
             PlaySelectionAck();
+        }
+
+        /// <summary>
+        ///     Starts a right-button ground move hold. While held, moving the pointer turns the
+        ///     formation preview; releasing commits the move in the chosen orientation.
+        /// </summary>
+        /// <param name="unitIds">Selected owned unit ids at press time.</param>
+        /// <param name="destination">Formation anchor in simulation coordinates.</param>
+        /// <param name="queue">True when Shift-queued.</param>
+        internal void BeginFormationDrag(int[] unitIds, Vector2 destination, bool queue = false)
+        {
+            if (World == null || unitIds == null || unitIds.Length == 0)
+            {
+                return;
+            }
+
+            Formation formation = Formation.Line;
+            if (World.TryGetUnit(unitIds[0], out Unit first))
+            {
+                formation = first.Formation;
+            }
+
+            _formationDragActive = true;
+            _formationDragDestination = destination;
+            _formationDragFacing = Vector2.Zero;
+            _formationDragPreviewFacing = Vector2.Zero;
+            _formationDragUnitIds = (int[]) unitIds.Clone();
+            _formationDragFormation = formation;
+            _formationDragQueue = queue;
+            _formationDragSlots = Array.Empty<Vector2>();
+            UpdateFormationDrag(_pointerSim);
+        }
+
+        /// <summary>Updates the right-button formation preview and facing from the current pointer.</summary>
+        /// <param name="pointerSim">Pointer position in simulation coordinates.</param>
+        internal void UpdateFormationDrag(Vector2 pointerSim)
+        {
+            _formationDragSlots = Array.Empty<Vector2>();
+            _formationDragPreviewFacing = Vector2.Zero;
+            if (!_formationDragActive || World == null)
+            {
+                return;
+            }
+
+            Vector2 drag = pointerSim - _formationDragDestination;
+            _formationDragFacing = drag.LengthSquared() >= FormationDragThreshold * FormationDragThreshold
+                ? Vector2.Normalize(drag)
+                : Vector2.Zero;
+            List<Unit> movable = new List<Unit>();
+            for (int i = 0; i < _formationDragUnitIds.Length; i++)
+            {
+                if (World.TryGetUnit(_formationDragUnitIds[i], out Unit unit) && unit.Def != null &&
+                    unit.OwnerId == World.LocalPlayerId && World.CanUnitAct(unit) && !unit.Def.IsStationary)
+                {
+                    movable.Add(unit);
+                }
+            }
+
+            if (movable.Count == 0)
+            {
+                return;
+            }
+
+            List<Vector2> slots = FormationLayouts.ComputeSlots(World, movable, _formationDragDestination, _formationDragFormation, _formationDragFacing);
+            _formationDragSlots = slots.ToArray();
+            _formationDragPreviewFacing = FormationLayouts.ResolveDirection(World, movable, _formationDragDestination, _formationDragFacing);
+        }
+
+        /// <summary>Commits the active right-button formation drag as a group move order.</summary>
+        internal void CommitFormationDrag()
+        {
+            if (!_formationDragActive)
+            {
+                return;
+            }
+
+            int[] ids = _formationDragUnitIds;
+            Vector2 destination = _formationDragDestination;
+            Vector2 facing = _formationDragFacing;
+            Formation formation = _formationDragFormation;
+            bool queue = _formationDragQueue;
+            CancelFormationDrag();
+            MoveSelected(ids, destination, queue, facing, formation);
+        }
+
+        /// <summary>Cancels an active right-button formation preview without issuing an order.</summary>
+        internal void CancelFormationDrag()
+        {
+            _formationDragActive = false;
+            _formationDragDestination = Vector2.Zero;
+            _formationDragFacing = Vector2.Zero;
+            _formationDragPreviewFacing = Vector2.Zero;
+            _formationDragUnitIds = Array.Empty<int>();
+            _formationDragQueue = false;
+            _formationDragSlots = Array.Empty<Vector2>();
         }
 
         /// <summary>
@@ -4399,6 +4553,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlacingDefId = defId;
             AttackMoveArmed = false;
             PatrolArmed = false;
+            CancelFormationDrag();
             _audio?.PlayUi("order.build", 0.85f);
         }
 
@@ -4721,7 +4876,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Changes the stance of the selected military units.</summary>
         public void IssueStance(Stance stance)
         {
-            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId, militaryOnly: true);
+            int[] ids = Selection.OwnUnitIds(World, World.LocalPlayerId);
             if (ids.Length > 0)
             {
                 QueueCommand(new StanceCommand { PlayerId = World.LocalPlayerId, UnitIds = ids, Stance = stance });
@@ -4864,6 +5019,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 PlacingDefId = null;
             }
 
+            CancelFormationDrag();
+
             _audio?.PlayUi(AttackMoveArmed ? "order.attack" : "ui.cancel", 0.8f);
         }
 
@@ -4877,6 +5034,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 AttackMoveArmed = false;
                 PlacingDefId = null;
             }
+
+            CancelFormationDrag();
 
             _audio?.PlayUi(PatrolArmed ? "order.patrol" : "ui.cancel", 0.8f);
         }
@@ -5424,6 +5583,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 PlacingDefId = null;
                 AttackMoveArmed = false;
                 PatrolArmed = false;
+                CancelFormationDrag();
             }
 
             _wikiBackStack.Clear();
@@ -6938,6 +7098,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlacingDefId = null;
             AttackMoveArmed = false;
             PatrolArmed = false;
+            CancelFormationDrag();
             PauseMenuVisible = false;
             Paused = false;
             Speed = 1;
@@ -7807,6 +7968,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             PlacingDefId = null;
             AttackMoveArmed = false;
             PatrolArmed = false;
+            CancelFormationDrag();
             _audio?.PlayUi("ui.open", 0.85f);
         }
 

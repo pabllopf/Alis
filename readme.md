@@ -81,6 +81,8 @@ All 20 gameplay and interface captures live in [`docs/screenshoots/`](2_Applicat
 - **RTS gameplay:** workers, gold/wood/food economy, warehouses, population and upkeep,
   construction queues, research, crafting with loot stock, workshops, repair, auto-salvage and
   auto-repair, hunting with fleeing fauna, unit designer with variable loadouts, paid retraining,
+  ranked mixed formations with right-click-drag orientation preview, global stance changes across
+  the whole selection, slot pips on carriers and load-driven speed/animation/combat modifiers,
   stances, formations, attack-move, patrol, weapon preference, veterancy, heroes with level-up
   abilities and revive, support units, area damage, statuses, fog of war, day/night and weather
   (rain, snow, dust, wind).
@@ -106,7 +108,7 @@ All 20 gameplay and interface captures live in [`docs/screenshoots/`](2_Applicat
   cinematic lines in EN/ES/FR).
 - **Engineering:** deterministic 30 Hz fixed-step simulation tested for 500 units + 200 buildings
   under a 4 ms tick budget, AOT-safe JSON/persistence, AOT `osx-arm64` publication, WebAssembly
-  `browser-wasm` build, `Net8.0`/`Net10.0` Debug/Release, **548/548 sample tests**, and engine
+  `browser-wasm` build, `Net8.0`/`Net10.0` Debug/Release, **557/557 sample tests**, and engine
   improvements for OpenGL entry-point caching, shared sprite textures, sprite pass state reuse,
   precise 60/120 Hz frame pacing and selectable FPS limits.
 

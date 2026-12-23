@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
@@ -32,6 +33,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         /// <summary>Facing angle in radians (0 = +X / right).</summary>
         public float Facing;
+        /// <summary>Forward angle chosen for the current oriented formation move.</summary>
+        public float FormationFacing;
+        /// <summary>True while an oriented formation move should turn the unit on arrival.</summary>
+        public bool HasFormationFacing;
 
         /// <summary>
         /// The hp
@@ -260,6 +265,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 
         /// <summary>Number of workers currently operating this machine.</summary>
         public int CrewCount => CrewUnitIds != null ? CrewUnitIds.Count : 0;
+
+        /// <summary>Total crew operators and passenger/animal slots configured for this unit.</summary>
+        public int SlotCapacity => Def == null ? 0 : Def.CrewRequired + Def.TransportCapacity;
+
+        /// <summary>Assigned units occupying crew or passenger slots, clamped to the capacity.</summary>
+        public int OccupiedSlots => SlotCapacity <= 0
+            ? 0
+            : Math.Min(SlotCapacity, CrewCount + (Passengers != null ? Passengers.Count : 0));
+
+        /// <summary>Remaining free crew or passenger slots.</summary>
+        public int FreeSlots => Math.Max(0, SlotCapacity - OccupiedSlots);
+
+        /// <summary>Occupied fraction of all crew and passenger slots in [0, 1].</summary>
+        public float SlotLoadFraction => SlotCapacity > 0 ? OccupiedSlots / (float) SlotCapacity : 0f;
+
+        /// <summary>Occupied fraction of transport/passenger seats only in [0, 1].</summary>
+        public float PassengerLoadFraction => Def != null && Def.TransportCapacity > 0 && Passengers != null
+            ? Math.Min(1f, Passengers.Count / (float) Def.TransportCapacity)
+            : 0f;
+
+        /// <summary>True when this unit displays crew and passenger slot pips.</summary>
+        public bool HasSlotIndicator => SlotCapacity > 0;
 
         /// <summary>True when the unit has the operators or embarked passengers needed to operate.</summary>
         public bool IsCrewed

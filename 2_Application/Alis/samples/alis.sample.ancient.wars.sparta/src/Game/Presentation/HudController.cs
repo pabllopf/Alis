@@ -781,6 +781,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Outline(screen.X - radius, screen.Y - radius, radius * 2f, radius * 2f, 1.5f, faded);
             }
 
+            if (frame.FormationPreviewActive)
+            {
+                DrawFormationPreview(ui, frame, camera);
+            }
+
             // Health bars and construction progress.
             foreach (Unit unit in world.Units)
             {
@@ -796,8 +801,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 bool selected = selection.UnitIds.Contains(unit.Id);
                 bool retraining = unit.IsRetraining;
+                bool showSlots = unit.HasSlotIndicator;
                 bool alwaysBars = _game.Profile != null && _game.Profile.AlwaysShowHealthBars;
-                if (!retraining && unit.Hp >= unit.MaxHp - 0.01f && !selected && !frame.AltHeld && !alwaysBars)
+                bool showBar = retraining || unit.Hp < unit.MaxHp - 0.01f || selected || frame.AltHeld || alwaysBars;
+                if (!showBar && !showSlots)
                 {
                     continue;
                 }
@@ -811,11 +818,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 float spritePx = camera.PixelsPerTile;
                 float top = screen.Y - spritePx * 0.74f - 6f;
                 float barWidth = MathF.Max(20f, spritePx * 0.7f);
-                DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 3f, unit.Hp / unit.MaxHp, unit.OwnerId == humanId ? Good : Bad, null);
-                if (retraining)
+                if (showBar)
                 {
-                    float fraction = unit.RetrainTotal > 0f ? Math.Clamp(1f - unit.RetrainRemaining / unit.RetrainTotal, 0f, 1f) : 1f;
-                    DrawBar(ui, screen.X - barWidth * 0.5f, top + 5f, barWidth, 3f, fraction, Info, null);
+                    DrawBar(ui, screen.X - barWidth * 0.5f, top, barWidth, 3f, unit.Hp / unit.MaxHp, unit.OwnerId == humanId ? Good : Bad, null);
+                    if (retraining)
+                    {
+                        float fraction = unit.RetrainTotal > 0f ? Math.Clamp(1f - unit.RetrainRemaining / unit.RetrainTotal, 0f, 1f) : 1f;
+                        DrawBar(ui, screen.X - barWidth * 0.5f, top + 5f, barWidth, 3f, fraction, Info, null);
+                    }
+                }
+                if (showSlots)
+                {
+                    DrawUnitSlotPips(ui, unit, screen.X, top - (showBar ? 10f : 4f), spritePx);
                 }
                 if (selected)
                 {
@@ -975,6 +989,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 _worldCursorIcon = string.Empty;
                 ui.Text(Loc.T("hud.patrol_hint"), frame.PointerX + 24f, frame.PointerY + 16f, Gold, 1f, UiTextAlign.Left, true);
             }
+            else if (frame.FormationPreviewActive)
+            {
+                _worldCursorIcon = string.Empty;
+            }
             else if (frame.HasPointer && !frame.BoxSelecting && !_game.MissionMenuVisible && string.IsNullOrEmpty(_game.DesignerUnitId))
             {
                 string cursorHint = GetCursorHint(world, frame, humanId, out string cursorIcon);
@@ -983,6 +1001,61 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     ui.Text(cursorHint, frame.PointerX + 24f, frame.PointerY + 24f, TextDim, 1f, UiTextAlign.Left, true);
                 }
+            }
+        }
+
+        /// <summary>
+        ///     Draws ghost destination slots and a forward arrow for the right-button formation preview.
+        /// </summary>
+        /// <param name="ui">Overlay batch.</param>
+        /// <param name="frame">Current HUD frame with preview data.</param>
+        /// <param name="camera">Camera converting simulation coordinates to screen pixels.</param>
+        private static void DrawFormationPreview(UiBatch ui, HudFrame frame, CameraRig camera)
+        {
+            Vector2[] slots = frame.FormationPreviewSlots;
+            if (slots == null || slots.Length == 0)
+            {
+                return;
+            }
+
+            Vector2 anchor = camera.SimToScreen(frame.FormationPreviewDestination);
+            Vector2 facing = frame.FormationPreviewFacing;
+            Color glow = new Color(255, 224, 128, 230);
+            Color soft = new Color(236, 198, 92, 42);
+            Color shadow = new Color(12, 10, 7, 170);
+            if (facing.LengthSquared() > 0.0001f)
+            {
+                facing = Vector2.Normalize(facing);
+                Vector2 tip = camera.SimToScreen(frame.FormationPreviewDestination + facing * 1.8f);
+                Vector2 dir = tip - anchor;
+                float length = dir.Length();
+                if (length > 0.1f)
+                {
+                    dir /= length;
+                    Vector2 side = new Vector2(-dir.Y, dir.X);
+                    ui.Line(anchor.X, anchor.Y, tip.X, tip.Y, 3f, shadow);
+                    ui.Line(anchor.X, anchor.Y, tip.X, tip.Y, 1.5f, glow);
+                    float head = MathF.Min(12f, length * 0.35f);
+                    ui.Line(tip.X, tip.Y, tip.X - dir.X * head + side.X * head * 0.55f, tip.Y - dir.Y * head + side.Y * head * 0.55f, 2f, glow);
+                    ui.Line(tip.X, tip.Y, tip.X - dir.X * head - side.X * head * 0.55f, tip.Y - dir.Y * head - side.Y * head * 0.55f, 2f, glow);
+                }
+            }
+
+            float radius = Math.Clamp(camera.PixelsPerTile * 0.22f, 5f, 10f);
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Vector2 slot = camera.SimToScreen(slots[i]);
+                ui.Rect(slot.X - radius, slot.Y - radius, radius * 2f, radius * 2f, soft);
+                ui.Outline(slot.X - radius, slot.Y - radius, radius * 2f, radius * 2f, 1.5f, glow);
+                UiTheme.DrawDiamond(ui, slot.X, slot.Y, MathF.Max(2f, radius * 0.28f), new Color(255, 236, 170, 255));
+            }
+
+            ui.Outline(anchor.X - 6f, anchor.Y - 6f, 12f, 12f, 1.5f, glow);
+            ui.Line(anchor.X - 9f, anchor.Y, anchor.X + 9f, anchor.Y, 1f, glow);
+            ui.Line(anchor.X, anchor.Y - 9f, anchor.X, anchor.Y + 9f, 1f, glow);
+            if (frame.HasPointer)
+            {
+                ui.Text(FormationName(frame.FormationPreviewFormation), frame.PointerX + 24f, frame.PointerY + 24f, Gold, 1f, UiTextAlign.Left, true);
             }
         }
 
@@ -1340,6 +1413,43 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 ui.Rect(x, y, w * fraction, h, color);
+            }
+        }
+
+        /// <summary>
+        ///     Draws one small square per crew or passenger slot above a vehicle, animal, ship or
+        ///     siege machine: yellow for occupied slots and grey for free slots.
+        /// </summary>
+        /// <param name="ui">Overlay batch.</param>
+        /// <param name="unit">Carrier unit to inspect.</param>
+        /// <param name="centerX">Horizontal center in logical pixels.</param>
+        /// <param name="topY">Top edge of the pip row in logical pixels.</param>
+        /// <param name="pixelsPerTile">Current zoom in pixels per tile, used to scale the pips.</param>
+        private static void DrawUnitSlotPips(UiBatch ui, Unit unit, float centerX, float topY, float pixelsPerTile)
+        {
+            int capacity = unit.SlotCapacity;
+            if (capacity <= 0)
+            {
+                return;
+            }
+
+            int occupied = unit.OccupiedSlots;
+            float size = Math.Clamp(pixelsPerTile * 0.11f, 3f, 5.5f);
+            float gap = MathF.Max(1.5f, size * 0.35f);
+            float width = capacity * size + (capacity - 1) * gap;
+            float x = centerX - width * 0.5f;
+            ui.Rect(x - 2f, topY - 2f, width + 4f, size + 4f, new Color(8, 10, 12, 225));
+            ui.Rect(x - 2f, topY - 2f, width + 4f, 1f, new Color(150, 120, 68, 220));
+            Color occupiedFill = new Color(246, 206, 82, 255);
+            Color occupiedHighlight = new Color(255, 238, 160, 255);
+            Color freeFill = new Color(90, 94, 99, 255);
+            Color freeHighlight = new Color(138, 142, 147, 255);
+            for (int i = 0; i < capacity; i++)
+            {
+                float px = x + i * (size + gap);
+                bool filled = i < occupied;
+                ui.Rect(px, topY, size, size, filled ? occupiedFill : freeFill);
+                ui.Rect(px, topY, size, 1f, filled ? occupiedHighlight : freeHighlight);
             }
         }
 

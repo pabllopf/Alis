@@ -1707,7 +1707,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Pruebas y documentación:** `TestingGroundsTests` valida márgenes ≥6 para edificios, unidades y
   nodos humanos del campo de pruebas y ≥4 para las bases del modo de 8 jugadores;
   `CameraRigTests.ShouldClampCenterWhenZoomedIn` valida los márgenes `340/192` (sin cambiar el
-  recuento total **548**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
+  recuento total **557**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
   `12-interfaz-original.md` y `README.md` actualizados; sin cambios de strings (1181).
 
 ## 2026-12-23 — Rediseño de iconos de confirmación (ok, check, cross)
@@ -1720,7 +1720,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   botones de aceptar/cancelar, toggles de Opciones y listas.
 - **Pruebas y documentos:** `UiThemeAndHudTests` verifica la carga 32×32 de los tres iconos;
   `12-interfaz-original.md` y `05-render-2d-y-assets.md` describen el rediseño. Sin cambios en
-  strings (1181 claves) ni en el recuento de pruebas (548).
+  strings (1181 claves) ni en el recuento de pruebas (557).
 
 ## 2026-12-23 — Iconos personalizados de mejoras, armas y previews de unidades
 
@@ -1744,7 +1744,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   `EquipmentVisualTests.EveryTechnologyShouldHaveAUniqueRepresentativeIconAndWikiIcon` y
   `EveryUnitShouldHaveAUniqueTrainingPreviewIconAndLoadoutPortrait` (unicidad/hash de 14 techs, 67
   iconos y 67 retratos) y `RtsGameStateTests.Hud_TrainingAndResearchGrids_ShouldUseCustomUnitAndTechIconArtwork`
-  (3 pruebas nuevas; total **548**). Assets: **460 BMP de UI** (244 iconos, 204 retratos); sin
+  (3 pruebas nuevas; total **557**). Assets: **460 BMP de UI** (244 iconos, 204 retratos); sin
   cambios en strings (1181 claves).
 
 ## 2026-12-23 — Paneles y popups opacos para una UI profesional
@@ -1802,3 +1802,43 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
   recuento de pruebas (545/545); `12-interfaz-original.md`, `02-estado-actual.md`,
   `05-render-2d-y-assets.md`, `07-plan-de-pruebas.md`, `08-riesgos-y-decisiones.md` y `README.md`
   actualizados.
+
+## 2026-12-23 — Formaciones por rangos, preview orientable y actitud para toda la selección
+
+- **Orden por rango:** `FormationLayouts` añade `FormationRole` (Front, Ranged, Siege, Worker) y
+  reordena selecciones mixtas de delante a atrás: cuerpo a cuerpo y animales, arqueros/unidades a
+  distancia, artillería/asedio y héroes/ilotas al final. En Línea cada rango ocupa su banda de
+  filas (hasta 8 por fila) y en Columna se coloca en ese orden tras el destino. El cálculo usa el
+  rango efectivo del loadout (`SimWorld.GetMaxWeaponRange`).
+- **Previsualización y orientación:** `MoveCommand.Facing` (serializado en `NetworkProtocol`) y la
+  sobrecarga `FormationLayouts.ComputeSlots(..., Vector2 facing)` orientan la formación; las
+  unidades giran hacia esa dirección al completar el movimiento mediante
+  `Unit.FormationFacing`/`HasFormationFacing` (incluidos en guardado y `SimHash`). En
+  `RtsGame`, mantener el botón derecho sobre el suelo inicia `BeginFormationDrag`, actualiza la
+  previsualización con `UpdateFormationDrag` y confirma con `CommitFormationDrag`; `HudController`
+  dibuja los destinos fantasma, el anclaje y la flecha de orientación.
+- **Actitud uniforme:** `RtsGame.IssueStance` envía todas las unidades propias seleccionadas y
+  `SimWorld.HandleStance` las resuelve también si están inactivas; los botones de actitud y
+  formación de la rejilla se marcan activos solo cuando toda la selección coincide.
+- **Pruebas:** 3 en `FormationTests` (rangos línea/columna y orientación), 1 en `OrdersTests`
+  (giro al llegar y guardado/`SimHash`), 2 en `RtsGameStateTests` (preview/render/confirmación y
+  actitud global) y ampliación de `NetworkProtocolTests` para `MoveCommand.Facing`; total **557**.
+
+## 2026-12-23 — Plazas visibles y carga dinámica en vehículos, animales y asedio
+
+- **Indicador de plazas:** `Unit.SlotCapacity` suma `CrewRequired + TransportCapacity`,
+  `OccupiedSlots` cuenta tripulación y pasajeros reales, y `FreeSlots`/`HasSlotIndicator` alimentan
+  `HudController.DrawUnitSlotPips`: una fila de cuadraditos sobre cada portador visible con
+  amarillo para plazas ocupadas y gris para libres.
+- **Mecánicas de carga:** `SimWorld.GetUnitLoadSpeedMultiplier` frena hasta un 18 % a plena carga,
+  `GetUnitLoadDamageMultiplier` añade hasta un 20 % de daño con pasajeros y
+  `GetUnitLoadCooldownMultiplier` reduce hasta un 15 % la recarga; la embestida suma un 25 % extra
+  por carga de pasajeros. Los valores derivan de listas ya guardadas y deterministas.
+- **Presentación:** `ViewSync` escala la velocidad de animación (1,25× vacío → 0,75× lleno), el
+  tamaño del sprite (hasta +6 %), el tinte cálido, la sombra (hasta +12 %) y el intervalo de
+  huellas según `SlotLoadFraction`; los portadores sin plazas no cambian.
+- **Pruebas:** `TransportAndSiegeTests.LoadedCarriers_ShouldUseSlotOccupancyAndModifyLoadStats`,
+  `ViewSyncEventsTests.ViewSync_ShouldScaleCarrierAnimationAndVisualsWithOccupancy` y
+  `RtsGameStateTests.Hud_ShouldDrawOccupiedAndFreeSlotPipsAboveCarriers` (+3; total **557**).
+  Strings wiki de asedio/monturas/naval y pista de tripulación actualizadas en EN/ES/FR (1181
+  claves sin cambios de recuento).
