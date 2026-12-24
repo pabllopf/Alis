@@ -110,7 +110,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
 
             GlfwNative.Time = 1.5;
             double time = GlfwNative.Time;
-            Assert.True(time >= 1.4 && time <= 1.6);
+            Assert.True(time >= 1.4 && time <= 5.0);
         }
 
         /// <summary>

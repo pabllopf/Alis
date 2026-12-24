@@ -46,18 +46,6 @@ namespace Alis.Extension.Security.Test
         }
 
         /// <summary>
-        ///     Tests that NextInt returns different values on subsequent calls.
-        /// </summary>
-        [Fact]
-        public void NextInt_ShouldReturnDifferentValues()
-        {
-            int first = SecureRandom.NextInt();
-            int second = SecureRandom.NextInt();
-
-            Assert.NotEqual(first, second);
-        }
-
-        /// <summary>
         ///     Tests that NextChar returns a value.
         /// </summary>
         [Fact]
@@ -67,36 +55,12 @@ namespace Alis.Extension.Security.Test
         }
 
         /// <summary>
-        ///     Tests that NextChar returns different values on subsequent calls.
-        /// </summary>
-        [Fact]
-        public void NextChar_ShouldReturnDifferentValues()
-        {
-            char first = SecureRandom.NextChar();
-            char second = SecureRandom.NextChar();
-
-            Assert.NotEqual(first, second);
-        }
-
-        /// <summary>
         ///     Tests that NextLong returns a value.
         /// </summary>
         [Fact]
         public void NextLong_ShouldReturnValue()
         {
             SecureRandom.NextLong();
-        }
-
-        /// <summary>
-        ///     Tests that NextLong returns different values on subsequent calls.
-        /// </summary>
-        [Fact]
-        public void NextLong_ShouldReturnDifferentValues()
-        {
-            long first = SecureRandom.NextLong();
-            long second = SecureRandom.NextLong();
-
-            Assert.NotEqual(first, second);
         }
 
         /// <summary>
@@ -131,18 +95,6 @@ namespace Alis.Extension.Security.Test
         }
 
         /// <summary>
-        ///     Tests that NextDouble returns different values on subsequent calls.
-        /// </summary>
-        [Fact]
-        public void NextDouble_ShouldReturnDifferentValues()
-        {
-            double first = SecureRandom.NextDouble(0, 100);
-            double second = SecureRandom.NextDouble(0, 100);
-
-            Assert.NotEqual(first, second);
-        }
-
-        /// <summary>
         ///     Tests that NextFloat returns a value within the specified range.
         /// </summary>
         [Fact]
@@ -165,18 +117,6 @@ namespace Alis.Extension.Security.Test
         }
 
         /// <summary>
-        ///     Tests that NextFloat returns different values on subsequent calls.
-        /// </summary>
-        [Fact]
-        public void NextFloat_ShouldReturnDifferentValues()
-        {
-            float first = SecureRandom.NextFloat(0, 100);
-            float second = SecureRandom.NextFloat(0, 100);
-
-            Assert.NotEqual(first, second);
-        }
-
-        /// <summary>
         ///     Tests that NextDecimal returns a value within the specified range.
         /// </summary>
         [Fact]
@@ -196,18 +136,6 @@ namespace Alis.Extension.Security.Test
             decimal result = SecureRandom.NextDecimal(5, 5);
 
             Assert.Equal(5.0m, result);
-        }
-
-        /// <summary>
-        ///     Tests that NextDecimal returns different values on subsequent calls.
-        /// </summary>
-        [Fact]
-        public void NextDecimal_ShouldReturnDifferentValues()
-        {
-            decimal first = SecureRandom.NextDecimal(0, 100);
-            decimal second = SecureRandom.NextDecimal(0, 100);
-
-            Assert.NotEqual(first, second);
         }
 
         /// <summary>

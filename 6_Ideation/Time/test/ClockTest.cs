@@ -192,13 +192,15 @@ namespace Alis.Core.Aspect.Time.Test
         {
             Clock clock = new Clock();
             clock.Start();
+            System.Threading.SpinWait.SpinUntil(() => false, 50);
             clock.Stop();
             long elapsedBefore = clock.ElapsedMilliseconds;
 
             clock.Restart();
 
             Assert.True(clock.IsRunning);
-            Assert.True(clock.ElapsedMilliseconds <= elapsedBefore);
+            Assert.True(elapsedBefore >= 40);
+            Assert.True(clock.ElapsedMilliseconds < elapsedBefore);
         }
 
         /// <summary>
