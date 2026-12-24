@@ -39,8 +39,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             string directory = Path.Combine(Path.GetTempPath(), "alis_rts_state_" + Guid.NewGuid().ToString("N"));
             string path = Path.Combine(directory, "profile.json");
             string previousProfile = Environment.GetEnvironmentVariable("ALIS_RTS_PROFILE");
+            string previousNoAudio = Environment.GetEnvironmentVariable("ALIS_RTS_NO_AUDIO");
             Language previousLanguage = Loc.Current;
             Environment.SetEnvironmentVariable("ALIS_RTS_PROFILE", path);
+            Environment.SetEnvironmentVariable("ALIS_RTS_NO_AUDIO", "1");
             try
             {
                 Loc.SetLanguage("en");
@@ -59,6 +61,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             {
                 Loc.SetLanguage(previousLanguage);
                 Environment.SetEnvironmentVariable("ALIS_RTS_PROFILE", previousProfile);
+                Environment.SetEnvironmentVariable("ALIS_RTS_NO_AUDIO", previousNoAudio);
                 try { if (Directory.Exists(directory)) Directory.Delete(directory, true); } catch (Exception) { }
             }
         }

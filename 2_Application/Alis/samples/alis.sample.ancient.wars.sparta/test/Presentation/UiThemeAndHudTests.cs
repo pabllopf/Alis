@@ -4,6 +4,7 @@
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Alis.Core.Aspect.Math.Definition;
@@ -209,51 +210,60 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
         [Fact]
         public void HudController_ShouldManageStateTimersAndMinimapMapping()
         {
-            RtsGame game = new RtsGame();
-            HudController hud = new HudController(game);
-            hud.AddNotification(null, AlertKind.Info);
-            hud.AddNotification("   ", AlertKind.Info);
-            hud.AddNotification("Ready", AlertKind.Success);
-            hud.AddLocalizedNotification(string.Empty, AlertKind.Warning);
-            hud.AddLocalizedNotification("alert.victory_reason", AlertKind.Success);
-            hud.AddLocalizedNotification((LocalizedText) null, AlertKind.Info);
-            hud.AddLocalizedNotification(new LocalizedText("Hello", "Hola", "Salut"), AlertKind.Info);
-            hud.AddAlertNotification(null);
-            hud.AddAlertNotification(new AlertEvent { Key = string.Empty });
-            hud.AddAlertNotification(new AlertEvent { Key = "alert.warning", Kind = AlertKind.Warning, HasWorldPosition = true, WorldPosition = new System.Numerics.Vector2(2.5f, 3.5f) });
-            hud.AddAlertNotification(new AlertEvent { Key = "alert.danger", Kind = AlertKind.Danger, HasWorldPosition = true, WorldPosition = new System.Numerics.Vector2(4.5f, 5.5f) });
-            for (int i = 0; i < 40; i++)
+            string previousNoAudio = Environment.GetEnvironmentVariable("ALIS_RTS_NO_AUDIO");
+            Environment.SetEnvironmentVariable("ALIS_RTS_NO_AUDIO", "1");
+            try
             {
-                hud.AddOrderMarker(new System.Numerics.Vector2(i, i), i % 3);
-                hud.AddNotification("n" + i, AlertKind.Info);
+                RtsGame game = new RtsGame();
+                HudController hud = new HudController(game);
+                hud.AddNotification(null, AlertKind.Info);
+                hud.AddNotification("   ", AlertKind.Info);
+                hud.AddNotification("Ready", AlertKind.Success);
+                hud.AddLocalizedNotification(string.Empty, AlertKind.Warning);
+                hud.AddLocalizedNotification("alert.victory_reason", AlertKind.Success);
+                hud.AddLocalizedNotification((LocalizedText) null, AlertKind.Info);
+                hud.AddLocalizedNotification(new LocalizedText("Hello", "Hola", "Salut"), AlertKind.Info);
+                hud.AddAlertNotification(null);
+                hud.AddAlertNotification(new AlertEvent { Key = string.Empty });
+                hud.AddAlertNotification(new AlertEvent { Key = "alert.warning", Kind = AlertKind.Warning, HasWorldPosition = true, WorldPosition = new System.Numerics.Vector2(2.5f, 3.5f) });
+                hud.AddAlertNotification(new AlertEvent { Key = "alert.danger", Kind = AlertKind.Danger, HasWorldPosition = true, WorldPosition = new System.Numerics.Vector2(4.5f, 5.5f) });
+                for (int i = 0; i < 40; i++)
+                {
+                    hud.AddOrderMarker(new System.Numerics.Vector2(i, i), i % 3);
+                    hud.AddNotification("n" + i, AlertKind.Info);
+                }
+
+                SimWorld world = TestWorld.Create();
+                hud.Update(world, 0.1f);
+                hud.Update(world, 0.6f);
+                hud.Update(null, 0.2f);
+                Assert.True(hud.IsPointerOverHud(10f, 10f, 720));
+                Assert.True(hud.IsPointerOverHud(10f, 700f, 720));
+                Assert.False(hud.IsPointerOverHud(10f, 300f, 720));
+                Assert.False(hud.IsPointerOverRegion(10f, 300f));
+
+                hud.GetMinimapLayout(1280, 720, out float x, out float y, out float width, out float height);
+                Assert.Equal(40f, x, 3);
+                Assert.Equal(597f, y, 3);
+                Assert.Equal(112f, width, 3);
+                Assert.Equal(94f, height, 3);
+                Assert.True(hud.TryMinimapToSim(x + width * 0.5f, y + height * 0.5f, world.Map, out float simX, out float simY));
+                Assert.Equal(world.Map.Width * 0.5f, simX, 3);
+                Assert.Equal(world.Map.Height * 0.5f, simY, 3);
+                Assert.False(hud.TryMinimapToSim(x - 1f, y, world.Map, out _, out _));
+                Assert.False(hud.TryMinimapToSim(x, y, null, out _, out _));
+
+                hud.Reset();
+                hud.Update(world, 0.6f);
+                UiBatch batch = new UiBatch();
+                HudFrame frame = new HudFrame();
+                hud.Build(batch, frame);
+                Assert.Equal(0, batch.Count);
             }
-
-            SimWorld world = TestWorld.Create();
-            hud.Update(world, 0.1f);
-            hud.Update(world, 0.6f);
-            hud.Update(null, 0.2f);
-            Assert.True(hud.IsPointerOverHud(10f, 10f, 720));
-            Assert.True(hud.IsPointerOverHud(10f, 700f, 720));
-            Assert.False(hud.IsPointerOverHud(10f, 300f, 720));
-            Assert.False(hud.IsPointerOverRegion(10f, 300f));
-
-            hud.GetMinimapLayout(1280, 720, out float x, out float y, out float width, out float height);
-            Assert.Equal(40f, x, 3);
-            Assert.Equal(597f, y, 3);
-            Assert.Equal(112f, width, 3);
-            Assert.Equal(94f, height, 3);
-            Assert.True(hud.TryMinimapToSim(x + width * 0.5f, y + height * 0.5f, world.Map, out float simX, out float simY));
-            Assert.Equal(world.Map.Width * 0.5f, simX, 3);
-            Assert.Equal(world.Map.Height * 0.5f, simY, 3);
-            Assert.False(hud.TryMinimapToSim(x - 1f, y, world.Map, out _, out _));
-            Assert.False(hud.TryMinimapToSim(x, y, null, out _, out _));
-
-            hud.Reset();
-            hud.Update(world, 0.6f);
-            UiBatch batch = new UiBatch();
-            HudFrame frame = new HudFrame();
-            hud.Build(batch, frame);
-            Assert.Equal(0, batch.Count);
+            finally
+            {
+                Environment.SetEnvironmentVariable("ALIS_RTS_NO_AUDIO", previousNoAudio);
+            }
         }
 
         /// <summary>Short building names use translation keys when available and truncate fallbacks.</summary>

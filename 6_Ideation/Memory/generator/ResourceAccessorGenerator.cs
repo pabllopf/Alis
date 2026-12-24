@@ -36,7 +36,6 @@ using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
-
 // New: required for SHA256
 
 namespace Alis.Core.Aspect.Memory.Generator
@@ -137,18 +136,8 @@ namespace Alis.Core.Aspect.Memory.Generator
 
                 byte[] compressed = CompressGZip(originalBytes);
 
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < compressed.Length; i++)
-                {
-                    sb.Append(compressed[i]);
-                    if (i < compressed.Length - 1)
-                    {
-                        sb.Append(',');
-                    }
-                }
-
                 string assemblyName = compilation.AssemblyName ?? "DefaultAssembly";
-                string generated = GenerateRegistrationLoader(assemblyName, sb.ToString(), originalHash);
+                string generated = GenerateRegistrationLoader(assemblyName, compressed, originalHash);
                 spc.AddSource("AssemblyLoader.g.cs", SourceText.From(generated, Encoding.UTF8));
             });
         }
@@ -233,10 +222,10 @@ namespace Alis.Core.Aspect.Memory.Generator
         ///     Generates the registration loader using the specified assembly name
         /// </summary>
         /// <param name="assemblyName">The assembly name</param>
-        /// <param name="compressedByteDataAsCSharp">The compressed byte data as sharp</param>
+        /// <param name="compressed">The compressed asset data</param>
         /// <param name="originalHash">The original hash</param>
         /// <returns>The string</returns>
-        private static string GenerateRegistrationLoader(string assemblyName, string compressedByteDataAsCSharp, string originalHash)
+        private static string GenerateRegistrationLoader(string assemblyName, byte[] compressed, string originalHash)
         {
             StringBuilder sb = new StringBuilder();
 
@@ -253,21 +242,67 @@ namespace Alis.Core.Aspect.Memory.Generator
             sb.Append("        private const string OriginalHash = \"");
             sb.Append(originalHash ?? string.Empty);
             sb.AppendLine("\";");
+            sb.AppendLine("        private const int AssetDataLength = " + compressed.Length + ";");
             sb.AppendLine();
-            sb.AppendLine("        private static readonly byte[] AssetData = new byte[] {");
-            if (!string.IsNullOrEmpty(compressedByteDataAsCSharp))
+            // Emitting the compressed bytes as a C# byte array literal produces one syntax node per
+            // byte (tens of millions of nodes for large asset packs), making clean CI builds take
+            // prohibitively long in Roslyn analysis/emit. Packing eight bytes per ulong literal cuts
+            // the number of syntax nodes and generated source size by an order of magnitude.
+            sb.AppendLine("        private static readonly ulong[] AssetDataWords = new ulong[]");
+            sb.AppendLine("        {");
+            int wordCount = (compressed.Length + 7) / 8;
+            sb.Append("            ");
+            for (int i = 0; i < wordCount; i++)
             {
-                sb.Append("            ");
-                sb.Append(compressedByteDataAsCSharp);
-                sb.AppendLine();
+                ulong value = 0;
+                int baseOffset = i * 8;
+                int remaining = compressed.Length - baseOffset;
+                int count = remaining < 8 ? remaining : 8;
+                for (int b = 0; b < count; b++)
+                {
+                    value |= (ulong) compressed[baseOffset + b] << (b * 8);
+                }
+
+                sb.Append(value);
+                sb.Append("UL");
+                if (i < wordCount - 1)
+                {
+                    sb.Append(',');
+                    if ((i & 7) == 7)
+                    {
+                        sb.AppendLine();
+                        sb.Append("            ");
+                    }
+                    else
+                    {
+                        sb.Append(' ');
+                    }
+                }
             }
 
-            sb.AppendLine("        }; ");
+            sb.AppendLine();
+            sb.AppendLine("        };");
+            sb.AppendLine();
+            sb.AppendLine("        private static byte[] GetAssetData()");
+            sb.AppendLine("        {");
+            sb.AppendLine("            byte[] data = new byte[AssetDataLength];");
+            sb.AppendLine("            for (int i = 0; i < AssetDataWords.Length; i++)");
+            sb.AppendLine("            {");
+            sb.AppendLine("                ulong value = AssetDataWords[i];");
+            sb.AppendLine("                int offset = i * 8;");
+            sb.AppendLine("                for (int b = 0; b < 8 && offset + b < data.Length; b++)");
+            sb.AppendLine("                {");
+            sb.AppendLine("                    data[offset + b] = (byte)(value >> (b * 8));");
+            sb.AppendLine("                }");
+            sb.AppendLine("            }");
+            sb.AppendLine("            return data;");
+            sb.AppendLine("        }");
             sb.AppendLine();
             sb.AppendLine("        public static Stream LoadAsset()");
             sb.AppendLine("        {");
-            sb.AppendLine("            if (AssetData.Length == 0) throw new InvalidOperationException(\"The resource '" + ResourceFileName + "' was not found or is empty during AOT compilation.\");");
-            sb.AppendLine("            var compressedStream = new MemoryStream(AssetData, writable: false);");
+            sb.AppendLine("            byte[] assetData = GetAssetData();");
+            sb.AppendLine("            if (assetData.Length == 0) throw new InvalidOperationException(\"The resource '" + ResourceFileName + "' was not found or is empty during AOT compilation.\");");
+            sb.AppendLine("            var compressedStream = new MemoryStream(assetData, writable: false);");
             sb.AppendLine("            using var decompressor = new GZipStream(compressedStream, CompressionMode.Decompress);");
             sb.AppendLine("            var decompressedStream = new MemoryStream();");
             sb.AppendLine("            decompressor.CopyTo(decompressedStream);");
