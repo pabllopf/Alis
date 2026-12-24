@@ -13,7 +13,7 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+        <EmitCompilerGeneratedFiles>false</EmitCompilerGeneratedFiles>
         <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
         <OptimizeImplicitlyTriggeredBuild>true</OptimizeImplicitlyTriggeredBuild>
     </PropertyGroup>

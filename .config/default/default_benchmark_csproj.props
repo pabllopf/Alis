@@ -82,8 +82,16 @@
     <ItemGroup>
         <ProjectReference
             Include="
-          $(SolutionDir)4_Operation/**/**/generator/**/*Generator.csproj;
-          $(SolutionDir)6_Ideation/**/**/generator/**/*Generator.csproj;"
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
             OutputItemType="Analyzer"
             PrivateAssets="all"
             ReferenceOutputAssembly="false">
@@ -94,6 +102,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="$(SolutionDir)2_Application/**/**/src/**/Alis.csproj;"/>
+        <ProjectReference Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
     </ItemGroup>
 </Project>
