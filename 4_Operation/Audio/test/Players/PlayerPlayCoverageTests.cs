@@ -146,14 +146,15 @@ namespace Alis.Core.Audio.Test.Players
         public async Task MacPlayer_Play_WithRealWavFile_ShouldSetPlayingTrue()
         {
             string wavFile = CreateTempWavFile();
+            MacPlayer player = new MacPlayer();
             try
             {
-                MacPlayer player = new MacPlayer();
                 await player.Play(wavFile);
                 Assert.True(player.Playing);
             }
             finally
             {
+                await player.Stop();
                 DeleteWithRetry(wavFile);
             }
         }
