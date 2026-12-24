@@ -59,7 +59,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
     ///     The graphic manager base class
     /// </summary>
     /// <seealso cref="AManager" />
-    public class GraphicManager : AManager
+    public class GraphicManager : AManager, IDisposable
     {
         /// <summary>
         ///     The pixels per meter
@@ -1104,6 +1104,11 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                     sprites[i] = SpriteSortBuffer[i];
                 }
             }
+        }
+
+        public void Dispose()
+        {
+            platform = null;
         }
     }
 }

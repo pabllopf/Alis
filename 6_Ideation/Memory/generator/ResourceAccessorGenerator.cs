@@ -27,16 +27,9 @@
 // 
 //  --------------------------------------------------------------------------
 
-using System;
-using System.Collections.Immutable;
-using System.IO;
-using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
-
-// New: required for SHA256
 
 namespace Alis.Core.Aspect.Memory.Generator
 {
@@ -48,9 +41,9 @@ namespace Alis.Core.Aspect.Memory.Generator
     public class ResourceAccessorGenerator : IIncrementalGenerator
     {
         /// <summary>
-        ///     The resource file name
+        ///     The logical name used for the embedded assets zip resource.
         /// </summary>
-        private const string ResourceFileName = "assets.pack";
+        internal const string EmbeddedAssetsResourceName = "Alis.Assets.assets.zip";
 
         /// <summary>
         ///     The registry namespace
@@ -68,246 +61,66 @@ namespace Alis.Core.Aspect.Memory.Generator
         /// <param name="context">The context</param>
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
-            IncrementalValuesProvider<AdditionalText> additional = context.AdditionalTextsProvider;
-            IncrementalValueProvider<ImmutableArray<AdditionalText>> pakProvider = additional
-                .Where(at => Path.GetFileName(at.Path).Equals(ResourceFileName, StringComparison.OrdinalIgnoreCase))
-                .Collect();
+            IncrementalValueProvider<(string AssemblyName, OutputKind OutputKind)> provider = context.CompilationProvider.Select(
+                static (compilation, _) => (compilation.AssemblyName, compilation.Options.OutputKind));
 
-            IncrementalValueProvider<(ImmutableArray<AdditionalText> PakFiles, Compilation Compilation)> combinedProvider = pakProvider.Combine(context.CompilationProvider);
-
-            context.RegisterSourceOutput(combinedProvider, (spc, combined) =>
+            context.RegisterSourceOutput(provider, static (spc, data) =>
             {
-                ImmutableArray<AdditionalText> pakFiles = combined.PakFiles;
-                Compilation compilation = combined.Compilation;
-
-                if ((compilation.Options.OutputKind != OutputKind.ConsoleApplication) &&
-                    (compilation.Options.OutputKind != OutputKind.WindowsApplication))
+                if ((data.OutputKind != OutputKind.ConsoleApplication) &&
+                    (data.OutputKind != OutputKind.WindowsApplication))
                 {
-#if NET8_0_OR_GREATER
-                    DiagnosticDescriptor descInfo = new DiagnosticDescriptor("ALIS0013", "Proyecto no ejecutable", "El generador no se ejecuta en proyectos de tipo {0}", CategoryAotResources, DiagnosticSeverity.Info, true);
-                    spc.ReportDiagnostic(Diagnostic.Create(descInfo, Location.None, compilation.Options.OutputKind.ToString()));
-#endif
-#if NETSTANDARD2_0
-                    DiagnosticDescriptor descInfoNetStandard = new DiagnosticDescriptor("ALIS0013", "Proyecto no ejecutable", "El generador no se ejecuta en proyectos de tipo {0}", CategoryAotResources, DiagnosticSeverity.Info, true);
-                    spc.ReportDiagnostic(Diagnostic.Create(descInfoNetStandard, Location.None, compilation.Options.OutputKind.ToString()));
-#endif
+                    DiagnosticDescriptor descInfo = new DiagnosticDescriptor(
+                        "ALIS0013",
+                        "Proyecto no ejecutable",
+                        "El generador no se ejecuta en proyectos de tipo {0}",
+                        CategoryAotResources,
+                        DiagnosticSeverity.Info,
+                        true);
+                    spc.ReportDiagnostic(Diagnostic.Create(descInfo, Location.None, data.OutputKind.ToString()));
                     return;
                 }
 
-                if (pakFiles.IsDefaultOrEmpty || pakFiles.Length == 0)
-                {
-#if NET8_0_OR_GREATER
-                    DiagnosticDescriptor descWarning = new DiagnosticDescriptor("ALIS0011", "Archivo no encontrado", "El archivo assets.pack no fue encontrado. Asegúrate de generarlo antes de compilar.", CategoryAotResources, DiagnosticSeverity.Warning, true);
-                    spc.ReportDiagnostic(Diagnostic.Create(descWarning, Location.None));
-#endif
-#if NETSTANDARD2_0
-                    DiagnosticDescriptor descWarningNetStandard = new DiagnosticDescriptor("ALIS0011", "Archivo no encontrado", "El archivo assets.pack no fue encontrado. Asegúrate de generarlo antes de compilar.", CategoryAotResources, DiagnosticSeverity.Warning, true);
-                    spc.ReportDiagnostic(Diagnostic.Create(descWarningNetStandard, Location.None));
-#endif
-                    return;
-                }
-
-                SourceText pakText = pakFiles[0].GetText();
-                if (pakText == null)
-                {
-#if NET8_0_OR_GREATER
-                    DiagnosticDescriptor descError = new DiagnosticDescriptor("ALIS0012", "Archivo vacío", "El archivo assets.pack está vacío o no es válido.", CategoryAotResources, DiagnosticSeverity.Error, true);
-                    spc.ReportDiagnostic(Diagnostic.Create(descError, Location.None));
-#endif
-#if NETSTANDARD2_0
-                    DiagnosticDescriptor descErrorNetStandard = new DiagnosticDescriptor("ALIS0012", "Archivo vacío", "El archivo assets.pack está vacío o no es válido.", CategoryAotResources, DiagnosticSeverity.Error, true);
-                    spc.ReportDiagnostic(Diagnostic.Create(descErrorNetStandard, Location.None));
-#endif
-                    return;
-                }
-
-                string base64Content = pakText.ToString();
-                byte[] originalBytes = Convert.FromBase64String(base64Content);
-                string originalHash = CalculateSha256Hash(originalBytes);
-
-#if NET8_0_OR_GREATER
-                DiagnosticDescriptor descHash = new DiagnosticDescriptor("ALIS0007", "Hash calculado", $"Hash SHA256 de assets.pack: {originalHash}", CategoryAotResources, DiagnosticSeverity.Info, true);
-                spc.ReportDiagnostic(Diagnostic.Create(descHash, Location.None));
-#endif
-#if NETSTANDARD2_0
-                DiagnosticDescriptor descHashNetStandard = new DiagnosticDescriptor("ALIS0007", "Hash calculado", $"Hash SHA256 de assets.pack: {originalHash}", CategoryAotResources, DiagnosticSeverity.Info, true);
-                spc.ReportDiagnostic(Diagnostic.Create(descHashNetStandard, Location.None));
-#endif
-
-                byte[] compressed = CompressGZip(originalBytes);
-
-                string assemblyName = compilation.AssemblyName ?? "DefaultAssembly";
-                string generated = GenerateRegistrationLoader(assemblyName, compressed, originalHash);
+                string assemblyName = data.AssemblyName ?? "DefaultAssembly";
+                string generated = GenerateRegistrationLoader(assemblyName);
                 spc.AddSource("AssemblyLoader.g.cs", SourceText.From(generated, Encoding.UTF8));
             });
         }
 
         /// <summary>
-        ///     Compresses the g zip using the specified data
-        /// </summary>
-        /// <param name="data">The data</param>
-        /// <returns>The byte array</returns>
-        private static byte[] CompressGZip(byte[] data)
-        {
-#if NET8_0_OR_GREATER
-            return CompressGZip(data.AsSpan());
-#else
-            using MemoryStream output = new MemoryStream();
-            using (GZipStream compressor = new GZipStream(output, CompressionLevel.Optimal, true))
-            {
-                compressor.Write(data ?? Array.Empty<byte>(), 0, data?.Length ?? 0);
-            }
-
-            return output.ToArray();
-#endif
-        }
-
-#if NET8_0_OR_GREATER
-        private static byte[] CompressGZip(ReadOnlySpan<byte> data)
-        {
-            using MemoryStream output = new MemoryStream();
-            using (GZipStream compressor = new GZipStream(output, CompressionLevel.Optimal, true))
-            {
-                compressor.Write(data);
-            }
-
-            return output.ToArray();
-        }
-#endif
-
-        /// <summary>
-        ///     Calculates the sha 256 hash using the specified data
-        /// </summary>
-        /// <param name="data">The data</param>
-        /// <returns>The string</returns>
-        private static string CalculateSha256Hash(byte[] data)
-        {
-#if NET8_0_OR_GREATER
-            return data != null
-                ? CalculateSha256Hash(data.AsSpan())
-                : ToLowerHex(Span<byte>.Empty);
-#else
-            using SHA256 sha = SHA256.Create();
-            byte[] h = sha.ComputeHash(data ?? Array.Empty<byte>());
-            return BitConverter.ToString(h).Replace("-", "").ToLowerInvariant();
-#endif
-        }
-
-#if NET8_0_OR_GREATER
-        private static string CalculateSha256Hash(ReadOnlySpan<byte> data)
-        {
-            Span<byte> hashBytes = stackalloc byte[32];
-            SHA256.HashData(data, hashBytes);
-            return ToLowerHex(hashBytes);
-        }
-
-        private static string ToLowerHex(ReadOnlySpan<byte> bytes)
-        {
-            if (bytes.Length == 0)
-            {
-                return string.Empty;
-            }
-
-            StringBuilder sb = new StringBuilder(bytes.Length * 2);
-            for (int i = 0; i < bytes.Length; i++)
-            {
-                sb.Append(bytes[i].ToString("x2"));
-            }
-
-            return sb.ToString();
-        }
-#endif
-
-        /// <summary>
-        ///     Generates the registration loader using the specified assembly name
+        ///     Generates the registration loader using the specified assembly name.
+        ///     The actual assets archive is embedded as a manifest resource, so this
+        ///     generated source only contains a small accessor and does not inline
+        ///     the asset bytes into C#.
         /// </summary>
         /// <param name="assemblyName">The assembly name</param>
-        /// <param name="compressed">The compressed asset data</param>
-        /// <param name="originalHash">The original hash</param>
         /// <returns>The string</returns>
-        private static string GenerateRegistrationLoader(string assemblyName, byte[] compressed, string originalHash)
+        private static string GenerateRegistrationLoader(string assemblyName)
         {
             StringBuilder sb = new StringBuilder();
 
             sb.AppendLine("// <auto-generated/>");
+            sb.AppendLine("#pragma warning disable ALIS001");
             sb.AppendLine("using System;");
             sb.AppendLine("using System.IO;");
             sb.AppendLine("using System.Runtime.CompilerServices;");
-            sb.AppendLine("using System.IO.Compression;");
             sb.AppendLine();
             sb.AppendLine("namespace Alis.Core.Aspect.Memory.Generator");
             sb.AppendLine("{");
             sb.AppendLine("    internal static class ResourceAnchor");
             sb.AppendLine("    {");
-            sb.Append("        private const string OriginalHash = \"");
-            sb.Append(originalHash ?? string.Empty);
+            sb.Append("        private const string ResourceName = \"");
+            sb.Append(EmbeddedAssetsResourceName);
             sb.AppendLine("\";");
-            sb.AppendLine("        private const int AssetDataLength = " + compressed.Length + ";");
-            sb.AppendLine();
-            // Emitting the compressed bytes as a C# byte array literal produces one syntax node per
-            // byte (tens of millions of nodes for large asset packs), making clean CI builds take
-            // prohibitively long in Roslyn analysis/emit. Packing eight bytes per ulong literal cuts
-            // the number of syntax nodes and generated source size by an order of magnitude.
-            sb.AppendLine("        private static readonly ulong[] AssetDataWords = new ulong[]");
-            sb.AppendLine("        {");
-            int wordCount = (compressed.Length + 7) / 8;
-            sb.Append("            ");
-            for (int i = 0; i < wordCount; i++)
-            {
-                ulong value = 0;
-                int baseOffset = i * 8;
-                int remaining = compressed.Length - baseOffset;
-                int count = remaining < 8 ? remaining : 8;
-                for (int b = 0; b < count; b++)
-                {
-                    value |= (ulong) compressed[baseOffset + b] << (b * 8);
-                }
-
-                sb.Append(value);
-                sb.Append("UL");
-                if (i < wordCount - 1)
-                {
-                    sb.Append(',');
-                    if ((i & 7) == 7)
-                    {
-                        sb.AppendLine();
-                        sb.Append("            ");
-                    }
-                    else
-                    {
-                        sb.Append(' ');
-                    }
-                }
-            }
-
-            sb.AppendLine();
-            sb.AppendLine("        };");
-            sb.AppendLine();
-            sb.AppendLine("        private static byte[] GetAssetData()");
-            sb.AppendLine("        {");
-            sb.AppendLine("            byte[] data = new byte[AssetDataLength];");
-            sb.AppendLine("            for (int i = 0; i < AssetDataWords.Length; i++)");
-            sb.AppendLine("            {");
-            sb.AppendLine("                ulong value = AssetDataWords[i];");
-            sb.AppendLine("                int offset = i * 8;");
-            sb.AppendLine("                for (int b = 0; b < 8 && offset + b < data.Length; b++)");
-            sb.AppendLine("                {");
-            sb.AppendLine("                    data[offset + b] = (byte)(value >> (b * 8));");
-            sb.AppendLine("                }");
-            sb.AppendLine("            }");
-            sb.AppendLine("            return data;");
-            sb.AppendLine("        }");
             sb.AppendLine();
             sb.AppendLine("        public static Stream LoadAsset()");
             sb.AppendLine("        {");
-            sb.AppendLine("            byte[] assetData = GetAssetData();");
-            sb.AppendLine("            if (assetData.Length == 0) throw new InvalidOperationException(\"The resource '" + ResourceFileName + "' was not found or is empty during AOT compilation.\");");
-            sb.AppendLine("            var compressedStream = new MemoryStream(assetData, writable: false);");
-            sb.AppendLine("            using var decompressor = new GZipStream(compressedStream, CompressionMode.Decompress);");
-            sb.AppendLine("            var decompressedStream = new MemoryStream();");
-            sb.AppendLine("            decompressor.CopyTo(decompressedStream);");
-            sb.AppendLine("            decompressedStream.Seek(0, SeekOrigin.Begin);");
-            sb.AppendLine("            return decompressedStream;");
+            sb.AppendLine("            Stream resourceStream = typeof(ResourceAnchor).Assembly.GetManifestResourceStream(ResourceName);");
+            sb.AppendLine("            if (resourceStream != null)");
+            sb.AppendLine("            {");
+            sb.AppendLine("                return resourceStream;");
+            sb.AppendLine("            }");
+            sb.AppendLine();
+            sb.AppendLine("            return new MemoryStream(new byte[0], writable: false);");
             sb.AppendLine("        }");
             sb.AppendLine("    }");
             sb.AppendLine();

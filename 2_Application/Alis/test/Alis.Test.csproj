@@ -48,10 +48,17 @@
     <ItemGroup>
         <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation')) OR $(ProjectDir.Contains('2_Application'))"
                           Include="
-          $(SolutionDir)3_Structuration/**/**/generator/**/*Generator.csproj;               
-          $(SolutionDir)4_Operation/**/**/generator/**/*Generator.csproj;
-          $(SolutionDir)5_Declaration/**/**/generator/**/*Generator.csproj;
-          $(SolutionDir)6_Ideation/**/**/generator/**/*Generator.csproj;"
+          $(SolutionDir)3_Structuration/Core/generator/Alis.Core.Generator.csproj;
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -61,10 +68,17 @@
         </ProjectReference>
 
         <ProjectReference Condition="$(ProjectDir.Contains('3_Structuration'))"
-                          Include="          
-          $(SolutionDir)4_Operation/**/**/generator/**/*Generator.csproj;
-          $(SolutionDir)5_Declaration/**/**/generator/**/*Generator.csproj;
-          $(SolutionDir)6_Ideation/**/**/generator/**/*Generator.csproj;"
+                          Include="
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -74,9 +88,13 @@
         </ProjectReference>
 
         <ProjectReference Condition="$(ProjectDir.Contains('4_Operation'))"
-                          Include="          
-          $(SolutionDir)5_Declaration/**/**/generator/**/*Generator.csproj;
-          $(SolutionDir)6_Ideation/**/**/generator/**/*Generator.csproj;"
+                          Include="
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -86,8 +104,13 @@
         </ProjectReference>
 
         <ProjectReference Condition="$(ProjectDir.Contains('5_Declaration'))"
-                          Include="          
-          $(SolutionDir)6_Ideation/**/**/generator/**/*Generator.csproj;"
+                          Include="
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -186,17 +209,18 @@
        <PropertyGroup>
            <!-- Carpeta de recursos -->
            <AssetsDir>$(ProjectDir)Assets</AssetsDir>
+           <AssetsTargetDir>$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/</AssetsTargetDir>
+           <AssetsTargetDir Condition="'$(RuntimeIdentifier)' != ''">$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/</AssetsTargetDir>
    
            <!-- Archivos generados intermedios -->
-           <AssetsZip>$(ProjectDir)obj/assets.zip</AssetsZip>
-           <AssetsOutput>$(ProjectDir)obj/assets.pack</AssetsOutput>
+           <AssetsZip>$(AssetsTargetDir)assets.zip</AssetsZip>
    
            <!-- Hash usado para detectar cambios reales de contenido -->
            <AssetHashAlgorithm Condition="'$(AssetHashAlgorithm)' == ''">SHA256</AssetHashAlgorithm>
        </PropertyGroup>
    
-       <PropertyGroup Condition="'$(AssetsOutput)' != ''">
-           <AssetsIntermediateDir Condition="'$(AssetsIntermediateDir)' == ''">$([System.IO.Path]::GetDirectoryName('$(AssetsOutput)'))</AssetsIntermediateDir>
+       <PropertyGroup Condition="'$(AssetsZip)' != ''">
+           <AssetsIntermediateDir Condition="'$(AssetsIntermediateDir)' == ''">$([System.IO.Path]::GetDirectoryName('$(AssetsZip)'))</AssetsIntermediateDir>
            <AssetsManifest Condition="'$(AssetsManifest)' == ''">$(AssetsIntermediateDir)/assets.manifest</AssetsManifest>
        </PropertyGroup>
    
@@ -205,7 +229,9 @@
        </ItemGroup>
    
        <Target Name="_PrepareAssetPackManifest"
-               Condition="'$(AssetsOutput)' != '' AND Exists('$(ProjectDir)')">
+               Condition="'$(AssetsZip)' != '' AND Exists('$(AssetsDir)')"
+               Inputs="@(AssetPackInput)"
+               Outputs="$(AssetsManifest)">
            <Message Importance="High"
                     Text="[Assets] _PrepareAssetPackManifest iniciado. AssetsDir='$(AssetsDir)' AssetsManifest='$(AssetsManifest)' Algoritmo='$(AssetHashAlgorithm)'" />
    
@@ -252,59 +278,29 @@
                     Condition="!Exists('$(AssetsDir)')" />
        </Target>
    
+
+
        <Target Name="ZipAssets"
                DependsOnTargets="_PrepareAssetPackManifest"
                BeforeTargets="BeforeBuild;BeforePublish"
-               Condition="'$(AssetsOutput)' != '' AND Exists('$(ProjectDir)')"
+               Condition="'$(AssetsZip)' != '' AND Exists('$(AssetsDir)')"
                Inputs="$(AssetsManifest)"
-               Outputs="$(AssetsOutput)">
-   
-           <Message Text="[Assets] ZipAssets incremental: AssetsDir='$(AssetsDir)'; AssetsZip='$(AssetsZip)'; AssetsOutput='$(AssetsOutput)'; AssetsManifest='$(AssetsManifest)'"
+               Outputs="$(AssetsZip)">
+           <Message Text="[Assets] ZipAssets incremental: AssetsDir='$(AssetsDir)'; AssetsZip='$(AssetsZip)'; AssetsManifest='$(AssetsManifest)'"
                     Importance="High" />
-   
            <MakeDir Directories="$(AssetsIntermediateDir)" Condition="'$(AssetsIntermediateDir)' != ''" />
-   
-           <Delete Files="$(AssetsZip)" Condition="Exists('$(AssetsZip)') AND Exists('$(AssetsDir)')" />
-           <Message Importance="Normal"
-                    Text="[Assets] ZIP previo eliminado: $(AssetsZip)"
-                    Condition="Exists('$(AssetsDir)')" />
-   
+           <Delete Files="$(AssetsZip)" Condition="Exists('$(AssetsZip)')" />
            <ZipDirectory SourceDirectory="$(AssetsDir)"
-                         DestinationFile="$(AssetsZip)"
-                         Condition="Exists('$(AssetsDir)')" />
+                    DestinationFile="$(AssetsZip)" />
            <Message Importance="High"
-                    Text="[Assets] ZIP generado: $(AssetsZip)"
-                    Condition="Exists('$(AssetsDir)')" />
-   
-           <Exec Condition="Exists('$(AssetsDir)') AND '$(OS)' == 'Windows_NT'"
-                 Command="powershell -NoLogo -Command &quot;[Convert]::ToBase64String([System.IO.File]::ReadAllBytes('$(AssetsZip)')) | Out-File -FilePath '$(AssetsOutput)' -Encoding ASCII&quot;" />
-           <Message Importance="High"
-                    Text="[Assets] Base64 generado (Windows) en: $(AssetsOutput)"
-                    Condition="Exists('$(AssetsDir)') AND '$(OS)' == 'Windows_NT'" />
-   
-           <Exec Condition="Exists('$(AssetsDir)') AND '$(OS)' != 'Windows_NT'"
-                 Command="sh -c &quot;base64 &lt; '$(AssetsZip)' &gt; '$(AssetsOutput)'&quot;" />
-           <Message Importance="High"
-                    Text="[Assets] Base64 generado (Unix) en: $(AssetsOutput)"
-                    Condition="Exists('$(AssetsDir)') AND '$(OS)' != 'Windows_NT'" />
-   
-           <WriteLinesToFile File="$(AssetsOutput)"
-                             Lines=""
-                             Overwrite="true"
-                             WriteOnlyWhenDifferent="true"
-                             Encoding="ASCII"
-                             Condition="!Exists('$(AssetsDir)')" />
-           <Message Importance="High"
-                    Text="[Assets] Sin assets: se genera archivo vacío en $(AssetsOutput)"
-                    Condition="!Exists('$(AssetsDir)')" />
+                    Text="[Assets] ZIP generado: $(AssetsZip)" />
        </Target>
    
        <!-- ========== REGISTRO DEL OUTPUT ========== -->
-       <ItemGroup>
-           <AdditionalFiles Include="$(AssetsOutput)"
-                            CopyToOutputDirectory="Never"
-                            CopyToPublishDirectory="Never"
-                            Visible="false" />
+       <ItemGroup Condition="Exists('$(AssetsDir)')">
+           <EmbeddedResource Include="$(AssetsZip)"
+                             LogicalName="Alis.Assets.assets.zip"
+                             Visible="false" />
        </ItemGroup>
 
 

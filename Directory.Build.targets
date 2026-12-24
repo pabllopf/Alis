@@ -1,13 +1,7 @@
 <Project>
     <!--
-        Los proyectos multitarget también ejecutan targets personalizados contra archivos compartidos en obj/
-        (por ejemplo obj/assets.manifest y obj/assets.pack). Si MSBuild construye los TFM en paralelo, esas
-        tareas pueden solaparse sobre el mismo fichero. Serializamos solo los inner builds de proyectos
-        multitarget; el resto de la solución mantiene el paralelismo. La corrección principal del MSB4018
-        de GenerateDepsFile está en los .csproj: OutDir incluye $(TargetFramework), de modo que cada TFM
-        genera su propio .deps.json.
+        Los proyectos multitarget pueden ejecutar sus inner builds en paralelo: cada TFM/RID escribe
+        sus assets en obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/,
+        de modo que assets.manifest y assets.pack ya no se comparten entre TFM/RID.
     -->
-    <PropertyGroup Condition="'$(TargetFramework)' == '' AND '$(TargetFrameworks)' != ''">
-        <BuildInParallel>false</BuildInParallel>
-    </PropertyGroup>
 </Project>

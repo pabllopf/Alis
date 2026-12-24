@@ -2,7 +2,16 @@
 <Project>
     
     <PropertyGroup>
-        <TargetFrameworks Condition="'$(Configuration)' == 'Debug'">
+        <!--
+            En Debug local solo compilamos los TFMs modernos para no multiplicar cada build
+            por 6. Release mantiene la matriz completa de publicación. Si se necesita la
+            matriz histórica en Debug, usar -p:AlisFullTargetFrameworks=true.
+        -->
+        <TargetFrameworks Condition="'$(Configuration)' == 'Debug' AND '$(AlisFullTargetFrameworks)' != 'true'">
+            net8.0;net10.0;
+        </TargetFrameworks>
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Debug' AND '$(AlisFullTargetFrameworks)' == 'true'">
             netcoreapp2.0;
             net5.0;net8.0;net10.0;
             netstandard2.0;
@@ -254,48 +263,73 @@
     </ItemGroup>
 
 
-    <ItemGroup Condition="$(Configuration) == 'Debug'">
+    <!--
+        Referencias explícitas entre capas para Debug y Release.
+        Sin globs ** en ProjectReference: se evita recorrer el árbol en cada evaluación
+        y las evaluaciones recursivas de GetTargetFrameworks entre proyectos multitarget.
+    -->
+    <ItemGroup>
         <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation'))"
-                          Include="$(SolutionDir)2_Application/**/src/**/Alis.csproj"/>
+                          Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
 
         <ProjectReference Condition="$(ProjectDir.Contains('2_Application'))"
-                          Include="$(SolutionDir)3_Structuration/**/src/**/Alis.*.csproj"/>
+                          Include="$(SolutionDir)3_Structuration/Core/src/Alis.Core.csproj"/>
 
         <ProjectReference Condition="$(ProjectDir.Contains('3_Structuration'))"
-                          Include="$(SolutionDir)4_Operation/**/src/**/Alis.*.csproj"/>
+                          Include="
+          $(SolutionDir)4_Operation/Audio/src/Alis.Core.Audio.csproj;
+          $(SolutionDir)4_Operation/Ecs/src/Alis.Core.Ecs.csproj;
+          $(SolutionDir)4_Operation/Graphic/src/Alis.Core.Graphic.csproj;
+          $(SolutionDir)4_Operation/Physic/src/Alis.Core.Physic.csproj;"/>
 
         <ProjectReference Condition="$(ProjectDir.Contains('4_Operation'))"
-                          Include="$(SolutionDir)5_Declaration/**/src/**/Alis.*.csproj"/>
+                          Include="$(SolutionDir)5_Declaration/Aspect/src/Alis.Core.Aspect.csproj"/>
 
         <ProjectReference Condition="$(ProjectDir.Contains('5_Declaration'))"
-                          Include="$(SolutionDir)6_Ideation/**/src/**/Alis.*.csproj"/>
+                          Include="
+          $(SolutionDir)6_Ideation/Data/src/Alis.Core.Aspect.Data.csproj;
+          $(SolutionDir)6_Ideation/Fluent/src/Alis.Core.Aspect.Fluent.csproj;
+          $(SolutionDir)6_Ideation/Logging/src/Alis.Core.Aspect.Logging.csproj;
+          $(SolutionDir)6_Ideation/Math/src/Alis.Core.Aspect.Math.csproj;
+          $(SolutionDir)6_Ideation/Memory/src/Alis.Core.Aspect.Memory.csproj;
+          $(SolutionDir)6_Ideation/Time/src/Alis.Core.Aspect.Time.csproj;"/>
     </ItemGroup>
-    
+
     <ItemGroup>
         <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation'))"
                           Include="
-          $(SolutionDir)2_Application/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)3_Structuration/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)4_Operation/**/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)5_Declaration/**/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)6_Ideation/**/**/generator/**/Alis.*.Generator.csproj;"
-                          Exclude="._*.Generator.csproj;**/._*.Generator.csproj"
+          $(SolutionDir)3_Structuration/Core/generator/Alis.Core.Generator.csproj;
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
-                          ReferenceOutputAssembly="false" >
+                          ReferenceOutputAssembly="false">
             <Properties>
                 TargetFramework=netstandard2.0
             </Properties>
         </ProjectReference>
-
 
         <ProjectReference Condition="$(ProjectDir.Contains('2_Application'))"
                           Include="
-          $(SolutionDir)3_Structuration/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)4_Operation/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)5_Declaration/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)6_Ideation/**/generator/**/Alis.*.Generator.csproj;"
-                          Exclude="._*.Generator.csproj;**/._*.Generator.csproj"
+          $(SolutionDir)3_Structuration/Core/generator/Alis.Core.Generator.csproj;
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -303,14 +337,19 @@
                 TargetFramework=netstandard2.0
             </Properties>
         </ProjectReference>
-
 
         <ProjectReference Condition="$(ProjectDir.Contains('3_Structuration'))"
                           Include="
-          $(SolutionDir)4_Operation/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)5_Declaration/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)6_Ideation/**/generator/**/Alis.*.Generator.csproj;"
-                          Exclude="._*.Generator.csproj;**/._*.Generator.csproj"
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -318,13 +357,15 @@
                 TargetFramework=netstandard2.0
             </Properties>
         </ProjectReference>
-
 
         <ProjectReference Condition="$(ProjectDir.Contains('4_Operation'))"
-                          Include="   
-          $(SolutionDir)5_Declaration/**/generator/**/Alis.*.Generator.csproj;
-          $(SolutionDir)6_Ideation/**/generator/**/Alis.*.Generator.csproj;"
-                          Exclude="._*.Generator.csproj;**/._*.Generator.csproj"
+                          Include="
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -332,12 +373,15 @@
                 TargetFramework=netstandard2.0
             </Properties>
         </ProjectReference>
-
 
         <ProjectReference Condition="$(ProjectDir.Contains('5_Declaration'))"
                           Include="
-          $(SolutionDir)6_Ideation/**/generator/**/Alis.*.Generator.csproj;"
-                          Exclude="._*.Generator.csproj;**/._*.Generator.csproj"
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
                           OutputItemType="Analyzer"
                           PrivateAssets="all"
                           ReferenceOutputAssembly="false">
@@ -346,7 +390,7 @@
             </Properties>
         </ProjectReference>
     </ItemGroup>
-    
+
     <ItemGroup Condition="$(AssemblyName.Equals('Alis.Extension.Payment.Stripe'))">
         <PackageReference Include="Stripe.net" Version="49.2.0"/>
     </ItemGroup>
@@ -355,7 +399,6 @@
         <PackageReference Include="Google.Ads.Common" Version="9.5.3"/>
     </ItemGroup>
 
-    
     <ItemGroup Condition="$(AssemblyName.Equals('Alis.Extension.Cloud.GoogleDrive'))">
         <PackageReference Include="Google.Apis.Drive.v3" Version="1.68.0.3601"/>
     </ItemGroup>
@@ -363,118 +406,6 @@
     <ItemGroup Condition="$(AssemblyName.Equals('Alis.Extension.Cloud.DropBox'))">
         <PackageReference Include="Dropbox.Api" Version="7.0.0"/>
     </ItemGroup>
-
-    <ItemGroup Condition="$(Configuration) == 'Release'">
-
-        <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation')) AND $(ProjectDir.Contains('Extension')) == False AND $(ProjectDir.Contains('Benchmark')) == False"
-                          Include="
-                          $(SolutionDir)2_Application/**/src/**/Alis.csproj;
-                          $(SolutionDir)1_Presentation/**/Extension/**/src/**/*.csproj;"
-                          Exclude="
-                          _*.csproj;**/._*.csproj;
-                          $(SolutionDir)**/Extension/**/**/*.Sample.csproj; 
-                          $(SolutionDir)**/**/*generator*/**/*.cs;
-                          $(SolutionDir)**/**/*benchmark*/**/*.cs;  
-                          $(SolutionDir)**/Extension/**/**/*.Benchmark.csproj; 
-                           $(SolutionDir)1_Presentation/**/Extension/**/**/*Sample.csproj;
-                           $(SolutionDir)1_Presentation/**/Extension/**/**/*Benchmark.csproj;
-                           $(SolutionDir)1_Presentation/**/Extension/**/**/*Test.csproj;
-                          $(SolutionDir)**/Extension/**/**/*.Test.csproj;"/>
-
-        <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation')) AND $(ProjectDir.Contains('Extension')) == False AND $(ProjectDir.Contains('Benchmark')) == True"
-                          Include="
-                          $(SolutionDir)2_Application/**/src/**/Alis.csproj;"
-                          Exclude="
-                          _*.csproj;**/._*.csproj;
-                          $(SolutionDir)3_Structuration/**/*.csproj;
-                          $(SolutionDir)4_Operation/**/*.csproj;
-                          $(SolutionDir)5_Declaration/**/*.csproj;
-                          $(SolutionDir)6_Ideation/**/*.csproj;
-                          $(SolutionDir)**/Extension/**/**/*.Sample.csproj; 
-                          $(SolutionDir)**/**/*generator*/**/*.cs;
-                          $(SolutionDir)**/**/*benchmark*/**/*.cs;  
-                          $(SolutionDir)**/Extension/**/**/*.Benchmark.csproj; 
-                           $(SolutionDir)1_Presentation/**/Extension/**/**/*Sample.csproj;
-                           $(SolutionDir)1_Presentation/**/Extension/**/**/*Benchmark.csproj;
-                           $(SolutionDir)1_Presentation/**/Extension/**/**/*Test.csproj;
-                          $(SolutionDir)**/Extension/**/**/*.Test.csproj;"/>
-
-        <ProjectReference Condition="
-        $(ProjectDir.Contains('1_Presentation')) AND 
-        $(ProjectDir.Contains('Extension')) == True AND
-        $(ProjectDir.Contains('Benchmark')) == False"
-                          Include="
-                          $(SolutionDir)2_Application/**/src/**/Alis.csproj;"
-                            Exclude="_*.csproj;**/._*.csproj;"/>
-
-        <Compile Condition="$(ProjectDir.Contains('2_Application'))"
-                 Include="
-                        
-                        $(SolutionDir)3_Structuration/Core/**/src/**/*.cs;
-                        "
-                 Exclude="
-                          $(SolutionDir)**/obj/**/**;
-                          $(SolutionDir)**/bin/**/**;"
-                 Link="$([System.String]::Copy('%(RecursiveDir)').Replace('src',''))%(Filename)%(Extension)"/>
-
-        <Compile Condition="$(ProjectDir.Contains('2_Application'))"
-                 Include="
-                        
-                        $(SolutionDir)4_Operation/**/src/**/*.cs;
-                        "
-                 Exclude="
-                          $(SolutionDir)**/obj/**/**;
-                          $(SolutionDir)**/bin/**/**;"
-                 Link="Core/$([System.String]::Copy('%(RecursiveDir)').Replace('src',''))%(Filename)%(Extension)"/>
-
-
-        <Compile Condition="$(ProjectDir.Contains('2_Application'))"
-                 Include="
-                        
-                        $(SolutionDir)5_Declaration/**/src/**/*.cs;
-                        "
-                 Exclude="
-                          $(SolutionDir)**/obj/**/**;
-                          $(SolutionDir)**/bin/**/**;"
-                 Link="Core/$([System.String]::Copy('%(RecursiveDir)').Replace('src',''))%(Filename)%(Extension)"/>
-
-        <Compile Condition="$(ProjectDir.Contains('2_Application'))"
-                 Include="
-                            
-                            $(SolutionDir)6_Ideation/**/src/**/*.cs;
-                            "
-                 Exclude="
-                          $(SolutionDir)**/obj/**/**;
-                          $(SolutionDir)**/bin/**/**;"
-                 Link="Core/Aspect/$([System.String]::Copy('%(RecursiveDir)').Replace('src',''))%(Filename)%(Extension)"/>
-
-        <Compile Condition="($(ProjectDir.Contains('3_Structuration')) AND $(ProjectDir.Contains('Core')))"
-                 Include="
-                        $(SolutionDir)4_Operation/**/src/**/*.cs;
-                        "
-                 Exclude="
-                          $(SolutionDir)**/obj/**/**;
-                          $(SolutionDir)**/bin/**/**;"
-                 Link="$([System.String]::Copy('%(RecursiveDir)').Replace('src',''))%(Filename)%(Extension)"/>
-
-        <Compile Condition="($(ProjectDir.Contains('3_Structuration')) OR $(ProjectDir.Contains('4_Operation')))"
-                 Include="
-                        $(SolutionDir)6_Ideation/**/src/**/*.cs;"
-                 Exclude="
-                          $(SolutionDir)**/obj/**/**;
-                          $(SolutionDir)**/bin/**/**;"
-                 Link="Aspect/$([System.String]::Copy('%(RecursiveDir)').Replace('src',''))%(Filename)%(Extension)"/>
-
-        <Compile Condition="
-        $(ProjectDir.Contains('5_Declaration'))"
-                 Include="
-                        $(SolutionDir)6_Ideation/**/src/**/*.cs;"
-                 Exclude="
-                          $(SolutionDir)**/obj/**/**;
-                          $(SolutionDir)**/bin/**/**;"
-                 Link="$([System.String]::Copy('%(RecursiveDir)').Replace('src',''))%(Filename)%(Extension)"/>
-    </ItemGroup>
-
 
     <ItemGroup Condition="'$(Configuration)' == 'Release'">
         <None
