@@ -554,7 +554,7 @@ namespace Alis.Core.Graphic.Platforms.Win
                     }
                 }
 
-                int style = (windowedStyle & ~(int) WindowStyles.OverlappedWindow) | (int) (WindowStyles.Popup | WindowStyles.Visible);
+                int style = (windowedStyle & ~(int) WindowStyles.OverlappedWindow) | unchecked((int) (WindowStyles.Popup | WindowStyles.Visible));
                 User32.SetWindowLong(hWnd, GwlStyle, style);
                 User32.SetWindowPos(hWnd, IntPtr.Zero, monitorX, monitorY, monitorW, monitorH, SwpFrameChanged | SwpShowWindow);
                 width = monitorW;

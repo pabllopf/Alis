@@ -32,32 +32,32 @@ using System.Runtime.InteropServices;
 using Alis.Extension.Graphic.Sdl2.Enums;
 using Xunit;
 
-namespace Alis.Extension.Graphic.Sdl2.Test
+/// <summary>
+///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
+///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_SDL2_HOOK=1</c> is set.
+/// </summary>
+public static class StartupHook
 {
     /// <summary>
-    ///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
-    ///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_SDL2_HOOK=1</c> is set.
+    ///     Initializes the SDL2 bootstrap on the main thread.
     /// </summary>
-    public static class StartupHook
+    public static void Initialize()
     {
-        /// <summary>
-        ///     Initializes the SDL2 bootstrap on the main thread.
-        /// </summary>
-        public static void Initialize()
+        try
         {
-            try
+            if (Environment.GetEnvironmentVariable("ALIS_SDL2_HOOK") == "1")
             {
-                if (Environment.GetEnvironmentVariable("ALIS_SDL2_HOOK") == "1")
-                {
-                    Alis.Extension.Graphic.Sdl2.Test.Sdl2TestBootstrap.Initialize();
-                }
-            }
-            catch (Exception)
-            {
+                Alis.Extension.Graphic.Sdl2.Test.Sdl2TestBootstrap.Initialize();
             }
         }
+        catch (Exception)
+        {
+        }
     }
+}
 
+namespace Alis.Extension.Graphic.Sdl2.Test
+{
     /// <summary>
     ///     Initializes SDL2 on the process main thread and records the results of the window-subsystem wrapper calls.
     ///     SDL2's Cocoa driver requires main-menu and window operations on the process main thread, so this bootstrap is

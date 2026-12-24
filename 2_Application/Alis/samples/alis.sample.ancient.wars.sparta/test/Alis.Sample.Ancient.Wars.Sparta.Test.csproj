@@ -19,6 +19,12 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Content Include="$(SolutionDir).config/xunit.runner.json" LinkBase="." Pack="true" Visible="true" PackagePath=".">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="../src/Alis.Sample.Ancient.Wars.Sparta.csproj"/>
     </ItemGroup>
 </Project>

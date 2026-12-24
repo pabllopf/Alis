@@ -32,33 +32,33 @@ using Alis.Extension.Graphic.Glfw.Enums;
 using Alis.Extension.Graphic.Glfw.Structs;
 using Xunit;
 
-namespace Alis.Extension.Graphic.Glfw.Test
+/// <summary>
+///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
+///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_GLFW_HOOK=1</c> is set.
+/// </summary>
+public static class StartupHook
 {
     /// <summary>
-    ///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
-    ///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_GLFW_HOOK=1</c> is set.
+    ///     Initializes the GLFW bootstrap on the main thread.
     /// </summary>
-    public static class StartupHook
+    public static void Initialize()
     {
-        /// <summary>
-        ///     Initializes the GLFW bootstrap on the main thread.
-        /// </summary>
-        public static void Initialize()
+        try
         {
-            try
+            if (Environment.GetEnvironmentVariable("ALIS_GLFW_HOOK") == "1")
             {
-                if (Environment.GetEnvironmentVariable("ALIS_GLFW_HOOK") == "1")
-                {
-                    Alis.Extension.Graphic.Glfw.Test.GlfwTestBootstrap.Initialize();
-                    Alis.Extension.Graphic.Glfw.Test.MainThreadNativeWorker.Run();
-                }
-            }
-            catch (Exception)
-            {
+                Alis.Extension.Graphic.Glfw.Test.GlfwTestBootstrap.Initialize();
+                Alis.Extension.Graphic.Glfw.Test.MainThreadNativeWorker.Run();
             }
         }
+        catch (Exception)
+        {
+        }
     }
+}
 
+namespace Alis.Extension.Graphic.Glfw.Test
+{
     /// <summary>
     ///     Initializes GLFW on the process main thread and owns the persistent native window used by the coverage tests.
     ///     <para>
