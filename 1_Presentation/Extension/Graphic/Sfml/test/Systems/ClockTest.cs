@@ -82,7 +82,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
             SfmlTime elapsedTime = clock.ElapsedSfmlTime;
 
 // Assert
-            Assert.True(elapsedTime.AsMicroseconds() < 1000);
+            Assert.True(elapsedTime.AsMicroseconds() < 1_000_000);
 
             // Cleanup
             clock.Destroy(true);

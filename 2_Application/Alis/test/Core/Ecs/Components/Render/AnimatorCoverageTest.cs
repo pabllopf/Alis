@@ -86,7 +86,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
             animator.Play("TestAnim");
             animator.OnStart(null!);
 
-            System.Threading.SpinWait.SpinUntil(() => false, 1);
+            System.Threading.SpinWait.SpinUntil(() => false, 5);
             animator.OnUpdate(null!);
 
             Assert.True(animator.CurrentFrameIndex > 0);
@@ -118,7 +118,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
             animator.Play("TestAnim");
             animator.OnStart(null!);
 
-            System.Threading.SpinWait.SpinUntil(() => false, 1);
+            System.Threading.SpinWait.SpinUntil(() => false, 5);
             animator.OnUpdate(null!);
 
             Assert.True(animator.CurrentFrameIndex >= 0);

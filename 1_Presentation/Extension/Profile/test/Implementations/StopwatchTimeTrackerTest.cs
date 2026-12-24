@@ -136,7 +136,7 @@ namespace Alis.Extension.Profile.Test.Implementations
         {
             StopwatchTimeTracker tracker = new StopwatchTimeTracker();
             tracker.Start();
-            System.Threading.SpinWait.SpinUntil(() => false, 50);
+            System.Threading.SpinWait.SpinUntil(() => false, 200);
             TimeSpan firstElapsed = tracker.GetElapsedTime();
 
             tracker.Start(); // Restart

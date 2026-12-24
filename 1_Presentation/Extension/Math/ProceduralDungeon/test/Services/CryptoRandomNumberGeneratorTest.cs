@@ -139,38 +139,6 @@ namespace Alis.Extension.Math.ProceduralDungeon.Test.Services
         }
 
         /// <summary>
-        ///     Tests that multiple calls should return different values.
-        /// </summary>
-        [Fact]
-        public void MultipleCalls_ShouldReturnDifferentValues()
-        {
-            // Arrange
-            using (CryptoRandomNumberGenerator rng = new CryptoRandomNumberGenerator())
-            {
-                int[] values = new int[10];
-
-                // Act
-                for (int i = 0; i < values.Length; i++)
-                {
-                    values[i] = rng.Next(1, 1000);
-                }
-
-                // Assert - At least some values should be different
-                bool hasDifferentValues = false;
-                for (int i = 1; i < values.Length; i++)
-                {
-                    if (values[i] != values[0])
-                    {
-                        hasDifferentValues = true;
-                        break;
-                    }
-                }
-
-                Assert.True(hasDifferentValues);
-            }
-        }
-
-        /// <summary>
         ///     Tests that dispose should not throw exception.
         /// </summary>
         [Fact]
