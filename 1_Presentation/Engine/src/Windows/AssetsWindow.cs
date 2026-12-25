@@ -12,6 +12,8 @@ using Alis.Core.Audio;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -24,7 +26,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The folder open
         /// </summary>
-        public static readonly string WindowName = $"{FontAwesome5.FolderOpen} Assets";
+        public static string WindowName => $"{FontAwesome5.FolderOpen} {Loc.T("Assets")}###AssetsWindow";
 
         /// <summary>
         ///     The command ptr kept for backwards compatibility with older callers.
@@ -146,7 +148,7 @@ namespace Alis.App.Engine.Windows
             ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.13f, 0.14f, 0.16f, 1.0f));
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
 
-            if (EditorIcons.Button("assetsPlus", EditorIconKind.FolderPlus, "Create folder, scene or clips"))
+            if (EditorIcons.Button("assetsPlus", EditorIconKind.FolderPlus, Loc.T("Create folder, scene or clips")))
             {
                 ImGui.OpenPopup("assets_plus_popup");
             }
@@ -159,21 +161,21 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             bool canGoUp = GetRelativeFolder().Length > 0;
-            if (EditorIcons.Button("assetsUp", EditorIconKind.Up, "Go up one folder", false, canGoUp))
+            if (EditorIcons.Button("assetsUp", EditorIconKind.Up, Loc.T("Go up one folder"), false, canGoUp))
             {
                 GoUpFolder();
             }
 
             ImGui.SameLine();
-            if (EditorIcons.Button("assetsRefresh", EditorIconKind.Refresh, "Refresh assets"))
+            if (EditorIcons.Button("assetsRefresh", EditorIconKind.Refresh, Loc.T("Refresh assets")))
             {
                 _embeddedDirty = true;
-                SpaceWork?.Editor?.SetStatus("Assets refreshed");
+                SpaceWork?.Editor?.SetStatus(Loc.T("Assets refreshed"));
             }
 
             ImGui.SameLine();
             if (EditorIcons.Button("assetsView", _listView ? EditorIconKind.Grid : EditorIconKind.List,
-                    _listView ? "Switch to grid view" : "Switch to list view", _listView))
+                    _listView ? Loc.T("Switch to grid view") : Loc.T("Switch to list view"), _listView))
             {
                 _listView = !_listView;
             }
@@ -190,12 +192,12 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         private void RenderPlusMenu()
         {
-            if (ImGui.Selectable("New Folder"))
+            if (ImGui.Selectable(Loc.T("New Folder")))
             {
                 CreateNewFolder();
             }
 
-            if (ImGui.Selectable("Save Current Scene"))
+            if (ImGui.Selectable(Loc.T("Save Current Scene")))
             {
                 EditorState editor = SpaceWork?.Editor;
                 if (editor != null)
@@ -204,7 +206,7 @@ namespace Alis.App.Engine.Windows
                 }
             }
 
-            if (ImGui.Selectable("New Audio Clip on Selection"))
+            if (ImGui.Selectable(Loc.T("New Audio Clip on Selection")))
             {
                 EditorState editor = SpaceWork?.Editor;
                 SceneObject selected = editor?.GetSelectedObject();
@@ -218,7 +220,7 @@ namespace Alis.App.Engine.Windows
                 }
             }
 
-            if (ImGui.Selectable("New Animation Clip on Selection"))
+            if (ImGui.Selectable(Loc.T("New Animation Clip on Selection")))
             {
                 EditorState editor = SpaceWork?.Editor;
                 SceneObject selected = editor?.GetSelectedObject();
@@ -229,11 +231,11 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.Separator();
-            ImGui.TextDisabled("Asset creation options");
-            if (ImGui.Selectable("Refresh"))
+            ImGui.TextDisabled(Loc.T("Asset creation options"));
+            if (ImGui.Selectable(Loc.T("Refresh")))
             {
                 _embeddedDirty = true;
-                SpaceWork?.Editor?.SetStatus("Assets refreshed");
+                SpaceWork?.Editor?.SetStatus(Loc.T("Assets refreshed"));
             }
         }
 
@@ -252,14 +254,14 @@ namespace Alis.App.Engine.Windows
             if (ImGui.IsItemHovered())
             {
                 ImGui.BeginTooltip();
-                ImGui.TextUnformatted("Search files and folders in the current assets folder");
+                ImGui.TextUnformatted(Loc.T("Search files and folders in the current assets folder"));
                 ImGui.EndTooltip();
             }
 
             if (!string.IsNullOrEmpty(_searchBuffer.Text))
             {
                 ImGui.SameLine();
-                if (EditorIcons.Button("assetsClearSearch", EditorIconKind.Clear, "Clear search", false, true, 22f))
+                if (EditorIcons.Button("assetsClearSearch", EditorIconKind.Clear, Loc.T("Clear search"), false, true, 22f))
                 {
                     _searchBuffer.Write(string.Empty);
                     searchText = string.Empty;
@@ -299,10 +301,10 @@ namespace Alis.App.Engine.Windows
             bool open = ImGui.BeginChild("FoldersRegion", ImGui.GetContentRegionAvail(), true, ImGuiWindowFlags.HorizontalScrollbar);
             if (open)
             {
-                ImGui.TextDisabled("PROJECT ASSETS");
+                ImGui.TextDisabled(Loc.T("PROJECT ASSETS"));
                 ImGui.Separator();
                 string activeFolder = GetRelativeFolder();
-                RenderFolderRow(string.Empty, "Assets", 0, activeFolder.Length == 0);
+                RenderFolderRow(string.Empty, Loc.T("Assets"), 0, activeFolder.Length == 0);
                 List<FolderNode> nodes = BuildFolderNodes(projectRoot, embeddedMode);
                 for (int i = 0; i < nodes.Count; i++)
                 {
@@ -437,7 +439,7 @@ namespace Alis.App.Engine.Windows
                 if (folders.Count == 0 && files.Count == 0)
                 {
                     ImGui.Spacing();
-                    ImGui.TextDisabled("No assets found in this folder.");
+                    ImGui.TextDisabled(Loc.T("No assets found in this folder."));
                 }
                 else if (_listView)
                 {
@@ -459,11 +461,11 @@ namespace Alis.App.Engine.Windows
             }
             else if (string.IsNullOrEmpty(_selectedDirectory))
             {
-                ImGui.TextDisabled(_listView ? "List view" : "Grid view");
+                ImGui.TextDisabled(_listView ? Loc.T("List view") : Loc.T("Grid view"));
             }
             else
             {
-                ImGui.TextDisabled("Folder: " + _selectedDirectory);
+                ImGui.TextDisabled(Loc.F("Folder: {0}", _selectedDirectory));
             }
         }
 
@@ -631,7 +633,7 @@ namespace Alis.App.Engine.Windows
             EditorIconKind icon = item.IsDirectory ? EditorIconKind.Folder : EditorIcons.ForPath(item.Name);
             EditorIcons.Draw(drawList, icon, new Vector2F(min.X + 4f, min.Y + 3f), new Vector2F(min.X + 22f, min.Y + 21f));
             string name = item.IsDirectory ? item.Name + "/" : item.Name;
-            string sizeText = item.IsDirectory ? "folder" : DescribeType(item.Name);
+            string sizeText = item.IsDirectory ? Loc.T("folder") : DescribeType(item.Name);
             float sizeWidth = EditorUi.MeasureText(sizeText).X;
             uint textColor = ImGui.GetColorU32(selected ? new Vector4F(0.96f, 0.98f, 1f, 1f) : new Vector4F(0.80f, 0.84f, 0.89f, 1f));
             EditorUi.DrawTextEllipsized(drawList, name, new Vector2F(min.X + 28f, min.Y + 4f), MathF.Max(20f, width - sizeWidth - 40f), textColor);
@@ -660,7 +662,7 @@ namespace Alis.App.Engine.Windows
             bool changed = !string.Equals(_selectedFile, item.Key, StringComparison.Ordinal);
             _selectedFile = item.Key;
             OpenPreview(item, false, changed);
-            SpaceWork?.Editor?.SetStatus("Selected asset: " + item.RelativePath);
+            SpaceWork?.Editor?.SetStatus(Loc.F("Selected asset: {0}", item.RelativePath));
         }
 
         private void ActivateItem(AssetItem item)
@@ -674,7 +676,7 @@ namespace Alis.App.Engine.Windows
             _selectedDirectory = string.Empty;
             _selectedFile = item.Key;
             OpenPreview(item, true, true);
-            SpaceWork?.Editor?.SetStatus("Preview: " + item.RelativePath);
+            SpaceWork?.Editor?.SetStatus(Loc.F("Preview: {0}", item.RelativePath));
         }
 
         private void OpenPreview(AssetItem item, bool autoPlay, bool forceReload)
@@ -746,7 +748,7 @@ namespace Alis.App.Engine.Windows
         internal void RenderPathOfFolder()
         {
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(5f, 2f));
-            if (ImGui.SmallButton("Assets"))
+            if (ImGui.SmallButton(Loc.T("Assets")))
             {
                 SetCurrentFolder(string.Empty);
             }
@@ -772,7 +774,7 @@ namespace Alis.App.Engine.Windows
             ImGui.SameLine();
             if (ImGui.GetContentRegionAvail().X > 80f)
             {
-                ImGui.TextDisabled(_lastEmbeddedMode ? "  Embedded pack" : "  Project files");
+                ImGui.TextDisabled(_lastEmbeddedMode ? "  " + Loc.T("Embedded pack") : "  " + Loc.T("Project files"));
             }
 
             ImGui.PopStyleVar();
@@ -793,7 +795,7 @@ namespace Alis.App.Engine.Windows
             if (preview.Kind == AssetPreviewKind.Audio || preview.Kind == AssetPreviewKind.Video)
             {
                 ImGui.SameLine();
-                ImGui.TextDisabled("  ·  Doble clic para reproducir en su ventana dedicada");
+                ImGui.TextDisabled("  ·  " + Loc.T("Double-click to play in its dedicated window"));
             }
         }
 
@@ -801,7 +803,7 @@ namespace Alis.App.Engine.Windows
         {
             if (OperatingSystem.IsBrowser() || _lastEmbeddedMode)
             {
-                SpaceWork?.Editor?.SetStatus("New folders are unavailable in the embedded browser pack");
+                SpaceWork?.Editor?.SetStatus(Loc.T("New folders are unavailable in the embedded browser pack"));
                 return;
             }
 
@@ -817,11 +819,11 @@ namespace Alis.App.Engine.Windows
                 }
 
                 Directory.CreateDirectory(candidate);
-                SpaceWork?.Editor?.SetStatus("Created folder: " + Path.GetFileName(candidate));
+                SpaceWork?.Editor?.SetStatus(Loc.F("Created folder: {0}", Path.GetFileName(candidate)));
             }
             catch (Exception exception)
             {
-                SpaceWork?.Editor?.SetStatus("Create folder failed: " + exception.Message);
+                SpaceWork?.Editor?.SetStatus(Loc.F("Create folder failed: {0}", exception.Message));
             }
         }
 
@@ -1099,32 +1101,32 @@ namespace Alis.App.Engine.Windows
             {
                 case EditorIconKind.Image:
                 case EditorIconKind.Photo:
-                    return "Image";
+                    return Loc.T("Image");
                 case EditorIconKind.Sprite:
                 case EditorIconKind.SpriteSheet:
-                    return "Sprite sheet";
+                    return Loc.T("Sprite sheet");
                 case EditorIconKind.Audio:
-                    return "Audio";
+                    return Loc.T("Audio");
                 case EditorIconKind.Video:
-                    return "Video";
+                    return Loc.T("Video");
                 case EditorIconKind.Code:
-                    return "Source";
+                    return Loc.T("Source");
                 case EditorIconKind.Config:
-                    return "Config";
+                    return Loc.T("Config");
                 case EditorIconKind.Font:
-                    return "Font";
+                    return Loc.T("Font");
                 case EditorIconKind.Archive:
-                    return "Archive";
+                    return Loc.T("Archive");
                 case EditorIconKind.Scene:
-                    return "Scene";
+                    return Loc.T("Scene");
                 case EditorIconKind.Shader:
-                    return "Shader";
+                    return Loc.T("Shader");
                 case EditorIconKind.Binary:
-                    return "Binary";
+                    return Loc.T("Binary");
                 case EditorIconKind.Text:
-                    return "Text";
+                    return Loc.T("Text");
                 default:
-                    return string.IsNullOrEmpty(Path.GetExtension(fileName)) ? "File" : Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant();
+                    return string.IsNullOrEmpty(Path.GetExtension(fileName)) ? Loc.T("File") : Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant();
             }
         }
 

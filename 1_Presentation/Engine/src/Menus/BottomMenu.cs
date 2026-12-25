@@ -35,6 +35,8 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Menus
 {
     /// <summary>
@@ -90,7 +92,7 @@ namespace Alis.App.Engine.Menus
             ApplyBottomMenuStyling();
             SetupNextWindowProperties();
 
-            bool open = ImGui.Begin("Bottom Menu", ImGuiWindowFlags.NoTitleBar |
+            bool open = ImGui.Begin(Loc.T("Bottom Menu"), ImGuiWindowFlags.NoTitleBar |
                                                    ImGuiWindowFlags.NoResize |
                                                    ImGuiWindowFlags.NoMove |
                                                    ImGuiWindowFlags.NoScrollbar |
@@ -130,9 +132,9 @@ namespace Alis.App.Engine.Menus
             EditorToolWindowManager tools = SpaceWork.ToolWindows;
             float cursor = x + 4f;
 
-            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Console, FontAwesome5.Terminal, "Run / Output console");
-            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Assets, FontAwesome5.FolderOpen, "Assets / Files");
-            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.AudioPlayer, FontAwesome5.Music, "Audio Player & Mixer");
+            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console"));
+            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Assets, FontAwesome5.FolderOpen, Loc.T("Assets / Files"));
+            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer"));
 
             DrawOverlaySeparator(drawList, ref cursor, y);
 
@@ -141,9 +143,9 @@ namespace Alis.App.Engine.Menus
                 DrawOverlayModeBadge(drawList, ref cursor, y, editor);
                 DrawOverlayText(drawList, ref cursor, y, editor.Scene.Name, TextBright, 8f);
                 DrawOverlaySeparator(drawList, ref cursor, y);
-                DrawOverlayText(drawList, ref cursor, y, $"{editor.Scene.Objects.Count} objects", TextDim, 8f);
+                DrawOverlayText(drawList, ref cursor, y, Loc.F("{0} objects", editor.Scene.Objects.Count), TextDim, 8f);
                 DrawOverlaySeparator(drawList, ref cursor, y);
-                DrawOverlayText(drawList, ref cursor, y, $"{editor.Scene.Joints.Count} joints", TextDim, 4f);
+                DrawOverlayText(drawList, ref cursor, y, Loc.F("{0} joints", editor.Scene.Joints.Count), TextDim, 4f);
             }
 
             ConsoleMetrics metrics = SpaceWork.ConsoleWindow != null ? SpaceWork.ConsoleWindow.Metrics : default;
@@ -166,11 +168,11 @@ namespace Alis.App.Engine.Menus
             DrawOverlaySeparatorRight(drawList, ref rightCursor, y);
 
             DrawOverlayStatusButton(drawList, ref rightCursor, y, x, width, $"{FontAwesome5.Terminal} {metrics.Total}",
-                new Vector4F(0.72f, 0.78f, 0.86f, 1f), "Open console (all output)", tools, SpaceWork.ConsoleWindow, ConsoleFilter.All);
+                new Vector4F(0.72f, 0.78f, 0.86f, 1f), Loc.T("Open console (all output)"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.All);
             DrawOverlayStatusButton(drawList, ref rightCursor, y, x, width, $"{FontAwesome5.ExclamationTriangle} {metrics.Warnings}",
-                new Vector4F(0.95f, 0.75f, 0.28f, 1f), "Open console filtered to warnings", tools, SpaceWork.ConsoleWindow, ConsoleFilter.Warnings);
+                new Vector4F(0.95f, 0.75f, 0.28f, 1f), Loc.T("Open console filtered to warnings"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Warnings);
             DrawOverlayStatusButton(drawList, ref rightCursor, y, x, width, $"{FontAwesome5.TimesCircle} {metrics.Errors}",
-                new Vector4F(0.95f, 0.38f, 0.38f, 1f), "Open console filtered to errors", tools, SpaceWork.ConsoleWindow, ConsoleFilter.Errors);
+                new Vector4F(0.95f, 0.38f, 0.38f, 1f), Loc.T("Open console filtered to errors"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Errors);
         }
 
 
@@ -215,7 +217,7 @@ namespace Alis.App.Engine.Menus
 
             if (hovered)
             {
-                DrawOverlayTooltip(drawList, min, max, tooltip + " (Shift+click to hide)", y);
+                DrawOverlayTooltip(drawList, min, max, tooltip + " " + Loc.T("(Shift+click to hide)"), y);
                 if (ImGui.IsMouseClicked(ImGuiMouseButton.Left) && tools != null)
                 {
                     if (ImGui.GetIo().KeyShift)
@@ -268,17 +270,17 @@ namespace Alis.App.Engine.Menus
             Vector4F color;
             if (!editor.IsPlaying)
             {
-                mode = "EDIT";
+                mode = Loc.T("EDIT");
                 color = new Vector4F(0.62f, 0.68f, 0.76f, 1f);
             }
             else if (editor.IsPaused)
             {
-                mode = "PAUSED";
+                mode = Loc.T("PAUSED");
                 color = new Vector4F(0.98f, 0.72f, 0.28f, 1f);
             }
             else
             {
-                mode = "PLAYING";
+                mode = Loc.T("PLAYING");
                 color = new Vector4F(0.34f, 0.86f, 0.52f, 1f);
             }
 
@@ -334,17 +336,17 @@ namespace Alis.App.Engine.Menus
             Vector4F color;
             if (!editor.IsPlaying)
             {
-                mode = "EDIT";
+                mode = Loc.T("EDIT");
                 color = new Vector4F(0.62f, 0.68f, 0.76f, 1f);
             }
             else if (editor.IsPaused)
             {
-                mode = "PAUSED";
+                mode = Loc.T("PAUSED");
                 color = new Vector4F(0.98f, 0.72f, 0.28f, 1f);
             }
             else
             {
-                mode = "PLAYING";
+                mode = Loc.T("PLAYING");
                 color = new Vector4F(0.34f, 0.86f, 0.52f, 1f);
             }
 
@@ -368,9 +370,9 @@ namespace Alis.App.Engine.Menus
             EditorState editor = SpaceWork?.Editor;
             EditorToolWindowManager tools = SpaceWork?.ToolWindows;
 
-            DrawToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, "Run / Output console");
-            DrawToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, "Assets / Files");
-            DrawToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, "Audio Player & Mixer");
+            DrawToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console"));
+            DrawToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, Loc.T("Assets / Files"));
+            DrawToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer"));
 
             if (editor != null)
             {
@@ -383,11 +385,11 @@ namespace Alis.App.Engine.Menus
                 ImGui.SameLine();
                 ImGui.TextDisabled("|");
                 ImGui.SameLine();
-                ImGui.TextUnformatted($"{editor.Scene.Objects.Count} objects");
+                ImGui.TextUnformatted(Loc.F("{0} objects", editor.Scene.Objects.Count));
                 ImGui.SameLine();
                 ImGui.TextDisabled("|");
                 ImGui.SameLine();
-                ImGui.TextUnformatted($"{editor.Scene.Joints.Count} joints");
+                ImGui.TextUnformatted(Loc.F("{0} joints", editor.Scene.Joints.Count));
             }
 
             ConsoleWindow consoleWindow = SpaceWork?.ConsoleWindow;
@@ -457,7 +459,7 @@ namespace Alis.App.Engine.Menus
             if (hovered)
             {
                 ImGui.BeginTooltip();
-                ImGui.TextUnformatted($"{label} (Shift+click to hide)");
+                ImGui.TextUnformatted(label + " " + Loc.T("(Shift+click to hide)"));
                 ImGui.EndTooltip();
             }
 

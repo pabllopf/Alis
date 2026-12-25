@@ -38,6 +38,7 @@ using System.Threading.Tasks;
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Entity;
 using Alis.Core.Aspect.Data.Json;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
@@ -326,7 +327,7 @@ namespace Alis.App.Hub.Windows.Sections
         internal void RenderButtons(float buttonWidth, float elementHeight, float verticalOffset)
         {
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            if (ImGui.Button("Create", new Vector2F(buttonWidth, elementHeight)))
+            if (ImGui.Button(Loc.T("Create"), new Vector2F(buttonWidth, elementHeight)))
             {
                 CreateProject();
             }
@@ -335,11 +336,11 @@ namespace Alis.App.Hub.Windows.Sections
 
             ImGui.SameLine();
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            _ = ImGui.Button("Import", new Vector2F(buttonWidth, elementHeight));
+            _ = ImGui.Button(Loc.T("Import"), new Vector2F(buttonWidth, elementHeight));
 
             ImGui.SameLine();
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            _ = ImGui.Button("Clone", new Vector2F(buttonWidth, elementHeight));
+            _ = ImGui.Button(Loc.T("Clone"), new Vector2F(buttonWidth, elementHeight));
         }
 
         /// <summary>
@@ -347,7 +348,7 @@ namespace Alis.App.Hub.Windows.Sections
         /// </summary>
         private static void CreateProject()
         {
-            ImGui.OpenPopup("New Project");
+            ImGui.OpenPopup(Loc.T("New Project"));
         }
 
         /// <summary>
@@ -372,18 +373,18 @@ namespace Alis.App.Hub.Windows.Sections
         {
             ImGui.SetNextWindowSize(new Vector2F(600, 350));
             ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 300, ImGui.GetIo().DisplaySize.Y / 2 - 175));
-            if (ImGui.BeginPopupModal("New Project", ref showCreateProjectPopup, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            if (ImGui.BeginPopupModal(Loc.T("New Project"), ref showCreateProjectPopup, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
             {
                 string name = projectName;
                 IntPtr namePtr = Marshal.StringToHGlobalAnsi(name);
-                ImGui.Text("Project Name:");
+                ImGui.Text(Loc.T("Project Name:"));
                 ImGui.InputText("##ProjectName", namePtr, 100);
                 name = Marshal.PtrToStringAnsi(namePtr) ?? name;
                 Marshal.FreeHGlobal(namePtr);
 
                 string path = projectPath;
                 IntPtr pathPtr = Marshal.StringToHGlobalAnsi(path);
-                ImGui.Text("Project Path:");
+                ImGui.Text(Loc.T("Project Path:"));
                 ImGui.InputText("##ProjectPath", pathPtr, 256);
                 path = Marshal.PtrToStringAnsi(pathPtr) ?? path;
                 Marshal.FreeHGlobal(pathPtr);
@@ -396,7 +397,7 @@ namespace Alis.App.Hub.Windows.Sections
 
                     FilePickerOptions options = new FilePickerOptions
                     {
-                        Title = "Select Project Folder",
+                        Title = Loc.T("Select Project Folder"),
                         DefaultPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                         AllowMultiple = false
                     };
@@ -411,14 +412,14 @@ namespace Alis.App.Hub.Windows.Sections
 
                 string version = editorVersion;
                 IntPtr versionPtr = Marshal.StringToHGlobalAnsi(version);
-                ImGui.Text("Editor Version:");
+                ImGui.Text(Loc.T("Editor Version:"));
                 ImGui.InputText("##EditorVersion", versionPtr, 50);
                 version = Marshal.PtrToStringAnsi(versionPtr) ?? version;
                 Marshal.FreeHGlobal(versionPtr);
 
                 ImGui.Separator();
 
-                if (ImGui.Button("Create"))
+                if (ImGui.Button(Loc.T("Create")))
                 {
                     projectName = name;
                     projectPath = path;
@@ -428,7 +429,7 @@ namespace Alis.App.Hub.Windows.Sections
 
                 ImGui.SameLine();
 
-                if (ImGui.Button("Cancel"))
+                if (ImGui.Button(Loc.T("Cancel")))
                 {
                     ImGui.CloseCurrentPopup();
                 }
@@ -445,10 +446,10 @@ namespace Alis.App.Hub.Windows.Sections
         {
             if (ImGui.BeginTable("ProjectTable", 4, ImGuiTableFlags.Borders | ImGuiTableFlags.Resizable))
             {
-                ImGui.TableSetupColumn("NAME", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn("PATH", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn("MODIFIED", ImGuiTableColumnFlags.WidthFixed, 120);
-                ImGui.TableSetupColumn("EDITOR VERSION", ImGuiTableColumnFlags.WidthFixed, 150);
+                ImGui.TableSetupColumn(Loc.T("NAME") + "##colName", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn(Loc.T("PATH") + "##colPath", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn(Loc.T("MODIFIED") + "##colModified", ImGuiTableColumnFlags.WidthFixed, 120);
+                ImGui.TableSetupColumn(Loc.T("EDITOR VERSION") + "##colEditorVersion", ImGuiTableColumnFlags.WidthFixed, 150);
                 ImGui.TableHeadersRow();
 
                 projects = projects.OrderBy(p => p.Name).ToList();
@@ -518,17 +519,17 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="index">The index</param>
         internal void RenderContextMenu(Project project, int index)
         {
-            if (ImGui.MenuItem("Reveal in Finder"))
+            if (ImGui.MenuItem(Loc.T("Reveal in Finder")))
             {
                 RevealInFinder(project.Path);
             }
 
-            if (ImGui.MenuItem("Open in Terminal"))
+            if (ImGui.MenuItem(Loc.T("Open in Terminal")))
             {
                 OpenInTerminal(project.Path);
             }
 
-            if (ImGui.MenuItem("Remove from List"))
+            if (ImGui.MenuItem(Loc.T("Remove from List")))
             {
                 projects.RemoveAt(index);
             }

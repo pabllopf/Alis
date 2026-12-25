@@ -29,6 +29,7 @@
 
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Platforms;
@@ -158,16 +159,16 @@ namespace Alis.App.Engine.Menus
         private static void RenderSolutionCombo()
         {
             ImGui.SetNextItemWidth(100);
-            if (ImGui.BeginCombo("##Solution Name", $"{FontAwesome5.Font} Sample", ImGuiComboFlags.HeightLarge))
+            if (ImGui.BeginCombo("##Solution Name", $"{FontAwesome5.Font} {Loc.T("Sample")}", ImGuiComboFlags.HeightLarge))
             {
                 ImGui.Separator();
-                _ = ImGui.Selectable($"{FontAwesome5.Plus} New Solution");
+                _ = ImGui.Selectable($"{FontAwesome5.Plus} {Loc.T("New Solution")}");
 
-                _ = ImGui.Selectable($"{FontAwesome5.FolderOpen} Open Solution");
+                _ = ImGui.Selectable($"{FontAwesome5.FolderOpen} {Loc.T("Open Solution")}");
 
                 ImGui.Separator();
-                ImGui.TextDisabled("Recent Solutions");
-                _ = ImGui.Selectable("Sample Solution");
+                ImGui.TextDisabled(Loc.T("Recent Solutions"));
+                _ = ImGui.Selectable(Loc.T("Sample Solution"));
 
                 ImGui.EndCombo();
             }

@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Editor
 {
     /// <summary>
@@ -16,7 +18,7 @@ namespace Alis.App.Engine.Editor
         {
             if (string.IsNullOrWhiteSpace(startPath))
             {
-                return "No Git";
+                return Loc.T("No Git");
             }
 
             try
@@ -53,7 +55,7 @@ namespace Alis.App.Engine.Editor
                 // Filesystem unavailable or unreadable.
             }
 
-            return "No Git";
+            return Loc.T("No Git");
         }
     }
 }

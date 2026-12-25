@@ -1,5 +1,6 @@
 using System;
 using Alis.App.Engine.Core;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Platforms;
 
 namespace Alis.App.Engine.Menus
@@ -12,6 +13,7 @@ namespace Alis.App.Engine.Menus
     public class TopMenuMac : IMenu
     {
         private bool _installAttempted;
+        private bool _languageSubscribed;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="TopMenuMac" /> class.
@@ -51,8 +53,22 @@ namespace Alis.App.Engine.Menus
             }
 
             _installAttempted = true;
+            if (!_languageSubscribed)
+            {
+                _languageSubscribed = true;
+                Loc.LanguageChanged += OnLanguageChanged;
+            }
+
             NativeAppMenu.Install(EditorMenuCatalog.BuildGroups(), TopMenuAction.ExecuteMenuAction);
             return NativeAppMenu.IsInstalled;
+        }
+
+        private void OnLanguageChanged(string language)
+        {
+            if (_installAttempted && SpaceWork?.Editor != null)
+            {
+                NativeAppMenu.Install(EditorMenuCatalog.BuildGroups(), TopMenuAction.ExecuteMenuAction);
+            }
         }
 
         /// <summary>Initializes this instance.</summary>

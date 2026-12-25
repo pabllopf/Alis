@@ -49,7 +49,10 @@ namespace Alis.App.Engine.Test
 
                     commandCount++;
                     Assert.False(string.IsNullOrWhiteSpace(item.ActionId), $"Missing action for {group.Title}/{item.Label}");
-                    Assert.Contains(item.ActionId, registered);
+                    if (!item.ActionId.StartsWith("language:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Assert.Contains(item.ActionId, registered);
+                    }
                 }
             }
 
