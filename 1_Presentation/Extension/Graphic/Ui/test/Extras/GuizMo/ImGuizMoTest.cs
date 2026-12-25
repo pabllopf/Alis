@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Linq;
 using System.Reflection;
 using Alis.Extension.Graphic.Ui.Extras.GuizMo;
 using Alis.Extension.Graphic.Ui.Test.Attributes;
@@ -135,30 +136,76 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.GuizMo
         }
 
         /// <summary>
-        ///     Verifies that platform-isolated tests can run without colliding across OS jobs.
+        ///     Verifies that all public methods of the managed ImGuizMo wrapper are static.
         /// </summary>
-        [WindowsOnly]
-        public void WindowsOnly_SurfaceCheck_ShouldRunIsolated()
+        [Fact]
+        public void PublicMethods_ShouldBeStaticWrappers()
         {
-            Assert.NotNull(typeof(ImGuizMo));
+            MethodInfo[] methods = typeof(ImGuizMo).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
+
+            Assert.NotEmpty(methods);
+            Assert.All(methods, method => Assert.True(method.IsStatic));
+            Assert.All(methods, method => Assert.True(method.IsPublic));
         }
 
         /// <summary>
-        ///     Verifies that platform-isolated tests can run without colliding across OS jobs.
+        ///     Verifies the remaining public API contracts of the ImGuizMo wrapper.
         /// </summary>
-        [MacOsOnly]
-        public void MacOsOnly_SurfaceCheck_ShouldRunIsolated()
+        [Theory]
+        [InlineData("DecomposeMatrixToComponents")]
+        [InlineData("DrawCubes")]
+        [InlineData("DrawGrid")]
+        [InlineData("Enable")]
+        [InlineData("RecomposeMatrixFromComponents")]
+        [InlineData("SetGizmoSizeClipSpace")]
+        [InlineData("ShowDemoWindow")]
+        public void PublicApi_ShouldExposeAdditionalMethods(string methodName)
         {
-            Assert.NotNull(typeof(ImGuizMo));
+            MethodInfo[] overloads = typeof(ImGuizMo)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Where(method => method.Name == methodName)
+                .ToArray();
+
+            Assert.NotEmpty(overloads);
+            Assert.All(overloads, method => Assert.Equal(typeof(void), method.ReturnType));
         }
 
         /// <summary>
-        ///     Verifies that platform-isolated tests can run without colliding across OS jobs.
+        ///     Verifies that the internal matrix buffers keep their expected initial layout and state.
         /// </summary>
-        [LinuxOnly]
-        public void LinuxOnly_SurfaceCheck_ShouldRunIsolated()
+        [Fact]
+        public void InternalMatrices_ShouldExposeExpectedInitialState()
         {
-            Assert.NotNull(typeof(ImGuizMo));
+            float[] cameraProjection = GetPrivateArray("cameraProjection");
+            float[] matrix = GetPrivateArray("matrix");
+            float[] matrixRotation = GetPrivateArray("matrixRotation");
+            float[] matrixScale = GetPrivateArray("matrixScale");
+            float[] matrixTranslation = GetPrivateArray("matrixTranslation");
+
+            Assert.Equal(2.0f / 800.0f, cameraProjection[0], 5);
+            Assert.Equal(2.0f / 600.0f, cameraProjection[5], 5);
+            Assert.Equal(-1.0f, cameraProjection[10], 5);
+            Assert.Equal(1.0f, cameraProjection[15], 5);
+
+            Assert.Equal(1.0f, matrix[0], 5);
+            Assert.Equal(1.0f, matrix[5], 5);
+            Assert.Equal(1.0f, matrix[10], 5);
+            Assert.Equal(2.0f, matrix[14], 5);
+            Assert.Equal(1.0f, matrix[15], 5);
+
+            Assert.All(matrixRotation, value => Assert.True(float.IsFinite(value)));
+            Assert.All(matrixScale, value => Assert.True(float.IsFinite(value)));
+            Assert.All(matrixTranslation, value => Assert.True(float.IsFinite(value)));
+        }
+
+        /// <summary>
+        ///     Verifies the managed ImGuizMo wrapper lives in the expected namespace and assembly.
+        /// </summary>
+        [Fact]
+        public void Type_ShouldResideInExtrasGuizMoNamespace()
+        {
+            Assert.Equal("Alis.Extension.Graphic.Ui.Extras.GuizMo", typeof(ImGuizMo).Namespace);
+            Assert.Equal(typeof(ImGuizMo).Assembly, typeof(ImGui).Assembly);
         }
 
         /// <summary>

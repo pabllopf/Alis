@@ -31,6 +31,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Extension.Graphic.Ui.Extras.Node;
 using Alis.Extension.Graphic.Ui.Extras.Plot;
 using Alis.Extension.Graphic.Ui.Test.Attributes;
 using Xunit;
@@ -176,30 +177,56 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
         }
 
         /// <summary>
-        ///     Verifies that Windows-only tests can be isolated when needed.
+        ///     Verifies that ImPlot exposes the core context, frame, plot and axis methods on every platform.
         /// </summary>
-        [WindowsOnly]
-        public void WindowsOnly_SurfaceCheck_ShouldRunIsolated()
+        /// <param name="methodName">The public method name to validate.</param>
+        [Theory]
+        [InlineData("CreateContext")]
+        [InlineData("DestroyContext")]
+        [InlineData("SetCurrentContext")]
+        [InlineData("SetImGuiContext")]
+        [InlineData("BeginPlot")]
+        [InlineData("EndPlot")]
+        [InlineData("PlotLine")]
+        [InlineData("PlotScatter")]
+        [InlineData("PlotBars")]
+        [InlineData("PlotStems")]
+        [InlineData("PlotText")]
+        [InlineData("PlotToPixels")]
+        [InlineData("SetupAxes")]
+        [InlineData("SetupAxis")]
+        [InlineData("SetupAxisLimits")]
+        [InlineData("SetupFinish")]
+        public void CoreMethod_ShouldBeExposedAsPublicStaticWrapper(string methodName)
         {
-            Assert.NotNull(typeof(ImPlot));
+            MethodInfo[] overloads = GetPublicStaticMethods(methodName);
+
+            Assert.NotEmpty(overloads);
+            Assert.All(overloads, method => Assert.True(method.IsStatic));
         }
 
         /// <summary>
-        ///     Verifies that macOS-only tests can be isolated when needed.
+        ///     Verifies that Typed context and state setters accept an IntPtr context handle.
         /// </summary>
-        [RequireImNodesSystemFact]
-        public void MacOsOnly_SurfaceCheck_ShouldRunIsolated()
+        [Theory]
+        [InlineData("SetCurrentContext")]
+        [InlineData("SetImGuiContext")]
+        public void ContextSetter_ShouldAcceptIntPtr(string methodName)
         {
-            Assert.NotNull(typeof(ImPlot));
+            MethodInfo method = typeof(ImPlot).GetMethod(methodName, BindingFlags.Public | BindingFlags.Static, null, new[] {typeof(IntPtr)}, null);
+
+            Assert.NotNull(method);
+            Assert.Equal(typeof(void), method.ReturnType);
         }
 
         /// <summary>
-        ///     Verifies that Linux-only tests can be isolated when needed.
+        ///     Verifies the managed ImPlot wrapper lives in the expected namespace and assembly.
         /// </summary>
-        [LinuxOnly]
-        public void LinuxOnly_SurfaceCheck_ShouldRunIsolated()
+        [Fact]
+        public void Type_ShouldResideInExtrasPlotNamespace()
         {
-            Assert.NotNull(typeof(ImPlot));
+            Assert.Equal("Alis.Extension.Graphic.Ui.Extras.Plot", typeof(ImPlot).Namespace);
+            Assert.Equal(typeof(ImPlot).Assembly, typeof(ImNodes).Assembly);
         }
 
         /// <summary>

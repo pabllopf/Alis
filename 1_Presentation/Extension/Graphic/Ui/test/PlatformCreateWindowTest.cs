@@ -28,7 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
-using Alis.Extension.Graphic.Ui.Test.Attributes;
+using System.Collections.Generic;
 using Xunit;
 
 namespace Alis.Extension.Graphic.Ui.Test
@@ -41,42 +41,74 @@ namespace Alis.Extension.Graphic.Ui.Test
         /// <summary>
         ///     Verifies that the delegate can be invoked with a viewport parameter.
         /// </summary>
-        [RequireCImguiSystemFact]
+        [Fact]
         public void Invoke_ShouldCallAssignedCallback()
         {
             bool called = false;
-            PlatformCreateWindow callback = _ => called = true;
+            IntPtr expected = new IntPtr(1234);
+            IntPtr received = IntPtr.Zero;
+            PlatformCreateWindow callback = viewport =>
+            {
+                called = true;
+                received = viewport.NativePtr;
+            };
 
-            callback(new ImGuiViewportPtr(IntPtr.Zero));
+            callback(new ImGuiViewportPtr(expected));
 
             Assert.True(called);
+            Assert.Equal(expected, received);
         }
 
         /// <summary>
-        ///     Verifies platform-specific execution for Windows-only tests.
+        ///     Verifies that each invocation forwards the exact viewport pointer to the callback.
         /// </summary>
-        [WindowsOnly]
-        public void WindowsOnly_ShouldRunIndependently()
+        /// <param name="rawPointer">The native pointer value passed to the delegate.</param>
+        [Theory]
+        [InlineData(0L)]
+        [InlineData(1L)]
+        [InlineData(42L)]
+        [InlineData(65535L)]
+        [InlineData(123456789L)]
+        public void Invoke_ShouldForwardViewportPointer(long rawPointer)
         {
-            Assert.True(true);
+            IntPtr expected = new IntPtr(rawPointer);
+            List<IntPtr> received = new List<IntPtr>();
+            PlatformCreateWindow callback = viewport => received.Add(viewport.NativePtr);
+
+            callback(new ImGuiViewportPtr(expected));
+
+            Assert.Single(received);
+            Assert.Equal(expected, received[0]);
         }
 
         /// <summary>
-        ///     Verifies platform-specific execution for macOS-only tests.
+        ///     Verifies that repeated invocations call the callback once per viewport request.
         /// </summary>
-        [MacOsOnly]
-        public void MacOsOnly_ShouldRunIndependently()
+        [Fact]
+        public void Invoke_MultipleTimes_ShouldInvokeCallbackForEachRequest()
         {
-            Assert.True(true);
+            List<IntPtr> received = new List<IntPtr>();
+            PlatformCreateWindow callback = viewport => received.Add(viewport.NativePtr);
+            IntPtr first = new IntPtr(10);
+            IntPtr second = new IntPtr(20);
+
+            callback(new ImGuiViewportPtr(first));
+            callback(new ImGuiViewportPtr(second));
+
+            Assert.Equal(2, received.Count);
+            Assert.Equal(first, received[0]);
+            Assert.Equal(second, received[1]);
         }
 
         /// <summary>
-        ///     Verifies platform-specific execution for Linux-only tests.
+        ///     Verifies that invoking an unassigned delegate surfaces the standard null reference failure.
         /// </summary>
-        [LinuxOnly]
-        public void LinuxOnly_ShouldRunIndependently()
+        [Fact]
+        public void Invoke_WithNullCallback_ShouldThrowNullReferenceException()
         {
-            Assert.True(true);
+            PlatformCreateWindow callback = null;
+
+            Assert.Throws<NullReferenceException>(() => callback(new ImGuiViewportPtr(IntPtr.Zero)));
         }
     }
 }
