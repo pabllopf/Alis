@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "commit": "7d549bcc285e4abf79a461fea469495dcf3f231b",
+  "items": [
+    {
+      "id": "CMP-01",
+      "status": "DONE",
+      "evidence": "docs/implementation/alis2d-audit.md"
+    },
+    {
+      "id": "CMP-02",
+      "status": "PARTIAL",
+      "evidence": "Config.props matriz existente; harness pendiente"
+    },
+    {
+      "id": "CMP-23",
+      "status": "PARTIAL",
+      "evidence": "compatibility/results.json"
+    },
+    {
+      "id": "TIL-*",
+      "status": "MISSING",
+      "evidence": "Sin modelo TileSet/TileMap"
+    },
+    {
+      "id": "PFB-*",
+      "status": "MISSING",
+      "evidence": "Sin prefabs"
+    },
+    {
+      "id": "SCR-02/04/05",
+      "status": "PARTIAL",
+      "evidence": "Behaviors y node graph existentes; API scripts C# pendiente"
+    },
+    {
+      "id": "DAT-03/04/05",
+      "status": "PARTIAL",
+      "evidence": "SceneDocumentCodec/SceneStorage; snapshot runtime pendiente"
+    },
+    {
+      "id": "INP-03/04",
+      "status": "MISSING",
+      "evidence": "Input fijo por teclas; ActionMap pendiente"
+    }
+  ]
+}
