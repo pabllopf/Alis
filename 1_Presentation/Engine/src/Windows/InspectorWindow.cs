@@ -2,6 +2,7 @@ using System;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Audio;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
@@ -19,9 +20,23 @@ namespace Alis.App.Engine.Windows
 
         private readonly UiTextBuffer _sceneNameBuffer = new UiTextBuffer(128);
         private readonly UiTextBuffer _objectNameBuffer = new UiTextBuffer(128);
+        private readonly UiTextBuffer _texturePathBuffer = new UiTextBuffer(256);
+        private readonly UiTextBuffer _textBuffer = new UiTextBuffer(256);
+        private readonly UiTextBuffer _clipNameBuffer = new UiTextBuffer(128);
+        private readonly UiTextBuffer _audioClipNameBuffer = new UiTextBuffer(128);
+        private readonly UiTextBuffer _audioResourceBuffer = new UiTextBuffer(256);
+        private readonly string[] _audioBusNames = {"Master", "Music", "Ambience", "Effects", "Voices"};
         private string _syncedSceneName;
         private int _syncedObjectId = -1;
         private string _syncedObjectName;
+        private string _syncedTexturePath;
+        private string _syncedText;
+        private int _jointTargetId;
+        private int _syncedClipId = -1;
+        private string _syncedClipName;
+        private int _syncedAudioClipId = -1;
+        private string _syncedAudioClipName;
+        private string _syncedAudioResource;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="InspectorWindow" /> class.
@@ -118,8 +133,17 @@ namespace Alis.App.Engine.Windows
                 editor.Scene.Gravity = gravity;
             }
 
+            Vector2F listener = editor.Scene.AudioListenerPosition;
+            if (DragFloat2(editor, "Audio Listener", ref listener, 1f, -100000f, 100000f))
+            {
+                editor.Scene.AudioListenerPosition = listener;
+            }
+
             EditorUi.Section("Details");
             ImGui.Text($"Objects: {editor.Scene.Objects.Count}");
+            ImGui.Text($"Joints: {editor.Scene.Joints.Count}");
+            ImGui.Text($"Animation Clips: {editor.Scene.AnimationClips.Count}");
+            ImGui.Text($"Audio Clips: {editor.Scene.AudioClips.Count}");
             ImGui.TextDisabled("Select an object in the Scene or Hierarchy to edit its properties.");
 
             ImGui.Spacing();
@@ -142,6 +166,18 @@ namespace Alis.App.Engine.Windows
                 _objectNameBuffer.Write(selected.Name);
                 _syncedObjectId = selected.Id;
                 _syncedObjectName = selected.Name;
+            }
+
+            if (_syncedTexturePath != selected.TexturePath)
+            {
+                _texturePathBuffer.Write(selected.TexturePath ?? string.Empty);
+                _syncedTexturePath = selected.TexturePath ?? string.Empty;
+            }
+
+            if (_syncedText != selected.Text)
+            {
+                _textBuffer.Write(selected.Text ?? string.Empty);
+                _syncedText = selected.Text ?? string.Empty;
             }
 
             EditorUi.Section("Object");
@@ -210,7 +246,7 @@ namespace Alis.App.Engine.Windows
             }
 
             EditorUi.Section("Shape");
-            string[] shapeNames = {"Rectangle", "Circle", "Triangle", "Capsule", "Empty"};
+            string[] shapeNames = {"Rectangle", "Circle", "Triangle", "Capsule", "Empty", "Line", "Polygon", "Text"};
             int shapeIndex = (int) selected.Shape;
             if (ImGui.BeginCombo("Shape", shapeNames[Math.Clamp(shapeIndex, 0, shapeNames.Length - 1)]))
             {
@@ -252,6 +288,119 @@ namespace Alis.App.Engine.Windows
                 }
             }
 
+            if (selected.Shape == SceneShapeKind.Line)
+            {
+                float thickness = selected.LineThickness;
+                if (DragFloat(editor, "Thickness", ref thickness, 0.1f, 0.5f, 500f))
+                {
+                    selected.LineThickness = thickness;
+                }
+            }
+
+            if (selected.Shape == SceneShapeKind.Polygon)
+            {
+                int sides = selected.PolygonSides;
+                if (ImGui.DragInt("Sides", ref sides, 0.1f, 3, 64))
+                {
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    selected.PolygonSides = Math.Clamp(sides, 3, 64);
+                }
+            }
+
+            if (selected.Shape == SceneShapeKind.Text)
+            {
+                ImGui.SetNextItemWidth(-1f);
+                bool textChanged = _textBuffer.InputText("##TextContent", 256);
+                if (ImGui.IsItemActivated())
+                {
+                    editor.BeforeChange();
+                }
+
+                if (textChanged)
+                {
+                    selected.Text = _textBuffer.Text;
+                    _syncedText = selected.Text;
+                }
+
+                float fontSize = selected.FontSize;
+                if (DragFloat(editor, "Font Size", ref fontSize, 0.5f, 4f, 400f))
+                {
+                    selected.FontSize = fontSize;
+                }
+            }
+
+            if (selected.Shape != SceneShapeKind.Empty && selected.Shape != SceneShapeKind.Line && selected.Shape != SceneShapeKind.Text)
+            {
+                EditorUi.Section("Sprite / Texture");
+                ImGui.SetNextItemWidth(-1f);
+                bool pathChanged = _texturePathBuffer.InputText("##TexturePath", 256);
+                if (ImGui.IsItemActivated())
+                {
+                    editor.BeforeChange();
+                }
+
+                if (pathChanged)
+                {
+                    selected.TexturePath = _texturePathBuffer.Text;
+                    _syncedTexturePath = selected.TexturePath;
+                }
+
+                int columns = selected.SpriteColumns;
+                if (ImGui.DragInt("Sheet Columns", ref columns, 0.1f, 1, 64))
+                {
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    selected.SpriteColumns = Math.Max(1, columns);
+                }
+
+                int rows = selected.SpriteRows;
+                if (ImGui.DragInt("Sheet Rows", ref rows, 0.1f, 1, 64))
+                {
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    selected.SpriteRows = Math.Max(1, rows);
+                }
+
+                int frame = selected.SpriteFrame;
+                if (ImGui.DragInt("Sheet Frame", ref frame, 0.1f, 0, 4095))
+                {
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    selected.SpriteFrame = Math.Max(0, frame);
+                }
+
+                bool flipX = selected.FlipX;
+                if (ImGui.Checkbox("Flip X", ref flipX))
+                {
+                    editor.BeforeChange();
+                    selected.FlipX = flipX;
+                }
+
+                ImGui.SameLine();
+                bool flipY = selected.FlipY;
+                if (ImGui.Checkbox("Flip Y", ref flipY))
+                {
+                    editor.BeforeChange();
+                    selected.FlipY = flipY;
+                }
+            }
+
+            RenderAnimatorSection(editor, selected);
+            RenderAudioSection(editor, selected);
+
             EditorUi.Section("Physics 2D");
             bool physicsEnabled = selected.PhysicsEnabled;
             if (ImGui.Checkbox("Physics Enabled", ref physicsEnabled))
@@ -266,6 +415,28 @@ namespace Alis.App.Engine.Windows
             {
                 editor.BeforeChange();
                 selected.Static = isStatic;
+            }
+
+            ImGui.SameLine();
+            bool isTrigger = selected.IsTrigger;
+            if (ImGui.Checkbox("Trigger", ref isTrigger))
+            {
+                editor.BeforeChange();
+                selected.IsTrigger = isTrigger;
+            }
+
+            ImGui.SameLine();
+            bool fixedRotation = selected.FixedRotation;
+            if (ImGui.Checkbox("Fixed Rotation", ref fixedRotation))
+            {
+                editor.BeforeChange();
+                selected.FixedRotation = fixedRotation;
+            }
+
+            float density = selected.Density;
+            if (DragFloat(editor, "Density", ref density, 0.01f, 0.0001f, 1000f))
+            {
+                selected.Density = density;
             }
 
             Vector2F velocity = selected.Velocity;
@@ -299,6 +470,8 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.EndDisabled();
+
+            RenderJointsSection(editor, selected, editingEnabled);
 
             EditorUi.Section("Order");
             int layer = selected.Layer;
@@ -343,6 +516,575 @@ namespace Alis.App.Engine.Windows
             if (ImGui.Button("Frame"))
             {
                 editor.FrameSelected();
+            }
+        }
+
+        private void RenderAnimatorSection(EditorState editor, SceneObject selected)
+        {
+            EditorUi.Section("Animator");
+            SceneAnimationClip clip = selected.AnimationClipId > 0 ? editor.Scene.FindAnimationClip(selected.AnimationClipId) : null;
+            string clipLabel = clip != null ? clip.Name : "None";
+            if (ImGui.BeginCombo("Animation Clip", clipLabel))
+            {
+                if (ImGui.Selectable("None", selected.AnimationClipId == 0))
+                {
+                    editor.BeforeChange();
+                    selected.AnimationClipId = 0;
+                }
+
+                for (int i = 0; i < editor.Scene.AnimationClips.Count; i++)
+                {
+                    SceneAnimationClip candidate = editor.Scene.AnimationClips[i];
+                    if (ImGui.Selectable(candidate.Name, candidate.Id == selected.AnimationClipId))
+                    {
+                        editor.BeforeChange();
+                        selected.AnimationClipId = candidate.Id;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            float speed = selected.AnimationSpeed;
+            if (DragFloat(editor, "Animation Speed", ref speed, 0.05f, 0f, 20f))
+            {
+                selected.AnimationSpeed = speed;
+            }
+
+            bool autoPlay = selected.AnimationAutoPlay;
+            if (ImGui.Checkbox("Animation Auto Play", ref autoPlay))
+            {
+                editor.BeforeChange();
+                selected.AnimationAutoPlay = autoPlay;
+            }
+
+            if (!editor.IsPlaying)
+            {
+                if (ImGui.Button("New Animation Clip"))
+                {
+                    editor.AddAnimationClip(selected);
+                }
+
+                clip = selected.AnimationClipId > 0 ? editor.Scene.FindAnimationClip(selected.AnimationClipId) : null;
+                if (clip != null)
+                {
+                    ImGui.SameLine();
+                    if (ImGui.Button("Delete Animation Clip"))
+                    {
+                        editor.DeleteAnimationClip(clip.Id);
+                        return;
+                    }
+                }
+            }
+
+            if (clip != null)
+            {
+                RenderAnimationClipEditor(editor, clip);
+            }
+        }
+
+        private void RenderAnimationClipEditor(EditorState editor, SceneAnimationClip clip)
+        {
+            if (_syncedClipId != clip.Id || _syncedClipName != clip.Name)
+            {
+                _clipNameBuffer.Write(clip.Name ?? string.Empty);
+                _syncedClipId = clip.Id;
+                _syncedClipName = clip.Name ?? string.Empty;
+            }
+
+            ImGui.Separator();
+            ImGui.SetNextItemWidth(-1f);
+            bool nameChanged = _clipNameBuffer.InputText("##ClipName", 128);
+            if (ImGui.IsItemActivated())
+            {
+                editor.BeforeChange();
+            }
+
+            if (nameChanged)
+            {
+                clip.Name = _clipNameBuffer.Text;
+                _syncedClipName = clip.Name;
+            }
+
+            float fps = clip.FramesPerSecond;
+            if (DragFloat(editor, "Clip FPS", ref fps, 0.1f, 0.1f, 120f))
+            {
+                clip.FramesPerSecond = fps;
+            }
+
+            bool loop = clip.Loop;
+            if (ImGui.Checkbox("Clip Loop", ref loop))
+            {
+                editor.BeforeChange();
+                clip.Loop = loop;
+            }
+
+            ImGui.Text($"Frames ({clip.Frames.Count})");
+            int removeFrameIndex = -1;
+            for (int i = 0; i < clip.Frames.Count; i++)
+            {
+                int frame = clip.Frames[i];
+                if (ImGui.DragInt($"Frame {i}##clipFrame{i}", ref frame, 0.1f, 0, 4095))
+                {
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    clip.Frames[i] = Math.Max(0, frame);
+                }
+
+                ImGui.SameLine();
+                ImGui.BeginDisabled(clip.Frames.Count <= 1);
+                if (ImGui.SmallButton($"x##clipFrameRemove{i}"))
+                {
+                    removeFrameIndex = i;
+                }
+
+                ImGui.EndDisabled();
+            }
+
+            if (removeFrameIndex >= 0)
+            {
+                editor.BeforeChange();
+                clip.Frames.RemoveAt(removeFrameIndex);
+            }
+
+            if (ImGui.SmallButton("+ Frame"))
+            {
+                editor.BeforeChange();
+                int next = clip.Frames.Count > 0 ? clip.Frames[clip.Frames.Count - 1] + 1 : 0;
+                clip.Frames.Add(next);
+            }
+
+            ImGui.Text($"Events ({clip.Events.Count})");
+            int removeEventIndex = -1;
+            int maxEventFrame = Math.Max(0, clip.Frames.Count - 1);
+            for (int i = 0; i < clip.Events.Count; i++)
+            {
+                SceneAnimationEvent animationEvent = clip.Events[i];
+                if (animationEvent == null)
+                {
+                    continue;
+                }
+
+                ImGui.Text($"Event {i + 1}: {animationEvent.Name}");
+                int eventFrame = Math.Clamp(animationEvent.Frame, 0, maxEventFrame);
+                ImGui.SetNextItemWidth(80f);
+                if (ImGui.DragInt($"##evtFrame{i}", ref eventFrame, 0.1f, 0, maxEventFrame))
+                {
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    animationEvent.Frame = Math.Clamp(eventFrame, 0, maxEventFrame);
+                }
+
+                ImGui.SameLine();
+                ImGui.Text("Audio");
+                ImGui.SameLine();
+                SceneAudioClip eventAudioClip = animationEvent.AudioClipId > 0
+                    ? editor.Scene.FindAudioClip(animationEvent.AudioClipId)
+                    : null;
+                string eventAudioLabel = eventAudioClip != null ? eventAudioClip.Name : "None";
+                ImGui.SetNextItemWidth(120f);
+                if (ImGui.BeginCombo($"##evtAudio{i}", eventAudioLabel))
+                {
+                    if (ImGui.Selectable("None", animationEvent.AudioClipId == 0))
+                    {
+                        editor.BeforeChange();
+                        animationEvent.AudioClipId = 0;
+                    }
+
+                    for (int a = 0; a < editor.Scene.AudioClips.Count; a++)
+                    {
+                        SceneAudioClip candidate = editor.Scene.AudioClips[a];
+                        if (ImGui.Selectable(candidate.Name, candidate.Id == animationEvent.AudioClipId))
+                        {
+                            editor.BeforeChange();
+                            animationEvent.AudioClipId = candidate.Id;
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                ImGui.SameLine();
+                if (ImGui.SmallButton($"x##evtRemove{i}"))
+                {
+                    removeEventIndex = i;
+                }
+            }
+
+            if (removeEventIndex >= 0)
+            {
+                editor.BeforeChange();
+                clip.Events.RemoveAt(removeEventIndex);
+            }
+
+            if (ImGui.SmallButton("+ Event"))
+            {
+                editor.BeforeChange();
+                clip.Events.Add(new SceneAnimationEvent
+                {
+                    Frame = 0,
+                    Name = $"Event {clip.Events.Count + 1}",
+                    AudioClipId = 0
+                });
+            }
+        }
+
+        private void RenderAudioSection(EditorState editor, SceneObject selected)
+        {
+            EditorUi.Section("Audio 2D / Spatial");
+            SceneAudioClip clip = selected.AudioClipId > 0 ? editor.Scene.FindAudioClip(selected.AudioClipId) : null;
+            string clipLabel = clip != null ? clip.Name : "None";
+            if (ImGui.BeginCombo("Audio Clip", clipLabel))
+            {
+                if (ImGui.Selectable("None", selected.AudioClipId == 0))
+                {
+                    editor.BeforeChange();
+                    selected.AudioClipId = 0;
+                }
+
+                for (int i = 0; i < editor.Scene.AudioClips.Count; i++)
+                {
+                    SceneAudioClip candidate = editor.Scene.AudioClips[i];
+                    if (ImGui.Selectable(candidate.Name, candidate.Id == selected.AudioClipId))
+                    {
+                        editor.BeforeChange();
+                        selected.AudioClipId = candidate.Id;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            bool enabled = selected.AudioEnabled;
+            if (ImGui.Checkbox("Audio Enabled", ref enabled))
+            {
+                editor.BeforeChange();
+                selected.AudioEnabled = enabled;
+            }
+
+            ImGui.SameLine();
+            bool spatial = selected.AudioSpatial;
+            if (ImGui.Checkbox("Spatial", ref spatial))
+            {
+                editor.BeforeChange();
+                selected.AudioSpatial = spatial;
+            }
+
+            ImGui.SameLine();
+            bool playOnStart = selected.AudioPlayOnStart;
+            if (ImGui.Checkbox("Play On Start", ref playOnStart))
+            {
+                editor.BeforeChange();
+                selected.AudioPlayOnStart = playOnStart;
+            }
+
+            float volume = selected.AudioVolume;
+            if (DragFloat(editor, "Source Volume", ref volume, 0.01f, 0f, 1f))
+            {
+                selected.AudioVolume = volume;
+            }
+
+            float maxDistance = selected.AudioMaxDistance;
+            if (DragFloat(editor, "Max Distance", ref maxDistance, 1f, 1f, 100000f))
+            {
+                selected.AudioMaxDistance = maxDistance;
+            }
+
+            ImGui.BeginDisabled(!editor.IsPlaying || selected.AudioClipId == 0);
+            if (ImGui.Button("Play Audio Source"))
+            {
+                editor.RuntimeAudio?.PlayObject(selected.Id);
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Stop Audio Source"))
+            {
+                editor.RuntimeAudio?.StopObject(selected.Id);
+            }
+
+            ImGui.EndDisabled();
+
+            if (!editor.IsPlaying)
+            {
+                if (ImGui.Button("New Audio Clip"))
+                {
+                    editor.AddAudioClip(selected);
+                }
+
+                clip = selected.AudioClipId > 0 ? editor.Scene.FindAudioClip(selected.AudioClipId) : null;
+                if (clip != null)
+                {
+                    ImGui.SameLine();
+                    if (ImGui.Button("Delete Audio Clip"))
+                    {
+                        editor.DeleteAudioClip(clip.Id);
+                        return;
+                    }
+                }
+            }
+
+            if (clip != null)
+            {
+                RenderAudioClipEditor(editor, clip);
+            }
+        }
+
+        private void RenderAudioClipEditor(EditorState editor, SceneAudioClip clip)
+        {
+            if (_syncedAudioClipId != clip.Id || _syncedAudioClipName != clip.Name)
+            {
+                _audioClipNameBuffer.Write(clip.Name ?? string.Empty);
+                _syncedAudioClipId = clip.Id;
+                _syncedAudioClipName = clip.Name ?? string.Empty;
+            }
+
+            if (_syncedAudioResource != clip.Resource)
+            {
+                _audioResourceBuffer.Write(clip.Resource ?? string.Empty);
+                _syncedAudioResource = clip.Resource ?? string.Empty;
+            }
+
+            ImGui.Separator();
+            ImGui.SetNextItemWidth(-1f);
+            bool nameChanged = _audioClipNameBuffer.InputText("##AudioClipName", 128);
+            if (ImGui.IsItemActivated())
+            {
+                editor.BeforeChange();
+            }
+
+            if (nameChanged)
+            {
+                clip.Name = _audioClipNameBuffer.Text;
+                _syncedAudioClipName = clip.Name;
+            }
+
+            ImGui.SetNextItemWidth(-1f);
+            bool resourceChanged = _audioResourceBuffer.InputText("##AudioResource", 256);
+            if (ImGui.IsItemActivated())
+            {
+                editor.BeforeChange();
+            }
+
+            if (resourceChanged)
+            {
+                clip.Resource = _audioResourceBuffer.Text;
+                _syncedAudioResource = clip.Resource;
+            }
+
+            int busIndex = (int) clip.Bus;
+            if (busIndex < 0 || busIndex >= _audioBusNames.Length)
+            {
+                busIndex = (int) AudioBus.Effects;
+            }
+
+            if (ImGui.BeginCombo("Audio Bus", _audioBusNames[busIndex]))
+            {
+                for (int i = 0; i < _audioBusNames.Length; i++)
+                {
+                    if (ImGui.Selectable(_audioBusNames[i], i == busIndex))
+                    {
+                        editor.BeforeChange();
+                        clip.Bus = (AudioBus) i;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            bool loop = clip.Loop;
+            if (ImGui.Checkbox("Audio Loop", ref loop))
+            {
+                editor.BeforeChange();
+                clip.Loop = loop;
+            }
+
+            float baseVolume = clip.BaseVolume;
+            if (DragFloat(editor, "Base Volume", ref baseVolume, 0.01f, 0f, 1f))
+            {
+                clip.BaseVolume = baseVolume;
+            }
+
+            float cooldown = clip.CooldownSeconds;
+            if (DragFloat(editor, "Cooldown", ref cooldown, 0.01f, 0f, 30f))
+            {
+                clip.CooldownSeconds = cooldown;
+            }
+
+            int maxInstances = clip.MaxInstances;
+            if (ImGui.DragInt("Max Instances", ref maxInstances, 0.1f, 1, 32))
+            {
+                if (ImGui.IsItemActivated())
+                {
+                    editor.BeforeChange();
+                }
+
+                clip.MaxInstances = Math.Max(1, maxInstances);
+            }
+
+            int priority = clip.Priority;
+            if (ImGui.DragInt("Priority", ref priority, 0.1f, -100, 100))
+            {
+                if (ImGui.IsItemActivated())
+                {
+                    editor.BeforeChange();
+                }
+
+                clip.Priority = priority;
+            }
+        }
+
+        private void RenderJointsSection(EditorState editor, SceneObject selected, bool editingEnabled)
+        {
+            EditorUi.Section("Joints");
+
+            SceneObject target = _jointTargetId != 0 && _jointTargetId != selected.Id
+                ? editor.Scene.FindObject(_jointTargetId)
+                : null;
+            if (target == null || !target.PhysicsEnabled)
+            {
+                _jointTargetId = 0;
+                for (int i = 0; i < editor.Scene.Objects.Count; i++)
+                {
+                    SceneObject candidate = editor.Scene.Objects[i];
+                    if (candidate.Id != selected.Id && candidate.PhysicsEnabled)
+                    {
+                        _jointTargetId = candidate.Id;
+                        target = candidate;
+                        break;
+                    }
+                }
+            }
+
+            bool canAdd = editingEnabled && selected.PhysicsEnabled && target != null;
+            ImGui.BeginDisabled(!canAdd);
+            string targetName = target != null ? target.Name : "None";
+            if (ImGui.BeginCombo("Joint Target", targetName))
+            {
+                for (int i = 0; i < editor.Scene.Objects.Count; i++)
+                {
+                    SceneObject candidate = editor.Scene.Objects[i];
+                    if (candidate.Id == selected.Id || !candidate.PhysicsEnabled)
+                    {
+                        continue;
+                    }
+
+                    if (ImGui.Selectable(candidate.Name, candidate.Id == _jointTargetId))
+                    {
+                        _jointTargetId = candidate.Id;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            if (ImGui.Button("Distance"))
+            {
+                editor.AddJoint(SceneJointKind.Distance, selected.Id, _jointTargetId);
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Revolute"))
+            {
+                editor.AddJoint(SceneJointKind.Revolute, selected.Id, _jointTargetId);
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Weld"))
+            {
+                editor.AddJoint(SceneJointKind.Weld, selected.Id, _jointTargetId);
+            }
+
+            ImGui.EndDisabled();
+
+            bool hasJoints = false;
+            int removeJointId = 0;
+            for (int i = editor.Scene.Joints.Count - 1; i >= 0; i--)
+            {
+                SceneJoint joint = editor.Scene.Joints[i];
+                if (joint.BodyAId != selected.Id && joint.BodyBId != selected.Id)
+                {
+                    continue;
+                }
+
+                hasJoints = true;
+                int otherId = joint.BodyAId == selected.Id ? joint.BodyBId : joint.BodyAId;
+                SceneObject other = editor.Scene.FindObject(otherId);
+                string otherName = other != null ? other.Name : $"#{otherId}";
+                ImGui.Separator();
+                ImGui.Text($"{joint.Name} [{joint.Kind}] -> {otherName}");
+
+                bool enabled = joint.Enabled;
+                if (ImGui.Checkbox("Enabled", ref enabled))
+                {
+                    editor.BeforeChange();
+                    joint.Enabled = enabled;
+                }
+
+                ImGui.SameLine();
+                bool collide = joint.CollideConnected;
+                if (ImGui.Checkbox("Collide Connected", ref collide))
+                {
+                    editor.BeforeChange();
+                    joint.CollideConnected = collide;
+                }
+
+                if (joint.Kind == SceneJointKind.Distance || joint.Kind == SceneJointKind.Weld)
+                {
+                    float frequency = joint.Frequency;
+                    if (DragFloat(editor, "Frequency", ref frequency, 0.05f, 0f, 100f))
+                    {
+                        joint.Frequency = frequency;
+                    }
+
+                    float damping = joint.DampingRatio;
+                    if (DragFloat(editor, "Damping", ref damping, 0.01f, 0f, 1f))
+                    {
+                        joint.DampingRatio = damping;
+                    }
+                }
+
+                if (joint.Kind == SceneJointKind.Revolute)
+                {
+                    bool motor = joint.MotorEnabled;
+                    if (ImGui.Checkbox("Motor", ref motor))
+                    {
+                        editor.BeforeChange();
+                        joint.MotorEnabled = motor;
+                    }
+
+                    float speed = joint.MotorSpeed;
+                    if (DragFloat(editor, "Motor Speed", ref speed, 1f, -3600f, 3600f))
+                    {
+                        joint.MotorSpeed = speed;
+                    }
+
+                    float torque = joint.MaxMotorTorque;
+                    if (DragFloat(editor, "Max Torque", ref torque, 100f, 0f, 100000000f))
+                    {
+                        joint.MaxMotorTorque = torque;
+                    }
+                }
+
+                if (ImGui.Button("Remove Joint"))
+                {
+                    removeJointId = joint.Id;
+                }
+            }
+
+            if (removeJointId != 0)
+            {
+                editor.DeleteJoint(removeJointId);
+            }
+
+            if (!hasJoints)
+            {
+                ImGui.TextDisabled("No joints attached to this object.");
             }
         }
 

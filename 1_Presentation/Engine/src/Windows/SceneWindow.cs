@@ -137,37 +137,6 @@ namespace Alis.App.Engine.Windows
 
             EditorUi.ToolbarSeparator();
 
-            if (EditorUi.ToolbarButton(FontAwesome5.Plus, "Add empty object", false, !editor.IsPlaying))
-            {
-                editor.CreateObject(SceneShapeKind.Empty);
-            }
-
-            ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Square, "Add rectangle", false, !editor.IsPlaying))
-            {
-                editor.CreateObject(SceneShapeKind.Rectangle);
-            }
-
-            ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Circle, "Add circle", false, !editor.IsPlaying))
-            {
-                editor.CreateObject(SceneShapeKind.Circle);
-            }
-
-            ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.DrawPolygon, "Add triangle", false, !editor.IsPlaying))
-            {
-                editor.CreateObject(SceneShapeKind.Triangle);
-            }
-
-            ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Shapes, "Add capsule", false, !editor.IsPlaying))
-            {
-                editor.CreateObject(SceneShapeKind.Capsule);
-            }
-
-            EditorUi.ToolbarSeparator();
-
             if (EditorUi.ToolbarButton(FontAwesome5.SearchMinus, "Zoom out"))
             {
                 editor.ViewZoom = MathF.Max(0.1f, editor.ViewZoom / 1.2f);
@@ -209,6 +178,58 @@ namespace Alis.App.Engine.Windows
                 ImGui.SameLine();
                 ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), "PLAY MODE");
             }
+
+            ImGui.TextDisabled("Add:");
+            ImGui.SameLine();
+            ImGui.BeginDisabled(editor.IsPlaying);
+            if (EditorUi.ToolbarButton(FontAwesome5.Plus, "Add empty object"))
+            {
+                editor.CreateObject(SceneShapeKind.Empty);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Square, "Add rectangle"))
+            {
+                editor.CreateObject(SceneShapeKind.Rectangle);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Circle, "Add circle"))
+            {
+                editor.CreateObject(SceneShapeKind.Circle);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.CaretUp, "Add triangle"))
+            {
+                editor.CreateObject(SceneShapeKind.Triangle);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Shapes, "Add capsule"))
+            {
+                editor.CreateObject(SceneShapeKind.Capsule);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Minus, "Add line"))
+            {
+                editor.CreateObject(SceneShapeKind.Line);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.VectorSquare, "Add polygon"))
+            {
+                editor.CreateObject(SceneShapeKind.Polygon);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Font, "Add text"))
+            {
+                editor.CreateObject(SceneShapeKind.Text);
+            }
+
+            ImGui.EndDisabled();
         }
 
         private void RenderViewport(EditorState editor)
@@ -219,6 +240,7 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
+            string projectRoot = SpaceWork != null ? SpaceWork.Project.Path : string.Empty;
             Vector2F canvasMin = ImGui.GetCursorScreenPos();
             Vector2F canvasSize = new Vector2F(MathF.Max(1f, available.X), MathF.Max(1f, available.Y));
             ImGui.InvisibleButton(
@@ -255,7 +277,8 @@ namespace Alis.App.Engine.Windows
                 SceneRenderer.DrawGrid(drawList, view, editor.GridSize);
             }
 
-            SceneRenderer.DrawSceneObjects(drawList, editor.Scene, view, true);
+            SceneRenderer.DrawSceneObjects(drawList, editor.Scene, view, true, projectRoot);
+            SceneRenderer.DrawJoints(drawList, editor.Scene, view);
             SceneObject selected = editor.GetSelectedObject();
             if (selected != null)
             {
@@ -711,7 +734,15 @@ namespace Alis.App.Engine.Windows
             Vector2F world = view.ScreenToWorld(mouse);
             SceneObject selected = editor.GetSelectedObject();
             string selection = selected != null ? $" | Selected: {selected.Name}" : string.Empty;
-            string text = $"World ({world.X:0.0}, {world.Y:0.0})  Zoom {editor.ViewZoom * 100f:0}%{selection}";
+            string culling = $" | Drawn {SceneRenderer.LastDrawnObjects} / Culled {SceneRenderer.LastCulledObjects}";
+            ScenePhysicsWorld physics = editor.RuntimePhysics;
+            string joints = physics != null
+                ? $" | Bodies {physics.BodyCount} Joints {physics.JointCount} Contacts {physics.ContactCount}"
+                : editor.Scene.Joints.Count > 0 ? $" | Joints {editor.Scene.Joints.Count}" : string.Empty;
+            string content = editor.Scene.AnimationClips.Count > 0 || editor.Scene.AudioClips.Count > 0
+                ? $" | Clips {editor.Scene.AnimationClips.Count} Audio {editor.Scene.AudioClips.Count}"
+                : string.Empty;
+            string text = $"World ({world.X:0.0}, {world.Y:0.0})  Zoom {editor.ViewZoom * 100f:0}%{selection}{culling}{joints}{content}";
             Vector2F textSize = ImGui.CalcTextSize(text);
             Vector2F min = new Vector2F(view.Origin.X + 8f, view.Origin.Y + view.Size.Y - textSize.Y - 12f);
             Vector2F max = new Vector2F(min.X + textSize.X + 12f, min.Y + textSize.Y + 6f);

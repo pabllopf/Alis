@@ -1,0 +1,330 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Audio;
+using Alis.Core.Audio.Interfaces;
+
+namespace Alis.App.Engine.Editor
+{
+    /// <summary>
+    ///     Runtime 2D and spatial audio system backed by <see cref="Alis.Core.Audio.AudioEngine" />.
+    /// </summary>
+    public sealed class SceneAudioSystem : IDisposable
+    {
+        private readonly SceneDocument _scene;
+        private readonly AudioLibrary _library;
+        private readonly AudioMixer _mixer;
+        private readonly AudioEngine _engine;
+        private readonly Dictionary<int, long> _loopHandles = new Dictionary<int, long>();
+        private Vector2F _listenerPosition;
+        private bool _disposed;
+
+        /// <summary>
+        ///     Initializes the audio engine from the scene audio clip catalog and starts play-on-start sources.
+        /// </summary>
+        public SceneAudioSystem(SceneDocument scene, Func<IPlayer> playerFactory = null)
+        {
+            _scene = scene ?? throw new ArgumentNullException(nameof(scene));
+            _listenerPosition = scene.AudioListenerPosition;
+            _mixer = new AudioMixer();
+            _library = new AudioLibrary();
+            for (int i = 0; i < scene.AudioClips.Count; i++)
+            {
+                SceneAudioClip clip = scene.AudioClips[i];
+                if (clip == null || string.IsNullOrWhiteSpace(clip.Resource))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    _library.Register(new AudioClip(
+                        ClipKey(clip.Id),
+                        clip.Resource,
+                        clip.Bus,
+                        clip.Loop,
+                        clip.BaseVolume,
+                        clip.CooldownSeconds,
+                        clip.MaxInstances,
+                        clip.Priority));
+                }
+                catch
+                {
+                    // Ignore invalid or duplicate clip definitions.
+                }
+            }
+
+            _engine = new AudioEngine(_library, _mixer, playerFactory);
+            StartPlayOnStartSources();
+        }
+
+        /// <summary>Gets the underlying multi-voice audio engine.</summary>
+        public AudioEngine Engine => _engine;
+
+        /// <summary>Gets the mixer controlling bus volumes.</summary>
+        public AudioMixer Mixer => _mixer;
+
+        /// <summary>Gets the registered audio clip library.</summary>
+        public AudioLibrary Library => _library;
+
+        /// <summary>Gets or sets the listener position used for spatial attenuation.</summary>
+        public Vector2F ListenerPosition
+        {
+            get => _listenerPosition;
+            set => _listenerPosition = value;
+        }
+
+        /// <summary>Gets the number of registered audio clips.</summary>
+        public int ClipCount => _library.Count;
+
+        /// <summary>Gets the number of currently active voices.</summary>
+        public int ActiveVoices => _engine.ActiveVoices;
+
+        /// <summary>Gets the number of active looping source handles.</summary>
+        public int ActiveLoopCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (KeyValuePair<int, long> pair in _loopHandles)
+                {
+                    if (_engine.IsHandleActive(pair.Value))
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        /// <summary>
+        ///     Returns the logical audio engine clip id for a scene audio clip identifier.
+        /// </summary>
+        public static string ClipKey(int clipId) => "scene-audio-" + clipId.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>
+        ///     Plays a one-shot clip non-spatially (2D).
+        /// </summary>
+        public bool PlayClip(int clipId, float gain = 1f)
+        {
+            if (_disposed || !_library.TryGet(ClipKey(clipId), out _))
+            {
+                return false;
+            }
+
+            return _engine.Play(ClipKey(clipId), gain) > 0;
+        }
+
+        /// <summary>
+        ///     Plays a one-shot clip at a world position with listener attenuation.
+        /// </summary>
+        public bool PlayClipAt(int clipId, Vector2F position, float gain = 1f, float maxDistance = 600f)
+        {
+            if (_disposed || !_library.TryGet(ClipKey(clipId), out _))
+            {
+                return false;
+            }
+
+            float distanceLimit = MathF.Max(0.001f, maxDistance);
+            return _engine.PlayAt(
+                ClipKey(clipId),
+                position.X,
+                position.Y,
+                _listenerPosition.X,
+                _listenerPosition.Y,
+                distanceLimit,
+                gain) > 0;
+        }
+
+        /// <summary>
+        ///     Plays the audio source attached to a scene object, respecting 2D/spatial mode and loop flags.
+        /// </summary>
+        public bool PlayObject(int objectId)
+        {
+            SceneObject sceneObject = _scene.FindObject(objectId);
+            return PlayObject(sceneObject);
+        }
+
+        /// <summary>
+        ///     Plays the audio source attached to a scene object, respecting 2D/spatial mode and loop flags.
+        /// </summary>
+        public bool PlayObject(SceneObject sceneObject)
+        {
+            if (_disposed || sceneObject == null || !sceneObject.AudioEnabled || sceneObject.AudioClipId <= 0)
+            {
+                return false;
+            }
+
+            SceneAudioClip definition = _scene.FindAudioClip(sceneObject.AudioClipId);
+            string key = ClipKey(sceneObject.AudioClipId);
+            if (definition == null || !_library.TryGet(key, out _))
+            {
+                return false;
+            }
+
+            float volume = Math.Clamp(float.IsNaN(sceneObject.AudioVolume) ? 0f : sceneObject.AudioVolume, 0f, 1f);
+            float maxDistance = MathF.Max(0.001f, float.IsNaN(sceneObject.AudioMaxDistance) ? 1f : sceneObject.AudioMaxDistance);
+            Vector2F position = sceneObject.Position;
+
+            if (definition.Loop)
+            {
+                if (_loopHandles.TryGetValue(sceneObject.Id, out long oldHandle))
+                {
+                    _engine.StopHandle(oldHandle);
+                    _loopHandles.Remove(sceneObject.Id);
+                }
+
+                float gain = volume;
+                if (sceneObject.AudioSpatial)
+                {
+                    float attenuation = SpatialAttenuation(position, maxDistance);
+                    if (attenuation <= 0f)
+                    {
+                        return false;
+                    }
+
+                    gain *= attenuation;
+                }
+
+                long handle = _engine.StartLoop(key, gain);
+                if (handle <= 0)
+                {
+                    return false;
+                }
+
+                _loopHandles[sceneObject.Id] = handle;
+                return true;
+            }
+
+            if (sceneObject.AudioSpatial)
+            {
+                return _engine.PlayAt(
+                    key,
+                    position.X,
+                    position.Y,
+                    _listenerPosition.X,
+                    _listenerPosition.Y,
+                    maxDistance,
+                    volume) > 0;
+            }
+
+            return _engine.Play(key, volume) > 0;
+        }
+
+        /// <summary>
+        ///     Stops looping or one-shot voices started for an object.
+        /// </summary>
+        public bool StopObject(int objectId)
+        {
+            if (_loopHandles.TryGetValue(objectId, out long handle))
+            {
+                _loopHandles.Remove(objectId);
+                return _engine.StopHandle(handle);
+            }
+
+            SceneObject sceneObject = _scene.FindObject(objectId);
+            if (sceneObject == null || sceneObject.AudioClipId <= 0)
+            {
+                return false;
+            }
+
+            return _engine.Stop(ClipKey(sceneObject.AudioClipId)) > 0;
+        }
+
+        /// <summary>
+        ///     Stops every active voice and loop.
+        /// </summary>
+        public void StopAll()
+        {
+            _loopHandles.Clear();
+            _engine.StopAll();
+        }
+
+        /// <summary>
+        ///     Advances audio engine time and releases finished voices.
+        /// </summary>
+        public void Step(float deltaTime)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _engine.Update(deltaTime);
+            PruneLoopHandles();
+        }
+
+        /// <summary>
+        ///     Stops every voice and disposes the audio engine.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _loopHandles.Clear();
+            _engine.Dispose();
+            _disposed = true;
+        }
+
+        private void StartPlayOnStartSources()
+        {
+            for (int i = 0; i < _scene.Objects.Count; i++)
+            {
+                SceneObject sceneObject = _scene.Objects[i];
+                if (!sceneObject.Active || !sceneObject.AudioEnabled || !sceneObject.AudioPlayOnStart || sceneObject.AudioClipId <= 0)
+                {
+                    continue;
+                }
+
+                PlayObject(sceneObject);
+            }
+        }
+
+        private float SpatialAttenuation(Vector2F position, float maxDistance)
+        {
+            float dx = position.X - _listenerPosition.X;
+            float dy = position.Y - _listenerPosition.Y;
+            float distance = MathF.Sqrt(dx * dx + dy * dy);
+            return AudioEngine.Attenuation(distance, maxDistance);
+        }
+
+        private void PruneLoopHandles()
+        {
+            if (_loopHandles.Count == 0)
+            {
+                return;
+            }
+
+            List<int> stale = null;
+            foreach (KeyValuePair<int, long> pair in _loopHandles)
+            {
+                if (_engine.IsHandleActive(pair.Value))
+                {
+                    continue;
+                }
+
+                if (stale == null)
+                {
+                    stale = new List<int>();
+                }
+
+                stale.Add(pair.Key);
+            }
+
+            if (stale == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < stale.Count; i++)
+            {
+                _loopHandles.Remove(stale[i]);
+            }
+        }
+    }
+}

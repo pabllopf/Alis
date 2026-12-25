@@ -34,6 +34,11 @@ namespace Alis.App.Engine.Editor
             AppendFloat(builder, ref first, "BackgroundA", scene.BackgroundColor.W);
             AppendFloat(builder, ref first, "Gravity", scene.Gravity);
             AppendInt(builder, ref first, "NextId", scene.NextId);
+            AppendInt(builder, ref first, "NextJointId", scene.NextJointId);
+            AppendInt(builder, ref first, "NextAnimationClipId", scene.NextAnimationClipId);
+            AppendInt(builder, ref first, "NextAudioClipId", scene.NextAudioClipId);
+            AppendFloat(builder, ref first, "ListenerX", scene.AudioListenerPosition.X);
+            AppendFloat(builder, ref first, "ListenerY", scene.AudioListenerPosition.Y);
             AppendName(builder, ref first, "Objects");
             builder.Append('[');
 
@@ -45,6 +50,45 @@ namespace Alis.App.Engine.Editor
                 }
 
                 SerializeObject(builder, scene.Objects[i]);
+            }
+
+            builder.Append(']');
+            AppendName(builder, ref first, "Joints");
+            builder.Append('[');
+            for (int i = 0; i < scene.Joints.Count; i++)
+            {
+                if (i > 0)
+                {
+                    builder.Append(',');
+                }
+
+                SerializeJoint(builder, scene.Joints[i]);
+            }
+
+            builder.Append(']');
+            AppendName(builder, ref first, "AnimationClips");
+            builder.Append('[');
+            for (int i = 0; i < scene.AnimationClips.Count; i++)
+            {
+                if (i > 0)
+                {
+                    builder.Append(',');
+                }
+
+                SerializeAnimationClip(builder, scene.AnimationClips[i]);
+            }
+
+            builder.Append(']');
+            AppendName(builder, ref first, "AudioClips");
+            builder.Append('[');
+            for (int i = 0; i < scene.AudioClips.Count; i++)
+            {
+                if (i > 0)
+                {
+                    builder.Append(',');
+                }
+
+                SerializeAudioClip(builder, scene.AudioClips[i]);
             }
 
             builder.Append("]}");
@@ -78,7 +122,16 @@ namespace Alis.App.Engine.Editor
                         GetFloat(root, "BackgroundA", 1f)),
                     Gravity = GetFloat(root, "Gravity", 980f),
                     NextId = GetInt(root, "NextId", 1),
-                    Objects = new List<SceneObject>()
+                    NextJointId = GetInt(root, "NextJointId", 1),
+                    NextAnimationClipId = GetInt(root, "NextAnimationClipId", 1),
+                    NextAudioClipId = GetInt(root, "NextAudioClipId", 1),
+                    AudioListenerPosition = new Vector2F(
+                        GetFloat(root, "ListenerX", 640f),
+                        GetFloat(root, "ListenerY", 360f)),
+                    Objects = new List<SceneObject>(),
+                    Joints = new List<SceneJoint>(),
+                    AnimationClips = new List<SceneAnimationClip>(),
+                    AudioClips = new List<SceneAudioClip>()
                 };
 
                 if (root.TryGetValue("Objects", out string objectsRaw) && !string.IsNullOrWhiteSpace(objectsRaw))
@@ -91,6 +144,48 @@ namespace Alis.App.Engine.Editor
                         if (sceneObject.Id >= document.NextId)
                         {
                             document.NextId = sceneObject.Id + 1;
+                        }
+                    }
+                }
+
+                if (root.TryGetValue("Joints", out string jointsRaw) && !string.IsNullOrWhiteSpace(jointsRaw))
+                {
+                    List<string> jointJson = SplitObjectArray(jointsRaw);
+                    for (int i = 0; i < jointJson.Count; i++)
+                    {
+                        SceneJoint sceneJoint = DeserializeJoint(jointJson[i]);
+                        document.Joints.Add(sceneJoint);
+                        if (sceneJoint.Id >= document.NextJointId)
+                        {
+                            document.NextJointId = sceneJoint.Id + 1;
+                        }
+                    }
+                }
+
+                if (root.TryGetValue("AnimationClips", out string animationClipsRaw) && !string.IsNullOrWhiteSpace(animationClipsRaw))
+                {
+                    List<string> clipJson = SplitObjectArray(animationClipsRaw);
+                    for (int i = 0; i < clipJson.Count; i++)
+                    {
+                        SceneAnimationClip clip = DeserializeAnimationClip(clipJson[i]);
+                        document.AnimationClips.Add(clip);
+                        if (clip.Id >= document.NextAnimationClipId)
+                        {
+                            document.NextAnimationClipId = clip.Id + 1;
+                        }
+                    }
+                }
+
+                if (root.TryGetValue("AudioClips", out string audioClipsRaw) && !string.IsNullOrWhiteSpace(audioClipsRaw))
+                {
+                    List<string> clipJson = SplitObjectArray(audioClipsRaw);
+                    for (int i = 0; i < clipJson.Count; i++)
+                    {
+                        SceneAudioClip clip = DeserializeAudioClip(clipJson[i]);
+                        document.AudioClips.Add(clip);
+                        if (clip.Id >= document.NextAudioClipId)
+                        {
+                            document.NextAudioClipId = clip.Id + 1;
                         }
                     }
                 }
@@ -138,6 +233,9 @@ namespace Alis.App.Engine.Editor
             AppendFloat(builder, ref first, "CornerRadius", sceneObject.CornerRadius);
             AppendBool(builder, ref first, "PhysicsEnabled", sceneObject.PhysicsEnabled);
             AppendBool(builder, ref first, "Static", sceneObject.Static);
+            AppendBool(builder, ref first, "IsTrigger", sceneObject.IsTrigger);
+            AppendFloat(builder, ref first, "Density", sceneObject.Density);
+            AppendBool(builder, ref first, "FixedRotation", sceneObject.FixedRotation);
             AppendFloat(builder, ref first, "VelX", sceneObject.Velocity.X);
             AppendFloat(builder, ref first, "VelY", sceneObject.Velocity.Y);
             AppendFloat(builder, ref first, "AngularVelocity", sceneObject.AngularVelocity);
@@ -145,6 +243,25 @@ namespace Alis.App.Engine.Editor
             AppendFloat(builder, ref first, "Restitution", sceneObject.Restitution);
             AppendFloat(builder, ref first, "Friction", sceneObject.Friction);
             AppendString(builder, ref first, "Tag", sceneObject.Tag);
+            AppendString(builder, ref first, "TexturePath", sceneObject.TexturePath);
+            AppendInt(builder, ref first, "SpriteColumns", sceneObject.SpriteColumns);
+            AppendInt(builder, ref first, "SpriteRows", sceneObject.SpriteRows);
+            AppendInt(builder, ref first, "SpriteFrame", sceneObject.SpriteFrame);
+            AppendBool(builder, ref first, "FlipX", sceneObject.FlipX);
+            AppendBool(builder, ref first, "FlipY", sceneObject.FlipY);
+            AppendFloat(builder, ref first, "LineThickness", sceneObject.LineThickness);
+            AppendInt(builder, ref first, "PolygonSides", sceneObject.PolygonSides);
+            AppendString(builder, ref first, "Text", sceneObject.Text);
+            AppendFloat(builder, ref first, "FontSize", sceneObject.FontSize);
+            AppendInt(builder, ref first, "AnimationClipId", sceneObject.AnimationClipId);
+            AppendBool(builder, ref first, "AnimationAutoPlay", sceneObject.AnimationAutoPlay);
+            AppendFloat(builder, ref first, "AnimationSpeed", sceneObject.AnimationSpeed);
+            AppendInt(builder, ref first, "AudioClipId", sceneObject.AudioClipId);
+            AppendBool(builder, ref first, "AudioEnabled", sceneObject.AudioEnabled);
+            AppendBool(builder, ref first, "AudioSpatial", sceneObject.AudioSpatial);
+            AppendBool(builder, ref first, "AudioPlayOnStart", sceneObject.AudioPlayOnStart);
+            AppendFloat(builder, ref first, "AudioVolume", sceneObject.AudioVolume);
+            AppendFloat(builder, ref first, "AudioMaxDistance", sceneObject.AudioMaxDistance);
             builder.Append('}');
         }
 
@@ -180,13 +297,252 @@ namespace Alis.App.Engine.Editor
                 CornerRadius = GetFloat(values, "CornerRadius", 0f),
                 PhysicsEnabled = GetBool(values, "PhysicsEnabled", false),
                 Static = GetBool(values, "Static", false),
+                IsTrigger = GetBool(values, "IsTrigger", false),
+                Density = MathF.Max(0.0001f, GetFloat(values, "Density", 1f)),
+                FixedRotation = GetBool(values, "FixedRotation", false),
                 Velocity = new Vector2F(GetFloat(values, "VelX", 0f), GetFloat(values, "VelY", 0f)),
                 AngularVelocity = GetFloat(values, "AngularVelocity", 0f),
                 GravityScale = GetFloat(values, "GravityScale", 1f),
                 Restitution = GetFloat(values, "Restitution", 0.25f),
                 Friction = GetFloat(values, "Friction", 0.5f),
-                Tag = GetString(values, "Tag", "Untagged")
+                Tag = GetString(values, "Tag", "Untagged"),
+                TexturePath = GetString(values, "TexturePath", string.Empty),
+                SpriteColumns = Math.Max(1, GetInt(values, "SpriteColumns", 1)),
+                SpriteRows = Math.Max(1, GetInt(values, "SpriteRows", 1)),
+                SpriteFrame = Math.Max(0, GetInt(values, "SpriteFrame", 0)),
+                FlipX = GetBool(values, "FlipX", false),
+                FlipY = GetBool(values, "FlipY", false),
+                LineThickness = GetFloat(values, "LineThickness", 4f),
+                PolygonSides = Math.Clamp(GetInt(values, "PolygonSides", 6), 3, 64),
+                Text = GetString(values, "Text", "Text"),
+                FontSize = GetFloat(values, "FontSize", 24f),
+                AnimationClipId = GetInt(values, "AnimationClipId", 0),
+                AnimationAutoPlay = GetBool(values, "AnimationAutoPlay", true),
+                AnimationSpeed = GetFloat(values, "AnimationSpeed", 1f),
+                AudioClipId = GetInt(values, "AudioClipId", 0),
+                AudioEnabled = GetBool(values, "AudioEnabled", true),
+                AudioSpatial = GetBool(values, "AudioSpatial", false),
+                AudioPlayOnStart = GetBool(values, "AudioPlayOnStart", false),
+                AudioVolume = Math.Clamp(GetFloat(values, "AudioVolume", 1f), 0f, 1f),
+                AudioMaxDistance = MathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f))
             };
+        }
+
+        private static void SerializeJoint(StringBuilder builder, SceneJoint sceneJoint)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "Id", sceneJoint.Id);
+            AppendString(builder, ref first, "Name", sceneJoint.Name);
+            AppendString(builder, ref first, "Kind", sceneJoint.Kind.ToString());
+            AppendInt(builder, ref first, "BodyAId", sceneJoint.BodyAId);
+            AppendInt(builder, ref first, "BodyBId", sceneJoint.BodyBId);
+            AppendBool(builder, ref first, "Enabled", sceneJoint.Enabled);
+            AppendBool(builder, ref first, "CollideConnected", sceneJoint.CollideConnected);
+            AppendFloat(builder, ref first, "AnchorAX", sceneJoint.AnchorA.X);
+            AppendFloat(builder, ref first, "AnchorAY", sceneJoint.AnchorA.Y);
+            AppendFloat(builder, ref first, "AnchorBX", sceneJoint.AnchorB.X);
+            AppendFloat(builder, ref first, "AnchorBY", sceneJoint.AnchorB.Y);
+            AppendFloat(builder, ref first, "Frequency", sceneJoint.Frequency);
+            AppendFloat(builder, ref first, "DampingRatio", sceneJoint.DampingRatio);
+            AppendBool(builder, ref first, "MotorEnabled", sceneJoint.MotorEnabled);
+            AppendFloat(builder, ref first, "MotorSpeed", sceneJoint.MotorSpeed);
+            AppendFloat(builder, ref first, "MaxMotorTorque", sceneJoint.MaxMotorTorque);
+            builder.Append('}');
+        }
+
+        private static SceneJoint DeserializeJoint(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            SceneJointKind kind = SceneJointKind.Distance;
+            if (values.TryGetValue("Kind", out string kindValue) &&
+                Enum.TryParse(kindValue, true, out SceneJointKind parsedKind))
+            {
+                kind = parsedKind;
+            }
+
+            return new SceneJoint
+            {
+                Id = GetInt(values, "Id", 0),
+                Name = GetString(values, "Name", "Joint"),
+                Kind = kind,
+                BodyAId = GetInt(values, "BodyAId", 0),
+                BodyBId = GetInt(values, "BodyBId", 0),
+                Enabled = GetBool(values, "Enabled", true),
+                CollideConnected = GetBool(values, "CollideConnected", false),
+                AnchorA = new Vector2F(GetFloat(values, "AnchorAX", 0f), GetFloat(values, "AnchorAY", 0f)),
+                AnchorB = new Vector2F(GetFloat(values, "AnchorBX", 0f), GetFloat(values, "AnchorBY", 0f)),
+                Frequency = GetFloat(values, "Frequency", 0f),
+                DampingRatio = GetFloat(values, "DampingRatio", 0.2f),
+                MotorEnabled = GetBool(values, "MotorEnabled", false),
+                MotorSpeed = GetFloat(values, "MotorSpeed", 90f),
+                MaxMotorTorque = GetFloat(values, "MaxMotorTorque", 50f)
+            };
+        }
+
+        private static void SerializeAnimationClip(StringBuilder builder, SceneAnimationClip clip)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "Id", clip.Id);
+            AppendString(builder, ref first, "Name", clip.Name);
+            AppendName(builder, ref first, "Frames");
+            builder.Append('[');
+            if (clip.Frames != null)
+            {
+                for (int i = 0; i < clip.Frames.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    builder.Append(clip.Frames[i].ToString(CultureInfo.InvariantCulture));
+                }
+            }
+
+            builder.Append(']');
+            AppendFloat(builder, ref first, "FramesPerSecond", clip.FramesPerSecond);
+            AppendBool(builder, ref first, "Loop", clip.Loop);
+            AppendName(builder, ref first, "Events");
+            builder.Append('[');
+            if (clip.Events != null)
+            {
+                for (int i = 0; i < clip.Events.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    SerializeAnimationEvent(builder, clip.Events[i]);
+                }
+            }
+
+            builder.Append("]}");
+        }
+
+        private static void SerializeAnimationEvent(StringBuilder builder, SceneAnimationEvent animationEvent)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "Frame", animationEvent.Frame);
+            AppendString(builder, ref first, "Name", animationEvent.Name);
+            AppendInt(builder, ref first, "AudioClipId", animationEvent.AudioClipId);
+            builder.Append('}');
+        }
+
+        private static SceneAnimationClip DeserializeAnimationClip(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            SceneAnimationClip clip = new SceneAnimationClip
+            {
+                Id = GetInt(values, "Id", 0),
+                Name = GetString(values, "Name", "Animation"),
+                FramesPerSecond = MathF.Max(0.001f, GetFloat(values, "FramesPerSecond", 8f)),
+                Loop = GetBool(values, "Loop", true),
+                Frames = new List<int>(),
+                Events = new List<SceneAnimationEvent>()
+            };
+            if (values.TryGetValue("Frames", out string framesRaw))
+            {
+                ParseIntArray(framesRaw, clip.Frames);
+            }
+
+            if (values.TryGetValue("Events", out string eventsRaw) && !string.IsNullOrWhiteSpace(eventsRaw))
+            {
+                List<string> eventJson = SplitObjectArray(eventsRaw);
+                for (int i = 0; i < eventJson.Count; i++)
+                {
+                    clip.Events.Add(DeserializeAnimationEvent(eventJson[i]));
+                }
+            }
+
+            if (clip.Frames.Count == 0)
+            {
+                clip.Frames.Add(0);
+            }
+
+            return clip;
+        }
+
+        private static SceneAnimationEvent DeserializeAnimationEvent(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            return new SceneAnimationEvent
+            {
+                Frame = Math.Max(0, GetInt(values, "Frame", 0)),
+                Name = GetString(values, "Name", "Event"),
+                AudioClipId = Math.Max(0, GetInt(values, "AudioClipId", 0))
+            };
+        }
+
+        private static void SerializeAudioClip(StringBuilder builder, SceneAudioClip clip)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "Id", clip.Id);
+            AppendString(builder, ref first, "Name", clip.Name);
+            AppendString(builder, ref first, "Resource", clip.Resource);
+            AppendString(builder, ref first, "Bus", clip.Bus.ToString());
+            AppendBool(builder, ref first, "Loop", clip.Loop);
+            AppendFloat(builder, ref first, "BaseVolume", clip.BaseVolume);
+            AppendFloat(builder, ref first, "CooldownSeconds", clip.CooldownSeconds);
+            AppendInt(builder, ref first, "MaxInstances", clip.MaxInstances);
+            AppendInt(builder, ref first, "Priority", clip.Priority);
+            builder.Append('}');
+        }
+
+        private static SceneAudioClip DeserializeAudioClip(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            Alis.Core.Audio.AudioBus bus = Alis.Core.Audio.AudioBus.Effects;
+            if (values.TryGetValue("Bus", out string busValue) &&
+                Enum.TryParse(busValue, true, out Alis.Core.Audio.AudioBus parsedBus))
+            {
+                bus = parsedBus;
+            }
+
+            return new SceneAudioClip
+            {
+                Id = GetInt(values, "Id", 0),
+                Name = GetString(values, "Name", "Audio Clip"),
+                Resource = GetString(values, "Resource", string.Empty),
+                Bus = bus,
+                Loop = GetBool(values, "Loop", false),
+                BaseVolume = Math.Clamp(GetFloat(values, "BaseVolume", 1f), 0f, 1f),
+                CooldownSeconds = MathF.Max(0f, GetFloat(values, "CooldownSeconds", 0f)),
+                MaxInstances = Math.Max(1, GetInt(values, "MaxInstances", 4)),
+                Priority = GetInt(values, "Priority", 0)
+            };
+        }
+
+        private static void ParseIntArray(string raw, List<int> result)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return;
+            }
+
+            string text = raw.Trim();
+            int open = text.IndexOf('[');
+            int close = text.LastIndexOf(']');
+            if (open < 0 || close <= open)
+            {
+                return;
+            }
+
+            string inner = text.Substring(open + 1, close - open - 1);
+            string[] parts = inner.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string part = parts[i].Trim();
+                if (part.Length > 0 &&
+                    int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+                {
+                    result.Add(value);
+                }
+            }
         }
 
         private static List<string> SplitObjectArray(string raw)

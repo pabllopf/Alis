@@ -67,6 +67,20 @@ namespace Alis.App.Engine.Editor
                     };
                 case SceneShapeKind.Capsule:
                     return BuildCapsulePolygon(width, height, 10);
+                case SceneShapeKind.Polygon:
+                    return BuildRegularPolygon(width * 0.5f, height * 0.5f, Math.Clamp(sceneObject.PolygonSides, 3, 64));
+                case SceneShapeKind.Line:
+                {
+                    float thickness = MathF.Max(0.001f, MathF.Max(sceneObject.LineThickness, sceneObject.Size.Y));
+                    return new[]
+                    {
+                        new Vector2F(-width * 0.5f, -thickness * 0.5f),
+                        new Vector2F(width * 0.5f, -thickness * 0.5f),
+                        new Vector2F(width * 0.5f, thickness * 0.5f),
+                        new Vector2F(-width * 0.5f, thickness * 0.5f)
+                    };
+                }
+                case SceneShapeKind.Text:
                 case SceneShapeKind.Rectangle:
                 case SceneShapeKind.Empty:
                 default:
@@ -161,6 +175,20 @@ namespace Alis.App.Engine.Editor
                     Vector2F c = new Vector2F(-halfWidth, halfHeight);
                     return PointInTriangle(local, a, b, c);
                 }
+                case SceneShapeKind.Polygon:
+                {
+                    Vector2F[] polygon = BuildRegularPolygon(halfWidth, halfHeight, Math.Clamp(sceneObject.PolygonSides, 3, 64));
+                    return PointInPolygon(local, polygon);
+                }
+                case SceneShapeKind.Line:
+                {
+                    Vector2F a = LocalToWorld(sceneObject, new Vector2F(-halfWidth, 0f));
+                    Vector2F b = LocalToWorld(sceneObject, new Vector2F(halfWidth, 0f));
+                    float scaleX = MathF.Abs(sceneObject.Scale.X) < 0.0001f ? 1f : MathF.Abs(sceneObject.Scale.X);
+                    float scaleY = MathF.Abs(sceneObject.Scale.Y) < 0.0001f ? 1f : MathF.Abs(sceneObject.Scale.Y);
+                    float thickness = MathF.Max(sceneObject.LineThickness * MathF.Max(scaleX, scaleY), 1f);
+                    return DistanceToSegment(worldPoint, a, b) <= thickness * 0.5f + 3f;
+                }
                 default:
                     return MathF.Abs(local.X) <= halfWidth && MathF.Abs(local.Y) <= halfHeight;
             }
@@ -171,6 +199,16 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public static Vector2F GetTopCenter(SceneObject sceneObject) =>
             LocalToWorld(sceneObject, new Vector2F(0f, -MathF.Max(0.001f, sceneObject.Size.Y) * 0.5f));
+
+        /// <summary>
+        ///     Returns the world-space endpoints of a line object.
+        /// </summary>
+        public static void GetLineEndpoints(SceneObject sceneObject, out Vector2F start, out Vector2F end)
+        {
+            float halfWidth = MathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
+            start = LocalToWorld(sceneObject, new Vector2F(-halfWidth, 0f));
+            end = LocalToWorld(sceneObject, new Vector2F(halfWidth, 0f));
+        }
 
         /// <summary>
         ///     Returns the four world-space corners in top-left, top-right, bottom-right, bottom-left order.
@@ -186,6 +224,57 @@ namespace Alis.App.Engine.Editor
                 LocalToWorld(sceneObject, new Vector2F(halfWidth, halfHeight)),
                 LocalToWorld(sceneObject, new Vector2F(-halfWidth, halfHeight))
             };
+        }
+
+        private static Vector2F[] BuildRegularPolygon(float radiusX, float radiusY, int sides)
+        {
+            Vector2F[] points = new Vector2F[sides];
+            float offset = -MathF.PI * 0.5f;
+            for (int i = 0; i < sides; i++)
+            {
+                float angle = offset + MathF.PI * 2f * i / sides;
+                points[i] = new Vector2F(MathF.Cos(angle) * radiusX, MathF.Sin(angle) * radiusY);
+            }
+
+            return points;
+        }
+
+        private static bool PointInPolygon(Vector2F point, Vector2F[] polygon)
+        {
+            bool inside = false;
+            int count = polygon.Length;
+            for (int i = 0, j = count - 1; i < count; j = i++)
+            {
+                Vector2F pi = polygon[i];
+                Vector2F pj = polygon[j];
+                bool intersects = ((pi.Y > point.Y) != (pj.Y > point.Y)) &&
+                                  (point.X < (pj.X - pi.X) * (point.Y - pi.Y) / (pj.Y - pi.Y + 0.000001f) + pi.X);
+                if (intersects)
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        private static float DistanceToSegment(Vector2F point, Vector2F a, Vector2F b)
+        {
+            float dx = b.X - a.X;
+            float dy = b.Y - a.Y;
+            float lengthSquared = dx * dx + dy * dy;
+            if (lengthSquared < 0.0001f)
+            {
+                return MathF.Sqrt((point.X - a.X) * (point.X - a.X) + (point.Y - a.Y) * (point.Y - a.Y));
+            }
+
+            float t = ((point.X - a.X) * dx + (point.Y - a.Y) * dy) / lengthSquared;
+            t = Math.Clamp(t, 0f, 1f);
+            float projX = a.X + dx * t;
+            float projY = a.Y + dy * t;
+            float ex = point.X - projX;
+            float ey = point.Y - projY;
+            return MathF.Sqrt(ex * ex + ey * ey);
         }
 
         private static Vector2F[] BuildCirclePolygon(float radiusX, float radiusY, int segments)

@@ -68,6 +68,9 @@ namespace Alis.App.Engine.Windows
             EditorUi.Section("Scene");
             ImGui.Text($"Current: {editor.Scene.Name}");
             ImGui.Text($"Objects: {editor.Scene.Objects.Count}");
+            ImGui.Text($"Joints: {editor.Scene.Joints.Count}");
+            ImGui.Text($"Animation Clips: {editor.Scene.AnimationClips.Count}");
+            ImGui.Text($"Audio Clips: {editor.Scene.AudioClips.Count}");
             ImGui.Text($"World: {editor.Scene.WorldSize.X:0} x {editor.Scene.WorldSize.Y:0}");
             if (OperatingSystem.IsBrowser())
             {

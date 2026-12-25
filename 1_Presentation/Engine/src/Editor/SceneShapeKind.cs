@@ -9,6 +9,9 @@ namespace Alis.App.Engine.Editor
         Circle,
         Triangle,
         Capsule,
-        Empty
+        Empty,
+        Line,
+        Polygon,
+        Text
     }
 }

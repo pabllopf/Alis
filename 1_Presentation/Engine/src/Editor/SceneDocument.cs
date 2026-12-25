@@ -34,9 +34,44 @@ namespace Alis.App.Engine.Editor
         public int NextId { get; set; } = 1;
 
         /// <summary>
+        ///     Gets or sets the next joint identifier.
+        /// </summary>
+        public int NextJointId { get; set; } = 1;
+
+        /// <summary>
+        ///     Gets or sets the next animation clip identifier.
+        /// </summary>
+        public int NextAnimationClipId { get; set; } = 1;
+
+        /// <summary>
+        ///     Gets or sets the next audio clip identifier.
+        /// </summary>
+        public int NextAudioClipId { get; set; } = 1;
+
+        /// <summary>
+        ///     Gets or sets the audio listener position used for spatial audio.
+        /// </summary>
+        public Vector2F AudioListenerPosition { get; set; } = new Vector2F(640f, 360f);
+
+        /// <summary>
         ///     Gets or sets the scene objects.
         /// </summary>
         public List<SceneObject> Objects { get; set; } = new List<SceneObject>();
+
+        /// <summary>
+        ///     Gets or sets the scene joints.
+        /// </summary>
+        public List<SceneJoint> Joints { get; set; } = new List<SceneJoint>();
+
+        /// <summary>
+        ///     Gets or sets the sprite animation clips available to scene objects.
+        /// </summary>
+        public List<SceneAnimationClip> AnimationClips { get; set; } = new List<SceneAnimationClip>();
+
+        /// <summary>
+        ///     Gets or sets the audio clip definitions available to scene objects.
+        /// </summary>
+        public List<SceneAudioClip> AudioClips { get; set; } = new List<SceneAudioClip>();
 
         /// <summary>
         ///     Finds an object by identifier.
@@ -48,6 +83,54 @@ namespace Alis.App.Engine.Editor
                 if (Objects[i].Id == id)
                 {
                     return Objects[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        ///     Finds a joint by identifier.
+        /// </summary>
+        public SceneJoint FindJoint(int id)
+        {
+            for (int i = 0; i < Joints.Count; i++)
+            {
+                if (Joints[i].Id == id)
+                {
+                    return Joints[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        ///     Finds an animation clip by identifier.
+        /// </summary>
+        public SceneAnimationClip FindAnimationClip(int id)
+        {
+            for (int i = 0; i < AnimationClips.Count; i++)
+            {
+                if (AnimationClips[i].Id == id)
+                {
+                    return AnimationClips[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        ///     Finds an audio clip by identifier.
+        /// </summary>
+        public SceneAudioClip FindAudioClip(int id)
+        {
+            for (int i = 0; i < AudioClips.Count; i++)
+            {
+                if (AudioClips[i].Id == id)
+                {
+                    return AudioClips[i];
                 }
             }
 
@@ -83,12 +166,34 @@ namespace Alis.App.Engine.Editor
                 BackgroundColor = BackgroundColor,
                 Gravity = Gravity,
                 NextId = NextId,
-                Objects = new List<SceneObject>(Objects.Count)
+                NextJointId = NextJointId,
+                NextAnimationClipId = NextAnimationClipId,
+                NextAudioClipId = NextAudioClipId,
+                AudioListenerPosition = AudioListenerPosition,
+                Objects = new List<SceneObject>(Objects.Count),
+                Joints = new List<SceneJoint>(Joints.Count),
+                AnimationClips = new List<SceneAnimationClip>(AnimationClips.Count),
+                AudioClips = new List<SceneAudioClip>(AudioClips.Count)
             };
 
             for (int i = 0; i < Objects.Count; i++)
             {
                 clone.Objects.Add(Objects[i].Clone());
+            }
+
+            for (int i = 0; i < Joints.Count; i++)
+            {
+                clone.Joints.Add(Joints[i].Clone());
+            }
+
+            for (int i = 0; i < AnimationClips.Count; i++)
+            {
+                clone.AnimationClips.Add(AnimationClips[i].Clone());
+            }
+
+            for (int i = 0; i < AudioClips.Count; i++)
+            {
+                clone.AudioClips.Add(AudioClips[i].Clone());
             }
 
             return clone;
@@ -102,7 +207,11 @@ namespace Alis.App.Engine.Editor
             SceneDocument scene = new SceneDocument
             {
                 Name = "Sample 2D Scene",
-                NextId = 7
+                NextId = 16,
+                NextJointId = 3,
+                NextAnimationClipId = 2,
+                NextAudioClipId = 4,
+                AudioListenerPosition = new Vector2F(640f, 360f)
             };
 
             scene.Objects.Add(new SceneObject
@@ -127,7 +236,8 @@ namespace Alis.App.Engine.Editor
                 Shape = SceneShapeKind.Rectangle,
                 Position = new Vector2F(760f, 470f),
                 Size = new Vector2F(220f, 24f),
-                Color = new Vector4F(0.28f, 0.34f, 0.42f, 1f),
+                Color = new Vector4F(1f, 1f, 1f, 1f),
+                TexturePath = "Sprites/Engine_platform.bmp",
                 CornerRadius = 4f,
                 Order = 0,
                 PhysicsEnabled = true,
@@ -183,7 +293,13 @@ namespace Alis.App.Engine.Editor
                 Static = false,
                 Velocity = new Vector2F(60f, -30f),
                 GravityScale = 0.35f,
-                Restitution = 0.6f
+                Restitution = 0.6f,
+                AudioClipId = 2,
+                AudioEnabled = true,
+                AudioSpatial = true,
+                AudioPlayOnStart = false,
+                AudioVolume = 1f,
+                AudioMaxDistance = 520f
             });
 
             scene.Objects.Add(new SceneObject
@@ -197,6 +313,219 @@ namespace Alis.App.Engine.Editor
                 Order = 1,
                 PhysicsEnabled = true,
                 Static = true
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 7,
+                Name = "Hero Sprite",
+                Shape = SceneShapeKind.Rectangle,
+                Position = new Vector2F(470f, 560f),
+                Size = new Vector2F(56f, 56f),
+                Color = new Vector4F(1f, 1f, 1f, 1f),
+                TexturePath = "Sprites/Engine_hero_sheet.png",
+                SpriteColumns = 4,
+                SpriteRows = 1,
+                SpriteFrame = 0,
+                Order = 2,
+                PhysicsEnabled = true,
+                Static = false,
+                Restitution = 0.2f,
+                Friction = 0.4f,
+                AnimationClipId = 1,
+                AnimationAutoPlay = true,
+                AnimationSpeed = 1f,
+                AudioClipId = 1,
+                AudioEnabled = true,
+                AudioSpatial = true,
+                AudioPlayOnStart = false,
+                AudioVolume = 0.8f,
+                AudioMaxDistance = 450f
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 8,
+                Name = "Title Text",
+                Shape = SceneShapeKind.Text,
+                Position = new Vector2F(640f, 86f),
+                Size = new Vector2F(420f, 48f),
+                Color = new Vector4F(0.93f, 0.85f, 0.65f, 1f),
+                Text = "ALIS 2D ENGINE",
+                FontSize = 32f,
+                Order = 5
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 9,
+                Name = "Hex Gem",
+                Shape = SceneShapeKind.Polygon,
+                PolygonSides = 6,
+                Position = new Vector2F(620f, 310f),
+                Size = new Vector2F(72f, 72f),
+                Color = new Vector4F(0.62f, 0.35f, 0.95f, 1f),
+                Order = 2,
+                PhysicsEnabled = true,
+                Static = true
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 10,
+                Name = "Signal Line",
+                Shape = SceneShapeKind.Line,
+                Position = new Vector2F(930f, 585f),
+                Rotation = -18f,
+                Size = new Vector2F(180f, 5f),
+                LineThickness = 5f,
+                Color = new Vector4F(0.25f, 0.90f, 0.95f, 0.95f),
+                Order = 3,
+                PhysicsEnabled = false,
+                Static = true
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 11,
+                Name = "Pendulum Anchor",
+                Shape = SceneShapeKind.Circle,
+                Position = new Vector2F(620f, 250f),
+                Size = new Vector2F(18f, 18f),
+                Color = new Vector4F(0.45f, 0.50f, 0.58f, 1f),
+                Order = 1,
+                PhysicsEnabled = true,
+                Static = true
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 12,
+                Name = "Pendulum Ball",
+                Shape = SceneShapeKind.Circle,
+                Position = new Vector2F(700f, 250f),
+                Size = new Vector2F(38f, 38f),
+                Color = new Vector4F(0.94f, 0.48f, 0.26f, 1f),
+                Order = 2,
+                PhysicsEnabled = true,
+                Restitution = 0.35f,
+                Friction = 0.4f
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 13,
+                Name = "Crank Pivot",
+                Shape = SceneShapeKind.Circle,
+                Position = new Vector2F(1060f, 250f),
+                Size = new Vector2F(18f, 18f),
+                Color = new Vector4F(0.45f, 0.50f, 0.58f, 1f),
+                Order = 1,
+                PhysicsEnabled = true,
+                Static = true
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 14,
+                Name = "Crank Arm",
+                Shape = SceneShapeKind.Rectangle,
+                Position = new Vector2F(1060f, 250f),
+                Size = new Vector2F(96f, 14f),
+                Color = new Vector4F(0.25f, 0.78f, 0.68f, 1f),
+                CornerRadius = 3f,
+                Order = 2,
+                PhysicsEnabled = true,
+                Restitution = 0.2f,
+                Friction = 0.4f
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 15,
+                Name = "Goal Trigger",
+                Shape = SceneShapeKind.Rectangle,
+                Position = new Vector2F(1170f, 605f),
+                Size = new Vector2F(140f, 110f),
+                Color = new Vector4F(0.25f, 0.90f, 0.55f, 0.35f),
+                Order = 0,
+                PhysicsEnabled = true,
+                Static = true,
+                IsTrigger = true
+            });
+
+            scene.Joints.Add(new SceneJoint
+            {
+                Id = 1,
+                Name = "Pendulum Rope",
+                Kind = SceneJointKind.Distance,
+                BodyAId = 11,
+                BodyBId = 12,
+                Frequency = 0f,
+                DampingRatio = 0f
+            });
+
+            scene.Joints.Add(new SceneJoint
+            {
+                Id = 2,
+                Name = "Crank Hinge",
+                Kind = SceneJointKind.Revolute,
+                BodyAId = 13,
+                BodyBId = 14,
+                Enabled = true
+            });
+
+            scene.AnimationClips.Add(new SceneAnimationClip
+            {
+                Id = 1,
+                Name = "Hero Walk",
+                Frames = new List<int> {0, 1, 2, 3},
+                FramesPerSecond = 8f,
+                Loop = true,
+                Events = new List<SceneAnimationEvent>
+                {
+                    new SceneAnimationEvent {Frame = 1, Name = "Footstep", AudioClipId = 0},
+                    new SceneAnimationEvent {Frame = 3, Name = "Footstep", AudioClipId = 0}
+                }
+            });
+
+            scene.AudioClips.Add(new SceneAudioClip
+            {
+                Id = 1,
+                Name = "Hero Step",
+                Resource = "Audio/Engine_jump.wav",
+                Bus = Alis.Core.Audio.AudioBus.Effects,
+                Loop = false,
+                BaseVolume = 0.75f,
+                CooldownSeconds = 0.08f,
+                MaxInstances = 2,
+                Priority = 2
+            });
+
+            scene.AudioClips.Add(new SceneAudioClip
+            {
+                Id = 2,
+                Name = "Coin Pickup",
+                Resource = "Audio/Engine_coin.wav",
+                Bus = Alis.Core.Audio.AudioBus.Effects,
+                Loop = false,
+                BaseVolume = 0.9f,
+                CooldownSeconds = 0.1f,
+                MaxInstances = 2,
+                Priority = 3
+            });
+
+            scene.AudioClips.Add(new SceneAudioClip
+            {
+                Id = 3,
+                Name = "Ambience Loop",
+                Resource = "Audio/Engine_loop.wav",
+                Bus = Alis.Core.Audio.AudioBus.Ambience,
+                Loop = true,
+                BaseVolume = 0.4f,
+                CooldownSeconds = 0f,
+                MaxInstances = 1,
+                Priority = 1
             });
 
             return scene;
