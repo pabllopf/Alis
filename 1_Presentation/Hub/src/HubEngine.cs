@@ -37,6 +37,7 @@ using System.Runtime.CompilerServices;
 using Alis.Core.Graphic.Platforms.Web;
 #endif
 using Alis.App.Hub.Core;
+using Alis.App.Hub.Menus;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Matrix;
 using Alis.Core.Aspect.Math.Vector;
@@ -367,6 +368,8 @@ namespace Alis.App.Hub
 
             _spaceWork.OnInit();
             _spaceWork.OnStart();
+            ApplyApplicationIcon();
+            HubMenu.EnsureNativeMenu();
 
             for (int i = 0; i < 5; i++)
             {
@@ -452,6 +455,11 @@ namespace Alis.App.Hub
                 io.DeltaTime = (float) delta;
 
                 _spaceWork.IsRunning = platform.PollEvents();
+                if (_spaceWork.QuitRequested)
+                {
+                    _spaceWork.IsRunning = false;
+                }
+
                 if (!_spaceWork.IsRunning)
                 {
                     break;
@@ -548,6 +556,11 @@ namespace Alis.App.Hub
             _webIo.DeltaTime = (float) delta;
 
             _spaceWork.IsRunning = platform.PollEvents();
+            if (_spaceWork.QuitRequested)
+            {
+                _spaceWork.IsRunning = false;
+            }
+
             if (_spaceWork.IsRunning && UpdateWindowMetrics())
             {
                 ProcessKeyWithImgui();
@@ -1293,6 +1306,7 @@ namespace Alis.App.Hub
         /// </summary>
         public void Draw()
         {
+            HubMenu.EnsureNativeMenu();
             _spaceWork.io = ImGui.GetIo();
 
 
@@ -1417,6 +1431,68 @@ namespace Alis.App.Hub
             Gl.GlDisable(EnableCap.Blend);
             Gl.GlBindVertexArray(0);
             Gl.GlUseProgram(0);
+        }
+
+        /// <summary>
+        ///     Applies the platform-specific Hub application icon to the native window.
+        /// </summary>
+        private void ApplyApplicationIcon()
+        {
+            try
+            {
+                string iconFile;
+                if (OperatingSystem.IsBrowser())
+                {
+                    iconFile = "app.png";
+                }
+                else if (OperatingSystem.IsMacOS())
+                {
+                    iconFile = "logo.png";
+                }
+                else if (OperatingSystem.IsWindows())
+                {
+                    iconFile = "logo.ico";
+                }
+                else
+                {
+                    iconFile = "logo_256.bmp";
+                }
+
+                string iconPath = ResolveIconPath(iconFile);
+                if (!string.IsNullOrEmpty(iconPath))
+                {
+                    platform?.SetWindowIcon(iconPath);
+                }
+            }
+            catch (Exception exception)
+            {
+                Logger.Info("Could not apply the Hub application icon: " + exception.Message);
+            }
+        }
+
+        private static string ResolveIconPath(string fileName)
+        {
+            if (OperatingSystem.IsBrowser())
+            {
+                return fileName;
+            }
+
+            string baseDir = AppContext.BaseDirectory;
+            string[] candidates =
+            {
+                Path.Combine(baseDir, fileName),
+                Path.Combine(baseDir, "Properties", fileName),
+                Path.Combine(Directory.GetCurrentDirectory(), "Properties", fileName)
+            };
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (File.Exists(candidates[i]))
+                {
+                    return candidates[i];
+                }
+            }
+
+            return fileName;
         }
 
         /// <summary>

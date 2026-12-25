@@ -69,6 +69,22 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        [NativeImGuiFact]
+        public void TextUnformatted_ContributesLayoutWidthForNodeContent()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            Vector2F itemSize = default;
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("TextLayoutProbe");
+                ImGui.TextUnformatted("Hello visual scripting nodes");
+                itemSize = ImGui.GetItemRectSize();
+                ImGui.End();
+            });
+
+            Assert.True(itemSize.X > 20f, $"TextUnformatted item width was {itemSize.X}");
+        }
+
         [Fact]
         public void ConsoleWindow_NodeCommandsCreateWireInspectRemoveAndReportErrors()
         {

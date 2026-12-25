@@ -40,25 +40,35 @@ namespace Alis.App.Engine.Test
     public class TopMenuActionExecutionTest
     {
         /// <summary>
-        ///     Tests that execute menu action when action is preferences throws not implemented exception
+        ///     Preferences opens the Settings tool window without throwing even without a space work.
         /// </summary>
         [Fact]
-        public void ExecuteMenuAction_WhenActionIsPreferences_ThrowsNotImplementedException()
+        public void ExecuteMenuAction_WhenActionIsPreferences_DoesNotThrow()
         {
             Exception exception = Record.Exception(() => TopMenuAction.ExecuteMenuAction("Preferences"));
 
-            Assert.IsType<NotImplementedException>(exception);
+            Assert.Null(exception);
         }
 
         /// <summary>
-        ///     Tests that execute menu action when action is quit alis throws not implemented exception
+        ///     Quit Alis requests the host loop to exit cleanly.
         /// </summary>
         [Fact]
-        public void ExecuteMenuAction_WhenActionIsQuitAlis_ThrowsNotImplementedException()
+        public void ExecuteMenuAction_WhenActionIsQuitAlis_RequestsExit()
         {
-            Exception exception = Record.Exception(() => TopMenuAction.ExecuteMenuAction("Quit Alis"));
+            Alis.App.Engine.Core.SpaceWork spaceWork = new Alis.App.Engine.Core.SpaceWork();
+            TopMenuAction.SetSpaceWork(spaceWork);
+            try
+            {
+                TopMenuAction.ExecuteMenuAction("Quit Alis");
 
-            Assert.IsType<NotImplementedException>(exception);
+                Assert.True(spaceWork.QuitRequested);
+                Assert.False(spaceWork.IsRunning);
+            }
+            finally
+            {
+                TopMenuAction.SetSpaceWork(null);
+            }
         }
 
         /// <summary>

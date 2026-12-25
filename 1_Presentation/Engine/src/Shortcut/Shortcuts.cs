@@ -61,7 +61,7 @@ namespace Alis.App.Engine.Shortcut
                 Preferences = "Cmd+,";
                 QuitAlis = "Cmd+Q";
             }
-            else if (OperatingSystem.IsLinux() || OperatingSystem.IsWindows())
+            else
             {
                 NewScene = "Ctrl+N";
                 OpenScene = "Ctrl+O";

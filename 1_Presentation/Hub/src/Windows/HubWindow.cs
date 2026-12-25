@@ -28,9 +28,12 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.App.Hub.Core;
+using Alis.App.Hub.Menus;
 using Alis.App.Hub.Windows.Sections;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
@@ -77,7 +80,13 @@ namespace Alis.App.Hub.Windows
         /// </summary>
         internal int selectedMenuItem;
 
+        private bool _openAboutRequested;
+        private bool _openPreferencesRequested;
+
         //internal string searchQuery = " ";  // Variable para el buscador
+
+        /// <summary>Gets the currently selected Hub section index.</summary>
+        public int SelectedSection => selectedMenuItem;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="HubWindow" /> class
@@ -85,6 +94,7 @@ namespace Alis.App.Hub.Windows
         /// <param name="spaceWork">The space work</param>
         public HubWindow(SpaceWork spaceWork) : base(spaceWork)
         {
+            HubMenuAction.SetSpaceWork(spaceWork);
             CommunitySection = new CommunitySection(spaceWork);
             ProjectsSection = new ProjectsSection(spaceWork);
             EditorInstallationSection = new EditorInstallationSection(spaceWork);
@@ -135,82 +145,135 @@ namespace Alis.App.Hub.Windows
             ImGui.SetNextWindowPos(Vector2F.Zero);
             ImGui.SetNextWindowSize(screenSize);
 
-            ImGui.Begin("##MainWindow", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove);
+            ImGui.Begin("##MainWindow",
+                ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.MenuBar);
 
-            RenderSidebar(scale, screenSize);
-            RenderMainContentArea(scale, screenSize);
+            bool inlineMenu = !HubMenu.IsNativeMenuActive;
+            if (inlineMenu && ImGui.BeginMenuBar())
+            {
+                RenderInlineMenuBar();
+                ImGui.EndMenuBar();
+            }
+
+            float menuBarHeight = inlineMenu ? ImGui.GetFrameHeight() : 0f;
+            RenderSidebar(scale, screenSize, menuBarHeight);
+            RenderMainContentArea(scale, screenSize, menuBarHeight);
+            RenderHubModals();
 
             ImGui.End();
         }
 
-        /// <summary>
-        /// Renders the sidebar using the specified scale
-        /// </summary>
-        /// <param name="scale">The scale</param>
-        /// <param name="screenSize">The screen size</param>
-        internal void RenderSidebar(float scale, Vector2F screenSize)
+        /// <summary>Requests showing the About modal on the next rendered frame.</summary>
+        public void RequestAbout()
         {
-            ImGui.BeginChild("Sidebar", new Vector2F(220 * scale, screenSize.Y - 20 * scale), true);
+            _openAboutRequested = true;
+        }
 
-            ImGui.Separator();
-            ButtonsLeftMenu(scale);
+        /// <summary>Requests showing the Preferences modal on the next rendered frame.</summary>
+        public void RequestPreferences()
+        {
+            _openPreferencesRequested = true;
+        }
 
-            ImGui.SetCursorPosY(screenSize.Y - 70 * scale);
-            if (ImGui.Button($"{FontAwesome5.Cog} Preferences", new Vector2F(200 * scale, 40 * scale)))
+        /// <summary>Selects one of the Hub sections (0 Projects, 1 Installs, 2 Learn, 3 Community).</summary>
+        public void SelectSection(int index)
+        {
+            selectedMenuItem = Math.Clamp(index, 0, menuItems.Length - 1);
+        }
+
+        /// <summary>Refreshes the currently selected Hub section.</summary>
+        public void RefreshActiveSection()
+        {
+            switch (selectedMenuItem)
             {
-                OpenPreferences();
+                case 0:
+                    ProjectsSection.OnStart();
+                    break;
+                case 1:
+                    EditorInstallationSection.OnStart();
+                    break;
+                case 2:
+                    LearnSection.OnStart();
+                    break;
+                case 3:
+                    CommunitySection.OnStart();
+                    break;
+            }
+        }
+
+        private void RenderInlineMenuBar()
+        {
+            List<AppMenuGroup> groups = HubMenuCatalog.BuildGroups();
+            for (int g = 0; g < groups.Count; g++)
+            {
+                AppMenuGroup group = groups[g];
+                if (!ImGui.BeginMenu(group.Title))
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < group.Items.Count; i++)
+                {
+                    AppMenuItem item = group.Items[i];
+                    if (item == null)
+                    {
+                        continue;
+                    }
+
+                    if (item.Separator)
+                    {
+                        ImGui.Separator();
+                        continue;
+                    }
+
+                    string shortcut = item.Shortcut ?? string.Empty;
+                    if (ImGui.MenuItem(item.Label, shortcut))
+                    {
+                        HubMenuAction.Execute(item.ActionId);
+                    }
+                }
+
+                ImGui.EndMenu();
+            }
+        }
+
+        private void RenderHubModals()
+        {
+            if (_openAboutRequested)
+            {
+                _openAboutRequested = false;
+                ImGui.OpenPopup("About Alis");
             }
 
-            RenderPreferences();
+            if (_openPreferencesRequested)
+            {
+                _openPreferencesRequested = false;
+                ImGui.OpenPopup("Preferences");
+            }
 
-            ImGui.EndChild();
-        }
+            if (ImGui.BeginPopupModal("About Alis"))
+            {
+                ImGui.TextUnformatted("Alis Hub");
+                ImGui.TextUnformatted("Version latest");
+                ImGui.TextUnformatted("by Pablo Perdomo Falcón");
+                ImGui.Separator();
+                ImGui.TextUnformatted("Manage projects, editor installations and community resources.");
+                ImGui.Spacing();
+                if (ImGui.Button("Close##aboutClose"))
+                {
+                    ImGui.CloseCurrentPopup();
+                }
 
-        /// <summary>
-        /// Renders the main content area using the specified scale
-        /// </summary>
-        /// <param name="scale">The scale</param>
-        /// <param name="screenSize">The screen size</param>
-        internal void RenderMainContentArea(float scale, Vector2F screenSize)
-        {
-            ImGui.SameLine();
-            ImGui.BeginChild("MainContent", new Vector2F(screenSize.X - 220 * scale, screenSize.Y - 20 * scale), false);
-            RenderMainContent(scale);
-            ImGui.EndChild();
-        }
+                ImGui.EndPopup();
+            }
 
-        /// <summary>
-        ///     Renders the preferences
-        /// </summary>
-        private static void RenderPreferences()
-        {
             if (ImGui.BeginPopupModal("Preferences"))
             {
-                ImGui.Text("Preferences");
+                ImGui.TextUnformatted("Preferences");
                 ImGui.Separator();
-
-                ImGui.Text("Select your favorite color:");
-
-                ImGui.Separator();
-
-                ImGui.Text("Select your favorite font:");
-                ImGui.Text("This is a sample text with the selected font.");
-
-                ImGui.Separator();
-
-                ImGui.Text("Select your favorite font size:");
-
-                ImGui.Separator();
-
-                ImGui.Text("Select your favorite font style:");
-
-                ImGui.Separator();
-
-                ImGui.Text("Select your favorite font color:");
-
-                ImGui.Separator();
-
-                if (ImGui.Button("Close"))
+                ImGui.TextUnformatted("Hub preferences and default editor paths.");
+                ImGui.Spacing();
+                if (ImGui.Button("Close##prefsClose"))
                 {
                     ImGui.CloseCurrentPopup();
                 }
@@ -220,11 +283,39 @@ namespace Alis.App.Hub.Windows
         }
 
         /// <summary>
-        ///     Opens the preferences
+        /// Renders the sidebar using the specified scale
         /// </summary>
-        private static void OpenPreferences()
+        /// <param name="scale">The scale</param>
+        /// <param name="screenSize">The screen size</param>
+        internal void RenderSidebar(float scale, Vector2F screenSize, float menuBarHeight = 0f)
         {
-            ImGui.OpenPopup("Preferences");
+            float contentHeight = MathF.Max(120f, screenSize.Y - menuBarHeight - 20 * scale);
+            ImGui.BeginChild("Sidebar", new Vector2F(220 * scale, contentHeight), true);
+
+            ImGui.Separator();
+            ButtonsLeftMenu(scale);
+
+            ImGui.SetCursorPosY(MathF.Max(ImGui.GetCursorPosY(), contentHeight - 70 * scale));
+            if (ImGui.Button($"{FontAwesome5.Cog} Preferences", new Vector2F(200 * scale, 40 * scale)))
+            {
+                _openPreferencesRequested = true;
+            }
+
+            ImGui.EndChild();
+        }
+
+        /// <summary>
+        /// Renders the main content area using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
+        /// <param name="screenSize">The screen size</param>
+        internal void RenderMainContentArea(float scale, Vector2F screenSize, float menuBarHeight = 0f)
+        {
+            float contentHeight = MathF.Max(120f, screenSize.Y - menuBarHeight - 20 * scale);
+            ImGui.SameLine();
+            ImGui.BeginChild("MainContent", new Vector2F(screenSize.X - 220 * scale, contentHeight), false);
+            RenderMainContent(scale);
+            ImGui.EndChild();
         }
 
         /// <summary>

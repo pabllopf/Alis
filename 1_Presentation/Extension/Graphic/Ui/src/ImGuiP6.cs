@@ -1047,7 +1047,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool MenuItem(string label)
         {
-            byte ret = ImGuiNative.igMenuItem_Bool(Encoding.UTF8.GetBytes(label), null, 0, 1);
+            byte ret = ImGuiNative.igMenuItem_Bool(Utf8Z(label), null, 0, 1);
             return ret != 0;
         }
 
@@ -1059,7 +1059,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool MenuItem(string label, string shortcut)
         {
-            byte ret = ImGuiNative.igMenuItem_Bool(Encoding.UTF8.GetBytes(label), Encoding.UTF8.GetBytes(shortcut), 0, 1);
+            byte ret = ImGuiNative.igMenuItem_Bool(Utf8Z(label), Utf8Z(shortcut), 0, 1);
             return ret != 0;
         }
 
@@ -1072,8 +1072,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool MenuItem(string label, string shortcut, bool selected)
         {
-            byte ret = ImGuiNative.igMenuItem_Bool(Encoding.UTF8.GetBytes(label), Encoding.UTF8.GetBytes(shortcut), selected ? (byte) 1 : (byte) 0, 1);
-
+            byte ret = ImGuiNative.igMenuItem_Bool(Utf8Z(label), Utf8Z(shortcut), selected ? (byte) 1 : (byte) 0, 1);
             return ret != 0;
         }
 
@@ -1087,8 +1086,8 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool MenuItem(string label, string shortcut, bool selected, bool enabled)
         {
-            byte ret = ImGuiNative.igMenuItem_Bool(Encoding.UTF8.GetBytes(label), Encoding.UTF8.GetBytes(shortcut), selected ? (byte) 1 : (byte) 0, enabled ? (byte) 1 : (byte) 0);
-
+            byte ret = ImGuiNative.igMenuItem_Bool(Utf8Z(label), Utf8Z(shortcut), selected ? (byte) 1 : (byte) 0,
+                enabled ? (byte) 1 : (byte) 0);
             return ret != 0;
         }
 
@@ -1101,8 +1100,24 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool MenuItem(string label, string shortcut, ref bool pSelected)
         {
-            byte ret = ImGuiNative.igMenuItem_BoolPtr(Encoding.UTF8.GetBytes(label), Encoding.UTF8.GetBytes(shortcut), pSelected, true);
+            byte ret = ImGuiNative.igMenuItem_BoolPtr(Utf8Z(label), Utf8Z(shortcut), pSelected, true);
             return ret != 0;
+        }
+
+        /// <summary>
+        ///     Encodes a managed string as a null-terminated UTF-8 buffer for native ImGui calls.
+        /// </summary>
+        private static byte[] Utf8Z(string value)
+        {
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
+
+            byte[] bytes = Encoding.UTF8.GetBytes(value);
+            byte[] terminated = new byte[bytes.Length + 1];
+            System.Buffer.BlockCopy(bytes, 0, terminated, 0, bytes.Length);
+            return terminated;
         }
     }
 }

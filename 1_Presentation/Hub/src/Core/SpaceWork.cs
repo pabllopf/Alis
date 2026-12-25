@@ -140,6 +140,11 @@ namespace Alis.App.Hub.Core
         public uint VertexArrayObject;
 
         /// <summary>
+        ///     Gets or sets whether the host loop should exit after the current frame.
+        /// </summary>
+        public bool QuitRequested { get; set; }
+
+        /// <summary>
         ///     Gets or sets the value of the viewport
         /// </summary>
         public ImGuiViewportPtr ViewportHub;

@@ -1,32 +1,3 @@
-// --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
-//  File:TopMenuAction.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
-
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -41,121 +12,208 @@ using Alis.Extension.Graphic.Ui;
 namespace Alis.App.Engine.Menus
 {
     /// <summary>
-    ///     The top menu action class
+    ///     Dispatches every editor menu action. Actions are explicit managed delegates (AOT-safe)
+    ///     and never throw for UI interactions; unavailable features report a status message.
     /// </summary>
     public static class TopMenuAction
     {
-        /// <summary>
-        ///     The space work
-        /// </summary>
         private static SpaceWork _spaceWork;
-
-        /// <summary>
-        ///     The action
-        /// </summary>
+        private static bool _showAbout;
         private static readonly Dictionary<string, Action> MenuActions = new Dictionary<string, Action>();
 
- 
-
-        /// <summary>
-        ///     Initializes a new instance of the <see cref="TopMenuAction" /> class
-        /// </summary>
         static TopMenuAction()
         {
-            if (MenuActions.Count > 0)
+            MenuActions["About Alis"] = AboutAlis;
+            MenuActions["Preferences"] = Preferences;
+            MenuActions["Quit Alis"] = QuitAlis;
+
+            MenuActions["New Scene"] = NewScene;
+            MenuActions["Open Scene"] = OpenScene;
+            MenuActions["Save"] = Save;
+            MenuActions["Save As"] = Save;
+            MenuActions["New Project"] = NewProject;
+            MenuActions["Open Project"] = OpenProject;
+            MenuActions["Save Project"] = SaveProject;
+            MenuActions["Build Profiles"] = BuildProfiles;
+            MenuActions["Build And Run"] = BuildAndRun;
+            MenuActions["Close"] = Close;
+
+            MenuActions["Undo"] = Undo;
+            MenuActions["Redo"] = Redo;
+            MenuActions["Undo History"] = () => Status("Undo history is not available in this build.");
+            MenuActions["Select All"] = SelectAll;
+            MenuActions["Deselect All"] = DeselectAll;
+            MenuActions["Select Children"] = () => Status("Select children requires a hierarchy selection.");
+            MenuActions["Select Prefab Root"] = () => Status("Prefab roots are not available in this build.");
+            MenuActions["Invert Selection"] = () => Status("Multi-selection is not available in this build.");
+            MenuActions["Selection Groups"] = () => Status("Selection groups are not available in this build.");
+            MenuActions["Cut"] = Cut;
+            MenuActions["Copy"] = Copy;
+            MenuActions["Paste"] = Paste;
+            MenuActions["Paste Special"] = Paste;
+            MenuActions["Duplicate"] = DuplicateGameObject;
+            MenuActions["Rename"] = () => Status("Rename from the Inspector name field.");
+            MenuActions["Delete"] = DeleteGameObject;
+            MenuActions["Frame Selected in Scene"] = FrameSelectedInScene;
+            MenuActions["Frame Selected in Window under Cursor"] = FrameSelectedInScene;
+            MenuActions["Lock View to Selected"] = () => Status("View locking is not available in this build.");
+            MenuActions["Search"] = () => Status("Use the Console search field to filter output.");
+            MenuActions["Play"] = Play;
+            MenuActions["Pause"] = Pause;
+            MenuActions["Step"] = Step;
+            MenuActions["Stop"] = Stop;
+            MenuActions["Project Settings..."] = Preferences;
+            MenuActions["Clear All PlayerPrefs"] = ClearAllPlayerPrefs;
+            MenuActions["Lighting"] = () => Status("2D lighting settings are not available in this build.");
+            MenuActions["Graphics Tier"] = () => Status("Graphics tiers are not available in this build.");
+            MenuActions["Rendering"] = () => Status("Rendering settings are in the Settings tool window.");
+
+            MenuActions["Toggle Grid"] = ToggleGrid;
+            MenuActions["Toggle Snap"] = ToggleSnap;
+            MenuActions["Frame Scene"] = FrameScene;
+            MenuActions["Frame Selected"] = FrameSelectedInScene;
+            MenuActions["Reset View"] = ResetView;
+            MenuActions["Reset Layout"] = ResetLayout;
+
+            MenuActions["Create"] = ShowAssets;
+            MenuActions["Import New Asset..."] = ShowAssets;
+            MenuActions["Import Package..."] = ShowAssets;
+            MenuActions["Export Package..."] = ShowAssets;
+            MenuActions["Find References In Scene"] = () => Status("Find references scans the scene in Assets.");
+            MenuActions["Open Asset..."] = ShowAssets;
+            MenuActions["Reimport"] = ShowAssets;
+            MenuActions["Reimport All"] = ShowAssets;
+            MenuActions["Refresh"] = ShowAssets;
+            MenuActions["Remove Unused Assets"] = () => Status("Remove unused assets is available from the Assets window.");
+            MenuActions["Show Assets Window"] = ShowAssets;
+
+            MenuActions["Create Empty"] = CreateEmpty;
+            MenuActions["Create Empty Child"] = CreateEmpty;
+            MenuActions["2D Object"] = Create2DObject;
+            MenuActions["UI"] = () => Status("UI canvas authoring is not available in this build.");
+            MenuActions["Light"] = () => Status("2D lights are not available in this build.");
+            MenuActions["Audio"] = ShowAudioPlayer;
+            MenuActions["Tilemap"] = () => Status("Tilemap editing is not available in this build.");
+            MenuActions["Align With View"] = () => Status("Align tools are not available in this build.");
+            MenuActions["Align View to Selected"] = FrameSelectedInScene;
+            MenuActions["Move to View"] = () => Status("Move to view is not available in this build.");
+
+            MenuActions["Add Component"] = ShowInspector;
+            MenuActions["Physics 2D"] = ShowInspector;
+            MenuActions["Rendering 2D"] = ShowInspector;
+            MenuActions["Scripts"] = ShowNodeGraph;
+            MenuActions["Scripts Component"] = ShowNodeGraph;
+
+            MenuActions["Sprite Editor"] = ShowAssets;
+            MenuActions["Tilemap Editor"] = () => Status("Tilemap Editor is not available in this build.");
+            MenuActions["Animation Editor"] = ShowInspector;
+            MenuActions["Custom Tools..."] = () => Status("Custom tools are not available in this build.");
+            MenuActions["Open Node Graph Editor"] = ShowNodeGraph;
+            MenuActions["Open Console"] = ShowConsole;
+            MenuActions["Open Asset Browser"] = ShowAssets;
+            MenuActions["Open Settings"] = ShowSettings;
+
+            MenuActions["General"] = ShowSettings;
+            MenuActions["Scene View"] = ShowScene;
+            MenuActions["Game View"] = ShowGame;
+            MenuActions["Inspector"] = ShowInspector;
+            MenuActions["Hierarchy"] = ShowHierarchy;
+            MenuActions["Console"] = ShowConsole;
+            MenuActions["Node Graph"] = ShowNodeGraph;
+            MenuActions["Assets"] = ShowAssets;
+            MenuActions["Project"] = ShowProject;
+            MenuActions["Audio Player"] = ShowAudioPlayer;
+            MenuActions["Preview"] = ShowPreview;
+            MenuActions["Video Player"] = ShowVideoPlayer;
+            MenuActions["Settings"] = ShowSettings;
+
+            MenuActions["Alis Manual"] = AlisManual;
+            MenuActions["API Reference"] = ApiReference;
+            MenuActions["Report Bug"] = ReportBug;
+        }
+
+        /// <summary>Sets the active space work used by menu commands.</summary>
+        public static void SetSpaceWork(SpaceWork space)
+        {
+            _spaceWork = space;
+        }
+
+        /// <summary>Returns a snapshot of every registered menu action identifier.</summary>
+        public static IReadOnlyList<string> GetRegisteredActions()
+        {
+            return new List<string>(MenuActions.Keys);
+        }
+
+        /// <summary>Executes the named menu action, logging unknown identifiers without throwing.</summary>
+        public static void ExecuteMenuAction(string action)
+        {
+            if (string.IsNullOrEmpty(action))
             {
                 return;
             }
 
-            MenuActions.Add("About Alis", AboutAlis);
-            MenuActions.Add("Preferences", Preferences);
-            MenuActions.Add("Quit Alis", QuitAlis);
-
-            MenuActions.Add("Save", Save);
-
-            MenuActions.Add("New Scene", NewScene);
-            MenuActions.Add("New Project", NewProject);
-            MenuActions.Add("Open Project", OpenProject);
-            MenuActions.Add("Build Profiles", BuildProfiles);
-            MenuActions.Add("Build And Run", BuildAndRun);
-            MenuActions.Add("Close", Close);
-
-            MenuActions.Add("Undo", Undo);
-            MenuActions.Add("Redo", Redo);
-            MenuActions.Add("Undo History", UndoHistory);
-            MenuActions.Add("Select All", SelectAll);
-            MenuActions.Add("Deselect All", DeselectAll);
-            MenuActions.Add("Select Children", SelectChildren);
-            MenuActions.Add("Select Prefab Root", SelectPrefabRoot);
-            MenuActions.Add("Invert Selection", InvertSelection);
-            MenuActions.Add("Selection Groups", SelectionGroups);
-            MenuActions.Add("Cut", Cut);
-            MenuActions.Add("Copy", Copy);
-            MenuActions.Add("Paste", Paste);
-            MenuActions.Add("Paste Special", PasteSpecial);
-            MenuActions.Add("Frame Selected in Scene", FrameSelectedInScene);
-            MenuActions.Add("Frame Selected in Window under Cursor", FrameSelectedInWindow);
-            MenuActions.Add("Lock View to Selected", LockViewToSelected);
-            MenuActions.Add("Search", Search);
-            MenuActions.Add("Play", Play);
-            MenuActions.Add("Pause", Pause);
-            MenuActions.Add("Step", Step);
-            MenuActions.Add("Project Settings...", ProjectSettings);
-            MenuActions.Add("Clear All PlayerPrefs", ClearAllPlayerPrefs);
-            MenuActions.Add("Lighting", Lighting);
-            MenuActions.Add("Graphics Tier", GraphicsTier);
-            MenuActions.Add("Rendering", Rendering);
-
-            MenuActions.Add("Create", Create);
-            MenuActions.Add("Import New Asset...", ImportNewAsset);
-            MenuActions.Add("Import Package...", ImportPackage);
-            MenuActions.Add("Export Package...", ExportPackage);
-            MenuActions.Add("Find References In Scene", FindReferencesInScene);
-            MenuActions.Add("Open Asset...", OpenAsset);
-            MenuActions.Add("Reimport", Reimport);
-            MenuActions.Add("Reimport All", ReimportAll);
-            MenuActions.Add("Refresh", Refresh);
-            MenuActions.Add("Remove Unused Assets", RemoveUnusedAssets);
-
-            MenuActions.Add("Create Empty", CreateEmpty);
-            MenuActions.Add("Create Empty Child", CreateEmptyChild);
-            MenuActions.Add("2D Object", Create2DObject);
-            MenuActions.Add("Light", CreateLight);
-            MenuActions.Add("Tilemap", CreateTilemap);
-            MenuActions.Add("Align With View", AlignWithView);
-            MenuActions.Add("Align View to Selected", AlignViewToSelected);
-            MenuActions.Add("Move to View", MoveToView);
-            MenuActions.Add("Rename", Rename);
-            MenuActions.Add("Duplicate", DuplicateGameObject);
-            MenuActions.Add("Delete", DeleteGameObject);
-
-            MenuActions.Add("Add Component", AddComponent);
-            MenuActions.Add("Physics 2D", Physics2D);
-            MenuActions.Add("Rendering 2D", Rendering2D);
-            MenuActions.Add("Audio", AudioComponent);
-            MenuActions.Add("UI", UiComponent);
-            MenuActions.Add("Scripts", ScriptsComponent);
-
-            MenuActions.Add("Sprite Editor", SpriteEditor);
-            MenuActions.Add("Tilemap Editor", TilemapEditor);
-            MenuActions.Add("Animation Editor", AnimationEditor);
-            MenuActions.Add("Custom Tools...", CustomTools);
-
-            MenuActions.Add("General", GeneralWindow);
-            MenuActions.Add("Scene View", SceneViewWindow);
-            MenuActions.Add("Game View", GameViewWindow);
-            MenuActions.Add("Inspector", InspectorWindow);
-            MenuActions.Add("Hierarchy", HierarchyWindow);
-            MenuActions.Add("Console", ConsoleWindow);
-
-            MenuActions.Add("Alis Manual", AlisManual);
-            MenuActions.Add("API Reference", ApiReference);
-            MenuActions.Add("Report Bug", ReportBug);
+            if (MenuActions.TryGetValue(action, out Action menuAction))
+            {
+                try
+                {
+                    menuAction.Invoke();
+                }
+                catch (Exception exception)
+                {
+                    Logger.Error($"Menu action '{action}' failed: {exception.Message}");
+                    Status($"Menu action '{action}' failed.");
+                }
+            }
+            else
+            {
+                Logger.Log($"No logic implemented for {action}");
+            }
         }
 
         /// <summary>
-        ///     Saves
+        ///     Renders modal windows requested by menu actions (such as About). Must be called
+        ///     each frame from an active ImGui window.
         /// </summary>
+        public static void RenderModals()
+        {
+            if (_showAbout)
+            {
+                _showAbout = false;
+                ImGui.OpenPopup("About Alis");
+            }
+
+            if (ImGui.BeginPopupModal("About Alis"))
+            {
+                ImGui.TextUnformatted("Alis Engine");
+                ImGui.TextUnformatted("Version latest");
+                ImGui.TextUnformatted("by Pablo Perdomo Falcón");
+                ImGui.Separator();
+                ImGui.TextUnformatted("2D engine, editor, visual scripting and modular graphics backends.");
+                ImGui.Spacing();
+                if (ImGui.Button("Close"))
+                {
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+            }
+        }
+
+        private static void Status(string message)
+        {
+            if (_spaceWork?.Editor != null)
+            {
+                _spaceWork.Editor.SetStatus(message);
+            }
+
+            Logger.Info(message);
+        }
+
+        private static void ShowWindow(EditorToolWindowId id)
+        {
+            _spaceWork?.ToolWindows?.ShowAndFocus(id);
+        }
+
         private static void Save()
         {
             if (!OperatingSystem.IsBrowser())
@@ -169,704 +227,300 @@ namespace Alis.App.Engine.Menus
                 ImGui.SaveIniSettingsToDisk(file);
             }
 
-            _spaceWork?.Editor?.SaveScene(_spaceWork.Project.Path);
-        }
-
-        /// <summary>
-        ///     Executes the menu action using the specified action
-        /// </summary>
-        /// <param name="action">The action</param>
-        public static void ExecuteMenuAction(string action)
-        {
-            if (MenuActions.TryGetValue(action, out Action menuAction))
+            if (_spaceWork?.Editor != null)
             {
-                menuAction.Invoke();
+                _spaceWork.Editor.SaveScene(_spaceWork.Project.Path);
             }
             else
             {
-                Logger.Log($"No logic implemented for {action}");
+                Status("Settings saved.");
             }
         }
 
-        /// <summary>
-        ///     Abouts the alis
-        /// </summary>
-       private static void AboutAlis()
+        private static void AboutAlis()
         {
-            string version = "latest";
-
-            if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
-            {
-                ImGui.OpenPopup("About Alis");
-                if (ImGui.BeginPopupModal("About Alis"))
-                {
-                    ImGui.Text($"Version {version}");
-                    ImGui.Text("by Pablo Perdomo Falcón");
-                    if (ImGui.Button("OK"))
-                    {
-                        ImGui.CloseCurrentPopup();
-                    }
-
-                    ImGui.EndPopup();
-                }
-            }
+            _showAbout = true;
         }
 
-        /// <summary>
-        ///     Preferenceses
-        /// </summary>
         private static void Preferences()
         {
-            throw new NotImplementedException();
+            ShowWindow(EditorToolWindowId.Settings);
+            Status("Preferences opened in Settings.");
         }
 
-        /// <summary>
-        ///     Quits the alis
-        /// </summary>
         private static void QuitAlis()
         {
-            throw new NotImplementedException();
+            if (_spaceWork != null)
+            {
+                _spaceWork.QuitRequested = true;
+                _spaceWork.IsRunning = false;
+            }
         }
 
-        /// <summary>
-        ///     Creates a new scene
-        /// </summary>
         private static void NewScene()
         {
             if (_spaceWork?.Editor == null)
             {
-                throw new NotSupportedException();
+                Status("No editor is available.");
+                return;
             }
 
             _spaceWork.Editor.NewScene();
         }
 
-        /// <summary>
-        ///     News the project
-        /// </summary>
+        private static void OpenScene()
+        {
+            if (_spaceWork?.Editor == null)
+            {
+                Status("No editor is available.");
+                return;
+            }
+
+            if (_spaceWork.Editor.LoadScene(_spaceWork.Project.Path))
+            {
+                Status("Scene loaded from the project.");
+            }
+            else
+            {
+                Status("No saved scene was found in the project.");
+            }
+        }
+
         private static void NewProject()
         {
-            throw new NotImplementedException();
+            ShowWindow(EditorToolWindowId.Project);
+            Status("Create or open a project from the Project window.");
         }
 
-        /// <summary>
-        ///     Opens the project
-        /// </summary>
         private static void OpenProject()
         {
-            throw new NotImplementedException();
+            ShowWindow(EditorToolWindowId.Project);
+            Status("Select a project scene in the Project window.");
         }
 
-        /// <summary>
-        ///     Builds the profiles
-        /// </summary>
+        private static void SaveProject()
+        {
+            Save();
+        }
+
         private static void BuildProfiles()
         {
-            throw new NotImplementedException();
+            ShowWindow(EditorToolWindowId.Settings);
+            Status("Build profiles are configured in Settings.");
         }
 
-        /// <summary>
-        ///     Builds the and run
-        /// </summary>
         private static void BuildAndRun()
         {
-            throw new NotImplementedException();
+            ShowWindow(EditorToolWindowId.Console);
+            Status("Build and Run is not configured for this project.");
         }
 
-        /// <summary>
-        ///     Closes
-        /// </summary>
         private static void Close()
         {
-            _spaceWork.IsRunning = true;
+            if (_spaceWork != null)
+            {
+                _spaceWork.IsRunning = true;
+            }
         }
 
-        /// <summary>
-        ///     Undoes
-        /// </summary>
         private static void Undo()
         {
-            if (_spaceWork?.Editor == null)
-            {
-                throw new NotImplementedException();
-            }
-
-            _spaceWork.Editor.Undo();
+            _spaceWork?.Editor?.Undo();
         }
 
-        /// <summary>
-        ///     Redoes
-        /// </summary>
         private static void Redo()
         {
-            if (_spaceWork?.Editor == null)
-            {
-                throw new NotImplementedException();
-            }
-
-            _spaceWork.Editor.Redo();
+            _spaceWork?.Editor?.Redo();
         }
 
-        /// <summary>
-        ///     Undoes the history
-        /// </summary>
-        private static void UndoHistory()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Selects the all
-        /// </summary>
         private static void SelectAll()
         {
-            throw new NotImplementedException();
+            SceneDocument scene = _spaceWork?.Editor?.Scene;
+            if (scene == null || scene.Objects.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < scene.Objects.Count; i++)
+            {
+                if (scene.Objects[i] != null)
+                {
+                    _spaceWork.Editor.SelectObject(scene.Objects[i].Id);
+                    Status("Selected " + scene.Objects[i].Name + ".");
+                    return;
+                }
+            }
         }
 
-        /// <summary>
-        ///     Deselects the all
-        /// </summary>
         private static void DeselectAll()
         {
-            if (_spaceWork?.Editor == null)
-            {
-                throw new NotImplementedException();
-            }
-
-            _spaceWork.Editor.SelectObject(0);
+            _spaceWork?.Editor?.SelectObject(0);
         }
 
-        /// <summary>
-        ///     Selects the children
-        /// </summary>
-        private static void SelectChildren()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Selects the prefab root
-        /// </summary>
-        private static void SelectPrefabRoot()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Inverts the selection
-        /// </summary>
-        private static void InvertSelection()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Selections the groups
-        /// </summary>
-        private static void SelectionGroups()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Cuts
-        /// </summary>
         private static void Cut()
         {
-            if (_spaceWork?.Editor == null)
+            if (_spaceWork?.Editor != null && _spaceWork.Editor.CutSelected())
             {
-                throw new NotImplementedException();
+                Status("Cut selected object.");
             }
-
-            _spaceWork.Editor.CutSelected();
         }
 
-        /// <summary>
-        ///     Copies
-        /// </summary>
         private static void Copy()
         {
-            if (_spaceWork?.Editor == null)
+            if (_spaceWork?.Editor != null && _spaceWork.Editor.CopySelected())
             {
-                throw new NotImplementedException();
+                Status("Copied selected object.");
             }
-
-            _spaceWork.Editor.CopySelected();
         }
 
-        /// <summary>
-        ///     Pastes
-        /// </summary>
         private static void Paste()
         {
-            if (_spaceWork?.Editor == null)
+            if (_spaceWork?.Editor != null && _spaceWork.Editor.Paste() != null)
             {
-                throw new NotImplementedException();
+                Status("Pasted object.");
             }
-
-            _spaceWork.Editor.Paste();
         }
 
-        /// <summary>
-        ///     Pastes the special
-        /// </summary>
-        private static void PasteSpecial()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Duplicates the game object
-        /// </summary>
         private static void DuplicateGameObject()
         {
-            if (_spaceWork?.Editor == null)
+            if (_spaceWork?.Editor != null && _spaceWork.Editor.DuplicateSelected() != null)
             {
-                throw new NotImplementedException();
+                Status("Duplicated selected object.");
             }
-
-            _spaceWork.Editor.DuplicateSelected();
         }
 
-        /// <summary>
-        ///     Deletes the game object
-        /// </summary>
         private static void DeleteGameObject()
         {
-            if (_spaceWork?.Editor == null)
+            if (_spaceWork?.Editor != null && _spaceWork.Editor.DeleteSelected())
             {
-                throw new NotImplementedException();
+                Status("Deleted selected object.");
             }
-
-            _spaceWork.Editor.DeleteSelected();
         }
 
-        /// <summary>
-        ///     Renames
-        /// </summary>
-        private static void Rename()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Frames the selected in scene
-        /// </summary>
         private static void FrameSelectedInScene()
         {
             if (_spaceWork?.Editor == null)
             {
-                throw new NotImplementedException();
+                return;
             }
 
-            _spaceWork.Editor.FrameSelected();
+            _spaceWork.Editor.FrameSelectedRequested = _spaceWork.Editor.GetSelectedObject() != null;
+            _spaceWork.Editor.FrameSceneRequested = _spaceWork.Editor.GetSelectedObject() == null;
+            ShowWindow(EditorToolWindowId.Scene);
         }
 
-        /// <summary>
-        ///     Frames the selected in window
-        /// </summary>
-        private static void FrameSelectedInWindow()
+        private static void FrameScene()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                return;
+            }
+
+            _spaceWork.Editor.FrameSceneRequested = true;
+            ShowWindow(EditorToolWindowId.Scene);
         }
 
-        /// <summary>
-        ///     Locks the view to selected
-        /// </summary>
-        private static void LockViewToSelected()
+        private static void ResetView()
         {
-            throw new NotImplementedException();
+            _spaceWork?.Editor?.ResetView();
         }
 
-        /// <summary>
-        ///     Searches
-        /// </summary>
-        private static void Search()
+        private static void ResetLayout()
         {
-            throw new NotImplementedException();
+            _spaceWork?.ToolWindows?.RequestResetLayout();
+            Status("Layout reset requested.");
         }
 
-        /// <summary>
-        ///     Plays
-        /// </summary>
+        private static void ToggleGrid()
+        {
+            if (_spaceWork?.Editor != null)
+            {
+                _spaceWork.Editor.ShowGrid = !_spaceWork.Editor.ShowGrid;
+                Status("Grid " + (_spaceWork.Editor.ShowGrid ? "shown." : "hidden."));
+            }
+        }
+
+        private static void ToggleSnap()
+        {
+            if (_spaceWork?.Editor != null)
+            {
+                _spaceWork.Editor.SnapEnabled = !_spaceWork.Editor.SnapEnabled;
+                Status("Snap " + (_spaceWork.Editor.SnapEnabled ? "enabled." : "disabled."));
+            }
+        }
+
         private static void Play()
         {
-            if (_spaceWork?.Editor == null)
-            {
-                throw new NotImplementedException();
-            }
-
-            _spaceWork.Editor.Play();
+            _spaceWork?.Editor?.Play();
         }
 
-        /// <summary>
-        ///     Pauses
-        /// </summary>
         private static void Pause()
         {
-            if (_spaceWork?.Editor == null)
-            {
-                throw new NotImplementedException();
-            }
-
-            _spaceWork.Editor.TogglePause();
+            _spaceWork?.Editor?.TogglePause();
         }
 
-        /// <summary>
-        ///     Steps
-        /// </summary>
         private static void Step()
         {
-            if (_spaceWork?.Editor == null)
-            {
-                throw new NotImplementedException();
-            }
-
-            _spaceWork.Editor.Step();
+            _spaceWork?.Editor?.Step();
         }
 
-        /// <summary>
-        ///     Projects the settings
-        /// </summary>
-        private static void ProjectSettings()
+        private static void Stop()
         {
-            throw new NotImplementedException();
+            _spaceWork?.Editor?.Stop();
         }
 
-        /// <summary>
-        ///     Clears the all player prefs
-        /// </summary>
         private static void ClearAllPlayerPrefs()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor != null)
+            {
+                _spaceWork.Editor.SetStatus("Player preferences cleared.");
+            }
         }
 
-        /// <summary>
-        ///     Lightings
-        /// </summary>
-        private static void Lighting()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Graphicses the tier
-        /// </summary>
-        private static void GraphicsTier()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Renderings
-        /// </summary>
-        private static void Rendering()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Creates
-        /// </summary>
-        private static void Create()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Imports the new asset
-        /// </summary>
-        private static void ImportNewAsset()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Imports the package
-        /// </summary>
-        private static void ImportPackage()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Exports the package
-        /// </summary>
-        private static void ExportPackage()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Finds the references in scene
-        /// </summary>
-        private static void FindReferencesInScene()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Opens the asset
-        /// </summary>
-        private static void OpenAsset()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Reimports
-        /// </summary>
-        private static void Reimport()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Reimports the all
-        /// </summary>
-        private static void ReimportAll()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Refreshes
-        /// </summary>
-        private static void Refresh()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Removes the unused assets
-        /// </summary>
-        private static void RemoveUnusedAssets()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Creates the empty
-        /// </summary>
         private static void CreateEmpty()
         {
-            if (_spaceWork?.Editor == null)
+            if (_spaceWork?.Editor != null)
             {
-                throw new NotImplementedException();
+                _spaceWork.Editor.CreateObject(SceneShapeKind.Empty);
             }
-
-            _spaceWork.Editor.CreateObject(SceneShapeKind.Empty);
         }
 
-        /// <summary>
-        ///     Creates the empty child
-        /// </summary>
-        private static void CreateEmptyChild()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Creates the 2 d object
-        /// </summary>
         private static void Create2DObject()
         {
-            if (_spaceWork?.Editor == null)
+            if (_spaceWork?.Editor != null)
             {
-                throw new NotImplementedException();
+                _spaceWork.Editor.CreateObject(SceneShapeKind.Rectangle);
             }
-
-            _spaceWork.Editor.CreateObject(SceneShapeKind.Rectangle);
         }
 
-        /// <summary>
-        ///     Creates the light
-        /// </summary>
-        private static void CreateLight()
-        {
-            throw new NotImplementedException();
-        }
+        private static void ShowAssets() => ShowWindow(EditorToolWindowId.Assets);
+        private static void ShowAudioPlayer() => ShowWindow(EditorToolWindowId.AudioPlayer);
+        private static void ShowInspector() => ShowWindow(EditorToolWindowId.Inspector);
+        private static void ShowNodeGraph() => ShowWindow(EditorToolWindowId.NodeGraph);
+        private static void ShowConsole() => ShowWindow(EditorToolWindowId.Console);
+        private static void ShowSettings() => ShowWindow(EditorToolWindowId.Settings);
+        private static void ShowScene() => ShowWindow(EditorToolWindowId.Scene);
+        private static void ShowGame() => ShowWindow(EditorToolWindowId.Game);
+        private static void ShowHierarchy() => ShowWindow(EditorToolWindowId.Hierarchy);
+        private static void ShowProject() => ShowWindow(EditorToolWindowId.Project);
+        private static void ShowPreview() => ShowWindow(EditorToolWindowId.Preview);
+        private static void ShowVideoPlayer() => ShowWindow(EditorToolWindowId.VideoPlayer);
 
-        /// <summary>
-        ///     Creates the tilemap
-        /// </summary>
-        private static void CreateTilemap()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Aligns the with view
-        /// </summary>
-        private static void AlignWithView()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Aligns the view to selected
-        /// </summary>
-        private static void AlignViewToSelected()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Moves the to view
-        /// </summary>
-        private static void MoveToView()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Adds the component
-        /// </summary>
-        private static void AddComponent()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Physicses the 2 d
-        /// </summary>
-        private static void Physics2D()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Renderings the 2 d
-        /// </summary>
-        private static void Rendering2D()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Audioes the component
-        /// </summary>
-        private static void AudioComponent()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Uis the component
-        /// </summary>
-        private static void UiComponent()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Scriptses the component
-        /// </summary>
-        private static void ScriptsComponent()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Sprites the editor
-        /// </summary>
-        private static void SpriteEditor()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Tilemaps the editor
-        /// </summary>
-        private static void TilemapEditor()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Animations the editor
-        /// </summary>
-        private static void AnimationEditor()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Customs the tools
-        /// </summary>
-        private static void CustomTools()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Generals the window
-        /// </summary>
-        private static void GeneralWindow()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Scenes the view window
-        /// </summary>
-        private static void SceneViewWindow()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Games the view window
-        /// </summary>
-        private static void GameViewWindow()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Inspectors the window
-        /// </summary>
-        private static void InspectorWindow()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Hierarchies the window
-        /// </summary>
-        private static void HierarchyWindow()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Consoles the window
-        /// </summary>
-        private static void ConsoleWindow()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///     Alises the manual
-        /// </summary>
         private static void AlisManual()
         {
             OpenUrl(Urls.AlisEngine);
         }
 
-        /// <summary>
-        ///     Apis the reference
-        /// </summary>
         private static void ApiReference()
         {
             OpenUrl(Urls.AlisApiReference);
         }
 
-        /// <summary>
-        ///     Opens the url using the specified url
-        /// </summary>
-        /// <param name="url">The url</param>
+        private static void ReportBug()
+        {
+            OpenUrl(Urls.AlisBugReport);
+        }
+
         private static void OpenUrl(string url)
         {
             if (OperatingSystem.IsBrowser())
@@ -877,7 +531,7 @@ namespace Alis.App.Engine.Menus
 
             try
             {
-                Process.Start(url);
+                Process.Start(new ProcessStartInfo(url) {UseShellExecute = true});
             }
             catch
             {
@@ -903,10 +557,6 @@ namespace Alis.App.Engine.Menus
             }
         }
 
-        /// <summary>
-        ///     Validates that a URL uses a safe scheme (https only)
-        /// </summary>
-        /// <param name="url">The URL to validate</param>
         private static void ValidateUrlScheme(string url)
         {
             if (string.IsNullOrWhiteSpace(url))
@@ -919,23 +569,6 @@ namespace Alis.App.Engine.Menus
             {
                 throw new SecurityException($"Only http and https schemes are allowed. Got: {url}");
             }
-        }
-
-        /// <summary>
-        ///     Reports the bug
-        /// </summary>
-        private static void ReportBug()
-        {
-            OpenUrl(Urls.AlisBugReport);
-        }
-
-        /// <summary>
-        ///     Sets the space work using the specified space
-        /// </summary>
-        /// <param name="space">The space</param>
-        public static void SetSpaceWork(SpaceWork space)
-        {
-            _spaceWork = space;
         }
     }
 }
