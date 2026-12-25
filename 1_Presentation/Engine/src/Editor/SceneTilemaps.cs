@@ -575,6 +575,9 @@ namespace Alis.App.Engine.Editor
         /// <summary>Gets or sets the deterministic seed used by variants and animation phase.</summary>
         public int Seed { get; set; } = 1337;
 
+        /// <summary>Gets the content revision incremented on structural/tile changes.</summary>
+        public int Revision { get; private set; }
+
         /// <summary>Gets the layers in render order as configured by callers.</summary>
         public List<TileLayer> Layers { get; } = new List<TileLayer>();
 
@@ -595,6 +598,7 @@ namespace Alis.App.Engine.Editor
                 Opacity = Math.Clamp(opacity, 0f, 1f)
             };
             Layers.Add(layer);
+            Revision++;
             return Layers.Count - 1;
         }
 
@@ -613,6 +617,7 @@ namespace Alis.App.Engine.Editor
             }
 
             Layers.RemoveAt(layerIndex);
+            Revision++;
             return true;
         }
 
@@ -652,6 +657,8 @@ namespace Alis.App.Engine.Editor
 
                 layer.Chunks.Clear();
             }
+
+            Revision++;
         }
 
         /// <summary>Computes floor division for negative and positive cell coordinates.</summary>
@@ -773,6 +780,7 @@ namespace Alis.App.Engine.Editor
             }
 
             MarkDirtyAround(layerIndex, x, y);
+            Revision++;
             if (applyAutotile && TileSet != null)
             {
                 RefreshAutotileAround(layerIndex, x, y);
@@ -1297,6 +1305,7 @@ namespace Alis.App.Engine.Editor
             }
 
             chunk.Cells[ly * size + lx] = cell;
+            Revision++;
             MarkDirtyAround(layerIndex, x, y);
         }
 
