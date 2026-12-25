@@ -1,0 +1,53 @@
+# ALIS 2D — Avance de implementación sobre el plan maestro
+
+Fecha: 25/12/2026. Base auditada: H0 + implementación incremental sobre proyectos existentes.
+No se crearon módulos, assemblies ni proyectos nuevos; todo el código nuevo C# vive en
+`1_Presentation/Engine/src/Editor`, `4_Operation/Graphic/src/Backends` y sus tests unitarios.
+Los requisitos D/X del plan (multijugador de red, secuenciador cinematográfico, VFX graph, recarga
+dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o diferidos.
+
+## Incrementos entregados (cada uno con commit y tests)
+
+| Incremento | Implementación principal | Evidencia de tests |
+|---|---|---|
+| H0 auditoría | `docs/implementation/alis2d-audit.md`, ADR, manifiesto 17 TFM / 12 RID, tracker | `CompatibilityManifestTests` |
+| Input / acciones | `SceneInputActions.cs`: actions digital/eje/vector, contextos y prioridad, edges entre ticks, deadzones radial/axial, rebinding reservado/conflictos, overrides JSON, viewport/DPI/letterbox | `SceneInputActionsTests` |
+| Prefabs | `ScenePrefabs.cs`: IDs locales, instanciación con remap de referencias, overrides tipados, variantes/base, anidado con detección de ciclos, huérfanos preservados, reaplicación estructural, pooling, diff | `ScenePrefabsTests` |
+| Tilemaps | `SceneTilemaps.cs`: TileSet/TileDefinition/TileData, chunks sparse con coordenadas negativas, capas, dirty/version, autotile, orientaciones ortho/iso/hex, animación/variantes deterministas, editor pincel/rect/línea/flood acotado/portapapeles/undo, codec, colisión fusionada | `SceneTilemapsTests` |
+| Save / snapshot | `SceneSaveSystem.cs`: save tipado con participantes, checksum SHA-256, backends archivo/browser/memoria, temp+validación+commit, backups y recuperación, migraciones de schema, versiones futuras rechazadas | `SceneSaveSystemTests` |
+| Scripting C# | `SceneScripting.cs`: registro estático, campos tipados, lifecycle ordenado, Destroy diferido en barrera, políticas de error con atribución entidad/fase, EventBus tipado sync/deferred, scheduler owner-scoped, servicios por runtime, codec en escena | `SceneScriptingTests` |
+| Software 2D | `SoftwareFramebuffer.cs` (Core.Graphic) y `SoftwareSceneRenderer.cs`: clear, clipping, alpha source-over, rect/círculo/línea rotada, sprites texturizados/tinte/flip/rotación, culling y cámara; capabilities con fallbacks honestos | `SoftwareSceneRendererTests`, `PlatformCapabilitiesTests` |
+| Compatibilidad | `PlatformCapabilities.cs`; Core.Graphic compila en Release `netstandard2.0`; se corrigieron guards macOS/AOT y lectura UTF-8 portable | build `netstandard2.0`, `PlatformCapabilitiesTests` |
+| Animación | `SceneAnimationTimeline.cs` y `SceneAnimatorStateMachine.cs`: property tracks step/linear/cubic, eventos por intervalo/loop/pingpong/reverse, mezcla ponderada, retarget, protección de física; flipbook duraciones variables; state machine con parámetros/trigger/exit/prioridad/guard; blend spaces 1D/2D | `SceneAnimationTimelineTests`, `SceneAnimatorStateMachineTests` |
+| Navegación | `SceneNavigation.cs`: A* 4/8 determinista con costes, corner cutting, heurística admisible, budget/parcial; adapter de tilemap por revisión/radio; agente desired-velocity/replan; LOS/radius/nearest; steering | `SceneNavigationTests` |
+| VFX CPU | `SceneVfx.cs`: rate fraccional, bursts, delay/loop/prewarm, presupuesto global, subemisores con profundidad máxima, trails con reset por teleport, render software | `SceneVfxTests` |
+| Geometría vectorial | `SceneVectorGeometry.cs`: paths líneas/Bézier adaptativos, teselado ear-clipping con huecos y diagnóstico, strokes miter-limitado/bevel/round/caps/dash, sampler y follower por arclength | `SceneVectorGeometryTests` |
+| CLI / profiler | `EngineCli.cs`: `validate`, `export`, `run` headless, `render` BMP, `info`; `SceneValidator`; `FrameProfiler` con ring buffer, P50/P95/P99 y JSON | `EngineCliTests` |
+| Preferencias / replay | `ScenePreferences.cs` y `SceneReplay.cs`: preferencias tipadas/selectivas/validación/almacén; replay con snapshot inicial, inputs, checkpoints, checksum y detección de divergencia | `ScenePreferencesReplayTests` |
+| UI / texto | `SceneUi.cs` y `SceneTextLayout.cs`: anchors/stretch, layouts vertical/horizontal/grid, clipping, hit testing, foco Tab/direccional/restore, modales, bindings con dispose, tema/override, texto wrap/ellipsis/UTF-16/fallback | `SceneUiRuntimeTests` |
+| Esqueletos | `SceneSkeleton.cs`: jerarquía/ciclos, bind pose, FK, IK de dos huesos acotado, skinning LBS normalizado con límite de influencias y diagnósticos, slots cutout | `SceneSkeletonTests` |
+
+## Estado por hitos
+
+- **H0:** completado en auditoría/ADR/manifiesto/tracker. Queda certificación real multi-RID/TFM.
+- **H1:** vertical software 2D real y headless (framebuffer, escena, save, input, CLI, profiler) con tests;
+  backends GPU y hardware nativo requieren runners/verificación externa.
+- **H2:** editor existente + CLI validate/export/run/render y validación; falta integración visual completa de
+  todos los activos nuevos en ventanas del editor.
+- **H3:** prefabs, tilemaps, snapshots/save, animación, scripting/eventos y navegación grid implementados;
+  faltan piezas de editor/streaming/navmesh y migradores CLI avanzados.
+- **H4:** VFX CPU, UI runtime/layout/foco/bindings, texto y geometría vectorial implementados en su base;
+  faltan render de glifos, controles avanzados, UI mundo, materiales/luces GPU y editor visual completo.
+- **H5:** state machine/blend spaces, esqueleto CPU/IK/skinning y grid/nav steering base; faltan navmesh,
+  constraints avanzados, retarget/import, VFX GPU (bloqueado por capability) y herramientas de autoría.
+- **H6:** pendiente de ejecución nativa en los 17 TFM / 12 RID reales; `compatibility/results.json` mantiene
+  estados honestos (solo `netstandard2.0` añade `COMPILED` para `Alis.Core.Graphic`; `osx-arm64`/`browser-wasm`
+  conservan evidencia previa de pruebas en host).
+
+## Deuda / pendientes priorizados
+
+1. Integrar modelos nuevos (prefabs, tilemaps, timelines, VFX, UI, esqueletos) en Inspector/Assets/menús del editor.
+2. Navmesh de polígonos, streaming/cache de chunks y herramientas procedurales de tilemaps.
+3. Rasterizado de glifos/atlas, controles UI avanzados con virtualización, i18n RTL validada.
+4. Serialización/codec de assets independiente para prefabs, timelines y esqueletos (hoy modelos + tests runtime).
+5. Certificación real por RID/TFM (Windows/Linux/musl/ARM32/32-bit, macOS Intel, browser real).
