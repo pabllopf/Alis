@@ -64,6 +64,41 @@ namespace Alis.App.Engine.Test
             Assert.True(drawData.TotalVtxCount >= 0);
         }
 
+        [Fact]
+        public void AssetPreviewWindows_AreDedicatedToolWindows()
+        {
+            Assert.Contains("Preview", PreviewWindow.WindowName);
+            Assert.Contains("Video Player", VideoPlayerWindow.WindowName);
+            Assert.Contains("Audio Player", AudioPlayerWindow.WindowName);
+
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+            Assert.True(manager.IsVisible(EditorToolWindowId.Preview));
+            Assert.True(manager.IsVisible(EditorToolWindowId.VideoPlayer));
+            manager.Hide(EditorToolWindowId.Preview);
+            manager.ShowAndFocus(EditorToolWindowId.VideoPlayer);
+            Assert.False(manager.IsVisible(EditorToolWindowId.Preview));
+            Assert.True(manager.IsVisible(EditorToolWindowId.VideoPlayer));
+        }
+
+        /// <summary>
+        ///     The dedicated preview and video windows render their placeholders inside a framed ImGui context.
+        /// </summary>
+        [NativeImGuiFact]
+        public void PreviewAndVideoPlayerWindows_Render_WithFramedContext()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            PreviewWindow previewWindow = new PreviewWindow(spaceWork);
+            ImDrawData previewData = session.RenderWindow(previewWindow.Render);
+            Assert.True(previewData.Valid != 0);
+            Assert.True(previewData.TotalVtxCount > 0);
+
+            VideoPlayerWindow videoWindow = new VideoPlayerWindow(spaceWork);
+            ImDrawData videoData = session.RenderWindow(videoWindow.Render);
+            Assert.True(videoData.Valid != 0);
+            Assert.True(videoData.TotalVtxCount > 0);
+        }
+
         /// <summary>
         ///     Git branch resolution must read .git/HEAD, support detached commits and fall back safely.
         /// </summary>

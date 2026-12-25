@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
@@ -103,6 +106,33 @@ namespace Alis.App.Engine.Windows.Settings
             if (ImGui.Button("Frame Scene"))
             {
                 editor.FrameScene();
+            }
+
+            GraphicsBackendSettings.RegisterBackends();
+            EditorUi.Section("Graphics API");
+            IGraphicsBackend activeBackend = GraphicsRuntime.Backend;
+            ImGui.TextWrapped("Activo: " + (activeBackend != null ? activeBackend.DisplayName + " (" + activeBackend.Id + ")" : "Ninguno"));
+            ImGui.TextDisabled("La API activa se elige al iniciar; la preferencia se aplica en el próximo arranque.");
+            string preferredId = GraphicsBackendSettings.GetPreferredBackendId();
+            IReadOnlyList<IGraphicsBackend> backends = GraphicsBackendRegistry.GetBackends();
+            for (int i = 0; i < backends.Count; i++)
+            {
+                IGraphicsBackend backend = backends[i];
+                bool selected = string.Equals(preferredId, backend.Id, StringComparison.OrdinalIgnoreCase);
+                string label = (selected ? "[x] " : "[ ] ") + backend.DisplayName + "##graphicsBackend" + backend.Id;
+                if (ImGui.SmallButton(label))
+                {
+                    GraphicsBackendSettings.SetPreferredBackendId(backend.Id);
+                }
+
+                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.58f, 0.62f, 0.68f, 1f));
+                ImGui.TextWrapped((backend.IsAvailable ? "Disponible: " : "No disponible: ") + backend.StatusMessage);
+                ImGui.PopStyleColor();
+            }
+
+            if (ImGui.SmallButton("Usar backend automático##graphicsBackendAuto"))
+            {
+                GraphicsBackendSettings.SetPreferredBackendId(string.Empty);
             }
 
             EditorUi.Section("Tool Windows");

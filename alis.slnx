@@ -2946,4 +2946,17 @@
         </Project>
     </Folder>
 
+    <Folder Name="/1_Presentation/Extension/Graphic/OpenGL/">
+        <Project Path="1_Presentation/Extension/Graphic/OpenGL/src/Alis.Extension.Graphic.OpenGL.csproj" />
+    </Folder>
+    <Folder Name="/1_Presentation/Extension/Graphic/Vulkan/">
+        <Project Path="1_Presentation/Extension/Graphic/Vulkan/src/Alis.Extension.Graphic.Vulkan.csproj" />
+    </Folder>
+    <Folder Name="/1_Presentation/Extension/Graphic/Direct3D/">
+        <Project Path="1_Presentation/Extension/Graphic/Direct3D/src/Alis.Extension.Graphic.Direct3D.csproj" />
+    </Folder>
+    <Folder Name="/1_Presentation/Extension/Graphic/Metal/">
+        <Project Path="1_Presentation/Extension/Graphic/Metal/src/Alis.Extension.Graphic.Metal.csproj" />
+    </Folder>
+
 </Solution>

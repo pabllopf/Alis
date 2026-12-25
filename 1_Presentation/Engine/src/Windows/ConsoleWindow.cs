@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -35,6 +36,7 @@ using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
@@ -238,7 +240,7 @@ namespace Alis.App.Engine.Windows
             switch (verb)
             {
                 case "help":
-                    WriteInfo("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout");
+                    WriteInfo("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id]");
                     break;
                 case "clear":
                     ClearOutput();

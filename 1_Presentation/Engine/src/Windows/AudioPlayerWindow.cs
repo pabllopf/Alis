@@ -78,6 +78,8 @@ namespace Alis.App.Engine.Windows
 
         private static readonly string[] BusNames = {"Master", "Music", "Ambience", "Effects", "Voices"};
 
+        private readonly AssetPreviewView _assetPreviewView;
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="AudioPlayerWindow" /> class
         /// </summary>
@@ -88,6 +90,7 @@ namespace Alis.App.Engine.Windows
             progress = 1f;
             currentTime = new TimeSpan(0);
             totalTime = new TimeSpan(0, 0, 10);
+            _assetPreviewView = new AssetPreviewView(spaceWork);
         }
 
         /// <summary>
@@ -120,6 +123,9 @@ namespace Alis.App.Engine.Windows
                 ImGui.End();
                 return;
             }
+
+            _assetPreviewView.RenderAudioPanel();
+            ImGui.Separator();
 
             EditorState editor = SpaceWork?.Editor;
             if (editor == null)

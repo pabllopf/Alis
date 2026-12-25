@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
-using Alis.Core.Graphic.OpenGL;
-using Alis.Core.Graphic.OpenGL.Enums;
+using Alis.Core.Graphic.Backends;
 
 namespace Alis.App.Engine.Editor
 {
@@ -92,54 +91,55 @@ namespace Alis.App.Engine.Editor
 
             try
             {
-                uint vertexShader = Gl.GlCreateShader(ShaderType.VertexShader);
-                Gl.ShaderSource(vertexShader, VertexShaderSource);
-                Gl.GlCompileShader(vertexShader);
-                if (!Gl.GetShaderCompileStatus(vertexShader))
+                IGraphicsDevice device = GraphicsRuntime.Device;
+                if (device == null)
                 {
-                    Logger.Info("SceneGlRenderer vertex shader error: " + Gl.GetShaderInfoLog(vertexShader));
                     return false;
                 }
 
-                uint fragmentShader = Gl.GlCreateShader(ShaderType.FragmentShader);
-                Gl.ShaderSource(fragmentShader, FragmentShaderSource);
-                Gl.GlCompileShader(fragmentShader);
-                if (!Gl.GetShaderCompileStatus(fragmentShader))
+                uint vertexShader = device.CreateShader(GraphicsShaderStage.Vertex, VertexShaderSource, out bool vertexOk, out string vertexLog);
+                if (!vertexOk)
                 {
-                    Logger.Info("SceneGlRenderer fragment shader error: " + Gl.GetShaderInfoLog(fragmentShader));
+                    Logger.Info("SceneGlRenderer vertex shader error: " + vertexLog);
                     return false;
                 }
 
-                _program = Gl.GlCreateProgram();
-                Gl.GlAttachShader(_program, vertexShader);
-                Gl.GlAttachShader(_program, fragmentShader);
-                Gl.GlLinkProgram(_program);
-                if (!Gl.GetProgramLinkStatus(_program))
+                uint fragmentShader = device.CreateShader(GraphicsShaderStage.Fragment, FragmentShaderSource, out bool fragmentOk, out string fragmentLog);
+                if (!fragmentOk)
                 {
-                    Logger.Info("SceneGlRenderer program link error: " + Gl.GetProgramInfoLog(_program));
+                    Logger.Info("SceneGlRenderer fragment shader error: " + fragmentLog);
                     return false;
                 }
 
-                Gl.GlDeleteShader(vertexShader);
-                Gl.GlDeleteShader(fragmentShader);
-                _viewportLocation = Gl.GlGetUniformLocation(_program, "uViewport");
-                _samplerLocation = Gl.GlGetUniformLocation(_program, "uTexture");
+                _program = device.CreateProgram();
+                device.AttachShader(_program, vertexShader);
+                device.AttachShader(_program, fragmentShader);
+                if (!device.LinkProgram(_program, out string linkLog))
+                {
+                    Logger.Info("SceneGlRenderer program link error: " + linkLog);
+                    return false;
+                }
 
-                _vao = Gl.GenVertexArray();
-                _vbo = Gl.GenBuffer();
+                device.DeleteShader(vertexShader);
+                device.DeleteShader(fragmentShader);
+                _viewportLocation = device.GetUniformLocation(_program, "uViewport");
+                _samplerLocation = device.GetUniformLocation(_program, "uTexture");
+
+                _vao = device.GenVertexArray();
+                _vbo = device.GenBuffer();
                 int stride = FloatsPerVertex * sizeof(float);
-                Gl.GlBindVertexArray(_vao);
-                Gl.GlBindBuffer(BufferTarget.ArrayBuffer, _vbo);
-                Gl.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, stride, IntPtr.Zero);
-                Gl.EnableVertexAttribArray(0);
-                Gl.VertexAttribPointer(1, 2, VertexAttribPointerType.Float, false, stride, new IntPtr(2 * sizeof(float)));
-                Gl.EnableVertexAttribArray(1);
-                Gl.VertexAttribPointer(2, 4, VertexAttribPointerType.Float, false, stride, new IntPtr(4 * sizeof(float)));
-                Gl.EnableVertexAttribArray(2);
-                Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
-                Gl.GlBindVertexArray(0);
+                device.BindVertexArray(_vao);
+                device.BindBuffer(GraphicsBufferTarget.ArrayBuffer, _vbo);
+                device.DefineVertexAttribute(0, 2, GraphicsAttributeType.Float, false, stride, 0);
+                device.EnableVertexAttribute(0);
+                device.DefineVertexAttribute(1, 2, GraphicsAttributeType.Float, false, stride, 2 * sizeof(float));
+                device.EnableVertexAttribute(1);
+                device.DefineVertexAttribute(2, 4, GraphicsAttributeType.Float, false, stride, 4 * sizeof(float));
+                device.EnableVertexAttribute(2);
+                device.BindBuffer(GraphicsBufferTarget.ArrayBuffer, 0);
+                device.BindVertexArray(0);
 
-                _whiteTexture = CreateWhiteTexture();
+                _whiteTexture = CreateWhiteTexture(device);
                 _whiteTexturePointer = (IntPtr) _whiteTexture;
                 IsAvailable = true;
                 return true;
@@ -164,7 +164,8 @@ namespace Alis.App.Engine.Editor
 
             try
             {
-                if (!EnsureTarget(width, height))
+                IGraphicsDevice device = GraphicsRuntime.Device;
+                if (device == null || !EnsureTarget(width, height, device))
                 {
                     return false;
                 }
@@ -241,21 +242,22 @@ namespace Alis.App.Engine.Editor
                     LastObjects++;
                 }
 
-                Gl.GlBindFramebuffer(FramebufferTarget.Framebuffer, _framebuffer);
-                Gl.GlViewport(0, 0, width, height);
-                Gl.GlDisable(EnableCap.DepthTest);
-                Gl.GlDisable(EnableCap.CullFace);
-                Gl.GlEnable(EnableCap.Blend);
-                Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
-                Gl.GlClearColor(0.055f, 0.06f, 0.07f, 1f);
-                Gl.GlClear(ClearBufferMasks.ColorBufferBit);
+                device.BindFramebuffer(_framebuffer);
+                device.SetViewport(0, 0, width, height);
+                device.SetCapability(GraphicsCapability.DepthTest, false);
+                device.SetCapability(GraphicsCapability.CullFace, false);
+                device.SetCapability(GraphicsCapability.Blend, true);
+                device.SetBlendEquation(GraphicsBlendEquation.Add);
+                device.SetBlendFunction(GraphicsBlendFactor.SourceAlpha, GraphicsBlendFactor.OneMinusSourceAlpha);
+                device.SetClearColor(0.055f, 0.06f, 0.07f, 1f);
+                device.Clear(GraphicsClearMask.Color);
 
-                Gl.GlUseProgram(_program);
-                Gl.GlUniform2F(_viewportLocation, width, height);
-                Gl.GlUniform1I(_samplerLocation, 0);
-                Gl.GlActiveTexture(TextureUnit.Texture0);
-                Gl.GlBindVertexArray(_vao);
-                Gl.GlBindBuffer(BufferTarget.ArrayBuffer, _vbo);
+                device.UseProgram(_program);
+                device.SetUniform2(_program, _viewportLocation, width, height);
+                device.SetUniform1(_program, _samplerLocation, 0);
+                device.ActiveTexture(0);
+                device.BindVertexArray(_vao);
+                device.BindBuffer(GraphicsBufferTarget.ArrayBuffer, _vbo);
 
                 LastDrawCalls = 0;
                 for (int i = 0; i < batches.Count; i++)
@@ -266,17 +268,18 @@ namespace Alis.App.Engine.Editor
                         continue;
                     }
 
-                    Gl.GlBindTexture(TextureTarget.Texture2D, (uint) batch.Texture.ToInt64());
-                    Gl.GlBufferDataSpan(BufferTarget.ArrayBuffer, CollectionsMarshal.AsSpan(batch.Vertices), BufferUsageHint.DynamicDraw);
-                    Gl.GlDrawArrays(PrimitiveType.Triangles, 0, batch.Vertices.Count / FloatsPerVertex);
+                    device.BindTexture((uint) batch.Texture.ToInt64());
+                    device.UploadBuffer(GraphicsBufferTarget.ArrayBuffer,
+                        MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(batch.Vertices)), GraphicsBufferUsage.DynamicDraw);
+                    device.DrawArrays(GraphicsPrimitiveType.Triangles, 0, batch.Vertices.Count / FloatsPerVertex);
                     LastDrawCalls++;
                 }
 
-                Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
-                Gl.GlBindVertexArray(0);
-                Gl.GlUseProgram(0);
-                Gl.GlBindTexture(TextureTarget.Texture2D, 0);
-                Gl.GlBindFramebuffer(FramebufferTarget.Framebuffer, 0);
+                device.BindBuffer(GraphicsBufferTarget.ArrayBuffer, 0);
+                device.BindVertexArray(0);
+                device.UseProgram(0);
+                device.BindTexture(0);
+                device.BindFramebuffer(0);
                 return true;
             }
             catch (Exception exception)
@@ -284,7 +287,7 @@ namespace Alis.App.Engine.Editor
                 Logger.Info("SceneGlRenderer render failed: " + exception.Message);
                 try
                 {
-                    Gl.GlBindFramebuffer(FramebufferTarget.Framebuffer, 0);
+                    GraphicsRuntime.Device?.BindFramebuffer(0);
                 }
                 catch
                 {
@@ -301,31 +304,35 @@ namespace Alis.App.Engine.Editor
         public static void Dispose()
         {
             IsAvailable = false;
+            IGraphicsDevice device = GraphicsRuntime.Device;
             try
             {
-                if (_program != 0)
+                if (device != null)
                 {
-                    Gl.GlDeleteProgram(_program);
-                }
+                    if (_program != 0)
+                    {
+                        device.DeleteProgram(_program);
+                    }
 
-                if (_vao != 0)
-                {
-                    Gl.DeleteVertexArray(_vao);
-                }
+                    if (_vao != 0)
+                    {
+                        device.DeleteVertexArray(_vao);
+                    }
 
-                if (_vbo != 0)
-                {
-                    Gl.DeleteBuffer(_vbo);
-                }
+                    if (_vbo != 0)
+                    {
+                        device.DeleteBuffer(_vbo);
+                    }
 
-                if (_whiteTexture != 0)
-                {
-                    Gl.DeleteTexture(_whiteTexture);
-                }
+                    if (_whiteTexture != 0)
+                    {
+                        device.DeleteTexture(_whiteTexture);
+                    }
 
-                if (_colorTexture != 0)
-                {
-                    Gl.DeleteTexture(_colorTexture);
+                    if (_colorTexture != 0)
+                    {
+                        device.DeleteTexture(_colorTexture);
+                    }
                 }
             }
             catch
@@ -344,31 +351,18 @@ namespace Alis.App.Engine.Editor
             _targetHeight = 0;
         }
 
-        private static uint CreateWhiteTexture()
+        private static uint CreateWhiteTexture(IGraphicsDevice device)
         {
             byte[] pixel = {255, 255, 255, 255};
             GCHandle handle = GCHandle.Alloc(pixel, GCHandleType.Pinned);
             uint texture = 0;
             try
             {
-                texture = Gl.GenTexture();
-                Gl.GlBindTexture(TextureTarget.Texture2D, texture);
-                Gl.GlPixelStorei(StoreParameter.UnpackAlignment, 1);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, TextureParameter.ClampToEdge);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, TextureParameter.ClampToEdge);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, TextureParameter.Nearest);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, TextureParameter.Nearest);
-                Gl.GlTexImage2D(
-                    TextureTarget.Texture2D,
-                    0,
-                    PixelInternalFormat.Rgba,
-                    1,
-                    1,
-                    0,
-                    PixelFormat.Rgba,
-                    PixelType.UnsignedByte,
-                    handle.AddrOfPinnedObject());
-                Gl.GlBindTexture(TextureTarget.Texture2D, 0);
+                texture = device.GenTexture();
+                device.ActiveTexture(0);
+                device.BindTexture(texture);
+                device.UploadTexture2D(1, 1, handle.AddrOfPinnedObject(), GraphicsTextureFilter.Nearest, GraphicsTextureWrap.ClampToEdge);
+                device.BindTexture(0);
                 return texture;
             }
             finally
@@ -377,16 +371,16 @@ namespace Alis.App.Engine.Editor
             }
         }
 
-        private static bool EnsureTarget(int width, int height)
+        private static bool EnsureTarget(int width, int height, IGraphicsDevice device)
         {
             if (_framebuffer == 0)
             {
-                _framebuffer = Gl.GenFramebuffer();
+                _framebuffer = device.GenFramebuffer();
             }
 
             if (_colorTexture == 0)
             {
-                _colorTexture = Gl.GenTexture();
+                _colorTexture = device.GenTexture();
             }
 
             if (_targetWidth == width && _targetHeight == height)
@@ -398,37 +392,18 @@ namespace Alis.App.Engine.Editor
             GCHandle handle = GCHandle.Alloc(zeros, GCHandleType.Pinned);
             try
             {
-                Gl.GlBindTexture(TextureTarget.Texture2D, _colorTexture);
-                Gl.GlPixelStorei(StoreParameter.UnpackAlignment, 1);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, TextureParameter.ClampToEdge);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, TextureParameter.ClampToEdge);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, TextureParameter.Linear);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, TextureParameter.Linear);
-                Gl.GlTexImage2D(
-                    TextureTarget.Texture2D,
-                    0,
-                    PixelInternalFormat.Rgba,
-                    width,
-                    height,
-                    0,
-                    PixelFormat.Rgba,
-                    PixelType.UnsignedByte,
-                    handle.AddrOfPinnedObject());
-                Gl.GlBindTexture(TextureTarget.Texture2D, 0);
+                device.BindTexture(_colorTexture);
+                device.UploadTexture2D(width, height, handle.AddrOfPinnedObject(), GraphicsTextureFilter.Linear, GraphicsTextureWrap.ClampToEdge);
+                device.BindTexture(0);
             }
             finally
             {
                 handle.Free();
             }
 
-            Gl.GlBindFramebuffer(FramebufferTarget.Framebuffer, _framebuffer);
-            Gl.GlFramebufferTexture2D(
-                FramebufferTarget.Framebuffer,
-                FramebufferAttachment.ColorAttachment0,
-                TextureTarget.Texture2D,
-                _colorTexture,
-                0);
-            Gl.GlBindFramebuffer(FramebufferTarget.Framebuffer, 0);
+            device.BindFramebuffer(_framebuffer);
+            device.AttachColorTexture(_colorTexture);
+            device.BindFramebuffer(0);
             _targetWidth = width;
             _targetHeight = height;
             return true;

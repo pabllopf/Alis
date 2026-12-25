@@ -146,8 +146,10 @@ namespace Alis.App.Engine.Core
         /// </summary>
         public SpaceWork()
         {
+            GraphicsBackendSettings.RegisterBackends();
             ToolWindows = new EditorToolWindowManager();
             Editor = new EditorState();
+            AssetPreview = new AssetPreviewController();
             TopMenuAction.SetSpaceWork(this);
             DockSpaceMenu = new DockSpaceMenu(this);
             ConsoleWindow = new ConsoleWindow(this);
@@ -158,6 +160,8 @@ namespace Alis.App.Engine.Core
             SceneWindow = new SceneWindow(this);
             ProjectWindow = new ProjectWindow(this);
             AudioPlayerWindow = new AudioPlayerWindow(this);
+            PreviewWindow = new PreviewWindow(this);
+            VideoPlayerWindow = new VideoPlayerWindow(this);
             AssetsWindow = new AssetsWindow(this);
 
             ToolWindows.RegisterWindow(EditorToolWindowId.Hierarchy, SolutionWindow.NameWindow);
@@ -165,7 +169,9 @@ namespace Alis.App.Engine.Core
             ToolWindows.RegisterWindow(EditorToolWindowId.Inspector, InspectorWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Assets, AssetsWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Console, ConsoleWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Preview, PreviewWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.AudioPlayer, AudioPlayerWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.VideoPlayer, VideoPlayerWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Settings, SettingsWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Scene, SceneWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Game, GameWindow.NameWindow);
@@ -217,6 +223,11 @@ namespace Alis.App.Engine.Core
         public EditorToolWindowManager ToolWindows { get; }
 
         /// <summary>
+        ///     Gets the shared asset preview controller rendered by the preview/player windows.
+        /// </summary>
+        public AssetPreviewController AssetPreview { get; }
+
+        /// <summary>
         ///     Gets the value of the console window
         /// </summary>
         internal ConsoleWindow ConsoleWindow { get; }
@@ -261,6 +272,16 @@ namespace Alis.App.Engine.Core
         ///     Gets the value of the audio player window
         /// </summary>
         internal AudioPlayerWindow AudioPlayerWindow { get; }
+
+        /// <summary>
+        ///     Gets the dedicated image and sprite-sheet preview window.
+        /// </summary>
+        internal PreviewWindow PreviewWindow { get; }
+
+        /// <summary>
+        ///     Gets the dedicated video player window.
+        /// </summary>
+        internal VideoPlayerWindow VideoPlayerWindow { get; }
 
         /// <summary>
         ///     Gets the value of the assets window
@@ -311,6 +332,8 @@ namespace Alis.App.Engine.Core
             SceneWindow.Initialize();
             ProjectWindow.Initialize();
             AudioPlayerWindow.Initialize();
+            PreviewWindow.Initialize();
+            VideoPlayerWindow.Initialize();
             AssetsWindow.Initialize();
             SettingsWindow.Initialize();
         }
@@ -336,6 +359,8 @@ namespace Alis.App.Engine.Core
             SceneWindow.Start();
             ProjectWindow.Start();
             AudioPlayerWindow.Start();
+            PreviewWindow.Start();
+            VideoPlayerWindow.Start();
             AssetsWindow.Start();
             SettingsWindow.Start();
         }
@@ -365,6 +390,14 @@ namespace Alis.App.Engine.Core
         {
             Editor?.SetGameplayInput(ReadGameplayInput());
             Editor?.Tick((float) ImGui.GetIo().DeltaTime);
+            try
+            {
+                AssetPreview?.Update((float) ImGui.GetIo().DeltaTime);
+            }
+            catch
+            {
+                // Keep the editor rendering if a platform media backend fails.
+            }
 
             ImGuiDemo.Run();
             ImPlotDemo.Run();
@@ -413,13 +446,19 @@ namespace Alis.App.Engine.Core
                 AudioPlayerWindow.Render();
             }
 
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Preview))
+            {
+                PreviewWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.VideoPlayer))
+            {
+                VideoPlayerWindow.Render();
+            }
+
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Assets))
             {
                 AssetsWindow.Render();
-            }
-            else
-            {
-                AssetsWindow.StopPlayback();
             }
 
             BottomMenu.RenderInline();

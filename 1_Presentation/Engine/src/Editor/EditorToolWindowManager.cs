@@ -13,8 +13,10 @@ namespace Alis.App.Engine.Editor
         Project,
         Inspector,
         Assets,
+        Preview,
         Console,
         AudioPlayer,
+        VideoPlayer,
         Settings,
         Scene,
         Game
