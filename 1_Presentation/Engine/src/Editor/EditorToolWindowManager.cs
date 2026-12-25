@@ -12,6 +12,7 @@ namespace Alis.App.Engine.Editor
         Hierarchy,
         Project,
         Inspector,
+        NodeGraph,
         Assets,
         Preview,
         Console,
@@ -175,6 +176,10 @@ namespace Alis.App.Engine.Editor
             if (_focusPending.Remove(id))
             {
                 ImGui.SetNextWindowFocus();
+                if (_windowNames.TryGetValue(id, out string windowName) && !string.IsNullOrEmpty(windowName))
+                {
+                    ImGui.SetWindowFocus(windowName);
+                }
             }
 
             return true;

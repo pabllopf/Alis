@@ -301,7 +301,14 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
-            builder.Append("]}");
+            builder.Append(']');
+            if (sceneObject.NodeGraph != null)
+            {
+                AppendName(builder, ref first, "NodeGraph");
+                SerializeNodeGraph(builder, sceneObject.NodeGraph);
+            }
+
+            builder.Append('}');
         }
 
         private static SceneObject DeserializeObject(string json)
@@ -364,7 +371,8 @@ namespace Alis.App.Engine.Editor
                 AudioPlayOnStart = GetBool(values, "AudioPlayOnStart", false),
                 AudioVolume = Math.Clamp(GetFloat(values, "AudioVolume", 1f), 0f, 1f),
                 AudioMaxDistance = MathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f)),
-                Behaviors = new List<SceneBehavior>()
+                Behaviors = new List<SceneBehavior>(),
+                NodeGraph = null
             };
 
             if (values.TryGetValue("Behaviors", out string behaviorsRaw) && !string.IsNullOrWhiteSpace(behaviorsRaw))
@@ -376,7 +384,178 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
+            if (values.TryGetValue("NodeGraph", out string nodeGraphRaw) && !string.IsNullOrWhiteSpace(nodeGraphRaw))
+            {
+                sceneObject.NodeGraph = DeserializeNodeGraph(nodeGraphRaw);
+            }
+
             return sceneObject;
+        }
+
+
+        private static void SerializeNodeGraph(StringBuilder builder, SceneNodeGraph graph)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendString(builder, ref first, "Name", graph.Name);
+            AppendBool(builder, ref first, "Enabled", graph.Enabled);
+            AppendInt(builder, ref first, "NextNodeId", graph.NextNodeId);
+            AppendInt(builder, ref first, "NextLinkId", graph.NextLinkId);
+            AppendName(builder, ref first, "Nodes");
+            builder.Append('[');
+            if (graph.Nodes != null)
+            {
+                for (int i = 0; i < graph.Nodes.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    SerializeGraphNode(builder, graph.Nodes[i]);
+                }
+            }
+
+            builder.Append(']');
+            AppendName(builder, ref first, "Links");
+            builder.Append('[');
+            if (graph.Links != null)
+            {
+                for (int i = 0; i < graph.Links.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    SerializeGraphLink(builder, graph.Links[i]);
+                }
+            }
+
+            builder.Append("]}");
+        }
+
+        private static void SerializeGraphNode(StringBuilder builder, SceneGraphNode node)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "Id", node.Id);
+            AppendString(builder, ref first, "Kind", node.Kind.ToString());
+            AppendString(builder, ref first, "Title", node.Title);
+            AppendFloat(builder, ref first, "PosX", node.Position.X);
+            AppendFloat(builder, ref first, "PosY", node.Position.Y);
+            AppendBool(builder, ref first, "Enabled", node.Enabled);
+            AppendString(builder, ref first, "ActionKind", node.ActionKind.ToString());
+            AppendInt(builder, ref first, "TargetObjectId", node.TargetObjectId);
+            AppendInt(builder, ref first, "ClipId", node.ClipId);
+            AppendFloat(builder, ref first, "ValueX", node.Value.X);
+            AppendFloat(builder, ref first, "ValueY", node.Value.Y);
+            AppendBool(builder, ref first, "BoolValue", node.BoolValue);
+            AppendString(builder, ref first, "InputEvent", node.InputEvent.ToString());
+            AppendString(builder, ref first, "Condition", node.Condition.ToString());
+            AppendFloat(builder, ref first, "DelaySeconds", node.DelaySeconds);
+            AppendString(builder, ref first, "Message", node.Message);
+            builder.Append('}');
+        }
+
+        private static void SerializeGraphLink(StringBuilder builder, SceneGraphLink link)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "Id", link.Id);
+            AppendInt(builder, ref first, "FromNodeId", link.FromNodeId);
+            AppendInt(builder, ref first, "FromPin", link.FromPin);
+            AppendInt(builder, ref first, "ToNodeId", link.ToNodeId);
+            AppendInt(builder, ref first, "ToPin", link.ToPin);
+            builder.Append('}');
+        }
+
+        private static SceneNodeGraph DeserializeNodeGraph(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            SceneNodeGraph graph = new SceneNodeGraph
+            {
+                Name = GetString(values, "Name", "Node Graph"),
+                Enabled = GetBool(values, "Enabled", true),
+                NextNodeId = Math.Max(1, GetInt(values, "NextNodeId", 1)),
+                NextLinkId = Math.Max(1, GetInt(values, "NextLinkId", 1)),
+                Nodes = new List<SceneGraphNode>(),
+                Links = new List<SceneGraphLink>()
+            };
+
+            if (values.TryGetValue("Nodes", out string nodesRaw) && !string.IsNullOrWhiteSpace(nodesRaw))
+            {
+                List<string> nodeJson = SplitObjectArray(nodesRaw);
+                for (int i = 0; i < nodeJson.Count; i++)
+                {
+                    SceneGraphNode node = DeserializeGraphNode(nodeJson[i]);
+                    graph.Nodes.Add(node);
+                    if (node.Id >= graph.NextNodeId)
+                    {
+                        graph.NextNodeId = node.Id + 1;
+                    }
+                }
+            }
+
+            if (values.TryGetValue("Links", out string linksRaw) && !string.IsNullOrWhiteSpace(linksRaw))
+            {
+                List<string> linkJson = SplitObjectArray(linksRaw);
+                for (int i = 0; i < linkJson.Count; i++)
+                {
+                    SceneGraphLink link = DeserializeGraphLink(linkJson[i]);
+                    graph.Links.Add(link);
+                    if (link.Id >= graph.NextLinkId)
+                    {
+                        graph.NextLinkId = link.Id + 1;
+                    }
+                }
+            }
+
+            return graph;
+        }
+
+        private static SceneGraphNode DeserializeGraphNode(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            SceneNodeKind kind = SceneNodeKind.EventStart;
+            Enum.TryParse(GetString(values, "Kind", "EventStart"), true, out kind);
+            SceneActionKind actionKind = SceneActionKind.PlayAudio;
+            Enum.TryParse(GetString(values, "ActionKind", "PlayAudio"), true, out actionKind);
+            SceneNodeInputEvent inputEvent = SceneNodeInputEvent.Action;
+            Enum.TryParse(GetString(values, "InputEvent", "Action"), true, out inputEvent);
+            SceneNodeConditionKind condition = SceneNodeConditionKind.InputAction;
+            Enum.TryParse(GetString(values, "Condition", "InputAction"), true, out condition);
+
+            return new SceneGraphNode
+            {
+                Id = GetInt(values, "Id", 0),
+                Kind = kind,
+                Title = GetString(values, "Title", string.Empty),
+                Position = new Vector2F(GetFloat(values, "PosX", 0f), GetFloat(values, "PosY", 0f)),
+                Enabled = GetBool(values, "Enabled", true),
+                ActionKind = actionKind,
+                TargetObjectId = GetInt(values, "TargetObjectId", 0),
+                ClipId = GetInt(values, "ClipId", 0),
+                Value = new Vector2F(GetFloat(values, "ValueX", 0f), GetFloat(values, "ValueY", 0f)),
+                BoolValue = GetBool(values, "BoolValue", true),
+                InputEvent = inputEvent,
+                Condition = condition,
+                DelaySeconds = MathF.Max(0.01f, GetFloat(values, "DelaySeconds", 1f)),
+                Message = GetString(values, "Message", "Node Script")
+            };
+        }
+
+        private static SceneGraphLink DeserializeGraphLink(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            return new SceneGraphLink
+            {
+                Id = GetInt(values, "Id", 0),
+                FromNodeId = GetInt(values, "FromNodeId", 0),
+                FromPin = GetInt(values, "FromPin", 0),
+                ToNodeId = GetInt(values, "ToNodeId", 0),
+                ToPin = GetInt(values, "ToPin", 0)
+            };
         }
 
         private static void SerializeJoint(StringBuilder builder, SceneJoint sceneJoint)

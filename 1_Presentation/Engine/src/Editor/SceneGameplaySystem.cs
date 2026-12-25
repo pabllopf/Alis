@@ -350,6 +350,100 @@ namespace Alis.App.Engine.Editor
             sceneObject.Velocity = velocity;
         }
 
+        /// <summary>
+        ///     Executes a single gameplay action, used by behaviors and node-script action nodes.
+        /// </summary>
+        public bool ExecuteAction(SceneRuntime runtime, SceneObject owner, SceneAction action)
+        {
+            if (runtime == null || action == null)
+            {
+                return false;
+            }
+
+            SceneObject target = action.TargetObjectId > 0
+                ? runtime.Scene.FindObject(action.TargetObjectId)
+                : owner;
+            switch (action.Kind)
+            {
+                case SceneActionKind.PlayAudio:
+                    if (action.ClipId > 0)
+                    {
+                        if (target != null && target.AudioSpatial)
+                        {
+                            runtime.Audio.PlayClipAt(action.ClipId, target.Position, 1f, target.AudioMaxDistance);
+                        }
+                        else
+                        {
+                            runtime.Audio.PlayClip(action.ClipId, 1f);
+                        }
+                    }
+                    else if (target != null)
+                    {
+                        runtime.Audio.PlayObject(target);
+                    }
+
+                    break;
+                case SceneActionKind.PlayAnimation:
+                    if (target != null)
+                    {
+                        if (action.ClipId > 0)
+                        {
+                            runtime.Animation.Play(target.Id, action.ClipId);
+                        }
+                        else
+                        {
+                            runtime.Animation.Play(target.Id);
+                        }
+                    }
+
+                    break;
+                case SceneActionKind.SetVelocity:
+                    if (target != null)
+                    {
+                        target.Velocity = action.Value;
+                        if (runtime.Physics != null)
+                        {
+                            runtime.Physics.SetLinearVelocity(target.Id, action.Value);
+                        }
+                    }
+
+                    break;
+                case SceneActionKind.ApplyImpulse:
+                    if (target != null && runtime.Physics != null)
+                    {
+                        runtime.Physics.ApplyLinearImpulse(target.Id, action.Value);
+                    }
+
+                    break;
+                case SceneActionKind.SetActive:
+                    if (target != null)
+                    {
+                        target.Active = action.BoolValue;
+                        if (runtime.Physics != null)
+                        {
+                            runtime.Physics.SetBodyActive(target.Id, action.BoolValue);
+                        }
+                    }
+
+                    break;
+                case SceneActionKind.Destroy:
+                    if (target != null)
+                    {
+                        target.Active = false;
+                        target.Visible = false;
+                        if (runtime.Physics != null)
+                        {
+                            runtime.Physics.SetBodyActive(target.Id, false);
+                        }
+                    }
+
+                    break;
+            }
+
+            LastActionsExecuted++;
+            return true;
+        }
+
         private void ExecuteActions(SceneRuntime runtime, SceneObject owner, List<SceneAction> actions)
         {
             if (actions == null)
@@ -359,93 +453,7 @@ namespace Alis.App.Engine.Editor
 
             for (int i = 0; i < actions.Count; i++)
             {
-                SceneAction action = actions[i];
-                if (action == null)
-                {
-                    continue;
-                }
-
-                SceneObject target = action.TargetObjectId > 0
-                    ? runtime.Scene.FindObject(action.TargetObjectId)
-                    : owner;
-                switch (action.Kind)
-                {
-                    case SceneActionKind.PlayAudio:
-                        if (action.ClipId > 0)
-                        {
-                            if (target != null && target.AudioSpatial)
-                            {
-                                runtime.Audio.PlayClipAt(action.ClipId, target.Position, 1f, target.AudioMaxDistance);
-                            }
-                            else
-                            {
-                                runtime.Audio.PlayClip(action.ClipId, 1f);
-                            }
-                        }
-                        else if (target != null)
-                        {
-                            runtime.Audio.PlayObject(target);
-                        }
-
-                        break;
-                    case SceneActionKind.PlayAnimation:
-                        if (target != null)
-                        {
-                            if (action.ClipId > 0)
-                            {
-                                runtime.Animation.Play(target.Id, action.ClipId);
-                            }
-                            else
-                            {
-                                runtime.Animation.Play(target.Id);
-                            }
-                        }
-
-                        break;
-                    case SceneActionKind.SetVelocity:
-                        if (target != null)
-                        {
-                            target.Velocity = action.Value;
-                            if (runtime.Physics != null)
-                            {
-                                runtime.Physics.SetLinearVelocity(target.Id, action.Value);
-                            }
-                        }
-
-                        break;
-                    case SceneActionKind.ApplyImpulse:
-                        if (target != null && runtime.Physics != null)
-                        {
-                            runtime.Physics.ApplyLinearImpulse(target.Id, action.Value);
-                        }
-
-                        break;
-                    case SceneActionKind.SetActive:
-                        if (target != null)
-                        {
-                            target.Active = action.BoolValue;
-                            if (runtime.Physics != null)
-                            {
-                                runtime.Physics.SetBodyActive(target.Id, action.BoolValue);
-                            }
-                        }
-
-                        break;
-                    case SceneActionKind.Destroy:
-                        if (target != null)
-                        {
-                            target.Active = false;
-                            target.Visible = false;
-                            if (runtime.Physics != null)
-                            {
-                                runtime.Physics.SetBodyActive(target.Id, false);
-                            }
-                        }
-
-                        break;
-                }
-
-                LastActionsExecuted++;
+                ExecuteAction(runtime, owner, actions[i]);
             }
         }
 

@@ -302,7 +302,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <param name="linkIds">The link ids</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_GetSelectedLinks")]
-        internal static extern void ImNodes_GetSelectedLinks(int linkIds);
+        internal static extern void ImNodes_GetSelectedLinks(ref int linkIds);
 
         /// <summary>
         ///     Ims the nodes get selected nodes using the specified node ids
@@ -310,7 +310,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <param name="nodeIds">The node ids</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_GetSelectedNodes")]
-        internal static extern void ImNodes_GetSelectedNodes(int nodeIds);
+        internal static extern void ImNodes_GetSelectedNodes(ref int nodeIds);
 
         /// <summary>
         ///     Ims the nodes get style
@@ -327,7 +327,16 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsAnyAttributeActive")]
-        internal static extern byte ImNodes_IsAnyAttributeActive(int attributeId);
+        internal static extern byte ImNodes_IsAnyAttributeActive(IntPtr attributeId);
+
+        /// <summary>
+        ///     Queries whether the attribute pointed to by <paramref name="attributeId" /> is active.
+        /// </summary>
+        /// <param name="attributeId">The attribute id pointer target.</param>
+        /// <returns>The byte</returns>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsAnyAttributeActive")]
+        internal static extern byte ImNodes_IsAnyAttributeActive_Ref(ref int attributeId);
 
         /// <summary>
         ///     Ims the nodes is attribute active
@@ -354,7 +363,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsLinkCreated_BoolPtr")]
-        internal static extern byte ImNodes_IsLinkCreated_BoolPtr(int startedAtAttributeId, int endedAtAttributeId, byte[] createdFromSnap);
+        internal static extern byte ImNodes_IsLinkCreated_BoolPtr(ref int startedAtAttributeId, ref int endedAtAttributeId, byte[] createdFromSnap);
 
         /// <summary>
         ///     Ims the nodes is link created int ptr using the specified started at node id
@@ -367,7 +376,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsLinkCreated_IntPtr")]
-        internal static extern byte ImNodes_IsLinkCreated_IntPtr(int startedAtNodeId, int startedAtAttributeId, int endedAtNodeId, int endedAtAttributeId, byte createdFromSnap);
+        internal static extern byte ImNodes_IsLinkCreated_IntPtr(ref int startedAtNodeId, ref int startedAtAttributeId, ref int endedAtNodeId, ref int endedAtAttributeId, byte[] createdFromSnap);
 
         /// <summary>
         ///     Ims the nodes is link destroyed using the specified link id
@@ -376,7 +385,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsLinkDestroyed")]
-        internal static extern byte ImNodes_IsLinkDestroyed(int linkId);
+        internal static extern byte ImNodes_IsLinkDestroyed(ref int linkId);
 
         /// <summary>
         ///     Ims the nodes is link dropped using the specified started at attribute id
@@ -386,7 +395,17 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsLinkDropped")]
-        internal static extern byte ImNodes_IsLinkDropped(int startedAtAttributeId, byte includingDetachedLinks);
+        internal static extern byte ImNodes_IsLinkDropped(IntPtr startedAtAttributeId, byte includingDetachedLinks);
+
+        /// <summary>
+        ///     Queries whether a link was dropped, writing the source pin into the referenced id.
+        /// </summary>
+        /// <param name="startedAtAttributeId">The started at attribute id pointer target.</param>
+        /// <param name="includingDetachedLinks">The including detached links flag.</param>
+        /// <returns>The byte</returns>
+        [ExcludeFromCodeCoverage]
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsLinkDropped")]
+        internal static extern byte ImNodes_IsLinkDropped_Ref(ref int startedAtAttributeId, byte includingDetachedLinks);
 
         /// <summary>
         ///     Ims the nodes is link hovered using the specified link id
@@ -395,7 +414,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsLinkHovered")]
-        internal static extern byte ImNodes_IsLinkHovered(int linkId);
+        internal static extern byte ImNodes_IsLinkHovered(ref int linkId);
 
         /// <summary>
         ///     Ims the nodes is link selected using the specified link id
@@ -413,7 +432,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsLinkStarted")]
-        internal static extern byte ImNodes_IsLinkStarted(int startedAtAttributeId);
+        internal static extern byte ImNodes_IsLinkStarted(ref int startedAtAttributeId);
 
         /// <summary>
         ///     Ims the nodes is node hovered using the specified node id
@@ -422,7 +441,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsNodeHovered")]
-        internal static extern byte ImNodes_IsNodeHovered(int nodeId);
+        internal static extern byte ImNodes_IsNodeHovered(ref int nodeId);
 
         /// <summary>
         ///     Ims the nodes is node selected using the specified node id
@@ -440,7 +459,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImNodes_IsPinHovered")]
-        internal static extern byte ImNodes_IsPinHovered(int attributeId);
+        internal static extern byte ImNodes_IsPinHovered(ref int attributeId);
 
         /// <summary>
         ///     Ims the nodes link using the specified id
