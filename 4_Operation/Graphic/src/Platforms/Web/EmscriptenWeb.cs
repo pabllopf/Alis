@@ -1009,7 +1009,7 @@ namespace Alis.Core.Graphic.Platforms.Web
 
             try
             {
-                return Marshal.PtrToStringUTF8(pointer);
+                return ReadUtf8NullTerminated(pointer);
             }
             finally
             {
@@ -1046,18 +1046,41 @@ namespace Alis.Core.Graphic.Platforms.Web
 
             try
             {
-                string text = Marshal.PtrToStringUTF8(pointer);
+                string text = ReadUtf8NullTerminated(pointer);
                 if (string.IsNullOrEmpty(text))
                 {
                     return Array.Empty<string>();
                 }
 
-                return text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                return text.Split(new[] {'\n'}, StringSplitOptions.RemoveEmptyEntries);
             }
             finally
             {
                 StorageFreeNative(pointer);
             }
+        }
+
+        private static string ReadUtf8NullTerminated(IntPtr pointer)
+        {
+            if (pointer == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>(32);
+            int offset = 0;
+            while (true)
+            {
+                byte value = Marshal.ReadByte(pointer, offset++);
+                if (value == 0)
+                {
+                    break;
+                }
+
+                bytes.Add(value);
+            }
+
+            return System.Text.Encoding.UTF8.GetString(bytes.ToArray());
         }
 
         /// <summary>

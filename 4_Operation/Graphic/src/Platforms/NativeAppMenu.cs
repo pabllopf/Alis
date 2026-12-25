@@ -71,12 +71,16 @@ namespace Alis.Core.Graphic.Platforms
         /// <summary>NSMenuItem key equivalent modifier for Control.</summary>
         public const ulong ControlModifier = 1UL << 18;
 
+        private static bool _installed;
+        private static Action<string> _handler;
+        private static List<string> _actions;
+
         /// <summary>Gets whether the native AppKit menu bar is currently installed.</summary>
         public static bool IsInstalled
         {
             get
             {
-#if osxarm64 || osxarm || osxx64 || osx
+#if (osxarm64 || osxarm || osxx64 || osx) && NET7_0_OR_GREATER
                 return _installed;
 #else
                 return false;
@@ -90,7 +94,7 @@ namespace Alis.Core.Graphic.Platforms
         /// </summary>
         public static void Install(IReadOnlyList<AppMenuGroup> groups, Action<string> onAction)
         {
-#if osxarm64 || osxarm || osxx64 || osx
+#if (osxarm64 || osxarm || osxx64 || osx) && NET7_0_OR_GREATER
             InstallMac(groups, onAction);
 #else
             _ = groups;
@@ -101,11 +105,9 @@ namespace Alis.Core.Graphic.Platforms
         /// <summary>Removes the installed native menu and clears the callback.</summary>
         public static void Uninstall()
         {
-#if osxarm64 || osxarm || osxx64 || osx
             _handler = null;
             _actions = null;
             _installed = false;
-#endif
         }
 
         /// <summary>
@@ -194,12 +196,9 @@ namespace Alis.Core.Graphic.Platforms
             return true;
         }
 
-#if osxarm64 || osxarm || osxx64 || osx
+#if (osxarm64 || osxarm || osxx64 || osx) && NET7_0_OR_GREATER
         private const string ObjectiveCLibrary = "/usr/lib/libobjc.A.dylib";
 
-        private static bool _installed;
-        private static Action<string> _handler;
-        private static List<string> _actions;
         private static IntPtr _target;
         private static IntPtr _menuClass;
         private static IntPtr _customSelector;
