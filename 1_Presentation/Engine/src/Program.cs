@@ -41,6 +41,17 @@ namespace Alis.App.Engine
         public static void Main(string[] args)
         {
             Alis.App.Engine.Localization.EngineLocalization.Initialize();
+            if (args != null && args.Length > 0)
+            {
+                int exitCode = Alis.App.Engine.Editor.EngineCli.Run(args);
+                if (exitCode != 0)
+                {
+                    System.Environment.ExitCode = exitCode;
+                }
+
+                return;
+            }
+
             new Engine().Run();
         }
     }
