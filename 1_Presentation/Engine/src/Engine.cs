@@ -701,22 +701,20 @@ namespace Alis.App.Engine
                 // Browser events report logical top-left pixel coordinates already scaled to the canvas.
                 ScaleMousePosition(ref mx, ref my, lastWindowWidth, lastWindowHeight, false, false);
             }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                // AppKit view coordinates are absolute pixels with a bottom-left origin.
+                ScaleMousePosition(ref mx, ref my, lastWindowWidth, lastWindowHeight, true, false);
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                // WinNativePlatform reports normalized top-left coordinates.
+                ScaleMousePosition(ref mx, ref my, lastWindowWidth, lastWindowHeight, false, true);
+            }
             else
             {
-                bool especialInv = false;
-
-                if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                {
-                    especialInv = true;
-                }
-
-                ScaleMousePosition(
-                    ref mx,
-                    ref my,
-                    lastWindowWidth,
-                    lastWindowHeight,
-                    especialInv,
-                    !especialInv);
+                // X11/Linux reports absolute top-left pixel coordinates.
+                ScaleMousePosition(ref mx, ref my, lastWindowWidth, lastWindowHeight, false, false);
             }
 
             io.AddMousePosEvent(mx, my);
