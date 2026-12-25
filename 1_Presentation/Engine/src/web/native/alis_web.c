@@ -835,6 +835,24 @@ EM_JS(void, alis_media_ensure, (), {
                 try { URL.revokeObjectURL(obj.url); } catch (e) {}
             }
         },
+        mimeFor: function(code) {
+            switch (code) {
+                case 1: return 'video/webm';
+                case 2: return 'video/quicktime';
+                case 3: return 'video/ogg';
+                case 4: return 'video/x-matroska';
+                case 5: return 'video/x-msvideo';
+                case 10: return 'audio/wav';
+                case 11: return 'audio/mpeg';
+                case 12: return 'audio/ogg';
+                case 13: return 'audio/flac';
+                case 14: return 'audio/mp4';
+                case 15: return 'audio/aac';
+                case 16: return 'audio/aiff';
+                case 20: return 'application/octet-stream';
+                default: return 'video/mp4';
+            }
+        },
         closeVideo: function() {
             const state = this.video;
             if (!state) return;
@@ -856,12 +874,11 @@ EM_JS(void, alis_media_ensure, (), {
         openVideo: function(dataPtr, len, mime) {
             this.closeVideo();
             const bytes = HEAPU8.slice(dataPtr, dataPtr + len);
-            const type = UTF8ToString(mime) || 'video/mp4';
+            const type = this.mimeFor(mime);
             const url = URL.createObjectURL(new Blob([bytes], { type: type }));
             const video = document.createElement('video');
             video.preload = 'auto';
             video.playsInline = true;
-            video.setAttribute('playsinline', '');
             video.style.position = 'fixed';
             video.style.left = '-10000px';
             video.style.top = '-10000px';
@@ -925,7 +942,7 @@ EM_JS(void, alis_media_ensure, (), {
         openAudio: function(dataPtr, len, mime) {
             this.closeAudio();
             const bytes = HEAPU8.slice(dataPtr, dataPtr + len);
-            const type = UTF8ToString(mime) || 'audio/mpeg';
+            const type = this.mimeFor(mime);
             const url = URL.createObjectURL(new Blob([bytes], { type: type }));
             const audio = document.createElement('audio');
             audio.preload = 'auto';
@@ -948,7 +965,7 @@ EM_JS(void, alis_media_ensure, (), {
     window.alisMedia = media;
 });
 
-EM_JS(int, alis_media_video_open_js, (const unsigned char* data, int len, const char* mime), {
+EM_JS(int, alis_media_video_open_js, (const unsigned char* data, int len, int mime), {
     return window.alisMedia.openVideo(data, len, mime);
 });
 
@@ -966,6 +983,7 @@ EM_JS(void, alis_media_video_set_frame_buffer_js, (unsigned char* ptr, int cap),
 EM_JS(int, alis_media_video_play_js, (), {
     const state = window.alisMedia.video;
     if (!state) return 0;
+    state.lastError = false;
     try {
         const promise = state.video.play();
         if (promise && promise.catch) {
@@ -995,7 +1013,7 @@ EM_JS(int, alis_media_video_stop_js, (), {
     } catch (e) { return 0; }
 });
 
-EM_JS(int, alis_media_video_seek_js, (double milliseconds), {
+EM_JS(int, alis_media_video_seek_js, (int milliseconds), {
     const state = window.alisMedia.video;
     if (!state) return 0;
     try {
@@ -1010,9 +1028,9 @@ EM_JS(void, alis_media_video_set_loop_js, (int loop), {
     if (state) state.video.loop = loop !== 0;
 });
 
-EM_JS(void, alis_media_video_set_volume_js, (double volume), {
+EM_JS(void, alis_media_video_set_volume_js, (int percent), {
     const state = window.alisMedia.video;
-    if (state) state.video.volume = Math.max(0, Math.min(1, volume));
+    if (state) state.video.volume = Math.max(0, Math.min(100, percent)) / 100.0;
 });
 
 EM_JS(void, alis_media_video_set_muted_js, (int muted), {
@@ -1035,15 +1053,15 @@ EM_JS(int, alis_media_video_has_error_js, (), {
     return (!state || state.lastError) ? 1 : 0;
 });
 
-EM_JS(double, alis_media_video_duration_ms_js, (), {
+EM_JS(int, alis_media_video_duration_ms_js, (), {
     const state = window.alisMedia.video;
-    if (!state || !isFinite(state.video.duration)) return 0.0;
-    return state.video.duration * 1000.0;
+    if (!state || !isFinite(state.video.duration)) return 0;
+    return Math.round(state.video.duration * 1000.0);
 });
 
-EM_JS(double, alis_media_video_position_ms_js, (), {
+EM_JS(int, alis_media_video_position_ms_js, (), {
     const state = window.alisMedia.video;
-    return state ? (state.video.currentTime || 0.0) * 1000.0 : 0.0;
+    return state ? Math.round((state.video.currentTime || 0.0) * 1000.0) : 0;
 });
 
 EM_JS(int, alis_media_video_width_js, (), {
@@ -1056,13 +1074,14 @@ EM_JS(int, alis_media_video_height_js, (), {
     return state ? state.height : 0;
 });
 
-EM_JS(int, alis_media_audio_open_js, (const unsigned char* data, int len, const char* mime), {
+EM_JS(int, alis_media_audio_open_js, (const unsigned char* data, int len, int mime), {
     return window.alisMedia.openAudio(data, len, mime);
 });
 
 EM_JS(int, alis_media_audio_play_js, (), {
     const state = window.alisMedia.audio;
     if (!state) return 0;
+    state.lastError = false;
     try {
         const promise = state.audio.play();
         if (promise && promise.catch) {
@@ -1087,7 +1106,7 @@ EM_JS(int, alis_media_audio_stop_js, (), {
     try { state.audio.pause(); state.audio.currentTime = 0; return 1; } catch (e) { return 0; }
 });
 
-EM_JS(int, alis_media_audio_seek_js, (double milliseconds), {
+EM_JS(int, alis_media_audio_seek_js, (int milliseconds), {
     const state = window.alisMedia.audio;
     if (!state) return 0;
     try { state.audio.currentTime = Math.max(0, milliseconds / 1000.0); return 1; } catch (e) { return 0; }
@@ -1098,9 +1117,9 @@ EM_JS(void, alis_media_audio_set_loop_js, (int loop), {
     if (state) state.audio.loop = loop !== 0;
 });
 
-EM_JS(void, alis_media_audio_set_volume_js, (double volume), {
+EM_JS(void, alis_media_audio_set_volume_js, (int percent), {
     const state = window.alisMedia.audio;
-    if (state) state.audio.volume = Math.max(0, Math.min(1, volume));
+    if (state) state.audio.volume = Math.max(0, Math.min(100, percent)) / 100.0;
 });
 
 EM_JS(void, alis_media_audio_set_muted_js, (int muted), {
@@ -1123,10 +1142,10 @@ EM_JS(int, alis_media_audio_has_error_js, (), {
     return (!state || state.lastError) ? 1 : 0;
 });
 
-EM_JS(double, alis_media_audio_duration_ms_js, (), {
+EM_JS(int, alis_media_audio_duration_ms_js, (), {
     const state = window.alisMedia.audio;
-    if (!state || !isFinite(state.audio.duration)) return 0.0;
-    return state.audio.duration * 1000.0;
+    if (!state || !isFinite(state.audio.duration)) return 0;
+    return Math.round(state.audio.duration * 1000.0);
 });
 
 EM_JS(void, alis_media_video_close_js, (), {
@@ -1137,12 +1156,12 @@ EM_JS(void, alis_media_audio_close_js, (), {
     if (window.alisMedia) window.alisMedia.closeAudio();
 });
 
-EM_JS(double, alis_media_audio_position_ms_js, (), {
+EM_JS(int, alis_media_audio_position_ms_js, (), {
     const state = window.alisMedia.audio;
-    return state ? (state.audio.currentTime || 0.0) * 1000.0 : 0.0;
+    return state ? Math.round((state.audio.currentTime || 0.0) * 1000.0) : 0;
 });
 
-int alisMediaVideoOpen(const unsigned char* data, int length, const char* mime)
+int alisMediaVideoOpen(const unsigned char* data, int length, int mime)
 {
     alis_media_ensure();
     return alis_media_video_open_js(data, length, mime);
@@ -1165,36 +1184,33 @@ int alisMediaVideoHeight(void) { alis_media_ensure(); return alis_media_video_he
 int alisMediaVideoPlay(void) { alis_media_ensure(); return alis_media_video_play_js(); }
 int alisMediaVideoPause(void) { alis_media_ensure(); return alis_media_video_pause_js(); }
 int alisMediaVideoStop(void) { alis_media_ensure(); return alis_media_video_stop_js(); }
-int alisMediaVideoSeek(double milliseconds) { alis_media_ensure(); return alis_media_video_seek_js(milliseconds); }
+int alisMediaVideoSeek(int milliseconds) { alis_media_ensure(); return alis_media_video_seek_js(milliseconds); }
 
-int alisMediaVideoSetLoop(int loop)
+void alisMediaVideoSetLoop(int loop)
 {
     alis_media_ensure();
     alis_media_video_set_loop_js(loop);
-    return loop;
 }
 
-int alisMediaVideoSetVolume(double volume)
+void alisMediaVideoSetVolume(int percent)
 {
     alis_media_ensure();
-    alis_media_video_set_volume_js(volume);
-    return volume >= 0.0;
+    alis_media_video_set_volume_js(percent);
 }
 
-int alisMediaVideoSetMuted(int muted)
+void alisMediaVideoSetMuted(int muted)
 {
     alis_media_ensure();
     alis_media_video_set_muted_js(muted);
-    return muted;
 }
 
 int alisMediaVideoIsPlaying(void) { alis_media_ensure(); return alis_media_video_is_playing_js(); }
 int alisMediaVideoIsEnded(void) { alis_media_ensure(); return alis_media_video_is_ended_js(); }
 int alisMediaVideoHasError(void) { alis_media_ensure(); return alis_media_video_has_error_js(); }
-double alisMediaVideoDurationMs(void) { alis_media_ensure(); return alis_media_video_duration_ms_js(); }
-double alisMediaVideoPositionMs(void) { alis_media_ensure(); return alis_media_video_position_ms_js(); }
+int alisMediaVideoDurationMs(void) { alis_media_ensure(); return alis_media_video_duration_ms_js(); }
+int alisMediaVideoPositionMs(void) { alis_media_ensure(); return alis_media_video_position_ms_js(); }
 
-int alisMediaAudioOpen(const unsigned char* data, int length, const char* mime)
+int alisMediaAudioOpen(const unsigned char* data, int length, int mime)
 {
     alis_media_ensure();
     return alis_media_audio_open_js(data, length, mime);
@@ -1203,45 +1219,40 @@ int alisMediaAudioOpen(const unsigned char* data, int length, const char* mime)
 int alisMediaAudioPlay(void) { alis_media_ensure(); return alis_media_audio_play_js(); }
 int alisMediaAudioPause(void) { alis_media_ensure(); return alis_media_audio_pause_js(); }
 int alisMediaAudioStop(void) { alis_media_ensure(); return alis_media_audio_stop_js(); }
-int alisMediaAudioSeek(double milliseconds) { alis_media_ensure(); return alis_media_audio_seek_js(milliseconds); }
+int alisMediaAudioSeek(int milliseconds) { alis_media_ensure(); return alis_media_audio_seek_js(milliseconds); }
 
-int alisMediaAudioSetLoop(int loop)
+void alisMediaAudioSetLoop(int loop)
 {
     alis_media_ensure();
     alis_media_audio_set_loop_js(loop);
-    return loop;
 }
 
-int alisMediaAudioSetVolume(double volume)
+void alisMediaAudioSetVolume(int percent)
 {
     alis_media_ensure();
-    alis_media_audio_set_volume_js(volume);
-    return volume >= 0.0;
+    alis_media_audio_set_volume_js(percent);
 }
 
-int alisMediaAudioSetMuted(int muted)
+void alisMediaAudioSetMuted(int muted)
 {
     alis_media_ensure();
     alis_media_audio_set_muted_js(muted);
-    return muted;
 }
 
 int alisMediaAudioIsPlaying(void) { alis_media_ensure(); return alis_media_audio_is_playing_js(); }
 int alisMediaAudioIsEnded(void) { alis_media_ensure(); return alis_media_audio_is_ended_js(); }
 int alisMediaAudioHasError(void) { alis_media_ensure(); return alis_media_audio_has_error_js(); }
-double alisMediaAudioDurationMs(void) { alis_media_ensure(); return alis_media_audio_duration_ms_js(); }
-double alisMediaAudioPositionMs(void) { alis_media_ensure(); return alis_media_audio_position_ms_js(); }
+int alisMediaAudioDurationMs(void) { alis_media_ensure(); return alis_media_audio_duration_ms_js(); }
+int alisMediaAudioPositionMs(void) { alis_media_ensure(); return alis_media_audio_position_ms_js(); }
 
-int alisMediaVideoClose(void)
+void alisMediaVideoClose(void)
 {
     alis_media_ensure();
     alis_media_video_close_js();
-    return 1;
 }
 
-int alisMediaAudioClose(void)
+void alisMediaAudioClose(void)
 {
     alis_media_ensure();
     alis_media_audio_close_js();
-    return 1;
 }

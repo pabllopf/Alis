@@ -6,9 +6,6 @@ using System.Threading.Tasks;
 using Alis.Core.Aspect.Memory;
 using Alis.Core.Audio;
 using Alis.Core.Graphic;
-#if !browserwasm
-using Alis.Extension.Media.FFmpeg.Video;
-#endif
 
 namespace Alis.App.Engine.Editor
 {
@@ -46,8 +43,10 @@ namespace Alis.App.Engine.Editor
         private bool _nativeAudioPaused;
         private double _nativeAudioDuration;
         private string _nativeAudioPath = string.Empty;
-        private VideoReader _nativeVideoReader;
-        private VideoFrame _nativeVideoFrame;
+        private NativeVideoSource _nativeVideoSource;
+        private byte[] _nativeVideoFrameRgb;
+        private int _nativeVideoFrameWidth;
+        private int _nativeVideoFrameHeight;
         private Player _nativeVideoPlayer;
         private string _nativeVideoPath = string.Empty;
         private double _nativeVideoFps = 25.0;
@@ -213,7 +212,18 @@ namespace Alis.App.Engine.Editor
                 TryParseWavMetadata(bytes, out double wavDuration, out string wavFormat);
                 DurationSeconds = wavDuration;
                 Format = string.IsNullOrEmpty(wavFormat) ? extension.TrimStart('.').ToUpperInvariant() : wavFormat;
-                if (WebMediaBridge.AudioOpen(bytes, bytes.Length, MimeForExtension(extension)) == 0)
+                bool opened;
+                GCHandle audioHandle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+                try
+                {
+                    opened = WebMediaBridge.AudioOpen(audioHandle.AddrOfPinnedObject(), bytes.Length, MimeCodeForExtension(extension)) != 0;
+                }
+                finally
+                {
+                    audioHandle.Free();
+                }
+
+                if (!opened)
                 {
                     Error = "El navegador no pudo abrir el audio.";
                     return;
@@ -277,7 +287,18 @@ namespace Alis.App.Engine.Editor
                     _webFrameBuffer = Marshal.AllocHGlobal(_webFrameCapacity);
                 }
 
-                if (WebMediaBridge.VideoOpen(bytes, bytes.Length, MimeForExtension(extension)) == 0)
+                bool opened;
+                GCHandle videoHandle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+                try
+                {
+                    opened = WebMediaBridge.VideoOpen(videoHandle.AddrOfPinnedObject(), bytes.Length, MimeCodeForExtension(extension)) != 0;
+                }
+                finally
+                {
+                    videoHandle.Free();
+                }
+
+                if (!opened)
                 {
                     Error = "El navegador no pudo abrir el vídeo.";
                     return;
@@ -300,26 +321,21 @@ namespace Alis.App.Engine.Editor
                 }
 
                 _nativeVideoPath = nativePath;
-                _nativeVideoReader = CreateVideoReader(nativePath);
-                _nativeVideoReader.LoadMetadata();
-                if (_nativeVideoReader.Metadata == null || _nativeVideoReader.Metadata.Width <= 0 ||
-                    _nativeVideoReader.Metadata.Height <= 0)
+                _nativeVideoSource = new NativeVideoSource();
+                if (!_nativeVideoSource.Open(nativePath))
                 {
-                    throw new InvalidDataException("Metadatos de vídeo inválidos.");
+                    throw new InvalidDataException(_nativeVideoSource.Error);
                 }
 
-                _nativeVideoFps = _nativeVideoReader.Metadata.AvgFramerate > 0.1
-                    ? _nativeVideoReader.Metadata.AvgFramerate
-                    : 25.0;
+                _nativeVideoFps = _nativeVideoSource.FrameRate > 0.1 ? _nativeVideoSource.FrameRate : 25.0;
                 if (_nativeVideoFps > 60.0)
                 {
                     _nativeVideoFps = 60.0;
                 }
 
-                DurationSeconds = _nativeVideoReader.Metadata.Duration > 0.0 ? _nativeVideoReader.Metadata.Duration : 0.0;
-                _nativeVideoFrame = new VideoFrame(_nativeVideoReader.Metadata.Width, _nativeVideoReader.Metadata.Height);
+                DurationSeconds = _nativeVideoSource.Duration;
                 CanSeek = false;
-                Format = $"{(string.IsNullOrEmpty(_nativeVideoReader.Metadata.Codec) ? extension.TrimStart('.').ToUpperInvariant() : _nativeVideoReader.Metadata.Codec.ToUpperInvariant())}  ·  {_nativeVideoReader.Metadata.Width} x {_nativeVideoReader.Metadata.Height}";
+                Format = $"{(string.IsNullOrEmpty(_nativeVideoSource.Codec) ? extension.TrimStart('.').ToUpperInvariant() : _nativeVideoSource.Codec.ToUpperInvariant())}  ·  {_nativeVideoSource.Width} x {_nativeVideoSource.Height}";
                 LoadNativeVideoAt(0.0);
                 if (autoPlay)
                 {
@@ -495,11 +511,11 @@ namespace Alis.App.Engine.Editor
 #if browserwasm
             if (Kind == AssetPreviewKind.Audio)
             {
-                WebMediaBridge.AudioSeek(target * 1000.0);
+                WebMediaBridge.AudioSeek((int) Math.Round(target * 1000.0));
             }
             else if (Kind == AssetPreviewKind.Video)
             {
-                WebMediaBridge.VideoSeek(target * 1000.0);
+                WebMediaBridge.VideoSeek((int) Math.Round(target * 1000.0));
             }
 #else
             _ = seconds;
@@ -518,11 +534,11 @@ namespace Alis.App.Engine.Editor
 #if browserwasm
             if (Kind == AssetPreviewKind.Audio)
             {
-                WebMediaBridge.AudioSetVolume(Volume);
+                WebMediaBridge.AudioSetVolume((int) Math.Round(Volume * 100f));
             }
             else if (Kind == AssetPreviewKind.Video)
             {
-                WebMediaBridge.VideoSetVolume(Volume);
+                WebMediaBridge.VideoSetVolume((int) Math.Round(Volume * 100f));
             }
 #else
             ApplyNativeVolume();
@@ -574,6 +590,11 @@ namespace Alis.App.Engine.Editor
                 {
                     _ = position;
                 }
+            }
+            else if (Kind == AssetPreviewKind.Video && _nativeVideoPlaying)
+            {
+                StopNativeVideoSound();
+                StartNativeVideoSound();
             }
 #endif
         }
@@ -654,14 +675,14 @@ namespace Alis.App.Engine.Editor
         private void ApplyAudioSettingsWeb()
         {
             WebMediaBridge.AudioSetLoop(Loop ? 1 : 0);
-            WebMediaBridge.AudioSetVolume(Volume);
+            WebMediaBridge.AudioSetVolume((int) Math.Round(Volume * 100f));
             WebMediaBridge.AudioSetMuted(Muted ? 1 : 0);
         }
 
         private void ApplyVideoSettingsWeb()
         {
             WebMediaBridge.VideoSetLoop(Loop ? 1 : 0);
-            WebMediaBridge.VideoSetVolume(Volume);
+            WebMediaBridge.VideoSetVolume((int) Math.Round(Volume * 100f));
             WebMediaBridge.VideoSetMuted(Muted ? 1 : 0);
         }
 
@@ -675,7 +696,7 @@ namespace Alis.App.Engine.Editor
             Error = string.Empty;
             if (IsEnded)
             {
-                WebMediaBridge.AudioSeek(0.0);
+                WebMediaBridge.AudioSeek(0);
                 IsEnded = false;
             }
 
@@ -697,7 +718,7 @@ namespace Alis.App.Engine.Editor
             Error = string.Empty;
             if (IsEnded)
             {
-                WebMediaBridge.VideoSeek(0.0);
+                WebMediaBridge.VideoSeek(0);
                 IsEnded = false;
             }
 
@@ -784,7 +805,7 @@ namespace Alis.App.Engine.Editor
 
         private void PlayVideo()
         {
-            if (Kind != AssetPreviewKind.Video || _nativeVideoReader == null)
+            if (Kind != AssetPreviewKind.Video || _nativeVideoSource == null)
             {
                 return;
             }
@@ -910,7 +931,7 @@ namespace Alis.App.Engine.Editor
             _nativeVideoPlaying = false;
             _nativeVideoPaused = false;
             _nativeVideoClock = 0.0;
-            if (reloadFirstFrame && _nativeVideoReader != null && _nativeVideoFrame != null)
+            if (reloadFirstFrame && _nativeVideoSource != null)
             {
                 try
                 {
@@ -923,32 +944,6 @@ namespace Alis.App.Engine.Editor
             }
         }
 
-        private VideoReader CreateVideoReader(string path)
-        {
-            string ffmpeg = ResolveExecutable("ffmpeg");
-            string ffprobe = ResolveExecutable("ffprobe");
-            return new VideoReader(path, ffmpeg, ffprobe);
-        }
-
-        private static string ResolveExecutable(string name)
-        {
-            string[] candidates =
-            {
-                "/opt/homebrew/bin/" + name,
-                "/usr/local/bin/" + name,
-                "/usr/bin/" + name
-            };
-            for (int i = 0; i < candidates.Length; i++)
-            {
-                if (File.Exists(candidates[i]))
-                {
-                    return candidates[i];
-                }
-            }
-
-            return name;
-        }
-
         private void LoadNativeVideoAt(double seconds)
         {
             if (string.IsNullOrEmpty(_nativeVideoPath))
@@ -956,34 +951,43 @@ namespace Alis.App.Engine.Editor
                 return;
             }
 
-            if (_nativeVideoReader != null)
+            if (_nativeVideoSource != null)
             {
-                _nativeVideoReader.Dispose();
-                _nativeVideoReader = null;
+                _nativeVideoSource.Dispose();
+                _nativeVideoSource = null;
             }
 
-            _nativeVideoReader = CreateVideoReader(_nativeVideoPath);
-            _nativeVideoReader.LoadMetadata();
-            if (_nativeVideoFrame == null && _nativeVideoReader.Metadata.Width > 0 && _nativeVideoReader.Metadata.Height > 0)
+            _nativeVideoSource = new NativeVideoSource();
+            if (!_nativeVideoSource.Open(_nativeVideoPath))
             {
-                _nativeVideoFrame = new VideoFrame(_nativeVideoReader.Metadata.Width, _nativeVideoReader.Metadata.Height);
+                Error = _nativeVideoSource.Error;
+                return;
             }
 
-            _nativeVideoReader.Load(seconds);
+            if (!_nativeVideoSource.Load(seconds))
+            {
+                Error = _nativeVideoSource.Error;
+                return;
+            }
+
             _nativeVideoSeekBase = seconds;
             _nativeVideoFrameNumber = 0;
             _nativeVideoClock = seconds;
             _nextNativeFrameTime = seconds + (1.0 / _nativeVideoFps);
             PositionSeconds = seconds;
-            if (_nativeVideoFrame != null && _nativeVideoReader.NextFrame(_nativeVideoFrame) != null)
+            byte[] frame = _nativeVideoSource.ReadFrame();
+            if (frame != null)
             {
+                _nativeVideoFrameRgb = frame;
+                _nativeVideoFrameWidth = _nativeVideoSource.Width;
+                _nativeVideoFrameHeight = _nativeVideoSource.Height;
                 UploadNativeVideoFrame();
             }
         }
 
         private void UpdateNativeVideo(float deltaTime)
         {
-            if (_nativeVideoReader == null || _nativeVideoFrame == null)
+            if (_nativeVideoSource == null)
             {
                 return;
             }
@@ -994,7 +998,7 @@ namespace Alis.App.Engine.Editor
                 int guard = 0;
                 while (_nativeVideoClock >= _nextNativeFrameTime && guard++ < 4)
                 {
-                    VideoFrame frame = _nativeVideoReader.NextFrame(_nativeVideoFrame);
+                    byte[] frame = _nativeVideoSource.ReadFrame();
                     if (frame == null)
                     {
                         if (Loop)
@@ -1018,6 +1022,9 @@ namespace Alis.App.Engine.Editor
 
                     _nativeVideoFrameNumber++;
                     _nextNativeFrameTime = _nativeVideoSeekBase + ((_nativeVideoFrameNumber + 1) / _nativeVideoFps);
+                    _nativeVideoFrameRgb = frame;
+                    _nativeVideoFrameWidth = _nativeVideoSource.Width;
+                    _nativeVideoFrameHeight = _nativeVideoSource.Height;
                     UploadNativeVideoFrame();
                 }
 
@@ -1033,14 +1040,14 @@ namespace Alis.App.Engine.Editor
 
         private void UploadNativeVideoFrame()
         {
-            if (_nativeVideoFrame == null)
+            if (_nativeVideoFrameRgb == null)
             {
                 return;
             }
 
-            int sourceWidth = _nativeVideoFrame.Width;
-            int sourceHeight = _nativeVideoFrame.Height;
-            byte[] source = _nativeVideoFrame.RawData;
+            int sourceWidth = _nativeVideoFrameWidth;
+            int sourceHeight = _nativeVideoFrameHeight;
+            byte[] source = _nativeVideoFrameRgb;
             if (source == null || source.Length < sourceWidth * sourceHeight * 3)
             {
                 return;
@@ -1214,21 +1221,23 @@ namespace Alis.App.Engine.Editor
             _nativeVideoPlayer = null;
             _nativeVideoPlaying = false;
             _nativeVideoPaused = false;
-            if (_nativeVideoReader != null)
+            if (_nativeVideoSource != null)
             {
                 try
                 {
-                    _nativeVideoReader.Dispose();
+                    _nativeVideoSource.Dispose();
                 }
                 catch
                 {
                     // Ignore reader cleanup errors.
                 }
 
-                _nativeVideoReader = null;
+                _nativeVideoSource = null;
             }
 
-            _nativeVideoFrame = null;
+            _nativeVideoFrameRgb = null;
+            _nativeVideoFrameWidth = 0;
+            _nativeVideoFrameHeight = 0;
             _nativeVideoPath = string.Empty;
         }
 #endif
@@ -1259,40 +1268,37 @@ namespace Alis.App.Engine.Editor
             return (relativePath ?? string.Empty).Replace('\\', '/').TrimStart('/');
         }
 
-        private static string MimeForExtension(string extension)
+        private static int MimeCodeForExtension(string extension)
         {
             switch (extension)
             {
-                case ".mp4":
-                case ".m4v":
-                    return "video/mp4";
-                case ".mov":
-                    return "video/quicktime";
                 case ".webm":
-                    return "video/webm";
+                    return 1;
+                case ".mov":
+                    return 2;
                 case ".ogv":
-                    return "video/ogg";
+                    return 3;
                 case ".mkv":
-                    return "video/x-matroska";
+                    return 4;
+                case ".avi":
+                    return 5;
                 case ".wav":
-                    return "audio/wav";
+                    return 10;
                 case ".mp3":
-                    return "audio/mpeg";
+                    return 11;
                 case ".ogg":
-                    return "audio/ogg";
+                    return 12;
                 case ".flac":
-                    return "audio/flac";
+                    return 13;
                 case ".m4a":
-                    return "audio/mp4";
+                    return 14;
                 case ".aac":
-                    return "audio/aac";
+                    return 15;
                 case ".aiff":
                 case ".aif":
-                    return "audio/aiff";
-                case ".wma":
-                    return "audio/x-ms-wma";
+                    return 16;
                 default:
-                    return "application/octet-stream";
+                    return extension == ".mp4" || extension == ".m4v" ? 0 : 20;
             }
         }
 

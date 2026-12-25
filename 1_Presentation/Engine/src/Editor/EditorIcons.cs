@@ -378,8 +378,8 @@ namespace Alis.App.Engine.Editor
                     DrawPlay(canvas);
                     break;
                 case EditorIconKind.Pause:
-                    canvas.FillRect(7f, 5f, 10.5f, 19f);
-                    canvas.FillRect(13.5f, 5f, 17f, 19f);
+                    canvas.FillRect(6.5f, 5f, 10.2f, 19f, 0.8f);
+                    canvas.FillRect(13.8f, 5f, 17.5f, 19f, 0.8f);
                     break;
                 case EditorIconKind.Stop:
                     canvas.FillRect(6f, 6f, 18f, 18f, 2f);

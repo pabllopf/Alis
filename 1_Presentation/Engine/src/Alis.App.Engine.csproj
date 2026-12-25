@@ -93,14 +93,47 @@
         </ProjectReference>
     </ItemGroup>
 
+
+    <PropertyGroup>
+        <AlisGraphicsOpenGL Condition="'$(AlisGraphicsOpenGL)' == ''">true</AlisGraphicsOpenGL>
+        <AlisGraphicsVulkan Condition="'$(AlisGraphicsVulkan)' == ''">true</AlisGraphicsVulkan>
+        <AlisGraphicsDirect3D Condition="'$(AlisGraphicsDirect3D)' == ''">true</AlisGraphicsDirect3D>
+        <AlisGraphicsMetal Condition="'$(AlisGraphicsMetal)' == ''">true</AlisGraphicsMetal>
+        <AlisExtensionMediaFFmpeg Condition="'$(AlisExtensionMediaFFmpeg)' == ''">true</AlisExtensionMediaFFmpeg>
+        <AlisExtensionUpdater Condition="'$(AlisExtensionUpdater)' == ''">true</AlisExtensionUpdater>
+        <AlisExtensionFileDialog Condition="'$(AlisExtensionFileDialog)' == ''">true</AlisExtensionFileDialog>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(AlisGraphicsOpenGL)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/OpenGL/src/Alis.Extension.Graphic.OpenGL.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_GRAPHICS_OPENGL</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(AlisGraphicsVulkan)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Vulkan/src/Alis.Extension.Graphic.Vulkan.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_GRAPHICS_VULKAN</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(AlisGraphicsDirect3D)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Direct3D/src/Alis.Extension.Graphic.Direct3D.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_GRAPHICS_DIRECT3D</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(AlisGraphicsMetal)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Metal/src/Alis.Extension.Graphic.Metal.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_GRAPHICS_METAL</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm' AND '$(AlisExtensionMediaFFmpeg)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Media/FFmpeg/src/Alis.Extension.Media.FFmpeg.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_EXTENSION_MEDIA_FFMPEG</DefineConstants>
+    </PropertyGroup>
+
     <ItemGroup>
         <ProjectReference Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Graphic/Ui/src/Alis.Extension.Graphic.Ui.csproj"/>
-        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj"/>
-        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionUpdater)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionFileDialog)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj"/>
     </ItemGroup>
 
-    <ItemGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm'">
+
+    <ItemGroup>
+        <ProjectReference Condition="'$(AlisGraphicsOpenGL)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/OpenGL/src/Alis.Extension.Graphic.OpenGL.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Graphic/OpenGL/src/Alis.Extension.Graphic.OpenGL.csproj"/>
+        <ProjectReference Condition="'$(AlisGraphicsVulkan)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Vulkan/src/Alis.Extension.Graphic.Vulkan.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Graphic/Vulkan/src/Alis.Extension.Graphic.Vulkan.csproj"/>
+        <ProjectReference Condition="'$(AlisGraphicsDirect3D)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Direct3D/src/Alis.Extension.Graphic.Direct3D.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Graphic/Direct3D/src/Alis.Extension.Graphic.Direct3D.csproj"/>
+        <ProjectReference Condition="'$(AlisGraphicsMetal)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Metal/src/Alis.Extension.Graphic.Metal.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Graphic/Metal/src/Alis.Extension.Graphic.Metal.csproj"/>
+    </ItemGroup>
+    <ItemGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm' AND '$(AlisExtensionMediaFFmpeg)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Media/FFmpeg/src/Alis.Extension.Media.FFmpeg.csproj')">
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Media/FFmpeg/src/Alis.Extension.Media.FFmpeg.csproj"/>
     </ItemGroup>
 

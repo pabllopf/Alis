@@ -45,10 +45,8 @@ using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Matrix;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Aspect.Memory;
-using Alis.Core.Graphic.OpenGL;
-using Alis.Core.Graphic.OpenGL.Enums;
+using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Platforms;
-using Alis.Core.Graphic.Platforms.Osx;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Extras.GuizMo;
 using Alis.Extension.Graphic.Ui.Extras.Node;
@@ -149,9 +147,15 @@ namespace Alis.App.Engine
         private uint _ebo;
 
         /// <summary>
-        ///     The font texture
+        ///     The font texture.
         /// </summary>
-        internal readonly uint _fontTexture = 0;
+        private uint _fontTexture;
+
+        /// <summary>
+        ///     Active graphics backend session and device supplied by optional backend modules.
+        /// </summary>
+        private IGraphicsSession graphicsSession;
+        private IGraphicsDevice graphics;
 
         /// <summary>
         ///     The shader program
@@ -241,23 +245,28 @@ namespace Alis.App.Engine
             double lastTime = frameTimer.Elapsed.TotalSeconds;
 
 
-            platform = GetPlatform();
-            if (!InitializePlatform(platform, _spaceWork.WidthMainWindow, _spaceWork.HeightMainWindow, "Alis Hub - by @pabllopf"))
+            graphicsSession = GraphicsBackendSettings.CreatePreferredSession(
+                _spaceWork.WidthMainWindow,
+                _spaceWork.HeightMainWindow,
+                "Alis Hub - by @pabllopf",
+                out string backendMessage);
+            if (graphicsSession == null)
             {
-                Logger.Info("Failed to initialize platform or OpenGL context. Exiting.");
-                platform?.Cleanup();
+                Logger.Info("No graphics backend module could be initialized. " + backendMessage);
                 return;
             }
 
-            platform.MakeContextCurrent();
-            Gl.Initialize(platform.GetProcAddress);
+            graphics = graphicsSession.Device;
+            platform = graphicsSession.Platform;
+            GraphicsRuntime.SetActive(graphicsSession.Backend, graphics);
+            Logger.Info(backendMessage);
             SceneGlRenderer.Initialize();
-            Gl.GlEnable(EnableCap.DepthTest);
+            graphics.SetCapability(GraphicsCapability.DepthTest, true);
 
             IntPtr imguiContext = ImGui.CreateContext();
             ImGui.SetCurrentContext(imguiContext);
 
-            platform.MakeContextCurrent();
+            graphicsSession.MakeCurrent();
 
             IntPtr currentCtx = ImGui.GetCurrentContext();
             if (currentCtx == IntPtr.Zero)
@@ -308,52 +317,47 @@ namespace Alis.App.Engine
                                                 "out vec4 Out_Color;\n" +
                                                 "void main() { Out_Color = Frag_Color * texture(Texture, Frag_UV.st); }\n";
 
-            uint vert = Gl.GlCreateShader(ShaderType.VertexShader);
-            Gl.ShaderSource(vert, vertexShaderSource);
-            Gl.GlCompileShader(vert);
-            if (!Gl.GetShaderCompileStatus(vert))
+            uint vert = graphics.CreateShader(GraphicsShaderStage.Vertex, vertexShaderSource, out bool vertexOk, out string vertexLog);
+            if (!vertexOk)
             {
-                Logger.Info("Vertex shader compile error: " + Gl.GetShaderInfoLog(vert));
+                Logger.Info("Vertex shader compile error: " + vertexLog);
             }
 
-            uint frag = Gl.GlCreateShader(ShaderType.FragmentShader);
-            Gl.ShaderSource(frag, fragmentShaderSource);
-            Gl.GlCompileShader(frag);
-            if (!Gl.GetShaderCompileStatus(frag))
+            uint frag = graphics.CreateShader(GraphicsShaderStage.Fragment, fragmentShaderSource, out bool fragmentOk, out string fragmentLog);
+            if (!fragmentOk)
             {
-                Logger.Info("Fragment shader compile error: " + Gl.GetShaderInfoLog(frag));
+                Logger.Info("Fragment shader compile error: " + fragmentLog);
             }
 
-            _shaderProgram = Gl.GlCreateProgram();
-            Gl.GlAttachShader(_shaderProgram, vert);
-            Gl.GlAttachShader(_shaderProgram, frag);
-            Gl.GlLinkProgram(_shaderProgram);
-            if (!Gl.GetProgramLinkStatus(_shaderProgram))
+            _shaderProgram = graphics.CreateProgram();
+            graphics.AttachShader(_shaderProgram, vert);
+            graphics.AttachShader(_shaderProgram, frag);
+            if (!graphics.LinkProgram(_shaderProgram, out string linkLog))
             {
-                Logger.Info("Shader link error: " + Gl.GetProgramInfoLog(_shaderProgram));
+                Logger.Info("Shader link error: " + linkLog);
             }
 
-            Gl.GlDeleteShader(vert);
-            Gl.GlDeleteShader(frag);
+            graphics.DeleteShader(vert);
+            graphics.DeleteShader(frag);
 
-            _vao = Gl.GenVertexArray();
-            _vbo = Gl.GenBuffer();
-            _ebo = Gl.GenBuffer();
+            _vao = graphics.GenVertexArray();
+            _vbo = graphics.GenBuffer();
+            _ebo = graphics.GenBuffer();
 
-            Gl.GlBindVertexArray(_vao);
-            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, _vbo);
-            Gl.GlBindBuffer(BufferTarget.ElementArrayBuffer, _ebo);
+            graphics.BindVertexArray(_vao);
+            graphics.BindBuffer(GraphicsBufferTarget.ArrayBuffer, _vbo);
+            graphics.BindBuffer(GraphicsBufferTarget.ElementArrayBuffer, _ebo);
 
             int stride = Marshal.SizeOf<ImDrawVert>();
-            Gl.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, stride, IntPtr.Zero);
-            Gl.EnableVertexAttribArray(0);
-            Gl.VertexAttribPointer(1, 2, VertexAttribPointerType.Float, false, stride, new IntPtr(8));
-            Gl.EnableVertexAttribArray(1);
-            Gl.VertexAttribPointer(2, 4, VertexAttribPointerType.UnsignedByte, true, stride, new IntPtr(16));
-            Gl.EnableVertexAttribArray(2);
+            graphics.DefineVertexAttribute(0, 2, GraphicsAttributeType.Float, false, stride, 0);
+            graphics.EnableVertexAttribute(0);
+            graphics.DefineVertexAttribute(1, 2, GraphicsAttributeType.Float, false, stride, 8);
+            graphics.EnableVertexAttribute(1);
+            graphics.DefineVertexAttribute(2, 4, GraphicsAttributeType.UnsignedByte, true, stride, 16);
+            graphics.EnableVertexAttribute(2);
 
-            Gl.GlBindBuffer(BufferTarget.ArrayBuffer, 0);
-            Gl.GlBindVertexArray(0);
+            graphics.BindBuffer(GraphicsBufferTarget.ArrayBuffer, 0);
+            graphics.BindVertexArray(0);
 
             platform.ShowWindow();
             platform.SetTitle("Alis Engine - by @pabllopf");
@@ -425,38 +429,42 @@ namespace Alis.App.Engine
         {
             if (_vbo != 0)
             {
-                Gl.DeleteBuffer(_vbo);
+                graphics?.DeleteBuffer(_vbo);
                 _vbo = 0;
             }
 
             if (_ebo != 0)
             {
-                Gl.DeleteBuffer(_ebo);
+                graphics?.DeleteBuffer(_ebo);
                 _ebo = 0;
             }
 
             if (_vao != 0)
             {
-                Gl.DeleteVertexArray(_vao);
+                graphics?.DeleteVertexArray(_vao);
                 _vao = 0;
             }
 
             if (_shaderProgram != 0)
             {
-                Gl.GlDeleteProgram(_shaderProgram);
+                graphics?.DeleteProgram(_shaderProgram);
                 _shaderProgram = 0;
             }
 
             if (_fontTexture != 0)
             {
-                Gl.DeleteTexture(_fontTexture);
+                graphics?.DeleteTexture(_fontTexture);
+                _fontTexture = 0;
             }
 
             TextureLibrary.Clear();
             SceneGlRenderer.Dispose();
+            GraphicsRuntime.Clear();
             ImGui.SetCurrentContext(new IntPtr());
-
-            platform?.Cleanup();
+            graphicsSession?.Dispose();
+            graphicsSession = null;
+            graphics = null;
+            platform = null;
         }
 
         /// <summary>
@@ -494,7 +502,7 @@ namespace Alis.App.Engine
                 UpdateMousePosAndButtons();
                 ProcessPendingInput();
                 Draw();
-                platform.SwapBuffers();
+                graphicsSession?.SwapBuffers();
                 CheckGlError();
                 ApplyFrameTiming(frameTimer, now, targetFrameTime);
             }
@@ -581,7 +589,7 @@ namespace Alis.App.Engine
                 UpdateMousePosAndButtons();
                 ProcessPendingInput();
                 Draw();
-                platform.SwapBuffers();
+                graphicsSession?.SwapBuffers();
                 CheckGlError();
             }
 
@@ -649,12 +657,12 @@ namespace Alis.App.Engine
         /// <summary>
         /// Checks the gl error
         /// </summary>
-        private static void CheckGlError()
+        private void CheckGlError()
         {
-            int glError = Gl.GlGetError();
+            int glError = graphics?.GetError() ?? 0;
             if (glError != 0)
             {
-                Logger.Info($"OpenGL error after SwapBuffers: 0x{glError:X}");
+                Logger.Info($"Graphics error after SwapBuffers: 0x{glError:X}");
             }
         }
 
@@ -780,7 +788,7 @@ namespace Alis.App.Engine
                 io.DisplayFramebufferScale = new Vector2F(
                     (float) framebufferWidth / windowWidth,
                     (float) framebufferHeight / windowHeight);
-                Gl.GlViewport(0, 0, framebufferWidth, framebufferHeight);
+                graphics?.SetViewport(0, 0, framebufferWidth, framebufferHeight);
 
                 float nextScale = Math.Min(windowWidth / DesignWidth, windowHeight / DesignHeight);
                 if (nextScale <= 0)
@@ -1226,8 +1234,9 @@ namespace Alis.App.Engine
             }
 
             fonts.GetTexDataAsRgba32(out IntPtr pixelData, out int texWidth, out int texHeight, out int _);
-            _spaceWork.FontTextureId = LoadTexture(pixelData, texWidth, texHeight);
-            fonts.TexId = (IntPtr) _spaceWork.FontTextureId;
+            _fontTexture = LoadTexture(pixelData, texWidth, texHeight);
+            _spaceWork.FontTextureId = _fontTexture;
+            fonts.TexId = (IntPtr) _fontTexture;
             fonts.ClearTexData();
         }
 
@@ -1494,6 +1503,8 @@ namespace Alis.App.Engine
             DrawSidebarToolButton(EditorToolWindowId.Project, FontAwesome5.Stream, "Project & Scenes (Shift+click to hide)");
             DrawSidebarToolButton(EditorToolWindowId.Inspector, FontAwesome5.InfoCircle, "Inspector (Shift+click to hide)");
             DrawSidebarToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, "Assets / Files (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Preview, FontAwesome5.FileImage, "Preview (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.VideoPlayer, FontAwesome5.Film, "Video Player (Shift+click to hide)");
             DrawSidebarSeparator();
             DrawSidebarToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, "Run / Output console (Shift+click to hide)");
             ImGui.PopFont();
@@ -1659,15 +1670,18 @@ namespace Alis.App.Engine
                 return;
             }
 
-            Gl.GlEnable(EnableCap.Blend);
-            Gl.GlBlendEquation(BlendEquationMode.FuncAdd);
-            Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
-            Gl.GlDisable(EnableCap.CullFace);
-            Gl.GlDisable(EnableCap.DepthTest);
-            Gl.GlEnable(EnableCap.ScissorTest);
+            if (graphics == null)
+            {
+                return;
+            }
 
-            
-            Gl.GlViewport(0, 0, fbWidth, fbHeight);
+            graphics.SetCapability(GraphicsCapability.Blend, true);
+            graphics.SetBlendEquation(GraphicsBlendEquation.Add);
+            graphics.SetBlendFunction(GraphicsBlendFactor.SourceAlpha, GraphicsBlendFactor.OneMinusSourceAlpha);
+            graphics.SetCapability(GraphicsCapability.CullFace, false);
+            graphics.SetCapability(GraphicsCapability.DepthTest, false);
+            graphics.SetCapability(GraphicsCapability.ScissorTest, true);
+            graphics.SetViewport(0, 0, fbWidth, fbHeight);
             float l = 0.0f;
             float r = drawData.DisplaySize.X;
             float t = 0.0f;
@@ -1679,13 +1693,20 @@ namespace Alis.App.Engine
                 0, 0, -1.0f, 0,
                 (r + l) / (l - r), (t + b) / (b - t), 0, 1.0f);
 
-            Gl.GlUseProgram(_shaderProgram);
-            int projLocation = Gl.GlGetUniformLocation(_shaderProgram, "ProjMtx");
-            Gl.UniformMatrix4Fv(projLocation, ortho);
-            int texLocation = Gl.GlGetUniformLocation(_shaderProgram, "Texture");
-            Gl.GlUniform1I(texLocation, 0);
+            graphics.UseProgram(_shaderProgram);
+            int projLocation = graphics.GetUniformLocation(_shaderProgram, "ProjMtx");
+            float[] projection =
+            {
+                ortho.M11, ortho.M12, ortho.M13, ortho.M14,
+                ortho.M21, ortho.M22, ortho.M23, ortho.M24,
+                ortho.M31, ortho.M32, ortho.M33, ortho.M34,
+                ortho.M41, ortho.M42, ortho.M43, ortho.M44
+            };
+            graphics.SetUniformMatrix4(projLocation, projection);
+            int texLocation = graphics.GetUniformLocation(_shaderProgram, "Texture");
+            graphics.SetUniform1(_shaderProgram, texLocation, 0);
 
-            Gl.GlBindVertexArray(_vao);
+            graphics.BindVertexArray(_vao);
 
             for (int n = 0; n < drawData.CmdListsCount; n++)
             {
@@ -1694,11 +1715,11 @@ namespace Alis.App.Engine
                 int vtxBufferSize = cmdList.VtxBuffer.Size * Marshal.SizeOf<ImDrawVert>();
                 int idxBufferSize = cmdList.IdxBuffer.Size * sizeof(ushort);
 
-                Gl.GlBindBuffer(BufferTarget.ArrayBuffer, _vbo);
-                Gl.GlBufferData(BufferTarget.ArrayBuffer, new IntPtr(vtxBufferSize), cmdList.VtxBuffer.Data, BufferUsageHint.StreamDraw);
+                graphics.BindBuffer(GraphicsBufferTarget.ArrayBuffer, _vbo);
+                graphics.UploadBuffer(GraphicsBufferTarget.ArrayBuffer, cmdList.VtxBuffer.Data, vtxBufferSize, GraphicsBufferUsage.StreamDraw);
 
-                Gl.GlBindBuffer(BufferTarget.ElementArrayBuffer, _ebo);
-                Gl.GlBufferData(BufferTarget.ElementArrayBuffer, new IntPtr(idxBufferSize), cmdList.IdxBuffer.Data, BufferUsageHint.StreamDraw);
+                graphics.BindBuffer(GraphicsBufferTarget.ElementArrayBuffer, _ebo);
+                graphics.UploadBuffer(GraphicsBufferTarget.ElementArrayBuffer, cmdList.IdxBuffer.Data, idxBufferSize, GraphicsBufferUsage.StreamDraw);
 
                 long idxOffset = 0;
                 for (int cmdi = 0; cmdi < cmdList.CmdBuffer.Size; cmdi++)
@@ -1709,8 +1730,8 @@ namespace Alis.App.Engine
                         IntPtr texIdPtr = pcmd.GetTexId();
                         uint texId = texIdPtr == IntPtr.Zero ? _fontTexture : (uint) texIdPtr.ToInt64();
 
-                        Gl.GlActiveTexture(TextureUnit.Texture0);
-                        Gl.GlBindTexture(TextureTarget.Texture2D, texId);
+                        graphics.ActiveTexture(0);
+                        graphics.BindTexture(texId);
 
                         float clipMinX = (pcmd.ClipRect.X - drawData.DisplayPos.X) * framebufferScaleX;
                         float clipMinY = (pcmd.ClipRect.Y - drawData.DisplayPos.Y) * framebufferScaleY;
@@ -1730,68 +1751,20 @@ namespace Alis.App.Engine
                             continue;
                         }
 
-                        Gl.GlScissor(x, y, width, height);
-
-                        Gl.GlDrawElements(PrimitiveType.Triangles, (int) pcmd.ElemCount, DrawElementsType.UnsignedShort, new IntPtr(idxOffset * sizeof(ushort)));
+                        graphics.SetScissor(x, y, width, height);
+                        graphics.DrawElements(GraphicsPrimitiveType.Triangles, (int) pcmd.ElemCount,
+                            GraphicsIndexType.UnsignedShort, (int) (idxOffset * sizeof(ushort)));
                     }
 
                     idxOffset += pcmd.ElemCount;
                 }
             }
 
-            Gl.GlDisable(EnableCap.ScissorTest);
-            Gl.GlEnable(EnableCap.DepthTest);
-            Gl.GlDisable(EnableCap.Blend);
-            Gl.GlBindVertexArray(0);
-            Gl.GlUseProgram(0);
-        }
-
-        /// <summary>
-        ///     Gets the platform
-        /// </summary>
-        /// <returns>The native platform</returns>
-        private static INativePlatform GetPlatform()
-        {
-#if browserwasm
-            if (OperatingSystem.IsBrowser())
-            {
-                return new WebAssemblyPlatform();
-            }
-#endif
-#if osxarm64 || osxarm || osxx64 || osx || osxarm || osxx64 || osx
-            return new MacNativePlatform();
-#elif winx64 || winx86 || winarm64 || winarm || win
-            return new Alis.Core.Graphic.Platforms.Win.WinNativePlatform();
-#elif linuxx64 || linuxx86 || linuxarm64 || linuxarm || linux
-            return new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
-#else
-            return null;
-#endif
-        }
-
-        /// <summary>
-        ///     Initializes the platform using the specified platform
-        /// </summary>
-        /// <param name="platform">The platform</param>
-        /// <param name="width">The width</param>
-        /// <param name="height">The height</param>
-        /// <param name="title">The title</param>
-        /// <returns>The bool</returns>
-        private static bool InitializePlatform(INativePlatform platform, int width, int height, string title)
-        {
-            if (platform == null)
-            {
-                return false;
-            }
-
-            bool ok = platform.Initialize(width, height, title);
-            if (!ok)
-            {
-                Logger.Info("Failed to create native window / OpenGL context.");
-                return false;
-            }
-
-            return true;
+            graphics.SetCapability(GraphicsCapability.ScissorTest, false);
+            graphics.SetCapability(GraphicsCapability.DepthTest, true);
+            graphics.SetCapability(GraphicsCapability.Blend, false);
+            graphics.BindVertexArray(0);
+            graphics.UseProgram(0);
         }
 
         /// <summary>
@@ -1803,15 +1776,13 @@ namespace Alis.App.Engine
         /// <param name="format">The format</param>
         /// <param name="internalFormat">The internal format</param>
         /// <returns>The texture id</returns>
-        private static uint LoadTexture(IntPtr pixelData, int width, int height, PixelFormat format = PixelFormat.Rgba, PixelInternalFormat internalFormat = PixelInternalFormat.Rgba)
+        private uint LoadTexture(IntPtr pixelData, int width, int height)
         {
-            uint textureId = Gl.GenTexture();
-            Gl.GlPixelStorei(StoreParameter.UnpackAlignment, 1);
-            Gl.GlBindTexture(TextureTarget.Texture2D, textureId);
-            Gl.GlTexImage2D(TextureTarget.Texture2D, 0, internalFormat, width, height, 0, format, PixelType.UnsignedByte, pixelData);
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, TextureParameter.Linear);
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, TextureParameter.Linear);
-            Gl.GlBindTexture(TextureTarget.Texture2D, 0);
+            uint textureId = graphics.GenTexture();
+            graphics.ActiveTexture(0);
+            graphics.BindTexture(textureId);
+            graphics.UploadTexture2D(width, height, pixelData, GraphicsTextureFilter.Linear, GraphicsTextureWrap.ClampToEdge);
+            graphics.BindTexture(0);
             return textureId;
         }
         
@@ -1860,6 +1831,8 @@ namespace Alis.App.Engine
 
             ImGui.DockBuilderDockWindow(GameWindow.NameWindow, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(SceneWindow.NameWindow, dockIdCenterTop);
+            ImGui.DockBuilderDockWindow(PreviewWindow.WindowName, dockIdCenterTop);
+            ImGui.DockBuilderDockWindow(VideoPlayerWindow.WindowName, dockIdCenterTop);
 
             
             ImGui.DockBuilderDockWindow("Gizmo", dockIdCenterTop);
@@ -1880,6 +1853,8 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.AudioPlayer, dockIdRightBottom);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Game, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Scene, dockIdCenterTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Preview, dockIdCenterTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.VideoPlayer, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Assets, dockIdCenterBottomLeft);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Console, dockIdCenterBottomLeft);
             }

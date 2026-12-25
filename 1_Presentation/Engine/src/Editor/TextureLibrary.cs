@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using Alis.Core.Graphic;
-using Alis.Core.Graphic.OpenGL;
-using Alis.Core.Graphic.OpenGL.Enums;
+using Alis.Core.Graphic.Backends;
 
 namespace Alis.App.Engine.Editor
 {
@@ -118,18 +117,19 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public static void DeleteTexture(IntPtr texture)
         {
-            if (texture == IntPtr.Zero)
+            IGraphicsDevice device = GraphicsRuntime.Device;
+            if (texture == IntPtr.Zero || device == null)
             {
                 return;
             }
 
             try
             {
-                Gl.DeleteTexture((uint) texture.ToInt64());
+                device.DeleteTexture((uint) texture.ToInt64());
             }
             catch
             {
-                // No active GL context.
+                // No active graphics context.
             }
         }
 
@@ -142,15 +142,15 @@ namespace Alis.App.Engine.Editor
             {
                 foreach (TextureEntry entry in Entries.Values)
                 {
-                    if (entry.Texture != IntPtr.Zero)
+                    if (entry.Texture != IntPtr.Zero && GraphicsRuntime.Device != null)
                     {
                         try
                         {
-                            Gl.DeleteTexture((uint) entry.Texture.ToInt64());
+                            GraphicsRuntime.Device.DeleteTexture((uint) entry.Texture.ToInt64());
                         }
                         catch
                         {
-                            // No active GL context.
+                            // No active graphics context.
                         }
                     }
                 }
@@ -213,30 +213,23 @@ namespace Alis.App.Engine.Editor
 
         private static IntPtr UploadImage(Image image)
         {
+            IGraphicsDevice device = GraphicsRuntime.Device;
+            if (device == null)
+            {
+                return IntPtr.Zero;
+            }
+
             uint texture = 0;
             GCHandle handle = default;
             try
             {
                 handle = GCHandle.Alloc(image.Data, GCHandleType.Pinned);
-                texture = Gl.GenTexture();
-                Gl.GlActiveTexture(TextureUnit.Texture0);
-                Gl.GlBindTexture(TextureTarget.Texture2D, texture);
-                Gl.GlPixelStorei(StoreParameter.UnpackAlignment, 1);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, TextureParameter.ClampToEdge);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, TextureParameter.ClampToEdge);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, TextureParameter.Linear);
-                Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, TextureParameter.Linear);
-                Gl.GlTexImage2D(
-                    TextureTarget.Texture2D,
-                    0,
-                    PixelInternalFormat.Rgba,
-                    image.Width,
-                    image.Height,
-                    0,
-                    PixelFormat.Rgba,
-                    PixelType.UnsignedByte,
-                    handle.AddrOfPinnedObject());
-                Gl.GlBindTexture(TextureTarget.Texture2D, 0);
+                texture = device.GenTexture();
+                device.ActiveTexture(0);
+                device.BindTexture(texture);
+                device.UploadTexture2D(image.Width, image.Height, handle.AddrOfPinnedObject(),
+                    GraphicsTextureFilter.Linear, GraphicsTextureWrap.ClampToEdge);
+                device.BindTexture(0);
                 return (IntPtr) texture;
             }
             catch
@@ -245,11 +238,11 @@ namespace Alis.App.Engine.Editor
                 {
                     try
                     {
-                        Gl.DeleteTexture(texture);
+                        device.DeleteTexture(texture);
                     }
                     catch
                     {
-                        // Ignore cleanup failures when no GL context exists.
+                        // Ignore cleanup failures when no graphics context exists.
                     }
                 }
 

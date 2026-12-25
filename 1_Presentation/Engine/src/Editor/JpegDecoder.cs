@@ -478,7 +478,7 @@ namespace Alis.App.Engine.Editor
 
                     for (int i = 0; i < 64; i++)
                     {
-                        table[i] = (byte) Math.Clamp(ReadUInt16(data, position + (i * 2)) >> 4, 1, 255);
+                        table[i] = (byte) Math.Clamp(ReadUInt16(data, position + (i * 2)), 1, 255);
                     }
 
                     position += 128;

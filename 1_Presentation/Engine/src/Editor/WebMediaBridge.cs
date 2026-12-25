@@ -1,4 +1,5 @@
 #if browserwasm
+using System;
 using System.Runtime.InteropServices;
 
 namespace Alis.App.Engine.Editor
@@ -11,7 +12,7 @@ namespace Alis.App.Engine.Editor
         private const string Library = "emscripten";
 
         [DllImport(Library, EntryPoint = "alisMediaVideoOpen", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int VideoOpen(byte[] data, int length, [MarshalAs(UnmanagedType.LPUTF8Str)] string mime);
+        internal static extern int VideoOpen(IntPtr data, int length, int mimeCode);
 
         [DllImport(Library, EntryPoint = "alisMediaVideoPoll", CallingConvention = CallingConvention.Cdecl)]
         internal static extern int VideoPoll();
@@ -35,13 +36,13 @@ namespace Alis.App.Engine.Editor
         internal static extern int VideoStop();
 
         [DllImport(Library, EntryPoint = "alisMediaVideoSeek", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int VideoSeek(double milliseconds);
+        internal static extern int VideoSeek(int milliseconds);
 
         [DllImport(Library, EntryPoint = "alisMediaVideoSetLoop", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void VideoSetLoop(int loop);
 
         [DllImport(Library, EntryPoint = "alisMediaVideoSetVolume", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern void VideoSetVolume(double volume);
+        internal static extern void VideoSetVolume(int percent);
 
         [DllImport(Library, EntryPoint = "alisMediaVideoSetMuted", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void VideoSetMuted(int muted);
@@ -59,13 +60,13 @@ namespace Alis.App.Engine.Editor
         internal static extern int VideoHasError();
 
         [DllImport(Library, EntryPoint = "alisMediaVideoDurationMs", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern double VideoDurationMs();
+        internal static extern int VideoDurationMs();
 
         [DllImport(Library, EntryPoint = "alisMediaVideoPositionMs", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern double VideoPositionMs();
+        internal static extern int VideoPositionMs();
 
         [DllImport(Library, EntryPoint = "alisMediaAudioOpen", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int AudioOpen(byte[] data, int length, [MarshalAs(UnmanagedType.LPUTF8Str)] string mime);
+        internal static extern int AudioOpen(IntPtr data, int length, int mimeCode);
 
         [DllImport(Library, EntryPoint = "alisMediaAudioPlay", CallingConvention = CallingConvention.Cdecl)]
         internal static extern int AudioPlay();
@@ -77,13 +78,13 @@ namespace Alis.App.Engine.Editor
         internal static extern int AudioStop();
 
         [DllImport(Library, EntryPoint = "alisMediaAudioSeek", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int AudioSeek(double milliseconds);
+        internal static extern int AudioSeek(int milliseconds);
 
         [DllImport(Library, EntryPoint = "alisMediaAudioSetLoop", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void AudioSetLoop(int loop);
 
         [DllImport(Library, EntryPoint = "alisMediaAudioSetVolume", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern void AudioSetVolume(double volume);
+        internal static extern void AudioSetVolume(int percent);
 
         [DllImport(Library, EntryPoint = "alisMediaAudioSetMuted", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void AudioSetMuted(int muted);
@@ -101,10 +102,10 @@ namespace Alis.App.Engine.Editor
         internal static extern int AudioHasError();
 
         [DllImport(Library, EntryPoint = "alisMediaAudioDurationMs", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern double AudioDurationMs();
+        internal static extern int AudioDurationMs();
 
         [DllImport(Library, EntryPoint = "alisMediaAudioPositionMs", CallingConvention = CallingConvention.Cdecl)]
-        internal static extern double AudioPositionMs();
+        internal static extern int AudioPositionMs();
     }
 }
 #endif
