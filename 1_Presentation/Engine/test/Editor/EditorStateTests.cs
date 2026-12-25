@@ -32,7 +32,20 @@ namespace Alis.App.Engine.Test.Editor
             Assert.NotEmpty(scene.Joints);
             Assert.Contains(scene.Joints, j => j.Kind == SceneJointKind.Distance);
             Assert.Contains(scene.Joints, j => j.Kind == SceneJointKind.Revolute);
+            Assert.NotEmpty(scene.AnimationClips);
+            Assert.Contains(scene.AnimationClips, c => c.Frames.Count >= 4 && c.Events.Count > 0);
+            Assert.NotEmpty(scene.AudioClips);
+            Assert.Contains(scene.AudioClips, c => c.Loop);
+            Assert.Contains(scene.Objects, o => o.AnimationClipId > 0);
+            Assert.Contains(scene.Objects, o => o.AudioClipId > 0);
+            Assert.Contains(scene.Objects, o => o.Name == "Player" && o.Behaviors.Count > 0);
+            Assert.Contains(scene.Objects, o => o.Name == "Patrol Drone" && o.Behaviors.Count > 0);
+            Assert.NotNull(scene.Camera);
+            Assert.True(scene.Camera.Enabled);
+            Assert.True(scene.Camera.Zoom > 0f);
             Assert.True(scene.NextJointId > 1);
+            Assert.True(scene.NextAnimationClipId > 1);
+            Assert.True(scene.NextAudioClipId > 1);
             Assert.True(scene.NextId > 0);
         }
 
@@ -115,8 +128,21 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(original.Gravity, restored.Gravity);
             Assert.Equal(original.NextId, restored.NextId);
             Assert.Equal(original.NextJointId, restored.NextJointId);
+            Assert.Equal(original.NextAnimationClipId, restored.NextAnimationClipId);
+            Assert.Equal(original.NextAudioClipId, restored.NextAudioClipId);
+            Assert.Equal(original.AudioListenerPosition, restored.AudioListenerPosition);
+            Assert.NotNull(restored.Camera);
+            Assert.Equal(original.Camera.Enabled, restored.Camera.Enabled);
+            Assert.Equal(original.Camera.Position, restored.Camera.Position);
+            Assert.Equal(original.Camera.Zoom, restored.Camera.Zoom, 4);
+            Assert.Equal(original.Camera.FollowObjectId, restored.Camera.FollowObjectId);
+            Assert.Equal(original.Camera.FollowOffset, restored.Camera.FollowOffset);
+            Assert.Equal(original.Camera.Smoothing, restored.Camera.Smoothing, 4);
+            Assert.Equal(original.Camera.ClampToWorld, restored.Camera.ClampToWorld);
             Assert.Equal(original.Objects.Count, restored.Objects.Count);
             Assert.Equal(original.Joints.Count, restored.Joints.Count);
+            Assert.Equal(original.AnimationClips.Count, restored.AnimationClips.Count);
+            Assert.Equal(original.AudioClips.Count, restored.AudioClips.Count);
 
             for (int i = 0; i < original.Objects.Count; i++)
             {
@@ -148,6 +174,40 @@ namespace Alis.App.Engine.Test.Editor
                 Assert.Equal(a.PolygonSides, b.PolygonSides);
                 Assert.Equal(a.Text, b.Text);
                 Assert.Equal(a.FontSize, b.FontSize, 4);
+                Assert.Equal(a.AnimationClipId, b.AnimationClipId);
+                Assert.Equal(a.AnimationAutoPlay, b.AnimationAutoPlay);
+                Assert.Equal(a.AnimationSpeed, b.AnimationSpeed, 4);
+                Assert.Equal(a.AudioClipId, b.AudioClipId);
+                Assert.Equal(a.AudioEnabled, b.AudioEnabled);
+                Assert.Equal(a.AudioSpatial, b.AudioSpatial);
+                Assert.Equal(a.AudioPlayOnStart, b.AudioPlayOnStart);
+                Assert.Equal(a.AudioVolume, b.AudioVolume, 4);
+                Assert.Equal(a.AudioMaxDistance, b.AudioMaxDistance, 4);
+                Assert.Equal(a.Behaviors.Count, b.Behaviors.Count);
+                for (int k = 0; k < a.Behaviors.Count; k++)
+                {
+                    SceneBehavior ba = a.Behaviors[k];
+                    SceneBehavior bb = b.Behaviors[k];
+                    Assert.Equal(ba.Name, bb.Name);
+                    Assert.Equal(ba.Kind, bb.Kind);
+                    Assert.Equal(ba.Enabled, bb.Enabled);
+                    Assert.Equal(ba.Speed, bb.Speed, 4);
+                    Assert.Equal(ba.JumpSpeed, bb.JumpSpeed, 4);
+                    Assert.Equal(ba.Range, bb.Range, 4);
+                    Assert.Equal(ba.Frequency, bb.Frequency, 4);
+                    Assert.Equal(ba.TargetObjectId, bb.TargetObjectId);
+                    Assert.Equal(ba.Actions.Count, bb.Actions.Count);
+                    for (int m = 0; m < ba.Actions.Count; m++)
+                    {
+                        SceneAction aa = ba.Actions[m];
+                        SceneAction ab = bb.Actions[m];
+                        Assert.Equal(aa.Kind, ab.Kind);
+                        Assert.Equal(aa.TargetObjectId, ab.TargetObjectId);
+                        Assert.Equal(aa.ClipId, ab.ClipId);
+                        Assert.Equal(aa.Value, ab.Value);
+                        Assert.Equal(aa.BoolValue, ab.BoolValue);
+                    }
+                }
             }
 
             for (int i = 0; i < original.Joints.Count; i++)
@@ -168,6 +228,39 @@ namespace Alis.App.Engine.Test.Editor
                 Assert.Equal(a.MotorEnabled, b.MotorEnabled);
                 Assert.Equal(a.MotorSpeed, b.MotorSpeed, 4);
                 Assert.Equal(a.MaxMotorTorque, b.MaxMotorTorque, 4);
+            }
+
+            for (int i = 0; i < original.AnimationClips.Count; i++)
+            {
+                SceneAnimationClip a = original.AnimationClips[i];
+                SceneAnimationClip b = restored.AnimationClips[i];
+                Assert.Equal(a.Id, b.Id);
+                Assert.Equal(a.Name, b.Name);
+                Assert.Equal(a.Frames, b.Frames);
+                Assert.Equal(a.FramesPerSecond, b.FramesPerSecond, 4);
+                Assert.Equal(a.Loop, b.Loop);
+                Assert.Equal(a.Events.Count, b.Events.Count);
+                for (int e = 0; e < a.Events.Count; e++)
+                {
+                    Assert.Equal(a.Events[e].Frame, b.Events[e].Frame);
+                    Assert.Equal(a.Events[e].Name, b.Events[e].Name);
+                    Assert.Equal(a.Events[e].AudioClipId, b.Events[e].AudioClipId);
+                }
+            }
+
+            for (int i = 0; i < original.AudioClips.Count; i++)
+            {
+                SceneAudioClip a = original.AudioClips[i];
+                SceneAudioClip b = restored.AudioClips[i];
+                Assert.Equal(a.Id, b.Id);
+                Assert.Equal(a.Name, b.Name);
+                Assert.Equal(a.Resource, b.Resource);
+                Assert.Equal(a.Bus, b.Bus);
+                Assert.Equal(a.Loop, b.Loop);
+                Assert.Equal(a.BaseVolume, b.BaseVolume, 4);
+                Assert.Equal(a.CooldownSeconds, b.CooldownSeconds, 4);
+                Assert.Equal(a.MaxInstances, b.MaxInstances);
+                Assert.Equal(a.Priority, b.Priority);
             }
         }
 
@@ -245,9 +338,19 @@ namespace Alis.App.Engine.Test.Editor
             editor.Play();
             Assert.True(editor.IsPlaying);
             Assert.NotNull(editor.RuntimeScene);
+            Assert.NotNull(editor.Runtime);
             Assert.NotNull(editor.RuntimePhysics);
+            Assert.NotNull(editor.RuntimeAnimation);
+            Assert.NotNull(editor.RuntimeAudio);
+            Assert.NotNull(editor.Runtime.Ecs);
+            Assert.NotNull(editor.Runtime.Input);
+            Assert.NotNull(editor.Runtime.Gameplay);
+            Assert.NotNull(editor.Runtime.Camera);
+            Assert.NotNull(editor.Runtime.Culling);
+            Assert.Equal(editor.RuntimeScene.Objects.Count + 1, editor.Runtime.Ecs.EntityCount);
             Assert.True(editor.RuntimePhysics.BodyCount > 0);
             Assert.True(editor.RuntimePhysics.JointCount >= 2);
+            Assert.True(editor.RuntimeAudio.ClipCount >= 3);
 
             SceneObject runtimeObject = editor.RuntimeScene.FindObject(editorObject.Id);
             Vector2F runtimeStart = runtimeObject.Position;
@@ -260,6 +363,8 @@ namespace Alis.App.Engine.Test.Editor
             Assert.False(editor.IsPlaying);
             Assert.Null(editor.RuntimeScene);
             Assert.Null(editor.RuntimePhysics);
+            Assert.Null(editor.RuntimeAnimation);
+            Assert.Null(editor.RuntimeAudio);
             Assert.Equal(editorStart, editor.Scene.FindObject(editorObject.Id).Position);
         }
 

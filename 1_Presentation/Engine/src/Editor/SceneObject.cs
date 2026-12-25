@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.App.Engine.Editor
@@ -228,6 +229,11 @@ namespace Alis.App.Engine.Editor
         public float AudioMaxDistance { get; set; } = 600f;
 
         /// <summary>
+        ///     Gets or sets the gameplay behavior components attached to the object.
+        /// </summary>
+        public List<SceneBehavior> Behaviors { get; set; } = new List<SceneBehavior>();
+
+        /// <summary>
         ///     Creates a deep copy of the object.
         /// </summary>
         public SceneObject Clone() => new SceneObject
@@ -275,7 +281,22 @@ namespace Alis.App.Engine.Editor
             AudioSpatial = AudioSpatial,
             AudioPlayOnStart = AudioPlayOnStart,
             AudioVolume = AudioVolume,
-            AudioMaxDistance = AudioMaxDistance
+            AudioMaxDistance = AudioMaxDistance,
+            Behaviors = CloneBehaviors(Behaviors)
         };
+
+        private static List<SceneBehavior> CloneBehaviors(List<SceneBehavior> behaviors)
+        {
+            List<SceneBehavior> clone = new List<SceneBehavior>(behaviors != null ? behaviors.Count : 0);
+            if (behaviors != null)
+            {
+                for (int i = 0; i < behaviors.Count; i++)
+                {
+                    clone.Add(behaviors[i].Clone());
+                }
+            }
+
+            return clone;
+        }
     }
 }

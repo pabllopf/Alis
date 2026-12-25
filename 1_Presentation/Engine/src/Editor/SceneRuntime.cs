@@ -1,28 +1,40 @@
 using System;
+using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Audio.Interfaces;
 
 namespace Alis.App.Engine.Editor
 {
     /// <summary>
-    ///     Composite runtime for play mode: 2D physics, sprite animation and 2D/spatial audio.
+    ///     Composite runtime for play mode: ECS scene, 2D physics, gameplay, animation, audio, camera and culling.
     /// </summary>
     public sealed class SceneRuntime : IDisposable
     {
         private bool _disposed;
 
         /// <summary>
-        ///     Initializes physics, animation and audio systems for a runtime scene snapshot.
+        ///     Initializes the runtime systems for a runtime scene snapshot.
         /// </summary>
         public SceneRuntime(SceneDocument runtimeScene, Func<IPlayer> audioPlayerFactory = null)
         {
             Scene = runtimeScene ?? throw new ArgumentNullException(nameof(runtimeScene));
+            Ecs = new SceneEcsRuntime(Scene);
+            Input = new SceneInputSystem();
             Physics = new ScenePhysicsWorld(Scene);
             Animation = new SceneAnimationPlayer(Scene);
             Audio = new SceneAudioSystem(Scene, audioPlayerFactory);
+            Gameplay = new SceneGameplaySystem();
+            Camera = new SceneCameraSystem();
+            Culling = new SceneCullingSystem();
         }
 
         /// <summary>Gets the runtime scene.</summary>
         public SceneDocument Scene { get; }
+
+        /// <summary>Gets the ECS runtime linked with the scene objects.</summary>
+        public SceneEcsRuntime Ecs { get; }
+
+        /// <summary>Gets the gameplay input system.</summary>
+        public SceneInputSystem Input { get; }
 
         /// <summary>Gets the runtime physics world.</summary>
         public ScenePhysicsWorld Physics { get; }
@@ -33,11 +45,61 @@ namespace Alis.App.Engine.Editor
         /// <summary>Gets the runtime audio system.</summary>
         public SceneAudioSystem Audio { get; }
 
+        /// <summary>Gets the runtime gameplay behavior system.</summary>
+        public SceneGameplaySystem Gameplay { get; }
+
+        /// <summary>Gets the runtime camera system.</summary>
+        public SceneCameraSystem Camera { get; }
+
+        /// <summary>Gets the runtime culling system.</summary>
+        public SceneCullingSystem Culling { get; }
+
         /// <summary>Gets the elapsed runtime time in seconds.</summary>
         public float Time { get; private set; }
 
+        /// <summary>Gets or sets the gameplay viewport size in logical pixels.</summary>
+        public Vector2F ViewportSize { get; set; } = new Vector2F(640f, 360f);
+
         /// <summary>
-        ///     Advances physics, animation, animation-triggered audio and the audio engine.
+        ///     Gets the active camera center and zoom, falling back to a fitted view when the camera is disabled.
+        /// </summary>
+        public bool GetCameraView(out Vector2F center, out float zoom)
+        {
+            SceneCamera2D camera = Scene.Camera;
+            if (camera != null && camera.Enabled && camera.Zoom > 0.0001f)
+            {
+                center = camera.Position;
+                zoom = Math.Clamp(camera.Zoom, 0.02f, 16f);
+                return true;
+            }
+
+            float viewportWidth = MathF.Max(1f, ViewportSize.X);
+            float viewportHeight = MathF.Max(1f, ViewportSize.Y);
+            float worldWidth = MathF.Max(1f, Scene.WorldSize.X);
+            float worldHeight = MathF.Max(1f, Scene.WorldSize.Y);
+            center = new Vector2F(worldWidth * 0.5f, worldHeight * 0.5f);
+            zoom = Math.Clamp(
+                MathF.Min(
+                    MathF.Max(1f, viewportWidth - 16f) / worldWidth,
+                    MathF.Max(1f, viewportHeight - 16f) / worldHeight),
+                0.02f,
+                16f);
+            return false;
+        }
+
+        /// <summary>
+        ///     Updates the viewport used by the camera clamp and culling systems.
+        /// </summary>
+        public void UpdateViewport(Vector2F viewportSize)
+        {
+            if (viewportSize.X > 1f && viewportSize.Y > 1f)
+            {
+                ViewportSize = viewportSize;
+            }
+        }
+
+        /// <summary>
+        ///     Advances gameplay, physics, animation, audio, camera and culling for one frame.
         /// </summary>
         public void Step(float deltaTime)
         {
@@ -47,15 +109,22 @@ namespace Alis.App.Engine.Editor
             }
 
             float dt = MathF.Min(deltaTime, 0.05f);
+            Input.BeginStep();
+            Ecs.SyncFromScene();
+            Gameplay.Step(this, dt);
             Physics.Step(dt);
+            Gameplay.ProcessTriggerEvents(this);
             Animation.Step(dt);
             DispatchAnimationEvents();
             Audio.Step(dt);
+            Ecs.SyncFromScene();
+            Camera.Step(this, dt);
+            UpdateCulling();
             Time += dt;
         }
 
         /// <summary>
-        ///     Disposes runtime audio resources.
+        ///     Disposes runtime audio and ECS resources.
         /// </summary>
         public void Dispose()
         {
@@ -65,7 +134,19 @@ namespace Alis.App.Engine.Editor
             }
 
             Audio.Dispose();
+            Ecs.Dispose();
             _disposed = true;
+        }
+
+        private void UpdateCulling()
+        {
+            GetCameraView(out Vector2F center, out float zoom);
+            float halfWidth = MathF.Max(1f, ViewportSize.X) / (2f * zoom);
+            float halfHeight = MathF.Max(1f, ViewportSize.Y) / (2f * zoom);
+            Bounds2D viewBounds = new Bounds2D(
+                new Vector2F(center.X - halfWidth, center.Y - halfHeight),
+                new Vector2F(center.X + halfWidth, center.Y + halfHeight));
+            Culling.Step(this, viewBounds, zoom);
         }
 
         private void DispatchAnimationEvents()

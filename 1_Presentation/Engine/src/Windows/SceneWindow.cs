@@ -279,6 +279,8 @@ namespace Alis.App.Engine.Windows
 
             SceneRenderer.DrawSceneObjects(drawList, editor.Scene, view, true, projectRoot);
             SceneRenderer.DrawJoints(drawList, editor.Scene, view);
+            SceneRenderer.DrawCameraMarker(drawList, editor.Scene, view);
+            SceneRenderer.DrawAudioListener(drawList, editor.Scene.AudioListenerPosition, view);
             SceneObject selected = editor.GetSelectedObject();
             if (selected != null)
             {

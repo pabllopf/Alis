@@ -126,6 +126,13 @@ namespace Alis.App.Engine.Windows
                 0.02f,
                 16f);
 
+            SceneRuntime runtime = editor.Runtime;
+            if (runtime != null)
+            {
+                runtime.UpdateViewport(canvasSize);
+                runtime.GetCameraView(out worldCenter, out zoom);
+            }
+
             SceneView view = new SceneView
             {
                 Origin = canvasMin,
@@ -208,9 +215,8 @@ namespace Alis.App.Engine.Windows
             }
             else
             {
-                SceneRuntime runtime = editor.Runtime;
                 message = runtime != null
-                    ? $"Physics2D - Bodies {runtime.Physics.BodyCount} | Joints {runtime.Physics.JointCount} | Contacts {runtime.Physics.ContactCount} | Anim Events {runtime.Animation.Events.Count} | Audio Voices {runtime.Audio.ActiveVoices} Loops {runtime.Audio.ActiveLoopCount}"
+                    ? $"Bodies {runtime.Physics.BodyCount} | Contacts {runtime.Physics.ContactCount} | Anim {runtime.Animation.Events.Count} | Audio {runtime.Audio.ActiveVoices} | Cull {runtime.Culling.LastVisible}/{runtime.Culling.LastCulled} | Cam ({runtime.Camera.CurrentCenter.X:0},{runtime.Camera.CurrentCenter.Y:0}) z{zoom:0.00}"
                     : "Playing";
             }
 
@@ -218,6 +224,14 @@ namespace Alis.App.Engine.Windows
             Vector2F min = new Vector2F(canvasMin.X + 8f, canvasMin.Y + canvasSize.Y - size.Y - 12f);
             drawList.AddRectFilled(min, new Vector2F(min.X + size.X + 12f, min.Y + size.Y + 6f), ImGui.GetColorU32(new Vector4F(0.02f, 0.025f, 0.03f, 0.78f)), 3f);
             drawList.AddText(new Vector2F(min.X + 6f, min.Y + 3f), ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.9f)), message);
+
+            if (editor.IsPlaying)
+            {
+                drawList.AddText(
+                    new Vector2F(canvasMin.X + 8f, canvasMin.Y + 8f),
+                    ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.7f)),
+                    "WASD/Arrows Move  |  Space Jump  |  E Action  |  F Fire");
+            }
         }
     }
 }

@@ -185,7 +185,7 @@ namespace Alis.App.Engine.Editor
                 return;
             }
 
-            float dt = MathF.Min(deltaTime, 0.05f);
+            float dt = MathF.Min(deltaTime, 1f);
             _events.Clear();
             for (int i = 0; i < _scene.Objects.Count; i++)
             {

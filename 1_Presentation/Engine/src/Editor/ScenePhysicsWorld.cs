@@ -153,6 +153,88 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Sets the linear velocity of a dynamic body in scene units.
+        /// </summary>
+        public bool SetLinearVelocity(int objectId, Vector2F velocity)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                return false;
+            }
+
+            binding.SceneObject.Velocity = velocity;
+            if (binding.Body.GetBodyType == BodyType.Dynamic)
+            {
+                binding.Body.LinearVelocity = ToPhysics(velocity);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Gets the linear velocity of a body in scene units.
+        /// </summary>
+        public bool GetLinearVelocity(int objectId, out Vector2F velocity)
+        {
+            if (_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                velocity = ToScene(binding.Body.LinearVelocity);
+                return true;
+            }
+
+            velocity = Vector2F.Zero;
+            return false;
+        }
+
+        /// <summary>
+        ///     Applies a linear impulse to a dynamic body in scene units.
+        /// </summary>
+        public bool ApplyLinearImpulse(int objectId, Vector2F impulse)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding) ||
+                binding.Body.GetBodyType != BodyType.Dynamic)
+            {
+                return false;
+            }
+
+            binding.Body.ApplyLinearImpulse(ToPhysics(impulse));
+            return true;
+        }
+
+        /// <summary>
+        ///     Enables or disables the physics body of an object.
+        /// </summary>
+        public bool SetBodyActive(int objectId, bool active)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                return false;
+            }
+
+            binding.Body.Enabled = active;
+            binding.SceneObject.Active = active;
+            return true;
+        }
+
+        /// <summary>
+        ///     Teleports a body to a scene-space position and rotation.
+        /// </summary>
+        public bool SetBodyTransform(int objectId, Vector2F position, float rotationDegrees)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                return false;
+            }
+
+            float rotationRadians = rotationDegrees * SceneGeometry.DegreesToRadians;
+            binding.Body.Position = ToPhysics(position);
+            binding.Body.Rotation = rotationRadians;
+            binding.SceneObject.Position = position;
+            binding.SceneObject.Rotation = rotationDegrees;
+            return true;
+        }
+
+        /// <summary>
         ///     Advances the physics simulation and writes the resulting transforms back to the scene.
         /// </summary>
         public void Step(float deltaTime)
