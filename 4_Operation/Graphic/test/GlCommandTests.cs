@@ -85,7 +85,7 @@ namespace Alis.Core.Graphic.Test
             Assert.Throws<InvalidOperationException>(() => Gl.GlUniform4F);
             Assert.Throws<InvalidOperationException>(() => Gl.GlUniform1I);
             Assert.Throws<InvalidOperationException>(() => Gl.GlReadPixels);
-            Assert.Throws<InvalidOperationException>(() => Gl.GlGenFramebuffer);
+            Assert.Throws<InvalidOperationException>(() => Gl.GlGenFramebuffers);
             Assert.Throws<InvalidOperationException>(() => Gl.GlFramebufferTexture2D);
             Assert.Throws<InvalidOperationException>(() => Gl.GlUniformMatrix3Fv);
             Assert.Throws<InvalidOperationException>(() => Gl.GlUniformMatrix4Fv);

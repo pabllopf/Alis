@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Audio;
 
 namespace Alis.App.Engine.Editor
 {
@@ -13,6 +14,7 @@ namespace Alis.App.Engine.Editor
         private readonly List<string> _undoStack = new List<string>();
         private readonly List<string> _redoStack = new List<string>();
         private SceneObject _clipboard;
+        private SceneRuntime _runtime;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="EditorState" /> class.
@@ -33,6 +35,26 @@ namespace Alis.App.Engine.Editor
         ///     Gets the scene used while playing.
         /// </summary>
         public SceneDocument RuntimeScene { get; private set; }
+
+        /// <summary>
+        ///     Gets the active runtime while playing.
+        /// </summary>
+        public SceneRuntime Runtime => IsPlaying ? _runtime : null;
+
+        /// <summary>
+        ///     Gets the active runtime physics world while playing.
+        /// </summary>
+        public ScenePhysicsWorld RuntimePhysics => IsPlaying ? _runtime?.Physics : null;
+
+        /// <summary>
+        ///     Gets the active runtime animation player while playing.
+        /// </summary>
+        public SceneAnimationPlayer RuntimeAnimation => IsPlaying ? _runtime?.Animation : null;
+
+        /// <summary>
+        ///     Gets the active runtime audio system while playing.
+        /// </summary>
+        public SceneAudioSystem RuntimeAudio => IsPlaying ? _runtime?.Audio : null;
 
         /// <summary>
         ///     Gets the selected object identifier.
@@ -238,6 +260,10 @@ namespace Alis.App.Engine.Editor
             BeforeChange();
             Vector2F size;
             Vector4F color;
+            float rotation = 0f;
+            float lineThickness = 4f;
+            float fontSize = 24f;
+            int polygonSides = 6;
             string baseName;
             switch (shape)
             {
@@ -255,6 +281,21 @@ namespace Alis.App.Engine.Editor
                     baseName = "Capsule";
                     size = new Vector2F(120f, 56f);
                     color = new Vector4F(0.36f, 0.78f, 0.58f, 1f);
+                    break;
+                case SceneShapeKind.Line:
+                    baseName = "Line";
+                    size = new Vector2F(160f, 4f);
+                    color = new Vector4F(0.25f, 0.90f, 0.95f, 0.95f);
+                    break;
+                case SceneShapeKind.Polygon:
+                    baseName = "Polygon";
+                    size = new Vector2F(84f, 84f);
+                    color = new Vector4F(0.62f, 0.35f, 0.95f, 1f);
+                    break;
+                case SceneShapeKind.Text:
+                    baseName = "Text";
+                    size = new Vector2F(220f, 44f);
+                    color = new Vector4F(0.93f, 0.85f, 0.65f, 1f);
                     break;
                 case SceneShapeKind.Empty:
                     baseName = "Empty";
@@ -282,6 +323,10 @@ namespace Alis.App.Engine.Editor
                 Position = spawnPosition,
                 Size = size,
                 Color = color,
+                Rotation = rotation,
+                LineThickness = lineThickness,
+                PolygonSides = polygonSides,
+                FontSize = fontSize,
                 Order = Scene.GetNextOrder()
             };
             Scene.Objects.Add(sceneObject);
@@ -379,8 +424,225 @@ namespace Alis.App.Engine.Editor
 
             BeforeChange();
             Scene.Objects.Remove(selected);
+            for (int i = Scene.Joints.Count - 1; i >= 0; i--)
+            {
+                SceneJoint joint = Scene.Joints[i];
+                if (joint.BodyAId == selected.Id || joint.BodyBId == selected.Id)
+                {
+                    Scene.Joints.RemoveAt(i);
+                }
+            }
+
             SelectedObjectId = 0;
             SetStatus($"Deleted {selected.Name}");
+            return true;
+        }
+
+        /// <summary>
+        ///     Adds a physics joint between two physics-enabled objects.
+        /// </summary>
+        public SceneJoint AddJoint(SceneJointKind kind, int bodyAId, int bodyBId)
+        {
+            if (IsPlaying || bodyAId == bodyBId)
+            {
+                return null;
+            }
+
+            SceneObject bodyA = Scene.FindObject(bodyAId);
+            SceneObject bodyB = Scene.FindObject(bodyBId);
+            if (bodyA == null || bodyB == null || !bodyA.PhysicsEnabled || !bodyB.PhysicsEnabled)
+            {
+                SetStatus("Joint requires two physics-enabled objects");
+                return null;
+            }
+
+            BeforeChange();
+            string baseName = kind switch
+            {
+                SceneJointKind.Revolute => "Revolute Joint",
+                SceneJointKind.Weld => "Weld Joint",
+                _ => "Distance Joint"
+            };
+            SceneJoint joint = new SceneJoint
+            {
+                Id = Scene.NextJointId++,
+                Name = MakeUniqueJointName(baseName),
+                Kind = kind,
+                BodyAId = bodyAId,
+                BodyBId = bodyBId,
+                Enabled = true,
+                CollideConnected = false,
+                AnchorA = new Vector2F(0f, 0f),
+                AnchorB = new Vector2F(0f, 0f),
+                Frequency = 0f,
+                DampingRatio = 0.2f,
+                MotorEnabled = false,
+                MotorSpeed = 90f,
+                MaxMotorTorque = 50f
+            };
+            Scene.Joints.Add(joint);
+            SetStatus($"Created {joint.Name}");
+            return joint;
+        }
+
+        /// <summary>
+        ///     Deletes a physics joint by identifier.
+        /// </summary>
+        public bool DeleteJoint(int jointId)
+        {
+            if (IsPlaying)
+            {
+                return false;
+            }
+
+            SceneJoint joint = Scene.FindJoint(jointId);
+            if (joint == null)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            Scene.Joints.Remove(joint);
+            SetStatus($"Deleted {joint.Name}");
+            return true;
+        }
+
+        /// <summary>
+        ///     Creates a new animation clip, optionally assigning it to an object.
+        /// </summary>
+        public SceneAnimationClip AddAnimationClip(SceneObject owner)
+        {
+            if (IsPlaying)
+            {
+                return null;
+            }
+
+            BeforeChange();
+            string baseName = owner != null ? $"{owner.Name} Clip" : "Animation Clip";
+            SceneAnimationClip clip = new SceneAnimationClip
+            {
+                Id = Scene.NextAnimationClipId++,
+                Name = MakeUniqueClipName(Scene.AnimationClips, baseName),
+                Frames = new List<int> {0, 1},
+                FramesPerSecond = 8f,
+                Loop = true,
+                Events = new List<SceneAnimationEvent>()
+            };
+            Scene.AnimationClips.Add(clip);
+            if (owner != null)
+            {
+                owner.AnimationClipId = clip.Id;
+                owner.AnimationAutoPlay = true;
+            }
+
+            SetStatus($"Created {clip.Name}");
+            return clip;
+        }
+
+        /// <summary>
+        ///     Deletes an animation clip and clears references to it.
+        /// </summary>
+        public bool DeleteAnimationClip(int clipId)
+        {
+            if (IsPlaying)
+            {
+                return false;
+            }
+
+            SceneAnimationClip clip = Scene.FindAnimationClip(clipId);
+            if (clip == null)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            Scene.AnimationClips.Remove(clip);
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                if (Scene.Objects[i].AnimationClipId == clipId)
+                {
+                    Scene.Objects[i].AnimationClipId = 0;
+                }
+            }
+
+            SetStatus($"Deleted {clip.Name}");
+            return true;
+        }
+
+        /// <summary>
+        ///     Creates a new audio clip definition, optionally assigning it to an object.
+        /// </summary>
+        public SceneAudioClip AddAudioClip(SceneObject owner)
+        {
+            if (IsPlaying)
+            {
+                return null;
+            }
+
+            BeforeChange();
+            string baseName = owner != null ? $"{owner.Name} Sound" : "Audio Clip";
+            SceneAudioClip clip = new SceneAudioClip
+            {
+                Id = Scene.NextAudioClipId++,
+                Name = MakeUniqueAudioClipName(baseName),
+                Resource = "Audio/Engine_jump.wav",
+                Bus = AudioBus.Effects,
+                Loop = false,
+                BaseVolume = 0.8f,
+                CooldownSeconds = 0.05f,
+                MaxInstances = 2,
+                Priority = 1
+            };
+            Scene.AudioClips.Add(clip);
+            if (owner != null)
+            {
+                owner.AudioClipId = clip.Id;
+                owner.AudioEnabled = true;
+            }
+
+            SetStatus($"Created {clip.Name}");
+            return clip;
+        }
+
+        /// <summary>
+        ///     Deletes an audio clip definition and clears references to it.
+        /// </summary>
+        public bool DeleteAudioClip(int clipId)
+        {
+            if (IsPlaying)
+            {
+                return false;
+            }
+
+            SceneAudioClip clip = Scene.FindAudioClip(clipId);
+            if (clip == null)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            Scene.AudioClips.Remove(clip);
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                if (Scene.Objects[i].AudioClipId == clipId)
+                {
+                    Scene.Objects[i].AudioClipId = 0;
+                }
+            }
+
+            for (int i = 0; i < Scene.AnimationClips.Count; i++)
+            {
+                SceneAnimationClip animationClip = Scene.AnimationClips[i];
+                for (int j = 0; j < animationClip.Events.Count; j++)
+                {
+                    if (animationClip.Events[j].AudioClipId == clipId)
+                    {
+                        animationClip.Events[j].AudioClipId = 0;
+                    }
+                }
+            }
+
+            SetStatus($"Deleted {clip.Name}");
             return true;
         }
 
@@ -432,7 +694,8 @@ namespace Alis.App.Engine.Editor
                 return;
             }
 
-            SceneSimulation.Step(RuntimeScene, step);
+            EnsureRuntime();
+            _runtime.Step(step);
             RuntimeTime += step;
         }
 
@@ -449,6 +712,7 @@ namespace Alis.App.Engine.Editor
             }
 
             RuntimeScene = Scene.Clone();
+            _runtime = new SceneRuntime(RuntimeScene);
             RuntimeTime = 0f;
             IsPlaying = true;
             IsPaused = false;
@@ -488,8 +752,9 @@ namespace Alis.App.Engine.Editor
                 RuntimeScene = Scene.Clone();
             }
 
+            EnsureRuntime();
             const float step = 1f / 60f;
-            SceneSimulation.Step(RuntimeScene, step);
+            _runtime.Step(step);
             RuntimeTime += step;
             IsPaused = true;
             SetStatus("Stepped");
@@ -500,6 +765,13 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void Stop()
         {
+            if (RuntimeScene != null)
+            {
+                SceneSimulation.Reset(RuntimeScene);
+            }
+
+            _runtime?.Dispose();
+            _runtime = null;
             IsPlaying = false;
             IsPaused = false;
             RuntimeScene = null;
@@ -630,6 +902,102 @@ namespace Alis.App.Engine.Editor
             if (SelectedObjectId != 0 && Scene.FindObject(SelectedObjectId) == null)
             {
                 SelectedObjectId = 0;
+            }
+        }
+
+        private void EnsureRuntime()
+        {
+            if (RuntimeScene == null)
+            {
+                RuntimeScene = Scene.Clone();
+            }
+
+            if (_runtime == null)
+            {
+                _runtime = new SceneRuntime(RuntimeScene);
+            }
+        }
+
+        private string MakeUniqueJointName(string baseName)
+        {
+            if (!JointNameExists(baseName))
+            {
+                return baseName;
+            }
+
+            int suffix = 1;
+            while (true)
+            {
+                string candidate = $"{baseName} ({suffix})";
+                if (!JointNameExists(candidate))
+                {
+                    return candidate;
+                }
+
+                suffix++;
+            }
+        }
+
+        private bool JointNameExists(string name)
+        {
+            for (int i = 0; i < Scene.Joints.Count; i++)
+            {
+                if (string.Equals(Scene.Joints[i].Name, name, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static string MakeUniqueClipName(List<SceneAnimationClip> clips, string baseName)
+        {
+            string candidate = baseName;
+            int suffix = 1;
+            while (true)
+            {
+                bool exists = false;
+                for (int i = 0; i < clips.Count; i++)
+                {
+                    if (string.Equals(clips[i].Name, candidate, StringComparison.Ordinal))
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (!exists)
+                {
+                    return candidate;
+                }
+
+                candidate = $"{baseName} ({suffix++})";
+            }
+        }
+
+        private string MakeUniqueAudioClipName(string baseName)
+        {
+            string candidate = baseName;
+            int suffix = 1;
+            while (true)
+            {
+                bool exists = false;
+                for (int i = 0; i < Scene.AudioClips.Count; i++)
+                {
+                    if (string.Equals(Scene.AudioClips[i].Name, candidate, StringComparison.Ordinal))
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (!exists)
+                {
+                    return candidate;
+                }
+
+                candidate = $"{baseName} ({suffix++})";
             }
         }
 

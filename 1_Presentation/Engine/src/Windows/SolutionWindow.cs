@@ -205,11 +205,17 @@ namespace Alis.App.Engine.Windows
                 case SceneShapeKind.Circle:
                     return FontAwesome5.Circle;
                 case SceneShapeKind.Triangle:
-                    return FontAwesome5.DrawPolygon;
+                    return FontAwesome5.CaretUp;
                 case SceneShapeKind.Capsule:
                     return FontAwesome5.Shapes;
                 case SceneShapeKind.Empty:
                     return FontAwesome5.Plus;
+                case SceneShapeKind.Line:
+                    return FontAwesome5.Minus;
+                case SceneShapeKind.Polygon:
+                    return FontAwesome5.VectorSquare;
+                case SceneShapeKind.Text:
+                    return FontAwesome5.Font;
                 default:
                     return FontAwesome5.Square;
             }

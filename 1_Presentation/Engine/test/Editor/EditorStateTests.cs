@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic;
 using Xunit;
 
 namespace Alis.App.Engine.Test.Editor
@@ -22,7 +23,77 @@ namespace Alis.App.Engine.Test.Editor
             Assert.NotEmpty(scene.Objects);
             Assert.Contains(scene.Objects, o => o.PhysicsEnabled && o.Static);
             Assert.Contains(scene.Objects, o => o.PhysicsEnabled && !o.Static);
+            Assert.Contains(scene.Objects, o => o.Shape == SceneShapeKind.Line);
+            Assert.Contains(scene.Objects, o => o.Shape == SceneShapeKind.Polygon);
+            Assert.Contains(scene.Objects, o => o.Shape == SceneShapeKind.Text);
+            Assert.Contains(scene.Objects, o => !string.IsNullOrEmpty(o.TexturePath));
+            Assert.Contains(scene.Objects, o => o.IsTrigger);
+            Assert.Contains(scene.Objects, o => o.Density > 0f);
+            Assert.NotEmpty(scene.Joints);
+            Assert.Contains(scene.Joints, j => j.Kind == SceneJointKind.Distance);
+            Assert.Contains(scene.Joints, j => j.Kind == SceneJointKind.Revolute);
+            Assert.True(scene.NextJointId > 1);
             Assert.True(scene.NextId > 0);
+        }
+
+        /// <summary>
+        ///     The PNG loader must decode the embedded sprite-sheet asset.
+        /// </summary>
+        [Fact]
+        public void TextureImageLoader_LoadPngSpriteSheet_ReturnsRgbaPixels()
+        {
+            string directory = AppContext.BaseDirectory;
+            while (!string.IsNullOrEmpty(directory) && !File.Exists(Path.Combine(directory, "alis.slnx")))
+            {
+                directory = Directory.GetParent(directory)?.FullName;
+            }
+
+            Assert.False(string.IsNullOrEmpty(directory));
+            string assetPath = Path.Combine(directory, "1_Presentation", "Engine", "src", "Assets", "Sprites", "Engine_hero_sheet.png");
+            Image image = TextureImageLoader.LoadFile(assetPath);
+
+            Assert.Equal(128, image.Width);
+            Assert.Equal(32, image.Height);
+            Assert.Equal(128 * 32 * 4, image.Data.Length);
+            bool hasOpaquePixel = false;
+            for (int i = 3; i < image.Data.Length; i += 4)
+            {
+                if (image.Data[i] == 255)
+                {
+                    hasOpaquePixel = true;
+                    break;
+                }
+            }
+
+            Assert.True(hasOpaquePixel);
+        }
+
+        /// <summary>
+        ///     Sprite-sheet UVs must follow columns, rows, frame index and flips.
+        /// </summary>
+        [Fact]
+        public void SceneRenderer_GetSpriteUV_UsesSheetFrameAndFlips()
+        {
+            SceneObject sprite = new SceneObject
+            {
+                SpriteColumns = 4,
+                SpriteRows = 2,
+                SpriteFrame = 5
+            };
+
+            SceneRenderer.GetSpriteUV(sprite, out float u0, out float v0, out float u1, out float v1);
+            Assert.Equal(0.25f, u0, 4);
+            Assert.Equal(0.5f, u1, 4);
+            Assert.Equal(0.5f, v0, 4);
+            Assert.Equal(1f, v1, 4);
+
+            sprite.FlipX = true;
+            sprite.FlipY = true;
+            SceneRenderer.GetSpriteUV(sprite, out u0, out v0, out u1, out v1);
+            Assert.Equal(0.5f, u0, 4);
+            Assert.Equal(0.25f, u1, 4);
+            Assert.Equal(1f, v0, 4);
+            Assert.Equal(0.5f, v1, 4);
         }
 
         /// <summary>
@@ -43,7 +114,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(original.WorldSize, restored.WorldSize);
             Assert.Equal(original.Gravity, restored.Gravity);
             Assert.Equal(original.NextId, restored.NextId);
+            Assert.Equal(original.NextJointId, restored.NextJointId);
             Assert.Equal(original.Objects.Count, restored.Objects.Count);
+            Assert.Equal(original.Joints.Count, restored.Joints.Count);
 
             for (int i = 0; i < original.Objects.Count; i++)
             {
@@ -59,8 +132,42 @@ namespace Alis.App.Engine.Test.Editor
                 Assert.Equal(a.Color, b.Color);
                 Assert.Equal(a.PhysicsEnabled, b.PhysicsEnabled);
                 Assert.Equal(a.Static, b.Static);
+                Assert.Equal(a.IsTrigger, b.IsTrigger);
+                Assert.Equal(a.Density, b.Density, 4);
+                Assert.Equal(a.FixedRotation, b.FixedRotation);
                 Assert.Equal(a.Velocity, b.Velocity);
                 Assert.Equal(a.Order, b.Order);
+                Assert.Equal(a.Layer, b.Layer);
+                Assert.Equal(a.TexturePath, b.TexturePath);
+                Assert.Equal(a.SpriteColumns, b.SpriteColumns);
+                Assert.Equal(a.SpriteRows, b.SpriteRows);
+                Assert.Equal(a.SpriteFrame, b.SpriteFrame);
+                Assert.Equal(a.FlipX, b.FlipX);
+                Assert.Equal(a.FlipY, b.FlipY);
+                Assert.Equal(a.LineThickness, b.LineThickness, 4);
+                Assert.Equal(a.PolygonSides, b.PolygonSides);
+                Assert.Equal(a.Text, b.Text);
+                Assert.Equal(a.FontSize, b.FontSize, 4);
+            }
+
+            for (int i = 0; i < original.Joints.Count; i++)
+            {
+                SceneJoint a = original.Joints[i];
+                SceneJoint b = restored.Joints[i];
+                Assert.Equal(a.Id, b.Id);
+                Assert.Equal(a.Name, b.Name);
+                Assert.Equal(a.Kind, b.Kind);
+                Assert.Equal(a.BodyAId, b.BodyAId);
+                Assert.Equal(a.BodyBId, b.BodyBId);
+                Assert.Equal(a.Enabled, b.Enabled);
+                Assert.Equal(a.CollideConnected, b.CollideConnected);
+                Assert.Equal(a.AnchorA, b.AnchorA);
+                Assert.Equal(a.AnchorB, b.AnchorB);
+                Assert.Equal(a.Frequency, b.Frequency, 4);
+                Assert.Equal(a.DampingRatio, b.DampingRatio, 4);
+                Assert.Equal(a.MotorEnabled, b.MotorEnabled);
+                Assert.Equal(a.MotorSpeed, b.MotorSpeed, 4);
+                Assert.Equal(a.MaxMotorTorque, b.MaxMotorTorque, 4);
             }
         }
 
@@ -138,6 +245,9 @@ namespace Alis.App.Engine.Test.Editor
             editor.Play();
             Assert.True(editor.IsPlaying);
             Assert.NotNull(editor.RuntimeScene);
+            Assert.NotNull(editor.RuntimePhysics);
+            Assert.True(editor.RuntimePhysics.BodyCount > 0);
+            Assert.True(editor.RuntimePhysics.JointCount >= 2);
 
             SceneObject runtimeObject = editor.RuntimeScene.FindObject(editorObject.Id);
             Vector2F runtimeStart = runtimeObject.Position;
@@ -149,6 +259,7 @@ namespace Alis.App.Engine.Test.Editor
             editor.Stop();
             Assert.False(editor.IsPlaying);
             Assert.Null(editor.RuntimeScene);
+            Assert.Null(editor.RuntimePhysics);
             Assert.Equal(editorStart, editor.Scene.FindObject(editorObject.Id).Position);
         }
 
@@ -232,6 +343,26 @@ namespace Alis.App.Engine.Test.Editor
             };
             Assert.True(SceneGeometry.HitTest(triangle, new Vector2F(0f, 10f)));
             Assert.False(SceneGeometry.HitTest(triangle, new Vector2F(18f, -18f)));
+
+            SceneObject line = new SceneObject
+            {
+                Shape = SceneShapeKind.Line,
+                Position = new Vector2F(0f, 0f),
+                Size = new Vector2F(100f, 4f),
+                LineThickness = 6f
+            };
+            Assert.True(SceneGeometry.HitTest(line, new Vector2F(0f, 0f)));
+            Assert.False(SceneGeometry.HitTest(line, new Vector2F(0f, 30f)));
+
+            SceneObject polygon = new SceneObject
+            {
+                Shape = SceneShapeKind.Polygon,
+                PolygonSides = 6,
+                Position = new Vector2F(0f, 0f),
+                Size = new Vector2F(60f, 60f)
+            };
+            Assert.True(SceneGeometry.HitTest(polygon, new Vector2F(0f, 0f)));
+            Assert.False(SceneGeometry.HitTest(polygon, new Vector2F(29f, 29f)));
         }
 
         /// <summary>

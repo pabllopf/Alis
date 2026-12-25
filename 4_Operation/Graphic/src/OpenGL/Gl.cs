@@ -62,9 +62,9 @@ namespace Alis.Core.Graphic.OpenGL
         public delegate void FramebufferTexture2D(FramebufferTarget target, FramebufferAttachment attachment, TextureTarget texTarget, uint texture, int level);
 
         /// <summary>
-        ///     The gen framebuffer
+        ///     Generates framebuffer object names.
         /// </summary>
-        public delegate uint GenFramebuffer();
+        public delegate void GenFramebuffers(int count, uint[] framebuffers);
 
         /// <summary>
         ///     The get integerv
@@ -318,9 +318,9 @@ namespace Alis.Core.Graphic.OpenGL
 
 
         /// <summary>
-        ///     Gets the value of the gl gen framebuffer
+        ///     Gets the value of the gl gen framebuffers
         /// </summary>
-        public static GenFramebuffer GlGenFramebuffer => GetCommand<GenFramebuffer>("glGenFramebuffers");
+        public static GenFramebuffers GlGenFramebuffers => GetCommand<GenFramebuffers>("glGenFramebuffers");
 
         /// <summary>
         ///     Gets the value of the gl framebuffer texture 2 d
@@ -798,7 +798,18 @@ namespace Alis.Core.Graphic.OpenGL
         }
 
         /// <summary>
-        ///     Gens the texture
+        ///     Generates a single framebuffer object handle.
+        /// </summary>
+        /// <returns>The generated framebuffer handle.</returns>
+        public static uint GenFramebuffer()
+        {
+            Uint1[0] = 0;
+            GlGenFramebuffers(1, Uint1);
+            return Uint1[0];
+        }
+
+        /// <summary>
+        ///     Generates the texture
         /// </summary>
         /// <returns>The generated texture handle</returns>
         public static uint GenTexture()

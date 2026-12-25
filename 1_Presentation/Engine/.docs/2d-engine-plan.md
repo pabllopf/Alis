@@ -13,7 +13,8 @@
    - Selección, herramienta activa, vista de escena (pan/zoom), cuadrícula, snapping, portapapeles, undo/redo y reproducción.
 3. **Render 2D del editor**:
    - Render inmediato con `ImDrawList` (compatible con desktop y WebGL2/WASM): grid, ejes, mundo, formas, selección y gizmos.
-   - En fases posteriores, sprites/texturas y batching OpenGL para el runtime de juegos.
+   - Sprites/texturas BMP/PNG, líneas, polígonos y texto con culling y orden por capas.
+   - Batching OpenGL y render del Game View a framebuffer (`SceneGlRenderer`), con fallback a `ImDrawList`.
 4. **Editores visuales**:
    - Scene View con selección, mover, rotar y escalar.
    - Hierarchy con visibilidad, bloqueo, creación, duplicado y borrado.
@@ -25,7 +26,7 @@
    - Escritorio: sistema de archivos del proyecto.
    - Web: puente `localStorage` ya existente en `alis_web.c`.
 6. **Física, animación y audio 2D**:
-   - Colisiones AABB/círculo, cuerpos estáticos/dinámicos, triggers, eventos.
+   - Cuerpos rígidos 2D sobre `Alis.Core.Physic`: colisiones AABB/círculo/polígono, triggers, fricción, rebotes y joints.
    - Animación por frames/hojas de sprites, timeline y curvas.
    - Audio mediante `Alis.Core.Audio`.
 7. **Flujo de juego y build**:
@@ -33,15 +34,15 @@
 
 ## Hitos
 - **M0. Base multiplataforma** (completado antes de este plan): host desktop + `browser-wasm`, ImGui, docking, OpenGL/WebGL2 y corrección de P/Invoke WASM.
-- **M1. Núcleo del editor 2D (en curso)**:
+- **M1. Núcleo del editor 2D (completado)**:
   - Modelo de escena serializable AOT.
   - Scene View con grid, pan/zoom, selección y gizmos de mover/rotar/escalar.
   - Hierarchy, Inspector, Project, Settings y Game View básica.
   - Undo/redo, portapapeles, guardado/carga de escena y simulación simple de gravedad/colisiones.
-- **M2. Render 2D avanzado**:
+- **M2. Render 2D avanzado (completado)**:
   - Sprites con textura (BMP/PNG embebidos o del proyecto), recorte de sprite sheet, orden por capas, culling, líneas, texto y polígonos.
   - Batching OpenGL y render final del Game View en textura o framebuffer.
-- **M3. Física 2D**:
+- **M3. Física 2D (completado)**:
   - Cuerpos rígidos, colisionadores AABB/círculo/polígono, triggers, fricción, rebotes, joints básicos.
   - Integración con `Alis.Core.Physic` existente.
 - **M4. Animación y audio 2D**:
@@ -62,3 +63,28 @@ Implementado en esta iteración:
 - Hierarchy, Inspector, Project, Settings y Game View con simulación Play/Pause/Step/Stop.
 - Undo/redo y portapapeles.
 - Publicación NativeAOT verificada en macOS (`dotnet publish -c Release -f net8.0 -r osx-arm64`).
+
+## Estado del hito M2
+Implementado en esta iteración:
+- `SceneShapeKind` con `Line`, `Polygon` y `Text`; modelo `SceneObject` con textura, sprite sheet (`SpriteColumns`, `SpriteRows`, `SpriteFrame`, `FlipX`, `FlipY`), grosor de línea, lados de polígono y texto con tamaño de fuente.
+- `SceneGeometry` con polígonos regulares, endpoints y hit test de líneas, bounds de texto y `PointInPolygon`.
+- `TextureImageLoader` (BMP con `Alis.Core.Graphic.Image` + decodificador PNG propio con `ZLibStream`) y `TextureLibrary` (cache y carga desde proyecto o assets embebidos).
+- `SceneRenderer` con orden `Layer -> Order -> Id`, culling por viewport, estadísticas (`LastDrawnObjects`, `LastCulledObjects`), sprites con UV de sprite sheet, líneas, texto, polígonos y selección.
+- `SceneGlRenderer`: batching OpenGL (`VAO`/`VBO`, shader con color/UV, textura blanca 1x1) y framebuffer offscreen reutilizable con resize; adaptación WebGL2 mediante `Gl.ShaderSource`.
+- Game View renderizado al framebuffer OpenGL con overlay de texto y fallback a `ImDrawList`; Scene View e Inspector ampliados para las nuevas formas, texturas y sprites.
+- Assets de ejemplo embebidos y de proyecto: `Assets/Sprites/Engine_hero_sheet.png` (4 frames 32x32) y `Engine_platform.bmp`.
+- Serialización JSON AOT-safe de todos los campos nuevos y escena de ejemplo actualizada.
+- Tests: Engine 232/232 y Hub 103/103; solución Debug sin errores; Release web (`browser-wasm`) verificado en Chrome headless (sprites BMP/PNG, sprite sheet, texto, polígono, línea y Game View con FBO, sin excepciones); publicación NativeAOT `osx-arm64` verificada y Hub Release desktop/web compilados.
+
+## Estado del hito M3
+Implementado en esta iteración:
+- `SceneJoint` (`Distance`, `Revolute`, `Weld`) con anclas locales, frecuencia/damping, motor de revolución, `Enabled` y `CollideConnected`; serialización JSON AOT-safe, clonado y edición en Inspector.
+- `SceneObject` ampliado con `IsTrigger`, `Density` y `FixedRotation`.
+- `ScenePhysicsWorld` sobre `Alis.Core.Physic.Dynamics.WorldPhysic` con escala física `100 px = 1 m`, subpasos de `1/60 s`, gravedad por cuerpo (`GravityScale`), límites de mundo estáticos, cuerpos rígidos estáticos/dinámicos y sincronización de posición/rotación/velocidad de vuelta a la escena.
+- Colisionadores: caja/AABB para rectángulo, cápsula, línea, texto y vacío; círculo para círculo; polígono convexo para triángulo y polígono regular.
+- Triggers/sensores con eventos de entrada y salida (`ScenePhysicsTriggerEvent`) sin bloqueo físico.
+- Fricción y restitución aplicadas a los fixtures; joints `Distance`, `Revolute` y `Weld` con motores y propiedades editables.
+- `SceneSimulation` mantiene un mundo físico persistente por escena y `EditorState` expone `RuntimePhysics`, reproduciendo el snapshot de Play con un mundo nuevo y limpiándolo en Stop.
+- Vista de escena con visualización de joints, triggers diferenciados y HUD con cuerpos/joints/contactos; Inspector con nuevas propiedades físicas y sección de joints; Game View con estadísticas de simulación.
+- Escena de ejemplo ampliada con péndulo (Distance), manivela (Revolute), trigger y 15 objetos / 2 joints.
+- Tests: Engine 239/239 y Hub 103/103; solución Debug sin errores; Release web (`browser-wasm`) verificado en Chrome headless con Play (cuerpos cayendo, joints, contactos y triggers sin excepciones); publicación NativeAOT `osx-arm64` verificada.

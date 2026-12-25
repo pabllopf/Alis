@@ -20,6 +20,41 @@ namespace Alis.App.Engine.Editor
         private static readonly Vector4F HandleBorderColor = new Vector4F(0.05f, 0.05f, 0.05f, 0.9f);
 
         /// <summary>
+        ///     Gets the number of scene objects drawn during the last scene pass.
+        /// </summary>
+        public static int LastDrawnObjects { get; private set; }
+
+        /// <summary>
+        ///     Gets the number of scene objects culled during the last scene pass.
+        /// </summary>
+        public static int LastCulledObjects { get; private set; }
+
+        /// <summary>
+        ///     Gets the number of sprites drawn during the last scene pass.
+        /// </summary>
+        public static int LastSpriteObjects { get; private set; }
+
+        /// <summary>
+        ///     Gets the number of lines drawn during the last scene pass.
+        /// </summary>
+        public static int LastLineObjects { get; private set; }
+
+        /// <summary>
+        ///     Gets the number of polygons drawn during the last scene pass.
+        /// </summary>
+        public static int LastPolygonObjects { get; private set; }
+
+        /// <summary>
+        ///     Gets the number of joints drawn during the last scene pass.
+        /// </summary>
+        public static int LastJointsDrawn { get; private set; }
+
+        /// <summary>
+        ///     Gets the number of text objects drawn during the last scene pass.
+        /// </summary>
+        public static int LastTextObjects { get; private set; }
+
+        /// <summary>
         ///     Draws the canvas background and the world bounds.
         /// </summary>
         public static void DrawCanvasBackground(ImDrawListPtr drawList, SceneView view, SceneDocument scene)
@@ -80,13 +115,19 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Draws all visible objects in render order.
+        ///     Returns the scene objects in layer, order and identifier draw order.
         /// </summary>
-        public static void DrawSceneObjects(ImDrawListPtr drawList, SceneDocument scene, SceneView view, bool editorPreview)
+        public static List<SceneObject> SortForRendering(SceneDocument scene)
         {
             List<SceneObject> ordered = new List<SceneObject>(scene.Objects);
             ordered.Sort((a, b) =>
             {
+                int layer = a.Layer.CompareTo(b.Layer);
+                if (layer != 0)
+                {
+                    return layer;
+                }
+
                 int order = a.Order.CompareTo(b.Order);
                 if (order != 0)
                 {
@@ -95,6 +136,23 @@ namespace Alis.App.Engine.Editor
 
                 return a.Id.CompareTo(b.Id);
             });
+            return ordered;
+        }
+
+        /// <summary>
+        ///     Draws all visible objects in layer/render order, culling objects outside the view.
+        /// </summary>
+        public static void DrawSceneObjects(ImDrawListPtr drawList, SceneDocument scene, SceneView view, bool editorPreview, string projectRoot = null)
+        {
+            LastDrawnObjects = 0;
+            LastCulledObjects = 0;
+            LastSpriteObjects = 0;
+            LastLineObjects = 0;
+            LastPolygonObjects = 0;
+            LastTextObjects = 0;
+
+            List<SceneObject> ordered = SortForRendering(scene);
+            Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / MathF.Max(0.0001f, view.Zoom));
 
             for (int i = 0; i < ordered.Count; i++)
             {
@@ -104,15 +162,114 @@ namespace Alis.App.Engine.Editor
                     continue;
                 }
 
-                DrawObject(drawList, sceneObject, view, editorPreview);
+                Bounds2D bounds = SceneGeometry.GetBounds(sceneObject);
+                if (!bounds.Intersects(cullBounds))
+                {
+                    LastCulledObjects++;
+                    continue;
+                }
+
+                DrawObject(drawList, sceneObject, view, editorPreview, projectRoot);
+                LastDrawnObjects++;
+            }
+        }
+
+        /// <summary>
+        ///     Draws joint links and anchor markers for editor previews.
+        /// </summary>
+        public static void DrawJoints(ImDrawListPtr drawList, SceneDocument scene, SceneView view)
+        {
+            LastJointsDrawn = 0;
+            for (int i = 0; i < scene.Joints.Count; i++)
+            {
+                SceneJoint joint = scene.Joints[i];
+                SceneObject bodyA = scene.FindObject(joint.BodyAId);
+                SceneObject bodyB = scene.FindObject(joint.BodyBId);
+                if (bodyA == null || bodyB == null)
+                {
+                    continue;
+                }
+
+                Vector2F worldA = SceneGeometry.LocalToWorld(bodyA, joint.AnchorA);
+                Vector2F worldB = SceneGeometry.LocalToWorld(bodyB, joint.AnchorB);
+                Vector2F pA = view.WorldToScreen(worldA);
+                Vector2F pB = view.WorldToScreen(worldB);
+                Vector4F color = joint.Kind switch
+                {
+                    SceneJointKind.Revolute => new Vector4F(0.98f, 0.72f, 0.25f, 0.95f),
+                    SceneJointKind.Weld => new Vector4F(0.85f, 0.35f, 0.95f, 0.95f),
+                    _ => new Vector4F(0.25f, 0.90f, 0.95f, 0.95f)
+                };
+                if (!joint.Enabled)
+                {
+                    color = new Vector4F(color.X, color.Y, color.Z, 0.35f);
+                }
+
+                uint packed = ImGui.GetColorU32(color);
+                drawList.AddLine(pA, pB, packed, 2f);
+                DrawJointMarker(drawList, pA, joint.Kind, packed);
+                DrawJointMarker(drawList, pB, joint.Kind, packed);
+                LastJointsDrawn++;
+            }
+        }
+
+        private static void DrawJointMarker(ImDrawListPtr drawList, Vector2F point, SceneJointKind kind, uint color)
+        {
+            if (kind == SceneJointKind.Weld)
+            {
+                Vector2F min = new Vector2F(point.X - 5f, point.Y - 5f);
+                Vector2F max = new Vector2F(point.X + 5f, point.Y + 5f);
+                drawList.AddRect(min, max, color, 0f, ImDrawFlags.None, 2f);
+                return;
+            }
+
+            if (kind == SceneJointKind.Revolute)
+            {
+                drawList.AddCircleFilled(point, 3.5f, color);
+                drawList.AddCircle(point, 6f, color, 16, 2f);
+                return;
+            }
+
+            drawList.AddCircleFilled(point, 3f, color);
+            drawList.AddCircle(point, 5f, color, 14, 1.5f);
+        }
+
+        /// <summary>
+        ///     Draws only text objects. Used to overlay text on top of the framebuffer-rendered game view.
+        /// </summary>
+        public static void DrawTextObjects(ImDrawListPtr drawList, SceneDocument scene, SceneView view, bool editorPreview, string projectRoot = null)
+        {
+            _ = projectRoot;
+            List<SceneObject> ordered = SortForRendering(scene);
+            Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / MathF.Max(0.0001f, view.Zoom));
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                SceneObject sceneObject = ordered[i];
+                if (!sceneObject.Visible || sceneObject.Shape != SceneShapeKind.Text)
+                {
+                    continue;
+                }
+
+                if (!SceneGeometry.GetBounds(sceneObject).Intersects(cullBounds))
+                {
+                    continue;
+                }
+
+                DrawTextObject(drawList, sceneObject, view, editorPreview);
+                LastTextObjects++;
             }
         }
 
         /// <summary>
         ///     Draws one scene object.
         /// </summary>
-        public static void DrawObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, bool editorPreview)
+        public static void DrawObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, bool editorPreview, string projectRoot = null)
         {
+            if (!sceneObject.Visible)
+            {
+                return;
+            }
+
             if (sceneObject.Shape == SceneShapeKind.Empty)
             {
                 if (!editorPreview)
@@ -131,6 +288,45 @@ namespace Alis.App.Engine.Editor
                 return;
             }
 
+            if (sceneObject.Shape == SceneShapeKind.Text)
+            {
+                DrawTextObject(drawList, sceneObject, view, editorPreview);
+                LastTextObjects++;
+                return;
+            }
+
+            Vector4F color = sceneObject.Color;
+            if (!sceneObject.Active)
+            {
+                color = new Vector4F(color.X, color.Y, color.Z, color.W * 0.35f);
+            }
+
+            bool triggerPreview = sceneObject.IsTrigger && editorPreview;
+            if (triggerPreview)
+            {
+                color = new Vector4F(color.X, color.Y, color.Z, color.W * 0.45f);
+            }
+
+            if (!string.IsNullOrWhiteSpace(sceneObject.TexturePath) &&
+                sceneObject.Shape != SceneShapeKind.Line &&
+                sceneObject.Shape != SceneShapeKind.Text)
+            {
+                IntPtr texture = TextureLibrary.GetOrLoad(sceneObject.TexturePath, projectRoot);
+                if (texture != IntPtr.Zero)
+                {
+                    DrawSprite(drawList, sceneObject, view, texture, color, editorPreview);
+                    LastSpriteObjects++;
+                    return;
+                }
+            }
+
+            if (sceneObject.Shape == SceneShapeKind.Line)
+            {
+                DrawLineObject(drawList, sceneObject, view, color);
+                LastLineObjects++;
+                return;
+            }
+
             Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject);
             if (worldPolygon.Length < 3)
             {
@@ -143,23 +339,124 @@ namespace Alis.App.Engine.Editor
                 screenPolygon[i] = view.WorldToScreen(worldPolygon[i]);
             }
 
+            if (color.W > 0.001f)
+            {
+                drawList.AddConvexPolyFilled(ref screenPolygon[0], screenPolygon.Length, ImGui.GetColorU32(color));
+            }
+
+            Vector4F outlineColor = triggerPreview
+                ? new Vector4F(0.98f, 0.76f, 0.25f, 0.95f)
+                : OutlineColor;
+            drawList.AddPolyline(
+                ref screenPolygon[0],
+                screenPolygon.Length,
+                ImGui.GetColorU32(outlineColor),
+                ImDrawFlags.Closed,
+                1.5f);
+            LastPolygonObjects++;
+        }
+
+        /// <summary>
+        ///     Computes the sprite-sheet UV corners. u0/v0 map to the quad's top-left corner.
+        /// </summary>
+        public static void GetSpriteUV(SceneObject sceneObject, out float u0, out float v0, out float u1, out float v1)
+        {
+            int columns = Math.Max(1, sceneObject.SpriteColumns);
+            int rows = Math.Max(1, sceneObject.SpriteRows);
+            int total = columns * rows;
+            int frame = Math.Clamp(sceneObject.SpriteFrame, 0, Math.Max(0, total - 1));
+            int column = frame % columns;
+            int row = frame / columns;
+            u0 = column / (float) columns;
+            u1 = (column + 1) / (float) columns;
+            v0 = row / (float) rows;
+            v1 = (row + 1) / (float) rows;
+            if (sceneObject.FlipX)
+            {
+                float swap = u0;
+                u0 = u1;
+                u1 = swap;
+            }
+
+            if (sceneObject.FlipY)
+            {
+                float swap = v0;
+                v0 = v1;
+                v1 = swap;
+            }
+        }
+
+        /// <summary>
+        ///     Draws a textured sprite using the four transformed object corners.
+        /// </summary>
+        private static void DrawSprite(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, IntPtr texture, Vector4F color, bool editorPreview)
+        {
+            Vector2F[] worldCorners = SceneGeometry.GetWorldCorners(sceneObject);
+            Vector2F p1 = view.WorldToScreen(worldCorners[0]);
+            Vector2F p2 = view.WorldToScreen(worldCorners[1]);
+            Vector2F p3 = view.WorldToScreen(worldCorners[2]);
+            Vector2F p4 = view.WorldToScreen(worldCorners[3]);
+            GetSpriteUV(sceneObject, out float u0, out float v0, out float u1, out float v1);
+            Vector2F uv1 = new Vector2F(u0, v0);
+            Vector2F uv2 = new Vector2F(u1, v0);
+            Vector2F uv3 = new Vector2F(u1, v1);
+            Vector2F uv4 = new Vector2F(u0, v1);
+            drawList.AddImageQuad(texture, p1, p2, p3, p4, uv1, uv2, uv3, uv4, ImGui.GetColorU32(color));
+            if (editorPreview)
+            {
+                drawList.AddLine(p1, p2, ImGui.GetColorU32(new Vector4F(0f, 0f, 0f, 0.25f)), 1f);
+                drawList.AddLine(p2, p3, ImGui.GetColorU32(new Vector4F(0f, 0f, 0f, 0.25f)), 1f);
+                drawList.AddLine(p3, p4, ImGui.GetColorU32(new Vector4F(0f, 0f, 0f, 0.25f)), 1f);
+                drawList.AddLine(p4, p1, ImGui.GetColorU32(new Vector4F(0f, 0f, 0f, 0.25f)), 1f);
+            }
+        }
+
+        /// <summary>
+        ///     Draws a line or beam shape.
+        /// </summary>
+        private static void DrawLineObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, Vector4F color)
+        {
+            SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd);
+            Vector2F start = view.WorldToScreen(worldStart);
+            Vector2F end = view.WorldToScreen(worldEnd);
+            float scale = MathF.Max(MathF.Abs(sceneObject.Scale.X), MathF.Abs(sceneObject.Scale.Y));
+            float thickness = MathF.Max(1f, sceneObject.LineThickness * scale * view.Zoom);
+            uint packed = ImGui.GetColorU32(color);
+            drawList.AddLine(start, end, packed, thickness);
+            if (thickness > 2f)
+            {
+                float radius = thickness * 0.5f;
+                drawList.AddCircleFilled(start, radius, packed);
+                drawList.AddCircleFilled(end, radius, packed);
+            }
+        }
+
+        /// <summary>
+        ///     Draws a text object centered on its transform.
+        /// </summary>
+        public static void DrawTextObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, bool editorPreview)
+        {
+            _ = editorPreview;
+            if (string.IsNullOrEmpty(sceneObject.Text))
+            {
+                return;
+            }
+
             Vector4F color = sceneObject.Color;
             if (!sceneObject.Active)
             {
                 color = new Vector4F(color.X, color.Y, color.Z, color.W * 0.35f);
             }
 
-            if (color.W > 0.001f)
-            {
-                drawList.AddConvexPolyFilled(ref screenPolygon[0], screenPolygon.Length, ImGui.GetColorU32(color));
-            }
-
-            drawList.AddPolyline(
-                ref screenPolygon[0],
-                screenPolygon.Length,
-                ImGui.GetColorU32(OutlineColor),
-                ImDrawFlags.Closed,
-                1.5f);
+            float scale = MathF.Max(MathF.Abs(sceneObject.Scale.X), MathF.Abs(sceneObject.Scale.Y));
+            float fontSize = MathF.Max(1f, sceneObject.FontSize * scale * view.Zoom);
+            float baseFontSize = MathF.Max(1f, ImGui.GetFontSize());
+            Vector2F baseSize = ImGui.CalcTextSize(sceneObject.Text);
+            float ratio = fontSize / baseFontSize;
+            Vector2F scaledSize = new Vector2F(baseSize.X * ratio, baseSize.Y * ratio);
+            Vector2F center = view.WorldToScreen(sceneObject.Position);
+            Vector2F drawPos = new Vector2F(center.X - scaledSize.X * 0.5f, center.Y - scaledSize.Y * 0.5f);
+            drawList.AddText(ImGui.GetFont(), fontSize, drawPos, ImGui.GetColorU32(color), sceneObject.Text);
         }
 
         /// <summary>
@@ -208,12 +505,10 @@ namespace Alis.App.Engine.Editor
             }
             else if (tool == EditorTool.Rotate)
             {
-                Vector2F topCenter = view.WorldToScreen(SceneGeometry.GetTopCenter(sceneObject));
                 Vector2F handle = GetRotationHandle(sceneObject, view, out Vector2F basePoint);
                 drawList.AddLine(basePoint, handle, ImGui.GetColorU32(SelectionColor), 1.5f);
                 drawList.AddCircleFilled(handle, 5f, ImGui.GetColorU32(HandleColor));
                 drawList.AddCircle(handle, 5f, ImGui.GetColorU32(HandleBorderColor), 16, 1.5f);
-                _ = topCenter;
             }
             else if (tool == EditorTool.Move)
             {

@@ -68,7 +68,7 @@ namespace Alis.App.Engine.Editor
         public Vector2F Size { get; set; } = new Vector2F(100f, 100f);
 
         /// <summary>
-        ///     Gets or sets the RGBA fill color.
+        ///     Gets or sets the RGBA fill color or sprite tint.
         /// </summary>
         public Vector4F Color { get; set; } = new Vector4F(0.3f, 0.62f, 0.92f, 1f);
 
@@ -86,6 +86,21 @@ namespace Alis.App.Engine.Editor
         ///     Gets or sets whether the object is static in the physics simulation.
         /// </summary>
         public bool Static { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether the object acts as a non-solid trigger (sensor).
+        /// </summary>
+        public bool IsTrigger { get; set; }
+
+        /// <summary>
+        ///     Gets or sets the collider density.
+        /// </summary>
+        public float Density { get; set; } = 1f;
+
+        /// <summary>
+        ///     Gets or sets whether the body rotation is locked in the physics simulation.
+        /// </summary>
+        public bool FixedRotation { get; set; }
 
         /// <summary>
         ///     Gets or sets the linear velocity.
@@ -118,6 +133,101 @@ namespace Alis.App.Engine.Editor
         public string Tag { get; set; } = "Untagged";
 
         /// <summary>
+        ///     Gets or sets the sprite texture path or embedded resource name.
+        /// </summary>
+        public string TexturePath { get; set; } = string.Empty;
+
+        /// <summary>
+        ///     Gets or sets the number of columns in the sprite sheet.
+        /// </summary>
+        public int SpriteColumns { get; set; } = 1;
+
+        /// <summary>
+        ///     Gets or sets the number of rows in the sprite sheet.
+        /// </summary>
+        public int SpriteRows { get; set; } = 1;
+
+        /// <summary>
+        ///     Gets or sets the active sprite frame index.
+        /// </summary>
+        public int SpriteFrame { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether the sprite is flipped horizontally.
+        /// </summary>
+        public bool FlipX { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether the sprite is flipped vertically.
+        /// </summary>
+        public bool FlipY { get; set; }
+
+        /// <summary>
+        ///     Gets or sets the line thickness in world units.
+        /// </summary>
+        public float LineThickness { get; set; } = 4f;
+
+        /// <summary>
+        ///     Gets or sets the number of sides of a regular polygon.
+        /// </summary>
+        public int PolygonSides { get; set; } = 6;
+
+        /// <summary>
+        ///     Gets or sets the text content.
+        /// </summary>
+        public string Text { get; set; } = "Text";
+
+        /// <summary>
+        ///     Gets or sets the text font size in world units.
+        /// </summary>
+        public float FontSize { get; set; } = 24f;
+
+        /// <summary>
+        ///     Gets or sets the animation clip identifier played by this object, or zero for none.
+        /// </summary>
+        public int AnimationClipId { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether the assigned animation clip starts automatically in play mode.
+        /// </summary>
+        public bool AnimationAutoPlay { get; set; } = true;
+
+        /// <summary>
+        ///     Gets or sets the animation playback speed multiplier.
+        /// </summary>
+        public float AnimationSpeed { get; set; } = 1f;
+
+        /// <summary>
+        ///     Gets or sets the audio clip identifier assigned to this object, or zero for none.
+        /// </summary>
+        public int AudioClipId { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether this object's assigned audio source is active.
+        /// </summary>
+        public bool AudioEnabled { get; set; } = true;
+
+        /// <summary>
+        ///     Gets or sets whether the audio source is spatialized from the object's position.
+        /// </summary>
+        public bool AudioSpatial { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether the audio source starts automatically in play mode.
+        /// </summary>
+        public bool AudioPlayOnStart { get; set; }
+
+        /// <summary>
+        ///     Gets or sets the audio source volume on a 0..1 scale.
+        /// </summary>
+        public float AudioVolume { get; set; } = 1f;
+
+        /// <summary>
+        ///     Gets or sets the audible distance for spatial audio sources.
+        /// </summary>
+        public float AudioMaxDistance { get; set; } = 600f;
+
+        /// <summary>
         ///     Creates a deep copy of the object.
         /// </summary>
         public SceneObject Clone() => new SceneObject
@@ -138,12 +248,34 @@ namespace Alis.App.Engine.Editor
             CornerRadius = CornerRadius,
             PhysicsEnabled = PhysicsEnabled,
             Static = Static,
+            IsTrigger = IsTrigger,
+            Density = Density,
+            FixedRotation = FixedRotation,
             Velocity = Velocity,
             AngularVelocity = AngularVelocity,
             GravityScale = GravityScale,
             Restitution = Restitution,
             Friction = Friction,
-            Tag = Tag
+            Tag = Tag,
+            TexturePath = TexturePath,
+            SpriteColumns = SpriteColumns,
+            SpriteRows = SpriteRows,
+            SpriteFrame = SpriteFrame,
+            FlipX = FlipX,
+            FlipY = FlipY,
+            LineThickness = LineThickness,
+            PolygonSides = PolygonSides,
+            Text = Text,
+            FontSize = FontSize,
+            AnimationClipId = AnimationClipId,
+            AnimationAutoPlay = AnimationAutoPlay,
+            AnimationSpeed = AnimationSpeed,
+            AudioClipId = AudioClipId,
+            AudioEnabled = AudioEnabled,
+            AudioSpatial = AudioSpatial,
+            AudioPlayOnStart = AudioPlayOnStart,
+            AudioVolume = AudioVolume,
+            AudioMaxDistance = AudioMaxDistance
         };
     }
 }

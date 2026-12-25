@@ -38,6 +38,7 @@ using Alis.Core.Graphic.Platforms.Web;
 #endif
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Demos;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
 using Alis.Core.Aspect.Logging;
@@ -250,6 +251,7 @@ namespace Alis.App.Engine
 
             platform.MakeContextCurrent();
             Gl.Initialize(platform.GetProcAddress);
+            SceneGlRenderer.Initialize();
             Gl.GlEnable(EnableCap.DepthTest);
 
             IntPtr imguiContext = ImGui.CreateContext();
@@ -450,6 +452,8 @@ namespace Alis.App.Engine
                 Gl.DeleteTexture(_fontTexture);
             }
 
+            TextureLibrary.Clear();
+            SceneGlRenderer.Dispose();
             ImGui.SetCurrentContext(new IntPtr());
 
             platform?.Cleanup();
