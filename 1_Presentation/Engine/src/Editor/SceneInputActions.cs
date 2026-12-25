@@ -1450,8 +1450,13 @@ namespace Alis.App.Engine.Editor
                 SkipWhitespace(json, ref index);
                 Expect(json, ':', ref index);
                 SkipWhitespace(json, ref index);
+                if (index >= json.Length)
+                {
+                    throw new FormatException("Unexpected end of JSON object.");
+                }
+
                 string value;
-                if (json[index] == '{')
+                if (json[index] == '{' || json[index] == '[')
                 {
                     int start = index;
                     SkipNested(json, ref index);
@@ -1478,14 +1483,19 @@ namespace Alis.App.Engine.Editor
                 {
                     index++;
                     SkipWhitespace(json, ref index);
+                    if (index >= json.Length)
+                    {
+                        throw new FormatException("Unexpected end of JSON object.");
+                    }
+
                     continue;
                 }
 
                 Expect(json, '}', ref index);
-                break;
+                return result;
             }
 
-            return result;
+            throw new FormatException("Unterminated JSON object.");
         }
 
         private static void SkipNested(string json, ref int index)
@@ -1505,11 +1515,11 @@ namespace Alis.App.Engine.Editor
                     continue;
                 }
 
-                if (c == '{')
+                if (c == '{' || c == '[')
                 {
                     depth++;
                 }
-                else if (c == '}')
+                else if (c == '}' || c == ']')
                 {
                     depth--;
                     if (depth == 0)
