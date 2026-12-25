@@ -35,6 +35,8 @@ using Alis.Core.Audio;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -45,7 +47,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The music
         /// </summary>
-        public static readonly string WindowName = $"{FontAwesome5.Music} Audio Player";
+        public static string WindowName => $"{FontAwesome5.Music} {Loc.T("Audio Player")}###AudioPlayerWindow";
 
         /// <summary>
         ///     The current time (kept for backwards compatibility).
@@ -130,7 +132,7 @@ namespace Alis.App.Engine.Windows
             EditorState editor = SpaceWork?.Editor;
             if (editor == null)
             {
-                ImGui.TextDisabled("No editor state available.");
+                ImGui.TextDisabled(Loc.T("No editor state available."));
                 ImGui.End();
                 return;
             }
@@ -138,8 +140,8 @@ namespace Alis.App.Engine.Windows
             SceneRuntime runtime = editor.Runtime;
             if (runtime == null || runtime.Audio == null)
             {
-                ImGui.TextDisabled("Audio engine is idle.");
-                ImGui.TextWrapped("Press Play in Game View to monitor voices and control the runtime mixer.");
+                ImGui.TextDisabled(Loc.T("Audio engine is idle."));
+                ImGui.TextWrapped(Loc.T("Press Play in Game View to monitor voices and control the runtime mixer."));
                 ImGui.Separator();
                 RenderClipCatalog(editor, null);
                 ImGui.End();
@@ -147,14 +149,14 @@ namespace Alis.App.Engine.Windows
             }
 
             SceneAudioSystem audio = runtime.Audio;
-            ImGui.TextUnformatted($"Runtime {runtime.Time:0.00}s  |  {audio.ActiveVoices} voices  |  {audio.ActiveLoopCount} loops  |  {audio.ClipCount} clips");
+            ImGui.TextUnformatted(Loc.F("Runtime {0:0.00}s  |  {1} voices  |  {2} loops  |  {3} clips", runtime.Time, audio.ActiveVoices, audio.ActiveLoopCount, audio.ClipCount));
             ImGui.Separator();
 
-            EditorUi.Section("Mixer");
+            EditorUi.Section(Loc.T("Mixer"));
             for (int i = 0; i < BusOrder.Length; i++)
             {
                 AudioBus bus = BusOrder[i];
-                string busName = BusNames[i];
+                string busName = Loc.T(BusNames[i]);
                 float volume = audio.Mixer.GetVolume(bus);
                 ImGui.SetNextItemWidth(150f);
                 if (ImGui.DragFloat($"Volume##bus{i}", ref volume, 0.01f, 0f, 1f))
@@ -174,13 +176,13 @@ namespace Alis.App.Engine.Windows
                 ImGui.ProgressBar(audio.Mixer.GetEffectiveVolume(bus), new Vector2F(-1f, 6f), string.Empty);
             }
 
-            if (ImGui.Button("Stop All Voices"))
+            if (ImGui.Button(Loc.T("Stop All Voices")))
             {
                 audio.StopAll();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Reset Mixer"))
+            if (ImGui.Button(Loc.T("Reset Mixer")))
             {
                 audio.Mixer.Reset();
             }
@@ -188,7 +190,7 @@ namespace Alis.App.Engine.Windows
             ImGui.Separator();
             RenderClipCatalog(editor, audio);
 
-            EditorUi.Section("Object Audio Sources");
+            EditorUi.Section(Loc.T("Object Audio Sources"));
             bool anySource = false;
             for (int i = 0; i < editor.Scene.Objects.Count; i++)
             {
@@ -201,8 +203,8 @@ namespace Alis.App.Engine.Windows
                 anySource = true;
                 SceneAudioClip clip = editor.Scene.FindAudioClip(sceneObject.AudioClipId);
                 string clipName = clip != null ? clip.Name : "#" + sceneObject.AudioClipId;
-                string spatial = sceneObject.AudioSpatial ? $"spatial r={sceneObject.AudioMaxDistance:0}" : "2D";
-                ImGui.TextUnformatted($"{sceneObject.Name} -> {clipName} ({spatial})");
+                string spatial = sceneObject.AudioSpatial ? Loc.F("spatial r={0:0}", sceneObject.AudioMaxDistance) : Loc.T("2D");
+                ImGui.TextUnformatted(Loc.F("{0} -> {1} ({2})", sceneObject.Name, clipName, spatial));
                 ImGui.SameLine();
                 if (ImGui.SmallButton($"Play##sourcePlay{i}"))
                 {
@@ -218,7 +220,7 @@ namespace Alis.App.Engine.Windows
 
             if (!anySource)
             {
-                ImGui.TextDisabled("No scene objects have an audio clip assigned.");
+                ImGui.TextDisabled(Loc.T("No scene objects have an audio clip assigned."));
             }
 
             ImGui.End();
@@ -226,17 +228,17 @@ namespace Alis.App.Engine.Windows
 
         private static void RenderClipCatalog(EditorState editor, SceneAudioSystem audio)
         {
-            EditorUi.Section("Scene Audio Clips");
+            EditorUi.Section(Loc.T("Scene Audio Clips"));
             if (editor.Scene.AudioClips.Count == 0)
             {
-                ImGui.TextDisabled("No audio clips defined in this scene.");
+                ImGui.TextDisabled(Loc.T("No audio clips defined in this scene."));
                 return;
             }
 
             for (int i = 0; i < editor.Scene.AudioClips.Count; i++)
             {
                 SceneAudioClip clip = editor.Scene.AudioClips[i];
-                string loopTag = clip.Loop ? "loop" : "one-shot";
+                string loopTag = clip.Loop ? Loc.T("loop") : Loc.T("one-shot");
                 ImGui.TextUnformatted($"{clip.Name}  [{clip.Bus}, {loopTag}, {clip.Resource}]");
                 ImGui.SameLine();
                 ImGui.BeginDisabled(audio == null);

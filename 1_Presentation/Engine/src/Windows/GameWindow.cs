@@ -5,6 +5,8 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -15,7 +17,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The window name.
         /// </summary>
-        public static readonly string NameWindow = $"{FontAwesome5.Gamepad} Game";
+        public static string NameWindow => $"{FontAwesome5.Gamepad} {Loc.T("Game")}###GameWindow";
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameWindow" /> class.
@@ -63,32 +65,32 @@ namespace Alis.App.Engine.Windows
 
         private static void RenderToolbar(EditorState editor)
         {
-            if (EditorUi.ToolbarButton(FontAwesome5.Play, "Play", editor.IsPlaying && !editor.IsPaused, !editor.IsPlaying))
+            if (EditorUi.ToolbarButton(FontAwesome5.Play, Loc.T("Play"), editor.IsPlaying && !editor.IsPaused, !editor.IsPlaying))
             {
                 editor.Play();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Stop, "Stop", false, editor.IsPlaying))
+            if (EditorUi.ToolbarButton(FontAwesome5.Stop, Loc.T("Stop"), false, editor.IsPlaying))
             {
                 editor.Stop();
             }
 
             ImGui.SameLine();
             string pauseIcon = editor.IsPaused ? FontAwesome5.Play : FontAwesome5.Pause;
-            if (EditorUi.ToolbarButton(pauseIcon, editor.IsPaused ? "Resume" : "Pause", editor.IsPlaying && editor.IsPaused, editor.IsPlaying))
+            if (EditorUi.ToolbarButton(pauseIcon, editor.IsPaused ? Loc.T("Resume") : Loc.T("Pause"), editor.IsPlaying && editor.IsPaused, editor.IsPlaying))
             {
                 editor.TogglePause();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.StepForward, "Step one frame"))
+            if (EditorUi.ToolbarButton(FontAwesome5.StepForward, Loc.T("Step one frame")))
             {
                 editor.Step();
             }
 
             ImGui.SameLine();
-            string state = editor.IsPlaying ? (editor.IsPaused ? "Paused" : "Playing") : "Edit Mode";
+            string state = editor.IsPlaying ? (editor.IsPaused ? Loc.T("Paused") : Loc.T("Playing")) : Loc.T("Edit Mode");
             if (editor.IsPlaying)
             {
                 ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), state);
@@ -99,7 +101,7 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SameLine();
-            ImGui.Text($"Time {editor.RuntimeTime:0.00}s  |  FPS {ImGui.GetIo().Framerate:0}");
+            ImGui.Text(Loc.F("Time {0:0.00}s  |  FPS {1:0}", editor.RuntimeTime, ImGui.GetIo().Framerate));
         }
 
         private static void RenderViewport(EditorState editor, string projectRoot)
@@ -210,14 +212,14 @@ namespace Alis.App.Engine.Windows
             if (!editor.IsPlaying)
             {
                 message = usedFramebuffer
-                    ? $"Scene preview - OpenGL FBO ({SceneGlRenderer.LastDrawCalls} batches) - press Play to simulate"
-                    : "Scene preview - press Play to simulate";
+                    ? Loc.F("Scene preview - OpenGL FBO ({0} batches) - press Play to simulate", SceneGlRenderer.LastDrawCalls)
+                    : Loc.T("Scene preview - press Play to simulate");
             }
             else
             {
                 message = runtime != null
                     ? $"Bodies {runtime.Physics.BodyCount} | Contacts {runtime.Physics.ContactCount} | Anim {runtime.Animation.Events.Count} | Audio {runtime.Audio.ActiveVoices} | Cull {runtime.Culling.LastVisible}/{runtime.Culling.LastCulled} | Cam ({runtime.Camera.CurrentCenter.X:0},{runtime.Camera.CurrentCenter.Y:0}) z{zoom:0.00}"
-                    : "Playing";
+                    : Loc.T("Playing");
             }
 
             Vector2F size = ImGui.CalcTextSize(message);
@@ -230,7 +232,7 @@ namespace Alis.App.Engine.Windows
                 drawList.AddText(
                     new Vector2F(canvasMin.X + 8f, canvasMin.Y + 8f),
                     ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.7f)),
-                    "WASD/Arrows Move  |  Space Jump  |  E Action  |  F Fire");
+                    Loc.T("WASD/Arrows Move  |  Space Jump  |  E Action  |  F Fire"));
             }
         }
     }

@@ -30,6 +30,7 @@
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Entity;
 using Alis.App.Hub.Utils;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
@@ -82,17 +83,17 @@ namespace Alis.App.Hub.Windows.Sections
         {
             if (ImGui.BeginMenuBar())
             {
-                if (ImGui.BeginMenu("Samples"))
+                if (ImGui.BeginMenu(Loc.T("Samples")))
                 {
                     ImGui.EndMenu();
                 }
 
-                if (ImGui.BeginMenu("Web"))
+                if (ImGui.BeginMenu(Loc.T("Web")))
                 {
                     ImGui.EndMenu();
                 }
 
-                if (ImGui.BeginMenu("Templates"))
+                if (ImGui.BeginMenu(Loc.T("Templates")))
                 {
                     ImGui.EndMenu();
                 }
@@ -104,10 +105,10 @@ namespace Alis.App.Hub.Windows.Sections
 
             if (ImGui.BeginTable("ResourceTable", 4, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg))
             {
-                ImGui.TableSetupColumn("Image", ImGuiTableColumnFlags.WidthFixed, 100);
-                ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn("Description", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn("Access", ImGuiTableColumnFlags.WidthFixed, 100);
+                ImGui.TableSetupColumn(Loc.T("Image") + "##colImage", ImGuiTableColumnFlags.WidthFixed, 100);
+                ImGui.TableSetupColumn(Loc.T("Name") + "##colName", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn(Loc.T("Description") + "##colDesc", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn(Loc.T("Access") + "##colAccess", ImGuiTableColumnFlags.WidthFixed, 100);
                 ImGui.TableHeadersRow();
 
                 foreach (GalleryItem item in gallery.Items)
@@ -126,7 +127,7 @@ namespace Alis.App.Hub.Windows.Sections
                     ImGui.Text(item.Description);
 
                     ImGui.TableSetColumnIndex(3);
-                    if (ImGui.Button("Open"))
+                    if (ImGui.Button(Loc.T("Open")))
                     {
                         PlatformLauncher.OpenUrl(item.Url);
                     }

@@ -45,6 +45,7 @@ using Alis.App.Engine.Windows.Settings;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Matrix;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Memory;
 using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Platforms;
@@ -241,6 +242,7 @@ namespace Alis.App.Engine
         /// </summary>
         public void Run()
         {
+            Alis.App.Engine.Localization.EngineLocalization.Initialize();
             const double targetFrameTime = 1.0 / 60.0;
             Stopwatch frameTimer = Stopwatch.StartNew();
             double lastTime = frameTimer.Elapsed.TotalSeconds;
@@ -1577,15 +1579,15 @@ namespace Alis.App.Engine
             DrawSidebarFrame("Sidebar1", false);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
-            DrawSidebarToolButton(EditorToolWindowId.Hierarchy, FontAwesome5.ProjectDiagram, "Explorer / Hierarchy (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.Project, FontAwesome5.Stream, "Project & Scenes (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.Inspector, FontAwesome5.InfoCircle, "Inspector (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.NodeGraph, FontAwesome5.ProjectDiagram, "Node Graph / Visual Scripting (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, "Assets / Files (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.Preview, FontAwesome5.FileImage, "Preview (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.VideoPlayer, FontAwesome5.Film, "Video Player (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Hierarchy, FontAwesome5.ProjectDiagram, Loc.T("Explorer / Hierarchy (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Project, FontAwesome5.Stream, Loc.T("Project & Scenes (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Inspector, FontAwesome5.InfoCircle, Loc.T("Inspector (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.NodeGraph, FontAwesome5.ProjectDiagram, Loc.T("Node Graph / Visual Scripting (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, Loc.T("Assets / Files (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Preview, FontAwesome5.FileImage, Loc.T("Preview (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.VideoPlayer, FontAwesome5.Film, Loc.T("Video Player (Shift+click to hide)"));
             DrawSidebarSeparator();
-            DrawSidebarToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, "Run / Output console (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console (Shift+click to hide)"));
             ImGui.PopFont();
 
             ImGui.End();
@@ -1606,11 +1608,11 @@ namespace Alis.App.Engine
             DrawSidebarFrame("Sidebar2", true);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
-            DrawSidebarToolButton(EditorToolWindowId.Settings, FontAwesome5.Wrench, "Settings (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, "Audio Player & Mixer (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Settings, FontAwesome5.Wrench, Loc.T("Settings (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer (Shift+click to hide)"));
             DrawSidebarSeparator();
-            DrawSidebarToolButton(EditorToolWindowId.Game, FontAwesome5.Gamepad, "Game View (Shift+click to hide)");
-            DrawSidebarToolButton(EditorToolWindowId.Scene, FontAwesome5.Hashtag, "Scene View (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Game, FontAwesome5.Gamepad, Loc.T("Game View (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Scene, FontAwesome5.Hashtag, Loc.T("Scene View (Shift+click to hide)"));
             DrawSidebarSeparator();
 
             PushSidebarButtonStyle(new Vector4F(0.72f, 0.76f, 0.82f, 1f));
@@ -1624,7 +1626,7 @@ namespace Alis.App.Engine
             if (resetHovered)
             {
                 ImGui.BeginTooltip();
-                ImGui.TextUnformatted("Reset tool window layout");
+                ImGui.TextUnformatted(Loc.T("Reset tool window layout"));
                 ImGui.EndTooltip();
             }
 

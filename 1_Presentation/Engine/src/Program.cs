@@ -38,7 +38,10 @@ namespace Alis.App.Engine
         ///     Main the args
         /// </summary>
         /// <param name="args">The args</param>
-        public static void Main(string[] args) =>
+        public static void Main(string[] args)
+        {
+            Alis.App.Engine.Localization.EngineLocalization.Initialize();
             new Engine().Run();
+        }
     }
 }

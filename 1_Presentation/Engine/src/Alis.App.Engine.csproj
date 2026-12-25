@@ -12,6 +12,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Localization/Locales/*.json" />
+        <None Update="Localization/Locales/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
         <None Update="Assets/Logo/Engine_app.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
         <None Update="Assets/Logo/Engine_app.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
         <None Update="Assets/Logo/Engine_app.icns" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

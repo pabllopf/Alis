@@ -7,6 +7,8 @@ using Alis.Core.Audio;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -17,7 +19,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The window name.
         /// </summary>
-        public static readonly string NameWindow = $"{FontAwesome5.InfoCircle} Inspector";
+        public static string NameWindow => $"{FontAwesome5.InfoCircle} {Loc.T("Inspector")}###InspectorWindow";
 
         private readonly UiTextBuffer _sceneNameBuffer = new UiTextBuffer(128);
         private readonly UiTextBuffer _objectNameBuffer = new UiTextBuffer(128);
@@ -93,7 +95,7 @@ namespace Alis.App.Engine.Windows
 
         private void RenderSceneInspector(EditorState editor)
         {
-            EditorUi.Section("Scene");
+            EditorUi.Section(Loc.T("Scene"));
             if (_syncedSceneName != editor.Scene.Name)
             {
                 _sceneNameBuffer.Write(editor.Scene.Name);
@@ -114,13 +116,13 @@ namespace Alis.App.Engine.Windows
             }
 
             Vector2F worldSize = editor.Scene.WorldSize;
-            if (DragFloat2(editor, "World Size", ref worldSize, 1f, 16f, 100000f))
+            if (DragFloat2(editor, Loc.T("World Size"), ref worldSize, 1f, 16f, 100000f))
             {
                 editor.Scene.WorldSize = worldSize;
             }
 
             Vector4F background = editor.Scene.BackgroundColor;
-            if (EditorUi.ColorEdit("Background", ref background))
+            if (EditorUi.ColorEdit(Loc.T("Background"), ref background))
             {
                 if (ImGui.IsItemActivated())
                 {
@@ -131,18 +133,18 @@ namespace Alis.App.Engine.Windows
             }
 
             float gravity = editor.Scene.Gravity;
-            if (DragFloat(editor, "Gravity", ref gravity, 1f, -10000f, 10000f))
+            if (DragFloat(editor, Loc.T("Gravity"), ref gravity, 1f, -10000f, 10000f))
             {
                 editor.Scene.Gravity = gravity;
             }
 
             Vector2F listener = editor.Scene.AudioListenerPosition;
-            if (DragFloat2(editor, "Audio Listener", ref listener, 1f, -100000f, 100000f))
+            if (DragFloat2(editor, Loc.T("Audio Listener"), ref listener, 1f, -100000f, 100000f))
             {
                 editor.Scene.AudioListenerPosition = listener;
             }
 
-            EditorUi.Section("Gameplay Camera");
+            EditorUi.Section(Loc.T("Gameplay Camera"));
             SceneCamera2D camera = editor.Scene.Camera;
             if (camera == null)
             {
@@ -151,25 +153,25 @@ namespace Alis.App.Engine.Windows
             }
 
             bool cameraEnabled = camera.Enabled;
-            if (ImGui.Checkbox("Camera Enabled", ref cameraEnabled))
+            if (ImGui.Checkbox(Loc.T("Camera Enabled"), ref cameraEnabled))
             {
                 editor.BeforeChange();
                 camera.Enabled = cameraEnabled;
             }
 
             Vector2F cameraPosition = camera.Position;
-            if (DragFloat2(editor, "Camera Position", ref cameraPosition, 1f, -100000f, 100000f))
+            if (DragFloat2(editor, Loc.T("Camera Position"), ref cameraPosition, 1f, -100000f, 100000f))
             {
                 camera.Position = cameraPosition;
             }
 
             float cameraZoom = camera.Zoom;
-            if (DragFloat(editor, "Camera Zoom", ref cameraZoom, 0.01f, 0.05f, 16f))
+            if (DragFloat(editor, Loc.T("Camera Zoom"), ref cameraZoom, 0.01f, 0.05f, 16f))
             {
                 camera.Zoom = cameraZoom;
             }
 
-            string followLabel = "None";
+            string followLabel = Loc.T("None");
             for (int i = 0; i < editor.Scene.Objects.Count; i++)
             {
                 if (editor.Scene.Objects[i].Id == camera.FollowObjectId)
@@ -179,9 +181,9 @@ namespace Alis.App.Engine.Windows
                 }
             }
 
-            if (ImGui.BeginCombo("Camera Follow", followLabel))
+            if (ImGui.BeginCombo(Loc.T("Camera Follow"), followLabel))
             {
-                if (ImGui.Selectable("None", camera.FollowObjectId == 0))
+                if (ImGui.Selectable(Loc.T("None"), camera.FollowObjectId == 0))
                 {
                     editor.BeforeChange();
                     camera.FollowObjectId = 0;
@@ -201,39 +203,39 @@ namespace Alis.App.Engine.Windows
             }
 
             Vector2F followOffset = camera.FollowOffset;
-            if (DragFloat2(editor, "Camera Offset", ref followOffset, 1f, -100000f, 100000f))
+            if (DragFloat2(editor, Loc.T("Camera Offset"), ref followOffset, 1f, -100000f, 100000f))
             {
                 camera.FollowOffset = followOffset;
             }
 
             float smoothing = camera.Smoothing;
-            if (DragFloat(editor, "Camera Smoothing", ref smoothing, 0.1f, 0f, 50f))
+            if (DragFloat(editor, Loc.T("Camera Smoothing"), ref smoothing, 0.1f, 0f, 50f))
             {
                 camera.Smoothing = smoothing;
             }
 
             bool clampCamera = camera.ClampToWorld;
-            if (ImGui.Checkbox("Clamp Camera", ref clampCamera))
+            if (ImGui.Checkbox(Loc.T("Clamp Camera"), ref clampCamera))
             {
                 editor.BeforeChange();
                 camera.ClampToWorld = clampCamera;
             }
 
-            EditorUi.Section("Details");
-            ImGui.Text($"Objects: {editor.Scene.Objects.Count}");
-            ImGui.Text($"Joints: {editor.Scene.Joints.Count}");
-            ImGui.Text($"Animation Clips: {editor.Scene.AnimationClips.Count}");
-            ImGui.Text($"Audio Clips: {editor.Scene.AudioClips.Count}");
-            ImGui.TextDisabled("Select an object in the Scene or Hierarchy to edit its properties.");
+            EditorUi.Section(Loc.T("Details"));
+            ImGui.Text(Loc.F("Objects: {0}", editor.Scene.Objects.Count));
+            ImGui.Text(Loc.F("Joints: {0}", editor.Scene.Joints.Count));
+            ImGui.Text(Loc.F("Animation Clips: {0}", editor.Scene.AnimationClips.Count));
+            ImGui.Text(Loc.F("Audio Clips: {0}", editor.Scene.AudioClips.Count));
+            ImGui.TextDisabled(Loc.T("Select an object in the Scene or Hierarchy to edit its properties."));
 
             ImGui.Spacing();
-            if (ImGui.Button("Frame Scene"))
+            if (ImGui.Button(Loc.T("Frame Scene")))
             {
                 editor.FrameScene();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Load Sample Scene"))
+            if (ImGui.Button(Loc.T("Load Sample Scene")))
             {
                 editor.LoadSampleScene();
             }
@@ -260,7 +262,7 @@ namespace Alis.App.Engine.Windows
                 _syncedText = selected.Text ?? string.Empty;
             }
 
-            EditorUi.Section("Object");
+            EditorUi.Section(Loc.T("Object"));
             ImGui.SetNextItemWidth(-1f);
             bool nameChanged = _objectNameBuffer.InputText("##ObjectName", 128);
             if (ImGui.IsItemActivated())
@@ -276,7 +278,7 @@ namespace Alis.App.Engine.Windows
 
             bool editingEnabled = !editor.IsPlaying;
             bool active = selected.Active;
-            if (ImGui.Checkbox("Active", ref active))
+            if (ImGui.Checkbox(Loc.T("Active"), ref active))
             {
                 editor.BeforeChange();
                 selected.Active = active;
@@ -284,7 +286,7 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             bool visible = selected.Visible;
-            if (ImGui.Checkbox("Visible", ref visible))
+            if (ImGui.Checkbox(Loc.T("Visible"), ref visible))
             {
                 editor.BeforeChange();
                 selected.Visible = visible;
@@ -292,32 +294,32 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             bool locked = selected.Locked;
-            if (ImGui.Checkbox("Locked", ref locked))
+            if (ImGui.Checkbox(Loc.T("Locked"), ref locked))
             {
                 editor.BeforeChange();
                 selected.Locked = locked;
             }
 
-            EditorUi.Section("Transform");
+            EditorUi.Section(Loc.T("Transform"));
             Vector2F position = selected.Position;
-            if (DragFloat2(editor, "Position", ref position, 1f, -100000f, 100000f))
+            if (DragFloat2(editor, Loc.T("Position"), ref position, 1f, -100000f, 100000f))
             {
                 selected.Position = position;
             }
 
             float rotation = selected.Rotation;
-            if (DragFloat(editor, "Rotation", ref rotation, 1f, -36000f, 36000f))
+            if (DragFloat(editor, Loc.T("Rotation"), ref rotation, 1f, -36000f, 36000f))
             {
                 selected.Rotation = rotation;
             }
 
             Vector2F scale = selected.Scale;
-            if (DragFloat2(editor, "Scale", ref scale, 0.01f, 0.05f, 100f))
+            if (DragFloat2(editor, Loc.T("Scale"), ref scale, 0.01f, 0.05f, 100f))
             {
                 selected.Scale = scale;
             }
 
-            if (ImGui.Button("Reset Transform"))
+            if (ImGui.Button(Loc.T("Reset Transform")))
             {
                 editor.BeforeChange();
                 selected.Position = new Vector2F(0f, 0f);
@@ -325,14 +327,14 @@ namespace Alis.App.Engine.Windows
                 selected.Scale = new Vector2F(1f, 1f);
             }
 
-            EditorUi.Section("Shape");
+            EditorUi.Section(Loc.T("Shape"));
             string[] shapeNames = {"Rectangle", "Circle", "Triangle", "Capsule", "Empty", "Line", "Polygon", "Text"};
             int shapeIndex = (int) selected.Shape;
-            if (ImGui.BeginCombo("Shape", shapeNames[Math.Clamp(shapeIndex, 0, shapeNames.Length - 1)]))
+            if (ImGui.BeginCombo(Loc.T("Shape"), Loc.T(shapeNames[Math.Clamp(shapeIndex, 0, shapeNames.Length - 1)])))
             {
                 for (int i = 0; i < shapeNames.Length; i++)
                 {
-                    if (ImGui.Selectable(shapeNames[i], i == shapeIndex))
+                    if (ImGui.Selectable(Loc.T(shapeNames[i]), i == shapeIndex))
                     {
                         editor.BeforeChange();
                         selected.Shape = (SceneShapeKind) i;
@@ -343,13 +345,13 @@ namespace Alis.App.Engine.Windows
             }
 
             Vector2F size = selected.Size;
-            if (DragFloat2(editor, "Size", ref size, 1f, 1f, 100000f))
+            if (DragFloat2(editor, Loc.T("Size"), ref size, 1f, 1f, 100000f))
             {
                 selected.Size = size;
             }
 
             Vector4F color = selected.Color;
-            if (EditorUi.ColorEdit("Color", ref color))
+            if (EditorUi.ColorEdit(Loc.T("Color"), ref color))
             {
                 if (ImGui.IsItemActivated())
                 {
@@ -362,7 +364,7 @@ namespace Alis.App.Engine.Windows
             if (selected.Shape == SceneShapeKind.Rectangle || selected.Shape == SceneShapeKind.Capsule)
             {
                 float cornerRadius = selected.CornerRadius;
-                if (DragFloat(editor, "Corner Radius", ref cornerRadius, 0.5f, 0f, 1000f))
+                if (DragFloat(editor, Loc.T("Corner Radius"), ref cornerRadius, 0.5f, 0f, 1000f))
                 {
                     selected.CornerRadius = cornerRadius;
                 }
@@ -371,7 +373,7 @@ namespace Alis.App.Engine.Windows
             if (selected.Shape == SceneShapeKind.Line)
             {
                 float thickness = selected.LineThickness;
-                if (DragFloat(editor, "Thickness", ref thickness, 0.1f, 0.5f, 500f))
+                if (DragFloat(editor, Loc.T("Thickness"), ref thickness, 0.1f, 0.5f, 500f))
                 {
                     selected.LineThickness = thickness;
                 }
@@ -380,7 +382,7 @@ namespace Alis.App.Engine.Windows
             if (selected.Shape == SceneShapeKind.Polygon)
             {
                 int sides = selected.PolygonSides;
-                if (ImGui.DragInt("Sides", ref sides, 0.1f, 3, 64))
+                if (ImGui.DragInt(Loc.T("Sides"), ref sides, 0.1f, 3, 64))
                 {
                     if (ImGui.IsItemActivated())
                     {
@@ -407,7 +409,7 @@ namespace Alis.App.Engine.Windows
                 }
 
                 float fontSize = selected.FontSize;
-                if (DragFloat(editor, "Font Size", ref fontSize, 0.5f, 4f, 400f))
+                if (DragFloat(editor, Loc.T("Font Size"), ref fontSize, 0.5f, 4f, 400f))
                 {
                     selected.FontSize = fontSize;
                 }
@@ -415,7 +417,7 @@ namespace Alis.App.Engine.Windows
 
             if (selected.Shape != SceneShapeKind.Empty && selected.Shape != SceneShapeKind.Line && selected.Shape != SceneShapeKind.Text)
             {
-                EditorUi.Section("Sprite / Texture");
+                EditorUi.Section(Loc.T("Sprite / Texture"));
                 ImGui.SetNextItemWidth(-1f);
                 bool pathChanged = _texturePathBuffer.InputText("##TexturePath", 256);
                 if (ImGui.IsItemActivated())
@@ -430,7 +432,7 @@ namespace Alis.App.Engine.Windows
                 }
 
                 int columns = selected.SpriteColumns;
-                if (ImGui.DragInt("Sheet Columns", ref columns, 0.1f, 1, 64))
+                if (ImGui.DragInt(Loc.T("Sheet Columns"), ref columns, 0.1f, 1, 64))
                 {
                     if (ImGui.IsItemActivated())
                     {
@@ -441,7 +443,7 @@ namespace Alis.App.Engine.Windows
                 }
 
                 int rows = selected.SpriteRows;
-                if (ImGui.DragInt("Sheet Rows", ref rows, 0.1f, 1, 64))
+                if (ImGui.DragInt(Loc.T("Sheet Rows"), ref rows, 0.1f, 1, 64))
                 {
                     if (ImGui.IsItemActivated())
                     {
@@ -452,7 +454,7 @@ namespace Alis.App.Engine.Windows
                 }
 
                 int frame = selected.SpriteFrame;
-                if (ImGui.DragInt("Sheet Frame", ref frame, 0.1f, 0, 4095))
+                if (ImGui.DragInt(Loc.T("Sheet Frame"), ref frame, 0.1f, 0, 4095))
                 {
                     if (ImGui.IsItemActivated())
                     {
@@ -463,7 +465,7 @@ namespace Alis.App.Engine.Windows
                 }
 
                 bool flipX = selected.FlipX;
-                if (ImGui.Checkbox("Flip X", ref flipX))
+                if (ImGui.Checkbox(Loc.T("Flip X"), ref flipX))
                 {
                     editor.BeforeChange();
                     selected.FlipX = flipX;
@@ -471,7 +473,7 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.SameLine();
                 bool flipY = selected.FlipY;
-                if (ImGui.Checkbox("Flip Y", ref flipY))
+                if (ImGui.Checkbox(Loc.T("Flip Y"), ref flipY))
                 {
                     editor.BeforeChange();
                     selected.FlipY = flipY;
@@ -483,9 +485,9 @@ namespace Alis.App.Engine.Windows
             RenderGameplaySection(editor, selected);
             RenderNodeScriptSection(editor, selected);
 
-            EditorUi.Section("Physics 2D");
+            EditorUi.Section(Loc.T("Physics 2D"));
             bool physicsEnabled = selected.PhysicsEnabled;
-            if (ImGui.Checkbox("Physics Enabled", ref physicsEnabled))
+            if (ImGui.Checkbox(Loc.T("Physics Enabled"), ref physicsEnabled))
             {
                 editor.BeforeChange();
                 selected.PhysicsEnabled = physicsEnabled;
@@ -493,7 +495,7 @@ namespace Alis.App.Engine.Windows
 
             ImGui.BeginDisabled(!selected.PhysicsEnabled);
             bool isStatic = selected.Static;
-            if (ImGui.Checkbox("Static", ref isStatic))
+            if (ImGui.Checkbox(Loc.T("Static"), ref isStatic))
             {
                 editor.BeforeChange();
                 selected.Static = isStatic;
@@ -501,7 +503,7 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             bool isTrigger = selected.IsTrigger;
-            if (ImGui.Checkbox("Trigger", ref isTrigger))
+            if (ImGui.Checkbox(Loc.T("Trigger"), ref isTrigger))
             {
                 editor.BeforeChange();
                 selected.IsTrigger = isTrigger;
@@ -509,44 +511,44 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             bool fixedRotation = selected.FixedRotation;
-            if (ImGui.Checkbox("Fixed Rotation", ref fixedRotation))
+            if (ImGui.Checkbox(Loc.T("Fixed Rotation"), ref fixedRotation))
             {
                 editor.BeforeChange();
                 selected.FixedRotation = fixedRotation;
             }
 
             float density = selected.Density;
-            if (DragFloat(editor, "Density", ref density, 0.01f, 0.0001f, 1000f))
+            if (DragFloat(editor, Loc.T("Density"), ref density, 0.01f, 0.0001f, 1000f))
             {
                 selected.Density = density;
             }
 
             Vector2F velocity = selected.Velocity;
-            if (DragFloat2(editor, "Velocity", ref velocity, 1f, -100000f, 100000f))
+            if (DragFloat2(editor, Loc.T("Velocity"), ref velocity, 1f, -100000f, 100000f))
             {
                 selected.Velocity = velocity;
             }
 
             float angularVelocity = selected.AngularVelocity;
-            if (DragFloat(editor, "Angular Velocity", ref angularVelocity, 1f, -36000f, 36000f))
+            if (DragFloat(editor, Loc.T("Angular Velocity"), ref angularVelocity, 1f, -36000f, 36000f))
             {
                 selected.AngularVelocity = angularVelocity;
             }
 
             float gravityScale = selected.GravityScale;
-            if (DragFloat(editor, "Gravity Scale", ref gravityScale, 0.01f, -100f, 100f))
+            if (DragFloat(editor, Loc.T("Gravity Scale"), ref gravityScale, 0.01f, -100f, 100f))
             {
                 selected.GravityScale = gravityScale;
             }
 
             float restitution = selected.Restitution;
-            if (DragFloat(editor, "Restitution", ref restitution, 0.01f, 0f, 1f))
+            if (DragFloat(editor, Loc.T("Restitution"), ref restitution, 0.01f, 0f, 1f))
             {
                 selected.Restitution = restitution;
             }
 
             float friction = selected.Friction;
-            if (DragFloat(editor, "Friction", ref friction, 0.01f, 0f, 1f))
+            if (DragFloat(editor, Loc.T("Friction"), ref friction, 0.01f, 0f, 1f))
             {
                 selected.Friction = friction;
             }
@@ -555,9 +557,9 @@ namespace Alis.App.Engine.Windows
 
             RenderJointsSection(editor, selected, editingEnabled);
 
-            EditorUi.Section("Order");
+            EditorUi.Section(Loc.T("Order"));
             int layer = selected.Layer;
-            if (ImGui.DragInt("Layer", ref layer, 0.1f, -1000, 1000))
+            if (ImGui.DragInt(Loc.T("Layer"), ref layer, 0.1f, -1000, 1000))
             {
                 if (ImGui.IsItemActivated())
                 {
@@ -568,7 +570,7 @@ namespace Alis.App.Engine.Windows
             }
 
             int order = selected.Order;
-            if (ImGui.DragInt("Order", ref order, 0.1f, -10000, 10000))
+            if (ImGui.DragInt(Loc.T("Order"), ref order, 0.1f, -10000, 10000))
             {
                 if (ImGui.IsItemActivated())
                 {
@@ -580,13 +582,13 @@ namespace Alis.App.Engine.Windows
 
             ImGui.Spacing();
             ImGui.BeginDisabled(!editingEnabled);
-            if (ImGui.Button("Duplicate"))
+            if (ImGui.Button(Loc.T("Duplicate")))
             {
                 editor.DuplicateSelected();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Delete"))
+            if (ImGui.Button(Loc.T("Delete")))
             {
                 editor.DeleteSelected();
                 return;
@@ -595,7 +597,7 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
 
             ImGui.SameLine();
-            if (ImGui.Button("Frame"))
+            if (ImGui.Button(Loc.T("Frame")))
             {
                 editor.FrameSelected();
             }
@@ -603,12 +605,12 @@ namespace Alis.App.Engine.Windows
 
         private void RenderAnimatorSection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section("Animator");
+            EditorUi.Section(Loc.T("Animator"));
             SceneAnimationClip clip = selected.AnimationClipId > 0 ? editor.Scene.FindAnimationClip(selected.AnimationClipId) : null;
-            string clipLabel = clip != null ? clip.Name : "None";
-            if (ImGui.BeginCombo("Animation Clip", clipLabel))
+            string clipLabel = clip != null ? clip.Name : Loc.T("None");
+            if (ImGui.BeginCombo(Loc.T("Animation Clip"), clipLabel))
             {
-                if (ImGui.Selectable("None", selected.AnimationClipId == 0))
+                if (ImGui.Selectable(Loc.T("None"), selected.AnimationClipId == 0))
                 {
                     editor.BeforeChange();
                     selected.AnimationClipId = 0;
@@ -628,13 +630,13 @@ namespace Alis.App.Engine.Windows
             }
 
             float speed = selected.AnimationSpeed;
-            if (DragFloat(editor, "Animation Speed", ref speed, 0.05f, 0f, 20f))
+            if (DragFloat(editor, Loc.T("Animation Speed"), ref speed, 0.05f, 0f, 20f))
             {
                 selected.AnimationSpeed = speed;
             }
 
             bool autoPlay = selected.AnimationAutoPlay;
-            if (ImGui.Checkbox("Animation Auto Play", ref autoPlay))
+            if (ImGui.Checkbox(Loc.T("Animation Auto Play"), ref autoPlay))
             {
                 editor.BeforeChange();
                 selected.AnimationAutoPlay = autoPlay;
@@ -642,7 +644,7 @@ namespace Alis.App.Engine.Windows
 
             if (!editor.IsPlaying)
             {
-                if (ImGui.Button("New Animation Clip"))
+                if (ImGui.Button(Loc.T("New Animation Clip")))
                 {
                     editor.AddAnimationClip(selected);
                 }
@@ -651,7 +653,7 @@ namespace Alis.App.Engine.Windows
                 if (clip != null)
                 {
                     ImGui.SameLine();
-                    if (ImGui.Button("Delete Animation Clip"))
+                    if (ImGui.Button(Loc.T("Delete Animation Clip")))
                     {
                         editor.DeleteAnimationClip(clip.Id);
                         return;
@@ -689,24 +691,24 @@ namespace Alis.App.Engine.Windows
             }
 
             float fps = clip.FramesPerSecond;
-            if (DragFloat(editor, "Clip FPS", ref fps, 0.1f, 0.1f, 120f))
+            if (DragFloat(editor, Loc.T("Clip FPS"), ref fps, 0.1f, 0.1f, 120f))
             {
                 clip.FramesPerSecond = fps;
             }
 
             bool loop = clip.Loop;
-            if (ImGui.Checkbox("Clip Loop", ref loop))
+            if (ImGui.Checkbox(Loc.T("Clip Loop"), ref loop))
             {
                 editor.BeforeChange();
                 clip.Loop = loop;
             }
 
-            ImGui.Text($"Frames ({clip.Frames.Count})");
+            ImGui.Text(Loc.F("Frames ({0})", clip.Frames.Count));
             int removeFrameIndex = -1;
             for (int i = 0; i < clip.Frames.Count; i++)
             {
                 int frame = clip.Frames[i];
-                if (ImGui.DragInt($"Frame {i}##clipFrame{i}", ref frame, 0.1f, 0, 4095))
+                if (ImGui.DragInt(Loc.F("Frame {0}", i) + $"##clipFrame{i}", ref frame, 0.1f, 0, 4095))
                 {
                     if (ImGui.IsItemActivated())
                     {
@@ -732,14 +734,14 @@ namespace Alis.App.Engine.Windows
                 clip.Frames.RemoveAt(removeFrameIndex);
             }
 
-            if (ImGui.SmallButton("+ Frame"))
+            if (ImGui.SmallButton(Loc.T("+ Frame")))
             {
                 editor.BeforeChange();
                 int next = clip.Frames.Count > 0 ? clip.Frames[clip.Frames.Count - 1] + 1 : 0;
                 clip.Frames.Add(next);
             }
 
-            ImGui.Text($"Events ({clip.Events.Count})");
+            ImGui.Text(Loc.F("Events ({0})", clip.Events.Count));
             int removeEventIndex = -1;
             int maxEventFrame = Math.Max(0, clip.Frames.Count - 1);
             for (int i = 0; i < clip.Events.Count; i++)
@@ -750,7 +752,7 @@ namespace Alis.App.Engine.Windows
                     continue;
                 }
 
-                ImGui.Text($"Event {i + 1}: {animationEvent.Name}");
+                ImGui.Text(Loc.F("Event {0}: {1}", i + 1, animationEvent.Name));
                 int eventFrame = Math.Clamp(animationEvent.Frame, 0, maxEventFrame);
                 ImGui.SetNextItemWidth(80f);
                 if (ImGui.DragInt($"##evtFrame{i}", ref eventFrame, 0.1f, 0, maxEventFrame))
@@ -764,16 +766,16 @@ namespace Alis.App.Engine.Windows
                 }
 
                 ImGui.SameLine();
-                ImGui.Text("Audio");
+                ImGui.Text(Loc.T("Audio"));
                 ImGui.SameLine();
                 SceneAudioClip eventAudioClip = animationEvent.AudioClipId > 0
                     ? editor.Scene.FindAudioClip(animationEvent.AudioClipId)
                     : null;
-                string eventAudioLabel = eventAudioClip != null ? eventAudioClip.Name : "None";
+                string eventAudioLabel = eventAudioClip != null ? eventAudioClip.Name : Loc.T("None");
                 ImGui.SetNextItemWidth(120f);
                 if (ImGui.BeginCombo($"##evtAudio{i}", eventAudioLabel))
                 {
-                    if (ImGui.Selectable("None", animationEvent.AudioClipId == 0))
+                    if (ImGui.Selectable(Loc.T("None"), animationEvent.AudioClipId == 0))
                     {
                         editor.BeforeChange();
                         animationEvent.AudioClipId = 0;
@@ -805,7 +807,7 @@ namespace Alis.App.Engine.Windows
                 clip.Events.RemoveAt(removeEventIndex);
             }
 
-            if (ImGui.SmallButton("+ Event"))
+            if (ImGui.SmallButton(Loc.T("+ Event")))
             {
                 editor.BeforeChange();
                 clip.Events.Add(new SceneAnimationEvent
@@ -819,12 +821,12 @@ namespace Alis.App.Engine.Windows
 
         private void RenderAudioSection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section("Audio 2D / Spatial");
+            EditorUi.Section(Loc.T("Audio 2D / Spatial"));
             SceneAudioClip clip = selected.AudioClipId > 0 ? editor.Scene.FindAudioClip(selected.AudioClipId) : null;
-            string clipLabel = clip != null ? clip.Name : "None";
-            if (ImGui.BeginCombo("Audio Clip", clipLabel))
+            string clipLabel = clip != null ? clip.Name : Loc.T("None");
+            if (ImGui.BeginCombo(Loc.T("Audio Clip"), clipLabel))
             {
-                if (ImGui.Selectable("None", selected.AudioClipId == 0))
+                if (ImGui.Selectable(Loc.T("None"), selected.AudioClipId == 0))
                 {
                     editor.BeforeChange();
                     selected.AudioClipId = 0;
@@ -844,7 +846,7 @@ namespace Alis.App.Engine.Windows
             }
 
             bool enabled = selected.AudioEnabled;
-            if (ImGui.Checkbox("Audio Enabled", ref enabled))
+            if (ImGui.Checkbox(Loc.T("Audio Enabled"), ref enabled))
             {
                 editor.BeforeChange();
                 selected.AudioEnabled = enabled;
@@ -852,7 +854,7 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             bool spatial = selected.AudioSpatial;
-            if (ImGui.Checkbox("Spatial", ref spatial))
+            if (ImGui.Checkbox(Loc.T("Spatial"), ref spatial))
             {
                 editor.BeforeChange();
                 selected.AudioSpatial = spatial;
@@ -860,32 +862,32 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             bool playOnStart = selected.AudioPlayOnStart;
-            if (ImGui.Checkbox("Play On Start", ref playOnStart))
+            if (ImGui.Checkbox(Loc.T("Play On Start"), ref playOnStart))
             {
                 editor.BeforeChange();
                 selected.AudioPlayOnStart = playOnStart;
             }
 
             float volume = selected.AudioVolume;
-            if (DragFloat(editor, "Source Volume", ref volume, 0.01f, 0f, 1f))
+            if (DragFloat(editor, Loc.T("Source Volume"), ref volume, 0.01f, 0f, 1f))
             {
                 selected.AudioVolume = volume;
             }
 
             float maxDistance = selected.AudioMaxDistance;
-            if (DragFloat(editor, "Max Distance", ref maxDistance, 1f, 1f, 100000f))
+            if (DragFloat(editor, Loc.T("Max Distance"), ref maxDistance, 1f, 1f, 100000f))
             {
                 selected.AudioMaxDistance = maxDistance;
             }
 
             ImGui.BeginDisabled(!editor.IsPlaying || selected.AudioClipId == 0);
-            if (ImGui.Button("Play Audio Source"))
+            if (ImGui.Button(Loc.T("Play Audio Source")))
             {
                 editor.RuntimeAudio?.PlayObject(selected.Id);
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Stop Audio Source"))
+            if (ImGui.Button(Loc.T("Stop Audio Source")))
             {
                 editor.RuntimeAudio?.StopObject(selected.Id);
             }
@@ -894,7 +896,7 @@ namespace Alis.App.Engine.Windows
 
             if (!editor.IsPlaying)
             {
-                if (ImGui.Button("New Audio Clip"))
+                if (ImGui.Button(Loc.T("New Audio Clip")))
                 {
                     editor.AddAudioClip(selected);
                 }
@@ -903,7 +905,7 @@ namespace Alis.App.Engine.Windows
                 if (clip != null)
                 {
                     ImGui.SameLine();
-                    if (ImGui.Button("Delete Audio Clip"))
+                    if (ImGui.Button(Loc.T("Delete Audio Clip")))
                     {
                         editor.DeleteAudioClip(clip.Id);
                         return;
@@ -965,11 +967,11 @@ namespace Alis.App.Engine.Windows
                 busIndex = (int) AudioBus.Effects;
             }
 
-            if (ImGui.BeginCombo("Audio Bus", _audioBusNames[busIndex]))
+            if (ImGui.BeginCombo(Loc.T("Audio Bus"), Loc.T(_audioBusNames[busIndex])))
             {
                 for (int i = 0; i < _audioBusNames.Length; i++)
                 {
-                    if (ImGui.Selectable(_audioBusNames[i], i == busIndex))
+                    if (ImGui.Selectable(Loc.T(_audioBusNames[i]), i == busIndex))
                     {
                         editor.BeforeChange();
                         clip.Bus = (AudioBus) i;
@@ -980,26 +982,26 @@ namespace Alis.App.Engine.Windows
             }
 
             bool loop = clip.Loop;
-            if (ImGui.Checkbox("Audio Loop", ref loop))
+            if (ImGui.Checkbox(Loc.T("Audio Loop"), ref loop))
             {
                 editor.BeforeChange();
                 clip.Loop = loop;
             }
 
             float baseVolume = clip.BaseVolume;
-            if (DragFloat(editor, "Base Volume", ref baseVolume, 0.01f, 0f, 1f))
+            if (DragFloat(editor, Loc.T("Base Volume"), ref baseVolume, 0.01f, 0f, 1f))
             {
                 clip.BaseVolume = baseVolume;
             }
 
             float cooldown = clip.CooldownSeconds;
-            if (DragFloat(editor, "Cooldown", ref cooldown, 0.01f, 0f, 30f))
+            if (DragFloat(editor, Loc.T("Cooldown"), ref cooldown, 0.01f, 0f, 30f))
             {
                 clip.CooldownSeconds = cooldown;
             }
 
             int maxInstances = clip.MaxInstances;
-            if (ImGui.DragInt("Max Instances", ref maxInstances, 0.1f, 1, 32))
+            if (ImGui.DragInt(Loc.T("Max Instances"), ref maxInstances, 0.1f, 1, 32))
             {
                 if (ImGui.IsItemActivated())
                 {
@@ -1010,7 +1012,7 @@ namespace Alis.App.Engine.Windows
             }
 
             int priority = clip.Priority;
-            if (ImGui.DragInt("Priority", ref priority, 0.1f, -100, 100))
+            if (ImGui.DragInt(Loc.T("Priority"), ref priority, 0.1f, -100, 100))
             {
                 if (ImGui.IsItemActivated())
                 {
@@ -1023,13 +1025,13 @@ namespace Alis.App.Engine.Windows
 
         private void RenderNodeScriptSection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section("Node Script");
+            EditorUi.Section(Loc.T("Node Script"));
             SceneNodeGraph graph = selected.NodeGraph;
             if (graph == null)
             {
-                ImGui.TextDisabled("No visual script attached.");
+                ImGui.TextDisabled(Loc.T("No visual script attached."));
                 ImGui.BeginDisabled(editor.IsPlaying);
-                if (ImGui.Button("Create Node Graph"))
+                if (ImGui.Button(Loc.T("Create Node Graph")))
                 {
                     editor.EnsureNodeGraph(selected);
                 }
@@ -1038,15 +1040,15 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
-            ImGui.Text($"Nodes: {graph.Nodes.Count} · Links: {graph.Links.Count} · {(graph.Enabled ? "Enabled" : "Disabled")}");
-            if (ImGui.Button("Open Node Graph"))
+            ImGui.Text(Loc.F("Nodes: {0} · Links: {1} · {2}", graph.Nodes.Count, graph.Links.Count, graph.Enabled ? Loc.T("Enabled") : Loc.T("Disabled")));
+            if (ImGui.Button(Loc.T("Open Node Graph")))
             {
                 SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.NodeGraph);
             }
 
             ImGui.SameLine();
             ImGui.BeginDisabled(editor.IsPlaying);
-            if (ImGui.Button("Delete Node Graph"))
+            if (ImGui.Button(Loc.T("Delete Node Graph")))
             {
                 editor.DeleteNodeGraph(selected);
             }
@@ -1056,20 +1058,20 @@ namespace Alis.App.Engine.Windows
 
         private void RenderGameplaySection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section("Gameplay Behaviors");
+            EditorUi.Section(Loc.T("Gameplay Behaviors"));
             if (selected.Behaviors == null)
             {
                 selected.Behaviors = new List<SceneBehavior>();
             }
 
-            if (!editor.IsPlaying && ImGui.Button("New Behavior"))
+            if (!editor.IsPlaying && ImGui.Button(Loc.T("New Behavior")))
             {
                 editor.AddBehavior(selected, SceneBehaviorKind.PlayerController);
             }
 
             if (selected.Behaviors.Count == 0)
             {
-                ImGui.TextDisabled("No behavior components attached.");
+                ImGui.TextDisabled(Loc.T("No behavior components attached."));
                 return;
             }
 
@@ -1083,14 +1085,14 @@ namespace Alis.App.Engine.Windows
                 }
 
                 ImGui.Separator();
-                ImGui.Text($"Behavior {i + 1}: {behavior.Name}");
+                ImGui.Text(Loc.F("Behavior {0}: {1}", i + 1, behavior.Name));
                 int kindIndex = Math.Clamp((int) behavior.Kind, 0, BehaviorKindNames.Length - 1);
                 ImGui.SetNextItemWidth(160f);
-                if (ImGui.BeginCombo($"##behaviorKind{i}", BehaviorKindNames[kindIndex]))
+                if (ImGui.BeginCombo($"##behaviorKind{i}", Loc.T(BehaviorKindNames[kindIndex])))
                 {
                     for (int k = 0; k < BehaviorKindNames.Length; k++)
                     {
-                        if (ImGui.Selectable(BehaviorKindNames[k], k == kindIndex))
+                        if (ImGui.Selectable(Loc.T(BehaviorKindNames[k]), k == kindIndex))
                         {
                             editor.BeforeChange();
                             behavior.Kind = (SceneBehaviorKind) k;
@@ -1102,7 +1104,7 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.SameLine();
                 bool enabled = behavior.Enabled;
-                if (ImGui.Checkbox($"Enabled##behaviorEnabled{i}", ref enabled))
+                if (ImGui.Checkbox(Loc.T("Enabled") + $"##behaviorEnabled{i}", ref enabled))
                 {
                     editor.BeforeChange();
                     behavior.Enabled = enabled;
@@ -1118,7 +1120,7 @@ namespace Alis.App.Engine.Windows
                 ImGui.EndDisabled();
 
                 float speed = behavior.Speed;
-                string speedLabel = behavior.Kind == SceneBehaviorKind.Rotator ? "Degrees / s" : "Speed";
+                string speedLabel = behavior.Kind == SceneBehaviorKind.Rotator ? Loc.T("Degrees / s") : Loc.T("Speed");
                 if (DragFloat(editor, $"{speedLabel}##behaviorSpeed{i}", ref speed, 1f, -10000f, 10000f))
                 {
                     behavior.Speed = speed;
@@ -1127,7 +1129,7 @@ namespace Alis.App.Engine.Windows
                 if (behavior.Kind == SceneBehaviorKind.PlayerController)
                 {
                     float jumpSpeed = behavior.JumpSpeed;
-                    if (DragFloat(editor, $"Jump Speed##behaviorJump{i}", ref jumpSpeed, 1f, 0f, 10000f))
+                    if (DragFloat(editor, Loc.T("Jump Speed") + $"##behaviorJump{i}", ref jumpSpeed, 1f, 0f, 10000f))
                     {
                         behavior.JumpSpeed = jumpSpeed;
                     }
@@ -1136,7 +1138,7 @@ namespace Alis.App.Engine.Windows
                 if (behavior.Kind == SceneBehaviorKind.Patrol || behavior.Kind == SceneBehaviorKind.Oscillator)
                 {
                     float range = behavior.Range;
-                    if (DragFloat(editor, $"Range##behaviorRange{i}", ref range, 1f, 0f, 100000f))
+                    if (DragFloat(editor, Loc.T("Range") + $"##behaviorRange{i}", ref range, 1f, 0f, 100000f))
                     {
                         behavior.Range = range;
                     }
@@ -1145,7 +1147,7 @@ namespace Alis.App.Engine.Windows
                 if (behavior.Kind == SceneBehaviorKind.Oscillator)
                 {
                     float frequency = behavior.Frequency;
-                    if (DragFloat(editor, $"Frequency##behaviorFreq{i}", ref frequency, 0.01f, 0f, 100f))
+                    if (DragFloat(editor, Loc.T("Frequency") + $"##behaviorFreq{i}", ref frequency, 0.01f, 0f, 100f))
                     {
                         behavior.Frequency = frequency;
                     }
@@ -1153,7 +1155,7 @@ namespace Alis.App.Engine.Windows
 
                 if (behavior.Kind == SceneBehaviorKind.FollowTarget || behavior.Kind == SceneBehaviorKind.TriggerActions)
                 {
-                    string targetLabel = behavior.TargetObjectId > 0 ? "#" + behavior.TargetObjectId : "None";
+                    string targetLabel = behavior.TargetObjectId > 0 ? "#" + behavior.TargetObjectId : Loc.T("None");
                     for (int t = 0; t < editor.Scene.Objects.Count; t++)
                     {
                         if (editor.Scene.Objects[t].Id == behavior.TargetObjectId)
@@ -1163,9 +1165,9 @@ namespace Alis.App.Engine.Windows
                         }
                     }
 
-                    if (ImGui.BeginCombo($"Behavior Target##behaviorTarget{i}", targetLabel))
+                    if (ImGui.BeginCombo(Loc.T("Behavior Target") + $"##behaviorTarget{i}", targetLabel))
                     {
-                        if (ImGui.Selectable("None", behavior.TargetObjectId == 0))
+                        if (ImGui.Selectable(Loc.T("None"), behavior.TargetObjectId == 0))
                         {
                             editor.BeforeChange();
                             behavior.TargetObjectId = 0;
@@ -1201,7 +1203,7 @@ namespace Alis.App.Engine.Windows
                 behavior.Actions = new List<SceneAction>();
             }
 
-            ImGui.Text($"Actions ({behavior.Actions.Count})");
+            ImGui.Text(Loc.F("Actions ({0})", behavior.Actions.Count));
             int removeActionIndex = -1;
             for (int a = 0; a < behavior.Actions.Count; a++)
             {
@@ -1213,11 +1215,11 @@ namespace Alis.App.Engine.Windows
 
                 int actionKindIndex = Math.Clamp((int) action.Kind, 0, ActionKindNames.Length - 1);
                 ImGui.SetNextItemWidth(130f);
-                if (ImGui.BeginCombo($"##actionKind{behaviorIndex}_{a}", ActionKindNames[actionKindIndex]))
+                if (ImGui.BeginCombo($"##actionKind{behaviorIndex}_{a}", Loc.T(ActionKindNames[actionKindIndex])))
                 {
                     for (int k = 0; k < ActionKindNames.Length; k++)
                     {
-                        if (ImGui.Selectable(ActionKindNames[k], k == actionKindIndex))
+                        if (ImGui.Selectable(Loc.T(ActionKindNames[k]), k == actionKindIndex))
                         {
                             editor.BeforeChange();
                             action.Kind = (SceneActionKind) k;
@@ -1229,7 +1231,7 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(120f);
-                string targetLabel = action.TargetObjectId > 0 ? "#" + action.TargetObjectId : "Owner";
+                string targetLabel = action.TargetObjectId > 0 ? "#" + action.TargetObjectId : Loc.T("Owner");
                 for (int t = 0; t < editor.Scene.Objects.Count; t++)
                 {
                     if (editor.Scene.Objects[t].Id == action.TargetObjectId)
@@ -1241,7 +1243,7 @@ namespace Alis.App.Engine.Windows
 
                 if (ImGui.BeginCombo($"##actionTarget{behaviorIndex}_{a}", targetLabel))
                 {
-                    if (ImGui.Selectable("Owner", action.TargetObjectId == 0))
+                    if (ImGui.Selectable(Loc.T("Owner"), action.TargetObjectId == 0))
                     {
                         editor.BeforeChange();
                         action.TargetObjectId = 0;
@@ -1272,7 +1274,7 @@ namespace Alis.App.Engine.Windows
                 if (action.Kind == SceneActionKind.PlayAudio || action.Kind == SceneActionKind.PlayAnimation)
                 {
                     bool audio = action.Kind == SceneActionKind.PlayAudio;
-                    string clipLabel = action.ClipId > 0 ? "#" + action.ClipId : "None";
+                    string clipLabel = action.ClipId > 0 ? "#" + action.ClipId : Loc.T("None");
                     if (audio)
                     {
                         for (int c = 0; c < editor.Scene.AudioClips.Count; c++)
@@ -1296,9 +1298,9 @@ namespace Alis.App.Engine.Windows
                         }
                     }
 
-                    if (ImGui.BeginCombo($"Clip##actionClip{behaviorIndex}_{a}", clipLabel))
+                    if (ImGui.BeginCombo(Loc.T("Clip") + $"##actionClip{behaviorIndex}_{a}", clipLabel))
                     {
-                        if (ImGui.Selectable("None", action.ClipId == 0))
+                        if (ImGui.Selectable(Loc.T("None"), action.ClipId == 0))
                         {
                             editor.BeforeChange();
                             action.ClipId = 0;
@@ -1343,7 +1345,7 @@ namespace Alis.App.Engine.Windows
                 else if (action.Kind == SceneActionKind.SetActive)
                 {
                     bool active = action.BoolValue;
-                    if (ImGui.Checkbox($"Active##actionActive{behaviorIndex}_{a}", ref active))
+                    if (ImGui.Checkbox(Loc.T("Active") + $"##actionActive{behaviorIndex}_{a}", ref active))
                     {
                         editor.BeforeChange();
                         action.BoolValue = active;
@@ -1357,7 +1359,7 @@ namespace Alis.App.Engine.Windows
                 behavior.Actions.RemoveAt(removeActionIndex);
             }
 
-            if (!editor.IsPlaying && ImGui.SmallButton($"Add Action##behaviorAddAction{behaviorIndex}"))
+            if (!editor.IsPlaying && ImGui.SmallButton(Loc.T("Add Action") + $"##behaviorAddAction{behaviorIndex}"))
             {
                 editor.BeforeChange();
                 behavior.Actions.Add(new SceneAction {Kind = SceneActionKind.PlayAudio});
@@ -1366,7 +1368,7 @@ namespace Alis.App.Engine.Windows
 
         private void RenderJointsSection(EditorState editor, SceneObject selected, bool editingEnabled)
         {
-            EditorUi.Section("Joints");
+            EditorUi.Section(Loc.T("Joints"));
 
             SceneObject target = _jointTargetId != 0 && _jointTargetId != selected.Id
                 ? editor.Scene.FindObject(_jointTargetId)
@@ -1388,8 +1390,8 @@ namespace Alis.App.Engine.Windows
 
             bool canAdd = editingEnabled && selected.PhysicsEnabled && target != null;
             ImGui.BeginDisabled(!canAdd);
-            string targetName = target != null ? target.Name : "None";
-            if (ImGui.BeginCombo("Joint Target", targetName))
+            string targetName = target != null ? target.Name : Loc.T("None");
+            if (ImGui.BeginCombo(Loc.T("Joint Target"), targetName))
             {
                 for (int i = 0; i < editor.Scene.Objects.Count; i++)
                 {
@@ -1408,19 +1410,19 @@ namespace Alis.App.Engine.Windows
                 ImGui.EndCombo();
             }
 
-            if (ImGui.Button("Distance"))
+            if (ImGui.Button(Loc.T("Distance")))
             {
                 editor.AddJoint(SceneJointKind.Distance, selected.Id, _jointTargetId);
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Revolute"))
+            if (ImGui.Button(Loc.T("Revolute")))
             {
                 editor.AddJoint(SceneJointKind.Revolute, selected.Id, _jointTargetId);
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Weld"))
+            if (ImGui.Button(Loc.T("Weld")))
             {
                 editor.AddJoint(SceneJointKind.Weld, selected.Id, _jointTargetId);
             }
@@ -1445,7 +1447,7 @@ namespace Alis.App.Engine.Windows
                 ImGui.Text($"{joint.Name} [{joint.Kind}] -> {otherName}");
 
                 bool enabled = joint.Enabled;
-                if (ImGui.Checkbox("Enabled", ref enabled))
+                if (ImGui.Checkbox(Loc.T("Enabled"), ref enabled))
                 {
                     editor.BeforeChange();
                     joint.Enabled = enabled;
@@ -1453,7 +1455,7 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.SameLine();
                 bool collide = joint.CollideConnected;
-                if (ImGui.Checkbox("Collide Connected", ref collide))
+                if (ImGui.Checkbox(Loc.T("Collide Connected"), ref collide))
                 {
                     editor.BeforeChange();
                     joint.CollideConnected = collide;
@@ -1462,13 +1464,13 @@ namespace Alis.App.Engine.Windows
                 if (joint.Kind == SceneJointKind.Distance || joint.Kind == SceneJointKind.Weld)
                 {
                     float frequency = joint.Frequency;
-                    if (DragFloat(editor, "Frequency", ref frequency, 0.05f, 0f, 100f))
+                    if (DragFloat(editor, Loc.T("Frequency"), ref frequency, 0.05f, 0f, 100f))
                     {
                         joint.Frequency = frequency;
                     }
 
                     float damping = joint.DampingRatio;
-                    if (DragFloat(editor, "Damping", ref damping, 0.01f, 0f, 1f))
+                    if (DragFloat(editor, Loc.T("Damping"), ref damping, 0.01f, 0f, 1f))
                     {
                         joint.DampingRatio = damping;
                     }
@@ -1477,26 +1479,26 @@ namespace Alis.App.Engine.Windows
                 if (joint.Kind == SceneJointKind.Revolute)
                 {
                     bool motor = joint.MotorEnabled;
-                    if (ImGui.Checkbox("Motor", ref motor))
+                    if (ImGui.Checkbox(Loc.T("Motor"), ref motor))
                     {
                         editor.BeforeChange();
                         joint.MotorEnabled = motor;
                     }
 
                     float speed = joint.MotorSpeed;
-                    if (DragFloat(editor, "Motor Speed", ref speed, 1f, -3600f, 3600f))
+                    if (DragFloat(editor, Loc.T("Motor Speed"), ref speed, 1f, -3600f, 3600f))
                     {
                         joint.MotorSpeed = speed;
                     }
 
                     float torque = joint.MaxMotorTorque;
-                    if (DragFloat(editor, "Max Torque", ref torque, 100f, 0f, 100000000f))
+                    if (DragFloat(editor, Loc.T("Max Torque"), ref torque, 100f, 0f, 100000000f))
                     {
                         joint.MaxMotorTorque = torque;
                     }
                 }
 
-                if (ImGui.Button("Remove Joint"))
+                if (ImGui.Button(Loc.T("Remove Joint")))
                 {
                     removeJointId = joint.Id;
                 }
@@ -1509,7 +1511,7 @@ namespace Alis.App.Engine.Windows
 
             if (!hasJoints)
             {
-                ImGui.TextDisabled("No joints attached to this object.");
+                ImGui.TextDisabled(Loc.T("No joints attached to this object."));
             }
         }
 

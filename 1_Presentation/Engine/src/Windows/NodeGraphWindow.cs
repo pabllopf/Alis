@@ -7,6 +7,8 @@ using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Extras.Node;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -18,7 +20,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The node graph window title.
         /// </summary>
-        public static readonly string WindowName = $"{FontAwesome5.ProjectDiagram} Node Graph";
+        public static string WindowName => $"{FontAwesome5.ProjectDiagram} {Loc.T("Node Graph")}###NodeGraphWindow";
 
         /// <summary>
         ///     Window flags.
@@ -45,6 +47,7 @@ namespace Alis.App.Engine.Windows
         private int _selectedLinkId;
         private int _pendingSelectNodeId;
         private string _feedback = string.Empty;
+        private bool _feedbackIsError;
         private bool _disposed;
 
         /// <summary>
@@ -108,7 +111,7 @@ namespace Alis.App.Engine.Windows
             EditorState editor = SpaceWork?.Editor;
             if (editor == null)
             {
-                ImGui.TextDisabled("No editor state available.");
+                ImGui.TextDisabled(Loc.T("No editor state available."));
                 return;
             }
 
@@ -116,7 +119,7 @@ namespace Alis.App.Engine.Windows
             Bind(owner, owner?.NodeGraph);
             if (owner == null)
             {
-                ImGui.TextDisabled("Select an object in Scene or Hierarchy to edit its node script.");
+                ImGui.TextDisabled(Loc.T("Select an object in Scene or Hierarchy to edit its node script."));
                 return;
             }
 
@@ -167,27 +170,28 @@ namespace Alis.App.Engine.Windows
             _syncedNodeTitle = null;
             _syncedNodeMessage = null;
             _feedback = string.Empty;
+            _feedbackIsError = false;
         }
 
         private void RenderToolbar(EditorState editor, SceneObject owner)
         {
             SceneNodeGraph graph = owner.NodeGraph;
-            ImGui.TextUnformatted($"Object: {owner.Name} (#{owner.Id})");
+            ImGui.TextUnformatted(Loc.F("Object: {0} (#{1})", owner.Name, owner.Id));
             ImGui.SameLine();
             if (graph == null)
             {
-                ImGui.TextDisabled("· no node script");
+                ImGui.TextDisabled("· " + Loc.T("no node script"));
             }
             else
             {
-                ImGui.TextDisabled($"· {graph.Nodes.Count} nodes / {graph.Links.Count} links");
+                ImGui.TextDisabled(Loc.F("· {0} nodes / {1} links", graph.Nodes.Count, graph.Links.Count));
             }
 
             bool editingEnabled = !editor.IsPlaying;
             if (graph == null)
             {
                 ImGui.BeginDisabled(!editingEnabled);
-                if (ImGui.Button("Create Node Graph"))
+                if (ImGui.Button(Loc.T("Create Node Graph")))
                 {
                     SceneNodeGraph created = editor.EnsureNodeGraph(owner);
                     if (created != null)
@@ -195,79 +199,78 @@ namespace Alis.App.Engine.Windows
                         Bind(owner, created);
                         _selectedNodeId = created.Nodes.Count > 0 ? created.Nodes[0].Id : 0;
                         _pendingSelectNodeId = _selectedNodeId;
-                        _feedback = "Created a starter node graph.";
+                        _feedback = Loc.T("Created a starter node graph.");
+                        _feedbackIsError = false;
                     }
                 }
 
                 ImGui.EndDisabled();
-                DrawTooltip("Creates a graph with Event Start connected to a Play Audio action, ready to run in Play mode.");
+                DrawTooltip(Loc.T("Creates a graph with Event Start connected to a Play Audio action, ready to run in Play mode."));
                 return;
             }
 
             ImGui.BeginDisabled(!editingEnabled);
-            if (ImGui.Button("Delete Graph"))
+            if (ImGui.Button(Loc.T("Delete Graph")))
             {
                 if (editor.DeleteNodeGraph(owner))
                 {
                     Bind(owner, null);
-                    _feedback = $"Removed node graph from {owner.Name}.";
+                    _feedback = Loc.F("Removed node graph from {0}.", owner.Name);
+                    _feedbackIsError = false;
                 }
             }
 
             ImGui.EndDisabled();
-            DrawTooltip("Removes the node script attached to this object.");
+            DrawTooltip(Loc.T("Removes the node script attached to this object."));
 
             ImGui.SameLine();
             ImGui.BeginDisabled(!editingEnabled);
             bool enabled = graph.Enabled;
-            if (ImGui.Checkbox("Enabled", ref enabled))
+            if (ImGui.Checkbox(Loc.T("Enabled"), ref enabled))
             {
                 editor.BeforeChange();
                 graph.Enabled = enabled;
             }
 
             ImGui.EndDisabled();
-            DrawTooltip("Disabled graphs stay attached but do not execute in Play mode.");
+            DrawTooltip(Loc.T("Disabled graphs stay attached but do not execute in Play mode."));
 
             ImGui.SameLine();
             ImGui.TextDisabled("|");
             ImGui.SameLine();
 
             ImGui.BeginDisabled(!editingEnabled);
-            AddNodeButton(editor, owner, "Start", SceneNodeKind.EventStart, "Runs once when Play starts.");
-            AddNodeButton(editor, owner, "Tick", SceneNodeKind.EventTick, "Runs every simulation frame.");
-            AddNodeButton(editor, owner, "Input", SceneNodeKind.EventInput, "Runs when Action, Jump or Fire is pressed.");
-            AddNodeButton(editor, owner, "Trigger", SceneNodeKind.EventTrigger, "Runs when a physics trigger of this object is entered.");
-            AddNodeButton(editor, owner, "Action", SceneNodeKind.Action, "Plays audio/animation, changes velocity, toggles active or destroys a target.");
-            AddNodeButton(editor, owner, "Branch", SceneNodeKind.Branch, "Routes execution through True or False.");
-            AddNodeButton(editor, owner, "Delay", SceneNodeKind.Delay, "Waits and then continues from Then.");
-            AddNodeButton(editor, owner, "Log", SceneNodeKind.Log, "Writes a message to Console and Logger.");
+            AddNodeButton(editor, owner, Loc.T("Start"), SceneNodeKind.EventStart, Loc.T("Runs once when Play starts."));
+            AddNodeButton(editor, owner, Loc.T("Tick"), SceneNodeKind.EventTick, Loc.T("Runs every simulation frame."));
+            AddNodeButton(editor, owner, Loc.T("Input"), SceneNodeKind.EventInput, Loc.T("Runs when Action, Jump or Fire is pressed."));
+            AddNodeButton(editor, owner, Loc.T("Trigger"), SceneNodeKind.EventTrigger, Loc.T("Runs when a physics trigger of this object is entered."));
+            AddNodeButton(editor, owner, Loc.T("Action"), SceneNodeKind.Action, Loc.T("Plays audio/animation, changes velocity, toggles active or destroys a target."));
+            AddNodeButton(editor, owner, Loc.T("Branch"), SceneNodeKind.Branch, Loc.T("Routes execution through True or False."));
+            AddNodeButton(editor, owner, Loc.T("Delay"), SceneNodeKind.Delay, Loc.T("Waits and then continues from Then."));
+            AddNodeButton(editor, owner, Loc.T("Log"), SceneNodeKind.Log, Loc.T("Writes a message to Console and Logger."));
             ImGui.EndDisabled();
 
             ImGui.SameLine();
-            if (ImGui.Button("Arrange"))
+            if (ImGui.Button(Loc.T("Arrange")))
             {
                 ArrangeNodes(editor, graph);
             }
 
-            DrawTooltip("Places all nodes on a tidy grid.");
+            DrawTooltip(Loc.T("Places all nodes on a tidy grid."));
 
             if (editor.IsPlaying && editor.Runtime != null)
             {
                 SceneNodeScriptSystem scripts = editor.Runtime.Scripts;
-                ImGui.TextDisabled($"Play mode: {scripts.ActiveGraphCount} active graphs · {scripts.LastExecutedNodes} nodes/frame · {scripts.LastEventFirings} events · {scripts.LastTimersCompleted} timers");
+                ImGui.TextDisabled(Loc.F("Play mode: {0} active graphs · {1} nodes/frame · {2} events · {3} timers", scripts.ActiveGraphCount, scripts.LastExecutedNodes, scripts.LastEventFirings, scripts.LastTimersCompleted));
             }
             else
             {
-                ImGui.TextDisabled("Drag from an output pin (right) to an input pin (left) of another node. Select a node to edit it in the inspector.");
+                ImGui.TextDisabled(Loc.T("Drag from an output pin (right) to an input pin (left) of another node. Select a node to edit it in the inspector."));
             }
 
             if (!string.IsNullOrEmpty(_feedback))
             {
-                bool error = _feedback.StartsWith("Connection rejected", StringComparison.OrdinalIgnoreCase) ||
-                             _feedback.StartsWith("No node graph", StringComparison.OrdinalIgnoreCase) ||
-                             _feedback.StartsWith("Stop play", StringComparison.OrdinalIgnoreCase);
-                if (error)
+                if (_feedbackIsError)
                 {
                     ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.96f, 0.52f, 0.42f, 1f));
                     ImGui.TextWrapped(_feedback);
@@ -292,7 +295,8 @@ namespace Alis.App.Engine.Windows
                     _selectedNodeId = node.Id;
                     _selectedLinkId = 0;
                     _pendingSelectNodeId = node.Id;
-                    _feedback = $"Added {label} node #{node.Id}.";
+                    _feedback = Loc.F("Added {0} node #{1}.", label, node.Id);
+                    _feedbackIsError = false;
                 }
             }
 
@@ -309,7 +313,8 @@ namespace Alis.App.Engine.Windows
 
             if (graph.Nodes.Count == 0)
             {
-                _feedback = "No nodes to arrange.";
+                _feedback = Loc.T("No nodes to arrange.");
+                _feedbackIsError = false;
                 return;
             }
 
@@ -326,21 +331,22 @@ namespace Alis.App.Engine.Windows
             }
 
             _placedNodes.Clear();
-            _feedback = "Arranged nodes.";
+            _feedback = Loc.T("Arranged nodes.");
+            _feedbackIsError = false;
         }
 
         private void RenderCanvas(EditorState editor, SceneObject owner, SceneNodeGraph graph)
         {
             if (graph == null)
             {
-                ImGui.TextWrapped("No node graph attached to this object. Use 'Create Node Graph' in the toolbar to start visual scripting.");
+                ImGui.TextWrapped(Loc.T("No node graph attached to this object. Use 'Create Node Graph' in the toolbar to start visual scripting."));
                 return;
             }
 
             bool editingEnabled = !editor.IsPlaying;
             if (!editingEnabled)
             {
-                ImGui.TextDisabled("Play mode: execution is live and the graph is read-only.");
+                ImGui.TextDisabled(Loc.T("Play mode: execution is live and the graph is read-only."));
                 ImGui.Separator();
             }
 
@@ -445,7 +451,7 @@ namespace Alis.App.Engine.Windows
             ImNodes.PushColorStyle(ImNodesCol.TitleBarSelected, titleSelected);
             ImNodes.PushColorStyle(ImNodesCol.NodeOutline, ImGui.GetColorU32(outline));
 
-            string nodeTitle = enabled ? node.GetDisplayTitle() : node.GetDisplayTitle() + " (off)";
+            string nodeTitle = GetNodeTitle(node) + (enabled ? string.Empty : " " + Loc.T("(off)"));
             string summary = DescribeNode(editor, node);
             float nodeWidth = MathF.Max(140f, EditorUi.MeasureText(nodeTitle).X + 44f);
             if (!string.IsNullOrEmpty(summary))
@@ -465,7 +471,7 @@ namespace Alis.App.Engine.Windows
             if (SceneNodePins.HasExecInput(node.Kind))
             {
                 ImNodes.BeginInputAttribute(SceneNodePins.AttributeId(node.Id, SceneNodePins.ExecInput));
-                ImGui.TextUnformatted("Exec");
+                ImGui.TextUnformatted(Loc.T("Exec"));
                 ImNodes.EndInputAttribute();
             }
 
@@ -474,14 +480,14 @@ namespace Alis.App.Engine.Windows
                 for (int pin = 0; pin < SceneNodePins.GetOutputPinCount(node.Kind); pin++)
                 {
                     ImNodes.BeginOutputAttribute(SceneNodePins.AttributeId(node.Id, pin));
-                    ImGui.TextUnformatted(pin == SceneNodePins.ExecOutput ? "True" : "False");
+                    ImGui.TextUnformatted(pin == SceneNodePins.ExecOutput ? Loc.T("True") : Loc.T("False"));
                     ImNodes.EndOutputAttribute();
                 }
             }
             else
             {
                 ImNodes.BeginOutputAttribute(SceneNodePins.AttributeId(node.Id, SceneNodePins.ExecOutput));
-                ImGui.TextUnformatted("Then");
+                ImGui.TextUnformatted(Loc.T("Then"));
                 ImNodes.EndOutputAttribute();
             }
 
@@ -561,7 +567,8 @@ namespace Alis.App.Engine.Windows
                         _selectedLinkId = 0;
                     }
 
-                    _feedback = $"Removed link #{destroyedLinkId}.";
+                    _feedback = Loc.F("Removed link #{0}.", destroyedLinkId);
+                    _feedbackIsError = false;
                 }
             }
 
@@ -569,12 +576,14 @@ namespace Alis.App.Engine.Windows
             {
                 if (_selectedNodeId != 0 && editor.RemoveGraphNode(owner, _selectedNodeId))
                 {
-                    _feedback = $"Removed node #{_selectedNodeId}.";
+                    _feedback = Loc.F("Removed node #{0}.", _selectedNodeId);
+                    _feedbackIsError = false;
                     _selectedNodeId = 0;
                 }
                 else if (_selectedLinkId != 0 && editor.RemoveGraphLink(owner, _selectedLinkId))
                 {
-                    _feedback = $"Removed link #{_selectedLinkId}.";
+                    _feedback = Loc.F("Removed link #{0}.", _selectedLinkId);
+                    _feedbackIsError = false;
                     _selectedLinkId = 0;
                 }
             }
@@ -586,7 +595,8 @@ namespace Alis.App.Engine.Windows
             if (!SceneNodePins.TryDecodeAttribute(attributeA, out int nodeA, out int pinA) ||
                 !SceneNodePins.TryDecodeAttribute(attributeB, out int nodeB, out int pinB))
             {
-                _feedback = "Connection rejected: invalid pin.";
+                _feedback = Loc.T("Connection rejected: invalid pin.");
+                _feedbackIsError = true;
                 return;
             }
 
@@ -594,7 +604,8 @@ namespace Alis.App.Engine.Windows
             SceneGraphNode second = graph.FindNode(nodeB);
             if (first == null || second == null)
             {
-                _feedback = "Connection rejected: node not found.";
+                _feedback = Loc.T("Connection rejected: node not found.");
+                _feedbackIsError = true;
                 return;
             }
 
@@ -618,24 +629,27 @@ namespace Alis.App.Engine.Windows
             }
             else
             {
-                _feedback = "Connection rejected: connect an execution output to an execution input of another node.";
+                _feedback = Loc.T("Connection rejected: connect an execution output to an execution input of another node.");
+                _feedbackIsError = true;
                 return;
             }
 
             SceneGraphLink link = editor.ConnectGraphNodes(owner, fromNode, fromPin, toNode, toPin, out string error);
             if (link != null)
             {
-                _feedback = $"Wired node #{fromNode}:{fromPin} -> node #{toNode}:{toPin}.";
+                _feedback = Loc.F("Wired node #{0}:{1} -> node #{2}:{3}.", fromNode, fromPin, toNode, toPin);
+                _feedbackIsError = false;
             }
             else
             {
-                _feedback = "Connection rejected: " + error;
+                _feedback = Loc.F("Connection rejected: {0}", error);
+                _feedbackIsError = true;
             }
         }
 
         private void RenderInspectorHeader(EditorState editor, SceneObject owner, SceneNodeGraph graph)
         {
-            ImGui.TextUnformatted($"Inspector · {owner.Name}");
+            ImGui.TextUnformatted(Loc.F("Inspector · {0}", owner.Name));
             if (graph == null)
             {
                 ImGui.Separator();
@@ -664,7 +678,7 @@ namespace Alis.App.Engine.Windows
 
             ImGui.EndDisabled();
 
-            ImGui.TextDisabled($"Graph · {graph.Nodes.Count} nodes · {graph.Links.Count} links");
+            ImGui.TextDisabled(Loc.F("Graph · {0} nodes · {1} links", graph.Nodes.Count, graph.Links.Count));
             ImGui.Separator();
         }
 
@@ -672,7 +686,7 @@ namespace Alis.App.Engine.Windows
         {
             if (graph == null)
             {
-                ImGui.TextWrapped("No script graph on this object yet.");
+                ImGui.TextWrapped(Loc.T("No script graph on this object yet."));
                 return;
             }
 
@@ -690,19 +704,19 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
-            ImGui.TextWrapped("Select a node or a link in the canvas to inspect its properties.");
+            ImGui.TextWrapped(Loc.T("Select a node or a link in the canvas to inspect its properties."));
             ImGui.Spacing();
-            ImGui.TextDisabled("Quick tips");
-            ImGui.TextWrapped("• Wire Then/True/False outputs to Exec inputs.");
-            ImGui.TextWrapped("• Branch evaluates input or target-active conditions.");
-            ImGui.TextWrapped("• Delay resumes the chain after the configured seconds.");
-            ImGui.TextWrapped("• Target -1 means the object that triggered this event.");
-            ImGui.TextWrapped("• Press Delete over the canvas to remove a selected node or link.");
+            ImGui.TextDisabled(Loc.T("Quick tips"));
+            ImGui.TextWrapped(Loc.T("• Wire Then/True/False outputs to Exec inputs."));
+            ImGui.TextWrapped(Loc.T("• Branch evaluates input or target-active conditions."));
+            ImGui.TextWrapped(Loc.T("• Delay resumes the chain after the configured seconds."));
+            ImGui.TextWrapped(Loc.T("• Target -1 means the object that triggered this event."));
+            ImGui.TextWrapped(Loc.T("• Press Delete over the canvas to remove a selected node or link."));
             ImGui.Spacing();
-            ImGui.Text($"Nodes: {graph.Nodes.Count}");
-            ImGui.Text($"Links: {graph.Links.Count}");
-            ImGui.Text($"Next node id: {graph.NextNodeId}");
-            ImGui.Text($"Next link id: {graph.NextLinkId}");
+            ImGui.Text(Loc.F("Nodes: {0}", graph.Nodes.Count));
+            ImGui.Text(Loc.F("Links: {0}", graph.Links.Count));
+            ImGui.Text(Loc.F("Next node id: {0}", graph.NextNodeId));
+            ImGui.Text(Loc.F("Next link id: {0}", graph.NextLinkId));
         }
 
         private void RenderNodeInspector(EditorState editor, SceneObject owner, SceneNodeGraph graph, SceneGraphNode node)
@@ -720,8 +734,8 @@ namespace Alis.App.Engine.Windows
                 _syncedNodeMessage = node.Message ?? string.Empty;
             }
 
-            ImGui.TextDisabled($"Node #{node.Id} · {node.Kind}");
-            ImGui.TextUnformatted("Title override");
+            ImGui.TextDisabled(Loc.F("Node #{0} · {1}", node.Id, node.Kind));
+            ImGui.TextUnformatted(Loc.T("Title override"));
             ImGui.SetNextItemWidth(-1f);
             bool titleChanged = _nodeTitleBuffer.InputText("##NodeTitle", 128);
             if (ImGui.IsItemActivated())
@@ -736,7 +750,7 @@ namespace Alis.App.Engine.Windows
             }
 
             bool enabled = node.Enabled;
-            if (ImGui.Checkbox("Enabled", ref enabled))
+            if (ImGui.Checkbox(Loc.T("Enabled"), ref enabled))
             {
                 editor.BeforeChange();
                 node.Enabled = enabled;
@@ -746,17 +760,18 @@ namespace Alis.App.Engine.Windows
             RenderNodePayload(editor, owner, node);
             ImGui.Separator();
 
-            if (ImGui.Button("Delete Node"))
+            if (ImGui.Button(Loc.T("Delete Node")))
             {
                 if (editor.RemoveGraphNode(owner, node.Id))
                 {
-                    _feedback = $"Removed node #{node.Id}.";
+                    _feedback = Loc.F("Removed node #{0}.", node.Id);
+                    _feedbackIsError = false;
                     _selectedNodeId = 0;
                     _syncedNodeId = -1;
                 }
             }
 
-            DrawTooltip("Deletes the node and all wires attached to it.");
+            DrawTooltip(Loc.T("Deletes the node and all wires attached to it."));
         }
 
         private void RenderNodePayload(EditorState editor, SceneObject owner, SceneGraphNode node)
@@ -764,19 +779,19 @@ namespace Alis.App.Engine.Windows
             switch (node.Kind)
             {
                 case SceneNodeKind.EventStart:
-                    ImGui.TextWrapped("Runs once when Play starts. Wire 'Then' to the first action.");
+                    ImGui.TextWrapped(Loc.T("Runs once when Play starts. Wire 'Then' to the first action."));
                     break;
                 case SceneNodeKind.EventTick:
-                    ImGui.TextWrapped("Runs every simulation frame. Wire 'Then' to continuous logic.");
+                    ImGui.TextWrapped(Loc.T("Runs every simulation frame. Wire 'Then' to continuous logic."));
                     break;
                 case SceneNodeKind.EventInput:
                     int inputIndex = Math.Clamp((int) node.InputEvent, 0, InputEventNames.Length - 1);
                     ImGui.SetNextItemWidth(160f);
-                    if (ImGui.BeginCombo("Input Event", InputEventNames[inputIndex]))
+                    if (ImGui.BeginCombo(Loc.T("Input Event"), Loc.T(InputEventNames[inputIndex])))
                     {
                         for (int i = 0; i < InputEventNames.Length; i++)
                         {
-                            if (ImGui.Selectable(InputEventNames[i], i == inputIndex))
+                            if (ImGui.Selectable(Loc.T(InputEventNames[i]), i == inputIndex))
                             {
                                 editor.BeforeChange();
                                 node.InputEvent = (SceneNodeInputEvent) i;
@@ -786,11 +801,11 @@ namespace Alis.App.Engine.Windows
                         ImGui.EndCombo();
                     }
 
-                    ImGui.TextWrapped("Fires on the press edge of the selected gameplay input.");
+                    ImGui.TextWrapped(Loc.T("Fires on the press edge of the selected gameplay input."));
                     break;
                 case SceneNodeKind.EventTrigger:
-                    ImGui.TextWrapped("Fires when a physics body enters this object's trigger volume.");
-                    ImGui.TextWrapped("Inside downstream nodes, target -1 refers to the other body.");
+                    ImGui.TextWrapped(Loc.T("Fires when a physics body enters this object's trigger volume."));
+                    ImGui.TextWrapped(Loc.T("Inside downstream nodes, target -1 refers to the other body."));
                     break;
                 case SceneNodeKind.Action:
                     RenderActionPayload(editor, node);
@@ -798,11 +813,11 @@ namespace Alis.App.Engine.Windows
                 case SceneNodeKind.Branch:
                     int conditionIndex = Math.Clamp((int) node.Condition, 0, ConditionNames.Length - 1);
                     ImGui.SetNextItemWidth(160f);
-                    if (ImGui.BeginCombo("Condition", ConditionNames[conditionIndex]))
+                    if (ImGui.BeginCombo(Loc.T("Condition"), Loc.T(ConditionNames[conditionIndex])))
                     {
                         for (int i = 0; i < ConditionNames.Length; i++)
                         {
-                            if (ImGui.Selectable(ConditionNames[i], i == conditionIndex))
+                            if (ImGui.Selectable(Loc.T(ConditionNames[i]), i == conditionIndex))
                             {
                                 editor.BeforeChange();
                                 node.Condition = (SceneNodeConditionKind) i;
@@ -817,16 +832,16 @@ namespace Alis.App.Engine.Windows
                         RenderTargetCombo(editor, node);
                     }
 
-                    ImGui.TextWrapped("True continues through the top pin, False through the bottom pin.");
+                    ImGui.TextWrapped(Loc.T("True continues through the top pin, False through the bottom pin."));
                     break;
                 case SceneNodeKind.Delay:
                     float delay = node.DelaySeconds;
-                    if (DragFloat(editor, "Delay (seconds)", ref delay, 0.05f, 0.01f, 60f))
+                    if (DragFloat(editor, Loc.T("Delay (seconds)"), ref delay, 0.05f, 0.01f, 60f))
                     {
                         node.DelaySeconds = delay;
                     }
 
-                    ImGui.TextWrapped("Execution pauses here and resumes from 'Then' after the delay.");
+                    ImGui.TextWrapped(Loc.T("Execution pauses here and resumes from 'Then' after the delay."));
                     break;
                 case SceneNodeKind.Log:
                     ImGui.SetNextItemWidth(-1f);
@@ -842,7 +857,7 @@ namespace Alis.App.Engine.Windows
                         _syncedNodeMessage = node.Message;
                     }
 
-                    ImGui.TextWrapped("Writes the message to Logger and Console while in Play mode.");
+                    ImGui.TextWrapped(Loc.T("Writes the message to Logger and Console while in Play mode."));
                     break;
             }
         }
@@ -855,11 +870,11 @@ namespace Alis.App.Engine.Windows
                 "Play Audio", "Play Animation", "Set Velocity", "Apply Impulse", "Set Active", "Destroy"
             };
             ImGui.SetNextItemWidth(160f);
-            if (ImGui.BeginCombo("Action", actionNames[actionIndex]))
+            if (ImGui.BeginCombo(Loc.T("Action"), Loc.T(actionNames[actionIndex])))
             {
                 for (int i = 0; i < actionNames.Length; i++)
                 {
-                    if (ImGui.Selectable(actionNames[i], i == actionIndex))
+                    if (ImGui.Selectable(Loc.T(actionNames[i]), i == actionIndex))
                     {
                         editor.BeforeChange();
                         node.ActionKind = (SceneActionKind) i;
@@ -875,42 +890,42 @@ namespace Alis.App.Engine.Windows
             {
                 case SceneActionKind.PlayAudio:
                     RenderAudioClipCombo(editor, node);
-                    ImGui.TextWrapped("Clip 'Assigned' uses the object's audio clip. Target coordinates spatial playback.");
+                    ImGui.TextWrapped(Loc.T("Clip 'Assigned' uses the object's audio clip. Target coordinates spatial playback."));
                     break;
                 case SceneActionKind.PlayAnimation:
                     RenderAnimationClipCombo(editor, node);
-                    ImGui.TextWrapped("Clip 'Assigned' restarts the object's assigned animation.");
+                    ImGui.TextWrapped(Loc.T("Clip 'Assigned' restarts the object's assigned animation."));
                     break;
                 case SceneActionKind.SetVelocity:
                     Vector2F velocity = node.Value;
-                    if (DragFloat2(editor, "Velocity", ref velocity, 1f, -100000f, 100000f))
+                    if (DragFloat2(editor, Loc.T("Velocity"), ref velocity, 1f, -100000f, 100000f))
                     {
                         node.Value = velocity;
                     }
 
-                    ImGui.TextWrapped("Sets linear velocity in pixels per second.");
+                    ImGui.TextWrapped(Loc.T("Sets linear velocity in pixels per second."));
                     break;
                 case SceneActionKind.ApplyImpulse:
                     Vector2F impulse = node.Value;
-                    if (DragFloat2(editor, "Impulse", ref impulse, 1f, -100000f, 100000f))
+                    if (DragFloat2(editor, Loc.T("Impulse"), ref impulse, 1f, -100000f, 100000f))
                     {
                         node.Value = impulse;
                     }
 
-                    ImGui.TextWrapped("Applies an instant physics impulse to a dynamic body.");
+                    ImGui.TextWrapped(Loc.T("Applies an instant physics impulse to a dynamic body."));
                     break;
                 case SceneActionKind.SetActive:
                     bool active = node.BoolValue;
-                    if (ImGui.Checkbox("Active", ref active))
+                    if (ImGui.Checkbox(Loc.T("Active"), ref active))
                     {
                         editor.BeforeChange();
                         node.BoolValue = active;
                     }
 
-                    ImGui.TextWrapped("Enables or disables the target object and its physics body.");
+                    ImGui.TextWrapped(Loc.T("Enables or disables the target object and its physics body."));
                     break;
                 case SceneActionKind.Destroy:
-                    ImGui.TextWrapped("Marks the target inactive and hidden and disables its physics body.");
+                    ImGui.TextWrapped(Loc.T("Marks the target inactive and hidden and disables its physics body."));
                     break;
             }
         }
@@ -918,18 +933,18 @@ namespace Alis.App.Engine.Windows
         private static void RenderTargetCombo(EditorState editor, SceneGraphNode node)
         {
             string preview = DescribeTarget(editor, node.TargetObjectId);
-            if (!ImGui.BeginCombo("Target", preview))
+            if (!ImGui.BeginCombo(Loc.T("Target"), preview))
             {
                 return;
             }
 
-            if (ImGui.Selectable("This Object (0)", node.TargetObjectId == 0))
+            if (ImGui.Selectable(Loc.T("This Object (0)"), node.TargetObjectId == 0))
             {
                 editor.BeforeChange();
                 node.TargetObjectId = 0;
             }
 
-            if (ImGui.Selectable("Triggering Object (-1)", node.TargetObjectId == -1))
+            if (ImGui.Selectable(Loc.T("Triggering Object (-1)"), node.TargetObjectId == -1))
             {
                 editor.BeforeChange();
                 node.TargetObjectId = -1;
@@ -955,19 +970,19 @@ namespace Alis.App.Engine.Windows
 
         private static void RenderAudioClipCombo(EditorState editor, SceneGraphNode node)
         {
-            string preview = "Object's Assigned Clip";
+            string preview = Loc.T("Object's Assigned Clip");
             if (node.ClipId != 0)
             {
                 SceneAudioClip clip = editor.Scene.FindAudioClip(node.ClipId);
-                preview = clip != null ? clip.Name : $"Missing #{node.ClipId}";
+                preview = clip != null ? clip.Name : Loc.F("Missing #{0}", node.ClipId);
             }
 
-            if (!ImGui.BeginCombo("Audio Clip", preview))
+            if (!ImGui.BeginCombo(Loc.T("Audio Clip"), preview))
             {
                 return;
             }
 
-            if (ImGui.Selectable("Object's Assigned Clip", node.ClipId == 0))
+            if (ImGui.Selectable(Loc.T("Object's Assigned Clip"), node.ClipId == 0))
             {
                 editor.BeforeChange();
                 node.ClipId = 0;
@@ -988,19 +1003,19 @@ namespace Alis.App.Engine.Windows
 
         private static void RenderAnimationClipCombo(EditorState editor, SceneGraphNode node)
         {
-            string preview = "Object's Assigned Clip";
+            string preview = Loc.T("Object's Assigned Clip");
             if (node.ClipId != 0)
             {
                 SceneAnimationClip clip = editor.Scene.FindAnimationClip(node.ClipId);
-                preview = clip != null ? clip.Name : $"Missing #{node.ClipId}";
+                preview = clip != null ? clip.Name : Loc.F("Missing #{0}", node.ClipId);
             }
 
-            if (!ImGui.BeginCombo("Animation Clip", preview))
+            if (!ImGui.BeginCombo(Loc.T("Animation Clip"), preview))
             {
                 return;
             }
 
-            if (ImGui.Selectable("Object's Assigned Clip", node.ClipId == 0))
+            if (ImGui.Selectable(Loc.T("Object's Assigned Clip"), node.ClipId == 0))
             {
                 editor.BeforeChange();
                 node.ClipId = 0;
@@ -1023,18 +1038,29 @@ namespace Alis.App.Engine.Windows
         {
             SceneGraphNode from = graph.FindNode(link.FromNodeId);
             SceneGraphNode to = graph.FindNode(link.ToNodeId);
-            ImGui.TextDisabled($"Link #{link.Id}");
-            ImGui.TextWrapped($"From: {from?.GetDisplayTitle() ?? "Missing"} (#{link.FromNodeId}) pin {link.FromPin}");
-            ImGui.TextWrapped($"To: {to?.GetDisplayTitle() ?? "Missing"} (#{link.ToNodeId}) pin {link.ToPin}");
+            ImGui.TextDisabled(Loc.F("Link #{0}", link.Id));
+            ImGui.TextWrapped(Loc.F("From: {0} (#{1}) pin {2}", from != null ? GetNodeTitle(from) : Loc.T("Missing"), link.FromNodeId, link.FromPin));
+            ImGui.TextWrapped(Loc.F("To: {0} (#{1}) pin {2}", to != null ? GetNodeTitle(to) : Loc.T("Missing"), link.ToNodeId, link.ToPin));
             ImGui.Separator();
-            if (ImGui.Button("Delete Link"))
+            if (ImGui.Button(Loc.T("Delete Link")))
             {
                 if (editor.RemoveGraphLink(owner, link.Id))
                 {
-                    _feedback = $"Removed link #{link.Id}.";
+                    _feedback = Loc.F("Removed link #{0}.", link.Id);
+                    _feedbackIsError = false;
                     _selectedLinkId = 0;
                 }
             }
+        }
+
+        private static string GetNodeTitle(SceneGraphNode node)
+        {
+            if (!string.IsNullOrWhiteSpace(node.Title))
+            {
+                return node.Title;
+            }
+
+            return Loc.T(node.GetDisplayTitle());
         }
 
         private string DescribeNode(EditorState editor, SceneGraphNode node)
@@ -1042,17 +1068,17 @@ namespace Alis.App.Engine.Windows
             switch (node.Kind)
             {
                 case SceneNodeKind.EventInput:
-                    return "On " + InputEventNames[Math.Clamp((int) node.InputEvent, 0, InputEventNames.Length - 1)];
+                    return Loc.F("On {0}", Loc.T(InputEventNames[Math.Clamp((int) node.InputEvent, 0, InputEventNames.Length - 1)]));
                 case SceneNodeKind.Action:
                     return EditorUi.Ellipsize(DescribeAction(editor, node), 150f);
                 case SceneNodeKind.Branch:
-                    string condition = ConditionNames[Math.Clamp((int) node.Condition, 0, ConditionNames.Length - 1)];
+                    string condition = Loc.T(ConditionNames[Math.Clamp((int) node.Condition, 0, ConditionNames.Length - 1)]);
                     string branchText = node.Condition == SceneNodeConditionKind.TargetActive
-                        ? condition + ": " + DescribeTarget(editor, node.TargetObjectId)
+                        ? Loc.F("{0}: {1}", condition, DescribeTarget(editor, node.TargetObjectId))
                         : condition;
                     return EditorUi.Ellipsize(branchText, 150f);
                 case SceneNodeKind.Delay:
-                    return $"Wait {node.DelaySeconds:0.##} s";
+                    return Loc.F("Wait {0:0.##} s", node.DelaySeconds);
                 case SceneNodeKind.Log:
                     return EditorUi.Ellipsize(node.Message ?? string.Empty, 145f);
                 default:
@@ -1066,31 +1092,31 @@ namespace Alis.App.Engine.Windows
             switch (node.ActionKind)
             {
                 case SceneActionKind.PlayAudio:
-                    string audio = "Assigned Clip";
+                    string audio = Loc.T("Assigned Clip");
                     if (node.ClipId != 0)
                     {
                         SceneAudioClip clip = editor.Scene.FindAudioClip(node.ClipId);
-                        audio = clip != null ? clip.Name : $"Missing #{node.ClipId}";
+                        audio = clip != null ? clip.Name : Loc.F("Missing #{0}", node.ClipId);
                     }
 
-                    return $"Audio: {audio} -> {target}";
+                    return Loc.F("Audio: {0} -> {1}", audio, target);
                 case SceneActionKind.PlayAnimation:
-                    string animation = "Assigned Clip";
+                    string animation = Loc.T("Assigned Clip");
                     if (node.ClipId != 0)
                     {
                         SceneAnimationClip clip = editor.Scene.FindAnimationClip(node.ClipId);
-                        animation = clip != null ? clip.Name : $"Missing #{node.ClipId}";
+                        animation = clip != null ? clip.Name : Loc.F("Missing #{0}", node.ClipId);
                     }
 
-                    return $"Anim: {animation} -> {target}";
+                    return Loc.F("Anim: {0} -> {1}", animation, target);
                 case SceneActionKind.SetVelocity:
-                    return $"Velocity ({node.Value.X:0.#}, {node.Value.Y:0.#}) -> {target}";
+                    return Loc.F("Velocity ({0:0.#}, {1:0.#}) -> {2}", node.Value.X, node.Value.Y, target);
                 case SceneActionKind.ApplyImpulse:
-                    return $"Impulse ({node.Value.X:0.#}, {node.Value.Y:0.#}) -> {target}";
+                    return Loc.F("Impulse ({0:0.#}, {1:0.#}) -> {2}", node.Value.X, node.Value.Y, target);
                 case SceneActionKind.SetActive:
-                    return $"Active {(node.BoolValue ? "On" : "Off")} -> {target}";
+                    return Loc.F("Active {0} -> {1}", node.BoolValue ? Loc.T("On") : Loc.T("Off"), target);
                 default:
-                    return $"Destroy -> {target}";
+                    return Loc.F("Destroy -> {0}", target);
             }
         }
 
@@ -1098,12 +1124,12 @@ namespace Alis.App.Engine.Windows
         {
             if (targetObjectId == 0)
             {
-                return "This Object";
+                return Loc.T("This Object");
             }
 
             if (targetObjectId < 0)
             {
-                return "Triggering Object";
+                return Loc.T("Triggering Object");
             }
 
             for (int i = 0; i < editor.Scene.Objects.Count; i++)
@@ -1111,11 +1137,11 @@ namespace Alis.App.Engine.Windows
                 SceneObject candidate = editor.Scene.Objects[i];
                 if (candidate != null && candidate.Id == targetObjectId)
                 {
-                    return $"{candidate.Name} (#{candidate.Id})";
+                    return Loc.F("{0} (#{1})", candidate.Name, candidate.Id);
                 }
             }
 
-            return $"Missing #{targetObjectId}";
+            return Loc.F("Missing #{0}", targetObjectId);
         }
 
         private static bool DragFloat(EditorState editor, string label, ref float value, float speed, float min, float max)

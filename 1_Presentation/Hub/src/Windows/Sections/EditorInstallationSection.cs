@@ -38,6 +38,7 @@ using System.Threading.Tasks;
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Entity;
 using Alis.Core.Aspect.Logging;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
@@ -87,7 +88,7 @@ namespace Alis.App.Hub.Windows.Sections
         /// </summary>
         private static void InstallNewVersion()
         {
-            ImGui.OpenPopup("Install_New_Version");
+            ImGui.OpenPopup(Loc.T("Install New Version"));
         }
 
         /// <summary>
@@ -97,13 +98,13 @@ namespace Alis.App.Hub.Windows.Sections
         {
             ImGui.SetNextWindowSize(new Vector2F(500, 250));
             ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 250, ImGui.GetIo().DisplaySize.Y / 2 - 125));
-            if (ImGui.BeginPopupModal("Install_New_Version", ref IsVisible, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            if (ImGui.BeginPopupModal(Loc.T("Install New Version"), ref IsVisible, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
             {
                 if (versions.Length == 0)
                 {
-                    ImGui.Text("No versions available.");
+                    ImGui.Text(Loc.T("No versions available."));
                     ImGui.Separator();
-                    if (ImGui.Button("Close"))
+                    if (ImGui.Button(Loc.T("Close")))
                     {
                         ImGui.CloseCurrentPopup();
                         IsVisible = false;
@@ -113,11 +114,11 @@ namespace Alis.App.Hub.Windows.Sections
                     return;
                 }
 
-                ImGui.Text("Select the version to install:");
+                ImGui.Text(Loc.T("Select the version to install:"));
                 ImGui.Separator();
 
                 ImGui.SetNextItemWidth(100);
-                if (ImGui.BeginCombo("Version", $"{versions[selectedVersionIndex]}", ImGuiComboFlags.HeightLarge))
+                if (ImGui.BeginCombo(Loc.T("Version"), $"{versions[selectedVersionIndex]}", ImGuiComboFlags.HeightLarge))
                 {
                     for (int i = 0; i < versions.Length; i++)
                     {
@@ -132,7 +133,7 @@ namespace Alis.App.Hub.Windows.Sections
 
                 ImGui.Separator();
 
-                if (ImGui.Button("Install"))
+                if (ImGui.Button(Loc.T("Install")))
                 {
                     string selectedVersion = versions[selectedVersionIndex];
                     StartInstallation(selectedVersion);
@@ -142,7 +143,7 @@ namespace Alis.App.Hub.Windows.Sections
 
                 ImGui.SameLine();
 
-                if (ImGui.Button("Cancel"))
+                if (ImGui.Button(Loc.T("Cancel")))
                 {
                     ImGui.CloseCurrentPopup();
                     IsVisible = false;
@@ -370,7 +371,7 @@ namespace Alis.App.Hub.Windows.Sections
         {
             DetectInstalledVersions();
 
-            if (ImGui.Button("Install New Version"))
+            if (ImGui.Button(Loc.T("Install New Version")))
             {
                 InstallNewVersion();
             }
@@ -392,9 +393,9 @@ namespace Alis.App.Hub.Windows.Sections
                 return;
             }
 
-            ImGui.TableSetupColumn("Version", ImGuiTableColumnFlags.WidthFixed, 100);
-            ImGui.TableSetupColumn("Installation Date", ImGuiTableColumnFlags.WidthFixed, 150);
-            ImGui.TableSetupColumn("Actions", ImGuiTableColumnFlags.WidthStretch);
+            ImGui.TableSetupColumn(Loc.T("Version") + "##colVersion", ImGuiTableColumnFlags.WidthFixed, 100);
+            ImGui.TableSetupColumn(Loc.T("Installation Date") + "##colDate", ImGuiTableColumnFlags.WidthFixed, 150);
+            ImGui.TableSetupColumn(Loc.T("Actions") + "##colActions", ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableHeadersRow();
 
             foreach (InstalledVersion version in installedVersions)
@@ -420,24 +421,24 @@ namespace Alis.App.Hub.Windows.Sections
 
             ImGui.TableSetColumnIndex(2);
 
-            if (ImGui.Button($"Actions##{version.Version}"))
+            if (ImGui.Button(Loc.T("Actions") + $"##{version.Version}"))
             {
                 ImGui.OpenPopup($"ActionsPopup##{version.Version}");
             }
 
             if (ImGui.BeginPopup($"ActionsPopup##{version.Version}"))
             {
-                if (ImGui.MenuItem("Reveal in Finder"))
+                if (ImGui.MenuItem(Loc.T("Reveal in Finder")))
                 {
                     RevealInFinder(version.InstallPath);
                 }
 
-                if (ImGui.MenuItem("Open in Terminal"))
+                if (ImGui.MenuItem(Loc.T("Open in Terminal")))
                 {
                     OpenInTerminal(version.InstallPath);
                 }
 
-                if (ImGui.MenuItem("Delete"))
+                if (ImGui.MenuItem(Loc.T("Delete")))
                 {
                     DeleteInstallation(version.InstallPath);
                 }

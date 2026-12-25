@@ -40,6 +40,8 @@ using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -50,7 +52,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The terminal
         /// </summary>
-        public static readonly string NameWindow = $"{FontAwesome5.Terminal} Console";
+        public static string NameWindow => $"{FontAwesome5.Terminal} {Loc.T("Console")}###ConsoleWindow";
 
         /// <summary>
         ///     The command ptr kept for backwards compatibility with older callers.
@@ -240,132 +242,132 @@ namespace Alis.App.Engine.Windows
             switch (verb)
             {
                 case "help":
-                    WriteInfo("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info");
+                    WriteInfo(Loc.T("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info"));
                     break;
                 case "clear":
                     ClearOutput();
                     break;
                 case "play":
                     editor?.Play();
-                    WriteInfo("Play mode started.");
+                    WriteInfo(Loc.T("Play mode started."));
                     break;
                 case "pause":
                     editor?.TogglePause();
-                    WriteInfo(editor != null && editor.IsPaused ? "Play mode paused." : "Play mode resumed.");
+                    WriteInfo(editor != null && editor.IsPaused ? Loc.T("Play mode paused.") : Loc.T("Play mode resumed."));
                     break;
                 case "stop":
                     editor?.Stop();
-                    WriteInfo("Play mode stopped.");
+                    WriteInfo(Loc.T("Play mode stopped."));
                     break;
                 case "step":
                     editor?.Step();
-                    WriteInfo("Simulation stepped one frame.");
+                    WriteInfo(Loc.T("Simulation stepped one frame."));
                     break;
                 case "save":
                     if (editor != null)
                     {
-                        WriteInfo(editor.SaveScene(projectPath) ? "Scene saved: " + editor.StatusMessage : "Save failed: " + editor.StatusMessage);
+                        WriteInfo(editor.SaveScene(projectPath) ? Loc.F("Scene saved: {0}", editor.StatusMessage) : Loc.F("Save failed: {0}", editor.StatusMessage));
                     }
                     else
                     {
-                        WriteWarning("No editor state available.");
+                        WriteWarning(Loc.T("No editor state available."));
                     }
 
                     break;
                 case "load":
                     if (editor != null)
                     {
-                        WriteInfo(editor.LoadScene(projectPath) ? "Scene loaded." : "Load failed: " + editor.StatusMessage);
+                        WriteInfo(editor.LoadScene(projectPath) ? Loc.T("Scene loaded.") : Loc.F("Load failed: {0}", editor.StatusMessage));
                     }
                     else
                     {
-                        WriteWarning("No editor state available.");
+                        WriteWarning(Loc.T("No editor state available."));
                     }
 
                     break;
                 case "sample":
                     editor?.LoadSampleScene();
-                    WriteInfo("Sample scene loaded.");
+                    WriteInfo(Loc.T("Sample scene loaded."));
                     break;
                 case "new":
                     editor?.NewScene();
-                    WriteInfo("New scene created.");
+                    WriteInfo(Loc.T("New scene created."));
                     break;
                 case "scene":
                     if (editor != null)
                     {
-                        WriteInfo($"Scene '{editor.Scene.Name}': objects={editor.Scene.Objects.Count}, joints={editor.Scene.Joints.Count}, animClips={editor.Scene.AnimationClips.Count}, audioClips={editor.Scene.AudioClips.Count}, mode={(editor.IsPlaying ? (editor.IsPaused ? "Paused" : "Playing") : "Edit")}");
+                        WriteInfo(Loc.F("Scene '{0}': objects={1}, joints={2}, animClips={3}, audioClips={4}, mode={5}", editor.Scene.Name, editor.Scene.Objects.Count, editor.Scene.Joints.Count, editor.Scene.AnimationClips.Count, editor.Scene.AudioClips.Count, editor.IsPlaying ? (editor.IsPaused ? Loc.T("Paused") : Loc.T("Playing")) : Loc.T("Edit")));
                     }
                     else
                     {
-                        WriteWarning("No editor state available.");
+                        WriteWarning(Loc.T("No editor state available."));
                     }
 
                     break;
                 case "spawn":
                     if (editor == null)
                     {
-                        WriteWarning("No editor state available.");
+                        WriteWarning(Loc.T("No editor state available."));
                         break;
                     }
 
                     string shapeName = parts.Length > 1 ? parts[1] : "rectangle";
                     SceneObject created = editor.CreateObject(ParseShape(shapeName));
-                    WriteInfo(created != null ? $"Created {created.Name} (#{created.Id})." : $"Unknown shape '{shapeName}'.");
+                    WriteInfo(created != null ? Loc.F("Created {0} (#{1}).", created.Name, created.Id) : Loc.F("Unknown shape '{0}'.", shapeName));
                     break;
                 case "select":
                     if (editor != null && parts.Length > 1 && int.TryParse(parts[1], out int objectId))
                     {
                         editor.SelectObject(objectId);
-                        WriteInfo(editor.GetSelectedObject() != null ? $"Selected #{objectId}." : $"Object #{objectId} not found.");
+                        WriteInfo(editor.GetSelectedObject() != null ? Loc.F("Selected #{0}.", objectId) : Loc.F("Object #{0} not found.", objectId));
                     }
                     else
                     {
-                        WriteWarning("Usage: select <id>");
+                        WriteWarning(Loc.T("Usage: select <id>"));
                     }
 
                     break;
                 case "delete":
                     if (editor != null && editor.DeleteSelected())
                     {
-                        WriteInfo("Deleted selected object.");
+                        WriteInfo(Loc.T("Deleted selected object."));
                     }
                     else
                     {
-                        WriteWarning("No selected object to delete.");
+                        WriteWarning(Loc.T("No selected object to delete."));
                     }
 
                     break;
                 case "duplicate":
                     if (editor != null && editor.DuplicateSelected() != null)
                     {
-                        WriteInfo("Duplicated selected object.");
+                        WriteInfo(Loc.T("Duplicated selected object."));
                     }
                     else
                     {
-                        WriteWarning("No selected object to duplicate.");
+                        WriteWarning(Loc.T("No selected object to duplicate."));
                     }
 
                     break;
                 case "copy":
                     if (editor != null && editor.CopySelected())
                     {
-                        WriteInfo("Copied selected object.");
+                        WriteInfo(Loc.T("Copied selected object."));
                     }
                     else
                     {
-                        WriteWarning("No selected object to copy.");
+                        WriteWarning(Loc.T("No selected object to copy."));
                     }
 
                     break;
                 case "paste":
                     if (editor != null && editor.Paste() != null)
                     {
-                        WriteInfo("Pasted clipboard object.");
+                        WriteInfo(Loc.T("Pasted clipboard object."));
                     }
                     else
                     {
-                        WriteWarning("Clipboard is empty.");
+                        WriteWarning(Loc.T("Clipboard is empty."));
                     }
 
                     break;
@@ -381,7 +383,7 @@ namespace Alis.App.Engine.Windows
                             editor.FrameScene();
                         }
 
-                        WriteInfo("View framed.");
+                        WriteInfo(Loc.T("View framed."));
                     }
 
                     break;
@@ -389,11 +391,11 @@ namespace Alis.App.Engine.Windows
                     if (parts.Length > 1 && parts[1].Equals("layout", StringComparison.OrdinalIgnoreCase))
                     {
                         SpaceWork?.ToolWindows?.RequestResetLayout();
-                        WriteInfo("Tool window layout reset requested.");
+                        WriteInfo(Loc.T("Tool window layout reset requested."));
                     }
                     else
                     {
-                        WriteWarning("Usage: reset layout");
+                        WriteWarning(Loc.T("Usage: reset layout"));
                     }
 
                     break;
@@ -401,23 +403,23 @@ namespace Alis.App.Engine.Windows
                     SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.NodeGraph);
                     if (editor == null)
                     {
-                        WriteWarning("No editor state available.");
+                        WriteWarning(Loc.T("No editor state available."));
                     }
                     else
                     {
                         SceneObject selectedObject = editor.GetSelectedObject();
                         if (selectedObject == null)
                         {
-                            WriteInfo("Node Graph window opened. Select an object to edit its node script.");
+                            WriteInfo(Loc.T("Node Graph window opened. Select an object to edit its node script."));
                         }
                         else if (selectedObject.NodeGraph == null)
                         {
-                            WriteInfo($"Node Graph window opened for {selectedObject.Name} (no script yet; use 'node new').");
+                            WriteInfo(Loc.F("Node Graph window opened for {0} (no script yet; use 'node new').", selectedObject.Name));
                         }
                         else
                         {
                             SceneNodeGraph selectedGraph = selectedObject.NodeGraph;
-                            WriteInfo($"Node Graph window opened for {selectedObject.Name}: nodes={selectedGraph.Nodes.Count}, links={selectedGraph.Links.Count}, enabled={selectedGraph.Enabled}.");
+                            WriteInfo(Loc.F("Node Graph window opened for {0}: nodes={1}, links={2}, enabled={3}.", selectedObject.Name, selectedGraph.Nodes.Count, selectedGraph.Links.Count, selectedGraph.Enabled));
                         }
                     }
 
@@ -425,14 +427,14 @@ namespace Alis.App.Engine.Windows
                 case "node":
                     if (editor == null)
                     {
-                        WriteWarning("No editor state available.");
+                        WriteWarning(Loc.T("No editor state available."));
                         break;
                     }
 
                     ExecuteNodeCommand(editor, parts);
                     break;
                 default:
-                    WriteWarning($"Unknown command '{verb}'. Type 'help' for available commands.");
+                    WriteWarning(Loc.F("Unknown command '{0}'. Type 'help' for available commands.", verb));
                     break;
             }
         }
@@ -467,7 +469,7 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal void RenderFilterAndActionButtons()
         {
-            if (EditorUi.ToolbarButton(FontAwesome5.TrashAlt, "Clear console output"))
+            if (EditorUi.ToolbarButton(FontAwesome5.TrashAlt, Loc.T("Clear console output")))
             {
                 ClearOutput();
             }
@@ -486,37 +488,37 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.List, "Show all lines", Filter == ConsoleFilter.All))
+            if (EditorUi.ToolbarButton(FontAwesome5.List, Loc.T("Show all lines"), Filter == ConsoleFilter.All))
             {
                 Filter = ConsoleFilter.All;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.TimesCircle, "Show errors", Filter == ConsoleFilter.Errors))
+            if (EditorUi.ToolbarButton(FontAwesome5.TimesCircle, Loc.T("Show errors"), Filter == ConsoleFilter.Errors))
             {
                 Filter = ConsoleFilter.Errors;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.ExclamationTriangle, "Show warnings", Filter == ConsoleFilter.Warnings))
+            if (EditorUi.ToolbarButton(FontAwesome5.ExclamationTriangle, Loc.T("Show warnings"), Filter == ConsoleFilter.Warnings))
             {
                 Filter = ConsoleFilter.Warnings;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.InfoCircle, "Show info / log lines", Filter == ConsoleFilter.Info))
+            if (EditorUi.ToolbarButton(FontAwesome5.InfoCircle, Loc.T("Show info / log lines"), Filter == ConsoleFilter.Info))
             {
                 Filter = ConsoleFilter.Info;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Copy, "Copy visible output"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Copy, Loc.T("Copy visible output")))
             {
                 CopyVisibleOutput();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Sync, _autoScroll ? "Auto-scroll: on" : "Auto-scroll: off", _autoScroll))
+            if (EditorUi.ToolbarButton(FontAwesome5.Sync, _autoScroll ? Loc.T("Auto-scroll: on") : Loc.T("Auto-scroll: off"), _autoScroll))
             {
                 _autoScroll = !_autoScroll;
             }
@@ -550,8 +552,8 @@ namespace Alis.App.Engine.Windows
             if (!hasVisibleLine)
             {
                 ImGui.TextDisabled(consoleOutput.Length == 0
-                    ? "Console output is empty. Logs and diagnostics appear here."
-                    : "No console lines match the current search and filter.");
+                    ? Loc.T("Console output is empty. Logs and diagnostics appear here.")
+                    : Loc.T("No console lines match the current search and filter."));
             }
 
             if (_autoScroll && consoleOutput.Length != _lastOutputLength)
@@ -579,7 +581,7 @@ namespace Alis.App.Engine.Windows
             if (ImGui.IsItemHovered())
             {
                 ImGui.BeginTooltip();
-                ImGui.TextUnformatted("Type 'help' and press Enter to list editor commands.");
+                ImGui.TextUnformatted(Loc.T("Type 'help' and press Enter to list editor commands."));
                 ImGui.EndTooltip();
             }
         }
@@ -725,7 +727,7 @@ namespace Alis.App.Engine.Windows
             SceneObject owner = editor.GetSelectedObject();
             if (owner == null)
             {
-                WriteWarning("Select an object first (use 'select <id>').");
+                WriteWarning(Loc.T("Select an object first (use 'select <id>')."));
                 return;
             }
 
@@ -735,7 +737,7 @@ namespace Alis.App.Engine.Windows
                 case "new":
                     if (editor.IsPlaying)
                     {
-                        WriteWarning("Stop play mode to edit node graphs.");
+                        WriteWarning(Loc.T("Stop play mode to edit node graphs."));
                     }
                     else if (owner.NodeGraph != null)
                     {
@@ -749,12 +751,12 @@ namespace Alis.App.Engine.Windows
 
                     break;
                 case "delete":
-                    WriteInfo(editor.DeleteNodeGraph(owner) ? $"Deleted node graph from {owner.Name}." : "No node graph to delete or play mode is active.");
+                    WriteInfo(editor.DeleteNodeGraph(owner) ? Loc.F("Deleted node graph from {0}.", owner.Name) : Loc.T("No node graph to delete or play mode is active."));
                     break;
                 case "add":
                     if (owner.NodeGraph == null)
                     {
-                        WriteWarning("No node graph. Run 'node new' first.");
+                        WriteWarning(Loc.T("No node graph. Run 'node new' first."));
                         break;
                     }
 
@@ -779,7 +781,7 @@ namespace Alis.App.Engine.Windows
                 case "link":
                     if (owner.NodeGraph == null)
                     {
-                        WriteWarning("No node graph. Run 'node new' first.");
+                        WriteWarning(Loc.T("No node graph. Run 'node new' first."));
                         break;
                     }
 
@@ -815,7 +817,7 @@ namespace Alis.App.Engine.Windows
                     }
                     else
                     {
-                        WriteWarning("Connection rejected: " + error);
+                        WriteWarning(Loc.F("Connection rejected: {0}", error));
                     }
 
                     break;

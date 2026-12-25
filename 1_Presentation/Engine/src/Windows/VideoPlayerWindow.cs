@@ -3,6 +3,8 @@ using Alis.App.Engine.Editor;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -13,7 +15,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The video player window title.
         /// </summary>
-        public static readonly string WindowName = $"{FontAwesome5.Film} Video Player";
+        public static string WindowName => $"{FontAwesome5.Film} {Loc.T("Video Player")}###VideoPlayerWindow";
 
         /// <summary>
         ///     Window flags.

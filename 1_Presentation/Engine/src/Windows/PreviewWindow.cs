@@ -3,6 +3,8 @@ using Alis.App.Engine.Editor;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -13,7 +15,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The preview window title.
         /// </summary>
-        public static readonly string WindowName = $"{FontAwesome5.FileImage} Preview";
+        public static string WindowName => $"{FontAwesome5.FileImage} {Loc.T("Preview")}###PreviewWindow";
 
         /// <summary>
         ///     Window flags.

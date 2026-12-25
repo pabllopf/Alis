@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Alis.App.Engine.Shortcut;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Platforms;
 
 namespace Alis.App.Engine.Menus
@@ -180,14 +181,22 @@ namespace Alis.App.Engine.Menus
             Add(help, "Quit Alis", "Quit Alis");
             groups.Add(help);
 
+            AppMenuGroup language = Group("Language");
+            foreach (LanguageInfo info in Loc.Languages)
+            {
+                language.Items.Add(AppMenuItem.Command(info.NativeName, "language:" + info.Code));
+            }
+
+            groups.Add(language);
+
             return groups;
         }
 
-        private static AppMenuGroup Group(string title) => new AppMenuGroup {Title = title};
+        private static AppMenuGroup Group(string title) => new AppMenuGroup {Title = Loc.T(title)};
 
         private static void Add(AppMenuGroup group, string label, string action, string shortcut = "")
         {
-            group.Items.Add(AppMenuItem.Command(label, action, shortcut));
+            group.Items.Add(AppMenuItem.Command(Loc.T(label), action, shortcut));
         }
 
         private static void Separator(AppMenuGroup group) => group.Items.Add(AppMenuItem.SeparatorItem());

@@ -30,7 +30,9 @@
 using System;
 using System.Collections.Generic;
 using Alis.App.Hub.Core;
+using Alis.App.Hub.Localization;
 using Alis.App.Hub.Menus;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.App.Hub.Windows.Sections;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Platforms;
@@ -62,12 +64,12 @@ namespace Alis.App.Hub.Windows
         /// <summary>
         ///     The gamepad
         /// </summary>
-        internal readonly string[] menuItems =
+        internal string[] menuItems => new[]
         {
-            $"{FontAwesome5.Cube} Projects",
-            $"{FontAwesome5.Download} Installs",
-            $"{FontAwesome5.Book} Learn",
-            $"{FontAwesome5.Gamepad} Community"
+            $"{FontAwesome5.Cube} {Loc.T("Projects")}",
+            $"{FontAwesome5.Download} {Loc.T("Installs")}",
+            $"{FontAwesome5.Book} {Loc.T("Learn")}",
+            $"{FontAwesome5.Gamepad} {Loc.T("Community")}"
         };
 
         /// <summary>
@@ -178,7 +180,7 @@ namespace Alis.App.Hub.Windows
         /// <summary>Selects one of the Hub sections (0 Projects, 1 Installs, 2 Learn, 3 Community).</summary>
         public void SelectSection(int index)
         {
-            selectedMenuItem = Math.Clamp(index, 0, menuItems.Length - 1);
+            selectedMenuItem = Math.Clamp(index, 0, 3);
         }
 
         /// <summary>Refreshes the currently selected Hub section.</summary>
@@ -242,24 +244,24 @@ namespace Alis.App.Hub.Windows
             if (_openAboutRequested)
             {
                 _openAboutRequested = false;
-                ImGui.OpenPopup("About Alis");
+                ImGui.OpenPopup(Loc.T("About Alis"));
             }
 
             if (_openPreferencesRequested)
             {
                 _openPreferencesRequested = false;
-                ImGui.OpenPopup("Preferences");
+                ImGui.OpenPopup(Loc.T("Preferences"));
             }
 
-            if (ImGui.BeginPopupModal("About Alis"))
+            if (ImGui.BeginPopupModal(Loc.T("About Alis")))
             {
-                ImGui.TextUnformatted("Alis Hub");
-                ImGui.TextUnformatted("Version latest");
-                ImGui.TextUnformatted("by Pablo Perdomo Falcón");
+                ImGui.TextUnformatted(Loc.T("Alis Hub"));
+                ImGui.TextUnformatted(Loc.T("Version latest"));
+                ImGui.TextUnformatted(Loc.T("by Pablo Perdomo Falcón"));
                 ImGui.Separator();
-                ImGui.TextUnformatted("Manage projects, editor installations and community resources.");
+                ImGui.TextUnformatted(Loc.T("Manage projects, editor installations and community resources."));
                 ImGui.Spacing();
-                if (ImGui.Button("Close##aboutClose"))
+                if (ImGui.Button(Loc.T("Close") + "##aboutClose"))
                 {
                     ImGui.CloseCurrentPopup();
                 }
@@ -267,13 +269,41 @@ namespace Alis.App.Hub.Windows
                 ImGui.EndPopup();
             }
 
-            if (ImGui.BeginPopupModal("Preferences"))
+            if (ImGui.BeginPopupModal(Loc.T("Preferences")))
             {
-                ImGui.TextUnformatted("Preferences");
+                ImGui.TextUnformatted(Loc.T("Preferences"));
                 ImGui.Separator();
-                ImGui.TextUnformatted("Hub preferences and default editor paths.");
+                ImGui.TextUnformatted(Loc.T("Hub preferences and default editor paths."));
                 ImGui.Spacing();
-                if (ImGui.Button("Close##prefsClose"))
+                ImGui.TextUnformatted(Loc.T("Language"));
+                LanguageInfo current = null;
+                IReadOnlyList<LanguageInfo> languages = Loc.Languages;
+                for (int i = 0; i < languages.Count; i++)
+                {
+                    if (languages[i].Code == Loc.CurrentLanguage)
+                    {
+                        current = languages[i];
+                        break;
+                    }
+                }
+
+                ImGui.SetNextItemWidth(220f);
+                if (ImGui.BeginCombo("##HubLanguage", current != null ? current.NativeName : Loc.CurrentLanguage))
+                {
+                    for (int i = 0; i < languages.Count; i++)
+                    {
+                        LanguageInfo info = languages[i];
+                        if (ImGui.Selectable(info.NativeName, info.Code == Loc.CurrentLanguage))
+                        {
+                            HubLocalization.SetLanguage(info.Code);
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                ImGui.Spacing();
+                if (ImGui.Button(Loc.T("Close") + "##prefsClose"))
                 {
                     ImGui.CloseCurrentPopup();
                 }
@@ -296,7 +326,7 @@ namespace Alis.App.Hub.Windows
             ButtonsLeftMenu(scale);
 
             ImGui.SetCursorPosY(MathF.Max(ImGui.GetCursorPosY(), contentHeight - 70 * scale));
-            if (ImGui.Button($"{FontAwesome5.Cog} Preferences", new Vector2F(200 * scale, 40 * scale)))
+            if (ImGui.Button($"{FontAwesome5.Cog} {Loc.T("Preferences")}", new Vector2F(200 * scale, 40 * scale)))
             {
                 _openPreferencesRequested = true;
             }

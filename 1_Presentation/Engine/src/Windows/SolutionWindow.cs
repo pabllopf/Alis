@@ -6,6 +6,8 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -16,7 +18,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The window name.
         /// </summary>
-        internal static readonly string NameWindow = $"{FontAwesome5.ProjectDiagram} Hierarchy";
+        internal static string NameWindow => $"{FontAwesome5.ProjectDiagram} {Loc.T("Hierarchy")}###HierarchyWindow";
 
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
 
@@ -73,37 +75,37 @@ namespace Alis.App.Engine.Windows
         private static void RenderToolbar(EditorState editor)
         {
             ImGui.BeginDisabled(editor.IsPlaying);
-            if (EditorUi.ToolbarButton(FontAwesome5.Plus, "Add empty"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Plus, Loc.T("Add empty")))
             {
                 editor.CreateObject(SceneShapeKind.Empty);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Square, "Add rectangle"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Square, Loc.T("Add rectangle")))
             {
                 editor.CreateObject(SceneShapeKind.Rectangle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Circle, "Add circle"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Circle, Loc.T("Add circle")))
             {
                 editor.CreateObject(SceneShapeKind.Circle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.DrawPolygon, "Add triangle"))
+            if (EditorUi.ToolbarButton(FontAwesome5.DrawPolygon, Loc.T("Add triangle")))
             {
                 editor.CreateObject(SceneShapeKind.Triangle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Copy, "Duplicate selected", false, editor.GetSelectedObject() != null))
+            if (EditorUi.ToolbarButton(FontAwesome5.Copy, Loc.T("Duplicate selected"), false, editor.GetSelectedObject() != null))
             {
                 editor.DuplicateSelected();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Trash, "Delete selected", false, editor.GetSelectedObject() != null))
+            if (EditorUi.ToolbarButton(FontAwesome5.Trash, Loc.T("Delete selected"), false, editor.GetSelectedObject() != null))
             {
                 editor.DeleteSelected();
             }
@@ -127,7 +129,7 @@ namespace Alis.App.Engine.Windows
 
             if (ordered.Count == 0)
             {
-                ImGui.TextDisabled("The scene is empty.");
+                ImGui.TextDisabled(Loc.T("The scene is empty."));
                 return;
             }
 
@@ -156,20 +158,20 @@ namespace Alis.App.Engine.Windows
 
                 if (ImGui.BeginPopupContextItem("##ObjectContext"))
                 {
-                    if (ImGui.MenuItem("Duplicate"))
+                    if (ImGui.MenuItem(Loc.T("Duplicate")))
                     {
                         editor.SelectObject(sceneObject.Id);
                         editor.DuplicateSelected();
                     }
 
-                    if (ImGui.MenuItem("Delete"))
+                    if (ImGui.MenuItem(Loc.T("Delete")))
                     {
                         editor.SelectObject(sceneObject.Id);
                         editor.DeleteSelected();
                     }
 
                     ImGui.Separator();
-                    if (ImGui.MenuItem("Frame"))
+                    if (ImGui.MenuItem(Loc.T("Frame")))
                     {
                         editor.SelectObject(sceneObject.Id);
                         editor.FrameSelected();
@@ -180,7 +182,7 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.SameLine();
                 string visibleIcon = sceneObject.Visible ? FontAwesome5.Eye : FontAwesome5.EyeSlash;
-                if (EditorUi.ToolbarButton($"{visibleIcon}##Vis{sceneObject.Id}", sceneObject.Visible ? "Hide" : "Show", false, !editor.IsPlaying))
+                if (EditorUi.ToolbarButton($"{visibleIcon}##Vis{sceneObject.Id}", sceneObject.Visible ? Loc.T("Hide") : Loc.T("Show"), false, !editor.IsPlaying))
                 {
                     editor.BeforeChange();
                     sceneObject.Visible = !sceneObject.Visible;
@@ -188,7 +190,7 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.SameLine();
                 string lockIcon = sceneObject.Locked ? FontAwesome5.Lock : FontAwesome5.Unlock;
-                if (EditorUi.ToolbarButton($"{lockIcon}##Lock{sceneObject.Id}", sceneObject.Locked ? "Unlock" : "Lock", false, !editor.IsPlaying))
+                if (EditorUi.ToolbarButton($"{lockIcon}##Lock{sceneObject.Id}", sceneObject.Locked ? Loc.T("Unlock") : Loc.T("Lock"), false, !editor.IsPlaying))
                 {
                     editor.BeforeChange();
                     sceneObject.Locked = !sceneObject.Locked;

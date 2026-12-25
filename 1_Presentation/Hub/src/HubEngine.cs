@@ -227,6 +227,7 @@ namespace Alis.App.Hub
         /// </summary>
         public void Run()
         {
+            Alis.App.Hub.Localization.HubLocalization.Initialize();
             const double targetFrameTime = 1.0 / 60.0;
             Stopwatch frameTimer = Stopwatch.StartNew();
             double lastTime = frameTimer.Elapsed.TotalSeconds;

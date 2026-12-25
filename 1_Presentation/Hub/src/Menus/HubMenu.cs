@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Alis.App.Hub.Core;
+using Alis.App.Hub.Localization;
 using Alis.App.Hub.Utils;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
 
@@ -52,14 +54,22 @@ namespace Alis.App.Hub.Menus
             Add(help, "About Alis", "About Alis");
             groups.Add(help);
 
+            AppMenuGroup language = Group("Language");
+            foreach (LanguageInfo info in Loc.Languages)
+            {
+                language.Items.Add(AppMenuItem.Command(info.NativeName, "language:" + info.Code));
+            }
+
+            groups.Add(language);
+
             return groups;
         }
 
-        private static AppMenuGroup Group(string title) => new AppMenuGroup {Title = title};
+        private static AppMenuGroup Group(string title) => new AppMenuGroup {Title = Loc.T(title)};
 
         private static void Add(AppMenuGroup group, string label, string action, string shortcut = "")
         {
-            group.Items.Add(AppMenuItem.Command(label, action, shortcut));
+            group.Items.Add(AppMenuItem.Command(Loc.T(label), action, shortcut));
         }
 
         private static void Separator(AppMenuGroup group) => group.Items.Add(AppMenuItem.SeparatorItem());
@@ -85,6 +95,12 @@ namespace Alis.App.Hub.Menus
         {
             try
             {
+                if (action != null && action.StartsWith("language:", StringComparison.OrdinalIgnoreCase))
+                {
+                    HubLocalization.SetLanguage(action.Substring("language:".Length));
+                    return;
+                }
+
                 switch (action)
                 {
                     case "About Alis":
@@ -166,8 +182,17 @@ namespace Alis.App.Hub.Menus
             }
 
             _installAttempted = true;
+            Loc.LanguageChanged += OnLanguageChanged;
             NativeAppMenu.Install(HubMenuCatalog.BuildGroups(), HubMenuAction.Execute);
             return NativeAppMenu.IsInstalled;
+        }
+
+        private static void OnLanguageChanged(string language)
+        {
+            if (_installAttempted)
+            {
+                NativeAppMenu.Install(HubMenuCatalog.BuildGroups(), HubMenuAction.Execute);
+            }
         }
     }
 }
