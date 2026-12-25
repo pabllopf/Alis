@@ -39,6 +39,16 @@ namespace Alis.App.Engine.Editor
             AppendInt(builder, ref first, "NextAudioClipId", scene.NextAudioClipId);
             AppendFloat(builder, ref first, "ListenerX", scene.AudioListenerPosition.X);
             AppendFloat(builder, ref first, "ListenerY", scene.AudioListenerPosition.Y);
+            SceneCamera2D camera = scene.Camera ?? new SceneCamera2D();
+            AppendBool(builder, ref first, "CameraEnabled", camera.Enabled);
+            AppendFloat(builder, ref first, "CameraPosX", camera.Position.X);
+            AppendFloat(builder, ref first, "CameraPosY", camera.Position.Y);
+            AppendFloat(builder, ref first, "CameraZoom", camera.Zoom);
+            AppendInt(builder, ref first, "CameraFollowId", camera.FollowObjectId);
+            AppendFloat(builder, ref first, "CameraOffsetX", camera.FollowOffset.X);
+            AppendFloat(builder, ref first, "CameraOffsetY", camera.FollowOffset.Y);
+            AppendFloat(builder, ref first, "CameraSmoothing", camera.Smoothing);
+            AppendBool(builder, ref first, "CameraClampToWorld", camera.ClampToWorld);
             AppendName(builder, ref first, "Objects");
             builder.Append('[');
 
@@ -128,6 +138,20 @@ namespace Alis.App.Engine.Editor
                     AudioListenerPosition = new Vector2F(
                         GetFloat(root, "ListenerX", 640f),
                         GetFloat(root, "ListenerY", 360f)),
+                    Camera = new SceneCamera2D
+                    {
+                        Enabled = GetBool(root, "CameraEnabled", true),
+                        Position = new Vector2F(
+                            GetFloat(root, "CameraPosX", 640f),
+                            GetFloat(root, "CameraPosY", 360f)),
+                        Zoom = MathF.Max(0.001f, GetFloat(root, "CameraZoom", 0.5f)),
+                        FollowObjectId = GetInt(root, "CameraFollowId", 0),
+                        FollowOffset = new Vector2F(
+                            GetFloat(root, "CameraOffsetX", 0f),
+                            GetFloat(root, "CameraOffsetY", 0f)),
+                        Smoothing = MathF.Max(0f, GetFloat(root, "CameraSmoothing", 5f)),
+                        ClampToWorld = GetBool(root, "CameraClampToWorld", true)
+                    },
                     Objects = new List<SceneObject>(),
                     Joints = new List<SceneJoint>(),
                     AnimationClips = new List<SceneAnimationClip>(),
@@ -262,7 +286,22 @@ namespace Alis.App.Engine.Editor
             AppendBool(builder, ref first, "AudioPlayOnStart", sceneObject.AudioPlayOnStart);
             AppendFloat(builder, ref first, "AudioVolume", sceneObject.AudioVolume);
             AppendFloat(builder, ref first, "AudioMaxDistance", sceneObject.AudioMaxDistance);
-            builder.Append('}');
+            AppendName(builder, ref first, "Behaviors");
+            builder.Append('[');
+            if (sceneObject.Behaviors != null)
+            {
+                for (int i = 0; i < sceneObject.Behaviors.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    SerializeBehavior(builder, sceneObject.Behaviors[i]);
+                }
+            }
+
+            builder.Append("]}");
         }
 
         private static SceneObject DeserializeObject(string json)
@@ -275,7 +314,7 @@ namespace Alis.App.Engine.Editor
                 shape = parsedShape;
             }
 
-            return new SceneObject
+            SceneObject sceneObject = new SceneObject
             {
                 Id = GetInt(values, "Id", 0),
                 Name = GetString(values, "Name", "GameObject"),
@@ -324,8 +363,20 @@ namespace Alis.App.Engine.Editor
                 AudioSpatial = GetBool(values, "AudioSpatial", false),
                 AudioPlayOnStart = GetBool(values, "AudioPlayOnStart", false),
                 AudioVolume = Math.Clamp(GetFloat(values, "AudioVolume", 1f), 0f, 1f),
-                AudioMaxDistance = MathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f))
+                AudioMaxDistance = MathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f)),
+                Behaviors = new List<SceneBehavior>()
             };
+
+            if (values.TryGetValue("Behaviors", out string behaviorsRaw) && !string.IsNullOrWhiteSpace(behaviorsRaw))
+            {
+                List<string> behaviorJson = SplitObjectArray(behaviorsRaw);
+                for (int i = 0; i < behaviorJson.Count; i++)
+                {
+                    sceneObject.Behaviors.Add(DeserializeBehavior(behaviorJson[i]));
+                }
+            }
+
+            return sceneObject;
         }
 
         private static void SerializeJoint(StringBuilder builder, SceneJoint sceneJoint)
@@ -377,6 +428,103 @@ namespace Alis.App.Engine.Editor
                 MotorEnabled = GetBool(values, "MotorEnabled", false),
                 MotorSpeed = GetFloat(values, "MotorSpeed", 90f),
                 MaxMotorTorque = GetFloat(values, "MaxMotorTorque", 50f)
+            };
+        }
+
+        private static void SerializeBehavior(StringBuilder builder, SceneBehavior behavior)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendString(builder, ref first, "Name", behavior.Name);
+            AppendString(builder, ref first, "Kind", behavior.Kind.ToString());
+            AppendBool(builder, ref first, "Enabled", behavior.Enabled);
+            AppendFloat(builder, ref first, "Speed", behavior.Speed);
+            AppendFloat(builder, ref first, "JumpSpeed", behavior.JumpSpeed);
+            AppendFloat(builder, ref first, "Range", behavior.Range);
+            AppendFloat(builder, ref first, "Frequency", behavior.Frequency);
+            AppendInt(builder, ref first, "TargetObjectId", behavior.TargetObjectId);
+            AppendName(builder, ref first, "Actions");
+            builder.Append('[');
+            if (behavior.Actions != null)
+            {
+                for (int i = 0; i < behavior.Actions.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    SerializeAction(builder, behavior.Actions[i]);
+                }
+            }
+
+            builder.Append("]}");
+        }
+
+        private static SceneBehavior DeserializeBehavior(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            SceneBehaviorKind kind = SceneBehaviorKind.PlayerController;
+            if (values.TryGetValue("Kind", out string kindValue) &&
+                Enum.TryParse(kindValue, true, out SceneBehaviorKind parsedKind))
+            {
+                kind = parsedKind;
+            }
+
+            SceneBehavior behavior = new SceneBehavior
+            {
+                Name = GetString(values, "Name", "Behavior"),
+                Kind = kind,
+                Enabled = GetBool(values, "Enabled", true),
+                Speed = GetFloat(values, "Speed", 150f),
+                JumpSpeed = GetFloat(values, "JumpSpeed", 420f),
+                Range = GetFloat(values, "Range", 100f),
+                Frequency = GetFloat(values, "Frequency", 1f),
+                TargetObjectId = GetInt(values, "TargetObjectId", 0),
+                Actions = new List<SceneAction>()
+            };
+            if (values.TryGetValue("Actions", out string actionsRaw) && !string.IsNullOrWhiteSpace(actionsRaw))
+            {
+                List<string> actionJson = SplitObjectArray(actionsRaw);
+                for (int i = 0; i < actionJson.Count; i++)
+                {
+                    behavior.Actions.Add(DeserializeAction(actionJson[i]));
+                }
+            }
+
+            return behavior;
+        }
+
+        private static void SerializeAction(StringBuilder builder, SceneAction action)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendString(builder, ref first, "Kind", action.Kind.ToString());
+            AppendInt(builder, ref first, "TargetObjectId", action.TargetObjectId);
+            AppendInt(builder, ref first, "ClipId", action.ClipId);
+            AppendFloat(builder, ref first, "ValueX", action.Value.X);
+            AppendFloat(builder, ref first, "ValueY", action.Value.Y);
+            AppendBool(builder, ref first, "BoolValue", action.BoolValue);
+            builder.Append('}');
+        }
+
+        private static SceneAction DeserializeAction(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            SceneActionKind kind = SceneActionKind.PlayAudio;
+            if (values.TryGetValue("Kind", out string kindValue) &&
+                Enum.TryParse(kindValue, true, out SceneActionKind parsedKind))
+            {
+                kind = parsedKind;
+            }
+
+            return new SceneAction
+            {
+                Kind = kind,
+                TargetObjectId = GetInt(values, "TargetObjectId", 0),
+                ClipId = GetInt(values, "ClipId", 0),
+                Value = new Vector2F(GetFloat(values, "ValueX", 0f), GetFloat(values, "ValueY", 0f)),
+                BoolValue = GetBool(values, "BoolValue", true)
             };
         }
 

@@ -54,6 +54,11 @@ namespace Alis.App.Engine.Editor
         public Vector2F AudioListenerPosition { get; set; } = new Vector2F(640f, 360f);
 
         /// <summary>
+        ///     Gets or sets the gameplay camera settings.
+        /// </summary>
+        public SceneCamera2D Camera { get; set; } = new SceneCamera2D();
+
+        /// <summary>
         ///     Gets or sets the scene objects.
         /// </summary>
         public List<SceneObject> Objects { get; set; } = new List<SceneObject>();
@@ -170,6 +175,7 @@ namespace Alis.App.Engine.Editor
                 NextAnimationClipId = NextAnimationClipId,
                 NextAudioClipId = NextAudioClipId,
                 AudioListenerPosition = AudioListenerPosition,
+                Camera = Camera != null ? Camera.Clone() : new SceneCamera2D(),
                 Objects = new List<SceneObject>(Objects.Count),
                 Joints = new List<SceneJoint>(Joints.Count),
                 AnimationClips = new List<SceneAnimationClip>(AnimationClips.Count),
@@ -207,11 +213,20 @@ namespace Alis.App.Engine.Editor
             SceneDocument scene = new SceneDocument
             {
                 Name = "Sample 2D Scene",
-                NextId = 16,
+                NextId = 17,
                 NextJointId = 3,
                 NextAnimationClipId = 2,
                 NextAudioClipId = 4,
-                AudioListenerPosition = new Vector2F(640f, 360f)
+                AudioListenerPosition = new Vector2F(640f, 360f),
+                Camera = new SceneCamera2D
+                {
+                    Enabled = true,
+                    Position = new Vector2F(640f, 360f),
+                    Zoom = 0.55f,
+                    FollowObjectId = 3,
+                    Smoothing = 3f,
+                    ClampToWorld = true
+                }
             };
 
             scene.Objects.Add(new SceneObject
@@ -260,7 +275,21 @@ namespace Alis.App.Engine.Editor
                 Velocity = new Vector2F(80f, 0f),
                 GravityScale = 1f,
                 Restitution = 0.15f,
-                Friction = 0.35f
+                Friction = 0.35f,
+                Behaviors = new List<SceneBehavior>
+                {
+                    new SceneBehavior
+                    {
+                        Name = "Player Controller",
+                        Kind = SceneBehaviorKind.PlayerController,
+                        Speed = 180f,
+                        JumpSpeed = 430f,
+                        Actions = new List<SceneAction>
+                        {
+                            new SceneAction {Kind = SceneActionKind.PlayAudio, ClipId = 1}
+                        }
+                    }
+                }
             });
 
             scene.Objects.Add(new SceneObject
@@ -451,7 +480,43 @@ namespace Alis.App.Engine.Editor
                 Order = 0,
                 PhysicsEnabled = true,
                 Static = true,
-                IsTrigger = true
+                IsTrigger = true,
+                Behaviors = new List<SceneBehavior>
+                {
+                    new SceneBehavior
+                    {
+                        Name = "Goal Script",
+                        Kind = SceneBehaviorKind.TriggerActions,
+                        TargetObjectId = 3,
+                        Actions = new List<SceneAction>
+                        {
+                            new SceneAction {Kind = SceneActionKind.PlayAudio, ClipId = 2},
+                            new SceneAction {Kind = SceneActionKind.PlayAnimation, TargetObjectId = 7, ClipId = 1}
+                        }
+                    }
+                }
+            });
+
+            scene.Objects.Add(new SceneObject
+            {
+                Id = 16,
+                Name = "Patrol Drone",
+                Shape = SceneShapeKind.Circle,
+                Position = new Vector2F(480f, 180f),
+                Size = new Vector2F(34f, 34f),
+                Color = new Vector4F(0.92f, 0.42f, 0.72f, 1f),
+                Order = 2,
+                PhysicsEnabled = false,
+                Behaviors = new List<SceneBehavior>
+                {
+                    new SceneBehavior
+                    {
+                        Name = "Drone Patrol",
+                        Kind = SceneBehaviorKind.Patrol,
+                        Speed = 90f,
+                        Range = 120f
+                    }
+                }
             });
 
             scene.Joints.Add(new SceneJoint

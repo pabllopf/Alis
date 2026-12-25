@@ -25,10 +25,10 @@
    - Escenas en JSON propio sobre `JsonNativeAot` (sin reflexión).
    - Escritorio: sistema de archivos del proyecto.
    - Web: puente `localStorage` ya existente en `alis_web.c`.
-6. **Física, animación y audio 2D**:
-   - Cuerpos rígidos 2D sobre `Alis.Core.Physic`: colisiones AABB/círculo/polígono, triggers, fricción, rebotes y joints.
-   - Animación por frames/hojas de sprites, timeline y curvas.
-   - Audio mediante `Alis.Core.Audio`.
+6. **Animación y audio 2D**:
+   - Animator por clips/frames (`SceneAnimationClip`), reproducción, eventos y vínculo opcional con clips de audio.
+   - Audio 2D y espacial mediante `Alis.Core.Audio` (`SceneAudioSystem` sobre `AudioEngine`, `AudioMixer` y `AudioLibrary`).
+   - Física sobre `Alis.Core.Physic` ya integrada en M3; audio mediante `Alis.Core.Audio`.
 7. **Flujo de juego y build**:
    - Integración con ECS/escena runtime de Alis, componentes de gameplay, guardado de proyectos y perfiles de compilación.
 
@@ -45,7 +45,7 @@
 - **M3. Física 2D (completado)**:
   - Cuerpos rígidos, colisionadores AABB/círculo/polígono, triggers, fricción, rebotes, joints básicos.
   - Integración con `Alis.Core.Physic` existente.
-- **M4. Animación y audio 2D**:
+- **M4. Animación y audio 2D (completado)**:
   - Animator por clips/frames, reproducción, eventos y audio 2D/espacial mediante `Alis.Core.Audio`.
 - **M5. Gameplay y ECS**:
   - Componentes de comportamiento, scripts/acciones integradas, escenas runtime enlazadas con `Alis.Core.Ecs`.
@@ -88,3 +88,16 @@ Implementado en esta iteración:
 - Vista de escena con visualización de joints, triggers diferenciados y HUD con cuerpos/joints/contactos; Inspector con nuevas propiedades físicas y sección de joints; Game View con estadísticas de simulación.
 - Escena de ejemplo ampliada con péndulo (Distance), manivela (Revolute), trigger y 15 objetos / 2 joints.
 - Tests: Engine 239/239 y Hub 103/103; solución Debug sin errores; Release web (`browser-wasm`) verificado en Chrome headless con Play (cuerpos cayendo, joints, contactos y triggers sin excepciones); publicación NativeAOT `osx-arm64` verificada.
+
+## Estado del hito M4
+Implementado en esta iteración:
+- `SceneAnimationClip` con frames de sprite sheet, FPS, loop y eventos por frame; `SceneAnimationEvent` con nombre y audio opcional; catálogo en `SceneDocument.AnimationClips`.
+- `SceneAudioClip` serializable (recurso WAV, bus, loop, volumen base, cooldown, instancias y prioridad) y campos de fuente de audio en `SceneObject`: `AudioClipId`, `AudioEnabled`, `AudioSpatial`, `AudioPlayOnStart`, `AudioVolume`, `AudioMaxDistance`.
+- `SceneAnimationPlayer`: reproducción automática (`AnimationAutoPlay`), control `Play`/`Stop`, velocidad (`AnimationSpeed`), actualización de `SpriteFrame`, lazo y eventos disparados una vez por cruce de frame (`SceneAnimationEventInstance`).
+- `SceneAudioSystem` sobre `Alis.Core.Audio.AudioEngine`: catálogo `AudioLibrary`, `AudioMixer`, reproducción 2D (`Play`), espacial con atenuación por distancia (`PlayAt`), fuentes loop (`StartLoop`), cooldown, límites de voces y parada por objeto.
+- `SceneRuntime` compone física + animación + audio; los eventos de animación pueden disparar clips de audio 2D o espaciales.
+- `EditorState` expone `Runtime`, `RuntimePhysics`, `RuntimeAnimation` y `RuntimeAudio`; `Play` crea el runtime y `Stop` lo libera.
+- Inspector con secciones Animator y Audio 2D/Espacial: selección/creación/borrado de clips, edición de frames, FPS, loop, eventos, recursos WAV, buses, volumen, distancia máxima, listener y botones Play/Stop de fuente durante Play.
+- Vista de escena con marcador del listener de audio y HUD con clips/audio; Game View con contadores de eventos de animación y voces/loops de audio.
+- Escena de ejemplo ampliada: clip `Hero Walk` (4 frames, eventos Footstep), catálogo de 3 clips de audio y fuentes asignadas a Hero Sprite y Coin; assets WAV embebidos en `Assets/Audio` y copiados al proyecto sample.
+- Serialización JSON AOT-safe de clips de animación, eventos, clips de audio, listener y campos de objeto; tests: Engine 245/245 y Hub 103/103; solución Debug sin errores; Release web verificado en Chrome headless con Play (animación activa y eventos sin excepciones); publicación NativeAOT `osx-arm64` verificada.

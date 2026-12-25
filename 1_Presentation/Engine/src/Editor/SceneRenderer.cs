@@ -235,6 +235,55 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Draws the scene camera position and follow link in the scene view.
+        /// </summary>
+        public static void DrawCameraMarker(ImDrawListPtr drawList, SceneDocument scene, SceneView view)
+        {
+            SceneCamera2D camera = scene.Camera;
+            if (camera == null)
+            {
+                return;
+            }
+
+            Vector2F point = view.WorldToScreen(camera.Position);
+            uint color = ImGui.GetColorU32(camera.Enabled
+                ? new Vector4F(0.45f, 0.85f, 0.55f, 0.9f)
+                : new Vector4F(0.55f, 0.55f, 0.60f, 0.5f));
+            drawList.AddRect(
+                new Vector2F(point.X - 8f, point.Y - 5f),
+                new Vector2F(point.X + 8f, point.Y + 5f),
+                color,
+                2f,
+                ImDrawFlags.None,
+                1.5f);
+            drawList.AddCircleFilled(point, 2.5f, color);
+            if (camera.FollowObjectId > 0)
+            {
+                SceneObject target = scene.FindObject(camera.FollowObjectId);
+                if (target != null)
+                {
+                    Vector2F targetPoint = view.WorldToScreen(target.Position);
+                    drawList.AddLine(point, targetPoint, color, 1f);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Draws the spatial audio listener marker in the scene view.
+        /// </summary>
+        public static void DrawAudioListener(ImDrawListPtr drawList, Vector2F worldPosition, SceneView view)
+        {
+            Vector2F point = view.WorldToScreen(worldPosition);
+            uint color = ImGui.GetColorU32(new Vector4F(0.98f, 0.72f, 0.25f, 0.9f));
+            drawList.AddCircle(point, 8f, color, 20, 1.5f);
+            drawList.AddCircleFilled(point, 2.5f, color);
+            drawList.AddLine(new Vector2F(point.X - 13f, point.Y), new Vector2F(point.X - 7f, point.Y), color, 1.5f);
+            drawList.AddLine(new Vector2F(point.X + 7f, point.Y), new Vector2F(point.X + 13f, point.Y), color, 1.5f);
+            drawList.AddLine(new Vector2F(point.X, point.Y - 13f), new Vector2F(point.X, point.Y - 7f), color, 1.5f);
+            drawList.AddLine(new Vector2F(point.X, point.Y + 7f), new Vector2F(point.X, point.Y + 13f), color, 1.5f);
+        }
+
+        /// <summary>
         ///     Draws only text objects. Used to overlay text on top of the framebuffer-rendered game view.
         /// </summary>
         public static void DrawTextObjects(ImDrawListPtr drawList, SceneDocument scene, SceneView view, bool editorPreview, string projectRoot = null)

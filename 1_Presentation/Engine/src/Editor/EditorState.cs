@@ -15,6 +15,7 @@ namespace Alis.App.Engine.Editor
         private readonly List<string> _redoStack = new List<string>();
         private SceneObject _clipboard;
         private SceneRuntime _runtime;
+        private SceneInputState _gameplayInput;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="EditorState" /> class.
@@ -164,7 +165,16 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Gets the selected object, or null.
+        ///     Queues gameplay input for the next runtime simulation step.
+        /// </summary>
+        public void SetGameplayInput(SceneInputState input)
+        {
+            _gameplayInput = input;
+            _runtime?.Input.Set(input);
+        }
+
+        /// <summary>
+        ///     Tries to get the currently selected object, or null.
         /// </summary>
         public SceneObject GetSelectedObject() => SelectedObjectId == 0 ? null : Scene.FindObject(SelectedObjectId);
 
@@ -570,6 +580,88 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Adds a built-in gameplay behavior component to an object.
+        /// </summary>
+        public SceneBehavior AddBehavior(SceneObject owner, SceneBehaviorKind kind)
+        {
+            if (IsPlaying || owner == null)
+            {
+                return null;
+            }
+
+            BeforeChange();
+            if (owner.Behaviors == null)
+            {
+                owner.Behaviors = new List<SceneBehavior>();
+            }
+
+            SceneBehavior behavior = new SceneBehavior
+            {
+                Name = MakeUniqueBehaviorName(owner, kind.ToString()),
+                Kind = kind,
+                Enabled = true,
+                Speed = kind == SceneBehaviorKind.PlayerController || kind == SceneBehaviorKind.Patrol
+                    ? 150f
+                    : kind == SceneBehaviorKind.FollowTarget
+                        ? 120f
+                        : 90f,
+                JumpSpeed = 420f,
+                Range = kind == SceneBehaviorKind.Patrol ? 120f : 80f,
+                Frequency = 1f
+            };
+            owner.Behaviors.Add(behavior);
+            SetStatus($"Added {behavior.Name}");
+            return behavior;
+        }
+
+        /// <summary>
+        ///     Deletes a gameplay behavior component from an object by index.
+        /// </summary>
+        public bool DeleteBehavior(SceneObject owner, int index)
+        {
+            if (IsPlaying || owner == null || owner.Behaviors == null || index < 0 || index >= owner.Behaviors.Count)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            SceneBehavior removed = owner.Behaviors[index];
+            owner.Behaviors.RemoveAt(index);
+            SetStatus($"Removed {removed.Name}");
+            return true;
+        }
+
+        private static string MakeUniqueBehaviorName(SceneObject owner, string baseName)
+        {
+            if (owner.Behaviors == null || owner.Behaviors.Count == 0)
+            {
+                return baseName;
+            }
+
+            string candidate = baseName;
+            int suffix = 1;
+            while (true)
+            {
+                bool exists = false;
+                for (int i = 0; i < owner.Behaviors.Count; i++)
+                {
+                    if (string.Equals(owner.Behaviors[i].Name, candidate, StringComparison.Ordinal))
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (!exists)
+                {
+                    return candidate;
+                }
+
+                candidate = $"{baseName} ({suffix++})";
+            }
+        }
+
+        /// <summary>
         ///     Creates a new audio clip definition, optionally assigning it to an object.
         /// </summary>
         public SceneAudioClip AddAudioClip(SceneObject owner)
@@ -713,6 +805,7 @@ namespace Alis.App.Engine.Editor
 
             RuntimeScene = Scene.Clone();
             _runtime = new SceneRuntime(RuntimeScene);
+            _runtime.Input.Set(_gameplayInput);
             RuntimeTime = 0f;
             IsPlaying = true;
             IsPaused = false;
@@ -915,6 +1008,7 @@ namespace Alis.App.Engine.Editor
             if (_runtime == null)
             {
                 _runtime = new SceneRuntime(RuntimeScene);
+                _runtime.Input.Set(_gameplayInput);
             }
         }
 

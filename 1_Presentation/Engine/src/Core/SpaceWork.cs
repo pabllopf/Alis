@@ -325,11 +325,29 @@ namespace Alis.App.Engine.Core
         }
 
         /// <summary>
+        ///     Reads gameplay input from the ImGui keyboard state.
+        /// </summary>
+        private static SceneInputState ReadGameplayInput()
+        {
+            return new SceneInputState
+            {
+                MoveLeft = ImGui.IsKeyDown(ImGuiKey.A) || ImGui.IsKeyDown(ImGuiKey.LeftArrow),
+                MoveRight = ImGui.IsKeyDown(ImGuiKey.D) || ImGui.IsKeyDown(ImGuiKey.RightArrow),
+                MoveUp = ImGui.IsKeyDown(ImGuiKey.W) || ImGui.IsKeyDown(ImGuiKey.UpArrow),
+                MoveDown = ImGui.IsKeyDown(ImGuiKey.S) || ImGui.IsKeyDown(ImGuiKey.DownArrow),
+                Jump = ImGui.IsKeyDown(ImGuiKey.Space),
+                Action = ImGui.IsKeyDown(ImGuiKey.E),
+                Fire = ImGui.IsKeyDown(ImGuiKey.F)
+            };
+        }
+
+        /// <summary>
         ///     Updates this instance
         /// </summary>
         /// <param name="scaleFactor"></param>
         public void OnRender(float scaleFactor)
         {
+            Editor?.SetGameplayInput(ReadGameplayInput());
             Editor?.Tick((float) ImGui.GetIo().DeltaTime);
 
             ImGuiDemo.Run();

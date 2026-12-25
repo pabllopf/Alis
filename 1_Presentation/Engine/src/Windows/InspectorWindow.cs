@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Math.Vector;
@@ -26,6 +27,8 @@ namespace Alis.App.Engine.Windows
         private readonly UiTextBuffer _audioClipNameBuffer = new UiTextBuffer(128);
         private readonly UiTextBuffer _audioResourceBuffer = new UiTextBuffer(256);
         private readonly string[] _audioBusNames = {"Master", "Music", "Ambience", "Effects", "Voices"};
+        private static readonly string[] BehaviorKindNames = {"Player Controller", "Patrol", "Rotator", "Follow Target", "Oscillator", "Trigger Actions"};
+        private static readonly string[] ActionKindNames = {"Play Audio", "Play Animation", "Set Velocity", "Apply Impulse", "Set Active", "Destroy"};
         private string _syncedSceneName;
         private int _syncedObjectId = -1;
         private string _syncedObjectName;
@@ -137,6 +140,83 @@ namespace Alis.App.Engine.Windows
             if (DragFloat2(editor, "Audio Listener", ref listener, 1f, -100000f, 100000f))
             {
                 editor.Scene.AudioListenerPosition = listener;
+            }
+
+            EditorUi.Section("Gameplay Camera");
+            SceneCamera2D camera = editor.Scene.Camera;
+            if (camera == null)
+            {
+                camera = new SceneCamera2D();
+                editor.Scene.Camera = camera;
+            }
+
+            bool cameraEnabled = camera.Enabled;
+            if (ImGui.Checkbox("Camera Enabled", ref cameraEnabled))
+            {
+                editor.BeforeChange();
+                camera.Enabled = cameraEnabled;
+            }
+
+            Vector2F cameraPosition = camera.Position;
+            if (DragFloat2(editor, "Camera Position", ref cameraPosition, 1f, -100000f, 100000f))
+            {
+                camera.Position = cameraPosition;
+            }
+
+            float cameraZoom = camera.Zoom;
+            if (DragFloat(editor, "Camera Zoom", ref cameraZoom, 0.01f, 0.05f, 16f))
+            {
+                camera.Zoom = cameraZoom;
+            }
+
+            string followLabel = "None";
+            for (int i = 0; i < editor.Scene.Objects.Count; i++)
+            {
+                if (editor.Scene.Objects[i].Id == camera.FollowObjectId)
+                {
+                    followLabel = editor.Scene.Objects[i].Name;
+                    break;
+                }
+            }
+
+            if (ImGui.BeginCombo("Camera Follow", followLabel))
+            {
+                if (ImGui.Selectable("None", camera.FollowObjectId == 0))
+                {
+                    editor.BeforeChange();
+                    camera.FollowObjectId = 0;
+                }
+
+                for (int i = 0; i < editor.Scene.Objects.Count; i++)
+                {
+                    SceneObject candidate = editor.Scene.Objects[i];
+                    if (ImGui.Selectable(candidate.Name, candidate.Id == camera.FollowObjectId))
+                    {
+                        editor.BeforeChange();
+                        camera.FollowObjectId = candidate.Id;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            Vector2F followOffset = camera.FollowOffset;
+            if (DragFloat2(editor, "Camera Offset", ref followOffset, 1f, -100000f, 100000f))
+            {
+                camera.FollowOffset = followOffset;
+            }
+
+            float smoothing = camera.Smoothing;
+            if (DragFloat(editor, "Camera Smoothing", ref smoothing, 0.1f, 0f, 50f))
+            {
+                camera.Smoothing = smoothing;
+            }
+
+            bool clampCamera = camera.ClampToWorld;
+            if (ImGui.Checkbox("Clamp Camera", ref clampCamera))
+            {
+                editor.BeforeChange();
+                camera.ClampToWorld = clampCamera;
             }
 
             EditorUi.Section("Details");
@@ -400,6 +480,7 @@ namespace Alis.App.Engine.Windows
 
             RenderAnimatorSection(editor, selected);
             RenderAudioSection(editor, selected);
+            RenderGameplaySection(editor, selected);
 
             EditorUi.Section("Physics 2D");
             bool physicsEnabled = selected.PhysicsEnabled;
@@ -936,6 +1017,316 @@ namespace Alis.App.Engine.Windows
                 }
 
                 clip.Priority = priority;
+            }
+        }
+
+        private void RenderGameplaySection(EditorState editor, SceneObject selected)
+        {
+            EditorUi.Section("Gameplay Behaviors");
+            if (selected.Behaviors == null)
+            {
+                selected.Behaviors = new List<SceneBehavior>();
+            }
+
+            if (!editor.IsPlaying && ImGui.Button("New Behavior"))
+            {
+                editor.AddBehavior(selected, SceneBehaviorKind.PlayerController);
+            }
+
+            if (selected.Behaviors.Count == 0)
+            {
+                ImGui.TextDisabled("No behavior components attached.");
+                return;
+            }
+
+            int removeBehaviorIndex = -1;
+            for (int i = 0; i < selected.Behaviors.Count; i++)
+            {
+                SceneBehavior behavior = selected.Behaviors[i];
+                if (behavior == null)
+                {
+                    continue;
+                }
+
+                ImGui.Separator();
+                ImGui.Text($"Behavior {i + 1}: {behavior.Name}");
+                int kindIndex = Math.Clamp((int) behavior.Kind, 0, BehaviorKindNames.Length - 1);
+                ImGui.SetNextItemWidth(160f);
+                if (ImGui.BeginCombo($"##behaviorKind{i}", BehaviorKindNames[kindIndex]))
+                {
+                    for (int k = 0; k < BehaviorKindNames.Length; k++)
+                    {
+                        if (ImGui.Selectable(BehaviorKindNames[k], k == kindIndex))
+                        {
+                            editor.BeforeChange();
+                            behavior.Kind = (SceneBehaviorKind) k;
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                ImGui.SameLine();
+                bool enabled = behavior.Enabled;
+                if (ImGui.Checkbox($"Enabled##behaviorEnabled{i}", ref enabled))
+                {
+                    editor.BeforeChange();
+                    behavior.Enabled = enabled;
+                }
+
+                ImGui.SameLine();
+                ImGui.BeginDisabled(editor.IsPlaying);
+                if (ImGui.SmallButton($"x##behaviorRemove{i}"))
+                {
+                    removeBehaviorIndex = i;
+                }
+
+                ImGui.EndDisabled();
+
+                float speed = behavior.Speed;
+                string speedLabel = behavior.Kind == SceneBehaviorKind.Rotator ? "Degrees / s" : "Speed";
+                if (DragFloat(editor, $"{speedLabel}##behaviorSpeed{i}", ref speed, 1f, -10000f, 10000f))
+                {
+                    behavior.Speed = speed;
+                }
+
+                if (behavior.Kind == SceneBehaviorKind.PlayerController)
+                {
+                    float jumpSpeed = behavior.JumpSpeed;
+                    if (DragFloat(editor, $"Jump Speed##behaviorJump{i}", ref jumpSpeed, 1f, 0f, 10000f))
+                    {
+                        behavior.JumpSpeed = jumpSpeed;
+                    }
+                }
+
+                if (behavior.Kind == SceneBehaviorKind.Patrol || behavior.Kind == SceneBehaviorKind.Oscillator)
+                {
+                    float range = behavior.Range;
+                    if (DragFloat(editor, $"Range##behaviorRange{i}", ref range, 1f, 0f, 100000f))
+                    {
+                        behavior.Range = range;
+                    }
+                }
+
+                if (behavior.Kind == SceneBehaviorKind.Oscillator)
+                {
+                    float frequency = behavior.Frequency;
+                    if (DragFloat(editor, $"Frequency##behaviorFreq{i}", ref frequency, 0.01f, 0f, 100f))
+                    {
+                        behavior.Frequency = frequency;
+                    }
+                }
+
+                if (behavior.Kind == SceneBehaviorKind.FollowTarget || behavior.Kind == SceneBehaviorKind.TriggerActions)
+                {
+                    string targetLabel = behavior.TargetObjectId > 0 ? "#" + behavior.TargetObjectId : "None";
+                    for (int t = 0; t < editor.Scene.Objects.Count; t++)
+                    {
+                        if (editor.Scene.Objects[t].Id == behavior.TargetObjectId)
+                        {
+                            targetLabel = editor.Scene.Objects[t].Name;
+                            break;
+                        }
+                    }
+
+                    if (ImGui.BeginCombo($"Behavior Target##behaviorTarget{i}", targetLabel))
+                    {
+                        if (ImGui.Selectable("None", behavior.TargetObjectId == 0))
+                        {
+                            editor.BeforeChange();
+                            behavior.TargetObjectId = 0;
+                        }
+
+                        for (int t = 0; t < editor.Scene.Objects.Count; t++)
+                        {
+                            SceneObject candidate = editor.Scene.Objects[t];
+                            if (ImGui.Selectable(candidate.Name, candidate.Id == behavior.TargetObjectId))
+                            {
+                                editor.BeforeChange();
+                                behavior.TargetObjectId = candidate.Id;
+                            }
+                        }
+
+                        ImGui.EndCombo();
+                    }
+                }
+
+                RenderBehaviorActions(editor, behavior, i);
+            }
+
+            if (removeBehaviorIndex >= 0)
+            {
+                editor.DeleteBehavior(selected, removeBehaviorIndex);
+            }
+        }
+
+        private void RenderBehaviorActions(EditorState editor, SceneBehavior behavior, int behaviorIndex)
+        {
+            if (behavior.Actions == null)
+            {
+                behavior.Actions = new List<SceneAction>();
+            }
+
+            ImGui.Text($"Actions ({behavior.Actions.Count})");
+            int removeActionIndex = -1;
+            for (int a = 0; a < behavior.Actions.Count; a++)
+            {
+                SceneAction action = behavior.Actions[a];
+                if (action == null)
+                {
+                    continue;
+                }
+
+                int actionKindIndex = Math.Clamp((int) action.Kind, 0, ActionKindNames.Length - 1);
+                ImGui.SetNextItemWidth(130f);
+                if (ImGui.BeginCombo($"##actionKind{behaviorIndex}_{a}", ActionKindNames[actionKindIndex]))
+                {
+                    for (int k = 0; k < ActionKindNames.Length; k++)
+                    {
+                        if (ImGui.Selectable(ActionKindNames[k], k == actionKindIndex))
+                        {
+                            editor.BeforeChange();
+                            action.Kind = (SceneActionKind) k;
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                ImGui.SameLine();
+                ImGui.SetNextItemWidth(120f);
+                string targetLabel = action.TargetObjectId > 0 ? "#" + action.TargetObjectId : "Owner";
+                for (int t = 0; t < editor.Scene.Objects.Count; t++)
+                {
+                    if (editor.Scene.Objects[t].Id == action.TargetObjectId)
+                    {
+                        targetLabel = editor.Scene.Objects[t].Name;
+                        break;
+                    }
+                }
+
+                if (ImGui.BeginCombo($"##actionTarget{behaviorIndex}_{a}", targetLabel))
+                {
+                    if (ImGui.Selectable("Owner", action.TargetObjectId == 0))
+                    {
+                        editor.BeforeChange();
+                        action.TargetObjectId = 0;
+                    }
+
+                    for (int t = 0; t < editor.Scene.Objects.Count; t++)
+                    {
+                        SceneObject candidate = editor.Scene.Objects[t];
+                        if (ImGui.Selectable(candidate.Name, candidate.Id == action.TargetObjectId))
+                        {
+                            editor.BeforeChange();
+                            action.TargetObjectId = candidate.Id;
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                ImGui.SameLine();
+                ImGui.BeginDisabled(editor.IsPlaying);
+                if (ImGui.SmallButton($"x##actionRemove{behaviorIndex}_{a}"))
+                {
+                    removeActionIndex = a;
+                }
+
+                ImGui.EndDisabled();
+
+                if (action.Kind == SceneActionKind.PlayAudio || action.Kind == SceneActionKind.PlayAnimation)
+                {
+                    bool audio = action.Kind == SceneActionKind.PlayAudio;
+                    string clipLabel = action.ClipId > 0 ? "#" + action.ClipId : "None";
+                    if (audio)
+                    {
+                        for (int c = 0; c < editor.Scene.AudioClips.Count; c++)
+                        {
+                            if (editor.Scene.AudioClips[c].Id == action.ClipId)
+                            {
+                                clipLabel = editor.Scene.AudioClips[c].Name;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        for (int c = 0; c < editor.Scene.AnimationClips.Count; c++)
+                        {
+                            if (editor.Scene.AnimationClips[c].Id == action.ClipId)
+                            {
+                                clipLabel = editor.Scene.AnimationClips[c].Name;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (ImGui.BeginCombo($"Clip##actionClip{behaviorIndex}_{a}", clipLabel))
+                    {
+                        if (ImGui.Selectable("None", action.ClipId == 0))
+                        {
+                            editor.BeforeChange();
+                            action.ClipId = 0;
+                        }
+
+                        if (audio)
+                        {
+                            for (int c = 0; c < editor.Scene.AudioClips.Count; c++)
+                            {
+                                SceneAudioClip clip = editor.Scene.AudioClips[c];
+                                if (ImGui.Selectable(clip.Name, clip.Id == action.ClipId))
+                                {
+                                    editor.BeforeChange();
+                                    action.ClipId = clip.Id;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            for (int c = 0; c < editor.Scene.AnimationClips.Count; c++)
+                            {
+                                SceneAnimationClip clip = editor.Scene.AnimationClips[c];
+                                if (ImGui.Selectable(clip.Name, clip.Id == action.ClipId))
+                                {
+                                    editor.BeforeChange();
+                                    action.ClipId = clip.Id;
+                                }
+                            }
+                        }
+
+                        ImGui.EndCombo();
+                    }
+                }
+                else if (action.Kind == SceneActionKind.SetVelocity || action.Kind == SceneActionKind.ApplyImpulse)
+                {
+                    Vector2F value = action.Value;
+                    if (DragFloat2(editor, $"##actionValue{behaviorIndex}_{a}", ref value, 1f, -100000f, 100000f))
+                    {
+                        action.Value = value;
+                    }
+                }
+                else if (action.Kind == SceneActionKind.SetActive)
+                {
+                    bool active = action.BoolValue;
+                    if (ImGui.Checkbox($"Active##actionActive{behaviorIndex}_{a}", ref active))
+                    {
+                        editor.BeforeChange();
+                        action.BoolValue = active;
+                    }
+                }
+            }
+
+            if (removeActionIndex >= 0)
+            {
+                editor.BeforeChange();
+                behavior.Actions.RemoveAt(removeActionIndex);
+            }
+
+            if (!editor.IsPlaying && ImGui.SmallButton($"Add Action##behaviorAddAction{behaviorIndex}"))
+            {
+                editor.BeforeChange();
+                behavior.Actions.Add(new SceneAction {Kind = SceneActionKind.PlayAudio});
             }
         }
 
