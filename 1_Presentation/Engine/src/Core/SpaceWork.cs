@@ -31,6 +31,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Alis.App.Engine.Demos;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Entity;
 using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
@@ -145,6 +146,8 @@ namespace Alis.App.Engine.Core
         /// </summary>
         public SpaceWork()
         {
+            Editor = new EditorState();
+            TopMenuAction.SetSpaceWork(this);
             DockSpaceMenu = new DockSpaceMenu(this);
             ConsoleWindow = new ConsoleWindow(this);
             GameWindow = new GameWindow(this);
@@ -191,6 +194,11 @@ namespace Alis.App.Engine.Core
         /// </summary>
         public static bool IsMacOs => RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
 
+
+        /// <summary>
+        ///     Gets the 2D editor state shared by the editor windows.
+        /// </summary>
+        public EditorState Editor { get; }
 
         /// <summary>
         ///     Gets the value of the console window
@@ -322,6 +330,8 @@ namespace Alis.App.Engine.Core
         /// <param name="scaleFactor"></param>
         public void OnRender(float scaleFactor)
         {
+            Editor?.Tick((float) ImGui.GetIo().DeltaTime);
+
             ImGuiDemo.Run();
             ImPlotDemo.Run();
             ImGuizmoDemo.Run();

@@ -1446,6 +1446,7 @@ namespace Alis.App.Engine
             if (!IsInit && (FrameCounter >= 2))
             {
                 BuildDefaultLayout();
+                ImGui.SetWindowFocus(SceneWindow.NameWindow);
                 IsInit = true;
             }
                 
@@ -1832,8 +1833,8 @@ namespace Alis.App.Engine
 
             ImGui.DockBuilderDockWindow(AudioPlayerWindow.WindowName, dockIdRightBottom);
 
-            ImGui.DockBuilderDockWindow(SceneWindow.NameWindow, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(GameWindow.NameWindow, dockIdCenterTop);
+            ImGui.DockBuilderDockWindow(SceneWindow.NameWindow, dockIdCenterTop);
 
             
             ImGui.DockBuilderDockWindow("Gizmo", dockIdCenterTop);

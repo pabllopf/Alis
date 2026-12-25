@@ -1,86 +1,731 @@
-// --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
-//  File:SceneWindow.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
-
+using System;
+using System.Collections.Generic;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
+using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     The scene window class
+    ///     The 2D scene view window.
     /// </summary>
     public class SceneWindow : IWindow
     {
         /// <summary>
-        ///     The hashtag
+        ///     The window name.
         /// </summary>
         public static readonly string NameWindow = $"{FontAwesome5.Hashtag} Scene";
 
+        private enum DragMode
+        {
+            None,
+            Pan,
+            Move,
+            Rotate,
+            Scale
+        }
 
-
+        private DragMode _dragMode;
+        private int _dragObjectId;
+        private Vector2F _dragStartMouse;
+        private Vector2F _dragStartWorld;
+        private Vector2F _dragStartObjectPosition;
+        private Vector2F _dragStartObjectScale;
+        private Vector2F _dragStartLocalMouse;
+        private float _dragStartObjectRotation;
+        private float _dragStartAngle;
+        private Vector2F _dragStartViewCenter;
+        private int _dragScaleSignX;
+        private int _dragScaleSignY;
+        private bool _autoFitScene = true;
+        private Vector2F _lastCanvasSize;
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="SceneWindow" /> class
+        ///     Initializes a new instance of the <see cref="SceneWindow" /> class.
         /// </summary>
-        /// <param name="spaceWork">The space work</param>
         public SceneWindow(SpaceWork spaceWork) => SpaceWork = spaceWork;
 
         /// <summary>
-        ///     Gets the value of the space work
+        ///     Gets the space work.
         /// </summary>
         public SpaceWork SpaceWork { get; }
 
         /// <summary>
-        ///     Initializes this instance
+        ///     Initializes this instance.
         /// </summary>
         public void Initialize()
         {
         }
 
         /// <summary>
-        ///     Starts this instance
+        ///     Starts this instance.
         /// </summary>
         public void Start()
         {
         }
 
         /// <summary>
-        ///     Renders this instance
+        ///     Renders the scene window.
         /// </summary>
         public void Render()
         {
+            EditorState editor = SpaceWork?.Editor;
             ImGui.Begin(NameWindow, ImGuiWindowFlags.MenuBar | ImGuiWindowFlags.NoCollapse);
+            if (editor == null)
+            {
+                ImGui.End();
+                return;
+            }
+
+            RenderToolbar(editor);
+            ImGui.Separator();
+            RenderViewport(editor);
             ImGui.End();
         }
 
+        private static void RenderToolbar(EditorState editor)
+        {
+            if (EditorUi.ToolbarButton(FontAwesome5.MousePointer, "Select (Q)", editor.Tool == EditorTool.Select))
+            {
+                editor.Tool = EditorTool.Select;
+            }
 
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.ArrowsAlt, "Move (W)", editor.Tool == EditorTool.Move))
+            {
+                editor.Tool = EditorTool.Move;
+            }
 
-      }
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Sync, "Rotate (E)", editor.Tool == EditorTool.Rotate))
+            {
+                editor.Tool = EditorTool.Rotate;
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.ExpandArrowsAlt, "Scale (R)", editor.Tool == EditorTool.Scale))
+            {
+                editor.Tool = EditorTool.Scale;
+            }
+
+            EditorUi.ToolbarSeparator();
+
+            if (EditorUi.ToolbarButton(FontAwesome5.Undo, "Undo (Ctrl/Cmd+Z)", false, editor.CanUndo && !editor.IsPlaying))
+            {
+                editor.Undo();
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Redo, "Redo (Ctrl/Cmd+Shift+Z)", false, editor.CanRedo && !editor.IsPlaying))
+            {
+                editor.Redo();
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Copy, "Duplicate (Ctrl/Cmd+D)", false, editor.GetSelectedObject() != null && !editor.IsPlaying))
+            {
+                editor.DuplicateSelected();
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Trash, "Delete selected", false, editor.GetSelectedObject() != null && !editor.IsPlaying))
+            {
+                editor.DeleteSelected();
+            }
+
+            EditorUi.ToolbarSeparator();
+
+            if (EditorUi.ToolbarButton(FontAwesome5.Plus, "Add empty object", false, !editor.IsPlaying))
+            {
+                editor.CreateObject(SceneShapeKind.Empty);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Square, "Add rectangle", false, !editor.IsPlaying))
+            {
+                editor.CreateObject(SceneShapeKind.Rectangle);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Circle, "Add circle", false, !editor.IsPlaying))
+            {
+                editor.CreateObject(SceneShapeKind.Circle);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.DrawPolygon, "Add triangle", false, !editor.IsPlaying))
+            {
+                editor.CreateObject(SceneShapeKind.Triangle);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Shapes, "Add capsule", false, !editor.IsPlaying))
+            {
+                editor.CreateObject(SceneShapeKind.Capsule);
+            }
+
+            EditorUi.ToolbarSeparator();
+
+            if (EditorUi.ToolbarButton(FontAwesome5.SearchMinus, "Zoom out"))
+            {
+                editor.ViewZoom = MathF.Max(0.1f, editor.ViewZoom / 1.2f);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.CompressArrowsAlt, "Reset zoom to 100%"))
+            {
+                editor.ViewZoom = 1f;
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.SearchPlus, "Zoom in"))
+            {
+                editor.ViewZoom = MathF.Min(8f, editor.ViewZoom * 1.2f);
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Crosshairs, "Frame scene (Home)"))
+            {
+                editor.FrameScene();
+            }
+
+            bool showGrid = editor.ShowGrid;
+            if (ImGui.Checkbox("Grid", ref showGrid))
+            {
+                editor.ShowGrid = showGrid;
+            }
+
+            ImGui.SameLine();
+            bool snap = editor.SnapEnabled;
+            if (ImGui.Checkbox("Snap", ref snap))
+            {
+                editor.SnapEnabled = snap;
+            }
+
+            if (editor.IsPlaying)
+            {
+                ImGui.SameLine();
+                ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), "PLAY MODE");
+            }
+        }
+
+        private void RenderViewport(EditorState editor)
+        {
+            Vector2F available = ImGui.GetContentRegionAvail();
+            if (available.X < 8f || available.Y < 8f)
+            {
+                return;
+            }
+
+            Vector2F canvasMin = ImGui.GetCursorScreenPos();
+            Vector2F canvasSize = new Vector2F(MathF.Max(1f, available.X), MathF.Max(1f, available.Y));
+            ImGui.InvisibleButton(
+                "##SceneCanvas",
+                canvasSize,
+                ImGuiButtonFlags.MouseButtonLeft | ImGuiButtonFlags.MouseButtonRight | ImGuiButtonFlags.MouseButtonMiddle);
+
+            bool hovered = ImGui.IsItemHovered();
+            SceneView view = new SceneView
+            {
+                Origin = canvasMin,
+                Size = canvasSize,
+                Center = editor.ViewCenter,
+                Zoom = editor.ViewZoom
+            };
+
+            bool sizeChanged = MathF.Abs(canvasSize.X - _lastCanvasSize.X) > 0.5f ||
+                              MathF.Abs(canvasSize.Y - _lastCanvasSize.Y) > 0.5f;
+            _lastCanvasSize = canvasSize;
+            if (sizeChanged && _autoFitScene)
+            {
+                editor.FrameSceneRequested = true;
+            }
+
+            HandleFrameRequests(editor, view);
+            HandleInput(editor, view, hovered);
+
+            ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+            Vector2F canvasMax = new Vector2F(canvasMin.X + canvasSize.X, canvasMin.Y + canvasSize.Y);
+            drawList.PushClipRect(canvasMin, canvasMax, true);
+            SceneRenderer.DrawCanvasBackground(drawList, view, editor.Scene);
+            if (editor.ShowGrid)
+            {
+                SceneRenderer.DrawGrid(drawList, view, editor.GridSize);
+            }
+
+            SceneRenderer.DrawSceneObjects(drawList, editor.Scene, view, true);
+            SceneObject selected = editor.GetSelectedObject();
+            if (selected != null)
+            {
+                SceneRenderer.DrawSelection(drawList, selected, view, editor.Tool);
+            }
+
+            DrawHud(drawList, editor, view);
+            drawList.PopClipRect();
+        }
+
+        private void HandleFrameRequests(EditorState editor, SceneView view)
+        {
+            if (editor.FrameSceneRequested)
+            {
+                editor.FrameSceneRequested = false;
+                view.Fit(SceneGeometry.GetSceneBounds(editor.Scene), 36f);
+                editor.ViewCenter = view.Center;
+                editor.ViewZoom = view.Zoom;
+                _autoFitScene = true;
+            }
+
+            if (editor.FrameSelectedRequested)
+            {
+                editor.FrameSelectedRequested = false;
+                SceneObject selected = editor.GetSelectedObject();
+                Bounds2D target = selected != null
+                    ? SceneGeometry.GetBounds(selected).Expand(20f)
+                    : SceneGeometry.GetSceneBounds(editor.Scene);
+                view.Fit(target, 36f);
+                editor.ViewCenter = view.Center;
+                editor.ViewZoom = view.Zoom;
+                _autoFitScene = false;
+            }
+        }
+
+        private void HandleInput(EditorState editor, SceneView view, bool hovered)
+        {
+            ImGuiIoPtr io = ImGui.GetIo();
+            Vector2F mouse = io.MousePos;
+            Vector2F worldMouse = view.ScreenToWorld(mouse);
+
+            if (hovered && MathF.Abs(io.MouseWheel) > 0.01f)
+            {
+                _autoFitScene = false;
+                float zoomFactor = MathF.Pow(1.12f, io.MouseWheel);
+                float newZoom = Math.Clamp(view.Zoom * zoomFactor, 0.1f, 8f);
+                Vector2F screenOffset = new Vector2F(
+                    mouse.X - (view.Origin.X + view.Size.X * 0.5f),
+                    mouse.Y - (view.Origin.Y + view.Size.Y * 0.5f));
+                Vector2F worldBefore = view.ScreenToWorld(mouse);
+                view.Zoom = newZoom;
+                view.Center = new Vector2F(
+                    worldBefore.X - screenOffset.X / newZoom,
+                    worldBefore.Y - screenOffset.Y / newZoom);
+                editor.ViewCenter = view.Center;
+                editor.ViewZoom = view.Zoom;
+                worldMouse = view.ScreenToWorld(mouse);
+            }
+
+            if (_dragMode == DragMode.None && hovered)
+            {
+                if (ImGui.IsMouseClicked(ImGuiMouseButton.Middle) ||
+                    (ImGui.IsMouseClicked(ImGuiMouseButton.Left) && ImGui.IsKeyDown(ImGuiKey.Space)))
+                {
+                    StartPan(editor, mouse);
+                }
+                else if (ImGui.IsMouseClicked(ImGuiMouseButton.Left) && !editor.IsPlaying)
+                {
+                    HandleLeftPress(editor, view, mouse, worldMouse);
+                }
+            }
+
+            if (_dragMode != DragMode.None)
+            {
+                UpdateDrag(editor, view, mouse);
+            }
+
+            if (ImGui.IsWindowFocused() && !ImGui.IsAnyItemActive())
+            {
+                HandleShortcuts(editor);
+            }
+
+            editor.ViewCenter = view.Center;
+            editor.ViewZoom = view.Zoom;
+        }
+
+        private void HandleLeftPress(EditorState editor, SceneView view, Vector2F screenMouse, Vector2F worldMouse)
+        {
+            SceneObject selected = editor.GetSelectedObject();
+            if (selected != null && !selected.Locked)
+            {
+                if (editor.Tool == EditorTool.Rotate)
+                {
+                    Vector2F handle = SceneRenderer.GetRotationHandle(selected, view, out _);
+                    if (Distance(handle, screenMouse) <= 12f)
+                    {
+                        StartRotate(editor, selected, worldMouse);
+                        return;
+                    }
+                }
+                else if (editor.Tool == EditorTool.Scale)
+                {
+                    Vector2F[] handles = SceneRenderer.GetCornerHandles(selected, view);
+                    for (int i = 0; i < handles.Length; i++)
+                    {
+                        if (Distance(handles[i], screenMouse) <= 12f)
+                        {
+                            StartScale(editor, selected, view, i, worldMouse);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            SceneObject picked = PickObject(editor.Scene, worldMouse);
+            editor.SelectObject(picked?.Id ?? 0);
+            if (picked == null)
+            {
+                return;
+            }
+
+            editor.SetStatus($"Selected {picked.Name}");
+            if (editor.Tool == EditorTool.Move && !picked.Locked)
+            {
+                StartMove(editor, picked, worldMouse);
+            }
+        }
+
+        private void StartPan(EditorState editor, Vector2F screenMouse)
+        {
+            _autoFitScene = false;
+            _dragMode = DragMode.Pan;
+            _dragStartMouse = screenMouse;
+            _dragStartViewCenter = editor.ViewCenter;
+        }
+
+        private void StartMove(EditorState editor, SceneObject sceneObject, Vector2F worldMouse)
+        {
+            editor.BeforeChange();
+            _dragMode = DragMode.Move;
+            _dragObjectId = sceneObject.Id;
+            _dragStartMouse = ImGui.GetMousePos();
+            _dragStartWorld = worldMouse;
+            _dragStartObjectPosition = sceneObject.Position;
+            _dragStartObjectScale = sceneObject.Scale;
+            _dragStartObjectRotation = sceneObject.Rotation;
+            _dragStartViewCenter = editor.ViewCenter;
+        }
+
+        private void StartRotate(EditorState editor, SceneObject sceneObject, Vector2F worldMouse)
+        {
+            editor.BeforeChange();
+            _dragMode = DragMode.Rotate;
+            _dragObjectId = sceneObject.Id;
+            _dragStartObjectRotation = sceneObject.Rotation;
+            _dragStartAngle = MathF.Atan2(worldMouse.Y - sceneObject.Position.Y, worldMouse.X - sceneObject.Position.X);
+        }
+
+        private void StartScale(EditorState editor, SceneObject sceneObject, SceneView view, int cornerIndex, Vector2F worldMouse)
+        {
+            _ = view;
+            editor.BeforeChange();
+            _dragMode = DragMode.Scale;
+            _dragObjectId = sceneObject.Id;
+            _dragStartObjectScale = sceneObject.Scale;
+            _dragStartLocalMouse = ToUnscaledLocal(sceneObject, worldMouse);
+            switch (cornerIndex)
+            {
+                case 0:
+                    _dragScaleSignX = -1;
+                    _dragScaleSignY = -1;
+                    break;
+                case 1:
+                    _dragScaleSignX = 1;
+                    _dragScaleSignY = -1;
+                    break;
+                case 2:
+                    _dragScaleSignX = 1;
+                    _dragScaleSignY = 1;
+                    break;
+                default:
+                    _dragScaleSignX = -1;
+                    _dragScaleSignY = 1;
+                    break;
+            }
+        }
+
+        private void UpdateDrag(EditorState editor, SceneView view, Vector2F mouse)
+        {
+            bool released = _dragMode == DragMode.Pan
+                ? !ImGui.IsMouseDown(ImGuiMouseButton.Middle) && !ImGui.IsMouseDown(ImGuiMouseButton.Left)
+                : ImGui.IsMouseReleased(ImGuiMouseButton.Left);
+
+            if (released)
+            {
+                _dragMode = DragMode.None;
+                _dragObjectId = 0;
+                return;
+            }
+
+            if (_dragMode == DragMode.Pan)
+            {
+                Vector2F delta = new Vector2F(mouse.X - _dragStartMouse.X, mouse.Y - _dragStartMouse.Y);
+                float zoom = MathF.Max(0.0001f, view.Zoom);
+                view.Center = new Vector2F(
+                    _dragStartViewCenter.X - delta.X / zoom,
+                    _dragStartViewCenter.Y - delta.Y / zoom);
+                editor.ViewCenter = view.Center;
+                return;
+            }
+
+            if (editor.IsPlaying)
+            {
+                return;
+            }
+
+            SceneObject sceneObject = editor.Scene.FindObject(_dragObjectId);
+            if (sceneObject == null)
+            {
+                _dragMode = DragMode.None;
+                _dragObjectId = 0;
+                return;
+            }
+
+            Vector2F worldMouse = view.ScreenToWorld(mouse);
+            bool ctrlSnapInvert = ImGui.GetIo().KeyCtrl;
+            bool snap = editor.SnapEnabled ^ ctrlSnapInvert;
+
+            if (_dragMode == DragMode.Move)
+            {
+                Vector2F delta = new Vector2F(worldMouse.X - _dragStartWorld.X, worldMouse.Y - _dragStartWorld.Y);
+                Vector2F position = new Vector2F(
+                    _dragStartObjectPosition.X + delta.X,
+                    _dragStartObjectPosition.Y + delta.Y);
+                if (snap)
+                {
+                    position = editor.SnapPoint(position);
+                }
+
+                sceneObject.Position = position;
+                editor.SetStatus($"{sceneObject.Name}  ({position.X:0.0}, {position.Y:0.0})");
+            }
+            else if (_dragMode == DragMode.Rotate)
+            {
+                float angle = MathF.Atan2(worldMouse.Y - sceneObject.Position.Y, worldMouse.X - sceneObject.Position.X);
+                float deltaDegrees = (angle - _dragStartAngle) * 180f / MathF.PI;
+                float rotation = _dragStartObjectRotation + deltaDegrees;
+                if (snap)
+                {
+                    rotation = MathF.Round(rotation / 15f) * 15f;
+                }
+
+                sceneObject.Rotation = rotation;
+                editor.SetStatus($"{sceneObject.Name}  {rotation:0.0}°");
+            }
+            else if (_dragMode == DragMode.Scale)
+            {
+                Vector2F localMouse = ToUnscaledLocal(sceneObject, worldMouse);
+                float deltaX = localMouse.X - _dragStartLocalMouse.X;
+                float deltaY = localMouse.Y - _dragStartLocalMouse.Y;
+                float halfWidth = MathF.Max(1f, sceneObject.Size.X * 0.5f);
+                float halfHeight = MathF.Max(1f, sceneObject.Size.Y * 0.5f);
+                float scaleX = _dragStartObjectScale.X + deltaX * _dragScaleSignX / halfWidth;
+                float scaleY = _dragStartObjectScale.Y + deltaY * _dragScaleSignY / halfHeight;
+                scaleX = Math.Clamp(scaleX, 0.05f, 100f);
+                scaleY = Math.Clamp(scaleY, 0.05f, 100f);
+                sceneObject.Scale = new Vector2F(scaleX, scaleY);
+                editor.SetStatus($"{sceneObject.Name}  Scale ({scaleX:0.00}, {scaleY:0.00})");
+            }
+        }
+
+        private static void HandleShortcuts(EditorState editor)
+        {
+            ImGuiIoPtr io = ImGui.GetIo();
+            bool modifier = io.KeyCtrl || io.KeySuper;
+
+            if (modifier && ImGui.IsKeyPressed(ImGuiKey.Z))
+            {
+                if (io.KeyShift)
+                {
+                    editor.Redo();
+                }
+                else
+                {
+                    editor.Undo();
+                }
+
+                return;
+            }
+
+            if (modifier && ImGui.IsKeyPressed(ImGuiKey.Y))
+            {
+                editor.Redo();
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.F))
+            {
+                if (editor.GetSelectedObject() != null)
+                {
+                    editor.FrameSelected();
+                }
+                else
+                {
+                    editor.FrameScene();
+                }
+
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.Home))
+            {
+                editor.FrameScene();
+                return;
+            }
+
+            if (editor.IsPlaying)
+            {
+                return;
+            }
+
+            if (modifier && ImGui.IsKeyPressed(ImGuiKey.C))
+            {
+                editor.CopySelected();
+                return;
+            }
+
+            if (modifier && ImGui.IsKeyPressed(ImGuiKey.V))
+            {
+                editor.Paste();
+                return;
+            }
+
+            if (modifier && ImGui.IsKeyPressed(ImGuiKey.X))
+            {
+                editor.CutSelected();
+                return;
+            }
+
+            if (modifier && ImGui.IsKeyPressed(ImGuiKey.D))
+            {
+                editor.DuplicateSelected();
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.Delete) || ImGui.IsKeyPressed(ImGuiKey.Backspace))
+            {
+                editor.DeleteSelected();
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.Escape))
+            {
+                editor.SelectObject(0);
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.Q))
+            {
+                editor.Tool = EditorTool.Select;
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.W))
+            {
+                editor.Tool = EditorTool.Move;
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.E))
+            {
+                editor.Tool = EditorTool.Rotate;
+                return;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.R))
+            {
+                editor.Tool = EditorTool.Scale;
+                return;
+            }
+
+            float step = editor.SnapEnabled ? editor.SnapSize : 1f;
+            if (io.KeyShift)
+            {
+                step *= 4f;
+            }
+
+            if (ImGui.IsKeyPressed(ImGuiKey.LeftArrow))
+            {
+                editor.NudgeSelected(new Vector2F(-step, 0f));
+            }
+            else if (ImGui.IsKeyPressed(ImGuiKey.RightArrow))
+            {
+                editor.NudgeSelected(new Vector2F(step, 0f));
+            }
+            else if (ImGui.IsKeyPressed(ImGuiKey.UpArrow))
+            {
+                editor.NudgeSelected(new Vector2F(0f, -step));
+            }
+            else if (ImGui.IsKeyPressed(ImGuiKey.DownArrow))
+            {
+                editor.NudgeSelected(new Vector2F(0f, step));
+            }
+        }
+
+        private static SceneObject PickObject(SceneDocument scene, Vector2F worldPoint)
+        {
+            List<SceneObject> ordered = new List<SceneObject>(scene.Objects);
+            ordered.Sort((a, b) =>
+            {
+                int order = a.Order.CompareTo(b.Order);
+                if (order != 0)
+                {
+                    return order;
+                }
+
+                return a.Id.CompareTo(b.Id);
+            });
+
+            for (int i = ordered.Count - 1; i >= 0; i--)
+            {
+                SceneObject sceneObject = ordered[i];
+                if (!sceneObject.Visible)
+                {
+                    continue;
+                }
+
+                if (SceneGeometry.HitTest(sceneObject, worldPoint))
+                {
+                    return sceneObject;
+                }
+            }
+
+            return null;
+        }
+
+        private static Vector2F ToUnscaledLocal(SceneObject sceneObject, Vector2F worldPoint)
+        {
+            Vector2F delta = new Vector2F(worldPoint.X - sceneObject.Position.X, worldPoint.Y - sceneObject.Position.Y);
+            return SceneGeometry.RotateVector(delta, -sceneObject.Rotation);
+        }
+
+        private static float Distance(Vector2F a, Vector2F b)
+        {
+            float dx = a.X - b.X;
+            float dy = a.Y - b.Y;
+            return MathF.Sqrt(dx * dx + dy * dy);
+        }
+
+        private static void DrawHud(ImDrawListPtr drawList, EditorState editor, SceneView view)
+        {
+            Vector2F mouse = ImGui.GetMousePos();
+            Vector2F world = view.ScreenToWorld(mouse);
+            SceneObject selected = editor.GetSelectedObject();
+            string selection = selected != null ? $" | Selected: {selected.Name}" : string.Empty;
+            string text = $"World ({world.X:0.0}, {world.Y:0.0})  Zoom {editor.ViewZoom * 100f:0}%{selection}";
+            Vector2F textSize = ImGui.CalcTextSize(text);
+            Vector2F min = new Vector2F(view.Origin.X + 8f, view.Origin.Y + view.Size.Y - textSize.Y - 12f);
+            Vector2F max = new Vector2F(min.X + textSize.X + 12f, min.Y + textSize.Y + 6f);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.02f, 0.025f, 0.03f, 0.78f)), 3f);
+            drawList.AddText(new Vector2F(min.X + 6f, min.Y + 3f), ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 1f)), text);
+
+            string status = editor.StatusMessage ?? string.Empty;
+            if (!string.IsNullOrEmpty(status))
+            {
+                drawList.AddText(
+                    new Vector2F(view.Origin.X + 8f, view.Origin.Y + 6f),
+                    ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.75f)),
+                    status);
+            }
+        }
+    }
 }

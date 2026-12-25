@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using Alis.Core.Graphic.Platforms.Web;
+
+namespace Alis.App.Engine.Editor
+{
+    /// <summary>
+    ///     Stores scene files on disk or in browser localStorage.
+    /// </summary>
+    public static class SceneStorage
+    {
+        private const string BrowserPrefix = "scene.";
+
+        /// <summary>
+        ///     Saves a scene JSON document.
+        /// </summary>
+        public static bool Save(string projectRoot, string sceneName, string json, out string location)
+        {
+            location = string.Empty;
+            if (string.IsNullOrEmpty(json))
+            {
+                return false;
+            }
+
+            string safeName = SanitizeName(sceneName);
+            if (OperatingSystem.IsBrowser())
+            {
+                string key = BrowserPrefix + safeName;
+                bool saved = EmscriptenWeb.StorageSet(key, json);
+                location = saved ? $"browser storage: alis:{key}" : "browser storage unavailable";
+                return saved;
+            }
+
+            try
+            {
+                string directory = ResolveDirectory(projectRoot);
+                Directory.CreateDirectory(directory);
+                string path = Path.Combine(directory, safeName + ".scene.json");
+                File.WriteAllText(path, json, Encoding.UTF8);
+                location = path;
+                return true;
+            }
+            catch (Exception exception)
+            {
+                location = exception.Message;
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///     Loads a scene JSON document.
+        /// </summary>
+        public static bool TryLoad(string projectRoot, string sceneName, out string json, out string location)
+        {
+            json = null;
+            location = string.Empty;
+            string safeName = SanitizeName(sceneName);
+
+            if (OperatingSystem.IsBrowser())
+            {
+                string key = BrowserPrefix + safeName;
+                json = EmscriptenWeb.StorageGet(key);
+                location = json != null ? $"browser storage: alis:{key}" : "browser storage: not found";
+                return !string.IsNullOrEmpty(json);
+            }
+
+            try
+            {
+                string path = Path.Combine(ResolveDirectory(projectRoot), safeName + ".scene.json");
+                if (!File.Exists(path))
+                {
+                    json = null;
+                    location = $"not found: {path}";
+                    return false;
+                }
+
+                json = File.ReadAllText(path, Encoding.UTF8);
+                location = path;
+                return true;
+            }
+            catch (Exception exception)
+            {
+                location = exception.Message;
+                return false;
+            }
+        }
+
+        private static string ResolveDirectory(string projectRoot)
+        {
+            if (!string.IsNullOrWhiteSpace(projectRoot) &&
+                !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
+            {
+                return Path.Combine(projectRoot, "Assets", "Scenes");
+            }
+
+            return Path.Combine(Path.GetTempPath(), "AlisEngine", "Scenes");
+        }
+
+        /// <summary>
+        ///     Lists the stored scene names for a project.
+        /// </summary>
+        public static List<string> ListScenes(string projectRoot)
+        {
+            List<string> scenes = new List<string>();
+            if (OperatingSystem.IsBrowser())
+            {
+                string[] keys = EmscriptenWeb.StorageKeys("scene.");
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    string key = keys[i];
+                    if (key.StartsWith(BrowserPrefix, StringComparison.Ordinal))
+                    {
+                        string name = key.Substring(BrowserPrefix.Length);
+                        if (!string.IsNullOrEmpty(name) && !scenes.Contains(name))
+                        {
+                            scenes.Add(name);
+                        }
+                    }
+                }
+
+                scenes.Sort(StringComparer.OrdinalIgnoreCase);
+                return scenes;
+            }
+
+            try
+            {
+                string directory = ResolveDirectory(projectRoot);
+                if (Directory.Exists(directory))
+                {
+                    string[] files = Directory.GetFiles(directory, "*.scene.json");
+                    for (int i = 0; i < files.Length; i++)
+                    {
+                        string fileName = Path.GetFileName(files[i]);
+                        string name = fileName.Substring(0, fileName.Length - ".scene.json".Length);
+                        if (!string.IsNullOrEmpty(name))
+                        {
+                            scenes.Add(name);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore inaccessible folders.
+            }
+
+            scenes.Sort(StringComparer.OrdinalIgnoreCase);
+            return scenes;
+        }
+
+        private static string SanitizeName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return "scene";
+            }
+
+            char[] invalid = Path.GetInvalidFileNameChars();
+            StringBuilder builder = new StringBuilder(name.Length);
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i];
+                bool isInvalid = false;
+                for (int j = 0; j < invalid.Length; j++)
+                {
+                    if (c == invalid[j])
+                    {
+                        isInvalid = true;
+                        break;
+                    }
+                }
+
+                if (isInvalid || c == '/' || c == '\\' || c == ':')
+                {
+                    builder.Append('_');
+                }
+                else
+                {
+                    builder.Append(c);
+                }
+            }
+
+            string sanitized = builder.ToString().Trim();
+            return sanitized.Length == 0 ? "scene" : sanitized;
+        }
+    }
+}

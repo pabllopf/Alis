@@ -323,6 +323,7 @@ namespace Alis.App.Engine.Test
             try
             {
                 using NativeImGuiSession session = NativeImGuiSession.Create();
+                TopMenuAction.SetSpaceWork(null);
 
                 TopMenuAction.ExecuteMenuAction("Save");
 

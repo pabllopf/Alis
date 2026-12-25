@@ -1,83 +1,49 @@
-// --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
-//  File:SettingsWindow.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
-
 using System;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Windows.Settings
 {
     /// <summary>
-    ///     The settings window class
+    ///     The editor settings window.
     /// </summary>
-    /// <seealso cref="IWindow" />
     public class SettingsWindow : IWindow
     {
         /// <summary>
-        ///     The music
+        ///     The window name.
         /// </summary>
         public static readonly string WindowName = $"{FontAwesome5.Wrench} Settings";
 
-        /// <summary>
-        ///     The is open
-        /// </summary>
         private bool isOpen = true;
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="SettingsWindow" /> class
+        ///     Initializes a new instance of the <see cref="SettingsWindow" /> class.
         /// </summary>
-        /// <param name="spaceWork">The space work</param>
         public SettingsWindow(SpaceWork spaceWork) => SpaceWork = spaceWork;
 
         /// <summary>
-        ///     Gets the value of the space work
+        ///     Gets the space work.
         /// </summary>
         public SpaceWork SpaceWork { get; }
 
         /// <summary>
-        ///     Initializes this instance
+        ///     Initializes this instance.
         /// </summary>
         public void Initialize()
         {
         }
 
         /// <summary>
-        ///     Starts this instance
+        ///     Starts this instance.
         /// </summary>
         public void Start()
         {
         }
 
-
         /// <summary>
-        ///     Renders this instance
+        ///     Renders the settings window.
         /// </summary>
         public void Render()
         {
@@ -87,9 +53,60 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             ImGui.Begin(WindowName, ref isOpen);
+            EditorState editor = SpaceWork?.Editor;
+            if (editor == null)
+            {
+                ImGui.End();
+                return;
+            }
+
+            EditorUi.Section("2D Scene View");
+            bool showGrid = editor.ShowGrid;
+            if (ImGui.Checkbox("Show Grid", ref showGrid))
+            {
+                editor.ShowGrid = showGrid;
+            }
+
+            bool snap = editor.SnapEnabled;
+            if (ImGui.Checkbox("Snap to Grid", ref snap))
+            {
+                editor.SnapEnabled = snap;
+            }
+
+            float gridSize = editor.GridSize;
+            if (ImGui.DragFloat("Grid Size", ref gridSize, 0.5f, 4f, 512f))
+            {
+                editor.GridSize = gridSize;
+            }
+
+            float snapSize = editor.SnapSize;
+            if (ImGui.DragFloat("Snap Step", ref snapSize, 0.5f, 1f, 256f))
+            {
+                editor.SnapSize = snapSize;
+            }
+
+            EditorUi.Section("Scene");
+            float gravity = editor.Scene.Gravity;
+            if (ImGui.DragFloat("Gravity", ref gravity, 1f, -10000f, 10000f))
+            {
+                editor.Scene.Gravity = gravity;
+            }
+
+            ImGui.TextDisabled("Frames: " + ImGui.GetFrameCount());
+
+            EditorUi.Section("View");
+            if (ImGui.Button("Reset View"))
+            {
+                editor.ResetView();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Frame Scene"))
+            {
+                editor.FrameScene();
+            }
 
             ImGui.End();
         }
-
     }
 }

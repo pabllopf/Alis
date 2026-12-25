@@ -34,6 +34,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Security;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Logging;
 using Alis.Extension.Graphic.Ui;
 
@@ -157,13 +158,18 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Save()
         {
-            string file = AppDomain.CurrentDomain.BaseDirectory + "settings.ini";
-            if (File.Exists(file))
+            if (!OperatingSystem.IsBrowser())
             {
-                File.Delete(file);
+                string file = AppDomain.CurrentDomain.BaseDirectory + "settings.ini";
+                if (File.Exists(file))
+                {
+                    File.Delete(file);
+                }
+
+                ImGui.SaveIniSettingsToDisk(file);
             }
 
-            ImGui.SaveIniSettingsToDisk(file);
+            _spaceWork?.Editor?.SaveScene(_spaceWork.Project.Path);
         }
 
         /// <summary>
@@ -227,8 +233,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void NewScene()
         {
-            // Intentionally not implemented — scene creation requires full editor infrastructure
-            throw new NotSupportedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotSupportedException();
+            }
+
+            _spaceWork.Editor.NewScene();
         }
 
         /// <summary>
@@ -276,7 +286,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Undo()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.Undo();
         }
 
         /// <summary>
@@ -284,7 +299,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Redo()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.Redo();
         }
 
         /// <summary>
@@ -308,7 +328,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void DeselectAll()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.SelectObject(0);
         }
 
         /// <summary>
@@ -348,7 +373,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Cut()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.CutSelected();
         }
 
         /// <summary>
@@ -356,7 +386,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Copy()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.CopySelected();
         }
 
         /// <summary>
@@ -364,7 +399,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Paste()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.Paste();
         }
 
         /// <summary>
@@ -380,7 +420,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void DuplicateGameObject()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.DuplicateSelected();
         }
 
         /// <summary>
@@ -388,7 +433,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void DeleteGameObject()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.DeleteSelected();
         }
 
         /// <summary>
@@ -404,7 +454,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void FrameSelectedInScene()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.FrameSelected();
         }
 
         /// <summary>
@@ -436,7 +491,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Play()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.Play();
         }
 
         /// <summary>
@@ -444,7 +504,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Pause()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.TogglePause();
         }
 
         /// <summary>
@@ -452,7 +517,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Step()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.Step();
         }
 
         /// <summary>
@@ -580,7 +650,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void CreateEmpty()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.CreateObject(SceneShapeKind.Empty);
         }
 
         /// <summary>
@@ -596,7 +671,12 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Create2DObject()
         {
-            throw new NotImplementedException();
+            if (_spaceWork?.Editor == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            _spaceWork.Editor.CreateObject(SceneShapeKind.Rectangle);
         }
 
         /// <summary>
