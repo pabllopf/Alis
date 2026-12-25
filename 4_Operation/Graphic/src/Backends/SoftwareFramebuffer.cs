@@ -1,0 +1,489 @@
+using System;
+using Alis.Core.Aspect.Math.Vector;
+
+namespace Alis.Core.Graphic.Backends
+{
+    /// <summary>Packed 8-bit RGBA pixel.</summary>
+    public struct Rgba32 : IEquatable<Rgba32>
+    {
+        /// <summary>Initializes a pixel.</summary>
+        public Rgba32(byte r, byte g, byte b, byte a)
+        {
+            R = r;
+            G = g;
+            B = b;
+            A = a;
+        }
+
+        /// <summary>Gets or sets the red channel.</summary>
+        public byte R { get; set; }
+
+        /// <summary>Gets or sets the green channel.</summary>
+        public byte G { get; set; }
+
+        /// <summary>Gets or sets the blue channel.</summary>
+        public byte B { get; set; }
+
+        /// <summary>Gets or sets the alpha channel.</summary>
+        public byte A { get; set; }
+
+        /// <summary>Converts a normalized RGBA vector to an 8-bit pixel.</summary>
+        public static Rgba32 FromVector(Vector4F color)
+        {
+            return new Rgba32(
+                ToByte(color.X),
+                ToByte(color.Y),
+                ToByte(color.Z),
+                ToByte(color.W));
+        }
+
+        /// <inheritdoc />
+        public override string ToString() => "RGBA(" + R + "," + G + "," + B + "," + A + ")";
+
+        /// <summary>Converts this pixel to normalized RGBA floats.</summary>
+        public Vector4F ToVector() => new Vector4F(R / 255f, G / 255f, B / 255f, A / 255f);
+
+        /// <inheritdoc />
+        public bool Equals(Rgba32 other) => R == other.R && G == other.G && B == other.B && A == other.A;
+
+        /// <inheritdoc />
+        public override bool Equals(object obj) => obj is Rgba32 other && Equals(other);
+
+        /// <inheritdoc />
+        public override int GetHashCode() => (R << 24) | (G << 16) | (B << 8) | A;
+
+        /// <summary>Compares two pixels for equality.</summary>
+        public static bool operator ==(Rgba32 left, Rgba32 right) => left.Equals(right);
+
+        /// <summary>Compares two pixels for inequality.</summary>
+        public static bool operator !=(Rgba32 left, Rgba32 right) => !left.Equals(right);
+
+        private static byte ToByte(float value)
+        {
+            float clamped = value < 0f ? 0f : value > 1f ? 1f : value;
+            return (byte)Math.Round(clamped * 255f);
+        }
+    }
+
+    /// <summary>CPU texture used by the managed software 2D renderer.</summary>
+    public sealed class SoftwareTexture
+    {
+        /// <summary>Initializes a texture from an RGBA byte buffer.</summary>
+        public SoftwareTexture(int width, int height, byte[] rgba)
+        {
+            if (width <= 0 || height <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(width), "Texture dimensions must be positive.");
+            }
+
+            if (rgba == null || rgba.Length < width * height * 4)
+            {
+                throw new ArgumentException("Texture RGBA buffer is smaller than width * height * 4.", nameof(rgba));
+            }
+
+            Width = width;
+            Height = height;
+            Pixels = new byte[width * height * 4];
+            Array.Copy(rgba, Pixels, Pixels.Length);
+        }
+
+        /// <summary>Gets the texture width in pixels.</summary>
+        public int Width { get; }
+
+        /// <summary>Gets the texture height in pixels.</summary>
+        public int Height { get; }
+
+        /// <summary>Gets the tightly packed RGBA pixel buffer.</summary>
+        public byte[] Pixels { get; }
+
+        /// <summary>Creates a solid color texture.</summary>
+        public static SoftwareTexture Solid(int width, int height, Vector4F color)
+        {
+            Rgba32 pixel = Rgba32.FromVector(color);
+            byte[] data = new byte[width * height * 4];
+            for (int i = 0; i < data.Length; i += 4)
+            {
+                data[i] = pixel.R;
+                data[i + 1] = pixel.G;
+                data[i + 2] = pixel.B;
+                data[i + 3] = pixel.A;
+            }
+
+            return new SoftwareTexture(width, height, data);
+        }
+
+        /// <summary>Creates a software texture from an <see cref="Image" />.</summary>
+        public static SoftwareTexture FromImage(Image image)
+        {
+            if (image == null)
+            {
+                throw new ArgumentNullException(nameof(image));
+            }
+
+            return new SoftwareTexture(image.Width, image.Height, image.Data);
+        }
+
+        /// <summary>Reads a pixel at the given integer coordinate.</summary>
+        public Rgba32 GetPixel(int x, int y)
+        {
+            int index = (y * Width + x) * 4;
+            return new Rgba32(Pixels[index], Pixels[index + 1], Pixels[index + 2], Pixels[index + 3]);
+        }
+    }
+
+    /// <summary>
+    ///     Deterministic managed 2D software framebuffer implementing clear, clipping, alpha blending,
+    ///     flat primitives and textured/rotated sprite quads using only C# and BCL math.
+    /// </summary>
+    public sealed class SoftwareFramebuffer
+    {
+        /// <summary>Hard maximum supported dimension to keep allocation bounded on 32-bit hosts.</summary>
+        public const int MaxDimension = 4096;
+
+        private byte[] _pixels;
+
+        /// <summary>Initializes an RGBA framebuffer of the given size.</summary>
+        public SoftwareFramebuffer(int width, int height)
+        {
+            ValidateDimensions(width, height);
+            Width = width;
+            Height = height;
+            _pixels = new byte[checked(width * height * 4)];
+        }
+
+        /// <summary>Gets the framebuffer width in pixels.</summary>
+        public int Width { get; private set; }
+
+        /// <summary>Gets the framebuffer height in pixels.</summary>
+        public int Height { get; private set; }
+
+        /// <summary>Gets the tightly packed RGBA pixel buffer.</summary>
+        public byte[] Pixels => _pixels;
+
+        /// <summary>Gets the number of primitives drawn since creation.</summary>
+        public int DrawCalls { get; private set; }
+
+        /// <summary>Gets the number of pixels written by primitives since creation.</summary>
+        public long PixelsWritten { get; private set; }
+
+        /// <summary>Resizes the framebuffer, allocating a fresh transparent buffer.</summary>
+        public void Resize(int width, int height)
+        {
+            ValidateDimensions(width, height);
+            if (width == Width && height == Height)
+            {
+                return;
+            }
+
+            byte[] buffer = new byte[checked(width * height * 4)];
+            Width = width;
+            Height = height;
+            _pixels = buffer;
+        }
+
+        /// <summary>Clears the entire framebuffer to the supplied RGBA color without blending.</summary>
+        public void Clear(Vector4F color)
+        {
+            Rgba32 pixel = Rgba32.FromVector(color);
+            for (int i = 0; i < _pixels.Length; i += 4)
+            {
+                _pixels[i] = pixel.R;
+                _pixels[i + 1] = pixel.G;
+                _pixels[i + 2] = pixel.B;
+                _pixels[i + 3] = pixel.A;
+            }
+        }
+
+        /// <summary>Gets a pixel as packed 8-bit RGBA.</summary>
+        public Rgba32 GetPixel(int x, int y)
+        {
+            ValidateCoordinate(x, y);
+            int index = (y * Width + x) * 4;
+            return new Rgba32(_pixels[index], _pixels[index + 1], _pixels[index + 2], _pixels[index + 3]);
+        }
+
+        /// <summary>Reads the pixel at a coordinate or returns transparent black when out of bounds.</summary>
+        public Rgba32 SamplePixel(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= Width || y >= Height)
+            {
+                return new Rgba32(0, 0, 0, 0);
+            }
+
+            return GetPixel(x, y);
+        }
+
+        /// <summary>Blends one source-over pixel at an integer coordinate with clipping.</summary>
+        public void BlendPixel(int x, int y, Rgba32 source)
+        {
+            if (x < 0 || y < 0 || x >= Width || y >= Height || source.A == 0)
+            {
+                return;
+            }
+
+            int index = (y * Width + x) * 4;
+            if (source.A == 255)
+            {
+                _pixels[index] = source.R;
+                _pixels[index + 1] = source.G;
+                _pixels[index + 2] = source.B;
+                _pixels[index + 3] = 255;
+                PixelsWritten++;
+                return;
+            }
+
+            float sa = source.A / 255f;
+            float da = _pixels[index + 3] / 255f;
+            float outAlpha = sa + da * (1f - sa);
+            if (outAlpha <= 0.00001f)
+            {
+                _pixels[index] = 0;
+                _pixels[index + 1] = 0;
+                _pixels[index + 2] = 0;
+                _pixels[index + 3] = 0;
+                PixelsWritten++;
+                return;
+            }
+
+            _pixels[index] = BlendChannel(source.R, _pixels[index], sa, da, outAlpha);
+            _pixels[index + 1] = BlendChannel(source.G, _pixels[index + 1], sa, da, outAlpha);
+            _pixels[index + 2] = BlendChannel(source.B, _pixels[index + 2], sa, da, outAlpha);
+            _pixels[index + 3] = (byte)Math.Round(outAlpha * 255f);
+            PixelsWritten++;
+        }
+
+        /// <summary>Fills an axis-aligned rectangle clipped to the framebuffer.</summary>
+        public void FillRect(float x, float y, float width, float height, Vector4F color)
+        {
+            if (width <= 0f || height <= 0f)
+            {
+                return;
+            }
+
+            Rgba32 pixel = Rgba32.FromVector(color);
+            int minX = (int)Math.Floor(x);
+            int minY = (int)Math.Floor(y);
+            int maxX = (int)Math.Ceiling(x + width) - 1;
+            int maxY = (int)Math.Ceiling(y + height) - 1;
+            if (maxX < 0 || maxY < 0 || minX >= Width || minY >= Height)
+            {
+                return;
+            }
+
+            int clipMinX = Math.Max(0, minX);
+            int clipMinY = Math.Max(0, minY);
+            int clipMaxX = Math.Min(Width - 1, maxX);
+            int clipMaxY = Math.Min(Height - 1, maxY);
+            DrawCalls++;
+            for (int py = clipMinY; py <= clipMaxY; py++)
+            {
+                for (int px = clipMinX; px <= clipMaxX; px++)
+                {
+                    BlendPixel(px, py, pixel);
+                }
+            }
+        }
+
+        /// <summary>Fills a circle clipped to the framebuffer with a deterministic 1-pixel edge test.</summary>
+        public void FillCircle(float centerX, float centerY, float radius, Vector4F color)
+        {
+            if (radius <= 0f)
+            {
+                return;
+            }
+
+            Rgba32 pixel = Rgba32.FromVector(color);
+            int minX = Math.Max(0, (int)Math.Floor(centerX - radius));
+            int maxX = Math.Min(Width - 1, (int)Math.Ceiling(centerX + radius));
+            int minY = Math.Max(0, (int)Math.Floor(centerY - radius));
+            int maxY = Math.Min(Height - 1, (int)Math.Ceiling(centerY + radius));
+            if (minX > maxX || minY > maxY)
+            {
+                return;
+            }
+
+            float radiusSquared = radius * radius;
+            DrawCalls++;
+            for (int py = minY; py <= maxY; py++)
+            {
+                float dy = py + 0.5f - centerY;
+                for (int px = minX; px <= maxX; px++)
+                {
+                    float dx = px + 0.5f - centerX;
+                    if (dx * dx + dy * dy <= radiusSquared)
+                    {
+                        BlendPixel(px, py, pixel);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Fills a rotated rectangle centered at the supplied world/screen point.</summary>
+        public void FillRotatedRect(Vector2F center, Vector2F size, float rotationDegrees, Vector4F color)
+        {
+            if (size.X <= 0f || size.Y <= 0f)
+            {
+                return;
+            }
+
+            float radians = rotationDegrees * ((float)Math.PI / 180f);
+            float cos = (float)Math.Cos(radians);
+            float sin = (float)Math.Sin(radians);
+            float halfW = size.X * 0.5f;
+            float halfH = size.Y * 0.5f;
+            float extentX = Math.Abs(cos) * halfW + Math.Abs(sin) * halfH;
+            float extentY = Math.Abs(sin) * halfW + Math.Abs(cos) * halfH;
+            int minX = Math.Max(0, (int)Math.Floor(center.X - extentX));
+            int maxX = Math.Min(Width - 1, (int)Math.Ceiling(center.X + extentX));
+            int minY = Math.Max(0, (int)Math.Floor(center.Y - extentY));
+            int maxY = Math.Min(Height - 1, (int)Math.Ceiling(center.Y + extentY));
+            if (minX > maxX || minY > maxY)
+            {
+                return;
+            }
+
+            Rgba32 pixel = Rgba32.FromVector(color);
+            DrawCalls++;
+            for (int py = minY; py <= maxY; py++)
+            {
+                float dy = py + 0.5f - center.Y;
+                for (int px = minX; px <= maxX; px++)
+                {
+                    float dx = px + 0.5f - center.X;
+                    float localX = dx * cos + dy * sin;
+                    float localY = -dx * sin + dy * cos;
+                    if (Math.Abs(localX) <= halfW && Math.Abs(localY) <= halfH)
+                    {
+                        BlendPixel(px, py, pixel);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Draws a textured sprite with tint, flip, rotation and nearest-neighbor sampling, clipped to the viewport.
+        /// </summary>
+        public void DrawSprite(SoftwareTexture texture, Vector2F center, Vector2F size, float rotationDegrees,
+            Vector4F tint, bool flipX = false, bool flipY = false)
+        {
+            if (texture == null)
+            {
+                throw new ArgumentNullException(nameof(texture));
+            }
+
+            if (size.X <= 0f || size.Y <= 0f)
+            {
+                return;
+            }
+
+            float radians = rotationDegrees * ((float)Math.PI / 180f);
+            float cos = (float)Math.Cos(radians);
+            float sin = (float)Math.Sin(radians);
+            float halfW = size.X * 0.5f;
+            float halfH = size.Y * 0.5f;
+            float extentX = Math.Abs(cos) * halfW + Math.Abs(sin) * halfH;
+            float extentY = Math.Abs(sin) * halfW + Math.Abs(cos) * halfH;
+            int minX = Math.Max(0, (int)Math.Floor(center.X - extentX));
+            int maxX = Math.Min(Width - 1, (int)Math.Ceiling(center.X + extentX));
+            int minY = Math.Max(0, (int)Math.Floor(center.Y - extentY));
+            int maxY = Math.Min(Height - 1, (int)Math.Ceiling(center.Y + extentY));
+            if (minX > maxX || minY > maxY)
+            {
+                return;
+            }
+
+            float tintR = Clamp01(tint.X);
+            float tintG = Clamp01(tint.Y);
+            float tintB = Clamp01(tint.Z);
+            float tintA = Clamp01(tint.W);
+            DrawCalls++;
+            for (int py = minY; py <= maxY; py++)
+            {
+                float dy = py + 0.5f - center.Y;
+                for (int px = minX; px <= maxX; px++)
+                {
+                    float dx = px + 0.5f - center.X;
+                    float localX = dx * cos + dy * sin;
+                    float localY = -dx * sin + dy * cos;
+                    if (Math.Abs(localX) > halfW || Math.Abs(localY) > halfH)
+                    {
+                        continue;
+                    }
+
+                    float u = (localX / size.X) + 0.5f;
+                    float v = (localY / size.Y) + 0.5f;
+                    if (flipX)
+                    {
+                        u = 1f - u;
+                    }
+
+                    if (flipY)
+                    {
+                        v = 1f - v;
+                    }
+
+                    int tx = (int)(Clamp01(u) * texture.Width);
+                    int ty = (int)(Clamp01(v) * texture.Height);
+                    if (tx >= texture.Width)
+                    {
+                        tx = texture.Width - 1;
+                    }
+
+                    if (ty >= texture.Height)
+                    {
+                        ty = texture.Height - 1;
+                    }
+
+                    Rgba32 texel = texture.GetPixel(tx, ty);
+                    Rgba32 source = new Rgba32(
+                        (byte)Math.Round(texel.R * tintR),
+                        (byte)Math.Round(texel.G * tintG),
+                        (byte)Math.Round(texel.B * tintB),
+                        (byte)Math.Round(texel.A * tintA));
+                    BlendPixel(px, py, source);
+                }
+            }
+        }
+
+        /// <summary>Draws a line as a rotated filled quad between two screen points.</summary>
+        public void DrawLine(Vector2F from, Vector2F to, float thickness, Vector4F color)
+        {
+            float dx = to.X - from.X;
+            float dy = to.Y - from.Y;
+            float length = (float)Math.Sqrt(dx * dx + dy * dy);
+            if (length <= 0.0001f || thickness <= 0f)
+            {
+                return;
+            }
+
+            Vector2F center = new Vector2F((from.X + to.X) * 0.5f, (from.Y + to.Y) * 0.5f);
+            float angle = (float)(Math.Atan2(dy, dx) * (180.0 / Math.PI));
+            FillRotatedRect(center, new Vector2F(length, thickness), angle, color);
+        }
+
+        private static byte BlendChannel(byte source, byte destination, float sa, float da, float outAlpha)
+        {
+            float value = (source / 255f * sa + destination / 255f * da * (1f - sa)) / outAlpha;
+            return (byte)Math.Round(Clamp01(value) * 255f);
+        }
+
+        private static float Clamp01(float value) => value < 0f ? 0f : value > 1f ? 1f : value;
+
+        private static void ValidateDimensions(int width, int height)
+        {
+            if (width <= 0 || height <= 0 || width > MaxDimension || height > MaxDimension)
+            {
+                throw new ArgumentOutOfRangeException(nameof(width),
+                    "Framebuffer dimensions must be between 1 and " + MaxDimension + ".");
+            }
+        }
+
+        private void ValidateCoordinate(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= Width || y >= Height)
+            {
+                throw new ArgumentOutOfRangeException(nameof(x), "Pixel coordinate is outside the framebuffer.");
+            }
+        }
+    }
+}
