@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0e14">
+    <title>Alis Engine - by @pabllopf</title>
+    <link rel="icon" href="app.png">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #05070a;
+            color: #e8d9b5;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+        }
+        #stage {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 35%, #18202a 0%, #05070a 75%);
+        }
+        #canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            background: #0a0e14;
+            outline: none;
+            touch-action: none;
+            cursor: default;
+        }
+        #loading {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: #05070a;
+            z-index: 10;
+            pointer-events: none;
+        }
+        #loading h1 {
+            margin: 0;
+            letter-spacing: 0.12em;
+            font-size: clamp(22px, 4vw, 46px);
+            color: #d9b46a;
+            text-transform: uppercase;
+        }
+        #loading p {
+            margin: 0;
+            color: #a89572;
+            font-size: 14px;
+            letter-spacing: 0.08em;
+        }
+        #error {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            padding: 10px 14px;
+            background: rgba(120, 20, 20, 0.92);
+            border: 1px solid #e6a15c;
+            color: #fff3dd;
+            font-size: 12px;
+            white-space: pre-wrap;
+            display: none;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+    <div id="stage">
+        <canvas id="canvas" width="1280" height="720" tabindex="0"></canvas>
+    </div>
+    <div id="loading">
+        <h1>Alis Engine</h1>
+        <p>Loading the editor...</p>
+    </div>
+    <div id="error"></div>
+    <script>
+        window.alisShowError = function (message) {
+            const box = document.getElementById('error');
+            if (!box) return;
+            box.style.display = 'block';
+            box.textContent = String(message);
+        };
+        window.addEventListener('error', function (event) {
+            const detail = (event && event.error && event.error.stack) || (event && event.message) || 'Unknown browser error';
+            window.alisShowError(detail);
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+            window.alisShowError((event && event.reason && (event.reason.stack || event.reason.message)) || 'Unhandled promise rejection');
+        });
+    </script>
+    <script type="module" src="main.js"></script>
+</body>
+</html>

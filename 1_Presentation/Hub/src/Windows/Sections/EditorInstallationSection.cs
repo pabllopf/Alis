@@ -99,6 +99,20 @@ namespace Alis.App.Hub.Windows.Sections
             ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 250, ImGui.GetIo().DisplaySize.Y / 2 - 125));
             if (ImGui.BeginPopupModal("Install_New_Version", ref IsVisible, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
             {
+                if (versions.Length == 0)
+                {
+                    ImGui.Text("No versions available.");
+                    ImGui.Separator();
+                    if (ImGui.Button("Close"))
+                    {
+                        ImGui.CloseCurrentPopup();
+                        IsVisible = false;
+                    }
+
+                    ImGui.EndPopup();
+                    return;
+                }
+
                 ImGui.Text("Select the version to install:");
                 ImGui.Separator();
 
@@ -144,6 +158,12 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="version">The version</param>
         internal void StartInstallation(string version)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                Logger.Info("Installing editors is not available in the browser host.");
+                return;
+            }
+
             string installerPath = GetInstallerPath();
 
             if (File.Exists(installerPath))
@@ -188,6 +208,11 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="path">The path</param>
         internal void RevealInFinder(string path)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                return;
+            }
+
             ValidateFilePath(path);
             Process.Start(new ProcessStartInfo("/usr/bin/open", path) { UseShellExecute = true });
         }
@@ -198,6 +223,11 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="path">The path</param>
         internal void OpenInTerminal(string path)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                return;
+            }
+
             ValidateFilePath(path);
             Process.Start(new ProcessStartInfo("/usr/bin/open", "-a Terminal " + path) { UseShellExecute = true });
         }
@@ -229,6 +259,11 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="path">The path</param>
         private static void DeleteInstallation(string path)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                return;
+            }
+
             Directory.Delete(path, true);
         }
 
@@ -237,6 +272,12 @@ namespace Alis.App.Hub.Windows.Sections
         /// </summary>
         public override void OnInit()
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                versions = Array.Empty<string>();
+                return;
+            }
+
             List<string> availableVersions = FetchAvailableVersionsAsync().Result;
             versions = availableVersions.ToArray();
         }
@@ -285,7 +326,17 @@ namespace Alis.App.Hub.Windows.Sections
         internal void DetectInstalledVersions()
         {
             installedVersions = new List<InstalledVersion>();
+            if (OperatingSystem.IsBrowser())
+            {
+                return;
+            }
+
             string dirProject = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Editor");
+            if (!Directory.Exists(dirProject))
+            {
+                return;
+            }
+
             string[] directories = Directory.GetDirectories(dirProject, "v*", SearchOption.TopDirectoryOnly);
 
             Array.Sort(directories, (a, b) => string.Compare(b, a, StringComparison.Ordinal));

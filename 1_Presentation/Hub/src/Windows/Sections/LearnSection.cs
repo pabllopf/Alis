@@ -28,9 +28,9 @@
 //  --------------------------------------------------------------------------
 
 using System.Collections.Generic;
-using System.Diagnostics;
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Entity;
+using Alis.App.Hub.Utils;
 using Alis.Extension.Graphic.Ui;
 
 namespace Alis.App.Hub.Windows.Sections
@@ -189,7 +189,7 @@ namespace Alis.App.Hub.Windows.Sections
                 ImGui.BulletText($"{tutorial.Title}: {tutorial.Description}");
                 if (ImGui.Button($"Open##{tutorial.Title}"))
                 {
-                    Process.Start(new ProcessStartInfo(tutorial.Url) {UseShellExecute = true});
+                    PlatformLauncher.OpenUrl(tutorial.Url);
                 }
             }
         }
@@ -240,7 +240,7 @@ namespace Alis.App.Hub.Windows.Sections
             {
                 if (ImGui.Button($"▶ {video.Title}"))
                 {
-                    Process.Start(new ProcessStartInfo(video.Url) {UseShellExecute = true});
+                    PlatformLauncher.OpenUrl(video.Url);
                 }
             }
         }

@@ -27,7 +27,6 @@
 // 
 //  --------------------------------------------------------------------------
 
-using System.Diagnostics;
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Entity;
 using Alis.App.Hub.Utils;
@@ -129,7 +128,7 @@ namespace Alis.App.Hub.Windows.Sections
                     ImGui.TableSetColumnIndex(3);
                     if (ImGui.Button("Open"))
                     {
-                        Process.Start(new ProcessStartInfo(item.Url) {UseShellExecute = true});
+                        PlatformLauncher.OpenUrl(item.Url);
                     }
                 }
 

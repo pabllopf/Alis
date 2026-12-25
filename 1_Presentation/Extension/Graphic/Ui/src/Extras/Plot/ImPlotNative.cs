@@ -426,7 +426,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// </summary>
         /// <returns>The im plot input map</returns>
         [ExcludeFromCodeCoverage]
-        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImPlot_GetColormapIndex")]
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImPlot_GetInputMap")]
         internal static extern ImPlotInputMap ImPlot_GetInputMap();
 
         /// <summary>
