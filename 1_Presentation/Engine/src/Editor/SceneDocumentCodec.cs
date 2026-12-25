@@ -302,6 +302,22 @@ namespace Alis.App.Engine.Editor
             }
 
             builder.Append(']');
+            AppendName(builder, ref first, "Scripts");
+            builder.Append('[');
+            if (sceneObject.Scripts != null)
+            {
+                for (int i = 0; i < sceneObject.Scripts.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    SerializeScriptAttachment(builder, sceneObject.Scripts[i]);
+                }
+            }
+
+            builder.Append(']');
             if (sceneObject.NodeGraph != null)
             {
                 AppendName(builder, ref first, "NodeGraph");
@@ -309,6 +325,70 @@ namespace Alis.App.Engine.Editor
             }
 
             builder.Append('}');
+        }
+
+        private static void SerializeScriptAttachment(StringBuilder builder, SceneScriptAttachment attachment)
+        {
+            if (attachment == null)
+            {
+                return;
+            }
+
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "LocalId", attachment.LocalId);
+            AppendString(builder, ref first, "TypeId", attachment.TypeId);
+            AppendBool(builder, ref first, "Enabled", attachment.Enabled);
+            AppendName(builder, ref first, "Fields");
+            builder.Append('[');
+            List<KeyValuePair<string, SceneSaveValue>> fields =
+                new List<KeyValuePair<string, SceneSaveValue>>(attachment.Fields);
+            fields.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+            for (int i = 0; i < fields.Count; i++)
+            {
+                if (i > 0)
+                {
+                    builder.Append(',');
+                }
+
+                builder.Append('{');
+                bool fieldFirst = true;
+                AppendString(builder, ref fieldFirst, "Key", fields[i].Key);
+                AppendString(builder, ref fieldFirst, "Kind", fields[i].Value.Kind.ToString());
+                AppendString(builder, ref fieldFirst, "Value", fields[i].Value.Text);
+                builder.Append('}');
+            }
+
+            builder.Append("]}");
+        }
+
+        private static SceneScriptAttachment DeserializeScriptAttachment(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            SceneScriptAttachment attachment = new SceneScriptAttachment
+            {
+                LocalId = GetInt(values, "LocalId", 1),
+                TypeId = GetString(values, "TypeId", string.Empty),
+                Enabled = GetBool(values, "Enabled", true)
+            };
+            if (values.TryGetValue("Fields", out string fieldsRaw) && !string.IsNullOrWhiteSpace(fieldsRaw))
+            {
+                List<string> fieldJson = SplitObjectArray(fieldsRaw);
+                for (int i = 0; i < fieldJson.Count; i++)
+                {
+                    Dictionary<string, string> fieldValues = JsonNativeAot.ParseJsonToDictionary(fieldJson[i]);
+                    string key = GetString(fieldValues, "Key", string.Empty);
+                    if (string.IsNullOrEmpty(key) ||
+                        !Enum.TryParse(GetString(fieldValues, "Kind", "String"), true, out SceneSaveValueKind kind))
+                    {
+                        continue;
+                    }
+
+                    attachment.Fields[key] = new SceneSaveValue(kind, GetString(fieldValues, "Value", string.Empty));
+                }
+            }
+
+            return attachment;
         }
 
         private static SceneObject DeserializeObject(string json)
@@ -372,7 +452,8 @@ namespace Alis.App.Engine.Editor
                 AudioVolume = Math.Clamp(GetFloat(values, "AudioVolume", 1f), 0f, 1f),
                 AudioMaxDistance = MathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f)),
                 Behaviors = new List<SceneBehavior>(),
-                NodeGraph = null
+                NodeGraph = null,
+                Scripts = new List<SceneScriptAttachment>()
             };
 
             if (values.TryGetValue("Behaviors", out string behaviorsRaw) && !string.IsNullOrWhiteSpace(behaviorsRaw))
@@ -381,6 +462,19 @@ namespace Alis.App.Engine.Editor
                 for (int i = 0; i < behaviorJson.Count; i++)
                 {
                     sceneObject.Behaviors.Add(DeserializeBehavior(behaviorJson[i]));
+                }
+            }
+
+            if (values.TryGetValue("Scripts", out string scriptsRaw) && !string.IsNullOrWhiteSpace(scriptsRaw))
+            {
+                List<string> scriptJson = SplitObjectArray(scriptsRaw);
+                for (int i = 0; i < scriptJson.Count; i++)
+                {
+                    SceneScriptAttachment attachment = DeserializeScriptAttachment(scriptJson[i]);
+                    if (attachment != null && !string.IsNullOrWhiteSpace(attachment.TypeId))
+                    {
+                        sceneObject.Scripts.Add(attachment);
+                    }
                 }
             }
 
