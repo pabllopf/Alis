@@ -5883,7 +5883,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <param name="none">The none</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "igDockBuilderAddNode")]
-        public static extern void igDockBuilderAddNode(uint dockspaceId, ImGuiDockNodeFlags none);
+        public static extern uint igDockBuilderAddNode(uint dockspaceId, ImGuiDockNodeFlags none);
 
         /// <summary>
         ///     Igs the dock builder set node size using the specified dockspace id

@@ -276,8 +276,11 @@ namespace Alis.App.Engine
             _spaceWork.io.ConfigFlags |= ImGuiConfigFlags.NavEnableKeyboard |
                                          ImGuiConfigFlags.NavEnableGamepad;
 
-            _spaceWork.io.ConfigFlags |= ImGuiConfigFlags.DockingEnable  |
-                                         ImGuiConfigFlags.ViewportsEnable;
+            _spaceWork.io.ConfigFlags |= ImGuiConfigFlags.DockingEnable;
+            if (!OperatingSystem.IsBrowser())
+            {
+                _spaceWork.io.ConfigFlags |= ImGuiConfigFlags.ViewportsEnable;
+            }
 
 
             _spaceWork.io = ImGui.GetIo();
