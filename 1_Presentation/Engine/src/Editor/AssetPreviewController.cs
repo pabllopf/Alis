@@ -1,0 +1,1394 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using Alis.Core.Aspect.Memory;
+using Alis.Core.Audio;
+using Alis.Core.Graphic;
+#if !browserwasm
+using Alis.Extension.Media.FFmpeg.Video;
+#endif
+
+namespace Alis.App.Engine.Editor
+{
+    /// <summary>
+    ///     Kind of preview currently hosted by the assets window.
+    /// </summary>
+    public enum AssetPreviewKind
+    {
+        None,
+        Image,
+        Audio,
+        Video
+    }
+
+    /// <summary>
+    ///     Owns the decoded image, integrated audio player and frame-by-frame video player used by
+    ///     the assets preview panel. Desktop video decoding uses the repository FFmpeg module;
+    ///     browser builds stream through hidden native media elements into an OpenGL texture.
+    /// </summary>
+    public sealed class AssetPreviewController : IDisposable
+    {
+        private const int MaxWebVideoWidth = 480;
+        private const int MaxWebVideoHeight = 270;
+        private bool _disposed;
+#if browserwasm
+        private IntPtr _webFrameBuffer;
+        private int _webFrameCapacity;
+#endif
+
+#if !browserwasm
+        private Player _nativeAudioPlayer;
+        private readonly Stopwatch _nativeAudioClock = new Stopwatch();
+        private double _nativeAudioAccumulated;
+        private bool _nativeAudioPlaying;
+        private bool _nativeAudioPaused;
+        private double _nativeAudioDuration;
+        private string _nativeAudioPath = string.Empty;
+        private VideoReader _nativeVideoReader;
+        private VideoFrame _nativeVideoFrame;
+        private Player _nativeVideoPlayer;
+        private string _nativeVideoPath = string.Empty;
+        private double _nativeVideoFps = 25.0;
+        private double _nativeVideoClock;
+        private double _nativeVideoSeekBase;
+        private double _nextNativeFrameTime;
+        private int _nativeVideoFrameNumber;
+        private bool _nativeVideoPlaying;
+        private bool _nativeVideoPaused;
+#endif
+
+        /// <summary>Gets the current preview kind.</summary>
+        public AssetPreviewKind Kind { get; private set; }
+
+        /// <summary>Gets the stable key of the selected asset.</summary>
+        public string Key { get; private set; } = string.Empty;
+
+        /// <summary>Gets the project-relative asset path, if available.</summary>
+        public string RelativePath { get; private set; } = string.Empty;
+
+        /// <summary>Gets a user-facing error message when loading or playback failed.</summary>
+        public string Error { get; private set; } = string.Empty;
+
+        /// <summary>Gets the technical metadata line for the selected asset.</summary>
+        public string Format { get; private set; } = string.Empty;
+
+        /// <summary>Gets the decoded texture for image previews (cached by <see cref="TextureLibrary" />).</summary>
+        public IntPtr ImageTexture { get; private set; }
+
+        /// <summary>Gets the source image width in pixels.</summary>
+        public int ImageWidth { get; private set; }
+
+        /// <summary>Gets the source image height in pixels.</summary>
+        public int ImageHeight { get; private set; }
+
+        /// <summary>Gets whether the image looks like a sprite sheet.</summary>
+        public bool IsSpriteSheet { get; private set; }
+
+        /// <summary>Gets or sets the sprite sheet column count used by the preview overlay.</summary>
+        public int SpriteColumns { get; set; } = 1;
+
+        /// <summary>Gets or sets the sprite sheet row count used by the preview overlay.</summary>
+        public int SpriteRows { get; set; } = 1;
+
+        /// <summary>Gets or sets the highlighted sprite frame.</summary>
+        public int SpriteFrame { get; set; }
+
+        /// <summary>Gets the current video frame texture.</summary>
+        public IntPtr VideoTexture { get; private set; }
+
+        /// <summary>Gets the decoded video frame width.</summary>
+        public int VideoWidth { get; private set; }
+
+        /// <summary>Gets the decoded video frame height.</summary>
+        public int VideoHeight { get; private set; }
+
+        /// <summary>Gets the media duration in seconds, or zero when unknown.</summary>
+        public double DurationSeconds { get; private set; }
+
+        /// <summary>Gets the playback position in seconds.</summary>
+        public double PositionSeconds { get; private set; }
+
+        /// <summary>Gets whether media is currently playing.</summary>
+        public bool IsPlaying { get; private set; }
+
+        /// <summary>Gets whether media reached its end.</summary>
+        public bool IsEnded { get; private set; }
+
+        /// <summary>Gets whether the current backend supports arbitrary seeking.</summary>
+        public bool CanSeek { get; private set; }
+
+        /// <summary>Gets the current playback volume on a 0..1 scale.</summary>
+        public float Volume { get; private set; } = 1f;
+
+        /// <summary>Gets whether audio output is muted.</summary>
+        public bool Muted { get; private set; }
+
+        /// <summary>Gets whether playback loops.</summary>
+        public bool Loop { get; private set; }
+
+        /// <summary>Gets whether the current asset is a media preview with transport controls.</summary>
+        public bool HasTransport => Kind == AssetPreviewKind.Audio || Kind == AssetPreviewKind.Video;
+
+        /// <summary>
+        ///     Opens an image or sprite sheet in the preview.
+        /// </summary>
+        public void OpenImage(string key, string relativePath, string projectRoot)
+        {
+            Close();
+            Key = key ?? string.Empty;
+            RelativePath = relativePath ?? string.Empty;
+            Kind = AssetPreviewKind.Image;
+            try
+            {
+                string normalized = FileDisplayPath(relativePath);
+                ImageTexture = TextureLibrary.GetOrLoad(normalized, projectRoot);
+                if (ImageTexture == IntPtr.Zero ||
+                    !TextureLibrary.TryGetImageSize(normalized, projectRoot, out int width, out int height))
+                {
+                    Error = "No se pudo decodificar la imagen (formatos: PNG, BMP, JPEG).";
+                    ImageTexture = IntPtr.Zero;
+                    return;
+                }
+
+                ImageWidth = width;
+                ImageHeight = height;
+                string stem = Path.GetFileNameWithoutExtension(relativePath ?? string.Empty);
+                bool namedSheet = EditorIcons.IsSpriteSheetName(stem);
+                bool aspectSheet = height > 0 && width >= height * 2 && (width % height) == 0;
+                IsSpriteSheet = namedSheet || aspectSheet;
+                if (IsSpriteSheet && height > 0 && (width % height) == 0)
+                {
+                    SpriteColumns = Math.Max(1, width / height);
+                    SpriteRows = 1;
+                }
+                else if (IsSpriteSheet && width == height && width >= 64 && (width % 16) == 0)
+                {
+                    SpriteColumns = 4;
+                    SpriteRows = 4;
+                }
+                else
+                {
+                    SpriteColumns = 1;
+                    SpriteRows = 1;
+                }
+
+                SpriteFrame = 0;
+                Format = $"{width} x {height} px  ·  {Path.GetExtension(relativePath ?? string.Empty).TrimStart('.').ToUpperInvariant()}";
+            }
+            catch (Exception exception)
+            {
+                Error = exception.Message;
+                ImageTexture = IntPtr.Zero;
+            }
+        }
+
+        /// <summary>
+        ///     Opens an audio asset and optionally starts playback immediately.
+        /// </summary>
+        public void OpenAudio(string key, string locator, string relativePath, bool embedded, bool autoPlay)
+        {
+            Close();
+            Key = key ?? string.Empty;
+            RelativePath = relativePath ?? string.Empty;
+            Kind = AssetPreviewKind.Audio;
+            try
+            {
+                string extension = Path.GetExtension(relativePath ?? string.Empty).ToLowerInvariant();
+                if (extension == ".mid" || extension == ".midi")
+                {
+                    Error = "Los archivos MIDI no se pueden reproducir directamente en la vista previa.";
+                    return;
+                }
+
+#if browserwasm
+                byte[] bytes = ReadBytes(embedded, locator);
+                if (bytes == null || bytes.Length == 0)
+                {
+                    Error = "No se pudo leer el archivo de audio.";
+                    return;
+                }
+
+                TryParseWavMetadata(bytes, out double wavDuration, out string wavFormat);
+                DurationSeconds = wavDuration;
+                Format = string.IsNullOrEmpty(wavFormat) ? extension.TrimStart('.').ToUpperInvariant() : wavFormat;
+                if (WebMediaBridge.AudioOpen(bytes, bytes.Length, MimeForExtension(extension)) == 0)
+                {
+                    Error = "El navegador no pudo abrir el audio.";
+                    return;
+                }
+
+                CanSeek = true;
+                ApplyAudioSettingsWeb();
+                if (autoPlay)
+                {
+                    Play();
+                }
+#else
+                string nativePath = ResolveNativePath(embedded, locator);
+                if (string.IsNullOrEmpty(nativePath) || !File.Exists(nativePath))
+                {
+                    Error = "No se pudo localizar el archivo de audio.";
+                    return;
+                }
+
+                _nativeAudioPath = nativePath;
+                _nativeAudioDuration = TryReadWavFileMetadata(nativePath, extension, out string format);
+                DurationSeconds = _nativeAudioDuration;
+                Format = string.IsNullOrEmpty(format) ? extension.TrimStart('.').ToUpperInvariant() : format;
+                CanSeek = false;
+                _nativeAudioPlayer = new Player();
+                if (autoPlay)
+                {
+                    Play();
+                }
+#endif
+            }
+            catch (Exception exception)
+            {
+                Error = exception.Message;
+            }
+        }
+
+        /// <summary>
+        ///     Opens a video asset and optionally starts playback immediately.
+        /// </summary>
+        public void OpenVideo(string key, string locator, string relativePath, bool embedded, bool autoPlay)
+        {
+            Close();
+            Key = key ?? string.Empty;
+            RelativePath = relativePath ?? string.Empty;
+            Kind = AssetPreviewKind.Video;
+            try
+            {
+                string extension = Path.GetExtension(relativePath ?? string.Empty).ToLowerInvariant();
+#if browserwasm
+                byte[] bytes = ReadBytes(embedded, locator);
+                if (bytes == null || bytes.Length == 0)
+                {
+                    Error = "No se pudo leer el archivo de vídeo.";
+                    return;
+                }
+
+                if (_webFrameBuffer == IntPtr.Zero)
+                {
+                    _webFrameCapacity = MaxWebVideoWidth * MaxWebVideoHeight * 4;
+                    _webFrameBuffer = Marshal.AllocHGlobal(_webFrameCapacity);
+                }
+
+                if (WebMediaBridge.VideoOpen(bytes, bytes.Length, MimeForExtension(extension)) == 0)
+                {
+                    Error = "El navegador no pudo abrir el vídeo.";
+                    return;
+                }
+
+                WebMediaBridge.VideoSetFrameBuffer(_webFrameBuffer, _webFrameCapacity);
+                CanSeek = true;
+                Format = extension.TrimStart('.').ToUpperInvariant();
+                ApplyVideoSettingsWeb();
+                if (autoPlay)
+                {
+                    Play();
+                }
+#else
+                string nativePath = ResolveNativePath(embedded, locator);
+                if (string.IsNullOrEmpty(nativePath) || !File.Exists(nativePath))
+                {
+                    Error = "No se pudo localizar el archivo de vídeo.";
+                    return;
+                }
+
+                _nativeVideoPath = nativePath;
+                _nativeVideoReader = CreateVideoReader(nativePath);
+                _nativeVideoReader.LoadMetadata();
+                if (_nativeVideoReader.Metadata == null || _nativeVideoReader.Metadata.Width <= 0 ||
+                    _nativeVideoReader.Metadata.Height <= 0)
+                {
+                    throw new InvalidDataException("Metadatos de vídeo inválidos.");
+                }
+
+                _nativeVideoFps = _nativeVideoReader.Metadata.AvgFramerate > 0.1
+                    ? _nativeVideoReader.Metadata.AvgFramerate
+                    : 25.0;
+                if (_nativeVideoFps > 60.0)
+                {
+                    _nativeVideoFps = 60.0;
+                }
+
+                DurationSeconds = _nativeVideoReader.Metadata.Duration > 0.0 ? _nativeVideoReader.Metadata.Duration : 0.0;
+                _nativeVideoFrame = new VideoFrame(_nativeVideoReader.Metadata.Width, _nativeVideoReader.Metadata.Height);
+                CanSeek = false;
+                Format = $"{(string.IsNullOrEmpty(_nativeVideoReader.Metadata.Codec) ? extension.TrimStart('.').ToUpperInvariant() : _nativeVideoReader.Metadata.Codec.ToUpperInvariant())}  ·  {_nativeVideoReader.Metadata.Width} x {_nativeVideoReader.Metadata.Height}";
+                LoadNativeVideoAt(0.0);
+                if (autoPlay)
+                {
+                    Play();
+                }
+#endif
+            }
+            catch (Exception exception)
+            {
+                Error = "No se pudo abrir el vídeo. " + exception.Message;
+                CloseMediaPlayback();
+            }
+        }
+
+        /// <summary>
+        ///     Advances media playback and uploads newly decoded video frames to a texture.
+        /// </summary>
+        public void Update(float deltaTime)
+        {
+            if (_disposed || Kind == AssetPreviewKind.None || Kind == AssetPreviewKind.Image)
+            {
+                return;
+            }
+
+#if browserwasm
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                DurationSeconds = WebMediaBridge.AudioDurationMs() / 1000.0;
+                PositionSeconds = WebMediaBridge.AudioPositionMs() / 1000.0;
+                IsPlaying = WebMediaBridge.AudioIsPlaying() != 0;
+                IsEnded = WebMediaBridge.AudioIsEnded() != 0;
+                if (WebMediaBridge.AudioHasError() != 0 && string.IsNullOrEmpty(Error))
+                {
+                    Error = "No se pudo reproducir el audio (el navegador puede requerir pulsar Play).";
+                }
+
+                return;
+            }
+
+            if (Kind == AssetPreviewKind.Video)
+            {
+                if (WebMediaBridge.VideoPoll() != 0)
+                {
+                    int width = WebMediaBridge.VideoWidth();
+                    int height = WebMediaBridge.VideoHeight();
+                    int length = width * height * 4;
+                    if (width > 0 && height > 0 && length > 0 && length <= _webFrameCapacity)
+                    {
+                        byte[] pixels = new byte[length];
+                        Marshal.Copy(_webFrameBuffer, pixels, 0, length);
+                        Image image = Image.FromRgba(width, height, pixels);
+                        IntPtr texture = TextureLibrary.Upload(image);
+                        if (texture != IntPtr.Zero)
+                        {
+                            TextureLibrary.DeleteTexture(VideoTexture);
+                            VideoTexture = texture;
+                            VideoWidth = width;
+                            VideoHeight = height;
+                        }
+                    }
+                }
+
+                DurationSeconds = WebMediaBridge.VideoDurationMs() / 1000.0;
+                PositionSeconds = WebMediaBridge.VideoPositionMs() / 1000.0;
+                IsPlaying = WebMediaBridge.VideoIsPlaying() != 0;
+                IsEnded = WebMediaBridge.VideoIsEnded() != 0;
+                if (WebMediaBridge.VideoHasError() != 0 && string.IsNullOrEmpty(Error))
+                {
+                    Error = "No se pudo reproducir el vídeo (pulsa Play para reintentar).";
+                }
+            }
+#else
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                UpdateNativeAudio();
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                UpdateNativeVideo(deltaTime);
+            }
+#endif
+        }
+
+        /// <summary>
+        ///     Starts or resumes playback.
+        /// </summary>
+        public void Play()
+        {
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                PlayAudio();
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                PlayVideo();
+            }
+        }
+
+        /// <summary>
+        ///     Pauses playback without discarding the current position.
+        /// </summary>
+        public void Pause()
+        {
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                PauseAudio();
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                PauseVideo();
+            }
+        }
+
+        /// <summary>
+        ///     Toggles between playing and paused states.
+        /// </summary>
+        public void TogglePlayPause()
+        {
+            if (IsPlaying)
+            {
+                Pause();
+            }
+            else
+            {
+                Play();
+            }
+        }
+
+        /// <summary>
+        ///     Stops playback and rewinds to the beginning.
+        /// </summary>
+        public void Stop()
+        {
+            Error = string.Empty;
+            IsEnded = false;
+            if (Kind == AssetPreviewKind.Audio)
+            {
+#if browserwasm
+                WebMediaBridge.AudioStop();
+#else
+                StopNativeAudioPlayer();
+                _nativeAudioAccumulated = 0.0;
+                _nativeAudioClock.Reset();
+                _nativeAudioPlaying = false;
+                _nativeAudioPaused = false;
+#endif
+                PositionSeconds = 0.0;
+                IsPlaying = false;
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+#if browserwasm
+                WebMediaBridge.VideoStop();
+#else
+                StopNativeVideoPlayback(true);
+#endif
+                PositionSeconds = 0.0;
+                IsPlaying = false;
+            }
+        }
+
+        /// <summary>
+        ///     Seeks to a position in seconds when the backend supports seeking.
+        /// </summary>
+        public void Seek(double seconds)
+        {
+            if (!CanSeek || (!HasTransport))
+            {
+                return;
+            }
+
+            double target = Math.Max(0.0, DurationSeconds > 0.0 ? Math.Min(seconds, DurationSeconds) : seconds);
+#if browserwasm
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                WebMediaBridge.AudioSeek(target * 1000.0);
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                WebMediaBridge.VideoSeek(target * 1000.0);
+            }
+#else
+            _ = seconds;
+            _ = target;
+#endif
+            PositionSeconds = target;
+            IsEnded = false;
+        }
+
+        /// <summary>
+        ///     Sets the preview volume on a 0..1 scale.
+        /// </summary>
+        public void SetVolume(float volume)
+        {
+            Volume = Math.Clamp(float.IsNaN(volume) ? 1f : volume, 0f, 1f);
+#if browserwasm
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                WebMediaBridge.AudioSetVolume(Volume);
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                WebMediaBridge.VideoSetVolume(Volume);
+            }
+#else
+            ApplyNativeVolume();
+#endif
+        }
+
+        /// <summary>
+        ///     Mutes or unmutes preview audio.
+        /// </summary>
+        public void SetMuted(bool muted)
+        {
+            Muted = muted;
+#if browserwasm
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                WebMediaBridge.AudioSetMuted(Muted ? 1 : 0);
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                WebMediaBridge.VideoSetMuted(Muted ? 1 : 0);
+            }
+#else
+            ApplyNativeVolume();
+#endif
+        }
+
+        /// <summary>
+        ///     Enables or disables looping.
+        /// </summary>
+        public void SetLoop(bool loop)
+        {
+            Loop = loop;
+#if browserwasm
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                WebMediaBridge.AudioSetLoop(loop ? 1 : 0);
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                WebMediaBridge.VideoSetLoop(loop ? 1 : 0);
+            }
+#else
+            if (Kind == AssetPreviewKind.Audio && _nativeAudioPlaying)
+            {
+                bool wasPlaying = _nativeAudioPlaying && !_nativeAudioPaused;
+                double position = PositionSeconds;
+                RestartNativeAudio(loop, wasPlaying);
+                if (position > 0.0 && DurationSeconds > 0.0)
+                {
+                    _ = position;
+                }
+            }
+#endif
+        }
+
+        /// <summary>
+        ///     Releases the current preview and stops all playback.
+        /// </summary>
+        public void Close()
+        {
+            CloseMediaPlayback();
+            Kind = AssetPreviewKind.None;
+            Key = string.Empty;
+            RelativePath = string.Empty;
+            Error = string.Empty;
+            Format = string.Empty;
+            ImageTexture = IntPtr.Zero;
+            ImageWidth = 0;
+            ImageHeight = 0;
+            IsSpriteSheet = false;
+            SpriteColumns = 1;
+            SpriteRows = 1;
+            SpriteFrame = 0;
+            VideoWidth = 0;
+            VideoHeight = 0;
+            DurationSeconds = 0.0;
+            PositionSeconds = 0.0;
+            IsPlaying = false;
+            IsEnded = false;
+            CanSeek = false;
+        }
+
+        /// <summary>
+        ///     Releases unmanaged buffers and media backends.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            Close();
+#if browserwasm
+            if (_webFrameBuffer != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(_webFrameBuffer);
+                _webFrameBuffer = IntPtr.Zero;
+                _webFrameCapacity = 0;
+            }
+#endif
+        }
+
+        private void CloseMediaPlayback()
+        {
+#if browserwasm
+            if (Kind == AssetPreviewKind.Audio)
+            {
+                WebMediaBridge.AudioClose();
+            }
+            else if (Kind == AssetPreviewKind.Video)
+            {
+                WebMediaBridge.VideoClose();
+            }
+#else
+            StopNativeAudioPlayer();
+            _nativeAudioPlayer = null;
+            CloseNativeVideo();
+#endif
+            TextureLibrary.DeleteTexture(VideoTexture);
+            VideoTexture = IntPtr.Zero;
+            VideoWidth = 0;
+            VideoHeight = 0;
+            IsPlaying = false;
+        }
+
+#if browserwasm
+        private void ApplyAudioSettingsWeb()
+        {
+            WebMediaBridge.AudioSetLoop(Loop ? 1 : 0);
+            WebMediaBridge.AudioSetVolume(Volume);
+            WebMediaBridge.AudioSetMuted(Muted ? 1 : 0);
+        }
+
+        private void ApplyVideoSettingsWeb()
+        {
+            WebMediaBridge.VideoSetLoop(Loop ? 1 : 0);
+            WebMediaBridge.VideoSetVolume(Volume);
+            WebMediaBridge.VideoSetMuted(Muted ? 1 : 0);
+        }
+
+        private void PlayAudio()
+        {
+            if (Kind != AssetPreviewKind.Audio)
+            {
+                return;
+            }
+
+            Error = string.Empty;
+            if (IsEnded)
+            {
+                WebMediaBridge.AudioSeek(0.0);
+                IsEnded = false;
+            }
+
+            WebMediaBridge.AudioPlay();
+        }
+
+        private void PauseAudio()
+        {
+            WebMediaBridge.AudioPause();
+        }
+
+        private void PlayVideo()
+        {
+            if (Kind != AssetPreviewKind.Video)
+            {
+                return;
+            }
+
+            Error = string.Empty;
+            if (IsEnded)
+            {
+                WebMediaBridge.VideoSeek(0.0);
+                IsEnded = false;
+            }
+
+            WebMediaBridge.VideoPlay();
+        }
+
+        private void PauseVideo()
+        {
+            WebMediaBridge.VideoPause();
+        }
+#else
+        private void PlayAudio()
+        {
+            if (Kind != AssetPreviewKind.Audio || _nativeAudioPlayer == null)
+            {
+                return;
+            }
+
+            Error = string.Empty;
+            try
+            {
+                if (_nativeAudioPaused)
+                {
+                    RunPlayerTask(_nativeAudioPlayer.Resume());
+                    _nativeAudioClock.Start();
+                    _nativeAudioPaused = false;
+                    _nativeAudioPlaying = true;
+                    IsPlaying = true;
+                    return;
+                }
+
+                if (IsEnded || _nativeAudioAccumulated > 0.0)
+                {
+                    StopNativeAudioPlayer();
+                    _nativeAudioAccumulated = 0.0;
+                    _nativeAudioClock.Reset();
+                }
+
+                RunPlayerTask(Loop
+                    ? _nativeAudioPlayer.PlayLoop(_nativeAudioPath, true)
+                    : _nativeAudioPlayer.Play(_nativeAudioPath));
+                _nativeAudioAccumulated = 0.0;
+                _nativeAudioClock.Restart();
+                _nativeAudioPlaying = true;
+                _nativeAudioPaused = false;
+                IsEnded = false;
+                IsPlaying = true;
+                if (_nativeAudioDuration <= 0.0)
+                {
+                    DurationSeconds = 0.0;
+                }
+            }
+            catch (Exception exception)
+            {
+                Error = "No se pudo reproducir el audio: " + exception.Message;
+                _nativeAudioPlaying = false;
+                _nativeAudioPaused = false;
+                IsPlaying = false;
+            }
+        }
+
+        private void PauseAudio()
+        {
+            if (_nativeAudioPlayer == null || !_nativeAudioPlaying || _nativeAudioPaused)
+            {
+                return;
+            }
+
+            try
+            {
+                RunPlayerTask(_nativeAudioPlayer.Pause());
+            }
+            catch
+            {
+                // Keep UI responsive if the native player has already exited.
+            }
+
+            _nativeAudioClock.Stop();
+            _nativeAudioAccumulated += _nativeAudioClock.Elapsed.TotalSeconds;
+            _nativeAudioClock.Reset();
+            _nativeAudioPaused = true;
+            IsPlaying = false;
+        }
+
+        private void PlayVideo()
+        {
+            if (Kind != AssetPreviewKind.Video || _nativeVideoReader == null)
+            {
+                return;
+            }
+
+            Error = string.Empty;
+            if (_nativeVideoPlaying && _nativeVideoPaused)
+            {
+                _nativeVideoPaused = false;
+                ResumeNativeVideoSound();
+                IsPlaying = true;
+                return;
+            }
+
+            if (_nativeVideoPlaying)
+            {
+                return;
+            }
+
+            if (IsEnded || _nativeVideoClock >= DurationSeconds && DurationSeconds > 0.0)
+            {
+                LoadNativeVideoAt(0.0);
+            }
+
+            _nativeVideoPlaying = true;
+            _nativeVideoPaused = false;
+            IsEnded = false;
+            IsPlaying = true;
+            StartNativeVideoSound();
+        }
+
+        private void PauseVideo()
+        {
+            if (!_nativeVideoPlaying || _nativeVideoPaused)
+            {
+                return;
+            }
+
+            _nativeVideoPaused = true;
+            IsPlaying = false;
+            PauseNativeVideoSound();
+        }
+
+        private void StartNativeVideoSound()
+        {
+            if (string.IsNullOrEmpty(_nativeVideoPath))
+            {
+                return;
+            }
+
+            try
+            {
+                if (_nativeVideoPlayer == null)
+                {
+                    _nativeVideoPlayer = new Player();
+                }
+
+                RunPlayerTask(Loop
+                    ? _nativeVideoPlayer.PlayLoop(_nativeVideoPath, true)
+                    : _nativeVideoPlayer.Play(_nativeVideoPath));
+                ApplyNativeVolume();
+            }
+            catch
+            {
+                // Video playback still works when only the audio device/tool is unavailable.
+            }
+        }
+
+        private void PauseNativeVideoSound()
+        {
+            if (_nativeVideoPlayer == null)
+            {
+                return;
+            }
+
+            try
+            {
+                RunPlayerTask(_nativeVideoPlayer.Pause());
+            }
+            catch
+            {
+                // Ignore audio transport failures.
+            }
+        }
+
+        private void ResumeNativeVideoSound()
+        {
+            if (_nativeVideoPlayer == null)
+            {
+                StartNativeVideoSound();
+                return;
+            }
+
+            try
+            {
+                RunPlayerTask(_nativeVideoPlayer.Resume());
+            }
+            catch
+            {
+                StartNativeVideoSound();
+            }
+        }
+
+        private void StopNativeVideoSound()
+        {
+            if (_nativeVideoPlayer == null)
+            {
+                return;
+            }
+
+            try
+            {
+                RunPlayerTask(_nativeVideoPlayer.Stop());
+            }
+            catch
+            {
+                // Ignore audio stop failures.
+            }
+        }
+
+        private void StopNativeVideoPlayback(bool reloadFirstFrame)
+        {
+            StopNativeVideoSound();
+            _nativeVideoPlaying = false;
+            _nativeVideoPaused = false;
+            _nativeVideoClock = 0.0;
+            if (reloadFirstFrame && _nativeVideoReader != null && _nativeVideoFrame != null)
+            {
+                try
+                {
+                    LoadNativeVideoAt(0.0);
+                }
+                catch
+                {
+                    // Keep the last decoded frame when reloading fails.
+                }
+            }
+        }
+
+        private VideoReader CreateVideoReader(string path)
+        {
+            string ffmpeg = ResolveExecutable("ffmpeg");
+            string ffprobe = ResolveExecutable("ffprobe");
+            return new VideoReader(path, ffmpeg, ffprobe);
+        }
+
+        private static string ResolveExecutable(string name)
+        {
+            string[] candidates =
+            {
+                "/opt/homebrew/bin/" + name,
+                "/usr/local/bin/" + name,
+                "/usr/bin/" + name
+            };
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (File.Exists(candidates[i]))
+                {
+                    return candidates[i];
+                }
+            }
+
+            return name;
+        }
+
+        private void LoadNativeVideoAt(double seconds)
+        {
+            if (string.IsNullOrEmpty(_nativeVideoPath))
+            {
+                return;
+            }
+
+            if (_nativeVideoReader != null)
+            {
+                _nativeVideoReader.Dispose();
+                _nativeVideoReader = null;
+            }
+
+            _nativeVideoReader = CreateVideoReader(_nativeVideoPath);
+            _nativeVideoReader.LoadMetadata();
+            if (_nativeVideoFrame == null && _nativeVideoReader.Metadata.Width > 0 && _nativeVideoReader.Metadata.Height > 0)
+            {
+                _nativeVideoFrame = new VideoFrame(_nativeVideoReader.Metadata.Width, _nativeVideoReader.Metadata.Height);
+            }
+
+            _nativeVideoReader.Load(seconds);
+            _nativeVideoSeekBase = seconds;
+            _nativeVideoFrameNumber = 0;
+            _nativeVideoClock = seconds;
+            _nextNativeFrameTime = seconds + (1.0 / _nativeVideoFps);
+            PositionSeconds = seconds;
+            if (_nativeVideoFrame != null && _nativeVideoReader.NextFrame(_nativeVideoFrame) != null)
+            {
+                UploadNativeVideoFrame();
+            }
+        }
+
+        private void UpdateNativeVideo(float deltaTime)
+        {
+            if (_nativeVideoReader == null || _nativeVideoFrame == null)
+            {
+                return;
+            }
+
+            if (_nativeVideoPlaying && !_nativeVideoPaused)
+            {
+                _nativeVideoClock += Math.Clamp(deltaTime, 0f, 0.25f);
+                int guard = 0;
+                while (_nativeVideoClock >= _nextNativeFrameTime && guard++ < 4)
+                {
+                    VideoFrame frame = _nativeVideoReader.NextFrame(_nativeVideoFrame);
+                    if (frame == null)
+                    {
+                        if (Loop)
+                        {
+                            LoadNativeVideoAt(0.0);
+                            if (_nativeVideoPlayer == null)
+                            {
+                                StartNativeVideoSound();
+                            }
+                            continue;
+                        }
+
+                        _nativeVideoPlaying = false;
+                        _nativeVideoPaused = false;
+                        IsPlaying = false;
+                        IsEnded = true;
+                        PositionSeconds = DurationSeconds;
+                        StopNativeVideoSound();
+                        return;
+                    }
+
+                    _nativeVideoFrameNumber++;
+                    _nextNativeFrameTime = _nativeVideoSeekBase + ((_nativeVideoFrameNumber + 1) / _nativeVideoFps);
+                    UploadNativeVideoFrame();
+                }
+
+                PositionSeconds = _nativeVideoClock;
+                if (DurationSeconds > 0.0 && PositionSeconds >= DurationSeconds + 0.05)
+                {
+                    PositionSeconds = DurationSeconds;
+                }
+            }
+
+            IsPlaying = _nativeVideoPlaying && !_nativeVideoPaused;
+        }
+
+        private void UploadNativeVideoFrame()
+        {
+            if (_nativeVideoFrame == null)
+            {
+                return;
+            }
+
+            int sourceWidth = _nativeVideoFrame.Width;
+            int sourceHeight = _nativeVideoFrame.Height;
+            byte[] source = _nativeVideoFrame.RawData;
+            if (source == null || source.Length < sourceWidth * sourceHeight * 3)
+            {
+                return;
+            }
+
+            float scale = MathF.Min(1f, MathF.Min(480f / sourceWidth, 270f / sourceHeight));
+            int destWidth = Math.Max(1, (int) MathF.Round(sourceWidth * scale));
+            int destHeight = Math.Max(1, (int) MathF.Round(sourceHeight * scale));
+            byte[] rgba = new byte[destWidth * destHeight * 4];
+            for (int y = 0; y < destHeight; y++)
+            {
+                int sourceY = Math.Min(sourceHeight - 1, (int) ((y + 0.5f) * sourceHeight / destHeight));
+                int sourceRow = sourceY * sourceWidth * 3;
+                int destRow = y * destWidth * 4;
+                for (int x = 0; x < destWidth; x++)
+                {
+                    int sourceX = Math.Min(sourceWidth - 1, (int) ((x + 0.5f) * sourceWidth / destWidth));
+                    int s = sourceRow + (sourceX * 3);
+                    int d = destRow + (x * 4);
+                    rgba[d] = source[s];
+                    rgba[d + 1] = source[s + 1];
+                    rgba[d + 2] = source[s + 2];
+                    rgba[d + 3] = 255;
+                }
+            }
+
+            Image image = Image.FromRgba(destWidth, destHeight, rgba);
+            IntPtr texture = TextureLibrary.Upload(image);
+            if (texture == IntPtr.Zero)
+            {
+                return;
+            }
+
+            TextureLibrary.DeleteTexture(VideoTexture);
+            VideoTexture = texture;
+            VideoWidth = destWidth;
+            VideoHeight = destHeight;
+        }
+
+        private void UpdateNativeAudio()
+        {
+            if (_nativeAudioPlayer == null || !_nativeAudioPlaying)
+            {
+                IsPlaying = false;
+                return;
+            }
+
+            if (_nativeAudioPaused)
+            {
+                IsPlaying = false;
+                PositionSeconds = _nativeAudioAccumulated;
+                return;
+            }
+
+            double elapsed = _nativeAudioClock.Elapsed.TotalSeconds;
+            double position = _nativeAudioAccumulated + elapsed;
+            if (_nativeAudioDuration > 0.0)
+            {
+                if (Loop)
+                {
+                    position %= _nativeAudioDuration;
+                }
+                else if (position >= _nativeAudioDuration)
+                {
+                    PositionSeconds = _nativeAudioDuration;
+                    IsPlaying = false;
+                    IsEnded = true;
+                    _nativeAudioPlaying = false;
+                    _nativeAudioPaused = false;
+                    StopNativeAudioPlayer();
+                    return;
+                }
+            }
+            else if (_nativeAudioPlayer != null && !_nativeAudioPlayer.Playing && elapsed > 0.15)
+            {
+                IsPlaying = false;
+                IsEnded = true;
+                _nativeAudioPlaying = false;
+                PositionSeconds = 0.0;
+                StopNativeAudioPlayer();
+                return;
+            }
+
+            PositionSeconds = position;
+            IsPlaying = true;
+        }
+
+        private void RestartNativeAudio(bool loop, bool resumeIfPlaying)
+        {
+            if (_nativeAudioPlayer == null)
+            {
+                return;
+            }
+
+            StopNativeAudioPlayer();
+            _nativeAudioAccumulated = 0.0;
+            _nativeAudioClock.Reset();
+            _nativeAudioPlaying = false;
+            _nativeAudioPaused = false;
+            if (resumeIfPlaying)
+            {
+                PlayAudio();
+            }
+        }
+
+        private void StopNativeAudioPlayer()
+        {
+            if (_nativeAudioPlayer == null)
+            {
+                return;
+            }
+
+            try
+            {
+                RunPlayerTask(_nativeAudioPlayer.Stop());
+            }
+            catch
+            {
+                // Ignore native player errors on stop.
+            }
+        }
+
+        private static void RunPlayerTask(Task task)
+        {
+            if (task == null)
+            {
+                return;
+            }
+
+            if (!task.IsCompleted)
+            {
+                task.GetAwaiter().GetResult();
+            }
+            else if (task.IsFaulted)
+            {
+                task.GetAwaiter().GetResult();
+            }
+        }
+
+        private void ApplyNativeVolume()
+        {
+            byte percent = (byte) Math.Clamp((int) MathF.Round((Muted ? 0f : Volume) * 100f), 0, 100);
+            if (_nativeAudioPlayer != null)
+            {
+                try
+                {
+                    RunPlayerTask(_nativeAudioPlayer.SetVolume(percent));
+                }
+                catch
+                {
+                    // Ignore native volume failures.
+                }
+            }
+
+            if (_nativeVideoPlayer != null)
+            {
+                try
+                {
+                    RunPlayerTask(_nativeVideoPlayer.SetVolume(percent));
+                }
+                catch
+                {
+                    // Ignore native volume failures.
+                }
+            }
+        }
+
+        private void CloseNativeVideo()
+        {
+            StopNativeVideoSound();
+            _nativeVideoPlayer = null;
+            _nativeVideoPlaying = false;
+            _nativeVideoPaused = false;
+            if (_nativeVideoReader != null)
+            {
+                try
+                {
+                    _nativeVideoReader.Dispose();
+                }
+                catch
+                {
+                    // Ignore reader cleanup errors.
+                }
+
+                _nativeVideoReader = null;
+            }
+
+            _nativeVideoFrame = null;
+            _nativeVideoPath = string.Empty;
+        }
+#endif
+
+        private string ResolveNativePath(bool embedded, string locator)
+        {
+            if (!embedded)
+            {
+                return locator;
+            }
+
+            return AssetRegistry.GetResourcePathByName(locator);
+        }
+
+        private static byte[] ReadBytes(bool embedded, string locator)
+        {
+            if (embedded)
+            {
+                using MemoryStream stream = AssetRegistry.GetResourceMemoryStreamByName(locator);
+                return stream.ToArray();
+            }
+
+            return File.ReadAllBytes(locator);
+        }
+
+        private static string FileDisplayPath(string relativePath)
+        {
+            return (relativePath ?? string.Empty).Replace('\\', '/').TrimStart('/');
+        }
+
+        private static string MimeForExtension(string extension)
+        {
+            switch (extension)
+            {
+                case ".mp4":
+                case ".m4v":
+                    return "video/mp4";
+                case ".mov":
+                    return "video/quicktime";
+                case ".webm":
+                    return "video/webm";
+                case ".ogv":
+                    return "video/ogg";
+                case ".mkv":
+                    return "video/x-matroska";
+                case ".wav":
+                    return "audio/wav";
+                case ".mp3":
+                    return "audio/mpeg";
+                case ".ogg":
+                    return "audio/ogg";
+                case ".flac":
+                    return "audio/flac";
+                case ".m4a":
+                    return "audio/mp4";
+                case ".aac":
+                    return "audio/aac";
+                case ".aiff":
+                case ".aif":
+                    return "audio/aiff";
+                case ".wma":
+                    return "audio/x-ms-wma";
+                default:
+                    return "application/octet-stream";
+            }
+        }
+
+        /// <summary>
+        ///     Reads duration and format metadata from a PCM WAV byte array.
+        /// </summary>
+        public static bool TryParseWavMetadata(byte[] data, out double durationSeconds, out string format)
+        {
+            durationSeconds = 0.0;
+            format = string.Empty;
+            if (data == null || data.Length < 12 || data[0] != 'R' || data[1] != 'I' || data[2] != 'F' || data[3] != 'F' ||
+                data[8] != 'W' || data[9] != 'A' || data[10] != 'V' || data[11] != 'E')
+            {
+                return false;
+            }
+
+            int channels = 0;
+            int sampleRate = 0;
+            int bits = 0;
+            int byteRate = 0;
+            int dataSize = 0;
+            int position = 12;
+            while (position + 8 <= data.Length)
+            {
+                int size = BitConverter.ToInt32(data, position + 4);
+                string id = System.Text.Encoding.ASCII.GetString(data, position, 4);
+                int payload = position + 8;
+                if (id == "fmt " && payload + 16 <= data.Length)
+                {
+                    int audioFormat = BitConverter.ToInt16(data, payload);
+                    channels = BitConverter.ToInt16(data, payload + 2);
+                    sampleRate = BitConverter.ToInt32(data, payload + 4);
+                    byteRate = BitConverter.ToInt32(data, payload + 8);
+                    bits = BitConverter.ToInt16(data, payload + 14);
+                    if (audioFormat != 1 && audioFormat != 3)
+                    {
+                        format = "WAV";
+                    }
+                }
+                else if (id == "data")
+                {
+                    dataSize = Math.Min(size, Math.Max(0, data.Length - payload));
+                    break;
+                }
+
+                if (size < 0)
+                {
+                    break;
+                }
+
+                position = payload + size + (size & 1);
+            }
+
+            if (channels <= 0 || sampleRate <= 0 || bits <= 0)
+            {
+                return false;
+            }
+
+            int bytesPerSecond = byteRate > 0 ? byteRate : sampleRate * channels * (bits / 8);
+            if (bytesPerSecond > 0 && dataSize > 0)
+            {
+                durationSeconds = dataSize / (double) bytesPerSecond;
+            }
+
+            format = $"WAV  ·  {channels} ch  ·  {sampleRate} Hz  ·  {bits} bit";
+            return true;
+        }
+
+        private static double TryReadWavFileMetadata(string path, string extension, out string format)
+        {
+            format = string.Empty;
+            if (extension != ".wav")
+            {
+                return 0.0;
+            }
+
+            try
+            {
+                FileInfo info = new FileInfo(path);
+                if (info.Length > 32L * 1024L * 1024L)
+                {
+                    return 0.0;
+                }
+
+                byte[] bytes = File.ReadAllBytes(path);
+                if (TryParseWavMetadata(bytes, out double duration, out format))
+                {
+                    return duration;
+                }
+            }
+            catch
+            {
+                // Leave metadata unknown; playback can still proceed.
+            }
+
+            return 0.0;
+        }
+    }
+}

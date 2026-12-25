@@ -96,7 +96,7 @@ namespace Alis.Core.Graphic
         /// <exception cref="InvalidDataException">Not a valid BMP file (missing BM header)</exception>
         /// <exception cref="NotSupportedException">Unsupported BMP compression type: {compression}</exception>
         /// <returns>The loaded image instance</returns>
-        private static Image LoadFromStream(Stream stream)
+        public static Image LoadFromStream(Stream stream)
         {
             using (BinaryReader reader = new BinaryReader(stream))
             {

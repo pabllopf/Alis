@@ -1,0 +1,249 @@
+using System;
+using System.IO;
+using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
+using Alis.App.Engine.Windows;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Extension.Graphic.Ui;
+using Xunit;
+
+namespace Alis.App.Engine.Test
+{
+    /// <summary>
+    ///     Tests for the Rider-style sidebar tool manager, bottom status bar, console workflow and project helpers.
+    /// </summary>
+    public class EditorUiWorkflowTests
+    {
+        /// <summary>
+        ///     Tool window visibility must toggle, show and reset deterministically.
+        /// </summary>
+        [Fact]
+        public void EditorToolWindowManager_TogglesVisibilityAndResetsLayout()
+        {
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+
+            Assert.True(manager.IsVisible(EditorToolWindowId.Inspector));
+            manager.Hide(EditorToolWindowId.Inspector);
+            Assert.False(manager.IsVisible(EditorToolWindowId.Inspector));
+            manager.Toggle(EditorToolWindowId.Inspector);
+            Assert.True(manager.IsVisible(EditorToolWindowId.Inspector));
+
+            manager.Hide(EditorToolWindowId.Console);
+            manager.Hide(EditorToolWindowId.Project);
+            manager.ShowAll();
+            Assert.True(manager.IsVisible(EditorToolWindowId.Console));
+            Assert.True(manager.IsVisible(EditorToolWindowId.Project));
+
+            manager.Hide(EditorToolWindowId.Assets);
+            manager.RequestResetLayout();
+            Assert.True(manager.ConsumeResetLayoutRequest());
+            Assert.True(manager.IsVisible(EditorToolWindowId.Assets));
+            Assert.False(manager.ConsumeResetLayoutRequest());
+        }
+
+        /// <summary>
+        ///     Preparing a hidden tool window must skip rendering; showing it must restore and focus within an ImGui frame.
+        /// </summary>
+        [NativeImGuiFact]
+        public void EditorToolWindowManager_PrepareRender_AppliesDockAndFocus()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+            manager.RegisterWindow(EditorToolWindowId.Console, ConsoleWindow.NameWindow);
+            manager.RegisterDock(EditorToolWindowId.Console, 7);
+
+            manager.Hide(EditorToolWindowId.Console);
+            ImDrawData drawData = session.RenderWindow(() =>
+            {
+                Assert.False(manager.PrepareRender(EditorToolWindowId.Console));
+                manager.ShowAndFocus(EditorToolWindowId.Console);
+                Assert.True(manager.PrepareRender(EditorToolWindowId.Console));
+            });
+
+            Assert.True(manager.IsVisible(EditorToolWindowId.Console));
+            Assert.True(drawData.TotalVtxCount >= 0);
+        }
+
+        /// <summary>
+        ///     Git branch resolution must read .git/HEAD, support detached commits and fall back safely.
+        /// </summary>
+        [Fact]
+        public void EditorProjectInfo_ResolvesGitBranchAndFallsBack()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "alis-branch-tests-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(root, ".git"));
+                File.WriteAllText(Path.Combine(root, ".git", "HEAD"), "ref: refs/heads/feature/ui\n");
+                Assert.Equal("feature/ui", EditorProjectInfo.ResolveGitBranch(root));
+
+                File.WriteAllText(Path.Combine(root, ".git", "HEAD"), "abcdef1234567890\n");
+                Assert.Equal("abcdef1", EditorProjectInfo.ResolveGitBranch(root));
+
+                string emptyRoot = Path.Combine(Path.GetTempPath(), "alis-nogit-" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    Directory.CreateDirectory(emptyRoot);
+                    Assert.Equal("No Git", EditorProjectInfo.ResolveGitBranch(emptyRoot));
+                }
+                finally
+                {
+                    if (Directory.Exists(emptyRoot))
+                    {
+                        Directory.Delete(emptyRoot, true);
+                    }
+                }
+
+                Assert.Equal("No Git", EditorProjectInfo.ResolveGitBranch(string.Empty));
+            }
+            finally
+            {
+                if (Directory.Exists(root))
+                {
+                    Directory.Delete(root, true);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Console metrics, filtering and built-in editor commands must operate on the real editor state.
+        /// </summary>
+        [NativeImGuiFact]
+        public void ConsoleWindow_MetricsFiltersAndCommands_Work()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWork();
+            TextWriter originalOut = Console.Out;
+            ConsoleWindow window = new ConsoleWindow(spaceWork);
+            try
+            {
+                Console.WriteLine("Info: started");
+                Console.WriteLine("Warning: caution");
+                Console.WriteLine("Error: failed");
+                Console.WriteLine("Exception: thrown");
+                Console.WriteLine("plain line");
+
+                ConsoleMetrics metrics = window.Metrics;
+                Assert.Equal(5, metrics.Total);
+                Assert.Equal(2, metrics.Errors);
+                Assert.Equal(1, metrics.Warnings);
+                Assert.Equal(1, metrics.Info);
+
+                window.SetFilter(ConsoleFilter.Errors);
+                Assert.Equal(ConsoleFilter.Errors, window.Filter);
+
+                int objectCount = spaceWork.Editor.Scene.Objects.Count;
+                window.ExecuteCommand("spawn circle");
+                Assert.Equal(objectCount + 1, spaceWork.Editor.Scene.Objects.Count);
+                window.ExecuteCommand("help");
+                window.ExecuteCommand("unknown-command");
+                Assert.True(window.Metrics.Total >= 7);
+
+                window.ExecuteCommand("clear");
+                Assert.Equal(0, window.Metrics.Total);
+
+                ImDrawData drawData = session.RenderWindow(window.Render);
+                Assert.True(drawData.Valid != 0);
+                Assert.True(drawData.TotalVtxCount > 0);
+            }
+            finally
+            {
+                window.Dispose();
+                Console.SetOut(originalOut);
+            }
+        }
+
+        /// <summary>
+        ///     Saved scene deletion must remove stored scene files and report missing scenes.
+        /// </summary>
+        [Fact]
+        public void EditorIcons_MapsAssetTypesAndMediaControls()
+        {
+            Assert.Equal(EditorIconKind.Folder, EditorIcons.ForPath("Assets/Sprites", true));
+            Assert.Equal(EditorIconKind.SpriteSheet, EditorIcons.ForPath("Sprites/Engine_hero_sheet.png"));
+            Assert.Equal(EditorIconKind.Photo, EditorIcons.ForPath("Photos/Engine_photo.jpg"));
+            Assert.Equal(EditorIconKind.Audio, EditorIcons.ForPath("Audio/Engine_jump.wav"));
+            Assert.Equal(EditorIconKind.Video, EditorIcons.ForPath("Video/Engine_trailer.mp4"));
+            Assert.Equal(EditorIconKind.Code, EditorIcons.ForPath("Scripts/Player.cs"));
+            Assert.Equal(EditorIconKind.Config, EditorIcons.ForPath("Config/engine.ini"));
+            Assert.Equal(EditorIconKind.Font, EditorIcons.ForPath("Fonts/Mono.ttf"));
+            Assert.True(EditorIcons.IsImagePath("photo.jpeg"));
+            Assert.True(EditorIcons.IsAudioPath("music.ogg"));
+            Assert.True(EditorIcons.IsVideoPath("clip.webm"));
+
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImDrawData drawData = session.RenderWindow(() =>
+            {
+                ImGui.Begin("IconSuite");
+                foreach (EditorIconKind kind in Enum.GetValues(typeof(EditorIconKind)))
+                {
+                    EditorIcons.Draw(ImGui.GetWindowDrawList(), kind, new Vector2F(0f, 0f), new Vector2F(24f, 24f));
+                }
+
+                bool clicked = EditorIcons.Button("iconSuiteButton", EditorIconKind.Play, "Play");
+                Assert.False(clicked);
+                ImGui.End();
+            });
+
+            Assert.True(drawData.Valid != 0);
+            Assert.True(drawData.TotalVtxCount > 200);
+        }
+
+        [Fact]
+        public void AssetPreviewController_ParsesWavMetadata()
+        {
+            byte[] wav = new byte[44 + 8820];
+            wav[0] = (byte) 'R';
+            wav[1] = (byte) 'I';
+            wav[2] = (byte) 'F';
+            wav[3] = (byte) 'F';
+            wav[8] = (byte) 'W';
+            wav[9] = (byte) 'A';
+            wav[10] = (byte) 'V';
+            wav[11] = (byte) 'E';
+            wav[12] = (byte) 'f';
+            wav[13] = (byte) 'm';
+            wav[14] = (byte) 't';
+            wav[15] = (byte) ' ';
+            BitConverter.GetBytes(16).CopyTo(wav, 16);
+            BitConverter.GetBytes((short) 1).CopyTo(wav, 20);
+            BitConverter.GetBytes((short) 1).CopyTo(wav, 22);
+            BitConverter.GetBytes(44100).CopyTo(wav, 24);
+            BitConverter.GetBytes(44100 * 2).CopyTo(wav, 28);
+            BitConverter.GetBytes((short) 2).CopyTo(wav, 32);
+            BitConverter.GetBytes((short) 16).CopyTo(wav, 34);
+            wav[36] = (byte) 'd';
+            wav[37] = (byte) 'a';
+            wav[38] = (byte) 't';
+            wav[39] = (byte) 'a';
+            BitConverter.GetBytes(8820).CopyTo(wav, 40);
+
+            Assert.True(AssetPreviewController.TryParseWavMetadata(wav, out double duration, out string format));
+            Assert.Equal(0.1, duration, 3);
+            Assert.Contains("44100", format);
+            Assert.Contains("16 bit", format);
+            Assert.False(AssetPreviewController.TryParseWavMetadata(new byte[4], out _, out _));
+        }
+
+        [Fact]
+        public void SceneStorage_Delete_RemovesSavedScene()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "alis-scene-delete-tests-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Assert.True(SceneStorage.Save(root, "Delete Me", "{}", out _));
+                Assert.Contains("Delete Me", SceneStorage.ListScenes(root));
+                Assert.True(SceneStorage.Delete(root, "Delete Me"));
+                Assert.DoesNotContain("Delete Me", SceneStorage.ListScenes(root));
+                Assert.False(SceneStorage.Delete(root, "Delete Me"));
+            }
+            finally
+            {
+                if (Directory.Exists(root))
+                {
+                    Directory.Delete(root, true);
+                }
+            }
+        }
+    }
+}

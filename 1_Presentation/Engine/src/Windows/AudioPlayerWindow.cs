@@ -29,17 +29,17 @@
 
 using System;
 using Alis.App.Engine.Core;
-using Alis.Core.Aspect.Logging;
+using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Audio;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     The audio player window class
+    ///     The audio mixer, clip preview and spatial source monitor window.
     /// </summary>
-    /// <seealso cref="IWindow" />
     public class AudioPlayerWindow : IWindow
     {
         /// <summary>
@@ -48,7 +48,7 @@ namespace Alis.App.Engine.Windows
         public static readonly string WindowName = $"{FontAwesome5.Music} Audio Player";
 
         /// <summary>
-        ///     The current time
+        ///     The current time (kept for backwards compatibility).
         /// </summary>
         internal readonly TimeSpan currentTime;
 
@@ -58,24 +58,25 @@ namespace Alis.App.Engine.Windows
         internal readonly ImGuiWindowFlags flags = ImGuiWindowFlags.NoCollapse;
 
         /// <summary>
-        ///     The progress
+        ///     The progress (kept for backwards compatibility).
         /// </summary>
         internal readonly float progress;
 
         /// <summary>
-        ///     The total time
+        ///     The total time (kept for backwards compatibility).
         /// </summary>
         internal readonly TimeSpan totalTime;
 
-        /// <summary>
-        ///     The is open
-        /// </summary>
-        private bool isOpen = true;
+        private static readonly AudioBus[] BusOrder =
+        {
+            AudioBus.Master,
+            AudioBus.Music,
+            AudioBus.Ambience,
+            AudioBus.Effects,
+            AudioBus.Voices
+        };
 
-        /// <summary>
-        ///     The is playing
-        /// </summary>
-        private bool isPlaying;
+        private static readonly string[] BusNames = {"Master", "Music", "Ambience", "Effects", "Voices"};
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="AudioPlayerWindow" /> class
@@ -84,9 +85,7 @@ namespace Alis.App.Engine.Windows
         public AudioPlayerWindow(SpaceWork spaceWork)
         {
             SpaceWork = spaceWork;
-
             progress = 1f;
-            isPlaying = true;
             currentTime = new TimeSpan(0);
             totalTime = new TimeSpan(0, 0, 10);
         }
@@ -111,31 +110,150 @@ namespace Alis.App.Engine.Windows
         }
 
         /// <summary>
-        ///     Renders this instance
+        ///     Renders the runtime mixer, clip preview and spatial source controls.
         /// </summary>
         public void Render()
         {
-            if (!isOpen)
+            bool open = ImGui.Begin(WindowName, flags);
+            if (!open)
             {
-                Logger.Info("Audio Player Window is closed");
+                ImGui.End();
                 return;
             }
 
-            ImGui.Begin(WindowName, ref isOpen, flags);
-            
-            if (ImGui.Button($"{FontAwesome5.Play}"))
+            EditorState editor = SpaceWork?.Editor;
+            if (editor == null)
             {
-                isPlaying = true;
+                ImGui.TextDisabled("No editor state available.");
+                ImGui.End();
+                return;
+            }
+
+            SceneRuntime runtime = editor.Runtime;
+            if (runtime == null || runtime.Audio == null)
+            {
+                ImGui.TextDisabled("Audio engine is idle.");
+                ImGui.TextWrapped("Press Play in Game View to monitor voices and control the runtime mixer.");
+                ImGui.Separator();
+                RenderClipCatalog(editor, null);
+                ImGui.End();
+                return;
+            }
+
+            SceneAudioSystem audio = runtime.Audio;
+            ImGui.TextUnformatted($"Runtime {runtime.Time:0.00}s  |  {audio.ActiveVoices} voices  |  {audio.ActiveLoopCount} loops  |  {audio.ClipCount} clips");
+            ImGui.Separator();
+
+            EditorUi.Section("Mixer");
+            for (int i = 0; i < BusOrder.Length; i++)
+            {
+                AudioBus bus = BusOrder[i];
+                string busName = BusNames[i];
+                float volume = audio.Mixer.GetVolume(bus);
+                ImGui.SetNextItemWidth(150f);
+                if (ImGui.DragFloat($"Volume##bus{i}", ref volume, 0.01f, 0f, 1f))
+                {
+                    audio.Mixer.SetVolume(bus, volume);
+                }
+
+                ImGui.SameLine();
+                bool muted = audio.Mixer.IsMuted(bus);
+                if (ImGui.Checkbox($"Mute##bus{i}", ref muted))
+                {
+                    audio.Mixer.SetMuted(bus, muted);
+                }
+
+                ImGui.SameLine();
+                ImGui.TextDisabled(busName);
+                ImGui.ProgressBar(audio.Mixer.GetEffectiveVolume(bus), new Vector2F(-1f, 6f), string.Empty);
+            }
+
+            if (ImGui.Button("Stop All Voices"))
+            {
+                audio.StopAll();
             }
 
             ImGui.SameLine();
-
-            if (isPlaying)
+            if (ImGui.Button("Reset Mixer"))
             {
-                ImGui.ProgressBar(progress, new Vector2F(-10, 0), $"{currentTime} / {totalTime} ");
+                audio.Mixer.Reset();
+            }
+
+            ImGui.Separator();
+            RenderClipCatalog(editor, audio);
+
+            EditorUi.Section("Object Audio Sources");
+            bool anySource = false;
+            for (int i = 0; i < editor.Scene.Objects.Count; i++)
+            {
+                SceneObject sceneObject = editor.Scene.Objects[i];
+                if (sceneObject.AudioClipId <= 0)
+                {
+                    continue;
+                }
+
+                anySource = true;
+                SceneAudioClip clip = editor.Scene.FindAudioClip(sceneObject.AudioClipId);
+                string clipName = clip != null ? clip.Name : "#" + sceneObject.AudioClipId;
+                string spatial = sceneObject.AudioSpatial ? $"spatial r={sceneObject.AudioMaxDistance:0}" : "2D";
+                ImGui.TextUnformatted($"{sceneObject.Name} -> {clipName} ({spatial})");
+                ImGui.SameLine();
+                if (ImGui.SmallButton($"Play##sourcePlay{i}"))
+                {
+                    audio.PlayObject(sceneObject.Id);
+                }
+
+                ImGui.SameLine();
+                if (ImGui.SmallButton($"Stop##sourceStop{i}"))
+                {
+                    audio.StopObject(sceneObject.Id);
+                }
+            }
+
+            if (!anySource)
+            {
+                ImGui.TextDisabled("No scene objects have an audio clip assigned.");
             }
 
             ImGui.End();
+        }
+
+        private static void RenderClipCatalog(EditorState editor, SceneAudioSystem audio)
+        {
+            EditorUi.Section("Scene Audio Clips");
+            if (editor.Scene.AudioClips.Count == 0)
+            {
+                ImGui.TextDisabled("No audio clips defined in this scene.");
+                return;
+            }
+
+            for (int i = 0; i < editor.Scene.AudioClips.Count; i++)
+            {
+                SceneAudioClip clip = editor.Scene.AudioClips[i];
+                string loopTag = clip.Loop ? "loop" : "one-shot";
+                ImGui.TextUnformatted($"{clip.Name}  [{clip.Bus}, {loopTag}, {clip.Resource}]");
+                ImGui.SameLine();
+                ImGui.BeginDisabled(audio == null);
+                if (ImGui.SmallButton($"Play##clipPlay{i}"))
+                {
+                    if (clip.Loop)
+                    {
+                        audio.PlayLoopClip(clip.Id, 1f);
+                    }
+                    else
+                    {
+                        audio.PlayClip(clip.Id, 1f);
+                    }
+                }
+
+                ImGui.SameLine();
+                if (ImGui.SmallButton($"Stop##clipStop{i}"))
+                {
+                    audio.StopClip(clip.Id);
+                }
+
+                ImGui.EndDisabled();
+            }
         }
     }
 }

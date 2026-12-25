@@ -712,6 +712,82 @@ namespace Alis.Core.Aspect.Memory
         }
 
         /// <summary>
+        ///     Lists the file names stored in the active assembly's embedded assets archive.
+        ///     Directory entries are skipped and the returned paths use forward slashes.
+        /// </summary>
+        /// <param name="prefix">Optional folder or path prefix used to filter the entries.</param>
+        /// <returns>The sorted resource names.</returns>
+        public static string[] GetResourceNames(string prefix = null)
+        {
+            if (ActiveAssemblyName == null)
+            {
+                throw new InvalidOperationException("No hay una asamblea activa configurada.");
+            }
+
+            if (!RegisteredAssetLoaders.ContainsKey(ActiveAssemblyName))
+            {
+                throw new InvalidOperationException($"La asamblea activa '{ActiveAssemblyName}' no tiene un assets.pack registrado.");
+            }
+
+            string normalizedPrefix = string.IsNullOrWhiteSpace(prefix)
+                ? string.Empty
+                : prefix.Replace('\\', '/').TrimStart('/').ToLowerInvariant();
+            List<string> names = new List<string>();
+            lock (GetAssemblyLock(ActiveAssemblyName))
+            {
+                EnsureZipCachedForActiveAssembly();
+                if (!_zipCache.TryGetValue(ActiveAssemblyName, out ZipCacheEntry cacheEntry))
+                {
+                    return Array.Empty<string>();
+                }
+
+                foreach (KeyValuePair<string, ZipEntryInfo> pair in cacheEntry.EntriesByFullNameLower)
+                {
+                    string fullName = pair.Value.FullName.Replace('\\', '/');
+                    if (fullName.EndsWith("/", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    if (normalizedPrefix.Length == 0 || pair.Key.StartsWith(normalizedPrefix, StringComparison.Ordinal))
+                    {
+                        names.Add(fullName);
+                    }
+                }
+            }
+
+            names.Sort((left, right) => string.Compare(left, right, StringComparison.OrdinalIgnoreCase));
+            return names.ToArray();
+        }
+
+        /// <summary>
+        ///     Gets the uncompressed byte length of an embedded resource.
+        /// </summary>
+        /// <param name="resourceName">The logical resource name.</param>
+        /// <returns>The resource length in bytes.</returns>
+        public static long GetResourceLength(string resourceName)
+        {
+            ValidateActiveAssembly(resourceName);
+            string normalizedKey = NormalizeResourceKey(resourceName);
+            lock (GetAssemblyLock(ActiveAssemblyName))
+            {
+                EnsureZipCachedForActiveAssembly();
+                if (!_zipCache.TryGetValue(ActiveAssemblyName, out ZipCacheEntry cacheEntry))
+                {
+                    throw new FileNotFoundException("Cache del assets.pack no disponible.");
+                }
+
+                ZipEntryInfo entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
+                if (entryInfo == null)
+                {
+                    throw new FileNotFoundException($"Resource '{resourceName}' not found in `assets.pack`.");
+                }
+
+                return entryInfo.Length;
+            }
+        }
+
+        /// <summary>
         /// Validates the active assembly using the specified resource name
         /// </summary>
         /// <param name="resourceName">The resource name</param>

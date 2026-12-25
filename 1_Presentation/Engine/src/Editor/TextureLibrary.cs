@@ -17,6 +17,9 @@ namespace Alis.App.Engine.Editor
         {
             public IntPtr Texture;
             public bool Failed;
+            public int Width;
+            public int Height;
+            public bool HasImage;
         }
 
         private static readonly Dictionary<string, TextureEntry> Entries = new Dictionary<string, TextureEntry>(StringComparer.OrdinalIgnoreCase);
@@ -49,6 +52,9 @@ namespace Alis.App.Engine.Editor
                     {
                         entry.Texture = UploadImage(image);
                         entry.Failed = entry.Texture == IntPtr.Zero;
+                        entry.Width = image.Width;
+                        entry.Height = image.Height;
+                        entry.HasImage = true;
                     }
                     else
                     {
@@ -63,6 +69,67 @@ namespace Alis.App.Engine.Editor
 
                 Entries[key] = entry;
                 return entry.Texture;
+            }
+        }
+
+        /// <summary>
+        ///     Resolves a texture and returns its cached pixel dimensions when it decoded successfully.
+        /// </summary>
+        public static bool TryGetImageSize(string texturePath, string projectRoot, out int width, out int height)
+        {
+            width = 0;
+            height = 0;
+            if (string.IsNullOrWhiteSpace(texturePath))
+            {
+                return false;
+            }
+
+            string normalized = texturePath.Replace('\\', '/').Trim();
+            string key = (projectRoot ?? string.Empty) + "|" + normalized;
+            IntPtr texture = GetOrLoad(texturePath, projectRoot);
+            if (texture == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            lock (Gate)
+            {
+                if (Entries.TryGetValue(key, out TextureEntry entry) && entry.HasImage)
+                {
+                    width = entry.Width;
+                    height = entry.Height;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Uploads a freshly decoded image to a new OpenGL texture. The caller owns the texture.
+        /// </summary>
+        public static IntPtr Upload(Image image)
+        {
+            return image == null ? IntPtr.Zero : UploadImage(image);
+        }
+
+        /// <summary>
+        ///     Deletes a texture previously returned by <see cref="Upload" />.
+        /// </summary>
+        public static void DeleteTexture(IntPtr texture)
+        {
+            if (texture == IntPtr.Zero)
+            {
+                return;
+            }
+
+            try
+            {
+                Gl.DeleteTexture((uint) texture.ToInt64());
+            }
+            catch
+            {
+                // No active GL context.
             }
         }
 

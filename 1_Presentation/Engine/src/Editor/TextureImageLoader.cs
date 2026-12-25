@@ -23,6 +23,11 @@ namespace Alis.App.Engine.Editor
             using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 int read = stream.Read(header, 0, header.Length);
+                if (read >= 2 && IsJpeg(header))
+                {
+                    return JpegDecoder.Decode(File.ReadAllBytes(path));
+                }
+
                 if (read == header.Length && IsPng(header))
                 {
                     return DecodePng(File.ReadAllBytes(path));
@@ -41,12 +46,41 @@ namespace Alis.App.Engine.Editor
             byte[] header = new byte[8];
             int read = stream.Read(header, 0, header.Length);
             stream.Position = 0;
+            if (read >= 2 && IsJpeg(header))
+            {
+                return DecodeJpeg(stream);
+            }
+
             if (read == header.Length && IsPng(header))
             {
                 return DecodePng(stream);
             }
 
             return Image.LoadImageFromResources(resourceName);
+        }
+
+        /// <summary>
+        ///     Decodes image bytes from any supported format (BMP, PNG or baseline JPEG).
+        /// </summary>
+        public static Image LoadBytes(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length < 2)
+            {
+                throw new InvalidDataException("Not a valid image.");
+            }
+
+            if (IsJpeg(bytes))
+            {
+                return JpegDecoder.Decode(bytes);
+            }
+
+            if (bytes.Length >= PngSignature.Length && IsPng(bytes))
+            {
+                return DecodePng(bytes);
+            }
+
+            using MemoryStream stream = new MemoryStream(bytes, false);
+            return Image.LoadFromStream(stream);
         }
 
         private static bool IsPng(byte[] header)
@@ -65,6 +99,18 @@ namespace Alis.App.Engine.Editor
             }
 
             return true;
+        }
+
+        private static bool IsJpeg(byte[] data)
+        {
+            return data != null && data.Length >= 2 && data[0] == 0xFF && data[1] == 0xD8;
+        }
+
+        private static Image DecodeJpeg(Stream stream)
+        {
+            using MemoryStream memory = new MemoryStream();
+            stream.CopyTo(memory);
+            return JpegDecoder.Decode(memory.ToArray());
         }
 
         private static Image DecodePng(string path)
@@ -142,9 +188,14 @@ namespace Alis.App.Engine.Editor
                 offset += length + 4;
             }
 
-            if (width <= 0 || height <= 0 || bitDepth != 8 || interlace != 0)
+            if (width <= 0 || height <= 0 || interlace != 0)
             {
-                throw new NotSupportedException("Only non-interlaced 8-bit PNG images are supported.");
+                throw new NotSupportedException("Only non-interlaced PNG images are supported.");
+            }
+
+            if (bitDepth != 1 && bitDepth != 2 && bitDepth != 4 && bitDepth != 8)
+            {
+                throw new NotSupportedException("Only 1, 2, 4 and 8-bit PNG images are supported.");
             }
 
             int channels;
@@ -167,7 +218,12 @@ namespace Alis.App.Engine.Editor
                     throw new NotSupportedException("Unsupported PNG color type.");
             }
 
-            int stride = width * channels;
+            if (bitDepth != 8 && colorType != 0 && colorType != 3)
+            {
+                throw new NotSupportedException("Sub-byte PNG samples are only supported for grayscale and palette images.");
+            }
+
+            int stride = (width * channels * bitDepth + 7) / 8;
             int expected = height * (stride + 1);
             byte[] raw = new byte[expected];
             using (ZLibStream zLib = new ZLibStream(new MemoryStream(idat.ToArray()), CompressionMode.Decompress))
@@ -193,7 +249,7 @@ namespace Alis.App.Engine.Editor
             byte[] previous = new byte[stride];
             byte[] current = new byte[stride];
             byte[] rgba = new byte[width * height * 4];
-            int bytesPerPixel = Math.Max(1, channels);
+            int bytesPerPixel = Math.Max(1, (channels * bitDepth + 7) / 8);
             for (int y = 0; y < height; y++)
             {
                 int rowStart = y * (stride + 1);
@@ -227,7 +283,7 @@ namespace Alis.App.Engine.Editor
                     current[x] = (byte) value;
                 }
 
-                WriteDecodedRow(current, rgba, y, width, colorType, palette, transparency);
+                WriteDecodedRow(current, rgba, y, width, colorType, bitDepth, channels, palette, transparency);
                 byte[] swap = previous;
                 previous = current;
                 current = swap;
@@ -236,7 +292,33 @@ namespace Alis.App.Engine.Editor
             return Image.FromRgba(width, height, rgba);
         }
 
-        private static void WriteDecodedRow(byte[] row, byte[] rgba, int y, int width, int colorType, byte[] palette, byte[] transparency)
+        private static int ReadPngSample(byte[] row, int sampleIndex, int bitDepth, bool scaleToByte)
+        {
+            if (bitDepth == 8)
+            {
+                return row[sampleIndex];
+            }
+
+            int bitOffset = sampleIndex * bitDepth;
+            int byteIndex = bitOffset >> 3;
+            int shift = 8 - bitDepth - (bitOffset & 7);
+            int mask = (1 << bitDepth) - 1;
+            int value = (row[byteIndex] >> shift) & mask;
+            if (!scaleToByte)
+            {
+                return value;
+            }
+
+            return bitDepth switch
+            {
+                1 => value == 0 ? 0 : 255,
+                2 => value * 85,
+                4 => value * 17,
+                _ => value
+            };
+        }
+
+        private static void WriteDecodedRow(byte[] row, byte[] rgba, int y, int width, int colorType, int bitDepth, int channels, byte[] palette, byte[] transparency)
         {
             int output = y * width * 4;
             for (int x = 0; x < width; x++)
@@ -245,7 +327,7 @@ namespace Alis.App.Engine.Editor
                 switch (colorType)
                 {
                     case 0:
-                        byte gray = row[x];
+                        byte gray = (byte) ReadPngSample(row, x, bitDepth, true);
                         rgba[index] = gray;
                         rgba[index + 1] = gray;
                         rgba[index + 2] = gray;
@@ -259,7 +341,7 @@ namespace Alis.App.Engine.Editor
                         break;
                     case 3:
                     {
-                        int paletteIndex = row[x];
+                        int paletteIndex = ReadPngSample(row, x, bitDepth, false);
                         if (palette != null && paletteIndex * 3 + 2 < palette.Length)
                         {
                             rgba[index] = palette[paletteIndex * 3];

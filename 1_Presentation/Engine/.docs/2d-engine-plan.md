@@ -47,7 +47,7 @@
   - Integración con `Alis.Core.Physic` existente.
 - **M4. Animación y audio 2D (completado)**:
   - Animator por clips/frames, reproducción, eventos y audio 2D/espacial mediante `Alis.Core.Audio`.
-- **M5. Gameplay y ECS**:
+- **M5. Gameplay y ECS (completado)**:
   - Componentes de comportamiento, scripts/acciones integradas, escenas runtime enlazadas con `Alis.Core.Ecs`.
   - Sistemas de cámara, input y culling.
 - **M6. Herramientas de autoría**:
@@ -101,3 +101,25 @@ Implementado en esta iteración:
 - Vista de escena con marcador del listener de audio y HUD con clips/audio; Game View con contadores de eventos de animación y voces/loops de audio.
 - Escena de ejemplo ampliada: clip `Hero Walk` (4 frames, eventos Footstep), catálogo de 3 clips de audio y fuentes asignadas a Hero Sprite y Coin; assets WAV embebidos en `Assets/Audio` y copiados al proyecto sample.
 - Serialización JSON AOT-safe de clips de animación, eventos, clips de audio, listener y campos de objeto; tests: Engine 245/245 y Hub 103/103; solución Debug sin errores; Release web verificado en Chrome headless con Play (animación activa y eventos sin excepciones); publicación NativeAOT `osx-arm64` verificada.
+
+## Estado del hito M5
+Implementado en esta iteración:
+- `SceneBehavior` y `SceneAction` serializables: comportamientos `PlayerController`, `Patrol`, `Rotator`, `FollowTarget`, `Oscillator` y `TriggerActions`; acciones `PlayAudio`, `PlayAnimation`, `SetVelocity`, `ApplyImpulse`, `SetActive` y `Destroy`.
+- `SceneEcsRuntime` enlaza cada `SceneObject` con una entidad de `Alis.Core.Ecs.Scene` mediante componentes `SceneEcsLink`, `SceneEcsTransform`, `SceneEcsVelocity`, `SceneEcsRenderable` y tags de comportamiento; mantiene además una entidad de cámara `SceneEcsCamera` y consultas ECS para los sistemas.
+- `SceneInputSystem` / `SceneInputState` con ejes de movimiento y detección de pulsaciones (`Jump`, `Action`, `Fire`); `SpaceWork` lee WASD/flechas, Espacio, E y F desde ImGui y alimenta a `EditorState`.
+- `SceneGameplaySystem` ejecuta comportamientos antes de la física, aplica velocidad/impulsos/transformaciones mediante `ScenePhysicsWorld` y procesa eventos de trigger para lanzar scripts de acciones integrados.
+- `SceneCamera2D` y `SceneCameraSystem`: seguimiento de objetivo con offset, suavizado exponencial, zoom y limitación al mundo; Game View usa la cámara runtime y muestra marcador en Scene View.
+- `SceneCullingSystem`: actualiza `SceneEcsRenderable.Culled/Visible` mediante consulta ECS y expone estadísticas de visibles/descartados usadas en el HUD.
+- Inspector con ajustes de cámara, editor de comportamientos y acciones (tipos, objetivos, clips, valores, activar/destruir) y controles de edición; HUD de Game View con estadísticas de cámara/culling y ayuda de controles.
+- Escena de ejemplo ampliada a 16 objetos: controlador para Player, dron con Patrol, trigger con acciones de audio/animación/velocidad/destrucción y cámara siguiendo al Player.
+- Tests: Engine 253/253 y Hub 103/103; solución Debug sin errores; Release web verificado en Chrome headless con Play e input de movimiento (sin excepciones); publicación NativeAOT `osx-arm64` verificada.
+
+## Estado de la interfaz de herramientas (estilo Rider)
+- `EditorToolWindowManager` gestiona visibilidad, foco y restauración de dock de las ventanas de herramientas (`Hierarchy`, `Project`, `Inspector`, `Assets`, `Console`, `AudioPlayer`, `Settings`, `Scene`, `Game`).
+- Sidebars laterales funcionales con botones que abren/enfocan ventanas (Shift+clic oculta) y botón de reset de layout; el layout por defecto registra los dock IDs para restaurar ventanas ocultas.
+- Barra inferior tipo Rider con accesos a Console/Assets/Audio, estado Edición/Play/Pausa, escena, objetos, joints, contadores de errores/avisos/logs clicables (abren Console filtrada), FPS y rama Git real (`EditorProjectInfo`).
+- `ConsoleWindow` con búsqueda, filtros por severidad, copiar, auto-scroll, limpieza, métricas y consola de comandos (`help`, `play`, `pause`, `stop`, `step`, `save`, `load`, `sample`, `new`, `scene`, `spawn`, `select`, `delete`, `duplicate`, `copy`, `paste`, `frame`, `reset layout`).
+- `AssetsWindow` con árbol/navegación, búsqueda, refresco, subir carpeta, creación de carpeta/scene/clips y asignación por doble clic de texturas/audio al objeto seleccionado.
+- `AudioPlayerWindow` con mezclador real por buses, mute, stop global, preview de clips y fuentes de audio de objetos en Play.
+- `ProjectWindow` con eliminación de escenas guardadas (`SceneStorage.Delete`) y `SettingsWindow` con reset de layout.
+- Tests: Engine 258/258 y Hub 103/103; solución Debug sin errores; Release web verificado en Chrome headless con barra inferior, apertura de Assets desde sidebar y foco de Audio; publicación NativeAOT `osx-arm64` verificada.

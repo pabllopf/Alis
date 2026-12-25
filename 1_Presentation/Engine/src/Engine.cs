@@ -1451,6 +1451,10 @@ namespace Alis.App.Engine
                 ImGui.SetWindowFocus(SceneWindow.NameWindow);
                 IsInit = true;
             }
+            else if (_spaceWork.ToolWindows != null && _spaceWork.ToolWindows.ConsumeResetLayoutRequest())
+            {
+                BuildDefaultLayout();
+            }
                 
             ImGui.End();
 
@@ -1474,135 +1478,154 @@ namespace Alis.App.Engine
         }
 
         /// <summary>
-        ///     The show project
-        /// </summary>
-        private bool showProject;
-
-        /// <summary>
-        ///     The show inspector
-        /// </summary>
-        private bool showInspector;
-
-        /// <summary>
-        ///     The show console
-        /// </summary>
-        private bool showConsole;
-
-
-        /// <summary>
-        ///     Draws the left sidebar
+        ///     Draws the left tool window stripe (Explorer, Project, Inspector, Assets, Console).
         /// </summary>
         internal void DrawLeftSidebar()
         {
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
-
-            Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 85);
-
-            if (SpaceWork.IsMacOs)
+            if (_spaceWork.ToolWindows == null)
             {
-                dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 55);
+                return;
             }
 
-            ImGui.Begin("Sidebar1", ImGuiWindowFlags.NoTitleBar |
-                                    ImGuiWindowFlags.NoResize |
-                                    ImGuiWindowFlags.NoMove |
-                                    ImGuiWindowFlags.NoScrollbar |
-                                    ImGuiWindowFlags.NoScrollWithMouse);
-
-            if (SpaceWork.IsMacOs)
-            {
-                ImGui.SetWindowPos(new Vector2F(0, 30));
-                ImGui.SetWindowSize(new Vector2F(40, dockSize.Y));
-            }
-            else
-            {
-                ImGui.SetWindowPos(new Vector2F(0, 56));
-                ImGui.SetWindowSize(new Vector2F(40, dockSize.Y));
-            }
+            DrawSidebarFrame("Sidebar1", false);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
-
-            if (ImGui.Button($"{FontAwesome5.Folder}"))
-            {
-                showProject = !showProject;
-            }
-
-            if (ImGui.Button($"{FontAwesome5.Tools}"))
-            {
-                showInspector = !showInspector;
-            }
-
-            if (ImGui.Button($"{FontAwesome5.Terminal}"))
-            {
-                showConsole = !showConsole;
-            }
-
+            DrawSidebarToolButton(EditorToolWindowId.Hierarchy, FontAwesome5.ProjectDiagram, "Explorer / Hierarchy (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Project, FontAwesome5.Stream, "Project & Scenes (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Inspector, FontAwesome5.InfoCircle, "Inspector (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, "Assets / Files (Shift+click to hide)");
+            DrawSidebarSeparator();
+            DrawSidebarToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, "Run / Output console (Shift+click to hide)");
             ImGui.PopFont();
 
             ImGui.End();
-
             ImGui.PopStyleVar();
             ImGui.PopStyleColor();
         }
 
         /// <summary>
-        ///     Draws the right sidebar
+        ///     Draws the right tool window stripe (Settings, Audio, Game, Scene and layout reset).
         /// </summary>
         internal void DrawRightSidebar()
         {
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
-
-            Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 85);
-
-            if (SpaceWork.IsMacOs)
+            if (_spaceWork.ToolWindows == null)
             {
-                dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 55);
+                return;
             }
 
-            ImGui.Begin("Sidebar2", ImGuiWindowFlags.NoTitleBar |
-                                    ImGuiWindowFlags.NoResize |
-                                    ImGuiWindowFlags.NoMove |
-                                    ImGuiWindowFlags.NoScrollbar |
-                                    ImGuiWindowFlags.NoScrollWithMouse);
-
-            if (SpaceWork.IsMacOs)
-            {
-                ImGui.SetWindowPos(new Vector2F(dockSize.X - 35, 30));
-                ImGui.SetWindowSize(new Vector2F(40, dockSize.Y));
-            }
-            else
-            {
-                ImGui.SetWindowPos(new Vector2F(dockSize.X - 35, 56));
-                ImGui.SetWindowSize(new Vector2F(40, dockSize.Y));
-            }
+            DrawSidebarFrame("Sidebar2", true);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
+            DrawSidebarToolButton(EditorToolWindowId.Settings, FontAwesome5.Wrench, "Settings (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, "Audio Player & Mixer (Shift+click to hide)");
+            DrawSidebarSeparator();
+            DrawSidebarToolButton(EditorToolWindowId.Game, FontAwesome5.Gamepad, "Game View (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.Scene, FontAwesome5.Hashtag, "Scene View (Shift+click to hide)");
+            DrawSidebarSeparator();
 
-            if (ImGui.Button($"{FontAwesome5.Folder}"))
+            PushSidebarButtonStyle(new Vector4F(0.72f, 0.76f, 0.82f, 1f));
+            if (ImGui.Button($"{FontAwesome5.Sync}##toolResetLayout", new Vector2F(32f, 32f)))
             {
-                showProject = !showProject;
+                _spaceWork.ToolWindows.RequestResetLayout();
             }
 
-            if (ImGui.Button($"{FontAwesome5.Tools}"))
+            bool resetHovered = ImGui.IsItemHovered();
+            ImGui.PopStyleColor(4);
+            if (resetHovered)
             {
-                showInspector = !showInspector;
-            }
-
-            if (ImGui.Button($"{FontAwesome5.Terminal}"))
-            {
-                showConsole = !showConsole;
+                ImGui.BeginTooltip();
+                ImGui.TextUnformatted("Reset tool window layout");
+                ImGui.EndTooltip();
             }
 
             ImGui.PopFont();
 
             ImGui.End();
-
             ImGui.PopStyleVar();
             ImGui.PopStyleColor();
         }
 
+        private void DrawSidebarFrame(string name, bool right)
+        {
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
+            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
+
+            Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 85);
+            if (SpaceWork.IsMacOs)
+            {
+                dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 55);
+            }
+
+            ImGui.Begin(name, ImGuiWindowFlags.NoTitleBar |
+                               ImGuiWindowFlags.NoResize |
+                               ImGuiWindowFlags.NoMove |
+                               ImGuiWindowFlags.NoScrollbar |
+                               ImGuiWindowFlags.NoScrollWithMouse);
+
+            float x = right ? dockSize.X - 35 : 0f;
+            float y = SpaceWork.IsMacOs ? 30f : 56f;
+            ImGui.SetWindowPos(new Vector2F(x, y));
+            ImGui.SetWindowSize(new Vector2F(40f, dockSize.Y));
+            ImGui.SetCursorPosY(6f);
+        }
+
+        private void DrawSidebarToolButton(EditorToolWindowId id, string icon, string tooltip)
+        {
+            EditorToolWindowManager manager = _spaceWork.ToolWindows;
+            bool visible = manager.IsVisible(id);
+            Vector4F textColor = visible
+                ? new Vector4F(0.88f, 0.91f, 0.95f, 1f)
+                : new Vector4F(0.42f, 0.45f, 0.50f, 1f);
+            PushSidebarButtonStyle(textColor);
+            bool clicked = ImGui.Button($"{icon}##sidebar{id}", new Vector2F(32f, 32f));
+            bool hovered = ImGui.IsItemHovered();
+            Vector2F min = ImGui.GetItemRectMin();
+            Vector2F max = ImGui.GetItemRectMax();
+            ImGui.PopStyleColor(4);
+
+            if (visible)
+            {
+                ImGui.GetWindowDrawList().AddRectFilled(
+                    new Vector2F(min.X + 1f, min.Y + 5f),
+                    new Vector2F(min.X + 3f, max.Y - 5f),
+                    ImGui.GetColorU32(new Vector4F(0.24f, 0.58f, 0.90f, 1f)),
+                    1f);
+            }
+
+            if (clicked)
+            {
+                if (ImGui.GetIo().KeyShift)
+                {
+                    manager.Hide(id);
+                }
+                else
+                {
+                    manager.ShowAndFocus(id);
+                }
+            }
+
+            if (hovered)
+            {
+                ImGui.BeginTooltip();
+                ImGui.TextUnformatted(tooltip);
+                ImGui.EndTooltip();
+            }
+        }
+
+        private static void PushSidebarButtonStyle(Vector4F textColor)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.098f, 0.102f, 0.114f, 0.0f));
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4F(0.16f, 0.18f, 0.21f, 1f));
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4F(0.18f, 0.38f, 0.58f, 1f));
+            ImGui.PushStyleColor(ImGuiCol.Text, textColor);
+        }
+
+        private static void DrawSidebarSeparator()
+        {
+            ImGui.Dummy(new Vector2F(1f, 2f));
+            ImGui.Separator();
+            ImGui.Dummy(new Vector2F(1f, 2f));
+        }
 
         /// <summary>
         /// Gets or sets the value of the is init
@@ -1848,6 +1871,18 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(AssetsWindow.WindowName, dockIdCenterBottomLeft);
             ImGui.DockBuilderDockWindow(ConsoleWindow.NameWindow, dockIdCenterBottomLeft);
 
+            if (_spaceWork.ToolWindows != null)
+            {
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Hierarchy, dockIdLeftTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Project, dockIdLeftTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Inspector, dockIdLeftTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Settings, dockIdRightTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.AudioPlayer, dockIdRightBottom);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Game, dockIdCenterTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Scene, dockIdCenterTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Assets, dockIdCenterBottomLeft);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Console, dockIdCenterBottomLeft);
+            }
 
             ImGui.DockBuilderFinish(dockspaceId);
         }

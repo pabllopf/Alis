@@ -81,6 +81,73 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(hasOpaquePixel);
         }
 
+        [Fact]
+        public void TextureImageLoader_LoadJpegPhoto_DecodesBaseline()
+        {
+            string directory = AppContext.BaseDirectory;
+            while (!string.IsNullOrEmpty(directory) && !File.Exists(Path.Combine(directory, "alis.slnx")))
+            {
+                directory = Directory.GetParent(directory)?.FullName;
+            }
+
+            Assert.False(string.IsNullOrEmpty(directory));
+            string assetPath = Path.Combine(directory, "1_Presentation", "Engine", "src", "Assets", "Photos", "Engine_photo.jpg");
+            Image image = TextureImageLoader.LoadFile(assetPath);
+
+            Assert.Equal(384, image.Width);
+            Assert.Equal(384, image.Height);
+            Assert.Equal(384 * 384 * 4, image.Data.Length);
+            bool hasColor = false;
+            bool hasOpaque = false;
+            for (int i = 0; i < image.Data.Length; i += 4)
+            {
+                if (image.Data[i + 3] == 255)
+                {
+                    hasOpaque = true;
+                }
+
+                if (image.Data[i] != image.Data[i + 1] || image.Data[i + 1] != image.Data[i + 2])
+                {
+                    hasColor = true;
+                }
+            }
+
+            Assert.True(hasOpaque);
+            Assert.True(hasColor);
+        }
+
+        /// <summary>
+        ///     The PNG loader must decode sub-byte palette images used by application icons.
+        /// </summary>
+        [Fact]
+        public void TextureImageLoader_LoadPalettePng_DecodesFourBitDepth()
+        {
+            string directory = AppContext.BaseDirectory;
+            while (!string.IsNullOrEmpty(directory) && !File.Exists(Path.Combine(directory, "alis.slnx")))
+            {
+                directory = Directory.GetParent(directory)?.FullName;
+            }
+
+            Assert.False(string.IsNullOrEmpty(directory));
+            string assetPath = Path.Combine(directory, "1_Presentation", "Engine", "src", "Assets", "Logo", "Engine_app.png");
+            Image image = TextureImageLoader.LoadFile(assetPath);
+
+            Assert.Equal(512, image.Width);
+            Assert.Equal(512, image.Height);
+            Assert.Equal(512 * 512 * 4, image.Data.Length);
+            bool hasTransparent = false;
+            for (int i = 3; i < image.Data.Length; i += 4)
+            {
+                if (image.Data[i] < 255)
+                {
+                    hasTransparent = true;
+                    break;
+                }
+            }
+
+            Assert.True(hasTransparent);
+        }
+
         /// <summary>
         ///     Sprite-sheet UVs must follow columns, rows, frame index and flips.
         /// </summary>
