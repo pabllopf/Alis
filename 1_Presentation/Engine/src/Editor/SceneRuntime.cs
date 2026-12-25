@@ -24,6 +24,7 @@ namespace Alis.App.Engine.Editor
             Input = new SceneInputSystem();
             Physics = new ScenePhysicsWorld(Scene);
             Animation = new SceneAnimationPlayer(Scene);
+            Timelines = new SceneAnimationTimelinePlayer(Scene);
             Audio = new SceneAudioSystem(Scene, audioPlayerFactory);
             Gameplay = new SceneGameplaySystem();
             Scripts = new SceneNodeScriptSystem();
@@ -46,6 +47,9 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>Gets the runtime animation player.</summary>
         public SceneAnimationPlayer Animation { get; }
+
+        /// <summary>Gets the property timeline player.</summary>
+        public SceneAnimationTimelinePlayer Timelines { get; }
 
         /// <summary>Gets the runtime audio system.</summary>
         public SceneAudioSystem Audio { get; }
@@ -138,6 +142,7 @@ namespace Alis.App.Engine.Editor
             Gameplay.ProcessTriggerEvents(this);
             Scripts.ProcessTriggerEvents(this);
             Animation.Step(dt);
+            Timelines.Step(dt);
             DispatchAnimationEvents();
             Audio.Step(dt);
             Ecs.SyncFromScene();
