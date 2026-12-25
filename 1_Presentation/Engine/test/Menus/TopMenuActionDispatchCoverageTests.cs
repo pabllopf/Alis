@@ -66,18 +66,18 @@ namespace Alis.App.Engine.Test.Menus
         };
 
         /// <summary>
-        ///     Every deferred menu action must report that it is not implemented through the
-        ///     dispatcher, so callers can distinguish it from an unknown action.
+        ///     Legacy and deferred menu identifiers are dispatched safely without throwing; actions
+        ///     without an editor context are harmless no-ops and unavailable features report status.
         /// </summary>
         [Fact]
-        public void ExecuteMenuAction_WithDeferredActions_ReportsNotImplemented()
+        public void ExecuteMenuAction_WithLegacyActions_DoesNotThrow()
         {
             TopMenuAction.SetSpaceWork(null);
             foreach (string action in DeferredActions)
             {
                 Exception exception = Record.Exception(() => TopMenuAction.ExecuteMenuAction(action));
 
-                Assert.IsType<NotImplementedException>(exception);
+                Assert.Null(exception);
             }
         }
 

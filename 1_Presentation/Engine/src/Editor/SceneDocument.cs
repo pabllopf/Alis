@@ -605,23 +605,23 @@ namespace Alis.App.Engine.Editor
         private static SceneNodeGraph CreateSampleGoalGraph()
         {
             SceneNodeGraph graph = new SceneNodeGraph {Name = "Goal Blueprint"};
-            SceneGraphNode start = graph.AddNode(SceneNodeKind.EventStart, new Vector2F(40f, 40f));
-            SceneGraphNode ready = graph.AddNode(SceneNodeKind.Log, new Vector2F(300f, 40f));
+            SceneGraphNode start = graph.AddNode(SceneNodeKind.EventStart, new Vector2F(12f, 10f));
+            SceneGraphNode ready = graph.AddNode(SceneNodeKind.Log, new Vector2F(200f, 10f));
             ready.Title = "Log Ready";
             ready.Message = "Goal trigger armed";
-            SceneGraphNode trigger = graph.AddNode(SceneNodeKind.EventTrigger, new Vector2F(40f, 200f));
-            SceneGraphNode branch = graph.AddNode(SceneNodeKind.Branch, new Vector2F(300f, 200f));
+            SceneGraphNode trigger = graph.AddNode(SceneNodeKind.EventTrigger, new Vector2F(12f, 120f));
+            SceneGraphNode branch = graph.AddNode(SceneNodeKind.Branch, new Vector2F(200f, 120f));
             branch.Condition = SceneNodeConditionKind.TargetActive;
             branch.TargetObjectId = 3;
-            SceneGraphNode reached = graph.AddNode(SceneNodeKind.Log, new Vector2F(580f, 160f));
+            SceneGraphNode reached = graph.AddNode(SceneNodeKind.Log, new Vector2F(380f, 10f));
             reached.Title = "Log Goal Reached";
             reached.Message = "Goal reached!";
-            SceneGraphNode celebrate = graph.AddNode(SceneNodeKind.Action, new Vector2F(580f, 280f));
+            SceneGraphNode celebrate = graph.AddNode(SceneNodeKind.Action, new Vector2F(380f, 105f));
             celebrate.Title = "Celebrate";
             celebrate.ActionKind = SceneActionKind.PlayAnimation;
             celebrate.TargetObjectId = 7;
             celebrate.ClipId = 1;
-            SceneGraphNode missed = graph.AddNode(SceneNodeKind.Log, new Vector2F(580f, 410f));
+            SceneGraphNode missed = graph.AddNode(SceneNodeKind.Log, new Vector2F(380f, 200f));
             missed.Title = "Log Goal Missed";
             missed.Message = "Goal triggered";
 

@@ -151,6 +151,8 @@ namespace Alis.App.Engine.Core
             Editor = new EditorState();
             AssetPreview = new AssetPreviewController();
             TopMenuAction.SetSpaceWork(this);
+            TopMenu = new TopMenu(this);
+            TopMenuMac = new TopMenuMac(this);
             DockSpaceMenu = new DockSpaceMenu(this);
             ConsoleWindow = new ConsoleWindow(this);
             GameWindow = new GameWindow(this);
@@ -218,6 +220,21 @@ namespace Alis.App.Engine.Core
         ///     Gets the 2D editor state shared by the editor windows.
         /// </summary>
         public EditorState Editor { get; }
+
+        /// <summary>
+        ///     Gets the shared editor top menu definition renderer.
+        /// </summary>
+        public TopMenu TopMenu { get; }
+
+        /// <summary>
+        ///     Gets the native macOS application menu installer.
+        /// </summary>
+        public TopMenuMac TopMenuMac { get; }
+
+        /// <summary>
+        ///     Gets or sets whether the host loop should exit after the current frame.
+        /// </summary>
+        public bool QuitRequested { get; set; }
 
         /// <summary>
         ///     Gets the tool window visibility, focus and dock management state.
@@ -331,6 +348,8 @@ namespace Alis.App.Engine.Core
             IconDemo.Initialize();
 
 
+            TopMenu.Initialize();
+            TopMenuMac.Initialize();
             BottomMenu.Initialize();
             ConsoleWindow.Initialize();
             GameWindow.Initialize();
@@ -359,6 +378,8 @@ namespace Alis.App.Engine.Core
             IconDemo.Start();
 
             
+            TopMenu.Start();
+            TopMenuMac.Start();
             BottomMenu.Start();
             ConsoleWindow.Start();
             GameWindow.Start();

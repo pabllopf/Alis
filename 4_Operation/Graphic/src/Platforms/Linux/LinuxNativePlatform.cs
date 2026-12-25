@@ -1397,57 +1397,86 @@ namespace Alis.Core.Graphic.Platforms.Linux
         }
         
         /// <summary>
-        /// Safely attempts to set the window icon from a BMP file
+        ///     Sets the window icon from a BMP file using the EWMH _NET_WM_ICON property
+        ///     so taskbars and window managers display the real ARGB application icon.
         /// </summary>
         internal void SetWindowIconSafe(string iconPath)
         {
             try
             {
-                byte[] bmpData = System.IO.File.ReadAllBytes(iconPath);
-                
-                // Validate BMP header (must start with "BM")
-                if (bmpData.Length < 26 || bmpData[0] != 0x42 || bmpData[1] != 0x4D)
+                if (display == IntPtr.Zero || window == IntPtr.Zero)
                 {
-                    Logger.Warning("[SetWindowIcon] Invalid BMP file format (missing BM signature)");
                     return;
                 }
-                
-                // Extract dimensions from BMP header (little-endian)
-                int iconWidth = BitConverter.ToInt32(bmpData, 18);
-                int iconHeight = BitConverter.ToInt32(bmpData, 22);
-                
-                // Validate dimensions (reasonable limits for icons)
-                if (iconWidth <= 0 || iconWidth > 512 || iconHeight <= 0 || iconHeight > 512)
+
+                int headerHeight;
+                using (System.IO.FileStream headerStream = System.IO.File.OpenRead(iconPath))
+                {
+                    byte[] header = new byte[54];
+                    int read = headerStream.Read(header, 0, header.Length);
+                    if (read < 26 || header[0] != 0x42 || header[1] != 0x4D)
+                    {
+                        Logger.Warning("[SetWindowIcon] Invalid BMP file format (missing BM signature)");
+                        return;
+                    }
+
+                    headerHeight = BitConverter.ToInt32(header, 22);
+                }
+
+                Alis.Core.Graphic.Image image;
+                using (System.IO.FileStream stream = System.IO.File.OpenRead(iconPath))
+                {
+                    image = Alis.Core.Graphic.Image.LoadFromStream(stream);
+                }
+
+                int iconWidth = image.Width;
+                int iconHeight = image.Height;
+                if (iconWidth <= 0 || iconHeight <= 0 || iconWidth > 1024 || iconHeight > 1024)
                 {
                     Logger.Warning($"[SetWindowIcon] BMP dimensions out of valid range: {iconWidth}x{iconHeight}");
                     return;
                 }
-                
-                int pixelOffset = BitConverter.ToInt32(bmpData, 10);
-                if (pixelOffset <= 0 || pixelOffset >= bmpData.Length)
+
+                bool topDown = headerHeight < 0;
+                long[] iconData = new long[2 + (iconWidth * iconHeight)];
+                iconData[0] = iconWidth;
+                iconData[1] = iconHeight;
+                byte[] rgba = image.Data;
+                for (int y = 0; y < iconHeight; y++)
                 {
-                    Logger.Warning("[SetWindowIcon] Invalid pixel offset in BMP");
+                    int sourceRow = topDown ? y : (iconHeight - 1 - y);
+                    for (int x = 0; x < iconWidth; x++)
+                    {
+                        int sourceIndex = ((sourceRow * iconWidth) + x) * 4;
+                        byte red = rgba[sourceIndex];
+                        byte green = rgba[sourceIndex + 1];
+                        byte blue = rgba[sourceIndex + 2];
+                        byte alpha = rgba[sourceIndex + 3];
+                        uint argb = ((uint) alpha << 24) | ((uint) red << 16) | ((uint) green << 8) | blue;
+                        iconData[2 + (y * iconWidth) + x] = argb;
+                    }
+                }
+
+                IntPtr iconAtom = XInternAtom(display, "_NET_WM_ICON", false);
+                if (iconAtom == IntPtr.Zero)
+                {
+                    Logger.Warning("[SetWindowIcon] _NET_WM_ICON atom is not available");
                     return;
                 }
-                
-                // Extract only the pixel data (skip BMP headers)
-                int pixelDataLength = bmpData.Length - pixelOffset;
-                byte[] pixelData = new byte[pixelDataLength];
-                System.Array.Copy(bmpData, pixelOffset, pixelData, 0, pixelDataLength);
-                
-                // Try to create pixmap with extracted pixel data
-                IntPtr iconPixmap = XCreatePixmapFromBitmapData(display, window, pixelData, iconWidth, iconHeight);
-                
-                if (iconPixmap != IntPtr.Zero)
+
+                GCHandle dataHandle = GCHandle.Alloc(iconData, GCHandleType.Pinned);
+                try
                 {
-                    XWMHints hints = new XWMHints { flags = 2, icon_pixmap = iconPixmap };
-                    XSetWMHints(display, window, ref hints);
-                    Logger.Info($"[SetWindowIcon] Icon loaded successfully: {iconWidth}x{iconHeight}");
+                    XChangeProperty(display, window, iconAtom, new IntPtr(6), 32, 0,
+                        dataHandle.AddrOfPinnedObject(), iconData.Length);
+                    XFlush(display);
                 }
-                else
+                finally
                 {
-                    Logger.Warning("[SetWindowIcon] Failed to create pixmap from BMP data");
+                    dataHandle.Free();
                 }
+
+                Logger.Info($"[SetWindowIcon] Icon loaded successfully: {iconWidth}x{iconHeight}");
             }
             catch (System.IO.FileNotFoundException)
             {
@@ -1522,18 +1551,12 @@ namespace Alis.Core.Graphic.Platforms.Linux
         private static extern void XSetWMHints(IntPtr display, IntPtr window, ref XWMHints hints);
 
         /// <summary>
-        /// Xes the create pixmap from bitmap data using the specified display
+        ///     Updates an X11 window property such as _NET_WM_ICON.
         /// </summary>
-        /// <param name="display">The display</param>
-        /// <param name="window">The window</param>
-        /// <param name="data">The data</param>
-        /// <param name="width">The width</param>
-        /// <param name="height">The height</param>
-        /// <returns>The int ptr</returns>
         [ExcludeFromCodeCoverage]
-        [DllImport("libX11.so")]
-        
-        private static extern IntPtr XCreatePixmapFromBitmapData(IntPtr display, IntPtr window, byte[] data, int width, int height);
+        [DllImport("libX11.so.6")]
+        private static extern int XChangeProperty(IntPtr display, IntPtr window, IntPtr property, IntPtr type, int format,
+            int mode, IntPtr data, int nelements);
 
         /// <summary>
         /// The console key

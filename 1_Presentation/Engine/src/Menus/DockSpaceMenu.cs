@@ -31,6 +31,7 @@ using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
@@ -80,6 +81,7 @@ namespace Alis.App.Engine.Menus
 
             if (ImGui.BeginMenuBar())
             {
+                RenderTopMenuItems();
                 RenderMenuBarContent();
                 ImGui.EndMenuBar();
             }
@@ -132,6 +134,22 @@ namespace Alis.App.Engine.Menus
             RenderControlButtons();
             
             ImGui.PopStyleColor(2);
+        }
+
+        /// <summary>
+        ///     Renders the editor application menus inside the window bar on hosts without a
+        ///     native macOS global menu (Windows, Linux and web).
+        /// </summary>
+        private void RenderTopMenuItems()
+        {
+            if (NativeAppMenu.IsInstalled || SpaceWork?.TopMenu == null)
+            {
+                return;
+            }
+
+            SpaceWork.TopMenu.RenderMenuBarItems();
+            ImGui.Separator();
+            ImGui.SameLine();
         }
 
         /// <summary>

@@ -3397,7 +3397,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <param name="textEnd">The text end</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "igTextUnformatted")]
-        public static extern void igTextUnformatted(byte[] text, byte textEnd);
+        public static extern void igTextUnformatted(byte[] text, IntPtr textEnd);
 
         /// <summary>
         ///     Igs the text wrapped using the specified fmt

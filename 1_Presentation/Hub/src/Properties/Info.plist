@@ -3,17 +3,29 @@
 <plist version="1.0">
     <dict>
         <key>CFBundleIconFile</key>
-        <string>logo.png</string>
+        <string>logo.icns</string>
+        <key>CFBundleName</key>
+        <string>Alis Hub</string>
+        <key>CFBundleDisplayName</key>
+        <string>Alis Hub</string>
         <key>CFBundlePackageType</key>
         <string>APPL</string>
         <key>CFBundleGetInfoString</key>
-        <string>Created by pabllopf</string>
+        <string>Alis Hub - by pabllopf</string>
         <key>CFBundleIdentifier</key>
         <string>com.pabllopf.alis</string>
         <key>CFBundleDevelopmentRegion</key>
         <string>en</string>
         <key>CFBundleInfoDictionaryVersion</key>
         <string>6.0</string>
+        <key>CFBundleShortVersionString</key>
+        <string>1.0.0</string>
+        <key>CFBundleVersion</key>
+        <string>1</string>
+        <key>NSHighResolutionCapable</key>
+        <true/>
+        <key>LSMinimumSystemVersion</key>
+        <string>10.15</string>
         <key>CFBundleExecutable</key>
         <string>Alis.App.Hub</string>
     </dict>

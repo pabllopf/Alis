@@ -137,8 +137,13 @@ namespace Alis.Extension.Graphic.Ui
         /// <param name="text">The text</param>
         public static void TextUnformatted(string text)
         {
-            byte[] nativeText = Encoding.UTF8.GetBytes(text);
-            ImGuiNative.igTextUnformatted(nativeText, (byte) nativeText.Length);
+            if (text == null)
+            {
+                throw new ArgumentNullException(nameof(text));
+            }
+
+            byte[] nativeText = Encoding.UTF8.GetBytes(text + "\0");
+            ImGuiNative.igTextUnformatted(nativeText, IntPtr.Zero);
         }
 
         /// <summary>

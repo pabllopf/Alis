@@ -39,6 +39,7 @@ using Alis.Core.Graphic.Platforms.Web;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Demos;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
 using Alis.Core.Aspect.Logging;
@@ -392,6 +393,8 @@ namespace Alis.App.Engine
 
             _spaceWork.OnInit();
             _spaceWork.OnStart();
+            ApplyApplicationIcon();
+            _spaceWork.TopMenuMac.EnsureInstalled();
 
             for (int i = 0; i < 5; i++)
             {
@@ -420,6 +423,69 @@ namespace Alis.App.Engine
 #endif
 
             CleanupResources();
+        }
+
+        /// <summary>
+        ///     Applies the platform-specific application icon to the native window (PNG on macOS,
+        ///     ICO on Windows, BMP on Linux and the favicon on web).
+        /// </summary>
+        private void ApplyApplicationIcon()
+        {
+            try
+            {
+                string iconFile;
+                if (OperatingSystem.IsBrowser())
+                {
+                    iconFile = "app.png";
+                }
+                else if (OperatingSystem.IsMacOS())
+                {
+                    iconFile = "Engine_app.png";
+                }
+                else if (OperatingSystem.IsWindows())
+                {
+                    iconFile = "Engine_app.ico";
+                }
+                else
+                {
+                    iconFile = "Engine_app_256.bmp";
+                }
+
+                string iconPath = ResolveIconPath(iconFile);
+                if (!string.IsNullOrEmpty(iconPath))
+                {
+                    platform?.SetWindowIcon(iconPath);
+                }
+            }
+            catch (Exception exception)
+            {
+                Logger.Info("Could not apply the application icon: " + exception.Message);
+            }
+        }
+
+        private static string ResolveIconPath(string fileName)
+        {
+            if (OperatingSystem.IsBrowser())
+            {
+                return fileName;
+            }
+
+            string baseDir = AppContext.BaseDirectory;
+            string[] candidates =
+            {
+                Path.Combine(baseDir, fileName),
+                Path.Combine(baseDir, "Assets", "Logo", fileName),
+                Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Logo", fileName)
+            };
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (File.Exists(candidates[i]))
+                {
+                    return candidates[i];
+                }
+            }
+
+            return fileName;
         }
 
         /// <summary>
@@ -487,6 +553,11 @@ namespace Alis.App.Engine
                 io.DeltaTime = (float) delta;
 
                 _spaceWork.IsRunning = platform.PollEvents();
+                if (_spaceWork.QuitRequested)
+                {
+                    _spaceWork.IsRunning = false;
+                }
+
                 if (!_spaceWork.IsRunning)
                 {
                     break;
@@ -583,6 +654,11 @@ namespace Alis.App.Engine
             _webIo.DeltaTime = (float) delta;
 
             _spaceWork.IsRunning = platform.PollEvents();
+            if (_spaceWork.QuitRequested)
+            {
+                _spaceWork.IsRunning = false;
+            }
+
             if (_spaceWork.IsRunning && UpdateWindowMetrics())
             {
                 ProcessKeyWithImgui();
@@ -1427,6 +1503,8 @@ namespace Alis.App.Engine
             ImGui.SetNextWindowPos(_spaceWork.Viewport.WorkPos);
             ImGui.SetNextWindowSize(_spaceWork.Viewport.Size);
             ImGui.Begin("DockSpace Demo", dockspaceflags);
+            TopMenuAction.RenderModals();
+            _spaceWork.TopMenuMac.EnsureInstalled();
                 
             _spaceWork.DockSpaceMenu.Update();
                

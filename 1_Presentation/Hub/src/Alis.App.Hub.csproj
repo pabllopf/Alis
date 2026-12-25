@@ -8,7 +8,15 @@
         <Nullable>disable</Nullable>
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
         <SonarQubeExclude>true</SonarQubeExclude>
+        <ApplicationIcon Condition="Exists('$(ProjectDir)Properties/logo.ico')">Properties/logo.ico</ApplicationIcon>
     </PropertyGroup>
+
+    <ItemGroup>
+        <None Update="Properties/logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <None Update="Properties/logo.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <None Update="Properties/logo.icns" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <None Update="Properties/logo_256.bmp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
 
      <PropertyGroup>
         <DefineConstants Condition="'$(RuntimeIdentifier)' != ''">$(DefineConstants);$([System.String]::Copy('$(RuntimeIdentifier)').Replace('-',''));</DefineConstants>
@@ -209,6 +217,8 @@
               DestinationFolder="$(ContentsDir)"/>
         <Copy SourceFiles="$(SolutionDir)1_Presentation/Hub/src/Properties/logo.png"
               DestinationFolder="$(ResourcesDir)"/>
+        <Copy SourceFiles="$(SolutionDir)1_Presentation/Hub/src/Properties/logo.icns"
+              DestinationFolder="$(ResourcesDir)" Condition="Exists('$(SolutionDir)1_Presentation/Hub/src/Properties/logo.icns')"/>
 
         <Copy SourceFiles="@(HubOutputFiles)"
               DestinationFiles="@(HubOutputFiles->'$(MacOSDir)%(RecursiveDir)%(Filename)%(Extension)')"/>

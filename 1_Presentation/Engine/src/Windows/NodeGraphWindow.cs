@@ -322,7 +322,7 @@ namespace Alis.App.Engine.Windows
                     continue;
                 }
 
-                node.Position = new Vector2F(20f + ((i % 3) * 280f), 30f + ((i / 3) * 140f));
+                node.Position = new Vector2F(20f + ((i % 2) * 240f), 30f + ((i / 2) * 130f));
             }
 
             _placedNodes.Clear();
@@ -447,13 +447,13 @@ namespace Alis.App.Engine.Windows
 
             string nodeTitle = enabled ? node.GetDisplayTitle() : node.GetDisplayTitle() + " (off)";
             string summary = DescribeNode(editor, node);
-            float nodeWidth = MathF.Max(150f, EditorUi.MeasureText(nodeTitle).X + 48f);
+            float nodeWidth = MathF.Max(140f, EditorUi.MeasureText(nodeTitle).X + 44f);
             if (!string.IsNullOrEmpty(summary))
             {
-                nodeWidth = MathF.Max(nodeWidth, EditorUi.MeasureText(summary).X + 48f);
+                nodeWidth = MathF.Max(nodeWidth, EditorUi.MeasureText(summary).X + 44f);
             }
 
-            nodeWidth = Math.Min(nodeWidth, 280f);
+            nodeWidth = Math.Min(nodeWidth, 200f);
 
             ImNodes.BeginNode(node.Id);
 
@@ -1044,17 +1044,17 @@ namespace Alis.App.Engine.Windows
                 case SceneNodeKind.EventInput:
                     return "On " + InputEventNames[Math.Clamp((int) node.InputEvent, 0, InputEventNames.Length - 1)];
                 case SceneNodeKind.Action:
-                    return EditorUi.Ellipsize(DescribeAction(editor, node), 210f);
+                    return EditorUi.Ellipsize(DescribeAction(editor, node), 150f);
                 case SceneNodeKind.Branch:
                     string condition = ConditionNames[Math.Clamp((int) node.Condition, 0, ConditionNames.Length - 1)];
                     string branchText = node.Condition == SceneNodeConditionKind.TargetActive
                         ? condition + ": " + DescribeTarget(editor, node.TargetObjectId)
                         : condition;
-                    return EditorUi.Ellipsize(branchText, 210f);
+                    return EditorUi.Ellipsize(branchText, 150f);
                 case SceneNodeKind.Delay:
                     return $"Wait {node.DelaySeconds:0.##} s";
                 case SceneNodeKind.Log:
-                    return EditorUi.Ellipsize(node.Message ?? string.Empty, 200f);
+                    return EditorUi.Ellipsize(node.Message ?? string.Empty, 145f);
                 default:
                     return string.Empty;
             }
