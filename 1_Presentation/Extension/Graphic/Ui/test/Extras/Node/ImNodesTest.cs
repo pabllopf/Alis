@@ -49,7 +49,8 @@
 // 
 
 using System;
-using System.Runtime.InteropServices;
+using System.Linq;
+using System.Reflection;
 using Alis.Extension.Graphic.Ui.Extras.Node;
 using Alis.Extension.Graphic.Ui.Test.Attributes;
 using Xunit;
@@ -140,78 +141,136 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Node
         }
 
         /// <summary>
-        /// Gets the style should throw
+        /// Gets the style should expose the expected contract and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void GetStyle_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("GetStyle", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(ImNodesStyle), method.ReturnType);
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.GetStyle());
         }
 
         /// <summary>
-        /// Gets the io should throw
+        /// Gets the io should expose the expected contract and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void GetIo_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("GetIo", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(ImNodesIo), method.ReturnType);
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.GetIo());
         }
 
         /// <summary>
-        /// Styles the colors classic no arg should throw
+        /// Styles the colors classic no arg should expose the expected overload and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void StyleColorsClassic_NoArg_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("StyleColorsClassic", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(void), method.ReturnType);
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.StyleColorsClassic());
         }
 
         /// <summary>
-        /// Styles the colors classic with dest should throw
+        /// Styles the colors classic with dest should expose the expected overload and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void StyleColorsClassic_WithDest_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("StyleColorsClassic", BindingFlags.Public | BindingFlags.Static, null, new[] {typeof(ImNodesStyle)}, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(void), method.ReturnType);
             ImNodesStyle dest = new ImNodesStyle();
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.StyleColorsClassic(dest));
         }
 
         /// <summary>
-        /// Styles the colors dark no arg should throw
+        /// Styles the colors dark no arg should expose the expected overload and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void StyleColorsDark_NoArg_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("StyleColorsDark", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(void), method.ReturnType);
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.StyleColorsDark());
         }
 
         /// <summary>
-        /// Styles the colors dark with dest should throw
+        /// Styles the colors dark with dest should expose the expected overload and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void StyleColorsDark_WithDest_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("StyleColorsDark", BindingFlags.Public | BindingFlags.Static, null, new[] {typeof(ImNodesStyle)}, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(void), method.ReturnType);
             ImNodesStyle dest = new ImNodesStyle();
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.StyleColorsDark(dest));
         }
 
         /// <summary>
-        /// Styles the colors light no arg should throw
+        /// Styles the colors light no arg should expose the expected overload and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void StyleColorsLight_NoArg_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("StyleColorsLight", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(void), method.ReturnType);
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.StyleColorsLight());
         }
 
         /// <summary>
-        /// Styles the colors light with dest should throw
+        /// Styles the colors light with dest should expose the expected overload and throw
         /// </summary>
-        [RequireImNodesSystemFact(false)]
+        [Fact]
         public void StyleColorsLight_WithDest_ShouldThrow()
         {
+            MethodInfo method = typeof(ImNodes).GetMethod("StyleColorsLight", BindingFlags.Public | BindingFlags.Static, null, new[] {typeof(ImNodesStyle)}, null);
+            Assert.NotNull(method);
+            Assert.Equal(typeof(void), method.ReturnType);
             ImNodesStyle dest = new ImNodesStyle();
             Assert.ThrowsAny<TypeLoadException>(() => ImNodes.StyleColorsLight(dest));
+        }
+
+        /// <summary>
+        /// Verifies that the public managed API is exposed as static wrapper methods only
+        /// </summary>
+        [Fact]
+        public void PublicMethods_ShouldBeStaticWrappers()
+        {
+            MethodInfo[] methods = typeof(ImNodes).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
+
+            Assert.NotEmpty(methods);
+            Assert.All(methods, method => Assert.True(method.IsStatic));
+            Assert.NotNull(typeof(ImNodes).GetMethod("CreateContext", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null));
+            Assert.NotNull(typeof(ImNodes).GetMethod("DestroyContext", BindingFlags.Public | BindingFlags.Static, null, Type.EmptyTypes, null));
+        }
+
+        /// <summary>
+        /// Verifies that style color overload families expose both parameterless and destination overloads
+        /// </summary>
+        /// <param name="methodName">The style color method name to validate</param>
+        [Theory]
+        [InlineData("StyleColorsClassic")]
+        [InlineData("StyleColorsDark")]
+        [InlineData("StyleColorsLight")]
+        public void StyleColors_ShouldExposeBothOverloads(string methodName)
+        {
+            MethodInfo[] overloads = typeof(ImNodes)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Where(method => method.Name == methodName && method.ReturnType == typeof(void))
+                .ToArray();
+
+            Assert.Equal(2, overloads.Length);
+            Assert.Contains(overloads, method => method.GetParameters().Length == 0);
+            Assert.Contains(overloads, method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(ImNodesStyle));
         }
     }
 }
