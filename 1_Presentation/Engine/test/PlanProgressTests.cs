@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Xml.Linq;
+using Xunit;
+
+namespace Alis.App.Engine.Test
+{
+    /// <summary>Validates implementation tracker evidence paths and architecture dependency boundaries.</summary>
+    public class PlanProgressTests
+    {
+        private static string FindRoot()
+        {
+            string directory = AppContext.BaseDirectory;
+            while (!string.IsNullOrEmpty(directory) && !File.Exists(Path.Combine(directory, "alis.slnx")))
+            {
+                directory = Directory.GetParent(directory)?.FullName;
+            }
+
+            return directory;
+        }
+
+        [Fact]
+        public void Tracker_ReferencesExistingEvidenceAndHonestStatuses()
+        {
+            string root = FindRoot();
+            Assert.False(string.IsNullOrEmpty(root));
+            using JsonDocument tracker = JsonDocument.Parse(
+                File.ReadAllText(Path.Combine(root, "docs", "implementation", "alis2d-tracker.json")));
+            JsonElement rootElement = tracker.RootElement;
+            Assert.Equal(1, rootElement.GetProperty("schemaVersion").GetInt32());
+            Assert.True(rootElement.GetProperty("items").GetArrayLength() >= 40);
+            Assert.True(File.Exists(Path.Combine(root, "docs", "implementation", "alis2d-progress.md")));
+
+            HashSet<string> allowedStatuses = new HashSet<string>
+            {
+                "DONE", "PARTIAL", "MISSING", "BLOCKED", "DEFERRED", "PLANNED"
+            };
+            HashSet<string> ids = new HashSet<string>();
+            foreach (JsonElement item in rootElement.GetProperty("items").EnumerateArray())
+            {
+                string id = item.GetProperty("id").GetString();
+                string status = item.GetProperty("status").GetString();
+                Assert.False(string.IsNullOrWhiteSpace(id));
+                Assert.True(ids.Add(id), "Duplicate tracker id " + id);
+                Assert.Contains(status, allowedStatuses);
+                Assert.False(string.IsNullOrWhiteSpace(item.GetProperty("evidence").GetString()));
+                if (item.TryGetProperty("tests", out JsonElement tests))
+                {
+                    foreach (JsonElement test in tests.EnumerateArray())
+                    {
+                        string relative = test.GetString();
+                        Assert.True(File.Exists(Path.Combine(root, relative)),
+                            "Tracker test evidence missing: " + relative);
+                    }
+                }
+            }
+
+            Assert.Contains("CMP-06", ids);
+            Assert.Contains("PFB-01/02/03/05/06/07", ids);
+            Assert.Contains("TIL-01..08", ids);
+            Assert.Contains("DAT-03/04/05/06", ids);
+            Assert.Contains("VFX-01/02/05/10", ids);
+            Assert.Contains("UIX-01..07/09", ids);
+            Assert.Contains("RIG-04/05/06", ids);
+
+            // Deferred/excluded features must not be reported as done.
+            foreach (JsonElement item in rootElement.GetProperty("items").EnumerateArray())
+            {
+                string id = item.GetProperty("id").GetString();
+                string status = item.GetProperty("status").GetString();
+                if (id == "VFX-08" || id == "H5 RIG-09/VFX-08/VFX-09")
+                {
+                    Assert.NotEqual("DONE", status);
+                }
+            }
+        }
+
+        [Fact]
+        public void Architecture_RuntimeLibrariesDoNotReferenceEditorProjectsOrDynamicCodeLoading()
+        {
+            string root = FindRoot();
+            string[] runtimeRoots =
+            {
+                Path.Combine(root, "3_Structuration"), Path.Combine(root, "4_Operation"),
+                Path.Combine(root, "6_Ideation")
+            };
+            foreach (string runtimeRoot in runtimeRoots)
+            {
+                foreach (string project in Directory.GetFiles(runtimeRoot, "*.csproj", SearchOption.AllDirectories))
+                {
+                    string text = File.ReadAllText(project);
+                    XDocument document = XDocument.Parse(text);
+                    foreach (XElement element in document.Descendants())
+                    {
+                        if (!string.Equals(element.Name.LocalName, "ProjectReference", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        string include = element.Attribute("Include")?.Value ?? string.Empty;
+                        Assert.DoesNotContain("Alis.App.Engine", include, StringComparison.OrdinalIgnoreCase);
+                        Assert.DoesNotContain("Alis.App.Hub", include, StringComparison.OrdinalIgnoreCase);
+                        Assert.DoesNotContain("Alis.Extension.Graphic.Ui", include, StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+            }
+
+            bool scanned = false;
+            foreach (string sourceDir in new[]
+                     {
+                         Path.Combine(root, "1_Presentation", "Engine", "src", "Editor"),
+                         Path.Combine(root, "4_Operation", "Graphic", "src")
+                     })
+            {
+                foreach (string file in Directory.GetFiles(sourceDir, "*.cs", SearchOption.AllDirectories))
+                {
+                    scanned = true;
+                    string text = File.ReadAllText(file);
+                    Assert.DoesNotContain("Assembly.Load", text, StringComparison.Ordinal);
+                    Assert.DoesNotContain("Reflection.Emit", text, StringComparison.Ordinal);
+                    Assert.DoesNotContain("BinaryFormatter", text, StringComparison.Ordinal);
+                }
+            }
+
+            Assert.True(scanned);
+            string engineProject = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Alis.App.Engine.csproj"));
+            Assert.DoesNotContain("Alis.App.Hub.csproj", engineProject, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+}
