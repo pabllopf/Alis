@@ -27,6 +27,16 @@ namespace Alis.App.Engine.Editor
     {
         private SceneInputState _pending;
         private bool _hasPending;
+        private InputRawState _pendingRaw;
+
+        /// <summary>Initializes a legacy input tracker with its own action map runtime.</summary>
+        public SceneInputSystem()
+        {
+            Actions = new SceneInputActions();
+        }
+
+        /// <summary>Gets the action-map input runtime used when raw controls are supplied.</summary>
+        public SceneInputActions Actions { get; }
 
         /// <summary>Gets the input state active for the current simulation step.</summary>
         public SceneInputState Current { get; private set; }
@@ -56,10 +66,27 @@ namespace Alis.App.Engine.Editor
             _hasPending = true;
         }
 
+        /// <summary>Queues a raw device snapshot to be evaluated by the action map on the next step.</summary>
+        public void SetRaw(InputRawState raw)
+        {
+            _pendingRaw = raw ?? new InputRawState();
+            _pendingRaw = _pendingRaw.Clone();
+        }
+
         /// <summary>Advances input state at the start of a simulation step.</summary>
         public void BeginStep()
         {
             Previous = Current;
+            if (_pendingRaw != null)
+            {
+                Actions.ApplySnapshot(_pendingRaw);
+                Actions.BeginTick();
+                Current = Actions.ToSceneInputState();
+                _pendingRaw = null;
+                _hasPending = false;
+                return;
+            }
+
             if (_hasPending)
             {
                 Current = _pending;
@@ -74,6 +101,8 @@ namespace Alis.App.Engine.Editor
             Previous = default;
             _pending = default;
             _hasPending = false;
+            _pendingRaw = null;
+            Actions.Reset();
         }
     }
 }
