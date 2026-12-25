@@ -31,6 +31,7 @@ using System.Collections.Generic;
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Entity;
 using Alis.App.Hub.Utils;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Extension.Graphic.Ui;
 
 namespace Alis.App.Hub.Windows.Sections
@@ -95,10 +96,10 @@ namespace Alis.App.Hub.Windows.Sections
         /// </summary>
         public override void OnRender(float scale)
         {
-            ImGui.Text("Learn and Explore");
+            ImGui.Text(Loc.T("Learn and Explore"));
             ImGui.Separator();
 
-            if (ImGui.Button("📚 Tutorials"))
+            if (ImGui.Button("📚 " + Loc.T("Tutorials")))
             {
                 showTutorials = true;
                 showDocumentation = false;
@@ -108,7 +109,7 @@ namespace Alis.App.Hub.Windows.Sections
 
             ImGui.SameLine(); // Place the next button on the same line
 
-            if (ImGui.Button("📖 Documentation"))
+            if (ImGui.Button("📖 " + Loc.T("Documentation")))
             {
                 showTutorials = false;
                 showDocumentation = true;
@@ -118,7 +119,7 @@ namespace Alis.App.Hub.Windows.Sections
 
             ImGui.SameLine(); // Place the next button on the same line
 
-            if (ImGui.Button("🎥 Videos"))
+            if (ImGui.Button("🎥 " + Loc.T("Videos")))
             {
                 showTutorials = false;
                 showDocumentation = false;
@@ -128,7 +129,7 @@ namespace Alis.App.Hub.Windows.Sections
 
             ImGui.SameLine(); // Place the next button on the same line
 
-            if (ImGui.Button("💡 Tips"))
+            if (ImGui.Button("💡 " + Loc.T("Tips")))
             {
                 showTutorials = false;
                 showDocumentation = false;
@@ -174,7 +175,7 @@ namespace Alis.App.Hub.Windows.Sections
         /// </summary>
         internal void DisplayTutorials()
         {
-            ImGui.Text("Step-by-Step Tutorials");
+            ImGui.Text(Loc.T("Step-by-Step Tutorials"));
             ImGui.Separator();
 
             List<LearningResource> tutorials = new List<LearningResource>
@@ -186,8 +187,8 @@ namespace Alis.App.Hub.Windows.Sections
 
             foreach (LearningResource tutorial in tutorials)
             {
-                ImGui.BulletText($"{tutorial.Title}: {tutorial.Description}");
-                if (ImGui.Button($"Open##{tutorial.Title}"))
+                ImGui.BulletText(Loc.F("{0}: {1}", Loc.T(tutorial.Title), Loc.T(tutorial.Description)));
+                if (ImGui.Button(Loc.T("Open") + $"##{tutorial.Title}"))
                 {
                     PlatformLauncher.OpenUrl(tutorial.Url);
                 }
@@ -201,22 +202,22 @@ namespace Alis.App.Hub.Windows.Sections
         {
             string searchQuery = string.Empty;
 
-            ImGui.Text("Search Documentation");
-            ImGui.InputText("Search", ref searchQuery, 100);
+            ImGui.Text(Loc.T("Search Documentation"));
+            ImGui.InputText(Loc.T("Search") + "##LearnSearch", ref searchQuery, 100);
 
             ImGui.NewLine();
-            ImGui.Text("Popular Topics:");
-            ImGui.BulletText("API Reference");
-            ImGui.BulletText("Configuration Guide");
-            ImGui.BulletText("Deployment Guide");
+            ImGui.Text(Loc.T("Popular Topics:"));
+            ImGui.BulletText(Loc.T("API Reference"));
+            ImGui.BulletText(Loc.T("Configuration Guide"));
+            ImGui.BulletText(Loc.T("Deployment Guide"));
 
             if (!string.IsNullOrEmpty(searchQuery))
             {
                 ImGui.NewLine();
-                ImGui.Text($"Search results for: {searchQuery}");
-                ImGui.BulletText("Result 1");
-                ImGui.BulletText("Result 2");
-                ImGui.BulletText("Result 3");
+                ImGui.Text(Loc.F("Search results for: {0}", searchQuery));
+                ImGui.BulletText(Loc.T("Result 1"));
+                ImGui.BulletText(Loc.T("Result 2"));
+                ImGui.BulletText(Loc.T("Result 3"));
             }
         }
 
@@ -226,7 +227,7 @@ namespace Alis.App.Hub.Windows.Sections
         /// </summary>
         internal void DisplayVideos()
         {
-            ImGui.Text("Learning Videos");
+            ImGui.Text(Loc.T("Learning Videos"));
             ImGui.Separator();
 
             List<LearningResource> videos = new List<LearningResource>
@@ -238,7 +239,7 @@ namespace Alis.App.Hub.Windows.Sections
 
             foreach (LearningResource video in videos)
             {
-                if (ImGui.Button($"▶ {video.Title}"))
+                if (ImGui.Button($"▶ {Loc.T(video.Title)}"))
                 {
                     PlatformLauncher.OpenUrl(video.Url);
                 }
@@ -258,10 +259,13 @@ namespace Alis.App.Hub.Windows.Sections
                 "Customize your settings for better performance."
             };
 
-            ImGui.Text("Quick Tips");
+            ImGui.Text(Loc.T("Quick Tips"));
             ImGui.Separator();
 
-            ImGui.TextWrapped(tips[0]);
+            for (int i = 0; i < tips.Count; i++)
+            {
+                ImGui.BulletText(Loc.T(tips[i]));
+            }
         }
     }
 }

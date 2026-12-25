@@ -6,6 +6,8 @@ using System.Runtime.InteropServices;
 using System.Security;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Localization;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Extension.Graphic.Ui;
 
@@ -40,33 +42,33 @@ namespace Alis.App.Engine.Menus
 
             MenuActions["Undo"] = Undo;
             MenuActions["Redo"] = Redo;
-            MenuActions["Undo History"] = () => Status("Undo history is not available in this build.");
+            MenuActions["Undo History"] = () => Status(Loc.T("Undo history is not available in this build."));
             MenuActions["Select All"] = SelectAll;
             MenuActions["Deselect All"] = DeselectAll;
-            MenuActions["Select Children"] = () => Status("Select children requires a hierarchy selection.");
-            MenuActions["Select Prefab Root"] = () => Status("Prefab roots are not available in this build.");
-            MenuActions["Invert Selection"] = () => Status("Multi-selection is not available in this build.");
-            MenuActions["Selection Groups"] = () => Status("Selection groups are not available in this build.");
+            MenuActions["Select Children"] = () => Status(Loc.T("Select children requires a hierarchy selection."));
+            MenuActions["Select Prefab Root"] = () => Status(Loc.T("Prefab roots are not available in this build."));
+            MenuActions["Invert Selection"] = () => Status(Loc.T("Multi-selection is not available in this build."));
+            MenuActions["Selection Groups"] = () => Status(Loc.T("Selection groups are not available in this build."));
             MenuActions["Cut"] = Cut;
             MenuActions["Copy"] = Copy;
             MenuActions["Paste"] = Paste;
             MenuActions["Paste Special"] = Paste;
             MenuActions["Duplicate"] = DuplicateGameObject;
-            MenuActions["Rename"] = () => Status("Rename from the Inspector name field.");
+            MenuActions["Rename"] = () => Status(Loc.T("Rename from the Inspector name field."));
             MenuActions["Delete"] = DeleteGameObject;
             MenuActions["Frame Selected in Scene"] = FrameSelectedInScene;
             MenuActions["Frame Selected in Window under Cursor"] = FrameSelectedInScene;
-            MenuActions["Lock View to Selected"] = () => Status("View locking is not available in this build.");
-            MenuActions["Search"] = () => Status("Use the Console search field to filter output.");
+            MenuActions["Lock View to Selected"] = () => Status(Loc.T("View locking is not available in this build."));
+            MenuActions["Search"] = () => Status(Loc.T("Use the Console search field to filter output."));
             MenuActions["Play"] = Play;
             MenuActions["Pause"] = Pause;
             MenuActions["Step"] = Step;
             MenuActions["Stop"] = Stop;
             MenuActions["Project Settings..."] = Preferences;
             MenuActions["Clear All PlayerPrefs"] = ClearAllPlayerPrefs;
-            MenuActions["Lighting"] = () => Status("2D lighting settings are not available in this build.");
-            MenuActions["Graphics Tier"] = () => Status("Graphics tiers are not available in this build.");
-            MenuActions["Rendering"] = () => Status("Rendering settings are in the Settings tool window.");
+            MenuActions["Lighting"] = () => Status(Loc.T("2D lighting settings are not available in this build."));
+            MenuActions["Graphics Tier"] = () => Status(Loc.T("Graphics tiers are not available in this build."));
+            MenuActions["Rendering"] = () => Status(Loc.T("Rendering settings are in the Settings tool window."));
 
             MenuActions["Toggle Grid"] = ToggleGrid;
             MenuActions["Toggle Snap"] = ToggleSnap;
@@ -79,24 +81,24 @@ namespace Alis.App.Engine.Menus
             MenuActions["Import New Asset..."] = ShowAssets;
             MenuActions["Import Package..."] = ShowAssets;
             MenuActions["Export Package..."] = ShowAssets;
-            MenuActions["Find References In Scene"] = () => Status("Find references scans the scene in Assets.");
+            MenuActions["Find References In Scene"] = () => Status(Loc.T("Find references scans the scene in Assets."));
             MenuActions["Open Asset..."] = ShowAssets;
             MenuActions["Reimport"] = ShowAssets;
             MenuActions["Reimport All"] = ShowAssets;
             MenuActions["Refresh"] = ShowAssets;
-            MenuActions["Remove Unused Assets"] = () => Status("Remove unused assets is available from the Assets window.");
+            MenuActions["Remove Unused Assets"] = () => Status(Loc.T("Remove unused assets is available from the Assets window."));
             MenuActions["Show Assets Window"] = ShowAssets;
 
             MenuActions["Create Empty"] = CreateEmpty;
             MenuActions["Create Empty Child"] = CreateEmpty;
             MenuActions["2D Object"] = Create2DObject;
-            MenuActions["UI"] = () => Status("UI canvas authoring is not available in this build.");
-            MenuActions["Light"] = () => Status("2D lights are not available in this build.");
+            MenuActions["UI"] = () => Status(Loc.T("UI canvas authoring is not available in this build."));
+            MenuActions["Light"] = () => Status(Loc.T("2D lights are not available in this build."));
             MenuActions["Audio"] = ShowAudioPlayer;
-            MenuActions["Tilemap"] = () => Status("Tilemap editing is not available in this build.");
-            MenuActions["Align With View"] = () => Status("Align tools are not available in this build.");
+            MenuActions["Tilemap"] = () => Status(Loc.T("Tilemap editing is not available in this build."));
+            MenuActions["Align With View"] = () => Status(Loc.T("Align tools are not available in this build."));
             MenuActions["Align View to Selected"] = FrameSelectedInScene;
-            MenuActions["Move to View"] = () => Status("Move to view is not available in this build.");
+            MenuActions["Move to View"] = () => Status(Loc.T("Move to view is not available in this build."));
 
             MenuActions["Add Component"] = ShowInspector;
             MenuActions["Physics 2D"] = ShowInspector;
@@ -105,9 +107,9 @@ namespace Alis.App.Engine.Menus
             MenuActions["Scripts Component"] = ShowNodeGraph;
 
             MenuActions["Sprite Editor"] = ShowAssets;
-            MenuActions["Tilemap Editor"] = () => Status("Tilemap Editor is not available in this build.");
+            MenuActions["Tilemap Editor"] = () => Status(Loc.T("Tilemap Editor is not available in this build."));
             MenuActions["Animation Editor"] = ShowInspector;
-            MenuActions["Custom Tools..."] = () => Status("Custom tools are not available in this build.");
+            MenuActions["Custom Tools..."] = () => Status(Loc.T("Custom tools are not available in this build."));
             MenuActions["Open Node Graph Editor"] = ShowNodeGraph;
             MenuActions["Open Console"] = ShowConsole;
             MenuActions["Open Asset Browser"] = ShowAssets;
@@ -152,6 +154,12 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
+            if (action.StartsWith("language:", StringComparison.OrdinalIgnoreCase))
+            {
+                EngineLocalization.SetLanguage(action.Substring("language:".Length));
+                return;
+            }
+
             if (MenuActions.TryGetValue(action, out Action menuAction))
             {
                 try
@@ -160,13 +168,13 @@ namespace Alis.App.Engine.Menus
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error($"Menu action '{action}' failed: {exception.Message}");
-                    Status($"Menu action '{action}' failed.");
+                    Logger.Error(Loc.F("Menu action '{0}' failed: {1}", action, exception.Message));
+                    Status(Loc.F("Menu action '{0}' failed.", action));
                 }
             }
             else
             {
-                Logger.Log($"No logic implemented for {action}");
+                Logger.Log(Loc.F("No logic implemented for {0}", action));
             }
         }
 
@@ -179,18 +187,18 @@ namespace Alis.App.Engine.Menus
             if (_showAbout)
             {
                 _showAbout = false;
-                ImGui.OpenPopup("About Alis");
+                ImGui.OpenPopup(Loc.T("About Alis"));
             }
 
-            if (ImGui.BeginPopupModal("About Alis"))
+            if (ImGui.BeginPopupModal(Loc.T("About Alis")))
             {
-                ImGui.TextUnformatted("Alis Engine");
-                ImGui.TextUnformatted("Version latest");
-                ImGui.TextUnformatted("by Pablo Perdomo Falcón");
+                ImGui.TextUnformatted(Loc.T("Alis Engine"));
+                ImGui.TextUnformatted(Loc.T("Version latest"));
+                ImGui.TextUnformatted(Loc.T("by Pablo Perdomo Falcón"));
                 ImGui.Separator();
-                ImGui.TextUnformatted("2D engine, editor, visual scripting and modular graphics backends.");
+                ImGui.TextUnformatted(Loc.T("2D engine, editor, visual scripting and modular graphics backends."));
                 ImGui.Spacing();
-                if (ImGui.Button("Close"))
+                if (ImGui.Button(Loc.T("Close")))
                 {
                     ImGui.CloseCurrentPopup();
                 }
@@ -233,7 +241,7 @@ namespace Alis.App.Engine.Menus
             }
             else
             {
-                Status("Settings saved.");
+                Status(Loc.T("Settings saved."));
             }
         }
 
@@ -245,7 +253,7 @@ namespace Alis.App.Engine.Menus
         private static void Preferences()
         {
             ShowWindow(EditorToolWindowId.Settings);
-            Status("Preferences opened in Settings.");
+            Status(Loc.T("Preferences opened in Settings."));
         }
 
         private static void QuitAlis()
@@ -261,7 +269,7 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor == null)
             {
-                Status("No editor is available.");
+                Status(Loc.T("No editor is available."));
                 return;
             }
 
@@ -272,30 +280,30 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor == null)
             {
-                Status("No editor is available.");
+                Status(Loc.T("No editor is available."));
                 return;
             }
 
             if (_spaceWork.Editor.LoadScene(_spaceWork.Project.Path))
             {
-                Status("Scene loaded from the project.");
+                Status(Loc.T("Scene loaded from the project."));
             }
             else
             {
-                Status("No saved scene was found in the project.");
+                Status(Loc.T("No saved scene was found in the project."));
             }
         }
 
         private static void NewProject()
         {
             ShowWindow(EditorToolWindowId.Project);
-            Status("Create or open a project from the Project window.");
+            Status(Loc.T("Create or open a project from the Project window."));
         }
 
         private static void OpenProject()
         {
             ShowWindow(EditorToolWindowId.Project);
-            Status("Select a project scene in the Project window.");
+            Status(Loc.T("Select a project scene in the Project window."));
         }
 
         private static void SaveProject()
@@ -306,13 +314,13 @@ namespace Alis.App.Engine.Menus
         private static void BuildProfiles()
         {
             ShowWindow(EditorToolWindowId.Settings);
-            Status("Build profiles are configured in Settings.");
+            Status(Loc.T("Build profiles are configured in Settings."));
         }
 
         private static void BuildAndRun()
         {
             ShowWindow(EditorToolWindowId.Console);
-            Status("Build and Run is not configured for this project.");
+            Status(Loc.T("Build and Run is not configured for this project."));
         }
 
         private static void Close()
@@ -346,7 +354,7 @@ namespace Alis.App.Engine.Menus
                 if (scene.Objects[i] != null)
                 {
                     _spaceWork.Editor.SelectObject(scene.Objects[i].Id);
-                    Status("Selected " + scene.Objects[i].Name + ".");
+                    Status(Loc.F("Selected {0}.", scene.Objects[i].Name));
                     return;
                 }
             }
@@ -361,7 +369,7 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.CutSelected())
             {
-                Status("Cut selected object.");
+                Status(Loc.T("Cut selected object."));
             }
         }
 
@@ -369,7 +377,7 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.CopySelected())
             {
-                Status("Copied selected object.");
+                Status(Loc.T("Copied selected object."));
             }
         }
 
@@ -377,7 +385,7 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.Paste() != null)
             {
-                Status("Pasted object.");
+                Status(Loc.T("Pasted object."));
             }
         }
 
@@ -385,7 +393,7 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.DuplicateSelected() != null)
             {
-                Status("Duplicated selected object.");
+                Status(Loc.T("Duplicated selected object."));
             }
         }
 
@@ -393,7 +401,7 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.DeleteSelected())
             {
-                Status("Deleted selected object.");
+                Status(Loc.T("Deleted selected object."));
             }
         }
 
@@ -428,7 +436,7 @@ namespace Alis.App.Engine.Menus
         private static void ResetLayout()
         {
             _spaceWork?.ToolWindows?.RequestResetLayout();
-            Status("Layout reset requested.");
+            Status(Loc.T("Layout reset requested."));
         }
 
         private static void ToggleGrid()
@@ -436,7 +444,7 @@ namespace Alis.App.Engine.Menus
             if (_spaceWork?.Editor != null)
             {
                 _spaceWork.Editor.ShowGrid = !_spaceWork.Editor.ShowGrid;
-                Status("Grid " + (_spaceWork.Editor.ShowGrid ? "shown." : "hidden."));
+                Status(Loc.T(_spaceWork.Editor.ShowGrid ? "Grid shown." : "Grid hidden."));
             }
         }
 
@@ -445,7 +453,7 @@ namespace Alis.App.Engine.Menus
             if (_spaceWork?.Editor != null)
             {
                 _spaceWork.Editor.SnapEnabled = !_spaceWork.Editor.SnapEnabled;
-                Status("Snap " + (_spaceWork.Editor.SnapEnabled ? "enabled." : "disabled."));
+                Status(Loc.T(_spaceWork.Editor.SnapEnabled ? "Snap enabled." : "Snap disabled."));
             }
         }
 
@@ -473,7 +481,7 @@ namespace Alis.App.Engine.Menus
         {
             if (_spaceWork?.Editor != null)
             {
-                _spaceWork.Editor.SetStatus("Player preferences cleared.");
+                _spaceWork.Editor.SetStatus(Loc.T("Player preferences cleared."));
             }
         }
 

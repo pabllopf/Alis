@@ -6,6 +6,8 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -16,7 +18,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The window name.
         /// </summary>
-        public static readonly string NameWindow = $"{FontAwesome5.Hashtag} Scene";
+        public static string NameWindow => $"{FontAwesome5.Hashtag} {Loc.T("Scene")}###SceneWindow";
 
         private enum DragMode
         {
@@ -87,88 +89,88 @@ namespace Alis.App.Engine.Windows
 
         private static void RenderToolbar(EditorState editor)
         {
-            if (EditorUi.ToolbarButton(FontAwesome5.MousePointer, "Select (Q)", editor.Tool == EditorTool.Select))
+            if (EditorUi.ToolbarButton(FontAwesome5.MousePointer, Loc.T("Select (Q)"), editor.Tool == EditorTool.Select))
             {
                 editor.Tool = EditorTool.Select;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.ArrowsAlt, "Move (W)", editor.Tool == EditorTool.Move))
+            if (EditorUi.ToolbarButton(FontAwesome5.ArrowsAlt, Loc.T("Move (W)"), editor.Tool == EditorTool.Move))
             {
                 editor.Tool = EditorTool.Move;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Sync, "Rotate (E)", editor.Tool == EditorTool.Rotate))
+            if (EditorUi.ToolbarButton(FontAwesome5.Sync, Loc.T("Rotate (E)"), editor.Tool == EditorTool.Rotate))
             {
                 editor.Tool = EditorTool.Rotate;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.ExpandArrowsAlt, "Scale (R)", editor.Tool == EditorTool.Scale))
+            if (EditorUi.ToolbarButton(FontAwesome5.ExpandArrowsAlt, Loc.T("Scale (R)"), editor.Tool == EditorTool.Scale))
             {
                 editor.Tool = EditorTool.Scale;
             }
 
             EditorUi.ToolbarSeparator();
 
-            if (EditorUi.ToolbarButton(FontAwesome5.Undo, "Undo (Ctrl/Cmd+Z)", false, editor.CanUndo && !editor.IsPlaying))
+            if (EditorUi.ToolbarButton(FontAwesome5.Undo, Loc.T("Undo (Ctrl/Cmd+Z)"), false, editor.CanUndo && !editor.IsPlaying))
             {
                 editor.Undo();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Redo, "Redo (Ctrl/Cmd+Shift+Z)", false, editor.CanRedo && !editor.IsPlaying))
+            if (EditorUi.ToolbarButton(FontAwesome5.Redo, Loc.T("Redo (Ctrl/Cmd+Shift+Z)"), false, editor.CanRedo && !editor.IsPlaying))
             {
                 editor.Redo();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Copy, "Duplicate (Ctrl/Cmd+D)", false, editor.GetSelectedObject() != null && !editor.IsPlaying))
+            if (EditorUi.ToolbarButton(FontAwesome5.Copy, Loc.T("Duplicate (Ctrl/Cmd+D)"), false, editor.GetSelectedObject() != null && !editor.IsPlaying))
             {
                 editor.DuplicateSelected();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Trash, "Delete selected", false, editor.GetSelectedObject() != null && !editor.IsPlaying))
+            if (EditorUi.ToolbarButton(FontAwesome5.Trash, Loc.T("Delete selected"), false, editor.GetSelectedObject() != null && !editor.IsPlaying))
             {
                 editor.DeleteSelected();
             }
 
             EditorUi.ToolbarSeparator();
 
-            if (EditorUi.ToolbarButton(FontAwesome5.SearchMinus, "Zoom out"))
+            if (EditorUi.ToolbarButton(FontAwesome5.SearchMinus, Loc.T("Zoom out")))
             {
                 editor.ViewZoom = MathF.Max(0.1f, editor.ViewZoom / 1.2f);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.CompressArrowsAlt, "Reset zoom to 100%"))
+            if (EditorUi.ToolbarButton(FontAwesome5.CompressArrowsAlt, Loc.T("Reset zoom to 100%")))
             {
                 editor.ViewZoom = 1f;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.SearchPlus, "Zoom in"))
+            if (EditorUi.ToolbarButton(FontAwesome5.SearchPlus, Loc.T("Zoom in")))
             {
                 editor.ViewZoom = MathF.Min(8f, editor.ViewZoom * 1.2f);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Crosshairs, "Frame scene (Home)"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Crosshairs, Loc.T("Frame scene (Home)")))
             {
                 editor.FrameScene();
             }
 
             bool showGrid = editor.ShowGrid;
-            if (ImGui.Checkbox("Grid", ref showGrid))
+            if (ImGui.Checkbox(Loc.T("Grid"), ref showGrid))
             {
                 editor.ShowGrid = showGrid;
             }
 
             ImGui.SameLine();
             bool snap = editor.SnapEnabled;
-            if (ImGui.Checkbox("Snap", ref snap))
+            if (ImGui.Checkbox(Loc.T("Snap"), ref snap))
             {
                 editor.SnapEnabled = snap;
             }
@@ -176,55 +178,55 @@ namespace Alis.App.Engine.Windows
             if (editor.IsPlaying)
             {
                 ImGui.SameLine();
-                ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), "PLAY MODE");
+                ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), Loc.T("PLAY MODE"));
             }
 
-            ImGui.TextDisabled("Add:");
+            ImGui.TextDisabled(Loc.T("Add:"));
             ImGui.SameLine();
             ImGui.BeginDisabled(editor.IsPlaying);
-            if (EditorUi.ToolbarButton(FontAwesome5.Plus, "Add empty object"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Plus, Loc.T("Add empty object")))
             {
                 editor.CreateObject(SceneShapeKind.Empty);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Square, "Add rectangle"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Square, Loc.T("Add rectangle")))
             {
                 editor.CreateObject(SceneShapeKind.Rectangle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Circle, "Add circle"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Circle, Loc.T("Add circle")))
             {
                 editor.CreateObject(SceneShapeKind.Circle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.CaretUp, "Add triangle"))
+            if (EditorUi.ToolbarButton(FontAwesome5.CaretUp, Loc.T("Add triangle")))
             {
                 editor.CreateObject(SceneShapeKind.Triangle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Shapes, "Add capsule"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Shapes, Loc.T("Add capsule")))
             {
                 editor.CreateObject(SceneShapeKind.Capsule);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Minus, "Add line"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Minus, Loc.T("Add line")))
             {
                 editor.CreateObject(SceneShapeKind.Line);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.VectorSquare, "Add polygon"))
+            if (EditorUi.ToolbarButton(FontAwesome5.VectorSquare, Loc.T("Add polygon")))
             {
                 editor.CreateObject(SceneShapeKind.Polygon);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Font, "Add text"))
+            if (EditorUi.ToolbarButton(FontAwesome5.Font, Loc.T("Add text")))
             {
                 editor.CreateObject(SceneShapeKind.Text);
             }
@@ -402,7 +404,7 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
-            editor.SetStatus($"Selected {picked.Name}");
+            editor.SetStatus(Loc.F("Selected {0}", picked.Name));
             if (editor.Tool == EditorTool.Move && !picked.Locked)
             {
                 StartMove(editor, picked, worldMouse);
@@ -735,16 +737,16 @@ namespace Alis.App.Engine.Windows
             Vector2F mouse = ImGui.GetMousePos();
             Vector2F world = view.ScreenToWorld(mouse);
             SceneObject selected = editor.GetSelectedObject();
-            string selection = selected != null ? $" | Selected: {selected.Name}" : string.Empty;
-            string culling = $" | Drawn {SceneRenderer.LastDrawnObjects} / Culled {SceneRenderer.LastCulledObjects}";
+            string selection = selected != null ? Loc.F(" | Selected: {0}", selected.Name) : string.Empty;
+            string culling = Loc.F(" | Drawn {0} / Culled {1}", SceneRenderer.LastDrawnObjects, SceneRenderer.LastCulledObjects);
             ScenePhysicsWorld physics = editor.RuntimePhysics;
             string joints = physics != null
-                ? $" | Bodies {physics.BodyCount} Joints {physics.JointCount} Contacts {physics.ContactCount}"
-                : editor.Scene.Joints.Count > 0 ? $" | Joints {editor.Scene.Joints.Count}" : string.Empty;
+                ? Loc.F(" | Bodies {0} Joints {1} Contacts {2}", physics.BodyCount, physics.JointCount, physics.ContactCount)
+                : editor.Scene.Joints.Count > 0 ? Loc.F(" | Joints {0}", editor.Scene.Joints.Count) : string.Empty;
             string content = editor.Scene.AnimationClips.Count > 0 || editor.Scene.AudioClips.Count > 0
-                ? $" | Clips {editor.Scene.AnimationClips.Count} Audio {editor.Scene.AudioClips.Count}"
+                ? Loc.F(" | Clips {0} Audio {1}", editor.Scene.AnimationClips.Count, editor.Scene.AudioClips.Count)
                 : string.Empty;
-            string text = $"World ({world.X:0.0}, {world.Y:0.0})  Zoom {editor.ViewZoom * 100f:0}%{selection}{culling}{joints}{content}";
+            string text = Loc.F("World ({0}, {1})  Zoom {2}%", world.X, world.Y, editor.ViewZoom * 100f) + selection + culling + joints + content;
             Vector2F textSize = ImGui.CalcTextSize(text);
             Vector2F min = new Vector2F(view.Origin.X + 8f, view.Origin.Y + view.Size.Y - textSize.Y - 12f);
             Vector2F max = new Vector2F(min.X + textSize.X + 12f, min.Y + textSize.Y + 6f);

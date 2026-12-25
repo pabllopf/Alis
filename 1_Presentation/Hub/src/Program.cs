@@ -37,6 +37,10 @@ namespace Alis.App.Hub
         /// <summary>
         ///     Application entry point. Creates and runs the Hub engine host application.
         /// </summary>
-        public static void Main() => new HubEngine().Run();
+        public static void Main()
+        {
+            Alis.App.Hub.Localization.HubLocalization.Initialize();
+            new HubEngine().Run();
+        }
     }
 }

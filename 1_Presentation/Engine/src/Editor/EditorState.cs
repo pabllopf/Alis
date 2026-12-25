@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Audio;
 
@@ -115,7 +116,7 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Gets the last status message.
         /// </summary>
-        public string StatusMessage { get; private set; } = "Ready";
+        public string StatusMessage { get; private set; } = Loc.T("Ready");
 
         /// <summary>
         ///     Gets the name of the last successfully saved scene.
@@ -227,7 +228,7 @@ namespace Alis.App.Engine.Editor
             _redoStack.Add(current);
             Scene = restored;
             ValidateSelection();
-            SetStatus("Undo");
+            SetStatus(Loc.T("Undo"));
             return true;
         }
 
@@ -253,7 +254,7 @@ namespace Alis.App.Engine.Editor
             _undoStack.Add(current);
             Scene = restored;
             ValidateSelection();
-            SetStatus("Redo");
+            SetStatus(Loc.T("Redo"));
             return true;
         }
 
@@ -341,7 +342,7 @@ namespace Alis.App.Engine.Editor
             };
             Scene.Objects.Add(sceneObject);
             SelectedObjectId = sceneObject.Id;
-            SetStatus($"Created {sceneObject.Name}");
+            SetStatus(Loc.F("Created {0}", sceneObject.Name));
             return sceneObject;
         }
 
@@ -364,7 +365,7 @@ namespace Alis.App.Engine.Editor
             copy.Order = Scene.GetNextOrder();
             Scene.Objects.Add(copy);
             SelectedObjectId = copy.Id;
-            SetStatus($"Duplicated {selected.Name}");
+            SetStatus(Loc.F("Duplicated {0}", selected.Name));
             return copy;
         }
 
@@ -380,7 +381,7 @@ namespace Alis.App.Engine.Editor
             }
 
             _clipboard = selected.Clone();
-            SetStatus($"Copied {selected.Name}");
+            SetStatus(Loc.F("Copied {0}", selected.Name));
             return true;
         }
 
@@ -403,7 +404,7 @@ namespace Alis.App.Engine.Editor
             Scene.Objects.Add(copy);
             SelectedObjectId = copy.Id;
             _clipboard = copy.Clone();
-            SetStatus($"Pasted {copy.Name}");
+            SetStatus(Loc.F("Pasted {0}", copy.Name));
             return copy;
         }
 
@@ -444,7 +445,7 @@ namespace Alis.App.Engine.Editor
             }
 
             SelectedObjectId = 0;
-            SetStatus($"Deleted {selected.Name}");
+            SetStatus(Loc.F("Deleted {0}", selected.Name));
             return true;
         }
 
@@ -462,7 +463,7 @@ namespace Alis.App.Engine.Editor
             SceneObject bodyB = Scene.FindObject(bodyBId);
             if (bodyA == null || bodyB == null || !bodyA.PhysicsEnabled || !bodyB.PhysicsEnabled)
             {
-                SetStatus("Joint requires two physics-enabled objects");
+                SetStatus(Loc.T("Joint requires two physics-enabled objects"));
                 return null;
             }
 
@@ -491,7 +492,7 @@ namespace Alis.App.Engine.Editor
                 MaxMotorTorque = 50f
             };
             Scene.Joints.Add(joint);
-            SetStatus($"Created {joint.Name}");
+            SetStatus(Loc.F("Created {0}", joint.Name));
             return joint;
         }
 
@@ -513,7 +514,7 @@ namespace Alis.App.Engine.Editor
 
             BeforeChange();
             Scene.Joints.Remove(joint);
-            SetStatus($"Deleted {joint.Name}");
+            SetStatus(Loc.F("Deleted {0}", joint.Name));
             return true;
         }
 
@@ -545,7 +546,7 @@ namespace Alis.App.Engine.Editor
                 owner.AnimationAutoPlay = true;
             }
 
-            SetStatus($"Created {clip.Name}");
+            SetStatus(Loc.F("Created {0}", clip.Name));
             return clip;
         }
 
@@ -575,7 +576,7 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
-            SetStatus($"Deleted {clip.Name}");
+            SetStatus(Loc.F("Deleted {0}", clip.Name));
             return true;
         }
 
@@ -610,7 +611,7 @@ namespace Alis.App.Engine.Editor
                 Frequency = 1f
             };
             owner.Behaviors.Add(behavior);
-            SetStatus($"Added {behavior.Name}");
+            SetStatus(Loc.F("Added {0}", behavior.Name));
             return behavior;
         }
 
@@ -627,7 +628,7 @@ namespace Alis.App.Engine.Editor
             BeforeChange();
             SceneBehavior removed = owner.Behaviors[index];
             owner.Behaviors.RemoveAt(index);
-            SetStatus($"Removed {removed.Name}");
+            SetStatus(Loc.F("Removed {0}", removed.Name));
             return true;
         }
 
@@ -692,7 +693,7 @@ namespace Alis.App.Engine.Editor
                 owner.AudioEnabled = true;
             }
 
-            SetStatus($"Created {clip.Name}");
+            SetStatus(Loc.F("Created {0}", clip.Name));
             return clip;
         }
 
@@ -734,7 +735,7 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
-            SetStatus($"Deleted {clip.Name}");
+            SetStatus(Loc.F("Deleted {0}", clip.Name));
             return true;
         }
 
@@ -762,7 +763,7 @@ namespace Alis.App.Engine.Editor
             SceneNodeGraph graph = SceneNodeGraph.CreateStarterGraph();
             graph.Name = owner.Name + " Nodes";
             owner.NodeGraph = graph;
-            SetStatus("Created node script for " + owner.Name);
+            SetStatus(Loc.F("Created node script for {0}", owner.Name));
             return owner.NodeGraph;
         }
 
@@ -778,7 +779,7 @@ namespace Alis.App.Engine.Editor
 
             BeforeChange();
             SceneGraphNode node = owner.NodeGraph.AddNode(kind, owner.NodeGraph.FindFreeNodePosition());
-            SetStatus($"Added {node.Kind} node #{node.Id} to {owner.Name}");
+            SetStatus(Loc.F("Added {0} node #{1} to {2}", node.Kind, node.Id, owner.Name));
             return node;
         }
 
@@ -801,7 +802,7 @@ namespace Alis.App.Engine.Editor
             bool removed = owner.NodeGraph.RemoveNode(nodeId);
             if (removed)
             {
-                SetStatus($"Removed node #{nodeId} from {owner.Name}");
+                SetStatus(Loc.F("Removed node #{0} from {1}", nodeId, owner.Name));
             }
 
             return removed;
@@ -839,7 +840,7 @@ namespace Alis.App.Engine.Editor
                 return null;
             }
 
-            SetStatus($"Connected node #{fromNodeId}:{fromPin} -> #{toNodeId}:{toPin}");
+            SetStatus(Loc.F("Connected node #{0}:{1} -> #{2}:{3}", fromNodeId, fromPin, toNodeId, toPin));
             return link;
         }
 
@@ -862,7 +863,7 @@ namespace Alis.App.Engine.Editor
             bool removed = owner.NodeGraph.RemoveLink(linkId);
             if (removed)
             {
-                SetStatus($"Removed link #{linkId}");
+                SetStatus(Loc.F("Removed link #{0}", linkId));
             }
 
             return removed;
@@ -880,7 +881,7 @@ namespace Alis.App.Engine.Editor
 
             BeforeChange();
             owner.NodeGraph = null;
-            SetStatus("Removed node script from " + owner.Name);
+            SetStatus(Loc.F("Removed node script from {0}", owner.Name));
             return true;
         }
 
@@ -913,7 +914,7 @@ namespace Alis.App.Engine.Editor
 
             BeforeChange();
             selected.Order += delta;
-            SetStatus($"Order {selected.Order}");
+            SetStatus(Loc.F("Order {0}", selected.Order));
         }
 
         /// <summary>
@@ -945,7 +946,7 @@ namespace Alis.App.Engine.Editor
             if (IsPlaying)
             {
                 IsPaused = false;
-                SetStatus("Playing");
+                SetStatus(Loc.T("Playing"));
                 return;
             }
 
@@ -955,7 +956,7 @@ namespace Alis.App.Engine.Editor
             RuntimeTime = 0f;
             IsPlaying = true;
             IsPaused = false;
-            SetStatus("Playing");
+            SetStatus(Loc.T("Playing"));
         }
 
         /// <summary>
@@ -967,12 +968,12 @@ namespace Alis.App.Engine.Editor
             {
                 Play();
                 IsPaused = true;
-                SetStatus("Paused");
+                SetStatus(Loc.T("Paused"));
                 return;
             }
 
             IsPaused = !IsPaused;
-            SetStatus(IsPaused ? "Paused" : "Playing");
+            SetStatus(IsPaused ? Loc.T("Paused") : Loc.T("Playing"));
         }
 
         /// <summary>
@@ -996,7 +997,7 @@ namespace Alis.App.Engine.Editor
             _runtime.Step(step);
             RuntimeTime += step;
             IsPaused = true;
-            SetStatus("Stepped");
+            SetStatus(Loc.T("Stepped"));
         }
 
         /// <summary>
@@ -1015,7 +1016,7 @@ namespace Alis.App.Engine.Editor
             IsPaused = false;
             RuntimeScene = null;
             RuntimeTime = 0f;
-            SetStatus("Stopped");
+            SetStatus(Loc.T("Stopped"));
         }
 
         /// <summary>
@@ -1030,7 +1031,7 @@ namespace Alis.App.Engine.Editor
             _redoStack.Clear();
             ResetView();
             FrameSceneRequested = true;
-            SetStatus("New scene");
+            SetStatus(Loc.T("New scene"));
         }
 
         /// <summary>
@@ -1045,7 +1046,7 @@ namespace Alis.App.Engine.Editor
             _redoStack.Clear();
             ResetView();
             FrameSceneRequested = true;
-            SetStatus("Sample scene loaded");
+            SetStatus(Loc.T("Sample scene loaded"));
         }
 
         /// <summary>
@@ -1060,7 +1061,7 @@ namespace Alis.App.Engine.Editor
                 LastSavedSceneName = Scene.Name;
             }
 
-            SetStatus(saved ? $"Saved {location}" : $"Save failed: {location}");
+            SetStatus(saved ? Loc.F("Saved {0}", location) : Loc.F("Save failed: {0}", location));
             return saved;
         }
 
@@ -1083,20 +1084,20 @@ namespace Alis.App.Engine.Editor
                     requested = LastSavedSceneName;
                     if (!SceneStorage.TryLoad(projectRoot, requested, out json, out location))
                     {
-                        SetStatus($"Load failed: {location}");
+                        SetStatus(Loc.F("Load failed: {0}", location));
                         return false;
                     }
                 }
                 else
                 {
-                    SetStatus($"Load failed: {location}");
+                    SetStatus(Loc.F("Load failed: {0}", location));
                     return false;
                 }
             }
 
             if (!SceneDocumentCodec.TryDeserialize(json, out SceneDocument loaded))
             {
-                SetStatus("Load failed: invalid scene JSON");
+                SetStatus(Loc.T("Load failed: invalid scene JSON"));
                 return false;
             }
 
@@ -1107,7 +1108,7 @@ namespace Alis.App.Engine.Editor
             _redoStack.Clear();
             ResetView();
             FrameSceneRequested = true;
-            SetStatus($"Loaded {location}");
+            SetStatus(Loc.F("Loaded {0}", location));
             return true;
         }
 

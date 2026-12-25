@@ -4,6 +4,8 @@ using Alis.App.Engine.Core;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Editor
 {
     /// <summary>
@@ -36,8 +38,8 @@ namespace Alis.App.Engine.Editor
             AssetPreviewController preview = Preview;
             if (preview == null || preview.Kind != AssetPreviewKind.Image)
             {
-                RenderPlaceholder(EditorIconKind.Camera, "Preview",
-                    "Selecciona una imagen o sprite sheet en Assets para verla aquí. Doble clic abre esta ventana.");
+                RenderPlaceholder(EditorIconKind.Camera, Loc.T("Preview"),
+                    Loc.T("Select an image or sprite sheet in Assets to preview it here. Double-click opens this window."));
                 return;
             }
 
@@ -54,8 +56,8 @@ namespace Alis.App.Engine.Editor
             AssetPreviewController preview = Preview;
             if (preview == null || preview.Kind != AssetPreviewKind.Audio)
             {
-                RenderPlaceholder(EditorIconKind.Audio, "Audio Player",
-                    "Selecciona un audio en Assets o haz doble clic para reproducirlo aquí.");
+                RenderPlaceholder(EditorIconKind.Audio, Loc.T("Audio Player"),
+                    Loc.T("Select an audio asset in Assets or double-click it to play it here."));
                 return;
             }
 
@@ -72,8 +74,8 @@ namespace Alis.App.Engine.Editor
             AssetPreviewController preview = Preview;
             if (preview == null || preview.Kind != AssetPreviewKind.Video)
             {
-                RenderPlaceholder(EditorIconKind.Video, "Video Player",
-                    "Selecciona un vídeo en Assets o haz doble clic para reproducirlo aquí.");
+                RenderPlaceholder(EditorIconKind.Video, Loc.T("Video Player"),
+                    Loc.T("Select a video in Assets or double-click it to play it here."));
                 return;
             }
 
@@ -124,7 +126,7 @@ namespace Alis.App.Engine.Editor
             string name = Path.GetFileName(preview.RelativePath);
             EditorUi.DrawTextEllipsized(drawList, name, new Vector2F(cursor.X + 30f, cursor.Y + 1f), headerWidth,
                 ImGui.GetColorU32(new Vector4F(0.94f, 0.96f, 1f, 1f)));
-            string typeLine = preview.Kind == AssetPreviewKind.Audio ? "Audio" : preview.Kind == AssetPreviewKind.Video ? "Video" : "Imagen";
+            string typeLine = preview.Kind == AssetPreviewKind.Audio ? Loc.T("Audio") : preview.Kind == AssetPreviewKind.Video ? Loc.T("Video") : Loc.T("Image");
             EditorUi.DrawTextEllipsized(drawList, typeLine + "  ·  " + preview.RelativePath.Replace('\\', '/'),
                 new Vector2F(cursor.X + 30f, cursor.Y + 15f), headerWidth,
                 ImGui.GetColorU32(new Vector4F(0.56f, 0.61f, 0.68f, 1f)));
@@ -207,64 +209,64 @@ namespace Alis.App.Engine.Editor
                 drawList.PopClipRect();
             }
 
-            ImGui.TextDisabled($"{preview.ImageWidth} x {preview.ImageHeight} px  ·  Zoom {_imageZoom * 100f:0}%");
-            if (EditorIcons.Button("imageZoomOut", EditorIconKind.ZoomOut, "Zoom out"))
+            ImGui.TextDisabled(Loc.F("{0} x {1} px  ·  Zoom {2:0}%", preview.ImageWidth, preview.ImageHeight, _imageZoom * 100f));
+            if (EditorIcons.Button("imageZoomOut", EditorIconKind.ZoomOut, Loc.T("Zoom out")))
             {
                 _imageZoom = MathF.Max(0.25f, _imageZoom / 1.25f);
             }
 
             ImGui.SameLine();
-            if (EditorIcons.Button("imageZoomIn", EditorIconKind.ZoomIn, "Zoom in"))
+            if (EditorIcons.Button("imageZoomIn", EditorIconKind.ZoomIn, Loc.T("Zoom in")))
             {
                 _imageZoom = MathF.Min(8f, _imageZoom * 1.25f);
             }
 
             ImGui.SameLine();
-            if (EditorIcons.Button("imageFit", EditorIconKind.Fit, "Fit to panel"))
+            if (EditorIcons.Button("imageFit", EditorIconKind.Fit, Loc.T("Fit to panel")))
             {
                 _imageZoom = 1f;
             }
 
             ImGui.SameLine();
-            if (EditorIcons.Button("imageChecker", EditorIconKind.Checker, "Toggle transparency checkerboard", _showChecker))
+            if (EditorIcons.Button("imageChecker", EditorIconKind.Checker, Loc.T("Toggle transparency checkerboard"), _showChecker))
             {
                 _showChecker = !_showChecker;
             }
 
             ImGui.SameLine();
-            if (EditorIcons.Button("imageGrid", EditorIconKind.Grid, "Toggle sprite-sheet grid", _showSpriteGrid))
+            if (EditorIcons.Button("imageGrid", EditorIconKind.Grid, Loc.T("Toggle sprite-sheet grid"), _showSpriteGrid))
             {
                 _showSpriteGrid = !_showSpriteGrid;
             }
 
             if (preview.IsSpriteSheet)
             {
-                EditorUi.Section("Sprite Sheet");
+                EditorUi.Section(Loc.T("Sprite Sheet"));
                 int columns = Math.Max(1, preview.SpriteColumns);
                 int rows = Math.Max(1, preview.SpriteRows);
                 ImGui.SetNextItemWidth(90f);
-                if (ImGui.DragInt("Columns##spriteCols", ref columns, 0.15f, 1, 32))
+                if (ImGui.DragInt(Loc.T("Columns") + "##spriteCols", ref columns, 0.15f, 1, 32))
                 {
                     preview.SpriteColumns = Math.Max(1, columns);
                 }
 
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(90f);
-                if (ImGui.DragInt("Rows##spriteRows", ref rows, 0.15f, 1, 32))
+                if (ImGui.DragInt(Loc.T("Rows") + "##spriteRows", ref rows, 0.15f, 1, 32))
                 {
                     preview.SpriteRows = Math.Max(1, rows);
                 }
 
                 int total = Math.Max(1, preview.SpriteColumns * preview.SpriteRows);
                 int frame = Math.Clamp(preview.SpriteFrame, 0, total - 1);
-                if (EditorIcons.Button("spritePrev", EditorIconKind.Previous, "Previous frame"))
+                if (EditorIcons.Button("spritePrev", EditorIconKind.Previous, Loc.T("Previous frame")))
                 {
                     frame = (frame - 1 + total) % total;
                     preview.SpriteFrame = frame;
                 }
 
                 ImGui.SameLine();
-                if (EditorIcons.Button("spriteNext", EditorIconKind.Next, "Next frame"))
+                if (EditorIcons.Button("spriteNext", EditorIconKind.Next, Loc.T("Next frame")))
                 {
                     frame = (frame + 1) % total;
                     preview.SpriteFrame = frame;
@@ -272,7 +274,7 @@ namespace Alis.App.Engine.Editor
 
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(100f);
-                if (ImGui.DragInt("Frame##spriteFrame", ref frame, 0.1f, 0, total - 1))
+                if (ImGui.DragInt(Loc.T("Frame") + "##spriteFrame", ref frame, 0.1f, 0, total - 1))
                 {
                     preview.SpriteFrame = Math.Clamp(frame, 0, total - 1);
                 }
@@ -282,12 +284,12 @@ namespace Alis.App.Engine.Editor
             }
 
             ImGui.Separator();
-            if (ImGui.Button("Assign Texture to Selection"))
+            if (ImGui.Button(Loc.T("Assign Texture to Selection")))
             {
                 AssignImageAsset(preview);
             }
 
-            ImGui.TextDisabled("Se aplica la textura al objeto seleccionado de la escena.");
+            ImGui.TextDisabled(Loc.T("The texture is applied to the selected scene object."));
         }
 
         private void RenderAudioPreview(AssetPreviewController preview)
@@ -345,12 +347,12 @@ namespace Alis.App.Engine.Editor
 
             RenderTransport(preview, false);
             ImGui.Separator();
-            if (ImGui.Button("Assign Audio to Selection"))
+            if (ImGui.Button(Loc.T("Assign Audio to Selection")))
             {
                 AssignAudioAsset(preview);
             }
 
-            ImGui.TextDisabled("Doble clic en el asset en Assets para reproducirlo aquí.");
+            ImGui.TextDisabled(Loc.T("Double-click an asset in Assets to play it here."));
         }
 
         private void RenderVideoPreview(AssetPreviewController preview)
@@ -380,7 +382,7 @@ namespace Alis.App.Engine.Editor
                 Vector2F iconMax = new Vector2F(iconMin.X + 56f, iconMin.Y + 56f);
                 EditorIcons.Draw(drawList, EditorIconKind.Video, iconMin, iconMax,
                     ImGui.GetColorU32(new Vector4F(0.62f, 0.66f, 0.72f, 0.85f)));
-                EditorUi.DrawTextCentered(drawList, string.IsNullOrEmpty(preview.Error) ? "Cargando vídeo..." : "Vista previa no disponible",
+                EditorUi.DrawTextCentered(drawList, string.IsNullOrEmpty(preview.Error) ? Loc.T("Loading video...") : Loc.T("Preview unavailable"),
                     new Vector2F(min.X + 8f, max.Y - 34f), new Vector2F(max.X - 8f, max.Y - 10f),
                     ImGui.GetColorU32(new Vector4F(0.62f, 0.66f, 0.72f, 0.9f)));
             }
@@ -392,33 +394,33 @@ namespace Alis.App.Engine.Editor
             }
 
             RenderTransport(preview, true);
-            ImGui.TextDisabled("El vídeo se decodifica dentro del editor; no se abre ningún reproductor externo.");
+            ImGui.TextDisabled(Loc.T("Video is decoded inside the editor; no external player is opened."));
         }
 
         private static void RenderTransport(AssetPreviewController preview, bool video)
         {
             string idPrefix = video ? "video" : "audio";
             if (EditorIcons.Button(idPrefix + "PlayPause", preview.IsPlaying ? EditorIconKind.Pause : EditorIconKind.Play,
-                    preview.IsPlaying ? "Pause" : "Play"))
+                    preview.IsPlaying ? Loc.T("Pause") : Loc.T("Play")))
             {
                 preview.TogglePlayPause();
             }
 
             ImGui.SameLine();
-            if (EditorIcons.Button(idPrefix + "Stop", EditorIconKind.Stop, "Stop"))
+            if (EditorIcons.Button(idPrefix + "Stop", EditorIconKind.Stop, Loc.T("Stop")))
             {
                 preview.Stop();
             }
 
             ImGui.SameLine();
-            if (EditorIcons.Button(idPrefix + "Loop", EditorIconKind.Loop, "Loop playback", preview.Loop, true, 28f))
+            if (EditorIcons.Button(idPrefix + "Loop", EditorIconKind.Loop, Loc.T("Loop playback"), preview.Loop, true, 28f))
             {
                 preview.SetLoop(!preview.Loop);
             }
 
             ImGui.SameLine();
             if (EditorIcons.Button(idPrefix + "Mute", preview.Muted ? EditorIconKind.Mute : EditorIconKind.Volume,
-                    preview.Muted ? "Unmute" : "Mute", preview.Muted))
+                    preview.Muted ? Loc.T("Unmute") : Loc.T("Mute"), preview.Muted))
             {
                 preview.SetMuted(!preview.Muted);
             }
@@ -453,15 +455,15 @@ namespace Alis.App.Engine.Editor
             ImGui.SameLine();
             if (preview.IsEnded && !preview.IsPlaying)
             {
-                ImGui.TextDisabled("Finalizado");
+                ImGui.TextDisabled(Loc.T("Finished"));
             }
             else if (preview.IsPlaying)
             {
-                ImGui.TextDisabled("Reproduciendo");
+                ImGui.TextDisabled(Loc.T("Playing"));
             }
             else
             {
-                ImGui.TextDisabled("Detenido");
+                ImGui.TextDisabled(Loc.T("Stopped"));
             }
         }
 
@@ -470,14 +472,14 @@ namespace Alis.App.Engine.Editor
             EditorState editor = SpaceWork?.Editor;
             if (editor == null || editor.IsPlaying)
             {
-                editor?.SetStatus("Stop play mode to assign textures");
+                editor?.SetStatus(Loc.T("Stop play mode to assign textures"));
                 return;
             }
 
             SceneObject selected = editor.GetSelectedObject();
             if (selected == null)
             {
-                editor.SetStatus("Select a scene object before assigning this texture");
+                editor.SetStatus(Loc.T("Select a scene object before assigning this texture"));
                 return;
             }
 
@@ -489,7 +491,7 @@ namespace Alis.App.Engine.Editor
 
             editor.BeforeChange();
             selected.TexturePath = relative;
-            editor.SetStatus("Assigned texture: " + relative);
+            editor.SetStatus(Loc.F("Assigned texture: {0}", relative));
         }
 
         private void AssignAudioAsset(AssetPreviewController preview)
@@ -497,14 +499,14 @@ namespace Alis.App.Engine.Editor
             EditorState editor = SpaceWork?.Editor;
             if (editor == null || editor.IsPlaying)
             {
-                editor?.SetStatus("Stop play mode to assign audio clips");
+                editor?.SetStatus(Loc.T("Stop play mode to assign audio clips"));
                 return;
             }
 
             SceneObject selected = editor.GetSelectedObject();
             if (selected == null)
             {
-                editor.SetStatus("Select a scene object before assigning this audio clip");
+                editor.SetStatus(Loc.T("Select a scene object before assigning this audio clip"));
                 return;
             }
 
@@ -529,7 +531,7 @@ namespace Alis.App.Engine.Editor
                 clip.Resource = relative;
                 clip.Name = Path.GetFileNameWithoutExtension(relative);
                 clip.Loop = false;
-                editor.SetStatus("Assigned audio clip: " + relative);
+                editor.SetStatus(Loc.F("Assigned audio clip: {0}", relative));
             }
         }
 

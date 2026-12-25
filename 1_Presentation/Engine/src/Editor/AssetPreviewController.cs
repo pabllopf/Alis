@@ -7,6 +7,8 @@ using Alis.Core.Aspect.Memory;
 using Alis.Core.Audio;
 using Alis.Core.Graphic;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Editor
 {
     /// <summary>
@@ -146,7 +148,7 @@ namespace Alis.App.Engine.Editor
                 if (ImageTexture == IntPtr.Zero ||
                     !TextureLibrary.TryGetImageSize(normalized, projectRoot, out int width, out int height))
                 {
-                    Error = "No se pudo decodificar la imagen (formatos: PNG, BMP, JPEG).";
+                    Error = Loc.T("Could not decode the image (formats: PNG, BMP, JPEG).");
                     ImageTexture = IntPtr.Zero;
                     return;
                 }
@@ -197,7 +199,7 @@ namespace Alis.App.Engine.Editor
                 string extension = Path.GetExtension(relativePath ?? string.Empty).ToLowerInvariant();
                 if (extension == ".mid" || extension == ".midi")
                 {
-                    Error = "Los archivos MIDI no se pueden reproducir directamente en la vista previa.";
+                    Error = Loc.T("MIDI files cannot be played directly in the preview.");
                     return;
                 }
 
@@ -205,7 +207,7 @@ namespace Alis.App.Engine.Editor
                 byte[] bytes = ReadBytes(embedded, locator);
                 if (bytes == null || bytes.Length == 0)
                 {
-                    Error = "No se pudo leer el archivo de audio.";
+                    Error = Loc.T("Could not read the audio file.");
                     return;
                 }
 
@@ -225,7 +227,7 @@ namespace Alis.App.Engine.Editor
 
                 if (!opened)
                 {
-                    Error = "El navegador no pudo abrir el audio.";
+                    Error = Loc.T("The browser could not open the audio.");
                     return;
                 }
 
@@ -239,7 +241,7 @@ namespace Alis.App.Engine.Editor
                 string nativePath = ResolveNativePath(embedded, locator);
                 if (string.IsNullOrEmpty(nativePath) || !File.Exists(nativePath))
                 {
-                    Error = "No se pudo localizar el archivo de audio.";
+                    Error = Loc.T("Could not locate the audio file.");
                     return;
                 }
 
@@ -277,7 +279,7 @@ namespace Alis.App.Engine.Editor
                 byte[] bytes = ReadBytes(embedded, locator);
                 if (bytes == null || bytes.Length == 0)
                 {
-                    Error = "No se pudo leer el archivo de vídeo.";
+                    Error = Loc.T("Could not read the video file.");
                     return;
                 }
 
@@ -300,7 +302,7 @@ namespace Alis.App.Engine.Editor
 
                 if (!opened)
                 {
-                    Error = "El navegador no pudo abrir el vídeo.";
+                    Error = Loc.T("The browser could not open the video.");
                     return;
                 }
 
@@ -316,7 +318,7 @@ namespace Alis.App.Engine.Editor
                 string nativePath = ResolveNativePath(embedded, locator);
                 if (string.IsNullOrEmpty(nativePath) || !File.Exists(nativePath))
                 {
-                    Error = "No se pudo localizar el archivo de vídeo.";
+                    Error = Loc.T("Could not locate the video file.");
                     return;
                 }
 
@@ -345,7 +347,7 @@ namespace Alis.App.Engine.Editor
             }
             catch (Exception exception)
             {
-                Error = "No se pudo abrir el vídeo. " + exception.Message;
+                Error = Loc.F("Could not open the video. {0}", exception.Message);
                 CloseMediaPlayback();
             }
         }
@@ -369,7 +371,7 @@ namespace Alis.App.Engine.Editor
                 IsEnded = WebMediaBridge.AudioIsEnded() != 0;
                 if (WebMediaBridge.AudioHasError() != 0 && string.IsNullOrEmpty(Error))
                 {
-                    Error = "No se pudo reproducir el audio (el navegador puede requerir pulsar Play).";
+                    Error = Loc.T("Could not play the audio (the browser may require pressing Play).");
                 }
 
                 return;
@@ -404,7 +406,7 @@ namespace Alis.App.Engine.Editor
                 IsEnded = WebMediaBridge.VideoIsEnded() != 0;
                 if (WebMediaBridge.VideoHasError() != 0 && string.IsNullOrEmpty(Error))
                 {
-                    Error = "No se pudo reproducir el vídeo (pulsa Play para reintentar).";
+                    Error = Loc.T("Could not play the video (press Play to retry).");
                 }
             }
 #else
@@ -773,7 +775,7 @@ namespace Alis.App.Engine.Editor
             }
             catch (Exception exception)
             {
-                Error = "No se pudo reproducir el audio: " + exception.Message;
+                Error = Loc.F("Could not play the audio: {0}", exception.Message);
                 _nativeAudioPlaying = false;
                 _nativeAudioPaused = false;
                 IsPlaying = false;

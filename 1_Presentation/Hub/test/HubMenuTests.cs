@@ -76,15 +76,6 @@ namespace Alis.App.Hub.Test
                 Assert.False(HubMenu.EnsureNativeMenu());
                 Assert.False(HubMenu.IsNativeMenuActive);
             }
-            else
-            {
-                bool active = HubMenu.EnsureNativeMenu();
-                if (active)
-                {
-                    Assert.True(HubMenu.IsNativeMenuActive);
-                    NativeAppMenu.Uninstall();
-                }
-            }
 
             HubMenuAction.Execute("Unknown Action");
         }

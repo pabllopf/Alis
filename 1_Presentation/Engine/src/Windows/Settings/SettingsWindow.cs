@@ -7,6 +7,9 @@ using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.App.Engine.Localization;
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows.Settings
 {
     /// <summary>
@@ -17,7 +20,7 @@ namespace Alis.App.Engine.Windows.Settings
         /// <summary>
         ///     The window name.
         /// </summary>
-        public static readonly string WindowName = $"{FontAwesome5.Wrench} Settings";
+        public static string WindowName => $"{FontAwesome5.Wrench} {Loc.T("Settings")}###SettingsWindow";
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="SettingsWindow" /> class.
@@ -62,57 +65,90 @@ namespace Alis.App.Engine.Windows.Settings
                 return;
             }
 
-            EditorUi.Section("2D Scene View");
+            EditorUi.Section(Loc.T("Language"));
+            LanguageInfo currentLanguage = null;
+            IReadOnlyList<LanguageInfo> languages = Loc.Languages;
+            for (int i = 0; i < languages.Count; i++)
+            {
+                if (languages[i].Code == Loc.CurrentLanguage)
+                {
+                    currentLanguage = languages[i];
+                    break;
+                }
+            }
+
+            ImGui.SetNextItemWidth(240f);
+            if (ImGui.BeginCombo("##EditorLanguage", currentLanguage != null ? currentLanguage.NativeName : Loc.CurrentLanguage))
+            {
+                for (int i = 0; i < languages.Count; i++)
+                {
+                    LanguageInfo info = languages[i];
+                    if (ImGui.Selectable(info.NativeName, info.Code == Loc.CurrentLanguage))
+                    {
+                        EngineLocalization.SetLanguage(info.Code);
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            ImGui.TextDisabled(Loc.T("Choose the interface language. Changes apply immediately."));
+            if (!OperatingSystem.IsBrowser() && ImGui.SmallButton(Loc.T("Reload external translations") + "##reloadLocales"))
+            {
+                EngineLocalization.ReloadExternalCatalogs();
+            }
+
+            EditorUi.Section(Loc.T("2D Scene View"));
             bool showGrid = editor.ShowGrid;
-            if (ImGui.Checkbox("Show Grid", ref showGrid))
+            if (ImGui.Checkbox(Loc.T("Show Grid"), ref showGrid))
             {
                 editor.ShowGrid = showGrid;
             }
 
             bool snap = editor.SnapEnabled;
-            if (ImGui.Checkbox("Snap to Grid", ref snap))
+            if (ImGui.Checkbox(Loc.T("Snap to Grid"), ref snap))
             {
                 editor.SnapEnabled = snap;
             }
 
             float gridSize = editor.GridSize;
-            if (ImGui.DragFloat("Grid Size", ref gridSize, 0.5f, 4f, 512f))
+            if (ImGui.DragFloat(Loc.T("Grid Size"), ref gridSize, 0.5f, 4f, 512f))
             {
                 editor.GridSize = gridSize;
             }
 
             float snapSize = editor.SnapSize;
-            if (ImGui.DragFloat("Snap Step", ref snapSize, 0.5f, 1f, 256f))
+            if (ImGui.DragFloat(Loc.T("Snap Step"), ref snapSize, 0.5f, 1f, 256f))
             {
                 editor.SnapSize = snapSize;
             }
 
-            EditorUi.Section("Scene");
+            EditorUi.Section(Loc.T("Scene"));
             float gravity = editor.Scene.Gravity;
-            if (ImGui.DragFloat("Gravity", ref gravity, 1f, -10000f, 10000f))
+            if (ImGui.DragFloat(Loc.T("Gravity"), ref gravity, 1f, -10000f, 10000f))
             {
                 editor.Scene.Gravity = gravity;
             }
 
-            ImGui.TextDisabled("Frames: " + ImGui.GetFrameCount());
+            ImGui.TextDisabled(Loc.F("Frames: {0}", ImGui.GetFrameCount()));
 
-            EditorUi.Section("View");
-            if (ImGui.Button("Reset View"))
+            EditorUi.Section(Loc.T("View"));
+            if (ImGui.Button(Loc.T("Reset View")))
             {
                 editor.ResetView();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Frame Scene"))
+            if (ImGui.Button(Loc.T("Frame Scene")))
             {
                 editor.FrameScene();
             }
 
             GraphicsBackendSettings.RegisterBackends();
-            EditorUi.Section("Graphics API");
+            EditorUi.Section(Loc.T("Graphics API"));
             IGraphicsBackend activeBackend = GraphicsRuntime.Backend;
-            ImGui.TextWrapped("Activo: " + (activeBackend != null ? activeBackend.DisplayName + " (" + activeBackend.Id + ")" : "Ninguno"));
-            ImGui.TextDisabled("La API activa se elige al iniciar; la preferencia se aplica en el próximo arranque.");
+            ImGui.TextWrapped(Loc.F("Active: {0}", activeBackend != null ? activeBackend.DisplayName + " (" + activeBackend.Id + ")" : Loc.T("None")));
+            ImGui.TextDisabled(Loc.T("The active API is selected at startup; the preference is applied on the next launch."));
             string preferredId = GraphicsBackendSettings.GetPreferredBackendId();
             IReadOnlyList<IGraphicsBackend> backends = GraphicsBackendRegistry.GetBackends();
             for (int i = 0; i < backends.Count; i++)
@@ -126,18 +162,18 @@ namespace Alis.App.Engine.Windows.Settings
                 }
 
                 ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.58f, 0.62f, 0.68f, 1f));
-                ImGui.TextWrapped((backend.IsAvailable ? "Disponible: " : "No disponible: ") + backend.StatusMessage);
+                ImGui.TextWrapped((backend.IsAvailable ? Loc.T("Available: ") : Loc.T("Unavailable: ")) + backend.StatusMessage);
                 ImGui.PopStyleColor();
             }
 
-            if (ImGui.SmallButton("Usar backend automático##graphicsBackendAuto"))
+            if (ImGui.SmallButton(Loc.T("Use automatic backend") + "##graphicsBackendAuto"))
             {
                 GraphicsBackendSettings.SetPreferredBackendId(string.Empty);
             }
 
-            EditorUi.Section("Tool Windows");
-            ImGui.TextWrapped("Use the sidebar buttons to open and focus tool windows. Shift+click hides a tool window. Clicking diagnostics in the status bar opens the console filtered by severity.");
-            if (ImGui.Button("Reset Tool Window Layout"))
+            EditorUi.Section(Loc.T("Tool Windows"));
+            ImGui.TextWrapped(Loc.T("Use the sidebar buttons to open and focus tool windows. Shift+click hides a tool window. Clicking diagnostics in the status bar opens the console filtered by severity."));
+            if (ImGui.Button(Loc.T("Reset Tool Window Layout")))
             {
                 SpaceWork?.ToolWindows?.RequestResetLayout();
             }

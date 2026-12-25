@@ -7,6 +7,8 @@ using Alis.App.Engine.Entity;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
+using Alis.Core.Aspect.Data.Localization;
+
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
@@ -17,7 +19,7 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         ///     The window name.
         /// </summary>
-        public static readonly string NameWindow = $"{FontAwesome5.Stream} Project";
+        public static string NameWindow => $"{FontAwesome5.Stream} {Loc.T("Project")}###ProjectWindow";
 
         private string _selectedSceneName = string.Empty;
 
@@ -59,32 +61,32 @@ namespace Alis.App.Engine.Windows
             }
 
             Project project = SpaceWork.Project;
-            ImGui.TextDisabled("Project");
-            ImGui.Text($"Name: {project.Name}");
-            ImGui.Text($"Path: {project.Path}");
-            ImGui.Text($"Version: {project.EditorVersion}");
-            ImGui.Text($"Cloud: {project.CloudStatus}");
+            ImGui.TextDisabled(Loc.T("Project"));
+            ImGui.Text(Loc.F("Name: {0}", project.Name));
+            ImGui.Text(Loc.F("Path: {0}", project.Path));
+            ImGui.Text(Loc.F("Version: {0}", project.EditorVersion));
+            ImGui.Text(Loc.F("Cloud: {0}", project.CloudStatus));
 
-            EditorUi.Section("Scene");
-            ImGui.Text($"Current: {editor.Scene.Name}");
-            ImGui.Text($"Objects: {editor.Scene.Objects.Count}");
-            ImGui.Text($"Joints: {editor.Scene.Joints.Count}");
-            ImGui.Text($"Animation Clips: {editor.Scene.AnimationClips.Count}");
-            ImGui.Text($"Audio Clips: {editor.Scene.AudioClips.Count}");
-            ImGui.Text($"World: {editor.Scene.WorldSize.X:0} x {editor.Scene.WorldSize.Y:0}");
+            EditorUi.Section(Loc.T("Scene"));
+            ImGui.Text(Loc.F("Current: {0}", editor.Scene.Name));
+            ImGui.Text(Loc.F("Objects: {0}", editor.Scene.Objects.Count));
+            ImGui.Text(Loc.F("Joints: {0}", editor.Scene.Joints.Count));
+            ImGui.Text(Loc.F("Animation Clips: {0}", editor.Scene.AnimationClips.Count));
+            ImGui.Text(Loc.F("Audio Clips: {0}", editor.Scene.AudioClips.Count));
+            ImGui.Text(Loc.F("World: {0:0} x {1:0}", editor.Scene.WorldSize.X, editor.Scene.WorldSize.Y));
             if (OperatingSystem.IsBrowser())
             {
-                ImGui.TextDisabled("Storage: browser localStorage");
+                ImGui.TextDisabled(Loc.T("Storage: browser localStorage"));
             }
             else
             {
                 string directory = string.IsNullOrWhiteSpace(project.Path)
                     ? Path.Combine(Path.GetTempPath(), "AlisEngine", "Scenes")
                     : Path.Combine(project.Path, "Assets", "Scenes");
-                ImGui.TextDisabled($"Folder: {directory}");
+                ImGui.TextDisabled(Loc.F("Folder: {0}", directory));
             }
 
-            EditorUi.Section("Saved scenes");
+            EditorUi.Section(Loc.T("Saved scenes"));
             List<string> savedScenes = SceneStorage.ListScenes(project.Path);
             if (string.IsNullOrEmpty(_selectedSceneName) || !savedScenes.Contains(_selectedSceneName))
             {
@@ -92,7 +94,7 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SetNextItemWidth(-1f);
-            string preview = string.IsNullOrEmpty(_selectedSceneName) ? "No saved scenes" : _selectedSceneName;
+            string preview = string.IsNullOrEmpty(_selectedSceneName) ? Loc.T("No saved scenes") : _selectedSceneName;
             if (ImGui.BeginCombo("##SavedScenes", preview))
             {
                 for (int i = 0; i < savedScenes.Count; i++)
@@ -108,19 +110,19 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.BeginDisabled(editor.IsPlaying);
-            if (ImGui.Button("New Scene"))
+            if (ImGui.Button(Loc.T("New Scene")))
             {
                 editor.NewScene();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Sample Scene"))
+            if (ImGui.Button(Loc.T("Sample Scene")))
             {
                 editor.LoadSampleScene();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Save"))
+            if (ImGui.Button(Loc.T("Save")))
             {
                 if (editor.SaveScene(project.Path))
                 {
@@ -129,7 +131,7 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Load"))
+            if (ImGui.Button(Loc.T("Load")))
             {
                 string targetName = string.IsNullOrEmpty(_selectedSceneName) ? editor.Scene.Name : _selectedSceneName;
                 editor.LoadScene(project.Path, targetName);
@@ -137,16 +139,16 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             ImGui.BeginDisabled(string.IsNullOrEmpty(_selectedSceneName));
-            if (ImGui.Button("Delete Saved"))
+            if (ImGui.Button(Loc.T("Delete Saved")))
             {
                 if (SceneStorage.Delete(project.Path, _selectedSceneName))
                 {
-                    editor.SetStatus("Deleted saved scene: " + _selectedSceneName);
+                    editor.SetStatus(Loc.F("Deleted saved scene: {0}", _selectedSceneName));
                     _selectedSceneName = string.Empty;
                 }
                 else
                 {
-                    editor.SetStatus("Delete failed: " + _selectedSceneName);
+                    editor.SetStatus(Loc.F("Delete failed: {0}", _selectedSceneName));
                 }
             }
 
@@ -154,7 +156,7 @@ namespace Alis.App.Engine.Windows
 
             ImGui.EndDisabled();
 
-            EditorUi.Section("Status");
+            EditorUi.Section(Loc.T("Status"));
             ImGui.TextWrapped(editor.StatusMessage ?? string.Empty);
             ImGui.End();
         }
