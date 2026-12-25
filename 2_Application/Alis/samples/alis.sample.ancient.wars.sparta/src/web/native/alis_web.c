@@ -55,6 +55,15 @@ EM_JS(void, alis_set_icon, (const char* iconPath), {
     link.href = href;
 });
 
+EM_JS(int, alis_open_url, (const char* url), {
+    try {
+        window.open(UTF8ToString(url), '_blank', 'noopener');
+        return 1;
+    } catch (e) {
+        return 0;
+    }
+});
+
 EM_JS(void, alis_show_canvas, (), {
     const canvas = document.getElementById('canvas');
     if (canvas) canvas.style.display = 'block';
@@ -715,6 +724,11 @@ void* pasteFromClipboard(void)
 void showAlert(const char* message)
 {
     (void) alis_alert(message);
+}
+
+int openUrl(const char* url)
+{
+    return alis_open_url(url);
 }
 
 int showConfirm(const char* message)

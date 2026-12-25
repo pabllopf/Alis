@@ -46,6 +46,11 @@ namespace Alis.App.Engine.Core
     public class SpaceWork
     {
         /// <summary>
+        ///     Serialized project configuration used by browser builds (browser hosts have no persistent temp folder).
+        /// </summary>
+        private static string browserProjectConfig = string.Empty;
+
+        /// <summary>
         ///     The icon demo
         /// </summary>
         public readonly IconDemo IconDemo = new IconDemo();
@@ -152,6 +157,21 @@ namespace Alis.App.Engine.Core
             AssetsWindow = new AssetsWindow(this);
 
             BottomMenu = new BottomMenu(this);
+
+            if (OperatingSystem.IsBrowser())
+            {
+                if (string.IsNullOrEmpty(browserProjectConfig))
+                {
+                    Project = new Project("Browser Project (latest)", "/alis/Engine/sample/alis.app.engine.sample", "NOT CONNECTED", "now", "v0.8.6");
+                    browserProjectConfig = JsonNativeAot.Serialize(Project);
+                }
+                else
+                {
+                    Project = JsonNativeAot.Deserialize<Project>(browserProjectConfig);
+                }
+
+                return;
+            }
 
             string filetoread = Path.Combine(Path.GetTempPath(), "projectConfig.json");
             if (!File.Exists(filetoread))

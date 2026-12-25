@@ -104,3 +104,9 @@ Debug/
 # Browser host sources for the sample (not generated output).
 !2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/web/
 !2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/web/**
+
+# Browser host sources for the editor and hub (not generated output).
+!1_Presentation/Engine/src/web/
+!1_Presentation/Engine/src/web/**
+!1_Presentation/Hub/src/web/
+!1_Presentation/Hub/src/web/**

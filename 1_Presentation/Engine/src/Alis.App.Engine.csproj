@@ -95,7 +95,37 @@
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj"/>
     </ItemGroup>
 
-    <Target Name="BuildAndCopyEngineOutput" AfterTargets="Build;Publish" Condition="$(AssemblyName.Equals('Alis.App.Hub'))">
+    <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+        <RuntimeIdentifiers>browser-wasm</RuntimeIdentifiers>
+        <PublishAot>false</PublishAot>
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <WasmBuildNative>true</WasmBuildNative>
+        <WasmEnableThreads>false</WasmEnableThreads>
+        <SelfContained>true</SelfContained>
+        <PublishTrimmed>true</PublishTrimmed>
+        <TrimMode>partial</TrimMode>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <EmccFlags>-sFULL_ES3=1 -sMAX_WEBGL_VERSION=2 -sMIN_WEBGL_VERSION=2</EmccFlags>
+        <EmccFlags Condition="'$(TargetFramework)' != 'net8.0'">$(EmccFlags) -sGL_ENABLE_GET_PROC_ADDRESS=1</EmccFlags>
+        <EmccExtraLDFlags>-lGL -lopenal</EmccExtraLDFlags>
+        <WasmMainJSPath>$(ProjectDir)web/main.js</WasmMainJSPath>
+        <WasmMainHTMLPath>$(ProjectDir)web/index.html</WasmMainHTMLPath>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+        <NativeFileReference Include="$(SolutionDir)1_Presentation/Extension/Graphic/Ui/src/runtimes/browser-wasm/native/cimgui.a"/>
+        <NativeFileReference Include="$(ProjectDir)web/native/alis_web.c"/>
+        <NativeFileReference Include="$(ProjectDir)web/native/emscripten.c" ScanForPInvokes="true"/>
+        <NativeFileReference Include="$(ProjectDir)web/native/libEGL.c" ScanForPInvokes="true"/>
+        <NativeFileReference Include="$(ProjectDir)web/native/openal32.c" ScanForPInvokes="true"/>
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)web/main.js" TargetPath="main.js"/>
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)web/index.html" TargetPath="index.html"/>
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/Logo/Engine_app.png" TargetPath="app.png" Condition="Exists('$(ProjectDir)Assets/Logo/Engine_app.png')"/>
+    </ItemGroup>
+
+    <Target Name="BuildAndCopyEngineOutput" AfterTargets="Build;Publish" Condition="$(AssemblyName.Equals('Alis.App.Hub')) AND '$(RuntimeIdentifier)' != 'browser-wasm'">
         <MSBuild Projects="$(SolutionDir)1_Presentation/Engine/src/Alis.App.Engine.csproj" Targets="Build" Properties="Configuration=$(Configuration)"/>
         <PropertyGroup>
             <EngineOutputDir>$(SolutionDir)1_Presentation/Engine/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</EngineOutputDir>

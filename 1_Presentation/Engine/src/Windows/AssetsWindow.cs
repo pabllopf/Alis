@@ -299,8 +299,8 @@ namespace Alis.App.Engine.Windows
         {
             string path = $"{SpaceWork.Project.Path}{currentPath}";
 
-            string[] directories = Directory.GetDirectories(path);
-            string[] files = Directory.GetFiles(path);
+            string[] directories = SafeGetDirectories(path);
+            string[] files = SafeGetFiles(path);
 
             files = files.Where(file => !ignorePatterns.Any(pattern => Path.GetFileName(file).Equals(pattern, StringComparison.OrdinalIgnoreCase))).ToArray();
 
@@ -521,7 +521,7 @@ namespace Alis.App.Engine.Windows
         internal void RenderNonRootDirectory(string path)
         {
             string folderName = Path.GetFileName(path);
-            string[] subDirectories = Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly);
+            string[] subDirectories = SafeGetDirectories(path);
 
             if (subDirectories.Length > 0)
             {
@@ -566,7 +566,7 @@ namespace Alis.App.Engine.Windows
         /// <param name="path">The path</param>
         internal void RenderSubDirectories(string path)
         {
-            string[] folders = Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly);
+            string[] folders = SafeGetDirectories(path);
 
             foreach (string folder in folders)
             {
@@ -617,8 +617,8 @@ namespace Alis.App.Engine.Windows
         {
             string path = $"{SpaceWork.Project.Path}{currentPath}";
 
-            string[] directories = Directory.GetDirectories(path);
-            string[] files = Directory.GetFiles(path);
+            string[] directories = SafeGetDirectories(path);
+            string[] files = SafeGetFiles(path);
 
             files = files.Where(file => !ignorePatterns.Any(pattern => Path.GetFileName(file).Equals(pattern, StringComparison.OrdinalIgnoreCase))).ToArray();
 
@@ -649,6 +649,41 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.EndChild();
+        }
+
+        /// <summary>
+        ///     Returns the subdirectories of a path, or an empty array when the path is unavailable
+        ///     (for example on a browser host with no file system access).
+        /// </summary>
+        /// <param name="path">The directory path.</param>
+        /// <returns>The subdirectories.</returns>
+        private static string[] SafeGetDirectories(string path)
+        {
+            try
+            {
+                return Directory.Exists(path) ? Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly) : Array.Empty<string>();
+            }
+            catch (Exception)
+            {
+                return Array.Empty<string>();
+            }
+        }
+
+        /// <summary>
+        ///     Returns the files of a path, or an empty array when the path is unavailable.
+        /// </summary>
+        /// <param name="path">The directory path.</param>
+        /// <returns>The files.</returns>
+        private static string[] SafeGetFiles(string path)
+        {
+            try
+            {
+                return Directory.Exists(path) ? Directory.GetFiles(path) : Array.Empty<string>();
+            }
+            catch (Exception)
+            {
+                return Array.Empty<string>();
+            }
         }
     }
 }

@@ -32,6 +32,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
+#if browserwasm
+using System.Runtime.CompilerServices;
+using Alis.Core.Graphic.Platforms.Web;
+#endif
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Demos;
 using Alis.App.Engine.Windows;
@@ -168,6 +172,53 @@ namespace Alis.App.Engine
         /// </summary>
         private INativePlatform platform;
 
+#if browserwasm
+        /// <summary>
+        ///     Pinned handle passed as user data to the browser animation frame callback.
+        /// </summary>
+        private GCHandle _webLoopHandle;
+
+        /// <summary>
+        ///     True once the browser frame loop has been started.
+        /// </summary>
+        private bool _webLoopStarted;
+
+        /// <summary>
+        ///     True once the browser loop has stopped and resources have been released.
+        /// </summary>
+        private bool _webLoopStopped;
+
+        /// <summary>
+        ///     Frame timer shared with the browser animation frame callback.
+        /// </summary>
+        private Stopwatch _webFrameTimer;
+
+        /// <summary>
+        ///     Last frame timestamp used by the browser loop.
+        /// </summary>
+        private double _webLastTime;
+
+        /// <summary>
+        ///     Target frame duration used by the browser loop.
+        /// </summary>
+        private double _webTargetFrameTime;
+
+        /// <summary>
+        ///     ImGui IO state updated on every browser frame.
+        /// </summary>
+        private ImGuiIoPtr _webIo;
+
+        /// <summary>
+        ///     High-resolution timestamp of the last executed browser frame.
+        /// </summary>
+        private long _webLastFrameTimestamp;
+
+        /// <summary>
+        ///     True once at least one browser frame has run.
+        /// </summary>
+        private bool _webFrameHasRun;
+#endif
+
         /// <summary>
         ///     The scale factor
         /// </summary>
@@ -193,7 +244,7 @@ namespace Alis.App.Engine
             if (!InitializePlatform(platform, _spaceWork.WidthMainWindow, _spaceWork.HeightMainWindow, "Alis Hub - by @pabllopf"))
             {
                 Logger.Info("Failed to initialize platform or OpenGL context. Exiting.");
-                platform.Cleanup();
+                platform?.Cleanup();
                 return;
             }
 
@@ -352,24 +403,43 @@ namespace Alis.App.Engine
 
             RunGameLoop(frameTimer, ref lastTime, targetFrameTime, io);
 
+#if browserwasm
+            if (OperatingSystem.IsBrowser())
+            {
+                return;
+            }
+#endif
+
+            CleanupResources();
+        }
+
+        /// <summary>
+        ///     Releases ImGui, OpenGL and native platform resources.
+        /// </summary>
+        private void CleanupResources()
+        {
             if (_vbo != 0)
             {
                 Gl.DeleteBuffer(_vbo);
+                _vbo = 0;
             }
 
             if (_ebo != 0)
             {
                 Gl.DeleteBuffer(_ebo);
+                _ebo = 0;
             }
 
             if (_vao != 0)
             {
                 Gl.DeleteVertexArray(_vao);
+                _vao = 0;
             }
 
             if (_shaderProgram != 0)
             {
                 Gl.GlDeleteProgram(_shaderProgram);
+                _shaderProgram = 0;
             }
 
             if (_fontTexture != 0)
@@ -379,7 +449,7 @@ namespace Alis.App.Engine
 
             ImGui.SetCurrentContext(new IntPtr());
 
-            platform.Cleanup();
+            platform?.Cleanup();
         }
 
         /// <summary>
@@ -387,6 +457,14 @@ namespace Alis.App.Engine
         /// </summary>
         internal void RunGameLoop(Stopwatch frameTimer, ref double lastTime, double targetFrameTime, ImGuiIoPtr io)
         {
+#if browserwasm
+            if (OperatingSystem.IsBrowser())
+            {
+                StartBrowserLoop(frameTimer, lastTime, targetFrameTime, io);
+                return;
+            }
+#endif
+
             while (_spaceWork.IsRunning)
             {
                 double now = frameTimer.Elapsed.TotalSeconds;
@@ -414,6 +492,118 @@ namespace Alis.App.Engine
                 ApplyFrameTiming(frameTimer, now, targetFrameTime);
             }
         }
+
+#if browserwasm
+        /// <summary>
+        ///     Starts a requestAnimationFrame-driven browser loop so the managed entry point can
+        ///     return control to the browser event loop.
+        /// </summary>
+        private unsafe void StartBrowserLoop(Stopwatch frameTimer, double lastTime, double targetFrameTime, ImGuiIoPtr io)
+        {
+            if (_webLoopStarted)
+            {
+                return;
+            }
+
+            _webLoopStarted = true;
+            _webLoopStopped = false;
+            _webFrameTimer = frameTimer;
+            _webLastTime = lastTime;
+            _webTargetFrameTime = targetFrameTime;
+            _webIo = io;
+            _webFrameHasRun = false;
+            _webLoopHandle = GCHandle.Alloc(this);
+            IntPtr state = GCHandle.ToIntPtr(_webLoopHandle);
+            IntPtr callback = (IntPtr) (delegate* unmanaged[Cdecl]<IntPtr, void>) &RunBrowserFrameCallback;
+            Emscripten.SetMainLoopArg(callback, state, 0, 0);
+        }
+
+        /// <summary>
+        ///     Browser animation frame callback; forwards the call to the active engine instance.
+        /// </summary>
+        /// <param name="state">GCHandle pointer to the owning engine.</param>
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static void RunBrowserFrameCallback(IntPtr state)
+        {
+            if (state == IntPtr.Zero)
+            {
+                return;
+            }
+
+            GCHandle handle = GCHandle.FromIntPtr(state);
+            if (handle.IsAllocated && handle.Target is Engine engine)
+            {
+                engine.RunBrowserFrame();
+            }
+        }
+
+        /// <summary>
+        ///     Runs one browser frame and stops cleanly when the application exits.
+        /// </summary>
+        private void RunBrowserFrame()
+        {
+            if (_webLoopStopped)
+            {
+                return;
+            }
+
+            if (!_spaceWork.IsRunning)
+            {
+                StopBrowserLoop();
+                return;
+            }
+
+            long nowTimestamp = Stopwatch.GetTimestamp();
+            if (_webFrameHasRun &&
+                (nowTimestamp - _webLastFrameTimestamp) < (long) (_webTargetFrameTime * Stopwatch.Frequency * 0.85))
+            {
+                return;
+            }
+
+            _webLastFrameTimestamp = nowTimestamp;
+            _webFrameHasRun = true;
+
+            double now = _webFrameTimer.Elapsed.TotalSeconds;
+            double delta = CalculateDeltaTime(ref _webLastTime, now, _webTargetFrameTime);
+            _webIo.DeltaTime = (float) delta;
+
+            _spaceWork.IsRunning = platform.PollEvents();
+            if (_spaceWork.IsRunning && UpdateWindowMetrics())
+            {
+                ProcessKeyWithImgui();
+                UpdateMousePosAndButtons();
+                ProcessPendingInput();
+                Draw();
+                platform.SwapBuffers();
+                CheckGlError();
+            }
+
+            if (!_spaceWork.IsRunning)
+            {
+                StopBrowserLoop();
+            }
+        }
+
+        /// <summary>
+        ///     Cancels the browser animation frame loop and releases resources once.
+        /// </summary>
+        private void StopBrowserLoop()
+        {
+            if (_webLoopStopped)
+            {
+                return;
+            }
+
+            _webLoopStopped = true;
+            _webLoopStarted = false;
+            Emscripten.CancelMainLoop();
+            CleanupResources();
+            if (_webLoopHandle.IsAllocated)
+            {
+                _webLoopHandle.Free();
+            }
+        }
+#endif
 
         /// <summary>
         /// Calculates the delta time using the specified last time
@@ -502,23 +692,30 @@ namespace Alis.App.Engine
                 fallbackButtons.AsSpan(0, copyLength).CopyTo(mouseButtons);
             }
             platform.GetMousePositionInView(out float mx, out float my);
-            
-            bool especialInv = false;
-            
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+
+            if (OperatingSystem.IsBrowser())
             {
-                especialInv = true;
+                // Browser events report logical top-left pixel coordinates already scaled to the canvas.
+                ScaleMousePosition(ref mx, ref my, lastWindowWidth, lastWindowHeight, false, false);
             }
-            
-            
-            ScaleMousePosition(
-                ref mx,
-                ref my,
-                lastWindowWidth,
-                lastWindowHeight,
-                especialInv,
-                !especialInv);
-            
+            else
+            {
+                bool especialInv = false;
+
+                if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+                {
+                    especialInv = true;
+                }
+
+                ScaleMousePosition(
+                    ref mx,
+                    ref my,
+                    lastWindowWidth,
+                    lastWindowHeight,
+                    especialInv,
+                    !especialInv);
+            }
+
             io.AddMousePosEvent(mx, my);
 
             for (int i = 0; i < 5; i++)
@@ -533,6 +730,12 @@ namespace Alis.App.Engine
             }
 
             float wheel = platform.GetMouseWheel();
+#if browserwasm
+            if (platform is WebAssemblyPlatform webPlatform)
+            {
+                wheel = webPlatform.ConsumeMouseWheel();
+            }
+#endif
             if (Math.Abs(wheel) > float.Epsilon)
             {
                 io.AddMouseWheelEvent(0.0f, wheel);
@@ -1520,6 +1723,12 @@ namespace Alis.App.Engine
         /// <returns>The native platform</returns>
         private static INativePlatform GetPlatform()
         {
+#if browserwasm
+            if (OperatingSystem.IsBrowser())
+            {
+                return new WebAssemblyPlatform();
+            }
+#endif
 #if osxarm64 || osxarm || osxx64 || osx || osxarm || osxx64 || osx
             return new MacNativePlatform();
 #elif winx64 || winx86 || winarm64 || winarm || win

@@ -535,6 +535,15 @@ namespace Alis.Core.Graphic.Platforms.Web
          DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         private static extern void ConsoleErrorNative(string message);
 
+        /// <summary>
+        /// Opens the URL native using the specified url
+        /// </summary>
+        /// <param name="url">The URL</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "openUrl", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void OpenUrlNative(string url);
+
         // =====================================================================
 
         /// <summary>
@@ -1070,6 +1079,15 @@ namespace Alis.Core.Graphic.Platforms.Web
         public static void ConsoleError(string message)
         {
             ConsoleErrorNative(message);
+        }
+
+        /// <summary>
+        ///     Opens a URL in a new browser tab.
+        /// </summary>
+        /// <param name="url">The URL to open.</param>
+        public static void OpenUrl(string url)
+        {
+            OpenUrlNative(url);
         }
     }
 }

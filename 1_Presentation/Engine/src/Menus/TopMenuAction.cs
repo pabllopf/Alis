@@ -789,6 +789,12 @@ namespace Alis.App.Engine.Menus
         /// <param name="url">The url</param>
         private static void OpenUrl(string url)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                Alis.Core.Graphic.Platforms.Web.EmscriptenWeb.OpenUrl(url);
+                return;
+            }
+
             try
             {
                 Process.Start(url);

@@ -4369,7 +4369,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <param name="self">The self</param>
         /// <param name="idx">The idx</param>
         [ExcludeFromCodeCoverage]
-        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImDrawList_PrimVtx")]
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImDrawList_PrimWriteIdx")]
         public static extern void ImDrawList_PrimWriteIdx(IntPtr self, ushort idx);
 
         /// <summary>
@@ -5455,7 +5455,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <param name="defaultVal">The default val</param>
         /// <returns>The float</returns>
         [ExcludeFromCodeCoverage]
-        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImGuiStorage_GetFloat")]
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImGuiStorage_GetFloatRef")]
         public static extern IntPtr ImGuiStorage_GetFloatRef(ImGuiStorage self, uint key, float defaultVal);
 
         /// <summary>

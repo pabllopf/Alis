@@ -63,6 +63,11 @@ namespace Alis.App.Hub.Windows.Sections
         /// <returns>The string</returns>
         private static string GetSamplePath()
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                return "/alis/Engine/sample/alis.app.engine.sample";
+            }
+
             DirectoryInfo directory = new DirectoryInfo(AppContext.BaseDirectory);
             while (directory != null)
             {
@@ -125,6 +130,12 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="project">The project</param>
         internal void OpenProject(Project project)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                Logger.Info($"Opening projects is not available in the browser host: {project.Name}");
+                return;
+            }
+
             Logger.Info($"Opening project: {project.Name}");
 
             string projectConfig = JsonNativeAot.Serialize(project);
@@ -176,6 +187,11 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="path">The path</param>
         internal void RevealInFinder(string path)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                return;
+            }
+
             ValidateFilePath(path);
             Process.Start(new ProcessStartInfo("/usr/bin/open", path) { UseShellExecute = true });
         }
@@ -186,6 +202,11 @@ namespace Alis.App.Hub.Windows.Sections
         /// <param name="path">The path</param>
         internal void OpenInTerminal(string path)
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                return;
+            }
+
             ValidateFilePath(path);
             Process.Start(new ProcessStartInfo("/usr/bin/open", "-a Terminal " + path) { UseShellExecute = true });
         }
