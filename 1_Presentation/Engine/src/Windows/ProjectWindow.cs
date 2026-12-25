@@ -135,6 +135,23 @@ namespace Alis.App.Engine.Windows
                 editor.LoadScene(project.Path, targetName);
             }
 
+            ImGui.SameLine();
+            ImGui.BeginDisabled(string.IsNullOrEmpty(_selectedSceneName));
+            if (ImGui.Button("Delete Saved"))
+            {
+                if (SceneStorage.Delete(project.Path, _selectedSceneName))
+                {
+                    editor.SetStatus("Deleted saved scene: " + _selectedSceneName);
+                    _selectedSceneName = string.Empty;
+                }
+                else
+                {
+                    editor.SetStatus("Delete failed: " + _selectedSceneName);
+                }
+            }
+
+            ImGui.EndDisabled();
+
             ImGui.EndDisabled();
 
             EditorUi.Section("Status");

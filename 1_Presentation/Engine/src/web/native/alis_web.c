@@ -820,3 +820,428 @@ void alisStorageFree(const char* pointer)
 {
     free((void*) pointer);
 }
+
+// ---------------------------------------------------------------------------
+// Integrated media preview bridge (hidden native media element + canvas frames)
+// ---------------------------------------------------------------------------
+
+EM_JS(void, alis_media_ensure, (), {
+    if (window.alisMedia) return;
+    const media = {
+        video: null,
+        audio: null,
+        revoke: function(obj) {
+            if (obj && obj.url) {
+                try { URL.revokeObjectURL(obj.url); } catch (e) {}
+            }
+        },
+        closeVideo: function() {
+            const state = this.video;
+            if (!state) return;
+            try { state.video.pause(); } catch (e) {}
+            try { state.video.removeAttribute('src'); state.video.load(); } catch (e) {}
+            try { if (state.video.parentNode) state.video.parentNode.removeChild(state.video); } catch (e) {}
+            this.revoke(state);
+            this.video = null;
+        },
+        closeAudio: function() {
+            const state = this.audio;
+            if (!state) return;
+            try { state.audio.pause(); } catch (e) {}
+            try { state.audio.removeAttribute('src'); state.audio.load(); } catch (e) {}
+            try { if (state.audio.parentNode) state.audio.parentNode.removeChild(state.audio); } catch (e) {}
+            this.revoke(state);
+            this.audio = null;
+        },
+        openVideo: function(dataPtr, len, mime) {
+            this.closeVideo();
+            const bytes = HEAPU8.slice(dataPtr, dataPtr + len);
+            const type = UTF8ToString(mime) || 'video/mp4';
+            const url = URL.createObjectURL(new Blob([bytes], { type: type }));
+            const video = document.createElement('video');
+            video.preload = 'auto';
+            video.playsInline = true;
+            video.setAttribute('playsinline', '');
+            video.style.position = 'fixed';
+            video.style.left = '-10000px';
+            video.style.top = '-10000px';
+            video.style.width = '1px';
+            video.style.height = '1px';
+            video.style.opacity = '0';
+            video.style.pointerEvents = 'none';
+            document.body.appendChild(video);
+            const canvas = document.createElement('canvas');
+            const state = {
+                video: video,
+                url: url,
+                canvas: canvas,
+                ctx: canvas.getContext('2d', { willReadFrequently: true }),
+                framePtr: 0,
+                frameCap: 0,
+                width: 0,
+                height: 0,
+                revision: 0,
+                lastTime: -1,
+                lastError: false
+            };
+            video.addEventListener('error', function() { state.lastError = true; });
+            video.src = url;
+            video.load();
+            this.video = state;
+            return 1;
+        },
+        pollVideo: function() {
+            const state = this.video;
+            if (!state) return 0;
+            const video = state.video;
+            if (video.readyState < 2) return 0;
+            const maxWidth = 480;
+            const maxHeight = 270;
+            const vw = video.videoWidth;
+            const vh = video.videoHeight;
+            if (!vw || !vh) return 0;
+            const scale = Math.min(1, maxWidth / vw, maxHeight / vh);
+            const dw = Math.max(1, Math.round(vw * scale));
+            const dh = Math.max(1, Math.round(vh * scale));
+            if (state.lastTime === video.currentTime && state.width === dw && state.height === dh) return 0;
+            if (state.canvas.width !== dw) state.canvas.width = dw;
+            if (state.canvas.height !== dh) state.canvas.height = dh;
+            try {
+                state.ctx.drawImage(video, 0, 0, dw, dh);
+                const frame = state.ctx.getImageData(0, 0, dw, dh);
+                if (state.framePtr && frame.data.length <= state.frameCap) {
+                    HEAPU8.set(frame.data, state.framePtr);
+                }
+                state.width = dw;
+                state.height = dh;
+                state.lastTime = video.currentTime;
+                state.revision++;
+                return 1;
+            } catch (e) {
+                state.lastError = true;
+                return 0;
+            }
+        },
+        openAudio: function(dataPtr, len, mime) {
+            this.closeAudio();
+            const bytes = HEAPU8.slice(dataPtr, dataPtr + len);
+            const type = UTF8ToString(mime) || 'audio/mpeg';
+            const url = URL.createObjectURL(new Blob([bytes], { type: type }));
+            const audio = document.createElement('audio');
+            audio.preload = 'auto';
+            audio.style.position = 'fixed';
+            audio.style.left = '-10000px';
+            audio.style.top = '-10000px';
+            audio.style.width = '1px';
+            audio.style.height = '1px';
+            audio.style.opacity = '0';
+            audio.style.pointerEvents = 'none';
+            document.body.appendChild(audio);
+            const state = { audio: audio, url: url, lastError: false };
+            audio.addEventListener('error', function() { state.lastError = true; });
+            audio.src = url;
+            audio.load();
+            this.audio = state;
+            return 1;
+        }
+    };
+    window.alisMedia = media;
+});
+
+EM_JS(int, alis_media_video_open_js, (const unsigned char* data, int len, const char* mime), {
+    return window.alisMedia.openVideo(data, len, mime);
+});
+
+EM_JS(int, alis_media_video_poll_js, (), {
+    return window.alisMedia.pollVideo();
+});
+
+EM_JS(void, alis_media_video_set_frame_buffer_js, (unsigned char* ptr, int cap), {
+    if (window.alisMedia.video) {
+        window.alisMedia.video.framePtr = ptr;
+        window.alisMedia.video.frameCap = cap;
+    }
+});
+
+EM_JS(int, alis_media_video_play_js, (), {
+    const state = window.alisMedia.video;
+    if (!state) return 0;
+    try {
+        const promise = state.video.play();
+        if (promise && promise.catch) {
+            promise.catch(function() { state.lastError = true; });
+        }
+        return 1;
+    } catch (e) {
+        state.lastError = true;
+        return 0;
+    }
+});
+
+EM_JS(int, alis_media_video_pause_js, (), {
+    const state = window.alisMedia.video;
+    if (!state) return 0;
+    try { state.video.pause(); return 1; } catch (e) { return 0; }
+});
+
+EM_JS(int, alis_media_video_stop_js, (), {
+    const state = window.alisMedia.video;
+    if (!state) return 0;
+    try {
+        state.video.pause();
+        state.video.currentTime = 0;
+        state.lastTime = -1;
+        return 1;
+    } catch (e) { return 0; }
+});
+
+EM_JS(int, alis_media_video_seek_js, (double milliseconds), {
+    const state = window.alisMedia.video;
+    if (!state) return 0;
+    try {
+        state.video.currentTime = Math.max(0, milliseconds / 1000.0);
+        state.lastTime = -1;
+        return 1;
+    } catch (e) { return 0; }
+});
+
+EM_JS(void, alis_media_video_set_loop_js, (int loop), {
+    const state = window.alisMedia.video;
+    if (state) state.video.loop = loop !== 0;
+});
+
+EM_JS(void, alis_media_video_set_volume_js, (double volume), {
+    const state = window.alisMedia.video;
+    if (state) state.video.volume = Math.max(0, Math.min(1, volume));
+});
+
+EM_JS(void, alis_media_video_set_muted_js, (int muted), {
+    const state = window.alisMedia.video;
+    if (state) state.video.muted = muted !== 0;
+});
+
+EM_JS(int, alis_media_video_is_playing_js, (), {
+    const state = window.alisMedia.video;
+    return (state && !state.video.paused && !state.video.ended && state.video.readyState >= 2) ? 1 : 0;
+});
+
+EM_JS(int, alis_media_video_is_ended_js, (), {
+    const state = window.alisMedia.video;
+    return (state && state.video.ended) ? 1 : 0;
+});
+
+EM_JS(int, alis_media_video_has_error_js, (), {
+    const state = window.alisMedia.video;
+    return (!state || state.lastError) ? 1 : 0;
+});
+
+EM_JS(double, alis_media_video_duration_ms_js, (), {
+    const state = window.alisMedia.video;
+    if (!state || !isFinite(state.video.duration)) return 0.0;
+    return state.video.duration * 1000.0;
+});
+
+EM_JS(double, alis_media_video_position_ms_js, (), {
+    const state = window.alisMedia.video;
+    return state ? (state.video.currentTime || 0.0) * 1000.0 : 0.0;
+});
+
+EM_JS(int, alis_media_video_width_js, (), {
+    const state = window.alisMedia.video;
+    return state ? state.width : 0;
+});
+
+EM_JS(int, alis_media_video_height_js, (), {
+    const state = window.alisMedia.video;
+    return state ? state.height : 0;
+});
+
+EM_JS(int, alis_media_audio_open_js, (const unsigned char* data, int len, const char* mime), {
+    return window.alisMedia.openAudio(data, len, mime);
+});
+
+EM_JS(int, alis_media_audio_play_js, (), {
+    const state = window.alisMedia.audio;
+    if (!state) return 0;
+    try {
+        const promise = state.audio.play();
+        if (promise && promise.catch) {
+            promise.catch(function() { state.lastError = true; });
+        }
+        return 1;
+    } catch (e) {
+        state.lastError = true;
+        return 0;
+    }
+});
+
+EM_JS(int, alis_media_audio_pause_js, (), {
+    const state = window.alisMedia.audio;
+    if (!state) return 0;
+    try { state.audio.pause(); return 1; } catch (e) { return 0; }
+});
+
+EM_JS(int, alis_media_audio_stop_js, (), {
+    const state = window.alisMedia.audio;
+    if (!state) return 0;
+    try { state.audio.pause(); state.audio.currentTime = 0; return 1; } catch (e) { return 0; }
+});
+
+EM_JS(int, alis_media_audio_seek_js, (double milliseconds), {
+    const state = window.alisMedia.audio;
+    if (!state) return 0;
+    try { state.audio.currentTime = Math.max(0, milliseconds / 1000.0); return 1; } catch (e) { return 0; }
+});
+
+EM_JS(void, alis_media_audio_set_loop_js, (int loop), {
+    const state = window.alisMedia.audio;
+    if (state) state.audio.loop = loop !== 0;
+});
+
+EM_JS(void, alis_media_audio_set_volume_js, (double volume), {
+    const state = window.alisMedia.audio;
+    if (state) state.audio.volume = Math.max(0, Math.min(1, volume));
+});
+
+EM_JS(void, alis_media_audio_set_muted_js, (int muted), {
+    const state = window.alisMedia.audio;
+    if (state) state.audio.muted = muted !== 0;
+});
+
+EM_JS(int, alis_media_audio_is_playing_js, (), {
+    const state = window.alisMedia.audio;
+    return (state && !state.audio.paused && !state.audio.ended) ? 1 : 0;
+});
+
+EM_JS(int, alis_media_audio_is_ended_js, (), {
+    const state = window.alisMedia.audio;
+    return (state && state.audio.ended) ? 1 : 0;
+});
+
+EM_JS(int, alis_media_audio_has_error_js, (), {
+    const state = window.alisMedia.audio;
+    return (!state || state.lastError) ? 1 : 0;
+});
+
+EM_JS(double, alis_media_audio_duration_ms_js, (), {
+    const state = window.alisMedia.audio;
+    if (!state || !isFinite(state.audio.duration)) return 0.0;
+    return state.audio.duration * 1000.0;
+});
+
+EM_JS(void, alis_media_video_close_js, (), {
+    if (window.alisMedia) window.alisMedia.closeVideo();
+});
+
+EM_JS(void, alis_media_audio_close_js, (), {
+    if (window.alisMedia) window.alisMedia.closeAudio();
+});
+
+EM_JS(double, alis_media_audio_position_ms_js, (), {
+    const state = window.alisMedia.audio;
+    return state ? (state.audio.currentTime || 0.0) * 1000.0 : 0.0;
+});
+
+int alisMediaVideoOpen(const unsigned char* data, int length, const char* mime)
+{
+    alis_media_ensure();
+    return alis_media_video_open_js(data, length, mime);
+}
+
+int alisMediaVideoPoll(void)
+{
+    alis_media_ensure();
+    return alis_media_video_poll_js();
+}
+
+void alisMediaVideoSetFrameBuffer(unsigned char* buffer, int capacity)
+{
+    alis_media_ensure();
+    alis_media_video_set_frame_buffer_js(buffer, capacity);
+}
+
+int alisMediaVideoWidth(void) { alis_media_ensure(); return alis_media_video_width_js(); }
+int alisMediaVideoHeight(void) { alis_media_ensure(); return alis_media_video_height_js(); }
+int alisMediaVideoPlay(void) { alis_media_ensure(); return alis_media_video_play_js(); }
+int alisMediaVideoPause(void) { alis_media_ensure(); return alis_media_video_pause_js(); }
+int alisMediaVideoStop(void) { alis_media_ensure(); return alis_media_video_stop_js(); }
+int alisMediaVideoSeek(double milliseconds) { alis_media_ensure(); return alis_media_video_seek_js(milliseconds); }
+
+int alisMediaVideoSetLoop(int loop)
+{
+    alis_media_ensure();
+    alis_media_video_set_loop_js(loop);
+    return loop;
+}
+
+int alisMediaVideoSetVolume(double volume)
+{
+    alis_media_ensure();
+    alis_media_video_set_volume_js(volume);
+    return volume >= 0.0;
+}
+
+int alisMediaVideoSetMuted(int muted)
+{
+    alis_media_ensure();
+    alis_media_video_set_muted_js(muted);
+    return muted;
+}
+
+int alisMediaVideoIsPlaying(void) { alis_media_ensure(); return alis_media_video_is_playing_js(); }
+int alisMediaVideoIsEnded(void) { alis_media_ensure(); return alis_media_video_is_ended_js(); }
+int alisMediaVideoHasError(void) { alis_media_ensure(); return alis_media_video_has_error_js(); }
+double alisMediaVideoDurationMs(void) { alis_media_ensure(); return alis_media_video_duration_ms_js(); }
+double alisMediaVideoPositionMs(void) { alis_media_ensure(); return alis_media_video_position_ms_js(); }
+
+int alisMediaAudioOpen(const unsigned char* data, int length, const char* mime)
+{
+    alis_media_ensure();
+    return alis_media_audio_open_js(data, length, mime);
+}
+
+int alisMediaAudioPlay(void) { alis_media_ensure(); return alis_media_audio_play_js(); }
+int alisMediaAudioPause(void) { alis_media_ensure(); return alis_media_audio_pause_js(); }
+int alisMediaAudioStop(void) { alis_media_ensure(); return alis_media_audio_stop_js(); }
+int alisMediaAudioSeek(double milliseconds) { alis_media_ensure(); return alis_media_audio_seek_js(milliseconds); }
+
+int alisMediaAudioSetLoop(int loop)
+{
+    alis_media_ensure();
+    alis_media_audio_set_loop_js(loop);
+    return loop;
+}
+
+int alisMediaAudioSetVolume(double volume)
+{
+    alis_media_ensure();
+    alis_media_audio_set_volume_js(volume);
+    return volume >= 0.0;
+}
+
+int alisMediaAudioSetMuted(int muted)
+{
+    alis_media_ensure();
+    alis_media_audio_set_muted_js(muted);
+    return muted;
+}
+
+int alisMediaAudioIsPlaying(void) { alis_media_ensure(); return alis_media_audio_is_playing_js(); }
+int alisMediaAudioIsEnded(void) { alis_media_ensure(); return alis_media_audio_is_ended_js(); }
+int alisMediaAudioHasError(void) { alis_media_ensure(); return alis_media_audio_has_error_js(); }
+double alisMediaAudioDurationMs(void) { alis_media_ensure(); return alis_media_audio_duration_ms_js(); }
+double alisMediaAudioPositionMs(void) { alis_media_ensure(); return alis_media_audio_position_ms_js(); }
+
+int alisMediaVideoClose(void)
+{
+    alis_media_ensure();
+    alis_media_video_close_js();
+    return 1;
+}
+
+int alisMediaAudioClose(void)
+{
+    alis_media_ensure();
+    alis_media_audio_close_js();
+    return 1;
+}

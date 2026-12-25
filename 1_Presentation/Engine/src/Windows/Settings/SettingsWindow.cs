@@ -16,8 +16,6 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         public static readonly string WindowName = $"{FontAwesome5.Wrench} Settings";
 
-        private bool isOpen = true;
-
         /// <summary>
         ///     Initializes a new instance of the <see cref="SettingsWindow" /> class.
         /// </summary>
@@ -47,12 +45,13 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         public void Render()
         {
-            if (!isOpen)
+            bool open = ImGui.Begin(WindowName, ImGuiWindowFlags.NoCollapse);
+            if (!open)
             {
+                ImGui.End();
                 return;
             }
 
-            ImGui.Begin(WindowName, ref isOpen);
             EditorState editor = SpaceWork?.Editor;
             if (editor == null)
             {
@@ -104,6 +103,13 @@ namespace Alis.App.Engine.Windows.Settings
             if (ImGui.Button("Frame Scene"))
             {
                 editor.FrameScene();
+            }
+
+            EditorUi.Section("Tool Windows");
+            ImGui.TextWrapped("Use the sidebar buttons to open and focus tool windows. Shift+click hides a tool window. Clicking diagnostics in the status bar opens the console filtered by severity.");
+            if (ImGui.Button("Reset Tool Window Layout"))
+            {
+                SpaceWork?.ToolWindows?.RequestResetLayout();
             }
 
             ImGui.End();

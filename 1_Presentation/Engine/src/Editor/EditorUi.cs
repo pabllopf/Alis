@@ -84,6 +84,82 @@ namespace Alis.App.Engine.Editor
             ImGui.TextDisabled(title);
             ImGui.Separator();
         }
+
+        /// <summary>
+        ///     Measures text using the current ImGui font without the broken native CalcTextSize wrapper.
+        /// </summary>
+        public static Vector2F MeasureText(string text)
+        {
+            float fontSize = MathF.Max(8f, ImGui.GetFontSize());
+            if (string.IsNullOrEmpty(text))
+            {
+                return new Vector2F(0f, fontSize);
+            }
+
+            ImFontPtr font = ImGui.GetFont();
+            if (font.NativePtr == IntPtr.Zero)
+            {
+                return new Vector2F(text.Length * fontSize * 0.55f, fontSize);
+            }
+
+            float scale = font.FontSize > 0.001f ? fontSize / font.FontSize : 1f;
+            float width = 0f;
+            for (int i = 0; i < text.Length; i++)
+            {
+                width += font.GetCharAdvance(text[i]) * scale;
+            }
+
+            return new Vector2F(width, fontSize);
+        }
+
+        /// <summary>
+        ///     Truncates text with an ellipsis so it fits the supplied width.
+        /// </summary>
+        public static string Ellipsize(string text, float maxWidth)
+        {
+            if (string.IsNullOrEmpty(text) || MeasureText(text).X <= maxWidth)
+            {
+                return text ?? string.Empty;
+            }
+
+            const string ellipsis = "...";
+            float ellipsisWidth = MeasureText(ellipsis).X;
+            int length = text.Length;
+            while (length > 0 && MeasureText(text.Substring(0, length)).X + ellipsisWidth > maxWidth)
+            {
+                length--;
+            }
+
+            return length <= 0 ? ellipsis : text.Substring(0, length) + ellipsis;
+        }
+
+        /// <summary>
+        ///     Draws text centered inside a rectangle using the current font.
+        /// </summary>
+        public static void DrawTextCentered(ImDrawListPtr drawList, string text, Vector2F min, Vector2F max, uint color)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            Vector2F size = MeasureText(text);
+            Vector2F position = new Vector2F(min.X + ((max.X - min.X - size.X) * 0.5f), min.Y + ((max.Y - min.Y - size.Y) * 0.5f));
+            drawList.AddText(position, color, text);
+        }
+
+        /// <summary>
+        ///     Draws left-aligned single-line text clipped with an ellipsis.
+        /// </summary>
+        public static void DrawTextEllipsized(ImDrawListPtr drawList, string text, Vector2F position, float maxWidth, uint color)
+        {
+            if (string.IsNullOrEmpty(text) || maxWidth <= 2f)
+            {
+                return;
+            }
+
+            drawList.AddText(position, color, Ellipsize(text, maxWidth));
+        }
     }
 
     /// <summary>

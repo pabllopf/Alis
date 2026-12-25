@@ -32,6 +32,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
@@ -40,7 +41,7 @@ using Alis.Extension.Graphic.Ui.Fonts;
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     The console window class
+    ///     The console / run output window with search, severity filters, copy, auto-scroll and editor commands.
     /// </summary>
     public class ConsoleWindow : IWindow, IDisposable, IAsyncDisposable
     {
@@ -50,7 +51,7 @@ namespace Alis.App.Engine.Windows
         public static readonly string NameWindow = $"{FontAwesome5.Terminal} Console";
 
         /// <summary>
-        ///     The command ptr
+        ///     The command ptr kept for backwards compatibility with older callers.
         /// </summary>
         internal readonly IntPtr commandPtr;
 
@@ -64,10 +65,12 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal readonly StringWriter stringWriter = new StringWriter();
 
-        /// <summary>
-        ///     The is open
-        /// </summary>
-        private bool isOpen = true;
+        private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
+        private readonly UiTextBuffer _commandBuffer = new UiTextBuffer(256);
+        private bool _autoScroll = true;
+        private bool _disposed;
+        private int _lastOutputLength;
+        private ConsoleMetrics _metrics;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="ConsoleWindow" /> class
@@ -81,25 +84,36 @@ namespace Alis.App.Engine.Windows
         }
 
         /// <summary>
-        ///     Disposes this instance
+        ///     Gets or sets the active severity filter.
         /// </summary>
-        /// <returns>The value task</returns>
-        public async ValueTask DisposeAsync()
+        public ConsoleFilter Filter { get; set; } = ConsoleFilter.All;
+
+        /// <summary>
+        ///     Gets the line counters for the full console output.
+        /// </summary>
+        public ConsoleMetrics Metrics
         {
-            await DisposeAsyncCore().ConfigureAwait(false);
-            GC.SuppressFinalize(this);
+            get
+            {
+                RefreshMetrics();
+                return _metrics;
+            }
         }
 
         /// <summary>
-        ///     Disposes the async core
+        ///     Gets the value of the space work
+        /// </summary>
+        public SpaceWork SpaceWork { get; }
+
+        /// <summary>
+        ///     Disposes this instance
         /// </summary>
         /// <returns>The value task</returns>
-        protected virtual async ValueTask DisposeAsyncCore()
+        public ValueTask DisposeAsync()
         {
-            if (stringWriter != null)
-            {
-                await stringWriter.DisposeAsync().ConfigureAwait(false);
-            }
+            Dispose(true);
+            GC.SuppressFinalize(this);
+            return ValueTask.CompletedTask;
         }
 
         /// <summary>
@@ -117,16 +131,23 @@ namespace Alis.App.Engine.Windows
         /// <param name="disposing">The disposing</param>
         protected virtual void Dispose(bool disposing)
         {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
             if (disposing)
             {
                 stringWriter?.Dispose();
+                _searchBuffer.Dispose();
+                _commandBuffer.Dispose();
+                if (commandPtr != IntPtr.Zero)
+                {
+                    Marshal.FreeHGlobal(commandPtr);
+                }
             }
         }
-
-        /// <summary>
-        ///     Gets the value of the space work
-        /// </summary>
-        public SpaceWork SpaceWork { get; }
 
         /// <summary>
         ///     Initializes this instance
@@ -143,88 +164,437 @@ namespace Alis.App.Engine.Windows
         }
 
         /// <summary>
-        ///     Renders this instance
+        ///     Sets the active console filter.
         /// </summary>
-        public void Render()
+        public void SetFilter(ConsoleFilter filter)
         {
-            if (!isOpen)
+            Filter = filter;
+        }
+
+        /// <summary>
+        ///     Clears the current console buffer.
+        /// </summary>
+        public void ClearOutput()
+        {
+            stringWriter.GetStringBuilder().Clear();
+            _lastOutputLength = 0;
+            _metrics = new ConsoleMetrics(0, 0, 0, 0);
+        }
+
+        /// <summary>
+        ///     Refreshes and returns the line counters for the current output.
+        /// </summary>
+        public ConsoleMetrics RefreshMetrics()
+        {
+            string output = stringWriter.ToString();
+            string[] lines = output.Split(new[] {Environment.NewLine}, StringSplitOptions.None);
+            int errors = 0;
+            int warnings = 0;
+            int info = 0;
+            int total = 0;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                if (line.Length == 0)
+                {
+                    continue;
+                }
+
+                total++;
+                if (IsErrorLine(line))
+                {
+                    errors++;
+                }
+                else if (IsWarningLine(line))
+                {
+                    warnings++;
+                }
+                else if (IsInfoLine(line))
+                {
+                    info++;
+                }
+            }
+
+            _metrics = new ConsoleMetrics(total, errors, warnings, info);
+            return _metrics;
+        }
+
+        /// <summary>
+        ///     Executes an editor console command, writing the result to the output buffer.
+        /// </summary>
+        public void ExecuteCommand(string commandLine)
+        {
+            string command = (commandLine ?? string.Empty).Trim();
+            if (command.Length == 0)
             {
                 return;
             }
 
-            ImGui.Begin(NameWindow, ref isOpen, flags);
-            
-            RenderConsoleToolbar();
-            RenderConsoleOutput();
+            string[] parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            string verb = parts[0].ToLowerInvariant();
+            EditorState editor = SpaceWork?.Editor;
+            string projectPath = SpaceWork != null ? SpaceWork.Project.Path : string.Empty;
+
+            switch (verb)
+            {
+                case "help":
+                    WriteInfo("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout");
+                    break;
+                case "clear":
+                    ClearOutput();
+                    break;
+                case "play":
+                    editor?.Play();
+                    WriteInfo("Play mode started.");
+                    break;
+                case "pause":
+                    editor?.TogglePause();
+                    WriteInfo(editor != null && editor.IsPaused ? "Play mode paused." : "Play mode resumed.");
+                    break;
+                case "stop":
+                    editor?.Stop();
+                    WriteInfo("Play mode stopped.");
+                    break;
+                case "step":
+                    editor?.Step();
+                    WriteInfo("Simulation stepped one frame.");
+                    break;
+                case "save":
+                    if (editor != null)
+                    {
+                        WriteInfo(editor.SaveScene(projectPath) ? "Scene saved: " + editor.StatusMessage : "Save failed: " + editor.StatusMessage);
+                    }
+                    else
+                    {
+                        WriteWarning("No editor state available.");
+                    }
+
+                    break;
+                case "load":
+                    if (editor != null)
+                    {
+                        WriteInfo(editor.LoadScene(projectPath) ? "Scene loaded." : "Load failed: " + editor.StatusMessage);
+                    }
+                    else
+                    {
+                        WriteWarning("No editor state available.");
+                    }
+
+                    break;
+                case "sample":
+                    editor?.LoadSampleScene();
+                    WriteInfo("Sample scene loaded.");
+                    break;
+                case "new":
+                    editor?.NewScene();
+                    WriteInfo("New scene created.");
+                    break;
+                case "scene":
+                    if (editor != null)
+                    {
+                        WriteInfo($"Scene '{editor.Scene.Name}': objects={editor.Scene.Objects.Count}, joints={editor.Scene.Joints.Count}, animClips={editor.Scene.AnimationClips.Count}, audioClips={editor.Scene.AudioClips.Count}, mode={(editor.IsPlaying ? (editor.IsPaused ? "Paused" : "Playing") : "Edit")}");
+                    }
+                    else
+                    {
+                        WriteWarning("No editor state available.");
+                    }
+
+                    break;
+                case "spawn":
+                    if (editor == null)
+                    {
+                        WriteWarning("No editor state available.");
+                        break;
+                    }
+
+                    string shapeName = parts.Length > 1 ? parts[1] : "rectangle";
+                    SceneObject created = editor.CreateObject(ParseShape(shapeName));
+                    WriteInfo(created != null ? $"Created {created.Name} (#{created.Id})." : $"Unknown shape '{shapeName}'.");
+                    break;
+                case "select":
+                    if (editor != null && parts.Length > 1 && int.TryParse(parts[1], out int objectId))
+                    {
+                        editor.SelectObject(objectId);
+                        WriteInfo(editor.GetSelectedObject() != null ? $"Selected #{objectId}." : $"Object #{objectId} not found.");
+                    }
+                    else
+                    {
+                        WriteWarning("Usage: select <id>");
+                    }
+
+                    break;
+                case "delete":
+                    if (editor != null && editor.DeleteSelected())
+                    {
+                        WriteInfo("Deleted selected object.");
+                    }
+                    else
+                    {
+                        WriteWarning("No selected object to delete.");
+                    }
+
+                    break;
+                case "duplicate":
+                    if (editor != null && editor.DuplicateSelected() != null)
+                    {
+                        WriteInfo("Duplicated selected object.");
+                    }
+                    else
+                    {
+                        WriteWarning("No selected object to duplicate.");
+                    }
+
+                    break;
+                case "copy":
+                    if (editor != null && editor.CopySelected())
+                    {
+                        WriteInfo("Copied selected object.");
+                    }
+                    else
+                    {
+                        WriteWarning("No selected object to copy.");
+                    }
+
+                    break;
+                case "paste":
+                    if (editor != null && editor.Paste() != null)
+                    {
+                        WriteInfo("Pasted clipboard object.");
+                    }
+                    else
+                    {
+                        WriteWarning("Clipboard is empty.");
+                    }
+
+                    break;
+                case "frame":
+                    if (editor != null)
+                    {
+                        if (editor.GetSelectedObject() != null)
+                        {
+                            editor.FrameSelected();
+                        }
+                        else
+                        {
+                            editor.FrameScene();
+                        }
+
+                        WriteInfo("View framed.");
+                    }
+
+                    break;
+                case "reset":
+                    if (parts.Length > 1 && parts[1].Equals("layout", StringComparison.OrdinalIgnoreCase))
+                    {
+                        SpaceWork?.ToolWindows?.RequestResetLayout();
+                        WriteInfo("Tool window layout reset requested.");
+                    }
+                    else
+                    {
+                        WriteWarning("Usage: reset layout");
+                    }
+
+                    break;
+                default:
+                    WriteWarning($"Unknown command '{verb}'. Type 'help' for available commands.");
+                    break;
+            }
+        }
+
+        /// <summary>
+        ///     Renders this instance
+        /// </summary>
+        public void Render()
+        {
+            bool open = ImGui.Begin(NameWindow, flags);
+            if (open)
+            {
+                RenderConsoleToolbar();
+                RenderConsoleOutput();
+                RenderCommandBar();
+            }
 
             ImGui.End();
         }
 
         /// <summary>
-        /// Renders the console toolbar
+        ///     Renders the console toolbar
         /// </summary>
         internal void RenderConsoleToolbar()
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.13f, 0.14f, 0.15f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.13f, 0.14f, 0.15f, 1.0f));
-
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
-            ImGui.Button($"{FontAwesome5.TrashAlt}");
-
-            ImGui.PopStyleVar(1);
-            ImGui.PopStyleColor(2);
-
-            ImGui.SameLine();
-
             RenderFilterAndActionButtons();
-        }
-
-        /// <summary>
-        /// Renders the filter and action buttons
-        /// </summary>
-        internal void RenderFilterAndActionButtons()
-        {
-            float buttonWidth = 32 + ImGui.GetStyle().ItemSpacing.X;
-            float remainingButtonsWidth = buttonWidth * 4f;
-            float filterWidth = ImGui.GetContentRegionAvail().X - remainingButtonsWidth;
-            if (filterWidth > 0)
-            {
-                ImGui.SetNextItemWidth(filterWidth);
-            }
-
-            ImGui.InputText($"{FontAwesome5.Search}", commandPtr, 256);
-
-            ImGui.SameLine();
-            ImGui.Spacing();
-            ImGui.SameLine();
-            ImGui.Spacing();
-            ImGui.SameLine();
-
-            ImGui.Button($"{FontAwesome5.ExclamationCircle}");
-            ImGui.SameLine();
-            ImGui.Button($"{FontAwesome5.ExclamationTriangle}");
-            ImGui.SameLine();
-            ImGui.Button($"{FontAwesome5.Bug}");
-
             ImGui.Separator();
         }
 
         /// <summary>
-        ///     Renders the console output
+        ///     Renders the search, filter, copy and auto-scroll actions.
+        /// </summary>
+        internal void RenderFilterAndActionButtons()
+        {
+            if (EditorUi.ToolbarButton(FontAwesome5.TrashAlt, "Clear console output"))
+            {
+                ClearOutput();
+            }
+
+            ImGui.SameLine();
+            float searchWidth = MathF.Max(90f, ImGui.GetContentRegionAvail().X - 230f);
+            ImGui.SetNextItemWidth(searchWidth);
+            _searchBuffer.InputText("##ConsoleSearch", 128);
+            if (!string.IsNullOrEmpty(_searchBuffer.Text))
+            {
+                ImGui.SameLine();
+                if (ImGui.SmallButton("x##ConsoleSearchClear"))
+                {
+                    _searchBuffer.Write(string.Empty);
+                }
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.List, "Show all lines", Filter == ConsoleFilter.All))
+            {
+                Filter = ConsoleFilter.All;
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.TimesCircle, "Show errors", Filter == ConsoleFilter.Errors))
+            {
+                Filter = ConsoleFilter.Errors;
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.ExclamationTriangle, "Show warnings", Filter == ConsoleFilter.Warnings))
+            {
+                Filter = ConsoleFilter.Warnings;
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.InfoCircle, "Show info / log lines", Filter == ConsoleFilter.Info))
+            {
+                Filter = ConsoleFilter.Info;
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Copy, "Copy visible output"))
+            {
+                CopyVisibleOutput();
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Sync, _autoScroll ? "Auto-scroll: on" : "Auto-scroll: off", _autoScroll))
+            {
+                _autoScroll = !_autoScroll;
+            }
+        }
+
+        /// <summary>
+        ///     Renders the filtered console output with auto-scroll.
         /// </summary>
         internal void RenderConsoleOutput()
         {
-            ImGui.BeginChild("ScrollingRegion", ImGui.GetContentRegionAvail(), false, ImGuiWindowFlags.HorizontalScrollbar);
+            float commandHeight = 32f;
+            float outputHeight = MathF.Max(48f, ImGui.GetContentRegionAvail().Y - commandHeight);
+            ImGui.BeginChild("ScrollingRegion", new Vector2F(0f, outputHeight), false, ImGuiWindowFlags.HorizontalScrollbar);
 
             string consoleOutput = stringWriter.ToString();
+            RefreshMetrics();
             string[] consoleLines = consoleOutput.Split(new[] {Environment.NewLine}, StringSplitOptions.None);
-
-            foreach (string line in consoleLines)
+            bool hasVisibleLine = false;
+            for (int i = 0; i < consoleLines.Length; i++)
             {
+                string line = consoleLines[i];
+                if (!ShouldShowLine(line))
+                {
+                    continue;
+                }
+
                 RenderConsoleLine(line);
+                hasVisibleLine = true;
+            }
+
+            if (!hasVisibleLine)
+            {
+                ImGui.TextDisabled(consoleOutput.Length == 0
+                    ? "Console output is empty. Logs and diagnostics appear here."
+                    : "No console lines match the current search and filter.");
+            }
+
+            if (_autoScroll && consoleOutput.Length != _lastOutputLength)
+            {
+                ImGui.SetScrollHereY(1f);
+                _lastOutputLength = consoleOutput.Length;
             }
 
             ImGui.EndChild();
+        }
+
+        private void RenderCommandBar()
+        {
+            ImGui.Separator();
+            ImGui.TextColored(new Vector4F(0.35f, 0.72f, 0.95f, 1f), ">");
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(-1f);
+            if (_commandBuffer.InputText("##ConsoleCommand", 256, ImGuiInputTextFlags.EnterReturnsTrue))
+            {
+                string command = _commandBuffer.Text;
+                _commandBuffer.Write(string.Empty);
+                ExecuteCommand(command);
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.BeginTooltip();
+                ImGui.TextUnformatted("Type 'help' and press Enter to list editor commands.");
+                ImGui.EndTooltip();
+            }
+        }
+
+        private void CopyVisibleOutput()
+        {
+            string consoleOutput = stringWriter.ToString();
+            string[] lines = consoleOutput.Split(new[] {Environment.NewLine}, StringSplitOptions.None);
+            StringWriter copy = new StringWriter();
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (ShouldShowLine(lines[i]))
+                {
+                    copy.WriteLine(lines[i]);
+                }
+            }
+
+            try
+            {
+                ImGui.SetClipboardText(copy.ToString());
+            }
+            catch
+            {
+                // Clipboard may be unavailable in headless sessions.
+            }
+        }
+
+        private bool ShouldShowLine(string line)
+        {
+            if (line == null)
+            {
+                return false;
+            }
+
+            string search = _searchBuffer.Text.Trim();
+            if (search.Length > 0 && line.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return false;
+            }
+
+            switch (Filter)
+            {
+                case ConsoleFilter.Errors:
+                    return IsErrorLine(line);
+                case ConsoleFilter.Warnings:
+                    return IsWarningLine(line);
+                case ConsoleFilter.Info:
+                    return IsInfoLine(line) && !IsErrorLine(line) && !IsWarningLine(line);
+                default:
+                    return true;
+            }
         }
 
         /// <summary>
@@ -233,6 +603,12 @@ namespace Alis.App.Engine.Windows
         /// <param name="line">The line</param>
         private static void RenderConsoleLine(string line)
         {
+            if (line.Length == 0)
+            {
+                ImGui.Spacing();
+                return;
+            }
+
             ImGui.PushId(line.GetHashCode());
 
             PushLineColor(line);
@@ -282,7 +658,47 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
-            ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(1.0f, 1.0f, 1.0f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.82f, 0.85f, 0.90f, 1.0f));
+        }
+
+        private static bool IsErrorLine(string line) =>
+            line.Contains("Error:", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Exception:", StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsWarningLine(string line) =>
+            line.Contains("Warning:", StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsInfoLine(string line) =>
+            line.Contains("Info:", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Log:", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Message:", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Trace:", StringComparison.OrdinalIgnoreCase);
+
+        private void WriteInfo(string message) => Console.WriteLine("Info: " + message);
+
+        private void WriteWarning(string message) => Console.WriteLine("Warning: " + message);
+
+        private static SceneShapeKind ParseShape(string shapeName)
+        {
+            switch ((shapeName ?? string.Empty).ToLowerInvariant())
+            {
+                case "circle":
+                    return SceneShapeKind.Circle;
+                case "triangle":
+                    return SceneShapeKind.Triangle;
+                case "capsule":
+                    return SceneShapeKind.Capsule;
+                case "line":
+                    return SceneShapeKind.Line;
+                case "polygon":
+                    return SceneShapeKind.Polygon;
+                case "text":
+                    return SceneShapeKind.Text;
+                case "empty":
+                    return SceneShapeKind.Empty;
+                default:
+                    return SceneShapeKind.Rectangle;
+            }
         }
     }
 }

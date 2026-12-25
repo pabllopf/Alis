@@ -100,6 +100,10 @@
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj"/>
     </ItemGroup>
 
+    <ItemGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm'">
+        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Media/FFmpeg/src/Alis.Extension.Media.FFmpeg.csproj"/>
+    </ItemGroup>
+
     <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
         <RuntimeIdentifiers>browser-wasm</RuntimeIdentifiers>
         <PublishAot>false</PublishAot>

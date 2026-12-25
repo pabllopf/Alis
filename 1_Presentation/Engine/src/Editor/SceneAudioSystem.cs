@@ -139,6 +139,32 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Starts a looping preview of a registered clip and returns its voice handle, or 0.
+        /// </summary>
+        public long PlayLoopClip(int clipId, float gain = 1f)
+        {
+            if (_disposed || !_library.TryGet(ClipKey(clipId), out _))
+            {
+                return 0;
+            }
+
+            return _engine.StartLoop(ClipKey(clipId), gain);
+        }
+
+        /// <summary>
+        ///     Stops all voices of a scene audio clip.
+        /// </summary>
+        public bool StopClip(int clipId)
+        {
+            if (_disposed)
+            {
+                return false;
+            }
+
+            return _engine.Stop(ClipKey(clipId)) > 0;
+        }
+
+        /// <summary>
         ///     Plays the audio source attached to a scene object, respecting 2D/spatial mode and loop flags.
         /// </summary>
         public bool PlayObject(int objectId)

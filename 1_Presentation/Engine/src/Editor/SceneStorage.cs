@@ -87,6 +87,46 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        ///     Deletes a stored scene by name.
+        /// </summary>
+        public static bool Delete(string projectRoot, string sceneName)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName))
+            {
+                return false;
+            }
+
+            string safeName = SanitizeName(sceneName);
+            if (OperatingSystem.IsBrowser())
+            {
+                string key = BrowserPrefix + safeName;
+                if (EmscriptenWeb.StorageGet(key) == null)
+                {
+                    return false;
+                }
+
+                EmscriptenWeb.StorageRemove(key);
+                return true;
+            }
+
+            try
+            {
+                string path = Path.Combine(ResolveDirectory(projectRoot), safeName + ".scene.json");
+                if (!File.Exists(path))
+                {
+                    return false;
+                }
+
+                File.Delete(path);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private static string ResolveDirectory(string projectRoot)
         {
             if (!string.IsNullOrWhiteSpace(projectRoot) &&

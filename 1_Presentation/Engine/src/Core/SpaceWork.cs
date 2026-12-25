@@ -146,6 +146,7 @@ namespace Alis.App.Engine.Core
         /// </summary>
         public SpaceWork()
         {
+            ToolWindows = new EditorToolWindowManager();
             Editor = new EditorState();
             TopMenuAction.SetSpaceWork(this);
             DockSpaceMenu = new DockSpaceMenu(this);
@@ -158,6 +159,16 @@ namespace Alis.App.Engine.Core
             ProjectWindow = new ProjectWindow(this);
             AudioPlayerWindow = new AudioPlayerWindow(this);
             AssetsWindow = new AssetsWindow(this);
+
+            ToolWindows.RegisterWindow(EditorToolWindowId.Hierarchy, SolutionWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Project, ProjectWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Inspector, InspectorWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Assets, AssetsWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Console, ConsoleWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.AudioPlayer, AudioPlayerWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Settings, SettingsWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Scene, SceneWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Game, GameWindow.NameWindow);
 
             BottomMenu = new BottomMenu(this);
 
@@ -199,6 +210,11 @@ namespace Alis.App.Engine.Core
         ///     Gets the 2D editor state shared by the editor windows.
         /// </summary>
         public EditorState Editor { get; }
+
+        /// <summary>
+        ///     Gets the tool window visibility, focus and dock management state.
+        /// </summary>
+        public EditorToolWindowManager ToolWindows { get; }
 
         /// <summary>
         ///     Gets the value of the console window
@@ -356,16 +372,57 @@ namespace Alis.App.Engine.Core
             ImNodeDemo.Run();
             IconDemo.Run();
 
-            SettingsWindow.Render();
-            BottomMenu.Render();
-            ConsoleWindow.Render();
-            GameWindow.Render();
-            InspectorWindow.Render();
-            SolutionWindow.Render();
-            SceneWindow.Render();
-            ProjectWindow.Render();
-            AudioPlayerWindow.Render();
-            AssetsWindow.Render();
+            EditorToolWindowManager toolWindows = ToolWindows;
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Settings))
+            {
+                SettingsWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Console))
+            {
+                ConsoleWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Game))
+            {
+                GameWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Inspector))
+            {
+                InspectorWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Hierarchy))
+            {
+                SolutionWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Scene))
+            {
+                SceneWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Project))
+            {
+                ProjectWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.AudioPlayer))
+            {
+                AudioPlayerWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Assets))
+            {
+                AssetsWindow.Render();
+            }
+            else
+            {
+                AssetsWindow.StopPlayback();
+            }
+
+            BottomMenu.RenderInline();
         }
     }
 }
