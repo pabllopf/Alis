@@ -239,6 +239,11 @@ namespace Alis.App.Engine.Editor
         public SceneNodeGraph NodeGraph { get; set; }
 
         /// <summary>
+        ///     Gets or sets the precompiled C# script components attached to this object.
+        /// </summary>
+        public List<SceneScriptAttachment> Scripts { get; set; } = new List<SceneScriptAttachment>();
+
+        /// <summary>
         ///     Creates a deep copy of the object.
         /// </summary>
         public SceneObject Clone() => new SceneObject
@@ -288,8 +293,26 @@ namespace Alis.App.Engine.Editor
             AudioVolume = AudioVolume,
             AudioMaxDistance = AudioMaxDistance,
             Behaviors = CloneBehaviors(Behaviors),
-            NodeGraph = NodeGraph != null ? NodeGraph.Clone() : null
+            NodeGraph = NodeGraph != null ? NodeGraph.Clone() : null,
+            Scripts = CloneScripts(Scripts)
         };
+
+        private static List<SceneScriptAttachment> CloneScripts(List<SceneScriptAttachment> scripts)
+        {
+            List<SceneScriptAttachment> clone = new List<SceneScriptAttachment>(scripts != null ? scripts.Count : 0);
+            if (scripts != null)
+            {
+                for (int i = 0; i < scripts.Count; i++)
+                {
+                    if (scripts[i] != null)
+                    {
+                        clone.Add(scripts[i].Clone());
+                    }
+                }
+            }
+
+            return clone;
+        }
 
         private static List<SceneBehavior> CloneBehaviors(List<SceneBehavior> behaviors)
         {

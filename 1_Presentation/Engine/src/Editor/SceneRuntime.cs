@@ -14,9 +14,12 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Initializes the runtime systems for a runtime scene snapshot.
         /// </summary>
-        public SceneRuntime(SceneDocument runtimeScene, Func<IPlayer> audioPlayerFactory = null)
+        public SceneRuntime(SceneDocument runtimeScene, Func<IPlayer> audioPlayerFactory = null,
+            SceneScriptRegistry scriptRegistry = null)
         {
             Scene = runtimeScene ?? throw new ArgumentNullException(nameof(runtimeScene));
+            Events = new SceneEventBus();
+            Services = new SceneServiceRegistry();
             Ecs = new SceneEcsRuntime(Scene);
             Input = new SceneInputSystem();
             Physics = new ScenePhysicsWorld(Scene);
@@ -24,6 +27,7 @@ namespace Alis.App.Engine.Editor
             Audio = new SceneAudioSystem(Scene, audioPlayerFactory);
             Gameplay = new SceneGameplaySystem();
             Scripts = new SceneNodeScriptSystem();
+            CSharpScripts = new SceneScriptSystem(scriptRegistry);
             Camera = new SceneCameraSystem();
             Culling = new SceneCullingSystem();
         }
@@ -51,6 +55,18 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>Gets the runtime visual node-script system.</summary>
         public SceneNodeScriptSystem Scripts { get; }
+
+        /// <summary>Gets the runtime precompiled C# script system.</summary>
+        public SceneScriptSystem CSharpScripts { get; }
+
+        /// <summary>Gets the typed runtime event bus.</summary>
+        public SceneEventBus Events { get; }
+
+        /// <summary>Gets the owner-scoped task scheduler.</summary>
+        public SceneScriptScheduler Scheduler => CSharpScripts.Scheduler;
+
+        /// <summary>Gets the runtime service registry.</summary>
+        public SceneServiceRegistry Services { get; }
 
         /// <summary>Gets the runtime camera system.</summary>
         public SceneCameraSystem Camera { get; }
@@ -117,6 +133,7 @@ namespace Alis.App.Engine.Editor
             Ecs.SyncFromScene();
             Gameplay.Step(this, dt);
             Scripts.Step(this, dt);
+            CSharpScripts.Step(this, dt);
             Physics.Step(dt);
             Gameplay.ProcessTriggerEvents(this);
             Scripts.ProcessTriggerEvents(this);
@@ -141,6 +158,9 @@ namespace Alis.App.Engine.Editor
 
             Audio.Dispose();
             Scripts.Reset();
+            CSharpScripts.Dispose();
+            Events.Clear();
+            Services.Clear();
             Ecs.Dispose();
             _disposed = true;
         }
