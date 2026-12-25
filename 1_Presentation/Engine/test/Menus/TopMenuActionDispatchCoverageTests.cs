@@ -72,6 +72,7 @@ namespace Alis.App.Engine.Test.Menus
         [Fact]
         public void ExecuteMenuAction_WithDeferredActions_ReportsNotImplemented()
         {
+            TopMenuAction.SetSpaceWork(null);
             foreach (string action in DeferredActions)
             {
                 Exception exception = Record.Exception(() => TopMenuAction.ExecuteMenuAction(action));

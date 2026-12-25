@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
@@ -98,7 +99,7 @@ namespace Alis.App.Engine.Menus
         /// <summary>
         ///     Renders the menu bar content
         /// </summary>
-        private static void RenderMenuBarContent()
+        private void RenderMenuBarContent()
         {
             ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.15f, 0.15f, 0.15f, 1.0f));
             ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.15f, 0.15f, 0.15f, 1.0f));
@@ -157,13 +158,14 @@ namespace Alis.App.Engine.Menus
         /// <summary>
         ///     Renders the control buttons
         /// </summary>
-        private static void RenderControlButtons()
+        private void RenderControlButtons()
         {
             float controlOffset = ImGui.GetWindowWidth() * 0.5f - 65;
             ImGui.SameLine(controlOffset);
 
             if (ImGui.Button($"{FontAwesome5.Play}"))
             {
+                SpaceWork?.Editor?.Play();
                 Logger.Info("Iniciando...");
             }
 
@@ -171,6 +173,7 @@ namespace Alis.App.Engine.Menus
 
             if (ImGui.Button($"{FontAwesome5.Stop}"))
             {
+                SpaceWork?.Editor?.Stop();
                 Logger.Info("Deteniendo...");
             }
 
@@ -178,6 +181,7 @@ namespace Alis.App.Engine.Menus
 
             if (ImGui.Button($"{FontAwesome5.Pause}"))
             {
+                SpaceWork?.Editor?.TogglePause();
                 Logger.Info("Pausando...");
             }
 
@@ -185,6 +189,11 @@ namespace Alis.App.Engine.Menus
 
             if (ImGui.Button($"{FontAwesome5.Pen}"))
             {
+                if (SpaceWork?.Editor != null)
+                {
+                    SpaceWork.Editor.Tool = EditorTool.Move;
+                }
+
                 Logger.Info("Editando...");
             }
 
@@ -192,6 +201,7 @@ namespace Alis.App.Engine.Menus
 
             if (ImGui.Button($"{FontAwesome5.Save}"))
             {
+                SpaceWork?.Editor?.SaveScene(SpaceWork.Project.Path);
                 Logger.Info("Guardando...");
             }
 

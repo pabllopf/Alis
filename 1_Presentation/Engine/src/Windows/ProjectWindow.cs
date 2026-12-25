@@ -1,83 +1,142 @@
-// --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
-//  File:ProjectWindow.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
-
 using System;
+using System.Collections.Generic;
+using System.IO;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
+using Alis.App.Engine.Entity;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     The project window class
+    ///     The project and scene management window.
     /// </summary>
-    /// <seealso cref="IWindow" />
     public class ProjectWindow : IWindow
     {
         /// <summary>
-        ///     The stream
+        ///     The window name.
         /// </summary>
         public static readonly string NameWindow = $"{FontAwesome5.Stream} Project";
 
+        private string _selectedSceneName = string.Empty;
+
         /// <summary>
-        ///     Initializes a new instance of the <see cref="ProjectWindow" /> class
+        ///     Initializes a new instance of the <see cref="ProjectWindow" /> class.
         /// </summary>
-        /// <param name="spaceWork">The space work</param>
         public ProjectWindow(SpaceWork spaceWork) => SpaceWork = spaceWork;
 
         /// <summary>
-        ///     Initializes this instance
+        ///     Gets the space work.
+        /// </summary>
+        public SpaceWork SpaceWork { get; }
+
+        /// <summary>
+        ///     Initializes this instance.
         /// </summary>
         public void Initialize()
         {
         }
 
         /// <summary>
-        ///     Starts this instance
+        ///     Starts this instance.
         /// </summary>
         public void Start()
         {
         }
 
         /// <summary>
-        ///     Renders this instance
+        ///     Renders the project window.
         /// </summary>
         public void Render()
         {
             ImGui.Begin(NameWindow, ImGuiWindowFlags.MenuBar | ImGuiWindowFlags.NoCollapse);
+            EditorState editor = SpaceWork?.Editor;
+            if (editor == null)
+            {
+                ImGui.End();
+                return;
+            }
 
+            Project project = SpaceWork.Project;
+            ImGui.TextDisabled("Project");
+            ImGui.Text($"Name: {project.Name}");
+            ImGui.Text($"Path: {project.Path}");
+            ImGui.Text($"Version: {project.EditorVersion}");
+            ImGui.Text($"Cloud: {project.CloudStatus}");
+
+            EditorUi.Section("Scene");
+            ImGui.Text($"Current: {editor.Scene.Name}");
+            ImGui.Text($"Objects: {editor.Scene.Objects.Count}");
+            ImGui.Text($"World: {editor.Scene.WorldSize.X:0} x {editor.Scene.WorldSize.Y:0}");
+            if (OperatingSystem.IsBrowser())
+            {
+                ImGui.TextDisabled("Storage: browser localStorage");
+            }
+            else
+            {
+                string directory = string.IsNullOrWhiteSpace(project.Path)
+                    ? Path.Combine(Path.GetTempPath(), "AlisEngine", "Scenes")
+                    : Path.Combine(project.Path, "Assets", "Scenes");
+                ImGui.TextDisabled($"Folder: {directory}");
+            }
+
+            EditorUi.Section("Saved scenes");
+            List<string> savedScenes = SceneStorage.ListScenes(project.Path);
+            if (string.IsNullOrEmpty(_selectedSceneName) || !savedScenes.Contains(_selectedSceneName))
+            {
+                _selectedSceneName = savedScenes.Count > 0 ? savedScenes[0] : string.Empty;
+            }
+
+            ImGui.SetNextItemWidth(-1f);
+            string preview = string.IsNullOrEmpty(_selectedSceneName) ? "No saved scenes" : _selectedSceneName;
+            if (ImGui.BeginCombo("##SavedScenes", preview))
+            {
+                for (int i = 0; i < savedScenes.Count; i++)
+                {
+                    string sceneName = savedScenes[i];
+                    if (ImGui.Selectable(sceneName, string.Equals(sceneName, _selectedSceneName, StringComparison.Ordinal)))
+                    {
+                        _selectedSceneName = sceneName;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            ImGui.BeginDisabled(editor.IsPlaying);
+            if (ImGui.Button("New Scene"))
+            {
+                editor.NewScene();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Sample Scene"))
+            {
+                editor.LoadSampleScene();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Save"))
+            {
+                if (editor.SaveScene(project.Path))
+                {
+                    _selectedSceneName = editor.Scene.Name;
+                }
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Load"))
+            {
+                string targetName = string.IsNullOrEmpty(_selectedSceneName) ? editor.Scene.Name : _selectedSceneName;
+                editor.LoadScene(project.Path, targetName);
+            }
+
+            ImGui.EndDisabled();
+
+            EditorUi.Section("Status");
+            ImGui.TextWrapped(editor.StatusMessage ?? string.Empty);
             ImGui.End();
         }
-
-        /// <summary>
-        ///     Gets the value of the space work
-        /// </summary>
-        public SpaceWork SpaceWork { get; }
     }
 }

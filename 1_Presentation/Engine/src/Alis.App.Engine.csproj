@@ -66,6 +66,11 @@
 
 
 
+    <PropertyGroup Condition="'$(Configuration)' == 'Release' AND '$(RuntimeIdentifier)' != '' AND '$(RuntimeIdentifier)' != 'browser-wasm' AND '$(PublishAot)' == ''">
+        <!-- Activa NativeAOT solo para el ejecutable, sin propagar la propiedad global a los proyectos referenciados. -->
+        <PublishAot>true</PublishAot>
+    </PropertyGroup>
+
     <ItemGroup>
         <ProjectReference
             Include="

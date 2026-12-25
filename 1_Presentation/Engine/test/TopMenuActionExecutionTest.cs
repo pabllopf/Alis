@@ -65,11 +65,22 @@ namespace Alis.App.Engine.Test
         ///     Tests that execute menu action when action is new scene throws not supported exception
         /// </summary>
         [Fact]
-        public void ExecuteMenuAction_WhenActionIsNewScene_ThrowsNotSupportedException()
+        public void ExecuteMenuAction_WhenActionIsNewScene_WithEditor_CreatesNewScene()
         {
-            Exception exception = Record.Exception(() => TopMenuAction.ExecuteMenuAction("New Scene"));
+            Alis.App.Engine.Core.SpaceWork spaceWork = new Alis.App.Engine.Core.SpaceWork();
+            TopMenuAction.SetSpaceWork(spaceWork);
 
-            Assert.IsType<NotSupportedException>(exception);
+            try
+            {
+                TopMenuAction.ExecuteMenuAction("New Scene");
+
+                Assert.Equal("New Scene", spaceWork.Editor.Scene.Name);
+                Assert.Empty(spaceWork.Editor.Scene.Objects);
+            }
+            finally
+            {
+                TopMenuAction.SetSpaceWork(null);
+            }
         }
     }
 }

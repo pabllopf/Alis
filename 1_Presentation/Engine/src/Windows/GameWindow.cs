@@ -1,82 +1,161 @@
-// --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
-//  File:GameWindow.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
-
+using System;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
+using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     The game window class
+    ///     The runtime preview window.
     /// </summary>
     internal class GameWindow : IWindow
     {
         /// <summary>
-        ///     The gamepad
+        ///     The window name.
         /// </summary>
         public static readonly string NameWindow = $"{FontAwesome5.Gamepad} Game";
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="GameWindow" /> class
+        ///     Initializes a new instance of the <see cref="GameWindow" /> class.
         /// </summary>
-        /// <param name="spaceWork">The space work</param>
         public GameWindow(SpaceWork spaceWork) => SpaceWork = spaceWork;
 
         /// <summary>
-        ///     Initializes this instance
+        ///     Gets the space work.
+        /// </summary>
+        public SpaceWork SpaceWork { get; }
+
+        /// <summary>
+        ///     Initializes this instance.
         /// </summary>
         public void Initialize()
         {
         }
 
         /// <summary>
-        ///     Starts this instance
+        ///     Starts this instance.
         /// </summary>
         public void Start()
         {
         }
 
         /// <summary>
-        ///     Renders this instance
+        ///     Renders the game window.
         /// </summary>
         public void Render()
         {
+            ImGui.Begin(NameWindow, ImGuiWindowFlags.MenuBar | ImGuiWindowFlags.NoCollapse);
+            EditorState editor = SpaceWork?.Editor;
+            if (editor == null)
+            {
+                ImGui.End();
+                return;
+            }
 
-            ImGui.Begin(NameWindow);
-
+            RenderToolbar(editor);
+            ImGui.Separator();
+            RenderViewport(editor);
             ImGui.End();
         }
 
-        /// <summary>
-        ///     Gets the value of the space work
-        /// </summary>
-        public SpaceWork SpaceWork { get; }
+        private static void RenderToolbar(EditorState editor)
+        {
+            if (EditorUi.ToolbarButton(FontAwesome5.Play, "Play", editor.IsPlaying && !editor.IsPaused, !editor.IsPlaying))
+            {
+                editor.Play();
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.Stop, "Stop", false, editor.IsPlaying))
+            {
+                editor.Stop();
+            }
+
+            ImGui.SameLine();
+            string pauseIcon = editor.IsPaused ? FontAwesome5.Play : FontAwesome5.Pause;
+            if (EditorUi.ToolbarButton(pauseIcon, editor.IsPaused ? "Resume" : "Pause", editor.IsPlaying && editor.IsPaused, editor.IsPlaying))
+            {
+                editor.TogglePause();
+            }
+
+            ImGui.SameLine();
+            if (EditorUi.ToolbarButton(FontAwesome5.StepForward, "Step one frame"))
+            {
+                editor.Step();
+            }
+
+            ImGui.SameLine();
+            string state = editor.IsPlaying ? (editor.IsPaused ? "Paused" : "Playing") : "Edit Mode";
+            if (editor.IsPlaying)
+            {
+                ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), state);
+            }
+            else
+            {
+                ImGui.TextDisabled(state);
+            }
+
+            ImGui.SameLine();
+            ImGui.Text($"Time {editor.RuntimeTime:0.00}s  |  FPS {ImGui.GetIo().Framerate:0}");
+        }
+
+        private static void RenderViewport(EditorState editor)
+        {
+            Vector2F available = ImGui.GetContentRegionAvail();
+            if (available.X < 8f || available.Y < 8f)
+            {
+                return;
+            }
+
+            Vector2F canvasMin = ImGui.GetCursorScreenPos();
+            Vector2F canvasSize = new Vector2F(MathF.Max(1f, available.X), MathF.Max(1f, available.Y));
+            ImGui.InvisibleButton("##GameCanvas", canvasSize, ImGuiButtonFlags.MouseButtonLeft);
+
+            SceneDocument scene = editor.ActiveScene;
+            SceneView view = new SceneView
+            {
+                Origin = canvasMin,
+                Size = canvasSize,
+                Center = new Vector2F(scene.WorldSize.X * 0.5f, scene.WorldSize.Y * 0.5f),
+                Zoom = 1f
+            };
+
+            float padding = 8f;
+            float worldWidth = MathF.Max(1f, scene.WorldSize.X);
+            float worldHeight = MathF.Max(1f, scene.WorldSize.Y);
+            view.Zoom = Math.Clamp(
+                MathF.Min(
+                    MathF.Max(1f, canvasSize.X - padding * 2f) / worldWidth,
+                    MathF.Max(1f, canvasSize.Y - padding * 2f) / worldHeight),
+                0.02f,
+                16f);
+
+            ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+            SceneRenderer.DrawCanvasBackground(drawList, view, scene);
+
+            Vector2F worldMin = view.WorldToScreen(new Vector2F(0f, 0f));
+            Vector2F worldMax = view.WorldToScreen(scene.WorldSize);
+            Vector2F clipMin = new Vector2F(
+                MathF.Max(canvasMin.X, MathF.Min(worldMin.X, worldMax.X)),
+                MathF.Max(canvasMin.Y, MathF.Min(worldMin.Y, worldMax.Y)));
+            Vector2F clipMax = new Vector2F(
+                MathF.Min(canvasMin.X + canvasSize.X, MathF.Max(worldMin.X, worldMax.X)),
+                MathF.Min(canvasMin.Y + canvasSize.Y, MathF.Max(worldMin.Y, worldMax.Y)));
+
+            drawList.PushClipRect(clipMin, clipMax, true);
+            SceneRenderer.DrawSceneObjects(drawList, scene, view, false);
+            drawList.PopClipRect();
+
+            if (!editor.IsPlaying)
+            {
+                string message = "Scene preview - press Play to simulate";
+                Vector2F size = ImGui.CalcTextSize(message);
+                Vector2F min = new Vector2F(canvasMin.X + 8f, canvasMin.Y + canvasSize.Y - size.Y - 12f);
+                drawList.AddRectFilled(min, new Vector2F(min.X + size.X + 12f, min.Y + size.Y + 6f), ImGui.GetColorU32(new Vector4F(0.02f, 0.025f, 0.03f, 0.78f)), 3f);
+                drawList.AddText(new Vector2F(min.X + 6f, min.Y + 3f), ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.9f)), message);
+            }
+        }
     }
 }

@@ -408,6 +408,46 @@ namespace Alis.Core.Graphic.Platforms.Web
         private static extern bool SaveFileNative(string filename, byte[] data, int dataLength);
 
         /// <summary>
+        /// Reads a persistent browser storage value.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "alisStorageGet", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern IntPtr StorageGetNative(string key);
+
+        /// <summary>
+        /// Writes a persistent browser storage value.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "alisStorageSet", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int StorageSetNative(string key, string value);
+
+        /// <summary>
+        /// Removes a persistent browser storage value.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "alisStorageRemove", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void StorageRemoveNative(string key);
+
+        /// <summary>
+        /// Reads the keys matching a prefix from persistent browser storage.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "alisStorageKeys", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern IntPtr StorageKeysNative(string prefix);
+
+        /// <summary>
+        /// Releases a string allocated by the browser storage bridge.
+        /// </summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "alisStorageFree", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void StorageFreeNative(IntPtr pointer);
+
+        /// <summary>
         /// Copies the to clipboard native using the specified text
         /// </summary>
         /// <param name="text">The text</param>
@@ -954,6 +994,70 @@ namespace Alis.Core.Graphic.Platforms.Web
         public static bool SaveFile(string filename, byte[] data, int dataLength)
         {
             return SaveFileNative(filename, data, dataLength);
+        }
+
+        /// <summary>
+        ///     Gets a persistent value from browser storage, or null when missing.
+        /// </summary>
+        public static string StorageGet(string key)
+        {
+            IntPtr pointer = StorageGetNative(key ?? string.Empty);
+            if (pointer == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            try
+            {
+                return Marshal.PtrToStringUTF8(pointer);
+            }
+            finally
+            {
+                StorageFreeNative(pointer);
+            }
+        }
+
+        /// <summary>
+        ///     Sets a persistent value in browser storage.
+        /// </summary>
+        public static bool StorageSet(string key, string value)
+        {
+            return StorageSetNative(key ?? string.Empty, value ?? string.Empty) != 0;
+        }
+
+        /// <summary>
+        ///     Removes a persistent value from browser storage.
+        /// </summary>
+        public static void StorageRemove(string key)
+        {
+            StorageRemoveNative(key ?? string.Empty);
+        }
+
+        /// <summary>
+        ///     Gets the keys in browser storage that start with the given prefix.
+        /// </summary>
+        public static string[] StorageKeys(string prefix)
+        {
+            IntPtr pointer = StorageKeysNative(prefix ?? string.Empty);
+            if (pointer == IntPtr.Zero)
+            {
+                return Array.Empty<string>();
+            }
+
+            try
+            {
+                string text = Marshal.PtrToStringUTF8(pointer);
+                if (string.IsNullOrEmpty(text))
+                {
+                    return Array.Empty<string>();
+                }
+
+                return text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            }
+            finally
+            {
+                StorageFreeNative(pointer);
+            }
         }
 
         /// <summary>
