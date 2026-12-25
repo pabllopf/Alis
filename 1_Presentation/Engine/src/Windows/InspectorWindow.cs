@@ -481,6 +481,7 @@ namespace Alis.App.Engine.Windows
             RenderAnimatorSection(editor, selected);
             RenderAudioSection(editor, selected);
             RenderGameplaySection(editor, selected);
+            RenderNodeScriptSection(editor, selected);
 
             EditorUi.Section("Physics 2D");
             bool physicsEnabled = selected.PhysicsEnabled;
@@ -1018,6 +1019,39 @@ namespace Alis.App.Engine.Windows
 
                 clip.Priority = priority;
             }
+        }
+
+        private void RenderNodeScriptSection(EditorState editor, SceneObject selected)
+        {
+            EditorUi.Section("Node Script");
+            SceneNodeGraph graph = selected.NodeGraph;
+            if (graph == null)
+            {
+                ImGui.TextDisabled("No visual script attached.");
+                ImGui.BeginDisabled(editor.IsPlaying);
+                if (ImGui.Button("Create Node Graph"))
+                {
+                    editor.EnsureNodeGraph(selected);
+                }
+
+                ImGui.EndDisabled();
+                return;
+            }
+
+            ImGui.Text($"Nodes: {graph.Nodes.Count} · Links: {graph.Links.Count} · {(graph.Enabled ? "Enabled" : "Disabled")}");
+            if (ImGui.Button("Open Node Graph"))
+            {
+                SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.NodeGraph);
+            }
+
+            ImGui.SameLine();
+            ImGui.BeginDisabled(editor.IsPlaying);
+            if (ImGui.Button("Delete Node Graph"))
+            {
+                editor.DeleteNodeGraph(selected);
+            }
+
+            ImGui.EndDisabled();
         }
 
         private void RenderGameplaySection(EditorState editor, SceneObject selected)

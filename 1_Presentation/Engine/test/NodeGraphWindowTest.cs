@@ -1,0 +1,127 @@
+using System;
+using System.IO;
+using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
+using Alis.App.Engine.Windows;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Extension.Graphic.Ui;
+using Xunit;
+
+namespace Alis.App.Engine.Test
+{
+    /// <summary>
+    ///     Tests for the visual node graph tool window, its tool-window registration and console commands.
+    /// </summary>
+    public class NodeGraphWindowTest
+    {
+        [Fact]
+        public void NodeGraphWindow_RegistersAsToolWindowAndExposesDedicatedTitle()
+        {
+            Assert.Contains("Node Graph", NodeGraphWindow.WindowName);
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+            Assert.True(manager.IsVisible(EditorToolWindowId.NodeGraph));
+            manager.Hide(EditorToolWindowId.NodeGraph);
+            Assert.False(manager.IsVisible(EditorToolWindowId.NodeGraph));
+            manager.Toggle(EditorToolWindowId.NodeGraph);
+            Assert.True(manager.IsVisible(EditorToolWindowId.NodeGraph));
+        }
+
+        [NativeImGuiFact]
+        public void NodeGraphWindow_RendersFreeGraphAndSampleBlueprint()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            NodeGraphWindow window = new NodeGraphWindow(spaceWork);
+            try
+            {
+                ImDrawData noSelection = session.RenderWindow(window.Render);
+                Assert.True(noSelection.Valid != 0);
+                Assert.True(noSelection.TotalVtxCount > 0);
+
+                spaceWork.Editor.SelectObject(16);
+                Assert.Null(spaceWork.Editor.GetSelectedObject().NodeGraph);
+                ImDrawData noGraph = session.RenderWindow(window.Render);
+                Assert.True(noGraph.Valid != 0);
+                Assert.True(noGraph.TotalVtxCount > 0);
+
+                spaceWork.Editor.SelectObject(15);
+                Assert.NotNull(spaceWork.Editor.GetSelectedObject().NodeGraph);
+                ImDrawData sample = session.RenderWindow(window.Render);
+                Assert.True(sample.Valid != 0);
+                Assert.True(sample.TotalVtxCount > 0);
+                ImDrawData sampleSecondFrame = session.RenderWindow(window.Render);
+                Assert.True(sampleSecondFrame.Valid != 0);
+                Assert.True(sampleSecondFrame.TotalVtxCount > 0);
+                Assert.True(spaceWork.Editor.GetSelectedObject().NodeGraph.Validate(out string error), error);
+                Vector2F nodeSize = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.GetNodeDimensions(1);
+                Assert.True(nodeSize.X >= 140f, $"node width was {nodeSize.X}");
+                Assert.True(nodeSize.Y > 30f, $"node height was {nodeSize.Y}");
+
+                spaceWork.Editor.Play();
+                ImDrawData playing = session.RenderWindow(window.Render);
+                Assert.True(playing.Valid != 0);
+                Assert.True(playing.TotalVtxCount > 0);
+                spaceWork.Editor.Stop();
+            }
+            finally
+            {
+                window.Dispose();
+            }
+        }
+
+        [Fact]
+        public void ConsoleWindow_NodeCommandsCreateWireInspectRemoveAndReportErrors()
+        {
+            SpaceWork spaceWork = new SpaceWork();
+            TextWriter originalOut = Console.Out;
+            ConsoleWindow window = new ConsoleWindow(spaceWork);
+            try
+            {
+                spaceWork.Editor.SelectObject(16);
+                window.ExecuteCommand("nodes");
+                Assert.True(window.Metrics.Info >= 1);
+
+                window.ExecuteCommand("node new");
+                SceneObject owner = spaceWork.Editor.GetSelectedObject();
+                Assert.NotNull(owner.NodeGraph);
+                Assert.Equal(2, owner.NodeGraph.Nodes.Count);
+
+                window.ClearOutput();
+                window.ExecuteCommand("node add branch");
+                Assert.Equal(3, owner.NodeGraph.Nodes.Count);
+                SceneGraphNode branch = owner.NodeGraph.Nodes[2];
+                Assert.Equal(SceneNodeKind.Branch, branch.Kind);
+
+                window.ExecuteCommand($"node link 2 {branch.Id}");
+                Assert.Equal(2, owner.NodeGraph.Links.Count);
+
+                int warningsBefore = window.Metrics.Warnings;
+                window.ExecuteCommand($"node link {branch.Id} 2");
+                Assert.Equal(warningsBefore + 1, window.Metrics.Warnings);
+                Assert.Equal(2, owner.NodeGraph.Links.Count);
+
+                window.ExecuteCommand("node info");
+                Assert.True(window.Metrics.Info >= 3);
+
+                window.ExecuteCommand($"node remove {branch.Id}");
+                Assert.Equal(2, owner.NodeGraph.Nodes.Count);
+                Assert.Single(owner.NodeGraph.Links);
+
+                window.ExecuteCommand("node delete");
+                Assert.Null(owner.NodeGraph);
+
+                warningsBefore = window.Metrics.Warnings;
+                window.ExecuteCommand("node add log");
+                Assert.Equal(warningsBefore + 1, window.Metrics.Warnings);
+
+                window.ExecuteCommand("help");
+                Assert.True(window.Metrics.Info > 0);
+            }
+            finally
+            {
+                window.Dispose();
+                Console.SetOut(originalOut);
+            }
+        }
+    }
+}

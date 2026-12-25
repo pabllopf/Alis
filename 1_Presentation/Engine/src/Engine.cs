@@ -1502,6 +1502,7 @@ namespace Alis.App.Engine
             DrawSidebarToolButton(EditorToolWindowId.Hierarchy, FontAwesome5.ProjectDiagram, "Explorer / Hierarchy (Shift+click to hide)");
             DrawSidebarToolButton(EditorToolWindowId.Project, FontAwesome5.Stream, "Project & Scenes (Shift+click to hide)");
             DrawSidebarToolButton(EditorToolWindowId.Inspector, FontAwesome5.InfoCircle, "Inspector (Shift+click to hide)");
+            DrawSidebarToolButton(EditorToolWindowId.NodeGraph, FontAwesome5.ProjectDiagram, "Node Graph / Visual Scripting (Shift+click to hide)");
             DrawSidebarToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, "Assets / Files (Shift+click to hide)");
             DrawSidebarToolButton(EditorToolWindowId.Preview, FontAwesome5.FileImage, "Preview (Shift+click to hide)");
             DrawSidebarToolButton(EditorToolWindowId.VideoPlayer, FontAwesome5.Film, "Video Player (Shift+click to hide)");
@@ -1833,6 +1834,7 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(SceneWindow.NameWindow, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(PreviewWindow.WindowName, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(VideoPlayerWindow.WindowName, dockIdCenterTop);
+            ImGui.DockBuilderDockWindow(NodeGraphWindow.WindowName, dockIdCenterTop);
 
             
             ImGui.DockBuilderDockWindow("Gizmo", dockIdCenterTop);
@@ -1855,6 +1857,7 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Scene, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Preview, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.VideoPlayer, dockIdCenterTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.NodeGraph, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Assets, dockIdCenterBottomLeft);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Console, dockIdCenterBottomLeft);
             }

@@ -240,7 +240,7 @@ namespace Alis.App.Engine.Windows
             switch (verb)
             {
                 case "help":
-                    WriteInfo("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id]");
+                    WriteInfo("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info");
                     break;
                 case "clear":
                     ClearOutput();
@@ -396,6 +396,40 @@ namespace Alis.App.Engine.Windows
                         WriteWarning("Usage: reset layout");
                     }
 
+                    break;
+                case "nodes":
+                    SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.NodeGraph);
+                    if (editor == null)
+                    {
+                        WriteWarning("No editor state available.");
+                    }
+                    else
+                    {
+                        SceneObject selectedObject = editor.GetSelectedObject();
+                        if (selectedObject == null)
+                        {
+                            WriteInfo("Node Graph window opened. Select an object to edit its node script.");
+                        }
+                        else if (selectedObject.NodeGraph == null)
+                        {
+                            WriteInfo($"Node Graph window opened for {selectedObject.Name} (no script yet; use 'node new').");
+                        }
+                        else
+                        {
+                            SceneNodeGraph selectedGraph = selectedObject.NodeGraph;
+                            WriteInfo($"Node Graph window opened for {selectedObject.Name}: nodes={selectedGraph.Nodes.Count}, links={selectedGraph.Links.Count}, enabled={selectedGraph.Enabled}.");
+                        }
+                    }
+
+                    break;
+                case "node":
+                    if (editor == null)
+                    {
+                        WriteWarning("No editor state available.");
+                        break;
+                    }
+
+                    ExecuteNodeCommand(editor, parts);
                     break;
                 default:
                     WriteWarning($"Unknown command '{verb}'. Type 'help' for available commands.");
@@ -679,6 +713,186 @@ namespace Alis.App.Engine.Windows
         private void WriteInfo(string message) => Console.WriteLine("Info: " + message);
 
         private void WriteWarning(string message) => Console.WriteLine("Warning: " + message);
+
+        private void ExecuteNodeCommand(EditorState editor, string[] parts)
+        {
+            if (parts.Length < 2)
+            {
+                WriteWarning("Usage: node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info");
+                return;
+            }
+
+            SceneObject owner = editor.GetSelectedObject();
+            if (owner == null)
+            {
+                WriteWarning("Select an object first (use 'select <id>').");
+                return;
+            }
+
+            string action = parts[1].ToLowerInvariant();
+            switch (action)
+            {
+                case "new":
+                    if (editor.IsPlaying)
+                    {
+                        WriteWarning("Stop play mode to edit node graphs.");
+                    }
+                    else if (owner.NodeGraph != null)
+                    {
+                        WriteInfo($"{owner.Name} already has a node graph with {owner.NodeGraph.Nodes.Count} nodes.");
+                    }
+                    else
+                    {
+                        SceneNodeGraph created = editor.EnsureNodeGraph(owner);
+                        WriteInfo(created != null ? $"Created node graph for {owner.Name} ({created.Nodes.Count} nodes)." : "Could not create node graph.");
+                    }
+
+                    break;
+                case "delete":
+                    WriteInfo(editor.DeleteNodeGraph(owner) ? $"Deleted node graph from {owner.Name}." : "No node graph to delete or play mode is active.");
+                    break;
+                case "add":
+                    if (owner.NodeGraph == null)
+                    {
+                        WriteWarning("No node graph. Run 'node new' first.");
+                        break;
+                    }
+
+                    if (parts.Length < 3 || !TryParseNodeKind(parts[2], out SceneNodeKind kind))
+                    {
+                        WriteWarning("Usage: node add start|tick|input|trigger|action|branch|delay|log");
+                        break;
+                    }
+
+                    SceneGraphNode added = editor.AddGraphNode(owner, kind);
+                    WriteInfo(added != null ? $"Added node #{added.Id} ({added.Kind}) to {owner.Name}." : "Could not add node (play mode active).");
+                    break;
+                case "remove":
+                    if (parts.Length < 3 || !int.TryParse(parts[2], out int removeNodeId))
+                    {
+                        WriteWarning("Usage: node remove <nodeId>");
+                        break;
+                    }
+
+                    WriteInfo(editor.RemoveGraphNode(owner, removeNodeId) ? $"Removed node #{removeNodeId}." : $"Node #{removeNodeId} not found or play mode active.");
+                    break;
+                case "link":
+                    if (owner.NodeGraph == null)
+                    {
+                        WriteWarning("No node graph. Run 'node new' first.");
+                        break;
+                    }
+
+                    if ((parts.Length != 4 && parts.Length < 6) ||
+                        !int.TryParse(parts[2], out int fromNodeId) ||
+                        !int.TryParse(parts[3], out int arg3))
+                    {
+                        WriteWarning("Usage: node link <fromNodeId> <toNodeId> or node link <fromNodeId> <fromPin> <toNodeId> <toPin>");
+                        break;
+                    }
+
+                    int fromPin = 0;
+                    int toNodeId;
+                    int toPin = 0;
+                    if (parts.Length == 4)
+                    {
+                        toNodeId = arg3;
+                    }
+                    else if (!int.TryParse(parts[4], out toNodeId) || !int.TryParse(parts[5], out toPin))
+                    {
+                        WriteWarning("Usage: node link <fromNodeId> <fromPin> <toNodeId> <toPin>");
+                        break;
+                    }
+                    else
+                    {
+                        fromPin = arg3;
+                    }
+
+                    SceneGraphLink link = editor.ConnectGraphNodes(owner, fromNodeId, fromPin, toNodeId, toPin, out string error);
+                    if (link != null)
+                    {
+                        WriteInfo($"Connected node #{fromNodeId}:{fromPin} -> node #{toNodeId}:{toPin} (link #{link.Id}).");
+                    }
+                    else
+                    {
+                        WriteWarning("Connection rejected: " + error);
+                    }
+
+                    break;
+                case "info":
+                    if (owner.NodeGraph == null)
+                    {
+                        WriteInfo($"{owner.Name} has no node graph.");
+                        break;
+                    }
+
+                    SceneNodeGraph graph = owner.NodeGraph;
+                    WriteInfo($"Graph '{graph.Name}' on {owner.Name}: nodes={graph.Nodes.Count}, links={graph.Links.Count}, enabled={graph.Enabled}, nextNodeId={graph.NextNodeId}, nextLinkId={graph.NextLinkId}");
+                    for (int i = 0; i < graph.Nodes.Count; i++)
+                    {
+                        SceneGraphNode node = graph.Nodes[i];
+                        if (node != null)
+                        {
+                            WriteInfo($"  node #{node.Id} {node.Kind} '{node.GetDisplayTitle()}' pos=({node.Position.X:0.#},{node.Position.Y:0.#}) enabled={node.Enabled}");
+                        }
+                    }
+
+                    for (int i = 0; i < graph.Links.Count; i++)
+                    {
+                        SceneGraphLink item = graph.Links[i];
+                        if (item != null)
+                        {
+                            WriteInfo($"  link #{item.Id} node #{item.FromNodeId}:{item.FromPin} -> node #{item.ToNodeId}:{item.ToPin}");
+                        }
+                    }
+
+                    break;
+                default:
+                    WriteWarning("Usage: node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info");
+                    break;
+            }
+        }
+
+        private static bool TryParseNodeKind(string text, out SceneNodeKind kind)
+        {
+            switch ((text ?? string.Empty).ToLowerInvariant())
+            {
+                case "start":
+                case "eventstart":
+                    kind = SceneNodeKind.EventStart;
+                    return true;
+                case "tick":
+                case "eventtick":
+                    kind = SceneNodeKind.EventTick;
+                    return true;
+                case "input":
+                case "eventinput":
+                    kind = SceneNodeKind.EventInput;
+                    return true;
+                case "trigger":
+                case "eventtrigger":
+                    kind = SceneNodeKind.EventTrigger;
+                    return true;
+                case "action":
+                    kind = SceneNodeKind.Action;
+                    return true;
+                case "branch":
+                case "if":
+                    kind = SceneNodeKind.Branch;
+                    return true;
+                case "delay":
+                case "wait":
+                    kind = SceneNodeKind.Delay;
+                    return true;
+                case "log":
+                case "print":
+                    kind = SceneNodeKind.Log;
+                    return true;
+                default:
+                    kind = SceneNodeKind.Action;
+                    return false;
+            }
+        }
 
         private static SceneShapeKind ParseShape(string shapeName)
         {

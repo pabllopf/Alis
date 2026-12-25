@@ -234,6 +234,11 @@ namespace Alis.App.Engine.Editor
         public List<SceneBehavior> Behaviors { get; set; } = new List<SceneBehavior>();
 
         /// <summary>
+        ///     Gets or sets the optional visual node-script graph attached to this object.
+        /// </summary>
+        public SceneNodeGraph NodeGraph { get; set; }
+
+        /// <summary>
         ///     Creates a deep copy of the object.
         /// </summary>
         public SceneObject Clone() => new SceneObject
@@ -282,7 +287,8 @@ namespace Alis.App.Engine.Editor
             AudioPlayOnStart = AudioPlayOnStart,
             AudioVolume = AudioVolume,
             AudioMaxDistance = AudioMaxDistance,
-            Behaviors = CloneBehaviors(Behaviors)
+            Behaviors = CloneBehaviors(Behaviors),
+            NodeGraph = NodeGraph != null ? NodeGraph.Clone() : null
         };
 
         private static List<SceneBehavior> CloneBehaviors(List<SceneBehavior> behaviors)

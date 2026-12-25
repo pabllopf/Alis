@@ -23,6 +23,7 @@ namespace Alis.App.Engine.Editor
             Animation = new SceneAnimationPlayer(Scene);
             Audio = new SceneAudioSystem(Scene, audioPlayerFactory);
             Gameplay = new SceneGameplaySystem();
+            Scripts = new SceneNodeScriptSystem();
             Camera = new SceneCameraSystem();
             Culling = new SceneCullingSystem();
         }
@@ -47,6 +48,9 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>Gets the runtime gameplay behavior system.</summary>
         public SceneGameplaySystem Gameplay { get; }
+
+        /// <summary>Gets the runtime visual node-script system.</summary>
+        public SceneNodeScriptSystem Scripts { get; }
 
         /// <summary>Gets the runtime camera system.</summary>
         public SceneCameraSystem Camera { get; }
@@ -112,8 +116,10 @@ namespace Alis.App.Engine.Editor
             Input.BeginStep();
             Ecs.SyncFromScene();
             Gameplay.Step(this, dt);
+            Scripts.Step(this, dt);
             Physics.Step(dt);
             Gameplay.ProcessTriggerEvents(this);
+            Scripts.ProcessTriggerEvents(this);
             Animation.Step(dt);
             DispatchAnimationEvents();
             Audio.Step(dt);
@@ -134,6 +140,7 @@ namespace Alis.App.Engine.Editor
             }
 
             Audio.Dispose();
+            Scripts.Reset();
             Ecs.Dispose();
             _disposed = true;
         }

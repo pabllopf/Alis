@@ -354,7 +354,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <param name="linkIds">The link ids</param>
         public static void GetSelectedLinks(ref int linkIds)
         {
-            ImNodesNative.ImNodes_GetSelectedLinks(linkIds);
+            ImNodesNative.ImNodes_GetSelectedLinks(ref linkIds);
         }
 
         /// <summary>
@@ -363,7 +363,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <param name="nodeIds">The node ids</param>
         public static void GetSelectedNodes(ref int nodeIds)
         {
-            ImNodesNative.ImNodes_GetSelectedNodes(nodeIds);
+            ImNodesNative.ImNodes_GetSelectedNodes(ref nodeIds);
         }
 
         /// <summary>
@@ -378,7 +378,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsAnyAttributeActive()
         {
-            byte ret = ImNodesNative.ImNodes_IsAnyAttributeActive(0);
+            byte ret = ImNodesNative.ImNodes_IsAnyAttributeActive(IntPtr.Zero);
             return ret != 0;
         }
 
@@ -389,7 +389,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsAnyAttributeActive(ref int attributeId)
         {
-            byte ret = ImNodesNative.ImNodes_IsAnyAttributeActive(attributeId);
+            byte ret = ImNodesNative.ImNodes_IsAnyAttributeActive_Ref(ref attributeId);
             return ret != 0;
         }
 
@@ -422,7 +422,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         public static bool IsLinkCreated(ref int startedAtAttributeId, ref int endedAtAttributeId)
         {
             byte[] createdFromSnap = new byte[1];
-            byte ret = ImNodesNative.ImNodes_IsLinkCreated_BoolPtr(startedAtAttributeId, endedAtAttributeId, createdFromSnap);
+            byte ret = ImNodesNative.ImNodes_IsLinkCreated_BoolPtr(ref startedAtAttributeId, ref endedAtAttributeId, createdFromSnap);
             return ret != 0;
         }
 
@@ -436,7 +436,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         public static bool IsLinkCreated(ref int startedAtAttributeId, ref int endedAtAttributeId, ref bool createdFromSnap)
         {
             byte[] createdFromSnapArray = new byte[1];
-            byte ret = ImNodesNative.ImNodes_IsLinkCreated_BoolPtr(startedAtAttributeId, endedAtAttributeId, createdFromSnapArray);
+            byte ret = ImNodesNative.ImNodes_IsLinkCreated_BoolPtr(ref startedAtAttributeId, ref endedAtAttributeId, createdFromSnapArray);
             createdFromSnap = createdFromSnapArray[0] != 0;
             return ret != 0;
         }
@@ -451,7 +451,8 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsLinkCreated(ref int startedAtNodeId, ref int startedAtAttributeId, ref int endedAtNodeId, ref int endedAtAttributeId)
         {
-            byte ret = ImNodesNative.ImNodes_IsLinkCreated_IntPtr(startedAtNodeId, startedAtAttributeId, endedAtNodeId, endedAtAttributeId, 0);
+            byte[] createdFromSnap = new byte[1];
+            byte ret = ImNodesNative.ImNodes_IsLinkCreated_IntPtr(ref startedAtNodeId, ref startedAtAttributeId, ref endedAtNodeId, ref endedAtAttributeId, createdFromSnap);
             return ret != 0;
         }
 
@@ -466,9 +467,9 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsLinkCreated(ref int startedAtNodeId, ref int startedAtAttributeId, ref int endedAtNodeId, ref int endedAtAttributeId, ref bool createdFromSnap)
         {
-            byte nativeCreatedFromSnapVal = createdFromSnap ? (byte) 1 : (byte) 0;
-            byte ret = ImNodesNative.ImNodes_IsLinkCreated_IntPtr(startedAtNodeId, startedAtAttributeId, endedAtNodeId, endedAtAttributeId, nativeCreatedFromSnapVal);
-            createdFromSnap = nativeCreatedFromSnapVal != 0;
+            byte[] createdFromSnapArray = new byte[1];
+            byte ret = ImNodesNative.ImNodes_IsLinkCreated_IntPtr(ref startedAtNodeId, ref startedAtAttributeId, ref endedAtNodeId, ref endedAtAttributeId, createdFromSnapArray);
+            createdFromSnap = createdFromSnapArray[0] != 0;
             return ret != 0;
         }
 
@@ -479,7 +480,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsLinkDestroyed(ref int linkId)
         {
-            byte ret = ImNodesNative.ImNodes_IsLinkDestroyed(linkId);
+            byte ret = ImNodesNative.ImNodes_IsLinkDestroyed(ref linkId);
             return ret != 0;
         }
 
@@ -489,9 +490,8 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsLinkDropped()
         {
-            int startedAtAttributeId = 0;
             byte includingDetachedLinks = 1;
-            byte ret = ImNodesNative.ImNodes_IsLinkDropped(startedAtAttributeId, includingDetachedLinks);
+            byte ret = ImNodesNative.ImNodes_IsLinkDropped(IntPtr.Zero, includingDetachedLinks);
             return ret != 0;
         }
 
@@ -503,7 +503,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         public static bool IsLinkDropped(ref int startedAtAttributeId)
         {
             byte includingDetachedLinks = 1;
-            byte ret = ImNodesNative.ImNodes_IsLinkDropped(includingDetachedLinks, includingDetachedLinks);
+            byte ret = ImNodesNative.ImNodes_IsLinkDropped_Ref(ref startedAtAttributeId, includingDetachedLinks);
             return ret != 0;
         }
 
@@ -516,7 +516,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         public static bool IsLinkDropped(ref int startedAtAttributeId, bool includingDetachedLinks)
         {
             byte nativeIncludingDetachedLinks = includingDetachedLinks ? (byte) 1 : (byte) 0;
-            byte ret = ImNodesNative.ImNodes_IsLinkDropped(nativeIncludingDetachedLinks, nativeIncludingDetachedLinks);
+            byte ret = ImNodesNative.ImNodes_IsLinkDropped_Ref(ref startedAtAttributeId, nativeIncludingDetachedLinks);
             return ret != 0;
         }
 
@@ -527,7 +527,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsLinkHovered(ref int linkId)
         {
-            byte ret = ImNodesNative.ImNodes_IsLinkHovered(linkId);
+            byte ret = ImNodesNative.ImNodes_IsLinkHovered(ref linkId);
             return ret != 0;
         }
 
@@ -549,7 +549,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsLinkStarted(ref int startedAtAttributeId)
         {
-            byte ret = ImNodesNative.ImNodes_IsLinkStarted(startedAtAttributeId);
+            byte ret = ImNodesNative.ImNodes_IsLinkStarted(ref startedAtAttributeId);
             return ret != 0;
         }
 
@@ -560,7 +560,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsNodeHovered(ref int nodeId)
         {
-            byte ret = ImNodesNative.ImNodes_IsNodeHovered(nodeId);
+            byte ret = ImNodesNative.ImNodes_IsNodeHovered(ref nodeId);
             return ret != 0;
         }
 
@@ -582,7 +582,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Node
         /// <returns>The bool</returns>
         public static bool IsPinHovered(ref int attributeId)
         {
-            byte ret = ImNodesNative.ImNodes_IsPinHovered(attributeId);
+            byte ret = ImNodesNative.ImNodes_IsPinHovered(ref attributeId);
             return ret != 0;
         }
 

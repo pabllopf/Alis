@@ -593,7 +593,44 @@ namespace Alis.App.Engine.Editor
                 Priority = 1
             });
 
+            SceneObject goalTrigger = scene.FindObject(15);
+            if (goalTrigger != null)
+            {
+                goalTrigger.NodeGraph = CreateSampleGoalGraph();
+            }
+
             return scene;
+        }
+
+        private static SceneNodeGraph CreateSampleGoalGraph()
+        {
+            SceneNodeGraph graph = new SceneNodeGraph {Name = "Goal Blueprint"};
+            SceneGraphNode start = graph.AddNode(SceneNodeKind.EventStart, new Vector2F(40f, 40f));
+            SceneGraphNode ready = graph.AddNode(SceneNodeKind.Log, new Vector2F(300f, 40f));
+            ready.Title = "Log Ready";
+            ready.Message = "Goal trigger armed";
+            SceneGraphNode trigger = graph.AddNode(SceneNodeKind.EventTrigger, new Vector2F(40f, 200f));
+            SceneGraphNode branch = graph.AddNode(SceneNodeKind.Branch, new Vector2F(300f, 200f));
+            branch.Condition = SceneNodeConditionKind.TargetActive;
+            branch.TargetObjectId = 3;
+            SceneGraphNode reached = graph.AddNode(SceneNodeKind.Log, new Vector2F(580f, 160f));
+            reached.Title = "Log Goal Reached";
+            reached.Message = "Goal reached!";
+            SceneGraphNode celebrate = graph.AddNode(SceneNodeKind.Action, new Vector2F(580f, 280f));
+            celebrate.Title = "Celebrate";
+            celebrate.ActionKind = SceneActionKind.PlayAnimation;
+            celebrate.TargetObjectId = 7;
+            celebrate.ClipId = 1;
+            SceneGraphNode missed = graph.AddNode(SceneNodeKind.Log, new Vector2F(580f, 410f));
+            missed.Title = "Log Goal Missed";
+            missed.Message = "Goal triggered";
+
+            graph.Connect(start.Id, SceneNodePins.ExecOutput, ready.Id, SceneNodePins.ExecInput);
+            graph.Connect(trigger.Id, SceneNodePins.ExecOutput, branch.Id, SceneNodePins.ExecInput);
+            graph.Connect(branch.Id, SceneNodePins.ExecOutput, reached.Id, SceneNodePins.ExecInput);
+            graph.Connect(reached.Id, SceneNodePins.ExecOutput, celebrate.Id, SceneNodePins.ExecInput);
+            graph.Connect(branch.Id, SceneNodePins.BranchFalseOutput, missed.Id, SceneNodePins.ExecInput);
+            return graph;
         }
     }
 }

@@ -739,6 +739,152 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Creates the node-script graph for an object when absent and returns it.
+        /// </summary>
+        public SceneNodeGraph EnsureNodeGraph(SceneObject owner)
+        {
+            if (owner == null)
+            {
+                return null;
+            }
+
+            if (owner.NodeGraph != null)
+            {
+                return owner.NodeGraph;
+            }
+
+            if (IsPlaying)
+            {
+                return null;
+            }
+
+            BeforeChange();
+            SceneNodeGraph graph = SceneNodeGraph.CreateStarterGraph();
+            graph.Name = owner.Name + " Nodes";
+            owner.NodeGraph = graph;
+            SetStatus("Created node script for " + owner.Name);
+            return owner.NodeGraph;
+        }
+
+        /// <summary>
+        ///     Adds a node to the object's existing graph and returns it, or null when absent or playing.
+        /// </summary>
+        public SceneGraphNode AddGraphNode(SceneObject owner, SceneNodeKind kind)
+        {
+            if (owner == null || owner.NodeGraph == null || IsPlaying)
+            {
+                return null;
+            }
+
+            BeforeChange();
+            SceneGraphNode node = owner.NodeGraph.AddNode(kind, owner.NodeGraph.FindFreeNodePosition());
+            SetStatus($"Added {node.Kind} node #{node.Id} to {owner.Name}");
+            return node;
+        }
+
+        /// <summary>
+        ///     Removes a node and its wires from the object's graph.
+        /// </summary>
+        public bool RemoveGraphNode(SceneObject owner, int nodeId)
+        {
+            if (owner == null || owner.NodeGraph == null || IsPlaying)
+            {
+                return false;
+            }
+
+            if (owner.NodeGraph.FindNode(nodeId) == null)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            bool removed = owner.NodeGraph.RemoveNode(nodeId);
+            if (removed)
+            {
+                SetStatus($"Removed node #{nodeId} from {owner.Name}");
+            }
+
+            return removed;
+        }
+
+        /// <summary>
+        ///     Connects an output pin to an input pin in the object's graph after validation.
+        /// </summary>
+        public SceneGraphLink ConnectGraphNodes(SceneObject owner, int fromNodeId, int fromPin, int toNodeId, int toPin,
+            out string error)
+        {
+            error = string.Empty;
+            if (owner == null || owner.NodeGraph == null)
+            {
+                error = "No node graph on the selected object.";
+                return null;
+            }
+
+            if (IsPlaying)
+            {
+                error = "Stop play mode to edit node graphs.";
+                return null;
+            }
+
+            if (!owner.NodeGraph.CanConnect(fromNodeId, fromPin, toNodeId, toPin, out error))
+            {
+                return null;
+            }
+
+            BeforeChange();
+            SceneGraphLink link = owner.NodeGraph.Connect(fromNodeId, fromPin, toNodeId, toPin);
+            if (link == null)
+            {
+                error = "Could not connect the nodes.";
+                return null;
+            }
+
+            SetStatus($"Connected node #{fromNodeId}:{fromPin} -> #{toNodeId}:{toPin}");
+            return link;
+        }
+
+        /// <summary>
+        ///     Removes a wire from the object's graph.
+        /// </summary>
+        public bool RemoveGraphLink(SceneObject owner, int linkId)
+        {
+            if (owner == null || owner.NodeGraph == null || IsPlaying)
+            {
+                return false;
+            }
+
+            if (owner.NodeGraph.FindLink(linkId) == null)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            bool removed = owner.NodeGraph.RemoveLink(linkId);
+            if (removed)
+            {
+                SetStatus($"Removed link #{linkId}");
+            }
+
+            return removed;
+        }
+
+        /// <summary>
+        ///     Removes the node-script graph from an object.
+        /// </summary>
+        public bool DeleteNodeGraph(SceneObject owner)
+        {
+            if (owner == null || owner.NodeGraph == null || IsPlaying)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            owner.NodeGraph = null;
+            SetStatus("Removed node script from " + owner.Name);
+            return true;
+        }
+
+        /// <summary>
         ///     Moves the selected object by a delta.
         /// </summary>
         public bool NudgeSelected(Vector2F delta)
