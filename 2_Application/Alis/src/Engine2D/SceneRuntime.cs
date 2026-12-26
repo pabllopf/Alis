@@ -36,6 +36,7 @@ namespace Alis.Core.Engine2D
             Camera = new SceneCameraSystem();
             Culling = new SceneCullingSystem();
             Vfx = new SceneVfxSystem();
+            DebugDraw = new SceneDebugDraw();
         }
 
         /// <summary>Gets the runtime scene.</summary>
@@ -86,6 +87,9 @@ namespace Alis.Core.Engine2D
         /// <summary>Gets the runtime CPU VFX system backed by the Alis.Core.Graphic particle module.</summary>
         public SceneVfxSystem Vfx { get; }
 
+        /// <summary>Gets the release-gated per-frame debug draw command buffer.</summary>
+        public SceneDebugDraw DebugDraw { get; }
+
         /// <summary>Gets the underlying Alis.Core.Physic world used by the runtime physics.</summary>
         public WorldPhysic PhysicsWorld => Physics.World;
 
@@ -113,8 +117,19 @@ namespace Alis.Core.Engine2D
             SceneCamera2D camera = Scene.Camera;
             if (camera != null && camera.Enabled && camera.Zoom > 0.0001f)
             {
-                center = camera.Position;
-                zoom = EngineMath.Clamp(camera.Zoom, 0.02f, 16f);
+                float minZoom = float.IsNaN(camera.MinZoom) || camera.MinZoom <= 0f ? 0.02f : camera.MinZoom;
+                float maxZoom = float.IsNaN(camera.MaxZoom) || camera.MaxZoom < minZoom ? EngineMathF.Max(minZoom, 16f) : camera.MaxZoom;
+                zoom = EngineMath.Clamp(camera.Zoom, minZoom, maxZoom);
+                center = new Vector2F(
+                    camera.Position.X + Camera.CurrentShakeOffset.X,
+                    camera.Position.Y + Camera.CurrentShakeOffset.Y);
+                if (camera.PixelSnap && zoom > 0f)
+                {
+                    center = new Vector2F(
+                        EngineMathF.Round(center.X * zoom) / zoom,
+                        EngineMathF.Round(center.Y * zoom) / zoom);
+                }
+
                 return true;
             }
 
@@ -194,6 +209,7 @@ namespace Alis.Core.Engine2D
                     " objects=" + Scene.Objects.Count, "scene=" + Scene.Name);
             }
 
+            DebugDraw.BeginFrame();
             Input.BeginStep();
             Ecs.SyncFromScene();
             Gameplay.Step(this, dt);
@@ -227,6 +243,7 @@ namespace Alis.Core.Engine2D
             SafeDispose(Vfx.Clear, "Vfx");
             SafeDispose(Scripts.Reset, "NodeScripts");
             SafeDispose(CSharpScripts.Dispose, "Scripts");
+            SafeDispose(DebugDraw.BeginFrame, "DebugDraw");
             SafeDispose(Events.Clear, "Events");
             SafeDispose(Services.Clear, "Services");
             SafeDispose(Ecs.Dispose, "Ecs");
