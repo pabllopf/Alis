@@ -108,6 +108,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True when the debug overlay is visible.</summary>
         public bool DebugVisible { get; private set; }
 
+        /// <summary>True while the Debug-only validation panel is open (always false in Release).</summary>
+        public bool DebugPanelVisible { get; private set; }
+
+        /// <summary>Results of the last Debug validation run.</summary>
+        public IReadOnlyList<DebugCheckResult> DebugChecks => _debugChecks;
+
+        /// <summary>Short status line shown by the Debug validation panel.</summary>
+        public string DebugStatus => _debugStatus;
+
         /// <summary>Unit definition id being configured in the unit designer, or null when closed.</summary>
         public string DesignerUnitId { get; private set; }
 
@@ -528,6 +537,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The debug timer
         /// </summary>
         private float _debugTimer;
+        private readonly List<DebugCheckResult> _debugChecks = new List<DebugCheckResult>();
+        private string _debugStatus = string.Empty;
 #if DEBUG
         private float _debugTraceTimer;
 #endif
@@ -2163,6 +2174,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             ApplyDocumentationStaging();
+#if DEBUG
+            string debugPanelEnv = Environment.GetEnvironmentVariable("ALIS_RTS_DEBUG_PANEL");
+            string debugValidateEnv = Environment.GetEnvironmentVariable("ALIS_RTS_DEBUG_VALIDATE");
+            if (debugPanelEnv == "1" || debugValidateEnv == "1")
+            {
+                if (!DebugPanelVisible)
+                {
+                    ToggleDebugPanel();
+                }
+
+                if (debugValidateEnv == "1")
+                {
+                    RunDebugValidation();
+                }
+            }
+#endif
             UpdateLayout(true);
             GameBuild.Trace($"startup mode={GameBuild.ModeLabel} unlockAll={GameBuild.UnlockAllContent} profile={Profile.ProfileName} language={Loc.CurrentCode} difficulty={Profile.Difficulty} resolution={Profile.Resolution} window={_windowLogicalWidth}x{_windowLogicalHeight} framebuffer={FramebufferWidth}x{FramebufferHeight} mission={CurrentMissionId} screen={Screen} demo={_demoMode} autoshot={!string.IsNullOrEmpty(_autoShotPath)}");
         }
@@ -2836,6 +2863,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 return;
             }
 
+#if DEBUG
+            if (key == ConsoleKey.F4)
+            {
+                ToggleDebugPanel();
+                return;
+            }
+
+            if (DebugPanelVisible)
+            {
+                if (key == ConsoleKey.Escape)
+                {
+                    CloseDebugPanel();
+                }
+
+                return;
+            }
+#endif
+
             if (key == ConsoleKey.F2)
             {
                 ToggleWiki();
@@ -2992,7 +3037,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>True while a modal panel or the end overlay blocks world interaction.</summary>
         private bool HasBlockingOverlay =>
             World != null && (ConfirmDialogVisible || MissionMenuVisible || PauseMenuVisible || HelpVisible ||
-                              !string.IsNullOrEmpty(DesignerUnitId) || World.Ended ||
+                              DebugPanelVisible || !string.IsNullOrEmpty(DesignerUnitId) || World.Ended ||
                               (World.Mission != null && World.Mission.IsFinished));
 
         /// <summary>Handles mouse input on the main menu, campaign, loading and settings screens.</summary>
@@ -3004,6 +3049,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PointerState pointer = Context.Pointer;
+#if DEBUG
+            if (DebugPanelVisible)
+            {
+                if (pointer.LeftPressed)
+                {
+                    _hud.HandleClick(_pointerX, _pointerY);
+                }
+                else if (pointer.RightPressed)
+                {
+                    CloseDebugPanel();
+                }
+
+                return;
+            }
+#endif
             if (ConfirmDialogVisible)
             {
                 if (pointer.LeftPressed)
@@ -3351,6 +3411,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
 
             PointerState pointer = Context.Pointer;
+#if DEBUG
+            if (DebugPanelVisible)
+            {
+                if (pointer.LeftPressed)
+                {
+                    _hud.HandleClick(_pointerX, _pointerY);
+                }
+                else if (pointer.RightPressed)
+                {
+                    CloseDebugPanel();
+                }
+
+                return;
+            }
+#endif
             if (ConfirmDialogVisible)
             {
                 CancelFormationDrag();
@@ -8793,6 +8868,209 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 #endif
             GameBuild.Trace($"overlay_visible={DebugVisible} mode={GameBuild.ModeLabel} unlockAll={GameBuild.UnlockAllContent}");
             _audio?.PlayUi("ui.tab", 0.65f);
+        }
+
+        /// <summary>Shows or hides the Debug-only validation panel (no-op in Release).</summary>
+        public void ToggleDebugPanel()
+        {
+#if DEBUG
+            DebugPanelVisible = !DebugPanelVisible;
+            if (DebugPanelVisible && _debugChecks.Count == 0)
+            {
+                RunDebugValidation();
+            }
+
+            if (!DebugPanelVisible)
+            {
+                _debugStatus = string.Empty;
+            }
+
+            GameBuild.Trace($"debug_panel_visible={DebugPanelVisible} checks={_debugChecks.Count}");
+#endif
+        }
+
+        /// <summary>Closes the Debug validation panel (no-op in Release).</summary>
+        public void CloseDebugPanel()
+        {
+#if DEBUG
+            if (!DebugPanelVisible)
+            {
+                return;
+            }
+
+            DebugPanelVisible = false;
+            _debugStatus = string.Empty;
+            GameBuild.Trace("debug_panel_closed");
+#endif
+        }
+
+        /// <summary>Runs every Debug validation check and stores the results in <see cref="DebugChecks" />.</summary>
+        public void RunDebugValidation()
+        {
+#if DEBUG
+            _debugChecks.Clear();
+            _debugChecks.AddRange(DebugValidation.Run(Database));
+            int passed = 0;
+            StringBuilder failed = new StringBuilder();
+            for (int i = 0; i < _debugChecks.Count; i++)
+            {
+                if (_debugChecks[i].Passed)
+                {
+                    passed++;
+                }
+                else
+                {
+                    if (failed.Length > 0)
+                    {
+                        failed.Append(',');
+                    }
+
+                    failed.Append(_debugChecks[i].Id);
+                }
+            }
+
+            _debugStatus = Loc.T("debug.status.checks", passed, _debugChecks.Count);
+            GameBuild.Trace($"debug_checks passed={passed}/{_debugChecks.Count} failed=[{failed}] mode={GameBuild.ModeLabel}");
+#else
+            _debugChecks.Clear();
+            _debugStatus = string.Empty;
+#endif
+        }
+
+        /// <summary>
+        ///     Debug/testing action: unlocks every technology, equipment piece and campaign reward for
+        ///     human players, stocks their resources and reveals the whole map.
+        /// </summary>
+        public void DebugApplyFullContent()
+        {
+#if DEBUG
+            if (World == null)
+            {
+                _debugStatus = Loc.T("debug.status.missing_world");
+                return;
+            }
+
+            int added = 0;
+            for (int i = 0; i < World.Players.Count; i++)
+            {
+                PlayerState player = World.Players[i];
+                if (player == null || !player.IsHuman)
+                {
+                    continue;
+                }
+
+                added += World.UnlockAllContentForTesting(player);
+                player.Gold = MathF.Max(player.Gold, 99999f);
+                player.Wood = MathF.Max(player.Wood, 99999f);
+                player.Food = MathF.Max(player.Food, 99999f);
+            }
+
+            World.RevealMapForTesting();
+            _debugStatus = Loc.T("debug.status.unlocked", added);
+            GameBuild.Trace($"debug_unlock_all added={added} players={World.Players.Count} hash={SimHash.ComputeHex(World)}");
+#endif
+        }
+
+        /// <summary>Debug/testing action: reveals the whole map to every human player.</summary>
+        public void DebugRevealMap()
+        {
+#if DEBUG
+            if (World == null)
+            {
+                _debugStatus = Loc.T("debug.status.missing_world");
+                return;
+            }
+
+            World.RevealMapForTesting();
+            _debugStatus = Loc.T("debug.status.reveal");
+            GameBuild.Trace($"debug_reveal_map players={World.Players.Count}");
+#endif
+        }
+
+        /// <summary>
+        ///     Debug/testing action: completes every campaign mission with three stars so all special
+        ///     maps, special units, unique units and reward UI states can be validated.
+        /// </summary>
+        public void DebugCompleteCampaignProgress()
+        {
+#if DEBUG
+            if (Profile == null)
+            {
+                return;
+            }
+
+            Profile.CompletedMissions ??= new List<string>();
+            Profile.MissionBestStars ??= new Dictionary<string, int>();
+            for (int i = 0; i < MissionCatalog.Missions.Count; i++)
+            {
+                MissionInfo mission = MissionCatalog.Missions[i];
+                if (!Profile.CompletedMissions.Contains(mission.Id))
+                {
+                    Profile.CompletedMissions.Add(mission.Id);
+                }
+
+                Profile.MissionBestStars[mission.Id] = MissionStars.Max;
+            }
+
+            Persistence.ProfileStore.Save(Profile);
+            _debugStatus = Loc.T("debug.status.campaign");
+            GameBuild.Trace($"debug_campaign_complete missions={MissionCatalog.Missions.Count} stars={MissionStars.Max}");
+#endif
+        }
+
+        /// <summary>Debug/testing action: starts the testing grounds for a faction campaign index.</summary>
+        /// <param name="factionIndex">0 Lacedaemonians, 1 Persians, 2 Egyptians.</param>
+        public void DebugStartTestingGrounds(int factionIndex)
+        {
+#if DEBUG
+            if (Database == null)
+            {
+                _debugStatus = Loc.T("debug.status.missing_world");
+                return;
+            }
+
+            int campaign = ((factionIndex % FrontEndCatalog.Campaigns.Length) + FrontEndCatalog.Campaigns.Length) %
+                           FrontEndCatalog.Campaigns.Length;
+            string factionId = FrontEndCatalog.FactionIdForCampaign(campaign);
+            _skirmishTemplate = MissionCatalog.TestingGroundsId;
+            _skirmishFaction = factionId;
+            _skirmishDifficulty = string.IsNullOrEmpty(Profile?.Difficulty) ? "normal" : Profile.Difficulty;
+            _skirmishOpponents = 0;
+            _skirmishOpenSlots = 0;
+            _skirmishOpponentFactions = string.Empty;
+            _missionDef = SkirmishBuilder.Build(Database, _skirmishTemplate, _skirmishFaction, _skirmishDifficulty, 0, 0);
+            CurrentMissionId = "skirmish";
+            CurrentIsSkirmish = true;
+            SkirmishFactionIndex = campaign;
+            _audio?.PlayUi("ui.confirm");
+            StartMission();
+            _debugStatus = Loc.T("debug.status.testing", Loc.T("faction.short." + factionId));
+            GameBuild.Trace($"debug_testing_grounds faction={factionId} units={World.Units.Count} buildings={World.Buildings.Count}");
+#endif
+        }
+
+        /// <summary>Debug/testing action: finishes the active battle immediately as victory or defeat.</summary>
+        /// <param name="victory">True for victory, false for defeat.</param>
+        public void DebugFinishBattle(bool victory)
+        {
+#if DEBUG
+            if (World == null || World.Ended)
+            {
+                _debugStatus = Loc.T("debug.status.missing_world");
+                return;
+            }
+
+            World.ForceFinishForTesting(victory);
+            DrainSimEvents();
+            _debugStatus = Loc.T(victory ? "debug.status.win" : "debug.status.lose");
+            GameBuild.Trace($"debug_finish_battle victory={victory} ended={World.Ended} worldVictory={World.Victory}");
+#endif
+        }
+
+        /// <summary>Debug/testing action: changes the active quick-validation faction and starts its testing grounds.</summary>
+        public void DebugStartTestingGrounds()
+        {
+            DebugStartTestingGrounds(SkirmishFactionIndex);
         }
 
         /// <summary>Restarts the mission from scratch, asking first when a battle is still in progress.</summary>

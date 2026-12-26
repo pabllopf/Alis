@@ -542,6 +542,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="viewportHeight">Viewport height in logical pixels.</param>
         public bool IsPointerOverHud(float x, float y, int viewportHeight)
         {
+            if (_game.DebugPanelVisible)
+            {
+                return true;
+            }
+
             if (y <= TopBarHeight)
             {
                 return true;
@@ -618,15 +623,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _worldCursorIcon = string.Empty;
             CurrentCursorIcon = string.Empty;
 
+#if DEBUG
+            if (_game.DebugPanelVisible)
+            {
+                ui.Rect(0f, 0f, frame.ViewportWidth, frame.ViewportHeight, UiTheme.InkSolid);
+                DrawDebugPanel(ui, frame);
+                DrawTooltip(ui, frame);
+                DrawCursor(ui, frame);
+                return;
+            }
+#endif
+
             SimWorld world = _game.World;
             if (world == null)
             {
                 if (_game.ConfirmDialogVisible)
                 {
                     DrawConfirmDialog(ui, frame);
-                    DrawTooltip(ui, frame);
                 }
 
+                DrawTooltip(ui, frame);
                 DrawCursor(ui, frame);
                 return;
             }
@@ -755,7 +771,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private bool IsWorldOverlaySuppressed(SimWorld world)
         {
             return _game.PauseMenuVisible || _game.MissionMenuVisible || _game.HelpVisible || _game.ConfirmDialogVisible ||
-                   !string.IsNullOrEmpty(_game.DesignerUnitId) || _game.DiplomacyVisible ||
+                   _game.DebugPanelVisible || !string.IsNullOrEmpty(_game.DesignerUnitId) || _game.DiplomacyVisible ||
                    (world != null && world.Mission != null && world.Mission.IsFinished);
         }
 
