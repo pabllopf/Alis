@@ -2,6 +2,9 @@ using System;
 using Alis.Core.Aspect.Logging.Abstractions;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Audio.Interfaces;
+using Alis.Core.Physic.Dynamics;
+using EcsWorld = Alis.Core.Ecs.Scene;
+using RuntimeAudioEngine = Alis.Core.Audio.AudioEngine;
 
 namespace Alis.Core.Engine2D
 {
@@ -32,6 +35,7 @@ namespace Alis.Core.Engine2D
             CSharpScripts = new SceneScriptSystem(scriptRegistry);
             Camera = new SceneCameraSystem();
             Culling = new SceneCullingSystem();
+            Vfx = new SceneVfxSystem();
         }
 
         /// <summary>Gets the runtime scene.</summary>
@@ -78,6 +82,22 @@ namespace Alis.Core.Engine2D
 
         /// <summary>Gets the runtime culling system.</summary>
         public SceneCullingSystem Culling { get; }
+
+        /// <summary>Gets the runtime CPU VFX system backed by the Alis.Core.Graphic particle module.</summary>
+        public SceneVfxSystem Vfx { get; }
+
+        /// <summary>Gets the underlying Alis.Core.Physic world used by the runtime physics.</summary>
+        public WorldPhysic PhysicsWorld => Physics.World;
+
+        /// <summary>Gets the underlying Alis.Core.Audio engine used by the runtime audio.</summary>
+        public RuntimeAudioEngine AudioEngine => Audio.Engine;
+
+        /// <summary>Gets the underlying Alis.Core.Ecs scene used by the runtime ECS.</summary>
+        public EcsWorld EcsWorld => Ecs.EcsScene;
+
+        /// <summary>Captures a snapshot of the live Alis physics, graphics, ECS and audio modules.</summary>
+        /// <returns>Module counts and backend information for diagnostics and Engine UI.</returns>
+        public EngineModuleSnapshot ModuleStatus() => EngineModuleStatus.Capture(this);
 
         /// <summary>Gets the elapsed runtime time in seconds.</summary>
         public float Time { get; private set; }
@@ -185,6 +205,7 @@ namespace Alis.Core.Engine2D
             Animation.Step(dt);
             Timelines.Step(dt);
             DispatchAnimationEvents();
+            Vfx.Update(dt);
             Audio.Step(dt);
             Ecs.SyncFromScene();
             Camera.Step(this, dt);
@@ -203,6 +224,7 @@ namespace Alis.Core.Engine2D
             }
 
             SafeDispose(Audio.Dispose, "Audio");
+            SafeDispose(Vfx.Clear, "Vfx");
             SafeDispose(Scripts.Reset, "NodeScripts");
             SafeDispose(CSharpScripts.Dispose, "Scripts");
             SafeDispose(Events.Clear, "Events");

@@ -150,7 +150,6 @@
   "Color": "Cor",
   "Color and post-processing": "Cor e pós-processamento",
   "Columns": "Colunas",
-  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Comandos: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nós, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info",
   "Commit": "Confirmar",
   "Commit All": "Confirmar tudo",
   "Commit message": "Mensagem de confirmação",
@@ -921,5 +920,8 @@
   "• Delay resumes the chain after the configured seconds.": "• O atraso retoma a cadeia após os segundos configurados.",
   "• Press Delete over the canvas to remove a selected node or link.": "• Pressione Delete na tela para remover um nó ou link selecionado.",
   "• Target -1 means the object that triggered this event.": "• Alvo -1 significa o objeto que acionou este evento.",
-  "• Wire Then/True/False outputs to Exec inputs.": "• Conecte as saídas Then/True/False às entradas Exec."
+  "• Wire Then/True/False outputs to Exec inputs.": "• Conecte as saídas Then/True/False às entradas Exec.",
+  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Comandos: help, clear, play, pause, stop, step, save, load, sample, new, scene, módulos, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nós, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info",
+  "Runtime modules: {0}": "Módulos de runtime: {0}",
+  "Start Play mode to inspect the active runtime modules.": "Inicie o modo Play para inspecionar os módulos ativos do runtime."
 }

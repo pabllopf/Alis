@@ -242,10 +242,22 @@ namespace Alis.App.Engine.Windows
             switch (verb)
             {
                 case "help":
-                    WriteInfo(Loc.T("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info"));
+                    WriteInfo(Loc.T("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info"));
                     break;
                 case "clear":
                     ClearOutput();
+                    break;
+                case "modules":
+                case "module":
+                    if (editor == null || editor.Runtime == null)
+                    {
+                        WriteWarning(Loc.T("Start Play mode to inspect the active runtime modules."));
+                    }
+                    else
+                    {
+                        WriteInfo(Loc.F("Runtime modules: {0}", editor.RuntimeModuleSummary));
+                    }
+
                     break;
                 case "play":
                     editor?.Play();

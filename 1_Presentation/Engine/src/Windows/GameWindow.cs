@@ -201,7 +201,7 @@ namespace Alis.App.Engine.Windows
             else
             {
                 message = runtime != null
-                    ? $"Bodies {runtime.Physics.BodyCount} | Contacts {runtime.Physics.ContactCount} | Anim {runtime.Animation.Events.Count} | Audio {runtime.Audio.ActiveVoices} | Cull {runtime.Culling.LastVisible}/{runtime.Culling.LastCulled} | Cam ({runtime.Camera.CurrentCenter.X:0},{runtime.Camera.CurrentCenter.Y:0}) z{zoom:0.00}"
+                    ? $"Modules: {runtime.ModuleStatus().Describe()} | Anim {runtime.Animation.Events.Count} | Cull {runtime.Culling.LastVisible}/{runtime.Culling.LastCulled} | Cam ({runtime.Camera.CurrentCenter.X:0},{runtime.Camera.CurrentCenter.Y:0}) z{zoom:0.00}"
                     : Loc.T("Playing");
             }
 
