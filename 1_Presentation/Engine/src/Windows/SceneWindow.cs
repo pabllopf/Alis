@@ -269,6 +269,7 @@ namespace Alis.App.Engine.Windows
             }
 
             HandleFrameRequests(editor, view);
+            HandleAssetDrop(editor, view, projectRoot);
             HandleInput(editor, view, hovered);
 
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
@@ -300,6 +301,17 @@ namespace Alis.App.Engine.Windows
 
             DrawHud(drawList, editor, view);
             drawList.PopClipRect();
+        }
+
+        private static void HandleAssetDrop(EditorState editor, SceneView view, string projectRoot)
+        {
+            if (!AssetDragDrop.TryAcceptDrop(out string relativePath))
+            {
+                return;
+            }
+
+            Vector2F worldPosition = view.ScreenToWorld(ImGui.GetMousePos());
+            editor.PlaceAsset(relativePath, worldPosition, projectRoot);
         }
 
         private void HandleFrameRequests(EditorState editor, SceneView view)
