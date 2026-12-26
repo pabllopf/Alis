@@ -253,6 +253,73 @@ namespace Alis.App.Engine.Engine2D
         public List<SceneScriptAttachment> Scripts { get; set; } = new List<SceneScriptAttachment>();
 
         /// <summary>
+        ///     Gets or sets the optional components attached to this object. Transform is always implicit;
+        ///     all other capabilities are attached on demand.
+        /// </summary>
+        public List<SceneComponentKind> Components { get; set; } = new List<SceneComponentKind>();
+
+        /// <summary>Gets whether the object has the requested optional component attached.</summary>
+        public bool HasComponent(SceneComponentKind kind) => Components != null && Components.Contains(kind);
+
+        /// <summary>Attaches an optional component kind once; returns true when it was added.</summary>
+        public bool AddComponent(SceneComponentKind kind)
+        {
+            if (Components == null)
+            {
+                Components = new List<SceneComponentKind>();
+            }
+
+            if (Components.Contains(kind))
+            {
+                return false;
+            }
+
+            Components.Add(kind);
+            return true;
+        }
+
+        /// <summary>Removes an optional component kind; returns true when it was attached.</summary>
+        public bool RemoveComponent(SceneComponentKind kind) => Components != null && Components.Remove(kind);
+
+        /// <summary>
+        ///     Derives the component list from legacy scene-object fields when older documents did not
+        ///     serialise components explicitly.
+        /// </summary>
+        public void RefreshDefaultComponents()
+        {
+            Components = new List<SceneComponentKind>();
+            if (Shape != SceneShapeKind.Empty)
+            {
+                AddComponent(SceneComponentKind.Renderer);
+            }
+
+            if (PhysicsEnabled)
+            {
+                AddComponent(SceneComponentKind.Physics2D);
+            }
+
+            if (AnimationClipId > 0)
+            {
+                AddComponent(SceneComponentKind.Animator);
+            }
+
+            if (AudioClipId > 0)
+            {
+                AddComponent(SceneComponentKind.AudioSource);
+            }
+
+            if (Behaviors != null && Behaviors.Count > 0)
+            {
+                AddComponent(SceneComponentKind.GameplayBehavior);
+            }
+
+            if (NodeGraph != null)
+            {
+                AddComponent(SceneComponentKind.NodeScript);
+            }
+        }
+
+        /// <summary>
         ///     Creates a deep copy of the object.
         /// </summary>
         public SceneObject Clone() => new SceneObject
@@ -304,6 +371,7 @@ namespace Alis.App.Engine.Engine2D
             AudioPlayOnStart = AudioPlayOnStart,
             AudioVolume = AudioVolume,
             AudioMaxDistance = AudioMaxDistance,
+            Components = Components != null ? new List<SceneComponentKind>(Components) : new List<SceneComponentKind>(),
             Behaviors = CloneBehaviors(Behaviors),
             NodeGraph = NodeGraph != null ? NodeGraph.Clone() : null,
             Scripts = CloneScripts(Scripts)

@@ -611,6 +611,11 @@ namespace Alis.App.Engine.Engine2D
                 goalTrigger.NodeGraph = CreateSampleGoalGraph();
             }
 
+            for (int i = 0; i < scene.Objects.Count; i++)
+            {
+                scene.Objects[i].RefreshDefaultComponents();
+            }
+
             return scene;
         }
 
