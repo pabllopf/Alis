@@ -2,6 +2,7 @@ using System;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
@@ -18,6 +19,8 @@ namespace Alis.App.Engine.Windows
         ///     The window name.
         /// </summary>
         public static string NameWindow => $"{FontAwesome5.Gamepad} {Loc.T("Game")}###GameWindow";
+
+        private static readonly GraphicsRenderOptions RenderOptionsScratch = new GraphicsRenderOptions();
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GameWindow" /> class.
@@ -158,14 +161,17 @@ namespace Alis.App.Engine.Windows
                 dpr = Math.Clamp(dpr, 0.5f, 3f);
                 int pixelWidth = Math.Max(1, (int) MathF.Round(canvasSize.X * dpr));
                 int pixelHeight = Math.Max(1, (int) MathF.Round(canvasSize.Y * dpr));
+                GraphicsRenderConfiguration.CopyCurrentTo(RenderOptionsScratch);
+                RenderOptionsScratch.ResolveRenderSize(pixelWidth, pixelHeight, out int renderWidth, out int renderHeight);
+                float renderFactor = renderWidth / (float) pixelWidth;
                 SceneView framebufferView = new SceneView
                 {
                     Origin = new Vector2F(0f, 0f),
-                    Size = new Vector2F(pixelWidth, pixelHeight),
+                    Size = new Vector2F(renderWidth, renderHeight),
                     Center = worldCenter,
-                    Zoom = zoom * dpr
+                    Zoom = zoom * dpr * renderFactor
                 };
-                if (SceneGlRenderer.Render(scene, framebufferView, pixelWidth, pixelHeight, projectRoot))
+                if (SceneGlRenderer.Render(scene, framebufferView, renderWidth, renderHeight, projectRoot))
                 {
                     IntPtr texture = SceneGlRenderer.OutputTexture;
                     if (texture != IntPtr.Zero)
