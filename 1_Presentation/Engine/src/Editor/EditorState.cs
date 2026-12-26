@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Alis.App.Engine.Engine2D;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Audio;
+using Alis.Core.Graphic;
 
 namespace Alis.App.Engine.Editor
 {
@@ -495,6 +497,231 @@ namespace Alis.App.Engine.Editor
             ValidateSelection();
             SetStatus(Loc.T("Redo"));
             return true;
+        }
+
+        /// <summary>
+        ///     Places an asset dragged from the Assets window into the scene at a world position.
+        ///     Images become textured sprite objects, audio files become audio sources and other
+        ///     files become named marker objects.
+        /// </summary>
+        public SceneObject PlaceAsset(string assetPath, Vector2F position, string projectRoot = null)
+        {
+            if (IsPlaying)
+            {
+                SetStatus(Loc.T("Stop play mode to place assets"));
+                return null;
+            }
+
+            string relative = AssetDragDrop.NormalizePath(assetPath);
+            if (relative.Length == 0)
+            {
+                return null;
+            }
+
+            string fileName = Path.GetFileName(relative);
+            string baseName = Path.GetFileNameWithoutExtension(fileName);
+            if (string.IsNullOrWhiteSpace(baseName))
+            {
+                baseName = "Asset";
+            }
+
+            Vector2F spawnPosition = SnapEnabled ? SnapPoint(position) : position;
+            if (EditorIcons.IsAudioPath(relative))
+            {
+                return PlaceAudioAsset(relative, baseName, spawnPosition);
+            }
+
+            if (EditorIcons.IsImagePath(relative))
+            {
+                return PlaceSpriteAsset(relative, baseName, spawnPosition, projectRoot);
+            }
+
+            return PlaceGenericAsset(relative, baseName, spawnPosition);
+        }
+
+        private SceneObject PlaceSpriteAsset(string relativePath, string baseName, Vector2F position, string projectRoot)
+        {
+            int columns = 1;
+            int rows = 1;
+            float width = 128f;
+            float height = 128f;
+            if (TryReadImageDimensions(relativePath, projectRoot, out int pixelWidth, out int pixelHeight))
+            {
+                string stem = Path.GetFileNameWithoutExtension(relativePath);
+                bool namedSheet = EditorIcons.IsSpriteSheetName(stem);
+                bool aspectSheet = pixelHeight > 0 && pixelWidth >= pixelHeight * 2 && pixelWidth % pixelHeight == 0;
+                if ((namedSheet || aspectSheet) && pixelHeight > 0 && pixelWidth % pixelHeight == 0)
+                {
+                    columns = Math.Max(1, pixelWidth / pixelHeight);
+                    rows = 1;
+                }
+                else if (namedSheet && pixelWidth == pixelHeight && pixelWidth >= 64 && pixelWidth % 16 == 0)
+                {
+                    columns = 4;
+                    rows = 4;
+                }
+
+                width = MathF.Max(1f, pixelWidth / (float) columns);
+                height = MathF.Max(1f, pixelHeight / (float) rows);
+                float maxSide = MathF.Max(width, height);
+                if (maxSide > 512f)
+                {
+                    float scale = 512f / maxSide;
+                    width *= scale;
+                    height *= scale;
+                }
+            }
+
+            BeforeChange();
+            SceneObject sprite = new SceneObject
+            {
+                Id = Scene.NextId++,
+                Name = MakeUniqueName(baseName),
+                Shape = SceneShapeKind.Rectangle,
+                Position = position,
+                Size = new Vector2F(width, height),
+                Color = new Vector4F(1f, 1f, 1f, 1f),
+                Rotation = 0f,
+                TexturePath = relativePath,
+                SpriteColumns = columns,
+                SpriteRows = rows,
+                SpriteFrame = 0,
+                Order = Scene.GetNextOrder()
+            };
+            Scene.Objects.Add(sprite);
+            SelectObject(sprite.Id);
+            SetStatus(Loc.F("Placed sprite: {0}", relativePath));
+            return sprite;
+        }
+
+        private SceneObject PlaceAudioAsset(string relativePath, string baseName, Vector2F position)
+        {
+            BeforeChange();
+            SceneAudioClip clip = new SceneAudioClip
+            {
+                Id = Scene.NextAudioClipId++,
+                Name = MakeUniqueAudioClipName(baseName),
+                Resource = relativePath,
+                Bus = AudioBus.Effects,
+                Loop = false,
+                BaseVolume = 0.8f,
+                CooldownSeconds = 0.05f,
+                MaxInstances = 2,
+                Priority = 1
+            };
+            Scene.AudioClips.Add(clip);
+            SceneObject audioObject = new SceneObject
+            {
+                Id = Scene.NextId++,
+                Name = MakeUniqueName(baseName),
+                Shape = SceneShapeKind.Empty,
+                Position = position,
+                Size = new Vector2F(48f, 48f),
+                Color = new Vector4F(0.98f, 0.72f, 0.25f, 1f),
+                Rotation = 0f,
+                Order = Scene.GetNextOrder(),
+                AudioClipId = clip.Id,
+                AudioEnabled = true,
+                AudioSpatial = true,
+                AudioPlayOnStart = true,
+                AudioVolume = 1f,
+                AudioMaxDistance = 600f
+            };
+            Scene.Objects.Add(audioObject);
+            SelectObject(audioObject.Id);
+            SetStatus(Loc.F("Placed audio: {0}", relativePath));
+            return audioObject;
+        }
+
+        private SceneObject PlaceGenericAsset(string relativePath, string baseName, Vector2F position)
+        {
+            BeforeChange();
+            SceneObject marker = new SceneObject
+            {
+                Id = Scene.NextId++,
+                Name = MakeUniqueName(baseName),
+                Shape = SceneShapeKind.Empty,
+                Position = position,
+                Size = new Vector2F(48f, 48f),
+                Color = new Vector4F(0.85f, 0.85f, 0.9f, 1f),
+                Rotation = 0f,
+                Order = Scene.GetNextOrder()
+            };
+            Scene.Objects.Add(marker);
+            SelectObject(marker.Id);
+            SetStatus(Loc.F("Placed asset: {0}", relativePath));
+            return marker;
+        }
+
+        private static bool TryReadImageDimensions(string relativePath, string projectRoot, out int width, out int height)
+        {
+            width = 0;
+            height = 0;
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(projectRoot) && !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
+                {
+                    string normalized = relativePath.Replace('/', Path.DirectorySeparatorChar);
+                    string[] candidates =
+                    {
+                        Path.Combine(projectRoot, "Assets", normalized),
+                        Path.Combine(projectRoot, normalized)
+                    };
+                    for (int i = 0; i < candidates.Length; i++)
+                    {
+                        if (!File.Exists(candidates[i]))
+                        {
+                            continue;
+                        }
+
+                        Image image = TextureImageLoader.LoadFile(candidates[i]);
+                        if (image != null && image.Width > 0 && image.Height > 0)
+                        {
+                            width = image.Width;
+                            height = image.Height;
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Fall back to the embedded asset archive.
+            }
+
+            try
+            {
+                Image embedded = TextureImageLoader.LoadEmbedded(relativePath);
+                if (embedded != null && embedded.Width > 0 && embedded.Height > 0)
+                {
+                    width = embedded.Width;
+                    height = embedded.Height;
+                    return true;
+                }
+            }
+            catch
+            {
+                try
+                {
+                    string fileName = Path.GetFileName(relativePath);
+                    if (!string.Equals(fileName, relativePath, StringComparison.Ordinal))
+                    {
+                        Image embedded = TextureImageLoader.LoadEmbedded(fileName);
+                        if (embedded != null && embedded.Width > 0 && embedded.Height > 0)
+                        {
+                            width = embedded.Width;
+                            height = embedded.Height;
+                            return true;
+                        }
+                    }
+                }
+                catch
+                {
+                    // Missing or undecodable image: caller uses the default sprite size.
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

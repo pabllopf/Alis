@@ -526,6 +526,7 @@ namespace Alis.App.Engine.Windows
             bool doubleClicked = hovered && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
             Vector2F min = ImGui.GetItemRectMin();
             Vector2F max = ImGui.GetItemRectMax();
+            bool dragging = !item.IsDirectory && AssetDragDrop.BeginDragSource(item.RelativePath, item.Name);
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
 
             if (selected)
@@ -594,7 +595,7 @@ namespace Alis.App.Engine.Windows
             EditorUi.DrawTextEllipsized(drawList, displayName, labelPos, labelMax, labelColor);
             ImGui.Dummy(new Vector2F(tileSize.X, 18f));
 
-            if (hovered)
+            if (hovered && !dragging)
             {
                 ImGui.BeginTooltip();
                 ImGui.TextUnformatted(item.IsDirectory ? item.Name + "/" : item.Name);
@@ -606,12 +607,12 @@ namespace Alis.App.Engine.Windows
                 ImGui.EndTooltip();
             }
 
-            if (clicked)
+            if (clicked && !dragging)
             {
                 SelectItem(item);
             }
 
-            if (doubleClicked)
+            if (doubleClicked && !dragging)
             {
                 ActivateItem(item);
             }
@@ -643,6 +644,7 @@ namespace Alis.App.Engine.Windows
             bool doubleClicked = hovered && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
             Vector2F min = ImGui.GetItemRectMin();
             Vector2F max = ImGui.GetItemRectMax();
+            bool dragging = !item.IsDirectory && AssetDragDrop.BeginDragSource(item.RelativePath, item.Name);
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
             if (selected)
             {
@@ -661,12 +663,12 @@ namespace Alis.App.Engine.Windows
             uint textColor = ImGui.GetColorU32(selected ? new Vector4F(0.96f, 0.98f, 1f, 1f) : new Vector4F(0.80f, 0.84f, 0.89f, 1f));
             EditorUi.DrawTextEllipsized(drawList, name, new Vector2F(min.X + 28f, min.Y + 4f), MathF.Max(20f, width - sizeWidth - 40f), textColor);
             drawList.AddText(new Vector2F(max.X - sizeWidth - 6f, min.Y + 4f), ImGui.GetColorU32(new Vector4F(0.55f, 0.60f, 0.67f, 1f)), sizeText);
-            if (clicked)
+            if (clicked && !dragging)
             {
                 SelectItem(item);
             }
 
-            if (doubleClicked)
+            if (doubleClicked && !dragging)
             {
                 ActivateItem(item);
             }

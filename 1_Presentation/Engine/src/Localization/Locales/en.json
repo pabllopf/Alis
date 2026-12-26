@@ -994,5 +994,9 @@
   "Webinar Replay": "Webinar Replay",
   "Refresh Hub": "Refresh Hub",
   "Open Hub": "Open Hub",
-  "Open Editor": "Open Editor"
+  "Open Editor": "Open Editor",
+  "Placed sprite: {0}": "Placed sprite: {0}",
+  "Placed audio: {0}": "Placed audio: {0}",
+  "Placed asset: {0}": "Placed asset: {0}",
+  "Stop play mode to place assets": "Stop play mode to place assets"
 }
