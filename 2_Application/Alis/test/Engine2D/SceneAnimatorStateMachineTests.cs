@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for animator state machines, priorities, triggers, blend weights and blend spaces.</summary>
     public class SceneAnimatorStateMachineTests

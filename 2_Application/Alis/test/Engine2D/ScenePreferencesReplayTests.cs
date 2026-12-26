@@ -1,9 +1,9 @@
 using System;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for typed user preferences and deterministic scene input replays.</summary>
     public class ScenePreferencesReplayTests

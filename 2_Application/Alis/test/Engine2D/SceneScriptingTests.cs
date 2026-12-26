@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for precompiled C# scripts, lifecycle, error policy, events, scheduler and service scope.</summary>
     public class SceneScriptingTests

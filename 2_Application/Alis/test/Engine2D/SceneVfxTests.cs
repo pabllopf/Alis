@@ -1,10 +1,11 @@
 using System.Collections.Generic;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
+using Alis.Core.Graphic;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Backends;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for CPU VFX bursts, fractional rates, looping, prewarm, budgets, trails, subemitters and software drawing.</summary>
     public class SceneVfxTests
