@@ -50,6 +50,7 @@
 
 
 using System;
+using System.Runtime.InteropServices;
 using System.Text;
 using Alis.Core.Aspect.Math.Vector;
 
@@ -494,6 +495,52 @@ namespace Alis.Extension.Graphic.Ui
         }
 
         /// <summary>
+        ///     Converts a managed string into a null-terminated UTF-8 byte array.
+        /// </summary>
+        /// <param name="text">The text to encode.</param>
+        /// <returns>The encoded bytes with a trailing zero.</returns>
+        private static byte[] ToNullTerminatedUtf8(string text)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(text);
+            byte[] terminated = new byte[bytes.Length + 1];
+            Buffer.BlockCopy(bytes, 0, terminated, 0, bytes.Length);
+            return terminated;
+        }
+
+        /// <summary>
+        ///     Allocates a native UTF-8 buffer initialized with the supplied text.
+        /// </summary>
+        /// <param name="text">Initial buffer contents.</param>
+        /// <param name="bufferSize">Requested capacity in bytes.</param>
+        /// <param name="capacity">Actual allocated capacity.</param>
+        /// <returns>The unmanaged buffer pointer.</returns>
+        private static IntPtr AllocateTextBuffer(string text, uint bufferSize, out int capacity)
+        {
+            capacity = (int)Math.Max(1u, Math.Min(bufferSize, (uint)int.MaxValue));
+            IntPtr buffer = Marshal.AllocHGlobal(capacity);
+            WriteNullTerminatedUtf8(buffer, capacity, text);
+            return buffer;
+        }
+
+        /// <summary>
+        ///     Writes a managed string into a fixed-size native UTF-8 buffer.
+        /// </summary>
+        /// <param name="buffer">Destination native buffer.</param>
+        /// <param name="capacity">Destination capacity in bytes.</param>
+        /// <param name="text">Text to write.</param>
+        private static void WriteNullTerminatedUtf8(IntPtr buffer, int capacity, string text)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(text ?? string.Empty);
+            int count = Math.Min(bytes.Length, Math.Max(capacity - 1, 0));
+            if (count > 0)
+            {
+                Marshal.Copy(bytes, 0, buffer, count);
+            }
+
+            Marshal.WriteByte(buffer, count, 0);
+        }
+
+        /// <summary>
         ///     Describes whether input text
         /// </summary>
         /// <param name="label">The label</param>
@@ -556,15 +603,40 @@ namespace Alis.Extension.Graphic.Ui
             ImGuiInputTextCallback callback,
             IntPtr userData)
         {
-            bool ret = ImGuiNative.igInputText(
-                Encoding.UTF8.GetBytes(label),
-                IntPtr.Zero,
-                bufSize,
-                flags,
-                callback,
-                userData) != 0;
+            if (label == null)
+            {
+                throw new ArgumentNullException(nameof(label));
+            }
 
-            return ret;
+            int length = buf == null ? 1 : Math.Max(1, buf.Length);
+            int capacity = Math.Max(1, Math.Min(length, (int)Math.Min(bufSize, (uint)int.MaxValue)));
+            IntPtr buffer = Marshal.AllocHGlobal(capacity);
+            try
+            {
+                if (buf != null && buf.Length > 0)
+                {
+                    Marshal.Copy(buf, 0, buffer, Math.Min(buf.Length, capacity));
+                }
+
+                bool ret = ImGuiNative.igInputText(
+                    ToNullTerminatedUtf8(label),
+                    buffer,
+                    (uint)capacity,
+                    flags,
+                    callback,
+                    userData) != 0;
+
+                if (buf != null && buf.Length > 0)
+                {
+                    Marshal.Copy(buffer, buf, 0, Math.Min(buf.Length, capacity));
+                }
+
+                return ret;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
         }
 
         /// <summary>
@@ -627,15 +699,29 @@ namespace Alis.Extension.Graphic.Ui
             ImGuiInputTextCallback callback,
             IntPtr userData)
         {
-            byte result = ImGuiNative.igInputText(
-                Encoding.UTF8.GetBytes(label),
-                IntPtr.Zero,
-                maxLength,
-                flag,
-                callback,
-                userData);
+            if (label == null)
+            {
+                throw new ArgumentNullException(nameof(label));
+            }
 
-            return result != 0;
+            uint requestedSize = Math.Max(maxLength, 1u);
+            IntPtr buffer = AllocateTextBuffer(input, requestedSize, out int capacity);
+            try
+            {
+                bool result = ImGuiNative.igInputText(
+                    ToNullTerminatedUtf8(label),
+                    buffer,
+                    (uint)capacity,
+                    flag,
+                    callback,
+                    userData) != 0;
+                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                return result;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
         }
 
 
@@ -707,15 +793,30 @@ namespace Alis.Extension.Graphic.Ui
             ImGuiInputTextCallback callback,
             IntPtr userData)
         {
-            byte result = ImGuiNative.igInputTextMultiline(
-                Encoding.UTF8.GetBytes(label),
-                Encoding.UTF8.GetBytes(input),
-                maxLength,
-                size,
-                flag,
-                callback,
-                userData);
-            return result != 0;
+            if (label == null)
+            {
+                throw new ArgumentNullException(nameof(label));
+            }
+
+            uint requestedSize = Math.Max(maxLength, 1u);
+            IntPtr buffer = AllocateTextBuffer(input, requestedSize, out int capacity);
+            try
+            {
+                bool result = ImGuiNative.igInputTextMultiline(
+                    ToNullTerminatedUtf8(label),
+                    buffer,
+                    (uint)capacity,
+                    size,
+                    flag,
+                    callback,
+                    userData) != 0;
+                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                return result;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
         }
 
 
@@ -787,15 +888,33 @@ namespace Alis.Extension.Graphic.Ui
             ImGuiInputTextCallback callback,
             IntPtr userData)
         {
-            byte result = ImGuiNative.igInputTextWithHint(
-                Encoding.UTF8.GetBytes(label),
-                Encoding.UTF8.GetBytes(hint),
-                Encoding.UTF8.GetBytes(input),
-                maxLength,
-                flag,
-                callback,
-                userData);
-            return result != 0;
+            if (label == null)
+            {
+                throw new ArgumentNullException(nameof(label));
+            }
+
+            if (hint == null)
+            {
+                throw new ArgumentNullException(nameof(hint));
+            }
+
+            uint requestedSize = Math.Max(maxLength, 1u);
+            IntPtr buffer = AllocateTextBuffer(input, requestedSize, out int capacity);
+            try
+            {
+                return ImGuiNative.igInputTextWithHint(
+                    ToNullTerminatedUtf8(label),
+                    ToNullTerminatedUtf8(hint),
+                    buffer,
+                    (uint)capacity,
+                    flag,
+                    callback,
+                    userData) != 0;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
         }
 
         /// <summary>
@@ -986,8 +1105,13 @@ namespace Alis.Extension.Graphic.Ui
             ImGuiInputTextCallback callback,
             IntPtr userData)
         {
+            if (label == null)
+            {
+                throw new ArgumentNullException(nameof(label));
+            }
+
             bool ret = ImGuiNative.igInputText(
-                Encoding.UTF8.GetBytes(label),
+                ToNullTerminatedUtf8(label),
                 buf,
                 bufSize,
                 flags,
