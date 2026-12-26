@@ -1,0 +1,1210 @@
+using System;
+using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Vector;
+
+namespace Alis.Core.Engine2D
+{
+    /// <summary>Layout strategy applied to a UI container node.</summary>
+    public enum SceneUiLayoutMode
+    {
+        None,
+        Horizontal,
+        Vertical,
+        Grid
+    }
+
+    /// <summary>Main-axis alignment for container layout.</summary>
+    public enum SceneUiAlign
+    {
+        Start,
+        Center,
+        End
+    }
+
+    /// <summary>Logical focus navigation direction.</summary>
+    public enum SceneUiFocusDirection
+    {
+        Next,
+        Previous,
+        Up,
+        Down,
+        Left,
+        Right
+    }
+
+    /// <summary>Pointer event passed to UI handlers and dispatchers.</summary>
+    public sealed class SceneUiPointerEvent
+    {
+        /// <summary>Gets or initializes the pointer position in logical canvas coordinates.</summary>
+        public Vector2F Position { get; set; }
+
+        /// <summary>Gets or initializes the pointer button index.</summary>
+        public int Button { get; set; }
+
+        /// <summary>Gets or sets whether the event was consumed.</summary>
+        public bool Handled { get; set; }
+    }
+
+    /// <summary>Theme/palette shared by UI nodes with local override support.</summary>
+    public sealed class SceneUiTheme
+    {
+        /// <summary>Gets or sets the default panel background.</summary>
+        public Vector4F Background { get; set; } = new Vector4F(0.12f, 0.14f, 0.18f, 0.95f);
+
+        /// <summary>Gets or sets the button/control background.</summary>
+        public Vector4F Control { get; set; } = new Vector4F(0.22f, 0.26f, 0.34f, 1f);
+
+        /// <summary>Gets or sets the accent/hover color.</summary>
+        public Vector4F Accent { get; set; } = new Vector4F(0.25f, 0.65f, 0.95f, 1f);
+
+        /// <summary>Gets or sets the text color.</summary>
+        public Vector4F Text { get; set; } = new Vector4F(0.95f, 0.96f, 0.98f, 1f);
+
+        /// <summary>Gets or sets the border color.</summary>
+        public Vector4F Border { get; set; } = new Vector4F(0.32f, 0.36f, 0.44f, 1f);
+
+        /// <summary>Gets or sets the default corner radius.</summary>
+        public float CornerRadius { get; set; } = 6f;
+
+        /// <summary>Gets or sets the default font size.</summary>
+        public float FontSize { get; set; } = 16f;
+    }
+
+    /// <summary>Optional per-node style override that survives theme changes.</summary>
+    public sealed class SceneUiStyleOverride
+    {
+        /// <summary>Gets or sets the background override.</summary>
+        public Vector4F? Background { get; set; }
+
+        /// <summary>Gets or sets the text color override.</summary>
+        public Vector4F? TextColor { get; set; }
+
+        /// <summary>Gets or sets the corner radius override.</summary>
+        public float? CornerRadius { get; set; }
+
+        /// <summary>Gets or sets the font size override.</summary>
+        public float? FontSize { get; set; }
+    }
+
+    /// <summary>A UI tree node with anchored rect layout, styling, focus and pointer callbacks.</summary>
+    public sealed class SceneUiNode
+    {
+        private readonly List<SceneUiNode> _children = new List<SceneUiNode>();
+        private readonly List<IDisposable> _bindings = new List<IDisposable>();
+        private readonly Dictionary<SceneUiFocusDirection, int> _explicitFocus = new Dictionary<SceneUiFocusDirection, int>();
+
+        /// <summary>Initializes a node.</summary>
+        public SceneUiNode(int id, string name = "Node")
+        {
+            Id = id;
+            Name = name ?? string.Empty;
+        }
+
+        /// <summary>Gets the stable node identifier.</summary>
+        public int Id { get; }
+
+        /// <summary>Gets or sets the display/debug name.</summary>
+        public string Name { get; set; }
+
+        /// <summary>Gets or sets the parent node.</summary>
+        public SceneUiNode Parent { get; internal set; }
+
+        /// <summary>Gets the ordered children (later children draw on top).</summary>
+        public IReadOnlyList<SceneUiNode> Children => _children;
+
+        /// <summary>Gets or sets whether the node is visible.</summary>
+        public bool Visible { get; set; } = true;
+
+        /// <summary>Gets or sets whether the node accepts pointer input.</summary>
+        public bool Interactable { get; set; } = true;
+
+        /// <summary>Gets or sets whether the node can receive keyboard/controller focus.</summary>
+        public bool Focusable { get; set; }
+
+        /// <summary>Gets or sets whether child content is clipped to this node's rect.</summary>
+        public bool ClipChildren { get; set; }
+
+        /// <summary>Gets or sets the anchor minimum in normalized parent coordinates.</summary>
+        public Vector2F AnchorMin { get; set; }
+
+        /// <summary>Gets or sets the anchor maximum in normalized parent coordinates.</summary>
+        public Vector2F AnchorMax { get; set; }
+
+        /// <summary>Gets or sets the pivot for non-stretched axes.</summary>
+        public Vector2F Pivot { get; set; } = new Vector2F(0.5f, 0.5f);
+
+        /// <summary>Gets or sets the anchored position offset.</summary>
+        public Vector2F AnchoredPosition { get; set; }
+
+        /// <summary>Gets or sets the size when anchors are not stretched (or the size delta when stretched).</summary>
+        public Vector2F SizeDelta { get; set; } = new Vector2F(100f, 30f);
+
+        /// <summary>Gets or sets minimum allowed size.</summary>
+        public Vector2F MinSize { get; set; }
+
+        /// <summary>Gets or sets maximum allowed size.</summary>
+        public Vector2F MaxSize { get; set; } = new Vector2F(float.MaxValue, float.MaxValue);
+
+        /// <summary>Gets or sets the child layout mode.</summary>
+        public SceneUiLayoutMode LayoutMode { get; set; } = SceneUiLayoutMode.None;
+
+        /// <summary>Gets or sets inner padding for child layout.</summary>
+        public float Padding { get; set; }
+
+        /// <summary>Gets or sets spacing between arranged children.</summary>
+        public float Spacing { get; set; }
+
+        /// <summary>Gets or sets column count for grid layout.</summary>
+        public int GridColumns { get; set; } = 2;
+
+        /// <summary>Gets or sets main-axis alignment for horizontal/vertical layout.</summary>
+        public SceneUiAlign MainAlignment { get; set; } = SceneUiAlign.Start;
+
+        /// <summary>Gets or sets label/button text.</summary>
+        public string Text { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets optional style override.</summary>
+        public SceneUiStyleOverride Style { get; set; }
+
+        /// <summary>Gets the computed logical rect.</summary>
+        public Bounds2D Bounds { get; internal set; }
+
+        /// <summary>Gets the effective clip rect, or null when unclipped.</summary>
+        public Bounds2D? ClipRect { get; internal set; }
+
+        /// <summary>Gets or sets an optional click callback.</summary>
+        public Action<SceneUiNode, SceneUiPointerEvent> Clicked { get; set; }
+
+        /// <summary>Gets or sets a callback invoked when this node is the layout root and invalidated.</summary>
+        public Action LayoutInvalidated { get; set; }
+
+        /// <summary>Gets whether the pointer is currently hovering this node.</summary>
+        public bool IsHovered { get; internal set; }
+
+        /// <summary>Gets whether the node has keyboard focus.</summary>
+        public bool IsFocused { get; internal set; }
+
+        /// <summary>Adds a child node and invalidates ancestors.</summary>
+        public SceneUiNode Add(SceneUiNode child)
+        {
+            if (child == null)
+            {
+                throw new ArgumentNullException(nameof(child));
+            }
+
+            if (child.Parent != null)
+            {
+                child.Parent.Remove(child);
+            }
+
+            child.Parent = this;
+            _children.Add(child);
+            InvalidateLayout();
+            return child;
+        }
+
+        /// <summary>Removes a child node and its bindings.</summary>
+        public bool Remove(SceneUiNode child)
+        {
+            if (child == null)
+            {
+                return false;
+            }
+
+            if (_children.Remove(child))
+            {
+                child.Parent = null;
+                InvalidateLayout();
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Finds a descendant by identifier (or this node).</summary>
+        public SceneUiNode FindById(int id)
+        {
+            if (Id == id)
+            {
+                return this;
+            }
+
+            for (int i = 0; i < _children.Count; i++)
+            {
+                SceneUiNode found = _children[i].FindById(id);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Binds a text control to an observable string; registers disposal with this node.</summary>
+        public SceneUiTextBinding BindText(SceneUiObservable<string> source, bool twoWay = false)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
+
+            SceneUiTextBinding binding = new SceneUiTextBinding(this, source, twoWay);
+            _bindings.Add(binding);
+            return binding;
+        }
+
+        /// <summary>Registers an arbitrary disposable resource with the node lifetime.</summary>
+        public void AddDisposable(IDisposable disposable)
+        {
+            if (disposable != null)
+            {
+                _bindings.Add(disposable);
+            }
+        }
+
+        /// <summary>Disposes all bindings associated with this node subtree.</summary>
+        public void Dispose()
+        {
+            for (int i = 0; i < _children.Count; i++)
+            {
+                _children[i].Dispose();
+            }
+
+            for (int i = 0; i < _bindings.Count; i++)
+            {
+                _bindings[i]?.Dispose();
+            }
+
+            _bindings.Clear();
+        }
+
+        /// <summary>Gets the explicit directional focus neighbor if configured.</summary>
+        public bool TryGetExplicitFocus(SceneUiFocusDirection direction, out int targetId) =>
+            _explicitFocus.TryGetValue(direction, out targetId);
+
+        /// <summary>Sets an explicit directional focus target.</summary>
+        public void SetExplicitFocus(SceneUiFocusDirection direction, int targetId) =>
+            _explicitFocus[direction] = targetId;
+
+        /// <summary>Invalidates layout up to the root.</summary>
+        public void InvalidateLayout()
+        {
+            if (Parent != null)
+            {
+                Parent.InvalidateLayout();
+            }
+            else
+            {
+                LayoutInvalidated?.Invoke();
+            }
+        }
+
+        /// <summary>Resolves the effective background color from theme plus local override.</summary>
+        public Vector4F ResolveBackground(SceneUiTheme theme)
+        {
+            return Style?.Background ?? theme.Background;
+        }
+
+        /// <summary>Resolves the effective text color from theme plus local override.</summary>
+        public Vector4F ResolveTextColor(SceneUiTheme theme)
+        {
+            return Style?.TextColor ?? theme.Text;
+        }
+
+        /// <summary>Resolves the effective corner radius from theme plus local override.</summary>
+        public float ResolveCornerRadius(SceneUiTheme theme) => Style?.CornerRadius ?? theme.CornerRadius;
+
+        /// <summary>Resolves the effective font size from theme plus local override.</summary>
+        public float ResolveFontSize(SceneUiTheme theme) => Style?.FontSize ?? theme.FontSize;
+    }
+
+    /// <summary>Observable value used by typed UI bindings; ValueChanged fires only when the value changes.</summary>
+    public sealed class SceneUiObservable<T>
+    {
+        private T _value;
+
+        /// <summary>Initializes the observable with an initial value.</summary>
+        public SceneUiObservable(T initialValue = default)
+        {
+            _value = initialValue;
+        }
+
+        /// <summary>Raised when the value changes.</summary>
+        public event Action<T> ValueChanged;
+
+        /// <summary>Gets the active subscriber count (diagnostics/lifetime tests).</summary>
+        public int SubscriberCount { get; private set; }
+
+        /// <summary>Gets or sets the current value.</summary>
+        public T Value
+        {
+            get => _value;
+            set
+            {
+                if (EqualityComparer<T>.Default.Equals(_value, value))
+                {
+                    return;
+                }
+
+                _value = value;
+                ValueChanged?.Invoke(value);
+            }
+        }
+
+        internal void RegisterSubscriber() => SubscriberCount++;
+
+        internal void UnregisterSubscriber() => SubscriberCount = Math.Max(0, SubscriberCount - 1);
+    }
+
+    /// <summary>Lifetime-managed text binding between a node and an observable string.</summary>
+    public sealed class SceneUiTextBinding : IDisposable
+    {
+        private readonly SceneUiNode _node;
+        private readonly SceneUiObservable<string> _source;
+        private readonly bool _twoWay;
+        private readonly Action<string> _handler;
+        private bool _disposed;
+
+        internal SceneUiTextBinding(SceneUiNode node, SceneUiObservable<string> source, bool twoWay)
+        {
+            _node = node;
+            _source = source;
+            _twoWay = twoWay;
+            _handler = value => _node.Text = value ?? string.Empty;
+            source.ValueChanged += _handler;
+            source.RegisterSubscriber();
+            _node.Text = source.Value ?? string.Empty;
+        }
+
+        /// <summary>Gets whether the binding has been disposed.</summary>
+        public bool IsDisposed => _disposed;
+
+        /// <summary>Applies text typed by the user control; writes back when two-way.</summary>
+        public void SetFromControl(string text)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _node.Text = text ?? string.Empty;
+            if (_twoWay)
+            {
+                _source.Value = _node.Text;
+            }
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _source.ValueChanged -= _handler;
+            _source.UnregisterSubscriber();
+        }
+    }
+
+    /// <summary>Result of dispatching one pointer/input event through the UI tree.</summary>
+    public sealed class SceneUiDispatchResult
+    {
+        /// <summary>Gets or sets whether the UI consumed the event (game should not receive it).</summary>
+        public bool Handled { get; set; }
+
+        /// <summary>Gets or sets the target node identifier, or zero.</summary>
+        public int TargetId { get; set; }
+
+        /// <summary>Gets or sets whether an active modal blocked the event.</summary>
+        public bool BlockedByModal { get; set; }
+
+        /// <summary>Gets or sets the event/action name (Click, Focus, Submit, Cancel).</summary>
+        public string EventName { get; set; } = string.Empty;
+    }
+
+    /// <summary>Canvas root with layout pass, hit testing, modal routing, focus navigation, bindings and themes.</summary>
+    public sealed class SceneUiCanvas
+    {
+        private readonly SceneUiNode _root;
+        private int _layoutRevision = -1;
+        private Vector2F _layoutSize;
+        private int _focusedNodeId;
+        private int _modalNodeId;
+        private int _focusBeforeModal;
+        private SceneUiNode _pressedNode;
+        private readonly Stack<int> _focusStack = new Stack<int>();
+
+        /// <summary>Initializes a canvas with a root node whose id is zero.</summary>
+        public SceneUiCanvas(Vector2F canvasSize)
+        {
+            CanvasSize = canvasSize;
+            _root = new SceneUiNode(0, "CanvasRoot") { Interactable = false };
+            _root.LayoutInvalidated = () => _layoutRevision = -1;
+            Root = _root;
+        }
+
+        /// <summary>Gets the root node.</summary>
+        public SceneUiNode Root { get; }
+
+        /// <summary>Gets or sets the logical canvas size.</summary>
+        public Vector2F CanvasSize { get; private set; }
+
+        /// <summary>Gets or sets the active theme.</summary>
+        public SceneUiTheme Theme { get; set; } = new SceneUiTheme();
+
+        /// <summary>Gets the current focus node identifier or zero.</summary>
+        public int FocusedNodeId => _focusedNodeId;
+
+        /// <summary>Gets the active modal node identifier or zero.</summary>
+        public int ModalNodeId => _modalNodeId;
+
+        /// <summary>Gets the last event emitted by the canvas.</summary>
+        public SceneUiDispatchResult LastDispatch { get; private set; } = new SceneUiDispatchResult();
+
+        /// <summary>Raised when keyboard focus changes.</summary>
+        public event Action<int, int> FocusChanged;
+
+        /// <summary>Raised after layout computes with the number of nodes.</summary>
+        public event Action<int> LayoutCompleted;
+
+        /// <summary>Gets the number of completed layout passes.</summary>
+        public int LayoutPassCount { get; private set; }
+
+        /// <summary>Resizes the logical canvas and triggers a layout pass.</summary>
+        public void SetCanvasSize(Vector2F size)
+        {
+            CanvasSize = size;
+            InvalidateLayout();
+        }
+
+        /// <summary>Marks the layout dirty.</summary>
+        public void InvalidateLayout()
+        {
+            _layoutRevision = -1;
+        }
+
+        /// <summary>Computes layout if canvas size or revision changed.</summary>
+        public void Layout(bool force = false)
+        {
+            if (!force && _layoutRevision == 0 && MathF.Abs(_layoutSize.X - CanvasSize.X) < 0.0001f &&
+                MathF.Abs(_layoutSize.Y - CanvasSize.Y) < 0.0001f)
+            {
+                return;
+            }
+
+            Bounds2D canvasBounds = new Bounds2D(new Vector2F(0f, 0f), CanvasSize);
+            int count = 0;
+            LayoutNode(_root, canvasBounds, true, null, ref count);
+            _layoutSize = CanvasSize;
+            _layoutRevision = 0;
+            LayoutPassCount++;
+            LayoutCompleted?.Invoke(count);
+        }
+
+        /// <summary>Hit-tests the topmost interactable node at a logical point. Outside clicks are blocked by modals.</summary>
+        public SceneUiNode HitTest(Vector2F point, out bool blockedByModal)
+        {
+            Layout();
+            blockedByModal = false;
+            SceneUiNode modal = _modalNodeId != 0 ? _root.FindById(_modalNodeId) : null;
+            if (modal != null)
+            {
+                if (!IsWithinClip(modal, point))
+                {
+                    blockedByModal = true;
+                    return null;
+                }
+
+                SceneUiNode modalHit = HitTestNode(modal, point);
+                if (modalHit == null)
+                {
+                    blockedByModal = true;
+                }
+
+                return modalHit;
+            }
+
+            return HitTestNode(_root, point);
+        }
+
+        /// <summary>Dispatches pointer down: focuses target, tracks pressed node and blocks clicks outside modal.</summary>
+        public SceneUiDispatchResult PointerDown(SceneUiPointerEvent pointerEvent)
+        {
+            if (pointerEvent == null)
+            {
+                throw new ArgumentNullException(nameof(pointerEvent));
+            }
+
+            SceneUiNode target = HitTest(pointerEvent.Position, out bool blocked);
+            SceneUiDispatchResult result = new SceneUiDispatchResult
+            {
+                TargetId = target != null ? target.Id : 0,
+                BlockedByModal = blocked,
+                Handled = blocked,
+                EventName = "PointerDown"
+            };
+            _pressedNode = target;
+            if (target != null)
+            {
+                result.Handled = true;
+                if (target.Focusable && target.Id != _focusedNodeId)
+                {
+                    SetFocusInternal(target.Id, false);
+                }
+            }
+            else if (_modalNodeId != 0)
+            {
+                result.Handled = true;
+                result.BlockedByModal = true;
+                pointerEvent.Handled = true;
+            }
+
+            if (result.Handled)
+            {
+                pointerEvent.Handled = true;
+            }
+
+            LastDispatch = result;
+            return result;
+        }
+
+        /// <summary>Dispatches pointer up and invokes Clicked when the same interactable target was pressed.</summary>
+        public SceneUiDispatchResult PointerUp(SceneUiPointerEvent pointerEvent)
+        {
+            if (pointerEvent == null)
+            {
+                throw new ArgumentNullException(nameof(pointerEvent));
+            }
+
+            SceneUiNode target = HitTest(pointerEvent.Position, out bool blocked);
+            SceneUiDispatchResult result = new SceneUiDispatchResult
+            {
+                TargetId = target != null ? target.Id : 0,
+                BlockedByModal = blocked,
+                Handled = blocked || _modalNodeId != 0,
+                EventName = "PointerUp"
+            };
+            if (target != null && ReferenceEquals(target, _pressedNode))
+            {
+                result.Handled = true;
+                result.EventName = "Click";
+                target.Clicked?.Invoke(target, pointerEvent);
+            }
+
+            _pressedNode = null;
+            if (result.Handled)
+            {
+                pointerEvent.Handled = true;
+            }
+
+            LastDispatch = result;
+            return result;
+        }
+
+        /// <summary>Updates hover state and pointer move handling.</summary>
+        public SceneUiDispatchResult PointerMove(SceneUiPointerEvent pointerEvent)
+        {
+            if (pointerEvent == null)
+            {
+                throw new ArgumentNullException(nameof(pointerEvent));
+            }
+
+            SceneUiNode target = HitTest(pointerEvent.Position, out bool blocked);
+            UpdateHoverStates(_root, target);
+            SceneUiDispatchResult result = new SceneUiDispatchResult
+            {
+                TargetId = target != null ? target.Id : 0,
+                BlockedByModal = blocked,
+                Handled = target != null || blocked || _modalNodeId != 0,
+                EventName = "PointerMove"
+            };
+            if (result.Handled)
+            {
+                pointerEvent.Handled = true;
+            }
+
+            LastDispatch = result;
+            return result;
+        }
+
+        /// <summary>Focuses a node directly if focusable, visible and enabled.</summary>
+        public bool Focus(int nodeId)
+        {
+            return SetFocusInternal(nodeId, false);
+        }
+
+        /// <summary>Moves focus to the next or previous focusable node in visual order.</summary>
+        public bool FocusNext(SceneUiFocusDirection direction)
+        {
+            List<SceneUiNode> focusables = CollectFocusable();
+            if (focusables.Count == 0)
+            {
+                return false;
+            }
+
+            int current = focusables.FindIndex(n => n.Id == _focusedNodeId);
+            SceneUiFocusDirection resolved = direction == SceneUiFocusDirection.Previous ||
+                                             direction == SceneUiFocusDirection.Left ||
+                                             direction == SceneUiFocusDirection.Up
+                ? SceneUiFocusDirection.Previous
+                : SceneUiFocusDirection.Next;
+            if (resolved == SceneUiFocusDirection.Previous)
+            {
+                int previous = current <= 0 ? focusables.Count - 1 : current - 1;
+                return SetFocusInternal(focusables[previous].Id, false);
+            }
+
+            int next = current < 0 || current >= focusables.Count - 1 ? 0 : current + 1;
+            return SetFocusInternal(focusables[next].Id, false);
+        }
+
+        /// <summary>Moves focus to an explicit neighbor or geometric nearest node in a direction.</summary>
+        public bool FocusDirectional(SceneUiFocusDirection direction)
+        {
+            Layout();
+            SceneUiNode current = _root.FindById(_focusedNodeId);
+            if (current != null && current.TryGetExplicitFocus(direction, out int explicitId))
+            {
+                return SetFocusInternal(explicitId, false);
+            }
+
+            List<SceneUiNode> focusables = CollectFocusable();
+            if (focusables.Count == 0)
+            {
+                return false;
+            }
+
+            if (current == null)
+            {
+                return SetFocusInternal(focusables[0].Id, false);
+            }
+
+            Vector2F origin = current.Bounds.Center;
+            float bestScore = float.MaxValue;
+            SceneUiNode best = null;
+            for (int i = 0; i < focusables.Count; i++)
+            {
+                SceneUiNode candidate = focusables[i];
+                if (candidate.Id == current.Id)
+                {
+                    continue;
+                }
+
+                Vector2F delta = new Vector2F(candidate.Bounds.Center.X - origin.X, candidate.Bounds.Center.Y - origin.Y);
+                bool inDirection = direction switch
+                {
+                    SceneUiFocusDirection.Right => delta.X > 0.01f && MathF.Abs(delta.X) >= MathF.Abs(delta.Y),
+                    SceneUiFocusDirection.Left => delta.X < -0.01f && MathF.Abs(delta.X) >= MathF.Abs(delta.Y),
+                    SceneUiFocusDirection.Down => delta.Y > 0.01f && MathF.Abs(delta.Y) > MathF.Abs(delta.X),
+                    SceneUiFocusDirection.Up => delta.Y < -0.01f && MathF.Abs(delta.Y) > MathF.Abs(delta.X),
+                    _ => true
+                };
+                if (!inDirection)
+                {
+                    continue;
+                }
+
+                float score = delta.X * delta.X + delta.Y * delta.Y;
+                if (score < bestScore - 0.0001f)
+                {
+                    bestScore = score;
+                    best = candidate;
+                }
+            }
+
+            return best != null && SetFocusInternal(best.Id, false);
+        }
+
+        /// <summary>Activates the currently focused node or targets a specific node (Submit).</summary>
+        public SceneUiDispatchResult Submit(int targetNodeId = 0)
+        {
+            SceneUiNode target = _root.FindById(targetNodeId != 0 ? targetNodeId : _focusedNodeId);
+            SceneUiDispatchResult result = new SceneUiDispatchResult { EventName = "Submit" };
+            if (target != null && IsEffectivelyEnabled(target))
+            {
+                result.TargetId = target.Id;
+                result.Handled = true;
+                SceneUiPointerEvent synthetic = new SceneUiPointerEvent
+                {
+                    Position = target.Bounds.Center, Button = 0, Handled = true
+                };
+                target.Clicked?.Invoke(target, synthetic);
+            }
+
+            LastDispatch = result;
+            return result;
+        }
+
+        /// <summary>Opens a modal node, saving the current focus and moving focus into the modal.</summary>
+        public bool OpenModal(int nodeId)
+        {
+            Layout();
+            SceneUiNode modal = _root.FindById(nodeId);
+            if (modal == null || !modal.Visible)
+            {
+                return false;
+            }
+
+            _focusBeforeModal = _focusedNodeId;
+            if (_focusedNodeId != 0)
+            {
+                _focusStack.Push(_focusedNodeId);
+            }
+
+            _modalNodeId = nodeId;
+            SceneUiNode first = FindFirstFocusable(modal);
+            if (first != null)
+            {
+                SetFocusInternal(first.Id, false);
+            }
+            else if (modal.Focusable)
+            {
+                SetFocusInternal(modal.Id, false);
+            }
+            else
+            {
+                SetFocusInternal(0, false);
+            }
+
+            return true;
+        }
+
+        /// <summary>Closes the active modal and restores the previous focus, including nested modal stack.</summary>
+        public bool CloseModal()
+        {
+            if (_modalNodeId == 0)
+            {
+                return false;
+            }
+
+            _modalNodeId = 0;
+            int restore = _focusStack.Count > 0 ? _focusStack.Pop() : _focusBeforeModal;
+            _focusBeforeModal = 0;
+            if (restore != 0 && !SetFocusInternal(restore, false))
+            {
+                List<SceneUiNode> focusables = CollectFocusable();
+                if (focusables.Count > 0)
+                {
+                    SetFocusInternal(focusables[0].Id, false);
+                }
+                else
+                {
+                    SetFocusInternal(0, false);
+                }
+            }
+            else if (restore == 0)
+            {
+                SetFocusInternal(0, false);
+            }
+
+            return true;
+        }
+
+        /// <summary>Gets the currently focused node or null.</summary>
+        public SceneUiNode GetFocusedNode()
+        {
+            Layout();
+            return _focusedNodeId != 0 ? _root.FindById(_focusedNodeId) : null;
+        }
+
+        /// <summary>Collects focusable nodes in visual/tree order.</summary>
+        public List<SceneUiNode> CollectFocusable()
+        {
+            Layout();
+            List<SceneUiNode> result = new List<SceneUiNode>();
+            CollectFocusableRecursive(_root, result);
+            return result;
+        }
+
+        private void CollectFocusableRecursive(SceneUiNode node, List<SceneUiNode> result)
+        {
+            if (!node.Visible)
+            {
+                return;
+            }
+
+            if (node.Focusable && node.Interactable && node.Parent != null && _modalNodeId != 0)
+            {
+                SceneUiNode modal = _root.FindById(_modalNodeId);
+                if (modal != null && !IsDescendantOrSelf(node, modal))
+                {
+                    return;
+                }
+            }
+
+            if (node.Focusable && node.Interactable)
+            {
+                result.Add(node);
+            }
+
+            for (int i = 0; i < node.Children.Count; i++)
+            {
+                CollectFocusableRecursive(node.Children[i], result);
+            }
+        }
+
+        private bool SetFocusInternal(int nodeId, bool force)
+        {
+            if (nodeId != 0)
+            {
+                SceneUiNode target = _root.FindById(nodeId);
+                if (target == null || !target.Visible || !target.Interactable || !target.Focusable)
+                {
+                    return false;
+                }
+
+                if (target.Parent != null && _modalNodeId != 0)
+                {
+                    SceneUiNode modal = _root.FindById(_modalNodeId);
+                    if (modal != null && !IsDescendantOrSelf(target, modal))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (!force && nodeId == _focusedNodeId)
+            {
+                return false;
+            }
+
+            int previous = _focusedNodeId;
+            SceneUiNode oldNode = previous != 0 ? _root.FindById(previous) : null;
+            if (oldNode != null)
+            {
+                oldNode.IsFocused = false;
+            }
+
+            _focusedNodeId = nodeId;
+            SceneUiNode newNode = nodeId != 0 ? _root.FindById(nodeId) : null;
+            if (newNode != null)
+            {
+                newNode.IsFocused = true;
+            }
+
+            FocusChanged?.Invoke(previous, nodeId);
+            LastDispatch = new SceneUiDispatchResult
+            {
+                Handled = true, TargetId = nodeId, EventName = "Focus", BlockedByModal = _modalNodeId != 0
+            };
+            return true;
+        }
+
+        private SceneUiNode HitTestNode(SceneUiNode node, Vector2F point)
+        {
+            if (!node.Visible || !IsWithinClip(node, point))
+            {
+                return null;
+            }
+
+            for (int i = node.Children.Count - 1; i >= 0; i--)
+            {
+                SceneUiNode hit = HitTestNode(node.Children[i], point);
+                if (hit != null)
+                {
+                    return hit;
+                }
+            }
+
+            if (node.Interactable && node.Parent != null && node.Bounds.Contains(point) &&
+                (node.ClipRect == null || node.ClipRect.Value.Contains(point)))
+            {
+                return node;
+            }
+
+            return null;
+        }
+
+        private static bool IsWithinClip(SceneUiNode node, Vector2F point)
+        {
+            if (node.Bounds.Size.X <= 0f || node.Bounds.Size.Y <= 0f)
+            {
+                return false;
+            }
+
+            if (!node.Bounds.Contains(point))
+            {
+                return false;
+            }
+
+            return node.ClipRect == null || node.ClipRect.Value.Contains(point);
+        }
+
+        private void UpdateHoverStates(SceneUiNode node, SceneUiNode hovered)
+        {
+            bool shouldHover = hovered != null && (node.Id == hovered.Id ||
+                                                   hovered.Parent != null && IsDescendantOrSelf(hovered, node));
+            node.IsHovered = shouldHover;
+            for (int i = 0; i < node.Children.Count; i++)
+            {
+                UpdateHoverStates(node.Children[i], hovered);
+            }
+        }
+
+        private void LayoutNode(SceneUiNode node, Bounds2D parentBounds, bool isRoot, Bounds2D? parentClip,
+            ref int count)
+        {
+            count++;
+            Bounds2D bounds;
+            if (isRoot)
+            {
+                bounds = parentBounds;
+            }
+            else
+            {
+                bounds = ComputeAnchorBounds(node, parentBounds);
+            }
+
+            node.Bounds = bounds;
+            bool clip = parentClip.HasValue || node.ClipChildren;
+            if (node.ClipChildren)
+            {
+                node.ClipRect = parentClip.HasValue ? Intersect(parentClip.Value, bounds) : bounds;
+            }
+            else
+            {
+                node.ClipRect = parentClip;
+            }
+
+            Bounds2D? childClip = node.ClipChildren ? node.ClipRect : parentClip;
+            if (!node.Visible)
+            {
+                // Hidden nodes keep rect but children are hidden from hit testing via ancestor check only on own Visible.
+            }
+
+            if (node.LayoutMode != SceneUiLayoutMode.None)
+            {
+                LayoutContainerChildren(node, bounds, childClip, ref count);
+            }
+            else
+            {
+                for (int i = 0; i < node.Children.Count; i++)
+                {
+                    LayoutNode(node.Children[i], bounds, false, childClip, ref count);
+                }
+            }
+        }
+
+        private static Bounds2D ComputeAnchorBounds(SceneUiNode node, Bounds2D parent)
+        {
+            Vector2F parentSize = parent.Size;
+            float width;
+            float height;
+            float minX;
+            float minY;
+            bool stretchX = MathF.Abs(node.AnchorMax.X - node.AnchorMin.X) > 0.0001f;
+            bool stretchY = MathF.Abs(node.AnchorMax.Y - node.AnchorMin.Y) > 0.0001f;
+            if (stretchX)
+            {
+                width = parentSize.X * (node.AnchorMax.X - node.AnchorMin.X) + node.SizeDelta.X;
+                minX = parent.Min.X + parentSize.X * node.AnchorMin.X + node.AnchoredPosition.X;
+            }
+            else
+            {
+                width = node.SizeDelta.X;
+                minX = parent.Min.X + parentSize.X * node.AnchorMin.X + node.AnchoredPosition.X -
+                       width * node.Pivot.X;
+            }
+
+            if (stretchY)
+            {
+                height = parentSize.Y * (node.AnchorMax.Y - node.AnchorMin.Y) + node.SizeDelta.Y;
+                minY = parent.Min.Y + parentSize.Y * node.AnchorMin.Y + node.AnchoredPosition.Y;
+            }
+            else
+            {
+                height = node.SizeDelta.Y;
+                minY = parent.Min.Y + parentSize.Y * node.AnchorMin.Y + node.AnchoredPosition.Y -
+                       height * node.Pivot.Y;
+            }
+
+            width = Math.Max(node.MinSize.X, Math.Min(node.MaxSize.X, width));
+            height = Math.Max(node.MinSize.Y, Math.Min(node.MaxSize.Y, height));
+            return new Bounds2D(new Vector2F(minX, minY), new Vector2F(minX + width, minY + height));
+        }
+
+        private void LayoutContainerChildren(SceneUiNode parent, Bounds2D parentBounds, Bounds2D? clip, ref int count)
+        {
+            float innerMinX = parentBounds.Min.X + parent.Padding;
+            float innerMinY = parentBounds.Min.Y + parent.Padding;
+            float innerWidth = MathF.Max(0f, parentBounds.Size.X - parent.Padding * 2f);
+            float innerHeight = MathF.Max(0f, parentBounds.Size.Y - parent.Padding * 2f);
+            Bounds2D inner = new Bounds2D(new Vector2F(innerMinX, innerMinY),
+                new Vector2F(innerMinX + innerWidth, innerMinY + innerHeight));
+
+            List<SceneUiNode> visibleChildren = new List<SceneUiNode>();
+            for (int i = 0; i < parent.Children.Count; i++)
+            {
+                if (parent.Children[i].Visible)
+                {
+                    visibleChildren.Add(parent.Children[i]);
+                }
+            }
+
+            if (parent.LayoutMode == SceneUiLayoutMode.Horizontal ||
+                parent.LayoutMode == SceneUiLayoutMode.Vertical)
+            {
+                bool horizontal = parent.LayoutMode == SceneUiLayoutMode.Horizontal;
+                float total = 0f;
+                for (int i = 0; i < visibleChildren.Count; i++)
+                {
+                    total += MainSize(visibleChildren[i], horizontal);
+                }
+
+                total += MathF.Max(0, visibleChildren.Count - 1) * parent.Spacing;
+                float cursor = horizontal
+                    ? innerMinX + AlignmentOffset(parent.MainAlignment, innerWidth, total)
+                    : innerMinY + AlignmentOffset(parent.MainAlignment, innerHeight, total);
+                for (int i = 0; i < visibleChildren.Count; i++)
+                {
+                    SceneUiNode child = visibleChildren[i];
+                    float main = MathF.Max(0f, MainSize(child, horizontal));
+                    float cross = horizontal ? innerHeight : innerWidth;
+                    Bounds2D childBounds = horizontal
+                        ? new Bounds2D(new Vector2F(cursor, innerMinY), new Vector2F(cursor + main, innerMinY + cross))
+                        : new Bounds2D(new Vector2F(innerMinX, cursor), new Vector2F(innerMinX + cross, cursor + main));
+                    LayoutChildAssigned(child, childBounds, clip, ref count);
+                    cursor += main + parent.Spacing;
+                }
+            }
+            else if (parent.LayoutMode == SceneUiLayoutMode.Grid)
+            {
+                int columns = Math.Max(1, parent.GridColumns);
+                int rows = (visibleChildren.Count + columns - 1) / columns;
+                float cellWidth = MathF.Max(0f, (innerWidth - parent.Spacing * (columns - 1)) / columns);
+                float cellHeight = rows > 0
+                    ? MathF.Max(0f, (innerHeight - parent.Spacing * (rows - 1)) / Math.Max(1, rows))
+                    : 0f;
+                for (int i = 0; i < visibleChildren.Count; i++)
+                {
+                    int col = i % columns;
+                    int row = i / columns;
+                    float x = innerMinX + col * (cellWidth + parent.Spacing);
+                    float y = innerMinY + row * (cellHeight + parent.Spacing);
+                    Bounds2D childBounds = new Bounds2D(new Vector2F(x, y),
+                        new Vector2F(x + cellWidth, y + cellHeight));
+                    LayoutChildAssigned(visibleChildren[i], childBounds, clip, ref count);
+                }
+            }
+
+            for (int i = 0; i < parent.Children.Count; i++)
+            {
+                if (!parent.Children[i].Visible)
+                {
+                    count++;
+                }
+            }
+        }
+
+        private void LayoutChildAssigned(SceneUiNode child, Bounds2D bounds, Bounds2D? clip, ref int count)
+        {
+            child.Bounds = bounds;
+            child.ClipRect = child.ClipChildren
+                ? (clip.HasValue ? Intersect(clip.Value, bounds) : bounds)
+                : clip;
+            Bounds2D? childClip = child.ClipChildren ? child.ClipRect : clip;
+            count++;
+            if (child.LayoutMode != SceneUiLayoutMode.None)
+            {
+                LayoutContainerChildren(child, bounds, childClip, ref count);
+            }
+            else
+            {
+                for (int i = 0; i < child.Children.Count; i++)
+                {
+                    LayoutNode(child.Children[i], bounds, false, childClip, ref count);
+                }
+            }
+        }
+
+        private static float MainSize(SceneUiNode child, bool horizontal)
+        {
+            float primary = horizontal ? child.SizeDelta.X : child.SizeDelta.Y;
+            float minPrimary = horizontal ? child.MinSize.X : child.MinSize.Y;
+            if (primary <= 0f)
+            {
+                primary = minPrimary > 0f ? minPrimary : horizontal ? 80f : 30f;
+            }
+
+            float maxPrimary = horizontal ? child.MaxSize.X : child.MaxSize.Y;
+            return MathF.Max(minPrimary, MathF.Min(maxPrimary, primary));
+        }
+
+        private static float AlignmentOffset(SceneUiAlign align, float available, float total)
+        {
+            float remaining = MathF.Max(0f, available - total);
+            return align == SceneUiAlign.Center ? remaining * 0.5f : align == SceneUiAlign.End ? remaining : 0f;
+        }
+
+        private static bool IsEffectivelyEnabled(SceneUiNode node)
+        {
+            if (node == null || !node.Interactable)
+            {
+                return false;
+            }
+
+            SceneUiNode cursor = node;
+            while (cursor != null)
+            {
+                if (!cursor.Visible)
+                {
+                    return false;
+                }
+
+                cursor = cursor.Parent;
+            }
+
+            return true;
+        }
+
+        private static bool IsDescendantOrSelf(SceneUiNode node, SceneUiNode ancestor)
+        {
+            SceneUiNode cursor = node;
+            while (cursor != null)
+            {
+                if (ReferenceEquals(cursor, ancestor))
+                {
+                    return true;
+                }
+
+                cursor = cursor.Parent;
+            }
+
+            return false;
+        }
+
+        private static SceneUiNode FindFirstFocusable(SceneUiNode node)
+        {
+            if (!node.Visible)
+            {
+                return null;
+            }
+
+            if (node.Focusable && node.Interactable)
+            {
+                return node;
+            }
+
+            for (int i = 0; i < node.Children.Count; i++)
+            {
+                SceneUiNode found = FindFirstFocusable(node.Children[i]);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        private static Bounds2D Intersect(Bounds2D a, Bounds2D b)
+        {
+            return new Bounds2D(
+                new Vector2F(MathF.Max(a.Min.X, b.Min.X), MathF.Max(a.Min.Y, b.Min.Y)),
+                new Vector2F(MathF.Min(a.Max.X, b.Max.X), MathF.Min(a.Max.Y, b.Max.Y)));
+        }
+    }
+}
