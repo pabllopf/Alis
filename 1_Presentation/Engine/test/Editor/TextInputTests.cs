@@ -31,7 +31,9 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Hub.Sections;
 using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Platforms;
@@ -148,6 +150,83 @@ namespace Alis.App.Engine.Test
             session.RenderWindow(() => RenderFieldWindow(() => ImGui.InputTextMultiline("##MultiField", ref value, 64, new Vector2F(200, 50))));
             Assert.Equal("line!", value);
         }
+        [NativeImGuiFact]
+        public void ImGuiIo_AddInputCharactersUtf8_EmptyOrNull_IsNoOp()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            io.AddInputCharactersUtf8(string.Empty);
+            io.AddInputCharactersUtf8(null);
+            session.RenderWindow(() => RenderFieldWindow(() => { }));
+        }
+
+        [NativeImGuiFact]
+        public void ProjectsSection_SearchField_SyncsSearchQueryIntoBuffer()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            ProjectsSection section = new ProjectsSection(spaceWork);
+            section.searchQuery = "abc";
+
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("ProjectsTest");
+                section.OnRender(1f);
+                ImGui.End();
+            });
+
+            FieldInfo searchField = typeof(ProjectsSection).GetField("_searchBuffer", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(searchField);
+            UiTextBuffer searchBuffer = (UiTextBuffer) searchField.GetValue(section);
+            Assert.Equal("abc", searchBuffer.Text);
+
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("ProjectsTest");
+                section.OnRender(1f);
+                ImGui.End();
+            });
+            Assert.Equal("abc", searchBuffer.Text);
+
+            section.searchQuery = "xyz";
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("ProjectsTest");
+                section.OnRender(1f);
+                ImGui.End();
+            });
+            Assert.Equal("xyz", searchBuffer.Text);
+        }
+
+        [NativeImGuiFact]
+        public void LearnSection_DocumentationSearch_PersistsQueryBuffer()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            LearnSection section = new LearnSection(spaceWork);
+            FieldInfo searchField = typeof(LearnSection).GetField("_documentationSearchBuffer", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(searchField);
+            UiTextBuffer searchBuffer = (UiTextBuffer) searchField.GetValue(section);
+            searchBuffer.Write("docs");
+            MethodInfo display = typeof(LearnSection).GetMethod("DisplayDocumentation", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(display);
+
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("LearnTest");
+                display.Invoke(section, null);
+                ImGui.End();
+            });
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("LearnTest");
+                display.Invoke(section, null);
+                ImGui.End();
+            });
+
+            Assert.Equal("docs", searchBuffer.Text);
+        }
+
         private static void SetEnginePlatform(Engine engine, INativePlatform platform)
         {
             FieldInfo field = typeof(Engine).GetField("platform", BindingFlags.Instance | BindingFlags.NonPublic);

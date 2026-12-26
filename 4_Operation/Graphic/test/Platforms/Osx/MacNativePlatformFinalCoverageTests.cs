@@ -388,6 +388,20 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
             MacNativePlatform platform = new MacNativePlatform();
             platform.AppendInputCharacters(null);
             platform.AppendInputCharacters(string.Empty);
+            platform.AppendInputCharacters("\n\t");
+
+            Assert.False(platform.TryGetLastInputCharacters(out _));
+        }
+
+        /// <summary>
+        ///     Verifies that cleanup clears pending text characters.
+        /// </summary>
+        [Fact]
+        public void Cleanup_ClearsPendingInputCharacters()
+        {
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.AppendInputCharacters("x");
+            platform.Cleanup();
 
             Assert.False(platform.TryGetLastInputCharacters(out _));
         }
