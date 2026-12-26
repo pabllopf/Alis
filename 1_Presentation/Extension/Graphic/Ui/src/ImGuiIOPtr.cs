@@ -1457,7 +1457,15 @@ namespace Alis.Extension.Graphic.Ui
         /// <param name="str">The str</param>
         public void AddInputCharactersUtf8(string str)
         {
-            ImGuiNative.ImGuiIO_AddInputCharactersUTF8(NativePtr, Encoding.UTF8.GetBytes(str));
+            if (string.IsNullOrEmpty(str))
+            {
+                return;
+            }
+
+            byte[] bytes = Encoding.UTF8.GetBytes(str);
+            byte[] terminated = new byte[bytes.Length + 1];
+            Buffer.BlockCopy(bytes, 0, terminated, 0, bytes.Length);
+            ImGuiNative.ImGuiIO_AddInputCharactersUTF8(NativePtr, terminated);
         }
 
         /// <summary>

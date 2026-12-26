@@ -1737,7 +1737,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "igInputTextMultiline")]
-        public static extern byte igInputTextMultiline(byte[] label, byte[] buf, uint bufSize, Vector2F size, ImGuiInputTextFlags flags, ImGuiInputTextCallback callback, IntPtr userData);
+        public static extern byte igInputTextMultiline(byte[] label, IntPtr buf, uint bufSize, Vector2F size, ImGuiInputTextFlags flags, ImGuiInputTextCallback callback, IntPtr userData);
 
         /// <summary>
         ///     Igs the input text with hint using the specified label
@@ -1752,7 +1752,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "igInputTextWithHint")]
-        public static extern byte igInputTextWithHint(byte[] label, byte[] hint, byte[] buf, uint bufSize, ImGuiInputTextFlags flags, ImGuiInputTextCallback callback, IntPtr userData);
+        public static extern byte igInputTextWithHint(byte[] label, byte[] hint, IntPtr buf, uint bufSize, ImGuiInputTextFlags flags, ImGuiInputTextCallback callback, IntPtr userData);
 
         /// <summary>
         ///     Igs the invisible button using the specified str id
