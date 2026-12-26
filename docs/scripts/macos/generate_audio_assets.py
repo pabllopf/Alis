@@ -5,8 +5,8 @@ Every sample is synthesised procedurally from scratch (physical-modelled plucks,
 horns/reeds/flutes, membrane drums, filtered noise, formant voices). No audio from the
 reference game or any third party is copied. Usage:
 
-    python3 tools/generate_audio_assets.py            # generate everything
-    python3 tools/generate_audio_assets.py music_     # only clips whose name contains prefix
+    python3 docs/scripts/macos/generate_audio_assets.py            # generate everything
+    python3 docs/scripts/macos/generate_audio_assets.py music_     # only clips whose name contains prefix
 """
 import json
 import math
@@ -16,7 +16,10 @@ import sys
 import wave
 from array import array
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 AUDIO_ROOT = os.path.join(ROOT, "Assets", "Audio")
 MUSIC_DIR = os.path.join(AUDIO_ROOT, "Music")
 AMBIENCE_DIR = os.path.join(AUDIO_ROOT, "Ambience")

@@ -13,7 +13,7 @@ Outputs:
   Assets/Sprites/fx/fx_world.bmp             4 columns x 21 rows (tools, impacts, statuses, carry)
 
 Every pixel is drawn procedurally from the palette and the existing base sprites; no third-party
-art is used. Usage: python3 tools/generate_animation_assets.py
+art is used. Usage: python3 docs/scripts/macos/generate_animation_assets.py
 """
 import json
 import math
@@ -27,7 +27,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate_assets as base  # noqa: E402
 import game_art as art  # noqa: E402
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 ASSETS = os.path.join(ROOT, "Assets")
 UNIT_DIR = os.path.join(ASSETS, "Sprites", "units")
 BUILDING_DIR = os.path.join(ASSETS, "Sprites", "buildings")

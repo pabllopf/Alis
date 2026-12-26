@@ -94,7 +94,7 @@ In pause/pause menu ambience stops and simulation events are not processed
 
 ### 3.2.1 Trailer soundtrack (exclusive)
 
-`tools/generate_trailer_music.py` synthesizes from scratch three epic *cues* of **15, 30, and 60 s**
+`docs/scripts/macos/generate_trailer_music.py` synthesizes from scratch three epic *cues* of **15, 30, and 60 s**
 (96 BPM, war drums, low strings, brass, choir, risers, and impacts) for the marketing
 campaign, versioned separately in `docs/videos/audio/trailer_epic_{15,30,60}s.wav`. They are not loaded
 in game or substituted for `music_menu.wav` or the rest of the game's soundtrack.
@@ -156,7 +156,7 @@ in game or substituted for `music_menu.wav` or the rest of the game's soundtrack
   higher for lights, workers, priests, and priestesses, and own short calls for
   horses, camels, elephants, and panther; siege and ship crews receive a short crew
   vocalization. They are generated deterministically in
-  `tools/generate_audio_assets.py` (`generate_unit_voices`/`make_unit_voice`).
+  `docs/scripts/macos/generate_audio_assets.py` (`generate_unit_voices`/`make_unit_voice`).
 - **Cinematic narration:** 123 spoken clips with neural voices (41 lines × 3 languages) in
   `Voice/Cinematics/` at 24 kHz; the equivalent text is always shown as translated subtitles and
   is hot-switched with `L` (`en`/`es`/`fr`).
@@ -168,8 +168,8 @@ in game or substituted for `music_menu.wav` or the rest of the game's soundtrack
   text key. Each line has its spoken version in English, Spanish, and French in
   `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` (**123 16-bit mono PCM WAVs at 24 kHz,
   ~45 MB**).
-- **Generation:** `tools/generate_cinematic_audio.py` uses `edge-tts` (Microsoft Edge neural voices)
-  and `ffmpeg`; install the dependency with `pip install -r tools/requirements-cinematic-voice.txt`
+- **Generation:** `docs/scripts/macos/generate_cinematic_audio.py` uses `edge-tts` (Microsoft Edge neural voices)
+  and `ffmpeg`; install the dependency with `pip install -r docs/scripts/macos/requirements-cinematic-voice.txt`
   and network access is only needed when regenerating. Per-speaker casting chooses natural voices: in English
   `en-US-ChristopherNeural` (narrator), `Guy` (Leonidas), `Andrew` (Xerxes), and `Eric` (Inaros); in
   Spanish `es-ES-AlvaroNeural`; in French `fr-FR-YvesNeural`, with gentle rate and pitch direction
@@ -201,9 +201,9 @@ in game or substituted for `music_menu.wav` or the rest of the game's soundtrack
 
 ## 4. Original sound art
 
-The base catalog (166 WAV) is generated deterministically with `tools/generate_audio_assets.py`
+The base catalog (166 WAV) is generated deterministically with `docs/scripts/macos/generate_audio_assets.py`
 (standard Python, no dependencies); cinematic narration (123 WAV) is generated with
-`tools/generate_cinematic_audio.py` using `edge-tts` neural voices, `ffmpeg`, and a
+`docs/scripts/macos/generate_cinematic_audio.py` using `edge-tts` neural voices, `ffmpeg`, and a
 clean master of silence trimming, fades, and peak normalization:
 
 - **Synthesis:** Karplus-Strong plucked strings (lyre/cithara), additive wavetables for
@@ -219,7 +219,7 @@ clean master of silence trimming, fades, and peak normalization:
   `Assets/Audio/{Music,Ambience,Sfx,Voice}` (includes `Voice/Cinematics/`).
 - Music loops are written with circular mixing (tails wrap to the beginning), and
   ambiences are folded with equal-power crossfade to avoid clicks at the seam.
-- The script accepts a prefix to regenerate only part of it (`python3 tools/generate_audio_assets.py music_`).
+- The script accepts a prefix to regenerate only part of it (`python3 docs/scripts/macos/generate_audio_assets.py music_`).
 
 ## 5. Automation variables and validation
 

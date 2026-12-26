@@ -36,7 +36,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Phase 3 — Combat and army:** psiloi/perioeci/hoplite, barracks and archery range, equipment with slot
   cycling, loot and auto-looting, stances/formations, Leonidas, piper, ram, arrows,
   health/construction bars, debris.
-- **Data/art:** `tools/generate_assets.py` generates the mission, 102 terrain chunks and the
+- **Data/art:** `docs/scripts/macos/generate_assets.py` generates the mission, 102 terrain chunks and the
   unit, building and prop sprites (56 BMP). Sample `README.md` with guide and architecture.
 - **Verification:** 117/117 sample tests on `net8.0` and `net10.0`; real run with screenshots
   (cover, economy demo, pass battle). `0` Debug compilation errors.
@@ -89,7 +89,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
     formations, damage, armor, mission-end reasons.
   - `gamedata.json` and `mission_thermopylae.json` converted to bilingual texts (factions, equipment,
     technologies, buildings, units, mission, briefing, players and objectives).
-    `tools/generate_assets.py` now emits the mission with `{ en, es }` objects.
+    `docs/scripts/macos/generate_assets.py` now emits the mission with `{ en, es }` objects.
   - Validation (`GameDatabase.Validate`/`ValidateMission`) with messages in English and requiring
     both languages in data/mission texts.
   - Simulation and presentation without literals: `AlertEvent` stores key + arguments and resolves
@@ -102,7 +102,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Key files:** `Game/Localization/*`, `Assets/Data/strings-*.json`, `Assets/Data/gamedata.json`,
   `Assets/Data/mission_thermopylae.json`, `Game/Data/*`, `Game/Sim/*`, `Game/Ai/AiDirector.cs`,
   `Game/Missions/MissionRuntime.cs`, `Game/Presentation/HudController.cs`, `Game/RtsGame.cs`,
-  `Program.cs`, `tools/generate_assets.py`, `test/Localization/LocTests.cs` and adjusted tests.
+  `Program.cs`, `docs/scripts/macos/generate_assets.py`, `test/Localization/LocTests.cs` and adjusted tests.
 - **Tests:** 117 → **125** (8 new in `LocTests`: EN=ES keys with no empty values, language switching and
   formatting, unknown key/language with fallback, `Toggle`, `LocalizedText`, `AlertEvent` when
   read and bilingual texts for all data/mission). Green on `net10.0` and `net8.0`.
@@ -123,7 +123,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   - **Advanced combat:** manual weapon preference (V); `HeroSkillDef` with 6 abilities and choice on level-up; hero revive with cost at the main building and `DefeatOnHeroDeath`; temporary statuses (poison, burn, blindness, slowing, armor break, damage buff, regeneration); generic support abilities (heal, area, blindness/burn, armor/poison, heal+summon, vision pulse) and Lacedaemonian `sanador` unit.
   - **Fog and input:** `VisibilityGrid` per player, vision by units/buildings (`sight` in data), acquisition/click limited by visibility, world overlay and minimap; `KeyModifiers` in the engine (macOS/Linux/Win32) and `Context.Modifiers`; Shift/Ctrl selection, same type, Alt for health bars, Ctrl+1-9 groups with clickable bar.
   - **Engine:** `KeyEventInfo.Modifiers`, `IModifierKeySource`, `Context.Modifiers`; engine tests for modifiers.
-- **Key files:** `Game/Sim/{UnitDesigner,VisibilityGrid,StatusEffects,SimWorld.Statuses}.cs`, `Game/Presentation/SelectionGroups.cs`, `Game/Game/Data/GameDatabase.cs`, `Game/Sim/*`, `Game/RtsGame.cs`, `Game/Presentation/{HudController,ViewSync,SelectionState}.cs`, `Assets/Data/{gamedata,mission_termopilas,strings-*}.json`, `tools/generate_assets.py`, `test/Sim/{UnitDesignerTests,ManagementTests,FogOfWarTests,HeroSkillTests,SupportAbilityTests,ReviveHeroTests}.cs`, `test/Presentation/SelectionGroupsTests.cs`, engine in `6_Ideation/Fluent`, `4_Operation/Graphic`, `2_Application/Alis`.
+- **Key files:** `Game/Sim/{UnitDesigner,VisibilityGrid,StatusEffects,SimWorld.Statuses}.cs`, `Game/Presentation/SelectionGroups.cs`, `Game/Game/Data/GameDatabase.cs`, `Game/Sim/*`, `Game/RtsGame.cs`, `Game/Presentation/{HudController,ViewSync,SelectionState}.cs`, `Assets/Data/{gamedata,mission_termopilas,strings-*}.json`, `docs/scripts/macos/generate_assets.py`, `test/Sim/{UnitDesignerTests,ManagementTests,FogOfWarTests,HeroSkillTests,SupportAbilityTests,ReviveHeroTests}.cs`, `test/Presentation/SelectionGroupsTests.cs`, engine in `6_Ideation/Fluent`, `4_Operation/Graphic`, `2_Application/Alis`.
 - **Tests:** 125 → **157** (12 new in data/localization adjustments + 32 for management, fog, hero, support, statuses, groups and combat). Green on `net10.0` and `net8.0`; 47 filtered engine tests on `net8.0`.
 - **Manual verification:** Debug build of the sample and captures with `ALIS_RTS_DEMO=1`/`ALIS_RTS_SHOT` (final visual review of the new overlays pending).
 - **Issues / decisions:** workshops require a worker and validation guarantees it; hunt nodes are added to the generated mission (5 nodes); the fallen hero state is stored in `PlayerState.FallenHeroes` for hashes and mission.
@@ -137,7 +137,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   - **Factions:** Egyptians added; Persians and Egyptians playable with their own buildings (pen, refinery, scriptorium, Persian temple; Pharaoh's palace, oasis, gold sieve, Egyptian barracks/archery range, house of knowledge, Egyptian temple), heroes Xerxes and Inaros with abilities, and all support units (Mystery, Fire Acolyte, Healer, Horus, Anubis, Bastet) with generated sprites. Three missions (`thermopylae`, `persia`, `egypt`), catalog, mission menu (M) and `ALIS_RTS_MISSION`.
   - **UI/feedback:** queue cancellation with resource/stock refund and buttons in the building panel; alerts with position, minimap pings, objective markers, idle-worker dots, clickable notifications to jump the camera, order markers in the world and contextual cursor hints.
   - **Profile:** `ProfileStore` JSON with language, last mission, completed missions and volumes; pause menu (Esc) with resume, missions, language and exit; the won mission is marked as completed.
-  - **Key files:** `Game/Missions/{MissionRuntime,MissionCatalog}.cs`, `Game/Missions/*`, `Game/Persistence/ProfileStore.cs`, `Game/Data/{Definitions,GameDatabase}.cs`, `Game/Sim/*`, `Game/Presentation/HudController.cs`, `Game/RtsGame.cs`, `Assets/Data/{gamedata,mission_*.json,strings-*}.json`, `Assets/Sprites/*`, `tools/generate_assets.py`, `test/Sim/{MissionTriggerTests,QueueAndFeedbackTests}.cs`, `test/Missions/MissionCatalogTests.cs`, `test/Persistence/ProfileStoreTests.cs`.
+  - **Key files:** `Game/Missions/{MissionRuntime,MissionCatalog}.cs`, `Game/Missions/*`, `Game/Persistence/ProfileStore.cs`, `Game/Data/{Definitions,GameDatabase}.cs`, `Game/Sim/*`, `Game/Presentation/HudController.cs`, `Game/RtsGame.cs`, `Assets/Data/{gamedata,mission_*.json,strings-*}.json`, `Assets/Sprites/*`, `docs/scripts/macos/generate_assets.py`, `test/Sim/{MissionTriggerTests,QueueAndFeedbackTests}.cs`, `test/Missions/MissionCatalogTests.cs`, `test/Persistence/ProfileStoreTests.cs`.
   - **Tests:** 157 → **170** (13 new) on `net10.0` and `net8.0`.
   - **Manual verification:** Debug build and real launch with capture for `ALIS_RTS_MISSION=persia` and `ALIS_RTS_MISSION=egipto` (no errors); final visual review pending.
   - **Issues / decisions:** the AI of the new missions reuses the wave director with the enemy faction's barracks; sequential objectives only chain with other prior sequential objectives; the new missions share the pass map (F4-45 partial).
@@ -248,7 +248,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Completed task:** F4-63 (screens and interface); F4-44/F4-43 remain partial (the nine custom maps reuse the three mission templates and the campaigns still have one playable episode per faction).
 - **What was done:**
   - **Engine:** `UiBatch` supports `BackgroundImage` and `Image` with tint and layer; `UiRenderer` adds an image shader, texture cache and background → solids/lines → images → text order; image command tests.
-  - **Own art:** `tools/generate_ui_assets.py` generates 119 BMPs in `Assets/Sprites/UI/ui_*.bmp` (menu/campaign backgrounds, three loading illustrations, emblem, minimap ring, resource/command/stance/formation/equipment icons and portraits derived from the own sprites).
+  - **Own art:** `docs/scripts/macos/generate_ui_assets.py` generates 119 BMPs in `Assets/Sprites/UI/ui_*.bmp` (menu/campaign backgrounds, three loading illustrations, emblem, minimap ring, resource/command/stance/formation/equipment icons and portraits derived from the own sprites).
   - **Screens:** `FrontEndCatalog`/`GameScreen` and `RtsGame` incorporate main menu, profile, campaign/mission selector with illustration/story/difficulty, narrative loading, custom game with the 9 documented maps, options (video/audio/game/controls), load, credits, multiplayer room, tactical pause, help, F12 log and results. `HudController` is split into partials (`FrontEnd`, `Skin`, `Overlays`) with `UiTheme`/`UiAssets`; the HUD becomes a top bar with hero/shortcuts/speed/resources, objectives and notices, circular minimap, portrait/stats/equipment/experience/queue, group portraits and 4×3 command grid; bottom designer; selection with green ring.
   - **Profile/options:** `PlayerProfile` adds name, difficulty, always-visible health bars, brightness, camera speed and quality; `ProfileStore` persists them with the AOT-safe parser. `ALIS_RTS_SCREEN` allows capturing each screen.
   - **Texts:** 429 bilingual EN/ES keys (previously 300) with parity checked by `LocTests`.
@@ -260,12 +260,12 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Completed tasks:** F4-70, F4-71 and F4-72 (audio from the original; without copying OST/voices).
 - **What was done:**
   - **Engine (`Alis.Core.Audio`):** new `AudioMixer` (master/music/ambience/effects/voices buses with volume and *mute*), `AudioClip`, `AudioLibrary`, `AudioEngine` (voice pool over `IPlayer`, handles, cooldowns, instance limit, priority stealing, positional `smoothstep` attenuation, loop refresh, fault tolerance) and `MusicDirector` (music states with 0.8 s crossfade and retry). 10 new tests in `4_Operation/Audio/test/AudioEngineTests.cs`; module suite **691/691** on `net8.0`.
-  - **Own sound art:** `tools/generate_audio_assets.py` (standard Python, deterministic) synthesizes **166 base WAVs (~21 MB)** in `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 tracks (menu, campaign, 3 loading tracks per faction, calm, tension, war, victory, defeat), 3 ambiences (coast/desert/Nile) and 70 SFX + 83 unit formant voices. Karplus-Strong synthesis, additive tables for horns/auloi/flutes/choirs/basses, membrane drums, inharmonic metals and formant voices; circular/seamless loops.
+  - **Own sound art:** `docs/scripts/macos/generate_audio_assets.py` (standard Python, deterministic) synthesizes **166 base WAVs (~21 MB)** in `Assets/Audio/{Music,Ambience,Sfx,Voice}`: 10 tracks (menu, campaign, 3 loading tracks per faction, calm, tension, war, victory, defeat), 3 ambiences (coast/desert/Nile) and 70 SFX + 83 unit formant voices. Karplus-Strong synthesis, additive tables for horns/auloi/flutes/choirs/basses, membrane drums, inharmonic metals and formant voices; circular/seamless loops.
   - **Sample integration:** `Game/Audio/AudioCatalog.cs` (289 clips with bus/gain/cooldown/priority) and `Game/Audio/GameAudio.cs` (facade). `RtsGame.UpdateAudio` adapts music by screen and **combat heat** (calm/tension/war with hysteresis), starts per-mission ambiences, stops ambience on pause and plays SFX for simulation events (attacks, projectiles, kills, construction, destruction, technology, crafting, wave, objectives, alerts, looting). Selection/order/economy/combat sounds, confirmation/attack/selection voices by faction and visible activity (chopping/mine/farm/firing/crackling fire).
   - **Interface and options:** **Audio** tab with 5 sliders (master/music/ambience/effects/voices), 5 mutes per category, "Test audio" and note; `N` key and speaker button in the HUD top bar (`ui_i_sound/mute/audio.bmp` icons, 207 UI BMPs); clicks/confirmations/cancellations/tabs/sliders on screens and HUD. `PlayerProfile` adds `MasterVolume`, `AmbienceVolume`, `VoicesVolume`, `MusicMuted`, `AmbienceMuted`, `SfxMuted`, `VoicesMuted` (plus the previous ones), persisted and normalized in `ProfileStore` with legacy profile compatibility.
   - **Texts:** 439 bilingual EN/ES keys (+10) with parity in `LocTests`.
   - **Automation:** `ALIS_RTS_NO_AUDIO=1` (silent mode without players) and `ALIS_RTS_OPTIONS_TAB=1` to capture the Audio tab.
-- **Key files:** `4_Operation/Audio/src/{AudioMixer,AudioClip,AudioLibrary,AudioEngine,MusicDirector}.cs`, `4_Operation/Audio/test/AudioEngineTests.cs`, `src/Game/Audio/{AudioCatalog,GameAudio}.cs`, `src/tools/generate_audio_assets.py`, `src/Assets/Audio/**`, `src/Game/Persistence/{PlayerProfile,ProfileStore}.cs`, `src/Game/RtsGame.cs`, `src/Game/Presentation/{HudController.FrontEnd,HudController.Skin,HudController.Overlays}.cs`, `test/Audio/GameAudioTests.cs`, `test/Persistence/ProfileStoreTests.cs`, `docs/13-audio.md`.
+- **Key files:** `4_Operation/Audio/src/{AudioMixer,AudioClip,AudioLibrary,AudioEngine,MusicDirector}.cs`, `4_Operation/Audio/test/AudioEngineTests.cs`, `src/Game/Audio/{AudioCatalog,GameAudio}.cs`, `docs/scripts/macos/generate_audio_assets.py`, `src/Assets/Audio/**`, `src/Game/Persistence/{PlayerProfile,ProfileStore}.cs`, `src/Game/RtsGame.cs`, `src/Game/Presentation/{HudController.FrontEnd,HudController.Skin,HudController.Overlays}.cs`, `test/Audio/GameAudioTests.cs`, `test/Persistence/ProfileStoreTests.cs`, `docs/13-audio.md`.
 - **Tests:** 190 → **194** in the sample (4 new: legacy profile + 3 from `GameAudioTests`), green on `net8.0` and `net10.0`; 681 → **691** in `Alis.Core.Audio.Test`.
 - **Verification:** build with no ALIS/AOT errors; reviewed captures of Options→Audio in English and Spanish and of the menu in Spanish; AOT publication `osx-arm64` (~26 MB binary) and native launch with active audio capturing `main` and `options`; in a real run two simultaneous `afplay` processes were observed (music + ambience) with the correct effective volume and none remained alive after exiting cleanly.
 - **Issues / decisions:** D-18 (own audio + reusable module); the legacy WAVs in `Assets/Sounds/` are still unused; the process backend is kept behind `IPlayer`; at that point there was no spoken voice-over (current cinematics add EN/ES/FR narration + subtitles).
@@ -284,7 +284,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
     `SpriteAnimationClip`, `SpriteAnimationPlayer` (loop, one-shot, real dt, UV application) and
     `AnimationLibrary` (units 6×6: idle/walk/attack/work/death/cast; buildings 4×2: idle/active;
     construction/props/water/arrow 4×1; `fx_world.bmp` atlas 4×24 with 21 effects).
-  - **Procedural art:** `tools/generate_animation_assets.py` generates **134 BMP sheets (~31 MB)**:
+  - **Procedural art:** `docs/scripts/macos/generate_animation_assets.py` generates **134 BMP sheets (~31 MB)**:
     24 units (humanoids with weapons/tools/shields/crests, 48×32 ram and panther),
     34 buildings (waving faction banner, torches/braziers, chimney smoke, forge with
     sparks, crops/animals, oasis with ripples, mines with lantern/gleams, arrows in archery
@@ -304,7 +304,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `2_Application/Alis/test/Core/Ecs/Components/Render/SpriteUvAnimationTests.cs`,
   `src/Game/Presentation/Animation/SpriteAnimation.cs`, `src/Game/Presentation/ViewSync.cs`,
   `src/Game/Presentation/HudController.cs`, `src/Game/RtsGame.cs`,
-  `src/tools/generate_animation_assets.py`, `src/Assets/Sprites/**/*_sheet.bmp`,
+  `docs/scripts/macos/generate_animation_assets.py`, `src/Assets/Sprites/**/*_sheet.bmp`,
   `src/Assets/Sprites/fx/fx_world.bmp`, `test/Presentation/AnimationTests.cs`, `docs/14-animations.md`.
 - **Tests:** 194 → **199** in the sample (+5 from `AnimationTests`), green on `net8.0` and
   `net10.0`; 4 new `Sprite` UV tests in `Alis.Test` (25/25 filtered sprite tests); 691/691
@@ -360,7 +360,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   water, coastal construction (Harbor/Shipyard) and Persian coast (`sala_de_trazado`).
 - **Campaigns, maps and modes (F4-42…45):** **12 missions** (4 per faction) in chains with
   sequential unlocking, **5 own layouts** (pass, coast, desert, plain, islands)
-  generated by `tools/generate_campaigns.py`, configurable skirmish for 0–4 players
+  generated by `docs/scripts/macos/generate_campaigns.py`, configurable skirmish for 0–4 players
   (`SkirmishBuilder`: faction, map, difficulty, AI rivals and open slots) and selection
   screens with lock/progress.
 - **AI (F4-50/51/53):** economic mode enabled in the 12 missions (no magical income), rational
@@ -397,7 +397,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   (arrows, PgUp/PgDn, Home/End, F2/Esc), mouse (tabs, rows, wheel, Back) and access from the
   main menu, pause, HUD and `F2`; automated captures with `ALIS_RTS_SCREEN=wiki`,
   `ALIS_RTS_WIKI_CAT`, `ALIS_RTS_WIKI_ENTRY`.
-- **Icons/portraits:** `tools/generate_ui_assets.py` redraws the 72 32×32 icons with 4× supersampled
+- **Icons/portraits:** `docs/scripts/macos/generate_ui_assets.py` redraws the 72 32×32 icons with 4× supersampled
   vector surface (outlines, shadows, highlights and new `keys`, `faction`,
   `tech`, `guide` icons), 128 96×96 portraits with background/rays/metal frame and redesigned emblem; total
   **207 UI BMPs** (`ui_*.bmp`, 72 icons + 128 portraits + 7 backgrounds/frames).
@@ -513,7 +513,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `TransferCommand` integrated into the deterministic command loop.
 - **Text input:** `TextInputBuffer` (AOT-safe) maps letter/digit/space keys/
   backspace for profile/save names, room chat and in-game chat.
-- **Art:** 11 new icons generated by `tools/generate_ui_assets.py` (`chat`, `diplomacy`,
+- **Art:** 11 new icons generated by `docs/scripts/macos/generate_ui_assets.py` (`chat`, `diplomacy`,
   `home`, `map`, `color`, `panel_hide`, `panel_show`, `wind`, `network`, `profile`, `team`);
   total **207 UI BMPs** (72 icons, 128 portraits, 7 backgrounds/frames).
 - **Localization:** **929 identical EN/ES/FR keys** (new keys for profiles, options,
@@ -545,7 +545,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   (`chunk_`/water → terrain, `u_` → actors, rest → objects) and `Sprite.InvalidateTexture` +
   `ViewSync.RefreshSpriteTextures` reload textures when quality changes. `ViewSync` governs
   shadow quality, water reflections/refraction; `HudController.DrawDynamicLights` draws halos
-  with `ui_light_glow.bmp` (211 UI BMPs, generated by `tools/generate_ui_assets.py`);
+  with `ui_light_glow.bmp` (211 UI BMPs, generated by `docs/scripts/macos/generate_ui_assets.py`);
   footprints/particles are turned off in their emitters. `GraphicsOptions` defines
   `high`/`medium`/`low`/`custom` presets, cycles and 6 resolutions (1024×768, 1280×720, 1366×768,
   1600×900, 1920×1080, 2560×1440); `ProfileStore` normalizes the new resolutions/`custom` and
@@ -565,7 +565,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-21 — Pixel-art pass: units, animals, buildings, props and effects
 
-- **New renderer `tools/game_art.py`:** deterministic procedural art with 1 px outline,
+- **New renderer `docs/scripts/macos/game_art.py`:** deterministic procedural art with 1 px outline,
   material shading, blocks/roofs/columns, armors, faction-emblem shields,
   divine masks, animals, ships, machines and props. `generate_assets.py` delegates sprite
   generation to it; `generate_animation_assets.py` reuses the new renderer for sheets and
@@ -665,7 +665,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Credits and engine:** the trilingual credits indicate **ALIS Engine - https://www.alisengine.com**
   and the tech stack (Alis ECS, OpenGL 3.3, immediate UI, packed assets); the rest of the
   interface does not use the Alis brand as the game title.
-- **Own icon and emblem:** `tools/generate_ui_assets.py` generates `Assets/Icon/app.bmp` and
+- **Own icon and emblem:** `docs/scripts/macos/generate_ui_assets.py` generates `Assets/Icon/app.bmp` and
   `Assets/Icon/app.ico` (embedded 256×256 RGBA PNG) with an original design: bronze frame with
   rivets, red Spartan shield with golden lambda, Corinthian helmet with crimson plume and crossed
   spears; `ui_emblem.bmp` is the new circular shield with lambda and rivets (replaces the
@@ -899,7 +899,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   (returns to `MainMenu`) or from gameplay (returns to `InGame` with pause visible); `M` toggles between
   gameplay and faction selector and `ResolveMusicState` keeps campaign music also in
   `FactionSelect`.
-- **Art and interface:** `tools/generate_ui_assets.py` adds `make_faction_banners()` with own
+- **Art and interface:** `docs/scripts/macos/generate_ui_assets.py` adds `make_faction_banners()` with own
   procedural medallions and generates `ui_faction_lacedaemonian.bmp`, `ui_faction_egyptian.bmp` and
   `ui_faction_persian.bmp` (280×500, display order Spartans/Egyptians/Persians).
   `DrawFactionSelect` draws campaign background, frame, title plaque, banners with hover/selection
@@ -924,7 +924,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   lambda. To preserve the pixel-art style it is drawn on a logical 64×64 grid
   with dark outline, light bevel top/left and shadow bottom/right, and scaled 4× by
   nearest neighbor to 256×256, without smoothing or foreign pixels.
-- **Generation:** `tools/generate_ui_assets.py` (`make_app_icon`) regenerates
+- **Generation:** `docs/scripts/macos/generate_ui_assets.py` (`make_app_icon`) regenerates
   `Assets/Icon/app.bmp` and `Assets/Icon/app.ico` (embedded 256×256 RGBA PNG); the helper functions of the previous design
   (`draw_spear` and `draw_app_helmet`) are removed. The resulting icon
   propagates to `ApplicationIcon`, macOS bundle (`app.icns`) and web bundle (`app.ico`/`app.bmp`).
@@ -1015,7 +1015,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `march`). The loading HUD (`GameScreen.Loading`) draws the live map with letterbox, vignette,
   tint and procedural particles, title card, shot counter, progressive-reveal subtitles,
   segmented bar and `Next shot`/`Skip` buttons.
-- **Localized voice:** `tools/generate_cinematic_audio.py` generates 123 mono 16 kHz WAVs (~32 MB) in
+- **Localized voice:** `docs/scripts/macos/generate_cinematic_audio.py` generates 123 mono 16 kHz WAVs (~32 MB) in
   `Assets/Audio/Voice/Cinematics/cine_<id>_<en|es|fr>.wav` with the macOS system voices
   (`Daniel`, `Reed`, `Thomas`), theatrical pauses, lowered pitch by resampling, chest EQ,
   compression, room reverb and adjusted duration of each shot. `AudioCatalog` registers the 123 clips (total catalog **289**, 206 on the voice bus) and
@@ -1190,14 +1190,14 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `worker` to assign crew and `mount`/`embark` for transport; the 4×3 grid, menus,
   options, wiki, overlays and text fields attach their icon to each hover `Region`. Added
   `ui_i_axe.bmp`, `ui_i_move.bmp`, `ui_i_mount.bmp`, `ui_i_embark.bmp` and `ui_cursor_arrow.bmp`
-  (223 UI BMPs, 77 icons), generated by `tools/generate_ui_assets.py`; no new text keys
+  (223 UI BMPs, 77 icons), generated by `docs/scripts/macos/generate_ui_assets.py`; no new text keys
   (1073 EN/ES/FR keys) and no simulation, saving or `SimHash` changes.
 - **Tests and verification:** `RtsGameStateTests.Hud_ShouldResolveContextualCursorIconsOverWorldAndHud`
   and `UiThemeAndHudTests.ContextualCursorIcons_ShouldMapActionsAndExposeArtwork`; suite
   **489/489** on `net8.0`/`net10.0` Debug and Release, AOT `osx-arm64` and `browser-wasm`.
 ## 2026-12-22 — Building icons, visual fixes and logical unlocking of constructions
 
-- **Unique construction icons:** `tools/generate_ui_assets.py` now generates 70 unique
+- **Unique construction icons:** `docs/scripts/macos/generate_ui_assets.py` now generates 70 unique
   32×32 icons (`ui_i_b_<id>.bmp`) from each building sprite, with silhouette, shadow and
   obsidian/bronze frame. The helots' palette (`DrawBuildGridHud`) stops using generic
   portraits and shows these icons; the cursor uses the same unique icon when hovering over each
@@ -1300,7 +1300,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-22 — Larger, unique and decorated maps
 
-- **Own layouts:** new `tools/map_layouts.py` with **25 deterministic layouts** (24 public + 1 Debug-only testing
+- **Own layouts:** new `docs/scripts/macos/map_layouts.py` with **25 deterministic layouts** (24 public + 1 Debug-only testing
   field) and safe zones for bases/anchors. The **12 campaign missions** have their own map and `mapId`: `mountain_pass`,
   `persian_heartlands` and `nile_valley` (56×40) and the nine `sparta_*`/`persia_*`/`egypt_*` missions
   (48×40). The **9 custom maps** stop reusing campaign templates: each uses
@@ -1314,7 +1314,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   passes and ridges; more nodes per map (16–22 wood, 4–7 gold and 5–9 hunt) placed
   deterministically away from buildings, units, walls and anchors; `prepare_bases` only replaces rock/water
   with walkable terrain. Opposing bases are connected by walkable land on the 25 maps (24 public + 1 Debug testing map).
-- **Terrain and thematic decoration:** `tools/generate_terrain_assets.py` adds shore and
+- **Terrain and thematic decoration:** `docs/scripts/macos/generate_terrain_assets.py` adds shore and
   forest-edge transitions, blended shadows and **12 thematic procedural decorations per map**
   (columns, shields, faction banners, braziers, mosaics, obelisks, palms, altars,
   amphorae, bones, shipwrecks, reeds, shells or flowers), avoiding bases, nodes and anchors. Chunks are
@@ -1463,7 +1463,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `MapGrid`/`SimPhysics`. `UpdateHunting` chases and harvests moving animals until meat is depleted
   and returned to the drop-off. The full state (`Species`, position, home, target,
   timer and orientation) enters `NodeSave`/`SaveStore` and `SimHash`.
-- **Art and scale:** new `tools/animal_art.py` draws 6 base 64×48 BMPs and 6 4×1 stride/grazing
+- **Art and scale:** new `docs/scripts/macos/animal_art.py` draws 6 base 64×48 BMPs and 6 4×1 stride/grazing
   sheets (deer with antlers, ibex with curved horns, boar with bristles and tusks,
   gazelle with lateral stripe, oryx with straight horns and ostrich with neck/pink legs). In
   `ViewSync` uses `p_animal_<species>_sheet.bmp`, mirrored according to `Facing`, faster animation
@@ -1499,10 +1499,10 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `[DEBUG]` label, note in the preview and a thirteenth row with reduced padding to
   fit in the panel. In `Release`, `DebugMaps` is empty, `FindMapByTemplate`/`FindCustomTemplate`/
   `HasTemplate` do not expose it and `SkirmishBuilder` falls back to the normal template.
-- **Map and art:** `tools/map_layouts.py` and `tools/generate_campaigns.py` generate
+- **Map and art:** `docs/scripts/macos/map_layouts.py` and `docs/scripts/macos/generate_campaigns.py` generate
   `mission_testing_grounds.json` (`custom_testing_grounds`, 72×56, 8 slots, 63 chunks, 29×23
   esplanade reserved for the camp and private dock for harbors/ships);
-  `tools/generate_terrain_assets.py` and the tests update the total to **25 layouts / 748 chunks**
+  `docs/scripts/macos/generate_terrain_assets.py` and the tests update the total to **25 layouts / 748 chunks**
   (24 public / 685 in Release).
 - **Testing experience:** with `testing_grounds`, `SkirmishBuilder` places all buildings and
   units of the chosen human faction (Lacedaemonians, Persians or Egyptians), provides 5000 of
@@ -1577,7 +1577,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-23 — Short custom selection voices for the 67 units
 
-- **67 own voices:** `tools/generate_audio_assets.py` adds `generate_unit_voices`/`make_unit_voice`,
+- **67 own voices:** `docs/scripts/macos/generate_audio_assets.py` adds `generate_unit_voices`/`make_unit_voice`,
   which read `gamedata.json` and synthesize a short, distinct vocalization per unit in
   `Assets/Audio/Voice/Units/voice_unit_<id>.wav` (22.05 kHz mono 16-bit, normalized peak 0.60,
   duration **0.19–0.43 s**, 67 unique files, ~0.9 MB). The profile derives from faction, class and role:
@@ -1681,7 +1681,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-23 — Centered testing field and camera with safe HUD margins
 
-- **Testing map:** `tools/map_layouts.py` shifts the `custom_testing_grounds` camp from
+- **Testing map:** `docs/scripts/macos/map_layouts.py` shifts the `custom_testing_grounds` camp from
   `(2,2)` to `(8,8)` (29×23 tiles), its private dock from `x=30..39/y=13..24` to
   `x=36..45/y=19..30`, the road and the decoration; `base_coords` for `custom_testing_grounds`
   uses `p_main=(8,8)`, `e_main=(60,8)`, `p_base=(12,12)`. `SkirmishBuilder` updates
@@ -1705,7 +1705,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-23 — Redesign of confirmation icons (ok, check, cross)
 
-- **From thin stroke to seal:** in `tools/generate_ui_assets.py` the `ok`, `check` and `cross` cases of
+- **From thin stroke to seal:** in `docs/scripts/macos/generate_ui_assets.py` the `ok`, `check` and `cross` cases of
   `draw_icon` abandon the polygonal check with an inner line (which looked like a thread/shadow) and become
   32×32 medallions with a gold/bronze ring, rivets, dark field (crimson/green/red) and thick central
   glyph with dark outline and beveled highlight. They keep their names
@@ -1717,7 +1717,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-23 — Custom icons for upgrades, weapons and unit previews
 
-- **Upgrade icons per faction:** `tools/generate_ui_assets.py` adds `draw_tech_icon` and
+- **Upgrade icons per faction:** `docs/scripts/macos/generate_ui_assets.py` adds `draw_tech_icon` and
   `make_tech_icons`, which generate **14 unique icons** `ui_i_tech_<id>.bmp` (axe forge, long
   bow, bronze cuirass, logistics, Spartan discipline, Spartiate mobilization, hoplite
   training, sharpshooting, dual sword combat, Aishma, spirit shift, strength of the Nile,
@@ -1761,14 +1761,14 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-23 — Smooth neural voices for cinematics
 
-- **Neural TTS instead of `say`:** `tools/generate_cinematic_audio.py` regenerates the **123 WAVs**
+- **Neural TTS instead of `say`:** `docs/scripts/macos/generate_cinematic_audio.py` regenerates the **123 WAVs**
   of narration (41 lines × EN/ES/FR) with `edge-tts` (Microsoft Edge neural voices) and
   `ffmpeg`, at 24 kHz mono 16-bit, removing the pitch resampling, compression/saturation and
   reverb that made the previous voice-over sound robotic. Casting uses `en-US-ChristopherNeural`
   (narrator), `Guy` (Leonidas), `Andrew` (Xerxes) and `Eric` (Inaros) in English, `es-ES-AlvaroNeural`
   in Spanish and `fr-FR-YvesNeural` in French, with natural rhythm/pitch direction per speaker.
 - **Mastering and dependencies:** silence trimming, DC removal, brief fades and
-  peak normalization to 0.91; `tools/requirements-cinematic-voice.txt` pins `edge-tts>=7.4.2` and
+  peak normalization to 0.91; `docs/scripts/macos/requirements-cinematic-voice.txt` pins `edge-tts>=7.4.2` and
   `ffmpeg` is used to decode the neural MP3. The 123 WAVs (~45 MB) are
   versioned and require no network at runtime; `--update-durations` recalculates the 41 shots of
   `cinematics.json`. `13-audio.md`, `02-current-status.md`, `05-2d-rendering-and-assets.md`,
@@ -1851,7 +1851,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-23 — Autotiled pixel-art terrain, vehicle scale and visible fauna
 
-- **Terrain with integrated autotiles:** `tools/generate_terrain_assets.py` replaces straight
+- **Terrain with integrated autotiles:** `docs/scripts/macos/generate_terrain_assets.py` replaces straight
   transitions with continuous 2 px noise floors (grass, dirt/sand, forest and rock)
   with a soft palette and deterministic details, and applies 8-neighbor masks for rounded corners
   and cross-hatched edges between grass/sand/forest, wet beach and sea shores with
@@ -1897,15 +1897,15 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   walled cities with all buildings of each faction, complete walls with gate and
   towers, the 67 units (58 land and 9 naval), land battles with HUD and naval battles,
   the 3 languages and multiplayer for up to 4 players.
-- **Original trailer music:** `tools/generate_trailer_music.py` composes and synthesizes three
+- **Original trailer music:** `docs/scripts/macos/generate_trailer_music.py` composes and synthesizes three
   exclusive epic cues (96 BPM, war drums, strings, brass, choir, risers and impacts) in
   `docs/videos/audio/trailer_epic_{15,30,60}s.wav`; it does not reuse `music_menu.wav` or the rest of
   the game soundtrack.
 - **Automation:** new capture scenes in `RtsGame` (`ALIS_RTS_CAPTURE=1` +
   `ALIS_RTS_TRAILER_SCENE=ui|city_sparta|city_persia|city_egypt|units_land|units_naval|battle_land|battle_naval`)
   with hideable cinematic HUD (`HideGameplayHud`), construction of complete cities and
-  waves; PNG typography rendered with `tools/render_trailer_overlays.swift` and assembled with
-  `tools/generate_trailers.py` (FIFO capture 2560×1440→1080p, cropping, fades, overlays and mixing).
+  waves; PNG typography rendered with `docs/scripts/macos/render_trailer_overlays.swift` and assembled with
+  `docs/scripts/macos/generate_trailers.py` (FIFO capture 2560×1440→1080p, cropping, fades, overlays and mixing).
 - **Verification:** source clips captured from real scenes, 6 final MP4s validated with
   `ffprobe` (durations 15/30/60 s, 1920×1080, 30 fps, stereo 48 kHz audio) and frame samples
   reviewed; documentation, gallery and README updated.

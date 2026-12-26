@@ -188,7 +188,7 @@
 - [x] **F4-44 Configurable skirmish.** Map, faction, 0–8 players according to capacity (AI/open), teams 1–4 and difficulty;
   reuses `SimWorld.Create(MissionDef)` with a mission generated on the fly; tests.
 - [x] **F4-45 New maps.** 12 unique campaign maps and 12 public custom templates (9 documented + 3 special), plus the Debug-only testing template (`testing_grounds`), with their own layout, size, nodes and themed decoration (25 `mapId`, 748 chunks; the testing one is only exposed in Debug).
-  decoration and AI settings; generated/validated with `tools/generate_assets.py`.
+  decoration and AI settings; generated/validated with `docs/scripts/macos/generate_assets.py`.
 
 ### 4.5 Artificial intelligence
 
@@ -247,8 +247,8 @@
   (work, hammering, fire on damaged buildings).
 - [x] **F4-72 Music and ambience.** Menu theme, campaign theme, three narrative loads per
   faction, calm/tense/war adaptive music based on combat heat, victory/defeat and map
-  ambiences (coast/desert/Nile); **289 own WAVs** (166 base with `tools/generate_audio_assets.py`
-  + 123 EN/ES/FR cinematic narrations with neural voices and `tools/generate_cinematic_audio.py`)
+  ambiences (coast/desert/Nile); **289 own WAVs** (166 base with `docs/scripts/macos/generate_audio_assets.py`
+  + 123 EN/ES/FR cinematic narrations with neural voices and `docs/scripts/macos/generate_cinematic_audio.py`)
   (legacy WAVs in `Assets/Sounds/` remain unused). Detail in `13-audio.md`.
 
 ### 4.8 2D art

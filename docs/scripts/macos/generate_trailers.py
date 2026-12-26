@@ -4,14 +4,14 @@
 Pipeline:
   1. Capture deterministic 2560x1440 raw gameplay scenes through a FIFO into intermediate 1080p clips
      (ALIS_RTS_TRAILER_SCENE + ALIS_RTS_CAPTURE game automation).
-  2. Synthesize the exclusive epic trailer score with tools/generate_trailer_music.py.
-  3. Render localized typography cards/overlays with tools/render_trailer_overlays.swift.
+  2. Synthesize the exclusive epic trailer score with docs/scripts/macos/generate_trailer_music.py.
+  3. Render localized typography cards/overlays with docs/scripts/macos/render_trailer_overlays.swift.
   4. Edit six localized trailers (EN/ES x 15/30/60 s) with ffmpeg into docs/videos/.
 
 Usage:
-  python3 tools/generate_trailers.py               # full pipeline (reuses existing clips/music if present)
-  python3 tools/generate_trailers.py --reuse       # only re-edit trailers from cached clips/music
-  python3 tools/generate_trailers.py --capture ui  # recapture selected scenes
+  python3 docs/scripts/macos/generate_trailers.py               # full pipeline (reuses existing clips/music if present)
+  python3 docs/scripts/macos/generate_trailers.py --reuse       # only re-edit trailers from cached clips/music
+  python3 docs/scripts/macos/generate_trailers.py --capture ui  # recapture selected scenes
 """
 import json
 import os
@@ -23,9 +23,10 @@ import time
 import wave
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent          # .../src
-SAMPLE_ROOT = ROOT.parent                              # .../alis.sample.ancient.wars.sparta
-REPO_ROOT = SAMPLE_ROOT.parents[3]
+TOOLS = Path(__file__).resolve().parent
+REPO_ROOT = TOOLS.parents[2]
+SAMPLE_ROOT = REPO_ROOT / "2_Application" / "Alis" / "samples" / "alis.sample.ancient.wars.sparta"
+ROOT = SAMPLE_ROOT / "src"
 WORK = Path(os.environ.get("ALIS_TRAILER_WORK") or Path(tempfile.gettempdir()) / "alis-trailer-work")
 CLIPS = WORK / "clips"
 OVERLAYS = WORK / "overlays"
@@ -138,7 +139,7 @@ def capture_all(force_scenes=None):
 def ensure_overlays():
     OVERLAYS.mkdir(parents=True, exist_ok=True)
     stamp = OVERLAYS / ".rendered"
-    swift_src = ROOT / "tools" / "render_trailer_overlays.swift"
+    swift_src = TOOLS / "render_trailer_overlays.swift"
     if stamp.exists() and stamp.stat().st_mtime >= swift_src.stat().st_mtime:
         return
     run(["swift", str(swift_src), str(OVERLAYS), str(ROOT / "Assets" / "Sprites" / "UI")], cwd=str(ROOT))
@@ -149,7 +150,7 @@ def ensure_music():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     need = [d for d in (15, 30, 60) if not (AUDIO_DIR / f"trailer_epic_{d}s.wav").exists()]
     if need:
-        run(["python3", str(ROOT / "tools" / "generate_trailer_music.py")] + [str(d) for d in need], cwd=str(ROOT))
+        run(["python3", str(TOOLS / "generate_trailer_music.py")] + [str(d) for d in need], cwd=str(ROOT))
 
 
 # ---------------------------------------------------------------------------

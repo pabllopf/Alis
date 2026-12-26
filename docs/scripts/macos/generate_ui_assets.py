@@ -2,7 +2,7 @@
 """Generates original procedural UI backgrounds, portraits and icons for the sample.
 
 All artwork is produced procedurally (or reuses the sample's own generated sprites); no pixels
-from the reference game are copied. Usage: python3 tools/generate_ui_assets.py
+from the reference game are copied. Usage: python3 docs/scripts/macos/generate_ui_assets.py
 """
 import hashlib
 import json
@@ -15,7 +15,10 @@ import zlib
 
 sys.dont_write_bytecode = True
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 ASSETS = os.path.join(ROOT, "Assets")
 UI = os.path.join(ASSETS, "Sprites", "UI")
 

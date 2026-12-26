@@ -4,7 +4,7 @@
 The cue is synthesized from scratch (war drums, low strings, brass, choir formants, risers and
 impacts) with the standard library only. Usage:
 
-    python3 tools/generate_trailer_music.py
+    python3 docs/scripts/macos/generate_trailer_music.py
 """
 import math
 import os
@@ -13,7 +13,10 @@ import sys
 import wave
 from array import array
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 OUT_DIR = os.path.join(ROOT, "docs", "videos", "audio")
 SR = 44100
 TAU = math.pi * 2.0

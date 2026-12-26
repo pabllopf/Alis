@@ -2,7 +2,7 @@
 """Generates the mission data and every BMP asset used by the Alis Sample RTS.
 
 The script is deterministic: running it again produces identical files.
-Usage: python3 tools/generate_assets.py  (from the sample directory)
+Usage: python3 docs/scripts/macos/generate_assets.py  (from the repository root)
 """
 import json
 import math
@@ -12,7 +12,10 @@ import struct
 
 import map_layouts
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 ASSETS = os.path.join(ROOT, "Assets")
 TILE = 32
 CHUNK = 8
