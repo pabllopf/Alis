@@ -92,3 +92,29 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Build Debug**: `EngineBuildInfo` marca título de ventana, watermark visual, CLI (`info`), banner de logs y
   `EngineBuildInfo.EnsurePublishAllowed()`. Los proyectos Engine y Hub bloquean `publish/pack` en Debug con el
   error MSBuild `ALIS001` (se puede omitir sólo con `-p:AllowDebugPublish=true` para diagnóstico local).
+
+
+## Optimización gráfica y configuración completa (26/12/2026)
+
+- **Opciones gráficas** (`GraphicsRenderOptions` en `Alis.Core.Graphic.Backends`): presets Low/Medium/High/Ultra/Custom,
+  escala de render 0.25..2, supersampling SSAA 2x/4x, límite de FPS (0 = ilimitado), VSync, modo de ventana
+  (ventana/pantalla completa sin bordes/exclusiva), resolución, filtrado Nearest/Linear, frustum culling con margen,
+  batching de draw calls, pixel-perfect, brillo, contraste, saturación, gamma y viñeta. `Normalize`, `Clone`,
+  `CopyFrom`, `ResolveRenderSize`, `Describe` y `GraphicsRenderConfiguration` thread-safe con snapshots.
+- **Aplicación real**: `GraphicsDisplaySettings` aplica VSync/modo de ventana/resolución a la plataforma nativa;
+  `Engine` usa el límite de FPS dinámico, resolución inicial y `GraphicsRuntime.Platform`; `GameWindow` renderiza al
+  tamaño interno resuelto por escala/SSAA; `SceneGlRenderer` aplica uniforms de color grading y `TextureLibrary`
+  cambia el filtro de texturas.
+- **Optimizaciones**: `SceneGlRenderer` reutiliza batches, buffers de vértices fijados (sin copias por frame),
+  lista de ordenación scratch y bounds sin allocación para formas comunes; `SceneRenderUtility.FillSortedForRendering`;
+  `SoftwareSceneRenderer` reutiliza caché de texturas, listas y buffer de supersampling, con downsample box-filter,
+  filtrado bilineal CPU y grading in-place; `SceneGeometry.GetBounds` evita polígonos para formas comunes.
+- **Opciones de audio** (`AudioSettings` en `Alis.Core.Audio`): volúmenes y mutes independientes de Master/Music/
+  Ambience/Effects/Voices, máximo de voces (1..256), audio espacial on/off, normalización, `ApplyTo`/`CaptureFrom` y
+  `AudioConfiguration`; `SceneAudioSystem` las aplica al mixer/engine y permite cambios en vivo (`ApplySettings`).
+- **Persistencia y UI**: `ScenePreferences` serializa todas las opciones con compatibilidad con ficheros previos
+  (`Fullscreen` heredado se migra a `BorderlessFullscreen`); `EngineRuntimeSettings` coordina diagnóstico, gráficos y
+  audio; `Settings → Graphics` y `Settings → Audio` exponen todos los controles con traducciones en los 6 idiomas.
+- **Verificación**: `Alis.Test` 1111 superados / 4 omitidos; `Engine.Test` 293; `Hub.Test` 108; `Alis.Core.Audio.Test`
+  695; builds Release `netstandard2.0` de `Alis`, `Alis.Core.Graphic` y `Alis.Core.Audio`; publicación Release AOT
+  `osx-arm64` y `browser-wasm` correctas. Commit base: `2d1f00ee0`.
