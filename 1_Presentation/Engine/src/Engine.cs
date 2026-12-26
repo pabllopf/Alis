@@ -243,7 +243,7 @@ namespace Alis.App.Engine
         /// </summary>
         public void Run()
         {
-            ScenePreferences preferences = new ScenePreferences();
+            ScenePreferences preferences = _spaceWork.Aspect.CreateDefaultPreferences();
             try
             {
                 ScenePreferencesStore preferencesStore = new ScenePreferencesStore();
@@ -264,6 +264,7 @@ namespace Alis.App.Engine
             EngineBuildInfo.LogBanner();
             EngineDiagnostics.Info("Engine", "ENGINE_START", "Alis Engine starting.",
                 "build=" + EngineBuildInfo.ConfigurationName + " " + EngineRuntimeSettings.Describe());
+            _spaceWork.Aspect.Record("Engine starting: " + _spaceWork.Aspect.Describe());
             Alis.App.Engine.Localization.EngineLocalization.Initialize();
             double targetFrameTime = EngineRuntimeSettings.TargetFrameTime;
             Stopwatch frameTimer = Stopwatch.StartNew();
@@ -565,6 +566,7 @@ namespace Alis.App.Engine
 
             EngineDiagnostics.Info("Engine", "ENGINE_STOP", "Cleaning up engine resources.",
                 "build=" + EngineBuildInfo.ConfigurationName);
+            _spaceWork.Aspect.Record("Engine stopping: " + _spaceWork.Aspect.Describe());
             TextureLibrary.Clear();
             SceneGlRenderer.Dispose();
             GraphicsRuntime.Clear();
