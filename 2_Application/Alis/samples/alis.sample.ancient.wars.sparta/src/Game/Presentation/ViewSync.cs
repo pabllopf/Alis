@@ -62,6 +62,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private readonly List<int> _staleWaterKeys = new List<int>();
         private readonly List<int> _staleIds = new List<int>();
         private readonly ParticleEffects _particles = new ParticleEffects();
+        private float _particleDensity = 1f;
+        private float _particleSize = 1f;
+        private float _particleLifetime = 1f;
+        private float _particleSpeed = 1f;
+        private float _particleOpacity = 1f;
+        private int _particleBudget = ParticleEffects.DefaultParticleBudget;
+        private float _particleWind = 1f;
 
         private SimWorld _world;
         private float _mapHeight;
@@ -119,6 +126,94 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         /// <summary>True to emit footsteps, ship wakes and gathering dust.</summary>
         public bool FootprintsEnabled { get; set; } = true;
+
+        /// <summary>Particle emission density multiplier in [0.25, 2].</summary>
+        public float ParticleDensity
+        {
+            get => _particleDensity;
+            set
+            {
+                _particleDensity = Math.Clamp(value, GraphicsOptions.ParticleDensityMin, GraphicsOptions.ParticleDensityMax);
+                ApplyParticleStyle();
+            }
+        }
+
+        /// <summary>Particle diameter multiplier in [0.5, 2].</summary>
+        public float ParticleSize
+        {
+            get => _particleSize;
+            set
+            {
+                _particleSize = Math.Clamp(value, GraphicsOptions.ParticleSizeMin, GraphicsOptions.ParticleSizeMax);
+                ApplyParticleStyle();
+            }
+        }
+
+        /// <summary>Particle lifetime multiplier in [0.5, 2].</summary>
+        public float ParticleLifetime
+        {
+            get => _particleLifetime;
+            set
+            {
+                _particleLifetime = Math.Clamp(value, GraphicsOptions.ParticleLifetimeMin, GraphicsOptions.ParticleLifetimeMax);
+                ApplyParticleStyle();
+            }
+        }
+
+        /// <summary>Particle initial speed multiplier in [0.5, 2].</summary>
+        public float ParticleSpeed
+        {
+            get => _particleSpeed;
+            set
+            {
+                _particleSpeed = Math.Clamp(value, GraphicsOptions.ParticleSpeedMin, GraphicsOptions.ParticleSpeedMax);
+                ApplyParticleStyle();
+            }
+        }
+
+        /// <summary>Particle opacity multiplier in [0.2, 1.5].</summary>
+        public float ParticleOpacity
+        {
+            get => _particleOpacity;
+            set
+            {
+                _particleOpacity = Math.Clamp(value, GraphicsOptions.ParticleOpacityMin, GraphicsOptions.ParticleOpacityMax);
+                ApplyParticleStyle();
+            }
+        }
+
+        /// <summary>Maximum live particles in [200, 5000].</summary>
+        public int ParticleBudget
+        {
+            get => _particleBudget;
+            set
+            {
+                _particleBudget = Math.Clamp(value, GraphicsOptions.ParticleBudgetMin, GraphicsOptions.ParticleBudgetMax);
+                ApplyParticleStyle();
+            }
+        }
+
+        /// <summary>Wind influence multiplier in [0, 2] applied to particle acceleration.</summary>
+        public float ParticleWind
+        {
+            get => _particleWind;
+            set => _particleWind = Math.Clamp(value, GraphicsOptions.ParticleWindMin, GraphicsOptions.ParticleWindMax);
+        }
+
+        /// <summary>Ground shadow opacity multiplier in [0.2, 2].</summary>
+        public float ShadowOpacity { get; set; } = 1f;
+
+        /// <summary>Ground shadow softness multiplier in [0.25, 2].</summary>
+        public float ShadowSoftness { get; set; } = 1f;
+
+        /// <summary>Ground shadow size multiplier in [0.5, 2].</summary>
+        public float ShadowSize { get; set; } = 1f;
+
+        /// <summary>Horizontal sun/shadow offset in [-1, 1] as a fraction of shadow width.</summary>
+        public float ShadowOffsetX { get; set; }
+
+        /// <summary>Vertical sun/shadow offset in [-1, 1] as a fraction of shadow height.</summary>
+        public float ShadowOffsetY { get; set; }
 
         /// <summary>Shadow quality: "low" disables ground shadows, "medium" softens them, "high" is full.</summary>
         public string ShadowsQuality { get; set; } = "high";
@@ -700,7 +795,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             SyncTerrain();
             if (ParticlesEnabled)
             {
-                _particles.SetWind(_world.WindX, _world.WindY);
+                _particles.SetWind(_world.WindX * _particleWind, _world.WindY * _particleWind);
                 _particles.Update(dt);
             }
             else
@@ -1532,6 +1627,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _particles.EmitUnitDeath(position, naval, hero, heavy);
         }
 
+        private void ApplyParticleStyle()
+        {
+            _particles.SetStyle(_particleDensity, _particleSize, _particleLifetime, _particleSpeed,
+                _particleOpacity, _particleBudget);
+        }
+
         /// <summary>Queues soft procedural ground shadows for visible units, buildings, nodes and corpses.</summary>
         private void QueueWorldShadows()
         {
@@ -1544,7 +1645,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return;
             }
 
-            float opacityScale = medium ? 0.72f : 1f;
+            float opacityScale = (medium ? 0.72f : 1f) * Math.Clamp(ShadowOpacity, GraphicsOptions.ShadowOpacityMin, GraphicsOptions.ShadowOpacityMax);
+            float shadowSize = Math.Clamp(ShadowSize, GraphicsOptions.ShadowSizeMin, GraphicsOptions.ShadowSizeMax);
+            float shadowSoftness = Math.Clamp(ShadowSoftness, GraphicsOptions.ShadowSoftnessMin, GraphicsOptions.ShadowSoftnessMax);
+            float offsetX = Math.Clamp(ShadowOffsetX, GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax);
+            float offsetY = Math.Clamp(ShadowOffsetY, GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax);
             int humanId = _world.LocalPlayerId;
             for (int i = 0; i < _world.Units.Count; i++)
             {
@@ -1596,7 +1701,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     opacity = 0.36f;
                 }
 
-                float baseShadow = UnitBaseVisualScale(unit.Def);
+                float baseShadow = UnitBaseVisualScale(unit.Def) * shadowSize;
                 width *= baseShadow;
                 height *= baseShadow;
                 if (unit.HasSlotIndicator)
@@ -1606,8 +1711,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     height *= loadShadow;
                 }
 
-                _context.WorldEffects.Shadow(new Vector2F(unit.Pos.X, _mapHeight - unit.Pos.Y - 0.3f), width, height,
-                    0f, opacity * opacityScale, 0.92f, null, (int) (unit.Pos.Y * 100f) - 8);
+                _context.WorldEffects.Shadow(ShadowAnchor(unit.Pos.X, _mapHeight - unit.Pos.Y - 0.3f, width, height),
+                    width, height, 0f, opacity * opacityScale, ShadowSoftnessValue(0.92f), null, (int) (unit.Pos.Y * 100f) - 8);
             }
 
             for (int i = 0; i < _world.Buildings.Count; i++)
@@ -1619,10 +1724,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                float width = MathF.Max(0.9f, building.Width * 1.08f);
-                float height = MathF.Max(0.4f, building.Height * 0.58f);
-                _context.WorldEffects.Shadow(new Vector2F(building.Center.X, _mapHeight - (building.Center.Y + building.Height * 0.36f)),
-                    width, height, 0f, 0.46f * opacityScale, 0.95f, null, (int) ((building.Row + building.Height) * 100f) - 6);
+                float width = MathF.Max(0.9f, building.Width * 1.08f) * shadowSize;
+                float height = MathF.Max(0.4f, building.Height * 0.58f) * shadowSize;
+                _context.WorldEffects.Shadow(ShadowAnchor(building.Center.X, _mapHeight - (building.Center.Y + building.Height * 0.36f), width, height),
+                    width, height, 0f, 0.46f * opacityScale, ShadowSoftnessValue(0.95f), null, (int) ((building.Row + building.Height) * 100f) - 6);
             }
 
             for (int i = 0; i < _world.Nodes.Count; i++)
@@ -1634,10 +1739,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     continue;
                 }
 
-                float width = node.IsGold ? 0.52f : node.IsHunt ? AnimalSpecies.Resolve(node.Species).ShadowWidth : 0.66f;
-                float height = node.IsGold ? 0.2f : node.IsHunt ? AnimalSpecies.Resolve(node.Species).ShadowHeight : 0.24f;
-                _context.WorldEffects.Shadow(new Vector2F(node.Center.X, _mapHeight - node.Center.Y - (node.IsHunt ? 0.36f : 0.35f)), width, height,
-                    0f, 0.32f * opacityScale, 0.92f, null, (int) ((node.Row + 0.98f) * 100f) - 8);
+                float width = (node.IsGold ? 0.52f : node.IsHunt ? AnimalSpecies.Resolve(node.Species).ShadowWidth : 0.66f) * shadowSize;
+                float height = (node.IsGold ? 0.2f : node.IsHunt ? AnimalSpecies.Resolve(node.Species).ShadowHeight : 0.24f) * shadowSize;
+                _context.WorldEffects.Shadow(ShadowAnchor(node.Center.X, _mapHeight - node.Center.Y - (node.IsHunt ? 0.36f : 0.35f), width, height),
+                    width, height, 0f, 0.32f * opacityScale, ShadowSoftnessValue(0.92f), null, (int) ((node.Row + 0.98f) * 100f) - 8);
             }
 
             if (high)
@@ -1650,12 +1755,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                         continue;
                     }
 
-                    _context.WorldEffects.Shadow(new Vector2F(corpse.Pos.X, _mapHeight - corpse.Pos.Y - 0.18f), 0.52f, 0.18f,
-                        0f, 0.24f, 0.9f, null, (int) (corpse.Pos.Y * 100f) - 5);
+                    float width = 0.52f * shadowSize;
+                    float height = 0.18f * shadowSize;
+                    _context.WorldEffects.Shadow(ShadowAnchor(corpse.Pos.X, _mapHeight - corpse.Pos.Y - 0.18f, width, height),
+                        width, height, 0f, 0.24f * opacityScale, ShadowSoftnessValue(0.9f), null, (int) (corpse.Pos.Y * 100f) - 5);
                 }
             }
 
             LastShadowCount = _context.WorldEffects.Shadows.Count - before;
+        }
+
+        private Vector2F ShadowAnchor(float simX, float worldY, float width, float height)
+        {
+            float offsetX = Math.Clamp(ShadowOffsetX, GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax);
+            float offsetY = Math.Clamp(ShadowOffsetY, GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax);
+            return new Vector2F(simX + offsetX * width, worldY - offsetY * height);
+        }
+
+        private float ShadowSoftnessValue(float authored)
+        {
+            float scale = Math.Clamp(ShadowSoftness, GraphicsOptions.ShadowSoftnessMin, GraphicsOptions.ShadowSoftnessMax);
+            return Math.Clamp(authored * scale, 0.02f, 1f);
         }
 
         /// <summary>Spawns the matching tool/impact effect at a worker's action point.</summary>

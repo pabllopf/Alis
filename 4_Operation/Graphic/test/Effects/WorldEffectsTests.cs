@@ -333,5 +333,56 @@ namespace Alis.Core.Graphic.Test.Effects
                 WorldEffectsRenderer.GlobalContrast = previous;
             }
         }
+
+        /// <summary>Particle density, size/lifetime/speed scales, opacity and active budget are configurable live.</summary>
+        [Fact]
+        public void ParticleSystem_ShouldApplyCustomStyleAndActiveBudget()
+        {
+            ParticleEmitter emitter = new ParticleEmitter
+            {
+                Count = 4,
+                Position = new Vector2F(2f, 3f),
+                DirectionDegrees = 0f,
+                SpreadDegrees = 0f,
+                SpeedMin = 2f,
+                SpeedMax = 2f,
+                SizeStartMin = 1f,
+                SizeStartMax = 1f,
+                SizeEndMin = 1f,
+                SizeEndMax = 1f,
+                LifeMin = 2f,
+                LifeMax = 2f,
+                StartColor = new Color(100, 150, 200, 100),
+                EndColor = new Color(100, 150, 200, 50)
+            };
+
+            ParticleSystem styled = new ParticleSystem(16, 42u)
+            {
+                Density = 0.5f,
+                SizeScale = 2f,
+                LifeScale = 0.5f,
+                SpeedScale = 3f,
+                OpacityScale = 0.5f
+            };
+            styled.Emit(emitter);
+            Assert.InRange(styled.Count, 1, 3);
+            Particle particle = styled.Particles[0];
+            Assert.Equal(2f, particle.SizeStart, 3);
+            Assert.Equal(1f, particle.MaxLife, 3);
+            Assert.Equal(6f, particle.Velocity.X, 3);
+            Assert.Equal(50, particle.StartColor.A);
+            Assert.Equal(25, particle.EndColor.A);
+
+            ParticleSystem budgeted = new ParticleSystem(16, 42u) { ActiveLimit = 3 };
+            budgeted.Emit(emitter);
+            Assert.Equal(3, budgeted.Count);
+            Assert.Equal(1, budgeted.DroppedCount);
+
+            ParticleSystem disabled = new ParticleSystem(16, 42u) { Density = 0f };
+            Assert.False(disabled.Emit(emitter));
+            Assert.Equal(0, disabled.Count);
+            Assert.Equal(1f, new ParticleSystem(4).Density);
+            Assert.Equal(1f, new ParticleSystem(4) { Density = -1f }.Density);
+        }
     }
 }

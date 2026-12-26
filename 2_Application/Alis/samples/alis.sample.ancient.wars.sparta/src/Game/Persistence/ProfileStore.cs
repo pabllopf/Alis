@@ -392,6 +392,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             profile.DynamicLights = JsonRead.BoolValue(root, "DynamicLights", profile.DynamicLights);
             profile.Footprints = JsonRead.BoolValue(root, "Footprints", profile.Footprints);
             profile.ParticlesEnabled = JsonRead.BoolValue(root, "ParticlesEnabled", profile.ParticlesEnabled);
+            profile.ParticleDensity = JsonRead.FloatValue(root, "ParticleDensity", profile.ParticleDensity);
+            profile.ParticleSize = JsonRead.FloatValue(root, "ParticleSize", profile.ParticleSize);
+            profile.ParticleLifetime = JsonRead.FloatValue(root, "ParticleLifetime", profile.ParticleLifetime);
+            profile.ParticleSpeed = JsonRead.FloatValue(root, "ParticleSpeed", profile.ParticleSpeed);
+            profile.ParticleOpacity = JsonRead.FloatValue(root, "ParticleOpacity", profile.ParticleOpacity);
+            profile.ParticleBudget = JsonRead.IntValue(root, "ParticleBudget", profile.ParticleBudget);
+            profile.ParticleWind = JsonRead.FloatValue(root, "ParticleWind", profile.ParticleWind);
+            profile.ShadowOpacity = JsonRead.FloatValue(root, "ShadowOpacity", profile.ShadowOpacity);
+            profile.ShadowSoftness = JsonRead.FloatValue(root, "ShadowSoftness", profile.ShadowSoftness);
+            profile.ShadowSize = JsonRead.FloatValue(root, "ShadowSize", profile.ShadowSize);
+            profile.ShadowOffsetX = JsonRead.FloatValue(root, "ShadowOffsetX", profile.ShadowOffsetX);
+            profile.ShadowOffsetY = JsonRead.FloatValue(root, "ShadowOffsetY", profile.ShadowOffsetY);
+            profile.LightIntensity = JsonRead.FloatValue(root, "LightIntensity", profile.LightIntensity);
+            profile.LightRadius = JsonRead.FloatValue(root, "LightRadius", profile.LightRadius);
+            profile.LightFlicker = JsonRead.FloatValue(root, "LightFlicker", profile.LightFlicker);
+            profile.NightDarkness = JsonRead.FloatValue(root, "NightDarkness", profile.NightDarkness);
             profile.TerrainTextureQuality = JsonRead.StringValue(root, "TerrainTextureQuality", profile.TerrainTextureQuality);
             profile.ObjectTextureQuality = JsonRead.StringValue(root, "ObjectTextureQuality", profile.ObjectTextureQuality);
             profile.ActorTextureQuality = JsonRead.StringValue(root, "ActorTextureQuality", profile.ActorTextureQuality);
@@ -466,6 +482,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
                 writer.WriteBoolean("DynamicLights", profile.DynamicLights);
                 writer.WriteBoolean("Footprints", profile.Footprints);
                 writer.WriteBoolean("ParticlesEnabled", profile.ParticlesEnabled);
+                writer.WriteNumber("ParticleDensity", profile.ParticleDensity);
+                writer.WriteNumber("ParticleSize", profile.ParticleSize);
+                writer.WriteNumber("ParticleLifetime", profile.ParticleLifetime);
+                writer.WriteNumber("ParticleSpeed", profile.ParticleSpeed);
+                writer.WriteNumber("ParticleOpacity", profile.ParticleOpacity);
+                writer.WriteNumber("ParticleBudget", profile.ParticleBudget);
+                writer.WriteNumber("ParticleWind", profile.ParticleWind);
+                writer.WriteNumber("ShadowOpacity", profile.ShadowOpacity);
+                writer.WriteNumber("ShadowSoftness", profile.ShadowSoftness);
+                writer.WriteNumber("ShadowSize", profile.ShadowSize);
+                writer.WriteNumber("ShadowOffsetX", profile.ShadowOffsetX);
+                writer.WriteNumber("ShadowOffsetY", profile.ShadowOffsetY);
+                writer.WriteNumber("LightIntensity", profile.LightIntensity);
+                writer.WriteNumber("LightRadius", profile.LightRadius);
+                writer.WriteNumber("LightFlicker", profile.LightFlicker);
+                writer.WriteNumber("NightDarkness", profile.NightDarkness);
                 writer.WriteString("TerrainTextureQuality", profile.TerrainTextureQuality ?? "high");
                 writer.WriteString("ObjectTextureQuality", profile.ObjectTextureQuality ?? "high");
                 writer.WriteString("ActorTextureQuality", profile.ActorTextureQuality ?? "high");
@@ -617,6 +649,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             {
                 profile.ShadowsQuality = "high";
             }
+
+            GraphicsOptions.NormalizeEffects(profile);
 
             if (profile.TerrainTextureQuality != "low" && profile.TerrainTextureQuality != "medium" && profile.TerrainTextureQuality != "high")
             {

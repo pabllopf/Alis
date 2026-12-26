@@ -437,8 +437,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             GraphicsOptions.ApplyQualityPreset(profile, "high");
             passed &= profile.Quality == "high" && profile.WaterReflections && profile.WaterRefraction &&
                       profile.Brightness >= 0.6f && profile.Contrast >= 0.7f;
+            PlayerProfile effects = new PlayerProfile
+            {
+                ParticleDensity = 99f,
+                ParticleBudget = 99999,
+                ShadowOffsetY = -99f,
+                LightIntensity = 0f,
+                NightDarkness = 99f
+            };
+            GraphicsOptions.NormalizeEffects(effects);
+            passed &= effects.ParticleDensity == GraphicsOptions.ParticleDensityMax &&
+                      effects.ParticleBudget == GraphicsOptions.ParticleBudgetMax &&
+                      effects.ShadowOffsetY == GraphicsOptions.ShadowOffsetMin &&
+                      effects.LightIntensity == GraphicsOptions.LightIntensityMin &&
+                      effects.NightDarkness == GraphicsOptions.NightDarknessMax;
             return Result("graphics", passed,
-                $"{GraphicsOptions.Resolutions.Length} resolutions, {GraphicsOptions.FpsLimits.Length} FPS caps, 3 presets");
+                $"{GraphicsOptions.Resolutions.Length} resolutions, {GraphicsOptions.FpsLimits.Length} FPS caps, 3 presets, particle/shadow/light sliders");
         }
 
         private static DebugCheckResult CheckNetworkProtocol()
