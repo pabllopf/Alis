@@ -291,3 +291,21 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Pruebas y verificación:** `Engine.Test` 422/422 en Debug y Release; `Alis.Test` 1117 superados + 4
   omitidos; `Installer.Test` 20/20; publicación/empaquetado Release `osx-arm64` con dmg generado;
   `browser-wasm` Release correcto. Commit del código: `849d3839d`.
+
+
+## Instalador mínimo (26/12/2026)
+
+- **CLI sin UI ni assets**: `1_Presentation/Installer` pasa de un host ImGui/OpenGL con fuentes, iconos,
+  logos y demo interactiva (≈1.000 líneas y dependencias de Ui/Updater/FileDialog/generadores) a una
+  consola pequeña de ~550 líneas y un `.csproj` de 28 líneas sin dependencias de proyecto ni recursos.
+  Se eliminaron `ImguiSample`, `IExample` y `src/Assets`.
+- **Funcionalidad real**: `-versionToInstall <version>` consulta las releases de GitHub (o
+  `GITHUB_RELEASES_API_URL`), elige el asset `win/linux/osx` + arquitectura, descarga y extrae `.zip`
+  o `.dmg` (con `hdiutil` en macOS) o copia una carpeta local mediante `-from`; instala de forma
+  atómica vía staging en `Editor/v<version>` con reemplazo seguro y limpieza de temporales.
+- **Integración**: el Hub pasa `-installDir <BaseDirectory>/Editor` al installer y tolera de forma segura
+  la ausencia del bundle opcional `Installer/`; el instalador añade el bloqueo Debug `ALIS001`.
+- **Pruebas**: `InstallerTests` (9) cubren parseo de argumentos, normalización de versión, selección de
+  release/asset por RID, instalación desde carpeta/zip, rechazo de paquetes no soportados y ejecución
+  local end-to-end. `Installer.Test` 9/9, `Engine.Test` 422/422, Release `osx-arm64` del instalador
+  correcta. Commit del código: `35db605e2`.

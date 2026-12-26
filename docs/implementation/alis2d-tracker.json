@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "849d3839d",
+  "commit": "35db605e2",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
@@ -20,7 +20,7 @@
     "coreAudioNetstandard20": "Compilación correcta 0 errores",
     "aotOsxArm64": "Publicación Release correcta",
     "wasmRelease": "Publicación Release correcta",
-    "installerTests": 20
+    "installerTests": 9
   },
   "items": [
     {
@@ -484,6 +484,14 @@
         "1_Presentation/Engine/test/HubSectionAndCoreTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs",
         "1_Presentation/Engine/test/MenusAndIconsTests.cs"
+      ]
+    },
+    {
+      "id": "INSTALLER-MINIMAL",
+      "status": "DONE",
+      "evidence": "Instalador CLI C# sin dependencias de proyecto ni UI/OpenGL/assets: descarga release GitHub y extrae zip/dmg o copia carpeta local a Editor/v<versión> con staging atómico; integración con Hub mediante -installDir; ALIS001 en Debug",
+      "tests": [
+        "1_Presentation/Installer/test/InstallerTests.cs"
       ]
     }
   ]
