@@ -381,8 +381,10 @@ namespace Alis.Core.Engine2D
 
         /// <summary>Gets whether all outputs are finite.</summary>
         public bool IsFinite =>
-            !float.IsNaN(EndPosition.X) && !float.IsNaN(EndPosition.Y) && !float.IsNaN(UpperWorldRotation) &&
-            !float.IsNaN(LowerWorldRotation) && !float.IsNaN(Error);
+            !float.IsNaN(EndPosition.X) && !float.IsNaN(EndPosition.Y) &&
+            !float.IsNaN(UpperWorldRotation) && !float.IsNaN(LowerWorldRotation) && !float.IsNaN(Error) &&
+            !float.IsInfinity(EndPosition.X) && !float.IsInfinity(EndPosition.Y) &&
+            !float.IsInfinity(UpperWorldRotation) && !float.IsInfinity(LowerWorldRotation) && !float.IsInfinity(Error);
     }
 
     /// <summary>Deterministic FK/IK solver operating on skeleton poses.</summary>
@@ -417,7 +419,7 @@ namespace Alis.Core.Engine2D
             float l2 = EngineMathF.Abs(lowerBone.Length * lowerPose.Scale.X);
             if (l1 <= 0.0001f || l2 <= 0.0001f)
             {
-                result.EndPosition = pose.TryGetPose(lowerBoneId, out SceneBonePose lp) ? lp.Position : root;
+                result.EndPosition = pose[lowerBoneId].Position;
                 result.Error = Distance(result.EndPosition, target);
                 return result;
             }

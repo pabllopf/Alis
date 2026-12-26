@@ -748,7 +748,7 @@ namespace Alis.Core.Engine2D
         {
             AppendName(builder, ref first, name);
             builder.Append('"');
-            string safe = value ?? string.Empty;
+            string safe = value;
             for (int i = 0; i < safe.Length; i++)
             {
                 char c = safe[i];

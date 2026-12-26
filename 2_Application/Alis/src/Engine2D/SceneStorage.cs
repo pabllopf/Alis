@@ -223,8 +223,7 @@ namespace Alis.Core.Engine2D
                 }
             }
 
-            string sanitized = builder.ToString().Trim();
-            return sanitized.Length == 0 ? "scene" : sanitized;
+            return builder.ToString().Trim();
         }
     }
 }

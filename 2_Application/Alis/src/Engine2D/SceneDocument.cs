@@ -184,22 +184,34 @@ namespace Alis.Core.Engine2D
 
             for (int i = 0; i < Objects.Count; i++)
             {
-                clone.Objects.Add(Objects[i].Clone());
+                if (Objects[i] != null)
+                {
+                    clone.Objects.Add(Objects[i].Clone());
+                }
             }
 
             for (int i = 0; i < Joints.Count; i++)
             {
-                clone.Joints.Add(Joints[i].Clone());
+                if (Joints[i] != null)
+                {
+                    clone.Joints.Add(Joints[i].Clone());
+                }
             }
 
             for (int i = 0; i < AnimationClips.Count; i++)
             {
-                clone.AnimationClips.Add(AnimationClips[i].Clone());
+                if (AnimationClips[i] != null)
+                {
+                    clone.AnimationClips.Add(AnimationClips[i].Clone());
+                }
             }
 
             for (int i = 0; i < AudioClips.Count; i++)
             {
-                clone.AudioClips.Add(AudioClips[i].Clone());
+                if (AudioClips[i] != null)
+                {
+                    clone.AudioClips.Add(AudioClips[i].Clone());
+                }
             }
 
             return clone;
