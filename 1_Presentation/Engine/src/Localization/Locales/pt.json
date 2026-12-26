@@ -994,5 +994,9 @@
   "Webinar Replay": "Repetição do webinar",
   "Refresh Hub": "Atualizar Hub",
   "Open Hub": "Abrir Hub",
-  "Open Editor": "Abrir Editor"
+  "Open Editor": "Abrir Editor",
+  "Placed sprite: {0}": "Sprite colocado: {0}",
+  "Placed audio: {0}": "Áudio colocado: {0}",
+  "Placed asset: {0}": "Ativo colocado: {0}",
+  "Stop play mode to place assets": "Pare o modo de reprodução para colocar ativos"
 }
