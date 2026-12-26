@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for runtime snapshots, typed save participants, checksums, backups, migration and storage.</summary>
     public class SceneSaveSystemTests

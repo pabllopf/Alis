@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for prefab templates, variants, overrides, nesting, instantiation and pooling.</summary>
     public class ScenePrefabsTests

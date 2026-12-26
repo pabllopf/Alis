@@ -1,11 +1,12 @@
 using System;
 using System.IO;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
+using Alis.Core.Graphic;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Backends;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Pixel-level golden tests for the managed software framebuffer and scene reference renderer.</summary>
     public class SoftwareSceneRendererTests

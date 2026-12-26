@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for deterministic grid A*, dynamic obstacles, agents, sensors, tilemap adapters and steering.</summary>
     public class SceneNavigationTests

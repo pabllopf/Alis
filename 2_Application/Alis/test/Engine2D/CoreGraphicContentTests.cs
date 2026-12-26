@@ -2,7 +2,7 @@ using System;
 using Alis.Core.Graphic;
 using Xunit;
 
-namespace Alis.App.Engine.Test
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for content/graphics utilities moved into Alis.Core.Graphic.</summary>
     public class CoreGraphicContentTests

@@ -2,13 +2,14 @@
 
 Fecha: 25/12/2026. Base auditada: H0 + implementación incremental sobre proyectos existentes.
 No se crearon módulos, assemblies ni proyectos nuevos; todo el código nuevo C# vive en
-`1_Presentation/Engine/src/Editor`, `4_Operation/Graphic/src/Backends` y sus tests unitarios.
+`2_Application/Alis/src/Engine2D`, `4_Operation/Graphic/src` y sus tests unitarios (`2_Application/Alis/test/Engine2D` y `4_Operation/Graphic/test`).
 Los requisitos D/X del plan (multijugador de red, secuenciador cinematográfico, VFX graph, recarga
 dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o diferidos.
 
 ## Incrementos entregados (cada uno con commit y tests)
 
 | Incremento | Implementación principal | Evidencia de tests |
+|---|---|---|
 |---|---|---|
 | H0 auditoría | `docs/implementation/alis2d-audit.md`, ADR, manifiesto 17 TFM / 12 RID, tracker | `CompatibilityManifestTests` |
 | Input / acciones | `SceneInputActions.cs`: actions digital/eje/vector, contextos y prioridad, edges entre ticks, deadzones radial/axial, rebinding reservado/conflictos, overrides JSON, viewport/DPI/letterbox | `SceneInputActionsTests` |
@@ -51,3 +52,23 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 3. Rasterizado de glifos/atlas, controles UI avanzados con virtualización, i18n RTL validada.
 4. Serialización/codec de assets independiente para prefabs, timelines y esqueletos (hoy modelos + tests runtime).
 5. Certificación real por RID/TFM (Windows/Linux/musl/ARM32/32-bit, macOS Intel, browser real).
+
+
+## Reorganización por módulos (26/12/2026)
+
+- **`2_Application/Alis/src/Engine2D` (`Alis.Core.Engine2D`)**: escena/documento/objetos, runtime, cámara/culling/ECS,
+  geometría, física de escena, animación/timeline/state machine, audio de escena, input actions, scripting/eventos,
+  nodos visuales, prefabs, tilemaps, guardado/checksums/migraciones, replay, preferencias, navegación grid,
+  VFX CPU/trails, UI runtime/layout/foco, texto, paths/teselado/strokes, esqueletos/IK/skinning, render software/GL,
+  validación de escenas y CLI headless.
+- **`4_Operation/Graphic/src` (`Alis.Core.Graphic`)**: cargadores de imagen/textura (`JpegDecoder`, `TextureImageLoader`,
+  `TextureLibrary`), framebuffer software, capacidades de plataforma, `GraphicsBackendSelector`,
+  `ImageLoader` y `PlatformLauncher`.
+- **`4_Operation/Graphic/src/Backends`**: `PlatformCapabilities`, `SoftwareFramebuffer`, backends gráficos.
+- **Editor (`1_Presentation/Engine`)**: queda la app de autoría: shell/ventanas ImGui, estado de edición
+  (`EditorState`), render overlay de editor, iconos/temas/UI ImGui, previews de assets/video/audio, menús/atajos,
+  localización de la app, composición de backends y arranque.
+- **Hub (`1_Presentation/Hub`)**: queda la app Hub: secciones/ventanas, modelos de proyecto/release/galería,
+  menús, localización del Hub, bucle de host y bootstrap; `ImageLoader`/`PlatformLauncher` se movieron a Graphic.
+- Tests genéricos movidos a `2_Application/Alis/test/Engine2D` (namespace `Alis.Test.Engine2D`); los tests de
+  integración con `EditorState` permanecen en `1_Presentation/Engine/test`.

@@ -32,6 +32,20 @@ namespace Alis.App.Engine.Test
             Assert.Equal(1, rootElement.GetProperty("schemaVersion").GetInt32());
             Assert.True(rootElement.GetProperty("items").GetArrayLength() >= 40);
             Assert.True(File.Exists(Path.Combine(root, "docs", "implementation", "alis2d-progress.md")));
+            string engine2D = Path.Combine(root, "2_Application", "Alis", "src", "Engine2D");
+            Assert.True(Directory.Exists(engine2D));
+            foreach (string moved in new[]
+                     {
+                         "SceneDocument.cs", "SceneRuntime.cs", "SceneInputActions.cs", "SceneSaveSystem.cs",
+                         "ScenePrefabs.cs", "SceneTilemaps.cs", "SceneAnimationTimeline.cs", "SceneNavigation.cs",
+                         "SceneVfx.cs", "SceneVectorGeometry.cs", "SceneUi.cs", "SceneSkeleton.cs",
+                         "SceneValidation.cs", "EngineCli.cs", "SoftwareSceneRenderer.cs"
+                     })
+            {
+                Assert.True(File.Exists(Path.Combine(engine2D, moved)), "Missing Engine2D module file: " + moved);
+                Assert.False(File.Exists(Path.Combine(root, "1_Presentation", "Engine", "src", "Editor", moved)),
+                    "Generic engine file still in editor app: " + moved);
+            }
 
             HashSet<string> allowedStatuses = new HashSet<string>
             {
@@ -127,6 +141,10 @@ namespace Alis.App.Engine.Test
             Assert.True(scanned);
             string engineProject = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Alis.App.Engine.csproj"));
             Assert.DoesNotContain("Alis.App.Hub.csproj", engineProject, StringComparison.OrdinalIgnoreCase);
+            string alisProject = File.ReadAllText(Path.Combine(root, "2_Application", "Alis", "src", "Alis.csproj"));
+            Assert.DoesNotContain("Alis.App.Engine", alisProject, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Alis.App.Hub", alisProject, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Alis.Extension.Graphic.Ui", alisProject, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

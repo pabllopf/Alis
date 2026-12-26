@@ -1,7 +1,7 @@
 using Alis.Core.Graphic.Backends;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for immutable capability reporting, honest fallbacks and host detection.</summary>
     public class PlatformCapabilitiesTests

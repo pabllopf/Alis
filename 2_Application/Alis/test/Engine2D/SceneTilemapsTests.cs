@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for tilesets, sparse chunked tilemaps, brushes, autotile, data, animation, collisions and serialization.</summary>
     public class SceneTilemapsTests
