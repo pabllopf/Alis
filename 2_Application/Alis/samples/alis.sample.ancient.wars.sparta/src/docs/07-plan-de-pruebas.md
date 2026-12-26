@@ -104,7 +104,7 @@ fronteras y estados sin renderizado:
 | Archivo | Qué cubre |
 |---|---|
 | `test/Core/JsonReadTests.cs` | Helpers JSON AOT-safe: búsqueda exacta/case-insensitive y rechazo de no-objetos, lectura de string/bool/int/float con fallback, listas de strings, valores localizados, comentarios/fin de coma y enumeración de propiedades. |
-| `test/Core/DebugValidationTests.cs` | 4 | Panel de validación Debug: 15 comprobaciones (datos, 25 misiones, facciones, recompensas, localización 1226 claves, wiki, mapas, campo de pruebas, determinismo, guardado, audio, entradas, gráficos, red y cinemáticas) en verde solo en Debug, render de panel y acciones rápidas, cierre por scrim y persistencia de campaña completa. |
+| `test/Core/DebugValidationTests.cs` | 4 | Panel de validación Debug: 15 comprobaciones (datos, 25 misiones, facciones, recompensas, localización 1246 claves, wiki, mapas, campo de pruebas, determinismo, guardado, audio, entradas, gráficos, red y cinemáticas) en verde solo en Debug, render de panel y acciones rápidas, cierre por scrim y persistencia de campaña completa. |
 | `test/Data/GameDataValidationTests.cs` | Validación de `GameDatabase` y misiones: facciones/equipo/tecnologías, edificios, unidades, mapa/nodos/jugadores/inicio (incluidos barcos solo en agua y unidades terrestres en tierra), objetivos, triggers/clima/IA y edificios de IA; consultas con fallback y errores. |
 | `test/Persistence/PersistenceEdgeTests.cs` | Fronteras de `PersistentStorage` (operaciones vacías y patrones comodín), `ProfileStore` (campos ausentes/heredados) y `SaveStore` (plazas libres, metadatos cacheados/corruptos, versiones inválidas y reconstrucción de escaramuza). |
 | `test/Presentation/LocalLobbyEdgeTests.cs` | 1 | Color/facción de respaldo del cuarto humano, capacidades de mapa 2/8, transiciones crear/browser y reset de sala. |
@@ -312,3 +312,17 @@ una máquina y escalas que cruzan murallas con dos pasajeros), `CampaignTests`, 
 `TextureUploader.Downscale` y contraste de `WorldEffectsRenderer`, y el módulo `Alis.Core.Audio`
 mantiene 693/693. La publicación AOT nativa y las capturas de pantalla (incluidas 1024×768,
 1280×720 y 1600×900) se validan en el job de CI y manualmente antes de cada release.
+
+## Actualización 2026-12-26 — opciones de efectos
+
+- `test/Presentation/EffectsOptionsTests.cs` (3): ajuste, límites, persistencia y reset de los 16
+  controles de partículas/sombras/luces; render localizado de la pestaña **Efectos**; propagación
+  del estilo de partículas (densidad/tamaño/vida/velocidad/opacidad/presupuesto/viento) y sombras
+  (opacidad/suavidad/tamaño/offset) a `ViewSync`.
+- `test/Presentation/GraphicsOptionsTests.cs` (+1): rangos, normalización, fracciones de slider y
+  presets de calidad con los nuevos valores.
+- `test/Persistence/MultiProfileAndOptionsTests.cs` (+1): roundtrip JSON y normalización de las
+  nuevas opciones; `4_Operation/Graphic/test/Effects/WorldEffectsTests.cs` (+1): estilo global y
+  presupuesto activo del `ParticleSystem`.
+- Suite del sample: **568/568** en `Debug` y `Release` × `net8.0` y `net10.0`; claves EN/ES/FR:
+  **1246** idénticas. Captura real de `ALIS_RTS_SCREEN=options ALIS_RTS_OPTIONS_TAB=5` revisada.
