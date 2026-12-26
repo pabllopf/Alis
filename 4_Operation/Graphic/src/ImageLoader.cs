@@ -35,7 +35,7 @@ using Alis.Core.Graphic;
 using Alis.Core.Graphic.OpenGL;
 using Alis.Core.Graphic.OpenGL.Enums;
 
-namespace Alis.App.Hub.Utils
+namespace Alis.Core.Graphic
 {
     /// <summary>
     ///     The image loader class
