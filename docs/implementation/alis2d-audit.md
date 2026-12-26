@@ -7,7 +7,7 @@ Objetivo: mapear el plan maestro C# modular al código real, sin asumir nombres 
 - OS de auditoría: macOS 27.3 arm64 (`osx-arm64`).
 - SDK .NET: 10.0.203 activo; instalados 2.2.207, 3.0.103, 6.0.428, 7.0.410, 8.0.420/421, 9.0.313, 10.0.203 y preview 11.
 - Runtimes disponibles: 2.2.8, 3.0.3, 6.0.36, 7.0.20, 8.0.26/27, 9.0.15, 10.0.7. No hay runtimes .NET Framework nativos en este host (solo Windows podría ejecutarlos).
-- Solución: `alis.slnx`; build Debug verificado; `Alis.App.Engine` y `Alis.App.Hub` apuntan a `net8.0`; bibliotecas compartidas usan la matriz de `.config/Config.props`. Publicación NativeAOT `osx-arm64` y Release `browser-wasm` verificadas en la sesión previa.
+- Solución: `alis.slnx`; build Debug verificado; `Alis.App.Engine` (con Hub integrado como modo del host) apunta a `net8.0`; bibliotecas compartidas usan la matriz de `.config/Config.props`. Publicación NativeAOT `osx-arm64` y Release `browser-wasm` verificadas en la sesión previa.
 - Dependencias no C# ya presentes (no se añaden nuevas): `cimgui` nativo (UI ImGui; runtime por RID), puente `alis_web.c`/Emscripten/OpenAL/libEGL en web, bindings P/Invoke de Win32/X11/AppKit/OpenGL en `Alis.Core.Graphic`, OpenAL/GL nativos usados por audio/video. Toda la lógica de motor/editor/runtime/DTO/serialización propia es C#.
 
 ## 2. Mapa real de subsistemas
@@ -15,7 +15,7 @@ Objetivo: mapear el plan maestro C# modular al código real, sin asumir nombres 
 | Plan (concepto) | Implementación real existente | Estado | Tests |
 |---|---|---|---|
 | Core/Math/IDs/tiempo | `Alis.Core`, `Alis.Core.Aspect.Math`, `Alis.Core.Aspect.Time` | EXISTING/PARTIAL | suites de Core/Math en el repo |
-| Localización | `Alis.Core.Aspect.Data.Localization.Loc` + catálogos Engine/Hub (en, es, fr, de, pt, it) | EXISTING (parcial: sin pseudolocale/plural/ICU avanzado) | `LocalizationTests`, `HubLocalizationTests` |
+| Localización | `Alis.Core.Aspect.Data.Localization.Loc` + catálogos de `Alis.App.Engine` (en, es, fr, de, pt, it) | EXISTING (parcial: sin pseudolocale/plural/ICU avanzado) | `LocalizationTests`, `HubLocalizationTests` |
 | Escenas/entidades/jerarquía | `SceneDocument`, `SceneObject`, `SceneDocumentCodec`, `SolutionWindow` | EXISTING (modelo plano, sin GUID/subID ni prefabs) | `EditorStateTests`, `SceneNodeGraphTests` |
 | Inspector/undo/redo | `EditorState` snapshots JSON, `InspectorWindow` | EXISTING | `EditorStateTests`, `EditorUiWorkflowTests` |
 | Lienzo 2D/gizmos/selección | `SceneWindow`, `SceneView`, `SceneGeometry`, `SceneRenderer` | EXISTING | `SceneWindowTest`, `EngineCoordinateTests` |
@@ -42,7 +42,7 @@ Objetivo: mapear el plan maestro C# modular al código real, sin asumir nombres 
 | Consola/diagnóstico | `ConsoleWindow` con filtros/métricas/comandos; `ConsoleDiagnostics` | EXISTING/PARTIAL | `ConsoleWindowTest` |
 | Profiler/memoria | FPS/HUD/contadores; sin profiler formal | PARTIAL / MISSING H4 | — |
 | Exportación/build/CLI | build SDK y bundles csproj; sin CLI de proyecto/headless | PARTIAL / H2 | tests de build manuales |
-| Testing/QA | project tests Engine/Hub/extensiones; sin matriz CI 17 TFM/12 RID | PARTIAL | — |
+| Testing/QA | project tests Engine/Installer/extensiones; sin matriz CI 17 TFM/12 RID | PARTIAL | — |
 | Plugins/paquetes/SDK | registro de extensiones/backends existente; sin paquetes/lockfile | PARTIAL | `GraphicsBackendTests` |
 | VCS/colaboración | solo Git host; fuera del motor | T/limitado | — |
 | Seguridad/recuperación | validación de rutas/URLs puntual; sin safe mode/recovery general | PARTIAL | — |
@@ -78,4 +78,4 @@ Objetivo: mapear el plan maestro C# modular al código real, sin asumir nombres 
 - CMP-24: `PLANNED`; sin SDK/dispositivo móvil, solo extension points de plataforma existentes.
 
 ## 5. Decisiones que requieren aprobación del propietario antes de crear módulos nuevos
-Cualquier extracción a nuevos ensamblados (`Alis.Graphics2D`, `Alis.Modules.*`, `Alis.Tools.*`, `Alis.Editor.*` como proyectos separados) requiere pregunta explícita. Mientras tanto, las features se implementan en `Alis.App.Engine`/`Alis.App.Hub`/bibliotecas existentes para no romper la solución ni multiplicar assemblies.
+Cualquier extracción a nuevos ensamblados (`Alis.Graphics2D`, `Alis.Modules.*`, `Alis.Tools.*`, `Alis.Editor.*` como proyectos separados) requiere pregunta explícita. Mientras tanto, las features se implementan en `Alis.App.Engine`/bibliotecas existentes para no romper la solución ni multiplicar assemblies.

@@ -68,8 +68,9 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Editor (`1_Presentation/Engine`)**: queda la app de autoría: shell/ventanas ImGui, estado de edición
   (`EditorState`), render overlay de editor, iconos/temas/UI ImGui, previews de assets/video/audio, menús/atajos,
   localización de la app, composición de backends y arranque.
-- **Hub (`1_Presentation/Hub`)**: queda la app Hub: secciones/ventanas, modelos de proyecto/release/galería,
-  menús, localización del Hub, bucle de host y bootstrap; `ImageLoader`/`PlatformLauncher` se movieron a Graphic.
+- **Hub integrado en Engine (`1_Presentation/Engine/src/Hub`)**: el Hub es un modo del host único
+  (secciones/ventanas, modelos de proyecto/release/galería, menús y localización unificados); el proyecto
+  independiente `1_Presentation/Hub` se retiró tras migrar sus tests a `Engine.Test`.
 - Tests genéricos movidos a `2_Application/Alis/test/Engine2D` (namespace `Alis.Test.Engine2D`); los tests de
   integración con `EditorState` permanecen en `1_Presentation/Engine/test`. El módulo `Alis` compila además en
   Release `netstandard2.0` mediante helpers internos de compatibilidad (`Engine2DCompat.cs`).
@@ -265,3 +266,28 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
   `aspect=[core,data,fluent,logging,math,memory,time] ...`; textos en los 6 idiomas.
 - **Pruebas:** `EngineAspectRuntimeTests` (3) en `Engine.Test`; suite del Engine **313/313**;
   `Alis.Test` **1117** (+4 omitidos); `Alis` Release `netstandard2.0` correcta. Commit: `1a2bf7440`.
+
+
+## Unificación de Hub y Engine en una única aplicación (26/12/2026)
+
+- **Host único (`Alis.App.Engine`)**: el antiguo proyecto `Alis.App.Hub` y su bucle GL/ImGui/plataforma
+  duplicado (`HubEngine`) se eliminaron; Hub y Editor comparten ventana, backend gráfico, fuentes, estilos,
+  texto y bootstrap web. `HostMode` (`Editor`/`Hub`) en `SpaceWork` selecciona el modo inicial desde
+  `Program` (`--hub`, `--editor`, por defecto Editor) y permite cambiar en caliente con `OpenHub()`,
+  `OpenEditor()` y `OpenProjectInEditor(project)`.
+- **Integración de UI y menús**: `HubWindow` y sus secciones (`Projects`, `Installs`, `Learn`, `Community`)
+  viven en `1_Presentation/Engine/src/Hub`; `Editor` dibuja el Hub a pantalla completa en modo Hub y la
+  barra lateral incluye «Open Editor»/«Preferences». El catálogo de menús único (`EditorMenuCatalog`)
+  expone `Open Hub`/`Open Editor`, navegación a secciones, refresco e instalación de editor, y acciones
+  `Alis Website`/`Documentation`/`Report a Bug`; `TopMenuAction` las despacha y conserva los modales.
+- **Datos y assets**: se reutiliza el `Project` existente en lugar de duplicar `HubProject`; los recursos e
+  iconos del Hub (`Hub_logo.bmp`, `Resources/Hub_*.bmp`, logos, `Info.plist`) se movieron a
+  `Engine/src/Assets` y los 66 textos del Hub se fusionaron en los 6 catálogos de `Engine` (996 claves por
+  idioma), sin duplicar catálogos.
+- **Proyectos y empaquetado**: `alis.slnx` y el workflow de publicación ya no referencian `Alis.App.Hub`;
+  `Engine.csproj` empaqueta la app única (dmg en macOS, zip en Linux/Windows, carpeta `Installer/` si está
+  presente) y se limpiaron los targets muertos de `Installer` y de la plantilla `default_app_csproj.props`.
+  Los tests del Hub se migraron a `1_Presentation/Engine/test/Hub*.cs` (422 tests en `Engine.Test`).
+- **Pruebas y verificación:** `Engine.Test` 422/422 en Debug y Release; `Alis.Test` 1117 superados + 4
+  omitidos; `Installer.Test` 20/20; publicación/empaquetado Release `osx-arm64` con dmg generado;
+  `browser-wasm` Release correcto. Commit del código: `849d3839d`.

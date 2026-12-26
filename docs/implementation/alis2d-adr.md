@@ -1,7 +1,7 @@
 # ADRs de ALIS 2D (H0)
 
 ## ADR-01 — Lenguaje y toolchain
-- **Decisión:** todo el código propio del motor, editor, runtime, datos y herramientas se mantiene en **C#** sobre los proyectos existentes (`Alis.Core.*`, `Alis.App.Engine`, `Alis.App.Hub`, extensiones).
+- **Decisión:** todo el código propio del motor, editor, runtime, datos y herramientas se mantiene en **C#** sobre los proyectos existentes (`Alis.Core.*`, `Alis.App.Engine` con Hub integrado, extensiones).
 - **Toolchain local Auditada:** SDK .NET 10.0.203 (global.json 10.0.0 latestMajor), con SDK 8.0.420/8.0.421/9.0.313/7.0.410/6.0.428/3.0.103/2.2.207 instalados. Los proyectos de aplicación apuntan a `net8.0`; las bibliotecas compartidas usan la matriz de `.config/Config.props` (Debug `net8.0;net10.0`, Release matriz histórica).
 - **Consecuencia:** no se añaden lenguajes de scripting propietarios (Lua/GDScript/JS) ni se enlaza un motor externo. Los únicos componentes no C# son dependencias de plataforma ya presentes: `cimgui` (UI inmediata), puente web `alis_web.c`/Emscripten/OpenAL/libEGL y bindings de ventana/GPU por SO.
 
@@ -24,7 +24,7 @@
 - **Seguridad/límites:** validación de rutas y URLs en tools/menús, sin carga dinámica de assemblies ni código externo en runtime portable.
 
 ## ADR-06 — Módulos opcionales y no nuevos módulos
-- **Decisión:** H0 no crea nuevos proyectos ni módulos. Las carencias se implementan dentro de los proyectos existentes (`Engine`, `Hub`, bibliotecas `Alis.Core.*`) hasta que el propietario apruebe un módulo nuevo. Cualquier propuesta de módulo nuevo debe preguntarse antes y explicar objetivo, dependencias y aislamiento.
+- **Decisión:** H0 no crea nuevos proyectos ni módulos. Las carencias se implementan dentro de los proyectos existentes (`Engine` con Hub integrado, bibliotecas `Alis.Core.*`) hasta que el propietario apruebe un módulo nuevo. Cualquier propuesta de módulo nuevo debe preguntarse antes y explicar objetivo, dependencias y aislamiento.
 
 ## ADR-07 — Localización y accesibilidad
 - **Decisión:** sistema `Loc` en `Alis.Core.Aspect.Data` con catálogos JSON planos embebidos/anulables externamente; claves = texto fuente inglés; fallback en cascada; 6 idiomas (`en`, `es`, `fr`, `de`, `pt`, `it`). Aporta base para LOC-* del plan.
