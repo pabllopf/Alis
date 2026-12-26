@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging.Abstractions;
+using Alis.Core.Graphic.Backends;
 
 namespace Alis.Core.Engine2D
 {
@@ -24,7 +25,7 @@ namespace Alis.Core.Engine2D
         public float MusicVolume { get; set; } = 0.8f;
 
         /// <summary>Gets or sets the sound-effect volume in 0..1.</summary>
-        public float SfxVolume { get; set; } = 0.9f;
+        public float SfxVolume { get; set; } = 0.8f;
 
         /// <summary>Gets or sets whether fullscreen is requested.</summary>
         public bool Fullscreen { get; set; }
@@ -37,6 +38,84 @@ namespace Alis.Core.Engine2D
 
         /// <summary>Gets or sets the UI scale in 0.5..2.</summary>
         public float UiScale { get; set; } = 1f;
+
+        /// <summary>Gets or sets the ambience bus volume in 0..1.</summary>
+        public float AmbienceVolume { get; set; } = 0.8f;
+
+        /// <summary>Gets or sets the voices bus volume in 0..1.</summary>
+        public float VoicesVolume { get; set; } = 0.8f;
+
+        /// <summary>Gets or sets whether the master audio bus is muted.</summary>
+        public bool MasterMuted { get; set; }
+
+        /// <summary>Gets or sets whether the music bus is muted.</summary>
+        public bool MusicMuted { get; set; }
+
+        /// <summary>Gets or sets whether the ambience bus is muted.</summary>
+        public bool AmbienceMuted { get; set; }
+
+        /// <summary>Gets or sets whether the effects bus is muted.</summary>
+        public bool EffectsMuted { get; set; }
+
+        /// <summary>Gets or sets whether the voices bus is muted.</summary>
+        public bool VoicesMuted { get; set; }
+
+        /// <summary>Gets or sets the maximum simultaneous audio voices.</summary>
+        public int MaxAudioVoices { get; set; } = 24;
+
+        /// <summary>Gets or sets whether spatial audio attenuation is applied.</summary>
+        public bool SpatialAudioEnabled { get; set; } = true;
+
+        /// <summary>Gets or sets the graphics quality preset name or Custom.</summary>
+        public string GraphicsQuality { get; set; } = "High";
+
+        /// <summary>Gets or sets the internal render resolution scale (0.25..2).</summary>
+        public float RenderScale { get; set; } = 1f;
+
+        /// <summary>Gets or sets the anti-aliasing mode (None/Ssaa2x/Ssaa4x).</summary>
+        public string AntiAliasing { get; set; } = "None";
+
+        /// <summary>Gets or sets the frame rate cap (0 = uncapped).</summary>
+        public int TargetFps { get; set; } = 60;
+
+        /// <summary>Gets or sets the window mode (Windowed/BorderlessFullscreen/ExclusiveFullscreen).</summary>
+        public string WindowMode { get; set; } = "Windowed";
+
+        /// <summary>Gets or sets the requested window width in logical pixels.</summary>
+        public int ResolutionWidth { get; set; } = 1920;
+
+        /// <summary>Gets or sets the requested window height in logical pixels.</summary>
+        public int ResolutionHeight { get; set; } = 1080;
+
+        /// <summary>Gets or sets the texture filtering mode (Nearest/Linear).</summary>
+        public string TextureFilter { get; set; } = "Linear";
+
+        /// <summary>Gets or sets whether offscreen objects are culled.</summary>
+        public bool FrustumCulling { get; set; } = true;
+
+        /// <summary>Gets or sets the extra culling margin in pixels.</summary>
+        public int CullMargin { get; set; } = 64;
+
+        /// <summary>Gets or sets whether consecutive draw calls are batched.</summary>
+        public bool BatchDrawCalls { get; set; } = true;
+
+        /// <summary>Gets or sets whether sprite/vector positions snap to whole pixels.</summary>
+        public bool PixelPerfect { get; set; }
+
+        /// <summary>Gets or sets the brightness multiplier (0.25..2).</summary>
+        public float Brightness { get; set; } = 1f;
+
+        /// <summary>Gets or sets the contrast multiplier (0.25..2).</summary>
+        public float Contrast { get; set; } = 1f;
+
+        /// <summary>Gets or sets the saturation multiplier (0..2).</summary>
+        public float Saturation { get; set; } = 1f;
+
+        /// <summary>Gets or sets the gamma correction (0.25..2.5).</summary>
+        public float Gamma { get; set; } = 1f;
+
+        /// <summary>Gets or sets the vignette strength (0..1).</summary>
+        public float Vignette { get; set; }
 
         /// <summary>Gets or sets persisted input binding overrides JSON.</summary>
         public string InputOverridesJson { get; set; } = string.Empty;
@@ -109,6 +188,150 @@ namespace Alis.Core.Engine2D
                 changed = true;
             }
 
+            float ambience = Clamp01(AmbienceVolume);
+            float voices = Clamp01(VoicesVolume);
+            if (ambience != AmbienceVolume)
+            {
+                AmbienceVolume = ambience;
+                changed = true;
+            }
+
+            if (voices != VoicesVolume)
+            {
+                VoicesVolume = voices;
+                changed = true;
+            }
+
+            int maxVoices = ClampInt(MaxAudioVoices, 1, 256);
+            if (maxVoices != MaxAudioVoices)
+            {
+                MaxAudioVoices = maxVoices;
+                changed = true;
+            }
+
+            string quality = CanonicalEnum(GraphicsQuality, GraphicsQualityPreset.High).ToString();
+            if (!string.Equals(GraphicsQuality, quality, StringComparison.Ordinal))
+            {
+                GraphicsQuality = quality;
+                changed = true;
+            }
+
+            float renderScale = ClampFloat(RenderScale, 0.25f, 2f, 1f);
+            if (renderScale != RenderScale || float.IsNaN(RenderScale) || float.IsInfinity(RenderScale))
+            {
+                RenderScale = renderScale;
+                changed = true;
+            }
+
+            string antiAliasing = CanonicalEnum(AntiAliasing, GraphicsAntiAliasing.None).ToString();
+            if (!string.Equals(AntiAliasing, antiAliasing, StringComparison.Ordinal))
+            {
+                AntiAliasing = antiAliasing;
+                changed = true;
+            }
+
+            int targetFps = ClampInt(TargetFps, 0, 1000);
+            if (targetFps != TargetFps)
+            {
+                TargetFps = targetFps;
+                changed = true;
+            }
+
+            GraphicsWindowMode windowMode;
+            if (!TryParseEnum(WindowMode, out windowMode))
+            {
+                windowMode = Fullscreen ? GraphicsWindowMode.BorderlessFullscreen : GraphicsWindowMode.Windowed;
+                changed = true;
+            }
+
+            if (Fullscreen && windowMode == GraphicsWindowMode.Windowed)
+            {
+                windowMode = GraphicsWindowMode.BorderlessFullscreen;
+                changed = true;
+            }
+            else if (!Fullscreen && windowMode != GraphicsWindowMode.Windowed)
+            {
+                windowMode = GraphicsWindowMode.Windowed;
+                changed = true;
+            }
+
+            string windowModeName = windowMode.ToString();
+            if (!string.Equals(WindowMode, windowModeName, StringComparison.Ordinal))
+            {
+                WindowMode = windowModeName;
+                changed = true;
+            }
+
+            bool fullscreen = windowMode != GraphicsWindowMode.Windowed;
+            if (Fullscreen != fullscreen)
+            {
+                Fullscreen = fullscreen;
+                changed = true;
+            }
+
+            int width = ClampInt(ResolutionWidth, 320, 7680);
+            if (width != ResolutionWidth)
+            {
+                ResolutionWidth = width;
+                changed = true;
+            }
+
+            int height = ClampInt(ResolutionHeight, 240, 4320);
+            if (height != ResolutionHeight)
+            {
+                ResolutionHeight = height;
+                changed = true;
+            }
+
+            string filter = CanonicalEnum(TextureFilter, GraphicsTextureFilter.Linear).ToString();
+            if (!string.Equals(TextureFilter, filter, StringComparison.Ordinal))
+            {
+                TextureFilter = filter;
+                changed = true;
+            }
+
+            int cullMargin = ClampInt(CullMargin, 0, 512);
+            if (cullMargin != CullMargin)
+            {
+                CullMargin = cullMargin;
+                changed = true;
+            }
+
+            float brightness = ClampFloat(Brightness, 0.25f, 2f, 1f);
+            if (brightness != Brightness || float.IsNaN(Brightness) || float.IsInfinity(Brightness))
+            {
+                Brightness = brightness;
+                changed = true;
+            }
+
+            float contrast = ClampFloat(Contrast, 0.25f, 2f, 1f);
+            if (contrast != Contrast || float.IsNaN(Contrast) || float.IsInfinity(Contrast))
+            {
+                Contrast = contrast;
+                changed = true;
+            }
+
+            float saturation = ClampFloat(Saturation, 0f, 2f, 1f);
+            if (saturation != Saturation || float.IsNaN(Saturation) || float.IsInfinity(Saturation))
+            {
+                Saturation = saturation;
+                changed = true;
+            }
+
+            float gamma = ClampFloat(Gamma, 0.25f, 2.5f, 1f);
+            if (gamma != Gamma || float.IsNaN(Gamma) || float.IsInfinity(Gamma))
+            {
+                Gamma = gamma;
+                changed = true;
+            }
+
+            float vignette = ClampFloat(Vignette, 0f, 1f, 0f);
+            if (vignette != Vignette || float.IsNaN(Vignette) || float.IsInfinity(Vignette))
+            {
+                Vignette = vignette;
+                changed = true;
+            }
+
             if (InputOverridesJson == null)
             {
                 InputOverridesJson = string.Empty;
@@ -145,15 +368,41 @@ namespace Alis.Core.Engine2D
         {
             MasterVolume = 1f;
             MusicVolume = 0.8f;
-            SfxVolume = 0.9f;
+            AmbienceVolume = 0.8f;
+            SfxVolume = 0.8f;
+            VoicesVolume = 0.8f;
+            MasterMuted = false;
+            MusicMuted = false;
+            AmbienceMuted = false;
+            EffectsMuted = false;
+            VoicesMuted = false;
+            MaxAudioVoices = 24;
+            SpatialAudioEnabled = true;
         }
 
         /// <summary>Resets video/display preferences to defaults.</summary>
         public void ResetVideo()
         {
             Fullscreen = false;
+            WindowMode = "Windowed";
             VSync = true;
             UiScale = 1f;
+            GraphicsQuality = "High";
+            RenderScale = 1f;
+            AntiAliasing = "None";
+            TargetFps = 60;
+            ResolutionWidth = 1920;
+            ResolutionHeight = 1080;
+            TextureFilter = "Linear";
+            FrustumCulling = true;
+            CullMargin = 64;
+            BatchDrawCalls = true;
+            PixelPerfect = false;
+            Brightness = 1f;
+            Contrast = 1f;
+            Saturation = 1f;
+            Gamma = 1f;
+            Vignette = 0f;
         }
 
         /// <summary>Resets editor and input preferences to defaults.</summary>
@@ -197,6 +446,32 @@ namespace Alis.Core.Engine2D
             VSync = VSync,
             ShowGrid = ShowGrid,
             UiScale = UiScale,
+            AmbienceVolume = AmbienceVolume,
+            VoicesVolume = VoicesVolume,
+            MasterMuted = MasterMuted,
+            MusicMuted = MusicMuted,
+            AmbienceMuted = AmbienceMuted,
+            EffectsMuted = EffectsMuted,
+            VoicesMuted = VoicesMuted,
+            MaxAudioVoices = MaxAudioVoices,
+            SpatialAudioEnabled = SpatialAudioEnabled,
+            GraphicsQuality = GraphicsQuality,
+            RenderScale = RenderScale,
+            AntiAliasing = AntiAliasing,
+            TargetFps = TargetFps,
+            WindowMode = WindowMode,
+            ResolutionWidth = ResolutionWidth,
+            ResolutionHeight = ResolutionHeight,
+            TextureFilter = TextureFilter,
+            FrustumCulling = FrustumCulling,
+            CullMargin = CullMargin,
+            BatchDrawCalls = BatchDrawCalls,
+            PixelPerfect = PixelPerfect,
+            Brightness = Brightness,
+            Contrast = Contrast,
+            Saturation = Saturation,
+            Gamma = Gamma,
+            Vignette = Vignette,
             InputOverridesJson = InputOverridesJson,
             TraceLevel = TraceLevel,
             EnableDebugValidation = EnableDebugValidation,
@@ -242,6 +517,38 @@ namespace Alis.Core.Engine2D
 
         private static float Clamp01(float value) =>
             float.IsNaN(value) ? 0f : value < 0f ? 0f : value > 1f ? 1f : value;
+
+        private static float ClampFloat(float value, float min, float max, float fallback)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value))
+            {
+                return fallback;
+            }
+
+            return value < min ? min : value > max ? max : value;
+        }
+
+        private static int ClampInt(int value, int min, int max) =>
+            value < min ? min : value > max ? max : value;
+
+        private static bool TryParseEnum<T>(string value, out T result) where T : struct
+        {
+            result = default(T);
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            if (!Enum.TryParse(value.Trim(), true, out result))
+            {
+                return false;
+            }
+
+            return Enum.IsDefined(typeof(T), result);
+        }
+
+        private static T CanonicalEnum<T>(string value, T fallback) where T : struct =>
+            TryParseEnum(value, out T parsed) ? parsed : fallback;
     }
 
     /// <summary>Deterministic text codec for user preferences with validation.</summary>
@@ -264,8 +571,34 @@ namespace Alis.Core.Engine2D
             AppendFloat(builder, ref first, "MasterVolume", preferences.MasterVolume);
             AppendFloat(builder, ref first, "MusicVolume", preferences.MusicVolume);
             AppendFloat(builder, ref first, "SfxVolume", preferences.SfxVolume);
+            AppendFloat(builder, ref first, "AmbienceVolume", preferences.AmbienceVolume);
+            AppendFloat(builder, ref first, "VoicesVolume", preferences.VoicesVolume);
+            AppendBool(builder, ref first, "MasterMuted", preferences.MasterMuted);
+            AppendBool(builder, ref first, "MusicMuted", preferences.MusicMuted);
+            AppendBool(builder, ref first, "AmbienceMuted", preferences.AmbienceMuted);
+            AppendBool(builder, ref first, "EffectsMuted", preferences.EffectsMuted);
+            AppendBool(builder, ref first, "VoicesMuted", preferences.VoicesMuted);
+            AppendInt(builder, ref first, "MaxAudioVoices", preferences.MaxAudioVoices);
+            AppendBool(builder, ref first, "SpatialAudioEnabled", preferences.SpatialAudioEnabled);
             AppendBool(builder, ref first, "Fullscreen", preferences.Fullscreen);
             AppendBool(builder, ref first, "VSync", preferences.VSync);
+            AppendString(builder, ref first, "WindowMode", preferences.WindowMode);
+            AppendString(builder, ref first, "GraphicsQuality", preferences.GraphicsQuality);
+            AppendFloat(builder, ref first, "RenderScale", preferences.RenderScale);
+            AppendString(builder, ref first, "AntiAliasing", preferences.AntiAliasing);
+            AppendInt(builder, ref first, "TargetFps", preferences.TargetFps);
+            AppendInt(builder, ref first, "ResolutionWidth", preferences.ResolutionWidth);
+            AppendInt(builder, ref first, "ResolutionHeight", preferences.ResolutionHeight);
+            AppendString(builder, ref first, "TextureFilter", preferences.TextureFilter);
+            AppendBool(builder, ref first, "FrustumCulling", preferences.FrustumCulling);
+            AppendInt(builder, ref first, "CullMargin", preferences.CullMargin);
+            AppendBool(builder, ref first, "BatchDrawCalls", preferences.BatchDrawCalls);
+            AppendBool(builder, ref first, "PixelPerfect", preferences.PixelPerfect);
+            AppendFloat(builder, ref first, "Brightness", preferences.Brightness);
+            AppendFloat(builder, ref first, "Contrast", preferences.Contrast);
+            AppendFloat(builder, ref first, "Saturation", preferences.Saturation);
+            AppendFloat(builder, ref first, "Gamma", preferences.Gamma);
+            AppendFloat(builder, ref first, "Vignette", preferences.Vignette);
             AppendBool(builder, ref first, "ShowGrid", preferences.ShowGrid);
             AppendFloat(builder, ref first, "UiScale", preferences.UiScale);
             AppendString(builder, ref first, "InputOverridesJson", preferences.InputOverridesJson);
@@ -293,7 +626,11 @@ namespace Alis.Core.Engine2D
             try
             {
                 Dictionary<string, string> root = JsonSimple.ParseObject(json);
-                string[] floatFields = { "MasterVolume", "MusicVolume", "SfxVolume", "UiScale" };
+                string[] floatFields =
+                {
+                    "MasterVolume", "MusicVolume", "SfxVolume", "AmbienceVolume", "VoicesVolume", "UiScale",
+                    "RenderScale", "Brightness", "Contrast", "Saturation", "Gamma", "Vignette"
+                };
                 for (int i = 0; i < floatFields.Length; i++)
                 {
                     if (root.TryGetValue(floatFields[i], out string rawFloat) &&
@@ -317,11 +654,38 @@ namespace Alis.Core.Engine2D
                     LanguageCode = GetString(root, "LanguageCode", "en"),
                     MasterVolume = GetFloat(root, "MasterVolume", 1f),
                     MusicVolume = GetFloat(root, "MusicVolume", 0.8f),
-                    SfxVolume = GetFloat(root, "SfxVolume", 0.9f),
+                    SfxVolume = GetFloat(root, "SfxVolume", 0.8f),
+                    AmbienceVolume = GetFloat(root, "AmbienceVolume", 0.8f),
+                    VoicesVolume = GetFloat(root, "VoicesVolume", 0.8f),
+                    MasterMuted = GetBool(root, "MasterMuted", false),
+                    MusicMuted = GetBool(root, "MusicMuted", false),
+                    AmbienceMuted = GetBool(root, "AmbienceMuted", false),
+                    EffectsMuted = GetBool(root, "EffectsMuted", false),
+                    VoicesMuted = GetBool(root, "VoicesMuted", false),
+                    MaxAudioVoices = GetInt(root, "MaxAudioVoices", 24),
+                    SpatialAudioEnabled = GetBool(root, "SpatialAudioEnabled", true),
                     Fullscreen = GetBool(root, "Fullscreen", false),
                     VSync = GetBool(root, "VSync", true),
                     ShowGrid = GetBool(root, "ShowGrid", true),
                     UiScale = GetFloat(root, "UiScale", 1f),
+                    GraphicsQuality = GetString(root, "GraphicsQuality", "High"),
+                    RenderScale = GetFloat(root, "RenderScale", 1f),
+                    AntiAliasing = GetString(root, "AntiAliasing", "None"),
+                    TargetFps = GetInt(root, "TargetFps", 60),
+                    WindowMode = GetString(root, "WindowMode",
+                        GetBool(root, "Fullscreen", false) ? "BorderlessFullscreen" : "Windowed"),
+                    ResolutionWidth = GetInt(root, "ResolutionWidth", 1920),
+                    ResolutionHeight = GetInt(root, "ResolutionHeight", 1080),
+                    TextureFilter = GetString(root, "TextureFilter", "Linear"),
+                    FrustumCulling = GetBool(root, "FrustumCulling", true),
+                    CullMargin = GetInt(root, "CullMargin", 64),
+                    BatchDrawCalls = GetBool(root, "BatchDrawCalls", true),
+                    PixelPerfect = GetBool(root, "PixelPerfect", false),
+                    Brightness = GetFloat(root, "Brightness", 1f),
+                    Contrast = GetFloat(root, "Contrast", 1f),
+                    Saturation = GetFloat(root, "Saturation", 1f),
+                    Gamma = GetFloat(root, "Gamma", 1f),
+                    Vignette = GetFloat(root, "Vignette", 0f),
                     InputOverridesJson = GetString(root, "InputOverridesJson", string.Empty),
                     TraceLevel = GetString(root, "TraceLevel", "Info"),
                     EnableDebugValidation = GetBool(root, "EnableDebugValidation", true),
@@ -330,6 +694,11 @@ namespace Alis.Core.Engine2D
                     WriteLogsToFile = GetBool(root, "WriteLogsToFile", false),
                     LogFilePath = GetString(root, "LogFilePath", string.Empty)
                 };
+                if (!root.ContainsKey("Fullscreen") && root.ContainsKey("WindowMode"))
+                {
+                    result.Fullscreen = !string.Equals(result.WindowMode, "Windowed", StringComparison.OrdinalIgnoreCase);
+                }
+
                 if (result.SchemaVersion > 1)
                 {
                     error = "Preferences schema version " + result.SchemaVersion + " is newer than supported 1.";
@@ -337,7 +706,11 @@ namespace Alis.Core.Engine2D
                 }
 
                 if (float.IsNaN(result.MasterVolume) || float.IsNaN(result.MusicVolume) ||
-                    float.IsNaN(result.SfxVolume) || float.IsNaN(result.UiScale))
+                    float.IsNaN(result.SfxVolume) || float.IsNaN(result.UiScale) ||
+                    float.IsNaN(result.AmbienceVolume) || float.IsNaN(result.VoicesVolume) ||
+                    float.IsNaN(result.RenderScale) || float.IsNaN(result.Brightness) ||
+                    float.IsNaN(result.Contrast) || float.IsNaN(result.Saturation) ||
+                    float.IsNaN(result.Gamma) || float.IsNaN(result.Vignette))
                 {
                     error = "Preferences contain non-finite numeric values.";
                     return false;

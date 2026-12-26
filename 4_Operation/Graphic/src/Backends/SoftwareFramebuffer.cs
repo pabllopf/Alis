@@ -361,10 +361,81 @@ namespace Alis.Core.Graphic.Backends
         }
 
         /// <summary>
+        ///     Applies brightness, contrast, saturation, gamma and optional vignette to every pixel
+        ///     in-place. The identity values leave the buffer untouched.
+        /// </summary>
+        public void ApplyColorGrading(float brightness, float contrast, float saturation, float gamma, float vignette)
+        {
+            if (float.IsNaN(brightness) || float.IsNaN(contrast) || float.IsNaN(saturation) ||
+                float.IsNaN(gamma) || float.IsNaN(vignette))
+            {
+                return;
+            }
+
+            if (Math.Abs(brightness - 1f) < 0.0001f && Math.Abs(contrast - 1f) < 0.0001f &&
+                Math.Abs(saturation - 1f) < 0.0001f && Math.Abs(gamma - 1f) < 0.0001f &&
+                vignette <= 0.0001f)
+            {
+                return;
+            }
+
+            float safeGamma = Math.Max(0.01f, gamma);
+            float invGamma = 1f / safeGamma;
+            float widthScale = Width > 1 ? 2f / (Width - 1) : 0f;
+            float heightScale = Height > 1 ? 2f / (Height - 1) : 0f;
+            for (int y = 0; y < Height; y++)
+            {
+                float ny = y * heightScale - 1f;
+                int row = y * Width * 4;
+                for (int x = 0; x < Width; x++)
+                {
+                    int index = row + x * 4;
+                    float r = _pixels[index] / 255f;
+                    float g = _pixels[index + 1] / 255f;
+                    float b = _pixels[index + 2] / 255f;
+                    r *= brightness;
+                    g *= brightness;
+                    b *= brightness;
+                    r = (r - 0.5f) * contrast + 0.5f;
+                    g = (g - 0.5f) * contrast + 0.5f;
+                    b = (b - 0.5f) * contrast + 0.5f;
+                    float luma = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+                    r = luma + (r - luma) * saturation;
+                    g = luma + (g - luma) * saturation;
+                    b = luma + (b - luma) * saturation;
+                    r = Clamp01(r);
+                    g = Clamp01(g);
+                    b = Clamp01(b);
+                    if (Math.Abs(gamma - 1f) > 0.0001f)
+                    {
+                        r = (float)Math.Pow(r, invGamma);
+                        g = (float)Math.Pow(g, invGamma);
+                        b = (float)Math.Pow(b, invGamma);
+                    }
+
+                    if (vignette > 0.0001f)
+                    {
+                        float nx = x * widthScale - 1f;
+                        float distanceSquared = (nx * nx + ny * ny) * 0.5f;
+                        float shade = 1f - vignette * Clamp01(distanceSquared);
+                        r *= shade;
+                        g *= shade;
+                        b *= shade;
+                    }
+
+                    _pixels[index] = ToByte(r);
+                    _pixels[index + 1] = ToByte(g);
+                    _pixels[index + 2] = ToByte(b);
+                }
+            }
+        }
+
+        /// <summary>
         ///     Draws a textured sprite with tint, flip, rotation and nearest-neighbor sampling, clipped to the viewport.
         /// </summary>
         public void DrawSprite(SoftwareTexture texture, Vector2F center, Vector2F size, float rotationDegrees,
-            Vector4F tint, bool flipX = false, bool flipY = false)
+            Vector4F tint, bool flipX = false, bool flipY = false,
+            GraphicsTextureFilter filter = GraphicsTextureFilter.Nearest)
         {
             if (texture == null)
             {
@@ -422,19 +493,28 @@ namespace Alis.Core.Graphic.Backends
                         v = 1f - v;
                     }
 
-                    int tx = (int)(Clamp01(u) * texture.Width);
-                    int ty = (int)(Clamp01(v) * texture.Height);
-                    if (tx >= texture.Width)
+                    Rgba32 texel;
+                    if (filter == GraphicsTextureFilter.Nearest)
                     {
-                        tx = texture.Width - 1;
+                        int tx = (int)(Clamp01(u) * texture.Width);
+                        int ty = (int)(Clamp01(v) * texture.Height);
+                        if (tx >= texture.Width)
+                        {
+                            tx = texture.Width - 1;
+                        }
+
+                        if (ty >= texture.Height)
+                        {
+                            ty = texture.Height - 1;
+                        }
+
+                        texel = texture.GetPixel(tx, ty);
+                    }
+                    else
+                    {
+                        texel = SampleBilinear(texture, Clamp01(u), Clamp01(v));
                     }
 
-                    if (ty >= texture.Height)
-                    {
-                        ty = texture.Height - 1;
-                    }
-
-                    Rgba32 texel = texture.GetPixel(tx, ty);
                     Rgba32 source = new Rgba32(
                         (byte)Math.Round(texel.R * tintR),
                         (byte)Math.Round(texel.G * tintG),
@@ -460,6 +540,38 @@ namespace Alis.Core.Graphic.Backends
             float angle = (float)(Math.Atan2(dy, dx) * (180.0 / Math.PI));
             FillRotatedRect(center, new Vector2F(length, thickness), angle, color);
         }
+
+        private static Rgba32 SampleBilinear(SoftwareTexture texture, float u, float v)
+        {
+            float fx = u * texture.Width - 0.5f;
+            float fy = v * texture.Height - 0.5f;
+            int x0 = (int)Math.Floor(fx);
+            int y0 = (int)Math.Floor(fy);
+            float tx = fx - x0;
+            float ty = fy - y0;
+            int x1 = Math.Min(texture.Width - 1, Math.Max(0, x0 + 1));
+            int y1 = Math.Min(texture.Height - 1, Math.Max(0, y0 + 1));
+            x0 = Math.Min(texture.Width - 1, Math.Max(0, x0));
+            y0 = Math.Min(texture.Height - 1, Math.Max(0, y0));
+            Rgba32 p00 = texture.GetPixel(x0, y0);
+            Rgba32 p10 = texture.GetPixel(x1, y0);
+            Rgba32 p01 = texture.GetPixel(x0, y1);
+            Rgba32 p11 = texture.GetPixel(x1, y1);
+            return new Rgba32(
+                BlendBilinear(p00.R, p10.R, p01.R, p11.R, tx, ty),
+                BlendBilinear(p00.G, p10.G, p01.G, p11.G, tx, ty),
+                BlendBilinear(p00.B, p10.B, p01.B, p11.B, tx, ty),
+                BlendBilinear(p00.A, p10.A, p01.A, p11.A, tx, ty));
+        }
+
+        private static byte BlendBilinear(byte c00, byte c10, byte c01, byte c11, float tx, float ty)
+        {
+            float top = c00 + (c10 - c00) * tx;
+            float bottom = c01 + (c11 - c01) * tx;
+            return ToByte((top + (bottom - top) * ty) / 255f);
+        }
+
+        private static byte ToByte(float value) => (byte)Math.Round(Clamp01(value) * 255f);
 
         private static byte BlendChannel(byte source, byte destination, float sa, float da, float outAlpha)
         {

@@ -23,6 +23,52 @@ namespace Alis.Core.Graphic
 
         private static readonly Dictionary<string, TextureEntry> Entries = new Dictionary<string, TextureEntry>(StringComparer.OrdinalIgnoreCase);
         private static readonly object Gate = new object();
+        private static GraphicsTextureFilter _filter = GraphicsTextureFilter.Linear;
+
+        /// <summary>Gets the texture filter applied to newly uploaded cached textures.</summary>
+        public static GraphicsTextureFilter FilterMode
+        {
+            get
+            {
+                lock (Gate)
+                {
+                    return _filter;
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Changes the sampling filter used for textures uploaded from now on. Existing cached
+        ///     textures are released so the next use uploads them with the new filter.
+        /// </summary>
+        public static void SetFilter(GraphicsTextureFilter filter)
+        {
+            lock (Gate)
+            {
+                if (_filter == filter)
+                {
+                    return;
+                }
+
+                _filter = filter;
+                foreach (TextureEntry entry in Entries.Values)
+                {
+                    if (entry.Texture != IntPtr.Zero && GraphicsRuntime.Device != null)
+                    {
+                        try
+                        {
+                            GraphicsRuntime.Device.DeleteTexture((uint) entry.Texture.ToInt64());
+                        }
+                        catch
+                        {
+                            // No active graphics context.
+                        }
+                    }
+                }
+
+                Entries.Clear();
+            }
+        }
 
         /// <summary>
         ///     Gets a cached texture handle, loading it from the project or embedded assets on first use.
@@ -237,7 +283,7 @@ namespace Alis.Core.Graphic
                 device.ActiveTexture(0);
                 device.BindTexture(texture);
                 device.UploadTexture2D(image.Width, image.Height, handle.AddrOfPinnedObject(),
-                    GraphicsTextureFilter.Linear, GraphicsTextureWrap.ClampToEdge);
+                    FilterMode, GraphicsTextureWrap.ClampToEdge);
                 device.BindTexture(0);
                 return (IntPtr) texture;
             }

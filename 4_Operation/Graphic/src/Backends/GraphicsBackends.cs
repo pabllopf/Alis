@@ -191,6 +191,7 @@ namespace Alis.Core.Graphic.Backends
         void DeleteProgram(uint program);
         int GetUniformLocation(uint program, string name);
         void SetUniform1(uint program, int location, int value);
+        void SetUniform1(uint program, int location, float value);
         void SetUniform2(uint program, int location, float x, float y);
         void SetUniformMatrix4(int location, ReadOnlySpan<float> matrix);
 
@@ -362,6 +363,7 @@ namespace Alis.Core.Graphic.Backends
     {
         private static IGraphicsBackend _backend;
         private static IGraphicsDevice _device;
+        private static INativePlatform _platform;
 
         /// <summary>Gets the active backend, or null when no graphics session is initialized.</summary>
         public static IGraphicsBackend Backend => _backend;
@@ -369,11 +371,21 @@ namespace Alis.Core.Graphic.Backends
         /// <summary>Gets the active device, or null when no graphics session is initialized.</summary>
         public static IGraphicsDevice Device => _device;
 
+        /// <summary>Gets the active native platform, or null when no graphics session is initialized.</summary>
+        public static INativePlatform Platform => _platform;
+
         /// <summary>Sets the active graphics backend/device pair.</summary>
         public static void SetActive(IGraphicsBackend backend, IGraphicsDevice device)
         {
+            SetActive(backend, device, null);
+        }
+
+        /// <summary>Sets the active graphics backend/device pair and optional native platform.</summary>
+        public static void SetActive(IGraphicsBackend backend, IGraphicsDevice device, INativePlatform platform)
+        {
             _backend = backend;
             _device = device;
+            _platform = platform;
         }
 
         /// <summary>Clears the active graphics device.</summary>
@@ -381,6 +393,7 @@ namespace Alis.Core.Graphic.Backends
         {
             _backend = null;
             _device = null;
+            _platform = null;
         }
     }
 }

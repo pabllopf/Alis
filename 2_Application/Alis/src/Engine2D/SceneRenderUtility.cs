@@ -13,8 +13,35 @@ namespace Alis.Core.Engine2D
         /// <summary>Returns scene objects in deterministic layer, order and id draw order.</summary>
         public static List<SceneObject> SortForRendering(SceneDocument scene)
         {
-            List<SceneObject> ordered = new List<SceneObject>(scene.Objects);
-            ordered.Sort((a, b) =>
+            List<SceneObject> ordered = new List<SceneObject>(scene.Objects.Count);
+            FillSortedForRendering(scene, ordered);
+            return ordered;
+        }
+
+        /// <summary>
+        ///     Fills an existing list with scene objects in deterministic layer, order and id
+        ///     draw order, enabling zero-allocation reuse across rendered frames.
+        /// </summary>
+        public static void FillSortedForRendering(SceneDocument scene, List<SceneObject> destination)
+        {
+            if (destination == null)
+            {
+                throw new ArgumentNullException(nameof(destination));
+            }
+
+            destination.Clear();
+            if (scene == null)
+            {
+                return;
+            }
+
+            List<SceneObject> source = scene.Objects;
+            for (int i = 0; i < source.Count; i++)
+            {
+                destination.Add(source[i]);
+            }
+
+            destination.Sort((a, b) =>
             {
                 int layer = a.Layer.CompareTo(b.Layer);
                 if (layer != 0)
@@ -30,7 +57,6 @@ namespace Alis.Core.Engine2D
 
                 return a.Id.CompareTo(b.Id);
             });
-            return ordered;
         }
 
         /// <summary>

@@ -76,6 +76,7 @@ namespace Alis.Core.Engine2D
             output.WriteLine("aot: " + capabilities.Aot);
             output.WriteLine("build: " + EngineBuildInfo.DescribeBuild(EngineBuildInfo.IsDebugBuild));
             output.WriteLine("publishable: " + (EngineBuildInfo.IsPublishAllowed ? "true" : "false"));
+            output.WriteLine("graphics: " + EngineRuntimeSettings.Graphics.Describe());
             output.WriteLine("commands: help, version, info, validate, export, run, render");
             return 0;
         }

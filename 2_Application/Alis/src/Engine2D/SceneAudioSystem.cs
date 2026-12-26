@@ -18,16 +18,21 @@ namespace Alis.Core.Engine2D
         private readonly AudioEngine _engine;
         private readonly Dictionary<int, long> _loopHandles = new Dictionary<int, long>();
         private Vector2F _listenerPosition;
+        private AudioSettings _settings;
         private bool _disposed;
 
         /// <summary>
         ///     Initializes the audio engine from the scene audio clip catalog and starts play-on-start sources.
         /// </summary>
-        public SceneAudioSystem(SceneDocument scene, Func<IPlayer> playerFactory = null)
+        public SceneAudioSystem(SceneDocument scene, Func<IPlayer> playerFactory = null, AudioSettings settings = null)
         {
             _scene = scene ?? throw new ArgumentNullException(nameof(scene));
             _listenerPosition = scene.AudioListenerPosition;
             _mixer = new AudioMixer();
+            _settings = settings != null ? settings.Clone() : AudioConfiguration.Current;
+            _settings.Normalize();
+            _settings.ApplyTo(_mixer);
+            SpatialAudioEnabled = _settings.SpatialAudioEnabled;
             _library = new AudioLibrary();
             for (int i = 0; i < scene.AudioClips.Count; i++)
             {
@@ -55,7 +60,7 @@ namespace Alis.Core.Engine2D
                 }
             }
 
-            _engine = new AudioEngine(_library, _mixer, playerFactory);
+            _engine = new AudioEngine(_library, _mixer, playerFactory, _settings.MaxVoicesCount);
             StartPlayOnStartSources();
         }
 
@@ -64,6 +69,30 @@ namespace Alis.Core.Engine2D
 
         /// <summary>Gets the mixer controlling bus volumes.</summary>
         public AudioMixer Mixer => _mixer;
+
+        /// <summary>Gets or sets whether scene sources apply spatial attenuation.</summary>
+        public bool SpatialAudioEnabled { get; set; }
+
+        /// <summary>Gets a normalized snapshot of the active audio settings.</summary>
+        public AudioSettings Settings => _settings != null ? _settings.Clone() : new AudioSettings();
+
+        /// <summary>
+        ///     Applies mixer volumes/mutes and spatial playback mode to this live system.
+        ///     Voice-count changes take effect for the next runtime created.
+        /// </summary>
+        public void ApplySettings(AudioSettings settings)
+        {
+            if (settings == null)
+            {
+                return;
+            }
+
+            AudioSettings next = settings.Clone();
+            next.Normalize();
+            next.ApplyTo(_mixer);
+            SpatialAudioEnabled = next.SpatialAudioEnabled;
+            _settings = next;
+        }
 
         /// <summary>Gets the registered audio clip library.</summary>
         public AudioLibrary Library => _library;
@@ -125,6 +154,11 @@ namespace Alis.Core.Engine2D
             if (_disposed || !_library.TryGet(ClipKey(clipId), out _))
             {
                 return false;
+            }
+
+            if (!SpatialAudioEnabled)
+            {
+                return _engine.Play(ClipKey(clipId), gain) > 0;
             }
 
             float distanceLimit = EngineMathF.Max(0.001f, maxDistance);
@@ -203,7 +237,7 @@ namespace Alis.Core.Engine2D
                 }
 
                 float gain = volume;
-                if (sceneObject.AudioSpatial)
+                if (sceneObject.AudioSpatial && SpatialAudioEnabled)
                 {
                     float attenuation = SpatialAttenuation(position, maxDistance);
                     if (attenuation <= 0f)
@@ -224,7 +258,7 @@ namespace Alis.Core.Engine2D
                 return true;
             }
 
-            if (sceneObject.AudioSpatial)
+            if (sceneObject.AudioSpatial && SpatialAudioEnabled)
             {
                 return _engine.PlayAt(
                     key,

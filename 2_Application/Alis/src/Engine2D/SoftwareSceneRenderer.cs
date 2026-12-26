@@ -10,10 +10,24 @@ namespace Alis.Core.Engine2D
     /// <summary>
     ///     CPU reference renderer for scenes and editor views backed by the managed
     ///     <see cref="SoftwareFramebuffer" />; it requires no GPU, native context or UI draw list.
+    ///     It supports quality options (culling, scaling, supersampling, pixel snapping, texture
+    ///     filtering and color grading) and reuses sorting buffers, textures and AA targets.
     /// </summary>
     public static class SoftwareSceneRenderer
     {
         private static readonly Vector4F CanvasColor = new Vector4F(0.055f, 0.06f, 0.07f, 1f);
+        private static readonly object TextureGate = new object();
+        private static readonly Dictionary<string, SoftwareTexture> TextureCache =
+            new Dictionary<string, SoftwareTexture>(StringComparer.OrdinalIgnoreCase);
+
+        [ThreadStatic]
+        private static List<SceneObject> _sortedScratch;
+
+        [ThreadStatic]
+        private static SoftwareFramebuffer _supersampleBuffer;
+
+        [ThreadStatic]
+        private static GraphicsRenderOptions _optionsScratch;
 
         /// <summary>Gets the number of scene objects drawn during the last software render.</summary>
         public static int LastObjectsDrawn { get; private set; }
@@ -24,17 +38,25 @@ namespace Alis.Core.Engine2D
         /// <summary>Gets the number of textured sprites drawn during the last software render.</summary>
         public static int LastSpritesDrawn { get; private set; }
 
-        /// <summary>Renders a scene into a newly allocated software framebuffer.</summary>
+        /// <summary>Gets the supersampling factor actually used by the last software render.</summary>
+        public static int LastAntiAliasingFactor { get; private set; } = 1;
+
+        /// <summary>
+        ///     Renders a scene into a newly allocated software framebuffer using the active
+        ///     graphics configuration unless explicit options are supplied.
+        /// </summary>
         public static SoftwareFramebuffer Render(SceneDocument scene, SceneView view, int width, int height,
-            string projectRoot = null)
+            string projectRoot = null, GraphicsRenderOptions options = null)
         {
             SoftwareFramebuffer framebuffer = new SoftwareFramebuffer(width, height);
-            return RenderInto(framebuffer, scene, view, projectRoot);
+            return RenderInto(framebuffer, scene, view, projectRoot, options);
         }
 
-        /// <summary>Renders a scene into an existing software framebuffer, allowing surface reuse and resize.</summary>
+        /// <summary>
+        ///     Renders a scene into an existing software framebuffer, allowing surface reuse and resize.
+        /// </summary>
         public static SoftwareFramebuffer RenderInto(SoftwareFramebuffer framebuffer, SceneDocument scene,
-            SceneView view, string projectRoot = null)
+            SceneView view, string projectRoot = null, GraphicsRenderOptions options = null)
         {
             if (framebuffer == null)
             {
@@ -51,6 +73,68 @@ namespace Alis.Core.Engine2D
                 throw new ArgumentNullException(nameof(view));
             }
 
+            GraphicsRenderOptions effective = _optionsScratch ?? (_optionsScratch = new GraphicsRenderOptions());
+            if (options != null)
+            {
+                effective.CopyFrom(options);
+            }
+            else
+            {
+                GraphicsRenderConfiguration.CopyCurrentTo(effective);
+            }
+
+            effective.Normalize();
+
+            int factor = effective.AntiAliasingFactor;
+            while (factor > 1 &&
+                   (framebuffer.Width > SoftwareFramebuffer.MaxDimension / factor ||
+                    framebuffer.Height > SoftwareFramebuffer.MaxDimension / factor))
+            {
+                factor = factor == 4 ? 2 : 1;
+            }
+
+            LastAntiAliasingFactor = factor;
+            if (factor > 1)
+            {
+                int targetWidth = framebuffer.Width * factor;
+                int targetHeight = framebuffer.Height * factor;
+                if (_supersampleBuffer == null)
+                {
+                    _supersampleBuffer = new SoftwareFramebuffer(targetWidth, targetHeight);
+                }
+                else if (_supersampleBuffer.Width != targetWidth || _supersampleBuffer.Height != targetHeight)
+                {
+                    _supersampleBuffer.Resize(targetWidth, targetHeight);
+                }
+
+                SceneView scaledView = new SceneView
+                {
+                    Origin = new Vector2F(view.Origin.X * factor, view.Origin.Y * factor),
+                    Size = new Vector2F(view.Size.X * factor, view.Size.Y * factor),
+                    Center = view.Center,
+                    Zoom = view.Zoom * factor
+                };
+                RenderInternal(_supersampleBuffer, scene, scaledView, projectRoot, effective);
+                Downsample(_supersampleBuffer, framebuffer, factor);
+                return framebuffer;
+            }
+
+            RenderInternal(framebuffer, scene, view, projectRoot, effective);
+            return framebuffer;
+        }
+
+        /// <summary>Clears the cached software textures (tests, memory pressure or asset reloads).</summary>
+        public static void ClearTextureCache()
+        {
+            lock (TextureGate)
+            {
+                TextureCache.Clear();
+            }
+        }
+
+        private static void RenderInternal(SoftwareFramebuffer framebuffer, SceneDocument scene, SceneView view,
+            string projectRoot, GraphicsRenderOptions options)
+        {
             LastObjectsDrawn = 0;
             LastCulledObjects = 0;
             LastSpritesDrawn = 0;
@@ -64,10 +148,11 @@ namespace Alis.Core.Engine2D
             float bgH = EngineMathF.Abs(worldMax.Y - worldMin.Y);
             framebuffer.FillRect(bgX, bgY, bgW, bgH, scene.BackgroundColor);
 
-            Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / EngineMathF.Max(0.0001f, view.Zoom));
-            List<SceneObject> ordered = SceneRenderUtility.SortForRendering(scene);
-            Dictionary<string, SoftwareTexture> textures =
-                new Dictionary<string, SoftwareTexture>(StringComparer.OrdinalIgnoreCase);
+            float zoom = EngineMathF.Max(0.0001f, EngineMathF.Abs(view.Zoom));
+            Bounds2D cullBounds = view.VisibleWorldBounds.Expand(options.CullMarginPixels / zoom);
+            List<SceneObject> ordered = _sortedScratch ?? (_sortedScratch = new List<SceneObject>());
+            SceneRenderUtility.FillSortedForRendering(scene, ordered);
+
             for (int i = 0; i < ordered.Count; i++)
             {
                 SceneObject sceneObject = ordered[i];
@@ -77,17 +162,25 @@ namespace Alis.Core.Engine2D
                     continue;
                 }
 
-                Bounds2D bounds = SceneGeometry.GetBounds(sceneObject);
-                if (!bounds.Intersects(cullBounds))
+                if (options.FrustumCulling)
                 {
-                    LastCulledObjects++;
-                    continue;
+                    Bounds2D bounds = SceneGeometry.GetBounds(sceneObject);
+                    if (!bounds.Intersects(cullBounds))
+                    {
+                        LastCulledObjects++;
+                        continue;
+                    }
                 }
 
                 Vector2F screenCenter = view.WorldToScreen(sceneObject.Position);
+                if (options.PixelPerfect)
+                {
+                    screenCenter = new Vector2F(EngineMathF.Round(screenCenter.X), EngineMathF.Round(screenCenter.Y));
+                }
+
                 Vector2F screenSize = new Vector2F(
-                    EngineMathF.Abs(sceneObject.Size.X * sceneObject.Scale.X) * EngineMathF.Max(0.0001f, EngineMathF.Abs(view.Zoom)),
-                    EngineMathF.Abs(sceneObject.Size.Y * sceneObject.Scale.Y) * EngineMathF.Max(0.0001f, EngineMathF.Abs(view.Zoom)));
+                    EngineMathF.Abs(sceneObject.Size.X * sceneObject.Scale.X) * zoom,
+                    EngineMathF.Abs(sceneObject.Size.Y * sceneObject.Scale.Y) * zoom);
                 Vector4F color = sceneObject.Color;
                 if (!sceneObject.Active)
                 {
@@ -102,11 +195,11 @@ namespace Alis.Core.Engine2D
 
                 if (!string.IsNullOrWhiteSpace(sceneObject.TexturePath) && sceneObject.Shape != SceneShapeKind.Line)
                 {
-                    SoftwareTexture texture = GetTexture(sceneObject.TexturePath, projectRoot, textures);
+                    SoftwareTexture texture = GetTexture(sceneObject.TexturePath, projectRoot);
                     if (texture != null)
                     {
                         framebuffer.DrawSprite(texture, screenCenter, screenSize, sceneObject.Rotation, color,
-                            sceneObject.FlipX, sceneObject.FlipY);
+                            sceneObject.FlipX, sceneObject.FlipY, options.TextureFilter);
                         LastSpritesDrawn++;
                         LastObjectsDrawn++;
                         continue;
@@ -125,7 +218,15 @@ namespace Alis.Core.Engine2D
                             new Vector2F(-sceneObject.Size.X * 0.5f, 0f));
                         Vector2F localB = SceneGeometry.LocalToWorld(sceneObject,
                             new Vector2F(sceneObject.Size.X * 0.5f, 0f));
-                        framebuffer.DrawLine(view.WorldToScreen(localA), view.WorldToScreen(localB),
+                        Vector2F start = view.WorldToScreen(localA);
+                        Vector2F end = view.WorldToScreen(localB);
+                        if (options.PixelPerfect)
+                        {
+                            start = new Vector2F(EngineMathF.Round(start.X), EngineMathF.Round(start.Y));
+                            end = new Vector2F(EngineMathF.Round(end.X), EngineMathF.Round(end.Y));
+                        }
+
+                        framebuffer.DrawLine(start, end,
                             EngineMathF.Max(1f, sceneObject.LineThickness * EngineMathF.Abs(view.Zoom)), color);
                         break;
                     }
@@ -137,22 +238,73 @@ namespace Alis.Core.Engine2D
                 LastObjectsDrawn++;
             }
 
-            return framebuffer;
+            if (options.HasPostProcessing)
+            {
+                framebuffer.ApplyColorGrading(options.Brightness, options.Contrast, options.Saturation,
+                    options.Gamma, options.Vignette);
+            }
         }
 
-        private static SoftwareTexture GetTexture(string texturePath, string projectRoot,
-            Dictionary<string, SoftwareTexture> cache)
+        private static void Downsample(SoftwareFramebuffer source, SoftwareFramebuffer destination, int factor)
+        {
+            int targetWidth = destination.Width;
+            int targetHeight = destination.Height;
+            byte[] src = source.Pixels;
+            byte[] dst = destination.Pixels;
+            int samples = factor * factor;
+            int sourceStride = source.Width * 4;
+            for (int y = 0; y < targetHeight; y++)
+            {
+                int dstRow = y * targetWidth * 4;
+                for (int x = 0; x < targetWidth; x++)
+                {
+                    int r = 0, g = 0, b = 0, a = 0;
+                    for (int sy = 0; sy < factor; sy++)
+                    {
+                        int srcRow = (y * factor + sy) * sourceStride;
+                        for (int sx = 0; sx < factor; sx++)
+                        {
+                            int index = srcRow + (x * factor + sx) * 4;
+                            r += src[index];
+                            g += src[index + 1];
+                            b += src[index + 2];
+                            a += src[index + 3];
+                        }
+                    }
+
+                    int dstIndex = dstRow + x * 4;
+                    dst[dstIndex] = (byte) ((r + samples / 2) / samples);
+                    dst[dstIndex + 1] = (byte) ((g + samples / 2) / samples);
+                    dst[dstIndex + 2] = (byte) ((b + samples / 2) / samples);
+                    dst[dstIndex + 3] = (byte) ((a + samples / 2) / samples);
+                }
+            }
+        }
+
+        private static SoftwareTexture GetTexture(string texturePath, string projectRoot)
         {
             string normalized = texturePath.Replace('\\', '/').Trim();
             string key = (projectRoot ?? string.Empty) + "|" + normalized;
-            if (cache.TryGetValue(key, out SoftwareTexture cached))
+            lock (TextureGate)
             {
-                return cached;
+                if (TextureCache.TryGetValue(key, out SoftwareTexture cached))
+                {
+                    return cached;
+                }
+
+                if (TextureCache.Count >= 256)
+                {
+                    TextureCache.Clear();
+                }
             }
 
             Image image = LoadImage(normalized, projectRoot);
             SoftwareTexture texture = image != null ? SoftwareTexture.FromImage(image) : null;
-            cache[key] = texture;
+            lock (TextureGate)
+            {
+                TextureCache[key] = texture;
+            }
+
             return texture;
         }
 

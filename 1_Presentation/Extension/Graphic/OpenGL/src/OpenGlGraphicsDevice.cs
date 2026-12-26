@@ -109,6 +109,12 @@ namespace Alis.Extension.Graphic.OpenGL
         }
 
         /// <inheritdoc />
+        public void SetUniform1(uint program, int location, float value)
+        {
+            Gl.GlUniform1F(location, value);
+        }
+
+        /// <inheritdoc />
         public void SetUniform2(uint program, int location, float x, float y)
         {
             Gl.GlUniform2F(location, x, y);
