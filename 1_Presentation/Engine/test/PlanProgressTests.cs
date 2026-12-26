@@ -146,5 +146,34 @@ namespace Alis.App.Engine.Test
             Assert.DoesNotContain("Alis.App.Hub", alisProject, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Alis.Extension.Graphic.Ui", alisProject, StringComparison.OrdinalIgnoreCase);
         }
+
+        [Fact]
+        public void DebugBuilds_CannotBePublishedAndShowBuildIndicator()
+        {
+            string root = FindRoot();
+            foreach (string relative in new[]
+                     {
+                         Path.Combine("1_Presentation", "Engine", "src", "Alis.App.Engine.csproj"),
+                         Path.Combine("1_Presentation", "Hub", "src", "Alis.App.Hub.csproj")
+                     })
+            {
+                string project = File.ReadAllText(Path.Combine(root, relative));
+                Assert.Contains("RejectDebugPublish", project);
+                Assert.Contains("ALIS001", project);
+                Assert.Contains("BeforeTargets=\"Publish;Pack\"", project);
+            }
+
+            string engine = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Engine.cs"));
+            Assert.Contains("EngineBuildInfo.DecorateTitle", engine);
+            Assert.Contains("DrawDebugBuildWatermark", engine);
+            Assert.Contains("EngineDiagnostics", engine);
+            string hub = File.ReadAllText(Path.Combine(root, "1_Presentation", "Hub", "src", "HubEngine.cs"));
+            Assert.Contains("EngineBuildInfo.DecorateTitle", hub);
+            Assert.Contains("EngineDiagnostics", hub);
+            string settings = File.ReadAllText(
+                Path.Combine(root, "1_Presentation", "Engine", "src", "Windows", "Settings", "SettingsWindow.cs"));
+            Assert.Contains("Diagnostics and traces", settings);
+            Assert.Contains("TraceLevel", settings);
+        }
     }
 }

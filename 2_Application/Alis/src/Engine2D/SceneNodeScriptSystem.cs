@@ -279,6 +279,11 @@ namespace Alis.Core.Engine2D
                         break;
                 }
             }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Error("NodeGraph", "NODE_EXECUTION_FAILED",
+                    "Node " + node.Id + " execution failed.", exception, "object=" + owner.Id + " kind=" + node.Kind);
+            }
             finally
             {
                 chain.Remove(node.Id);

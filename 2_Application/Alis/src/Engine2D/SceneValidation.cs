@@ -55,7 +55,16 @@ namespace Alis.Core.Engine2D
         public bool IsValid => ErrorCount == 0;
 
         /// <summary>Adds a diagnostic.</summary>
-        public void Add(SceneValidationSeverity severity, string message) => Messages.Add(new SceneValidationMessage(severity, message));
+        public void Add(SceneValidationSeverity severity, string message)
+        {
+            Messages.Add(new SceneValidationMessage(severity, message));
+            EngineDiagnostics.Log(
+                severity == SceneValidationSeverity.Error ? Alis.Core.Aspect.Logging.Abstractions.LogLevel.Error :
+                Alis.Core.Aspect.Logging.Abstractions.LogLevel.Warning,
+                "SceneValidation",
+                severity == SceneValidationSeverity.Error ? "SCENE_VALIDATION_ERROR" : "SCENE_VALIDATION_WARNING",
+                message);
+        }
     }
 
     /// <summary>Validation rules for scene documents used by CLI build/run and editor diagnostics.</summary>

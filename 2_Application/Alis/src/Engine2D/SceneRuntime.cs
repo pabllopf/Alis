@@ -1,4 +1,5 @@
 using System;
+using Alis.Core.Aspect.Logging.Abstractions;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Audio.Interfaces;
 
@@ -116,10 +117,16 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public void UpdateViewport(Vector2F viewportSize)
         {
-            if (viewportSize.X > 1f && viewportSize.Y > 1f)
+            if (float.IsNaN(viewportSize.X) || float.IsNaN(viewportSize.Y) || float.IsInfinity(viewportSize.X) ||
+                float.IsInfinity(viewportSize.Y) || viewportSize.X <= 1f || viewportSize.Y <= 1f)
             {
-                ViewportSize = viewportSize;
+                EngineDiagnostics.Warning("Runtime", "RUNTIME_VIEWPORT_REJECTED",
+                    "Invalid viewport size ignored: " + viewportSize.X.ToString("R", System.Globalization.CultureInfo.InvariantCulture) +
+                    "x" + viewportSize.Y.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ".");
+                return;
             }
+
+            ViewportSize = viewportSize;
         }
 
         /// <summary>
@@ -127,12 +134,46 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public void Step(float deltaTime)
         {
-            if (_disposed || float.IsNaN(deltaTime) || deltaTime <= 0f)
+            if (_disposed)
             {
+                EngineDiagnostics.Trace("Runtime", "RUNTIME_STEP_DISPOSED", "Step ignored on a disposed runtime.");
                 return;
             }
 
+            if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0f)
+            {
+                EngineDiagnostics.Warning("Runtime", "RUNTIME_INVALID_DELTA",
+                    "Invalid simulation delta ignored: " + deltaTime.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ".",
+                    "scene=" + Scene.Name);
+                return;
+            }
+
+            if (deltaTime == 0f)
+            {
+                EngineDiagnostics.Trace("Runtime", "RUNTIME_ZERO_DELTA", "Zero delta step skipped.", "scene=" + Scene.Name);
+                return;
+            }
+
+            if (deltaTime > 0.05f)
+            {
+                EngineDiagnostics.Debug("Runtime", "RUNTIME_DELTA_CLAMPED",
+                    "Large simulation delta clamped to 0.05s.", "requested=" + deltaTime.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+            }
+
+            EngineGuard.CheckDebug(Scene != null && Scene.Objects != null, "RUNTIME_SCENE_INVALID",
+                "Runtime scene/object list is invalid before step.");
+            EngineGuard.CheckDebug(ViewportSize.X > 0f && ViewportSize.Y > 0f &&
+                !float.IsNaN(ViewportSize.X) && !float.IsNaN(ViewportSize.Y), "RUNTIME_VIEWPORT_INVALID",
+                "Runtime viewport size must be finite and positive.");
             float dt = EngineMathF.Min(deltaTime, 0.05f);
+            if (EngineDiagnostics.IsEnabled(LogLevel.Trace))
+            {
+                EngineDiagnostics.Trace("Runtime", "RUNTIME_STEP_START",
+                    "t=" + Time.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
+                    " dt=" + dt.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) +
+                    " objects=" + Scene.Objects.Count, "scene=" + Scene.Name);
+            }
+
             Input.BeginStep();
             Ecs.SyncFromScene();
             Gameplay.Step(this, dt);
@@ -161,13 +202,27 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            Audio.Dispose();
-            Scripts.Reset();
-            CSharpScripts.Dispose();
-            Events.Clear();
-            Services.Clear();
-            Ecs.Dispose();
+            SafeDispose(Audio.Dispose, "Audio");
+            SafeDispose(Scripts.Reset, "NodeScripts");
+            SafeDispose(CSharpScripts.Dispose, "Scripts");
+            SafeDispose(Events.Clear, "Events");
+            SafeDispose(Services.Clear, "Services");
+            SafeDispose(Ecs.Dispose, "Ecs");
             _disposed = true;
+            EngineDiagnostics.Info("Runtime", "RUNTIME_DISPOSED", "Runtime disposed.", "scene=" + (Scene != null ? Scene.Name : string.Empty));
+        }
+
+        private static void SafeDispose(Action action, string subsystem)
+        {
+            try
+            {
+                action?.Invoke();
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Error("Runtime", "RUNTIME_DISPOSE_FAILED",
+                    "Subsystem dispose failed: " + subsystem + ".", exception, "subsystem=" + subsystem);
+            }
         }
 
         private void UpdateCulling()

@@ -45,6 +45,7 @@ namespace Alis.Core.Engine2D
             catch (Exception exception)
             {
                 location = exception.Message;
+                EngineDiagnostics.Error("Storage", "SCENE_SAVE_FAILED", exception.Message, exception, "scene=" + safeName);
                 return false;
             }
         }
@@ -83,6 +84,7 @@ namespace Alis.Core.Engine2D
             catch (Exception exception)
             {
                 location = exception.Message;
+                EngineDiagnostics.Error("Storage", "SCENE_LOAD_FAILED", exception.Message, exception, "scene=" + safeName);
                 return false;
             }
         }

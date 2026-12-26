@@ -420,6 +420,11 @@ namespace Alis.Core.Engine2D
         {
             if (Paused || float.IsNaN(deltaTime) || deltaTime <= 0f || float.IsInfinity(deltaTime))
             {
+                if (!Paused && (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0f))
+                {
+                    EngineDiagnostics.Warning("Vfx", "VFX_INVALID_DELTA", "Invalid VFX delta ignored.");
+                }
+
                 return;
             }
 

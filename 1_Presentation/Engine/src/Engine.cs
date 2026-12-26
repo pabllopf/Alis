@@ -243,6 +243,25 @@ namespace Alis.App.Engine
         /// </summary>
         public void Run()
         {
+            try
+            {
+                ScenePreferencesStore preferencesStore = new ScenePreferencesStore();
+                ScenePreferences preferences = preferencesStore.LoadOrDefault(out string preferenceDiagnostic);
+                EngineDiagnostics.ApplyPreferences(preferences);
+                if (!string.IsNullOrEmpty(preferenceDiagnostic) &&
+                    preferenceDiagnostic.IndexOf("not found", StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    EngineDiagnostics.Warning("Engine", "PREFERENCES_LOAD_FALLBACK", preferenceDiagnostic);
+                }
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Warning("Engine", "PREFERENCES_LOAD_FAILED", exception.Message);
+            }
+
+            EngineBuildInfo.LogBanner();
+            EngineDiagnostics.Info("Engine", "ENGINE_START", "Alis Engine starting.",
+                "build=" + EngineBuildInfo.ConfigurationName);
             Alis.App.Engine.Localization.EngineLocalization.Initialize();
             const double targetFrameTime = 1.0 / 60.0;
             Stopwatch frameTimer = Stopwatch.StartNew();
@@ -257,6 +276,8 @@ namespace Alis.App.Engine
             if (graphicsSession == null)
             {
                 Logger.Info("No graphics backend module could be initialized. " + backendMessage);
+                EngineDiagnostics.Error("Engine", "ENGINE_BACKEND_UNAVAILABLE",
+                    "No graphics backend module could be initialized.", null, "detail=" + backendMessage);
                 return;
             }
 
@@ -264,6 +285,8 @@ namespace Alis.App.Engine
             platform = graphicsSession.Platform;
             GraphicsRuntime.SetActive(graphicsSession.Backend, graphics);
             Logger.Info(backendMessage);
+            EngineDiagnostics.Info("Engine", "ENGINE_BACKEND_READY", backendMessage,
+                "backend=" + (graphicsSession.Backend != null ? graphicsSession.Backend.Id : "unknown"));
             SceneGlRenderer.Initialize();
             graphics.SetCapability(GraphicsCapability.DepthTest, true);
 
@@ -325,12 +348,14 @@ namespace Alis.App.Engine
             if (!vertexOk)
             {
                 Logger.Info("Vertex shader compile error: " + vertexLog);
+                EngineDiagnostics.Error("Graphics", "SHADER_VERTEX_COMPILE_FAILED", vertexLog);
             }
 
             uint frag = graphics.CreateShader(GraphicsShaderStage.Fragment, fragmentShaderSource, out bool fragmentOk, out string fragmentLog);
             if (!fragmentOk)
             {
                 Logger.Info("Fragment shader compile error: " + fragmentLog);
+                EngineDiagnostics.Error("Graphics", "SHADER_FRAGMENT_COMPILE_FAILED", fragmentLog);
             }
 
             _shaderProgram = graphics.CreateProgram();
@@ -339,6 +364,7 @@ namespace Alis.App.Engine
             if (!graphics.LinkProgram(_shaderProgram, out string linkLog))
             {
                 Logger.Info("Shader link error: " + linkLog);
+                EngineDiagnostics.Error("Graphics", "SHADER_LINK_FAILED", linkLog);
             }
 
             graphics.DeleteShader(vert);
@@ -364,7 +390,7 @@ namespace Alis.App.Engine
             graphics.BindVertexArray(0);
 
             platform.ShowWindow();
-            platform.SetTitle("Alis Engine - by @pabllopf");
+            platform.SetTitle(EngineBuildInfo.DecorateTitle("Alis Engine - by @pabllopf"));
 
             _spaceWork.io = ImGui.GetIo();
             Logger.Info($"IMGUI VERSION {ImGui.GetVersion()}");
@@ -463,6 +489,7 @@ namespace Alis.App.Engine
             catch (Exception exception)
             {
                 Logger.Info("Could not apply the application icon: " + exception.Message);
+                EngineDiagnostics.Warning("Engine", "ICON_APPLY_FAILED", exception.Message);
             }
         }
 
@@ -526,6 +553,8 @@ namespace Alis.App.Engine
                 _fontTexture = 0;
             }
 
+            EngineDiagnostics.Info("Engine", "ENGINE_STOP", "Cleaning up engine resources.",
+                "build=" + EngineBuildInfo.ConfigurationName);
             TextureLibrary.Clear();
             SceneGlRenderer.Dispose();
             GraphicsRuntime.Clear();
@@ -1502,6 +1531,10 @@ namespace Alis.App.Engine
             _spaceWork.io = ImGui.GetIo();
             
             ImGui.NewFrame();
+            if (EngineBuildInfo.IsDebugBuild && EngineDiagnostics.Options.ShowDebugWatermark)
+            {
+                DrawDebugBuildWatermark();
+            }
             
             ImGui.SetNextWindowPos(_spaceWork.Viewport.WorkPos);
             ImGui.SetNextWindowSize(_spaceWork.Viewport.Size);
@@ -1636,6 +1669,26 @@ namespace Alis.App.Engine
             ImGui.End();
             ImGui.PopStyleVar();
             ImGui.PopStyleColor();
+        }
+
+        private void DrawDebugBuildWatermark()
+        {
+            try
+            {
+                ImDrawListPtr foreground = ImGui.GetForegroundDrawList();
+                string label = EngineBuildInfo.DistributionLabel;
+                Vector2F textSize = EditorUi.MeasureText(label);
+                Vector2F viewportPos = _spaceWork.Viewport.WorkPos;
+                Vector2F viewportSize = _spaceWork.Viewport.Size;
+                Vector2F min = new Vector2F(viewportPos.X + viewportSize.X - textSize.X - 28f, viewportPos.Y + 32f);
+                Vector2F max = new Vector2F(min.X + textSize.X + 16f, min.Y + textSize.Y + 10f);
+                foreground.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.62f, 0.08f, 0.08f, 0.90f)), 4f);
+                foreground.AddText(new Vector2F(min.X + 8f, min.Y + 5f), ImGui.GetColorU32(new Vector4F(1f, 1f, 1f, 1f)), label);
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Error("Engine", "DEBUG_WATERMARK_FAILED", exception.Message, exception);
+            }
         }
 
         private void DrawSidebarFrame(string name, bool right)

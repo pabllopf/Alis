@@ -275,11 +275,25 @@ namespace Alis.Core.Engine2D
         {
             if (_disposed)
             {
+                EngineDiagnostics.Trace("Audio", "AUDIO_STEP_DISPOSED", "Audio step ignored on disposed system.");
                 return;
             }
 
-            _engine.Update(deltaTime);
-            PruneLoopHandles();
+            if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0f)
+            {
+                EngineDiagnostics.Warning("Audio", "AUDIO_INVALID_DELTA", "Invalid audio delta ignored.");
+                return;
+            }
+
+            try
+            {
+                _engine.Update(deltaTime);
+                PruneLoopHandles();
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Error("Audio", "AUDIO_STEP_FAILED", "Audio update failed.", exception);
+            }
         }
 
         /// <summary>
@@ -293,7 +307,15 @@ namespace Alis.Core.Engine2D
             }
 
             _loopHandles.Clear();
-            _engine.Dispose();
+            try
+            {
+                _engine.Dispose();
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Error("Audio", "AUDIO_DISPOSE_FAILED", "Audio dispose failed.", exception);
+            }
+
             _disposed = true;
         }
 

@@ -75,3 +75,20 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
   Release `netstandard2.0` mediante helpers internos de compatibilidad (`Engine2DCompat.cs`).
 - **Selector de backend**: `GraphicsBackendSelector` en `Alis.Core.Graphic.Backends` (preferencia/fallback y
   selección de sesión); `GraphicsBackendSettings` del editor solo registra los módulos opcionales compilados.
+
+
+## Diagnóstico, trazas y robustez (26/12/2026)
+
+- **`EngineDiagnostics`** (`Alis.Core.Engine2D`): logs estructurados con código/categoría/contexto, niveles
+  Off/Critical/Error/Warning/Info/Debug/Trace, filtro configurable, buffer circular con contadores de descartes,
+  consola y archivo opcionales, exportación de texto y sinks a prueba de fallos.
+- **`EngineGuard`**: validaciones reutilizables (null, finito, positivo, rango, índice) con política por
+  criticidad y build: Critical/Fatal siempre lanzan; Error falla rápido en Debug estricto y degrada con log
+  controlado en Release; Debug-only checks se omiten en Release o si se desactivan en opciones.
+- **Opciones**: `Settings → Diagnostics and traces` permite elegir nivel de traza, validaciones Debug, modo
+  estricto, logs a consola/archivo y muestra contadores; se persisten en `ScenePreferences`.
+- **Integración**: Runtime/Physics/Audio/Scripting/EventBus/Save/NodeGraph/VFX/Storage validan entradas y
+  aíslan errores con trazabilidad; consola/profiler/CLI informan build y estado.
+- **Build Debug**: `EngineBuildInfo` marca título de ventana, watermark visual, CLI (`info`), banner de logs y
+  `EngineBuildInfo.EnsurePublishAllowed()`. Los proyectos Engine y Hub bloquean `publish/pack` en Debug con el
+  error MSBuild `ALIS001` (se puede omitir sólo con `-p:AllowDebugPublish=true` para diagnóstico local).

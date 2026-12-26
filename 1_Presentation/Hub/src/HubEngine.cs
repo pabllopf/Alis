@@ -36,6 +36,7 @@ using System.Threading;
 using System.Runtime.CompilerServices;
 using Alis.Core.Graphic.Platforms.Web;
 #endif
+using Alis.Core.Engine2D;
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Menus;
 using Alis.Core.Aspect.Logging;
@@ -227,6 +228,9 @@ namespace Alis.App.Hub
         /// </summary>
         public void Run()
         {
+            EngineBuildInfo.LogBanner();
+            EngineDiagnostics.Info("Hub", "HUB_START", "Alis Hub starting.", "build=" + EngineBuildInfo.ConfigurationName);
+
             Alis.App.Hub.Localization.HubLocalization.Initialize();
             const double targetFrameTime = 1.0 / 60.0;
             Stopwatch frameTimer = Stopwatch.StartNew();
@@ -339,7 +343,7 @@ namespace Alis.App.Hub
             Gl.GlBindVertexArray(0);
 
             platform.ShowWindow();
-            platform.SetTitle("Alis Hub - by @pabllopf");
+            platform.SetTitle(EngineBuildInfo.DecorateTitle("Alis Hub - by @pabllopf"));
 
             _spaceWork.io = ImGui.GetIo();
             Logger.Info($"IMGUI VERSION {ImGui.GetVersion()}");

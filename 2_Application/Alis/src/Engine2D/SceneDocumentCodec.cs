@@ -217,8 +217,10 @@ namespace Alis.Core.Engine2D
                 scene = document;
                 return true;
             }
-            catch
+            catch (Exception exception)
             {
+                EngineDiagnostics.Error("SceneCodec", "SCENE_DESERIALIZE_FAILED",
+                    "Scene JSON deserialization failed.", exception);
                 return false;
             }
         }
