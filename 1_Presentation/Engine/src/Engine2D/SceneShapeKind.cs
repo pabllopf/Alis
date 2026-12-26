@@ -1,4 +1,4 @@
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     The supported 2D scene object shapes.

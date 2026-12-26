@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Shared render-order and sprite UV helpers used by editor, runtime GL and software renderers.

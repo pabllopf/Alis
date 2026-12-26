@@ -6,7 +6,7 @@ using System.Text;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Backends;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Headless command-line entry point for validation, deterministic simulation, canonical export and software rendering.

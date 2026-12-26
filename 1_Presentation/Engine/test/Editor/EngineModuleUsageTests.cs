@@ -3,8 +3,8 @@ using System.IO;
 using System.Reflection;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Windows;
-using Alis.Core.Engine2D;
 using Xunit;
 
 namespace Alis.App.Engine.Test.Editor

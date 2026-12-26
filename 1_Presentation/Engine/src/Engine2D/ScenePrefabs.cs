@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Kinds of persistent overrides stored in a prefab variant or instance.</summary>
     public enum PrefabOverrideKind

@@ -1,9 +1,7 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Text;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Alignment of text lines inside a layout box.</summary>
     public enum SceneTextAlign

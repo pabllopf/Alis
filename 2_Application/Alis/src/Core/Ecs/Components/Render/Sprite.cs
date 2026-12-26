@@ -34,6 +34,7 @@ using Alis.Core.Aspect.Fluent.Components;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Ecs.Systems.Manager.Graphic;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.OpenGL;
@@ -294,14 +295,14 @@ namespace Alis.Core.Ecs.Components.Render
         ///     VAO, blend state and consecutive texture bindings instead of resetting GL state for
         ///     every draw call.
         /// </summary>
-        internal static void BeginRenderPass()
+        public static void BeginRenderPass()
         {
             InRenderPass = true;
             PassStateReady = false;
         }
 
         /// <summary>Ends the sprite render pass and restores the OpenGL state touched by it.</summary>
-        internal static void EndRenderPass()
+        public static void EndRenderPass()
         {
             if (InRenderPass && PassStateReady)
             {
@@ -482,7 +483,7 @@ namespace Alis.Core.Ecs.Components.Render
         /// </summary>
         /// <param name="imagePath">The image path</param>
         /// <exception cref="FileNotFoundException">Texture file not found </exception>
-        internal void LoadTexture(string imagePath)
+        public void LoadTexture(string imagePath)
         {
             bool fromFile = File.Exists(imagePath);
             string nameToLoadFile = imagePath;

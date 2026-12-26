@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Static entry point for the 2D physics simulation powered by <see cref="ScenePhysicsWorld" />.

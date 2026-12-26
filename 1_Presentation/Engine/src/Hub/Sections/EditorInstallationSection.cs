@@ -37,12 +37,12 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Hub.Entities;
-using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Data.Localization;
+using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
-namespace Alis.App.Engine.Hub
+namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
     ///     The editor installation section class

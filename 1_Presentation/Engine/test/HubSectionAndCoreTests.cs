@@ -32,6 +32,7 @@ using Alis.App.Engine;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Entity;
 using Alis.App.Engine.Hub;
+using Alis.App.Engine.Hub.Sections;
 using IRuntime = Alis.App.Engine.Hub.IRuntime;
 using Xunit;
 

@@ -1,8 +1,7 @@
-using System;
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Runtime culling system that updates ECS renderable visibility flags and culling statistics.

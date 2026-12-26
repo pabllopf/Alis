@@ -1,6 +1,6 @@
 using Alis.Core.Audio;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     A serializable audio clip definition registered with <see cref="Alis.Core.Audio.AudioEngine" />.

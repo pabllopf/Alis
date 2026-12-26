@@ -32,7 +32,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Data.Json;
 
-namespace Alis.App.Engine.Hub
+namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
     ///     The releases info

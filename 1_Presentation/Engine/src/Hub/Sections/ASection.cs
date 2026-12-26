@@ -29,7 +29,7 @@
 
 using Alis.App.Engine.Core;
 
-namespace Alis.App.Engine.Hub
+namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
     ///     The section class

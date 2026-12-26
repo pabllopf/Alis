@@ -33,6 +33,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Alis.App.Engine.Demos;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
 using Alis.App.Engine.Hub;
 using Alis.App.Engine.Hub.Entities;

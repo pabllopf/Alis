@@ -1,7 +1,6 @@
-using System;
 using System.Collections.Generic;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Severity of a scene validation diagnostic.</summary>
     public enum SceneValidationSeverity

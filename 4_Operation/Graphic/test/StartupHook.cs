@@ -32,50 +32,50 @@ using System;
 using Alis.Core.Graphic.Platforms.Osx;
 using Alis.Core.Graphic.Platforms.Osx.Native;
 
-/// <summary>
-///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
-///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_MACWINDOW_HOOK=1</c> is set.
-/// </summary>
-public static class StartupHook
-{
-    /// <summary>
-    ///     Initializes the MacWindow bootstrap on the main thread.
-    /// </summary>
-    public static void Initialize()
-    {
-        try
-        {
-            if (Environment.GetEnvironmentVariable("ALIS_MACWINDOW_HOOK") != "1")
-            {
-                return;
-            }
-
-            // Startup hooks are inherited by child processes; clear the variable before any child starts.
-            Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", string.Empty);
-
-            // AppKit/OpenGL bootstrap can abort (SIGABRT) in a headless CI session, which managed
-            // try/catch cannot contain. Keep it opt-in for interactive local runs only.
-            if (Environment.GetEnvironmentVariable("ALIS_MACWINDOW_HOOK_LOCAL") != "1" ||
-                Environment.GetEnvironmentVariable("CI") == "true" ||
-                Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" ||
-                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_CONNECTION")) ||
-                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_TTY")))
-            {
-                return;
-            }
-
-            Alis.Core.Graphic.Test.MacWindowBootstrap.Initialize();
-            Alis.Core.Graphic.Test.MacOpenGlContextBootstrap.Initialize();
-            Alis.Core.Graphic.Test.MacNativePlatformBootstrap.Initialize();
-        }
-        catch (Exception)
-        {
-        }
-    }
-}
-
 namespace Alis.Core.Graphic.Test
 {
+    /// <summary>
+    ///     Runtime startup hook invoked by the .NET runtime on the main thread before the entry point when
+    ///     <c>DOTNET_STARTUP_HOOKS</c> points at this assembly and <c>ALIS_MACWINDOW_HOOK=1</c> is set.
+    /// </summary>
+    public static class StartupHook
+    {
+        /// <summary>
+        ///     Initializes the MacWindow bootstrap on the main thread.
+        /// </summary>
+        public static void Initialize()
+        {
+            try
+            {
+                if (Environment.GetEnvironmentVariable("ALIS_MACWINDOW_HOOK") != "1")
+                {
+                    return;
+                }
+
+                // Startup hooks are inherited by child processes; clear the variable before any child starts.
+                Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", string.Empty);
+
+                // AppKit/OpenGL bootstrap can abort (SIGABRT) in a headless CI session, which managed
+                // try/catch cannot contain. Keep it opt-in for interactive local runs only.
+                if (Environment.GetEnvironmentVariable("ALIS_MACWINDOW_HOOK_LOCAL") != "1" ||
+                    Environment.GetEnvironmentVariable("CI") == "true" ||
+                    Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" ||
+                    !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_CONNECTION")) ||
+                    !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SSH_TTY")))
+                {
+                    return;
+                }
+
+                Alis.Core.Graphic.Test.MacWindowBootstrap.Initialize();
+                Alis.Core.Graphic.Test.MacOpenGlContextBootstrap.Initialize();
+                Alis.Core.Graphic.Test.MacNativePlatformBootstrap.Initialize();
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+
     /// <summary>
     ///     Creates the MacWindow on the process main thread and records the results of every member call.
     ///     <para>

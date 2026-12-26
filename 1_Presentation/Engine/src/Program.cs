@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using Alis.App.Engine.Engine2D;
 
 namespace Alis.App.Engine
 {
@@ -67,7 +68,7 @@ namespace Alis.App.Engine
 
             if (args != null && args.Length > 0)
             {
-                int exitCode = Alis.Core.Engine2D.EngineCli.Run(args);
+                int exitCode = EngineCli.Run(args);
                 if (exitCode != 0)
                 {
                     System.Environment.ExitCode = exitCode;

@@ -1,6 +1,6 @@
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     World-space UI adapter that maps a logical <see cref="SceneUiCanvas" /> onto a world rectangle

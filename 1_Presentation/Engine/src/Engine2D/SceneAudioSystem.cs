@@ -5,7 +5,7 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Audio;
 using Alis.Core.Audio.Interfaces;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Runtime 2D and spatial audio system backed by <see cref="Alis.Core.Audio.AudioEngine" />.

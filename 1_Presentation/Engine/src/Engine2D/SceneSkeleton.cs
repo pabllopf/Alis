@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>A bone in a 2D skeleton hierarchy.</summary>
     public sealed class SceneBone

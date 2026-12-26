@@ -323,7 +323,7 @@ namespace Alis.Core.Ecs.Systems.Scope
         /// </summary>
         /// <param name="targetFrames">Target frames per second.</param>
         /// <returns>Frame duration in seconds, or zero when uncapped.</returns>
-        internal static double ResolveTargetFrameDuration(double targetFrames)
+        public static double ResolveTargetFrameDuration(double targetFrames)
         {
             if (double.IsNaN(targetFrames) || double.IsInfinity(targetFrames) || targetFrames <= 0.0)
             {
@@ -346,7 +346,7 @@ namespace Alis.Core.Ecs.Systems.Scope
         /// </summary>
         /// <param name="frameStartTimestamp">Stopwatch timestamp captured at the start of the frame.</param>
         /// <param name="targetFrameDuration">Desired frame duration in seconds, or zero to disable pacing.</param>
-        internal static void WaitForFrameDeadline(long frameStartTimestamp, double targetFrameDuration)
+        public static void WaitForFrameDeadline(long frameStartTimestamp, double targetFrameDuration)
         {
             if (targetFrameDuration <= 0.0)
             {

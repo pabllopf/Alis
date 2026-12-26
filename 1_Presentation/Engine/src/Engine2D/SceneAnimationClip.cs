@@ -1,7 +1,6 @@
-using System;
 using System.Collections.Generic;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     An event triggered when an animation clip enters a specific clip frame.

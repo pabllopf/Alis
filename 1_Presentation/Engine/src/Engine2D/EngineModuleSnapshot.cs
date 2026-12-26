@@ -1,8 +1,7 @@
-using System;
 using System.Text;
 using Alis.Core.Graphic.Backends;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Snapshot of the live Alis module instances backing a <see cref="SceneRuntime" />:

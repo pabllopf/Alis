@@ -32,6 +32,8 @@ using Alis.App.Engine.Entity;
 using Alis.App.Engine.Hub.Entities;
 using Alis.App.Engine.Hub;
 using Xunit;
+using ReleaseElement = Alis.App.Engine.Hub.Sections.ReleaseElement;
+using ReleasesInfo = Alis.App.Engine.Hub.Sections.ReleasesInfo;
 
 namespace Alis.App.Engine.Test
 {

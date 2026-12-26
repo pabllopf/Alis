@@ -1,6 +1,6 @@
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     The kind of 2D physics joint connecting two bodies.

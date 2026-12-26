@@ -1,4 +1,9 @@
+using System.Collections.Generic;
+using Alis.App.Engine.Core;
+using Alis.App.Engine.Hub.Entities;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Platforms;
+using Alis.Extension.Graphic.Ui;
 // --------------------------------------------------------------------------
 // 
 //                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
@@ -28,13 +33,7 @@ using Alis.Core.Graphic.Platforms;
 // 
 //  --------------------------------------------------------------------------
 
-using System.Collections.Generic;
-using Alis.App.Engine.Core;
-using Alis.App.Engine.Hub.Entities;
-using Alis.Core.Aspect.Data.Localization;
-using Alis.Extension.Graphic.Ui;
-
-namespace Alis.App.Engine.Hub
+namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
     ///     The learn section class

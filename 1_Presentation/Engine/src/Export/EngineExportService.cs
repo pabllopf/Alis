@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Alis.App.Engine.Engine2D;
 
 namespace Alis.App.Engine.Export
 {
@@ -427,7 +428,7 @@ namespace Alis.App.Engine.Export
             bool isWeb = string.Equals(target.Rid, "browser-wasm", StringComparison.OrdinalIgnoreCase);
             string dotnetOutputDirectory = isWeb ? Path.Combine(targetRoot, "dotnet-output") : publishDirectory;
             string logPath = Path.Combine(targetRoot, "export.log");
-            string archivePath = Path.Combine(outputRoot, "Alis-" + target.Id + "-" + Alis.Core.Engine2D.EngineCli.Version + ".zip");
+            string archivePath = Path.Combine(outputRoot, "Alis-" + target.Id + "-" + EngineCli.Version + ".zip");
             result.PublishDirectory = publishDirectory;
             result.LogFilePath = logPath;
             bool useNativeAot = request.NativeAotOverride ?? target.DefaultNativeAot;

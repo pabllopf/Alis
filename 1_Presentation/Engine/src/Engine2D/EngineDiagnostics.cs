@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using Alis.Core.Aspect.Logging.Abstractions;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Criticality used by engine validation guards.</summary>
     public enum EngineIssueSeverity
