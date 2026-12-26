@@ -1,15 +1,18 @@
 using System;
-using Alis.Core.Graphic;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic;
 using Alis.Core.Graphic.Backends;
 
 namespace Alis.Core.Engine2D
 {
     /// <summary>
     ///     OpenGL batched 2D renderer that draws the runtime Game View into an offscreen framebuffer.
+    ///     The renderer reuses vertex buffers, batch objects and sorting scratch storage between frames
+    ///     so normal play mode avoids per-frame GC allocations. It honors the active
+    ///     <see cref="GraphicsRenderOptions" /> for culling, batching, pixel snapping and color grading.
     /// </summary>
     public static class SceneGlRenderer
     {
@@ -34,23 +37,109 @@ namespace Alis.Core.Engine2D
         private const string FragmentShaderSource = @"
             #version 330 core
             uniform sampler2D uTexture;
+            uniform float uBrightness;
+            uniform float uContrast;
+            uniform float uSaturation;
+            uniform float uGamma;
+            uniform float uVignette;
             in vec2 vUv;
             in vec4 vColor;
             out vec4 FragColor;
             void main()
             {
-                FragColor = texture(uTexture, vUv) * vColor;
+                vec4 color = texture(uTexture, vUv) * vColor;
+                vec3 rgb = color.rgb * uBrightness;
+                rgb = (rgb - vec3(0.5)) * uContrast + vec3(0.5);
+                float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+                rgb = mix(vec3(luma), rgb, uSaturation);
+                rgb = pow(clamp(rgb, vec3(0.0), vec3(1.0)), vec3(1.0 / max(uGamma, 0.01)));
+                vec2 centered = vUv * 2.0 - vec2(1.0);
+                float vignette = clamp(dot(centered, centered) * 0.5, 0.0, 1.0);
+                rgb *= 1.0 - uVignette * vignette;
+                FragColor = vec4(clamp(rgb, vec3(0.0), vec3(1.0)), color.a);
             }";
 
         private sealed class GlBatch
         {
+            private float[] _vertices = new float[256];
+            private int _count;
+            private GCHandle _pinned;
+
             public IntPtr Texture;
-            public List<float> Vertices = new List<float>(256);
+
+            public int Count => _count;
+
+            public int ByteLength => _count * sizeof(float);
+
+            public void Reset(IntPtr texture)
+            {
+                Texture = texture;
+                _count = 0;
+            }
+
+            public void AddVertex(float x, float y, float u, float v, float r, float g, float b, float a)
+            {
+                EnsureCapacity(_count + FloatsPerVertex);
+                _vertices[_count++] = x;
+                _vertices[_count++] = y;
+                _vertices[_count++] = u;
+                _vertices[_count++] = v;
+                _vertices[_count++] = r;
+                _vertices[_count++] = g;
+                _vertices[_count++] = b;
+                _vertices[_count++] = a;
+            }
+
+            public IntPtr GetPointer()
+            {
+                if (!_pinned.IsAllocated)
+                {
+                    _pinned = GCHandle.Alloc(_vertices, GCHandleType.Pinned);
+                }
+
+                return _pinned.AddrOfPinnedObject();
+            }
+
+            public void Release()
+            {
+                if (_pinned.IsAllocated)
+                {
+                    _pinned.Free();
+                }
+            }
+
+            private void EnsureCapacity(int required)
+            {
+                if (required <= _vertices.Length)
+                {
+                    return;
+                }
+
+                int capacity = _vertices.Length;
+                while (capacity < required)
+                {
+                    capacity *= 2;
+                }
+
+                if (_pinned.IsAllocated)
+                {
+                    _pinned.Free();
+                }
+
+                float[] next = new float[capacity];
+                Array.Copy(_vertices, 0, next, 0, _count);
+                _vertices = next;
+            }
         }
 
         private static uint _program;
         private static int _viewportLocation;
         private static int _samplerLocation;
+        private static int _brightnessLocation;
+        private static int _contrastLocation;
+        private static int _saturationLocation;
+        private static int _gammaLocation;
+        private static int _vignetteLocation;
         private static uint _vao;
         private static uint _vbo;
         private static uint _whiteTexture;
@@ -59,6 +148,13 @@ namespace Alis.Core.Engine2D
         private static uint _colorTexture;
         private static int _targetWidth;
         private static int _targetHeight;
+        private static readonly List<GlBatch> BatchPool = new List<GlBatch>(16);
+        private static int _batchCount;
+        private static bool _batchDrawCalls = true;
+        private static readonly List<SceneObject> SortedScratch = new List<SceneObject>(64);
+        private static readonly Vector2F[] CornerScratch = new Vector2F[4];
+        [ThreadStatic]
+        private static GraphicsRenderOptions _optionsScratch;
 
         /// <summary>
         ///     Gets whether the OpenGL renderer has been initialized with a current context.
@@ -79,6 +175,12 @@ namespace Alis.Core.Engine2D
         ///     Gets the number of objects drawn during the last render.
         /// </summary>
         public static int LastObjects { get; private set; }
+
+        /// <summary>Gets the number of objects culled during the last render.</summary>
+        public static int LastCulledObjects { get; private set; }
+
+        /// <summary>Gets the number of vertices submitted during the last render.</summary>
+        public static int LastVertices { get; private set; }
 
         /// <summary>
         ///     Creates the shader, vertex buffer and white texture. Must be called with a current GL context.
@@ -125,6 +227,11 @@ namespace Alis.Core.Engine2D
                 device.DeleteShader(fragmentShader);
                 _viewportLocation = device.GetUniformLocation(_program, "uViewport");
                 _samplerLocation = device.GetUniformLocation(_program, "uTexture");
+                _brightnessLocation = device.GetUniformLocation(_program, "uBrightness");
+                _contrastLocation = device.GetUniformLocation(_program, "uContrast");
+                _saturationLocation = device.GetUniformLocation(_program, "uSaturation");
+                _gammaLocation = device.GetUniformLocation(_program, "uGamma");
+                _vignetteLocation = device.GetUniformLocation(_program, "uVignette");
 
                 _vao = device.GenVertexArray();
                 _vbo = device.GenBuffer();
@@ -148,13 +255,15 @@ namespace Alis.Core.Engine2D
             catch (Exception exception)
             {
                 Logger.Info("SceneGlRenderer initialization failed: " + exception.Message);
+                EngineDiagnostics.Error("Graphics", "GL_RENDERER_INIT_FAILED",
+                    "Scene OpenGL renderer initialization failed.", exception);
                 IsAvailable = false;
                 return false;
             }
         }
 
         /// <summary>
-        ///     Renders the scene into the offscreen color texture.
+        ///     Renders the scene into the offscreen color texture using the active graphics options.
         /// </summary>
         public static bool Render(SceneDocument scene, SceneView view, int width, int height, string projectRoot)
         {
@@ -171,15 +280,19 @@ namespace Alis.Core.Engine2D
                     return false;
                 }
 
-                List<GlBatch> batches = new List<GlBatch>();
+                GraphicsRenderOptions options = _optionsScratch ?? (_optionsScratch = new GraphicsRenderOptions());
+                GraphicsRenderConfiguration.CopyCurrentTo(options);
+                BeginFrame(options.BatchDrawCalls);
                 LastObjects = 0;
+                LastDrawCalls = 0;
+                LastCulledObjects = 0;
+                LastVertices = 0;
 
                 Vector2F worldMin = view.WorldToScreen(new Vector2F(0f, 0f));
                 Vector2F worldMax = view.WorldToScreen(scene.WorldSize);
                 Vector2F rectMin = new Vector2F(EngineMathF.Min(worldMin.X, worldMax.X), EngineMathF.Min(worldMin.Y, worldMax.Y));
                 Vector2F rectMax = new Vector2F(EngineMathF.Max(worldMin.X, worldMax.X), EngineMathF.Max(worldMin.Y, worldMax.Y));
                 AddColoredQuad(
-                    batches,
                     _whiteTexturePointer,
                     new Vector2F(rectMin.X, rectMin.Y),
                     new Vector2F(rectMax.X, rectMin.Y),
@@ -187,18 +300,26 @@ namespace Alis.Core.Engine2D
                     new Vector2F(rectMin.X, rectMax.Y),
                     scene.BackgroundColor);
 
-                List<SceneObject> ordered = SceneRenderUtility.SortForRendering(scene);
-                Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / EngineMathF.Max(0.0001f, view.Zoom));
+                float zoom = EngineMathF.Max(0.0001f, EngineMathF.Abs(view.Zoom));
+                Bounds2D cullBounds = view.VisibleWorldBounds.Expand(options.CullMarginPixels / zoom);
+                SceneRenderUtility.FillSortedForRendering(scene, SortedScratch);
+                List<SceneObject> ordered = SortedScratch;
                 for (int i = 0; i < ordered.Count; i++)
                 {
                     SceneObject sceneObject = ordered[i];
+                    if (!sceneObject.Visible)
+                    {
+                        continue;
+                    }
+
                     if (!sceneObject.Visible || sceneObject.Shape == SceneShapeKind.Empty || sceneObject.Shape == SceneShapeKind.Text)
                     {
                         continue;
                     }
 
-                    if (!SceneGeometry.GetBounds(sceneObject).Intersects(cullBounds))
+                    if (options.FrustumCulling && !SceneGeometry.GetBounds(sceneObject).Intersects(cullBounds))
                     {
+                        LastCulledObjects++;
                         continue;
                     }
 
@@ -213,7 +334,7 @@ namespace Alis.Core.Engine2D
                         IntPtr texture = TextureLibrary.GetOrLoad(sceneObject.TexturePath, projectRoot);
                         if (texture != IntPtr.Zero)
                         {
-                            AddSprite(batches, sceneObject, view, texture, color);
+                            AddSprite(sceneObject, view, texture, color, options.PixelPerfect);
                             LastObjects++;
                             continue;
                         }
@@ -221,7 +342,7 @@ namespace Alis.Core.Engine2D
 
                     if (sceneObject.Shape == SceneShapeKind.Line)
                     {
-                        AddLine(batches, sceneObject, view, color);
+                        AddLine(sceneObject, view, color, options.PixelPerfect);
                         LastObjects++;
                         continue;
                     }
@@ -235,11 +356,12 @@ namespace Alis.Core.Engine2D
                     Vector2F[] screenPolygon = new Vector2F[worldPolygon.Length];
                     for (int p = 0; p < worldPolygon.Length; p++)
                     {
-                        screenPolygon[p] = view.WorldToScreen(worldPolygon[p]);
+                        Vector2F screen = view.WorldToScreen(worldPolygon[p]);
+                        screenPolygon[p] = options.PixelPerfect ? Snap(screen) : screen;
                     }
 
-                    AddConvexPolygon(batches, _whiteTexturePointer, screenPolygon, color);
-                    AddPolygonOutline(batches, _whiteTexturePointer, screenPolygon, new Vector4F(0f, 0f, 0f, 0.45f), 1.2f);
+                    AddConvexPolygon(_whiteTexturePointer, screenPolygon, color);
+                    AddPolygonOutline(_whiteTexturePointer, screenPolygon, new Vector4F(0f, 0f, 0f, 0.45f), 1.2f);
                     LastObjects++;
                 }
 
@@ -256,24 +378,29 @@ namespace Alis.Core.Engine2D
                 device.UseProgram(_program);
                 device.SetUniform2(_program, _viewportLocation, width, height);
                 device.SetUniform1(_program, _samplerLocation, 0);
+                device.SetUniform1(_program, _brightnessLocation, options.Brightness);
+                device.SetUniform1(_program, _contrastLocation, options.Contrast);
+                device.SetUniform1(_program, _saturationLocation, options.Saturation);
+                device.SetUniform1(_program, _gammaLocation, options.Gamma);
+                device.SetUniform1(_program, _vignetteLocation, options.Vignette);
                 device.ActiveTexture(0);
                 device.BindVertexArray(_vao);
                 device.BindBuffer(GraphicsBufferTarget.ArrayBuffer, _vbo);
 
-                LastDrawCalls = 0;
-                for (int i = 0; i < batches.Count; i++)
+                for (int i = 0; i < _batchCount; i++)
                 {
-                    GlBatch batch = batches[i];
-                    if (batch.Vertices.Count < FloatsPerVertex * 3)
+                    GlBatch batch = BatchPool[i];
+                    if (batch.Count < FloatsPerVertex * 3)
                     {
                         continue;
                     }
 
                     device.BindTexture((uint) batch.Texture.ToInt64());
-                    device.UploadBuffer(GraphicsBufferTarget.ArrayBuffer,
-                        ToVertexBytes(batch.Vertices), GraphicsBufferUsage.DynamicDraw);
-                    device.DrawArrays(GraphicsPrimitiveType.Triangles, 0, batch.Vertices.Count / FloatsPerVertex);
+                    device.UploadBuffer(GraphicsBufferTarget.ArrayBuffer, batch.GetPointer(), batch.ByteLength,
+                        GraphicsBufferUsage.DynamicDraw);
+                    device.DrawArrays(GraphicsPrimitiveType.Triangles, 0, batch.Count / FloatsPerVertex);
                     LastDrawCalls++;
+                    LastVertices += batch.Count / FloatsPerVertex;
                 }
 
                 device.BindBuffer(GraphicsBufferTarget.ArrayBuffer, 0);
@@ -286,6 +413,8 @@ namespace Alis.Core.Engine2D
             catch (Exception exception)
             {
                 Logger.Info("SceneGlRenderer render failed: " + exception.Message);
+                EngineDiagnostics.Error("Graphics", "GL_RENDER_FAILED",
+                    "Scene OpenGL render failed.", exception, "size=" + width + "x" + height);
                 try
                 {
                     GraphicsRuntime.Device?.BindFramebuffer(0);
@@ -341,6 +470,13 @@ namespace Alis.Core.Engine2D
                 // No active context.
             }
 
+            for (int i = 0; i < BatchPool.Count; i++)
+            {
+                BatchPool[i].Release();
+            }
+
+            BatchPool.Clear();
+            _batchCount = 0;
             _program = 0;
             _vao = 0;
             _vbo = 0;
@@ -350,6 +486,35 @@ namespace Alis.Core.Engine2D
             _colorTexture = 0;
             _targetWidth = 0;
             _targetHeight = 0;
+        }
+
+        private static void BeginFrame(bool batchDrawCalls)
+        {
+            _batchDrawCalls = batchDrawCalls;
+            _batchCount = 0;
+        }
+
+        private static GlBatch GetBatch(IntPtr texture)
+        {
+            if (_batchDrawCalls && _batchCount > 0 && BatchPool[_batchCount - 1].Texture == texture)
+            {
+                return BatchPool[_batchCount - 1];
+            }
+
+            GlBatch batch;
+            if (_batchCount < BatchPool.Count)
+            {
+                batch = BatchPool[_batchCount];
+            }
+            else
+            {
+                batch = new GlBatch();
+                BatchPool.Add(batch);
+            }
+
+            _batchCount++;
+            batch.Reset(texture);
+            return batch;
         }
 
         private static uint CreateWhiteTexture(IGraphicsDevice device)
@@ -410,66 +575,39 @@ namespace Alis.Core.Engine2D
             return true;
         }
 
-        private static GlBatch GetBatch(List<GlBatch> batches, IntPtr texture)
+        private static void AddVertex(GlBatch batch, Vector2F position, Vector2F uv, Vector4F color)
         {
-            if (batches.Count > 0 && batches[batches.Count - 1].Texture == texture)
-            {
-                return batches[batches.Count - 1];
-            }
-
-            GlBatch batch = new GlBatch {Texture = texture};
-            batches.Add(batch);
-            return batch;
+            batch.AddVertex(position.X, position.Y, uv.X, uv.Y, color.X, color.Y, color.Z, color.W);
         }
 
-        private static void AddVertex(List<float> vertices, Vector2F position, Vector2F uv, Vector4F color)
+        private static void AddColoredQuad(IntPtr texture, Vector2F p1, Vector2F p2, Vector2F p3, Vector2F p4, Vector4F color)
         {
-            vertices.Add(position.X);
-            vertices.Add(position.Y);
-            vertices.Add(uv.X);
-            vertices.Add(uv.Y);
-            vertices.Add(color.X);
-            vertices.Add(color.Y);
-            vertices.Add(color.Z);
-            vertices.Add(color.W);
+            GlBatch batch = GetBatch(texture);
+            AddVertex(batch, p1, new Vector2F(0f, 0f), color);
+            AddVertex(batch, p2, new Vector2F(0f, 0f), color);
+            AddVertex(batch, p3, new Vector2F(0f, 0f), color);
+            AddVertex(batch, p1, new Vector2F(0f, 0f), color);
+            AddVertex(batch, p3, new Vector2F(0f, 0f), color);
+            AddVertex(batch, p4, new Vector2F(0f, 0f), color);
         }
 
-        private static void AddTriangle(List<GlBatch> batches, IntPtr texture, Vector2F a, Vector2F b, Vector2F c, Vector4F color)
-        {
-            GlBatch batch = GetBatch(batches, texture);
-            AddVertex(batch.Vertices, a, new Vector2F(0f, 0f), color);
-            AddVertex(batch.Vertices, b, new Vector2F(0f, 0f), color);
-            AddVertex(batch.Vertices, c, new Vector2F(0f, 0f), color);
-        }
-
-        private static void AddColoredQuad(List<GlBatch> batches, IntPtr texture, Vector2F p1, Vector2F p2, Vector2F p3, Vector2F p4, Vector4F color)
-        {
-            GlBatch batch = GetBatch(batches, texture);
-            AddVertex(batch.Vertices, p1, new Vector2F(0f, 0f), color);
-            AddVertex(batch.Vertices, p2, new Vector2F(0f, 0f), color);
-            AddVertex(batch.Vertices, p3, new Vector2F(0f, 0f), color);
-            AddVertex(batch.Vertices, p1, new Vector2F(0f, 0f), color);
-            AddVertex(batch.Vertices, p3, new Vector2F(0f, 0f), color);
-            AddVertex(batch.Vertices, p4, new Vector2F(0f, 0f), color);
-        }
-
-        private static void AddConvexPolygon(List<GlBatch> batches, IntPtr texture, Vector2F[] points, Vector4F color)
+        private static void AddConvexPolygon(IntPtr texture, Vector2F[] points, Vector4F color)
         {
             if (points.Length < 3)
             {
                 return;
             }
 
-            GlBatch batch = GetBatch(batches, texture);
+            GlBatch batch = GetBatch(texture);
             for (int i = 1; i < points.Length - 1; i++)
             {
-                AddVertex(batch.Vertices, points[0], new Vector2F(0f, 0f), color);
-                AddVertex(batch.Vertices, points[i], new Vector2F(0f, 0f), color);
-                AddVertex(batch.Vertices, points[i + 1], new Vector2F(0f, 0f), color);
+                AddVertex(batch, points[0], new Vector2F(0f, 0f), color);
+                AddVertex(batch, points[i], new Vector2F(0f, 0f), color);
+                AddVertex(batch, points[i + 1], new Vector2F(0f, 0f), color);
             }
         }
 
-        private static void AddPolygonOutline(List<GlBatch> batches, IntPtr texture, Vector2F[] points, Vector4F color, float thickness)
+        private static void AddPolygonOutline(IntPtr texture, Vector2F[] points, Vector4F color, float thickness)
         {
             if (points.Length < 2)
             {
@@ -480,11 +618,11 @@ namespace Alis.Core.Engine2D
             {
                 Vector2F a = points[i];
                 Vector2F b = points[(i + 1) % points.Length];
-                AddSegmentQuad(batches, texture, a, b, color, thickness);
+                AddSegmentQuad(texture, a, b, color, thickness);
             }
         }
 
-        private static void AddSegmentQuad(List<GlBatch> batches, IntPtr texture, Vector2F a, Vector2F b, Vector4F color, float thickness)
+        private static void AddSegmentQuad(IntPtr texture, Vector2F a, Vector2F b, Vector4F color, float thickness)
         {
             float dx = b.X - a.X;
             float dy = b.Y - a.Y;
@@ -501,45 +639,51 @@ namespace Alis.Core.Engine2D
             Vector2F p2 = new Vector2F(b.X + nx, b.Y + ny);
             Vector2F p3 = new Vector2F(b.X - nx, b.Y - ny);
             Vector2F p4 = new Vector2F(a.X - nx, a.Y - ny);
-            AddColoredQuad(batches, texture, p1, p2, p3, p4, color);
+            AddColoredQuad(texture, p1, p2, p3, p4, color);
         }
 
-        private static void AddLine(List<GlBatch> batches, SceneObject sceneObject, SceneView view, Vector4F color)
+        private static void AddLine(SceneObject sceneObject, SceneView view, Vector4F color, bool pixelPerfect)
         {
             SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd);
             Vector2F start = view.WorldToScreen(worldStart);
             Vector2F end = view.WorldToScreen(worldEnd);
+            if (pixelPerfect)
+            {
+                start = Snap(start);
+                end = Snap(end);
+            }
+
             float scale = EngineMathF.Max(EngineMathF.Abs(sceneObject.Scale.X), EngineMathF.Abs(sceneObject.Scale.Y));
-            float thickness = EngineMathF.Max(1f, sceneObject.LineThickness * scale * view.Zoom);
-            AddSegmentQuad(batches, _whiteTexturePointer, start, end, color, thickness);
+            float thickness = EngineMathF.Max(1f, sceneObject.LineThickness * scale * Math.Abs(view.Zoom));
+            AddSegmentQuad(_whiteTexturePointer, start, end, color, thickness);
         }
 
-        private static void AddSprite(List<GlBatch> batches, SceneObject sceneObject, SceneView view, IntPtr texture, Vector4F color)
+        private static void AddSprite(SceneObject sceneObject, SceneView view, IntPtr texture, Vector4F color, bool pixelPerfect)
         {
-            Vector2F[] corners = SceneGeometry.GetWorldCorners(sceneObject);
-            Vector2F p1 = view.WorldToScreen(corners[0]);
-            Vector2F p2 = view.WorldToScreen(corners[1]);
-            Vector2F p3 = view.WorldToScreen(corners[2]);
-            Vector2F p4 = view.WorldToScreen(corners[3]);
+            SceneGeometry.FillWorldCorners(sceneObject, CornerScratch);
+            Vector2F p1 = view.WorldToScreen(CornerScratch[0]);
+            Vector2F p2 = view.WorldToScreen(CornerScratch[1]);
+            Vector2F p3 = view.WorldToScreen(CornerScratch[2]);
+            Vector2F p4 = view.WorldToScreen(CornerScratch[3]);
+            if (pixelPerfect)
+            {
+                p1 = Snap(p1);
+                p2 = Snap(p2);
+                p3 = Snap(p3);
+                p4 = Snap(p4);
+            }
+
             SceneRenderUtility.GetSpriteUV(sceneObject, out float u0, out float v0, out float u1, out float v1);
-            GlBatch batch = GetBatch(batches, texture);
-            AddVertex(batch.Vertices, p1, new Vector2F(u0, v0), color);
-            AddVertex(batch.Vertices, p2, new Vector2F(u1, v0), color);
-            AddVertex(batch.Vertices, p3, new Vector2F(u1, v1), color);
-            AddVertex(batch.Vertices, p1, new Vector2F(u0, v0), color);
-            AddVertex(batch.Vertices, p3, new Vector2F(u1, v1), color);
-            AddVertex(batch.Vertices, p4, new Vector2F(u0, v1), color);
+            GlBatch batch = GetBatch(texture);
+            AddVertex(batch, p1, new Vector2F(u0, v0), color);
+            AddVertex(batch, p2, new Vector2F(u1, v0), color);
+            AddVertex(batch, p3, new Vector2F(u1, v1), color);
+            AddVertex(batch, p1, new Vector2F(u0, v0), color);
+            AddVertex(batch, p3, new Vector2F(u1, v1), color);
+            AddVertex(batch, p4, new Vector2F(u0, v1), color);
         }
-        private static ReadOnlySpan<byte> ToVertexBytes(System.Collections.Generic.List<float> vertices)
-        {
-#if NET5_0_OR_GREATER
-            return MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(vertices));
-#else
-            float[] copy = vertices.ToArray();
-            byte[] bytes = new byte[copy.Length * sizeof(float)];
-            Buffer.BlockCopy(copy, 0, bytes, 0, bytes.Length);
-            return new ReadOnlySpan<byte>(bytes);
-#endif
-        }
+
+        private static Vector2F Snap(Vector2F point) =>
+            new Vector2F(EngineMathF.Round(point.X), EngineMathF.Round(point.Y));
     }
 }
