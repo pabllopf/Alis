@@ -174,7 +174,7 @@ namespace Alis.App.Engine.Editor
                 Vector2F center = new Vector2F((viewportMin.X + viewportMax.X) * 0.5f, (viewportMin.Y + viewportMax.Y) * 0.5f);
                 Vector2F imageMin = new Vector2F(center.X - (drawW * 0.5f), center.Y - (drawH * 0.5f));
                 Vector2F imageMax = new Vector2F(center.X + (drawW * 0.5f), center.Y + (drawH * 0.5f));
-                drawList.AddImage(preview.ImageTexture, imageMin, imageMax, new Vector2F(0f, 1f), new Vector2F(1f, 0f));
+                DrawPreviewTexture(drawList, preview.ImageTexture, imageMin, imageMax);
                 if (preview.IsSpriteSheet && _showSpriteGrid && preview.SpriteColumns > 0 && preview.SpriteRows > 0)
                 {
                     int totalFrames = preview.SpriteColumns * preview.SpriteRows;
@@ -578,7 +578,16 @@ namespace Alis.App.Engine.Editor
             Vector2F center = new Vector2F((boxMin.X + boxMax.X) * 0.5f, (boxMin.Y + boxMax.Y) * 0.5f);
             Vector2F drawMin = new Vector2F(center.X - (boxWidth * 0.48f), center.Y - (boxHeight * 0.48f));
             Vector2F drawMax = new Vector2F(center.X + (boxWidth * 0.48f), center.Y + (boxHeight * 0.48f));
-            drawList.AddImage(texture, drawMin, drawMax, new Vector2F(0f, 1f), new Vector2F(1f, 0f));
+            DrawPreviewTexture(drawList, texture, drawMin, drawMax);
+        }
+
+        /// <summary>
+        ///     Draws a decoded preview texture upright. Texture row zero is the image top on the
+        ///     OpenGL/macOS path; using v=0 at the top avoids the previous Y-axis inversion.
+        /// </summary>
+        internal static void DrawPreviewTexture(ImDrawListPtr drawList, IntPtr texture, Vector2F pMin, Vector2F pMax)
+        {
+            drawList.AddImage(texture, pMin, pMax, new Vector2F(0f, 0f), new Vector2F(1f, 1f));
         }
     }
 }
