@@ -518,7 +518,7 @@ updated documentation.
 - **F4-44 Configurable skirmish**: map, faction, color, 0–8 slots depending on map capacity (AI/open), teams 1–4,
   difficulty; `MissionDef` generated at runtime and validated.
 - **F4-45 Maps**: ✅ 25 unique layouts (12 campaign, 9 custom, 3 special, and 1 Debug-only
-  testing ground) in `tools/map_layouts.py` with sizes 40×32–72×56 (24 public up to 56×40),
+  testing ground) in `docs/scripts/macos/map_layouts.py` with sizes 40×32–72×56 (24 public up to 56×40),
   forest/gold/hunt nodes, fords/causeways, and
   procedural themed decoration; 748 indexed 8-bit chunks.
 

@@ -11,8 +11,8 @@ Unlike macOS `say`, these voices are transformer neural voices: they keep natura
 pronunciation and formants, and slow down/pitch down without resampling artefacts. Requests
 need network access while regenerating assets; the committed WAV files are offline at runtime.
 
-Usage (from the sample directory):
-    python3 tools/generate_cinematic_audio.py [--update-durations] [--out-dir DIR] [substring-filter]
+Usage (from the repository root):
+    python3 docs/scripts/macos/generate_cinematic_audio.py [--update-durations] [--out-dir DIR] [substring-filter]
 """
 import argparse
 import asyncio
@@ -26,7 +26,10 @@ import tempfile
 import time
 import wave
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 DATA = os.path.join(ROOT, "Assets", "Data")
 OUT_DIR = os.path.join(ROOT, "Assets", "Audio", "Voice", "Cinematics")
 SAMPLE_RATE = 24000

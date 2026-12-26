@@ -55,11 +55,11 @@ so there is no need to duplicate sprites for feedback.
   floor, `#` rock (blocks), `~` water (blocks except ships in Phase 4). Each map has its own
   `mapId` and size (40×32, 48×32, 48×40, 56×40 or 72×56 for the Debug-only testing grounds; the
   initial mission is 56×40).
-- **Chunks and decoration per map:** `tools/map_layouts.py` defines the **25 unique layouts**
+- **Chunks and decoration per map:** `docs/scripts/macos/map_layouts.py` defines the **25 unique layouts**
   (12 campaign + 9 custom + 3 special + 1 Debug-only testing grounds) and the deterministic nodes;
   `generate_assets.py` (`mountain_pass`, `persian_heartlands`, `nile_valley`) and
   `generate_campaigns.py` (the other 21 missions/templates + the Debug testing one) write the JSON.
-  `tools/generate_terrain_assets.py` walks the missions and
+  `docs/scripts/macos/generate_terrain_assets.py` walks the missions and
   generates `chunk_{mapId}_r{row}_c{col}.bmp` (**748 chunks**; 20–35 per map and 63 for the testing
   grounds): paints each tile with continuous 2 px noise and a soft palette (grass, dirt/sand,
   forest and rock), adds autotiles by 8-neighbor mask with rounded corners and dithered borders
@@ -84,7 +84,7 @@ so there is no need to duplicate sprites for feedback.
 - **Props and nodes:** tree (`p_tree.bmp`), gold deposit (`p_gold.bmp`), construction work
   (`p_construction.bmp`, 64×64 stretched to the footprint), rubble (`p_rubble.bmp`), corpse
   (`p_corpse.bmp`), arrow (`p_arrow.bmp`).
-- **How to paint a new map:** add a layout function in `tools/map_layouts.py` (or reuse
+- **How to paint a new map:** add a layout function in `docs/scripts/macos/map_layouts.py` (or reuse
   an existing one), give it an entry in `LAYOUTS`, generate the mission JSON with `generate_assets.py` /
   `generate_campaigns.py` and run `generate_terrain_assets.py`; skirmish anchors and base
   zones are reserved so nodes and decoration do not block the game. Future alternative:
@@ -168,7 +168,7 @@ so there is no need to duplicate sprites for feedback.
 |---|---|
 | Units | ✅ **67/67** with original pixel-art: infantry and workers of the 3 factions, heroes, Egyptian priests/masks, battering ram, panther, horses, camels, elephants, chariots, siege machines, stationary weapons and 9 ship classes. |
 | Buildings | ✅ **70/70** with distinct architecture per faction and type: 4×4 centers (Acropolis/Palace, Tachara, House/Palace of the Pharaoh), 3×3 military/workshops/harbors/stables, 2×2 farms/sheepfolds/oases/temples/forges, 1×1 mines/walls/gates/wall towers/traps/obelisk. |
-| Props and effects | ✅ 48×56 tree, 48×40 gold/hunting, 64×64 construction, **6 fauna species** 64×48 with 4×1 sheet (`p_animal_*`, `tools/animal_art.py`), rubble, corpse, 16×6 arrow and `fx_world.bmp` 4×24 atlas redrawn with the new palette. |
+| Props and effects | ✅ 48×56 tree, 48×40 gold/hunting, 64×64 construction, **6 fauna species** 64×48 with 4×1 sheet (`p_animal_*`, `docs/scripts/macos/animal_art.py`), rubble, corpse, 16×6 arrow and `fx_world.bmp` 4×24 atlas redrawn with the new palette. |
 | Portraits and icons | ✅ **460 UI BMPs**: 244 32×32 icons, `ui_cursor_arrow.bmp` for the contextual pointer, 204 96×96 portraits generated from the new sprites (72 px fit), 3 faction banners 280×500, updated backgrounds/loading and `ui_light_glow.bmp`. |
 | Animations | ✅ **165 animation sheets** with cells adapted to the sprite (48/56/64 px) and life effects on buildings. |
 
@@ -239,8 +239,8 @@ so there is no need to duplicate sprites for feedback.
   `u_<defId>.bmp` (units), `p_<name>.bmp` (props/effects: `p_tree`, `p_gold`, `p_construction`,
   `p_rubble`, `p_corpse`, `p_arrow`). New assets must follow `<prefix>_<id>.bmp` and be
   referenced from data (`sprite` field of `UnitDef`, `b_<id>` convention for buildings).
-- **Generator `tools/generate_animation_assets.py`:** imports the palette, the utilities from
-  `generate_assets.py` and the renderer `tools/game_art.py`; deterministically generates the
+- **Generator `docs/scripts/macos/generate_animation_assets.py`:** imports the palette, the utilities from
+  `generate_assets.py` and the renderer `docs/scripts/macos/game_art.py`; deterministically generates the
   **165 animation sheets (~185 MB in BMP before compression into `assets.pack`)**:
   67 units (6×30 with 5 canonical views/mirror to 8 directions, cells of 48×48, battering ram
   64×48, chariots 72×56, elephants 64×64, ships 48/56×48), 16 equipment overlay sheets `e_*_sheet.bmp` (6×30 of
@@ -248,9 +248,9 @@ so there is no need to duplicate sprites for feedback.
   fortification sheets 4×32 (16 neighbor masks × 2 states) with 32×32 cells, `p_construction_sheet`
   (64×64) and props/water/arrow
   (`p_tree` 48×56, `p_gold` 48×40, `p_water`/`p_arrow`, 4×1), **6 BMPs + 6 fauna 4×1 sheets**
-  (`p_animal_<species>.bmp` / `p_animal_<species>_sheet.bmp`, 64×48, `tools/animal_art.py`) plus the
+  (`p_animal_<species>.bmp` / `p_animal_<species>_sheet.bmp`, 64×48, `docs/scripts/macos/animal_art.py`) plus the
   redrawn atlas `Assets/Sprites/fx/fx_world.bmp` (24 rows × 4 frames of 32×32).
-- **Generators `tools/map_layouts.py`, `generate_assets.py`, `generate_campaigns.py` and
+- **Generators `docs/scripts/macos/map_layouts.py`, `generate_assets.py`, `generate_campaigns.py` and
   `generate_terrain_assets.py`:** dependency-free Python 3. `map_layouts.py` contains the 25 unique
   layouts, base safe zones and deterministic node placement; `generate_assets.py`
   keeps the RGBA mini-library (`Img`: rect, disc, ellipse, line, poly, save_bmp), the 3
@@ -273,7 +273,7 @@ so there is no need to duplicate sprites for feedback.
 - **Audio:** **289 original WAVs (~68 MB) in `Assets/Audio/{Music,Ambience,Sfx,Voice}`**
   (166 from the base catalog + 123 EN/ES/FR cinematic narrations in `Voice/Cinematics`, 24 kHz),
   with `edge-tts` neural voices for the latter,
-  generated by `tools/generate_audio_assets.py` (16-bit PCM WAV 22.050 Hz; stereo for music and
+  generated by `docs/scripts/macos/generate_audio_assets.py` (16-bit PCM WAV 22.050 Hz; stereo for music and
   ambience, mono for SFX/voices) and loaded via `AssetRegistry` by `Alis.Core.Audio`. The game
   uses `Game/Audio/GameAudio.cs` + `AudioCatalog.cs`; the legacy WAVs in `Assets/Sounds/` remain
   unused. Detail in `13-audio.md`.
@@ -367,7 +367,7 @@ expanded pause, minimap with trapezoid and ring buttons) are documented in
 
 ## 7.4 Pixel-art pass for units, animals, buildings and props
 
-The game art was redesigned in `tools/game_art.py` keeping the deterministic pipeline and no
+The game art was redesigned in `docs/scripts/macos/game_art.py` keeping the deterministic pipeline and no
 external dependencies, but replacing the flat 32×32 sprites with pixel art with outline,
 volume and materials:
 
@@ -418,7 +418,7 @@ for props/construction/water/arrow, redrawn `fx_world.bmp` 4×24 (includes `ston
 + 3 faction banners + 8 backgrounds/frames/emblem/halo) and 289 WAVs. Totals: 165 `*_sheet.bmp` sheets. Assets
 inherited without origin/license (`Assets/Sounds`, `Sprites/{Company,Dungeons,Enemys,…}` and
 old subfolders of `Sprites/UI`) were **removed** (D-20); all art is generated with
-`tools/generate_assets.py` (+ `tools/game_art.py`, `tools/animal_art.py`), `generate_animation_assets.py` and
+`docs/scripts/macos/generate_assets.py` (+ `docs/scripts/macos/game_art.py`, `docs/scripts/macos/animal_art.py`), `generate_animation_assets.py` and
 `generate_ui_assets.py` and `generate_cinematic_audio.py` for the cinematic voices.
 **Later update:** localization moves to EN/ES/FR (1181 keys),
 ids/assets/data use English names and campaign dialogues are resolved with

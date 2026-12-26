@@ -4,7 +4,7 @@
 > `F6-02`…`F6-04`, post-1.0; `F6-01` network multiplayer completed) · **Tests:** 561/561 sample (`net8.0` and `net10.0`), 1151/1151 `Alis.Extension.Network`, 4681/4681 `Alis.Core.Physic`, 180/180 Translator, 151/151 Dialogue, 693/693 audio,
 > `Sprite` UV/tint/contrast, viewport, and `UiBatch.Transform` in the engine · **Trilingual wiki:** 7 chapters,
 > 193 EN/ES/FR entries, F2/menu/pause/HUD; 460 UI BMPs, 748 terrain chunks, 165 animation sheets, and 141 font glyphs.
-> **Art:** pixel-art pass with 67 units of 48/56/64 px, 70 buildings detailed per faction, and redrawn props/effects (`tools/game_art.py`, `ArtScaleTests`).
+> **Art:** pixel-art pass with 67 units of 48/56/64 px, 70 buildings detailed per faction, and redrawn props/effects (`docs/scripts/macos/game_art.py`, `ArtScaleTests`).
 
 <p align="center"><img src="screenshoots/01_main_menu.png" alt="Ancient Wars: Sparta main menu" width="760"><br><sub>Ancient Wars: Sparta — main menu.</sub></p>
 

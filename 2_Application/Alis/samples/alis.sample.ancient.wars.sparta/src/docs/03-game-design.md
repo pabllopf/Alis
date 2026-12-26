@@ -457,7 +457,7 @@ etc.) and building upgrades.
   against buildings and walls use the `fire` row as a projectile with ember/smoke trail and
   fiery impact, and burning buildings show fire/smoke even while keeping high health. Pulsing selection
   and hit flash in the HUD. Implementation in `Game/Presentation/Animation/SpriteAnimation.cs`,
-  `ViewSync` and `tools/generate_animation_assets.py`; detail in [`14-animations.md`](14-animations.md).
+  `ViewSync` and `docs/scripts/macos/generate_animation_assets.py`; detail in [`14-animations.md`](14-animations.md).
 
 ## 13. Pacing and balance: acceptance targets
 

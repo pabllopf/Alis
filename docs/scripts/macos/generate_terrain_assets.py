@@ -5,7 +5,7 @@ Reads every Assets/Data/mission_*.json, deduplicates identical tile grids, enric
 the base tiles with shore/forest transitions and deterministic themed landmarks,
 then writes Assets/Sprites/terrain/chunk_<mapId>_r<row>_c<col>.bmp (256x256, partial
 edge chunks transparent outside the map bounds). Stale chunks from removed layouts
-are deleted. Usage: python3 tools/generate_terrain_assets.py
+are deleted. Usage: python3 docs/scripts/macos/generate_terrain_assets.py
 """
 import glob
 import json
@@ -21,7 +21,9 @@ if TOOLS not in sys.path:
 import generate_assets as base
 import map_layouts
 
-ROOT = os.path.normpath(os.path.join(TOOLS, ".."))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 DATA = os.path.join(ROOT, "Assets", "Data")
 OUT = os.path.join(ROOT, "Assets", "Sprites", "terrain")
 TILE = 32

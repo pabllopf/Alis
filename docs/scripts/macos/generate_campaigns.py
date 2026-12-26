@@ -2,15 +2,18 @@
 """Generates the campaign, custom and special map mission JSON files deterministically.
 
 Creates twelve campaign missions, nine custom-battle templates and three special
-reward templates, each on its own larger, themed tile layout from tools/map_layouts.py.
-Usage: python3 tools/generate_campaigns.py (from the sample directory)
+reward templates, each on its own larger, themed tile layout from docs/scripts/macos/map_layouts.py.
+Usage: python3 docs/scripts/macos/generate_campaigns.py (from the repository root)
 """
 import json
 import os
 
 import map_layouts
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(TOOLS, "..", "..", ".."))
+SAMPLE_ROOT = os.path.join(REPO_ROOT, "2_Application", "Alis", "samples", "alis.sample.ancient.wars.sparta")
+ROOT = os.path.join(SAMPLE_ROOT, "src")
 DATA = os.path.join(ROOT, "Assets", "Data")
 
 BUILDING_SIZES = {

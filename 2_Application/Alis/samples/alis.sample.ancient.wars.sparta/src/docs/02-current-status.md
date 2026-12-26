@@ -44,12 +44,12 @@
   land/naval warfare, economy/diplomacy/formations, 3 languages, and multiplayer
   for up to 4 players), cinematic letterboxing, and **original epic music exclusive to the
   trailer** (`docs/videos/audio/trailer_epic_{15,30,60}s.wav`, synthesized from scratch in
-  `tools/generate_trailer_music.py`, without reusing the menu music). The material is captured
+  `docs/scripts/macos/generate_trailer_music.py`, without reusing the menu music). The material is captured
   from the real game with automated scenes (`ALIS_RTS_CAPTURE=1` + `ALIS_RTS_TRAILER_SCENE`:
   `ui`, `city_sparta/persia/egypt`, `units_land`, `units_naval`, `battle_land`, `battle_naval`)
   showing the 3 walled capitals with all their buildings, all 67 units on parade,
   combat with the HUD, and the 4-player lobby; the labels are composited with CoreText/AppKit
-  (`tools/render_trailer_overlays.swift`) and editing is automated with `tools/generate_trailers.py`.
+  (`docs/scripts/macos/render_trailer_overlays.swift`) and editing is automated with `docs/scripts/macos/generate_trailers.py`.
   The 3 original documentation trailers are kept.
 - **Large maps with graphics streaming and culling (2026-12-23):** `ViewSync` stops instancing
   every map chunk at startup and keeps only visible portions active (with 1 chunk
@@ -68,7 +68,7 @@
   `LargeMapStreamingTests` (2) on a **160×112** map: validate that only nearby chunks are activated,
   that logic and orders remain active off-screen, that the coastline appears when
   panning the camera, and that the retired-texture cache stays bounded (+2; total **561**).
-- **Pixel-art terrain with integrated autotiles (2026-12-23):** `tools/generate_terrain_assets.py`
+- **Pixel-art terrain with integrated autotiles (2026-12-23):** `docs/scripts/macos/generate_terrain_assets.py`
   replaces straight transitions with a terrain renderer using continuous per-pixel noise
   (grass, dirt/sand, forest, and rock), a soft palette, and deterministic details (tufts, flowers,
   sand ripples, pebbles, leaf litter, mushrooms, cracks, and moss), plus 8-neighbor mask
@@ -128,7 +128,7 @@
   `CameraRig.SetScreenMargins` with `TopPlayfieldInset=340` and `BottomPlayfieldInset=192` allows panning
   the map edges below/above the HUD so that no tile is trapped in an
   unplayable area. Tests in `TestingGroundsTests` and `CameraRigTests` (without changing the total **561**).
-- **Custom upgrade, weapon, and unit icons (2026-12-23):** `tools/generate_ui_assets.py`
+- **Custom upgrade, weapon, and unit icons (2026-12-23):** `docs/scripts/macos/generate_ui_assets.py`
   adds 14 technology icons `ui_i_tech_<id>.bmp`, 67 training previews
   `ui_i_unit_<id>.bmp` with the unit and its armament insignia, and 67 loadout portraits
   `ui_p_unit_<id>.bmp` with loadout icons. The research grid uses each technology's icon, the
@@ -287,7 +287,7 @@
   `SimHash`. Tests: `AnimalEcologyTests` (4) and `AnimalArtTests` (1).
 - **Larger, unique, decorated maps:** each of the 12 campaign missions, the 9 custom
   templates, the 3 special templates, and the Debug-only testing template has its own `mapId`, grid, and
-  size (from 40×32 to 72×56; campaign 48×40/56×40). `tools/map_layouts.py` defines 25 themed layouts
+  size (from 40×32 to 72×56; campaign 48×40/56×40). `docs/scripts/macos/map_layouts.py` defines 25 themed layouts
   (24 public + testing grounds) with rivers, fords, islands with
   causeways, passes, oases, and more nodes (`wood`/`gold`/`hunt`); `generate_terrain_assets.py` adds
   shore/forest transitions and 12 procedural themed decorations per map (columns, shields,
@@ -405,8 +405,7 @@ src/
 │  ├─ Data/mission_*.json · mission_custom_*.json · mission_special_*.json · mission_testing_grounds.json  # 12 missions + 9 custom + 3 special + 1 Debug-only testing
 │  ├─ Data/campaign_dialogues.json # Dialogue trees for the 3 campaigns and skirmish
 │  ├─ Sprites/…                    # Base BMPs, 748 terrain chunks (25 layouts, 24 public + 1 Debug-only), 165 *_sheet.bmp sheets, and fx_world.bmp 4×24
-│  ├─ font/ · Icon/
-│  └─ tools/generate_*.py          # Deterministic generators for trilingual missions, per-map terrain, sprites, UI, audio, and animations
+│  └─ font/ · Icon/
 ├─ web/
 │  ├─ index.html · main.js         # Browser host (canvas, dotnet.js loading, error feedback)
 │  └─ native/                      # alis_web.c (EM_JS, events, storage, audio) + emscripten.c/libEGL.c/openal32.c stubs
@@ -431,6 +430,8 @@ src/
                                    # HudFrame, HudController, Animation/SpriteAnimation.cs
 ```
 
+
+Shared deterministic generators and trailer tools live in the repository root at `docs/scripts/macos/`.
 ## 3. What is implemented
 
 ### 3.1 Data and content
