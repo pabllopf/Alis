@@ -141,6 +141,8 @@ namespace Alis.App.Engine.Test
             Assert.True(scanned);
             string engineProject = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Alis.App.Engine.csproj"));
             Assert.DoesNotContain("Alis.App.Hub.csproj", engineProject, StringComparison.OrdinalIgnoreCase);
+            Assert.False(File.Exists(Path.Combine(root, "1_Presentation", "Hub", "src", "Alis.App.Hub.csproj")),
+                "The legacy standalone Hub project must stay removed after unifying Hub and Engine.");
             string alisProject = File.ReadAllText(Path.Combine(root, "2_Application", "Alis", "src", "Alis.csproj"));
             Assert.DoesNotContain("Alis.App.Engine", alisProject, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Alis.App.Hub", alisProject, StringComparison.OrdinalIgnoreCase);
@@ -153,8 +155,7 @@ namespace Alis.App.Engine.Test
             string root = FindRoot();
             foreach (string relative in new[]
                      {
-                         Path.Combine("1_Presentation", "Engine", "src", "Alis.App.Engine.csproj"),
-                         Path.Combine("1_Presentation", "Hub", "src", "Alis.App.Hub.csproj")
+                         Path.Combine("1_Presentation", "Engine", "src", "Alis.App.Engine.csproj")
                      })
             {
                 string project = File.ReadAllText(Path.Combine(root, relative));
@@ -167,9 +168,14 @@ namespace Alis.App.Engine.Test
             Assert.Contains("EngineBuildInfo.DecorateTitle", engine);
             Assert.Contains("DrawDebugBuildWatermark", engine);
             Assert.Contains("EngineDiagnostics", engine);
-            string hub = File.ReadAllText(Path.Combine(root, "1_Presentation", "Hub", "src", "HubEngine.cs"));
-            Assert.Contains("EngineBuildInfo.DecorateTitle", hub);
-            Assert.Contains("EngineDiagnostics", hub);
+            Assert.Contains("HostMode.Hub", engine);
+            string hubWindow = File.ReadAllText(
+                Path.Combine(root, "1_Presentation", "Engine", "src", "Hub", "HubWindow.cs"));
+            Assert.Contains("EditorMenuCatalog.BuildGroups", hubWindow);
+            Assert.Contains("TopMenuAction.ExecuteMenuAction", hubWindow);
+            string program = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Program.cs"));
+            Assert.Contains("--hub", program);
+            Assert.Contains("--editor", program);
             string settings = File.ReadAllText(
                 Path.Combine(root, "1_Presentation", "Engine", "src", "Windows", "Settings", "SettingsWindow.cs"));
             Assert.Contains("Diagnostics and traces", settings);

@@ -110,6 +110,27 @@ namespace Alis.App.Engine
         internal readonly SpaceWork _spaceWork = new SpaceWork();
 
         /// <summary>
+        ///     Last workspace mode applied to the native window title.
+        /// </summary>
+        private HostMode lastHostMode;
+
+        /// <summary>
+        ///     Initializes a new instance of the <see cref="Engine" /> class in the requested workspace mode.
+        /// </summary>
+        /// <param name="initialMode">The workspace shown first.</param>
+        public Engine(HostMode initialMode = HostMode.Editor)
+        {
+            _spaceWork.SetMode(initialMode);
+            lastHostMode = initialMode;
+        }
+
+        /// <summary>
+        ///     Gets the window title for the active workspace.
+        /// </summary>
+        private string HostWindowTitle =>
+            _spaceWork.Mode == HostMode.Hub ? "Alis Hub - by @pabllopf" : "Alis Engine - by @pabllopf";
+
+        /// <summary>
         ///     The design width used to calculate the user interface scale.
         /// </summary>
         private const float DesignWidth = 1920;
@@ -274,7 +295,7 @@ namespace Alis.App.Engine
             graphicsSession = GraphicsBackendSettings.CreatePreferredSession(
                 preferences.ResolutionWidth,
                 preferences.ResolutionHeight,
-                EngineBuildInfo.DecorateTitle("Alis Engine - by @pabllopf"),
+                EngineBuildInfo.DecorateTitle(HostWindowTitle),
                 out string backendMessage);
             if (graphicsSession == null)
             {
@@ -401,7 +422,7 @@ namespace Alis.App.Engine
             graphics.BindVertexArray(0);
 
             platform.ShowWindow();
-            platform.SetTitle(EngineBuildInfo.DecorateTitle("Alis Engine - by @pabllopf"));
+            platform.SetTitle(EngineBuildInfo.DecorateTitle(HostWindowTitle));
 
             _spaceWork.io = ImGui.GetIo();
             Logger.Info($"IMGUI VERSION {ImGui.GetVersion()}");
@@ -1554,6 +1575,23 @@ namespace Alis.App.Engine
             if (EngineBuildInfo.IsDebugBuild && EngineDiagnostics.Options.ShowDebugWatermark)
             {
                 DrawDebugBuildWatermark();
+            }
+
+            if (_spaceWork.Mode != lastHostMode)
+            {
+                lastHostMode = _spaceWork.Mode;
+                platform?.SetTitle(EngineBuildInfo.DecorateTitle(HostWindowTitle));
+            }
+
+            if (_spaceWork.IsHubMode)
+            {
+                _spaceWork.TopMenuMac.EnsureInstalled();
+                _spaceWork.HubWindow.OnRender(scaleFactor);
+
+                ImGui.Render();
+                ImDrawData hubDrawData = ImGui.GetDrawData();
+                RenderDrawData(hubDrawData);
+                return;
             }
             
             ImGui.SetNextWindowPos(_spaceWork.Viewport.WorkPos);
