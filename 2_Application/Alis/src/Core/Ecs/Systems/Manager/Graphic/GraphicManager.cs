@@ -43,6 +43,7 @@ using Alis.Core.Ecs.Kernel;
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Configuration.Graphic;
 using Alis.Core.Ecs.Systems.Configuration.Physic;
+using Alis.Core.Engine2D;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.OpenGL;
@@ -402,16 +403,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
 
 
-            if (!string.IsNullOrEmpty(Context.Setting.General.Icon))
-            {
-#if NET8_0_OR_GREATER
-                if (OperatingSystem.IsBrowser()) { platform.SetWindowIcon(Path.GetFileName(Context.Setting.General.Icon)); } else
-#endif
-                if (AssetRegistry.GetResourcePathByName(Context.Setting.General.Icon) != null)
-                {
-                    platform.SetWindowIcon(AssetRegistry.GetResourcePathByName(Context.Setting.General.Icon));
-                }
-            }
+            ApplyPlatformWindowIcon(platform, Context.Setting.General.Icon);
 
             platform.ShowWindow();
             RefreshViewportMetrics();
@@ -1098,6 +1090,27 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 {
                     sprites[i] = SpriteSortBuffer[i];
                 }
+            }
+        }
+
+
+        private static void ApplyPlatformWindowIcon(INativePlatform platform, string iconPath)
+        {
+            if (string.IsNullOrEmpty(iconPath))
+            {
+                return;
+            }
+
+            if (Engine2DPlatform.IsBrowser())
+            {
+                platform.SetWindowIcon(Path.GetFileName(iconPath));
+                return;
+            }
+
+            string resource = AssetRegistry.GetResourcePathByName(iconPath);
+            if (resource != null)
+            {
+                platform.SetWindowIcon(resource);
             }
         }
 

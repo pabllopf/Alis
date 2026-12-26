@@ -14,6 +14,7 @@ namespace Alis.Test.Engine2D
         private sealed class ThrowDevice : IGraphicsDevice
         {
             public bool ThrowOnDraw;
+            public Action OnDraw;
             public bool ThrowOnBindFramebuffer;
             public bool ThrowOnDelete;
             public string ApiName => "Throw";
@@ -66,6 +67,7 @@ namespace Alis.Test.Engine2D
             {
                 if (ThrowOnDraw)
                 {
+                    OnDraw?.Invoke();
                     throw new InvalidOperationException("draw failed");
                 }
             }
@@ -78,6 +80,7 @@ namespace Alis.Test.Engine2D
         {
             GraphicsRuntime.Clear();
             SceneGlRenderer.Dispose();
+            Assert.Equal(IntPtr.Zero, SceneGlRenderer.OutputTexture);
             ThrowDevice device = new ThrowDevice();
             GraphicsRuntime.SetActive(null, device);
             Assert.True(SceneGlRenderer.Initialize());
@@ -108,12 +111,22 @@ namespace Alis.Test.Engine2D
                 }
 
                 Assert.True(SceneGlRenderer.Render(large, view, 64, 64, null));
+                Assert.NotEqual(IntPtr.Zero, SceneGlRenderer.OutputTexture);
+                GraphicsRenderConfiguration.Apply(new GraphicsRenderOptions { FrustumCulling = false });
+                Assert.True(SceneGlRenderer.Render(large, view, 64, 64, null));
 
                 device.ThrowOnDraw = true;
                 device.ThrowOnBindFramebuffer = true;
                 Assert.False(SceneGlRenderer.Render(large, view, 64, 64, null));
                 device.ThrowOnDraw = false;
                 device.ThrowOnBindFramebuffer = false;
+                device.OnDraw = () => GraphicsRuntime.Clear();
+                device.ThrowOnDraw = true;
+                Assert.False(SceneGlRenderer.Render(large, view, 64, 64, null));
+                device.ThrowOnDraw = false;
+                device.OnDraw = null;
+                GraphicsRuntime.SetActive(null, device);
+                Assert.True(SceneGlRenderer.Initialize());
 
                 device.ThrowOnDelete = true;
                 SceneGlRenderer.Dispose();

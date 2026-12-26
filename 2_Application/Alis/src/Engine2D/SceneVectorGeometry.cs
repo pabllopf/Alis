@@ -192,7 +192,7 @@ namespace Alis.Core.Engine2D
 
         private static void AddIfDistinct(List<Vector2F> points, Vector2F point)
         {
-            if (points.Count == 0 || DistanceSquared(points[points.Count - 1], point) > 0.0000000001f)
+            if (DistanceSquared(points[points.Count - 1], point) > 0.0000000001f)
             {
                 points.Add(point);
             }
@@ -1107,7 +1107,7 @@ namespace Alis.Core.Engine2D
 
             float segmentStart = _cumulative[index];
             float segmentLength = _cumulative[index + 1] - segmentStart;
-            float t = segmentLength <= 0.00001f ? 0f : EngineMath.Clamp((d - segmentStart) / segmentLength, 0f, 1f);
+            float t = EngineMath.Clamp((d - segmentStart) / segmentLength, 0f, 1f);
             Vector2F a = _points[index];
             Vector2F b = _points[index + 1];
             position = new Vector2F(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);

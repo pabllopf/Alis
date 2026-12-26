@@ -78,7 +78,7 @@ namespace Alis.Core.Engine2D
                 for (int w = 0; w < words.Length; w++)
                 {
                     string word = words[w];
-                    string candidate = line.Length == 0 ? word : line + " " + word;
+                    string candidate = line.Length == 0 ? word : line.ToString() + " " + word;
                     if (MeasureWidth(candidate, font, factor) <= maxWidth || line.Length == 0)
                     {
                         line.Clear();
@@ -90,7 +90,7 @@ namespace Alis.Core.Engine2D
                             line.Clear();
                             foreach (string element in EnumerateTextElements(remaining))
                             {
-                                if (line.Length > 0 && MeasureWidth(line + element, font, factor) > maxWidth)
+                                if (line.Length > 0 && MeasureWidth(line.ToString() + element, font, factor) > maxWidth)
                                 {
                                     result.Lines.Add(line.ToString());
                                     line.Clear();
@@ -111,7 +111,7 @@ namespace Alis.Core.Engine2D
                             line.Clear();
                             foreach (string element in EnumerateTextElements(remaining))
                             {
-                                if (line.Length > 0 && MeasureWidth(line + element, font, factor) > maxWidth)
+                                if (line.Length > 0 && MeasureWidth(line.ToString() + element, font, factor) > maxWidth)
                                 {
                                     result.Lines.Add(line.ToString());
                                     line.Clear();
