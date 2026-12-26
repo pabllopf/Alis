@@ -1030,6 +1030,8 @@ namespace Alis.Core.Engine2D
                 StackTrace = exception.StackTrace ?? string.Empty
             };
             _errors.Add(error);
+            EngineDiagnostics.Error("Scripting", "SCRIPT_CALLBACK_ERROR", error.Message, exception,
+                "object=" + error.ObjectId + " type=" + error.TypeId + " phase=" + phase);
         }
     }
 
@@ -1215,9 +1217,11 @@ namespace Alis.Core.Engine2D
             {
                 task.Callback?.Invoke();
             }
-            catch
+            catch (Exception exception)
             {
-                // Scheduler callbacks are isolated; script owner diagnostics are handled at script lifecycle level.
+                EngineDiagnostics.Error("Scheduling", "SCHEDULER_CALLBACK_FAILED",
+                    "Scheduled callback failed for owner #" + task.OwnerId + ".", exception,
+                    "owner=" + task.OwnerId);
             }
         }
     }
@@ -1310,8 +1314,17 @@ namespace Alis.Core.Engine2D
                     continue;
                 }
 
-                snapshot[i].Handler(value);
-                invoked++;
+                try
+                {
+                    snapshot[i].Handler(value);
+                    invoked++;
+                }
+                catch (Exception exception)
+                {
+                    EngineDiagnostics.Error("Events", "EVENT_HANDLER_FAILED",
+                        "Event handler failed and was isolated: " + typeof(T).Name + ".", exception,
+                        "owner=" + snapshot[i].OwnerId);
+                }
             }
 
             return invoked;
@@ -1339,8 +1352,16 @@ namespace Alis.Core.Engine2D
                 {
                     Action action = _deferred[0];
                     _deferred.RemoveAt(0);
-                    action();
-                    processed++;
+                    try
+                    {
+                        action();
+                        processed++;
+                    }
+                    catch (Exception exception)
+                    {
+                        EngineDiagnostics.Error("Events", "DEFERRED_EVENT_FAILED",
+                            "Deferred event action failed and was isolated.", exception);
+                    }
                 }
             }
             finally
