@@ -84,7 +84,7 @@
 
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release' AND '$(RuntimeIdentifier)' != '' AND '$(RuntimeIdentifier)' != 'browser-wasm' AND '$(PublishAot)' == ''">
-        <!-- Activa NativeAOT solo para el ejecutable, sin propagar la propiedad global a los proyectos referenciados. -->
+        <!-- Enables NativeAOT only for the executable, without propagating the global property to referenced projects. -->
         <PublishAot>true</PublishAot>
     </PropertyGroup>
 
@@ -217,10 +217,10 @@
             <DmgFileName>$(PublishDir)Alis_$(RuntimeIdentifier).dmg</DmgFileName>
         </PropertyGroup>
 
-        <!-- Limpiar bundle anterior -->
+        <!-- Clean previous bundle -->
         <RemoveDir Directories="$(AppBundleDir)"/>
 
-        <!-- Crear estructura de carpetas -->
+        <!-- Create folder structure -->
         <MakeDir Directories="$(MacOSDir)"/>
         <MakeDir Directories="$(ResourcesDir)"/>
 
@@ -238,13 +238,13 @@
         <Copy SourceFiles="@(EngineOutputFiles)"
               DestinationFiles="@(EngineOutputFiles->'$(MacOSDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
 
-        <!-- Borrar dmg previo -->
+        <!-- Delete previous dmg -->
         <Delete Files="$(DmgFileName)"/>
 
-        <!-- Desmontar volumen previo si quedó montado -->
+        <!-- Unmount previous volume if it was still mounted -->
         <Exec Command="hdiutil detach /Volumes/Alis || true" IgnoreExitCode="true"/>
 
-        <!-- Crear dmg con reintento por si Spotlight bloquea -->
+        <!-- Create dmg with retry in case Spotlight blocks it -->
         <Exec Command="bash -c '
       for i in {1..3}; do
         hdiutil create -volname Alis -srcfolder &quot;$(AppBundleDir)&quot; -ov -format UDZO &quot;$(DmgFileName)&quot; &amp;&amp; exit 0
@@ -295,17 +295,17 @@
         <ZipDirectory SourceDirectory="$(PublishDir)" DestinationFile="$(ZipFileName)"/>
     </Target>
 
-       <!-- ========== PROPIEDADES DE ASSETS ========== -->
+       <!-- ========== ASSETS PROPERTIES ========== -->
        <PropertyGroup>
-           <!-- Carpeta de recursos -->
+           <!-- Resource folder -->
            <AssetsDir>$(ProjectDir)Assets</AssetsDir>
            <AssetsTargetDir>$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/</AssetsTargetDir>
            <AssetsTargetDir Condition="'$(RuntimeIdentifier)' != ''">$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/</AssetsTargetDir>
    
-           <!-- Archivos generados intermedios -->
+           <!-- Generated intermediate files -->
            <AssetsZip>$(AssetsTargetDir)assets.zip</AssetsZip>
    
-           <!-- Hash usado para detectar cambios reales de contenido -->
+           <!-- Hash used to detect real content changes -->
            <AssetHashAlgorithm Condition="'$(AssetHashAlgorithm)' == ''">SHA256</AssetHashAlgorithm>
        </PropertyGroup>
    
@@ -323,27 +323,27 @@
                Inputs="@(AssetPackInput)"
                Outputs="$(AssetsManifest)">
            <Message Importance="High"
-                    Text="[Assets] _PrepareAssetPackManifest iniciado. AssetsDir='$(AssetsDir)' AssetsManifest='$(AssetsManifest)' Algoritmo='$(AssetHashAlgorithm)'" />
+                    Text="[Assets] _PrepareAssetPackManifest started. AssetsDir='$(AssetsDir)' AssetsManifest='$(AssetsManifest)' Algorithm='$(AssetHashAlgorithm)'" />
    
            <MakeDir Directories="$(AssetsIntermediateDir)" Condition="'$(AssetsIntermediateDir)' != ''" />
    
            <Message Importance="High"
-                    Text="[Assets] Ficheros detectados: @(AssetPackInput->Count())"
+                    Text="[Assets] Files detected: @(AssetPackInput->Count())"
                     Condition="Exists('$(AssetsDir)')" />
    
-           <!-- Calcula hash por fichero y conserva metadatos (incluye FullPath) -->
+           <!-- Computes per-file hash and preserves metadata (includes FullPath) -->
            <GetFileHash Files="@(AssetPackInput)"
                         Algorithm="$(AssetHashAlgorithm)"
                         Condition="Exists('$(AssetsDir)')">
                <Output TaskParameter="Items" ItemName="AssetPackHashed" />
            </GetFileHash>
    
-           <!-- Log por fichero: ruta completa + hash -->
+           <!-- Per-file log: full path + hash -->
            <Message Importance="Normal"
                     Text="[Assets] HASH %(AssetPackHashed.FullPath) | %(AssetPackHashed.FileHash)"
                     Condition="Exists('$(AssetsDir)')" />
    
-           <!-- Manifiesto: FullPath|Hash -->
+           <!-- Manifest: FullPath|Hash -->
            <WriteLinesToFile File="$(AssetsManifest)"
                              Lines="@(AssetPackHashed->'%(FullPath)|%(FileHash)')"
                              Overwrite="true"
@@ -351,7 +351,7 @@
                              Encoding="ASCII"
                              Condition="Exists('$(AssetsDir)')" />
    
-           <!-- Caso sin carpeta de assets -->
+           <!-- Case without assets folder -->
            <WriteLinesToFile File="$(AssetsManifest)"
                              Lines="__NO_ASSETS__"
                              Overwrite="true"
@@ -360,11 +360,11 @@
                              Condition="!Exists('$(AssetsDir)')" />
    
            <Message Importance="High"
-                    Text="[Assets] Manifiesto generado en '$(AssetsManifest)'."
+                    Text="[Assets] Manifest generated at '$(AssetsManifest)'."
                     Condition="Exists('$(AssetsDir)')" />
    
            <Message Importance="High"
-                    Text="[Assets] No existe AssetsDir. Se escribe marcador __NO_ASSETS__ en el manifiesto."
+                    Text="[Assets] AssetsDir does not exist. Writing __NO_ASSETS__ marker to the manifest."
                     Condition="!Exists('$(AssetsDir)')" />
        </Target>
    
@@ -383,10 +383,10 @@
            <ZipDirectory SourceDirectory="$(AssetsDir)"
                     DestinationFile="$(AssetsZip)" />
            <Message Importance="High"
-                    Text="[Assets] ZIP generado: $(AssetsZip)" />
+                    Text="[Assets] ZIP generated: $(AssetsZip)" />
        </Target>
    
-       <!-- ========== REGISTRO DEL OUTPUT ========== -->
+       <!-- ========== OUTPUT REGISTRATION ========== -->
        <ItemGroup Condition="Exists('$(AssetsDir)')">
            <EmbeddedResource Include="$(AssetsZip)"
                              LogicalName="Alis.Assets.assets.zip"

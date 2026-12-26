@@ -212,10 +212,10 @@
         <AssetsTargetDir>$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/</AssetsTargetDir>
         <AssetsTargetDir Condition="'$(RuntimeIdentifier)' != ''">$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/</AssetsTargetDir>
 
-        <!-- Archivos generados intermedios -->
+        <!-- Intermediate generated files -->
         <AssetsZip>$(AssetsTargetDir)assets.zip</AssetsZip>
 
-        <!-- Hash usado para detectar cambios reales de contenido -->
+        <!-- Hash used to detect actual content changes -->
         <AssetHashAlgorithm Condition="'$(AssetHashAlgorithm)' == ''">SHA256</AssetHashAlgorithm>
     </PropertyGroup>
 
@@ -233,12 +233,12 @@
             Inputs="@(AssetPackInput)"
             Outputs="$(AssetsManifest)">
         <Message Importance="High"
-                 Text="[Assets] _PrepareAssetPackManifest iniciado. AssetsDir='$(AssetsDir)' AssetsManifest='$(AssetsManifest)' Algoritmo='$(AssetHashAlgorithm)'" />
+                 Text="[Assets] _PrepareAssetPackManifest started. AssetsDir='$(AssetsDir)' AssetsManifest='$(AssetsManifest)' Algorithm='$(AssetHashAlgorithm)'" />
 
         <MakeDir Directories="$(AssetsIntermediateDir)" Condition="'$(AssetsIntermediateDir)' != ''" />
 
         <Message Importance="High"
-                 Text="[Assets] Ficheros detectados: @(AssetPackInput->Count())"
+                 Text="[Assets] Files detected: @(AssetPackInput->Count())"
                  Condition="Exists('$(AssetsDir)')" />
 
         <!-- Calcula hash por fichero y conserva metadatos (incluye FullPath) -->
@@ -253,7 +253,7 @@
                  Text="[Assets] HASH %(AssetPackHashed.FullPath) | %(AssetPackHashed.FileHash)"
                  Condition="Exists('$(AssetsDir)')" />
 
-        <!-- Manifiesto: FullPath|Hash -->
+        <!-- Manifest: FullPath|Hash -->
         <WriteLinesToFile File="$(AssetsManifest)"
                           Lines="@(AssetPackHashed->'%(FullPath)|%(FileHash)')"
                           Overwrite="true"
@@ -261,7 +261,7 @@
                           Encoding="ASCII"
                           Condition="Exists('$(AssetsDir)')" />
 
-        <!-- Caso sin carpeta de assets -->
+        <!-- Case without an assets folder -->
         <WriteLinesToFile File="$(AssetsManifest)"
                           Lines="__NO_ASSETS__"
                           Overwrite="true"
@@ -270,7 +270,7 @@
                           Condition="!Exists('$(AssetsDir)')" />
 
         <Message Importance="High"
-                 Text="[Assets] Manifiesto generado en '$(AssetsManifest)'."
+                 Text="[Assets] Manifest generated at '$(AssetsManifest)'."
                  Condition="Exists('$(AssetsDir)')" />
 
         <Message Importance="High"
@@ -293,7 +293,7 @@
         <ZipDirectory SourceDirectory="$(AssetsDir)"
                  DestinationFile="$(AssetsZip)" />
         <Message Importance="High"
-                 Text="[Assets] ZIP generado: $(AssetsZip)" />
+                 Text="[Assets] ZIP generated: $(AssetsZip)" />
     </Target>
 
     <!-- ========== REGISTRO DEL OUTPUT ========== -->

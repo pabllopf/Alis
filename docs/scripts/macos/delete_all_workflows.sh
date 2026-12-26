@@ -1,24 +1,24 @@
-# ejemplo en bash usando curl
+# bash example using curl
 TOKEN=""
 OWNER="pabllopf"
 REPO="Alis"
-PER_PAGE=100  # número máximo de runs por página
+PER_PAGE=100  # maximum number of runs per page
 
 PAGE=1
 while true; do
   echo "Fetching page $PAGE..."
-  # obtenemos los workflow runs de esta página
+  # get the workflow runs for this page
   runs=$(curl -s -H "Authorization: token $TOKEN" \
     "https://api.github.com/repos/$OWNER/$REPO/actions/runs?per_page=$PER_PAGE&page=$PAGE" \
     | jq -r '.workflow_runs[].id')
 
-  # si no hay runs, terminamos
+  # if there are no runs, we are done
   if [ -z "$runs" ]; then
     echo "No more runs found. Done!"
     break
   fi
 
-  # borramos cada run
+  # delete each run
   for run_id in $runs; do
     echo "Deleting run $run_id..."
     response=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE \

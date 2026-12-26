@@ -162,7 +162,7 @@ namespace $(RootNamespace)
                              return%3b
                          }
                          
-                         // Resolución original del juego
+                         // Original game resolution
                          int gameWidth = (int)GameAlis.Context.Setting.Graphic.WindowSize.X%3b
                          int gameHeight = (int)GameAlis.Context.Setting.Graphic.WindowSize.Y%3b
                      
@@ -173,7 +173,7 @@ namespace $(RootNamespace)
                      
                          if (aspectCanvas > aspectGame)
                          {
-                             // Canvas más ancho, barras laterales
+                             // Wider canvas, side bars
                              viewportHeight = height%3b
                              viewportWidth = (int)(height * aspectGame)%3b
                              viewportX = (width - viewportWidth) / 2%3b
@@ -181,7 +181,7 @@ namespace $(RootNamespace)
                          }
                          else
                          {
-                             // Canvas más alto, barras arriba y abajo
+                             // Taller canvas, top and bottom bars
                              viewportWidth = width%3b
                              viewportHeight = (int)(width / aspectGame)%3b
                              viewportX = 0%3b
@@ -285,7 +285,7 @@ namespace $(RootNamespace)
                      
                             if (aspectCanvas > aspectGame)
                             {
-                                // Canvas más ancho, barras laterales
+                                // Wider canvas, side bars
                                 viewportHeight = CanvasHeight%3b
                                 viewportWidth = (int)(CanvasHeight * aspectGame)%3b
                                 viewportX = (CanvasWidth - viewportWidth) / 2%3b
@@ -293,7 +293,7 @@ namespace $(RootNamespace)
                             }
                             else
                             {
-                                // Canvas más alto, barras arriba y abajo
+                                // Taller canvas, top and bottom bars
                                 viewportWidth = CanvasWidth%3b
                                 viewportHeight = (int)(CanvasWidth / aspectGame)%3b
                                 viewportX = 0%3b
@@ -772,17 +772,17 @@ namespace $(RootNamespace)
         </ProjectReference>
     </ItemGroup>
 
-           <!-- ========== PROPIEDADES DE ASSETS ========== -->
+           <!-- ========== ASSETS PROPERTIES ========== -->
        <PropertyGroup>
-           <!-- Carpeta de recursos -->
+           <!-- Resource folder -->
            <AssetsDir>$(ProjectDir)Assets</AssetsDir>
            <AssetsTargetDir>$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/</AssetsTargetDir>
            <AssetsTargetDir Condition="'$(RuntimeIdentifier)' != ''">$(ProjectDir)obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/</AssetsTargetDir>
    
-           <!-- Archivos generados intermedios -->
+           <!-- Generated intermediate files -->
            <AssetsZip>$(AssetsTargetDir)assets.zip</AssetsZip>
    
-           <!-- Hash usado para detectar cambios reales de contenido -->
+           <!-- Hash used to detect real content changes -->
            <AssetHashAlgorithm Condition="'$(AssetHashAlgorithm)' == ''">SHA256</AssetHashAlgorithm>
        </PropertyGroup>
    
@@ -800,27 +800,27 @@ namespace $(RootNamespace)
                Inputs="@(AssetPackInput)"
                Outputs="$(AssetsManifest)">
            <Message Importance="High"
-                    Text="[Assets] _PrepareAssetPackManifest iniciado. AssetsDir='$(AssetsDir)' AssetsManifest='$(AssetsManifest)' Algoritmo='$(AssetHashAlgorithm)'" />
+                    Text="[Assets] _PrepareAssetPackManifest started. AssetsDir='$(AssetsDir)' AssetsManifest='$(AssetsManifest)' Algorithm='$(AssetHashAlgorithm)'" />
    
            <MakeDir Directories="$(AssetsIntermediateDir)" Condition="'$(AssetsIntermediateDir)' != ''" />
    
            <Message Importance="High"
-                    Text="[Assets] Ficheros detectados: @(AssetPackInput->Count())"
+                    Text="[Assets] Files detected: @(AssetPackInput->Count())"
                     Condition="Exists('$(AssetsDir)')" />
    
-           <!-- Calcula hash por fichero y conserva metadatos (incluye FullPath) -->
+           <!-- Computes per-file hash and preserves metadata (includes FullPath) -->
            <GetFileHash Files="@(AssetPackInput)"
                         Algorithm="$(AssetHashAlgorithm)"
                         Condition="Exists('$(AssetsDir)')">
                <Output TaskParameter="Items" ItemName="AssetPackHashed" />
            </GetFileHash>
    
-           <!-- Log por fichero: ruta completa + hash -->
+           <!-- Per-file log: full path + hash -->
            <Message Importance="Normal"
                     Text="[Assets] HASH %(AssetPackHashed.FullPath) | %(AssetPackHashed.FileHash)"
                     Condition="Exists('$(AssetsDir)')" />
    
-           <!-- Manifiesto: FullPath|Hash -->
+           <!-- Manifest: FullPath|Hash -->
            <WriteLinesToFile File="$(AssetsManifest)"
                              Lines="@(AssetPackHashed->'%(FullPath)|%(FileHash)')"
                              Overwrite="true"
@@ -828,7 +828,7 @@ namespace $(RootNamespace)
                              Encoding="ASCII"
                              Condition="Exists('$(AssetsDir)')" />
    
-           <!-- Caso sin carpeta de assets -->
+           <!-- Case without assets folder -->
            <WriteLinesToFile File="$(AssetsManifest)"
                              Lines="__NO_ASSETS__"
                              Overwrite="true"
@@ -837,11 +837,11 @@ namespace $(RootNamespace)
                              Condition="!Exists('$(AssetsDir)')" />
    
            <Message Importance="High"
-                    Text="[Assets] Manifiesto generado en '$(AssetsManifest)'."
+                    Text="[Assets] Manifest generated at '$(AssetsManifest)'."
                     Condition="Exists('$(AssetsDir)')" />
    
            <Message Importance="High"
-                    Text="[Assets] No existe AssetsDir. Se escribe marcador __NO_ASSETS__ en el manifiesto."
+                    Text="[Assets] AssetsDir does not exist. Writing __NO_ASSETS__ marker to the manifest."
                     Condition="!Exists('$(AssetsDir)')" />
        </Target>
    
@@ -860,10 +860,10 @@ namespace $(RootNamespace)
            <ZipDirectory SourceDirectory="$(AssetsDir)"
                     DestinationFile="$(AssetsZip)" />
            <Message Importance="High"
-                    Text="[Assets] ZIP generado: $(AssetsZip)" />
+                    Text="[Assets] ZIP generated: $(AssetsZip)" />
        </Target>
    
-       <!-- ========== REGISTRO DEL OUTPUT ========== -->
+       <!-- ========== OUTPUT REGISTRATION ========== -->
        <ItemGroup Condition="Exists('$(AssetsDir)')">
            <EmbeddedResource Include="$(AssetsZip)"
                              LogicalName="Alis.Assets.assets.zip"

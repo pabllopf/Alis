@@ -1,7 +1,7 @@
 <Project>
     <!--
-        Los proyectos multitarget pueden ejecutar sus inner builds en paralelo: cada TFM/RID escribe
-        sus assets en obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/,
-        de modo que assets.manifest y assets.pack ya no se comparten entre TFM/RID.
+        Multi-target projects can run their inner builds in parallel: each TFM/RID writes
+        its assets to obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/,
+        so assets.manifest and assets.pack are no longer shared across TFM/RID.
     -->
 </Project>

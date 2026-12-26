@@ -1,17 +1,17 @@
 setlocal enabledelayedexpansion
 
-REM Cambia el directorio de trabajo al que contiene los resultados
+REM Change the working directory to the one containing the results
 cd /d ..\..\..\
 
-REM Define la carpeta donde están los archivos .html y .png
+REM Define the folder containing the .html and .png files
 set "report_files=C:\repositorios\Alis\2_Application\Alis\test\bin\Debug\lib\net6.0\BenchmarkDotNet.Artifacts\results"
 set "index_location=C:\repositorios\Alis"
 set "index_file=%index_location%\index.html"
 
-REM Eliminar el archivo index.html anterior si existe
+REM Delete the previous index.html file if it exists
 if exist "%index_file%" del "%index_file%"
 
-REM Crear el nuevo archivo index.html
+REM Create the new index.html file
 (
 echo ^<!DOCTYPE html^>
 echo ^<html lang="en"^>
@@ -41,7 +41,7 @@ echo ^<body^>
 echo ^    ^<h1^>Benchmark Results^</h1^>
 ) > "%index_file%"
 
-REM Añadir el contenido del body de cada benchmark al index.html
+REM Append the body content of each benchmark to index.html
 for %%f in ("%report_files%\*.html") do (
     set "filepath=%%f"
     echo "%%f"
@@ -51,7 +51,7 @@ for %%f in ("%report_files%\*.html") do (
     echo ^    ^<div class="benchmark"^> >> "%index_file%"
     echo ^        ^<h2^>%%~nf^</h2^> >> "%index_file%"
     
-    REM Extraer y añadir el contenido del body del archivo HTML al index.html
+    REM Extract and append the body content of the HTML file to index.html
     for /f "usebackq delims=" %%j in ("!filepath!") do (
         if "%%j"=="<body>" (
             set "in_body=true"
@@ -71,13 +71,13 @@ for %%f in ("%report_files%\*.html") do (
     echo ^    ^</div^> >> "%index_file%"
 )
 
-REM Cerrar el archivo HTML
+REM Close the HTML file
 (
 echo ^</body^>
 echo ^</html^>
 ) >> "%index_file%"
 
-REM Abrir el archivo index.html en el navegador predeterminado
+REM Open index.html in the default browser
 start "" "%index_file%"
 
 endlocal
