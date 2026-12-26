@@ -21,6 +21,7 @@ namespace Alis.App.Engine.Editor
         Settings,
         Scene,
         Game,
+        Metrics,
         Changes,
         History,
         Export

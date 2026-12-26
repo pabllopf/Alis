@@ -204,6 +204,7 @@ namespace Alis.App.Engine.Menus
             Add(window, "Audio Player", "Audio Player");
             Add(window, "Preview", "Preview");
             Add(window, "Video Player", "Video Player");
+            Add(window, "Runtime Metrics", "Runtime Metrics");
             Add(window, "Settings", "Settings");
             Separator(window);
             Add(window, "Show All Tool Windows", "Show All Tool Windows");
