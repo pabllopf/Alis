@@ -1354,6 +1354,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return added;
         }
 
+#if DEBUG
+        /// <summary>
+        ///     Debug/testing helper: reveals the whole map to every human player for a long
+        ///     session so late-game content and enemy bases can be inspected immediately.
+        /// </summary>
+        public void RevealMapForTesting()
+        {
+            float radius = MathF.Max(Map.Width, Map.Height) * 2f;
+            Vector2 center = new Vector2(Map.Width * 0.5f, Map.Height * 0.5f);
+            for (int i = 0; i < _visibility.Count; i++)
+            {
+                if (_visibility[i] != null && i < Players.Count && Players[i] != null && Players[i].IsHuman)
+                {
+                    RevealPulse(i, center, radius, 86400f);
+                }
+            }
+
+            UpdateVisibility();
+        }
+
+        /// <summary>Debug/testing helper: resolves the mission immediately as victory or defeat.</summary>
+        /// <param name="victory">True for a local victory, false for a defeat.</param>
+        public void ForceFinishForTesting(bool victory)
+        {
+            if (Mission == null || Mission.IsFinished)
+            {
+                return;
+            }
+
+            Mission.ForceFinishForTesting(victory);
+            Ended = true;
+            Victory = Mission.Victory;
+        }
+#endif
+
         /// <summary>Makes an equipment type available to a player (crafting or salvage).</summary>
         public void UnlockEquipment(PlayerState player, string equipmentId, string source)
         {

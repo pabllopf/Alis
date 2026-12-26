@@ -248,6 +248,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, 18f, 12f, 112f, 30f, Loc.T("menu.language"), _game.ToggleLanguage, "language", false, true, Loc.T("tip.language"), 0.85f);
             MenuIconButton(ui, 136f, 12f, 32f, 30f, "guide", _game.OpenWiki, Loc.T("wiki.open_tip"));
             MenuIconButton(ui, 174f, 12f, 32f, 30f, "sound", _game.ToggleMute, Loc.T("tip.mute"), _game.Profile.Muted);
+#if DEBUG
+            MenuButton(ui, 212f, 12f, 108f, 30f, Loc.T("debug.panel.toggle"), _game.ToggleDebugPanel, "debug",
+                _game.DebugPanelVisible, true, Loc.T("debug.panel.toggle_tip"), 0.82f);
+#endif
 
             // Right menu panel with the active profile banner above it.
             float panelW = 352f;
