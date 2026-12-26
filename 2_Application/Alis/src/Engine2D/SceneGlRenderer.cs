@@ -176,8 +176,8 @@ namespace Alis.Core.Engine2D
 
                 Vector2F worldMin = view.WorldToScreen(new Vector2F(0f, 0f));
                 Vector2F worldMax = view.WorldToScreen(scene.WorldSize);
-                Vector2F rectMin = new Vector2F(MathF.Min(worldMin.X, worldMax.X), MathF.Min(worldMin.Y, worldMax.Y));
-                Vector2F rectMax = new Vector2F(MathF.Max(worldMin.X, worldMax.X), MathF.Max(worldMin.Y, worldMax.Y));
+                Vector2F rectMin = new Vector2F(EngineMathF.Min(worldMin.X, worldMax.X), EngineMathF.Min(worldMin.Y, worldMax.Y));
+                Vector2F rectMax = new Vector2F(EngineMathF.Max(worldMin.X, worldMax.X), EngineMathF.Max(worldMin.Y, worldMax.Y));
                 AddColoredQuad(
                     batches,
                     _whiteTexturePointer,
@@ -188,7 +188,7 @@ namespace Alis.Core.Engine2D
                     scene.BackgroundColor);
 
                 List<SceneObject> ordered = SceneRenderUtility.SortForRendering(scene);
-                Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / MathF.Max(0.0001f, view.Zoom));
+                Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / EngineMathF.Max(0.0001f, view.Zoom));
                 for (int i = 0; i < ordered.Count; i++)
                 {
                     SceneObject sceneObject = ordered[i];
@@ -271,7 +271,7 @@ namespace Alis.Core.Engine2D
 
                     device.BindTexture((uint) batch.Texture.ToInt64());
                     device.UploadBuffer(GraphicsBufferTarget.ArrayBuffer,
-                        MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(batch.Vertices)), GraphicsBufferUsage.DynamicDraw);
+                        ToVertexBytes(batch.Vertices), GraphicsBufferUsage.DynamicDraw);
                     device.DrawArrays(GraphicsPrimitiveType.Triangles, 0, batch.Vertices.Count / FloatsPerVertex);
                     LastDrawCalls++;
                 }
@@ -488,13 +488,13 @@ namespace Alis.Core.Engine2D
         {
             float dx = b.X - a.X;
             float dy = b.Y - a.Y;
-            float length = MathF.Sqrt(dx * dx + dy * dy);
+            float length = EngineMathF.Sqrt(dx * dx + dy * dy);
             if (length < 0.0001f)
             {
                 return;
             }
 
-            float half = MathF.Max(0.5f, thickness * 0.5f);
+            float half = EngineMathF.Max(0.5f, thickness * 0.5f);
             float nx = -dy / length * half;
             float ny = dx / length * half;
             Vector2F p1 = new Vector2F(a.X + nx, a.Y + ny);
@@ -509,8 +509,8 @@ namespace Alis.Core.Engine2D
             SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd);
             Vector2F start = view.WorldToScreen(worldStart);
             Vector2F end = view.WorldToScreen(worldEnd);
-            float scale = MathF.Max(MathF.Abs(sceneObject.Scale.X), MathF.Abs(sceneObject.Scale.Y));
-            float thickness = MathF.Max(1f, sceneObject.LineThickness * scale * view.Zoom);
+            float scale = EngineMathF.Max(EngineMathF.Abs(sceneObject.Scale.X), EngineMathF.Abs(sceneObject.Scale.Y));
+            float thickness = EngineMathF.Max(1f, sceneObject.LineThickness * scale * view.Zoom);
             AddSegmentQuad(batches, _whiteTexturePointer, start, end, color, thickness);
         }
 
@@ -529,6 +529,17 @@ namespace Alis.Core.Engine2D
             AddVertex(batch.Vertices, p1, new Vector2F(u0, v0), color);
             AddVertex(batch.Vertices, p3, new Vector2F(u1, v1), color);
             AddVertex(batch.Vertices, p4, new Vector2F(u0, v1), color);
+        }
+        private static ReadOnlySpan<byte> ToVertexBytes(System.Collections.Generic.List<float> vertices)
+        {
+#if NET5_0_OR_GREATER
+            return MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(vertices));
+#else
+            float[] copy = vertices.ToArray();
+            byte[] bytes = new byte[copy.Length * sizeof(float)];
+            Buffer.BlockCopy(copy, 0, bytes, 0, bytes.Length);
+            return new ReadOnlySpan<byte>(bytes);
+#endif
         }
     }
 }

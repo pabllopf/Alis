@@ -115,7 +115,7 @@ namespace Alis.Core.Engine2D
         public bool IsBlocked(int x, int y) => !InBounds(x, y) || _blocked[y * Width + x];
 
         /// <summary>Gets the traversal cost multiplier for a cell.</summary>
-        public float GetCost(int x, int y) => InBounds(x, y) ? MathF.Max(0.0001f, _cost[y * Width + x]) : float.PositiveInfinity;
+        public float GetCost(int x, int y) => InBounds(x, y) ? EngineMathF.Max(0.0001f, _cost[y * Width + x]) : float.PositiveInfinity;
 
         /// <summary>Marks a cell blocked or open and increments the version on change.</summary>
         public bool SetBlocked(int x, int y, bool blocked)
@@ -146,7 +146,7 @@ namespace Alis.Core.Engine2D
 
             float safe = float.IsNaN(cost) || cost <= 0f ? 1f : cost;
             int index = y * Width + x;
-            if (MathF.Abs(_cost[index] - safe) < 0.00001f)
+            if (EngineMathF.Abs(_cost[index] - safe) < 0.00001f)
             {
                 return false;
             }
@@ -176,8 +176,8 @@ namespace Alis.Core.Engine2D
                 return (mapX - MapOriginX, mapY - MapOriginY);
             }
 
-            return ((int)MathF.Floor((world.X - OriginX) / CellSize),
-                (int)MathF.Floor((world.Y - OriginY) / CellSize));
+            return ((int)EngineMathF.Floor((world.X - OriginX) / CellSize),
+                (int)EngineMathF.Floor((world.Y - OriginY) / CellSize));
         }
 
         /// <summary>Builds a navigation grid from a tilemap layer, blocking solids/one-way tiles and optional agent radius.</summary>
@@ -212,10 +212,10 @@ namespace Alis.Core.Engine2D
             int chunkSize = map.EffectiveChunkSize;
             foreach (TileChunk chunk in layer.LoadedChunks)
             {
-                minX = Math.Min(minX, chunk.X * chunkSize);
-                minY = Math.Min(minY, chunk.Y * chunkSize);
-                maxX = Math.Max(maxX, chunk.X * chunkSize + chunkSize - 1);
-                maxY = Math.Max(maxY, chunk.Y * chunkSize + chunkSize - 1);
+                minX = EngineMath.Min(minX, chunk.X * chunkSize);
+                minY = EngineMath.Min(minY, chunk.Y * chunkSize);
+                maxX = EngineMath.Max(maxX, chunk.X * chunkSize + chunkSize - 1);
+                maxY = EngineMath.Max(maxY, chunk.Y * chunkSize + chunkSize - 1);
             }
 
             if (minX == int.MaxValue)
@@ -256,7 +256,7 @@ namespace Alis.Core.Engine2D
                 }
             }
 
-            int radius = Math.Max(0, agentRadiusCells);
+            int radius = EngineMath.Max(0, agentRadiusCells);
             for (int y = 0; y < height; y++)
             {
                 for (int x = 0; x < width; x++)
@@ -427,7 +427,7 @@ namespace Alis.Core.Engine2D
                         continue;
                     }
 
-                    float stepCost = (diagonal ? 1.41421356f : 1f) * MathF.Max(0.0001f, _cost[neighborIndex]);
+                    float stepCost = (diagonal ? 1.41421356f : 1f) * EngineMathF.Max(0.0001f, _cost[neighborIndex]);
                     float tentative = gScore[currentIndex] + stepCost;
                     if (tentative < gScore[neighborIndex] - 0.000001f)
                     {
@@ -555,13 +555,13 @@ namespace Alis.Core.Engine2D
 
         private static float Heuristic(int x, int y, int goalX, int goalY, SceneNavPathOptions options)
         {
-            int dx = Math.Abs(goalX - x);
-            int dy = Math.Abs(goalY - y);
+            int dx = EngineMath.Abs(goalX - x);
+            int dy = EngineMath.Abs(goalY - y);
             float value;
             if (options.AllowDiagonal)
             {
-                int diagonal = Math.Min(dx, dy);
-                int straight = Math.Max(dx, dy) - diagonal;
+                int diagonal = EngineMath.Min(dx, dy);
+                int straight = EngineMath.Max(dx, dy) - diagonal;
                 value = diagonal * 1.41421356f + straight;
             }
             else
@@ -603,7 +603,7 @@ namespace Alis.Core.Engine2D
 
             public MinHeap(int capacity)
             {
-                _items = new HeapNode[Math.Max(4, capacity)];
+                _items = new HeapNode[EngineMath.Max(4, capacity)];
             }
 
             public int Count { get; private set; }
@@ -837,7 +837,7 @@ namespace Alis.Core.Engine2D
                 ReplanTimer -= deltaTime;
                 if (ReplanTimer <= 0f)
                 {
-                    ReplanTimer = MathF.Max(0f, ReplanCooldown);
+                    ReplanTimer = EngineMathF.Max(0f, ReplanCooldown);
                     bool ok = grid.TryFindPathWorld(Position, Destination, _options ?? new SceneNavPathOptions(),
                         out SceneNavPath replanned, out string error);
                     if (ok || replanned.Partial)
@@ -870,9 +870,9 @@ namespace Alis.Core.Engine2D
             Vector2F target = Path.Points[WaypointIndex];
             float dx = target.X - Position.X;
             float dy = target.Y - Position.Y;
-            float distance = MathF.Sqrt(dx * dx + dy * dy);
+            float distance = EngineMathF.Sqrt(dx * dx + dy * dy);
             bool finalWaypoint = WaypointIndex == Path.Points.Count - 1;
-            float tolerance = finalWaypoint ? MathF.Max(0.01f, ArrivalRadius) : 0.5f;
+            float tolerance = finalWaypoint ? EngineMathF.Max(0.01f, ArrivalRadius) : 0.5f;
             if (distance <= tolerance)
             {
                 if (finalWaypoint)
@@ -888,27 +888,27 @@ namespace Alis.Core.Engine2D
                 target = Path.Points[WaypointIndex];
                 dx = target.X - Position.X;
                 dy = target.Y - Position.Y;
-                distance = MathF.Sqrt(dx * dx + dy * dy);
+                distance = EngineMathF.Sqrt(dx * dx + dy * dy);
             }
 
             float desiredSpeed = MaxSpeed;
             if (finalWaypoint && SlowdownRadius > 0.001f && distance < SlowdownRadius)
             {
-                desiredSpeed = MaxSpeed * Math.Clamp(distance / SlowdownRadius, 0f, 1f);
+                desiredSpeed = MaxSpeed * EngineMath.Clamp(distance / SlowdownRadius, 0f, 1f);
             }
 
             float inv = distance > 0.0001f ? 1f / distance : 0f;
             float wantVx = dx * inv * desiredSpeed;
             float wantVy = dy * inv * desiredSpeed;
-            float maxDelta = MathF.Max(0f, Acceleration) * deltaTime;
+            float maxDelta = EngineMathF.Max(0f, Acceleration) * deltaTime;
             _velocityX = MoveTowards(_velocityX, wantVx, maxDelta);
             _velocityY = MoveTowards(_velocityY, wantVy, maxDelta);
             DesiredVelocity = new Vector2F(_velocityX, _velocityY);
             Position = new Vector2F(Position.X + _velocityX * deltaTime, Position.Y + _velocityY * deltaTime);
             float remainingX = target.X - Position.X;
             float remainingY = target.Y - Position.Y;
-            float remaining = MathF.Sqrt(remainingX * remainingX + remainingY * remainingY);
-            if (finalWaypoint && remaining <= MathF.Max(0.01f, ArrivalRadius))
+            float remaining = EngineMathF.Sqrt(remainingX * remainingX + remainingY * remainingY);
+            if (finalWaypoint && remaining <= EngineMathF.Max(0.01f, ArrivalRadius))
             {
                 Position = new Vector2F(target.X, target.Y);
                 Reached = true;
@@ -920,12 +920,12 @@ namespace Alis.Core.Engine2D
 
         private static float MoveTowards(float current, float target, float maxDelta)
         {
-            if (MathF.Abs(target - current) <= maxDelta)
+            if (EngineMathF.Abs(target - current) <= maxDelta)
             {
                 return target;
             }
 
-            return current + MathF.Sign(target - current) * maxDelta;
+            return current + EngineMathF.Sign(target - current) * maxDelta;
         }
     }
 
@@ -947,8 +947,8 @@ namespace Alis.Core.Engine2D
                 return false;
             }
 
-            int dx = Math.Abs(x1 - x0);
-            int dy = Math.Abs(y1 - y0);
+            int dx = EngineMath.Abs(x1 - x0);
+            int dy = EngineMath.Abs(y1 - y0);
             int sx = x0 < x1 ? 1 : -1;
             int sy = y0 < y1 ? 1 : -1;
             int err = dx - dy;
@@ -990,7 +990,7 @@ namespace Alis.Core.Engine2D
             }
 
             (int cx, int cy) = grid.WorldToCell(center);
-            int cellRadius = (int)MathF.Ceiling(radius / MathF.Max(0.0001f, grid.CellSize)) + 1;
+            int cellRadius = (int)EngineMathF.Ceiling(radius / EngineMathF.Max(0.0001f, grid.CellSize)) + 1;
             List<(int X, int Y, float Distance)> candidates = new List<(int, int, float)>();
             for (int y = cy - cellRadius; y <= cy + cellRadius; y++)
             {
@@ -1004,7 +1004,7 @@ namespace Alis.Core.Engine2D
                     Vector2F world = grid.CellToWorldCenter(x, y);
                     float dx = world.X - center.X;
                     float dy = world.Y - center.Y;
-                    float distance = MathF.Sqrt(dx * dx + dy * dy);
+                    float distance = EngineMathF.Sqrt(dx * dx + dy * dy);
                     if (distance <= radius + 0.0001f)
                     {
                         candidates.Add((x, y, distance));
@@ -1043,18 +1043,18 @@ namespace Alis.Core.Engine2D
 
             (int cx, int cy) = grid.WorldToCell(world);
             int bestDistance = int.MaxValue;
-            for (int radius = 0; radius <= Math.Max(0, maxRadiusCells); radius++)
+            for (int radius = 0; radius <= EngineMath.Max(0, maxRadiusCells); radius++)
             {
                 for (int y = cy - radius; y <= cy + radius; y++)
                 {
                     for (int x = cx - radius; x <= cx + radius; x++)
                     {
-                        if (Math.Max(Math.Abs(x - cx), Math.Abs(y - cy)) != radius || grid.IsBlocked(x, y))
+                        if (EngineMath.Max(EngineMath.Abs(x - cx), EngineMath.Abs(y - cy)) != radius || grid.IsBlocked(x, y))
                         {
                             continue;
                         }
 
-                        int distance = Math.Abs(x - cx) + Math.Abs(y - cy);
+                        int distance = EngineMath.Abs(x - cx) + EngineMath.Abs(y - cy);
                         if (distance < bestDistance)
                         {
                             bestDistance = distance;
@@ -1090,9 +1090,9 @@ namespace Alis.Core.Engine2D
             float slowdownRadius, float maxAcceleration)
         {
             Vector2F delta = new Vector2F(target.X - position.X, target.Y - position.Y);
-            float distance = MathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
+            float distance = EngineMathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
             float speed = slowdownRadius <= 0.0001f ? maxSpeed :
-                maxSpeed * Math.Clamp(distance / slowdownRadius, 0f, 1f);
+                maxSpeed * EngineMath.Clamp(distance / slowdownRadius, 0f, 1f);
             Vector2F desired = NormalizeOrZero(delta) * speed;
             return Limit(new Vector2F(desired.X - velocity.X, desired.Y - velocity.Y), maxAcceleration);
         }
@@ -1108,7 +1108,7 @@ namespace Alis.Core.Engine2D
                 for (int i = 0; i < neighbors.Count; i++)
                 {
                     Vector2F delta = new Vector2F(position.X - neighbors[i].X, position.Y - neighbors[i].Y);
-                    float distance = MathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
+                    float distance = EngineMathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
                     if (distance > 0.0001f && distance < radius)
                     {
                         Vector2F away = NormalizeOrZero(delta) * (1f - distance / radius);
@@ -1128,13 +1128,13 @@ namespace Alis.Core.Engine2D
 
         private static Vector2F NormalizeOrZero(Vector2F value)
         {
-            float length = MathF.Sqrt(value.X * value.X + value.Y * value.Y);
+            float length = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);
             return length <= 0.00001f ? default : new Vector2F(value.X / length, value.Y / length);
         }
 
         private static Vector2F Limit(Vector2F value, float max)
         {
-            float length = MathF.Sqrt(value.X * value.X + value.Y * value.Y);
+            float length = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);
             if (length <= max || length <= 0.00001f)
             {
                 return value;
