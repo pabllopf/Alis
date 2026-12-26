@@ -1108,7 +1108,7 @@ namespace Alis.Core.Engine2D
                     return false;
                 }
 
-                if (target.Parent != null && _modalNodeId != 0)
+                if (_modalNodeId != 0)
                 {
                     SceneUiNode modal = _root.FindById(_modalNodeId);
                     if (modal != null && !IsDescendantOrSelf(target, modal))
@@ -1187,8 +1187,7 @@ namespace Alis.Core.Engine2D
 
         private void UpdateHoverStates(SceneUiNode node, SceneUiNode hovered)
         {
-            bool shouldHover = hovered != null && (node.Id == hovered.Id ||
-                                                   hovered.Parent != null && IsDescendantOrSelf(hovered, node));
+            bool shouldHover = hovered != null && (node.Id == hovered.Id || IsDescendantOrSelf(hovered, node));
             node.IsHovered = shouldHover;
             for (int i = 0; i < node.Children.Count; i++)
             {

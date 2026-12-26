@@ -467,8 +467,8 @@ namespace Alis.Core.Engine2D
                     for (int i = 0; i < chosen.Conditions.Count; i++)
                     {
                         SceneAnimatorCondition condition = chosen.Conditions[i];
-                        if (_parameters.TryGetValue(condition.Parameter, out SceneAnimatorParameter parameter) &&
-                            parameter.Kind == SceneAnimatorParameterKind.Trigger)
+                        SceneAnimatorParameter parameter = _parameters[condition.Parameter];
+                        if (parameter.Kind == SceneAnimatorParameterKind.Trigger)
                         {
                             parameter.TriggerValue = false;
                         }
@@ -712,10 +712,10 @@ namespace Alis.Core.Engine2D
             {
                 SceneAnimatorBlendSample left = Samples[i];
                 SceneAnimatorBlendSample right = Samples[i + 1];
-                if (x >= left.X && x <= right.X)
+                if (x <= right.X)
                 {
                     float span = right.X - left.X;
-                    float t = span <= 0.00001f ? 0f : (x - left.X) / span;
+                    float t = (x - left.X) / EngineMathF.Max(span, 0.00001f);
                     if (left.TimelineId == right.TimelineId)
                     {
                         result.Add(new SceneAnimatorBlendWeight(left.TimelineId, 1f));

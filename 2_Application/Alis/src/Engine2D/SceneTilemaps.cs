@@ -1477,7 +1477,7 @@ namespace Alis.Core.Engine2D
             for (int i = 1; i < text.Length - 1; i++)
             {
                 char c = text[i];
-                if (c == '"' && (i == 0 || text[i - 1] != '\\'))
+                if (c == '"' && text[i - 1] != '\\')
                 {
                     inString = !inString;
                 }

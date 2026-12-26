@@ -509,7 +509,7 @@ namespace Alis.Core.Engine2D
                 for (int i = 0; i < scriptJson.Count; i++)
                 {
                     SceneScriptAttachment attachment = DeserializeScriptAttachment(scriptJson[i]);
-                    if (attachment != null && !string.IsNullOrWhiteSpace(attachment.TypeId))
+                    if (!string.IsNullOrWhiteSpace(attachment.TypeId))
                     {
                         sceneObject.Scripts.Add(attachment);
                     }

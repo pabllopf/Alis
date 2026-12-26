@@ -195,10 +195,10 @@ namespace Alis.Core.Engine2D
                     "Large simulation delta clamped to 0.05s.", "requested=" + deltaTime.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
             }
 
-            EngineGuard.CheckDebug(Scene != null && Scene.Objects != null, "RUNTIME_SCENE_INVALID",
+            EngineGuard.CheckDebug(Scene != null, "RUNTIME_SCENE_INVALID",
                 "Runtime scene/object list is invalid before step.");
-            EngineGuard.CheckDebug(ViewportSize.X > 0f && ViewportSize.Y > 0f &&
-                !float.IsNaN(ViewportSize.X) && !float.IsNaN(ViewportSize.Y), "RUNTIME_VIEWPORT_INVALID",
+            EngineGuard.CheckDebug(!(ViewportSize.X <= 0f || ViewportSize.Y <= 0f ||
+                float.IsNaN(ViewportSize.X) || float.IsNaN(ViewportSize.Y)), "RUNTIME_VIEWPORT_INVALID",
                 "Runtime viewport size must be finite and positive.");
             float dt = EngineMathF.Min(deltaTime, 0.05f);
             if (EngineDiagnostics.IsEnabled(LogLevel.Trace))

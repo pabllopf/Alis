@@ -280,6 +280,8 @@ namespace Alis.Test.Engine2D
             };
             string described = manual.Describe();
             Assert.Contains("api=MyApi", described);
+            manual.GraphicsFramebufferAvailable = true;
+            Assert.Contains("fbo=on", manual.Describe());
             Assert.True(manual.AllCoreModulesPresent);
             Assert.Equal("physics=unavailable ecs=unavailable audio=unavailable graphics=unavailable", EngineModuleSnapshot.Empty.Describe());
 
@@ -294,6 +296,8 @@ namespace Alis.Test.Engine2D
                 Assert.Equal("FakeApi", deviceSnapshot.GraphicsBackendId);
                 Assert.Equal("FakeApi", deviceSnapshot.GraphicsApi);
 
+                device.ApiName = null;
+                Assert.Equal(string.Empty, runtime.ModuleStatus().GraphicsApi);
                 device.ApiName = string.Empty;
                 EngineModuleSnapshot emptyApi = runtime.ModuleStatus();
                 Assert.Equal("device", emptyApi.GraphicsBackendId);

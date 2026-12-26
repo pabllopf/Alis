@@ -509,7 +509,9 @@ namespace Alis.Core.Ecs.Components.Render
                 return Image.LoadImageFromResources(nameToLoadFile);
             }, out width, out height);
             Size = new Vector2F(width, height);
-            TextureShared = Texture != 0 && !string.IsNullOrEmpty(resourceName);
+            bool hasTexture = Texture != 0;
+            bool hasResource = !string.IsNullOrEmpty(resourceName);
+            TextureShared = hasTexture && hasResource;
         }
 
         /// <summary>

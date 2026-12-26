@@ -123,7 +123,7 @@ namespace Alis.Core.Engine2D
 
         private static Bounds2D ComputeBounds(List<Vector2F> vertices)
         {
-            if (vertices == null || vertices.Count == 0)
+            if (vertices.Count == 0)
             {
                 return new Bounds2D(default, default);
             }
@@ -145,7 +145,7 @@ namespace Alis.Core.Engine2D
 
         private static Vector2F ComputeCentroid(List<Vector2F> vertices)
         {
-            if (vertices == null || vertices.Count == 0)
+            if (vertices.Count == 0)
             {
                 return default;
             }

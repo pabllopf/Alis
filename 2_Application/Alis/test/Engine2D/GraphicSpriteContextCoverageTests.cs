@@ -24,6 +24,7 @@ using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs;
+using Alis.Core.Engine2D;
 using Alis.Core.Ecs.Components;
 using Alis.Core.Ecs.Components.Collider;
 using Alis.Core.Ecs.Components.Render;
@@ -400,6 +401,13 @@ namespace Alis.Test.Core.Coverage
             long start = Stopwatch.GetTimestamp();
             ContextHandler.WaitForFrameDeadline(start, 0.005);
             Assert.True(Stopwatch.GetTimestamp() >= start);
+
+            for (int i = 0; i < 8; i++)
+            {
+                long spinNow = Stopwatch.GetTimestamp();
+                ContextHandler.WaitForFrameDeadline(spinNow, 0.0019);
+                Assert.True(Stopwatch.GetTimestamp() >= spinNow);
+            }
         }
 
         // ------------------------------------------------------------------
@@ -1458,6 +1466,125 @@ namespace Alis.Test.Core.Coverage
             stored.Visible = false;
             stored.Render(gameObject, new Vector2F(0f, 0f), new Vector2F(100f, 100f), 32f);
             Assert.False(stored.Visible);
+        }
+
+        [Fact]
+        public void GraphicAndSprite_RemainingBranches()
+        {
+            InjectedGraphicManager nullContext = new InjectedGraphicManager(null, null);
+            MethodInfo fallbackWidth = typeof(GraphicManager).GetMethod("FallbackWindowWidth",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo fallbackHeight = typeof(GraphicManager).GetMethod("FallbackWindowHeight",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.Equal(800, (int) fallbackWidth.Invoke(nullContext, null));
+            Assert.Equal(600, (int) fallbackHeight.Invoke(nullContext, null));
+
+            WithGl(FakeProcAddress, () =>
+            {
+                ResetFakeGlState();
+                FakeViewportWidth = 1;
+                FakeViewportHeight = 1;
+                string path = CreateTempPath("raw-limit0");
+                File.WriteAllBytes(path, Array.Empty<byte>());
+                try
+                {
+                    Context context = new Context(new Setting());
+                    InjectedGraphicManager manager = new InjectedGraphicManager(context, null);
+                    manager.RecordRawPath = path;
+                    manager.RecordFrameLimit = 0;
+                    InvokeGraphicManagerPrivate(manager, "ProcessRawRecording");
+                    InvokeGraphicManagerPrivate(manager, "ProcessRawRecording");
+                    object stream = RecordStreamField.GetValue(manager);
+                    Assert.NotNull(stream);
+                    ((IDisposable) stream).Dispose();
+                    RecordStreamField.SetValue(manager, null);
+                    Assert.Equal(8, new FileInfo(path).Length);
+                    RecordCompletedField.SetValue(manager, false);
+                    Assert.False((bool) RecordCompletedField.GetValue(manager));
+
+                    Context badContext = new Context(new Setting());
+                    InjectedGraphicManager badManager = new InjectedGraphicManager(badContext, null);
+                    badManager.RecordRawPath = Path.Combine(Path.GetTempPath(), "no_dir_" + Guid.NewGuid().ToString("N"), "raw.bin");
+                    InvokeGraphicManagerPrivate(badManager, "ProcessRawRecording");
+                    Assert.True((bool) RecordCompletedField.GetValue(badManager));
+                }
+                finally
+                {
+                    SafeDelete(path);
+                }
+            });
+
+            WithGl(FakeProcAddress, () =>
+            {
+                ResetFakeGlState();
+                Context context = new Context(new Setting());
+                context.Ui.Rect(0f, 0f, 10f, 10f, Color.White);
+                InjectedGraphicManager uiManager = new InjectedGraphicManager(context, null);
+                InvokeGraphicManagerPrivate(uiManager, "RenderUiOverlay");
+                FieldInfo metricsField = typeof(GraphicManager).GetField("_viewportMetricsValid",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                metricsField.SetValue(uiManager, true);
+                InvokeGraphicManagerPrivate(uiManager, "RenderUiOverlay");
+            });
+
+            WithGl(FakeProcAddress, () =>
+            {
+                Context context = new Context(new Setting());
+                Scene scene = new Scene();
+                GameObject onlyNegative = scene.Create<Transform, Sprite>(
+                    new Transform(new Vector2F(5000f, 5000f), 0f),
+                    new Sprite(context, string.Empty, -1));
+                GameObject cameraObject = scene.Create();
+                cameraObject.Add(new Camera(context, new Vector2F(0f, 0f), new Vector2F(100f, 100f)));
+                WorldEffectsBatch effects = context.WorldEffects;
+                effects.Particle(new ParticleEffect
+                {
+                    Position = Vector2F.Zero, Size = 1f, Stretch = 1f, Rotation = 0f,
+                    Color = Color.White, Shape = ParticleShape.Soft, Seed = 0.5f, Depth = 0
+                });
+                foreach (RefTuple<Camera> camera in scene.Query<With<Camera>>().Enumerate<Camera>())
+                {
+                    GraphicManager.RenderSprites(scene.Query<With<Sprite>>().EnumerateWithEntities(), effects, camera, 32f);
+                }
+
+                Assert.Equal(-1, onlyNegative.Get<Sprite>().Depth);
+            });
+
+            Sprite sprite = new Sprite(new Context(), string.Empty, 0);
+            sprite.SetSheetFrame(-1, -1, 2, 2);
+            sprite.SetSheetFrame(5, 5, 2, 2);
+            sprite.SetSheetFrame(1, 1, 2, 2);
+            Assert.Equal(0.5f, sprite.UvOffsetX, 3);
+            WithGl(FakeProcAddress, () =>
+            {
+                Sprite emptyName = new Sprite(new Context(), string.Empty, 0);
+                try
+                {
+                    emptyName.LoadTexture(string.Empty);
+                }
+                catch (Exception)
+                {
+                }
+
+                Assert.False(GetSpriteInstanceField<bool>(emptyName, SpriteTextureSharedField));
+            });
+
+            MethodInfo applyIcon = typeof(GraphicManager).GetMethod("ApplyPlatformWindowIcon",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(applyIcon);
+            FakeNativePlatform iconPlatform = new FakeNativePlatform();
+            applyIcon.Invoke(null, new object[] { iconPlatform, null });
+            Assert.Empty(iconPlatform.IconPaths);
+            Engine2DPlatform.SetBrowserOverride(() => true);
+            try
+            {
+                applyIcon.Invoke(null, new object[] { iconPlatform, "folder/icon.png" });
+                Assert.Equal("icon.png", Assert.Single(iconPlatform.IconPaths));
+            }
+            finally
+            {
+                Engine2DPlatform.ResetOverrides();
+            }
         }
     }
 }
