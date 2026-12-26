@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Alis.App.Engine.Core;
+using Alis.App.Engine.Entity;
+using Alis.App.Engine.Editor;
+using Alis.App.Engine.Export;
+using Alis.App.Engine.Menus;
+using Alis.App.Engine.Windows;
+using Alis.Extension.Graphic.Ui;
+using Xunit;
+
+namespace Alis.App.Engine.Test.Export
+{
+    /// <summary>Tests for engine export targets, command generation, CLI and the export window.</summary>
+    public class EngineExportTests
+    {
+        [Fact]
+        public void Targets_CoverWindowsMacLinuxAndWebWithExpectedArguments()
+        {
+            IReadOnlyList<EngineExportTarget> targets = EngineExportService.GetTargets();
+            string[] requiredIds =
+            {
+                "windows-x64", "windows-x86", "windows-arm64", "macos-arm64", "macos-x64",
+                "linux-x64", "linux-arm64", "linux-arm", "web"
+            };
+            for (int i = 0; i < requiredIds.Length; i++)
+            {
+                Assert.Contains(targets, target => target.Id == requiredIds[i]);
+                Assert.NotNull(EngineExportService.FindTarget(requiredIds[i]));
+            }
+
+            EngineExportTarget web = EngineExportService.FindTarget("browser-wasm");
+            Assert.NotNull(web);
+            Assert.Equal("web", web.Id);
+            Assert.Equal(EngineExportPlatform.Web, web.Platform);
+            Assert.False(web.DefaultNativeAot);
+
+            EngineExportTarget windows = EngineExportService.FindTarget("win-x64");
+            Assert.NotNull(windows);
+            Assert.Equal(EngineExportPlatform.Windows, windows.Platform);
+            EngineExportTarget linuxArm = EngineExportService.FindTarget("linux-arm64");
+            Assert.NotNull(linuxArm);
+            Assert.Equal(EngineExportPlatform.Linux, linuxArm.Platform);
+            Assert.Null(EngineExportService.FindTarget("not-a-target"));
+
+            string host = EngineExportService.GetHostRid();
+            Assert.False(string.IsNullOrWhiteSpace(host));
+            EngineExportTarget hostTarget = EngineExportService.FindTarget(host);
+            if (hostTarget != null && host != "browser-wasm")
+            {
+                Assert.True(hostTarget.DefaultNativeAot);
+            }
+
+            string project = Path.Combine(Path.GetTempPath(), "Alis.App.Engine.csproj");
+            List<string> args = EngineExportService.BuildPublishArguments(project, windows, "/tmp/out/publish", false);
+            Assert.Equal("publish", args[0]);
+            Assert.Equal(project, args[1]);
+            Assert.Contains("-c", args);
+            Assert.Contains("Release", args);
+            Assert.Contains("-f", args);
+            Assert.Contains("net8.0", args);
+            Assert.Contains("-r", args);
+            Assert.Contains("win-x64", args);
+            Assert.Contains("--self-contained", args);
+            Assert.Contains("-p:PublishAot=false", args);
+            Assert.Contains("-o", args);
+            Assert.Contains("/tmp/out/publish", args);
+            Assert.Contains("-v:quiet", args);
+
+            List<string> aotArgs = EngineExportService.BuildPublishArguments(project, web, "/tmp/out/web", true);
+            Assert.DoesNotContain("-p:PublishAot=false", aotArgs);
+            Assert.DoesNotContain("-p:PublishAot=true", aotArgs);
+            string command = EngineExportService.FormatCommand("dotnet", aotArgs);
+            Assert.StartsWith("dotnet publish", command);
+            Assert.Contains("-r browser-wasm", command);
+        }
+
+        [Fact]
+        public void Service_ResolvesProjectRejectsInvalidRequestsAndCliListsTargets()
+        {
+            Assert.True(EngineExportService.ResolveEngineProject(string.Empty, out string project, out string error), error);
+            Assert.True(File.Exists(project));
+            Assert.EndsWith("Alis.App.Engine.csproj", project);
+            Assert.False(EngineExportService.ResolveEngineProject(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid().ToString("N") + ".csproj"),
+                out _, out string missingError));
+            Assert.Contains("not found", missingError);
+
+            EngineExportResult nullRequest = EngineExportService.Export(null);
+            Assert.False(nullRequest.Success);
+            Assert.Contains("null", nullRequest.Message);
+
+            EngineExportResult unknown = EngineExportService.Export(new EngineExportRequest {TargetId = "unknown"});
+            Assert.False(unknown.Success);
+            Assert.Contains("Unknown export target", unknown.Message);
+
+            EngineExportResult badProject = EngineExportService.Export(new EngineExportRequest
+            {
+                TargetId = "windows-x64",
+                ProjectFile = Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid().ToString("N") + ".csproj"),
+                OutputRoot = Path.Combine(Path.GetTempPath(), "alis-export-test-" + Guid.NewGuid().ToString("N"))
+            });
+            Assert.False(badProject.Success);
+            Assert.Contains("not found", badProject.Message);
+
+            StringWriter output = new StringWriter();
+            StringWriter errorWriter = new StringWriter();
+            Assert.Equal(0, EngineExportCli.Run(new[] {"--list-export-targets"}, output, errorWriter));
+            string list = output.ToString();
+            Assert.Contains("windows-x64", list);
+            Assert.Contains("macos-arm64", list);
+            Assert.Contains("linux-x64", list);
+            Assert.Contains("browser-wasm", list);
+
+            output = new StringWriter();
+            errorWriter = new StringWriter();
+            Assert.Equal(2, EngineExportCli.Run(new[] {"--export"}, output, errorWriter));
+            Assert.Contains("usage", errorWriter.ToString(), StringComparison.OrdinalIgnoreCase);
+            errorWriter = new StringWriter();
+            Assert.Equal(2, EngineExportCli.Run(new[] {"--export", "not-a-target"}, new StringWriter(), errorWriter));
+            Assert.Contains("unknown export target", errorWriter.ToString());
+            Assert.Equal(2, EngineExportCli.Run(new[] {"--unknown"}, new StringWriter(), new StringWriter()));
+        }
+
+        [Fact]
+        public void TopMenuExportActions_OpenTheDedicatedWindow()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "alis-export-ui-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            SpaceWork spaceWork = new SpaceWork
+            {
+                Project = new Project("Export Test", root, "Local", "now", "1.0.0")
+            };
+            TopMenuAction.SetSpaceWork(spaceWork);
+            try
+            {
+                Assert.False(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Export));
+                TopMenuAction.ExecuteMenuAction("Export...");
+                Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Export));
+                spaceWork.ToolWindows.Hide(EditorToolWindowId.Export);
+                TopMenuAction.ExecuteMenuAction("Build Profiles");
+                Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Export));
+            }
+            finally
+            {
+                TopMenuAction.SetSpaceWork(null);
+                if (Directory.Exists(root))
+                {
+                    Directory.Delete(root, true);
+                }
+            }
+        }
+
+        [NativeImGuiFact]
+        public void ExportWindow_RendersTargetsAndOptionsWithFramedContext()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "alis-export-render-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                using NativeImGuiSession session = NativeImGuiSession.Create();
+                SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+                spaceWork.Project = new Project("Export UI", root, "Local", "now", "1.0.0");
+                ExportWindow window = new ExportWindow(spaceWork);
+                ImDrawData drawData = session.RenderWindow(window.Render);
+                Assert.True(drawData.Valid != 0);
+                Assert.True(drawData.TotalVtxCount > 0);
+                Assert.False(window.IsExporting);
+                Assert.Null(window.LastResult);
+            }
+            finally
+            {
+                if (Directory.Exists(root))
+                {
+                    Directory.Delete(root, true);
+                }
+            }
+        }
+    }
+}

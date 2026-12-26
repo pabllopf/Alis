@@ -56,6 +56,7 @@ namespace Alis.App.Engine.Menus
             MenuActions["New Project"] = NewProject;
             MenuActions["Open Project"] = OpenProject;
             MenuActions["Save Project"] = SaveProject;
+            MenuActions["Export..."] = ShowExport;
             MenuActions["Build Profiles"] = BuildProfiles;
             MenuActions["Build And Run"] = BuildAndRun;
             MenuActions["Close"] = Close;
@@ -674,20 +675,15 @@ namespace Alis.App.Engine.Menus
             Save();
         }
 
+        private static void ShowExport()
+        {
+            ShowWindow(EditorToolWindowId.Export);
+            Status(Loc.T("Export window opened."));
+        }
+
         private static void BuildProfiles()
         {
-            if (_spaceWork == null)
-            {
-                Status(Loc.T("No editor is available."));
-                return;
-            }
-
-            string message = Loc.F("Build profile: {0} | {1}",
-                EngineBuildInfo.DescribeBuild(EngineBuildInfo.IsDebugBuild),
-                EngineRuntimeSettings.Graphics.Describe());
-            _spaceWork.ConsoleWindow?.WriteLine(message);
-            Status(message);
-            ShowWindow(EditorToolWindowId.Console);
+            ShowExport();
         }
 
         private static void BuildAndRun()

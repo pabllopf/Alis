@@ -269,5 +269,46 @@ namespace Alis.App.Engine.Test
             Assert.Contains("EditorToolWindowId.History", bottom);
             Assert.Contains("Open Git history and branches", bottom);
         }
+
+        [Fact]
+        public void EngineExport_SupportsDesktopWebTargetsCliAndDedicatedWindow()
+        {
+            string root = FindRoot();
+            string[] files =
+            {
+                Path.Combine("1_Presentation", "Engine", "src", "Export", "EngineExportService.cs"),
+                Path.Combine("1_Presentation", "Engine", "src", "Export", "EngineExportCli.cs"),
+                Path.Combine("1_Presentation", "Engine", "src", "Windows", "ExportWindow.cs"),
+                Path.Combine("1_Presentation", "Engine", "test", "Export", "EngineExportTests.cs")
+            };
+            foreach (string relative in files)
+            {
+                Assert.True(File.Exists(Path.Combine(root, relative)), "Missing export file: " + relative);
+            }
+
+            string service = File.ReadAllText(Path.Combine(root, files[0]));
+            foreach (string rid in new[] { "win-x64", "win-x86", "win-arm64", "osx-arm64", "osx-x64", "linux-x64", "linux-arm64", "linux-arm", "browser-wasm" })
+            {
+                Assert.Contains(rid, service);
+            }
+
+            Assert.Contains("ArgumentList", service);
+            Assert.Contains("PublishAot", service);
+            Assert.Contains("ZipFile.CreateFromDirectory", service);
+            Assert.Contains("WaitForExitAsync", service);
+            Assert.DoesNotContain("cmd.exe", service, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("/bin/sh", service, StringComparison.OrdinalIgnoreCase);
+
+            string catalog = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Menus", "EditorMenuCatalog.cs"));
+            Assert.Contains("Export...", catalog);
+            Assert.Contains("Build Profiles", catalog);
+            string program = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Program.cs"));
+            Assert.Contains("--export", program);
+            Assert.Contains("--list-export-targets", program);
+            string bottom = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Menus", "BottomMenu.cs"));
+            Assert.Contains("EditorToolWindowId.Export", bottom);
+            string engine = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Engine.cs"));
+            Assert.Contains("ExportWindow.WindowName", engine);
+        }
     }
 }

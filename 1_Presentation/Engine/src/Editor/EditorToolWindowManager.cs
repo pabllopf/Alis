@@ -22,7 +22,8 @@ namespace Alis.App.Engine.Editor
         Scene,
         Game,
         Changes,
-        History
+        History,
+        Export
     }
 
     /// <summary>

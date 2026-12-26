@@ -137,6 +137,7 @@ namespace Alis.App.Engine.Menus
             DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer"));
             DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Changes, FontAwesome5.FileAlt, Loc.T("Git Changes"));
             DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.History, FontAwesome5.History, Loc.T("Git History & Branches"));
+            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Export, FontAwesome5.FileExport, Loc.T("Export / Build"));
 
             DrawOverlaySeparator(drawList, ref cursor, y);
 
@@ -390,6 +391,7 @@ namespace Alis.App.Engine.Menus
             DrawToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer"));
             DrawToolButton(EditorToolWindowId.Changes, FontAwesome5.FileAlt, Loc.T("Git Changes"));
             DrawToolButton(EditorToolWindowId.History, FontAwesome5.History, Loc.T("Git History & Branches"));
+            DrawToolButton(EditorToolWindowId.Export, FontAwesome5.FileExport, Loc.T("Export / Build"));
 
             if (editor != null)
             {

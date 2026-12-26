@@ -36,6 +36,7 @@ namespace Alis.App.Engine.Menus
             Add(file, "Open Project", "Open Project");
             Add(file, "Save Project", "Save Project");
             Separator(file);
+            Add(file, "Export...", "Export...");
             Add(file, "Build Profiles", "Build Profiles");
             Add(file, "Build And Run", "Build And Run");
             Separator(file);

@@ -1642,6 +1642,7 @@ namespace Alis.App.Engine
             DrawSidebarToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console (Shift+click to hide)"));
             DrawSidebarToolButton(EditorToolWindowId.Changes, FontAwesome5.FileAlt, Loc.T("Git Changes (Shift+click to hide)"));
             DrawSidebarToolButton(EditorToolWindowId.History, FontAwesome5.History, Loc.T("Git History & Branches (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Export, FontAwesome5.FileExport, Loc.T("Export / Build (Shift+click to hide)"));
             ImGui.PopFont();
 
             ImGui.End();
@@ -2001,6 +2002,7 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(ConsoleWindow.NameWindow, dockIdCenterBottomLeft);
             ImGui.DockBuilderDockWindow(ChangesWindow.WindowName, dockIdCenterBottomLeft);
             ImGui.DockBuilderDockWindow(HistoryWindow.WindowName, dockIdCenterBottomLeft);
+            ImGui.DockBuilderDockWindow(ExportWindow.WindowName, dockIdCenterBottomLeft);
 
             if (_spaceWork.ToolWindows != null)
             {
@@ -2018,6 +2020,7 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Console, dockIdCenterBottomLeft);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Changes, dockIdCenterBottomLeft);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.History, dockIdCenterBottomLeft);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Export, dockIdCenterBottomLeft);
             }
 
             ImGui.DockBuilderFinish(dockspaceId);

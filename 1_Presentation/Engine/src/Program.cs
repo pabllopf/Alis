@@ -27,6 +27,8 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
+
 namespace Alis.App.Engine
 {
     /// <summary>
@@ -41,6 +43,19 @@ namespace Alis.App.Engine
         public static void Main(string[] args)
         {
             Alis.App.Engine.Localization.EngineLocalization.Initialize();
+            if (args != null && args.Length > 0 &&
+                (string.Equals(args[0], "--export", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(args[0], "--list-export-targets", StringComparison.OrdinalIgnoreCase)))
+            {
+                int exportCode = Alis.App.Engine.Export.EngineExportCli.Run(args);
+                if (exportCode != 0)
+                {
+                    System.Environment.ExitCode = exportCode;
+                }
+
+                return;
+            }
+
             if (args != null && args.Length > 0)
             {
                 int exitCode = Alis.Core.Engine2D.EngineCli.Run(args);
