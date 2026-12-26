@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-25",
-  "commit": "058edcf021c454bbfdebef7f917652eb3cc3e573",
+  "commit": "ee9f47dd6fc7451eafc1a93462cf7dd188e34813",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
@@ -10,7 +10,8 @@
     "engineTests": 291,
     "alisTests": 1096,
     "coreGraphicNetstandard20": "Compilación correcta 0 errores",
-    "engineUi": "No modificada en esta iteración"
+    "engineUi": "No modificada en esta iteración",
+    "alisNetstandard20": "Compilación correcta 0 errores"
   },
   "items": [
     {
@@ -21,7 +22,7 @@
     {
       "id": "CMP-02",
       "status": "PARTIAL",
-      "evidence": "Alis.Core.Graphic Release netstandard2.0 compila; falta matriz/harness completo de librerías y consumidores legacy",
+      "evidence": "Alis.Core.Graphic y Alis (Engine2D) compilan en Release netstandard2.0; falta harness completo de librerías y consumidores legacy",
       "tests": [
         "2_Application/Alis/test/Engine2D/PlatformCapabilitiesTests.cs"
       ]

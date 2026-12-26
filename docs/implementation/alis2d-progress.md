@@ -1,6 +1,6 @@
 # ALIS 2D — Avance de implementación sobre el plan maestro
 
-Fecha: 25/12/2026. Base auditada: H0 + implementación incremental sobre proyectos existentes.
+Fecha: 26/12/2026. Base auditada: H0 + implementación incremental y reorganización por módulos.
 No se crearon módulos, assemblies ni proyectos nuevos; todo el código nuevo C# vive en
 `2_Application/Alis/src/Engine2D`, `4_Operation/Graphic/src` y sus tests unitarios (`2_Application/Alis/test/Engine2D` y `4_Operation/Graphic/test`).
 Los requisitos D/X del plan (multijugador de red, secuenciador cinematográfico, VFX graph, recarga
@@ -42,8 +42,8 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **H5:** state machine/blend spaces, esqueleto CPU/IK/skinning y grid/nav steering base; faltan navmesh,
   constraints avanzados, retarget/import, VFX GPU (bloqueado por capability) y herramientas de autoría.
 - **H6:** pendiente de ejecución nativa en los 17 TFM / 12 RID reales; `compatibility/results.json` mantiene
-  estados honestos (solo `netstandard2.0` añade `COMPILED` para `Alis.Core.Graphic`; `osx-arm64`/`browser-wasm`
-  conservan evidencia previa de pruebas en host).
+  estados honestos (solo `netstandard2.0` añade `COMPILED` para `Alis.Core.Graphic` y `Alis` con Engine2D;
+  `osx-arm64`/`browser-wasm` conservan evidencia de publicación/pruebas en host).
 
 ## Deuda / pendientes priorizados
 
@@ -71,4 +71,7 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Hub (`1_Presentation/Hub`)**: queda la app Hub: secciones/ventanas, modelos de proyecto/release/galería,
   menús, localización del Hub, bucle de host y bootstrap; `ImageLoader`/`PlatformLauncher` se movieron a Graphic.
 - Tests genéricos movidos a `2_Application/Alis/test/Engine2D` (namespace `Alis.Test.Engine2D`); los tests de
-  integración con `EditorState` permanecen en `1_Presentation/Engine/test`.
+  integración con `EditorState` permanecen en `1_Presentation/Engine/test`. El módulo `Alis` compila además en
+  Release `netstandard2.0` mediante helpers internos de compatibilidad (`Engine2DCompat.cs`).
+- **Selector de backend**: `GraphicsBackendSelector` en `Alis.Core.Graphic.Backends` (preferencia/fallback y
+  selección de sesión); `GraphicsBackendSettings` del editor solo registra los módulos opcionales compilados.
