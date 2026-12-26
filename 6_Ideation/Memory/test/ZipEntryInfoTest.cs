@@ -271,7 +271,7 @@ namespace Alis.Core.Aspect.Memory.Test
         public void FullName_WithUnicodeCharacters_CanBeSet()
         {
             ZipEntryInfo zipEntryInfo = new ZipEntryInfo();
-            string unicodeName = "文件/archivo/файл.txt";
+            string unicodeName = "文件/file/файл.txt";
 
             zipEntryInfo.FullName = unicodeName;
 

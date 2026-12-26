@@ -51,13 +51,13 @@ namespace Alis.Extension.Graphic.Direct3D
             {
                 if (!OperatingSystem.IsWindows())
                 {
-                    return "Direct3D solo está disponible en Windows.";
+                    return "Direct3D is only available on Windows.";
                 }
 
                 bool runtimeFound = ProbeRuntime();
                 return runtimeFound
-                    ? "Runtime Direct3D detectado, pero el renderer Direct3D aún no está incluido en este módulo."
-                    : "No se encontró d3d11.dll / d3d12.dll.";
+                    ? "Direct3D runtime detected, but the Direct3D renderer is not included in this module yet."
+                    : "d3d11.dll / d3d12.dll was not found.";
             }
         }
 

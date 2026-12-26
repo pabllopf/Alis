@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:HudController.Wiki.cs
-//  Alis: Guerras del Egeo — in-game encyclopedia (units, buildings, techs, equipment, factions, missions, guide)
+//  Alis: Aegean Wars — in-game encyclopedia (units, buildings, techs, equipment, factions, missions, guide)
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

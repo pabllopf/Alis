@@ -252,7 +252,7 @@ namespace Alis.Core.Graphic
         {
             for (int y = 0; y < height; y++)
             {
-                int row = y; // Corregido: siempre cargar de arriba hacia abajo
+                int row = y; // Corrected: always load from top to bottom
                 switch (bitsPerPixel)
                 {
                     case 24:
@@ -401,7 +401,7 @@ namespace Alis.Core.Graphic
         /// <param name="bytesPerPixel">The number of bytes per pixel</param>
         private static void LoadBmpRle8(BinaryReader reader, int width, int height, Span<byte> rawData, ReadOnlySpan<byte> palette)
         {
-            int x = 0, y = 0; // Corregido: empezar desde la primera fila
+            int x = 0, y = 0; // Corrected: start from the first row
             while ((reader.BaseStream.Position < reader.BaseStream.Length) && (y < height))
             {
                 byte count = reader.ReadByte();
@@ -524,7 +524,7 @@ namespace Alis.Core.Graphic
         /// <param name="bytesPerPixel">The number of bytes per pixel</param>
         private static void LoadBmpRle4(BinaryReader reader, int width, int height, Span<byte> rawData, ReadOnlySpan<byte> palette)
         {
-            int x = 0, y = 0; // Corregido: empezar desde la primera fila
+            int x = 0, y = 0; // Corrected: start from the first row
             while ((reader.BaseStream.Position < reader.BaseStream.Length) && (y < height))
             {
                 byte count = reader.ReadByte();

@@ -128,7 +128,7 @@ namespace Alis.Core.Aspect.Memory.Test
             AssetRegistry.RegisterAssembly(assemblyName, () => new MemoryStream(zipBytes, false));
 
             ArgumentException ex = Assert.Throws<ArgumentException>(() => AssetRegistry.GetResourceMemoryStreamByName(null));
-            Assert.Contains("resourceName no puede estar vacío", ex.Message);
+            Assert.Contains("resourceName cannot be empty", ex.Message);
         }
 
         /// <summary>
@@ -143,7 +143,7 @@ namespace Alis.Core.Aspect.Memory.Test
             AssetRegistry.RegisterAssembly(assemblyName, () => new MemoryStream(zipBytes, false));
 
             ArgumentException ex = Assert.Throws<ArgumentException>(() => AssetRegistry.GetResourceMemoryStreamByName(""));
-            Assert.Contains("resourceName no puede estar vacío", ex.Message);
+            Assert.Contains("resourceName cannot be empty", ex.Message);
         }
 
         /// <summary>
@@ -158,7 +158,7 @@ namespace Alis.Core.Aspect.Memory.Test
             AssetRegistry.RegisterAssembly(assemblyName, () => new MemoryStream(zipBytes, false));
 
             ArgumentException ex = Assert.Throws<ArgumentException>(() => AssetRegistry.GetResourceMemoryStreamByName("   "));
-            Assert.Contains("resourceName no puede estar vacío", ex.Message);
+            Assert.Contains("resourceName cannot be empty", ex.Message);
         }
 
         /// <summary>
@@ -215,7 +215,7 @@ namespace Alis.Core.Aspect.Memory.Test
             AssetRegistry.RegisterAssembly(assemblyName, () => new MemoryStream(zipBytes, false));
 
             ArgumentException ex = Assert.Throws<ArgumentException>(() => AssetRegistry.GetResourcePathByName(null));
-            Assert.Contains("resourceName no puede estar vacío", ex.Message);
+            Assert.Contains("resourceName cannot be empty", ex.Message);
         }
 
         /// <summary>
@@ -230,7 +230,7 @@ namespace Alis.Core.Aspect.Memory.Test
             AssetRegistry.RegisterAssembly(assemblyName, () => new MemoryStream(zipBytes, false));
 
             ArgumentException ex = Assert.Throws<ArgumentException>(() => AssetRegistry.GetResourcePathByName(""));
-            Assert.Contains("resourceName no puede estar vacío", ex.Message);
+            Assert.Contains("resourceName cannot be empty", ex.Message);
         }
 
         /// <summary>
@@ -295,7 +295,7 @@ namespace Alis.Core.Aspect.Memory.Test
             AssetRegistry.RegisterAssembly(assemblyName, () => new MemoryStream(zipBytes, false));
 
             ArgumentException ex = Assert.Throws<ArgumentException>(() => AssetRegistry.GetResourcePathByName("   "));
-            Assert.Contains("resourceName no puede estar vacío", ex.Message);
+            Assert.Contains("resourceName cannot be empty", ex.Message);
         }
 
         /// <summary>

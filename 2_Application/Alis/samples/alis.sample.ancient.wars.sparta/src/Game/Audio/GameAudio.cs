@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:GameAudio.cs
-//  Alis: Guerras del Egeo — game audio facade over the reusable Alis.Core.Audio engine
+//  Alis: Aegean Wars — game audio facade over the reusable Alis.Core.Audio engine
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

@@ -460,7 +460,7 @@ namespace Alis.Core.Ecs.Components.Collider
 
             Vector2F colliderPosition = transform.Position;
             Vector2F colliderScale = transform.Scale;
-            // float colliderRotation = transform.Rotation; // No se usa
+            // float colliderRotation = transform.Rotation; // Unused
 
             float posX = colliderPosition.X * pixelsPerMeter;
             float posY = colliderPosition.Y * pixelsPerMeter;

@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:Definitions.cs
-//  Alis: Guerras del Egeo — data definitions deserialized from Assets/Data/*.json
+//  Alis: Aegean Wars — data definitions deserialized from Assets/Data/*.json
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

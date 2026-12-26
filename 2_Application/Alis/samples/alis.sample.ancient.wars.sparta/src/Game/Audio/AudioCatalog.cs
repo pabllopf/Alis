@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:AudioCatalog.cs
-//  Alis: Guerras del Egeo — original soundtrack, ambience, effects and voice catalogue
+//  Alis: Aegean Wars — original soundtrack, ambience, effects and voice catalogue
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

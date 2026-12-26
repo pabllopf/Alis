@@ -36,7 +36,7 @@ using System.Text;
 namespace Alis.Core.Graphic.Platforms.Osx.Native
 {
     /// <summary>
-    ///     Utilidades para interoperar con Objective-C
+    ///     Utilities for interoperability with Objective-C
     /// </summary>
     internal static class ObjectiveCInterop
     {

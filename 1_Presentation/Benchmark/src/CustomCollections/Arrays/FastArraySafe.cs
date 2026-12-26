@@ -64,7 +64,7 @@ namespace Alis.Benchmark.CustomCollections.Arrays
         {
             if (length < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(length), "La longitud debe ser mayor a 0.");
+                throw new ArgumentOutOfRangeException(nameof(length), "Length must be greater than 0.");
             }
 
             _array = new T[length];

@@ -34,7 +34,7 @@ using System.Runtime.InteropServices;
 namespace Alis.Core.Graphic.Platforms.Osx.Native
 {
     /// <summary>
-    ///     Representa una ventana nativa de macOS
+    ///     Represents a native macOS window
     /// </summary>
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     internal class MacWindow
@@ -74,7 +74,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         public string Title { get; private set; }
 
         /// <summary>
-        ///     Crears the ventana
+        ///     Creates the window
         /// </summary>
         internal void CrearVentana()
         {

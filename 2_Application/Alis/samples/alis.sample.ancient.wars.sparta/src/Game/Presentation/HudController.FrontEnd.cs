@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:HudController.FrontEnd.cs
-//  Alis: Guerras del Egeo — main menu, players, campaign, loading, custom,
+//  Alis: Aegean Wars — main menu, players, campaign, loading, custom,
 //  options, load/save, credits and multiplayer screens
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:SpriteAnimation.cs
-//  Alis: Guerras del Egeo — reusable sprite-sheet animation definitions and playback
+//  Alis: Aegean Wars — reusable sprite-sheet animation definitions and playback
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

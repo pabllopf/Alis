@@ -89,7 +89,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [Fact]
         public void Contents_Get_UnicodeText_ReturnsSameText()
         {
-            const string expected = "¡Hola! ñoño 中文 𝄞";
+            const string expected = "Hello! üñîçødé 中文 𝄞";
             IntPtr buffer = AllocateUtf32(expected);
 
             try
@@ -111,7 +111,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [Fact]
         public void Contents_Set_SendsNullTerminatedUtf32String()
         {
-            const string expected = "¡Hola! ñoño 中文 𝄞";
+            const string expected = "Hello! üñîçødé 中文 𝄞";
             string captured = null;
             bool hasNullTerminator = false;
             int expectedByteLength = Encoding.UTF32.GetByteCount(expected);

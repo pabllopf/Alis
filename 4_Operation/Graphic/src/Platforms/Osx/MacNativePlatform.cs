@@ -40,7 +40,7 @@ using Alis.Core.Graphic.Platforms.Osx.Native;
 namespace Alis.Core.Graphic.Platforms.Osx
 {
     /// <summary>
-    ///     Plataforma nativa para macOS, coordinando ventana y contexto OpenGL
+    ///     Native platform for macOS, coordinating the window and OpenGL context
     /// </summary>
     public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, ISwapIntervalPlatform
     {
@@ -736,7 +736,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
         }
 
         /// <summary>
-        ///     Obtiene el estado actual del ratón (posición y botones)
+        ///     Gets the current mouse state (position and buttons)
         /// </summary>
         public void GetMouseState(out int x, out int y, out bool[] buttons)
         {
@@ -788,7 +788,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
 
 
         /// <summary>
-        ///     Obtiene delta de rueda (vertical) y lo consume
+        ///     Gets the mouse wheel delta (vertical) and consumes it
         /// </summary>
         public float GetMouseWheel()
         {
@@ -944,7 +944,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
                 _openGlHandle = ObjectiveCInterop.Dlopen(OpenGLPath, RtldDefault);
                 if (_openGlHandle == IntPtr.Zero)
                 {
-                    Logger.Info("❌ No se pudo abrir la librería OpenGL");
+                    Logger.Info("❌ Could not open the OpenGL library");
                     return IntPtr.Zero;
                 }
             }
@@ -1030,7 +1030,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
             }
         }
 
-        // Estructura para la posición
+        // Structure for the position
 
         private static CGPoint GetMouseLocation()
         {

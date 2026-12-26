@@ -34,7 +34,7 @@ using System.Runtime.InteropServices;
 namespace Alis.Core.Graphic.Platforms.Osx.Native
 {
     /// <summary>
-    ///     Gestiona el contexto OpenGL nativo en macOS
+    ///     Manages the native OpenGL context on macOS
     /// </summary>
     internal class MacOpenGLContext
     {
@@ -112,7 +112,7 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
         public IntPtr PixelFormat { get; private set; }
 
         /// <summary>
-        ///     Crears the contexto using the specified window
+        ///     Creates the context using the specified window
         /// </summary>
         /// <param name="window">The window</param>
         internal void CrearContexto(MacWindow window)

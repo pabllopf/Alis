@@ -219,9 +219,9 @@ namespace Alis.Core.Ecs.Updating
         public Span<TComponent> AsSpan() => TypedBuffer;
 
         /// <summary>
-        ///     Obtiene la referencia de datos de almacenamiento del componente
+        ///     Gets the component storage data reference
         /// </summary>
-        /// <returns>La referencia al componente</returns>
+        /// <returns>The component reference</returns>
         public ref TComponent GetComponentStorageDataReference()
         {
             if (TypedBuffer.Length == 0)

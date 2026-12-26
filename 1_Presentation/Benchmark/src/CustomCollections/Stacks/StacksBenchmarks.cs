@@ -137,7 +137,7 @@ namespace Alis.Benchmark.CustomCollections.Stacks
         [Benchmark(Description = "[POOLED] Push elements")]
         public void Pooled_Stack_Push()
         {
-            _pooledStack = new PooledStack<int>(ArraySize); // Reinicia la pila
+            _pooledStack = new PooledStack<int>(ArraySize); // Resets the stack
             for (int i = 0; i < ArraySize; i++)
             {
                 _pooledStack.Push(i);
@@ -150,7 +150,7 @@ namespace Alis.Benchmark.CustomCollections.Stacks
         [Benchmark(Description = "[FASTEST] Push elements")]
         public void Fastest_Stack_Push_Fastest()
         {
-            _fastestStack = new FastestStack<int>(ArraySize); // Reinicia la pila
+            _fastestStack = new FastestStack<int>(ArraySize); // Resets the stack
             for (int i = 0; i < ArraySize; i++)
             {
                 _fastestStack.Push(i);
@@ -163,10 +163,10 @@ namespace Alis.Benchmark.CustomCollections.Stacks
         [Benchmark(Description = "[POOLED] Peek elements")]
         public void Pooled_Stack_Peek()
         {
-            _pooledStack = new PooledStack<int>(ArraySize); // Reinicia la pila
+            _pooledStack = new PooledStack<int>(ArraySize); // Resets the stack
             for (int i = 0; i < ArraySize; i++)
             {
-                _pooledStack.Push(i); // Inicializa la pila
+                _pooledStack.Push(i); // Initializes the stack
             }
 
             for (int i = 0; i < ArraySize; i++)
@@ -181,10 +181,10 @@ namespace Alis.Benchmark.CustomCollections.Stacks
         [Benchmark(Description = "[FASTEST] Peek elements")]
         public void Fastest_Stack_Peek_Fastest()
         {
-            _fastestStack = new FastestStack<int>(ArraySize); // Reinicia la pila
+            _fastestStack = new FastestStack<int>(ArraySize); // Resets the stack
             for (int i = 0; i < ArraySize; i++)
             {
-                _fastestStack.Push(i); // Inicializa la pila
+                _fastestStack.Push(i); // Initializes the stack
             }
 
             for (int i = 0; i < ArraySize; i++)

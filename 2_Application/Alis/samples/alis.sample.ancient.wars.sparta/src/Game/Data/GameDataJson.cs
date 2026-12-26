@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:GameDataJson.cs
-//  Alis: Guerras del Egeo — AOT-safe JSON parsing for rules and missions
+//  Alis: Aegean Wars — AOT-safe JSON parsing for rules and missions
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

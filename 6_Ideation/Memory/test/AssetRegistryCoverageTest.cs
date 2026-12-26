@@ -396,7 +396,7 @@ namespace Alis.Core.Aspect.Memory.Test
                 {
                     AssetRegistry.GetResourcePathByName("file.txt");
                 }
-                catch (FileNotFoundException ex) when (ex.Message.Contains("Cache del assets.pack no disponible"))
+                catch (FileNotFoundException ex) when (ex.Message.Contains("assets.pack cache is not available"))
                 {
                     hit = true;
                 }

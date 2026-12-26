@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:WikiCatalog.cs
-//  Alis: Guerras del Egeo — data-driven in-game encyclopedia (units, buildings, techs, equipment, factions, missions, guide)
+//  Alis: Aegean Wars — data-driven in-game encyclopedia (units, buildings, techs, equipment, factions, missions, guide)
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

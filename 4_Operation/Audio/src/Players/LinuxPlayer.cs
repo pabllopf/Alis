@@ -86,7 +86,7 @@ namespace Alis.Core.Audio.Players
         {
             if (!File.Exists(fileName))
             {
-                throw new FileNotFoundException($"El archivo '{fileName}' no existe.");
+                throw new FileNotFoundException($"The file '{fileName}' does not exist.");
             }
 
             Process process = new Process

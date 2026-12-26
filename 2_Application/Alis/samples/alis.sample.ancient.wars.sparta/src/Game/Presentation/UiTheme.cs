@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:UiTheme.cs
-//  Alis: Guerras del Egeo — original stone/metal UI skin rendered with UiBatch
+//  Alis: Aegean Wars — original stone/metal UI skin rendered with UiBatch
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

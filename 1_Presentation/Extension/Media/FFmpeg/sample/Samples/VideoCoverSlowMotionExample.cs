@@ -30,7 +30,7 @@
 namespace Alis.Extension.Media.FFmpeg.Sample.Samples
 {
     /// <summary>
-    ///     Reproduccion en modo cover y velocidad lenta.
+    ///     Playback in cover mode at slow speed.
     /// </summary>
     internal class VideoCoverSlowMotionExample : VideoExampleBase
     {

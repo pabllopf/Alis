@@ -30,7 +30,7 @@
 namespace Alis.Extension.Media.FFmpeg.Sample.Samples
 {
     /// <summary>
-    ///     Reproduccion de video base usando sample.mp4 desde assets.pack.
+    ///     Base video playback using sample.mp4 from assets.pack.
     /// </summary>
     internal class VideoPlaybackExample : VideoExampleBase
     {

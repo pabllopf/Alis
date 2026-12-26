@@ -173,17 +173,17 @@ namespace Alis.Core.Aspect.Memory
         {
             if (string.IsNullOrWhiteSpace(resourceName))
             {
-                throw new ArgumentException("resourceName no puede estar vacío.", nameof(resourceName));
+                throw new ArgumentException("resourceName cannot be empty.", nameof(resourceName));
             }
 
             if (ActiveAssemblyName == null)
             {
-                throw new InvalidOperationException("No hay una asamblea activa configurada.");
+                throw new InvalidOperationException("No active assembly is configured.");
             }
 
             if (!RegisteredAssetLoaders.ContainsKey(ActiveAssemblyName))
             {
-                throw new InvalidOperationException($"La asamblea activa '{ActiveAssemblyName}' no tiene un assets.pack registrado.");
+                throw new InvalidOperationException($"The active assembly '{ActiveAssemblyName}' has no assets.pack registered.");
             }
 
             string normalizedKey = NormalizeResourceKey(resourceName);
@@ -196,7 +196,7 @@ namespace Alis.Core.Aspect.Memory
 
                 if (!_zipCache.TryGetValue(ActiveAssemblyName, out cacheEntry))
                 {
-                    throw new FileNotFoundException("Cache del assets.pack no disponible.");
+                    throw new FileNotFoundException("assets.pack cache is not available.");
                 }
 
                 entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
@@ -293,7 +293,7 @@ namespace Alis.Core.Aspect.Memory
 
                 if (!_zipCache.TryGetValue(ActiveAssemblyName, out cacheEntry))
                 {
-                    throw new FileNotFoundException("Cache del assets.pack no disponible.");
+                    throw new FileNotFoundException("assets.pack cache is not available.");
                 }
 
                 compositeKey = ActiveAssemblyName.ToLowerInvariant() + "|" + normalizedKey;
@@ -546,7 +546,7 @@ namespace Alis.Core.Aspect.Memory
 
             if (!RegisteredAssetLoaders.TryGetValue(ActiveAssemblyName, out Func<Stream> loader))
             {
-                throw new InvalidOperationException($"La asamblea activa '{ActiveAssemblyName}' no tiene un assets.pack registrado.");
+                throw new InvalidOperationException($"The active assembly '{ActiveAssemblyName}' has no assets.pack registered.");
             }
 
             using Stream srcStream = loader.Invoke();
@@ -721,12 +721,12 @@ namespace Alis.Core.Aspect.Memory
         {
             if (ActiveAssemblyName == null)
             {
-                throw new InvalidOperationException("No hay una asamblea activa configurada.");
+                throw new InvalidOperationException("No active assembly is configured.");
             }
 
             if (!RegisteredAssetLoaders.ContainsKey(ActiveAssemblyName))
             {
-                throw new InvalidOperationException($"La asamblea activa '{ActiveAssemblyName}' no tiene un assets.pack registrado.");
+                throw new InvalidOperationException($"The active assembly '{ActiveAssemblyName}' has no assets.pack registered.");
             }
 
             string normalizedPrefix = string.IsNullOrWhiteSpace(prefix)
@@ -774,7 +774,7 @@ namespace Alis.Core.Aspect.Memory
                 EnsureZipCachedForActiveAssembly();
                 if (!_zipCache.TryGetValue(ActiveAssemblyName, out ZipCacheEntry cacheEntry))
                 {
-                    throw new FileNotFoundException("Cache del assets.pack no disponible.");
+                    throw new FileNotFoundException("assets.pack cache is not available.");
                 }
 
                 ZipEntryInfo entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
@@ -791,24 +791,24 @@ namespace Alis.Core.Aspect.Memory
         /// Validates the active assembly using the specified resource name
         /// </summary>
         /// <param name="resourceName">The resource name</param>
-        /// <exception cref="InvalidOperationException">La asamblea activa '{ActiveAssemblyName}' no tiene un assets.pack registrado.</exception>
-        /// <exception cref="InvalidOperationException">No hay una asamblea activa configurada.</exception>
-        /// <exception cref="ArgumentException">resourceName no puede estar vacío. </exception>
+        /// <exception cref="InvalidOperationException">The active assembly '{ActiveAssemblyName}' has no assets.pack registered.</exception>
+        /// <exception cref="InvalidOperationException">No active assembly is configured.</exception>
+        /// <exception cref="ArgumentException">resourceName cannot be empty. </exception>
         private static void ValidateActiveAssembly(string resourceName)
         {
             if (string.IsNullOrWhiteSpace(resourceName))
             {
-                throw new ArgumentException("resourceName no puede estar vacío.", nameof(resourceName));
+                throw new ArgumentException("resourceName cannot be empty.", nameof(resourceName));
             }
 
             if (ActiveAssemblyName == null)
             {
-                throw new InvalidOperationException("No hay una asamblea activa configurada.");
+                throw new InvalidOperationException("No active assembly is configured.");
             }
 
             if (!RegisteredAssetLoaders.ContainsKey(ActiveAssemblyName))
             {
-                throw new InvalidOperationException($"La asamblea activa '{ActiveAssemblyName}' no tiene un assets.pack registrado.");
+                throw new InvalidOperationException($"The active assembly '{ActiveAssemblyName}' has no assets.pack registered.");
             }
         }
     }

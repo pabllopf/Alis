@@ -7,7 +7,7 @@ using Xunit;
 namespace Alis.App.Engine.Test
 {
     /// <summary>
-    ///     Valida el manifiesto de compatibilidad H0, el tracker y la documentación de auditoría.
+    ///     Validates the H0 compatibility manifest, tracker and audit documentation.
     /// </summary>
     public class CompatibilityManifestTests
     {
@@ -110,7 +110,7 @@ namespace Alis.App.Engine.Test
             Assert.Contains("CMP-01", audit);
             Assert.Contains("ADR-01", adr);
             Assert.Contains("ADR-06", adr);
-            Assert.Contains("Y hacia abajo", adr);
+            Assert.Contains("Y down", adr);
 
             using JsonDocument tracker = JsonDocument.Parse(
                 File.ReadAllText(Path.Combine(root, "docs", "implementation", "alis2d-tracker.json")));

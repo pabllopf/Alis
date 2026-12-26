@@ -364,14 +364,14 @@ namespace Alis.Core.Audio.Players
         ///     Gets the audio duration using the specified file name
         /// </summary>
         /// <param name="fileName">The file name</param>
-        /// <exception cref="FileNotFoundException">El archivo '{fileName}' no existe.</exception>
+        /// <exception cref="FileNotFoundException">The file '{fileName}' does not exist.</exception>
         /// <returns>The double</returns>
         [ExcludeFromCodeCoverage]
         internal virtual double GetAudioDuration(string fileName)
         {
             if (!File.Exists(fileName))
             {
-                throw new FileNotFoundException($"El archivo '{fileName}' no existe.");
+                throw new FileNotFoundException($"The file '{fileName}' does not exist.");
             }
 
             Process process = new Process
@@ -379,7 +379,7 @@ namespace Alis.Core.Audio.Players
                 StartInfo = new ProcessStartInfo
                 {
                     FileName = "/usr/bin/afinfo",
-                    Arguments = fileName, // Sin comillas simples
+                    Arguments = fileName, // Without single quotes
                     RedirectStandardOutput = true,
                     UseShellExecute = false,
                     CreateNoWindow = true

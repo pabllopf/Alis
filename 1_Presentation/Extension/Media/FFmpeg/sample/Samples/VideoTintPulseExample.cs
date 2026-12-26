@@ -32,7 +32,7 @@ using Alis.Core.Graphic.OpenGL;
 namespace Alis.Extension.Media.FFmpeg.Sample.Samples
 {
     /// <summary>
-    ///     Reproduccion de video con tinte animado por tiempo.
+    ///     Video playback with time-animated tint.
     /// </summary>
     internal class VideoTintPulseExample : VideoExampleBase
     {

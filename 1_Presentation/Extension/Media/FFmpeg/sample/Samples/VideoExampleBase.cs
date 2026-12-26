@@ -256,8 +256,8 @@ void main() {
         /// <summary>
         /// Ensures the metadata has dimensions
         /// </summary>
-        /// <exception cref="InvalidDataException">No se pudo inicializar metadata para '{VideoAssetName}'.</exception>
-        /// <exception cref="InvalidDataException">No se pudo obtener metadata valida para '{VideoAssetName}'. Asegura que ffprobe este instalado y que el asset de video sea valido.</exception>
+        /// <exception cref="InvalidDataException">Could not initialize metadata for '{VideoAssetName}'.</exception>
+        /// <exception cref="InvalidDataException">Could not obtain valid metadata for '{VideoAssetName}'. Make sure ffprobe is installed and the video asset is valid.</exception>
         private void EnsureMetadataHasDimensions()
         {
             if ((reader?.Metadata != null) && (reader.Metadata.Width > 0) && (reader.Metadata.Height > 0))
@@ -267,12 +267,12 @@ void main() {
 
             if (!TryReadVideoMetadataFromFfprobe(videoPath, out int width, out int height, out double fps))
             {
-                throw new InvalidDataException($"No se pudo obtener metadata valida para '{VideoAssetName}'. Asegura que ffprobe este instalado y que el asset de video sea valido.");
+                throw new InvalidDataException($"Could not obtain valid metadata for '{VideoAssetName}'. Make sure ffprobe is installed and the video asset is valid.");
             }
 
             if (reader?.Metadata == null)
             {
-                throw new InvalidDataException($"No se pudo inicializar metadata para '{VideoAssetName}'.");
+                throw new InvalidDataException($"Could not initialize metadata for '{VideoAssetName}'.");
             }
 
             reader.Metadata.Width = width;

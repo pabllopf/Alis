@@ -77,7 +77,7 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx.Native
         [MacOsOnly]
         public void NsString_WithUnicodeUtf8Content_ReturnsNonZero()
         {
-            IntPtr handle = ObjectiveCInterop.NsString("café 日本語");
+            IntPtr handle = ObjectiveCInterop.NsString("naïve 日本語");
             Assert.NotEqual(IntPtr.Zero, handle);
         }
 
