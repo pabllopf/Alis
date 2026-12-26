@@ -178,6 +178,114 @@ namespace Alis.Core.Engine2D
         /// <summary>Gets or sets a callback invoked when this node is the layout root and invalidated.</summary>
         public Action LayoutInvalidated { get; set; }
 
+        /// <summary>Gets or sets the optional built-in widget kind rendered/behaved by this node.</summary>
+        public SceneUiWidgetKind Widget { get; set; } = SceneUiWidgetKind.None;
+
+        /// <summary>Gets or sets whether this container lays out horizontal children right-to-left.</summary>
+        public bool RightToLeft { get; set; }
+
+        /// <summary>Gets or sets the checked state of toggle widgets.</summary>
+        public bool IsChecked { get; set; }
+
+        /// <summary>Gets or sets the current value of slider/progress widgets.</summary>
+        public float Value { get; set; }
+
+        /// <summary>Gets or sets the minimum value of slider/progress widgets.</summary>
+        public float MinValue { get; set; }
+
+        /// <summary>Gets or sets the maximum value of slider/progress widgets.</summary>
+        public float MaxValue { get; set; } = 1f;
+
+        /// <summary>Gets or sets the optional quantization step for slider values (zero disables snapping).</summary>
+        public float Step { get; set; }
+
+        /// <summary>Gets or sets the maximum length accepted by text input widgets.</summary>
+        public int MaxTextLength { get; set; } = 64;
+
+        /// <summary>Gets the option labels for dropdown widgets.</summary>
+        public List<string> Options { get; } = new List<string>();
+
+        /// <summary>Gets or sets the selected option index for dropdown widgets.</summary>
+        public int SelectedIndex { get; set; }
+
+        /// <summary>Gets or sets the vertical scroll offset for scroll-view widgets.</summary>
+        public float ScrollOffset { get; set; }
+
+        /// <summary>Gets or sets the wheel/step scroll amount in logical pixels.</summary>
+        public float ScrollStep { get; set; } = 32f;
+
+        /// <summary>Gets the maximum vertical scroll offset computed by the last layout pass.</summary>
+        public float ScrollMax { get; internal set; }
+
+        /// <summary>Gets or sets a callback invoked when a toggle value changes.</summary>
+        public Action<SceneUiNode, bool> Toggled { get; set; }
+
+        /// <summary>Gets or sets a callback invoked when a slider value changes.</summary>
+        public Action<SceneUiNode, float> ValueChanged { get; set; }
+
+        /// <summary>Gets or sets a callback invoked when a dropdown selection changes.</summary>
+        public Action<SceneUiNode, int> SelectionChanged { get; set; }
+
+        /// <summary>Gets or sets a callback invoked when text input content changes.</summary>
+        public Action<SceneUiNode, string> TextChanged { get; set; }
+
+        /// <summary>Gets or sets a callback invoked when a scroll view scrolls.</summary>
+        public Action<SceneUiNode, float> Scrolled { get; set; }
+
+        /// <summary>Gets the normalized value in [0, 1] for slider/progress widgets.</summary>
+        public float NormalizedValue => MaxValue > MinValue
+            ? EngineMath.Clamp((Value - MinValue) / (MaxValue - MinValue), 0f, 1f)
+            : 0f;
+
+        /// <summary>Sets a clamped and optionally quantized value and raises <see cref="ValueChanged" />.</summary>
+        public void SetValue(float value, bool notify = true)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value))
+            {
+                return;
+            }
+
+            float max = MaxValue > MinValue ? MaxValue : MinValue;
+            if (Step > 0f)
+            {
+                value = MinValue + EngineMathF.Round((value - MinValue) / Step) * Step;
+            }
+
+            float clamped = EngineMath.Clamp(value, MinValue, max);
+            if (EngineMathF.Abs(Value - clamped) < 0.00001f)
+            {
+                return;
+            }
+
+            Value = clamped;
+            if (notify)
+            {
+                ValueChanged?.Invoke(this, Value);
+            }
+        }
+
+        /// <summary>Sets the selected dropdown index clamped to the available options.</summary>
+        public void SetSelectedIndex(int index, bool notify = true)
+        {
+            if (Options.Count == 0)
+            {
+                return;
+            }
+
+            int clamped = EngineMath.Clamp(index, 0, Options.Count - 1);
+            if (SelectedIndex == clamped)
+            {
+                return;
+            }
+
+            SelectedIndex = clamped;
+            Text = Options[clamped];
+            if (notify)
+            {
+                SelectionChanged?.Invoke(this, SelectedIndex);
+            }
+        }
+
         /// <summary>Gets whether the pointer is currently hovering this node.</summary>
         public bool IsHovered { get; internal set; }
 
@@ -435,6 +543,7 @@ namespace Alis.Core.Engine2D
         private int _modalNodeId;
         private int _focusBeforeModal;
         private SceneUiNode _pressedNode;
+        private SceneUiNode _dragNode;
         private readonly Stack<int> _focusStack = new Stack<int>();
 
         /// <summary>Initializes a canvas with a root node whose id is zero.</summary>
@@ -554,6 +663,13 @@ namespace Alis.Core.Engine2D
                 {
                     SetFocusInternal(target.Id, false);
                 }
+
+                if (target.Widget == SceneUiWidgetKind.Slider)
+                {
+                    _dragNode = target;
+                    UpdateSliderFromPointer(target, pointerEvent.Position.X);
+                    result.EventName = "Slider";
+                }
             }
             else if (_modalNodeId != 0)
             {
@@ -591,10 +707,11 @@ namespace Alis.Core.Engine2D
             {
                 result.Handled = true;
                 result.EventName = "Click";
-                target.Clicked?.Invoke(target, pointerEvent);
+                ActivateNode(target, pointerEvent);
             }
 
             _pressedNode = null;
+            _dragNode = null;
             if (result.Handled)
             {
                 pointerEvent.Handled = true;
@@ -621,6 +738,15 @@ namespace Alis.Core.Engine2D
                 Handled = target != null || blocked || _modalNodeId != 0,
                 EventName = "PointerMove"
             };
+            if (_dragNode != null && _dragNode.Visible && _dragNode.Interactable)
+            {
+                UpdateSliderFromPointer(_dragNode, pointerEvent.Position.X);
+                result.TargetId = _dragNode.Id;
+                result.Handled = true;
+                result.EventName = "Slider";
+                pointerEvent.Handled = true;
+            }
+
             if (result.Handled)
             {
                 pointerEvent.Handled = true;
@@ -628,6 +754,137 @@ namespace Alis.Core.Engine2D
 
             LastDispatch = result;
             return result;
+        }
+
+        /// <summary>Scrolls the topmost scroll-view ancestor under a canvas point.</summary>
+        public SceneUiDispatchResult PointerWheel(Vector2F position, float delta)
+        {
+            SceneUiNode target = HitTest(position, out bool blocked);
+            SceneUiNode scrollView = target;
+            while (scrollView != null && scrollView.Widget != SceneUiWidgetKind.ScrollView)
+            {
+                scrollView = scrollView.Parent;
+            }
+
+            SceneUiDispatchResult result = new SceneUiDispatchResult
+            {
+                TargetId = scrollView != null ? scrollView.Id : target != null ? target.Id : 0,
+                BlockedByModal = blocked,
+                Handled = blocked,
+                EventName = "Scroll"
+            };
+            if (scrollView != null && !blocked)
+            {
+                float next = EngineMath.Clamp(scrollView.ScrollOffset + delta * scrollView.ScrollStep, 0f, scrollView.ScrollMax);
+                result.Handled = true;
+                if (EngineMathF.Abs(next - scrollView.ScrollOffset) > 0.00001f)
+                {
+                    scrollView.ScrollOffset = next;
+                    scrollView.InvalidateLayout();
+                    scrollView.Scrolled?.Invoke(scrollView, next);
+                }
+            }
+
+            LastDispatch = result;
+            return result;
+        }
+
+        /// <summary>Types text into the focused text-input widget.</summary>
+        public SceneUiDispatchResult TypeText(string text)
+        {
+            SceneUiNode target = _focusedNodeId != 0 ? _root.FindById(_focusedNodeId) : null;
+            SceneUiDispatchResult result = new SceneUiDispatchResult { EventName = "TextInput" };
+            if (target == null || target.Widget != SceneUiWidgetKind.TextInput || !IsEffectivelyEnabled(target) ||
+                string.IsNullOrEmpty(text))
+            {
+                LastDispatch = result;
+                return result;
+            }
+
+            int max = EngineMath.Max(0, target.MaxTextLength);
+            string next = (target.Text ?? string.Empty) + text;
+            if (next.Length > max)
+            {
+                next = next.Substring(0, max);
+            }
+
+            if (!string.Equals(next, target.Text, StringComparison.Ordinal))
+            {
+                target.Text = next;
+                target.TextChanged?.Invoke(target, next);
+            }
+
+            result.TargetId = target.Id;
+            result.Handled = true;
+            LastDispatch = result;
+            return result;
+        }
+
+        /// <summary>Deletes the last character from the focused text-input widget.</summary>
+        public SceneUiDispatchResult Backspace()
+        {
+            SceneUiNode target = _focusedNodeId != 0 ? _root.FindById(_focusedNodeId) : null;
+            SceneUiDispatchResult result = new SceneUiDispatchResult { EventName = "Backspace" };
+            if (target == null || target.Widget != SceneUiWidgetKind.TextInput || !IsEffectivelyEnabled(target))
+            {
+                LastDispatch = result;
+                return result;
+            }
+
+            string current = target.Text ?? string.Empty;
+            result.TargetId = target.Id;
+            result.Handled = true;
+            if (current.Length > 0)
+            {
+                int remove = current.Length >= 2 && char.IsLowSurrogate(current[current.Length - 1]) &&
+                             char.IsHighSurrogate(current[current.Length - 2])
+                    ? 2
+                    : 1;
+                string next = current.Substring(0, current.Length - remove);
+                target.Text = next;
+                target.TextChanged?.Invoke(target, next);
+            }
+
+            LastDispatch = result;
+            return result;
+        }
+
+        private void ActivateNode(SceneUiNode target, SceneUiPointerEvent pointerEvent)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (target.Widget == SceneUiWidgetKind.Toggle)
+            {
+                target.IsChecked = !target.IsChecked;
+                target.Toggled?.Invoke(target, target.IsChecked);
+            }
+            else if (target.Widget == SceneUiWidgetKind.Dropdown && target.Options.Count > 0)
+            {
+                int next = (target.SelectedIndex + 1) % target.Options.Count;
+                target.SetSelectedIndex(next);
+            }
+            else if (target.Widget == SceneUiWidgetKind.Slider && pointerEvent != null)
+            {
+                UpdateSliderFromPointer(target, pointerEvent.Position.X);
+            }
+
+            target.Clicked?.Invoke(target, pointerEvent);
+        }
+
+        private static void UpdateSliderFromPointer(SceneUiNode slider, float pointerX)
+        {
+            float width = slider.Bounds.Size.X;
+            if (width <= 0.0001f)
+            {
+                return;
+            }
+
+            float normalized = EngineMath.Clamp((pointerX - slider.Bounds.Min.X) / width, 0f, 1f);
+            float value = slider.MinValue + (slider.MaxValue - slider.MinValue) * normalized;
+            slider.SetValue(value);
         }
 
         /// <summary>Focuses a node directly if focusable, visible and enabled.</summary>
@@ -731,7 +988,7 @@ namespace Alis.Core.Engine2D
                 {
                     Position = target.Bounds.Center, Button = 0, Handled = true
                 };
-                target.Clicked?.Invoke(target, synthetic);
+                ActivateNode(target, synthetic);
             }
 
             LastDispatch = result;
@@ -1055,19 +1312,44 @@ namespace Alis.Core.Engine2D
                 }
 
                 total += EngineMathF.Max(0, visibleChildren.Count - 1) * parent.Spacing;
-                float cursor = horizontal
-                    ? innerMinX + AlignmentOffset(parent.MainAlignment, innerWidth, total)
-                    : innerMinY + AlignmentOffset(parent.MainAlignment, innerHeight, total);
-                for (int i = 0; i < visibleChildren.Count; i++)
+                if (!horizontal && parent.Widget == SceneUiWidgetKind.ScrollView)
                 {
-                    SceneUiNode child = visibleChildren[i];
-                    float main = EngineMathF.Max(0f, MainSize(child, horizontal));
-                    float cross = horizontal ? innerHeight : innerWidth;
-                    Bounds2D childBounds = horizontal
-                        ? new Bounds2D(new Vector2F(cursor, innerMinY), new Vector2F(cursor + main, innerMinY + cross))
-                        : new Bounds2D(new Vector2F(innerMinX, cursor), new Vector2F(innerMinX + cross, cursor + main));
-                    LayoutChildAssigned(child, childBounds, clip, ref count);
-                    cursor += main + parent.Spacing;
+                    parent.ScrollMax = EngineMathF.Max(0f, total - innerHeight);
+                    parent.ScrollOffset = EngineMath.Clamp(parent.ScrollOffset, 0f, parent.ScrollMax);
+                }
+
+                float alignment = AlignmentOffset(parent.MainAlignment, horizontal ? innerWidth : innerHeight, total);
+                if (horizontal && parent.RightToLeft)
+                {
+                    float cursor = innerMinX + innerWidth - alignment;
+                    for (int i = 0; i < visibleChildren.Count; i++)
+                    {
+                        SceneUiNode child = visibleChildren[i];
+                        float main = EngineMathF.Max(0f, MainSize(child, true));
+                        cursor -= main;
+                        Bounds2D childBounds = new Bounds2D(
+                            new Vector2F(cursor, innerMinY),
+                            new Vector2F(cursor + main, innerMinY + innerHeight));
+                        LayoutChildAssigned(child, childBounds, clip, ref count);
+                        cursor -= parent.Spacing;
+                    }
+                }
+                else
+                {
+                    float cursor = horizontal
+                        ? innerMinX + alignment
+                        : innerMinY + alignment - (parent.Widget == SceneUiWidgetKind.ScrollView ? parent.ScrollOffset : 0f);
+                    for (int i = 0; i < visibleChildren.Count; i++)
+                    {
+                        SceneUiNode child = visibleChildren[i];
+                        float main = EngineMathF.Max(0f, MainSize(child, horizontal));
+                        float cross = horizontal ? innerHeight : innerWidth;
+                        Bounds2D childBounds = horizontal
+                            ? new Bounds2D(new Vector2F(cursor, innerMinY), new Vector2F(cursor + main, innerMinY + cross))
+                            : new Bounds2D(new Vector2F(innerMinX, cursor), new Vector2F(innerMinX + cross, cursor + main));
+                        LayoutChildAssigned(child, childBounds, clip, ref count);
+                        cursor += main + parent.Spacing;
+                    }
                 }
             }
             else if (parent.LayoutMode == SceneUiLayoutMode.Grid)
@@ -1080,7 +1362,8 @@ namespace Alis.Core.Engine2D
                     : 0f;
                 for (int i = 0; i < visibleChildren.Count; i++)
                 {
-                    int col = i % columns;
+                    int rawCol = i % columns;
+                    int col = parent.RightToLeft ? columns - 1 - rawCol : rawCol;
                     int row = i / columns;
                     float x = innerMinX + col * (cellWidth + parent.Spacing);
                     float y = innerMinY + row * (cellHeight + parent.Spacing);

@@ -12,9 +12,14 @@ namespace Alis.Core.Engine2D
     {
         private Vector2F _currentCenter;
         private bool _initialized;
+        private Vector2F _currentShakeOffset;
+        private float _shakeClock;
 
         /// <summary>Gets the current smoothed camera center.</summary>
         public Vector2F CurrentCenter => _currentCenter;
+
+        /// <summary>Gets the deterministic shake offset applied on top of the smoothed center.</summary>
+        public Vector2F CurrentShakeOffset => _currentShakeOffset;
 
         /// <summary>Gets whether the camera system has initialized its internal center.</summary>
         public bool IsInitialized => _initialized;
@@ -26,6 +31,8 @@ namespace Alis.Core.Engine2D
         {
             _initialized = false;
             _currentCenter = default;
+            _currentShakeOffset = default;
+            _shakeClock = 0f;
         }
 
         /// <summary>
@@ -50,6 +57,12 @@ namespace Alis.Core.Engine2D
                 _initialized = true;
             }
 
+            float minZoom = SanitizePositive(camera.MinZoom, 0.02f);
+            float maxZoom = EngineMathF.Max(minZoom, SanitizePositive(camera.MaxZoom, 16f));
+            camera.MinZoom = minZoom;
+            camera.MaxZoom = maxZoom;
+            camera.Zoom = EngineMath.Clamp(SanitizePositive(camera.Zoom, 0.5f), minZoom, maxZoom);
+
             SceneObject follow = camera.FollowObjectId > 0 && camera.FollowObjectId != 0
                 ? runtime.Scene.FindObject(camera.FollowObjectId)
                 : null;
@@ -59,17 +72,19 @@ namespace Alis.Core.Engine2D
 
             if (follow != null)
             {
+                target = ApplyLookAhead(camera, follow, target);
+                Vector2F desired = ApplyDeadZone(camera, _currentCenter, target);
                 float smoothing = EngineMathF.Max(0f, float.IsNaN(camera.Smoothing) ? 0f : camera.Smoothing);
                 if (smoothing <= 0f)
                 {
-                    _currentCenter = target;
+                    _currentCenter = desired;
                 }
                 else
                 {
                     float blend = 1f - EngineMathF.Exp(-smoothing * EngineMathF.Max(0f, deltaTime));
                     _currentCenter = new Vector2F(
-                        _currentCenter.X + (target.X - _currentCenter.X) * blend,
-                        _currentCenter.Y + (target.Y - _currentCenter.Y) * blend);
+                        _currentCenter.X + (desired.X - _currentCenter.X) * blend,
+                        _currentCenter.Y + (desired.Y - _currentCenter.Y) * blend);
                 }
             }
             else
@@ -83,6 +98,7 @@ namespace Alis.Core.Engine2D
             }
 
             camera.Position = _currentCenter;
+            UpdateShake(camera, deltaTime);
 
             GameObjectQueryEnumerator.QueryEnumerable cameraEntities =
                 runtime.Ecs.EcsScene.Query<With<SceneEcsCameraTag>>().EnumerateWithEntities();
@@ -96,6 +112,106 @@ namespace Alis.Core.Engine2D
                 ecsCamera.Smoothing = camera.Smoothing;
                 ecsCamera.ClampToWorld = camera.ClampToWorld;
             }
+        }
+
+        private static float SanitizePositive(float value, float fallback) =>
+            float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? fallback : value;
+
+        private static Vector2F ApplyLookAhead(SceneCamera2D camera, SceneObject follow, Vector2F target)
+        {
+            float lookAheadTime = camera.LookAheadTime;
+            if (float.IsNaN(lookAheadTime) || float.IsInfinity(lookAheadTime) || lookAheadTime <= 0f)
+            {
+                return target;
+            }
+
+            float maxDistance = EngineMathF.Max(0f, float.IsNaN(camera.MaxLookAhead) ? 0f : camera.MaxLookAhead);
+            if (maxDistance <= 0f)
+            {
+                return target;
+            }
+
+            Vector2F lead = new Vector2F(follow.Velocity.X * lookAheadTime, follow.Velocity.Y * lookAheadTime);
+            float length = EngineMathF.Sqrt(lead.X * lead.X + lead.Y * lead.Y);
+            if (length > maxDistance && length > 0.0001f)
+            {
+                float scale = maxDistance / length;
+                lead = new Vector2F(lead.X * scale, lead.Y * scale);
+            }
+
+            return new Vector2F(target.X + lead.X, target.Y + lead.Y);
+        }
+
+        private static Vector2F ApplyDeadZone(SceneCamera2D camera, Vector2F current, Vector2F target)
+        {
+            float deadWidth = float.IsNaN(camera.DeadZoneSize.X) || camera.DeadZoneSize.X <= 0f ? 0f : camera.DeadZoneSize.X;
+            float deadHeight = float.IsNaN(camera.DeadZoneSize.Y) || camera.DeadZoneSize.Y <= 0f ? 0f : camera.DeadZoneSize.Y;
+            if (deadWidth <= 0f && deadHeight <= 0f)
+            {
+                return target;
+            }
+
+            float halfWidth = deadWidth * 0.5f;
+            float halfHeight = deadHeight * 0.5f;
+            float x = current.X;
+            if (deadWidth > 0f)
+            {
+                if (target.X > current.X + halfWidth)
+                {
+                    x = target.X - halfWidth;
+                }
+                else if (target.X < current.X - halfWidth)
+                {
+                    x = target.X + halfWidth;
+                }
+            }
+            else
+            {
+                x = target.X;
+            }
+
+            float y = current.Y;
+            if (deadHeight > 0f)
+            {
+                if (target.Y > current.Y + halfHeight)
+                {
+                    y = target.Y - halfHeight;
+                }
+                else if (target.Y < current.Y - halfHeight)
+                {
+                    y = target.Y + halfHeight;
+                }
+            }
+            else
+            {
+                y = target.Y;
+            }
+
+            return new Vector2F(x, y);
+        }
+
+        private void UpdateShake(SceneCamera2D camera, float deltaTime)
+        {
+            float trauma = float.IsNaN(camera.Trauma) || float.IsInfinity(camera.Trauma)
+                ? 0f
+                : EngineMath.Clamp(camera.Trauma, 0f, 1f);
+            if (trauma <= 0f)
+            {
+                _currentShakeOffset = default;
+                _shakeClock = 0f;
+                return;
+            }
+
+            _shakeClock += EngineMathF.Max(0f, deltaTime);
+            float maxOffset = EngineMathF.Max(0f, float.IsNaN(camera.ShakeMaxOffset) ? 0f : camera.ShakeMaxOffset);
+            float strength = trauma * trauma * maxOffset;
+            float component = strength * 0.70710678f;
+            _currentShakeOffset = new Vector2F(
+                component * EngineMathF.Sin(_shakeClock * 37.7f + 1.3f),
+                component * EngineMathF.Sin(_shakeClock * 41.3f + 4.1f));
+
+            float decay = float.IsNaN(camera.ShakeDecay) || camera.ShakeDecay < 0f ? 0f : camera.ShakeDecay;
+            camera.Trauma = EngineMathF.Max(0f, trauma - decay * EngineMathF.Max(0f, deltaTime));
         }
 
         private static void ClampToWorld(SceneRuntime runtime, SceneCamera2D camera, ref Vector2F center)

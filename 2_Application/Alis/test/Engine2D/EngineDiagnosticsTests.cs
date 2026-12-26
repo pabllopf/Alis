@@ -205,35 +205,50 @@ namespace Alis.Test.Engine2D
                 Assert.True(logs.Count > warningsBefore);
                 Assert.Contains(logs, line => line.Contains("G_WARN") && line.Contains("[Warning]"));
 
-                // Helpers validate nulls, finiteness, ranges and indexes.
+                // Helpers validate nulls, finiteness, ranges and indexes according to the build policy.
                 Assert.True(EngineGuard.CheckNotNull("x", "G_NULL"));
-                Assert.Throws<EngineValidationException>(() => EngineGuard.CheckNotNull(null, "G_NULL_FAIL"));
                 Assert.False(EngineGuard.CheckMode(false, false, "G_NULL_MODE", "missing", EngineIssueSeverity.Error));
                 Assert.True(EngineGuard.CheckFinite(1.5f, "G_FINITE"));
-                Assert.Throws<EngineValidationException>(() => EngineGuard.CheckFinite(float.NaN, "G_NAN"));
-                Assert.Throws<EngineValidationException>(() => EngineGuard.CheckPositive(0, "G_POS"));
-                Assert.Throws<EngineValidationException>(() => EngineGuard.CheckPositive(-1.0f, "G_POS_F"));
-                Assert.Throws<EngineValidationException>(() => EngineGuard.CheckRange(5f, 0f, 1f, "G_RANGE"));
-                Assert.Throws<EngineValidationException>(() => EngineGuard.CheckRange(5, 0, 3, "G_RANGE_I"));
-                Assert.Throws<EngineValidationException>(() => EngineGuard.CheckIndex(2, 2, "G_INDEX"));
                 Assert.True(EngineGuard.CheckRange(0.5f, 0f, 1f, "G_RANGE_OK"));
                 Assert.True(EngineGuard.CheckIndex(1, 2, "G_INDEX_OK"));
                 Assert.True(EngineGuard.CheckFinite(new Alis.Core.Aspect.Math.Vector.Vector2F(1f, 2f), "G_V2"));
                 Assert.True(EngineGuard.CheckFinite(new Alis.Core.Aspect.Math.Vector.Vector4F(1f, 2f, 3f, 4f), "G_V4"));
-                Assert.Throws<EngineValidationException>(() =>
-                    EngineGuard.CheckFinite(new Alis.Core.Aspect.Math.Vector.Vector2F(float.NaN, 0f), "G_V2_BAD"));
-                Exception wrapper = null;
-                try
+                if (EngineBuildInfo.IsDebugBuild)
                 {
-                    EngineGuard.CheckNotNull(null, "G_NULL_WRAP");
-                }
-                catch (EngineValidationException exception)
-                {
-                    wrapper = exception;
-                }
+                    Assert.Throws<EngineValidationException>(() => EngineGuard.CheckNotNull(null, "G_NULL_FAIL"));
+                    Assert.Throws<EngineValidationException>(() => EngineGuard.CheckFinite(float.NaN, "G_NAN"));
+                    Assert.Throws<EngineValidationException>(() => EngineGuard.CheckPositive(0, "G_POS"));
+                    Assert.Throws<EngineValidationException>(() => EngineGuard.CheckPositive(-1.0f, "G_POS_F"));
+                    Assert.Throws<EngineValidationException>(() => EngineGuard.CheckRange(5f, 0f, 1f, "G_RANGE"));
+                    Assert.Throws<EngineValidationException>(() => EngineGuard.CheckRange(5, 0, 3, "G_RANGE_I"));
+                    Assert.Throws<EngineValidationException>(() => EngineGuard.CheckIndex(2, 2, "G_INDEX"));
+                    Assert.Throws<EngineValidationException>(() =>
+                        EngineGuard.CheckFinite(new Alis.Core.Aspect.Math.Vector.Vector2F(float.NaN, 0f), "G_V2_BAD"));
+                    Exception wrapper = null;
+                    try
+                    {
+                        EngineGuard.CheckNotNull(null, "G_NULL_WRAP");
+                    }
+                    catch (EngineValidationException exception)
+                    {
+                        wrapper = exception;
+                    }
 
-                Assert.NotNull(wrapper);
-                Assert.Equal("G_NULL_WRAP", ((EngineValidationException)wrapper).Code);
+                    Assert.NotNull(wrapper);
+                    Assert.Equal("G_NULL_WRAP", ((EngineValidationException)wrapper).Code);
+                }
+                else
+                {
+                    Assert.False(EngineGuard.CheckNotNull(null, "G_NULL_FAIL"));
+                    Assert.False(EngineGuard.CheckFinite(float.NaN, "G_NAN"));
+                    Assert.False(EngineGuard.CheckPositive(0, "G_POS"));
+                    Assert.False(EngineGuard.CheckPositive(-1.0f, "G_POS_F"));
+                    Assert.False(EngineGuard.CheckRange(5f, 0f, 1f, "G_RANGE"));
+                    Assert.False(EngineGuard.CheckRange(5, 0, 3, "G_RANGE_I"));
+                    Assert.False(EngineGuard.CheckIndex(2, 2, "G_INDEX"));
+                    Assert.False(EngineGuard.CheckFinite(new Alis.Core.Aspect.Math.Vector.Vector2F(float.NaN, 0f), "G_V2_BAD"));
+                    Assert.False(EngineGuard.CheckNotNull(null, "G_NULL_WRAP"));
+                }
 
                 // Debug-only checks: active in Debug unless disabled; skipped in Release by definition.
                 EngineDiagnostics.Configure(new EngineDiagnosticsOptions

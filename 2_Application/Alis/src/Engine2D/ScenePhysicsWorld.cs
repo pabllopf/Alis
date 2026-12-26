@@ -73,6 +73,12 @@ namespace Alis.Core.Engine2D
         private const float PhysicsScale = 100f;
         private const float MaxSubStep = 1f / 60f;
 
+        /// <summary>Mask containing every physics collision category supported by the backend.</summary>
+        public const uint AllCollisionCategories = 0x7FFFFFFFu;
+
+        /// <summary>Returns the category bit for a zero-based layer index (0..30).</summary>
+        public static uint LayerBit(int layerIndex) => 1u << EngineMath.Clamp(layerIndex, 0, 30);
+
         private readonly SceneDocument _scene;
         private readonly WorldPhysic _world;
         private readonly Dictionary<int, BodyBinding> _bindings = new Dictionary<int, BodyBinding>();
@@ -471,6 +477,9 @@ namespace Alis.Core.Engine2D
             fixture.GetFriction = EngineMath.Clamp(Sanitize(sceneObject.Friction, 0.5f), 0f, 10f);
             fixture.GetRestitution = EngineMath.Clamp(Sanitize(sceneObject.Restitution, 0.25f), 0f, 1f);
             fixture.GetIsSensor = sceneObject.IsTrigger;
+            fixture.GetCollisionCategories = (Categories) (sceneObject.CollisionCategories & AllCollisionCategories);
+            fixture.GetCollidesWith = (Categories) (sceneObject.CollisionMask & AllCollisionCategories);
+            fixture.GetCollisionGroup = (short) EngineMath.Clamp(sceneObject.CollisionGroup, short.MinValue, short.MaxValue);
             fixture.OnCollision = HandleFixtureCollision;
             fixture.OnSeparation = HandleFixtureSeparation;
 

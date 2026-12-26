@@ -128,6 +128,15 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public float Friction { get; set; } = 0.5f;
 
+        /// <summary>Gets or sets the physics categories this object belongs to (bit flags, all categories by default).</summary>
+        public uint CollisionCategories { get; set; } = 0x7FFFFFFFu;
+
+        /// <summary>Gets or sets the physics categories this object can collide with (bit flags, all by default).</summary>
+        public uint CollisionMask { get; set; } = 0x7FFFFFFFu;
+
+        /// <summary>Gets or sets the optional collision group (zero disables group filtering).</summary>
+        public int CollisionGroup { get; set; }
+
         /// <summary>
         ///     Gets or sets the tag.
         /// </summary>
@@ -272,6 +281,9 @@ namespace Alis.Core.Engine2D
             GravityScale = GravityScale,
             Restitution = Restitution,
             Friction = Friction,
+            CollisionCategories = CollisionCategories,
+            CollisionMask = CollisionMask,
+            CollisionGroup = CollisionGroup,
             Tag = Tag,
             TexturePath = TexturePath,
             SpriteColumns = SpriteColumns,
