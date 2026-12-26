@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Hub.Entities;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Platforms;
@@ -60,6 +61,11 @@ namespace Alis.App.Engine.Hub.Sections
         ///     The show videos
         /// </summary>
         private bool showVideos;
+
+        /// <summary>
+        ///     Documentation search field buffer.
+        /// </summary>
+        private readonly UiTextBuffer _documentationSearchBuffer = new UiTextBuffer(100);
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="LearnSection" /> class
@@ -197,12 +203,11 @@ namespace Alis.App.Engine.Hub.Sections
         /// <summary>
         ///     Displays the documentation
         /// </summary>
-        private static void DisplayDocumentation()
+        private void DisplayDocumentation()
         {
-            string searchQuery = string.Empty;
-
             ImGui.Text(Loc.T("Search Documentation"));
-            ImGui.InputText(Loc.T("Search") + "##LearnSearch", ref searchQuery, 100);
+            _documentationSearchBuffer.InputText(Loc.T("Search") + "##LearnSearch", 100);
+            string searchQuery = _documentationSearchBuffer.Text;
 
             ImGui.NewLine();
             ImGui.Text(Loc.T("Popular Topics:"));
