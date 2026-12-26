@@ -949,6 +949,8 @@ namespace Alis.Extension.Graphic.Ui.Test
                 io.AddFocusEvent(true);
                 io.AddFocusEvent(false);
                 io.AddInputCharacter(65u);
+                io.AddInputCharactersUtf8(string.Empty);
+                io.AddInputCharactersUtf8(null);
                 io.AddInputCharactersUtf8("ab");
                 io.AddInputCharacterUtf16(0x41);
                 io.AddKeyAnalogEvent(ImGuiKey.Tab, true, 0.5f);
