@@ -108,6 +108,32 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public static Bounds2D GetBounds(SceneObject sceneObject)
         {
+            // Fast allocation-free AABB for shapes whose local extents are exactly half-width/half-height.
+            // Polygons and lines fall back to their actual vertices because their extents can differ.
+            switch (sceneObject.Shape)
+            {
+                case SceneShapeKind.Rectangle:
+                case SceneShapeKind.Circle:
+                case SceneShapeKind.Triangle:
+                case SceneShapeKind.Capsule:
+                case SceneShapeKind.Text:
+                case SceneShapeKind.Empty:
+                {
+                    float halfWidth = EngineMathF.Max(0.001f, sceneObject.Size.X) * 0.5f *
+                                      EngineMathF.Abs(sceneObject.Scale.X);
+                    float halfHeight = EngineMathF.Max(0.001f, sceneObject.Size.Y) * 0.5f *
+                                       EngineMathF.Abs(sceneObject.Scale.Y);
+                    float radians = sceneObject.Rotation * DegreesToRadians;
+                    float cos = EngineMathF.Abs(EngineMathF.Cos(radians));
+                    float sin = EngineMathF.Abs(EngineMathF.Sin(radians));
+                    float extentX = cos * halfWidth + sin * halfHeight;
+                    float extentY = sin * halfWidth + cos * halfHeight;
+                    return new Bounds2D(
+                        new Vector2F(sceneObject.Position.X - extentX, sceneObject.Position.Y - extentY),
+                        new Vector2F(sceneObject.Position.X + extentX, sceneObject.Position.Y + extentY));
+                }
+            }
+
             Vector2F[] points = GetWorldPolygon(sceneObject);
             if (points.Length == 0)
             {
@@ -215,15 +241,33 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public static Vector2F[] GetWorldCorners(SceneObject sceneObject)
         {
+            Vector2F[] corners = new Vector2F[4];
+            FillWorldCorners(sceneObject, corners);
+            return corners;
+        }
+
+        /// <summary>
+        ///     Fills a caller-owned buffer of at least four points with the world-space corners
+        ///     in top-left, top-right, bottom-right, bottom-left order to avoid per-frame allocations.
+        /// </summary>
+        public static void FillWorldCorners(SceneObject sceneObject, Vector2F[] destination)
+        {
+            if (destination == null)
+            {
+                throw new ArgumentNullException(nameof(destination));
+            }
+
+            if (destination.Length < 4)
+            {
+                throw new ArgumentException("Corner buffer must have at least four entries.", nameof(destination));
+            }
+
             float halfWidth = EngineMathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
             float halfHeight = EngineMathF.Max(0.001f, sceneObject.Size.Y) * 0.5f;
-            return new[]
-            {
-                LocalToWorld(sceneObject, new Vector2F(-halfWidth, -halfHeight)),
-                LocalToWorld(sceneObject, new Vector2F(halfWidth, -halfHeight)),
-                LocalToWorld(sceneObject, new Vector2F(halfWidth, halfHeight)),
-                LocalToWorld(sceneObject, new Vector2F(-halfWidth, halfHeight))
-            };
+            destination[0] = LocalToWorld(sceneObject, new Vector2F(-halfWidth, -halfHeight));
+            destination[1] = LocalToWorld(sceneObject, new Vector2F(halfWidth, -halfHeight));
+            destination[2] = LocalToWorld(sceneObject, new Vector2F(halfWidth, halfHeight));
+            destination[3] = LocalToWorld(sceneObject, new Vector2F(-halfWidth, halfHeight));
         }
 
         private static Vector2F[] BuildRegularPolygon(float radiusX, float radiusY, int sides)
