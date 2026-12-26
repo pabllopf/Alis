@@ -14,6 +14,8 @@ namespace Alis.App.Engine.Editor
         private const int MaxHistory = 64;
         private readonly List<string> _undoStack = new List<string>();
         private readonly List<string> _redoStack = new List<string>();
+        private readonly HashSet<int> _selectedObjectIds = new HashSet<int>();
+        private readonly List<SceneObject> _clipboardBatch = new List<SceneObject>();
         private SceneObject _clipboard;
         private SceneRuntime _runtime;
         private SceneInputState _gameplayInput;
@@ -62,6 +64,21 @@ namespace Alis.App.Engine.Editor
         ///     Gets the selected object identifier.
         /// </summary>
         public int SelectedObjectId { get; private set; }
+
+        /// <summary>Gets the number of selected scene objects.</summary>
+        public int SelectedCount => _selectedObjectIds.Count;
+
+        /// <summary>Gets the number of available undo snapshots.</summary>
+        public int UndoCount => _undoStack.Count;
+
+        /// <summary>Gets the number of available redo snapshots.</summary>
+        public int RedoCount => _redoStack.Count;
+
+        /// <summary>Gets whether the clipboard holds an object ready to paste.</summary>
+        public bool HasClipboard => _clipboard != null || _clipboardBatch.Count > 0;
+
+        /// <summary>Gets or sets whether the scene view keeps the selected object centered.</summary>
+        public bool ViewLockedToSelected { get; set; }
 
         /// <summary>
         ///     Gets or sets the active tool.
@@ -175,16 +192,227 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Tries to get the currently selected object, or null.
+        ///     Tries to get the primary selected object, or null.
         /// </summary>
         public SceneObject GetSelectedObject() => SelectedObjectId == 0 ? null : Scene.FindObject(SelectedObjectId);
 
+        /// <summary>Returns whether an object identifier belongs to the current selection.</summary>
+        public bool IsSelected(int id) => id != 0 && _selectedObjectIds.Contains(id);
+
         /// <summary>
-        ///     Selects an object by identifier. Use zero to clear selection.
+        ///     Selects a single object by identifier. Use zero to clear the selection.
         /// </summary>
         public void SelectObject(int id)
         {
-            SelectedObjectId = id != 0 && Scene.FindObject(id) != null ? id : 0;
+            _selectedObjectIds.Clear();
+            if (id != 0 && Scene.FindObject(id) != null)
+            {
+                _selectedObjectIds.Add(id);
+                SelectedObjectId = id;
+            }
+            else
+            {
+                SelectedObjectId = 0;
+            }
+        }
+
+        /// <summary>Clears the current selection.</summary>
+        public void DeselectAll()
+        {
+            _selectedObjectIds.Clear();
+            SelectedObjectId = 0;
+        }
+
+        /// <summary>Adds or removes an object from the selection without clearing other selected objects.</summary>
+        public void ToggleSelection(int id)
+        {
+            if (id == 0 || Scene.FindObject(id) == null)
+            {
+                return;
+            }
+
+            if (_selectedObjectIds.Contains(id))
+            {
+                _selectedObjectIds.Remove(id);
+                if (SelectedObjectId == id)
+                {
+                    SelectedObjectId = FirstSelectedId();
+                }
+            }
+            else
+            {
+                _selectedObjectIds.Add(id);
+                SelectedObjectId = id;
+            }
+        }
+
+        /// <summary>Selects every object in the scene and returns the selected count.</summary>
+        public int SelectAllObjects()
+        {
+            _selectedObjectIds.Clear();
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate != null)
+                {
+                    _selectedObjectIds.Add(candidate.Id);
+                }
+            }
+
+            SelectedObjectId = FirstSelectedId();
+            return _selectedObjectIds.Count;
+        }
+
+        /// <summary>Inverts the selection against all objects in the scene and returns the selected count.</summary>
+        public int InvertSelection()
+        {
+            HashSet<int> next = new HashSet<int>();
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate != null && !_selectedObjectIds.Contains(candidate.Id))
+                {
+                    next.Add(candidate.Id);
+                }
+            }
+
+            _selectedObjectIds.Clear();
+            foreach (int id in next)
+            {
+                _selectedObjectIds.Add(id);
+            }
+
+            SelectedObjectId = FirstSelectedId();
+            return _selectedObjectIds.Count;
+        }
+
+        /// <summary>Selects all objects sharing the primary selection's layer.</summary>
+        public int SelectSameLayer()
+        {
+            SceneObject primary = GetSelectedObject();
+            if (primary == null)
+            {
+                return 0;
+            }
+
+            _selectedObjectIds.Clear();
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate != null && candidate.Layer == primary.Layer)
+                {
+                    _selectedObjectIds.Add(candidate.Id);
+                }
+            }
+
+            SelectedObjectId = primary.Id;
+            return _selectedObjectIds.Count;
+        }
+
+        /// <summary>Selects all objects sharing the primary selection's tag.</summary>
+        public int SelectSameTag()
+        {
+            SceneObject primary = GetSelectedObject();
+            if (primary == null)
+            {
+                return 0;
+            }
+
+            _selectedObjectIds.Clear();
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate != null &&
+                    string.Equals(candidate.Tag ?? string.Empty, primary.Tag ?? string.Empty,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    _selectedObjectIds.Add(candidate.Id);
+                }
+            }
+
+            SelectedObjectId = primary.Id;
+            return _selectedObjectIds.Count;
+        }
+
+        /// <summary>Selects the next or previous object in deterministic render order.</summary>
+        public SceneObject SelectAdjacent(int direction)
+        {
+            if (Scene.Objects.Count == 0)
+            {
+                DeselectAll();
+                return null;
+            }
+
+            List<SceneObject> ordered = new List<SceneObject>(Scene.Objects);
+            ordered.Sort((a, b) =>
+            {
+                int order = a.Order.CompareTo(b.Order);
+                return order != 0 ? order : a.Id.CompareTo(b.Id);
+            });
+            int current = -1;
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                if (ordered[i].Id == SelectedObjectId)
+                {
+                    current = i;
+                    break;
+                }
+            }
+
+            int step = direction >= 0 ? 1 : -1;
+            int nextIndex;
+            if (current < 0)
+            {
+                nextIndex = step > 0 ? 0 : ordered.Count - 1;
+            }
+            else
+            {
+                nextIndex = (current + step + ordered.Count) % ordered.Count;
+            }
+
+            SceneObject next = ordered[nextIndex];
+            SelectObject(next.Id);
+            return next;
+        }
+
+        /// <summary>Copies every selected object into a caller-owned list in scene order.</summary>
+        public void GetSelectedObjects(List<SceneObject> destination)
+        {
+            if (destination == null)
+            {
+                throw new ArgumentNullException(nameof(destination));
+            }
+
+            destination.Clear();
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate != null && _selectedObjectIds.Contains(candidate.Id))
+                {
+                    destination.Add(candidate);
+                }
+            }
+        }
+
+        /// <summary>Computes the world-space bounds enclosing every selected object.</summary>
+        public Bounds2D GetSelectionBounds()
+        {
+            bool any = false;
+            Bounds2D result = new Bounds2D(Vector2F.Zero, Vector2F.Zero);
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate == null || !_selectedObjectIds.Contains(candidate.Id))
+                {
+                    continue;
+                }
+
+                Bounds2D bounds = SceneGeometry.GetBounds(candidate);
+                result = any ? result.Merge(bounds) : bounds;
+                any = true;
+            }
+
+            return any ? result : SceneGeometry.GetSceneBounds(Scene);
         }
 
         /// <summary>
@@ -341,9 +569,22 @@ namespace Alis.App.Engine.Editor
                 Order = Scene.GetNextOrder()
             };
             Scene.Objects.Add(sceneObject);
-            SelectedObjectId = sceneObject.Id;
+            SelectObject(sceneObject.Id);
             SetStatus(Loc.F("Created {0}", sceneObject.Name));
             return sceneObject;
+        }
+
+        /// <summary>Creates an object using a custom base name for the unique display name.</summary>
+        public SceneObject CreateObjectNamed(SceneShapeKind shape, string baseName, Vector2F? position = null)
+        {
+            SceneObject created = CreateObject(shape, position);
+            if (created != null && !string.IsNullOrWhiteSpace(baseName))
+            {
+                created.Name = MakeUniqueName(baseName);
+                SetStatus(Loc.F("Created {0}", created.Name));
+            }
+
+            return created;
         }
 
         /// <summary>
@@ -351,22 +592,43 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public SceneObject DuplicateSelected()
         {
-            SceneObject selected = GetSelectedObject();
-            if (selected == null || IsPlaying)
+            if (IsPlaying || _selectedObjectIds.Count == 0)
+            {
+                return null;
+            }
+
+            List<SceneObject> targets = new List<SceneObject>();
+            GetSelectedObjects(targets);
+            if (targets.Count == 0)
             {
                 return null;
             }
 
             BeforeChange();
-            SceneObject copy = selected.Clone();
-            copy.Id = Scene.NextId++;
-            copy.Name = MakeUniqueName(CopyBaseName(selected.Name));
-            copy.Position = new Vector2F(selected.Position.X + 16f, selected.Position.Y + 16f);
-            copy.Order = Scene.GetNextOrder();
-            Scene.Objects.Add(copy);
-            SelectedObjectId = copy.Id;
-            SetStatus(Loc.F("Duplicated {0}", selected.Name));
-            return copy;
+            _selectedObjectIds.Clear();
+            SceneObject firstCopy = null;
+            int order = Scene.GetNextOrder();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                SceneObject source = targets[i];
+                SceneObject copy = source.Clone();
+                copy.Id = Scene.NextId++;
+                copy.Name = MakeUniqueName(CopyBaseName(source.Name));
+                copy.Position = new Vector2F(source.Position.X + 16f, source.Position.Y + 16f);
+                copy.Order = order++;
+                Scene.Objects.Add(copy);
+                _selectedObjectIds.Add(copy.Id);
+                if (firstCopy == null)
+                {
+                    firstCopy = copy;
+                }
+            }
+
+            SelectedObjectId = firstCopy.Id;
+            SetStatus(targets.Count == 1
+                ? Loc.F("Duplicated {0}", targets[0].Name)
+                : Loc.F("Duplicated {0} objects", targets.Count));
+            return firstCopy;
         }
 
         /// <summary>
@@ -374,38 +636,91 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public bool CopySelected()
         {
-            SceneObject selected = GetSelectedObject();
-            if (selected == null || IsPlaying)
+            if (IsPlaying || _selectedObjectIds.Count == 0)
             {
                 return false;
             }
 
-            _clipboard = selected.Clone();
-            SetStatus(Loc.F("Copied {0}", selected.Name));
+            List<SceneObject> targets = new List<SceneObject>();
+            GetSelectedObjects(targets);
+            if (targets.Count == 0)
+            {
+                return false;
+            }
+
+            _clipboard = targets[0].Clone();
+            _clipboardBatch.Clear();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                _clipboardBatch.Add(targets[i].Clone());
+            }
+
+            SetStatus(targets.Count == 1
+                ? Loc.F("Copied {0}", targets[0].Name)
+                : Loc.F("Copied {0} objects", targets.Count));
             return true;
         }
 
         /// <summary>
         ///     Pastes the clipboard object into the scene.
         /// </summary>
-        public SceneObject Paste()
+        public SceneObject Paste() => PasteFromClipboard(null);
+
+        /// <summary>Pastes the clipboard object at the current view center.</summary>
+        public SceneObject PasteAtViewCenter() => PasteFromClipboard(ViewCenter);
+
+        private SceneObject PasteFromClipboard(Vector2F? targetCenter)
         {
-            if (_clipboard == null || IsPlaying)
+            if (IsPlaying || _clipboardBatch.Count == 0)
             {
                 return null;
             }
 
             BeforeChange();
-            SceneObject copy = _clipboard.Clone();
-            copy.Id = Scene.NextId++;
-            copy.Name = MakeUniqueName(CopyBaseName(_clipboard.Name));
-            copy.Position = new Vector2F(_clipboard.Position.X + 16f, _clipboard.Position.Y + 16f);
-            copy.Order = Scene.GetNextOrder();
-            Scene.Objects.Add(copy);
-            SelectedObjectId = copy.Id;
-            _clipboard = copy.Clone();
-            SetStatus(Loc.F("Pasted {0}", copy.Name));
-            return copy;
+            List<SceneObject> copies = new List<SceneObject>(_clipboardBatch.Count);
+            int order = Scene.GetNextOrder();
+            Vector2F firstSource = _clipboardBatch[0].Position;
+            for (int i = 0; i < _clipboardBatch.Count; i++)
+            {
+                SceneObject source = _clipboardBatch[i];
+                SceneObject copy = source.Clone();
+                copy.Id = Scene.NextId++;
+                copy.Name = MakeUniqueName(CopyBaseName(source.Name));
+                if (targetCenter.HasValue)
+                {
+                    Vector2F position = new Vector2F(
+                        targetCenter.Value.X + (source.Position.X - firstSource.X),
+                        targetCenter.Value.Y + (source.Position.Y - firstSource.Y));
+                    copy.Position = SnapEnabled ? SnapPoint(position) : position;
+                }
+                else
+                {
+                    copy.Position = new Vector2F(source.Position.X + 16f, source.Position.Y + 16f);
+                }
+
+                copy.Order = order++;
+                Scene.Objects.Add(copy);
+                copies.Add(copy);
+            }
+
+            _clipboardBatch.Clear();
+            for (int i = 0; i < copies.Count; i++)
+            {
+                _clipboardBatch.Add(copies[i].Clone());
+            }
+
+            _clipboard = copies[0].Clone();
+            DeselectAll();
+            for (int i = 0; i < copies.Count; i++)
+            {
+                _selectedObjectIds.Add(copies[i].Id);
+            }
+
+            SelectedObjectId = copies[0].Id;
+            SetStatus(copies.Count == 1
+                ? Loc.F("Pasted {0}", copies[0].Name)
+                : Loc.F("Pasted {0} objects", copies.Count));
+            return copies[0];
         }
 
         /// <summary>
@@ -427,25 +742,37 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public bool DeleteSelected()
         {
-            SceneObject selected = GetSelectedObject();
-            if (selected == null || IsPlaying)
+            if (IsPlaying || _selectedObjectIds.Count == 0)
+            {
+                return false;
+            }
+
+            List<SceneObject> targets = new List<SceneObject>();
+            GetSelectedObjects(targets);
+            if (targets.Count == 0)
             {
                 return false;
             }
 
             BeforeChange();
-            Scene.Objects.Remove(selected);
-            for (int i = Scene.Joints.Count - 1; i >= 0; i--)
+            for (int t = 0; t < targets.Count; t++)
             {
-                SceneJoint joint = Scene.Joints[i];
-                if (joint.BodyAId == selected.Id || joint.BodyBId == selected.Id)
+                SceneObject target = targets[t];
+                Scene.Objects.Remove(target);
+                for (int i = Scene.Joints.Count - 1; i >= 0; i--)
                 {
-                    Scene.Joints.RemoveAt(i);
+                    SceneJoint joint = Scene.Joints[i];
+                    if (joint.BodyAId == target.Id || joint.BodyBId == target.Id)
+                    {
+                        Scene.Joints.RemoveAt(i);
+                    }
                 }
             }
 
-            SelectedObjectId = 0;
-            SetStatus(Loc.F("Deleted {0}", selected.Name));
+            DeselectAll();
+            SetStatus(targets.Count == 1
+                ? Loc.F("Deleted {0}", targets[0].Name)
+                : Loc.F("Deleted {0} objects", targets.Count));
             return true;
         }
 
@@ -890,38 +1217,81 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public bool NudgeSelected(Vector2F delta)
         {
-            SceneObject selected = GetSelectedObject();
-            if (selected == null || selected.Locked || IsPlaying)
+            if (IsPlaying || _selectedObjectIds.Count == 0)
+            {
+                return false;
+            }
+
+            List<SceneObject> targets = new List<SceneObject>();
+            GetSelectedObjects(targets);
+            bool anyMovable = false;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (!targets[i].Locked)
+                {
+                    anyMovable = true;
+                    break;
+                }
+            }
+
+            if (!anyMovable)
             {
                 return false;
             }
 
             BeforeChange();
-            selected.Position = new Vector2F(selected.Position.X + delta.X, selected.Position.Y + delta.Y);
+            for (int i = 0; i < targets.Count; i++)
+            {
+                SceneObject target = targets[i];
+                if (!target.Locked)
+                {
+                    target.Position = new Vector2F(target.Position.X + delta.X, target.Position.Y + delta.Y);
+                }
+            }
+
             return true;
         }
 
         /// <summary>
-        ///     Changes the render order of the selected object.
+        ///     Changes the render order of every selected object.
         /// </summary>
         public void MoveSelectedOrder(int delta)
         {
-            SceneObject selected = GetSelectedObject();
-            if (selected == null || IsPlaying)
+            if (IsPlaying || _selectedObjectIds.Count == 0)
+            {
+                return;
+            }
+
+            List<SceneObject> targets = new List<SceneObject>();
+            GetSelectedObjects(targets);
+            if (targets.Count == 0)
             {
                 return;
             }
 
             BeforeChange();
-            selected.Order += delta;
-            SetStatus(Loc.F("Order {0}", selected.Order));
+            for (int i = 0; i < targets.Count; i++)
+            {
+                targets[i].Order += delta;
+            }
+
+            SetStatus(Loc.F("Order {0}", targets[0].Order));
         }
 
         /// <summary>
-        ///     Advances the play preview.
+        ///     Advances the play preview and keeps the view locked to the selection when enabled.
         /// </summary>
         public void Tick(float deltaTime)
         {
+            if (ViewLockedToSelected)
+            {
+                SceneObject selected = GetSelectedObject();
+                if (selected != null)
+                {
+                    ViewCenter = selected.Position;
+                }
+            }
+
             if (!IsPlaying || IsPaused || RuntimeScene == null)
             {
                 return;
@@ -1026,7 +1396,7 @@ namespace Alis.App.Engine.Editor
         {
             Stop();
             Scene = new SceneDocument { Name = "New Scene" };
-            SelectedObjectId = 0;
+            DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();
             ResetView();
@@ -1041,7 +1411,7 @@ namespace Alis.App.Engine.Editor
         {
             Stop();
             Scene = SceneDocument.CreateSampleScene();
-            SelectedObjectId = 0;
+            DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();
             ResetView();
@@ -1103,7 +1473,7 @@ namespace Alis.App.Engine.Editor
 
             Stop();
             Scene = loaded;
-            SelectedObjectId = 0;
+            DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();
             ResetView();
@@ -1128,6 +1498,95 @@ namespace Alis.App.Engine.Editor
             FrameSceneRequested = true;
         }
 
+        /// <summary>Renames an object by identifier, recording an undo snapshot.</summary>
+        public bool RenameObject(int id, string newName)
+        {
+            if (IsPlaying)
+            {
+                return false;
+            }
+
+            SceneObject target = Scene.FindObject(id);
+            string trimmed = (newName ?? string.Empty).Trim();
+            if (target == null || trimmed.Length == 0)
+            {
+                return false;
+            }
+
+            if (string.Equals(target.Name, trimmed, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            BeforeChange();
+            string previous = target.Name;
+            target.Name = trimmed;
+            SetStatus(Loc.F("Renamed {0} to {1}", previous, trimmed));
+            return true;
+        }
+
+        /// <summary>Renames the primary selected object.</summary>
+        public bool RenameSelected(string newName) => SelectedObjectId != 0 && RenameObject(SelectedObjectId, newName);
+
+        /// <summary>Aligns every selected object to the view center and clears its rotation.</summary>
+        public bool AlignSelectedToView()
+        {
+            if (IsPlaying || _selectedObjectIds.Count == 0)
+            {
+                return false;
+            }
+
+            List<SceneObject> targets = new List<SceneObject>();
+            GetSelectedObjects(targets);
+            if (targets.Count == 0)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                targets[i].Position = new Vector2F(ViewCenter.X, ViewCenter.Y);
+                targets[i].Rotation = 0f;
+            }
+
+            SetStatus(Loc.T("Aligned selection to view."));
+            return true;
+        }
+
+        /// <summary>Moves every selected object to the view center without changing rotation.</summary>
+        public bool MoveSelectedToView()
+        {
+            if (IsPlaying || _selectedObjectIds.Count == 0)
+            {
+                return false;
+            }
+
+            List<SceneObject> targets = new List<SceneObject>();
+            GetSelectedObjects(targets);
+            if (targets.Count == 0)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                targets[i].Position = new Vector2F(ViewCenter.X, ViewCenter.Y);
+            }
+
+            SetStatus(Loc.T("Moved selection to view."));
+            return true;
+        }
+
+        /// <summary>Clears the undo and redo snapshot stacks.</summary>
+        public void ClearHistory()
+        {
+            _undoStack.Clear();
+            _redoStack.Clear();
+            SetStatus(Loc.T("History cleared."));
+        }
+
         /// <summary>
         ///     Snaps a point to the current snap step.
         /// </summary>
@@ -1139,10 +1598,50 @@ namespace Alis.App.Engine.Editor
 
         private void ValidateSelection()
         {
-            if (SelectedObjectId != 0 && Scene.FindObject(SelectedObjectId) == null)
+            List<int> stale = null;
+            foreach (int id in _selectedObjectIds)
             {
-                SelectedObjectId = 0;
+                if (Scene.FindObject(id) == null)
+                {
+                    if (stale == null)
+                    {
+                        stale = new List<int>();
+                    }
+
+                    stale.Add(id);
+                }
             }
+
+            if (stale != null)
+            {
+                for (int i = 0; i < stale.Count; i++)
+                {
+                    _selectedObjectIds.Remove(stale[i]);
+                }
+            }
+
+            if (SelectedObjectId != 0 && !_selectedObjectIds.Contains(SelectedObjectId))
+            {
+                SelectedObjectId = FirstSelectedId();
+            }
+            else if (SelectedObjectId == 0 && _selectedObjectIds.Count > 0)
+            {
+                SelectedObjectId = FirstSelectedId();
+            }
+        }
+
+        private int FirstSelectedId()
+        {
+            int first = 0;
+            foreach (int id in _selectedObjectIds)
+            {
+                if (first == 0 || id < first)
+                {
+                    first = id;
+                }
+            }
+
+            return first;
         }
 
         private void EnsureRuntime()

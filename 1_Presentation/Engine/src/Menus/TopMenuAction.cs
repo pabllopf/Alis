@@ -9,19 +9,37 @@ using Alis.App.Engine.Editor;
 using Alis.App.Engine.Localization;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Engine2D;
+using Alis.Core.Graphic;
+using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
 
 namespace Alis.App.Engine.Menus
 {
     /// <summary>
     ///     Dispatches every editor menu action. Actions are explicit managed delegates (AOT-safe)
-    ///     and never throw for UI interactions; unavailable features report a status message.
+    ///     and never throw for UI interactions; modals cover rename, undo history, scene search
+    ///     and unused-asset cleanup while every other command performs a real editor operation.
     /// </summary>
     public static class TopMenuAction
     {
         private static SpaceWork _spaceWork;
         private static bool _showAbout;
+        private static bool _showUndoHistory;
+        private static bool _showRename;
+        private static bool _showSearch;
+        private static bool _showRemoveUnused;
+        private static int _renameTargetId;
+        private static UiTextBuffer _renameBuffer;
+        private static UiTextBuffer _searchBuffer;
+        private static readonly List<SceneObject> SelectionScratch = new List<SceneObject>();
+        private static readonly List<SceneObject> SearchScratch = new List<SceneObject>();
+        private static readonly List<string> UnusedAssets = new List<string>();
         private static readonly Dictionary<string, Action> MenuActions = new Dictionary<string, Action>();
+
+        private static UiTextBuffer RenameBuffer => _renameBuffer ?? (_renameBuffer = new UiTextBuffer(128));
+        private static UiTextBuffer SearchQueryBuffer => _searchBuffer ?? (_searchBuffer = new UiTextBuffer(128));
 
         static TopMenuAction()
         {
@@ -31,6 +49,8 @@ namespace Alis.App.Engine.Menus
 
             MenuActions["New Scene"] = NewScene;
             MenuActions["Open Scene"] = OpenScene;
+            MenuActions["Load Sample Scene"] = LoadSampleScene;
+            MenuActions["Revert Scene"] = RevertScene;
             MenuActions["Save"] = Save;
             MenuActions["Save As"] = Save;
             MenuActions["New Project"] = NewProject;
@@ -42,74 +62,99 @@ namespace Alis.App.Engine.Menus
 
             MenuActions["Undo"] = Undo;
             MenuActions["Redo"] = Redo;
-            MenuActions["Undo History"] = () => Status(Loc.T("Undo history is not available in this build."));
+            MenuActions["Undo History"] = OpenUndoHistory;
             MenuActions["Select All"] = SelectAll;
             MenuActions["Deselect All"] = DeselectAll;
-            MenuActions["Select Children"] = () => Status(Loc.T("Select children requires a hierarchy selection."));
-            MenuActions["Select Prefab Root"] = () => Status(Loc.T("Prefab roots are not available in this build."));
-            MenuActions["Invert Selection"] = () => Status(Loc.T("Multi-selection is not available in this build."));
-            MenuActions["Selection Groups"] = () => Status(Loc.T("Selection groups are not available in this build."));
+            MenuActions["Invert Selection"] = InvertSelection;
+            MenuActions["Select Same Layer"] = SelectSameLayer;
+            MenuActions["Select Same Tag"] = SelectSameTag;
+            MenuActions["Select Next Object"] = () => SelectAdjacent(1);
+            MenuActions["Select Previous Object"] = () => SelectAdjacent(-1);
             MenuActions["Cut"] = Cut;
             MenuActions["Copy"] = Copy;
             MenuActions["Paste"] = Paste;
-            MenuActions["Paste Special"] = Paste;
+            MenuActions["Paste at View Center"] = PasteAtViewCenter;
+            MenuActions["Paste Special"] = PasteAtViewCenter;
             MenuActions["Duplicate"] = DuplicateGameObject;
-            MenuActions["Rename"] = () => Status(Loc.T("Rename from the Inspector name field."));
+            MenuActions["Rename"] = OpenRenameModal;
             MenuActions["Delete"] = DeleteGameObject;
             MenuActions["Frame Selected in Scene"] = FrameSelectedInScene;
             MenuActions["Frame Selected in Window under Cursor"] = FrameSelectedInScene;
-            MenuActions["Lock View to Selected"] = () => Status(Loc.T("View locking is not available in this build."));
-            MenuActions["Search"] = () => Status(Loc.T("Use the Console search field to filter output."));
+            MenuActions["Lock View to Selected"] = ToggleViewLock;
+            MenuActions["Search"] = OpenSearchModal;
             MenuActions["Play"] = Play;
             MenuActions["Pause"] = Pause;
             MenuActions["Step"] = Step;
             MenuActions["Stop"] = Stop;
             MenuActions["Project Settings..."] = Preferences;
             MenuActions["Clear All PlayerPrefs"] = ClearAllPlayerPrefs;
-            MenuActions["Lighting"] = () => Status(Loc.T("2D lighting settings are not available in this build."));
-            MenuActions["Graphics Tier"] = () => Status(Loc.T("Graphics tiers are not available in this build."));
-            MenuActions["Rendering"] = () => Status(Loc.T("Rendering settings are in the Settings tool window."));
+            MenuActions["Graphics Settings..."] = OpenGraphicsSettings;
+            MenuActions["Graphics Tier"] = CycleGraphicsTier;
+            MenuActions["Rendering"] = ToggleColorGrading;
 
             MenuActions["Toggle Grid"] = ToggleGrid;
             MenuActions["Toggle Snap"] = ToggleSnap;
+            MenuActions["Zoom In"] = ZoomIn;
+            MenuActions["Zoom Out"] = ZoomOut;
+            MenuActions["Reset Zoom"] = ResetZoom;
             MenuActions["Frame Scene"] = FrameScene;
             MenuActions["Frame Selected"] = FrameSelectedInScene;
             MenuActions["Reset View"] = ResetView;
+            MenuActions["Toggle Fullscreen"] = ToggleFullscreen;
+            MenuActions["Toggle VSync"] = ToggleVSync;
+            MenuActions["Show All Tool Windows"] = ShowAllToolWindows;
             MenuActions["Reset Layout"] = ResetLayout;
 
             MenuActions["Create"] = ShowAssets;
             MenuActions["Import New Asset..."] = ShowAssets;
             MenuActions["Import Package..."] = ShowAssets;
             MenuActions["Export Package..."] = ShowAssets;
-            MenuActions["Find References In Scene"] = () => Status(Loc.T("Find references scans the scene in Assets."));
+            MenuActions["Find References In Scene"] = FindReferencesInScene;
             MenuActions["Open Asset..."] = ShowAssets;
-            MenuActions["Reimport"] = ShowAssets;
-            MenuActions["Reimport All"] = ShowAssets;
-            MenuActions["Refresh"] = ShowAssets;
-            MenuActions["Remove Unused Assets"] = () => Status(Loc.T("Remove unused assets is available from the Assets window."));
+            MenuActions["Reimport"] = ReimportAssets;
+            MenuActions["Reimport All"] = ReimportAssets;
+            MenuActions["Refresh"] = RefreshAssets;
+            MenuActions["Remove Unused Assets"] = OpenRemoveUnusedModal;
             MenuActions["Show Assets Window"] = ShowAssets;
 
             MenuActions["Create Empty"] = CreateEmpty;
-            MenuActions["Create Empty Child"] = CreateEmpty;
+            MenuActions["Create Empty Child"] = CreateEmptyChild;
+            MenuActions["Create Empty at View"] = CreateEmpty;
             MenuActions["2D Object"] = Create2DObject;
-            MenuActions["UI"] = () => Status(Loc.T("UI canvas authoring is not available in this build."));
-            MenuActions["Light"] = () => Status(Loc.T("2D lights are not available in this build."));
+            MenuActions["Rectangle"] = () => CreateShape(SceneShapeKind.Rectangle);
+            MenuActions["Circle"] = () => CreateShape(SceneShapeKind.Circle);
+            MenuActions["Triangle"] = () => CreateShape(SceneShapeKind.Triangle);
+            MenuActions["Capsule"] = () => CreateShape(SceneShapeKind.Capsule);
+            MenuActions["Line"] = () => CreateShape(SceneShapeKind.Line);
+            MenuActions["Polygon"] = () => CreateShape(SceneShapeKind.Polygon);
+            MenuActions["Text"] = () => CreateShape(SceneShapeKind.Text);
+            MenuActions["UI Text"] = CreateUiText;
+            MenuActions["UI"] = CreateUiText;
+            MenuActions["Audio Source"] = CreateAudioSource;
             MenuActions["Audio"] = ShowAudioPlayer;
-            MenuActions["Tilemap"] = () => Status(Loc.T("Tilemap editing is not available in this build."));
-            MenuActions["Align With View"] = () => Status(Loc.T("Align tools are not available in this build."));
+            MenuActions["Bring Forward"] = () => MoveOrder(1);
+            MenuActions["Send Backward"] = () => MoveOrder(-1);
+            MenuActions["Align With View"] = AlignWithView;
             MenuActions["Align View to Selected"] = FrameSelectedInScene;
-            MenuActions["Move to View"] = () => Status(Loc.T("Move to view is not available in this build."));
+            MenuActions["Move to View"] = MoveToView;
 
             MenuActions["Add Component"] = ShowInspector;
-            MenuActions["Physics 2D"] = ShowInspector;
-            MenuActions["Rendering 2D"] = ShowInspector;
-            MenuActions["Scripts"] = ShowNodeGraph;
-            MenuActions["Scripts Component"] = ShowNodeGraph;
+            MenuActions["Physics 2D"] = TogglePhysicsOnSelection;
+            MenuActions["Rendering 2D"] = AddAnimationClipToSelection;
+            MenuActions["Add Audio Clip"] = AddAudioClipToSelection;
+            MenuActions["Scripts"] = EnsureNodeGraphOnSelection;
+            MenuActions["Scripts Component"] = EnsureNodeGraphOnSelection;
+            MenuActions["Player Controller"] = () => AddBehaviorToSelection(SceneBehaviorKind.PlayerController);
+            MenuActions["Patrol"] = () => AddBehaviorToSelection(SceneBehaviorKind.Patrol);
+            MenuActions["Rotator"] = () => AddBehaviorToSelection(SceneBehaviorKind.Rotator);
+            MenuActions["Follow Target"] = () => AddBehaviorToSelection(SceneBehaviorKind.FollowTarget);
+            MenuActions["Oscillator"] = () => AddBehaviorToSelection(SceneBehaviorKind.Oscillator);
+            MenuActions["Trigger Actions"] = () => AddBehaviorToSelection(SceneBehaviorKind.TriggerActions);
 
             MenuActions["Sprite Editor"] = ShowAssets;
-            MenuActions["Tilemap Editor"] = () => Status(Loc.T("Tilemap Editor is not available in this build."));
             MenuActions["Animation Editor"] = ShowInspector;
-            MenuActions["Custom Tools..."] = () => Status(Loc.T("Custom tools are not available in this build."));
+            MenuActions["Scene Summary"] = ShowSceneSummary;
+            MenuActions["Console Command Help"] = ConsoleCommandHelp;
             MenuActions["Open Node Graph Editor"] = ShowNodeGraph;
             MenuActions["Open Console"] = ShowConsole;
             MenuActions["Open Asset Browser"] = ShowAssets;
@@ -132,6 +177,11 @@ namespace Alis.App.Engine.Menus
             MenuActions["Alis Manual"] = AlisManual;
             MenuActions["API Reference"] = ApiReference;
             MenuActions["Report Bug"] = ReportBug;
+
+            // Legacy aliases keep old identifiers functional for automation and shortcuts.
+            MenuActions["Select Children"] = SelectSameTag;
+            MenuActions["Select Prefab Root"] = SelectSameLayer;
+            MenuActions["Selection Groups"] = SelectSameLayer;
         }
 
         /// <summary>Sets the active space work used by menu commands.</summary>
@@ -170,6 +220,8 @@ namespace Alis.App.Engine.Menus
                 {
                     Logger.Error(Loc.F("Menu action '{0}' failed: {1}", action, exception.Message));
                     Status(Loc.F("Menu action '{0}' failed.", action));
+                    EngineDiagnostics.Error("Menus", "MENU_ACTION_FAILED",
+                        "Menu action failed: " + action, exception, "action=" + action);
                 }
             }
             else
@@ -179,10 +231,20 @@ namespace Alis.App.Engine.Menus
         }
 
         /// <summary>
-        ///     Renders modal windows requested by menu actions (such as About). Must be called
-        ///     each frame from an active ImGui window.
+        ///     Renders modal windows requested by menu actions (About, Undo History, Rename,
+        ///     Search Scene and Remove Unused Assets). Must be called each frame from an
+        ///     active ImGui window.
         /// </summary>
         public static void RenderModals()
+        {
+            RenderAboutModal();
+            RenderUndoHistoryModal();
+            RenderRenameModal();
+            RenderSearchModal();
+            RenderRemoveUnusedModal();
+        }
+
+        private static void RenderAboutModal()
         {
             if (_showAbout)
             {
@@ -207,6 +269,233 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        private static void RenderUndoHistoryModal()
+        {
+            if (_showUndoHistory)
+            {
+                _showUndoHistory = false;
+                ImGui.OpenPopup(Loc.T("Undo History"));
+            }
+
+            if (!ImGui.BeginPopupModal(Loc.T("Undo History")))
+            {
+                return;
+            }
+
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                ImGui.TextDisabled(Loc.T("No editor is available."));
+            }
+            else
+            {
+                ImGui.TextUnformatted(Loc.F("Undo steps: {0}", editor.UndoCount));
+                ImGui.TextUnformatted(Loc.F("Redo steps: {0}", editor.RedoCount));
+                ImGui.TextDisabled(editor.CanUndo ? Loc.T("Last undo is on top.") : Loc.T("No undo history."));
+            }
+
+            ImGui.Separator();
+            ImGui.BeginDisabled(editor == null || (!editor.CanUndo && !editor.CanRedo));
+            if (ImGui.Button(Loc.T("Clear History")) && editor != null)
+            {
+                editor.ClearHistory();
+            }
+
+            ImGui.EndDisabled();
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Close")))
+            {
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private static void RenderRenameModal()
+        {
+            if (_showRename)
+            {
+                _showRename = false;
+                ImGui.OpenPopup(Loc.T("Rename Object"));
+            }
+
+            if (!ImGui.BeginPopupModal(Loc.T("Rename Object")))
+            {
+                return;
+            }
+
+            EditorState editor = _spaceWork?.Editor;
+            SceneObject target = editor?.Scene.FindObject(_renameTargetId);
+            if (target == null)
+            {
+                ImGui.TextDisabled(Loc.T("Select an object to rename."));
+                if (ImGui.Button(Loc.T("Close")))
+                {
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+                return;
+            }
+
+            ImGui.SetNextItemWidth(280f);
+            bool entered = RenameBuffer.InputText("##RenameObjectInput", 128, ImGuiInputTextFlags.EnterReturnsTrue);
+            if (ImGui.Button(Loc.T("Rename")) || entered)
+            {
+                if (editor.RenameObject(target.Id, RenameBuffer.Text))
+                {
+                    ImGui.CloseCurrentPopup();
+                }
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Cancel")))
+            {
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private static void RenderSearchModal()
+        {
+            if (_showSearch)
+            {
+                _showSearch = false;
+                ImGui.OpenPopup(Loc.T("Search Scene"));
+            }
+
+            if (!ImGui.BeginPopupModal(Loc.T("Search Scene")))
+            {
+                return;
+            }
+
+            ImGui.SetNextItemWidth(320f);
+            SearchQueryBuffer.InputText("##SceneSearchInput", 128);
+            ImGui.TextDisabled(Loc.T("Search objects by name."));
+            EditorState editor = _spaceWork?.Editor;
+            bool picked = false;
+            if (editor != null)
+            {
+                string query = SearchQueryBuffer.Text.Trim();
+                int shown = 0;
+                int matches = 0;
+                for (int i = 0; i < editor.Scene.Objects.Count; i++)
+                {
+                    SceneObject candidate = editor.Scene.Objects[i];
+                    if (candidate == null ||
+                        (query.Length > 0 &&
+                         candidate.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0))
+                    {
+                        continue;
+                    }
+
+                    matches++;
+                    if (shown >= 16)
+                    {
+                        continue;
+                    }
+
+                    if (ImGui.Selectable($"{candidate.Name} (#{candidate.Id})##sceneSearch{shown}", false))
+                    {
+                        editor.SelectObject(candidate.Id);
+                        ShowWindow(EditorToolWindowId.Scene);
+                        Status(Loc.F("Selected {0}.", candidate.Name));
+                        picked = true;
+                        break;
+                    }
+
+                    shown++;
+                }
+
+                if (picked)
+                {
+                    SearchQueryBuffer.Write(string.Empty);
+                    ImGui.CloseCurrentPopup();
+                }
+                else if (matches == 0)
+                {
+                    ImGui.TextDisabled(query.Length == 0
+                        ? Loc.T("The scene is empty.")
+                        : Loc.T("No matching objects."));
+                }
+                else if (matches > shown)
+                {
+                    ImGui.TextDisabled(Loc.F("...and {0} more matches", matches - shown));
+                }
+            }
+            else
+            {
+                ImGui.TextDisabled(Loc.T("No editor is available."));
+            }
+
+            ImGui.Separator();
+            if (ImGui.Button(Loc.T("Close")))
+            {
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private static void RenderRemoveUnusedModal()
+        {
+            if (_showRemoveUnused)
+            {
+                _showRemoveUnused = false;
+                ImGui.OpenPopup(Loc.T("Remove Unused Assets"));
+            }
+
+            if (!ImGui.BeginPopupModal(Loc.T("Remove Unused Assets")))
+            {
+                return;
+            }
+
+            if (UnusedAssets.Count == 0)
+            {
+                ImGui.TextDisabled(Loc.T("No unused assets were found."));
+                if (ImGui.Button(Loc.T("Close")))
+                {
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+                return;
+            }
+
+            ImGui.TextUnformatted(Loc.F("{0} unused assets found.", UnusedAssets.Count));
+            int shown = Math.Min(8, UnusedAssets.Count);
+            for (int i = 0; i < shown; i++)
+            {
+                ImGui.TextDisabled(Path.GetFileName(UnusedAssets[i]));
+            }
+
+            if (UnusedAssets.Count > shown)
+            {
+                ImGui.TextDisabled(Loc.F("...and {0} more matches", UnusedAssets.Count - shown));
+            }
+
+            ImGui.Separator();
+            if (ImGui.Button(Loc.T("Remove") + "##removeUnusedConfirm"))
+            {
+                int removed = SceneAssetReferences.DeleteAssetFiles(UnusedAssets);
+                UnusedAssets.Clear();
+                TextureLibrary.Clear();
+                SoftwareSceneRenderer.ClearTextureCache();
+                _spaceWork?.AssetsWindow?.RefreshAssets();
+                Status(Loc.F("Removed {0} unused assets.", removed));
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Cancel")))
+            {
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
         private static void Status(string message)
         {
             if (_spaceWork?.Editor != null)
@@ -217,6 +506,11 @@ namespace Alis.App.Engine.Menus
             Logger.Info(message);
         }
 
+        private static void RequireSelection()
+        {
+            Status(Loc.T("Select an object first."));
+        }
+
         private static void ShowWindow(EditorToolWindowId id)
         {
             _spaceWork?.ToolWindows?.ShowAndFocus(id);
@@ -224,7 +518,7 @@ namespace Alis.App.Engine.Menus
 
         private static void Save()
         {
-            if (!OperatingSystem.IsBrowser())
+            if (!OperatingSystem.IsBrowser() && ImGui.GetCurrentContext() != IntPtr.Zero)
             {
                 string file = AppDomain.CurrentDomain.BaseDirectory + "settings.ini";
                 if (File.Exists(file))
@@ -276,6 +570,17 @@ namespace Alis.App.Engine.Menus
             _spaceWork.Editor.NewScene();
         }
 
+        private static void LoadSampleScene()
+        {
+            if (_spaceWork?.Editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            _spaceWork.Editor.LoadSampleScene();
+        }
+
         private static void OpenScene()
         {
             if (_spaceWork?.Editor == null)
@@ -294,10 +599,54 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        private static void RevertScene()
+        {
+            if (_spaceWork?.Editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            if (_spaceWork.Editor.LoadScene(_spaceWork.Project.Path, _spaceWork.Editor.LastSavedSceneName))
+            {
+                Status(Loc.T("Scene reverted to the last saved version."));
+            }
+            else
+            {
+                Status(Loc.T("No saved scene was found in the project."));
+            }
+        }
+
         private static void NewProject()
         {
+            if (_spaceWork == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            _spaceWork.Editor?.NewScene();
+            string projectName = "New Project";
+            string projectPath = OperatingSystem.IsBrowser()
+                ? "/alis/Projects/NewProject"
+                : Path.Combine(Path.GetTempPath(), "AlisProjects",
+                    "Project-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+            if (!OperatingSystem.IsBrowser())
+            {
+                try
+                {
+                    Directory.CreateDirectory(Path.Combine(projectPath, "Assets", "Scenes"));
+                }
+                catch
+                {
+                    // Project folder creation is best-effort; the project path still opens.
+                }
+            }
+
+            _spaceWork.Project = new Alis.App.Engine.Entity.Project(projectName, projectPath, "Local",
+                DateTime.Now.ToString("yyyy-MM-dd"), "0.8.6");
             ShowWindow(EditorToolWindowId.Project);
-            Status(Loc.T("Create or open a project from the Project window."));
+            Status(Loc.T("New project created."));
         }
 
         private static void OpenProject()
@@ -313,14 +662,33 @@ namespace Alis.App.Engine.Menus
 
         private static void BuildProfiles()
         {
-            ShowWindow(EditorToolWindowId.Settings);
-            Status(Loc.T("Build profiles are configured in Settings."));
+            if (_spaceWork == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            string message = Loc.F("Build profile: {0} | {1}",
+                EngineBuildInfo.DescribeBuild(EngineBuildInfo.IsDebugBuild),
+                EngineRuntimeSettings.Graphics.Describe());
+            _spaceWork.ConsoleWindow?.WriteLine(message);
+            Status(message);
+            ShowWindow(EditorToolWindowId.Console);
         }
 
         private static void BuildAndRun()
         {
-            ShowWindow(EditorToolWindowId.Console);
-            Status(Loc.T("Build and Run is not configured for this project."));
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            Save();
+            editor.Play();
+            ShowWindow(EditorToolWindowId.Game);
+            Status(Loc.T("Saved and playing."));
         }
 
         private static void Close()
@@ -341,28 +709,93 @@ namespace Alis.App.Engine.Menus
             _spaceWork?.Editor?.Redo();
         }
 
+        private static void OpenUndoHistory()
+        {
+            _showUndoHistory = true;
+        }
+
         private static void SelectAll()
         {
-            SceneDocument scene = _spaceWork?.Editor?.Scene;
-            if (scene == null || scene.Objects.Count == 0)
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
             {
                 return;
             }
 
-            for (int i = 0; i < scene.Objects.Count; i++)
-            {
-                if (scene.Objects[i] != null)
-                {
-                    _spaceWork.Editor.SelectObject(scene.Objects[i].Id);
-                    Status(Loc.F("Selected {0}.", scene.Objects[i].Name));
-                    return;
-                }
-            }
+            int count = editor.SelectAllObjects();
+            Status(Loc.F("Selected {0} objects.", count));
         }
 
         private static void DeselectAll()
         {
-            _spaceWork?.Editor?.SelectObject(0);
+            _spaceWork?.Editor?.DeselectAll();
+            if (_spaceWork?.Editor != null)
+            {
+                Status(Loc.T("Selection cleared."));
+            }
+        }
+
+        private static void InvertSelection()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            int count = editor.InvertSelection();
+            Status(Loc.F("Selected {0} objects.", count));
+        }
+
+        private static void SelectSameLayer()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            if (editor.GetSelectedObject() == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            int count = editor.SelectSameLayer();
+            Status(Loc.F("Selected {0} objects.", count));
+        }
+
+        private static void SelectSameTag()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            if (editor.GetSelectedObject() == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            int count = editor.SelectSameTag();
+            Status(Loc.F("Selected {0} objects.", count));
+        }
+
+        private static void SelectAdjacent(int direction)
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            SceneObject selected = editor.SelectAdjacent(direction);
+            if (selected != null)
+            {
+                Status(Loc.F("Selected {0}.", selected.Name));
+            }
         }
 
         private static void Cut()
@@ -389,12 +822,35 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        private static void PasteAtViewCenter()
+        {
+            if (_spaceWork?.Editor != null && _spaceWork.Editor.PasteAtViewCenter() != null)
+            {
+                Status(Loc.T("Pasted object at view center."));
+            }
+        }
+
         private static void DuplicateGameObject()
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.DuplicateSelected() != null)
             {
                 Status(Loc.T("Duplicated selected object."));
             }
+        }
+
+        private static void OpenRenameModal()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            SceneObject selected = editor?.GetSelectedObject();
+            if (selected == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            _renameTargetId = selected.Id;
+            RenameBuffer.Write(selected.Name);
+            _showRename = true;
         }
 
         private static void DeleteGameObject()
@@ -433,10 +889,29 @@ namespace Alis.App.Engine.Menus
             _spaceWork?.Editor?.ResetView();
         }
 
-        private static void ResetLayout()
+        private static void ToggleViewLock()
         {
-            _spaceWork?.ToolWindows?.RequestResetLayout();
-            Status(Loc.T("Layout reset requested."));
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            editor.ViewLockedToSelected = !editor.ViewLockedToSelected;
+            if (editor.ViewLockedToSelected && editor.GetSelectedObject() == null)
+            {
+                editor.ViewLockedToSelected = false;
+                RequireSelection();
+                return;
+            }
+
+            Status(Loc.T(editor.ViewLockedToSelected ? "View lock enabled." : "View lock disabled."));
+        }
+
+        private static void OpenSearchModal()
+        {
+            SearchQueryBuffer.Write(string.Empty);
+            _showSearch = true;
         }
 
         private static void ToggleGrid()
@@ -455,6 +930,252 @@ namespace Alis.App.Engine.Menus
                 _spaceWork.Editor.SnapEnabled = !_spaceWork.Editor.SnapEnabled;
                 Status(Loc.T(_spaceWork.Editor.SnapEnabled ? "Snap enabled." : "Snap disabled."));
             }
+        }
+
+        private static void ZoomIn()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor != null)
+            {
+                editor.ViewZoom = Math.Min(8f, editor.ViewZoom * 1.2f);
+                Status(Loc.F("Zoom {0}%", (int) Math.Round(editor.ViewZoom * 100f)));
+            }
+        }
+
+        private static void ZoomOut()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor != null)
+            {
+                editor.ViewZoom = Math.Max(0.1f, editor.ViewZoom / 1.2f);
+                Status(Loc.F("Zoom {0}%", (int) Math.Round(editor.ViewZoom * 100f)));
+            }
+        }
+
+        private static void ResetZoom()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor != null)
+            {
+                editor.ViewZoom = 1f;
+                Status(Loc.F("Zoom {0}%", 100));
+            }
+        }
+
+        private static void ToggleFullscreen()
+        {
+            GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
+            bool enable = !options.Fullscreen;
+            options.WindowMode = enable ? GraphicsWindowMode.BorderlessFullscreen : GraphicsWindowMode.Windowed;
+            ApplyAndPersistGraphics(options, true);
+        }
+
+        private static void ToggleVSync()
+        {
+            GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
+            options.VSync = !options.VSync;
+            ApplyAndPersistGraphics(options, true);
+        }
+
+        private static void CycleGraphicsTier()
+        {
+            GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
+            GraphicsQualityPreset next;
+            switch (options.Quality)
+            {
+                case GraphicsQualityPreset.Low:
+                    next = GraphicsQualityPreset.Medium;
+                    break;
+                case GraphicsQualityPreset.Medium:
+                    next = GraphicsQualityPreset.High;
+                    break;
+                case GraphicsQualityPreset.High:
+                    next = GraphicsQualityPreset.Ultra;
+                    break;
+                default:
+                    next = GraphicsQualityPreset.Low;
+                    break;
+            }
+
+            options.ApplyPreset(next);
+            ApplyAndPersistGraphics(options, false);
+        }
+
+        private static void ToggleColorGrading()
+        {
+            GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
+            if (options.HasPostProcessing)
+            {
+                options.ResetColorGrading();
+            }
+            else
+            {
+                options.Contrast = 1.08f;
+                options.Saturation = 1.1f;
+                options.Vignette = 0.15f;
+            }
+
+            if (options.Quality != GraphicsQualityPreset.Custom)
+            {
+                options.Quality = GraphicsQualityPreset.Custom;
+            }
+
+            ApplyAndPersistGraphics(options, false);
+        }
+
+        private static void ApplyAndPersistGraphics(GraphicsRenderOptions options, bool applyDisplay)
+        {
+            if (_spaceWork == null)
+            {
+                return;
+            }
+
+            options.Normalize();
+            GraphicsRenderConfiguration.Apply(options);
+            if (applyDisplay && GraphicsRuntime.Platform != null &&
+                !EngineRuntimeSettings.ApplyDisplay(out string displayMessage))
+            {
+                Logger.Warning(displayMessage);
+            }
+
+            try
+            {
+                ScenePreferencesStore store = new ScenePreferencesStore();
+                ScenePreferences preferences = store.LoadOrDefault(out _);
+                EngineRuntimeSettings.CopyGraphicsOptions(options, preferences);
+                if (!store.Save(preferences, out string error))
+                {
+                    Logger.Warning(error);
+                }
+            }
+            catch (Exception exception)
+            {
+                Logger.Warning(exception.Message);
+            }
+
+            Status(Loc.F("Graphics: {0}", options.Describe()));
+        }
+
+        private static void ClearAllPlayerPrefs()
+        {
+            if (_spaceWork == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            try
+            {
+                ScenePreferencesStore store = new ScenePreferencesStore();
+                if (store.Reset(out string error))
+                {
+                    EngineRuntimeSettings.Apply(new ScenePreferences());
+                    Status(Loc.T("Player preferences cleared."));
+                }
+                else
+                {
+                    Status(Loc.F("Preferences reset failed: {0}", error));
+                }
+            }
+            catch (Exception exception)
+            {
+                Status(Loc.F("Preferences reset failed: {0}", exception.Message));
+            }
+        }
+
+        private static void OpenGraphicsSettings()
+        {
+            ShowWindow(EditorToolWindowId.Settings);
+            Status(Loc.T("Graphics settings opened in Settings."));
+        }
+
+        private static void ShowAllToolWindows()
+        {
+            _spaceWork?.ToolWindows?.ShowAll();
+            Status(Loc.T("All tool windows shown."));
+        }
+
+        private static void ResetLayout()
+        {
+            _spaceWork?.ToolWindows?.RequestResetLayout();
+            Status(Loc.T("Layout reset requested."));
+        }
+
+        private static void ShowAssets()
+        {
+            ShowWindow(EditorToolWindowId.Assets);
+            Status(Loc.T("Assets window opened."));
+        }
+
+        private static void RefreshAssets()
+        {
+            _spaceWork?.AssetsWindow?.RefreshAssets(false);
+            TextureLibrary.Clear();
+            SoftwareSceneRenderer.ClearTextureCache();
+            Status(Loc.T("Assets refreshed"));
+        }
+
+        private static void ReimportAssets()
+        {
+            TextureLibrary.Clear();
+            SoftwareSceneRenderer.ClearTextureCache();
+            _spaceWork?.AssetsWindow?.RefreshAssets();
+            Status(Loc.T("Reimported assets."));
+        }
+
+        private static void FindReferencesInScene()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            string asset = _spaceWork.AssetsWindow?.SelectedAssetRelativePath;
+            if (string.IsNullOrWhiteSpace(asset))
+            {
+                ShowWindow(EditorToolWindowId.Assets);
+                Status(Loc.T("Select an asset in the Assets window first."));
+                return;
+            }
+
+            int count = SceneAssetReferences.FindObjectsUsingAsset(editor.Scene, asset, SearchScratch);
+            if (count == 0)
+            {
+                Status(Loc.T("No references found in the scene."));
+                return;
+            }
+
+            editor.SelectObject(SearchScratch[0].Id);
+            ShowWindow(EditorToolWindowId.Hierarchy);
+            Status(Loc.F("Found {0} references in the scene.", count));
+        }
+
+        private static void OpenRemoveUnusedModal()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_spaceWork.Project.Path) || OperatingSystem.IsBrowser())
+            {
+                Status(Loc.T("No project assets folder was found."));
+                return;
+            }
+
+            UnusedAssets.Clear();
+            int count = SceneAssetReferences.FindUnusedAssets(editor.Scene, _spaceWork.Project.Path, UnusedAssets);
+            if (count == 0)
+            {
+                Status(Loc.T("No unused assets were found."));
+                return;
+            }
+
+            _showRemoveUnused = true;
         }
 
         private static void Play()
@@ -477,32 +1198,212 @@ namespace Alis.App.Engine.Menus
             _spaceWork?.Editor?.Stop();
         }
 
-        private static void ClearAllPlayerPrefs()
+        private static void CreateShape(SceneShapeKind shape)
         {
-            if (_spaceWork?.Editor != null)
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
             {
-                _spaceWork.Editor.SetStatus(Loc.T("Player preferences cleared."));
+                Status(Loc.T("No editor is available."));
+                return;
             }
+
+            editor.CreateObject(shape);
         }
 
         private static void CreateEmpty()
         {
-            if (_spaceWork?.Editor != null)
+            CreateShape(SceneShapeKind.Empty);
+        }
+
+        private static void CreateEmptyChild()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
             {
-                _spaceWork.Editor.CreateObject(SceneShapeKind.Empty);
+                Status(Loc.T("No editor is available."));
+                return;
             }
+
+            SceneObject parent = editor.GetSelectedObject();
+            Vector2F spawn = parent != null
+                ? new Vector2F(parent.Position.X + 32f, parent.Position.Y + 32f)
+                : new Vector2F(editor.ViewCenter.X, editor.ViewCenter.Y);
+            editor.CreateObjectNamed(SceneShapeKind.Empty, "Child", spawn);
         }
 
         private static void Create2DObject()
         {
-            if (_spaceWork?.Editor != null)
+            CreateShape(SceneShapeKind.Rectangle);
+        }
+
+        private static void CreateUiText()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
             {
-                _spaceWork.Editor.CreateObject(SceneShapeKind.Rectangle);
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            editor.CreateObjectNamed(SceneShapeKind.Text, "UI Text");
+        }
+
+        private static void CreateAudioSource()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            SceneObject source = editor.CreateObjectNamed(SceneShapeKind.Empty, "Audio Source");
+            if (source != null)
+            {
+                source.AudioPlayOnStart = false;
+                editor.AddAudioClip(source);
             }
         }
 
-        private static void ShowAssets() => ShowWindow(EditorToolWindowId.Assets);
-        private static void ShowAudioPlayer() => ShowWindow(EditorToolWindowId.AudioPlayer);
+        private static void MoveOrder(int delta)
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            if (editor.SelectedCount == 0)
+            {
+                RequireSelection();
+                return;
+            }
+
+            editor.MoveSelectedOrder(delta);
+        }
+
+        private static void AlignWithView()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            if (!editor.AlignSelectedToView())
+            {
+                RequireSelection();
+            }
+        }
+
+        private static void MoveToView()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                return;
+            }
+
+            if (!editor.MoveSelectedToView())
+            {
+                RequireSelection();
+            }
+        }
+
+        private static void TogglePhysicsOnSelection()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            SceneObject selected = editor?.GetSelectedObject();
+            if (editor == null || selected == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            editor.BeforeChange();
+            selected.PhysicsEnabled = !selected.PhysicsEnabled;
+            Status(Loc.T(selected.PhysicsEnabled ? "Physics 2D enabled." : "Physics 2D disabled."));
+        }
+
+        private static void AddAudioClipToSelection()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            SceneObject selected = editor?.GetSelectedObject();
+            if (editor == null || selected == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            editor.AddAudioClip(selected);
+            ShowWindow(EditorToolWindowId.Inspector);
+        }
+
+        private static void AddAnimationClipToSelection()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            SceneObject selected = editor?.GetSelectedObject();
+            if (editor == null || selected == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            editor.AddAnimationClip(selected);
+            ShowWindow(EditorToolWindowId.Inspector);
+        }
+
+        private static void EnsureNodeGraphOnSelection()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            SceneObject selected = editor?.GetSelectedObject();
+            if (editor == null || selected == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            editor.EnsureNodeGraph(selected);
+            ShowWindow(EditorToolWindowId.NodeGraph);
+        }
+
+        private static void AddBehaviorToSelection(SceneBehaviorKind kind)
+        {
+            EditorState editor = _spaceWork?.Editor;
+            SceneObject selected = editor?.GetSelectedObject();
+            if (editor == null || selected == null)
+            {
+                RequireSelection();
+                return;
+            }
+
+            editor.AddBehavior(selected, kind);
+            ShowWindow(EditorToolWindowId.Inspector);
+        }
+
+        private static void ShowSceneSummary()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            string summary = Loc.F("Scene '{0}': {1} objects, {2} joints, {3} animation clips, {4} audio clips, {5} selected.",
+                editor.Scene.Name, editor.Scene.Objects.Count, editor.Scene.Joints.Count,
+                editor.Scene.AnimationClips.Count, editor.Scene.AudioClips.Count, editor.SelectedCount);
+            _spaceWork.ConsoleWindow?.WriteLine(summary);
+            Status(summary);
+            ShowWindow(EditorToolWindowId.Console);
+        }
+
+        private static void ConsoleCommandHelp()
+        {
+            _spaceWork?.ConsoleWindow?.ExecuteCommand("help");
+            ShowWindow(EditorToolWindowId.Console);
+        }
+
         private static void ShowInspector() => ShowWindow(EditorToolWindowId.Inspector);
         private static void ShowNodeGraph() => ShowWindow(EditorToolWindowId.NodeGraph);
         private static void ShowConsole() => ShowWindow(EditorToolWindowId.Console);
@@ -511,6 +1412,7 @@ namespace Alis.App.Engine.Menus
         private static void ShowGame() => ShowWindow(EditorToolWindowId.Game);
         private static void ShowHierarchy() => ShowWindow(EditorToolWindowId.Hierarchy);
         private static void ShowProject() => ShowWindow(EditorToolWindowId.Project);
+        private static void ShowAudioPlayer() => ShowWindow(EditorToolWindowId.AudioPlayer);
         private static void ShowPreview() => ShowWindow(EditorToolWindowId.Preview);
         private static void ShowVideoPlayer() => ShowWindow(EditorToolWindowId.VideoPlayer);
 

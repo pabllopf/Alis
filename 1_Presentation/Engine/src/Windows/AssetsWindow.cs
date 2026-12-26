@@ -77,6 +77,27 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal AssetPreviewController PreviewController => _preview;
 
+        /// <summary>Gets the absolute or embedded key of the selected asset, or empty when none.</summary>
+        public string SelectedAssetPath => _selectedFile;
+
+        /// <summary>Gets the project-relative path of the selected asset, or empty when none.</summary>
+        public string SelectedAssetRelativePath =>
+            string.IsNullOrEmpty(_selectedFile) ? string.Empty : GetRelativeAssetPath(_selectedFile, _lastEmbeddedMode);
+
+        /// <summary>Marks the asset browser for a refresh and closes stale previews.</summary>
+        public void RefreshAssets(bool clearPreview = true)
+        {
+            _embeddedDirty = true;
+            if (clearPreview)
+            {
+                _previewKey = string.Empty;
+                if (_preview.Kind != AssetPreviewKind.None)
+                {
+                    _preview.Close();
+                }
+            }
+        }
+
         /// <summary>
         ///     Gets or sets whether the default column widths must be applied.
         /// </summary>

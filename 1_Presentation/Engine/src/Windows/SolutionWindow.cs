@@ -144,15 +144,24 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.PushId(sceneObject.Id);
                 string icon = GetShapeIcon(sceneObject.Shape);
-                bool selected = editor.SelectedObjectId == sceneObject.Id;
+                bool selected = editor.IsSelected(sceneObject.Id);
                 float rowWidth = ImGui.GetContentRegionAvail().X;
                 float selectableWidth = MathF.Max(60f, rowWidth - 68f);
                 if (ImGui.Selectable($"{icon} {sceneObject.Name}##{sceneObject.Id}", selected, ImGuiSelectableFlags.None, new Vector2F(selectableWidth, 0f)))
                 {
-                    editor.SelectObject(sceneObject.Id);
-                    if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
+                    ImGuiIoPtr io = ImGui.GetIo();
+                    bool additive = io.KeyCtrl || io.KeySuper || io.KeyShift;
+                    if (additive)
                     {
-                        editor.FrameSelected();
+                        editor.ToggleSelection(sceneObject.Id);
+                    }
+                    else
+                    {
+                        editor.SelectObject(sceneObject.Id);
+                        if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
+                        {
+                            editor.FrameSelected();
+                        }
                     }
                 }
 

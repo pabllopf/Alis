@@ -467,6 +467,24 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Draws a lightweight outline for secondary selected objects in a multi-selection.
+        /// </summary>
+        public static void DrawSelectionHighlight(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view)
+        {
+            if (sceneObject == null)
+            {
+                return;
+            }
+
+            Bounds2D bounds = SceneGeometry.GetBounds(sceneObject);
+            Vector2F a = view.WorldToScreen(bounds.Min);
+            Vector2F b = view.WorldToScreen(bounds.Max);
+            Vector2F min = new Vector2F(MathF.Min(a.X, b.X), MathF.Min(a.Y, b.Y));
+            Vector2F max = new Vector2F(MathF.Max(a.X, b.X), MathF.Max(a.Y, b.Y));
+            drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.30f, 0.85f, 1f, 0.75f)), 0f, ImDrawFlags.None, 1.5f);
+        }
+
+        /// <summary>
         ///     Draws the selection outline and the active tool handles.
         /// </summary>
         public static void DrawSelection(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, EditorTool tool)

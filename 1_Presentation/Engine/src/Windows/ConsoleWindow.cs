@@ -712,6 +712,19 @@ namespace Alis.App.Engine.Windows
             line.Contains("Message:", StringComparison.OrdinalIgnoreCase) ||
             line.Contains("Trace:", StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>Appends an informational or warning line to the console output buffer.</summary>
+        public void WriteLine(string message, bool warning = false)
+        {
+            if (warning)
+            {
+                WriteWarning(message ?? string.Empty);
+            }
+            else
+            {
+                WriteInfo(message ?? string.Empty);
+            }
+        }
+
         private void WriteInfo(string message) => Console.WriteLine("Info: " + message);
 
         private void WriteWarning(string message) => Console.WriteLine("Warning: " + message);

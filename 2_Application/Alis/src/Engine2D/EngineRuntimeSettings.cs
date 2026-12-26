@@ -170,6 +170,37 @@ namespace Alis.Core.Engine2D
                 out message);
         }
 
+        /// <summary>Copies graphics options into persisted preference fields without touching diagnostics or audio.</summary>
+        public static void CopyGraphicsOptions(GraphicsRenderOptions options, ScenePreferences preferences)
+        {
+            if (options == null || preferences == null)
+            {
+                return;
+            }
+
+            GraphicsRenderOptions source = options.Clone();
+            source.Normalize();
+            preferences.GraphicsQuality = source.Quality.ToString();
+            preferences.RenderScale = source.RenderScale;
+            preferences.AntiAliasing = source.AntiAliasing.ToString();
+            preferences.TargetFps = source.TargetFps;
+            preferences.VSync = source.VSync;
+            preferences.WindowMode = source.WindowMode.ToString();
+            preferences.Fullscreen = source.Fullscreen;
+            preferences.ResolutionWidth = source.ResolutionWidth;
+            preferences.ResolutionHeight = source.ResolutionHeight;
+            preferences.TextureFilter = source.TextureFilter.ToString();
+            preferences.FrustumCulling = source.FrustumCulling;
+            preferences.CullMargin = source.CullMarginPixels;
+            preferences.BatchDrawCalls = source.BatchDrawCalls;
+            preferences.PixelPerfect = source.PixelPerfect;
+            preferences.Brightness = source.Brightness;
+            preferences.Contrast = source.Contrast;
+            preferences.Saturation = source.Saturation;
+            preferences.Gamma = source.Gamma;
+            preferences.Vignette = source.Vignette;
+        }
+
         /// <summary>Applies a named quality preset to persisted graphics fields without touching display/fps settings.</summary>
         public static void ApplyGraphicsPreset(ScenePreferences preferences, GraphicsQualityPreset preset)
         {
