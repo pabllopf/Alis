@@ -998,5 +998,9 @@
   "Placed sprite: {0}": "Sprite colocado: {0}",
   "Placed audio: {0}": "Áudio colocado: {0}",
   "Placed asset: {0}": "Ativo colocado: {0}",
-  "Stop play mode to place assets": "Pare o modo de reprodução para colocar ativos"
+  "Stop play mode to place assets": "Pare o modo de reprodução para colocar ativos",
+  "Components": "Componentes",
+  "Renderer": "Renderizador",
+  "No optional components attached.": "Nenhum componente opcional anexado.",
+  "All components attached.": "Todos os componentes estão anexados."
 }

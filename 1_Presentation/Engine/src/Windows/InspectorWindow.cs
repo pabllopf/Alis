@@ -30,6 +30,15 @@ namespace Alis.App.Engine.Windows
         private readonly UiTextBuffer _audioClipNameBuffer = new UiTextBuffer(128);
         private readonly UiTextBuffer _audioResourceBuffer = new UiTextBuffer(256);
         private readonly string[] _audioBusNames = {"Master", "Music", "Ambience", "Effects", "Voices"};
+        private static readonly SceneComponentKind[] ComponentCatalog =
+        {
+            SceneComponentKind.Renderer,
+            SceneComponentKind.Physics2D,
+            SceneComponentKind.Animator,
+            SceneComponentKind.AudioSource,
+            SceneComponentKind.GameplayBehavior,
+            SceneComponentKind.NodeScript
+        };
         private static readonly string[] BehaviorKindNames = {"Player Controller", "Patrol", "Rotator", "Follow Target", "Oscillator", "Trigger Actions"};
         private static readonly string[] ActionKindNames = {"Play Audio", "Play Animation", "Set Velocity", "Apply Impulse", "Set Active", "Destroy"};
         private string _syncedSceneName;
@@ -328,235 +337,260 @@ namespace Alis.App.Engine.Windows
                 selected.Scale = new Vector2F(1f, 1f);
             }
 
-            EditorUi.Section(Loc.T("Shape"));
-            string[] shapeNames = {"Rectangle", "Circle", "Triangle", "Capsule", "Empty", "Line", "Polygon", "Text"};
-            int shapeIndex = (int) selected.Shape;
-            if (ImGui.BeginCombo(Loc.T("Shape"), Loc.T(shapeNames[Math.Clamp(shapeIndex, 0, shapeNames.Length - 1)])))
+            RenderComponentsSection(editor, selected);
+
+            if (selected.HasComponent(SceneComponentKind.Renderer))
             {
-                for (int i = 0; i < shapeNames.Length; i++)
+                EditorUi.Section(Loc.T("Shape"));
+                string[] shapeNames = {"Rectangle", "Circle", "Triangle", "Capsule", "Empty", "Line", "Polygon", "Text"};
+                int shapeIndex = (int) selected.Shape;
+                if (ImGui.BeginCombo(Loc.T("Shape"), Loc.T(shapeNames[Math.Clamp(shapeIndex, 0, shapeNames.Length - 1)])))
                 {
-                    if (ImGui.Selectable(Loc.T(shapeNames[i]), i == shapeIndex))
+                    for (int i = 0; i < shapeNames.Length; i++)
                     {
-                        editor.BeforeChange();
-                        selected.Shape = (SceneShapeKind) i;
+                        if (ImGui.Selectable(Loc.T(shapeNames[i]), i == shapeIndex))
+                        {
+                            editor.BeforeChange();
+                            selected.Shape = (SceneShapeKind) i;
+                        }
                     }
+
+                    ImGui.EndCombo();
                 }
 
-                ImGui.EndCombo();
-            }
-
-            Vector2F size = selected.Size;
-            if (DragFloat2(editor, Loc.T("Size"), ref size, 1f, 1f, 100000f))
-            {
-                selected.Size = size;
-            }
-
-            Vector4F color = selected.Color;
-            if (EditorUi.ColorEdit(Loc.T("Color"), ref color))
-            {
-                if (ImGui.IsItemActivated())
+                Vector2F size = selected.Size;
+                if (DragFloat2(editor, Loc.T("Size"), ref size, 1f, 1f, 100000f))
                 {
-                    editor.BeforeChange();
+                    selected.Size = size;
                 }
 
-                selected.Color = color;
-            }
-
-            if (selected.Shape == SceneShapeKind.Rectangle || selected.Shape == SceneShapeKind.Capsule)
-            {
-                float cornerRadius = selected.CornerRadius;
-                if (DragFloat(editor, Loc.T("Corner Radius"), ref cornerRadius, 0.5f, 0f, 1000f))
-                {
-                    selected.CornerRadius = cornerRadius;
-                }
-            }
-
-            if (selected.Shape == SceneShapeKind.Line)
-            {
-                float thickness = selected.LineThickness;
-                if (DragFloat(editor, Loc.T("Thickness"), ref thickness, 0.1f, 0.5f, 500f))
-                {
-                    selected.LineThickness = thickness;
-                }
-            }
-
-            if (selected.Shape == SceneShapeKind.Polygon)
-            {
-                int sides = selected.PolygonSides;
-                if (ImGui.DragInt(Loc.T("Sides"), ref sides, 0.1f, 3, 64))
+                Vector4F color = selected.Color;
+                if (EditorUi.ColorEdit(Loc.T("Color"), ref color))
                 {
                     if (ImGui.IsItemActivated())
                     {
                         editor.BeforeChange();
                     }
 
-                    selected.PolygonSides = Math.Clamp(sides, 3, 64);
+                    selected.Color = color;
                 }
+
+                if (selected.Shape == SceneShapeKind.Rectangle || selected.Shape == SceneShapeKind.Capsule)
+                {
+                    float cornerRadius = selected.CornerRadius;
+                    if (DragFloat(editor, Loc.T("Corner Radius"), ref cornerRadius, 0.5f, 0f, 1000f))
+                    {
+                        selected.CornerRadius = cornerRadius;
+                    }
+                }
+
+                if (selected.Shape == SceneShapeKind.Line)
+                {
+                    float thickness = selected.LineThickness;
+                    if (DragFloat(editor, Loc.T("Thickness"), ref thickness, 0.1f, 0.5f, 500f))
+                    {
+                        selected.LineThickness = thickness;
+                    }
+                }
+
+                if (selected.Shape == SceneShapeKind.Polygon)
+                {
+                    int sides = selected.PolygonSides;
+                    if (ImGui.DragInt(Loc.T("Sides"), ref sides, 0.1f, 3, 64))
+                    {
+                        if (ImGui.IsItemActivated())
+                        {
+                            editor.BeforeChange();
+                        }
+
+                        selected.PolygonSides = Math.Clamp(sides, 3, 64);
+                    }
+                }
+
+                if (selected.Shape == SceneShapeKind.Text)
+                {
+                    ImGui.SetNextItemWidth(-1f);
+                    bool textChanged = _textBuffer.InputText("##TextContent", 256);
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    if (textChanged)
+                    {
+                        selected.Text = _textBuffer.Text;
+                        _syncedText = selected.Text;
+                    }
+
+                    float fontSize = selected.FontSize;
+                    if (DragFloat(editor, Loc.T("Font Size"), ref fontSize, 0.5f, 4f, 400f))
+                    {
+                        selected.FontSize = fontSize;
+                    }
+                }
+
+                if (selected.Shape != SceneShapeKind.Empty && selected.Shape != SceneShapeKind.Line && selected.Shape != SceneShapeKind.Text)
+                {
+                    EditorUi.Section(Loc.T("Sprite / Texture"));
+                    ImGui.SetNextItemWidth(-1f);
+                    bool pathChanged = _texturePathBuffer.InputText("##TexturePath", 256);
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    if (pathChanged)
+                    {
+                        selected.TexturePath = _texturePathBuffer.Text;
+                        _syncedTexturePath = selected.TexturePath;
+                    }
+
+                    int columns = selected.SpriteColumns;
+                    if (ImGui.DragInt(Loc.T("Sheet Columns"), ref columns, 0.1f, 1, 64))
+                    {
+                        if (ImGui.IsItemActivated())
+                        {
+                            editor.BeforeChange();
+                        }
+
+                        selected.SpriteColumns = Math.Max(1, columns);
+                    }
+
+                    int rows = selected.SpriteRows;
+                    if (ImGui.DragInt(Loc.T("Sheet Rows"), ref rows, 0.1f, 1, 64))
+                    {
+                        if (ImGui.IsItemActivated())
+                        {
+                            editor.BeforeChange();
+                        }
+
+                        selected.SpriteRows = Math.Max(1, rows);
+                    }
+
+                    int frame = selected.SpriteFrame;
+                    if (ImGui.DragInt(Loc.T("Sheet Frame"), ref frame, 0.1f, 0, 4095))
+                    {
+                        if (ImGui.IsItemActivated())
+                        {
+                            editor.BeforeChange();
+                        }
+
+                        selected.SpriteFrame = Math.Max(0, frame);
+                    }
+
+                    bool flipX = selected.FlipX;
+                    if (ImGui.Checkbox(Loc.T("Flip X"), ref flipX))
+                    {
+                        editor.BeforeChange();
+                        selected.FlipX = flipX;
+                    }
+
+                    ImGui.SameLine();
+                    bool flipY = selected.FlipY;
+                    if (ImGui.Checkbox(Loc.T("Flip Y"), ref flipY))
+                    {
+                        editor.BeforeChange();
+                        selected.FlipY = flipY;
+                    }
+                }
+
             }
 
-            if (selected.Shape == SceneShapeKind.Text)
+            if (selected.HasComponent(SceneComponentKind.Animator))
             {
-                ImGui.SetNextItemWidth(-1f);
-                bool textChanged = _textBuffer.InputText("##TextContent", 256);
-                if (ImGui.IsItemActivated())
-                {
-                    editor.BeforeChange();
-                }
-
-                if (textChanged)
-                {
-                    selected.Text = _textBuffer.Text;
-                    _syncedText = selected.Text;
-                }
-
-                float fontSize = selected.FontSize;
-                if (DragFloat(editor, Loc.T("Font Size"), ref fontSize, 0.5f, 4f, 400f))
-                {
-                    selected.FontSize = fontSize;
-                }
+                RenderAnimatorSection(editor, selected);
             }
 
-            if (selected.Shape != SceneShapeKind.Empty && selected.Shape != SceneShapeKind.Line && selected.Shape != SceneShapeKind.Text)
+            if (selected.HasComponent(SceneComponentKind.AudioSource))
             {
-                EditorUi.Section(Loc.T("Sprite / Texture"));
-                ImGui.SetNextItemWidth(-1f);
-                bool pathChanged = _texturePathBuffer.InputText("##TexturePath", 256);
-                if (ImGui.IsItemActivated())
+                RenderAudioSection(editor, selected);
+            }
+
+            if (selected.HasComponent(SceneComponentKind.GameplayBehavior))
+            {
+                RenderGameplaySection(editor, selected);
+            }
+
+            if (selected.HasComponent(SceneComponentKind.NodeScript))
+            {
+                RenderNodeScriptSection(editor, selected);
+            }
+
+            if (selected.HasComponent(SceneComponentKind.Physics2D))
+            {
+                EditorUi.Section(Loc.T("Physics 2D"));
+                bool physicsEnabled = selected.PhysicsEnabled;
+                if (ImGui.Checkbox(Loc.T("Physics Enabled"), ref physicsEnabled))
                 {
                     editor.BeforeChange();
+                    selected.PhysicsEnabled = physicsEnabled;
                 }
 
-                if (pathChanged)
-                {
-                    selected.TexturePath = _texturePathBuffer.Text;
-                    _syncedTexturePath = selected.TexturePath;
-                }
-
-                int columns = selected.SpriteColumns;
-                if (ImGui.DragInt(Loc.T("Sheet Columns"), ref columns, 0.1f, 1, 64))
-                {
-                    if (ImGui.IsItemActivated())
-                    {
-                        editor.BeforeChange();
-                    }
-
-                    selected.SpriteColumns = Math.Max(1, columns);
-                }
-
-                int rows = selected.SpriteRows;
-                if (ImGui.DragInt(Loc.T("Sheet Rows"), ref rows, 0.1f, 1, 64))
-                {
-                    if (ImGui.IsItemActivated())
-                    {
-                        editor.BeforeChange();
-                    }
-
-                    selected.SpriteRows = Math.Max(1, rows);
-                }
-
-                int frame = selected.SpriteFrame;
-                if (ImGui.DragInt(Loc.T("Sheet Frame"), ref frame, 0.1f, 0, 4095))
-                {
-                    if (ImGui.IsItemActivated())
-                    {
-                        editor.BeforeChange();
-                    }
-
-                    selected.SpriteFrame = Math.Max(0, frame);
-                }
-
-                bool flipX = selected.FlipX;
-                if (ImGui.Checkbox(Loc.T("Flip X"), ref flipX))
+                ImGui.BeginDisabled(!selected.PhysicsEnabled);
+                bool isStatic = selected.Static;
+                if (ImGui.Checkbox(Loc.T("Static"), ref isStatic))
                 {
                     editor.BeforeChange();
-                    selected.FlipX = flipX;
+                    selected.Static = isStatic;
                 }
 
                 ImGui.SameLine();
-                bool flipY = selected.FlipY;
-                if (ImGui.Checkbox(Loc.T("Flip Y"), ref flipY))
+                bool isTrigger = selected.IsTrigger;
+                if (ImGui.Checkbox(Loc.T("Trigger"), ref isTrigger))
                 {
                     editor.BeforeChange();
-                    selected.FlipY = flipY;
+                    selected.IsTrigger = isTrigger;
                 }
+
+                ImGui.SameLine();
+                bool fixedRotation = selected.FixedRotation;
+                if (ImGui.Checkbox(Loc.T("Fixed Rotation"), ref fixedRotation))
+                {
+                    editor.BeforeChange();
+                    selected.FixedRotation = fixedRotation;
+                }
+
+                float density = selected.Density;
+                if (DragFloat(editor, Loc.T("Density"), ref density, 0.01f, 0.0001f, 1000f))
+                {
+                    selected.Density = density;
+                }
+
+                Vector2F velocity = selected.Velocity;
+                if (DragFloat2(editor, Loc.T("Velocity"), ref velocity, 1f, -100000f, 100000f))
+                {
+                    selected.Velocity = velocity;
+                }
+
+                float angularVelocity = selected.AngularVelocity;
+                if (DragFloat(editor, Loc.T("Angular Velocity"), ref angularVelocity, 1f, -36000f, 36000f))
+                {
+                    selected.AngularVelocity = angularVelocity;
+                }
+
+                float gravityScale = selected.GravityScale;
+                if (DragFloat(editor, Loc.T("Gravity Scale"), ref gravityScale, 0.01f, -100f, 100f))
+                {
+                    selected.GravityScale = gravityScale;
+                }
+
+                float restitution = selected.Restitution;
+                if (DragFloat(editor, Loc.T("Restitution"), ref restitution, 0.01f, 0f, 1f))
+                {
+                    selected.Restitution = restitution;
+                }
+
+                float friction = selected.Friction;
+                if (DragFloat(editor, Loc.T("Friction"), ref friction, 0.01f, 0f, 1f))
+                {
+                    selected.Friction = friction;
+                }
+
+                ImGui.EndDisabled();
+
+                RenderJointsSection(editor, selected, editingEnabled);
+
             }
-
-            RenderAnimatorSection(editor, selected);
-            RenderAudioSection(editor, selected);
-            RenderGameplaySection(editor, selected);
-            RenderNodeScriptSection(editor, selected);
-
-            EditorUi.Section(Loc.T("Physics 2D"));
-            bool physicsEnabled = selected.PhysicsEnabled;
-            if (ImGui.Checkbox(Loc.T("Physics Enabled"), ref physicsEnabled))
-            {
-                editor.BeforeChange();
-                selected.PhysicsEnabled = physicsEnabled;
-            }
-
-            ImGui.BeginDisabled(!selected.PhysicsEnabled);
-            bool isStatic = selected.Static;
-            if (ImGui.Checkbox(Loc.T("Static"), ref isStatic))
-            {
-                editor.BeforeChange();
-                selected.Static = isStatic;
-            }
-
-            ImGui.SameLine();
-            bool isTrigger = selected.IsTrigger;
-            if (ImGui.Checkbox(Loc.T("Trigger"), ref isTrigger))
-            {
-                editor.BeforeChange();
-                selected.IsTrigger = isTrigger;
-            }
-
-            ImGui.SameLine();
-            bool fixedRotation = selected.FixedRotation;
-            if (ImGui.Checkbox(Loc.T("Fixed Rotation"), ref fixedRotation))
-            {
-                editor.BeforeChange();
-                selected.FixedRotation = fixedRotation;
-            }
-
-            float density = selected.Density;
-            if (DragFloat(editor, Loc.T("Density"), ref density, 0.01f, 0.0001f, 1000f))
-            {
-                selected.Density = density;
-            }
-
-            Vector2F velocity = selected.Velocity;
-            if (DragFloat2(editor, Loc.T("Velocity"), ref velocity, 1f, -100000f, 100000f))
-            {
-                selected.Velocity = velocity;
-            }
-
-            float angularVelocity = selected.AngularVelocity;
-            if (DragFloat(editor, Loc.T("Angular Velocity"), ref angularVelocity, 1f, -36000f, 36000f))
-            {
-                selected.AngularVelocity = angularVelocity;
-            }
-
-            float gravityScale = selected.GravityScale;
-            if (DragFloat(editor, Loc.T("Gravity Scale"), ref gravityScale, 0.01f, -100f, 100f))
-            {
-                selected.GravityScale = gravityScale;
-            }
-
-            float restitution = selected.Restitution;
-            if (DragFloat(editor, Loc.T("Restitution"), ref restitution, 0.01f, 0f, 1f))
-            {
-                selected.Restitution = restitution;
-            }
-
-            float friction = selected.Friction;
-            if (DragFloat(editor, Loc.T("Friction"), ref friction, 0.01f, 0f, 1f))
-            {
-                selected.Friction = friction;
-            }
-
-            ImGui.EndDisabled();
-
-            RenderJointsSection(editor, selected, editingEnabled);
 
             EditorUi.Section(Loc.T("Order"));
             int layer = selected.Layer;
@@ -601,6 +635,97 @@ namespace Alis.App.Engine.Windows
             if (ImGui.Button(Loc.T("Frame")))
             {
                 editor.FrameSelected();
+            }
+        }
+
+        private static void RenderComponentsSection(EditorState editor, SceneObject selected)
+        {
+            EditorUi.Section(Loc.T("Components"));
+            if (selected.Components == null)
+            {
+                selected.Components = new List<SceneComponentKind>();
+            }
+
+            SceneComponentKind? removeKind = null;
+            for (int i = 0; i < selected.Components.Count; i++)
+            {
+                SceneComponentKind kind = selected.Components[i];
+                ImGui.TextUnformatted(ComponentLabel(kind));
+                ImGui.SameLine();
+                ImGui.BeginDisabled(editor.IsPlaying);
+                if (ImGui.SmallButton(Loc.T("Remove") + "##componentRemove" + i))
+                {
+                    removeKind = kind;
+                }
+
+                ImGui.EndDisabled();
+            }
+
+            if (removeKind.HasValue)
+            {
+                editor.RemoveComponent(selected, removeKind.Value);
+                return;
+            }
+
+            if (selected.Components.Count == 0)
+            {
+                ImGui.TextDisabled(Loc.T("No optional components attached."));
+            }
+
+            ImGui.BeginDisabled(editor.IsPlaying);
+            if (ImGui.Button(Loc.T("Add Component")))
+            {
+                ImGui.OpenPopup("AddComponentPopup");
+            }
+
+            ImGui.EndDisabled();
+            if (ImGui.BeginPopup("AddComponentPopup"))
+            {
+                bool anyAvailable = false;
+                for (int i = 0; i < ComponentCatalog.Length; i++)
+                {
+                    SceneComponentKind kind = ComponentCatalog[i];
+                    if (selected.HasComponent(kind))
+                    {
+                        continue;
+                    }
+
+                    anyAvailable = true;
+                    if (ImGui.Selectable(ComponentLabel(kind) + "##addComponent" + i))
+                    {
+                        editor.AddComponent(selected, kind);
+                        ImGui.CloseCurrentPopup();
+                        break;
+                    }
+                }
+
+                if (!anyAvailable)
+                {
+                    ImGui.TextDisabled(Loc.T("All components attached."));
+                }
+
+                ImGui.EndPopup();
+            }
+        }
+
+        private static string ComponentLabel(SceneComponentKind kind)
+        {
+            switch (kind)
+            {
+                case SceneComponentKind.Renderer:
+                    return Loc.T("Renderer");
+                case SceneComponentKind.Physics2D:
+                    return Loc.T("Physics 2D");
+                case SceneComponentKind.Animator:
+                    return Loc.T("Animator");
+                case SceneComponentKind.AudioSource:
+                    return Loc.T("Audio Source");
+                case SceneComponentKind.GameplayBehavior:
+                    return Loc.T("Gameplay Behaviors");
+                case SceneComponentKind.NodeScript:
+                    return Loc.T("Node Script");
+                default:
+                    return kind.ToString();
             }
         }
 
