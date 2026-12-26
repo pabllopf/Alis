@@ -51,7 +51,7 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         public void Render()
         {
-            ImGui.Begin(NameWindow, ImGuiWindowFlags.MenuBar | ImGuiWindowFlags.NoCollapse);
+            ImGui.Begin(NameWindow, ImGuiWindowFlags.NoCollapse);
             EditorState editor = SpaceWork?.Editor;
             if (editor == null)
             {
@@ -59,40 +59,15 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
-            RenderToolbar(editor);
+            RenderStatus(editor);
             ImGui.Separator();
             string projectRoot = SpaceWork != null ? SpaceWork.Project.Path : string.Empty;
             RenderViewport(editor, projectRoot);
             ImGui.End();
         }
 
-        private static void RenderToolbar(EditorState editor)
+        private static void RenderStatus(EditorState editor)
         {
-            if (EditorUi.ToolbarButton(FontAwesome5.Play, Loc.T("Play"), editor.IsPlaying && !editor.IsPaused, !editor.IsPlaying))
-            {
-                editor.Play();
-            }
-
-            ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Stop, Loc.T("Stop"), false, editor.IsPlaying))
-            {
-                editor.Stop();
-            }
-
-            ImGui.SameLine();
-            string pauseIcon = editor.IsPaused ? FontAwesome5.Play : FontAwesome5.Pause;
-            if (EditorUi.ToolbarButton(pauseIcon, editor.IsPaused ? Loc.T("Resume") : Loc.T("Pause"), editor.IsPlaying && editor.IsPaused, editor.IsPlaying))
-            {
-                editor.TogglePause();
-            }
-
-            ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.StepForward, Loc.T("Step one frame")))
-            {
-                editor.Step();
-            }
-
-            ImGui.SameLine();
             string state = editor.IsPlaying ? (editor.IsPaused ? Loc.T("Paused") : Loc.T("Playing")) : Loc.T("Edit Mode");
             if (editor.IsPlaying)
             {
@@ -105,6 +80,8 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             ImGui.Text(Loc.F("Time {0:0.00}s  |  FPS {1:0}", editor.RuntimeTime, ImGui.GetIo().Framerate));
+            ImGui.SameLine();
+            ImGui.TextDisabled(Loc.T("Playback controls are in the Edit menu."));
         }
 
         private static void RenderViewport(EditorState editor, string projectRoot)
@@ -218,8 +195,8 @@ namespace Alis.App.Engine.Windows
             if (!editor.IsPlaying)
             {
                 message = usedFramebuffer
-                    ? Loc.F("Scene preview - OpenGL FBO ({0} batches) - press Play to simulate", SceneGlRenderer.LastDrawCalls)
-                    : Loc.T("Scene preview - press Play to simulate");
+                    ? Loc.F("Scene preview - OpenGL FBO ({0} batches) - use Play in the top menu to simulate", SceneGlRenderer.LastDrawCalls)
+                    : Loc.T("Scene preview - use Play in the top menu to simulate");
             }
             else
             {

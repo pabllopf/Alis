@@ -86,6 +86,7 @@ namespace Alis.App.Engine.Menus
             MenuActions["Pause"] = Pause;
             MenuActions["Step"] = Step;
             MenuActions["Stop"] = Stop;
+            MenuActions["Reset Play"] = ResetPlay;
             MenuActions["Project Settings..."] = Preferences;
             MenuActions["Clear All PlayerPrefs"] = ClearAllPlayerPrefs;
             MenuActions["Graphics Settings..."] = OpenGraphicsSettings;
@@ -1196,6 +1197,20 @@ namespace Alis.App.Engine.Menus
         private static void Stop()
         {
             _spaceWork?.Editor?.Stop();
+        }
+
+        private static void ResetPlay()
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            editor.Stop();
+            editor.Play();
+            Status(Loc.T("Play mode reset."));
         }
 
         private static void CreateShape(SceneShapeKind shape)

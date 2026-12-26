@@ -48,7 +48,7 @@ namespace Alis.App.Engine.Test.Menus
                      {
                          "Load Sample Scene", "Revert Scene", "Select Same Layer", "Select Same Tag",
                          "Select Next Object", "Select Previous Object", "Paste at View Center",
-                         "Graphics Settings...", "Graphics Tier", "Rendering", "Zoom In", "Zoom Out",
+                         "Reset Play", "Graphics Settings...", "Graphics Tier", "Rendering", "Zoom In", "Zoom Out",
                          "Reset Zoom", "Toggle Fullscreen", "Toggle VSync", "Show All Tool Windows",
                          "Rectangle", "Circle", "Triangle", "Capsule", "Line", "Polygon", "Text",
                          "UI Text", "Audio Source", "Bring Forward", "Send Backward", "Physics 2D",
@@ -308,6 +308,21 @@ namespace Alis.App.Engine.Test.Menus
                 Assert.Contains("Select an asset", editor.StatusMessage);
                 TopMenuAction.ExecuteMenuAction("Remove Unused Assets");
                 Assert.True(File.Exists(Path.Combine(root, "Assets", "Sprites", "unused.png")));
+
+                editor.Play();
+                editor.Tick(0.1f);
+                Assert.True(editor.IsPlaying);
+                Assert.True(editor.RuntimeTime > 0f);
+                TopMenuAction.ExecuteMenuAction("Pause");
+                Assert.True(editor.IsPaused);
+                TopMenuAction.ExecuteMenuAction("Pause");
+                Assert.False(editor.IsPaused);
+                TopMenuAction.ExecuteMenuAction("Reset Play");
+                Assert.True(editor.IsPlaying);
+                Assert.False(editor.IsPaused);
+                Assert.Equal(0f, editor.RuntimeTime);
+                TopMenuAction.ExecuteMenuAction("Stop");
+                Assert.False(editor.IsPlaying);
 
                 GraphicsRenderOptions graphics = EngineRuntimeSettings.Graphics;
                 GraphicsQualityPreset quality = graphics.Quality;
