@@ -219,6 +219,8 @@ ambos TFMs.
 | `ALIS_RTS_OPTIONS_TAB=0\|1\|2\|3\|4` | Pestaña inicial de Opciones con `ALIS_RTS_SCREEN=options` (`0` Vídeo, `1` Audio, `2` Juego, `3` Red, `4` Controles). |
 | `ALIS_RTS_WIKI_CAT=0..6` · `ALIS_RTS_WIKI_ENTRY=<índice>` | Capítulo y entrada iniciales con `ALIS_RTS_SCREEN=wiki` (Unidades, Edificios, Tecnologías, Equipo, Facciones, Misiones, Guía). |
 | `ALIS_RTS_NO_AUDIO=1` | Desactiva música, ambientes, SFX y voces (no crea reproductores); útil para capturas deterministas. |
+| `ALIS_RTS_DEBUG_PANEL=1` | Abre al arrancar el panel de validación Debug (solo compilación `Debug`; también se abre/cierra con `F4` o el botón `DEBUG` del menú principal). |
+| `ALIS_RTS_DEBUG_VALIDATE=1` | Abre el panel de validación Debug y ejecuta sus 15 comprobaciones al arrancar (solo compilación `Debug`); útil para capturas y verificación automática. |
 | `ALIS_RTS_CAMERA=x,y[,zoom]` | Encuadre inicial de cámara en coordenadas de simulación (y zoom opcional) para capturas reproducibles. |
 | `ALIS_RTS_SELECT_UNIT=<defId>` · `ALIS_RTS_SELECT_BUILDING=<defId>` | Selecciona al inicio la primera unidad o edificio propios con ese id para capturar paneles de selección. |
 | `ALIS_RTS_TRAILER=1` | Ejecuta el guion de tráiler de 60 s (menús → cinemática → economía → marcha → combate → naval → paneles). |
@@ -327,6 +329,16 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
   edificios y unidades, tripula máquinas/naves, deja los barcos en el agua, da 5000 de cada recurso
   y, con el desbloqueo Debug, todas las tecnologías y equipos. Sin rivales ofrece un modo libre de
   24 h; en `Release` la plantilla y la fila desaparecen del catálogo.
+- **Panel de validación Debug (solo compilación `Debug`):** `F4` o el botón `DEBUG` del menú
+  principal abre un panel modal con **15 comprobaciones** en vivo (catálogo de datos, 25
+  plantillas de misión, rosters de las 3 facciones, recompensas de campaña, paridad
+  EN/ES/FR de 1226 claves, enciclopedia de 193 entradas, mapas personalizados, campo de pruebas,
+  determinismo de simulación, roundtrip de guardado, catálogo de audio de 289 clips, atajos,
+  opciones gráficas, protocolo de red y cinemáticas/diálogos) y acciones rápidas para desbloquear
+  contenido y recursos, revelar el mapa, completar la campaña con 3 estrellas, iniciar el campo de
+  pruebas, resolver victoria/derrota, abrir cualquier pantalla (Opciones, Wiki, Partida
+  personalizada, Cargar), alternar F3, ciclar calidad/FPS y cerrar. `ALIS_RTS_DEBUG_PANEL=1` y
+  `ALIS_RTS_DEBUG_VALIDATE=1` abren/ejecutan el panel al arrancar. En `Release` no existe.
 - **Botín de guerra:** al morir una unidad militar deja un cadáver con su equipo. Un ilota puede
   saquearlo (clic derecho sobre el cadáver) y el equipo que aún no tengas se desbloquea gratis. El
   botón **Auto-saqueo** hace que los ilotas inactivos recojan cadáveres cercanos solos.
@@ -369,6 +381,7 @@ a construirlo; puedes acelerar la obra con más ilotas haciendo clic derecho sob
 | `Espacio` / `P` / `T` | Pausa / velocidad 1×, 2×, 4×. |
 | `L` | Ciclar el idioma inglés → español → francés (también botones `EN`/`ES`/`FR` en la barra superior y en el menú). |
 | `F1` / `F3` | Ayuda / información de depuración (FPS, tick, SimHash, IA…). |
+| `F4` | Panel de validación Debug (solo compilación `Debug`; `Esc` o clic fuera lo cierra). |
 | `Esc` | Cancelar colocación, modo atacar-mover o selección. |
 | `Intro` | Reiniciar la misión tras victoria o derrota. |
 
