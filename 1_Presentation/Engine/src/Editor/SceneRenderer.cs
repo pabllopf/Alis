@@ -118,27 +118,8 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Returns the scene objects in layer, order and identifier draw order.
         /// </summary>
-        public static List<SceneObject> SortForRendering(SceneDocument scene)
-        {
-            List<SceneObject> ordered = new List<SceneObject>(scene.Objects);
-            ordered.Sort((a, b) =>
-            {
-                int layer = a.Layer.CompareTo(b.Layer);
-                if (layer != 0)
-                {
-                    return layer;
-                }
-
-                int order = a.Order.CompareTo(b.Order);
-                if (order != 0)
-                {
-                    return order;
-                }
-
-                return a.Id.CompareTo(b.Id);
-            });
-            return ordered;
-        }
+        public static List<SceneObject> SortForRendering(SceneDocument scene) =>
+            SceneRenderUtility.SortForRendering(scene);
 
         /// <summary>
         ///     Draws all visible objects in layer/render order, culling objects outside the view.
@@ -409,32 +390,8 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Computes the sprite-sheet UV corners. u0/v0 map to the quad's top-left corner.
         /// </summary>
-        public static void GetSpriteUV(SceneObject sceneObject, out float u0, out float v0, out float u1, out float v1)
-        {
-            int columns = Math.Max(1, sceneObject.SpriteColumns);
-            int rows = Math.Max(1, sceneObject.SpriteRows);
-            int total = columns * rows;
-            int frame = Math.Clamp(sceneObject.SpriteFrame, 0, Math.Max(0, total - 1));
-            int column = frame % columns;
-            int row = frame / columns;
-            u0 = column / (float) columns;
-            u1 = (column + 1) / (float) columns;
-            v0 = row / (float) rows;
-            v1 = (row + 1) / (float) rows;
-            if (sceneObject.FlipX)
-            {
-                float swap = u0;
-                u0 = u1;
-                u1 = swap;
-            }
-
-            if (sceneObject.FlipY)
-            {
-                float swap = v0;
-                v0 = v1;
-                v1 = swap;
-            }
-        }
+        public static void GetSpriteUV(SceneObject sceneObject, out float u0, out float v0, out float u1, out float v1) =>
+            SceneRenderUtility.GetSpriteUV(sceneObject, out u0, out v0, out u1, out v1);
 
         /// <summary>
         ///     Draws a textured sprite using the four transformed object corners.

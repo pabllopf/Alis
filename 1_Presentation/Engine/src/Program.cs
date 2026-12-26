@@ -43,7 +43,7 @@ namespace Alis.App.Engine
             Alis.App.Engine.Localization.EngineLocalization.Initialize();
             if (args != null && args.Length > 0)
             {
-                int exitCode = Alis.App.Engine.Editor.EngineCli.Run(args);
+                int exitCode = Alis.Core.Engine2D.EngineCli.Run(args);
                 if (exitCode != 0)
                 {
                     System.Environment.ExitCode = exitCode;

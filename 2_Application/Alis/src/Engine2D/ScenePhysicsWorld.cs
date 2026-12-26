@@ -1,0 +1,559 @@
+using System;
+using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Physic.Common;
+using Alis.Core.Physic.Dynamics;
+using Alis.Core.Physic.Dynamics.Contacts;
+using Alis.Core.Physic.Dynamics.Joints;
+
+namespace Alis.Core.Engine2D
+{
+    /// <summary>
+    ///     A trigger overlap event recorded during a physics step.
+    /// </summary>
+    public readonly struct ScenePhysicsTriggerEvent
+    {
+        /// <summary>
+        ///     Initializes a new instance of the <see cref="ScenePhysicsTriggerEvent" /> struct.
+        /// </summary>
+        public ScenePhysicsTriggerEvent(int bodyAId, int bodyBId, bool entered)
+        {
+            BodyAId = bodyAId;
+            BodyBId = bodyBId;
+            Entered = entered;
+        }
+
+        /// <summary>
+        ///     Gets the first object identifier.
+        /// </summary>
+        public int BodyAId { get; }
+
+        /// <summary>
+        ///     Gets the second object identifier.
+        /// </summary>
+        public int BodyBId { get; }
+
+        /// <summary>
+        ///     Gets whether the pair entered the trigger.
+        /// </summary>
+        public bool Entered { get; }
+    }
+
+    /// <summary>
+    ///     Runtime 2D physics world backed by <see cref="WorldPhysic" />.
+    /// </summary>
+    public sealed class ScenePhysicsWorld
+    {
+        private const float PhysicsScale = 100f;
+        private const float MaxSubStep = 1f / 60f;
+
+        private readonly SceneDocument _scene;
+        private readonly WorldPhysic _world;
+        private readonly Dictionary<int, BodyBinding> _bindings = new Dictionary<int, BodyBinding>();
+        private readonly Dictionary<int, Joint> _jointsById = new Dictionary<int, Joint>();
+        private readonly List<ScenePhysicsTriggerEvent> _triggerEvents = new List<ScenePhysicsTriggerEvent>();
+        private readonly HashSet<long> _activeTriggerPairs = new HashSet<long>();
+
+        private sealed class BodyBinding
+        {
+            public SceneObject SceneObject;
+            public Body Body;
+            public Fixture Fixture;
+        }
+
+        /// <summary>
+        ///     Initializes a new instance and builds the rigid bodies, colliders and joints.
+        /// </summary>
+        public ScenePhysicsWorld(SceneDocument scene)
+        {
+            _scene = scene ?? throw new ArgumentNullException(nameof(scene));
+            _world = new WorldPhysic(new Vector2F(0f, Sanitize(scene.Gravity, 0f) / PhysicsScale));
+            CreateWorldBounds();
+            CreateBodies();
+            CreateJoints();
+        }
+
+        /// <summary>
+        ///     Gets the underlying physics world.
+        /// </summary>
+        public WorldPhysic World => _world;
+
+        /// <summary>
+        ///     Gets the number of simulated scene bodies.
+        /// </summary>
+        public int BodyCount => _bindings.Count;
+
+        /// <summary>
+        ///     Gets the number of fixtures attached to simulated bodies.
+        /// </summary>
+        public int FixtureCount => _bindings.Count;
+
+        /// <summary>
+        ///     Gets the number of runtime joints.
+        /// </summary>
+        public int JointCount => _jointsById.Count;
+
+        /// <summary>
+        ///     Gets the number of active contacts in the physics world.
+        /// </summary>
+        public int ContactCount => _world.ContactCount;
+
+        /// <summary>
+        ///     Gets the number of currently overlapping trigger pairs.
+        /// </summary>
+        public int ActiveTriggerCount => _activeTriggerPairs.Count;
+
+        /// <summary>
+        ///     Gets the trigger enter/exit events produced by the last step.
+        /// </summary>
+        public IReadOnlyList<ScenePhysicsTriggerEvent> TriggerEvents => _triggerEvents;
+
+        /// <summary>
+        ///     Tries to get the physics body for a scene object.
+        /// </summary>
+        public bool TryGetBody(int objectId, out Body body)
+        {
+            if (_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                body = binding.Body;
+                return true;
+            }
+
+            body = null;
+            return false;
+        }
+
+        /// <summary>
+        ///     Tries to get the primary fixture for a scene object.
+        /// </summary>
+        public bool TryGetFixture(int objectId, out Fixture fixture)
+        {
+            if (_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                fixture = binding.Fixture;
+                return true;
+            }
+
+            fixture = null;
+            return false;
+        }
+
+        /// <summary>
+        ///     Tries to get the runtime joint for a scene joint.
+        /// </summary>
+        public bool TryGetJoint(int jointId, out Joint joint)
+        {
+            if (_jointsById.TryGetValue(jointId, out joint))
+            {
+                return true;
+            }
+
+            joint = null;
+            return false;
+        }
+
+        /// <summary>
+        ///     Sets the linear velocity of a dynamic body in scene units.
+        /// </summary>
+        public bool SetLinearVelocity(int objectId, Vector2F velocity)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                return false;
+            }
+
+            binding.SceneObject.Velocity = velocity;
+            if (binding.Body.GetBodyType == BodyType.Dynamic)
+            {
+                binding.Body.LinearVelocity = ToPhysics(velocity);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Gets the linear velocity of a body in scene units.
+        /// </summary>
+        public bool GetLinearVelocity(int objectId, out Vector2F velocity)
+        {
+            if (_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                velocity = ToScene(binding.Body.LinearVelocity);
+                return true;
+            }
+
+            velocity = Vector2F.Zero;
+            return false;
+        }
+
+        /// <summary>
+        ///     Applies a linear impulse to a dynamic body in scene units.
+        /// </summary>
+        public bool ApplyLinearImpulse(int objectId, Vector2F impulse)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding) ||
+                binding.Body.GetBodyType != BodyType.Dynamic)
+            {
+                return false;
+            }
+
+            binding.Body.ApplyLinearImpulse(ToPhysics(impulse));
+            return true;
+        }
+
+        /// <summary>
+        ///     Enables or disables the physics body of an object.
+        /// </summary>
+        public bool SetBodyActive(int objectId, bool active)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                return false;
+            }
+
+            binding.Body.Enabled = active;
+            binding.SceneObject.Active = active;
+            return true;
+        }
+
+        /// <summary>
+        ///     Teleports a body to a scene-space position and rotation.
+        /// </summary>
+        public bool SetBodyTransform(int objectId, Vector2F position, float rotationDegrees)
+        {
+            if (!_bindings.TryGetValue(objectId, out BodyBinding binding))
+            {
+                return false;
+            }
+
+            float rotationRadians = rotationDegrees * SceneGeometry.DegreesToRadians;
+            binding.Body.Position = ToPhysics(position);
+            binding.Body.Rotation = rotationRadians;
+            binding.SceneObject.Position = position;
+            binding.SceneObject.Rotation = rotationDegrees;
+            return true;
+        }
+
+        /// <summary>
+        ///     Advances the physics simulation and writes the resulting transforms back to the scene.
+        /// </summary>
+        public void Step(float deltaTime)
+        {
+            float remaining = Math.Clamp(Sanitize(deltaTime, 0f), 0f, 0.05f);
+            if (remaining <= 0f)
+            {
+                return;
+            }
+
+            _triggerEvents.Clear();
+            while (remaining > 0.00001f)
+            {
+                float step = MathF.Min(remaining, MaxSubStep);
+                ApplyScaledGravity();
+                _world.Step(step);
+                remaining -= step;
+            }
+
+            SynchronizeSceneObjects();
+        }
+
+        private void CreateWorldBounds()
+        {
+            float width = MathF.Max(1f, Sanitize(_scene.WorldSize.X, 1280f)) / PhysicsScale;
+            float height = MathF.Max(1f, Sanitize(_scene.WorldSize.Y, 720f)) / PhysicsScale;
+            const float thickness = 1f;
+            Body bounds = _world.CreateBody(new Vector2F(width * 0.5f, height * 0.5f), 0f, BodyType.Static);
+            bounds.Tag = null;
+            bounds.Awake = true;
+
+            Fixture left = bounds.CreateRectangle(thickness, height + thickness * 2f, 0f, new Vector2F(-width * 0.5f - thickness * 0.5f, 0f));
+            Fixture right = bounds.CreateRectangle(thickness, height + thickness * 2f, 0f, new Vector2F(width * 0.5f + thickness * 0.5f, 0f));
+            Fixture top = bounds.CreateRectangle(width + thickness * 2f, thickness, 0f, new Vector2F(0f, -height * 0.5f - thickness * 0.5f));
+            Fixture bottom = bounds.CreateRectangle(width + thickness * 2f, thickness, 0f, new Vector2F(0f, height * 0.5f + thickness * 0.5f));
+            ConfigureBoundaryFixture(left);
+            ConfigureBoundaryFixture(right);
+            ConfigureBoundaryFixture(top);
+            ConfigureBoundaryFixture(bottom);
+        }
+
+        private static void ConfigureBoundaryFixture(Fixture fixture)
+        {
+            fixture.GetFriction = 0.3f;
+            fixture.GetRestitution = 0f;
+        }
+
+        private void CreateBodies()
+        {
+            for (int i = 0; i < _scene.Objects.Count; i++)
+            {
+                SceneObject sceneObject = _scene.Objects[i];
+                if (!sceneObject.Active || !sceneObject.PhysicsEnabled)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    CreateBodyForObject(sceneObject);
+                }
+                catch
+                {
+                    // Invalid or degenerate colliders are ignored instead of breaking play mode.
+                }
+            }
+        }
+
+        private void CreateBodyForObject(SceneObject sceneObject)
+        {
+            BodyType bodyType = sceneObject.Static ? BodyType.Static : BodyType.Dynamic;
+            float rotation = Sanitize(sceneObject.Rotation, 0f) * SceneGeometry.DegreesToRadians;
+            Body body = _world.CreateBody(ToPhysics(sceneObject.Position), rotation, bodyType);
+            body.Tag = sceneObject;
+            body.FixedRotation = sceneObject.FixedRotation;
+            body.IgnoreGravity = true;
+            body.Awake = true;
+
+            Fixture fixture = CreateFixture(body, sceneObject);
+            if (fixture == null)
+            {
+                _world.Remove(body);
+                return;
+            }
+
+            fixture.Tag = sceneObject;
+            fixture.GetFriction = Math.Clamp(Sanitize(sceneObject.Friction, 0.5f), 0f, 10f);
+            fixture.GetRestitution = Math.Clamp(Sanitize(sceneObject.Restitution, 0.25f), 0f, 1f);
+            fixture.GetIsSensor = sceneObject.IsTrigger;
+            fixture.OnCollision = HandleFixtureCollision;
+            fixture.OnSeparation = HandleFixtureSeparation;
+
+            if (bodyType == BodyType.Dynamic)
+            {
+                body.LinearVelocity = ToPhysics(sceneObject.Velocity);
+                body.AngularVelocity = Sanitize(sceneObject.AngularVelocity, 0f) * SceneGeometry.DegreesToRadians;
+            }
+
+            _bindings[sceneObject.Id] = new BodyBinding
+            {
+                SceneObject = sceneObject,
+                Body = body,
+                Fixture = fixture
+            };
+        }
+
+        private static Fixture CreateFixture(Body body, SceneObject sceneObject)
+        {
+            float density = MathF.Max(0.0001f, Sanitize(sceneObject.Density, 1f));
+            float scaleX = MathF.Max(0.001f, MathF.Abs(Sanitize(sceneObject.Scale.X, 1f)));
+            float scaleY = MathF.Max(0.001f, MathF.Abs(Sanitize(sceneObject.Scale.Y, 1f)));
+
+            if (sceneObject.Shape == SceneShapeKind.Circle)
+            {
+                float width = MathF.Max(0.5f, Sanitize(sceneObject.Size.X, 10f) * scaleX) / PhysicsScale;
+                float height = MathF.Max(0.5f, Sanitize(sceneObject.Size.Y, 10f) * scaleY) / PhysicsScale;
+                float radius = MathF.Max(0.0025f, MathF.Min(width, height) * 0.5f);
+                return body.CreateCircle(radius, density);
+            }
+
+            if (sceneObject.Shape == SceneShapeKind.Triangle || sceneObject.Shape == SceneShapeKind.Polygon)
+            {
+                Vector2F[] localPolygon = SceneGeometry.GetLocalPolygon(sceneObject);
+                Vertices vertices = new Vertices(localPolygon.Length);
+                for (int i = 0; i < localPolygon.Length; i++)
+                {
+                    vertices.Add(new Vector2F(
+                        localPolygon[i].X * scaleX / PhysicsScale,
+                        localPolygon[i].Y * scaleY / PhysicsScale));
+                }
+
+                if (vertices.Count >= 3)
+                {
+                    try
+                    {
+                        return body.CreatePolygon(vertices, density);
+                    }
+                    catch
+                    {
+                        // Fall through to a box collider for degenerate hulls.
+                    }
+                }
+            }
+
+            float boxWidth = MathF.Max(0.5f, Sanitize(sceneObject.Size.X, 10f) * scaleX) / PhysicsScale;
+            float boxHeight = MathF.Max(0.5f, Sanitize(sceneObject.Size.Y, 10f) * scaleY) / PhysicsScale;
+            if (sceneObject.Shape == SceneShapeKind.Line)
+            {
+                float lineHeight = MathF.Max(0.5f, MathF.Max(Sanitize(sceneObject.Size.Y, 4f), Sanitize(sceneObject.LineThickness, 4f)) * scaleY) / PhysicsScale;
+                boxWidth = MathF.Max(0.005f, boxWidth);
+                boxHeight = MathF.Max(0.005f, lineHeight);
+            }
+
+            return body.CreateRectangle(boxWidth, boxHeight, density, Vector2F.Zero);
+        }
+
+        private void CreateJoints()
+        {
+            for (int i = 0; i < _scene.Joints.Count; i++)
+            {
+                SceneJoint sceneJoint = _scene.Joints[i];
+                if (sceneJoint == null ||
+                    sceneJoint.BodyAId == sceneJoint.BodyBId ||
+                    !_bindings.TryGetValue(sceneJoint.BodyAId, out BodyBinding bindingA) ||
+                    !_bindings.TryGetValue(sceneJoint.BodyBId, out BodyBinding bindingB))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Joint joint = sceneJoint.Kind switch
+                    {
+                        SceneJointKind.Revolute => CreateRevoluteJoint(sceneJoint, bindingA.Body, bindingB.Body),
+                        SceneJointKind.Weld => CreateWeldJoint(sceneJoint, bindingA.Body, bindingB.Body),
+                        _ => CreateDistanceJoint(sceneJoint, bindingA.Body, bindingB.Body)
+                    };
+                    if (joint == null)
+                    {
+                        continue;
+                    }
+
+                    joint.Tag = sceneJoint;
+                    joint.Enabled = sceneJoint.Enabled;
+                    joint.CollideConnected = sceneJoint.CollideConnected;
+                    _jointsById[sceneJoint.Id] = joint;
+                }
+                catch
+                {
+                    // Ignore invalid joint configurations.
+                }
+            }
+        }
+
+        private DistanceJoint CreateDistanceJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
+        {
+            DistanceJoint joint = JointFactory.CreateDistanceJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
+            joint.Frequency = MathF.Max(0f, Sanitize(sceneJoint.Frequency, 0f));
+            joint.DampingRatio = Math.Clamp(Sanitize(sceneJoint.DampingRatio, 0.2f), 0f, 1f);
+            return joint;
+        }
+
+        private RevoluteJoint CreateRevoluteJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
+        {
+            RevoluteJoint joint = JointFactory.CreateRevoluteJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
+            joint.MotorEnabled = sceneJoint.MotorEnabled;
+            joint.MotorSpeed = Sanitize(sceneJoint.MotorSpeed, 0f) * SceneGeometry.DegreesToRadians;
+            joint.MaxMotorTorque = MathF.Max(0f, Sanitize(sceneJoint.MaxMotorTorque, 0f));
+            return joint;
+        }
+
+        private WeldJoint CreateWeldJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
+        {
+            WeldJoint joint = JointFactory.CreateWeldJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
+            joint.FrequencyHz = MathF.Max(0f, Sanitize(sceneJoint.Frequency, 0f));
+            joint.DampingRatio = Math.Clamp(Sanitize(sceneJoint.DampingRatio, 0.2f), 0f, 1f);
+            return joint;
+        }
+
+        private void ApplyScaledGravity()
+        {
+            float gravity = Sanitize(_scene.Gravity, 0f) / PhysicsScale;
+            if (gravity == 0f)
+            {
+                return;
+            }
+
+            foreach (KeyValuePair<int, BodyBinding> pair in _bindings)
+            {
+                BodyBinding binding = pair.Value;
+                SceneObject sceneObject = binding.SceneObject;
+                if (binding.Body.GetBodyType != BodyType.Dynamic)
+                {
+                    continue;
+                }
+
+                float scale = Sanitize(sceneObject.GravityScale, 1f);
+                if (scale == 0f)
+                {
+                    continue;
+                }
+
+                float mass = binding.Body.Mass;
+                if (!(mass > 0f) || float.IsNaN(mass) || float.IsInfinity(mass))
+                {
+                    continue;
+                }
+
+                binding.Body.ApplyForce(new Vector2F(0f, mass * gravity * scale));
+            }
+        }
+
+        private void SynchronizeSceneObjects()
+        {
+            foreach (KeyValuePair<int, BodyBinding> pair in _bindings)
+            {
+                BodyBinding binding = pair.Value;
+                Body body = binding.Body;
+                SceneObject sceneObject = binding.SceneObject;
+                sceneObject.Position = ToScene(body.Position);
+                sceneObject.Rotation = body.Rotation / SceneGeometry.DegreesToRadians;
+                sceneObject.Velocity = ToScene(body.LinearVelocity);
+                sceneObject.AngularVelocity = body.AngularVelocity / SceneGeometry.DegreesToRadians;
+            }
+        }
+
+        private bool HandleFixtureCollision(Fixture sender, Fixture other, Contact contact)
+        {
+            _ = contact;
+            SceneObject objectA = sender.Tag as SceneObject;
+            SceneObject objectB = other.Tag as SceneObject;
+            if (!IsTriggerPair(objectA, objectB))
+            {
+                return true;
+            }
+
+            long key = MakePairKey(objectA.Id, objectB.Id);
+            if (_activeTriggerPairs.Add(key))
+            {
+                _triggerEvents.Add(new ScenePhysicsTriggerEvent(objectA.Id, objectB.Id, true));
+            }
+
+            return true;
+        }
+
+        private void HandleFixtureSeparation(Fixture sender, Fixture other, Contact contact)
+        {
+            _ = contact;
+            SceneObject objectA = sender.Tag as SceneObject;
+            SceneObject objectB = other.Tag as SceneObject;
+            if (!IsTriggerPair(objectA, objectB))
+            {
+                return;
+            }
+
+            long key = MakePairKey(objectA.Id, objectB.Id);
+            if (_activeTriggerPairs.Remove(key))
+            {
+                _triggerEvents.Add(new ScenePhysicsTriggerEvent(objectA.Id, objectB.Id, false));
+            }
+        }
+
+        private static bool IsTriggerPair(SceneObject objectA, SceneObject objectB) =>
+            objectA != null && objectB != null && (objectA.IsTrigger || objectB.IsTrigger);
+
+        private static long MakePairKey(int idA, int idB)
+        {
+            uint min = (uint) Math.Min(idA, idB);
+            uint max = (uint) Math.Max(idA, idB);
+            return ((long) min << 32) | max;
+        }
+
+        private static Vector2F ToPhysics(Vector2F sceneValue) =>
+            new Vector2F(sceneValue.X / PhysicsScale, sceneValue.Y / PhysicsScale);
+
+        private static Vector2F ToScene(Vector2F physicsValue) =>
+            new Vector2F(physicsValue.X * PhysicsScale, physicsValue.Y * PhysicsScale);
+
+        private static float Sanitize(float value, float fallback) =>
+            float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
+    }
+}
