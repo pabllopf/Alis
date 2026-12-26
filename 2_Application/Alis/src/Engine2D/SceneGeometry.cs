@@ -11,7 +11,7 @@ namespace Alis.Core.Engine2D
         /// <summary>
         ///     Rotation helpers are expressed in degrees.
         /// </summary>
-        public const float DegreesToRadians = MathF.PI / 180f;
+        public const float DegreesToRadians = (float)EngineMath.PI / 180f;
 
         /// <summary>
         ///     Rotates a vector by the given angle in degrees.
@@ -19,8 +19,8 @@ namespace Alis.Core.Engine2D
         public static Vector2F RotateVector(Vector2F value, float degrees)
         {
             float radians = degrees * DegreesToRadians;
-            float cos = MathF.Cos(radians);
-            float sin = MathF.Sin(radians);
+            float cos = EngineMathF.Cos(radians);
+            float sin = EngineMathF.Sin(radians);
             return new Vector2F(value.X * cos - value.Y * sin, value.X * sin + value.Y * cos);
         }
 
@@ -41,8 +41,8 @@ namespace Alis.Core.Engine2D
         {
             Vector2F delta = new Vector2F(world.X - sceneObject.Position.X, world.Y - sceneObject.Position.Y);
             Vector2F unrotated = RotateVector(delta, -sceneObject.Rotation);
-            float scaleX = MathF.Abs(sceneObject.Scale.X) < 0.0001f ? 0.0001f : sceneObject.Scale.X;
-            float scaleY = MathF.Abs(sceneObject.Scale.Y) < 0.0001f ? 0.0001f : sceneObject.Scale.Y;
+            float scaleX = EngineMathF.Abs(sceneObject.Scale.X) < 0.0001f ? 0.0001f : sceneObject.Scale.X;
+            float scaleY = EngineMathF.Abs(sceneObject.Scale.Y) < 0.0001f ? 0.0001f : sceneObject.Scale.Y;
             return new Vector2F(unrotated.X / scaleX, unrotated.Y / scaleY);
         }
 
@@ -51,8 +51,8 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public static Vector2F[] GetLocalPolygon(SceneObject sceneObject)
         {
-            float width = MathF.Max(0.001f, sceneObject.Size.X);
-            float height = MathF.Max(0.001f, sceneObject.Size.Y);
+            float width = EngineMathF.Max(0.001f, sceneObject.Size.X);
+            float height = EngineMathF.Max(0.001f, sceneObject.Size.Y);
 
             switch (sceneObject.Shape)
             {
@@ -68,10 +68,10 @@ namespace Alis.Core.Engine2D
                 case SceneShapeKind.Capsule:
                     return BuildCapsulePolygon(width, height, 10);
                 case SceneShapeKind.Polygon:
-                    return BuildRegularPolygon(width * 0.5f, height * 0.5f, Math.Clamp(sceneObject.PolygonSides, 3, 64));
+                    return BuildRegularPolygon(width * 0.5f, height * 0.5f, EngineMath.Clamp(sceneObject.PolygonSides, 3, 64));
                 case SceneShapeKind.Line:
                 {
-                    float thickness = MathF.Max(0.001f, MathF.Max(sceneObject.LineThickness, sceneObject.Size.Y));
+                    float thickness = EngineMathF.Max(0.001f, EngineMathF.Max(sceneObject.LineThickness, sceneObject.Size.Y));
                     return new[]
                     {
                         new Vector2F(-width * 0.5f, -thickness * 0.5f),
@@ -121,10 +121,10 @@ namespace Alis.Core.Engine2D
 
             for (int i = 1; i < points.Length; i++)
             {
-                minX = MathF.Min(minX, points[i].X);
-                minY = MathF.Min(minY, points[i].Y);
-                maxX = MathF.Max(maxX, points[i].X);
-                maxY = MathF.Max(maxY, points[i].Y);
+                minX = EngineMathF.Min(minX, points[i].X);
+                minY = EngineMathF.Min(minY, points[i].Y);
+                maxX = EngineMathF.Max(maxX, points[i].X);
+                maxY = EngineMathF.Max(maxY, points[i].Y);
             }
 
             return new Bounds2D(new Vector2F(minX, minY), new Vector2F(maxX, maxY));
@@ -157,8 +157,8 @@ namespace Alis.Core.Engine2D
         public static bool HitTest(SceneObject sceneObject, Vector2F worldPoint)
         {
             Vector2F local = WorldToLocal(sceneObject, worldPoint);
-            float halfWidth = MathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
-            float halfHeight = MathF.Max(0.001f, sceneObject.Size.Y) * 0.5f;
+            float halfWidth = EngineMathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
+            float halfHeight = EngineMathF.Max(0.001f, sceneObject.Size.Y) * 0.5f;
 
             switch (sceneObject.Shape)
             {
@@ -177,20 +177,20 @@ namespace Alis.Core.Engine2D
                 }
                 case SceneShapeKind.Polygon:
                 {
-                    Vector2F[] polygon = BuildRegularPolygon(halfWidth, halfHeight, Math.Clamp(sceneObject.PolygonSides, 3, 64));
+                    Vector2F[] polygon = BuildRegularPolygon(halfWidth, halfHeight, EngineMath.Clamp(sceneObject.PolygonSides, 3, 64));
                     return PointInPolygon(local, polygon);
                 }
                 case SceneShapeKind.Line:
                 {
                     Vector2F a = LocalToWorld(sceneObject, new Vector2F(-halfWidth, 0f));
                     Vector2F b = LocalToWorld(sceneObject, new Vector2F(halfWidth, 0f));
-                    float scaleX = MathF.Abs(sceneObject.Scale.X) < 0.0001f ? 1f : MathF.Abs(sceneObject.Scale.X);
-                    float scaleY = MathF.Abs(sceneObject.Scale.Y) < 0.0001f ? 1f : MathF.Abs(sceneObject.Scale.Y);
-                    float thickness = MathF.Max(sceneObject.LineThickness * MathF.Max(scaleX, scaleY), 1f);
+                    float scaleX = EngineMathF.Abs(sceneObject.Scale.X) < 0.0001f ? 1f : EngineMathF.Abs(sceneObject.Scale.X);
+                    float scaleY = EngineMathF.Abs(sceneObject.Scale.Y) < 0.0001f ? 1f : EngineMathF.Abs(sceneObject.Scale.Y);
+                    float thickness = EngineMathF.Max(sceneObject.LineThickness * EngineMathF.Max(scaleX, scaleY), 1f);
                     return DistanceToSegment(worldPoint, a, b) <= thickness * 0.5f + 3f;
                 }
                 default:
-                    return MathF.Abs(local.X) <= halfWidth && MathF.Abs(local.Y) <= halfHeight;
+                    return EngineMathF.Abs(local.X) <= halfWidth && EngineMathF.Abs(local.Y) <= halfHeight;
             }
         }
 
@@ -198,14 +198,14 @@ namespace Alis.Core.Engine2D
         ///     Returns the world-space top-center point of the object.
         /// </summary>
         public static Vector2F GetTopCenter(SceneObject sceneObject) =>
-            LocalToWorld(sceneObject, new Vector2F(0f, -MathF.Max(0.001f, sceneObject.Size.Y) * 0.5f));
+            LocalToWorld(sceneObject, new Vector2F(0f, -EngineMathF.Max(0.001f, sceneObject.Size.Y) * 0.5f));
 
         /// <summary>
         ///     Returns the world-space endpoints of a line object.
         /// </summary>
         public static void GetLineEndpoints(SceneObject sceneObject, out Vector2F start, out Vector2F end)
         {
-            float halfWidth = MathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
+            float halfWidth = EngineMathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
             start = LocalToWorld(sceneObject, new Vector2F(-halfWidth, 0f));
             end = LocalToWorld(sceneObject, new Vector2F(halfWidth, 0f));
         }
@@ -215,8 +215,8 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public static Vector2F[] GetWorldCorners(SceneObject sceneObject)
         {
-            float halfWidth = MathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
-            float halfHeight = MathF.Max(0.001f, sceneObject.Size.Y) * 0.5f;
+            float halfWidth = EngineMathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
+            float halfHeight = EngineMathF.Max(0.001f, sceneObject.Size.Y) * 0.5f;
             return new[]
             {
                 LocalToWorld(sceneObject, new Vector2F(-halfWidth, -halfHeight)),
@@ -229,11 +229,11 @@ namespace Alis.Core.Engine2D
         private static Vector2F[] BuildRegularPolygon(float radiusX, float radiusY, int sides)
         {
             Vector2F[] points = new Vector2F[sides];
-            float offset = -MathF.PI * 0.5f;
+            float offset = -EngineMathF.PI * 0.5f;
             for (int i = 0; i < sides; i++)
             {
-                float angle = offset + MathF.PI * 2f * i / sides;
-                points[i] = new Vector2F(MathF.Cos(angle) * radiusX, MathF.Sin(angle) * radiusY);
+                float angle = offset + EngineMathF.PI * 2f * i / sides;
+                points[i] = new Vector2F(EngineMathF.Cos(angle) * radiusX, EngineMathF.Sin(angle) * radiusY);
             }
 
             return points;
@@ -265,16 +265,16 @@ namespace Alis.Core.Engine2D
             float lengthSquared = dx * dx + dy * dy;
             if (lengthSquared < 0.0001f)
             {
-                return MathF.Sqrt((point.X - a.X) * (point.X - a.X) + (point.Y - a.Y) * (point.Y - a.Y));
+                return EngineMathF.Sqrt((point.X - a.X) * (point.X - a.X) + (point.Y - a.Y) * (point.Y - a.Y));
             }
 
             float t = ((point.X - a.X) * dx + (point.Y - a.Y) * dy) / lengthSquared;
-            t = Math.Clamp(t, 0f, 1f);
+            t = EngineMath.Clamp(t, 0f, 1f);
             float projX = a.X + dx * t;
             float projY = a.Y + dy * t;
             float ex = point.X - projX;
             float ey = point.Y - projY;
-            return MathF.Sqrt(ex * ex + ey * ey);
+            return EngineMathF.Sqrt(ex * ex + ey * ey);
         }
 
         private static Vector2F[] BuildCirclePolygon(float radiusX, float radiusY, int segments)
@@ -282,8 +282,8 @@ namespace Alis.Core.Engine2D
             Vector2F[] points = new Vector2F[segments];
             for (int i = 0; i < segments; i++)
             {
-                float angle = MathF.PI * 2f * i / segments;
-                points[i] = new Vector2F(MathF.Cos(angle) * radiusX, MathF.Sin(angle) * radiusY);
+                float angle = EngineMathF.PI * 2f * i / segments;
+                points[i] = new Vector2F(EngineMathF.Cos(angle) * radiusX, EngineMathF.Sin(angle) * radiusY);
             }
 
             return points;
@@ -294,13 +294,13 @@ namespace Alis.Core.Engine2D
             if (width >= height)
             {
                 float radius = height * 0.5f;
-                float half = MathF.Max(0f, width * 0.5f - radius);
+                float half = EngineMathF.Max(0f, width * 0.5f - radius);
                 return BuildHorizontalCapsule(half, radius, arcSegments);
             }
             else
             {
                 float radius = width * 0.5f;
-                float half = MathF.Max(0f, height * 0.5f - radius);
+                float half = EngineMathF.Max(0f, height * 0.5f - radius);
                 return BuildVerticalCapsule(half, radius, arcSegments);
             }
         }
@@ -312,14 +312,14 @@ namespace Alis.Core.Engine2D
 
             for (int i = 0; i <= arcSegments; i++)
             {
-                float angle = -MathF.PI * 0.5f + MathF.PI * i / arcSegments;
-                points[index++] = new Vector2F(half + MathF.Cos(angle) * radius, MathF.Sin(angle) * radius);
+                float angle = -EngineMathF.PI * 0.5f + EngineMathF.PI * i / arcSegments;
+                points[index++] = new Vector2F(half + EngineMathF.Cos(angle) * radius, EngineMathF.Sin(angle) * radius);
             }
 
             for (int i = 0; i <= arcSegments; i++)
             {
-                float angle = MathF.PI * 0.5f + MathF.PI * i / arcSegments;
-                points[index++] = new Vector2F(-half + MathF.Cos(angle) * radius, MathF.Sin(angle) * radius);
+                float angle = EngineMathF.PI * 0.5f + EngineMathF.PI * i / arcSegments;
+                points[index++] = new Vector2F(-half + EngineMathF.Cos(angle) * radius, EngineMathF.Sin(angle) * radius);
             }
 
             return points;
@@ -332,14 +332,14 @@ namespace Alis.Core.Engine2D
 
             for (int i = 0; i <= arcSegments; i++)
             {
-                float angle = MathF.PI * i / arcSegments;
-                points[index++] = new Vector2F(MathF.Cos(angle) * radius, half + MathF.Sin(angle) * radius);
+                float angle = EngineMathF.PI * i / arcSegments;
+                points[index++] = new Vector2F(EngineMathF.Cos(angle) * radius, half + EngineMathF.Sin(angle) * radius);
             }
 
             for (int i = 0; i <= arcSegments; i++)
             {
-                float angle = MathF.PI + MathF.PI * i / arcSegments;
-                points[index++] = new Vector2F(MathF.Cos(angle) * radius, -half + MathF.Sin(angle) * radius);
+                float angle = EngineMathF.PI + EngineMathF.PI * i / arcSegments;
+                points[index++] = new Vector2F(EngineMathF.Cos(angle) * radius, -half + EngineMathF.Sin(angle) * radius);
             }
 
             return points;
@@ -349,7 +349,7 @@ namespace Alis.Core.Engine2D
         {
             float halfWidth = width * 0.5f;
             float halfHeight = height * 0.5f;
-            float clamped = MathF.Min(MathF.Max(0f, radius), MathF.Min(halfWidth, halfHeight));
+            float clamped = EngineMathF.Min(EngineMathF.Max(0f, radius), EngineMathF.Min(halfWidth, halfHeight));
             if (clamped <= 0.001f)
             {
                 return new[]
@@ -364,13 +364,13 @@ namespace Alis.Core.Engine2D
             Vector2F[] points = new Vector2F[(cornerSegments + 1) * 4];
             int index = 0;
             // top-left corner
-            AddArc(points, ref index, -halfWidth + clamped, -halfHeight + clamped, clamped, MathF.PI, MathF.PI * 1.5f, cornerSegments);
+            AddArc(points, ref index, -halfWidth + clamped, -halfHeight + clamped, clamped, EngineMathF.PI, EngineMathF.PI * 1.5f, cornerSegments);
             // top-right corner
-            AddArc(points, ref index, halfWidth - clamped, -halfHeight + clamped, clamped, -MathF.PI * 0.5f, 0f, cornerSegments);
+            AddArc(points, ref index, halfWidth - clamped, -halfHeight + clamped, clamped, -EngineMathF.PI * 0.5f, 0f, cornerSegments);
             // bottom-right corner
-            AddArc(points, ref index, halfWidth - clamped, halfHeight - clamped, clamped, 0f, MathF.PI * 0.5f, cornerSegments);
+            AddArc(points, ref index, halfWidth - clamped, halfHeight - clamped, clamped, 0f, EngineMathF.PI * 0.5f, cornerSegments);
             // bottom-left corner
-            AddArc(points, ref index, -halfWidth + clamped, halfHeight - clamped, clamped, MathF.PI * 0.5f, MathF.PI, cornerSegments);
+            AddArc(points, ref index, -halfWidth + clamped, halfHeight - clamped, clamped, EngineMathF.PI * 0.5f, EngineMathF.PI, cornerSegments);
             return points;
         }
 
@@ -379,7 +379,7 @@ namespace Alis.Core.Engine2D
             for (int i = 0; i <= segments; i++)
             {
                 float angle = start + (end - start) * i / segments;
-                points[index++] = new Vector2F(centerX + MathF.Cos(angle) * radius, centerY + MathF.Sin(angle) * radius);
+                points[index++] = new Vector2F(centerX + EngineMathF.Cos(angle) * radius, centerY + EngineMathF.Sin(angle) * radius);
             }
         }
 

@@ -58,13 +58,13 @@ namespace Alis.Core.Engine2D
 
             Vector2F worldMin = view.WorldToScreen(new Vector2F(0f, 0f));
             Vector2F worldMax = view.WorldToScreen(scene.WorldSize);
-            float bgX = MathF.Min(worldMin.X, worldMax.X);
-            float bgY = MathF.Min(worldMin.Y, worldMax.Y);
-            float bgW = MathF.Abs(worldMax.X - worldMin.X);
-            float bgH = MathF.Abs(worldMax.Y - worldMin.Y);
+            float bgX = EngineMathF.Min(worldMin.X, worldMax.X);
+            float bgY = EngineMathF.Min(worldMin.Y, worldMax.Y);
+            float bgW = EngineMathF.Abs(worldMax.X - worldMin.X);
+            float bgH = EngineMathF.Abs(worldMax.Y - worldMin.Y);
             framebuffer.FillRect(bgX, bgY, bgW, bgH, scene.BackgroundColor);
 
-            Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / MathF.Max(0.0001f, view.Zoom));
+            Bounds2D cullBounds = view.VisibleWorldBounds.Expand(64f / EngineMathF.Max(0.0001f, view.Zoom));
             List<SceneObject> ordered = SceneRenderUtility.SortForRendering(scene);
             Dictionary<string, SoftwareTexture> textures =
                 new Dictionary<string, SoftwareTexture>(StringComparer.OrdinalIgnoreCase);
@@ -86,8 +86,8 @@ namespace Alis.Core.Engine2D
 
                 Vector2F screenCenter = view.WorldToScreen(sceneObject.Position);
                 Vector2F screenSize = new Vector2F(
-                    MathF.Abs(sceneObject.Size.X * sceneObject.Scale.X) * MathF.Max(0.0001f, MathF.Abs(view.Zoom)),
-                    MathF.Abs(sceneObject.Size.Y * sceneObject.Scale.Y) * MathF.Max(0.0001f, MathF.Abs(view.Zoom)));
+                    EngineMathF.Abs(sceneObject.Size.X * sceneObject.Scale.X) * EngineMathF.Max(0.0001f, EngineMathF.Abs(view.Zoom)),
+                    EngineMathF.Abs(sceneObject.Size.Y * sceneObject.Scale.Y) * EngineMathF.Max(0.0001f, EngineMathF.Abs(view.Zoom)));
                 Vector4F color = sceneObject.Color;
                 if (!sceneObject.Active)
                 {
@@ -117,7 +117,7 @@ namespace Alis.Core.Engine2D
                 {
                     case SceneShapeKind.Circle:
                         framebuffer.FillCircle(screenCenter.X, screenCenter.Y,
-                            MathF.Min(screenSize.X, screenSize.Y) * 0.5f, color);
+                            EngineMathF.Min(screenSize.X, screenSize.Y) * 0.5f, color);
                         break;
                     case SceneShapeKind.Line:
                     {
@@ -126,7 +126,7 @@ namespace Alis.Core.Engine2D
                         Vector2F localB = SceneGeometry.LocalToWorld(sceneObject,
                             new Vector2F(sceneObject.Size.X * 0.5f, 0f));
                         framebuffer.DrawLine(view.WorldToScreen(localA), view.WorldToScreen(localB),
-                            MathF.Max(1f, sceneObject.LineThickness * MathF.Abs(view.Zoom)), color);
+                            EngineMathF.Max(1f, sceneObject.LineThickness * EngineMathF.Abs(view.Zoom)), color);
                         break;
                     }
                     default:
@@ -158,7 +158,7 @@ namespace Alis.Core.Engine2D
 
         private static Image LoadImage(string texturePath, string projectRoot)
         {
-            if (!OperatingSystem.IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
+            if (!Engine2DPlatform.IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
                 !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
             {
                 string relative = texturePath.Replace('/', Path.DirectorySeparatorChar);

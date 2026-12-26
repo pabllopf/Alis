@@ -88,7 +88,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Initializes a profiler with a bounded sample window.</summary>
         public FrameProfiler(int capacity = 120)
         {
-            _capacity = Math.Max(1, capacity);
+            _capacity = EngineMath.Max(1, capacity);
         }
 
         /// <summary>Gets or sets whether profiling is enabled.</summary>
@@ -160,7 +160,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            double safe = Math.Max(0.0, milliseconds);
+            double safe = EngineMath.Max(0.0, milliseconds);
             if (_current.Sections.TryGetValue(name, out double existing))
             {
                 _current.Sections[name] = existing + safe;
@@ -337,8 +337,8 @@ namespace Alis.Core.Engine2D
                 return 0;
             }
 
-            int rank = (int)Math.Ceiling(percentile * sorted.Count) - 1;
-            rank = Math.Clamp(rank, 0, sorted.Count - 1);
+            int rank = (int)EngineMath.Ceiling(percentile * sorted.Count) - 1;
+            rank = EngineMath.Clamp(rank, 0, sorted.Count - 1);
             return sorted[rank];
         }
     }

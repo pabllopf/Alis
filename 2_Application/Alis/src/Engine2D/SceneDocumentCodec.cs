@@ -144,12 +144,12 @@ namespace Alis.Core.Engine2D
                         Position = new Vector2F(
                             GetFloat(root, "CameraPosX", 640f),
                             GetFloat(root, "CameraPosY", 360f)),
-                        Zoom = MathF.Max(0.001f, GetFloat(root, "CameraZoom", 0.5f)),
+                        Zoom = EngineMathF.Max(0.001f, GetFloat(root, "CameraZoom", 0.5f)),
                         FollowObjectId = GetInt(root, "CameraFollowId", 0),
                         FollowOffset = new Vector2F(
                             GetFloat(root, "CameraOffsetX", 0f),
                             GetFloat(root, "CameraOffsetY", 0f)),
-                        Smoothing = MathF.Max(0f, GetFloat(root, "CameraSmoothing", 5f)),
+                        Smoothing = EngineMathF.Max(0f, GetFloat(root, "CameraSmoothing", 5f)),
                         ClampToWorld = GetBool(root, "CameraClampToWorld", true)
                     },
                     Objects = new List<SceneObject>(),
@@ -424,7 +424,7 @@ namespace Alis.Core.Engine2D
                 PhysicsEnabled = GetBool(values, "PhysicsEnabled", false),
                 Static = GetBool(values, "Static", false),
                 IsTrigger = GetBool(values, "IsTrigger", false),
-                Density = MathF.Max(0.0001f, GetFloat(values, "Density", 1f)),
+                Density = EngineMathF.Max(0.0001f, GetFloat(values, "Density", 1f)),
                 FixedRotation = GetBool(values, "FixedRotation", false),
                 Velocity = new Vector2F(GetFloat(values, "VelX", 0f), GetFloat(values, "VelY", 0f)),
                 AngularVelocity = GetFloat(values, "AngularVelocity", 0f),
@@ -433,13 +433,13 @@ namespace Alis.Core.Engine2D
                 Friction = GetFloat(values, "Friction", 0.5f),
                 Tag = GetString(values, "Tag", "Untagged"),
                 TexturePath = GetString(values, "TexturePath", string.Empty),
-                SpriteColumns = Math.Max(1, GetInt(values, "SpriteColumns", 1)),
-                SpriteRows = Math.Max(1, GetInt(values, "SpriteRows", 1)),
-                SpriteFrame = Math.Max(0, GetInt(values, "SpriteFrame", 0)),
+                SpriteColumns = EngineMath.Max(1, GetInt(values, "SpriteColumns", 1)),
+                SpriteRows = EngineMath.Max(1, GetInt(values, "SpriteRows", 1)),
+                SpriteFrame = EngineMath.Max(0, GetInt(values, "SpriteFrame", 0)),
                 FlipX = GetBool(values, "FlipX", false),
                 FlipY = GetBool(values, "FlipY", false),
                 LineThickness = GetFloat(values, "LineThickness", 4f),
-                PolygonSides = Math.Clamp(GetInt(values, "PolygonSides", 6), 3, 64),
+                PolygonSides = EngineMath.Clamp(GetInt(values, "PolygonSides", 6), 3, 64),
                 Text = GetString(values, "Text", "Text"),
                 FontSize = GetFloat(values, "FontSize", 24f),
                 AnimationClipId = GetInt(values, "AnimationClipId", 0),
@@ -449,8 +449,8 @@ namespace Alis.Core.Engine2D
                 AudioEnabled = GetBool(values, "AudioEnabled", true),
                 AudioSpatial = GetBool(values, "AudioSpatial", false),
                 AudioPlayOnStart = GetBool(values, "AudioPlayOnStart", false),
-                AudioVolume = Math.Clamp(GetFloat(values, "AudioVolume", 1f), 0f, 1f),
-                AudioMaxDistance = MathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f)),
+                AudioVolume = EngineMath.Clamp(GetFloat(values, "AudioVolume", 1f), 0f, 1f),
+                AudioMaxDistance = EngineMathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f)),
                 Behaviors = new List<SceneBehavior>(),
                 NodeGraph = null,
                 Scripts = new List<SceneScriptAttachment>()
@@ -571,8 +571,8 @@ namespace Alis.Core.Engine2D
             {
                 Name = GetString(values, "Name", "Node Graph"),
                 Enabled = GetBool(values, "Enabled", true),
-                NextNodeId = Math.Max(1, GetInt(values, "NextNodeId", 1)),
-                NextLinkId = Math.Max(1, GetInt(values, "NextLinkId", 1)),
+                NextNodeId = EngineMath.Max(1, GetInt(values, "NextNodeId", 1)),
+                NextLinkId = EngineMath.Max(1, GetInt(values, "NextLinkId", 1)),
                 Nodes = new List<SceneGraphNode>(),
                 Links = new List<SceneGraphLink>()
             };
@@ -634,7 +634,7 @@ namespace Alis.Core.Engine2D
                 BoolValue = GetBool(values, "BoolValue", true),
                 InputEvent = inputEvent,
                 Condition = condition,
-                DelaySeconds = MathF.Max(0.01f, GetFloat(values, "DelaySeconds", 1f)),
+                DelaySeconds = EngineMathF.Max(0.01f, GetFloat(values, "DelaySeconds", 1f)),
                 Message = GetString(values, "Message", "Node Script")
             };
         }
@@ -860,7 +860,7 @@ namespace Alis.Core.Engine2D
             {
                 Id = GetInt(values, "Id", 0),
                 Name = GetString(values, "Name", "Animation"),
-                FramesPerSecond = MathF.Max(0.001f, GetFloat(values, "FramesPerSecond", 8f)),
+                FramesPerSecond = EngineMathF.Max(0.001f, GetFloat(values, "FramesPerSecond", 8f)),
                 Loop = GetBool(values, "Loop", true),
                 Frames = new List<int>(),
                 Events = new List<SceneAnimationEvent>()
@@ -892,9 +892,9 @@ namespace Alis.Core.Engine2D
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
             return new SceneAnimationEvent
             {
-                Frame = Math.Max(0, GetInt(values, "Frame", 0)),
+                Frame = EngineMath.Max(0, GetInt(values, "Frame", 0)),
                 Name = GetString(values, "Name", "Event"),
-                AudioClipId = Math.Max(0, GetInt(values, "AudioClipId", 0))
+                AudioClipId = EngineMath.Max(0, GetInt(values, "AudioClipId", 0))
             };
         }
 
@@ -931,9 +931,9 @@ namespace Alis.Core.Engine2D
                 Resource = GetString(values, "Resource", string.Empty),
                 Bus = bus,
                 Loop = GetBool(values, "Loop", false),
-                BaseVolume = Math.Clamp(GetFloat(values, "BaseVolume", 1f), 0f, 1f),
-                CooldownSeconds = MathF.Max(0f, GetFloat(values, "CooldownSeconds", 0f)),
-                MaxInstances = Math.Max(1, GetInt(values, "MaxInstances", 4)),
+                BaseVolume = EngineMath.Clamp(GetFloat(values, "BaseVolume", 1f), 0f, 1f),
+                CooldownSeconds = EngineMathF.Max(0f, GetFloat(values, "CooldownSeconds", 0f)),
+                MaxInstances = EngineMath.Max(1, GetInt(values, "MaxInstances", 4)),
                 Priority = GetInt(values, "Priority", 0)
             };
         }

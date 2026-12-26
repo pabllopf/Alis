@@ -48,7 +48,7 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public Vector2F ScreenToWorld(Vector2F screen)
         {
-            float zoom = MathF.Abs(Zoom) < 0.0001f ? 0.0001f : Zoom;
+            float zoom = EngineMathF.Abs(Zoom) < 0.0001f ? 0.0001f : Zoom;
             return new Vector2F(
                 Center.X + (screen.X - Origin.X - Size.X * 0.5f) / zoom,
                 Center.Y + (screen.Y - Origin.Y - Size.Y * 0.5f) / zoom);
@@ -73,11 +73,11 @@ namespace Alis.Core.Engine2D
         public void Fit(Bounds2D bounds, float padding)
         {
             Vector2F size = bounds.Size;
-            float safeWidth = MathF.Max(1f, size.X);
-            float safeHeight = MathF.Max(1f, size.Y);
-            float availableWidth = MathF.Max(16f, Size.X - padding * 2f);
-            float availableHeight = MathF.Max(16f, Size.Y - padding * 2f);
-            Zoom = Math.Clamp(MathF.Min(availableWidth / safeWidth, availableHeight / safeHeight), 0.05f, 8f);
+            float safeWidth = EngineMathF.Max(1f, size.X);
+            float safeHeight = EngineMathF.Max(1f, size.Y);
+            float availableWidth = EngineMathF.Max(16f, Size.X - padding * 2f);
+            float availableHeight = EngineMathF.Max(16f, Size.Y - padding * 2f);
+            Zoom = EngineMath.Clamp(EngineMathF.Min(availableWidth / safeWidth, availableHeight / safeHeight), 0.05f, 8f);
             Center = bounds.Center;
         }
     }

@@ -100,7 +100,7 @@ namespace Alis.Core.Engine2D
 
             for (int i = 0; i < Keys.Count; i++)
             {
-                if (MathF.Abs(Keys[i].Time - key.Time) < 0.00001f)
+                if (EngineMathF.Abs(Keys[i].Time - key.Time) < 0.00001f)
                 {
                     Keys[i] = key.Clone();
                     return;
@@ -150,7 +150,7 @@ namespace Alis.Core.Engine2D
                 return right.Clone();
             }
 
-            float t = Math.Clamp((time - left.Time) / span, 0f, 1f);
+            float t = EngineMath.Clamp((time - left.Time) / span, 0f, 1f);
             SceneAnimationKey result = left.Clone();
             result.Time = time;
             if (left.Interpolation == SceneAnimationInterpolation.Step ||
@@ -280,7 +280,7 @@ namespace Alis.Core.Engine2D
             {
                 if (Duration > 0f && !float.IsNaN(Duration) && !float.IsInfinity(Duration))
                 {
-                    return MathF.Max(0.001f, Duration);
+                    return EngineMathF.Max(0.001f, Duration);
                 }
 
                 float max = 0f;
@@ -288,16 +288,16 @@ namespace Alis.Core.Engine2D
                 {
                     for (int k = 0; k < Tracks[i].Keys.Count; k++)
                     {
-                        max = MathF.Max(max, Tracks[i].Keys[k].Time);
+                        max = EngineMathF.Max(max, Tracks[i].Keys[k].Time);
                     }
                 }
 
                 for (int i = 0; i < Events.Count; i++)
                 {
-                    max = MathF.Max(max, Events[i].Time);
+                    max = EngineMathF.Max(max, Events[i].Time);
                 }
 
-                return MathF.Max(0.001f, max);
+                return EngineMathF.Max(0.001f, max);
             }
         }
 
@@ -364,14 +364,14 @@ namespace Alis.Core.Engine2D
         /// <summary>Blends two vectors by weight in 0..1.</summary>
         public static Vector2F Blend(Vector2F from, Vector2F to, float weight)
         {
-            float t = Math.Clamp(weight, 0f, 1f);
+            float t = EngineMath.Clamp(weight, 0f, 1f);
             return new Vector2F(from.X + (to.X - from.X) * t, from.Y + (to.Y - from.Y) * t);
         }
 
         /// <summary>Blends two colors by weight in 0..1.</summary>
         public static Vector4F Blend(Vector4F from, Vector4F to, float weight)
         {
-            float t = Math.Clamp(weight, 0f, 1f);
+            float t = EngineMath.Clamp(weight, 0f, 1f);
             return new Vector4F(
                 from.X + (to.X - from.X) * t,
                 from.Y + (to.Y - from.Y) * t,
@@ -382,7 +382,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Blends two scalar values by weight in 0..1.</summary>
         public static float Blend(float from, float to, float weight)
         {
-            float t = Math.Clamp(weight, 0f, 1f);
+            float t = EngineMath.Clamp(weight, 0f, 1f);
             return from + (to - from) * t;
         }
 
@@ -406,7 +406,7 @@ namespace Alis.Core.Engine2D
 
             SceneAnimationKey a = from.Evaluate(time);
             SceneAnimationKey b = to.Evaluate(time);
-            float t = Math.Clamp(weight, 0f, 1f);
+            float t = EngineMath.Clamp(weight, 0f, 1f);
             SceneAnimationKey result = new SceneAnimationKey
             {
                 Time = time,
@@ -520,7 +520,7 @@ namespace Alis.Core.Engine2D
             }
 
             float duration = timeline.EffectiveDuration;
-            float start = Math.Clamp(startTime, 0f, duration);
+            float start = EngineMath.Clamp(startTime, 0f, duration);
             if (reverse && start <= 0.0001f)
             {
                 start = duration;
@@ -530,7 +530,7 @@ namespace Alis.Core.Engine2D
             {
                 LayerId = _nextLayerId++,
                 Timeline = timeline,
-                Weight = Math.Clamp(float.IsNaN(weight) ? 0f : weight, 0f, 1f),
+                Weight = EngineMath.Clamp(float.IsNaN(weight) ? 0f : weight, 0f, 1f),
                 Reverse = reverse,
                 RawTime = start,
                 FirstStep = true,
@@ -629,7 +629,7 @@ namespace Alis.Core.Engine2D
                 float newRaw = oldRaw + delta;
                 if (timeline.LoopMode == SceneAnimationLoopMode.Once)
                 {
-                    newRaw = Math.Clamp(newRaw, 0f, duration);
+                    newRaw = EngineMath.Clamp(newRaw, 0f, duration);
                 }
 
                 EmitEvents(layer, oldRaw, newRaw, timeline.EffectiveDuration);
@@ -822,14 +822,14 @@ namespace Alis.Core.Engine2D
                     return phase <= duration ? phase : period - phase;
                 }
                 default:
-                    return Math.Clamp(rawTime, 0f, duration);
+                    return EngineMath.Clamp(rawTime, 0f, duration);
             }
         }
 
         private void EmitEvents(TimelineLayer layer, float oldRaw, float newRaw, float duration)
         {
             SceneAnimationTimeline timeline = layer.Timeline;
-            if (timeline.Events.Count == 0 || MathF.Abs(newRaw - oldRaw) < 0.0000001f)
+            if (timeline.Events.Count == 0 || EngineMathF.Abs(newRaw - oldRaw) < 0.0000001f)
             {
                 return;
             }
@@ -841,13 +841,13 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            float step = MathF.Sign(newRaw - oldRaw);
+            float step = EngineMathF.Sign(newRaw - oldRaw);
             float position = oldRaw;
             int guard = 0;
             while (guard++ < 256)
             {
                 float remaining = newRaw - position;
-                if (MathF.Abs(remaining) < 0.000001f)
+                if (EngineMathF.Abs(remaining) < 0.000001f)
                 {
                     break;
                 }
@@ -856,18 +856,18 @@ namespace Alis.Core.Engine2D
                 float nextBoundary;
                 if (step > 0f)
                 {
-                    float multiple = MathF.Floor(position / duration) + 1f;
+                    float multiple = EngineMathF.Floor(position / duration) + 1f;
                     nextBoundary = multiple * duration;
                 }
                 else
                 {
-                    float multiple = MathF.Ceiling(position / duration) - 1f;
+                    float multiple = EngineMathF.Ceiling(position / duration) - 1f;
                     nextBoundary = multiple * duration;
                 }
 
                 float segmentEnd = step > 0f
-                    ? MathF.Min(newRaw, nextBoundary)
-                    : MathF.Max(newRaw, nextBoundary);
+                    ? EngineMathF.Min(newRaw, nextBoundary)
+                    : EngineMathF.Max(newRaw, nextBoundary);
                 FireForSegment(layer, position, segmentEnd, duration, layer.FirstStep);
                 position = segmentEnd;
             }
@@ -880,7 +880,7 @@ namespace Alis.Core.Engine2D
             {
                 float duration = timeline.EffectiveDuration;
                 float remainder = raw % duration;
-                bool atBoundary = MathF.Abs(remainder) < 0.00001f || MathF.Abs(MathF.Abs(remainder) - duration) < 0.00001f;
+                bool atBoundary = EngineMathF.Abs(remainder) < 0.00001f || EngineMathF.Abs(EngineMathF.Abs(remainder) - duration) < 0.00001f;
                 if (atBoundary)
                 {
                     if (rawForward && !isStart)
@@ -919,13 +919,13 @@ namespace Alis.Core.Engine2D
                 if (forward)
                 {
                     hit = (t > startTime + 0.00001f && t <= endTime + 0.00001f) ||
-                          (firstStep && MathF.Abs(startTime) <= 0.0001f && t <= 0.0001f);
+                          (firstStep && EngineMathF.Abs(startTime) <= 0.0001f && t <= 0.0001f);
                 }
                 else
                 {
                     hit = (t < startTime - 0.00001f && t >= endTime - 0.00001f) ||
-                          (firstStep && MathF.Abs(startTime - duration) <= 0.0001f &&
-                           MathF.Abs(t - duration) <= 0.0001f);
+                          (firstStep && EngineMathF.Abs(startTime - duration) <= 0.0001f &&
+                           EngineMathF.Abs(t - duration) <= 0.0001f);
                 }
 
                 if (hit)
@@ -973,7 +973,7 @@ namespace Alis.Core.Engine2D
                 float total = 0f;
                 for (int i = 0; i < Frames.Count; i++)
                 {
-                    total += MathF.Max(0.0001f, Frames[i].Duration);
+                    total += EngineMathF.Max(0.0001f, Frames[i].Duration);
                 }
 
                 return total;
@@ -1019,7 +1019,7 @@ namespace Alis.Core.Engine2D
             }
             else
             {
-                mapped = Math.Clamp(mapped, 0f, total);
+                mapped = EngineMath.Clamp(mapped, 0f, total);
                 if (mapped >= total)
                 {
                     mapped = total - 0.00001f;
@@ -1029,7 +1029,7 @@ namespace Alis.Core.Engine2D
             float cursor = 0f;
             for (int i = 0; i < Frames.Count; i++)
             {
-                cursor += MathF.Max(0.0001f, Frames[i].Duration);
+                cursor += EngineMathF.Max(0.0001f, Frames[i].Duration);
                 if (mapped < cursor || i == Frames.Count - 1)
                 {
                     return Frames[i].SpriteFrame;

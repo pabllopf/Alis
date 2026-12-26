@@ -36,7 +36,7 @@ namespace Alis.Core.Engine2D
         public InputControl(InputDeviceKind device, int deviceId, string code, int axisDirection = 0)
         {
             Device = device;
-            DeviceId = Math.Max(0, deviceId);
+            DeviceId = EngineMath.Max(0, deviceId);
             Code = string.IsNullOrWhiteSpace(code) ? string.Empty : code.Trim();
             AxisDirection = axisDirection < 0 ? -1 : axisDirection > 0 ? 1 : 0;
         }
@@ -711,7 +711,7 @@ namespace Alis.Core.Engine2D
                 if (string.Equals(candidate.Action, binding.Action, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(candidate.Context, binding.Context, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(candidate.Control, binding.Control, StringComparison.OrdinalIgnoreCase) &&
-                    MathF.Abs(candidate.Scale - binding.Scale) < 0.0001f)
+                    EngineMathF.Abs(candidate.Scale - binding.Scale) < 0.0001f)
                 {
                     return true;
                 }
@@ -808,7 +808,7 @@ namespace Alis.Core.Engine2D
             }
             else
             {
-                Controls[token] = Math.Clamp(value, 0f, 1f);
+                Controls[token] = EngineMath.Clamp(value, 0f, 1f);
             }
         }
 
@@ -1009,7 +1009,7 @@ namespace Alis.Core.Engine2D
                 contextRank[pair.Key] = pair.Value.Priority;
                 if (pair.Value.Enabled)
                 {
-                    rank = Math.Max(rank, pair.Value.Priority);
+                    rank = EngineMath.Max(rank, pair.Value.Priority);
                 }
             }
 
@@ -1083,13 +1083,13 @@ namespace Alis.Core.Engine2D
                     float value = accumulators.TryGetValue(action, out Vector2F vector) ? vector.X : 0f;
                     InputAxisSettings settings = Map.Settings(action);
                     value = ApplyAxialDeadzone(value, settings.AxialDeadzone) * settings.Sensitivity;
-                    value = Math.Clamp(value, -1f, 1f);
-                    if (MathF.Abs(value) > 0.0001f)
+                    value = EngineMath.Clamp(value, -1f, 1f);
+                    if (EngineMathF.Abs(value) > 0.0001f)
                     {
                         _tick.Held.Add(action);
                     }
 
-                    _tick.Strength[action] = MathF.Abs(value);
+                    _tick.Strength[action] = EngineMathF.Abs(value);
                     _tick.Vectors[action] = new Vector2F(value, 0f);
                 }
                 else
@@ -1110,7 +1110,7 @@ namespace Alis.Core.Engine2D
                     value = new Vector2F(
                         value.X * settings.Sensitivity * (settings.InvertX ? -1f : 1f),
                         value.Y * settings.Sensitivity * (settings.InvertY ? -1f : 1f));
-                    float magnitude = MathF.Sqrt(value.X * value.X + value.Y * value.Y);
+                    float magnitude = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);
                     if (magnitude > 1f)
                     {
                         value = new Vector2F(value.X / magnitude, value.Y / magnitude);
@@ -1188,29 +1188,29 @@ namespace Alis.Core.Engine2D
         /// <summary>Applies radial deadzone and remaps the remaining magnitude to 0..1.</summary>
         public static Vector2F ApplyRadialDeadzone(Vector2F value, float deadzone)
         {
-            float magnitude = MathF.Sqrt(value.X * value.X + value.Y * value.Y);
-            float threshold = Math.Clamp(deadzone, 0f, 0.99f);
+            float magnitude = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);
+            float threshold = EngineMath.Clamp(deadzone, 0f, 0.99f);
             if (magnitude <= threshold || magnitude < 0.0001f)
             {
                 return default;
             }
 
-            float remapped = Math.Clamp((magnitude - threshold) / (1f - threshold), 0f, 1f);
+            float remapped = EngineMath.Clamp((magnitude - threshold) / (1f - threshold), 0f, 1f);
             return new Vector2F(value.X / magnitude * remapped, value.Y / magnitude * remapped);
         }
 
         /// <summary>Applies a per-axis deadzone and remaps the remaining magnitude to 0..1.</summary>
         public static float ApplyAxialDeadzone(float value, float deadzone)
         {
-            float threshold = Math.Clamp(deadzone, 0f, 0.99f);
-            float magnitude = MathF.Abs(value);
+            float threshold = EngineMath.Clamp(deadzone, 0f, 0.99f);
+            float magnitude = EngineMathF.Abs(value);
             if (magnitude <= threshold)
             {
                 return 0f;
             }
 
             float sign = value < 0f ? -1f : 1f;
-            return sign * Math.Clamp((magnitude - threshold) / (1f - threshold), 0f, 1f);
+            return sign * EngineMath.Clamp((magnitude - threshold) / (1f - threshold), 0f, 1f);
         }
 
         private void RebuildKinds()
@@ -1272,11 +1272,11 @@ namespace Alis.Core.Engine2D
 
             if (kind == InputActionKind.Digital)
             {
-                current = new Vector2F(MathF.Max(current.X, 1f), current.Y);
+                current = new Vector2F(EngineMathF.Max(current.X, 1f), current.Y);
             }
             else if (kind == InputActionKind.Axis1D)
             {
-                current = new Vector2F(Math.Clamp(current.X + value * binding.Scale, -1f, 1f), current.Y);
+                current = new Vector2F(EngineMath.Clamp(current.X + value * binding.Scale, -1f, 1f), current.Y);
             }
             else
             {
@@ -1298,7 +1298,7 @@ namespace Alis.Core.Engine2D
                 else
                 {
                     float sign = binding.Scale;
-                    if (MathF.Abs(sign) < 0.0001f)
+                    if (EngineMathF.Abs(sign) < 0.0001f)
                     {
                         sign = 1f;
                     }
@@ -1318,8 +1318,8 @@ namespace Alis.Core.Engine2D
                 }
 
                 current = new Vector2F(
-                    Math.Clamp(current.X + axisX, -1f, 1f),
-                    Math.Clamp(current.Y + axisY, -1f, 1f));
+                    EngineMath.Clamp(current.X + axisX, -1f, 1f),
+                    EngineMath.Clamp(current.Y + axisY, -1f, 1f));
             }
 
             accumulators[binding.Action] = current;
@@ -1408,8 +1408,8 @@ namespace Alis.Core.Engine2D
                 return false;
             }
 
-            float nx = (logical.X - ViewportOrigin.X) / MathF.Max(1f, ViewportSize.X);
-            float ny = (logical.Y - ViewportOrigin.Y) / MathF.Max(1f, ViewportSize.Y);
+            float nx = (logical.X - ViewportOrigin.X) / EngineMathF.Max(1f, ViewportSize.X);
+            float ny = (logical.Y - ViewportOrigin.Y) / EngineMathF.Max(1f, ViewportSize.Y);
             world = new Vector2F(WorldOrigin.X + nx * WorldSize.X, WorldOrigin.Y + ny * WorldSize.Y);
             return true;
         }
@@ -1420,8 +1420,8 @@ namespace Alis.Core.Engine2D
         /// <summary>Converts a world point to logical viewport coordinates.</summary>
         public Vector2F WorldToLogical(Vector2F world)
         {
-            float nx = (world.X - WorldOrigin.X) / MathF.Max(0.0001f, WorldSize.X);
-            float ny = (world.Y - WorldOrigin.Y) / MathF.Max(0.0001f, WorldSize.Y);
+            float nx = (world.X - WorldOrigin.X) / EngineMathF.Max(0.0001f, WorldSize.X);
+            float ny = (world.Y - WorldOrigin.Y) / EngineMathF.Max(0.0001f, WorldSize.Y);
             return new Vector2F(
                 ViewportOrigin.X + nx * ViewportSize.X,
                 ViewportOrigin.Y + ny * ViewportSize.Y);

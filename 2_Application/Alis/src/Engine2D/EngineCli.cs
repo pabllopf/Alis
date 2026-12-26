@@ -246,7 +246,7 @@ namespace Alis.Core.Engine2D
             float zoom = GetFloatOption(options, "zoom", 0f);
             if (zoom <= 0f)
             {
-                zoom = MathF.Min(width / MathF.Max(1f, scene.WorldSize.X), height / MathF.Max(1f, scene.WorldSize.Y));
+                zoom = EngineMathF.Min(width / EngineMathF.Max(1f, scene.WorldSize.X), height / EngineMathF.Max(1f, scene.WorldSize.Y));
             }
 
             SceneView view = new SceneView

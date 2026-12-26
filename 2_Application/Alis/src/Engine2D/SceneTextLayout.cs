@@ -54,7 +54,7 @@ namespace Alis.Core.Engine2D
         {
             SceneTextLayoutResult result = new SceneTextLayoutResult();
             string source = text ?? string.Empty;
-            float font = MathF.Max(1f, fontSize);
+            float font = EngineMathF.Max(1f, fontSize);
             float factor = glyphWidthFactor > 0.01f ? glyphWidthFactor : DefaultGlyphWidthFactor;
             float lineHeight = font * DefaultLineHeight;
             string[] paragraphs = source.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
@@ -167,7 +167,7 @@ namespace Alis.Core.Engine2D
             float maxLineWidth = 0f;
             for (int i = 0; i < result.Lines.Count; i++)
             {
-                maxLineWidth = MathF.Max(maxLineWidth, MeasureWidth(result.Lines[i], font, factor));
+                maxLineWidth = EngineMathF.Max(maxLineWidth, MeasureWidth(result.Lines[i], font, factor));
             }
 
             result.Width = maxLineWidth;
@@ -179,7 +179,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Measures text width in logical units using deterministic average advance metrics.</summary>
         public static float MeasureWidth(string text, float fontSize, float glyphWidthFactor = DefaultGlyphWidthFactor)
         {
-            float font = MathF.Max(1f, fontSize);
+            float font = EngineMathF.Max(1f, fontSize);
             float factor = glyphWidthFactor > 0.01f ? glyphWidthFactor : DefaultGlyphWidthFactor;
             int count = 0;
             string value = text ?? string.Empty;

@@ -59,8 +59,8 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public Bounds2D Merge(Bounds2D other) =>
             new Bounds2D(
-                new Vector2F(System.MathF.Min(Min.X, other.Min.X), System.MathF.Min(Min.Y, other.Min.Y)),
-                new Vector2F(System.MathF.Max(Max.X, other.Max.X), System.MathF.Max(Max.Y, other.Max.Y)));
+                new Vector2F(EngineMathF.Min(Min.X, other.Min.X), EngineMathF.Min(Min.Y, other.Min.Y)),
+                new Vector2F(EngineMathF.Max(Max.X, other.Max.X), EngineMathF.Max(Max.Y, other.Max.Y)));
 
         /// <summary>
         ///     Creates bounds from a minimum corner and a size.
