@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "1a2bf7440",
+  "commit": "849d3839d",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
   },
   "verification": {
-    "engineTests": 313,
+    "engineTests": 422,
     "alisTests": 1117,
-    "hubTests": 108,
+    "hubTests": 0,
     "audioTests": 695,
     "aspectModules": "EngineAspectRuntime (IAspectCore) integra Aspect.Time.Clock, Aspect.Logging (LoggerFactory/ILogger/MemoryLogOutput/LogLevelFilter), Aspect.Memory.AssetRegistry, Aspect.Data.Localization.Loc, Aspect.Math.Vector2F y Aspect.Fluent.IBuild<ScenePreferences>; comando aspect y estado en GameWindow",
     "engineModules": "SceneRuntime usa y expone Alis.Core.Physic.WorldPhysic, Alis.Core.Ecs.Scene, Alis.Core.Audio.AudioEngine y GraphicsRuntime/IGraphicsDevice; SceneVfx integrado; raycast/AABB/point physics queries; GameWindow y comando modules",
@@ -19,7 +19,8 @@
     "alisNetstandard20": "Compilación correcta 0 errores",
     "coreAudioNetstandard20": "Compilación correcta 0 errores",
     "aotOsxArm64": "Publicación Release correcta",
-    "wasmRelease": "Publicación Release correcta"
+    "wasmRelease": "Publicación Release correcta",
+    "installerTests": 20
   },
   "items": [
     {
@@ -420,7 +421,7 @@
     {
       "id": "BUILD-DEBUG-GUARD",
       "status": "DONE",
-      "evidence": "EngineBuildInfo (título/CLI/watermark/log), guardas EngineGuard Debug/Release y targets MSBuild RejectDebugPublish ALIS001 en Engine/Hub",
+      "evidence": "EngineBuildInfo (título/CLI/watermark/log), guardas EngineGuard Debug/Release y target MSBuild RejectDebugPublish ALIS001 en el host único Alis.App.Engine",
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineDiagnosticsTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs"
@@ -471,6 +472,18 @@
       "tests": [
         "1_Presentation/Engine/test/Export/EngineExportTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs"
+      ]
+    },
+    {
+      "id": "HOST-UNIFIED-HUB",
+      "status": "DONE",
+      "evidence": "Hub como modo del host único Alis.App.Engine: HostMode (--hub/--editor y cambio en caliente), HubWindow/secciones integradas, menú único con acciones de Hub, Project compartido, assets y 66 claves fusionadas en los 6 catálogos (996 claves), proyecto Alis.App.Hub eliminado, tests migrados a Engine.Test y empaquetado dmg/zip desde Engine",
+      "tests": [
+        "1_Presentation/Engine/test/HubMenuTests.cs",
+        "1_Presentation/Engine/test/HubLocalizationTests.cs",
+        "1_Presentation/Engine/test/HubSectionAndCoreTests.cs",
+        "1_Presentation/Engine/test/PlanProgressTests.cs",
+        "1_Presentation/Engine/test/MenusAndIconsTests.cs"
       ]
     }
   ]
