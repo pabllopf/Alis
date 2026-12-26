@@ -1,17 +1,17 @@
 # DialogEvent
 
-## Descripción
+## Description
 
-`DialogEvent` representa un evento que ocurre durante la ejecución de un diálogo. Contiene información sobre el tipo de evento, el diálogo afectado y datos adicionales opcionales.
+`DialogEvent` represents an event that occurs during dialog execution. It contains information about the event type, the affected dialog and optional additional data.
 
-## Propiedades
+## Properties
 
-- **EventType** (DialogEventType, readonly): Tipo de evento (OnDialogStart, OnDialogEnd, OnOptionSelected, OnOptionValidated, OnStateChanged).
-- **DialogId** (string, readonly): ID del diálogo asociado al evento.
-- **Data** (object): Datos adicionales del evento (opcional).
-- **IsHandled** (bool): Indica si el evento ha sido procesado.
+- **EventType** (DialogEventType, readonly): Event type (OnDialogStart, OnDialogEnd, OnOptionSelected, OnOptionValidated, OnStateChanged).
+- **DialogId** (string, readonly): ID of the dialog associated with the event.
+- **Data** (object): Additional event data (optional).
+- **IsHandled** (bool): Indicates whether the event has been processed.
 
-## Métodos
+## Methods
 
 ### Constructor
 ```csharp
@@ -26,15 +26,15 @@ var optionSelectEvent = new DialogEvent(DialogEventType.OnOptionSelected, "intro
 };
 ```
 
-## Tipos de Eventos
+## Event Types
 
-- **OnDialogStart**: Se dispara cuando inicia un diálogo
-- **OnDialogEnd**: Se dispara cuando termina un diálogo
-- **OnOptionSelected**: Se dispara cuando se selecciona una opción
-- **OnOptionValidated**: Se dispara cuando se valida una opción
-- **OnStateChanged**: Se dispara cuando cambia el estado del diálogo
+- **OnDialogStart**: Fires when a dialog starts
+- **OnDialogEnd**: Fires when a dialog ends
+- **OnOptionSelected**: Fires when an option is selected
+- **OnOptionValidated**: Fires when an option is validated
+- **OnStateChanged**: Fires when the dialog state changes
 
-## Ejemplo de Uso
+## Usage Example
 
 ```csharp
 var dialogEvent = new DialogEvent(DialogEventType.OnOptionSelected, "mainDialog")
@@ -45,14 +45,13 @@ var dialogEvent = new DialogEvent(DialogEventType.OnOptionSelected, "mainDialog"
 
 if (dialogEvent.EventType == DialogEventType.OnOptionSelected)
 {
-    Console.WriteLine($"Opción seleccionada en: {dialogEvent.DialogId}");
+    Console.WriteLine($"Option selected in: {dialogEvent.DialogId}");
     dialogEvent.IsHandled = true;
 }
 ```
 
-## Relaciones
+## Relationships
 
-- Publicada por: `DialogEventPublisher`
-- Observada por: `IDialogEventObserver`
-- Referencia: `DialogEventType`
-
+- Published by: `DialogEventPublisher`
+- Observed by: `IDialogEventObserver`
+- References: `DialogEventType`

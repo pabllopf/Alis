@@ -1,51 +1,51 @@
 # DialogActionExecutor
 
-## Descripción
+## Description
 
-`DialogActionExecutor` es responsable de ejecutar acciones de diálogo con validación. Implementa el patrón Strategy para ejecutar acciones de manera flexible y segura.
+`DialogActionExecutor` is responsible for executing dialog actions with validation. It implements the Strategy pattern to execute actions in a flexible and safe way.
 
-## Métodos
+## Methods
 
 ### ExecuteAction(IDialogAction action, DialogContext context)
-Ejecuta una acción individual con validación.
+Executes a single action with validation.
 
-**Parámetros:**
-- `action`: La acción a ejecutar
-- `context`: Contexto del diálogo
+**Parameters:**
+- `action`: The action to execute
+- `context`: The dialog context
 
-**Retorna:** true si se ejecutó exitosamente, false si la validación falló.
+**Returns:** true if it executed successfully, false if validation failed.
 
 ```csharp
 var executor = new DialogActionExecutor();
-var action = new CallbackDialogAction("test", () => Console.WriteLine("Ejecutado"));
+var action = new CallbackDialogAction("test", () => Console.WriteLine("Executed"));
 var context = new DialogContext("dialog1");
 
 bool executed = executor.ExecuteAction(action, context);
 ```
 
 ### ExecuteActions(IEnumerable<IDialogAction> actions, DialogContext context)
-Ejecuta múltiples acciones secuencialmente.
+Executes multiple actions sequentially.
 
-**Parámetros:**
-- `actions`: Colección de acciones a ejecutar
-- `context`: Contexto del diálogo
+**Parameters:**
+- `actions`: Collection of actions to execute
+- `context`: The dialog context
 
-**Retorna:** Número de acciones ejecutadas exitosamente.
+**Returns:** Number of actions executed successfully.
 
 ```csharp
 var executor = new DialogActionExecutor();
 var actions = new List<IDialogAction>
 {
-    new CallbackDialogAction("action1", () => Console.WriteLine("Primera")),
-    new CallbackDialogAction("action2", () => Console.WriteLine("Segunda"))
+    new CallbackDialogAction("action1", () => Console.WriteLine("First")),
+    new CallbackDialogAction("action2", () => Console.WriteLine("Second"))
 };
 var context = new DialogContext("dialog1");
 
 int executed = executor.ExecuteActions(actions, context);
-Console.WriteLine($"Ejecutadas: {executed} acciones");
+Console.WriteLine($"Executed: {executed} actions");
 ```
 
-## Ejemplo Completo
+## Complete Example
 
 ```csharp
 var executor = new DialogActionExecutor();
@@ -59,15 +59,14 @@ var actions = new List<IDialogAction>
 };
 
 int count = executor.ExecuteActions(actions, context);
-Console.WriteLine($"Se ejecutaron {count} acciones de {actions.Count}");
+Console.WriteLine($"{count} actions out of {actions.Count} were executed");
 ```
 
-## Validación
+## Validation
 
-Antes de ejecutar una acción, se valida usando `IDialogAction.IsValid()`. Si la validación falla, la acción se omite pero no lanza excepción.
+Before executing an action, it is validated using `IDialogAction.IsValid()`. If validation fails, the action is skipped but no exception is thrown.
 
-## Relaciones
+## Relationships
 
-- Utiliza: `IDialogAction`
-- Utilizada por: `DialogManager`
-
+- Uses: `IDialogAction`
+- Used by: `DialogManager`

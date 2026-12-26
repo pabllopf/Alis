@@ -1,37 +1,37 @@
-# Tráilers — Ancient Wars: Sparta
+# Trailers — Ancient Wars: Sparta
 
-Videos promocionales generados a partir de fotogramas reales del juego a **1920×1080 ·
-30 fps · H.264/AAC · `+faststart`**, con tipografía y placas de marketing renderizadas aparte y
-una **banda sonora épica original compuesta solo para los tráilers** (no usa la música del menú):
-`audio/trailer_epic_15s.wav`, `audio/trailer_epic_30s.wav` y `audio/trailer_epic_60s.wav`.
+Promotional videos generated from real game frames at **1920×1080 ·
+30 fps · H.264/AAC · `+faststart`**, with typography and marketing plates rendered separately and
+an **exclusive original epic soundtrack composed just for the trailers** (does not use the menu music):
+`audio/trailer_epic_15s.wav`, `audio/trailer_epic_30s.wav`, and `audio/trailer_epic_60s.wav`.
 
-## Campaña de lanzamiento — 6 spots localizados (EN / ES)
+## Launch campaign — 6 localized spots (EN / ES)
 
-Dos versiones lingüísticas (inglés y español) por duración: reveal cinematográfico en inglés y
-spot de características en español. Todos muestran las 3 facciones, ciudades amuralladas con
-todos los edificios de cada facción, el desfile de las 67 unidades (58 terrestres + 9 navales),
-combates terrestres y navales, campañas, los 3 idiomas y el multijugador de hasta 4 jugadores.
+Two language versions (English and Spanish) per duration: cinematic reveal in English and
+feature spot in Spanish. All show the 3 factions, walled cities with
+all buildings of each faction, the parade of the 67 units (58 land + 9 naval),
+land and naval combat, campaigns, the 3 languages, and multiplayer for up to 4 players.
 
-| Video | Duración | Idioma | Enfoque |
+| Video | Duration | Language | Focus |
 |---|---|---|---|
-| [`ancient_wars_sparta_trailer_15s_en.mp4`](ancient_wars_sparta_trailer_15s_en.mp4) | 15 s | English | Spot rápido: ciudades y murallas, facciones, 67 unidades, batalla terrestre/naval, 3 idiomas y multijugador 4p. |
-| [`ancient_wars_sparta_trailer_15s_es.mp4`](ancient_wars_sparta_trailer_15s_es.mp4) | 15 s | Español | Spot rápido: ciudad egipcia amurallada, facciones, campañas, 67 unidades, guerra naval/terrestre, idiomas y 4 jugadores. |
-| [`ancient_wars_sparta_trailer_30s_en.mp4`](ancient_wars_sparta_trailer_30s_en.mp4) | 30 s | English | Reveal: facciones y 12 campañas, las 3 ciudades amuralladas, unidades y flotas, batalla con HUD, mecánicas, naval, idiomas y lobby 4p. |
-| [`ancient_wars_sparta_trailer_30s_es.mp4`](ancient_wars_sparta_trailer_30s_es.mp4) | 30 s | Español | Spot de características: facciones y campañas, capitales de las 3 facciones, 67 unidades, batallas, idiomas y multijugador 4p. |
-| [`ancient_wars_sparta_trailer_60s_en.mp4`](ancient_wars_sparta_trailer_60s_en.mp4) | 60 s | English | Tráiler épico completo: ciudades y murallas, 3 facciones, 12 campañas, 67 unidades, batallas terrestre/naval, idiomas y multijugador 4p. |
-| [`ancient_wars_sparta_trailer_60s_es.mp4`](ancient_wars_sparta_trailer_60s_es.mp4) | 60 s | Español | Tráiler épico completo en español con la misma cobertura y montaje propio. |
+| [`ancient_wars_sparta_trailer_15s_en.mp4`](ancient_wars_sparta_trailer_15s_en.mp4) | 15 s | English | Quick spot: cities and walls, factions, 67 units, land/naval battle, 3 languages, and 4p multiplayer. |
+| [`ancient_wars_sparta_trailer_15s_es.mp4`](ancient_wars_sparta_trailer_15s_es.mp4) | 15 s | Spanish | Quick spot: walled Egyptian city, factions, campaigns, 67 units, naval/land warfare, languages, and 4 players. |
+| [`ancient_wars_sparta_trailer_30s_en.mp4`](ancient_wars_sparta_trailer_30s_en.mp4) | 30 s | English | Reveal: factions and 12 campaigns, the 3 walled cities, units and fleets, battle with HUD, mechanics, naval, languages, and 4p lobby. |
+| [`ancient_wars_sparta_trailer_30s_es.mp4`](ancient_wars_sparta_trailer_30s_es.mp4) | 30 s | Spanish | Feature spot: factions and campaigns, capitals of the 3 factions, 67 units, battles, languages, and 4p multiplayer. |
+| [`ancient_wars_sparta_trailer_60s_en.mp4`](ancient_wars_sparta_trailer_60s_en.mp4) | 60 s | English | Full epic trailer: cities and walls, 3 factions, 12 campaigns, 67 units, land/naval battles, languages, and 4p multiplayer. |
+| [`ancient_wars_sparta_trailer_60s_es.mp4`](ancient_wars_sparta_trailer_60s_es.mp4) | 60 s | Spanish | Full epic trailer in Spanish with the same coverage and own editing. |
 
-## Tráilers originales (documentación)
+## Original trailers (documentation)
 
-| Video | Duración | Resumen |
+| Video | Duration | Summary |
 |---|---|---|
-| [`ancient_wars_sparta_trailer_15s.mp4`](ancient_wars_sparta_trailer_15s.mp4) | 15 s | Montaje rápido: título, cinemática, base, marcha, combate y flota. |
-| [`ancient_wars_sparta_trailer_30s.mp4`](ancient_wars_sparta_trailer_30s.mp4) | 30 s | Menús, facciones, campaña, cinemática, economía, batalla, naval y diplomacia. |
-| [`ancient_wars_sparta_trailer_60s.mp4`](ancient_wars_sparta_trailer_60s.mp4) | 60 s | Recorrido completo del juego con música original del propio juego. |
+| [`ancient_wars_sparta_trailer_15s.mp4`](ancient_wars_sparta_trailer_15s.mp4) | 15 s | Quick edit: title, cinematic, base, march, combat, and fleet. |
+| [`ancient_wars_sparta_trailer_30s.mp4`](ancient_wars_sparta_trailer_30s.mp4) | 30 s | Menus, factions, campaign, cinematic, economy, battle, naval, and diplomacy. |
+| [`ancient_wars_sparta_trailer_60s.mp4`](ancient_wars_sparta_trailer_60s.mp4) | 60 s | Complete walkthrough of the game with the game's own original music. |
 
-Capturas extraídas del mismo material en [`../screenshoots/`](../screenshoots/README.md).
+Captures extracted from the same material in [`../screenshoots/`](../screenshoots/README.md).
 
-## Reproducir
+## Play
 
 ```bash
 # macOS
@@ -40,32 +40,32 @@ open ancient_wars_sparta_trailer_60s_en.mp4
 ffplay ancient_wars_sparta_trailer_60s_es.mp4
 ```
 
-## Cómo se generaron
+## How they were generated
 
-Los 6 spots nuevos se pueden regenerar por completo con:
+The 6 new spots can be fully regenerated with:
 
 ```bash
-python3 src/tools/generate_trailers.py                 # captura + música + overlays + montaje
-python3 src/tools/generate_trailers.py --reuse         # sólo remonta desde clips/música cacheados
-python3 src/tools/generate_trailers.py --capture all   # sólo recaptura escenas con el juego
+python3 src/tools/generate_trailers.py                 # capture + music + overlays + editing
+python3 src/tools/generate_trailers.py --reuse         # only re-edits from cached clips/music
+python3 src/tools/generate_trailers.py --capture all   # only recaptures scenes from the game
 ```
 
-Los clips y overlays intermedios se guardan en la carpeta temporal del sistema (puede cambiarse con
-`ALIS_TRAILER_WORK=/ruta`); `--reuse` reutiliza clips y música ya generados para remontar rápido.
+Intermediate clips and overlays are saved in the system temporary folder (can be changed with
+`ALIS_TRAILER_WORK=/path`); `--reuse` reuses already generated clips and music for faster re-editing.
 
-1. **Captura real del juego** (`ALIS_RTS_CAPTURE=1`, `ALIS_RTS_TRAILER_SCENE=...`,
-   `ALIS_RTS_RECORD=<fifo>`, `ALIS_RTS_RECORD_FRAMES=<n>`): render nativo 2560×1440 volcado por
-   tubería a `ffmpeg` para producir clips intermedios de 1920×1080. Escenas disponibles:
-   `ui` (menú/facciones/campañas/cambio EN-ES-FR/lobby 4p), `city_sparta`, `city_persia`,
-   `city_egypt` (todos los edificios de la facción + muralla completa, puerta y torres),
-   `units_land` (las 58 unidades terrestres), `units_naval` (las 9 naves), `battle_land` y
-   `battle_naval` (HUD y combate real). La lógica del juego se ejecuta normalmente; sólo se
-   dirigen cámara, selección, oleadas y escenografía.
-2. **Música original de tráiler:** `src/tools/generate_trailer_music.py` sintetiza desde cero
-   tres cues épicos a 96 BPM (`15 s`, `30 s`, `60 s`) con tambores de guerra, cuerdas graves,
-   metales, coro y risers; se guardan en `audio/`.
-3. **Tipografía y placas:** `src/tools/render_trailer_overlays.swift` compone con CoreText/AppKit
-   portadas, contracartelas, rótulos de características localizados EN/ES, marcas de agua y
-   letterbox cinematográfico a 1920×1080 con transparencia.
-4. **Montaje:** `src/tools/generate_trailers.py` corta las tomas, aplica fundidos y rótulos y
-   mezcla la música con `ffmpeg` (`libx264`, `yuv420p`, AAC 48 kHz, `+faststart`).
+1. **Real game capture** (`ALIS_RTS_CAPTURE=1`, `ALIS_RTS_TRAILER_SCENE=...`,
+   `ALIS_RTS_RECORD=<fifo>`, `ALIS_RTS_RECORD_FRAMES=<n>`): native 2560×1440 render piped
+   to `ffmpeg` to produce 1920×1080 intermediate clips. Available scenes:
+   `ui` (menu/factions/campaigns/EN-ES-FR switch/4p lobby), `city_sparta`, `city_persia`,
+   `city_egypt` (all buildings of the faction + complete wall, gate, and towers),
+   `units_land` (the 58 land units), `units_naval` (the 9 ships), `battle_land`, and
+   `battle_naval` (HUD and real combat). Game logic runs normally; only
+   camera, selection, waves, and staging are directed.
+2. **Original trailer music:** `src/tools/generate_trailer_music.py` synthesizes from scratch
+   three epic cues at 96 BPM (`15 s`, `30 s`, `60 s`) with war drums, low strings,
+   brass, choir, and risers; they are saved in `audio/`.
+3. **Typography and plates:** `src/tools/render_trailer_overlays.swift` composes with CoreText/AppKit
+   covers, back covers, localized EN/ES feature labels, watermarks, and
+   cinematic letterbox at 1920×1080 with transparency.
+4. **Editing:** `src/tools/generate_trailers.py` cuts the shots, applies fades and labels, and
+   mixes the music with `ffmpeg` (`libx264`, `yuv420p`, AAC 48 kHz, `+faststart`).

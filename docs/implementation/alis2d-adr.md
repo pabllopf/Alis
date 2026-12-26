@@ -1,30 +1,30 @@
-# ADRs de ALIS 2D (H0)
+# ADRs for ALIS 2D (H0)
 
-## ADR-01 — Lenguaje y toolchain
-- **Decisión:** todo el código propio del motor, editor, runtime, datos y herramientas se mantiene en **C#** sobre los proyectos existentes (`Alis.Core.*`, `Alis.App.Engine` con Hub integrado, extensiones).
-- **Toolchain local Auditada:** SDK .NET 10.0.203 (global.json 10.0.0 latestMajor), con SDK 8.0.420/8.0.421/9.0.313/7.0.410/6.0.428/3.0.103/2.2.207 instalados. Los proyectos de aplicación apuntan a `net8.0`; las bibliotecas compartidas usan la matriz de `.config/Config.props` (Debug `net8.0;net10.0`, Release matriz histórica).
-- **Consecuencia:** no se añaden lenguajes de scripting propietarios (Lua/GDScript/JS) ni se enlaza un motor externo. Los únicos componentes no C# son dependencias de plataforma ya presentes: `cimgui` (UI inmediata), puente web `alis_web.c`/Emscripten/OpenAL/libEGL y bindings de ventana/GPU por SO.
+## ADR-01 — Language and toolchain
+- **Decision:** all proprietary engine, editor, runtime, data and tooling code remains in **C#** on top of the existing projects (`Alis.Core.*`, `Alis.App.Engine` with integrated Hub, extensions).
+- **Audited local Toolchain:** .NET SDK 10.0.203 (global.json 10.0.0 latestMajor), with SDK 8.0.420/8.0.421/9.0.313/7.0.410/6.0.428/3.0.103/2.2.207 installed. Application projects target `net8.0`; shared libraries use the `.config/Config.props` matrix (Debug `net8.0;net10.0`, Release historical matrix).
+- **Consequence:** no proprietary scripting languages (Lua/GDScript/JS) are added and no external engine is linked. The only non-C# components are platform dependencies already present: `cimgui` (immediate UI), web bridge `alis_web.c`/Emscripten/OpenAL/libEGL, and per-OS window/GPU bindings.
 
-## ADR-02 — Convenciones de coordenadas y render
-- **Decisión:** se conserva la convención existente del editor: mundo 2D con **X a la derecha e Y hacia abajo** (coherente con pantalla), rotación en grados con la matriz `SceneGeometry.RotateVector`, escala local y pivote en el centro del objeto; colores RGBA lineales en `Vector4F`; UV de sprites: fila 0 arriba, columna 0 izquierda, sin premultiplicado.
-- **Motivo:** migrar a Y-arriba rompería escenas, física, editor y serialización existentes sin beneficio inmediato. Cualquier back-end futuro debe adaptar su proyección en el host, no cambiar el modelo.
-- **No cambio de arquitectura** en transforms/serialización.
+## ADR-02 — Coordinate and render conventions
+- **Decision:** the existing editor convention is preserved: 2D world with **X to the right and Y down** (consistent with the screen), rotation in degrees with the `SceneGeometry.RotateVector` matrix, local scale and pivot at the object center; linear RGBA colors in `Vector4F`; sprite UVs: row 0 at top, column 0 at left, no premultiplication.
+- **Rationale:** migrating to Y-up would break existing scenes, physics, editor and serialization without immediate benefit. Any future back-end must adapt its projection in the host, not change the model.
+- **No architecture change** in transforms/serialization.
 
-## ADR-03 — Modelo de escena, ECS y datos
-- **Decisión:** `SceneDocument`/`SceneObject` siguen siendo el documento de autoría canónico, serializado con `SceneDocumentCodec` (JSON propio AOT-safe). `SceneRuntime` clona la escena para Play y sincroniza entidades `Alis.Core.Ecs`; nunca modifica el documento de autoría hasta Stop.
-- **Extensiones:** los datos nuevos se agregan a los DTO/modelos existentes (no se crean assemblies/módulos nuevos sin aprobación). Los IDs de objeto son enteros estables dentro de la escena; el runtime usa snapshots/clones.
-- **Persistencia:** escritura por archivo temporal + reemplazo seguro en `SceneStorage`; no se usa `BinaryFormatter` ni deserialización de código.
+## ADR-03 — Scene model, ECS and data
+- **Decision:** `SceneDocument`/`SceneObject` remain the canonical authoring document, serialized with `SceneDocumentCodec` (custom AOT-safe JSON). `SceneRuntime` clones the scene for Play and synchronizes `Alis.Core.Ecs` entities; it never modifies the authoring document until Stop.
+- **Extensions:** new data is added to existing DTOs/models (no new assemblies/modules without approval). Object IDs are stable integers within the scene; the runtime uses snapshots/clones.
+- **Persistence:** writes through a temporary file + safe replacement in `SceneStorage`; `BinaryFormatter` and code deserialization are not used.
 
-## ADR-04 — Gráficos y backends
-- **Decisión:** contrato neutral existente en `Alis.Core.Graphic.Backends` (`IGraphicsBackend`, `IGraphicsSession`, `IGraphicsDevice`) con registro por módulos opcionales. OpenGL/WebGL2 es el backend real verificado; render software/inmediato 2D (`SceneRenderer`/`SceneGlRenderer` con `ImDrawList` y FBO) cubre editor y fallback; Vulkan/Direct3D/Metal son cápsulas de detección/registro y devuelven estado no disponible con fallback.
-- **Consecuencia:** no se añade un quinto backend ni shaders de gameplay; el render 2D sigue siendo C# + comandos de dispositivo.
+## ADR-04 — Graphics and backends
+- **Decision:** existing neutral contract in `Alis.Core.Graphic.Backends` (`IGraphicsBackend`, `IGraphicsSession`, `IGraphicsDevice`) with per-module registration for optional modules. OpenGL/WebGL2 is the verified real backend; 2D software/immediate rendering (`SceneRenderer`/`SceneGlRenderer` with `ImDrawList` and FBO) covers the editor and fallback; Vulkan/Direct3D/Metal are detection/registration shims and report an unavailable state with fallback.
+- **Consequence:** no fifth backend or gameplay shaders are added; 2D rendering remains C# + device commands.
 
-## ADR-05 — Plataforma y capacidades
-- **Decisión:** las interfaces de plataforma existentes (`INativePlatform`, `NativeAppMenu`, `Localization`, `SceneStorage`) centralizan el interop por host. En web la lógica sigue en C# y el bootstrap/event loop usa el runtime WASM + puente existente.
-- **Seguridad/límites:** validación de rutas y URLs en tools/menús, sin carga dinámica de assemblies ni código externo en runtime portable.
+## ADR-05 — Platform and capabilities
+- **Decision:** existing platform interfaces (`INativePlatform`, `NativeAppMenu`, `Localization`, `SceneStorage`) centralize per-host interop. On web, logic remains in C# and the bootstrap/event loop uses the WASM runtime + existing bridge.
+- **Security/limits:** path and URL validation in tools/menus, without dynamic assembly loading or external code in the portable runtime.
 
-## ADR-06 — Módulos opcionales y no nuevos módulos
-- **Decisión:** H0 no crea nuevos proyectos ni módulos. Las carencias se implementan dentro de los proyectos existentes (`Engine` con Hub integrado, bibliotecas `Alis.Core.*`) hasta que el propietario apruebe un módulo nuevo. Cualquier propuesta de módulo nuevo debe preguntarse antes y explicar objetivo, dependencias y aislamiento.
+## ADR-06 — Optional modules and no new modules
+- **Decision:** H0 creates no new projects or modules. Gaps are implemented inside existing projects (`Engine` with integrated Hub, `Alis.Core.*` libraries) until the owner approves a new module. Any new module proposal must be asked first and explain goal, dependencies and isolation.
 
-## ADR-07 — Localización y accesibilidad
-- **Decisión:** sistema `Loc` en `Alis.Core.Aspect.Data` con catálogos JSON planos embebidos/anulables externamente; claves = texto fuente inglés; fallback en cascada; 6 idiomas (`en`, `es`, `fr`, `de`, `pt`, `it`). Aporta base para LOC-* del plan.
+## ADR-07 — Localization and accessibility
+- **Decision:** `Loc` system in `Alis.Core.Aspect.Data` with flat JSON catalogs embedded/externally overridable; keys = English source text; cascading fallback; 6 languages (`en`, `es`, `fr`, `de`, `pt`, `it`). Provides the basis for LOC-* in the plan.

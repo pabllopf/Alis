@@ -1,381 +1,376 @@
-# ALIS 2D — Avance de implementación sobre el plan maestro
+# ALIS 2D — Implementation progress against the master plan
 
-Fecha: 26/12/2026. Base auditada: H0 + implementación incremental y reorganización por módulos.
-No se crearon módulos, assemblies ni proyectos nuevos; todo el código nuevo C# vive en
-`2_Application/Alis/src/Engine2D`, `4_Operation/Graphic/src` y sus tests unitarios (`2_Application/Alis/test/Engine2D` y `4_Operation/Graphic/test`).
-Los requisitos D/X del plan (multijugador de red, secuenciador cinematográfico, VFX graph, recarga
-dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o diferidos.
+Date: 26/12/2026. Audited baseline: H0 + incremental implementation and reorganization by modules.
+No new modules, assemblies or projects were created; all new C# code lives in
+`2_Application/Alis/src/Engine2D`, `4_Operation/Graphic/src` and their unit tests (`2_Application/Alis/test/Engine2D` and `4_Operation/Graphic/test`).
+The D/X requirements of the plan (network multiplayer, cinematic sequencer, VFX graph, dynamic
+reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 
-## Incrementos entregados (cada uno con commit y tests)
+## Delivered increments (each with commit and tests)
 
-| Incremento | Implementación principal | Evidencia de tests |
+| Increment | Main implementation | Test evidence |
 |---|---|---|
 |---|---|---|
-| H0 auditoría | `docs/implementation/alis2d-audit.md`, ADR, manifiesto 17 TFM / 12 RID, tracker | `CompatibilityManifestTests` |
-| Input / acciones | `SceneInputActions.cs`: actions digital/eje/vector, contextos y prioridad, edges entre ticks, deadzones radial/axial, rebinding reservado/conflictos, overrides JSON, viewport/DPI/letterbox | `SceneInputActionsTests` |
-| Prefabs | `ScenePrefabs.cs`: IDs locales, instanciación con remap de referencias, overrides tipados, variantes/base, anidado con detección de ciclos, huérfanos preservados, reaplicación estructural, pooling, diff | `ScenePrefabsTests` |
-| Tilemaps | `SceneTilemaps.cs`: TileSet/TileDefinition/TileData, chunks sparse con coordenadas negativas, capas, dirty/version, autotile, orientaciones ortho/iso/hex, animación/variantes deterministas, editor pincel/rect/línea/flood acotado/portapapeles/undo, codec, colisión fusionada | `SceneTilemapsTests` |
-| Save / snapshot | `SceneSaveSystem.cs`: save tipado con participantes, checksum SHA-256, backends archivo/browser/memoria, temp+validación+commit, backups y recuperación, migraciones de schema, versiones futuras rechazadas | `SceneSaveSystemTests` |
-| Scripting C# | `SceneScripting.cs`: registro estático, campos tipados, lifecycle ordenado, Destroy diferido en barrera, políticas de error con atribución entidad/fase, EventBus tipado sync/deferred, scheduler owner-scoped, servicios por runtime, codec en escena | `SceneScriptingTests` |
-| Software 2D | `SoftwareFramebuffer.cs` (Core.Graphic) y `SoftwareSceneRenderer.cs`: clear, clipping, alpha source-over, rect/círculo/línea rotada, sprites texturizados/tinte/flip/rotación, culling y cámara; capabilities con fallbacks honestos | `SoftwareSceneRendererTests`, `PlatformCapabilitiesTests` |
-| Compatibilidad | `PlatformCapabilities.cs`; Core.Graphic compila en Release `netstandard2.0`; se corrigieron guards macOS/AOT y lectura UTF-8 portable | build `netstandard2.0`, `PlatformCapabilitiesTests` |
-| Animación | `SceneAnimationTimeline.cs` y `SceneAnimatorStateMachine.cs`: property tracks step/linear/cubic, eventos por intervalo/loop/pingpong/reverse, mezcla ponderada, retarget, protección de física; flipbook duraciones variables; state machine con parámetros/trigger/exit/prioridad/guard; blend spaces 1D/2D | `SceneAnimationTimelineTests`, `SceneAnimatorStateMachineTests` |
-| Navegación | `SceneNavigation.cs`: A* 4/8 determinista con costes, corner cutting, heurística admisible, budget/parcial; adapter de tilemap por revisión/radio; agente desired-velocity/replan; LOS/radius/nearest; steering | `SceneNavigationTests` |
-| VFX CPU | `SceneVfx.cs`: rate fraccional, bursts, delay/loop/prewarm, presupuesto global, subemisores con profundidad máxima, trails con reset por teleport, render software | `SceneVfxTests` |
-| Geometría vectorial | `SceneVectorGeometry.cs`: paths líneas/Bézier adaptativos, teselado ear-clipping con huecos y diagnóstico, strokes miter-limitado/bevel/round/caps/dash, sampler y follower por arclength | `SceneVectorGeometryTests` |
-| CLI / profiler | `EngineCli.cs`: `validate`, `export`, `run` headless, `render` BMP, `info`; `SceneValidator`; `FrameProfiler` con ring buffer, P50/P95/P99 y JSON | `EngineCliTests` |
-| Preferencias / replay | `ScenePreferences.cs` y `SceneReplay.cs`: preferencias tipadas/selectivas/validación/almacén; replay con snapshot inicial, inputs, checkpoints, checksum y detección de divergencia | `ScenePreferencesReplayTests` |
-| UI / texto | `SceneUi.cs` y `SceneTextLayout.cs`: anchors/stretch, layouts vertical/horizontal/grid, clipping, hit testing, foco Tab/direccional/restore, modales, bindings con dispose, tema/override, texto wrap/ellipsis/UTF-16/fallback | `SceneUiRuntimeTests` |
-| Esqueletos | `SceneSkeleton.cs`: jerarquía/ciclos, bind pose, FK, IK de dos huesos acotado, skinning LBS normalizado con límite de influencias y diagnósticos, slots cutout | `SceneSkeletonTests` |
+| H0 audit | `docs/implementation/alis2d-audit.md`, ADR, 17 TFM / 12 RID manifest, tracker | `CompatibilityManifestTests` |
+| Input / actions | `SceneInputActions.cs`: digital/axis/vector actions, contexts and priority, cross-tick edges, radial/axial deadzones, reserved rebinding/conflicts, JSON overrides, viewport/DPI/letterbox | `SceneInputActionsTests` |
+| Prefabs | `ScenePrefabs.cs`: local IDs, instantiation with reference remap, typed overrides, variants/base, nesting with cycle detection, preserved orphans, structural reapplication, pooling, diff | `ScenePrefabsTests` |
+| Tilemaps | `SceneTilemaps.cs`: TileSet/TileDefinition/TileData, sparse chunks with negative coordinates, layers, dirty/version, autotile, ortho/iso/hex orientations, deterministic animation/variants, editor brush/rect/line/bounded flood/clipboard/undo, codec, merged collision | `SceneTilemapsTests` |
+| Save / snapshot | `SceneSaveSystem.cs`: typed save with participants, SHA-256 checksum, file/browser/memory backends, temp+validation+commit, backups and recovery, schema migrations, future versions rejected | `SceneSaveSystemTests` |
+| C# scripting | `SceneScripting.cs`: static registry, typed fields, ordered lifecycle, deferred Destroy at barrier, error policies with entity/phase attribution, typed sync/deferred EventBus, owner-scoped scheduler, per-runtime services, in-scene codec | `SceneScriptingTests` |
+| 2D software | `SoftwareFramebuffer.cs` (Core.Graphic) and `SoftwareSceneRenderer.cs`: clear, clipping, alpha source-over, rect/circle/rotated line, textured/tinted/flipped/rotated sprites, culling and camera; capabilities with honest fallbacks | `SoftwareSceneRendererTests`, `PlatformCapabilitiesTests` |
+| Compatibility | `PlatformCapabilities.cs`; Core.Graphic compiles in Release `netstandard2.0`; macOS/AOT guards and portable UTF-8 reading fixed | `netstandard2.0` build, `PlatformCapabilitiesTests` |
+| Animation | `SceneAnimationTimeline.cs` and `SceneAnimatorStateMachine.cs`: property tracks step/linear/cubic, interval/loop/pingpong/reverse events, weighted blending, retarget, physics protection; flipbook with variable durations; state machine with parameters/trigger/exit/priority/guard; 1D/2D blend spaces | `SceneAnimationTimelineTests`, `SceneAnimatorStateMachineTests` |
+| Navigation | `SceneNavigation.cs`: deterministic A* 4/8 with costs, corner cutting, admissible heuristic, budget/partial; tilemap adapter by revision/radius; desired-velocity/replan agent; LOS/radius/nearest; steering | `SceneNavigationTests` |
+| CPU VFX | `SceneVfx.cs`: fractional rate, bursts, delay/loop/prewarm, global budget, sub-emitters with max depth, trails with reset on teleport, software rendering | `SceneVfxTests` |
+| Vector geometry | `SceneVectorGeometry.cs`: line/adaptive Bezier paths, ear-clipping tessellation with holes and diagnostics, miter-limited/bevel/round strokes/caps/dash, arc-length sampler and follower | `SceneVectorGeometryTests` |
+| CLI / profiler | `EngineCli.cs`: `validate`, `export`, headless `run`, `render` BMP, `info`; `SceneValidator`; `FrameProfiler` with ring buffer, P50/P95/P99 and JSON | `EngineCliTests` |
+| Preferences / replay | `ScenePreferences.cs` and `SceneReplay.cs`: typed/selective preferences/validation/store; replay with initial snapshot, inputs, checkpoints, checksum and divergence detection | `ScenePreferencesReplayTests` |
+| UI / text | `SceneUi.cs` and `SceneTextLayout.cs`: anchors/stretch, vertical/horizontal/grid layouts, clipping, hit testing, Tab/directional/restore focus, modals, bindings with dispose, theme/override, wrap/ellipsis/UTF-16/fallback text | `SceneUiRuntimeTests` |
+| Skeletons | `SceneSkeleton.cs`: hierarchy/cycles, bind pose, FK, bounded two-bone IK, normalized LBS skinning with influence limit and diagnostics, cutout slots | `SceneSkeletonTests` |
 
-## Estado por hitos
+## Status by milestone
 
-- **H0:** completado en auditoría/ADR/manifiesto/tracker. Queda certificación real multi-RID/TFM.
-- **H1:** vertical software 2D real y headless (framebuffer, escena, save, input, CLI, profiler) con tests;
-  backends GPU y hardware nativo requieren runners/verificación externa.
-- **H2:** editor existente + CLI validate/export/run/render y validación; falta integración visual completa de
-  todos los activos nuevos en ventanas del editor.
-- **H3:** prefabs, tilemaps, snapshots/save, animación, scripting/eventos y navegación grid implementados;
-  faltan piezas de editor/streaming/navmesh y migradores CLI avanzados.
-- **H4:** VFX CPU, UI runtime/layout/foco/bindings, texto y geometría vectorial implementados en su base;
-  faltan render de glifos, controles avanzados, UI mundo, materiales/luces GPU y editor visual completo.
-- **H5:** state machine/blend spaces, esqueleto CPU/IK/skinning y grid/nav steering base; faltan navmesh,
-  constraints avanzados, retarget/import, VFX GPU (bloqueado por capability) y herramientas de autoría.
-- **H6:** pendiente de ejecución nativa en los 17 TFM / 12 RID reales; `compatibility/results.json` mantiene
-  estados honestos (solo `netstandard2.0` añade `COMPILED` para `Alis.Core.Graphic` y `Alis` con Engine2D;
-  `osx-arm64`/`browser-wasm` conservan evidencia de publicación/pruebas en host).
+- **H0:** completed in audit/ADR/manifest/tracker. Real multi-RID/TFM certification remains.
+- **H1:** real headless 2D software vertical slice (framebuffer, scene, save, input, CLI, profiler) with tests;
+  GPU backends and native hardware require runners/external verification.
+- **H2:** existing editor + CLI validate/export/run/render and validation; full visual integration of
+  all new assets in editor windows is missing.
+- **H3:** prefabs, tilemaps, snapshots/save, animation, scripting/events and grid navigation implemented;
+  editor/streaming/navmesh pieces and advanced CLI migrators missing.
+- **H4:** CPU VFX, UI runtime/layout/focus/bindings, text and vector geometry implemented at their base;
+  glyph rendering, advanced controls, world UI, GPU materials/lights and complete visual editor missing.
+- **H5:** state machine/blend spaces, CPU skeleton/IK/skinning and base grid/nav steering; navmesh,
+  advanced constraints, retarget/import, GPU VFX (capability-blocked) and authoring tools missing.
+- **H6:** pending native execution on the real 17 TFM / 12 RID; `compatibility/results.json` keeps
+  honest states (only `netstandard2.0` adds `COMPILED` for `Alis.Core.Graphic` and `Alis` with Engine2D;
+  `osx-arm64`/`browser-wasm` keep host publish/test evidence).
 
-## Deuda / pendientes priorizados
+## Prioritized debt / pending items
 
-1. Integrar modelos nuevos (prefabs, tilemaps, timelines, VFX, UI, esqueletos) en Inspector/Assets/menús del editor.
-2. Navmesh de polígonos, streaming/cache de chunks y herramientas procedurales de tilemaps.
-3. Rasterizado de glifos/atlas, controles UI avanzados con virtualización, i18n RTL validada.
-4. Serialización/codec de assets independiente para prefabs, timelines y esqueletos (hoy modelos + tests runtime).
-5. Certificación real por RID/TFM (Windows/Linux/musl/ARM32/32-bit, macOS Intel, browser real).
-
-
-## Reorganización por módulos (26/12/2026)
-
-- **`2_Application/Alis/src/Engine2D` (`Alis.Core.Engine2D`)**: escena/documento/objetos, runtime, cámara/culling/ECS,
-  geometría, física de escena, animación/timeline/state machine, audio de escena, input actions, scripting/eventos,
-  nodos visuales, prefabs, tilemaps, guardado/checksums/migraciones, replay, preferencias, navegación grid,
-  VFX CPU/trails, UI runtime/layout/foco, texto, paths/teselado/strokes, esqueletos/IK/skinning, render software/GL,
-  validación de escenas y CLI headless.
-- **`4_Operation/Graphic/src` (`Alis.Core.Graphic`)**: cargadores de imagen/textura (`JpegDecoder`, `TextureImageLoader`,
-  `TextureLibrary`), framebuffer software, capacidades de plataforma, `GraphicsBackendSelector`,
-  `ImageLoader` y `PlatformLauncher`.
-- **`4_Operation/Graphic/src/Backends`**: `PlatformCapabilities`, `SoftwareFramebuffer`, backends gráficos.
-- **Editor (`1_Presentation/Engine`)**: queda la app de autoría: shell/ventanas ImGui, estado de edición
-  (`EditorState`), render overlay de editor, iconos/temas/UI ImGui, previews de assets/video/audio, menús/atajos,
-  localización de la app, composición de backends y arranque.
-- **Hub integrado en Engine (`1_Presentation/Engine/src/Hub`)**: el Hub es un modo del host único
-  (secciones/ventanas, modelos de proyecto/release/galería, menús y localización unificados); el proyecto
-  independiente `1_Presentation/Hub` se retiró tras migrar sus tests a `Engine.Test`.
-- Tests genéricos movidos a `2_Application/Alis/test/Engine2D` (namespace `Alis.Test.Engine2D`); los tests de
-  integración con `EditorState` permanecen en `1_Presentation/Engine/test`. El módulo `Alis` compila además en
-  Release `netstandard2.0` mediante helpers internos de compatibilidad (`Engine2DCompat.cs`).
-- **Selector de backend**: `GraphicsBackendSelector` en `Alis.Core.Graphic.Backends` (preferencia/fallback y
-  selección de sesión); `GraphicsBackendSettings` del editor solo registra los módulos opcionales compilados.
+1. Integrate new models (prefabs, tilemaps, timelines, VFX, UI, skeletons) into the editor's Inspector/Assets/menus.
+2. Polygon navmesh, chunk streaming/cache and procedural tilemap tools.
+3. Glyph/atlas rasterization, advanced UI controls with virtualization, validated RTL i18n.
+4. Standalone asset serialization/codec for prefabs, timelines and skeletons (currently models + runtime tests).
+5. Real per-RID/TFM certification (Windows/Linux/musl/ARM32/32-bit, macOS Intel, real browser).
 
 
-## Diagnóstico, trazas y robustez (26/12/2026)
+## Reorganization by modules (26/12/2026)
 
-- **`EngineDiagnostics`** (`Alis.Core.Engine2D`): logs estructurados con código/categoría/contexto, niveles
-  Off/Critical/Error/Warning/Info/Debug/Trace, filtro configurable, buffer circular con contadores de descartes,
-  consola y archivo opcionales, exportación de texto y sinks a prueba de fallos.
-- **`EngineGuard`**: validaciones reutilizables (null, finito, positivo, rango, índice) con política por
-  criticidad y build: Critical/Fatal siempre lanzan; Error falla rápido en Debug estricto y degrada con log
-  controlado en Release; Debug-only checks se omiten en Release o si se desactivan en opciones.
-- **Opciones**: `Settings → Diagnostics and traces` permite elegir nivel de traza, validaciones Debug, modo
-  estricto, logs a consola/archivo y muestra contadores; se persisten en `ScenePreferences`.
-- **Integración**: Runtime/Physics/Audio/Scripting/EventBus/Save/NodeGraph/VFX/Storage validan entradas y
-  aíslan errores con trazabilidad; consola/profiler/CLI informan build y estado.
-- **Build Debug**: `EngineBuildInfo` marca título de ventana, watermark visual, CLI (`info`), banner de logs y
-  `EngineBuildInfo.EnsurePublishAllowed()`. Los proyectos Engine y Hub bloquean `publish/pack` en Debug con el
-  error MSBuild `ALIS001` (se puede omitir sólo con `-p:AllowDebugPublish=true` para diagnóstico local).
-
-
-## Optimización gráfica y configuración completa (26/12/2026)
-
-- **Opciones gráficas** (`GraphicsRenderOptions` en `Alis.Core.Graphic.Backends`): presets Low/Medium/High/Ultra/Custom,
-  escala de render 0.25..2, supersampling SSAA 2x/4x, límite de FPS (0 = ilimitado), VSync, modo de ventana
-  (ventana/pantalla completa sin bordes/exclusiva), resolución, filtrado Nearest/Linear, frustum culling con margen,
-  batching de draw calls, pixel-perfect, brillo, contraste, saturación, gamma y viñeta. `Normalize`, `Clone`,
-  `CopyFrom`, `ResolveRenderSize`, `Describe` y `GraphicsRenderConfiguration` thread-safe con snapshots.
-- **Aplicación real**: `GraphicsDisplaySettings` aplica VSync/modo de ventana/resolución a la plataforma nativa;
-  `Engine` usa el límite de FPS dinámico, resolución inicial y `GraphicsRuntime.Platform`; `GameWindow` renderiza al
-  tamaño interno resuelto por escala/SSAA; `SceneGlRenderer` aplica uniforms de color grading y `TextureLibrary`
-  cambia el filtro de texturas.
-- **Optimizaciones**: `SceneGlRenderer` reutiliza batches, buffers de vértices fijados (sin copias por frame),
-  lista de ordenación scratch y bounds sin allocación para formas comunes; `SceneRenderUtility.FillSortedForRendering`;
-  `SoftwareSceneRenderer` reutiliza caché de texturas, listas y buffer de supersampling, con downsample box-filter,
-  filtrado bilineal CPU y grading in-place; `SceneGeometry.GetBounds` evita polígonos para formas comunes.
-- **Opciones de audio** (`AudioSettings` en `Alis.Core.Audio`): volúmenes y mutes independientes de Master/Music/
-  Ambience/Effects/Voices, máximo de voces (1..256), audio espacial on/off, normalización, `ApplyTo`/`CaptureFrom` y
-  `AudioConfiguration`; `SceneAudioSystem` las aplica al mixer/engine y permite cambios en vivo (`ApplySettings`).
-- **Persistencia y UI**: `ScenePreferences` serializa todas las opciones con compatibilidad con ficheros previos
-  (`Fullscreen` heredado se migra a `BorderlessFullscreen`); `EngineRuntimeSettings` coordina diagnóstico, gráficos y
-  audio; `Settings → Graphics` y `Settings → Audio` exponen todos los controles con traducciones en los 6 idiomas.
-- **Verificación**: `Alis.Test` 1111 superados / 4 omitidos; `Engine.Test` 293; `Hub.Test` 108; `Alis.Core.Audio.Test`
-  695; builds Release `netstandard2.0` de `Alis`, `Alis.Core.Graphic` y `Alis.Core.Audio`; publicación Release AOT
-  `osx-arm64` y `browser-wasm` correctas. Commit base: `2d1f00ee0`.
+- **`2_Application/Alis/src/Engine2D` (`Alis.Core.Engine2D`)**: scene/document/objects, runtime, camera/culling/ECS,
+  geometry, scene physics, animation/timeline/state machine, scene audio, input actions, scripting/events,
+  visual nodes, prefabs, tilemaps, save/checksums/migrations, replay, preferences, grid navigation,
+  CPU VFX/trails, UI runtime/layout/focus, text, paths/tessellation/strokes, skeletons/IK/skinning, software/GL rendering,
+  scene validation and headless CLI.
+- **`4_Operation/Graphic/src` (`Alis.Core.Graphic`)**: image/texture loaders (`JpegDecoder`, `TextureImageLoader`,
+  `TextureLibrary`), software framebuffer, platform capabilities, `GraphicsBackendSelector`,
+  `ImageLoader` and `PlatformLauncher`.
+- **`4_Operation/Graphic/src/Backends`**: `PlatformCapabilities`, `SoftwareFramebuffer`, graphics backends.
+- **Editor (`1_Presentation/Engine`)**: the authoring app remains: ImGui shell/windows, editing state
+  (`EditorState`), editor overlay rendering, icons/themes/ImGui UI, asset/video/audio previews, menus/shortcuts,
+  app localization, backend composition and startup.
+- **Hub integrated into Engine (`1_Presentation/Engine/src/Hub`)**: the Hub is a mode of the single host
+  (sections/windows, project/release/gallery models, unified menus and localization); the standalone
+  `1_Presentation/Hub` project was retired after migrating its tests to `Engine.Test`.
+- Generic tests moved to `2_Application/Alis/test/Engine2D` (namespace `Alis.Test.Engine2D`); integration tests
+  with `EditorState` remain in `1_Presentation/Engine/test`. The `Alis` module also builds in Release
+  `netstandard2.0` via internal compatibility helpers (`Engine2DCompat.cs`).
+- **Backend selector**: `GraphicsBackendSelector` in `Alis.Core.Graphic.Backends` (preference/fallback and
+  session selection); editor `GraphicsBackendSettings` only registers compiled optional modules.
 
 
-## Menús superiores completos y útiles (26/12/2026)
+## Diagnostics, traces and robustness (26/12/2026)
 
-- **Catálogo** (`EditorMenuCatalog`): nuevas opciones reales en File/Edit/View/Assets/GameObject/Component/Tools/Window/Help:
-  cargar/restaurar escena, selección avanzada (misma capa/etiqueta, siguiente/anterior, invertir, todo), pegar en el
-  centro de la vista, zoom, pantalla completa, VSync, calidad gráfica cíclica, color grading, creación de todas las
-  formas + texto UI + fuente de audio, orden render (adelante/atrás), física/animación/audio/scripts/behaviors,
-  referencias en escena, limpieza segura de assets sin usar, resumen de escena y ayuda de comandos.
-- **Multiselección** (`EditorState`): conjunto de seleccionados con selección primaria compatible, Ctrl/Shift clic en
-  escena/jerarquía, borrado/copia/pegado/corte/duplicado/desplazamiento por lotes, portapapeles múltiple, marco de
-  selección compuesta, bloqueo de vista al seleccionado, historial clear y helpers de alineado/movimiento a la vista.
-- **Modales** (`TopMenuAction`): Undo History con contadores y limpieza, Rename Object, Search Scene por nombre y
-  confirmación de Remove Unused Assets; Build Profiles muestra perfil de build + opciones gráficas y New Project crea
-  una carpeta de proyecto nueva.
-- **Assets**: `SceneAssetReferences` normaliza referencias, detecta texturas/audio/clips usados y localiza/elimina
-  únicamente archivos no referenciados dentro de `Assets/`; `AssetsWindow.RefreshAssets` invalida previews y cachés.
-- **Consola**: `ConsoleWindow.WriteLine` permite que los comandos de menú publiquen resúmenes y ayuda; se añadieron
-  traducciones en los 6 idiomas del Engine.
-- **Verificación**: `Alis.Test` 1114 superados / 4 omitidos; `Engine.Test` 296; `Hub.Test` 108; `Alis.Core.Audio.Test`
-  695; Release `netstandard2.0` de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas.
-  Commit base: `f65ef15c5`.
-
-- **Game Window**: se retiraron los botones Play/Pause/Step/Stop de la ventana Game; queda solo la barra de estado
-  (modo, tiempo, FPS y aviso) y los controles se usan desde el menú superior Edit, que añade **Reset Play** para
-  reiniciar la simulación desde cero. Commit: `2414d13b3`.
+- **`EngineDiagnostics`** (`Alis.Core.Engine2D`): structured logs with code/category/context, levels
+  Off/Critical/Error/Warning/Info/Debug/Trace, configurable filter, ring buffer with drop counters,
+  optional console and file, text export and fault-tolerant sinks.
+- **`EngineGuard`**: reusable validations (null, finite, positive, range, index) with per-criticality
+  and build policy: Critical/Fatal always throw; Error fails fast in strict Debug and degrades with
+  controlled log in Release; Debug-only checks are skipped in Release or if disabled in options.
+- **Options**: `Settings → Diagnostics and traces` lets you choose trace level, Debug validations,
+  strict mode, console/file logs and displays counters; they are persisted in `ScenePreferences`.
+- **Integration**: Runtime/Physics/Audio/Scripting/EventBus/Save/NodeGraph/VFX/Storage validate inputs and
+  isolate errors with traceability; console/profiler/CLI report build and status.
+- **Debug build**: `EngineBuildInfo` marks window title, visual watermark, CLI (`info`), log banner and
+  `EngineBuildInfo.EnsurePublishAllowed()`. Engine and Hub projects block `publish/pack` in Debug with the
+  MSBuild error `ALIS001` (can be bypassed only with `-p:AllowDebugPublish=true` for local diagnostics).
 
 
-## Integración Git y GitHub en el editor (26/12/2026)
+## Graphics optimization and full configuration (26/12/2026)
 
-- **`GitService`**: integración C# AOT-safe sobre el CLI `git` con `ArgumentList` (sin shell), timeout,
-  `GIT_TERMINAL_PROMPT=0`, lectura de `status --porcelain=v1 -z -b`, diff, stage/unstage por archivo o total,
-  commit/commit-all, descarte seguro, init, ramas (crear/checkout/borrar/merge), fetch/pull/push/sync, historial
-  (`log` decorado) y detección de rama base; URLs de GitHub para repositorio, commit y pull request.
-- **`ChangesWindow`**: estado de rama/upstream/ahead-behind, lista de cambios con colores y acciones por archivo
-  (Stage/Unstage/Discard con confirmación), botones globales Stage All/Unstage All/Fetch/Pull/Push/Sync, commit y
-  commit-all, diff con colores, abrir en GitHub y crear pull request.
-- **`HistoryWindow`**: historial de commits con detalle, filtro `All branches`, listas de ramas locales/remotas,
-  crear/checkout/borrar/merge de ramas, fetch/pull/push/sync, copiar hash, abrir commit en GitHub y crear PR.
-- **Integración UI**: grupo **Git** en el menú superior con todas las acciones; botones de Changes y History en el
-  menú inferior (overlay e inline) y sidebar; indicador de rama clicable que abre History; ventanas ocultas por
-  defecto y con dock propio; `EditorProjectInfo` soporta `.git` como archivo (`gitdir:`) para worktrees/submódulos.
-- **Pruebas**: repositorios temporales reales para status/stage/diff/commit/ramas/discard/init/URLs GitHub, remoto
-  bare local para push/pull/fetch/sync y render nativo ImGui de ambas ventanas.
-- **Verificación**: `Engine.Test` 303; `Alis.Test` 1114 + 4 omitidos; `Hub.Test` 108; Release `netstandard2.0`
-  de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas. Commit: `4f5b0bd7a`.
-
-
-## Exportación multiplataforma del motor (26/12/2026)
-
-- **`EngineExportService`**: perfiles de exportación para **Windows x64/x86/ARM64**, **macOS Apple Silicon/Intel**,
-  **Linux x64/ARM64/ARM32** y **Web (browser-wasm)**. Ejecuta `dotnet publish` con `ArgumentList` (sin shell),
-  configuración Release, self-contained, `-v:quiet`, timeout de 30 min y cancelación; usa NativeAOT automáticamente
-  para el RID nativo del host (sin propagar la propiedad a las referencias multi-TFM) y self-contained para el resto.
-- **Empaquetado**: log por trabajo, carpeta `Builds/<target>/publish`, archivo `Alis-<target>-<version>.zip`);
-  en Web copia el `AppBundle` real (index.html, main.js, `_framework`) y descarta la salida intermedia.
-- **CLI**: `--list-export-targets` y `--export <id[,id...]|all>` con `--output`, `--project`, `--no-archive`,
-  `--aot/--no-aot`; integrado en `Program.Main` antes del CLI headless existente.
-- **UI**: ventana **Export / Build** con lista de perfiles, botones Export/Export All, cola de trabajos, cancelación,
-  opción de archivo `.zip`, log en vivo y resultado (carpeta, zip, log). Accesible desde `File → Export...`,
-  `Build Profiles`, barra inferior y sidebar; ventana oculta por defecto y con dock propio.
-- **Evidencia real en macOS arm64**: exportaciones completadas con artefacto y zip para Windows x64 (PE32+),
-  Linux x64 (ELF), Linux ARM64, macOS Intel x64 (Mach-O), macOS Apple Silicon arm64 con NativeAOT (Mach-O) y Web
-  (AppBundle WebAssembly listo); los perfiles Windows x86/ARM64 y Linux ARM32 usan el mismo pipeline de publish.
-- **Verificación**: `Engine.Test` 308; `Alis.Test` 1114 + 4 omitidos; `Hub.Test` 108; Release `netstandard2.0`
-  de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas. Commit: `a2e9b4c88`.
+- **Graphics options** (`GraphicsRenderOptions` in `Alis.Core.Graphic.Backends`): Low/Medium/High/Ultra/Custom presets,
+  render scale 0.25..2, SSAA 2x/4x supersampling, FPS limit (0 = unlimited), VSync, window mode
+  (windowed/borderless fullscreen/exclusive), resolution, Nearest/Linear filtering, frustum culling with margin,
+  draw call batching, pixel-perfect, brightness, contrast, saturation, gamma and vignette. `Normalize`, `Clone`,
+  `CopyFrom`, `ResolveRenderSize`, `Describe` and thread-safe `GraphicsRenderConfiguration` with snapshots.
+- **Actual application**: `GraphicsDisplaySettings` applies VSync/window mode/resolution to the native platform;
+  `Engine` uses the dynamic FPS limit, initial resolution and `GraphicsRuntime.Platform`; `GameWindow` renders at
+  the internal size resolved by scale/SSAA; `SceneGlRenderer` applies color grading uniforms and `TextureLibrary`
+  changes the texture filter.
+- **Optimizations**: `SceneGlRenderer` reuses batches, pinned vertex buffers (no per-frame copies),
+  scratch sort list and allocation-free bounds for common shapes; `SceneRenderUtility.FillSortedForRendering`;
+  `SoftwareSceneRenderer` reuses texture cache, lists and supersampling buffer, with box-filter downsample,
+  CPU bilinear filtering and in-place grading; `SceneGeometry.GetBounds` avoids polygons for common shapes.
+- **Audio options** (`AudioSettings` in `Alis.Core.Audio`): independent Master/Music/Ambience/Effects/Voices
+  volumes and mutes, max voices (1..256), spatial audio on/off, normalization, `ApplyTo`/`CaptureFrom` and
+  `AudioConfiguration`; `SceneAudioSystem` applies them to the mixer/engine and allows live changes (`ApplySettings`).
+- **Persistence and UI**: `ScenePreferences` serializes all options with compatibility for previous files
+  (`Fullscreen` legacy is migrated to `BorderlessFullscreen`); `EngineRuntimeSettings` coordinates diagnostics, graphics and
+  audio; `Settings → Graphics` and `Settings → Audio` expose all controls with translations in the 6 languages.
+- **Verification**: `Alis.Test` 1111 passed / 4 skipped; `Engine.Test` 293; `Hub.Test` 108; `Alis.Core.Audio.Test`
+  695; Release `netstandard2.0` builds of `Alis`, `Alis.Core.Graphic` and `Alis.Core.Audio`; Release AOT publish
+  `osx-arm64` and `browser-wasm` succeeded. Base commit: `2d1f00ee0`.
 
 
-## Validación integral del sample en modo Debug (26/12/2026)
+## Complete and useful top menus (26/12/2026)
 
-- **Panel de validación Debug del sample** (`2_Application/Alis/samples/alis.sample.ancient.wars.sparta`):
-  `DebugValidation` ejecuta 15 comprobaciones sobre catálogo de datos, 25 plantillas de misión,
-  rosters de facciones, recompensas de campaña, localización EN/ES/FR (1246 claves), wiki (193
-  entradas), mapas personalizados, campo de pruebas, determinismo, guardado, audio, atajos,
-  gráficos, red y cinemáticas; el panel modal (F4 / botón DEBUG del menú) muestra los resultados y
-  acciones rápidas (desbloquear todo + recursos, revelar mapa, completar campaña, campo de pruebas,
-  victoria/derrota, navegar a Opciones/Wiki/Partida personalizada/Cargar, ciclar calidad/FPS,
-  alternar F3). `ALIS_RTS_DEBUG_PANEL=1`/`ALIS_RTS_DEBUG_VALIDATE=1` abren/ejecutan al arrancar;
-  en Release todo queda oculto.
-- **Pruebas y verificación:** `DebugValidationTests` (4) y suite del sample **563/563** en
-  `Debug`/`Release` × `net8.0`/`net10.0`; captura real del panel con 15/15 comprobaciones;
-  build Debug sin advertencias nuevas. Commit del sample: `1e6535600`.
+- **Catalog** (`EditorMenuCatalog`): new real options in File/Edit/View/Assets/GameObject/Component/Tools/Window/Help:
+  load/restore scene, advanced selection (same layer/tag, next/previous, invert, all), paste at view
+  center, zoom, fullscreen, VSync, cyclic graphics quality, color grading, creation of all
+  shapes + UI text + audio source, render order (forward/backward), physics/animation/audio/scripts/behaviors,
+  scene references, safe cleanup of unused assets, scene summary and command help.
+- **Multi-selection** (`EditorState`): selection set with compatible primary selection, Ctrl/Shift click in
+  scene/hierarchy, batch delete/copy/paste/cut/duplicate/offset, multi clipboard, compound selection frame, view lock to selection,
+  clear history and alignment/move-to-view helpers.
+- **Modals** (`TopMenuAction`): Undo History with counters and clear, Rename Object, Search Scene by name and
+  Remove Unused Assets confirmation; Build Profiles shows build profile + graphics options and New Project creates
+  a new project folder.
+- **Assets**: `SceneAssetReferences` normalizes references, detects used textures/audio/clips and locates/deletes
+  only unreferenced files inside `Assets/`; `AssetsWindow.RefreshAssets` invalidates previews and caches.
+- **Console**: `ConsoleWindow.WriteLine` lets menu commands publish summaries and help; translations were added
+  in the 6 Engine languages.
+- **Verification**: `Alis.Test` 1114 passed / 4 skipped; `Engine.Test` 296; `Hub.Test` 108; `Alis.Core.Audio.Test`
+  695; `Alis` Release `netstandard2.0` succeeded; Release AOT publish `osx-arm64` and `browser-wasm` succeeded.
+  Base commit: `f65ef15c5`.
 
-
-## Personalización de partículas, sombras y luces en el sample (26/12/2026)
-
-- **`ParticleSystem` (Alis.Core.Graphic)**: estilo global configurable (`Density`, `SizeScale`,
-  `LifeScale`, `SpeedScale`, `OpacityScale`) y presupuesto activo (`ActiveLimit`) con emisión
-  fraccional determinista, tope por debajo de la capacidad fija y alfa escalada; valores inválidos
-  vuelven al neutro.
-- **Sample (pestaña Opciones → Efectos, `OptionsTab = 5`)**: 16 controles persistentes aplicados
-  en vivo: partículas (densidad 0.25–2x, tamaño 0.5–2x, duración 0.5–2x, velocidad 0.5–2x,
-  opacidad 0.2–1.5x, presupuesto 200–5000, viento 0–2x), sombras (opacidad 0.2–2x, suavidad
-  0.25–2x, tamaño 0.5–2x, sol X/Y -1..1) y luces (intensidad 0.25–2.5x, radio 0.5–2x, parpadeo
-  0–2x, oscuridad nocturna 0–2x); presets low/medium/high, normalización JSON, reset y UI
-  localizada EN/ES/FR (1246 claves). `ViewSync`/`ParticleEffects` y las luces/clima del HUD
-  consumen los valores.
-- **Pruebas y verificación:** 6 pruebas nuevas (`EffectsOptionsTests` 3, `GraphicsOptionsTests` 1,
-  `MultiProfileAndOptionsTests` 1, `WorldEffectsTests` 1); suite del sample **568/568** en
-  `Debug`/`Release` × `net8.0`/`net10.0`; `WorldEffectsTests` 10/10; Release `netstandard2.0` de
-  `Alis.Core.Graphic` correcta; captura de la pestaña Efectos revisada. Commit: `1dc0fee1a`.
+- **Game Window**: Play/Pause/Step/Stop buttons were removed from the Game window; only the status bar remains
+  (mode, time, FPS and warning) and controls are used from the top Edit menu, which adds **Reset Play** to
+  restart the simulation from scratch. Commit: `2414d13b3`.
 
 
-## Integración de módulos Alis en el runtime del Engine (26/12/2026)
+## Git and GitHub integration in the editor (26/12/2026)
 
-- **Runtime (`SceneRuntime`)**: expone directamente los módulos reales que ya consume:
+- **`GitService`**: AOT-safe C# integration over the `git` CLI with `ArgumentList` (no shell), timeout,
+  `GIT_TERMINAL_PROMPT=0`, reading `status --porcelain=v1 -z -b`, diff, per-file or total stage/unstage,
+  commit/commit-all, safe discard, init, branches (create/checkout/delete/merge), fetch/pull/push/sync, history
+  (decorated `log`) and base branch detection; GitHub URLs for repository, commit and pull request.
+- **`ChangesWindow`**: branch/upstream/ahead-behind status, colored changes list and per-file actions
+  (Stage/Unstage/Discard with confirmation), global Stage All/Unstage All/Fetch/Pull/Push/Sync buttons, commit and
+  commit-all, colored diff, open on GitHub and create pull request.
+- **`HistoryWindow`**: commit history with detail, `All branches` filter, local/remote branch lists,
+  create/checkout/delete/merge branches, fetch/pull/push/sync, copy hash, open commit on GitHub and create PR.
+- **UI integration**: **Git** group in the top menu with all actions; Changes and History buttons in the
+  bottom menu (overlay and inline) and sidebar; clickable branch indicator that opens History; windows hidden by
+  default and with their own dock; `EditorProjectInfo` supports `.git` as a file (`gitdir:`) for worktrees/submodules.
+- **Tests**: real temporary repositories for status/stage/diff/commit/branches/discard/init/GitHub URLs, local bare
+  remote for push/pull/fetch/sync and native ImGui render of both windows.
+- **Verification**: `Engine.Test` 303; `Alis.Test` 1114 + 4 skipped; `Hub.Test` 108; `Alis` Release `netstandard2.0`
+  succeeded; Release AOT publish `osx-arm64` and `browser-wasm` succeeded. Commit: `4f5b0bd7a`.
+
+
+## Cross-platform engine export (26/12/2026)
+
+- **`EngineExportService`**: export profiles for **Windows x64/x86/ARM64**, **macOS Apple Silicon/Intel**,
+  **Linux x64/ARM64/ARM32** and **Web (browser-wasm)**. Runs `dotnet publish` with `ArgumentList` (no shell),
+  Release configuration, self-contained, `-v:quiet`, 30 min timeout and cancellation; automatically uses NativeAOT
+  for the host's native RID (without propagating the property to multi-TFM references) and self-contained for the rest.
+- **Packaging**: per-job log, `Builds/<target>/publish` folder, `Alis-<target>-<version>.zip` file); on Web it copies
+  the real `AppBundle` (index.html, main.js, `_framework`) and discards intermediate output.
+- **CLI**: `--list-export-targets` and `--export <id[,id...]|all>` with `--output`, `--project`, `--no-archive`,
+  `--aot/--no-aot`; integrated in `Program.Main` before the existing headless CLI.
+- **UI**: **Export / Build** window with profile list, Export/Export All buttons, job queue, cancellation,
+  `.zip` file option, live log and result (folder, zip, log). Accessible from `File → Export...`,
+  `Build Profiles`, bottom bar and sidebar; window hidden by default and with its own dock.
+- **Real evidence on macOS arm64**: completed exports with artifact and zip for Windows x64 (PE32+),
+  Linux x64 (ELF), Linux ARM64, macOS Intel x64 (Mach-O), macOS Apple Silicon arm64 with NativeAOT (Mach-O) and Web
+  (WebAssembly AppBundle ready); Windows x86/ARM64 and Linux ARM32 profiles use the same publish pipeline.
+- **Verification**: `Engine.Test` 308; `Alis.Test` 1114 + 4 skipped; `Hub.Test` 108; `Alis` Release `netstandard2.0`
+  succeeded; Release AOT publish `osx-arm64` and `browser-wasm` succeeded. Commit: `a2e9b4c88`.
+
+
+## Full sample validation in Debug mode (26/12/2026)
+
+- **Sample Debug validation panel** (`2_Application/Alis/samples/alis.sample.ancient.wars.sparta`):
+  `DebugValidation` runs 15 checks on data catalog, 25 mission templates, faction rosters, campaign rewards,
+  EN/ES/FR localization (1246 keys), wiki (193 entries), custom maps, test field, determinism, saving, audio,
+  shortcuts, graphics, network and cinematics; the modal panel (F4 / DEBUG button in the menu) shows results and
+  quick actions (unlock everything + resources, reveal map, complete campaign, test field, victory/defeat,
+  navigate to Options/Wiki/Custom Match/Load, cycle quality/FPS, toggle F3). `ALIS_RTS_DEBUG_PANEL=1`/`ALIS_RTS_DEBUG_VALIDATE=1`
+  open/run on startup; in Release everything is hidden.
+- **Tests and verification:** `DebugValidationTests` (4) and sample suite **563/563** in
+  `Debug`/`Release` × `net8.0`/`net10.0`; real capture of the panel with 15/15 checks;
+  Debug build without new warnings. Sample commit: `1e6535600`.
+
+
+## Particle, shadow and light customization in the sample (26/12/2026)
+
+- **`ParticleSystem` (Alis.Core.Graphic)**: configurable global style (`Density`, `SizeScale`,
+  `LifeScale`, `SpeedScale`, `OpacityScale`) and active budget (`ActiveLimit`) with deterministic fractional
+  emission, cap below fixed capacity and scaled alpha; invalid values return to neutral.
+- **Sample (Options tab → Effects, `OptionsTab = 5`)**: 16 persistent controls applied live:
+  particles (density 0.25–2x, size 0.5–2x, lifetime 0.5–2x, speed 0.5–2x,
+  opacity 0.2–1.5x, budget 200–5000, wind 0–2x), shadows (opacity 0.2–2x, softness
+  0.25–2x, size 0.5–2x, sun X/Y -1..1) and lights (intensity 0.25–2.5x, radius 0.5–2x, flicker
+  0–2x, night darkness 0–2x); low/medium/high presets, JSON normalization, reset and UI
+  localized EN/ES/FR (1246 keys). `ViewSync`/`ParticleEffects` and HUD lights/weather
+  consume the values.
+- **Tests and verification:** 6 new tests (`EffectsOptionsTests` 3, `GraphicsOptionsTests` 1,
+  `MultiProfileAndOptionsTests` 1, `WorldEffectsTests` 1); sample suite **568/568** in
+  `Debug`/`Release` × `net8.0`/`net10.0`; `WorldEffectsTests` 10/10; `Alis.Core.Graphic` Release `netstandard2.0`
+  succeeded; Effects tab capture reviewed. Commit: `1dc0fee1a`.
+
+
+## Integration of Alis modules into the Engine runtime (26/12/2026)
+
+- **Runtime (`SceneRuntime`)**: directly exposes the real modules it already consumes:
   `PhysicsWorld` (`Alis.Core.Physic.WorldPhysic`), `EcsWorld` (`Alis.Core.Ecs.Scene`),
-  `AudioEngine` (`Alis.Core.Audio.AudioEngine`) y el backend/dispositivo de
-  `Alis.Core.Graphic`; integra `SceneVfxSystem` (partículas sobre
-  `Alis.Core.Graphic.Effects.ParticleSystem`) en `Step`/`Dispose`; `ModuleStatus()` devuelve
-  `EngineModuleSnapshot` con contadores vivos y `Describe()`/`VerifyModulesPresent()`.
-- **Física sobre Alis.Core.Physic:** `ScenePhysicsWorld` añade `RayCast` (delegado nativo del
-  mundo), `QueryAabb` y `QueryPoint` en unidades de escena, con filtro de objeto ignorado y
-  excluyendo los límites del mundo.
-- **ECS sobre Alis.Core.Ecs:** `SceneEcsRuntime` sincroniza transforms/velocidades/renderables y
-  consulta renderables mediante `Query<With<SceneEcsRenderableTag>>`; el runtime mantiene las
-  consultas de gameplay/culling/cámara sobre el `Scene` del módulo.
-- **Gráficos y audio:** `SceneGlRenderer` usa `IGraphicsDevice`/`GraphicsRuntime`; `SceneAudioSystem`
-  usa `AudioEngine`/`AudioMixer`/`AudioLibrary`; la UI del Engine (GameWindow) muestra el snapshot
-  combinado de módulos y la consola añade `modules` (localizado en 6 idiomas) usando
-  `EditorState.RuntimeModules`; el modo Play registra `MODULE_RUNTIME_READY` con el resumen.
-- **Pruebas:** `EngineModuleIntegrationTests` (3) en `Alis.Test` y `EngineModuleUsageTests` (2) en
-  `Engine.Test`; `Alis.Test` **1117** (+4 omitidos) y `Engine.Test` **310**; Release
-  `netstandard2.0` de `Alis` correcta. Commit: `a4febcf2a`.
+  `AudioEngine` (`Alis.Core.Audio.AudioEngine`) and the `Alis.Core.Graphic` backend/device; integrates `SceneVfxSystem`
+  (particles on `Alis.Core.Graphic.Effects.ParticleSystem`) in `Step`/`Dispose`; `ModuleStatus()` returns
+  `EngineModuleSnapshot` with live counters and `Describe()`/`VerifyModulesPresent()`.
+- **Physics on Alis.Core.Physic:** `ScenePhysicsWorld` adds `RayCast` (native world delegate),
+  `QueryAabb` and `QueryPoint` in scene units, with ignored-object filter and
+  excluding world bounds.
+- **ECS on Alis.Core.Ecs:** `SceneEcsRuntime` synchronizes transforms/velocities/renderables and
+  queries renderables via `Query<With<SceneEcsRenderableTag>>`; the runtime keeps
+  gameplay/culling/camera queries on the module's `Scene`.
+- **Graphics and audio:** `SceneGlRenderer` uses `IGraphicsDevice`/`GraphicsRuntime`; `SceneAudioSystem`
+  uses `AudioEngine`/`AudioMixer`/`AudioLibrary`; the Engine UI (GameWindow) shows the combined module snapshot
+  and the console adds `modules` (localized in 6 languages) using
+  `EditorState.RuntimeModules`; Play mode logs `MODULE_RUNTIME_READY` with the summary.
+- **Tests:** `EngineModuleIntegrationTests` (3) in `Alis.Test` and `EngineModuleUsageTests` (2) in
+  `Engine.Test`; `Alis.Test` **1117** (+4 skipped) and `Engine.Test` **310**; `Alis` Release
+  `netstandard2.0` succeeded. Commit: `a4febcf2a`.
 
 
-## Todos los módulos Alis.Core.Aspect en el Engine (26/12/2026)
+## All Alis.Core.Aspect modules in the Engine (26/12/2026)
 
-- **`EngineAspectRuntime`** (`1_Presentation/Engine/src/Core/EngineAspectRuntime.cs`) implementa
-  `IAspectCore` y agrega todos los módulos Aspect usados por el host:
-  - **Aspect.Time**: `Clock` de sesión (`SessionSeconds`), iniciado al arrancar y detenido al liberar.
-  - **Aspect.Logging**: `LoggerFactory` con `LogLevelFilter`, `MemoryLogOutput` e `ILogger`
+- **`EngineAspectRuntime`** (`1_Presentation/Engine/src/Core/EngineAspectRuntime.cs`) implements
+  `IAspectCore` and aggregates all Aspect modules used by the host:
+  - **Aspect.Time**: session `Clock` (`SessionSeconds`), started on launch and stopped on release.
+  - **Aspect.Logging**: `LoggerFactory` with `LogLevelFilter`, `MemoryLogOutput` and `ILogger`
     (`Record`, `MemoryLogCount`).
-  - **Aspect.Memory**: conteo seguro de recursos embebidos vía `AssetRegistry.GetResourceNames()`.
-  - **Aspect.Data**: `Loc.CurrentLanguage` / `Loc.NormalizeLanguage` en preferencias.
-  - **Aspect.Math**: `Vector2F` de resolución de diseño (1920×1080).
-  - **Aspect.Fluent**: `EnginePreferencesBuilder : IBuild<ScenePreferences>` encadenable
+  - **Aspect.Memory**: safe count of embedded resources via `AssetRegistry.GetResourceNames()`.
+  - **Aspect.Data**: `Loc.CurrentLanguage` / `Loc.NormalizeLanguage` in preferences.
+  - **Aspect.Math**: `Vector2F` for design resolution (1920×1080).
+  - **Aspect.Fluent**: chainable `EnginePreferencesBuilder : IBuild<ScenePreferences>`
     (`WithLanguage`, `WithGraphicsQuality`, `WithResolution`, `WithTargetFps`, `WithVSync`,
-    `WithMasterVolume`, `WithAudioMode`) usado por `CreateDefaultPreferences()`, `Engine.Run` y
-    los fallbacks de `SettingsWindow`.
-  - **Aspect core**: implementación de `IAspectCore`.
-- **Integración:** `SpaceWork.Aspect`; `Engine.Run` construye las preferencias por defecto con el
-  builder Fluent y registra inicio/cierre con el logger Aspect; `GameWindow` muestra tiempo/logs
-  Aspect; la consola incorpora `aspect` / `aspects` con `Aspect runtime: {0}` y el resumen
-  `aspect=[core,data,fluent,logging,math,memory,time] ...`; textos en los 6 idiomas.
-- **Pruebas:** `EngineAspectRuntimeTests` (3) en `Engine.Test`; suite del Engine **313/313**;
-  `Alis.Test` **1117** (+4 omitidos); `Alis` Release `netstandard2.0` correcta. Commit: `1a2bf7440`.
+    `WithMasterVolume`, `WithAudioMode`) used by `CreateDefaultPreferences()`, `Engine.Run` and
+    `SettingsWindow` fallbacks.
+  - **Aspect core**: implementation of `IAspectCore`.
+- **Integration:** `SpaceWork.Aspect`; `Engine.Run` builds default preferences with the Fluent
+  builder and logs start/close with the Aspect logger; `GameWindow` shows Aspect time/logs;
+  console adds `aspect` / `aspects` with `Aspect runtime: {0}` and summary
+  `aspect=[core,data,fluent,logging,math,memory,time] ...`; texts in the 6 languages.
+- **Tests:** `EngineAspectRuntimeTests` (3) in `Engine.Test`; Engine suite **313/313**;
+  `Alis.Test` **1117** (+4 skipped); `Alis` Release `netstandard2.0` succeeded. Commit: `1a2bf7440`.
 
 
-## Unificación de Hub y Engine en una única aplicación (26/12/2026)
+## Unification of Hub and Engine into a single application (26/12/2026)
 
-- **Host único (`Alis.App.Engine`)**: el antiguo proyecto `Alis.App.Hub` y su bucle GL/ImGui/plataforma
-  duplicado (`HubEngine`) se eliminaron; Hub y Editor comparten ventana, backend gráfico, fuentes, estilos,
-  texto y bootstrap web. `HostMode` (`Editor`/`Hub`) en `SpaceWork` selecciona el modo inicial desde
-  `Program` (`--hub`, `--editor`, por defecto Editor) y permite cambiar en caliente con `OpenHub()`,
-  `OpenEditor()` y `OpenProjectInEditor(project)`.
-- **Integración de UI y menús**: `HubWindow` y sus secciones (`Projects`, `Installs`, `Learn`, `Community`)
-  viven en `1_Presentation/Engine/src/Hub`; `Editor` dibuja el Hub a pantalla completa en modo Hub y la
-  barra lateral incluye «Open Editor»/«Preferences». El catálogo de menús único (`EditorMenuCatalog`)
-  expone `Open Hub`/`Open Editor`, navegación a secciones, refresco e instalación de editor, y acciones
-  `Alis Website`/`Documentation`/`Report a Bug`; `TopMenuAction` las despacha y conserva los modales.
-- **Datos y assets**: se reutiliza el `Project` existente en lugar de duplicar `HubProject`; los recursos e
-  iconos del Hub (`Hub_logo.bmp`, `Resources/Hub_*.bmp`, logos, `Info.plist`) se movieron a
-  `Engine/src/Assets` y los 66 textos del Hub se fusionaron en los 6 catálogos de `Engine` (996 claves por
-  idioma), sin duplicar catálogos.
-- **Proyectos y empaquetado**: `alis.slnx` y el workflow de publicación ya no referencian `Alis.App.Hub`;
-  `Engine.csproj` empaqueta la app única (dmg en macOS, zip en Linux/Windows, carpeta `Installer/` si está
-  presente) y se limpiaron los targets muertos de `Installer` y de la plantilla `default_app_csproj.props`.
-  Los tests del Hub se migraron a `1_Presentation/Engine/test/Hub*.cs` (422 tests en `Engine.Test`).
-- **Pruebas y verificación:** `Engine.Test` 422/422 en Debug y Release; `Alis.Test` 1117 superados + 4
-  omitidos; `Installer.Test` 20/20; publicación/empaquetado Release `osx-arm64` con dmg generado;
-  `browser-wasm` Release correcto. Commit del código: `849d3839d`.
-
-
-## Instalador mínimo (26/12/2026)
-
-- **CLI sin UI ni assets**: `1_Presentation/Installer` pasa de un host ImGui/OpenGL con fuentes, iconos,
-  logos y demo interactiva (≈1.000 líneas y dependencias de Ui/Updater/FileDialog/generadores) a una
-  consola pequeña de ~550 líneas y un `.csproj` de 28 líneas sin dependencias de proyecto ni recursos.
-  Se eliminaron `ImguiSample`, `IExample` y `src/Assets`.
-- **Funcionalidad real**: `-versionToInstall <version>` consulta las releases de GitHub (o
-  `GITHUB_RELEASES_API_URL`), elige el asset `win/linux/osx` + arquitectura, descarga y extrae `.zip`
-  o `.dmg` (con `hdiutil` en macOS) o copia una carpeta local mediante `-from`; instala de forma
-  atómica vía staging en `Editor/v<version>` con reemplazo seguro y limpieza de temporales.
-- **Integración**: el Hub pasa `-installDir <BaseDirectory>/Editor` al installer y tolera de forma segura
-  la ausencia del bundle opcional `Installer/`; el instalador añade el bloqueo Debug `ALIS001`.
-- **Pruebas**: `InstallerTests` (9) cubren parseo de argumentos, normalización de versión, selección de
-  release/asset por RID, instalación desde carpeta/zip, rechazo de paquetes no soportados y ejecución
-  local end-to-end. `Installer.Test` 9/9, `Engine.Test` 422/422, Release `osx-arm64` del instalador
-  correcta. Commit del código: `35db605e2`.
+- **Single host (`Alis.App.Engine`)**: the former `Alis.App.Hub` project and its duplicated GL/ImGui/platform loop
+  (`HubEngine`) were removed; Hub and Editor share window, graphics backend, fonts, styles,
+  text and web bootstrap. `HostMode` (`Editor`/`Hub`) in `SpaceWork` selects the initial mode from
+  `Program` (`--hub`, `--editor`, Editor by default) and allows hot switching with `OpenHub()`,
+  `OpenEditor()` and `OpenProjectInEditor(project)`.
+- **UI and menu integration**: `HubWindow` and its sections (`Projects`, `Installs`, `Learn`, `Community`)
+  live in `1_Presentation/Engine/src/Hub`; `Editor` draws the Hub fullscreen in Hub mode and the
+  sidebar includes "Open Editor"/"Preferences". The single menu catalog (`EditorMenuCatalog`)
+  exposes `Open Hub`/`Open Editor`, section navigation, refresh and editor installation, and
+  `Alis Website`/`Documentation`/`Report a Bug` actions; `TopMenuAction` dispatches them and keeps the modals.
+- **Data and assets**: the existing `Project` is reused instead of duplicating `HubProject`; Hub resources and
+  icons (`Hub_logo.bmp`, `Resources/Hub_*.bmp`, logos, `Info.plist`) were moved to
+  `Engine/src/Assets` and the 66 Hub texts were merged into the 6 `Engine` catalogs (996 keys per
+  language), without duplicating catalogs.
+- **Projects and packaging**: `alis.slnx` and the publish workflow no longer reference `Alis.App.Hub`;
+  `Engine.csproj` packages the single app (dmg on macOS, zip on Linux/Windows, `Installer/` folder if
+  present) and dead `Installer` targets and the `default_app_csproj.props` template were cleaned up.
+  Hub tests were migrated to `1_Presentation/Engine/test/Hub*.cs` (422 tests in `Engine.Test`).
+- **Tests and verification:** `Engine.Test` 422/422 in Debug and Release; `Alis.Test` 1117 passed + 4
+  skipped; `Installer.Test` 20/20; Release publish/packaging `osx-arm64` with generated dmg;
+  `browser-wasm` Release succeeded. Code commit: `849d3839d`.
 
 
-## Revisión integral 2D y ampliación de capacidades (26/12/2026)
+## Minimal installer (26/12/2026)
 
-- **Auditoría de cobertura**: se revisaron escenas, render software/GL, física, animación/timelines, VFX,
-  UI, navegación, audio, scripting, save/replay, tilemaps, prefabs, esqueletos, exportación y tooling.
-- **Cámara 2D avanzada** (`SceneCamera2D`/`SceneCameraSystem`/`SceneRuntime`): dead-zone configurable,
-  look-ahead por velocidad con límite, trauma/shake determinista con decaimiento, límites de zoom,
-  pixel snapping y serialización completa en `SceneDocumentCodec`. Tests: `SceneCameraAdvancedTests` (5).
-- **Física con filtros**: `SceneObject` expone `CollisionCategories`, `CollisionMask` y `CollisionGroup`
-  aplicados a los fixtures de `Alis.Core.Physic`; helpers `ScenePhysicsWorld.AllCollisionCategories` y
-  `LayerBit`; roundtrip en codec. Tests: `ScenePhysicsFilterTests` (4).
-- **UI runtime ampliada**: widgets reutilizables (`SceneUiWidgets`: Label, Button, Toggle, Slider,
-  ProgressBar, TextInput, Dropdown, ScrollView, Container), estado y eventos en `SceneUiNode`
-  (toggle/valor/selección/texto/scroll), drag de sliders, rueda/clamp de scroll, layout RTL horizontal y
-  grid, y `SceneUiWorldCanvas` para UI en espacio de mundo con proyección/pointer routing. Tests:
+- **CLI without UI or assets**: `1_Presentation/Installer` goes from an ImGui/OpenGL host with fonts, icons,
+  logos and interactive demo (≈1,000 lines and Ui/Updater/FileDialog/generator dependencies) to a small
+  console of ~550 lines and a 28-line `.csproj` without project dependencies or resources.
+  `ImguiSample`, `IExample` and `src/Assets` were removed.
+- **Real functionality**: `-versionToInstall <version>` queries GitHub releases (or
+  `GITHUB_RELEASES_API_URL`), selects the `win/linux/osx` + architecture asset, downloads and extracts `.zip`
+  or `.dmg` (with `hdiutil` on macOS) or copies a local folder via `-from`; installs atomically via
+  staging in `Editor/v<version>` with safe replacement and temporary cleanup.
+- **Integration**: the Hub passes `-installDir <BaseDirectory>/Editor` to the installer and safely
+  tolerates the absence of the optional `Installer/` bundle; the installer adds the Debug `ALIS001` block.
+- **Tests**: `InstallerTests` (9) cover argument parsing, version normalization, release/asset selection per RID,
+  install from folder/zip, rejection of unsupported packages and local end-to-end execution. `Installer.Test` 9/9,
+  `Engine.Test` 422/422, installer Release `osx-arm64` succeeded. Code commit: `35db605e2`.
+
+
+## Full 2D review and capability expansion (26/12/2026)
+
+- **Coverage audit**: scenes, software/GL rendering, physics, animation/timelines, VFX,
+  UI, navigation, audio, scripting, save/replay, tilemaps, prefabs, skeletons, export and tooling were reviewed.
+- **Advanced 2D camera** (`SceneCamera2D`/`SceneCameraSystem`/`SceneRuntime`): configurable dead-zone,
+  bounded velocity look-ahead, deterministic trauma/shake with decay, zoom limits,
+  pixel snapping and full serialization in `SceneDocumentCodec`. Tests: `SceneCameraAdvancedTests` (5).
+- **Physics with filters**: `SceneObject` exposes `CollisionCategories`, `CollisionMask` and `CollisionGroup`
+  applied to `Alis.Core.Physic` fixtures; helpers `ScenePhysicsWorld.AllCollisionCategories` and
+  `LayerBit`; codec roundtrip. Tests: `ScenePhysicsFilterTests` (4).
+- **Expanded UI runtime**: reusable widgets (`SceneUiWidgets`: Label, Button, Toggle, Slider,
+  ProgressBar, TextInput, Dropdown, ScrollView, Container), state and events on `SceneUiNode`
+  (toggle/value/selection/text/scroll), slider drag, scroll wheel/clamp, horizontal RTL and
+  grid layout, and `SceneUiWorldCanvas` for world-space UI with projection/pointer routing. Tests:
   `SceneUiWidgetsTests` (6).
-- **Navmesh de polígonos** (`SceneNavMesh`): polígonos convexos validados, portales por aristas
-  compartidas (incluidas parciales), grafo A* con presupuesto, funnel string-pulling, snap a punto más
-  cercano, rectángulos y bake desde `TileMap` con erosión de radio. Tests: `SceneNavMeshTests` (5).
-- **Stamps de tilemap** (`TilePattern`/`TileMapStamps`): patrones, líneas Bresenham, rectángulos
-  relleno/contorno y scatter determinista con semilla/densidad. Tests: `SceneCompletenessExtrasTests`.
-- **Debug draw formal** (`SceneDebugDraw`): comandos línea/rect/círculo/texto por frame con límites de
-  tamaño/NaN, contador de descartes, opt-in de Release y limpieza automática en `SceneRuntime.Step`.
-- **Robustez de tests Release**: `EngineDiagnosticsTests` adapta las expectativas de helpers de guarda al
-  perfil Debug/Release real.
-- **Verificación:** `Alis.Test` **1140** superados + 4 omitidos en Debug y Release (`net8.0`);
-  `Engine.Test` 422/422; `Alis` Release `netstandard2.0` correcta. Commit del código: `492764760`.
-- **Brechas pendientes honestas** para seguir ampliando: pipeline GPU de luces/materiales 2D y normal maps,
-  codecs de assets para prefabs/timelines/esqueletos, import TMX, listas virtualizadas/shaping RTL,
-  constraints/attachments avanzados de esqueleto, navmesh triangulado de geometría arbitraria y
-  certificación nativa en los 17 TFM / 12 RID.
+- **Polygon navmesh** (`SceneNavMesh`): validated convex polygons, portals by shared edges
+  (including partial), budgeted A* graph, funnel string-pulling, snap to nearest point,
+  rectangles and bake from `TileMap` with radius erosion. Tests: `SceneNavMeshTests` (5).
+- **Tilemap stamps** (`TilePattern`/`TileMapStamps`): patterns, Bresenham lines, filled/outline
+  rectangles and deterministic scatter with seed/density. Tests: `SceneCompletenessExtrasTests`.
+- **Formal debug draw** (`SceneDebugDraw`): line/rect/circle/text commands per frame with size/NaN limits,
+  discard counter, Release opt-in and automatic cleanup in `SceneRuntime.Step`.
+- **Release test robustness**: `EngineDiagnosticsTests` adapts guard helper expectations to the
+  actual Debug/Release profile.
+- **Verification:** `Alis.Test` **1140** passed + 4 skipped in Debug and Release (`net8.0`);
+  `Engine.Test` 422/422; `Alis` Release `netstandard2.0` succeeded. Code commit: `492764760`.
+- **Honest pending gaps** for further expansion: GPU pipeline for 2D lights/materials and normal maps,
+  asset codecs for prefabs/timelines/skeletons, TMX import, virtualized lists/RTL shaping,
+  advanced skeleton constraints/attachments, triangulated navmesh for arbitrary geometry and
+  native certification on the 17 TFM / 12 RID.
 
-## Cobertura de pruebas al 100% (26/12/2026)
+## Test coverage at 100% (26/12/2026)
 
-- **Pruebas de ramas añadidas**: `Engine2DBranchCoverageTests` (14), `Engine2DBranchCoverage2Tests` (6) y
-  `Engine2DBranchCoverage3Tests` (3), junto con ampliaciones en `GraphicSpriteContextCoverageTests`,
-  `Engine2DGlRendererResidualTests` y `EngineDiagnosticsCliCoverageTests`, cubren las condiciones limite de
-  entrada/animacion/audio/navegacion/UI/render/scripting/guardado/tilemaps/VFX/esqueletos, ademas de las
-  ramas de `GraphicManager`, `Sprite` y `ContextHandler`.
-- **Ajustes de produccion sin exclusiones**: se simplificaron condiciones defensivas o inalcanzables en
-  `Engine2D` y `GraphicManager`/`Sprite` (por ejemplo `SceneTextLayout` usa `StringBuilder.ToString()`
-  explicito, se eliminan ternarios redundantes y la deteccion de navegador del icono usa
-  `Engine2DPlatform.IsBrowser()` testeable). No hay atributos `ExcludeFromCodeCoverage` en `Alis`.
-- **Cobertura medida con `coverlet.collector`** (`Alis.Test`, Debug `net8.0`): **100% de lineas**
-  (`21849/21849`) y **100% de ramas** (`8567/8567`). `Alis.Test`: **1341 superadas + 4 omitidas**.
-- **Verificacion completa**: `Alis.Test` Debug y Release correctas; `Engine.Test` 422/422 en Debug y Release;
-  `Installer.Test` 9/9; `Alis` Release `netstandard2.0` compila con 0 errores. Commit del codigo:
+- **Branch tests added**: `Engine2DBranchCoverageTests` (14), `Engine2DBranchCoverage2Tests` (6) and
+  `Engine2DBranchCoverage3Tests` (3), together with expansions in `GraphicSpriteContextCoverageTests`,
+  `Engine2DGlRendererResidualTests` and `EngineDiagnosticsCliCoverageTests`, cover boundary conditions of
+  input/animation/audio/navigation/UI/render/scripting/save/tilemaps/VFX/skeletons, plus the
+  branches of `GraphicManager`, `Sprite` and `ContextHandler`.
+- **Production adjustments without exclusions**: defensive or unreachable conditions were simplified in
+  `Engine2D` and `GraphicManager`/`Sprite` (for example `SceneTextLayout` uses explicit
+  `StringBuilder.ToString()`, redundant ternaries are removed and browser detection for the icon uses
+  testable `Engine2DPlatform.IsBrowser()`). There are no `ExcludeFromCodeCoverage` attributes in `Alis`.
+- **Coverage measured with `coverlet.collector`** (`Alis.Test`, Debug `net8.0`): **100% lines**
+  (`21849/21849`) and **100% branches** (`8567/8567`). `Alis.Test`: **1341 passed + 4 skipped**.
+- **Full verification**: `Alis.Test` Debug and Release succeeded; `Engine.Test` 422/422 in Debug and Release;
+  `Installer.Test` 9/9; `Alis` Release `netstandard2.0` compiles with 0 errors. Code commit:
   `792157a4c`.
 
-## Corrección de entrada de texto en el editor y Hub (26/12/2026)
+## Text input fix in editor and Hub (26/12/2026)
 
-- **macOS (`MacNativePlatform`)**: los eventos `keyDown` acumulan caracteres UTF-8 imprimibles en un buffer
-  consumido por `TryGetLastInputCharacters`, filtran atajos con `Control`/`Command` y registran los
-  modificadores de `Command` izquierdo/derecho. Antes la implementación devolvía siempre `false` y no
-  llegaba ningún carácter a ImGui.
-- **Wrappers ImGui (`ImGuiP4`/`ImGuiIOPtr`)**: `InputText`, `InputTextMultiline` e `InputTextWithHint`
-  usan buffers nativos reales terminados en NUL (antes las sobrecargas `byte[]`, `ref string` y multilínea
-  pasaban `IntPtr.Zero` o arrays temporales y perdían el texto editado). `AddInputCharactersUtf8` añade el
-  terminador NUL para que el nativo no lea fuera del array.
-- **Motor (`Engine.ProcessKeyWithImgui`)**: se eliminó el bloque duplicado de mapeo de teclado, se corrigió
-  el mapeo de teclado numérico y se envían a ImGui los modificadores `Shift`, `Ctrl`, `Alt` y `Super`.
-  `ProcessPendingInput` entrega los caracteres UTF-8 capturados por la plataforma.
-- **Hub**: `ProjectsSection` y `LearnSection` usan `UiTextBuffer` persistentes en lugar de punteros ANSI
-  temporales o strings locales, de modo que búsqueda, nombre de proyecto, ruta y versión conservan lo
-  escrito entre frames.
-- **Pruebas**: `TextInputTests` (11) cubren foco por clic, escritura, borrado, wrappers de ImGui,
-  modificadores, entrega de caracteres y Hub; las pruebas de macOS cubren captura UTF-8, supresión de
-  atajos y limpieza del buffer. Suites focalizadas: `Engine.Test` 11/11, `Graphic.Ui.Test` 155/155 y 79/79,
+- **macOS (`MacNativePlatform`)**: `keyDown` events accumulate printable UTF-8 characters in a buffer
+  consumed by `TryGetLastInputCharacters`, filter shortcuts with `Control`/`Command` and record
+  left/right `Command` modifiers. Previously the implementation always returned `false` and no character
+  reached ImGui.
+- **ImGui wrappers (`ImGuiP4`/`ImGuiIOPtr`)**: `InputText`, `InputTextMultiline` and `InputTextWithHint`
+  use real NUL-terminated native buffers (previously the `byte[]`, `ref string` and multiline overloads
+  passed `IntPtr.Zero` or temporary arrays and lost edited text). `AddInputCharactersUtf8` adds the
+  NUL terminator so the native code does not read past the array.
+- **Engine (`Engine.ProcessKeyWithImgui`)**: the duplicated keyboard mapping block was removed, numeric keypad mapping was fixed
+  and `Shift`, `Ctrl`, `Alt` and `Super` modifiers are sent to ImGui.
+  `ProcessPendingInput` delivers the UTF-8 characters captured by the platform.
+- **Hub**: `ProjectsSection` and `LearnSection` use persistent `UiTextBuffer`s instead of temporary ANSI
+  pointers or local strings, so search, project name, path and version retain what was
+  typed between frames.
+- **Tests**: `TextInputTests` (11) cover click focus, typing, deletion, ImGui wrappers,
+  modifiers, character delivery and Hub; macOS tests cover UTF-8 capture, shortcut suppression
+  and buffer cleanup. Focused suites: `Engine.Test` 11/11, `Graphic.Ui.Test` 155/155 and 79/79,
   `Graphic.Test` macOS 62/62.

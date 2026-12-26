@@ -1,539 +1,543 @@
-# 04 — Arquitectura técnica
+# 04 — Technical architecture
 
-> Describe cómo está construido el juego **hoy** y cómo debe crecer para las fases 4–6. Los
-> archivos citados están bajo `src/Game/` con espacio de nombres
+> Describes how the game is built **today** and how it must grow for phases 4–6. The
+> cited files are under `src/Game/` with namespace
 > `Alis.Sample.Ancient.Wars.Sparta.Game.*`.
 
-<p align="center"><img src="screenshoots/11_gameplay_base.png" alt="Render 2D de la base y HUD inmediato sobre el mundo simulado." width="760"><br><sub>Render 2D de la base y HUD inmediato sobre el mundo simulado.</sub></p>
+<p align="center"><img src="screenshoots/11_gameplay_base.png" alt="2D render of the base and immediate HUD over the simulated world." width="760"><br><sub>2D render of the base and immediate HUD over the simulated world.</sub></p>
 
 
-<p align="center"><img src="screenshoots/18_gameplay_event_log.png" alt="Registro de eventos F12 en su columna derecha sin solapes." width="760"><br><sub>Registro de eventos F12 en su columna derecha sin solapes.</sub></p>
+<p align="center"><img src="screenshoots/18_gameplay_event_log.png" alt="F12 event log in its right column without overlaps." width="760"><br><sub>F12 event log in its right column without overlaps.</sub></p>
 
 
-## 1. Principios
+## 1. Principles
 
-1. **La simulación es C# puro.** `Game/Sim`, `Game/Ai` y `Game/Missions` no usan OpenGL ni el ECS
-   (solo `System.Numerics`; la capa de datos usa el JSON de ALIS
-   `Alis.Core.Aspect.Data.Json` mediante `AlisJson`/`JsonRead`, sin `System.Text.Json` ni reflexión). Se ejecuta en headless en microsegundos por tick y se prueba sin ventana.
-2. **Tick fijo de 30 Hz determinista.** `SimWorld.Step()` avanza 1/30 s. `RtsGame.OnUpdate` acumula
-   tiempo real y ejecuta 0..16 ticks por fotograma según la velocidad (1×/2×/4×), con pausa.
-   Un solo hilo, orden de iteración estable (listas + ids), RNG xorshift con semilla fija
-   (`MissionSeed = 20261220`), sin `DateTime`/`Random` del sistema en la simulación. `SimHash`
-   (FNV-1a sobre tick, RNG, jugadores, unidades, edificios, nodos y cadáveres) permite comparar
-   ejecuciones.
-3. **Comandos como datos, eventos como salida.** El jugador y la IA generan objetos `SimCommand`
-   que se aplican al inicio del tick; la simulación emite `SimEvent` que la presentación y las
-   misiones consumen. La UI nunca muta el estado de simulación directamente.
-4. **Un único componente guionado.** `RtsGame` es el único componente con lógica en la escena. Las
-   unidades y edificios son `GameObject` con `Transform` + `Sprite` (vistas “tontas”) creados,
-   movidos y borrados por `ViewSync`. Motivo: el reparto de eventos de teclado y el ciclo de vida
-   del ECS recorren todas las entidades con `Info` y todos sus componentes; con cientos de
-   unidades eso es caro y no determinista. Además, las entidades creadas en tiempo de ejecución no
-   reciben inyección de `Context` automáticamente.
-5. **Presentación desacoplada por fases del frame.** `OnUpdate` (input → simulación → eventos →
-   HUD.Update) y `OnBeforeDraw` (fuera del `Scene.Update`, donde el ECS permite cambios
-   estructurales inmediatos: sincronizar vistas, cámara y construir el `UiBatch`). Después
-   `GraphicManager.OnDraw` pinta escena y overlay.
-6. **Datos validados.** `GameDatabase.LoadDefault()` lee recursos embebidos; `Validate()` y
-   `ValidateMission()` devuelven listas de errores. Los tests comprueban los datos reales y que los
-   errores se detectan.
+1. **The simulation is pure C#.** `Game/Sim`, `Game/Ai` and `Game/Missions` do not use OpenGL or the ECS
+   (only `System.Numerics`; the data layer uses ALIS JSON
+   `Alis.Core.Aspect.Data.Json` through `AlisJson`/`JsonRead`, without `System.Text.Json` or reflection). It runs headless in microseconds per tick and is tested without a window.
+2. **Deterministic fixed 30 Hz tick.** `SimWorld.Step()` advances 1/30 s. `RtsGame.OnUpdate` accumulates
+   real time and runs 0..16 ticks per frame according to speed (1×/2×/4×), with pause.
+   Single thread, stable iteration order (lists + ids), xorshift RNG with a fixed seed
+   (`MissionSeed = 20261220`), no system `DateTime`/`Random` in the simulation. `SimHash`
+   (FNV-1a over tick, RNG, players, units, buildings, nodes and corpses) allows comparing
+   runs.
+3. **Commands as data, events as output.** The player and AI generate `SimCommand` objects
+   that are applied at the start of the tick; the simulation emits `SimEvent` that presentation and
+   missions consume. The UI never mutates simulation state directly.
+4. **A single scripted component.** `RtsGame` is the only component with logic in the scene. Units
+   and buildings are `GameObject`s with `Transform` + `Sprite` ("dumb" views) created,
+   moved and deleted by `ViewSync`. Reason: keyboard event dispatch and the ECS lifecycle
+   traverse all entities with `Info` and all their components; with hundreds of
+   units that is expensive and non-deterministic. Also, entities created at runtime do not
+   receive automatic `Context` injection.
+5. **Presentation decoupled by frame phases.** `OnUpdate` (input → simulation → events →
+   HUD.Update) and `OnBeforeDraw` (outside `Scene.Update`, where the ECS allows immediate
+   structural changes: synchronize views, camera and build the `UiBatch`). Then
+   `GraphicManager.OnDraw` paints the scene and overlay.
+6. **Validated data.** `GameDatabase.LoadDefault()` reads embedded resources; `Validate()` and
+   `ValidateMission()` return lists of errors. Tests check the real data and that
+   errors are detected.
 
-## 2. Capas y carpetas
+## 2. Layers and folders
 
 ```text
 Game/
 ├─ RtsGame.cs                # Director: IOnUpdate, IOnBeforeDraw, IOnPressKey/Hold/Release, IHasContext<Context>
-├─ Core/SimHash.cs           # Hash FNV-1a del estado
+├─ Core/SimHash.cs           # FNV-1a state hash
 ├─ Localization/
-│  ├─ Loc.cs                # Fachada sobre Alis.Extension.Language.Translator (strings-en/es/fr.json, EN por defecto)
-│  ├─ LocalizedText.cs      # Valor { en, es, fr } o clave traducible (LocalizedText.FromKey) para datos y UI
+│  ├─ Loc.cs                # Facade over Alis.Extension.Language.Translator (strings-en/es/fr.json, EN by default)
+│  ├─ LocalizedText.cs      # { en, es, fr } value or translatable key (LocalizedText.FromKey) for data and UI
 ├─ Data/
 │  ├─ Definitions.cs         # POCOs: FactionDef, EquipmentDef, TechDef, BuildingDef, UnitDef, MissionDef…
-│  └─ GameDatabase.cs        # Carga JSON embebido, índices por id, Validate(), ValidateMission()
+│  └─ GameDatabase.cs        # Loads embedded JSON, indexes by id, Validate(), ValidateMission()
 ├─ Sim/
 │  ├─ SimTypes.cs            # Enums (ResourceKind, Stance, Formation, UnitState, UnitOrder, AlertKind, ObjectiveState), Loadout, Rng, SimMath, SimConstants
 │  ├─ SimEntities.cs         # Unit, Building, ResourceNode, Corpse, PlayerState, QueueItem
 │  ├─ SimCommands.cs         # 16 comandos
 │  ├─ SimEvents.cs           # 14 eventos
-│  ├─ MapGrid.cs             # Terreno, ocupación (edificios + nodos), walkability, snap de celdas, línea transitable, validación de huella
-│  ├─ SimWorld.cs            # Estado, inicialización, Step(), recursos, almacenes, cálculo de daño, armadura, auras
+│  ├─ MapGrid.cs             # Terrain, occupancy (buildings + nodes), walkability, cell snapping, traversable line, footprint validation
+│  ├─ SimWorld.cs            # State, initialization, Step(), resources, storages, damage calculation, armor, auras
 │  ├─ SimWorld.Commands.cs   # ApplyCommands + handlers + SpawnUnit/SpawnBuilding + CompleteBuilding + FindSpotNear…
 │  ├─ SimWorld.Movement.cs   # RequestMoveTo, ProcessPathQueue, MoveAlongPath (velocidades), Arrived, OnUnitArrived
-│  ├─ SimPhysics.cs          # Adaptador sobre Alis.Core.Physic: WorldPhysic, cuerpos/fixtures, filtros, raycasts, AABB y sensor de separación
-│  ├─ SimWorld.Economy.cs    # UpdateEconomy (tala, obra, granja/mina, colas), Finish* , UpdateUpkeepAndStarvation
+│  ├─ SimPhysics.cs          # Adapter over Alis.Core.Physic: WorldPhysic, bodies/fixtures, filters, raycasts, AABB and separation sensor
+│  ├─ SimWorld.Economy.cs    # UpdateEconomy (logging, construction, farm/mine, queues), Finish* , UpdateUpkeepAndStarvation
 │  └─ SimWorld.Combat.cs     # UpdateCombat, Engage/UpdateEngagement, ExecuteAttack, GrantHeroXp, FindAutoTarget, KillUnit, DestroyBuilding, CleanupDead
 ├─ Ai/
-│  ├─ Pathfinder.cs          # A* 8-dir (sin cortar esquinas, octil), cola con presupuesto, snap de inicio/meta, contadores
-│  ├─ FormationLayouts.cs    # Slots de línea/columna/libre
-│  └─ AiDirector.cs          # Ingresos, entrenamiento, oleadas
+│  ├─ Pathfinder.cs          # 8-dir A* (no corner cutting, octile), budgeted queue, start/goal snapping, counters
+│  ├─ FormationLayouts.cs    # Line/column/free slots
+│  └─ AiDirector.cs          # Income, training, waves
 ├─ Missions/
-│  ├─ MissionRuntime.cs      # Objetivos, recompensas, Finish()
-│  ├─ CampaignDialogue.cs    # Árboles de diálogo de campaña sobre Alis.Extension.Language.Dialogue
-│  ├─ CinematicCatalog.cs    # Catálogo data-driven de prólogos, 12 misiones y escaramuza (JSON AOT-safe)
-│  └─ CinematicDirector.cs   # Reproducción de planos, subtítulos, voces, avance/omisión
-├─ Audio/                    # AudioCatalog (289 clips propios) + GameAudio (música adaptativa, SFX, voces y narración)
+│  ├─ MissionRuntime.cs      # Objectives, rewards, Finish()
+│  ├─ CampaignDialogue.cs    # Campaign dialogue trees over Alis.Extension.Language.Dialogue
+│  ├─ CinematicCatalog.cs    # Data-driven catalog of prologues, 12 missions and skirmish (AOT-safe JSON)
+│  └─ CinematicDirector.cs   # Playback of shots, subtitles, voices, advance/skip
+├─ Audio/                    # AudioCatalog (289 own clips) + GameAudio (adaptive music, SFX, voices and narration)
 └─ Presentation/
-   ├─ CameraRig.cs           # Centro/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply al GameObject cámara
-   ├─ CinematicCamera.cs     # Anclas semánticas, interpolación de centro/zoom, deriva y sacudida de planos
-   ├─ ViewSync.cs            # Vistas animadas: terreno, agua, nodos, unidades, edificios, cadáveres, flechas, efectos y adjuntos; encola sombras y partículas
-   ├─ ParticleEffects.cs     # Emisores de polvo, humo, chispas, madera, hojas, sangre, agua y magia sobre el módulo Graphic
-   ├─ Animation/SpriteAnimation.cs # Clips de hojas, reproductor y atlas fx_world
-   ├─ SelectionState.cs      # Unidades seleccionadas + edificio seleccionado, Prune(), OwnUnits/OwnUnitIds
-   ├─ HudFrame.cs            # Snapshot por frame para el HUD
-   └─ UiBatch/UiTheme/UiAssets/FrontEndCatalog y HudController.* # interfaz completa con arte propio (menús, perfiles, opciones, guardado, multijugador, HUD, chat, cinemáticas y diplomacia)
+   ├─ CameraRig.cs           # Center/zoom, ScreenToSim/SimToScreen, ZoomAt, Clamp, Apply to the camera GameObject
+   ├─ CinematicCamera.cs     # Semantic anchors, center/zoom interpolation, drift and shot shake
+   ├─ ViewSync.cs            # Animated views: terrain, water, nodes, units, buildings, corpses, arrows, effects and attachments; enqueues shadows and particles
+   ├─ ParticleEffects.cs     # Dust, smoke, spark, wood, leaf, blood, water and magic emitters on the Graphic module
+   ├─ Animation/SpriteAnimation.cs # Sheet clips, player and fx_world atlas
+   ├─ SelectionState.cs      # Selected units + selected building, Prune(), OwnUnits/OwnUnitIds
+   ├─ HudFrame.cs            # Per-frame snapshot for the HUD
+   └─ UiBatch/UiTheme/UiAssets/FrontEndCatalog y HudController.* # complete interface with original art (menus, profiles, options, save, multiplayer, HUD, chat, cinematics and diplomacy)
 ```
 
-Dependencias permitidas: `Presentation → Sim/Data/Core` (lectura de estado, comandos); `Sim → Data/Core`;
-`RtsGame → todo`. La simulación **no** conoce `Presentation`, `RtsGame`, ECS ni GL.
+Allowed dependencies: `Presentation → Sim/Data/Core` (state reading, commands); `Sim → Data/Core`;
+`RtsGame → everything`. The simulation **does not** know about `Presentation`, `RtsGame`, ECS or GL.
 
-## 3. Flujo de ejecución por frame
+## 3. Per-frame execution flow
 
 ```text
 RtsGame.OnUpdate (SceneManager.OnUpdate → Scene.Update):
-  1. Inicialización perezosa (una vez): carga DB y misión, crea cámara y ViewSync, StartMission().
-  2. dt = clamp(TimeManager.DeltaTime, 1/60 … 0,1); fps suavizado.
-  3. UpdatePointer(): Context.Pointer (normalizado) → píxeles lógicos → _pointerSim con CameraRig.
-  4. ProcessPressedKeys(): cola de OnPressKey → HandleKey (Esc, pausa, velocidad, estancias, formaciones…).
-  5. HandleCameraInput(): WASD/flechas (OnHoldKey), arrastre botón central, rueda (zoom anclado),
-     arrastre en minimapa.
-  6. HandleMouse(): clic/arrastre HUD (regiones de HudController) o mundo (caja, clic simple/doble),
-     colocación de edificios, atacar-mover, clic derecho contextual → comandos.
-  7. StepSimulation(): acumulador += dt * Speed; mientras ≥ 1/30 → World.Step() (máx. 16).
-  8. DrainSimEvents(): Alert → notificación/SFX; Attack → proyectil o impacto + SFX; bajas,
-     obras, tecnología, oleada, objetivos y fin de misión → SFX y calor de combate.
-  9. PruneTransientState(): quita muertos de la selección, valida el edificio en colocación.
- 10. _hud.Update(world, dt): expira notificaciones, estima tasas de ingresos cada 0,5 s.
- 11. UpdateAudio(dt): AudioEngine.Update + MusicDirector.Update; calor de combate, banda
-     calma/tensa/guerra, estado musical según pantalla, ambiente por misión y vida del mundo
-     (trabajo/martilleo/fuego visibles).
- 12. UpdateDebug(): texto de F3 (cada 0,2 s). Demo/auto-captura si hay variables de entorno.
+  1. Lazy initialization (once): loads DB and mission, creates camera and ViewSync, StartMission().
+  2. dt = clamp(TimeManager.DeltaTime, 1/60 … 0.1); smoothed FPS.
+  3. UpdatePointer(): Context.Pointer (normalized) → logical pixels → _pointerSim with CameraRig.
+  4. ProcessPressedKeys(): OnPressKey queue → HandleKey (Esc, pause, speed, stances, formations…).
+  5. HandleCameraInput(): WASD/arrows (OnHoldKey), middle-button drag, wheel (anchored zoom),
+     minimap drag.
+  6. HandleMouse(): HUD click/drag (HudController regions) or world (box, single/double click),
+     building placement, attack-move, contextual right-click → commands.
+  7. StepSimulation(): accumulator += dt * Speed; while ≥ 1/30 → World.Step() (max. 16).
+  8. DrainSimEvents(): Alert → notification/SFX; Attack → projectile or impact + SFX; casualties,
+     construction, technology, wave, objectives and mission end → SFX and combat heat.
+  9. PruneTransientState(): removes dead units from the selection, validates the building being placed.
+ 10. _hud.Update(world, dt): expires notifications, estimates income rates every 0.5 s.
+ 11. UpdateAudio(dt): AudioEngine.Update + MusicDirector.Update; combat heat,
+     calm/tense/war band, music state per screen, per-mission ambience and world life
+     (visible work/hammering/fire).
+ 12. UpdateDebug(): F3 text (every 0.2 s). Demo/auto-capture when environment variables are set.
  13. _heldNow.Clear().
 
-RtsGame.OnBeforeDraw (SceneManager.OnBeforeDraw, fuera de Scene.Update):
-  1. _views.Sync(_lastRealDt): crea/actualiza/borra sprites animados por hojas (unidades con vista
-     canónica de 8 direcciones + espejo, edificios con fachada 2,5D determinista, agua, nodos),
-     avanza flechas/efectos transitorios, adjunta estados/auras/humo/fuego, sincroniza efectos de
-     golpe/trabajo con el frame de impacto, emite partículas (pasos, trabajo, daño, estados,
-     clima/eventos) y encola sombras + partículas en `Context.WorldEffects`.
-  2. Camera.Apply(_cameraEntity): Transform y Camera.Resolution = viewport / zoom.
-  3. _hud.Build(Context.Ui, frame): overlays de mundo (anillo de selección pulsante, destello de
-     golpe, barras, niebla) + paneles + overlays modales + tooltips; reconstruye regiones clicables.
+RtsGame.OnBeforeDraw (SceneManager.OnBeforeDraw, outside Scene.Update):
+  1. _views.Sync(_lastRealDt): creates/updates/deletes sheet-animated sprites (units with a
+     canonical 8-direction view + mirror, deterministic 2.5D facade buildings, water, nodes),
+     advances transient arrows/effects, attaches statuses/auras/smoke/fire, synchronizes hit/work
+     effects with the impact frame, emits particles (footsteps, work, damage, statuses,
+     weather/events) and enqueues shadows + particles in `Context.WorldEffects`.
+  2. Camera.Apply(_cameraEntity): Transform and Camera.Resolution = viewport / zoom.
+  3. _hud.Build(Context.Ui, frame): world overlays (pulsing selection ring, hit flash,
+     bars, fog) + panels + modal overlays + tooltips; rebuilds clickable regions.
 
 GraphicManager.OnDraw (4_Operation/Graphic):
-  1. platform.PollEvents(); UpdatePointerState(); reparto de teclas (OnPress/OnHold/OnRelease) → RtsGame.
-  2. RenderScene(): sprites ordenados por Depth (SortSpritesByDepth) + colliders si Debug;
-     `WorldEffectsRenderer` dibuja las sombras por lotes entre los sprites de fondo (`Depth < 0`) y
-     los de primer plano (`Depth >= 0`), dibuja las partículas después de todos los sprites y
-     `GraphicManager` vacía `Context.WorldEffects`.
-  3. RenderUiOverlay(): UiRenderer dibuja solid + texto del UiBatch (y lo vacía).
-  4. Captura de fotograma si está pedida; SwapBuffers.
+  1. platform.PollEvents(); UpdatePointerState(); key dispatch (OnPress/OnHold/OnRelease) → RtsGame.
+  2. RenderScene(): sprites sorted by Depth (SortSpritesByDepth) + colliders when Debug;
+     `WorldEffectsRenderer` draws batched shadows between background sprites (`Depth < 0`) and
+     foreground sprites (`Depth >= 0`), draws particles after all sprites and
+     `GraphicManager` clears `Context.WorldEffects`.
+  3. RenderUiOverlay(): UiRenderer draws solids + UiBatch text (and clears it).
+  4. Frame capture if requested; SwapBuffers.
 ```
 
-### 3.1 Exportación Web (`browser-wasm`)
+### 3.1 Web export (`browser-wasm`)
 
-La plataforma web es una capa fina sobre el mismo ECS y la misma simulación; el juego no contiene
-ramas de navegador salvo la persistencia y el título:
+The web platform is a thin layer over the same ECS and the same simulation; the game contains no
+browser branches except persistence and the title:
 
-- **Perfil de compilación:** `src/Alis.Sample.Ancient.Wars.Sparta.csproj` detecta
-  `RuntimeIdentifier=browser-wasm` y sustituye el AOT nativo por Mono WebAssembly + Emscripten
-  (`PublishAot=false`, `WasmBuildNative=true`, `EmccFlags` con ES3/WebGL2 —y
-  `GL_ENABLE_GET_PROC_ADDRESS` solo en .NET 10 porque el Emscripten 3.1.34 de .NET 8 ya lo trae por
-  defecto— y `EmccExtraLDFlags` con `-lGL -lopenal`, `WasmMainJSPath`/`WasmMainHTMLPath` en
-  `src/web/`). Los `NativeFileReference` aportan `native/alis_web.c` y los stubs `emscripten.c`,
-  `libEGL.c` y `openal32.c` para que el recolector de P/Invoke del runtime genere las tablas;
-  `.config/Config.props` evita que el SDK web de .NET 8 fuerce `OutputType=Exe` en las bibliotecas
-  referenciadas. El resto de RIDs no entra en este bloque y conserva su AOT y backend de escritorio.
-- **Host:** `src/web/index.html` (canvas adaptable al viewport del navegador, pantalla de carga y
-  overlay de errores),
-  `src/web/main.js` (carga `dotnet.js`, `withModuleConfig({ canvas })`,
-  `runMain(getConfig().mainAssemblyName, queryArgs)` compatible con .NET 8/10 y foco) y
-  `src/web/native/alis_web.c` (`EM_JS` para consola, título, icono, pantalla completa/pointer lock,
-  `localStorage` y eventos HTML5). El bundle publicado (`AppBundle/`) contiene `index.html`,
-  `main.js`, `_framework/`, `app.ico` y `app.bmp`; se sirve por HTTP(s), nunca `file://`.
-- **Bucle:** `ContextHandler` comprueba `OperatingSystem.IsBrowser()` y llama a
-  `Emscripten.SetMainLoopArg` con un callback `[UnmanagedCallersOnly]` y un `GCHandle` al handler.
-  Cada `requestAnimationFrame` ejecuta un frame (`RunFrame`) salvo que el límite de FPS configurado
-  (`GraphicSetting.TargetFrames`, 30/60/120) pida saltar ese callback por llegar demasiado pronto;
-  al terminar la partida cancela el bucle y ejecuta `OnStop`/`OnExit` una sola vez. No hay
-  `Thread.Sleep` ni bucle bloqueante: el runtime JavaScript/Mono devuelve el control al navegador
-  entre frames.
-- **Entrada:** `WebAssemblyPlatform` registra callbacks mediante punteros `[UnmanagedCallersOnly]`
-  (evitando `Marshal.GetFunctionPointerForDelegate`, que falla en wasm) y conserva la instancia
-  actual en `s_current`. `alis_web.c` registra los listeners de Emscripten sobre `#canvas`/ventana,
-  convierte coordenadas CSS del canvas a píxeles lógicos del juego, mantiene los flags de
-  modificadores (`getModifierFlags` → `IModifierKeySource`, expuesto en `PointerState`), traduce
-  botones y acumula la rueda; `PollEvents` latching y `ConsumeMouseWheel` entregan un único delta
-  por frame aunque el ECS consulte la plataforma varias veces. Foco, blur, resize, cierre y
-  gamepads quedan conectados por el mismo puente.
-- **Resolución web y entrada:** `#canvas` ocupa todo el viewport (`100vw×100vh`); en cada
-  `GetWindowMetrics`/resize, `alis_web.c` redimensiona el *backing store* a
-  `innerWidth×innerHeight × min(devicePixelRatio, 2)`, ajusta el CSS al tamaño de la ventana y
-  `WebAssemblyPlatform` publica esas dimensiones lógicas/físicas. Así el framebuffer GL coincide
-  con el canvas real en pantallas Retina (antes el buffer 1280×720 se dibujaba con un viewport 2×
-  y se veía ampliado/recortado), el layout del front-end y de partida se recalcula al cambiar la
-  ventana y `to_logical_x/y` traduce los clics sin desfases; el perfil de resolución no fuerza un
-  tamaño mayor que el navegador.
-- **Render WebGL2:** `GraphicManager.CreateNativePlatform()` devuelve `WebAssemblyPlatform` bajo
-  `browserwasm`/`webassembly`/`browser`; `GraphicManager` usa la ruta del icono servida por el host
-  en navegador. `Gl.WebGLMode` se activa al crear el contexto y `Gl.ShaderSource` llama a
-  `AdaptShaderForWebGL` (mueve `#version` a la primera línea, lo cambia a `#version 300 es` e
-  inyecta `highp float/int` si faltan); `Sprite` y `BoxCollider` emiten directamente GLSL ES 3.00,
-  y `Sprite.InitializeSharedResources` enlaza el programa antes de fijar `glUniform1i` para evitar
-  el `GL_INVALID_OPERATION` (0x502) del primer frame.
-- **Audio:** `Player.CheckOs()` elige `BrowserPlayer` en navegador. Todos los reproductores comparten
-  un único dispositivo/contexto OpenAL (creado bajo lock y activado con `alcMakeContextCurrent`),
-  cada voz posee su `source`/`buffer` y los libera en `Stop`; `Playing` consulta
-  `alGetSourcei(AL_SOURCE_STATE)`; `Pause`/`Resume` usan `alSourcePause`/`alSourcePlay` y `PlayLoop`
-  fija `AL_LOOPING`. La ganancia se aplica con `alisSetSourceGain(uint, int)` (acotada a 0..100 en
-  C) en `browserwasm`, porque el intérprete fue incapaz de enlazar correctamente un P/Invoke de
-  `alSourcef` con `float`; en escritorio se mantiene `alSourcef` y el evento inmediato de fin de
-  reproducción que esperan las pruebas nativas. El primer gesto del usuario es necesario para que
-  el navegador permita el `AudioContext`.
-- **Persistencia:** `PersistentStorage` centraliza el acceso a archivos: en escritorio delega en
-  `System.IO.File`/`Directory` y en navegador llama a `alisStorageGet/Set/Remove/Keys`, que usan
-  `window.localStorage` con prefijo `alis:` y devuelven cadenas alojadas con `malloc` liberadas por
-  `alisStorageFree`. `ProfileStore` usa `/alis/AncientWarsSparta/profile.json` como ruta web por
-  defecto y tanto él como `SaveStore` y los perfiles múltiples leen/escriben a través de la
-  abstracción. El resto de la serialización usa el JSON de ALIS (`Alis.Core.Aspect.Data.Json` y el árbol/escritor
-  `AlisJson`), sin `System.Text.Json` ni reflexión para no romper AOT en escritorio.
+- **Build profile:** `src/Alis.Sample.Ancient.Wars.Sparta.csproj` detects
+  `RuntimeIdentifier=browser-wasm` and replaces native AOT with Mono WebAssembly + Emscripten
+  (`PublishAot=false`, `WasmBuildNative=true`, `EmccFlags` with ES3/WebGL2 —and
+  `GL_ENABLE_GET_PROC_ADDRESS` only on .NET 10 because .NET 8's Emscripten 3.1.34 already includes it by
+  default— and `EmccExtraLDFlags` with `-lGL -lopenal`, `WasmMainJSPath`/`WasmMainHTMLPath` in
+  `src/web/`). The `NativeFileReference`s provide `native/alis_web.c` and the stubs `emscripten.c`,
+  `libEGL.c` and `openal32.c` so the runtime's P/Invoke collector generates the tables;
+  `.config/Config.props` prevents the .NET 8 web SDK from forcing `OutputType=Exe` on referenced
+  libraries. The rest of the RIDs do not enter this block and keep their AOT and desktop backend.
+- **Host:** `src/web/index.html` (canvas adapting to the browser viewport, loading screen and
+  error overlay),
+  `src/web/main.js` (loads `dotnet.js`, `withModuleConfig({ canvas })`,
+  `runMain(getConfig().mainAssemblyName, queryArgs)` compatible with .NET 8/10 and focus) and
+  `src/web/native/alis_web.c` (`EM_JS` for console, title, icon, fullscreen/pointer lock,
+  `localStorage` and HTML5 events). The published bundle (`AppBundle/`) contains `index.html`,
+  `main.js`, `_framework/`, `app.ico` and `app.bmp`; it is served over HTTP(s), never `file://`.
+- **Loop:** `ContextHandler` checks `OperatingSystem.IsBrowser()` and calls
+  `Emscripten.SetMainLoopArg` with an `[UnmanagedCallersOnly]` callback and a `GCHandle` to the handler.
+  Each `requestAnimationFrame` runs one frame (`RunFrame`) unless the configured FPS limit
+  (`GraphicSetting.TargetFrames`, 30/60/120) asks to skip that callback for arriving too early;
+  when the game ends it cancels the loop and runs `OnStop`/`OnExit` once. There is no
+  `Thread.Sleep` or blocking loop: the JavaScript/Mono runtime returns control to the browser
+  between frames.
+- **Input:** `WebAssemblyPlatform` registers callbacks via `[UnmanagedCallersOnly]` pointers
+  (avoiding `Marshal.GetFunctionPointerForDelegate`, which fails in wasm) and keeps the current
+  instance in `s_current`. `alis_web.c` registers Emscripten listeners on `#canvas`/window,
+  converts the canvas CSS coordinates to the game's logical pixels, keeps the modifier
+  flags (`getModifierFlags` → `IModifierKeySource`, exposed in `PointerState`), translates
+  buttons and accumulates the wheel; latching `PollEvents` and `ConsumeMouseWheel` deliver a single delta
+  per frame even if the ECS queries the platform several times. Focus, blur, resize, close and
+  gamepads are connected through the same bridge.
+- **Web resolution and input:** `#canvas` fills the whole viewport (`100vw×100vh`); on each
+  `GetWindowMetrics`/resize, `alis_web.c` resizes the *backing store* to
+  `innerWidth×innerHeight × min(devicePixelRatio, 2)`, sets the CSS to the window size and
+  `WebAssemblyPlatform` publishes those logical/physical dimensions. Thus the GL framebuffer matches
+  the real canvas on Retina screens (previously the 1280×720 buffer was drawn with a 2× viewport
+  and looked enlarged/cropped), the front-end and gameplay layout is recalculated when the
+  window changes and `to_logical_x/y` translates clicks without offsets; the resolution profile does not force
+  a size larger than the browser.
+- **WebGL2 render:** `GraphicManager.CreateNativePlatform()` returns `WebAssemblyPlatform` under
+  `browserwasm`/`webassembly`/`browser`; `GraphicManager` uses the icon path served by the host
+  in the browser. `Gl.WebGLMode` is enabled when creating the context and `Gl.ShaderSource` calls
+  `AdaptShaderForWebGL` (moves `#version` to the first line, changes it to `#version 300 es` and
+  injects `highp float/int` if missing); `Sprite` and `BoxCollider` emit GLSL ES 3.00 directly,
+  and `Sprite.InitializeSharedResources` links the program before setting `glUniform1i` to avoid
+  the first frame's `GL_INVALID_OPERATION` (0x502).
+- **Audio:** `Player.CheckOs()` chooses `BrowserPlayer` in the browser. All players share
+  a single OpenAL device/context (created under lock and activated with `alcMakeContextCurrent`),
+  each voice owns its `source`/`buffer` and frees them in `Stop`; `Playing` queries
+  `alGetSourcei(AL_SOURCE_STATE)`; `Pause`/`Resume` use `alSourcePause`/`alSourcePlay` and `PlayLoop`
+  sets `AL_LOOPING`. Gain is applied with `alisSetSourceGain(uint, int)` (clamped to 0..100 in
+  C) in `browserwasm`, because the interpreter was unable to correctly bind a P/Invoke to
+  `alSourcef` with `float`; on desktop `alSourcef` and the immediate end-of-playback event that
+  native tests expect are kept. The user's first gesture is required for the
+  browser to allow the `AudioContext`.
+- **Persistence:** `PersistentStorage` centralizes file access: on desktop it delegates to
+  `System.IO.File`/`Directory` and in the browser it calls `alisStorageGet/Set/Remove/Keys`, which use
+  `window.localStorage` with the `alis:` prefix and return `malloc`-allocated strings freed by
+  `alisStorageFree`. `ProfileStore` uses `/alis/AncientWarsSparta/profile.json` as the default web path
+  and both it and `SaveStore` and multiple profiles read/write through the
+  abstraction. The rest of serialization uses ALIS JSON (`Alis.Core.Aspect.Data.Json` and the `AlisJson`
+  tree/writer), without `System.Text.Json` or reflection so as not to break AOT on desktop.
 
-## 4. Sistemas de simulación (orden dentro de `SimWorld.Step`)
+## 4. Simulation systems (order inside `SimWorld.Step`)
 
-| # | Sistema | Dónde | Qué hace |
+| # | System | Where | What it does |
 |---|---|---|---|
-| 1 | Comandos | `SimWorld.Commands.cs` | `ApplyCommands()` despacha los comandos encolados; valida propiedad, costes, cola, población, equipo… |
-| 2 | Pathfinding | `SimWorld.Movement.cs`, `Pathfinder.cs` | `Pathfinder.ProcessQueue(PathBudgetPerTick=24, …)`; crea `unit.Path` o marca `DirectMove`; si falla, cancela la orden. |
-| 3 | Movimiento y física | `SimWorld.Movement.cs`, `SimPhysics.cs` | `PrevPos = Pos`; fija la velocidad lineal de cada cuerpo en `WorldPhysic.Step(1/30)` para seguir waypoints o la recta; el solver resuelve colisiones con estáticos y el sensor aplica separación suave; `OnUnitArrived` pasa a Gathering/Building/Salvaging/Working o vuelve a Idle. |
-| 4 | IA | `AiDirector.cs` | Ingresos, entrenamiento (cada 2,5 s), temporizador de oleadas; encola `MoveCommand` con atacar-mover. |
-| 5 | Economía | `SimWorld.Economy.cs` | Tala (0,8/s × multiplicador, carga 10), descarga en dropoff, obra (progreso/vida), trabajadores en granjas/minas (+0,95/+0,55 por trabajador), colas de unidades/tecnología/fabricación, saqueo (1,5 s) y auto-saqueo. |
-| 6 | Combate | `SimWorld.Combat.cs` | Temporizadores; adquisición; persecución con estancia/leash; ataque (cuerpo a cuerpo o a distancia) con daño, eventos, XP; retaliación pasiva; muerte → cadáver; edificio destruido → rejilla libre. |
-| 7 | Limpieza | `SimWorld.Combat.cs` | Elimina muertos, edificios destruidos, cadáveres caducados y nodos agotados. |
-| 8 | Mantenimiento | `SimWorld.Economy.cs` | Consumo de alimento por unidad; hambruna tras 6 s (2 %/s hasta el 10 %). |
-| 9 | Misión | `MissionRuntime.Tick` | Evalúa objetivos pendientes, concede recompensas, decide victoria/derrota; al final `Ended/Victory`. |
+| 1 | Commands | `SimWorld.Commands.cs` | `ApplyCommands()` dispatches queued commands; validates ownership, costs, queue, population, equipment… |
+| 2 | Pathfinding | `SimWorld.Movement.cs`, `Pathfinder.cs` | `Pathfinder.ProcessQueue(PathBudgetPerTick=24, …)`; creates `unit.Path` or marks `DirectMove`; if it fails, cancels the order. |
+| 3 | Movement and physics | `SimWorld.Movement.cs`, `SimPhysics.cs` | `PrevPos = Pos`; sets each body's linear velocity in `WorldPhysic.Step(1/30)` to follow waypoints or the straight line; the solver resolves collisions with static bodies and the sensor applies soft separation; `OnUnitArrived` switches to Gathering/Building/Salvaging/Working or returns to Idle. |
+| 4 | AI | `AiDirector.cs` | Income, training (every 2.5 s), wave timer; queues `MoveCommand` with attack-move. |
+| 5 | Economy | `SimWorld.Economy.cs` | Chopping (0.8/s × multiplier, carry 10), unloading at dropoff, construction (progress/health), workers on farms/mines (+0.95/+0.55 per worker), unit/technology/crafting queues, looting (1.5 s) and auto-looting. |
+| 6 | Combat | `SimWorld.Combat.cs` | Timers; acquisition; chase with stance/leash; attack (melee or ranged) with damage, events, XP; passive retaliation; death → corpse; destroyed building → free grid. |
+| 7 | Cleanup | `SimWorld.Combat.cs` | Removes dead units, destroyed buildings, expired corpses and exhausted nodes. |
+| 8 | Upkeep | `SimWorld.Economy.cs` | Food consumption per unit; starvation after 6 s (2 %/s down to 10 %). |
+| 9 | Mission | `MissionRuntime.Tick` | Evaluates pending objectives, grants rewards, decides victory/defeat; at the end `Ended/Victory`. |
 
-Tras terminar la misión, `Step()` sigue aplicando comandos y limpiando, pero no avanza sistemas.
+After the mission ends, `Step()` keeps applying commands and cleaning up, but does not advance systems.
 
-### 4.1 Cinemáticas (`CinematicCatalog`, `CinematicDirector`, `CinematicCamera`)
+### 4.1 Cinematics (`CinematicCatalog`, `CinematicDirector`, `CinematicCamera`)
 
-- **Datos:** `src/Assets/Data/cinematics.json` (AOT-safe con `Alis.Core.Aspect.Data.Json`) contiene 3 secuencias
-  de campaña, 12 de misión y 1 de escaramuza; cada plano declara `id`, `speaker`, `text`,
-  `from`/`to`, `zoomFrom`/`zoomTo`, `duration`, `easing` y `effect`. Las claves de hablante/texto
-  viven en las tres tablas `strings-{en,es,fr}.json`; los clips de voz se derivan por convención
+- **Data:** `src/Assets/Data/cinematics.json` (AOT-safe with `Alis.Core.Aspect.Data.Json`) contains 3 campaign
+  sequences, 12 mission sequences and 1 skirmish sequence; each shot declares `id`, `speaker`, `text`,
+  `from`/`to`, `zoomFrom`/`zoomTo`, `duration`, `easing` and `effect`. Speaker/text keys
+  live in the three `strings-{en,es,fr}.json` tables; voice clips are derived by convention
   (`Audio/Voice/Cinematics/cine_<id>_<lang>.wav`).
-- **Reproducción:** `CinematicDirector` avanza planos por tiempo real, admite `Advance`/`Skip`,
-  expone hablante/texto/clip localizados y se reinicia por misión; para el primer episodio de cada
-  campaña antepone el prólogo de campaña. `RtsGame` lo conduce desde `GameScreen.Loading`
-  (también en `ALIS_RTS_SCREEN=loading`), reproduce la narración con `GameAudio.PlayNarration`,
-  repite la locución si cambia el idioma y llama a `FocusCameraOnHome` al entrar en batalla.
-- **Cámara:** `CinematicCamera.Evaluate/Apply` resuelve anclas semánticas contra el mundo real
+- **Playback:** `CinematicDirector` advances shots in real time, supports `Advance`/`Skip`,
+  exposes localized speaker/text/clip and resets per mission; for the first episode of each
+  campaign it prepends the campaign prologue. `RtsGame` drives it from `GameScreen.Loading`
+  (also with `ALIS_RTS_SCREEN=loading`), plays narration with `GameAudio.PlayNarration`,
+  repeats the voiceover if the language changes and calls `FocusCameraOnHome` when entering battle.
+- **Camera:** `CinematicCamera.Evaluate/Apply` resolves semantic anchors against the real world
   (`player_hq`, `player_hero`, `player_army`, `enemy_hq`, `enemy_gate`, `enemy_wall`, `enemy_army`,
-  `map_overview`, `tile:x:y`) y aplica interpolación con curvas de aceleración, deriva de cámara,
-  sacudida por efecto y límites de `CameraRig`. El HUD de carga dibuja letterbox, viñeta,
-  atmósfera procedural, subtítulos con revelado progresivo y botones `Siguiente`/`Saltar` sobre el
-  mapa vivo; `ViewSync`/cámara siguen sincronizados aunque la simulación esté detenida.
-- **Pruebas:** `test/Missions/CinematicTests.cs` (catálogo/recursos en 3 idiomas, avance y
-  localización de voces, anclas/interpolación de cámara, helpers de subtítulo/fundido).
+  `map_overview`, `tile:x:y`) and applies interpolation with easing curves, camera drift,
+  per-effect shake and `CameraRig` limits. The loading HUD draws letterbox, vignette,
+  procedural atmosphere, progressively revealed subtitles and `Next`/`Skip` buttons over the
+  live map; `ViewSync`/camera stay synchronized even if the simulation is paused.
+- **Tests:** `test/Missions/CinematicTests.cs` (catalog/resources in 3 languages, advancement and
+  voice localization, camera anchors/interpolation, subtitle/fade helpers).
 
-### 4.2 Física y colisiones (`Alis.Core.Physic`)
+### 4.2 Physics and collisions (`Alis.Core.Physic`)
 
-- **Módulo:** `Game/Sim/SimPhysics.cs` envuelve `Alis.Core.Physic.Dynamics.WorldPhysic` (mundo Box2D
-  2D sin gravedad) y es la única capa de física de juego; `Game/Sim/SpatialGrid.cs` y
-  `ApplySeparation` se retiraron del sample.
-- **Unidades:** un cuerpo dinámico por unidad viva, círculo de radio 0,32 con densidad 1 y rotación
-  fija (`FixedRotation`, `IgnoreGravity`). `BeginMovement` sincroniza teleportes/estado, actualiza
-  filtros y pone la velocidad a cero; `MoveAlongPath` fija la velocidad deseada y `Step` escribe
-  la posición resuelta de vuelta en `Unit.Pos`. Las unidades trabajando/construyendo, inmóviles,
-  embarcadas, tripulantes o muertas no generan cuerpos activos.
-- **Estáticos:** un cuerpo de terreno con fixtures rectangulares fusionados por filas para agua,
-  tierra y roca (más un marco exterior), un cuerpo por edificio (bloqueante, muro o puerta según
-  `BuildingDef`) y uno por nodo vivo. Se actualizan al construir, destruir, mejorar, cubrir o agotar
-  nodos; las trampas no bloquean y los edificios en obra bloquean igual que los terminados.
-- **Filtrado por categorías:** jugadores 0–7 (`Cat1`–`Cat8`), puertas por dueño (`Cat9`–`Cat16`),
-  agua/tierra/roca/edificio/muro (`Cat17`–`Cat21`) y sensor unidad-unidad (`Cat22`). Las
-  categorías y máscaras reproducen las reglas de `MapGrid`: barcos solo en agua, tierra solo en
-  tierra, muros infranqueables salvo `CanCrossWalls`, puertas permeables para dueño/aliados y
-  bloqueantes para enemigos (abiertas no tienen fixture y dejan pasar a todos), torres sólidas y
-  nodos/edificios sólidos para todos; las unidades guarnecidas en torres no generan cuerpo.
-- **Separación suave:** cada unidad lleva además un fixture sensor con `OnCollision` que devuelve
-  `false` (sin bloqueo del solver) y aplica una velocidad de empuje de hasta 0,03 casillas por
-  tick a cada miembro del par, respetando el orden determinista de ids. Así las unidades pueden
-  atravesarse en pasillos y puertas como antes, sin atascos, mientras los estáticos siguen siendo
-  sólidos.
-- **Raycasts y consultas:** `IsLineWalkableFor` lanza un `WorldPhysic.RayCast` contra los estáticos
-  con el filtro del dueño/naval/muros; `SimPhysics.QueryUnits` usa `QueryAabb` sobre el broadphase
-  para adquisición de objetivos y auras (solo proveedores de aura consultan, optimización F4-92).
-- **Guardado y determinismo:** `CreateSaveState` y `FromSave` reconstruyen el mundo físico desde
-  cero con el mismo orden de cuerpos (terreno, nodos, edificios, unidades), eliminando contactos
-  e impulsos cacheados; el roundtrip mantiene `SimHash` exacto y el replay de 3000 ticks es
-  determinista.
-- **Animaciones:** `AnimationLibrary`/`SpriteAnimationPlayer` reproducen hojas 6×30 por unidad y **16 hojas de overlay de equipo** (`e_<id>_sheet.bmp`) que `ViewSync` compone sobre las 14 unidades militares humanoides según su loadout, además de edificios, props y `fx_world.bmp`.
-- **Simulación de fauna:** `AnimalSpecies` define 6 especies nativas y `SimWorld.Animals.cs` actualiza cada tick su paseo territorial, huida/acorralamiento, ocupación de celda y física; los nodos `hunt` guardan `Species`, `Center`, `Home`, `MoveTarget`, `IdleTimer` y `Facing` en `NodeSave`/`SaveStore` y `SimHash`; `ViewSync` elige `p_animal_<especie>_sheet.bmp`, lo espeja según `Facing` y ajusta sombra/altura. `UpdateHunting` persigue y esquila animales en movimiento.
-- **Rendimiento:** el presupuesto de 500 unidades + 200 edificios sigue ≤ 4 ms/tick (medido ~2,7 ms
-  en Debug en la suite `PerformanceBudgetTests`).
-- **Proyectiles:** el daño es **instantáneo** en el tick del ataque; el proyectil visual de las armas
-  a distancia vuela solo en presentación (0,08–0,45 s).
+- **Module:** `Game/Sim/SimPhysics.cs` wraps `Alis.Core.Physic.Dynamics.WorldPhysic` (a 2D Box2D
+  world without gravity) and is the only game physics layer; `Game/Sim/SpatialGrid.cs` and
+  `ApplySeparation` were removed from the sample.
+- **Units:** one dynamic body per living unit, a circle of radius 0.32 with density 1 and fixed
+  rotation (`FixedRotation`, `IgnoreGravity`). `BeginMovement` synchronizes teleports/state, updates
+  filters and zeroes velocity; `MoveAlongPath` sets the desired velocity and `Step` writes
+  the resolved position back into `Unit.Pos`. Working/building units, immobile units,
+  embarked units, crew members or dead units do not generate active bodies.
+- **Statics:** one terrain body with rectangular fixtures merged by row for water,
+  land and rock (plus an outer frame), one body per building (blocking, wall or gate according to
+  `BuildingDef`) and one per living node. They are updated when building, destroying, upgrading, covering or exhausting
+  nodes; traps do not block and buildings under construction block just like finished ones.
+- **Category filtering:** players 0–7 (`Cat1`–`Cat8`), owner gates (`Cat9`–`Cat16`),
+  water/land/rock/building/wall (`Cat17`–`Cat21`) and unit-unit sensor (`Cat22`). The
+  categories and masks reproduce `MapGrid` rules: ships only on water, land units only on
+  land, impassable walls except `CanCrossWalls`, gates permeable to owner/allies and
+  blocking to enemies (open gates have no fixture and let everyone through), solid towers and
+  nodes/buildings solid for everyone; units garrisoned in towers do not generate a body.
+- **Soft separation:** each unit also carries a sensor fixture with `OnCollision` that returns
+  `false` (no solver blocking) and applies a push velocity of up to 0.03 tiles per
+  tick to each member of the pair, respecting deterministic id order. Thus units can
+  pass through each other in corridors and gates as before, without jams, while statics remain
+  solid.
+- **Raycasts and queries:** `IsLineWalkableFor` casts a `WorldPhysic.RayCast` against statics
+  with the owner/naval/walls filter; `SimPhysics.QueryUnits` uses `QueryAabb` on the broadphase
+  for target acquisition and auras (only aura providers query, F4-92 optimization).
+- **Save and determinism:** `CreateSaveState` and `FromSave` rebuild the physics world from
+  scratch with the same body order (terrain, nodes, buildings, units), removing cached contacts
+  and impulses; the roundtrip keeps `SimHash` exact and a 3000-tick replay is
+  deterministic.
+- **Animations:** `AnimationLibrary`/`SpriteAnimationPlayer` play 6×30 sheets per unit and **16 equipment overlay sheets**
+  (`e_<id>_sheet.bmp`) that `ViewSync` composites over the 14 humanoid military units according to their loadout,
+  plus buildings, props and `fx_world.bmp`.
+- **Fauna simulation:** `AnimalSpecies` defines 6 native species and `SimWorld.Animals.cs` updates each tick their territorial wandering, fleeing/cornering, cell occupancy and physics; `hunt` nodes store `Species`, `Center`, `Home`, `MoveTarget`, `IdleTimer` and `Facing` in `NodeSave`/`SaveStore` and `SimHash`; `ViewSync` chooses `p_animal_<species>_sheet.bmp`, mirrors it according to `Facing` and adjusts shadow/height. `UpdateHunting` chases and skins moving animals.
+- **Performance:** the budget of 500 units + 200 buildings stays ≤ 4 ms/tick (measured ~2.7 ms
+  in Debug in the `PerformanceBudgetTests` suite).
+- **Projectiles:** damage is **instantaneous** on the attack tick; the visual projectile of ranged
+  weapons flies only in presentation (0.08–0.45 s).
 
-## 5. Comandos y eventos
+## 5. Commands and events
 
-### 5.1 Comandos actuales (`SimCommands.cs`)
+### 5.1 Current commands (`SimCommands.cs`)
 
-`MoveCommand` (destino, `AttackMove`, `Formation`), `AttackCommand` (targetId), `StopCommand`,
+`MoveCommand` (destination, `AttackMove`, `Formation`), `AttackCommand` (targetId), `StopCommand`,
 `GatherCommand` (nodeId), `BuildCommand` (buildingId), `SalvageCommand` (corpseId),
 `AssignWorkerCommand` (buildingId), `PlaceBuildingCommand` (defId, col, row), `TrainUnitCommand`
 (buildingId, unitDefId), `ResearchCommand` (buildingId, techId), `CraftCommand` (buildingId,
 equipmentId), `RetrainUnitCommand` (buildingId, unitIds, unitDefId, loadout), `StanceCommand`, `FormationCommand`,
-`HeroAbilityCommand` (unitId), `RallyCommand` (buildingId, destino). Todos llevan `PlayerId`.
+`HeroAbilityCommand` (unitId), `RallyCommand` (buildingId, destination). All carry `PlayerId`.
 
-`RetrainUnitCommand` sustituye al antiguo `EquipCommand`: valida que el edificio pertenezca al
-jugador, esté completo y entrene la clase; cobra recursos y stock de botín por cada unidad
-(`UnitDesigner.PlanRetrain`) de forma atómica; pasa las unidades a `UnitState.Retraining` con
-temporizador, las bloquea para órdenes/combate y las mantiene atacables; al completar
-`UpdateRetraining` aplica el loadout. Los campos de reentrenamiento se guardan, hashean (`SimHash`)
-y viajan por red.
+`RetrainUnitCommand` replaces the old `EquipCommand`: it validates that the building belongs to the
+player, is complete and trains the class; charges resources and loot stock for each unit
+(`UnitDesigner.PlanRetrain`) atomically; switches units to `UnitState.Retraining` with a
+timer, blocks them from orders/combat and keeps them attackable; on completion
+`UpdateRetraining` applies the loadout. Retraining fields are saved, hashed (`SimHash`)
+and travel over the network.
 
-Los comandos inválidos del jugador humano generan `AlertEvent` (recurso insuficiente, cola llena,
-sin arco, población, máximo de héroe/edificio…).
+Invalid commands from the human player generate `AlertEvent` (insufficient resource, queue full,
+no bow, population, hero/building cap…).
 
-### 5.2 Comandos previstos (Fase 4+)
+### 5.2 Planned commands (Phase 4+)
 
-| Comando | Uso |
+| Command | Use |
 |---|---|
-| `RepairCommand` | Trabajador repara edificio/máquina dañada. |
-| `ToggleAutoRepairCommand` / `ToggleAutoLootCommand` | Automatismos de trabajadores (el auto-saqueo ya existe como preferencia del jugador en `PlayerState.AutoSalvage`). |
-| `HuntCommand` | Trabajadores cazan un nodo de caza. |
-| `CrewCommand` | Asignar operarios a una máquina de asedio o barco; los trabajadores lejanos caminan hasta ella (`UnitOrder.Crew`) y se incorporan al llegar. |
-| `MountCommand` / `DismountCommand` | Guerrero sube/baja de un animal. |
-| `EmbarkCommand` / `DisembarkCommand` / `DismountCommand` / `MountCommand` | Embarque en naves/torres/escalas/carros, desembarco, montura y abordaje naval. |
-| `ChooseHeroSkillCommand` / `ReviveHeroCommand` | Habilidades de héroe al subir de nivel y revivir. |
-| `SetRallyPointCommand` ya es `RallyCommand`; `PatrolCommand` | Patrulla entre dos puntos. |
-| `QueueOrderCommand` (o `Shift` en `MoveCommand`) | Cola de órdenes con Shift. |
-| `UseAbilityCommand` | Habilidades de unidades de apoyo (curar, cegar, tienda, pantera…). |
+| `RepairCommand` | Worker repairs a damaged building/machine. |
+| `ToggleAutoRepairCommand` / `ToggleAutoLootCommand` | Worker automations (auto-looting already exists as a player preference in `PlayerState.AutoSalvage`). |
+| `HuntCommand` | Workers hunt a hunting node. |
+| `CrewCommand` | Assign operators to a siege machine or ship; distant workers walk to it (`UnitOrder.Crew`) and join on arrival. |
+| `MountCommand` / `DismountCommand` | Warrior mounts/dismounts an animal. |
+| `EmbarkCommand` / `DisembarkCommand` / `DismountCommand` / `MountCommand` | Embark on ships/towers/ladders/chariots, disembark, mount and naval boarding. |
+| `ChooseHeroSkillCommand` / `ReviveHeroCommand` | Hero abilities on leveling up and revival. |
+| `SetRallyPointCommand` is already `RallyCommand`; `PatrolCommand` | Patrol between two points. |
+| `QueueOrderCommand` (or `Shift` in `MoveCommand`) | Shift order queue. |
+| `UseAbilityCommand` | Support unit abilities (heal, blind, tent, panther…). |
 
-### 5.3 Eventos actuales (`SimEvents.cs`)
+### 5.3 Current events (`SimEvents.cs`)
 
 `UnitSpawnedEvent`, `UnitDiedEvent`, `BuildingPlacedEvent`, `BuildingCompletedEvent`,
-`BuildingDestroyedEvent`, `AttackEvent` (atacante, dueño, origen/destino, `Ranged`, daño, `Killed`,
-objetivo edificio/héroe, `DamageType`), `CorpseSpawnedEvent`, `CorpseRemovedEvent`,
-`EquipmentUnlockedEvent`, `TechResearchedEvent`, `AlertEvent` (clave + argumentos; `Text` se
-resuelve en el idioma activo, severidad, posición opcional), `WaveEvent`, `ObjectiveEvent`,
-`MissionEndedEvent` (clave de motivo traducible).
+`BuildingDestroyedEvent`, `AttackEvent` (attacker, owner, origin/destination, `Ranged`, damage, `Killed`,
+building/hero target, `DamageType`), `CorpseSpawnedEvent`, `CorpseRemovedEvent`,
+`EquipmentUnlockedEvent`, `TechResearchedEvent`, `AlertEvent` (key + arguments; `Text` is
+resolved in the active language, severity, optional position), `WaveEvent`, `ObjectiveEvent`,
+`MissionEndedEvent` (translatable reason key).
 
-Previstos: `ProjectileImpactEvent`/`AreaDamageEvent`, `StatusAppliedEvent` (veneno, ceguera,
-quemadura, curación), `ShipBoardedEvent`, `CaptureEvent` (máquinas/animales/barcos),
-`HeroLevelUpEvent`/`SkillChosenEvent`, `TriggerFiredEvent`, `DialogueEvent` (texto y retrato).
+Planned: `ProjectileImpactEvent`/`AreaDamageEvent`, `StatusAppliedEvent` (poison, blindness,
+burn, healing), `ShipBoardedEvent`, `CaptureEvent` (machines/animals/ships),
+`HeroLevelUpEvent`/`SkillChosenEvent`, `TriggerFiredEvent`, `DialogueEvent` (text and portrait).
 
-## 6. Datos
+## 6. Data
 
-- **`Assets/Data/gamedata.json`** → `GameDatabase`. `GameDataJson` + `JsonRead` lo parsean con
-  un árbol tipado sobre `Alis.Core.Aspect.Data.Json.JsonNativeAot` (`Game/Core/AlisJson.cs`:
-  propiedades insensibles a mayúsculas, comentarios y comas finales tolerados) y construyen los
-  POCOs; nunca se usa `System.Text.Json` ni `JsonSerializer` reflexivo. Validación e índices en memoria;
-  ver esquema completo en `09-guia-de-datos.md`.
-- **`Assets/Data/mission_*.json`** → `MissionDef` con el mismo parser AOT-safe.
-  `ValidateMission()` cubre mapa (dimensiones, filas, caracteres), nodos, jugadores,
-  edificios/unidades iniciales, objetivos (con texto trilingüe o clave), triggers y bloque `ai`.
-- **`Assets/Data/cinematics.json`** → `CinematicCatalog`: secuencias `campaigns`/`missions` /
-  `skirmish` con planos (`id`, `speaker`, `text`, anclas, zoom, duración, easing y efecto). Los
-  textos se resuelven con `Loc`; los clips de voz viven en `Assets/Audio/Voice/Cinematics/`.
-- **`Assets/Data/strings-en.json`**, **`strings-es.json`** y **`strings-fr.json`** → tablas planas
-  de 1181 claves idénticas cargadas por `Loc` mediante `JsonTranslationProvider` (AOT-safe con
-  `JsonNativeAot` de `Alis.Core.Aspect.Data.Json`) dentro de `Alis.Extension.Language.Translator`. Los textos de datos y misión son
-  `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); los textos de código, misiones, mapas,
-  escaramuza y diálogo usan `LocalizedText.FromKey(clave)`. Los tres idiomas se validan en
+- **`Assets/Data/gamedata.json`** → `GameDatabase`. `GameDataJson` + `JsonRead` parse it with
+  a typed tree over `Alis.Core.Aspect.Data.Json.JsonNativeAot` (`Game/Core/AlisJson.cs`:
+  case-insensitive properties, comments and trailing commas tolerated) and build the
+  POCOs; `System.Text.Json` and reflective `JsonSerializer` are never used. Validation and in-memory indexes;
+  see full schema in `09-guia-de-datos.md`.
+- **`Assets/Data/mission_*.json`** → `MissionDef` with the same AOT-safe parser.
+  `ValidateMission()` covers map (dimensions, rows, characters), nodes, players,
+  starting buildings/units, objectives (with trilingual text or key), triggers and the `ai` block.
+- **`Assets/Data/cinematics.json`** → `CinematicCatalog`: `campaigns`/`missions` /
+  `skirmish` sequences with shots (`id`, `speaker`, `text`, anchors, zoom, duration, easing and effect). The
+  texts are resolved with `Loc`; voice clips live in `Assets/Audio/Voice/Cinematics/`.
+- **`Assets/Data/strings-en.json`**, **`strings-es.json`** and **`strings-fr.json`** → flat tables
+  of 1181 identical keys loaded by `Loc` via `JsonTranslationProvider` (AOT-safe with
+  `JsonNativeAot` from `Alis.Core.Aspect.Data.Json`) inside `Alis.Extension.Language.Translator`. Data and mission texts are
+  `LocalizedText` (`{ "en": …, "es": …, "fr": … }`); code, mission, map,
+  skirmish and dialogue texts use `LocalizedText.FromKey(key)`. All three languages are validated in
   `GameDatabase`/`LocTests`.
-- **Catálogo de mapas Debug/Release:** `FrontEndCatalog.DebugMaps` y la entrada extra de
-  `MissionCatalog.CustomTemplates` (`testing_grounds`, `mission_testing_grounds.json`) solo se
-  compilan en `DEBUG`; Partida personalizada los muestra con `[DEBUG]` y `SkirmishBuilder` coloca
-  todos los edificios/unidades de la facción elegida con recursos de prueba. En `Release` el
-  catálogo conserva 12 mapas personalizados públicos y `HasTemplate("testing_grounds")` es falso.
-- **`Assets/Data/campaign_dialogues.json`** → historias de diálogo (`lacedaemonian`, `persian`,
-  `egyptian`, `skirmish`) con nodos, hablante, texto, opciones y `next` (otro nodo o `end`). El
-  módulo reutilizable `Alis.Extension.Language.Dialogue` aporta `DialogManager.SetTextResolver`,
-  `CurrentText`, `GetAvailableOptionTexts`, `DialogOption.NextDialogId` y `Reset`; el sample lo
-  usa en `Game/Missions/CampaignDialogue.cs` y en la pantalla de carga.
-- **Assets y datos** → `assets.pack` generado por el target del `.csproj` e incrustado por el
-  generador de recursos; `AssetRegistry` resuelve los nombres (`gamedata.json`, misiones, strings,
-  iconos…) desde el pack. Los JSON se excluyen de `None` para no duplicarlos como recursos.
-- **Render de mapas grandes:** `ViewSync.SetCameraView(CameraRig)` acota el trabajo gráfico al
-  viewport de simulación; `SyncTerrain` y `SyncWater` crean/reciclan chunks y overlays de costa
-  visibles, las entidades fuera de cámara no actualizan animaciones/efectos y
-  `TextureUploader.ReleaseSpriteTexture` devuelve texturas de chunks lejanos a la GPU. El estado
-  lógico (unidades, edificios, nodos, IA, física, pedidos, guardado y `SimHash`) nunca depende del
-  streaming gráfico. `Sprite.Visible` y la ordenación estable O(n log n) en `GraphicManager`
-  reducen el coste de los sprites activos; el HUD cachea los tramos del minimapa.
-- **Perfil de usuario** (`ProfileStore`): lectura/escritura con el JSON de ALIS
-  (`Alis.Core.Aspect.Data.Json` + `AlisJson`; formato JSON indentado, nombres de propiedad
-  estables, normalización al cargar).
-- **Física:** el módulo reutilizable `Alis.Core.Physic` (`4_Operation/Physic/src`) aporta el motor
-  Box2D 2D (cuerpos, fixtures, árbol dinámico, contactos, joints, controllers, consultas AABB y
-  raycasts, 4681/4681 pruebas). El sample lo usa mediante `Game/Sim/SimPhysics.cs`; en Debug se
-  referencia `Alis.Core.Physic.csproj` y en Release/AOT las fuentes de `4_Operation` ya entran por
-  `Config.props` en `Alis`, por lo que la referencia condicional evita el `CS0433` por tipos
-  duplicados.
-- **Audio:** el módulo reutilizable `Alis.Core.Audio` (`4_Operation/Audio/src`) añade
-  `AudioMixer` (buses maestro/música/ambiente/efectos/voces), `AudioClip`/`AudioLibrary`,
-  `AudioEngine` (pool de `IPlayer` inyectable, cooldowns, límites/prioridad, atenuación posicional,
-  handles y refresco de bucles) y `MusicDirector` (transiciones solapadas con reintento). El sample
-  los envuelve en `Game/Audio/AudioCatalog.cs` (289 clips propios) y `GameAudio.cs`, actualizados
-  cada fotograma desde `RtsGame.UpdateAudio` (música adaptativa por calor de combate, ambiente por
-  misión, SFX/voces/eventos y opciones persistentes). No usa reflexión; ver `13-audio.md`.
+- **Debug/Release map catalog:** `FrontEndCatalog.DebugMaps` and the extra entry in
+  `MissionCatalog.CustomTemplates` (`testing_grounds`, `mission_testing_grounds.json`) are only compiled in
+  `DEBUG`; Custom Game shows them with `[DEBUG]` and `SkirmishBuilder` places
+  all buildings/units of the chosen faction with test resources. In `Release` the
+  catalog keeps 12 public custom maps and `HasTemplate("testing_grounds")` is false.
+- **`Assets/Data/campaign_dialogues.json`** → dialogue stories (`lacedaemonian`, `persian`,
+  `egyptian`, `skirmish`) with nodes, speaker, text, options and `next` (another node or `end`). The
+  reusable module `Alis.Extension.Language.Dialogue` provides `DialogManager.SetTextResolver`,
+  `CurrentText`, `GetAvailableOptionTexts`, `DialogOption.NextDialogId` and `Reset`; the sample
+  uses it in `Game/Missions/CampaignDialogue.cs` and on the loading screen.
+- **Assets and data** → `assets.pack` generated by the `.csproj` target and embedded by the
+  resource generator; `AssetRegistry` resolves names (`gamedata.json`, missions, strings,
+  icons…) from the pack. JSON files are excluded from `None` to avoid duplicating them as resources.
+- **Large map rendering:** `ViewSync.SetCameraView(CameraRig)` limits graphic work to the
+  simulation viewport; `SyncTerrain` and `SyncWater` create/recycle visible chunks and coast
+  overlays, off-camera entities do not update animations/effects and
+  `TextureUploader.ReleaseSpriteTexture` returns distant chunk textures to the GPU. Logical
+  state (units, buildings, nodes, AI, physics, orders, saves and `SimHash`) never depends on
+  graphic streaming. `Sprite.Visible` and stable O(n log n) sorting in `GraphicManager`
+  reduce the cost of active sprites; the HUD caches minimap segments.
+- **User profile** (`ProfileStore`): read/write with ALIS JSON
+  (`Alis.Core.Aspect.Data.Json` + `AlisJson`; indented JSON format, stable property
+  names, normalization on load).
+- **Physics:** the reusable `Alis.Core.Physic` module (`4_Operation/Physic/src`) provides the
+  2D Box2D engine (bodies, fixtures, dynamic tree, contacts, joints, controllers, AABB queries and
+  raycasts, 4681/4681 tests). The sample uses it via `Game/Sim/SimPhysics.cs`; in Debug
+  `Alis.Core.Physic.csproj` is referenced and in Release/AOT the `4_Operation` sources already enter via
+  `Config.props` in `Alis`, so the conditional reference avoids `CS0433` from duplicate
+  types.
+- **Audio:** the reusable `Alis.Core.Audio` module (`4_Operation/Audio/src`) adds
+  `AudioMixer` (master/music/ambience/effects/voices buses), `AudioClip`/`AudioLibrary`,
+  `AudioEngine` (injectable `IPlayer` pool, cooldowns, limits/priority, positional attenuation,
+  handles and loop refresh) and `MusicDirector` (overlapping transitions with retry). The sample
+  wraps them in `Game/Audio/AudioCatalog.cs` (289 own clips) and `GameAudio.cs`, updated
+  every frame from `RtsGame.UpdateAudio` (adaptive music by combat heat, ambience per
+  mission, SFX/voices/events and persistent options). No reflection; see `13-audio.md`.
 
-### 6.1 Compatibilidad AOT (requisito obligatorio)
+### 6.1 AOT compatibility (mandatory requirement)
 
-El juego debe ser compatible con compilación **Ahead-of-Time** (`PublishAot`, `SelfContained`,
-`IlcDisableReflection`). Reglas para cualquier cambio futuro:
+The game must be compatible with **Ahead-of-Time** compilation (`PublishAot`, `SelfContained`,
+`IlcDisableReflection`). Rules for any future change:
 
-1. **Sin serialización reflexiva ni `System.Text.Json`.** Prohibidos `using System.Text.Json`,
-   `JsonSerializer`, `Newtonsoft.Json`, `BinaryFormatter`, `XmlSerializer` o serializadores que
-   resuelvan metadatos por reflexión. Los JSON se leen con el JSON de ALIS
-   (`Alis.Core.Aspect.Data.Json.JsonNativeAot`) y se escriben con el escritor AOT-safe del sample
-   (`Game/Core/AlisJson.cs`), con helpers en `Game/Core/JsonRead.cs` y `Game/Data/GameDataJson.cs`.
-2. **Sin reflexión dinámica.** No usar `Type.GetType`, `Assembly.Load/GetManifestResource*`,
+1. **No reflective serialization or `System.Text.Json`.** Forbidden: `using System.Text.Json`,
+   `JsonSerializer`, `Newtonsoft.Json`, `BinaryFormatter`, `XmlSerializer` or serializers that
+   resolve metadata via reflection. JSON is read with ALIS JSON
+   (`Alis.Core.Aspect.Data.Json.JsonNativeAot`) and written with the sample's AOT-safe writer
+   (`Game/Core/AlisJson.cs`), with helpers in `Game/Core/JsonRead.cs` and `Game/Data/GameDataJson.cs`.
+2. **No dynamic reflection.** Do not use `Type.GetType`, `Assembly.Load/GetManifestResource*`,
    `Activator.CreateInstance`, `MakeGenericType`, `MethodInfo.Invoke`, `dynamic`,
-   `Expression.Compile` ni `RuntimeHelpers` no soportados por AOT. Los recursos se leen del
-   `assets.pack` con `AssetRegistry` (el generador produce el cargador estático).
-3. **Analizadores activos y en cero.** El `.csproj` del juego fija
-   `RunAnalyzersDuringBuild=true` y `EnableAotAnalyzer=true`; los diagnósticos ALIS (`ALIS001`–
-   `ALIS010`; p. ej. `ALIS007` para serializadores reflexivos) y los avisos/errores `IL` de .NET
-   son errores de build.
-4. **Publicación nativa verificada.** Comando de referencia (macOS Apple Silicon):
+   `Expression.Compile` or `RuntimeHelpers` unsupported by AOT. Resources are read from
+   `assets.pack` with `AssetRegistry` (the generator produces the static loader).
+3. **Analyzers active and at zero.** The game's `.csproj` sets
+   `RunAnalyzersDuringBuild=true` and `EnableAotAnalyzer=true`; ALIS diagnostics (`ALIS001`–
+   `ALIS010`; e.g. `ALIS007` for reflective serializers) and .NET `IL` warnings/errors
+   are build errors.
+4. **Verified native publishing.** Reference command (macOS Apple Silicon):
    `dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r osx-arm64`
-   y arranque del binario `publish/Alis.Sample.Ancient.Wars.Sparta` con captura `ALIS_RTS_SHOT`.
-5. **Motor:** las rutas de motor usadas por el juego también respetan AOT (sin `MakeGenericType`/
-   `Activator` en el registro de componentes; `Enum.GetValues<TEnum>()` en plataformas modernas;
-   bloques `unsafe` permitidos en el proyecto agregado para el interop COM generado de
+   and launching the binary `publish/Alis.Sample.Ancient.Wars.Sparta` with an `ALIS_RTS_SHOT` capture.
+5. **Engine:** engine paths used by the game also respect AOT (no `MakeGenericType`/
+   `Activator` in component registration; `Enum.GetValues<TEnum>()` on modern platforms;
+   `unsafe` blocks allowed in the aggregate project for generated COM interop from
    `WindowsPlayer`).
 
-## 7. Presentación y puente con el motor
+## 7. Presentation and bridge to the engine
 
-- **Escena:** `Program.cs` crea el `VideoGame` con resolución inicial 1280×720, fondo `(10,14,20)`,
-  sin gravedad ni física debug, y una escena «Batalla» con un único `GameObject` «RtsGame» que
-  lleva el componente `RtsGame`. `RtsGame.ApplyResolutionFromProfile` aplica el modo guardado:
-  pantalla completa por defecto (`PlayerProfile.Windowed=false`) con
-  `GraphicManager.SetFullscreen(true)` o ventana redimensionable con la resolución del perfil;
-  en macOS la salida de pantalla completa espera a que AppKit termine la transición antes de
-  restaurar el tamaño de ventana.
-- **Cámara:** `CameraRig` mantiene `CenterX/CenterY` en coordenadas de simulación y `Zoom`. En
-  `Apply()` escribe el `Transform` de la cámara (Y invertida: `MapHeight − CenterY`) y
-  `Camera.Resolution = (ViewportWidth/Zoom, ViewportHeight/Zoom)`. `32 × zoom` px lógicos por tile.
-- **Escala de sprites:** `ViewSync.SpriteScale = 1.0`; el arte de 32 px ocupa un tile. El motor
-  coloca los sprites con `ndcOffset = 2·(pos − camPos)/(res/ppm)` y `ndcScale = (tamaño/ppm·escala)/(res/ppm)`
-  (ver `05-render-2d-y-assets.md`).
-- **HUD y pantallas:** `HudController.Build(ui, frame)` escribe en `Context.Ui` (`UiBatch`:
-  `Rect`, `Panel`, `Outline`, `Line`, `Text`, `BackgroundImage`, `Image`) y reconstruye
-  `_regions` (rect + callback + tooltip). `HudController` se reparte en parciales
-  (`FrontEnd`, `Skin`, `Overlays`) con `UiTheme`/`UiAssets`/`FrontEndCatalog`. Añade ventanas de
-  perfiles múltiples (`ProfileStore` con archivo por identidad), guardado con nombre
-  (`GameScreen.SaveGame`), opciones de cinco pestañas, multijugador en red (`LocalLobby`, `NetworkProtocol` y `NetworkMultiplayerSession` sobre `Alis.Extension.Network`), chat y
-  diplomacia (`TransferCommand`), entrada de texto `TextInputBuffer`, minimapa con trapecio y
-  botones de anillo, viento, pips de trabajadores, estrellas amarillas pixel-art de experiencia sobre unidades (`UiTheme.DrawStarRow`) y banderín de reunión. `UiRenderer` dibuja
-  fondos, sólidos/líneas, retratos/iconos y texto (con caché de texturas) y limpia el batch.
-  `RtsGame.Screen` decide entre pantallas frontales y partida; `ALIS_RTS_SCREEN` permite capturar
-  cada pantalla (ver `12-interfaz-original.md`).
-- **Eventos de teclado:** `IOnPressKey`/`IOnHoldKey`/`IOnReleaseKey` en `RtsGame`. Las teclas
-  pulsadas se encolan y se procesan en el siguiente `OnUpdate`; las mantenidas se usan para paneo.
-  **Limitación:** `KeyEventInfo` no incluye modificadores (Shift/Ctrl/Alt); para selección aditiva,
-  grupos y Alt-vidas habrá que ampliar el motor (`KeyEventInfo.Modifiers` o consultar la plataforma).
+- **Scene:** `Program.cs` creates the `VideoGame` with initial resolution 1280×720, background `(10,14,20)`,
+  no gravity or debug physics, and a "Battle" scene with a single "RtsGame" `GameObject` that
+  carries the `RtsGame` component. `RtsGame.ApplyResolutionFromProfile` applies the saved mode:
+  fullscreen by default (`PlayerProfile.Windowed=false`) with
+  `GraphicManager.SetFullscreen(true)` or a resizable window with the profile resolution;
+  on macOS exiting fullscreen waits for AppKit to finish the transition before
+  restoring the window size.
+- **Camera:** `CameraRig` keeps `CenterX/CenterY` in simulation coordinates and `Zoom`. In
+  `Apply()` it writes the camera's `Transform` (inverted Y: `MapHeight − CenterY`) and
+  `Camera.Resolution = (ViewportWidth/Zoom, ViewportHeight/Zoom)`. `32 × zoom` logical px per tile.
+- **Sprite scale:** `ViewSync.SpriteScale = 1.0`; 32 px art occupies one tile. The engine
+  places sprites with `ndcOffset = 2·(pos − camPos)/(res/ppm)` and `ndcScale = (size/ppm·scale)/(res/ppm)`
+  (see `05-render-2d-y-assets.md`).
+- **HUD and screens:** `HudController.Build(ui, frame)` writes to `Context.Ui` (`UiBatch`:
+  `Rect`, `Panel`, `Outline`, `Line`, `Text`, `BackgroundImage`, `Image`) and rebuilds
+  `_regions` (rect + callback + tooltip). `HudController` is split into partials
+  (`FrontEnd`, `Skin`, `Overlays`) with `UiTheme`/`UiAssets`/`FrontEndCatalog`. It adds multiple
+  profile windows (`ProfileStore` with a file per identity), named saving
+  (`GameScreen.SaveGame`), five-tab options, networked multiplayer (`LocalLobby`, `NetworkProtocol` and
+  `NetworkMultiplayerSession` over `Alis.Extension.Network`), chat and
+  diplomacy (`TransferCommand`), text input `TextInputBuffer`, minimap with trapezoid and
+  ring buttons, wind, worker pips, yellow pixel-art experience stars over units (`UiTheme.DrawStarRow`)
+  and rally banner. `UiRenderer` draws
+  backgrounds, solids/lines, portraits/icons and text (with texture cache) and clears the batch.
+  `RtsGame.Screen` decides between front-end screens and gameplay; `ALIS_RTS_SCREEN` allows capturing
+  each screen (see `12-interfaz-original.md`).
+- **Keyboard events:** `IOnPressKey`/`IOnHoldKey`/`IOnReleaseKey` in `RtsGame`. Pressed keys
+  are queued and processed on the next `OnUpdate`; held keys are used for panning.
+  **Limitation:** `KeyEventInfo` does not include modifiers (Shift/Ctrl/Alt); for additive selection,
+  groups and Alt-health bars the engine will have to be extended (`KeyEventInfo.Modifiers` or querying the platform).
 
-## 8. Rendimiento
+## 8. Performance
 
-Presupuestos objetivo:
+Target budgets:
 
-| Métrica | Objetivo | Notas |
+| Metric | Target | Notes |
 |---|---|---|
-| Simulación | ≤ 4 ms/tick a 500 unidades + 200 edificios | Medir con escenario headless; perfilado por sistema. |
-| Pathfinding | ≤ 1 ms/tick de media | Presupuesto 24 peticiones/tick; A* hasta 3000 expansiones; caché de línea recta. |
-| Render | 30/60/120 FPS seleccionables (hasta 300 unidades y zoom bajo) | Límite preciso con `Stopwatch` y espera híbrida; estado GL compartido en pasadas contiguas de sprites, texturas de sprites compartidas por recurso y UI en lotes (sólidos/texto/imágenes). |
-| Memoria | Sin asignaciones por tick en el bucle caliente | Evitar LINQ/`new` en `UpdateCombat/Movement/Economy` (hoy hay `List` temporales en algunos handlers y `GetAuraMultiplier` recorre todas las unidades por ataque). |
+| Simulation | ≤ 4 ms/tick at 500 units + 200 buildings | Measure with a headless scenario; per-system profiling. |
+| Pathfinding | ≤ 1 ms/tick average | Budget 24 requests/tick; A* up to 3000 expansions; straight-line cache. |
+| Render | 30/60/120 selectable FPS (up to 300 units and low zoom) | Precise limiter with `Stopwatch` and hybrid wait; shared GL state in contiguous sprite passes, sprite textures shared per resource and UI batched (solids/text/images). |
+| Memory | No per-tick allocations in the hot loop | Avoid LINQ/`new` in `UpdateCombat/Movement/Economy` (today there are temporary `List`s in some handlers and `GetAuraMultiplier` scans all units per attack). |
 
-Optimizaciones aplicadas en el bucle de render y presentación: `Gl.GetCommand` resuelve cada
-puntero OpenGL una sola vez por generación de resolver (antes cada llamada hacía `dlsym` y creaba
-un delegate nuevo); `TextureUploader.GetOrCreateSpriteTexture` comparte texturas de sprites por
-recurso (las hojas de unidades/agua ya no se suben una vez por vista); `Sprite.BeginRenderPass`/
-`EndRenderPass` reutilizan programa, VAO, mezcla y binding de textura en pasadas contiguas;
-`UiRenderer` cachea las localizaciones de sampler y `BitmapFont` usa una tabla ASCII directa;
-`AnimationLibrary` cachea nombres de hoja y clips para no asignar por entidad y frame; y
-`ViewSync.RefreshSpriteTextures` libera la caché compartida al cambiar la calidad de textura.
-`ContextHandler` lee `GraphicSetting.TargetFrames` en cada frame y espera con `Stopwatch` +
-sueño corto + giro fino (`ResolveTargetFrameDuration`/`WaitForFrameDeadline`) para sostener 30, 60
-o 120 FPS; en macOS desactiva el vsync del contexto (`ISwapIntervalPlatform`) para que el límite
-del juego controle el ritmo, y en web salta callbacks rAF sobrantes. Siguen como puntos conocidos
-`GetAuraMultiplier` (ya cacheado por tick en F4-92), la creación de listas en algunos handlers de
-comandos y los chunks de terreno como hasta 35 sprites por mapa (un `Tilemap`/instancing sería más
-eficiente).
+Optimizations applied in the render and presentation loop: `Gl.GetCommand` resolves each
+OpenGL pointer once per resolver generation (previously every call did `dlsym` and created
+a new delegate); `TextureUploader.GetOrCreateSpriteTexture` shares sprite textures per
+resource (unit/water sheets are no longer uploaded once per view); `Sprite.BeginRenderPass`/
+`EndRenderPass` reuse program, VAO, blending and texture binding in contiguous passes;
+`UiRenderer` caches sampler locations and `BitmapFont` uses a direct ASCII table;
+`AnimationLibrary` caches sheet names and clips to avoid allocating per entity and frame; and
+`ViewSync.RefreshSpriteTextures` frees the shared cache when texture quality changes.
+`ContextHandler` reads `GraphicSetting.TargetFrames` every frame and waits with `Stopwatch` +
+short sleep + fine spin (`ResolveTargetFrameDuration`/`WaitForFrameDeadline`) to sustain 30, 60
+or 120 FPS; on macOS it disables context vsync (`ISwapIntervalPlatform`) so the game's limit
+controls the pace, and on the web it skips surplus rAF callbacks. Known remaining points
+are `GetAuraMultiplier` (already cached per tick in F4-92), list creation in some command
+handlers and terrain chunks as up to 35 sprites per map (a `Tilemap`/instancing would be more
+efficient).
 
-## 9. Guardado y carga (Fase 5)
+## 9. Save and load (Phase 5)
 
-No existe todavía. Diseño propuesto:
+Does not exist yet. Proposed design:
 
-- `SaveGame` (JSON versionado) con: `version`, `missionId`, `seed`, `rngState`, `tick`, `time`,
-  estado de cada `PlayerState` (recursos, totales, tecnologías, equipo, mods), lista de `Unit`
-  (definición, dueño, pos, hp, loadout, orden, estado, carry, xp/nivel, buffs, timers relevantes),
-  `Building` (def, dueño, col/row, hp, complete, progreso, cola, trabajadores, rally, nodo de oro),
-  nodos (cantidad, cubierto), cadáveres, objetivos (estado, progreso), triggers disparados, IA
-  (temporizadores, índice de composición, oleada), y estado de selección/colocación opcional.
-- Cargar = reconstruir `SimWorld` sin ejecutar `Initialize` genérico: nuevo constructor/factoría
-  `SimWorld.FromSave(database, mission, save)` que rellena todo y reconstruye `MapGrid`/pathfinder.
-- Las vistas se regeneran desde cero con `ViewSync.Bind`.
-- Prueba de ida y vuelta: guardar en el tick N, recargar y comparar `SimHash` y la evolución de
-  M ticks adicionales contra la partida original.
-- Persistencia de perfil/opciones: JSON en directorio de datos del usuario (progreso de campaña,
-  volumen, calidad, teclas).
+- `SaveGame` (versioned JSON) with: `version`, `missionId`, `seed`, `rngState`, `tick`, `time`,
+  each `PlayerState` (resources, totals, technologies, equipment, mods), list of `Unit`
+  (definition, owner, pos, hp, loadout, order, state, carry, xp/level, buffs, relevant timers),
+  `Building` (def, owner, col/row, hp, complete, progress, queue, workers, rally, gold node),
+  nodes (amount, covered), corpses, objectives (state, progress), fired triggers, AI
+  (timers, composition index, wave), and optional selection/placement state.
+- Loading = rebuilding `SimWorld` without running the generic `Initialize`: a new constructor/factory
+  `SimWorld.FromSave(database, mission, save)` that fills everything and rebuilds `MapGrid`/pathfinder.
+- Views are regenerated from scratch with `ViewSync.Bind`.
+- Roundtrip test: save at tick N, reload and compare `SimHash` and the evolution of
+  M additional ticks against the original game.
+- Profile/options persistence: JSON in the user data directory (campaign progress,
+  volume, quality, keys).
 
-## 10. IA y pathfinding (diseño y extensión)
+## 10. AI and pathfinding (design and extension)
 
-- **Pathfinder:** A* sobre rejilla con coste 1 / √2, sin cortar esquinas, heurística octil,
-  snapping de inicio y meta a la celda transitable más cercana, presupuesto por tick y
-  `Cancel(entityId)`. Para grupos grandes (≥ 30 unidades) y oleadas se prevé **flow field** hacia
-  el destino común; para barcos, una segunda capa de navegación (solo celdas de agua) y
-  `MapGrid` con coste por tipo de terreno.
-- **Formaciones:** `FormationLayouts.ComputeSlots(units, destination, formation)`; se aplica en
-  `HandleMove` y se usa al reanudar tras un atacar-mover. En Fase 4: orientación según la dirección
-  de avance (ya se hace), ancho configurable y formación de arqueros detrás de infantería.
-- **IA de misión:** ver `03-diseno-juego.md` §10. La IA futura debe tomar decisiones usando solo
-  comandos (nunca mutar estado), lo que garantiza que un jugador controlado por IA sea
-  indistinguible de uno humano en la simulación. La IA económica asigna los trabajadores libres más
-  cercanos (hasta 20 casillas) a sus máquinas sin tripulación y evita reenviar órdenes a operarios
-  que ya caminan hacia ella.
-- **Fortificaciones:** las misiones de campaña y las bases enemigas de escaramuza añaden anillo de
-  muralla de piedra, puerta y dos trampas (`SkirmishBuilder.FortifyBase` y los generadores
-  `generate_campaigns.py`/`generate_assets.py`); `Pathfinder` y `SimPhysics` aplican las reglas de
-  muro/puerta por dueño y alianza. Las escalas y torres de asedio cruzan murallas (`CanCrossWalls`)
-  y las escalas transportan hasta dos pasajeros además de su operario.
-- **Triggers:** sistema de misión ampliado (`TriggerDef`: condiciones `time`, `areaEntered`,
-  `unitKilled`, `buildingDestroyed`, `objectiveState`; acciones `spawnWave`, `message`, `reward`,
-  `addObjective`, `completeObjective`, `endMission`). Evaluación determinista una vez por tick.
+- **Pathfinder:** grid A* with cost 1 / √2, no corner cutting, octile heuristic,
+  snapping of start and goal to the nearest walkable cell, per-tick budget and
+  `Cancel(entityId)`. For large groups (≥ 30 units) and waves a **flow field** toward
+  the common destination is planned; for ships, a second navigation layer (only water cells) and
+  `MapGrid` with cost per terrain type.
+- **Formations:** `FormationLayouts.ComputeSlots(units, destination, formation)`; applied in
+  `HandleMove` and used when resuming after an attack-move. In Phase 4: orientation according to the direction
+  of advance (already done), configurable width and archers formation behind infantry.
+- **Mission AI:** see `03-diseno-juego.md` §10. Future AI must make decisions using only
+  commands (never mutating state), which guarantees that an AI-controlled player is
+  indistinguishable from a human one in the simulation. Economic AI assigns the nearest free
+  workers (up to 20 tiles) to its unmanned machines and avoids re-sending orders to operators
+  already walking toward it.
+- **Fortifications:** campaign missions and skirmish enemy bases add a ring of
+  stone wall, gate and two traps (`SkirmishBuilder.FortifyBase` and the generators
+  `generate_campaigns.py`/`generate_assets.py`); `Pathfinder` and `SimPhysics` apply the
+  owner/alliance wall/gate rules. Ladders and siege towers cross walls (`CanCrossWalls`)
+  and ladders carry up to two passengers in addition to their operator.
+- **Triggers:** extended mission system (`TriggerDef`: conditions `time`, `areaEntered`,
+  `unitKilled`, `buildingDestroyed`, `objectiveState`; actions `spawnWave`, `message`, `reward`,
+  `addObjective`, `completeObjective`, `endMission`). Deterministic evaluation once per tick.
 
-## 11. Extensiones de motor necesarias o recomendadas
+## 11. Engine extensions needed or recommended
 
-| Necesidad del juego | Estado en el motor | Propuesta |
+| Game need | Engine state | Proposal |
 |---|---|---|
-| Ratón (posición, botones, rueda) | ✅ `PointerState` en `Context.Pointer` | — |
-| Overlay UI y texto | ✅ `UiBatch`/`UiRenderer`/`BitmapFont` | — |
-| Orden por profundidad | ✅ `Sprite.Depth` + `SortSpritesByDepth` | — |
-| Captura de fotograma | ✅ `CaptureFramePath`/`WriteBmp` | — |
-| Modificadores de teclado (Shift/Ctrl/Alt) | ⬜ | Añadir modificadores a `KeyEventInfo` y al sondeo de la plataforma. |
-| Atajos con dígitos y teclado numérico | 🟡 (`allKeys` ampliado a D0–D9, F1–F4, flechas, Tab, +/−) | Verificar mapeo de dígitos en macOS/Windows/Linux. |
-| Subrects de textura / atlas / `Tint` | ✅ UV por frame (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`) y tinte multiplicativo por shader (`Sprite.Tint`/`TintR,G,B,A`, uniforme `tint`) | — |
-| Animaciones por frames eficientes | ✅ Hojas UV con `AnimationLibrary`/`SpriteAnimationPlayer` y `ViewSync` (165 hojas procedurales) | Sin recarga de texturas por frame (el atlas se sube una vez); `Animator` del motor sigue disponible para otros usos. |
-| `Tilemap` / render de terreno más rápido | ⬜ (hasta 35 sprites de chunk por mapa) | Opcional si 300+ unidades o mapas 96×96 lo exigen. |
-| Partículas/decals 2D | ✅ `Alis.Core.Graphic.Effects`: `ParticleSystem`, `WorldEffectsBatch`, `WorldEffectsRenderer` (formas procedurales, sombras suaves y lotes GL) | — |
-| Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 693 pruebas | `IPlayer` por procesos como backend actual (pool de hasta 28 voces en el sample) |
-| Niebla de guerra | ✅ `VisibilityGrid` en simulación + overlay de niebla en `HudController` (sin cambios de motor) | — |
-| Resolución adaptable, pantalla completa y ventana redimensionable | ✅ `GraphicManager` expone `WindowWidth/Height`, `FramebufferWidth/Height`, `ViewportChangeSerial`, `ResizeWindow`, `SetFullscreen`/`IsFullscreen` e implementa `IWindowModePlatform` opcional en macOS (`toggleFullScreen:`), Windows (estilo `WS_POPUP` sobre el monitor), Linux X11 (EWMH `_NET_WM_STATE_FULLSCREEN`) y web (`requestFullscreen`); `MacWindow.SetSize`/`RefreshSize` leen `setContentSize:` y el `frame` de la vista; `UiBatch.Transform(scale, offsetX, offsetY)` | El sample añade `ScreenLayout`/`ScreenLayoutCalculator` (lienzo 1280×720 con letterbox en front-end y viewport lógico con escala UI en partida), `CameraRig.SetViewportSize` y conversión de puntero a coordenadas lógicas; arranca en pantalla completa salvo `PlayerProfile.Windowed=true` (Opciones → Vídeo → Modo de pantalla). |
-| Opciones gráficas aplicadas al render | ✅ contraste global en shaders (`Sprite.GlobalContrast`, `WorldEffectsRenderer.GlobalContrast`); `TextureUploader.ResourceScaleProvider` + `Downscale` para calibrar texturas por nombre de recurso; `Sprite.InvalidateTexture`/`ViewSync.RefreshSpriteTextures` recargan texturas al cambiar calidad | El sample conecta calidad de sombras, reflejos/refracción del agua, luces dinámicas, huellas y partículas en `ViewSync`/`HudController`; los preajustes y la UI viven en `GraphicsOptions`/`HudController.FrontEnd.cs`. |
-| `StartupHook` de `Alis.Core.Graphic.Test` | 🟡 la suite exige `--settings` vacío en macOS (el `StartupHook` heredado falla con el runsettings por defecto) | Ejecutar con `dotnet test 4_Operation/Graphic/test/Alis.Core.Graphic.Test.csproj -f net8.0 --settings /tmp/empty.runsettings`; revisar el hook en otra tarea. |
+| Mouse (position, buttons, wheel) | ✅ `PointerState` in `Context.Pointer` | — |
+| UI overlay and text | ✅ `UiBatch`/`UiRenderer`/`BitmapFont` | — |
+| Depth sorting | ✅ `Sprite.Depth` + `SortSpritesByDepth` | — |
+| Frame capture | ✅ `CaptureFramePath`/`WriteBmp` | — |
+| Keyboard modifiers (Shift/Ctrl/Alt) | ⬜ | Add modifiers to `KeyEventInfo` and platform polling. |
+| Digit and keypad shortcuts | 🟡 (`allKeys` extended to D0–D9, F1–F4, arrows, Tab, +/−) | Verify digit mapping on macOS/Windows/Linux. |
+| Texture subrects / atlas / `Tint` | ✅ per-frame UV (`Sprite.SetUvRect`/`SetSheetFrame`, shader `uvOffset`/`uvScale`) and per-shader multiplicative tint (`Sprite.Tint`/`TintR,G,B,A`, uniform `tint`) | — |
+| Efficient frame animations | ✅ UV sheets with `AnimationLibrary`/`SpriteAnimationPlayer` and `ViewSync` (165 procedural sheets) | No texture reload per frame (the atlas is uploaded once); the engine `Animator` remains available for other uses. |
+| `Tilemap` / faster terrain rendering | ⬜ (up to 35 chunk sprites per map) | Optional if 300+ units or 96×96 maps require it. |
+| 2D particles/decals | ✅ `Alis.Core.Graphic.Effects`: `ParticleSystem`, `WorldEffectsBatch`, `WorldEffectsRenderer` (procedural shapes, soft shadows and GL batches) | — |
+| Audio | ✅ `Alis.Core.Audio`: `AudioMixer`, `AudioLibrary`, `AudioEngine`, `MusicDirector`; 693 tests | `IPlayer` per process as the current backend (pool of up to 28 voices in the sample) |
+| Fog of war | ✅ `VisibilityGrid` in simulation + fog overlay in `HudController` (no engine changes) | — |
+| Adaptive resolution, fullscreen and resizable window | ✅ `GraphicManager` exposes `WindowWidth/Height`, `FramebufferWidth/Height`, `ViewportChangeSerial`, `ResizeWindow`, `SetFullscreen`/`IsFullscreen` and implements optional `IWindowModePlatform` on macOS (`toggleFullScreen:`), Windows (`WS_POPUP` style over the monitor), Linux X11 (EWMH `_NET_WM_STATE_FULLSCREEN`) and web (`requestFullscreen`); `MacWindow.SetSize`/`RefreshSize` read `setContentSize:` and the view `frame`; `UiBatch.Transform(scale, offsetX, offsetY)` | The sample adds `ScreenLayout`/`ScreenLayoutCalculator` (1280×720 canvas with letterbox in the front-end and logical viewport with UI scale in gameplay), `CameraRig.SetViewportSize` and pointer-to-logical-coordinate conversion; it starts fullscreen unless `PlayerProfile.Windowed=true` (Options → Video → Screen Mode). |
+| Graphic options applied to rendering | ✅ global contrast in shaders (`Sprite.GlobalContrast`, `WorldEffectsRenderer.GlobalContrast`); `TextureUploader.ResourceScaleProvider` + `Downscale` to calibrate textures by resource name; `Sprite.InvalidateTexture`/`ViewSync.RefreshSpriteTextures` reload textures when quality changes | The sample connects shadow quality, water reflections/refraction, dynamic lights, trails and particles in `ViewSync`/`HudController`; presets and UI live in `GraphicsOptions`/`HudController.FrontEnd.cs`. |
+| `StartupHook` of `Alis.Core.Graphic.Test` | 🟡 the suite requires an empty `--settings` on macOS (the inherited `StartupHook` fails with the default runsettings) | Run with `dotnet test 4_Operation/Graphic/test/Alis.Core.Graphic.Test.csproj -f net8.0 --settings /tmp/empty.runsettings`; revisit the hook in another task. |
 
-## 12. Convenciones de código y pruebas
+## 12. Code and testing conventions
 
-- C# 13, `Nullable disable`, espacios de nombres con bloques, comentarios XML en lo público,
-  nombres de archivo = tipo principal. Licencia GPLv3 en la cabecera.
-- Documentación de los tipos y métodos relevantes; los comentarios de mecánicas viven en este
-  `docs/` y en `README.md`.
-- Pruebas xUnit en el proyecto hermano `test/` (no dentro de `src/`): `Should<Resultado>When<Condición>`,
-  sin `Thread.Sleep`/`DateTime.Now`, `[Theory]`/`[InlineData]` para fronteras, un comportamiento por
-  prueba. Los tests de simulación usan `TestWorld.FlatMission()`, `TestWorld.Create()`,
-  `TestWorld.AddUnit()`, `TestWorld.Run()`/`RunUntil()` y `TestWorld.Database()`.
-- Cada nuevo comando/sistema debe traer al menos: prueba unitaria del sistema, prueba de
-  integración headless cuando cruce varios sistemas y, si toca datos, validación en
+- C# 13, `Nullable disable`, block namespaces, XML comments on public members,
+  file name = main type. GPLv3 license in the header.
+- Documentation of relevant types and methods; mechanics comments live in this
+  `docs/` and in `README.md`.
+- xUnit tests in the sibling project `test/` (not inside `src/`): `Should<Result>When<Condition>`,
+  no `Thread.Sleep`/`DateTime.Now`, `[Theory]`/`[InlineData]` for boundaries, one behavior per
+  test. Simulation tests use `TestWorld.FlatMission()`, `TestWorld.Create()`,
+  `TestWorld.AddUnit()`, `TestWorld.Run()`/`RunUntil()` and `TestWorld.Database()`.
+- Each new command/system must bring at least: a unit test of the system, a headless integration
+  test when it crosses several systems and, if it touches data, validation in
   `GameDataTests`.

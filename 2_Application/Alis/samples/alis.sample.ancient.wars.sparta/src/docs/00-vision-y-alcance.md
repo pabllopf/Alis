@@ -1,102 +1,101 @@
-# 00 — Visión y alcance
+# 00 — Vision and scope
 
-## 1. Visión
+## 1. Vision
 
-<p align="center"><img src="screenshoots/01_main_menu.png" alt="Menú principal de Ancient Wars: Sparta." width="760"><br><sub>Menú principal de Ancient Wars: Sparta.</sub></p>
-
-
-<p align="center"><img src="screenshoots/14_gameplay_combat.png" alt="Combate en tiempo real con infantería, arqueros y efectos procedurales." width="760"><br><sub>Combate en tiempo real con infantería, arqueros y efectos procedurales.</sub></p>
+<p align="center"><img src="screenshoots/01_main_menu.png" alt="Main menu of Ancient Wars: Sparta." width="760"><br><sub>Main menu of Ancient Wars: Sparta.</sub></p>
 
 
-**Ancient Wars: Sparta** es un RTS **2D** de gestión y combate en tiempo real ambientado en el
-Mediterráneo oriental de la Antigüedad (siglo V a. C.). El jugador dirige una facción histórica
-(Lacedemonios, Persas o Egipcios): recluta trabajadores, construye una base, administra tres
-recursos, investiga y fabrica equipo, diseña a sus propios soldados combinando armas y escudos,
-y conduce a su ejército en misiones con objetivos primarios y secundarios.
+<p align="center"><img src="screenshoots/14_gameplay_combat.png" alt="Real-time combat with infantry, archers and procedural effects." width="760"><br><sub>Real-time combat with infantry, archers and procedural effects.</sub></p>
 
-La referencia de diseño es *Ancient Wars: Sparta* (World Forge / Playlogic, 2006). De ella se
-estudian y trasladan sus **mecánicas** (economía con trabajadores y almacenes, tres tipos de
-recurso con hambruna, ejército personalizable en tres ranuras de equipo, investigación y
-fabricación única, botín de guerra, estancias y formaciones, héroes, unidades de apoyo, máquinas de
-asedio, animales de montura, barcos y campañas con objetivos). Todo el **contenido** (nombres
-propios del juego, textos, mapas, sprites, sonidos) es original o histórico genérico.
 
-El juego es el ejemplo vivo del motor **Alis**: demuestra cómo construir un juego de gestión
-completo solo con los recursos del motor (ECS, sprites, cámara, bucle de juego, paquetes de assets)
-más unas pocas extensiones mínimas de motor documentadas en `02-estado-actual.md`.
+**Ancient Wars: Sparta** is a **2D** RTS of management and real-time combat set in the ancient
+eastern Mediterranean (5th century BC). The player leads a historical faction
+(Lacedaemonians, Persians or Egyptians): recruits workers, builds a base, manages three
+resources, researches and manufactures equipment, designs their own soldiers by combining weapons and shields,
+and leads their army in missions with primary and secondary objectives.
 
-## 2. Restricciones clave
+The design reference is *Ancient Wars: Sparta* (World Forge / Playlogic, 2006). Its **mechanics** are
+studied and carried over (worker and warehouse economy, three types of
+resource with famine, army customisable in three equipment slots, research and
+unique manufacturing, war loot, stances and formations, heroes, support units, siege machines,
+mount animals, ships and campaigns with objectives). All **content** (game-specific proper names, texts, maps, sprites, sounds) is original or generic historical.
 
-| Restricción | Decisión |
+The game is the living example of the **Alis** engine: it demonstrates how to build a complete
+management game using only the engine's resources (ECS, sprites, camera, game loop, asset packs)
+plus a few minimal engine extensions documented in `02-estado-actual.md`.
+
+## 2. Key constraints
+
+| Constraint | Decision |
 |---|---|
-| **Es 2D** | Render por sprites sobre OpenGL 3.3 con proyección ortográfica cenital (top-down) en rejilla de tiles. Sin modelos, sin iluminación 3D ni altura real. Ver `05-render-2d-y-assets.md`. |
-| **Motor Alis** | ECS propio, un único componente guionado (`RtsGame`), sprites `Transform + Sprite`, overlay `UiBatch`, assets BMP empaquetados en `assets.pack` y datos JSON embebidos. |
-| **Sin tilemap ni pathfinding en el motor** | La rejilla, la ocupación, el A* con presupuesto, la separación y la futura niebla de guerra viven en el sample. |
-| **Simulación determinista y testeable** | `Game/Sim` es C# puro con tick fijo de 30 Hz, sin OpenGL ni ECS; se prueba en headless y se resume con `SimHash`. |
-| **Datos antes que código** | Edificios, unidades, equipo, tecnologías, misiones y facciones son JSON validado; añadir contenido no debería requerir tocar los sistemas. |
-| **Compatibilidad AOT obligatoria** | El juego debe compilar y ejecutarse con `PublishAot` (`dotnet publish -c Release -r <rid>`) sin reflexión dinámica ni serializadores basados en reflexión. Los analizadores ALIS (`ALIS001`–`ALIS010`) y el analizador AOT de .NET se ejecutan en cada build (`RunAnalyzersDuringBuild=true`, `EnableAotAnalyzer=true`) y deben quedar sin errores. Datos/perfil con el JSON de ALIS (`Alis.Core.Aspect.Data.Json`, `JsonNativeAot`); assets desde `assets.pack`/`AssetRegistry`. Ver `04-arquitectura-tecnica.md` §6.1 y D-16. |
-| **Trabajo en solitario / incremental** | Fases pequeñas con vertical slices jugables; cada fase deja el juego en un estado jugable y con pruebas. |
+| **It is 2D** | Sprite rendering on OpenGL 3.3 with top-down orthographic projection on a tile grid. No models, no 3D lighting and no real height. See `05-render-2d-y-assets.md`. |
+| **Alis engine** | Own ECS, a single scripted component (`RtsGame`), sprites `Transform + Sprite`, overlay `UiBatch`, BMP assets packaged in `assets.pack` and embedded JSON data. |
+| **No tilemap or pathfinding in the engine** | The grid, occupancy, budgeted A*, separation and future fog of war live in the sample. |
+| **Deterministic and testable simulation** | `Game/Sim` is pure C# with a fixed 30 Hz tick, no OpenGL or ECS; it is tested headless and summarised with `SimHash`. |
+| **Data before code** | Buildings, units, equipment, technologies, missions and factions are validated JSON; adding content should not require touching the systems. |
+| **Mandatory AOT compatibility** | The game must compile and run with `PublishAot` (`dotnet publish -c Release -r <rid>`) without dynamic reflection or reflection-based serializers. The ALIS analyzers (`ALIS001`–`ALIS010`) and the .NET AOT analyzer run on every build (`RunAnalyzersDuringBuild=true`, `EnableAotAnalyzer=true`) and must remain error-free. Data/profile with ALIS JSON (`Alis.Core.Aspect.Data.Json`, `JsonNativeAot`); assets from `assets.pack`/`AssetRegistry`. See `04-arquitectura-tecnica.md` §6.1 and D-16. |
+| **Solo / incremental work** | Small phases with playable vertical slices; each phase leaves the game in a playable state with tests. |
 
-## 3. Pilares de diseño
+## 3. Design pillars
 
-1. **Gestión con trabajadores de verdad.** Los edificios económicos solo funcionan con trabajadores
-   dentro; los recursos se transportan (madera, oro y botín) y se almacenan con topes; los
-   trabajadores se reclutan de uno en uno.
-2. **Ejército personalizable.** Tres clases base (ligera, media, pesada) × tres ranuras (arma
-   principal, arma secundaria, escudo). El edificio de entrenamiento decide el arma principal
-   (cuerpo a cuerpo o arco). Investigar → fabricar una vez → equipar gratis; o conseguir el equipo
-   saqueándolo del enemigo.
-3. **Combate con decisiones legibles en 2D.** Piedra-papel-tijera (cortante/perforante/contundente
-   contra armadura ligera/media/pesada), cuatro estancias, tres formaciones, héroes con niveles y
-   habilidades, auras y unidades de apoyo. El resultado de una batalla igualada debe cambiar según
-   composición, formación y órdenes.
-4. **Ritmo ágil (anti-defecto del original).** Las críticas al juego de 2006 citaban ritmo lento,
-   combate sin estrategia y microgestión tediosa. Nuestro diseño fija objetivos medibles: primera
-   unidad en < 30 s, primer edificio militar en 2–3 min, partida de 15–30 min, velocidades 1×/2×/4×,
-   asignación automática de trabajadores y colas.
-5. **Claridad 2D.** Un tile = una unidad de mundo = 32 px de arte (escalado con el zoom). Siluetas y
-   colores por bando legibles, barras de vida, estados de obra, minimapa y avisos.
-6. **Datos y pruebas.** Todo número de balance es dato; todo sistema tiene pruebas; las misiones se
-   validan al cargar.
+1. **Management with real workers.** Economic buildings only work with workers
+   inside; resources are transported (wood, gold and loot) and stored with caps;
+   workers are recruited one at a time.
+2. **Customisable army.** Three base classes (light, medium, heavy) × three slots (primary
+   weapon, secondary weapon, shield). The training building decides the primary weapon
+   (melee or bow). Research → manufacture once → equip for free; or acquire equipment by
+   looting it from the enemy.
+3. **Combat with readable decisions in 2D.** Rock-paper-scissors (slashing/piercing/blunt
+   against light/medium/heavy armour), four stances, three formations, heroes with levels and
+   abilities, auras and support units. The outcome of an even battle must change according to
+   composition, formation and orders.
+4. **Brisk pace (anti-flaw of the original).** Reviews of the 2006 game cited slow pacing,
+   strategy-less combat and tedious micromanagement. Our design sets measurable targets: first
+   unit in < 30 s, first military building in 2–3 min, 15–30 min match, 1×/2×/4× speeds,
+   automatic worker assignment and queues.
+5. **2D clarity.** One tile = one world unit = 32 px of art (scaled with zoom). Readable
+   silhouettes and colours per side, health bars, construction states, minimap and alerts.
+6. **Data and tests.** Every balance number is data; every system has tests; missions are
+   validated on load.
 
-## 4. Alcance por versiones
+## 4. Scope by versions
 
-| Versión | Contenido | Estado |
+| Version | Content | Status |
 |---|---|---|
-| **v0.1 — Vertical slice (actual)** | 1 misión jugable («La Garganta de las Termópilas»), Lacedemonios jugable, Persas como enemigo con IA por oleadas, economía de 3 recursos, 8 edificios construibles, 7 unidades propias + 3 persas, equipo de 3 ranuras con investigación y fabricación, botín, estancias, formaciones, Leónidas, flautista, ariete, objetivos, victoria/derrota, HUD completo, determinismo. | ✅ Implementado (Fases 0–3) |
-| **v0.5 — Gestión fiel al original** | Diseñador de unidad en el HUD (coste variable y stock de armas de botín), trabajadores necesarios en talleres para investigar/fabricar, reparar, cazar, almacenes específicos por raza, mejoras de edificio (Acrópolis→Palacio, etc.), niebla de guerra 2D, habilidades de héroe (elegir 1 de 3 al subir de nivel), revivir héroes, armas estacionarias, máquinas con tripulación y captura. | ⬜ Planificado (Fase 4) |
-| **v1.0 — Juego completo acotado** | 3 facciones jugables (Lacedemonios, Persas, Egipcios) con su roster completo de edificios, unidades, apoyo, héroes, asedio, monturas; naval y transporte; 3 campañas cortas (mínimo 3 misiones por facción, objetivo final 9/8/9 como el original); escaramuza configurable; selección de misión y progreso persistente; IA económica/militar completa; audio; guardado y opciones. | ⬜ Planificado (Fases 4–5) |
-| **Post-1.0** | Multijugador LAN/online (hasta 4 jugadores), más misiones, editor de mapas, mods. | 🟡 Multijugador en red completado (`F6-01`); resto pendiente (Fase 6) |
+| **v0.1 — Vertical slice (current)** | 1 playable mission (“The Gorge of Thermopylae”), playable Lacedaemonians, Persians as enemy with wave-based AI, 3-resource economy, 8 buildable buildings, 7 own units + 3 Persian, 3-slot equipment with research and manufacturing, loot, stances, formations, Leonidas, flutist, ram, objectives, victory/defeat, full HUD, determinism. | ✅ Implemented (Phases 0–3) |
+| **v0.5 — Management faithful to the original** | Unit designer in the HUD (variable cost and loot weapon stock), workers required in workshops to research/manufacture, repair, hunt, race-specific warehouses, building upgrades (Acropolis→Palace, etc.), 2D fog of war, hero abilities (choose 1 of 3 on level-up), revive heroes, stationary weapons, crewed machines and capture. | ⬜ Planned (Phase 4) |
+| **v1.0 — Scoped complete game** | 3 playable factions (Lacedaemonians, Persians, Egyptians) with their full roster of buildings, units, support, heroes, siege, mounts; naval and transport; 3 short campaigns (minimum 3 missions per faction, final objective 9/8/9 like the original); configurable skirmish; mission selection and persistent progress; full economic/military AI; audio; save and options. | ⬜ Planned (Phases 4–5) |
+| **Post-1.0** | LAN/online multiplayer (up to 4 players), more missions, map editor, mods. | 🟡 Networked multiplayer completed (`F6-01`); remainder pending (Phase 6) |
 
-## 5. Fuera de alcance
+## 5. Out of scope
 
-- **3D**: nada de modelos, altura real, sombras dinámicas 3D ni cámara libre. La profundidad se
-  simula con capas y Y-sort 2D.
-- **Física 3D realista** para unidades: el juego usa física 2D de juego con `Alis.Core.Physic`
-  (cuerpos dinámicos/estáticos, filtros, raycasts y separación suave determinista), sin simulación 3D.
-- **Voces** y secuencias cinemáticas 3D; los diálogos serán texto/banner con retrato 2D.
-- **Contenido copiado del original**: no se reutilizan nombres propios inventados, textos,
-  misiones literales, arte ni audio de *Ancient Wars: Sparta*. Los nombres históricos reales
-  (Leónidas, Termópilas, Jerjes, Pausanias, Milcíades…) sí pueden usarse.
+- **3D**: no models, real height, dynamic 3D shadows or free camera. Depth is
+  simulated with layers and 2D Y-sort.
+- **Realistic 3D physics** for units: the game uses 2D game physics with `Alis.Core.Physic`
+  (dynamic/static bodies, filters, raycasts and deterministic soft separation), without 3D simulation.
+- **Voices** and 3D cinematic sequences; dialogue will be text/banner with a 2D portrait.
+- **Content copied from the original**: invented proper names, texts,
+  literal missions, art or audio from *Ancient Wars: Sparta* are not reused. Real historical names
+  (Leonidas, Thermopylae, Xerxes, Pausanias, Miltiades…) may be used.
 
-## 6. Propiedad intelectual y nombre
+## 6. Intellectual property and name
 
-- El proyecto y su espacio de nombres usan `Ancient.Wars.Sparta` como identificación del sample de
-  referencia (`Alis.Sample.Ancient.Wars.Sparta`). El nombre visible del juego en `Program.cs` es
-  **«Ancient Wars: Sparta»**.
-- Antes de una publicación externa conviene revisar que el nombre del ejecutable/ventana no use la
-  marca «Ancient Wars: Sparta» y que todos los nombres propios de unidades, héroes y misiones sean
-  históricos genéricos o propios (los actuales ya lo son: Ilota, Psilo, Perieco, Hoplita, Leónidas,
-  Flautista, Ariete, Tácara, Inmortal…).
-- Las facciones se nombran con gentilicios históricos (Lacedemonios, Persas, Egipcios); los textos y
-  descripciones son redacciones propias.
+- The project and its namespace use `Ancient.Wars.Sparta` as the identification of the reference
+  sample (`Alis.Sample.Ancient.Wars.Sparta`). The visible game name in `Program.cs` is
+  **"Ancient Wars: Sparta"**.
+- Before an external publication, it is advisable to check that the executable/window name does not use the
+  "Ancient Wars: Sparta" trademark and that all proper names of units, heroes and missions are
+  generic historical or own names (the current ones already are: Helot, Psiloi, Perioikoi, Hoplite, Leonidas,
+  Flutist, Ram, Takabara, Immortal…).
+- Factions are named with historical demonyms (Lacedaemonians, Persians, Egyptians); texts and
+  descriptions are our own writing.
 
-## 7. Criterios de éxito
+## 7. Success criteria
 
-| Nivel | Criterio medible |
+| Level | Measurable criterion |
 |---|---|
-| Técnico | Simulación determinista (mismo hash en dos ejecuciones), 60 FPS con 300 unidades en un equipo de gama media, pruebas en verde en net8.0 y net10.0, publicación AOT nativa sin errores de analizador y arranque/captura del binario nativo. |
-| Jugable | Una misión completa se puede ganar y perder en 15–30 min con feedback claro de cada acción. |
-| Diseño | En una batalla igualada, cambiar estancia, formación o composición altera el vencedor. |
-| Contenido (v1.0) | 3 facciones jugables, 3 campañas cortas, escaramuza, guardado y audio. |
-| Documentación | Este plan actualizado refleja con exactitud lo hecho y lo que falta en cada momento. |
+| Technical | Deterministic simulation (same hash across two runs), 60 FPS with 300 units on a mid-range machine, tests green on net8.0 and net10.0, native AOT publish without analyzer errors and startup/capture of the native binary. |
+| Gameplay | A full mission can be won and lost in 15–30 min with clear feedback for every action. |
+| Design | In an even battle, changing stance, formation or composition alters the winner. |
+| Content (v1.0) | 3 playable factions, 3 short campaigns, skirmish, save and audio. |
+| Documentation | This updated plan accurately reflects what is done and what is missing at every moment. |

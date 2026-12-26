@@ -1,10 +1,10 @@
 # IDialogAction
 
-## Descripción
+## Description
 
-`IDialogAction` es una interfaz que define el contrato para acciones ejecutables en un diálogo. Implementa el patrón Strategy permitiendo diferentes tipos de acciones intercambiables.
+`IDialogAction` is an interface that defines the contract for executable actions in a dialog. It implements the Strategy pattern, allowing different interchangeable types of actions.
 
-## Interfaz
+## Interface
 
 ```csharp
 public interface IDialogAction
@@ -20,29 +20,29 @@ public interface ICallbackDialogAction : IDialogAction
 }
 ```
 
-## Propiedades
+## Properties
 
-- **Id** (string, readonly): Identificador único de la acción.
+- **Id** (string, readonly): Unique identifier of the action.
 
-## Métodos
+## Methods
 
 ### Execute(DialogContext context)
-Ejecuta la acción con el contexto proporcionado.
+Executes the action with the provided context.
 
-**Parámetros:**
-- `context`: Contexto del diálogo
+**Parameters:**
+- `context`: The dialog context
 
 ```csharp
 action.Execute(context);
 ```
 
 ### IsValid(DialogContext context)
-Valida si la acción puede ejecutarse en el contexto dado.
+Validates whether the action can run in the given context.
 
-**Parámetros:**
-- `context`: Contexto del diálogo
+**Parameters:**
+- `context`: The dialog context
 
-**Retorna:** true si la acción es válida, false en caso contrario.
+**Returns:** true if the action is valid, false otherwise.
 
 ```csharp
 if (action.IsValid(context))
@@ -51,19 +51,19 @@ if (action.IsValid(context))
 }
 ```
 
-## Implementaciones
+## Implementations
 
 ### CallbackDialogAction
-Acción que ejecuta un callback simple.
+Action that executes a simple callback.
 
 ```csharp
 var action = new CallbackDialogAction("sayHello", () => 
 {
-    Console.WriteLine("¡Hola!");
+    Console.WriteLine("Hello!");
 });
 ```
 
-### Implementación Personalizada
+### Custom Implementation
 
 ```csharp
 public class ChangeVariableAction : IDialogAction
@@ -95,12 +95,11 @@ var action = new ChangeVariableAction("increaseHealth", "playerHealth", 100);
 option.AddDialogAction(action);
 ```
 
-## Patrón Strategy
+## Strategy Pattern
 
-Esta interfaz permite definir una familia de algoritmos (acciones), encapsular cada uno y hacerlos intercambiables, permitiendo que el algoritmo varíe independientemente de los clientes que lo usan.
+This interface lets you define a family of algorithms (actions), encapsulate each one and make them interchangeable, allowing the algorithm to vary independently of the clients that use it.
 
-## Relaciones
+## Relationships
 
-- Utilizada por: `DialogOption`, `DialogActionExecutor`, `DialogManager`
-- Implementada por: `CallbackDialogAction` y acciones personalizadas
-
+- Used by: `DialogOption`, `DialogActionExecutor`, `DialogManager`
+- Implemented by: `CallbackDialogAction` and custom actions

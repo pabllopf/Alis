@@ -11,23 +11,23 @@
     "alisTests": 1341,
     "hubTests": 0,
     "audioTests": 695,
-    "aspectModules": "EngineAspectRuntime (IAspectCore) integra Aspect.Time.Clock, Aspect.Logging (LoggerFactory/ILogger/MemoryLogOutput/LogLevelFilter), Aspect.Memory.AssetRegistry, Aspect.Data.Localization.Loc, Aspect.Math.Vector2F y Aspect.Fluent.IBuild<ScenePreferences>; comando aspect y estado en GameWindow",
-    "engineModules": "SceneRuntime usa y expone Alis.Core.Physic.WorldPhysic, Alis.Core.Ecs.Scene, Alis.Core.Audio.AudioEngine y GraphicsRuntime/IGraphicsDevice; SceneVfx integrado; raycast/AABB/point physics queries; GameWindow y comando modules",
-    "engineUi": "ExportWindow con perfiles Windows/macOS/Linux/Web, cola asíncrona, cancelación, zip y log; accesos en File/Export..., Build Profiles, barra inferior y sidebar",
+    "aspectModules": "EngineAspectRuntime (IAspectCore) integrates Aspect.Time.Clock, Aspect.Logging (LoggerFactory/ILogger/MemoryLogOutput/LogLevelFilter), Aspect.Memory.AssetRegistry, Aspect.Data.Localization.Loc, Aspect.Math.Vector2F and Aspect.Fluent.IBuild<ScenePreferences>; aspect command and status in GameWindow",
+    "engineModules": "SceneRuntime uses and exposes Alis.Core.Physic.WorldPhysic, Alis.Core.Ecs.Scene, Alis.Core.Audio.AudioEngine and GraphicsRuntime/IGraphicsDevice; SceneVfx integrated; raycast/AABB/point physics queries; GameWindow and modules command",
+    "engineUi": "ExportWindow with Windows/macOS/Linux/Web profiles, async queue, cancellation, zip and log; access via File/Export..., Build Profiles, bottom bar and sidebar",
     "exportVerifiedArtifacts": "win-x64 PE32+, linux-x64 ELF, linux-arm64, osx-x64 Mach-O, osx-arm64 NativeAOT Mach-O, browser-wasm AppBundle",
-    "coreGraphicNetstandard20": "Compilación correcta 0 errores",
-    "alisNetstandard20": "Compilación Release netstandard2.0 correcta (0 errores)",
-    "coreAudioNetstandard20": "Compilación correcta 0 errores",
-    "aotOsxArm64": "Publicación Release correcta",
-    "wasmRelease": "Publicación Release correcta",
+    "coreGraphicNetstandard20": "Build succeeded with 0 errors",
+    "alisNetstandard20": "Release netstandard2.0 build succeeded (0 errors)",
+    "coreAudioNetstandard20": "Build succeeded with 0 errors",
+    "aotOsxArm64": "Release publish succeeded",
+    "wasmRelease": "Release publish succeeded",
     "installerTests": 9,
     "newEngine2DTests": 331,
     "alisSkippedTests": 4,
     "coverageDebugNet8": {
-      "tool": "coverlet.collector (cobertura)",
+      "tool": "coverlet.collector (coverage)",
       "lines": "21849/21849 (100%)",
       "branches": "8567/8567 (100%)",
-      "exclusions": "sin atributos ExcludeFromCodeCoverage en Alis"
+      "exclusions": "no ExcludeFromCodeCoverage attributes in Alis"
     }
   },
   "items": [
@@ -39,7 +39,7 @@
     {
       "id": "CMP-02",
       "status": "PARTIAL",
-      "evidence": "Alis.Core.Graphic y Alis (Engine2D) compilan en Release netstandard2.0; falta harness completo de librerías y consumidores legacy",
+      "evidence": "Alis.Core.Graphic and Alis (Engine2D) build in Release netstandard2.0; complete harness for libraries and legacy consumers still missing",
       "tests": [
         "2_Application/Alis/test/Engine2D/PlatformCapabilitiesTests.cs"
       ]
@@ -47,7 +47,7 @@
     {
       "id": "CMP-06",
       "status": "DONE",
-      "evidence": "SoftwareFramebuffer + SoftwareSceneRenderer + PlatformCapabilities en C#",
+      "evidence": "SoftwareFramebuffer + SoftwareSceneRenderer + PlatformCapabilities in C#",
       "tests": [
         "2_Application/Alis/test/Engine2D/SoftwareSceneRendererTests.cs",
         "2_Application/Alis/test/Engine2D/PlatformCapabilitiesTests.cs"
@@ -56,7 +56,7 @@
     {
       "id": "CMP-20",
       "status": "DONE",
-      "evidence": "Registro estático de scripts C# (SceneScriptRegistry) y resolución explícita sin carga dinámica",
+      "evidence": "Static registry of C# scripts (SceneScriptRegistry) and explicit resolution without dynamic loading",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneScriptingTests.cs"
       ]
@@ -64,7 +64,7 @@
     {
       "id": "CMP-22",
       "status": "DONE",
-      "evidence": "Escaneo de límites de ProjectReference y ausencia de Assembly.Load/Reflection.Emit/BinaryFormatter",
+      "evidence": "Scan of ProjectReference boundaries and absence of Assembly.Load/Reflection.Emit/BinaryFormatter",
       "tests": [
         "1_Presentation/Engine/test/PlanProgressTests.cs"
       ]
@@ -72,12 +72,12 @@
     {
       "id": "CMP-23",
       "status": "PARTIAL",
-      "evidence": "compatibility/results.json actualizado con evidencia honesta por fila; faltan runners nativos de otros RID/TFM"
+      "evidence": "compatibility/results.json updated with honest per-row evidence; native runners for other RID/TFM still missing"
     },
     {
       "id": "PRO-03/04/05",
       "status": "PARTIAL",
-      "evidence": "CLI validate/export/run headless y almacenamiento con backups",
+      "evidence": "validate/export/run headless CLI and storage with backups",
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineCliTests.cs",
         "2_Application/Alis/test/Engine2D/SceneSaveSystemTests.cs"
@@ -86,7 +86,7 @@
     {
       "id": "SCN-01..06",
       "status": "DONE",
-      "evidence": "Escenas 2D por escena/objetos/jerarquía plana, snapshots JSON y comandos de edición existentes + validación",
+      "evidence": "2D scenes per scene/objects/flat hierarchy, JSON snapshots and existing edit commands + validation",
       "tests": [
         "1_Presentation/Engine/test/Editor/EditorStateTests.cs",
         "2_Application/Alis/test/Engine2D/EngineCliTests.cs"
@@ -95,7 +95,7 @@
     {
       "id": "INP-01..04",
       "status": "DONE",
-      "evidence": "ActionMap digital/eje/vector, bindings, contextos con prioridad, edges bufferizados, deadzones, rebinding y mapeo viewport/DPI",
+      "evidence": "Digital/axis/vector ActionMap, bindings, priority contexts, buffered edges, deadzones, rebinding and viewport/DPI mapping",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneInputActionsTests.cs"
       ]
@@ -103,7 +103,7 @@
     {
       "id": "INP-05..07",
       "status": "PARTIAL",
-      "evidence": "Gamepad por controles y desconexión; falta router multijugador local/rebinding runtime completo",
+      "evidence": "Gamepad per controls and disconnection; complete local multiplayer router/runtime rebinding still missing",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneInputActionsTests.cs"
       ]
@@ -111,7 +111,7 @@
     {
       "id": "SCR-01/02/04",
       "status": "DONE",
-      "evidence": "Scripts C# precompilados con registro estático, lifecycle, errores aislados por entidad/fase y EventBus tipado",
+      "evidence": "Precompiled C# scripts with static registry, lifecycle, errors isolated per entity/phase and typed EventBus",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneScriptingTests.cs"
       ]
@@ -119,7 +119,7 @@
     {
       "id": "SCR-07/08",
       "status": "DONE",
-      "evidence": "Scheduler owner-scoped (ticks/segundos, cancelación) y registro de servicios por runtime",
+      "evidence": "Owner-scoped scheduler (ticks/seconds, cancellation) and per-runtime service registry",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneScriptingTests.cs"
       ]
@@ -127,12 +127,12 @@
     {
       "id": "SCR-05",
       "status": "PARTIAL",
-      "evidence": "Errores runtime atribuidos y política configurable; recompilación incremental/integración IDE externa pendiente"
+      "evidence": "Attributed runtime errors and configurable policy; incremental recompilation/external IDE integration pending"
     },
     {
       "id": "DAT-01/02",
       "status": "DONE",
-      "evidence": "SceneDocumentCodec determinista y backends de storage archivo (temp+commit) / browser / memoria",
+      "evidence": "Deterministic SceneDocumentCodec and file (temp+commit) / browser / memory storage backends",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneSaveSystemTests.cs"
       ]
@@ -140,7 +140,7 @@
     {
       "id": "DAT-03/04/05/06",
       "status": "DONE",
-      "evidence": "SaveGame tipado con participantes, snapshots, checksum SHA-256, backups, migraciones y preferencias separadas",
+      "evidence": "Typed SaveGame with participants, snapshots, SHA-256 checksum, backups, migrations and separate preferences",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneSaveSystemTests.cs",
         "2_Application/Alis/test/Engine2D/ScenePreferencesReplayTests.cs"
@@ -149,7 +149,7 @@
     {
       "id": "DAT-08",
       "status": "DONE",
-      "evidence": "Replay determinista con inputs, checkpoints, checksum final y codec con integridad",
+      "evidence": "Deterministic replay with inputs, checkpoints, final checksum and codec with integrity",
       "tests": [
         "2_Application/Alis/test/Engine2D/ScenePreferencesReplayTests.cs"
       ]
@@ -157,7 +157,7 @@
     {
       "id": "DAT-09",
       "status": "DONE",
-      "evidence": "Checksum de integridad y validación de corrupción/modificación",
+      "evidence": "Integrity checksum and corruption/modification validation",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneSaveSystemTests.cs"
       ]
@@ -165,7 +165,7 @@
     {
       "id": "DBG-01",
       "status": "PARTIAL",
-      "evidence": "Consola existente + EngineDiagnostics estructurado (niveles, ring buffer, consola/archivo, stats/export), SceneValidator y profiler",
+      "evidence": "Existing console + structured EngineDiagnostics (levels, ring buffer, console/file, stats/export), SceneValidator and profiler",
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineDiagnosticsTests.cs",
         "2_Application/Alis/test/Engine2D/EngineCliTests.cs"
@@ -174,7 +174,7 @@
     {
       "id": "DBG-03",
       "status": "DONE",
-      "evidence": "Debug overlays del editor + capa formal SceneDebugDraw por frame (línea/rect/círculo/texto, límites NaN/NaN-size, contador de descartes, release-gated con opt-in y limpieza en SceneRuntime.Step)",
+      "evidence": "Editor debug overlays + formal per-frame SceneDebugDraw layer (line/rect/circle/text, NaN/NaN-size limits, discard counter, release-gated with opt-in and cleanup in SceneRuntime.Step)",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
       ]
@@ -182,7 +182,7 @@
     {
       "id": "DBG-05",
       "status": "DONE",
-      "evidence": "SceneValidator detecta IDs duplicados, referencias rotas, clips/audios/joints/grafos y bloquea CLI run/export",
+      "evidence": "SceneValidator detects duplicate IDs, broken references, clips/audio/joints/graphs and blocks CLI run/export",
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineCliTests.cs"
       ]
@@ -190,7 +190,7 @@
     {
       "id": "PRF-01",
       "status": "DONE",
-      "evidence": "FrameProfiler con secciones, counters, ring buffer, P50/P95/P99 y export JSON",
+      "evidence": "FrameProfiler with sections, counters, ring buffer, P50/P95/P99 and JSON export",
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineCliTests.cs"
       ]
@@ -198,7 +198,7 @@
     {
       "id": "BLD-03",
       "status": "PARTIAL",
-      "evidence": "CLI headless validate/export/run/render BMP y build bundles existentes; matrix de publicación pendiente",
+      "evidence": "Headless CLI validate/export/run/render BMP and existing build bundles; publication matrix pending",
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineCliTests.cs"
       ]
@@ -206,7 +206,7 @@
     {
       "id": "GEO-01",
       "status": "DONE",
-      "evidence": "Primitivas y geometría de escena existentes + paths/rect/circle vectoriales",
+      "evidence": "Existing scene primitives and geometry + vector paths/rect/circle",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneVectorGeometryTests.cs",
         "1_Presentation/Engine/test/EngineCoordinateTests.cs"
@@ -215,7 +215,7 @@
     {
       "id": "GEO-02",
       "status": "DONE",
-      "evidence": "Path editable con líneas/Bézier cuadráticas/cúbicas, tolerancia adaptativa y revisión",
+      "evidence": "Editable path with lines/quadratic/cubic Bezier, adaptive tolerance and revision",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneVectorGeometryTests.cs"
       ]
@@ -223,7 +223,7 @@
     {
       "id": "GEO-03",
       "status": "DONE",
-      "evidence": "Teselado ear-clipping con huecos, validación de índices/área y diagnóstico de autointersección/degenerados",
+      "evidence": "Ear-clipping tessellation with holes, index/area validation and self-intersection/degenerate diagnostics",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneVectorGeometryTests.cs"
       ]
@@ -231,7 +231,7 @@
     {
       "id": "GEO-04",
       "status": "DONE",
-      "evidence": "Stroke con miter limitado/bevel/round, caps, dash con fase y malla CPU",
+      "evidence": "Stroke with limited miter/bevel/round, caps, phased dash and CPU mesh",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneVectorGeometryTests.cs"
       ]
@@ -239,7 +239,7 @@
     {
       "id": "GEO-05",
       "status": "PARTIAL",
-      "evidence": "Layout de texto con wrap/truncado/UTF-16/fallback; rasterizado de glifos y atlas pendiente",
+      "evidence": "Text layout with wrap/truncation/UTF-16/fallback; glyph rasterization and atlas pending",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneUiRuntimeTests.cs"
       ]
@@ -247,7 +247,7 @@
     {
       "id": "GEO-07",
       "status": "DONE",
-      "evidence": "Sampler por longitud de arco y follower a velocidad constante con loop/once",
+      "evidence": "Arc-length sampler and constant-speed follower with loop/once",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneVectorGeometryTests.cs"
       ]
@@ -255,7 +255,7 @@
     {
       "id": "GEO-09",
       "status": "DONE",
-      "evidence": "TileCollisionAdapter y bake SceneNavMesh.TryBuildFromTileMap con erosión por radio de agente sobre capas de tiles",
+      "evidence": "TileCollisionAdapter and SceneNavMesh.TryBuildFromTileMap bake with agent-radius erosion on tile layers",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneNavMeshTests.cs"
       ]
@@ -263,7 +263,7 @@
     {
       "id": "PFB-01/02/03/05/06/07",
       "status": "DONE",
-      "evidence": "Prefabs con IDs locales, instanciación/remap, variantes, overrides, anidado con ciclos, pooling y reaplicación",
+      "evidence": "Prefabs with local IDs, instantiation/remap, variants, overrides, nesting with cycles, pooling and reapplication",
       "tests": [
         "2_Application/Alis/test/Engine2D/ScenePrefabsTests.cs"
       ]
@@ -271,7 +271,7 @@
     {
       "id": "PFB-04/08/10",
       "status": "PARTIAL",
-      "evidence": "Revert/unlink/despawn y diff disponibles; falta UI de editor dedicada y migrador CLI de conflictos",
+      "evidence": "Revert/unlink/despawn and diff available; dedicated editor UI and conflict CLI migrator still missing",
       "tests": [
         "2_Application/Alis/test/Engine2D/ScenePrefabsTests.cs"
       ]
@@ -279,12 +279,12 @@
     {
       "id": "PFB-09",
       "status": "MISSING",
-      "evidence": "Plantillas parametrizadas tipadas pendientes"
+      "evidence": "Typed parameterized templates pending"
     },
     {
       "id": "TIL-01..08",
       "status": "DONE",
-      "evidence": "TileSet/TileMap sparse con chunks, negativos, capas, dirty/version, herramientas/undo, autotile, orientaciones, datos, animación/variantes y codec",
+      "evidence": "TileSet/TileMap sparse with chunks, negatives, layers, dirty/version, tools/undo, autotile, orientations, data, animation/variants and codec",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneTilemapsTests.cs"
       ]
@@ -292,7 +292,7 @@
     {
       "id": "TIL-09/10",
       "status": "PARTIAL",
-      "evidence": "Adaptadores colisión y navegación por revisión, culling/bounds/dirty local; streaming/cache/oclusión pendiente",
+      "evidence": "Per-revision collision and navigation adapters, local culling/bounds/dirty; streaming/cache/occlusion pending",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneTilemapsTests.cs",
         "2_Application/Alis/test/Engine2D/SceneNavigationTests.cs"
@@ -301,7 +301,7 @@
     {
       "id": "TIL-11/12",
       "status": "PARTIAL",
-      "evidence": "Codec JSON de TileMap existente + stamps procedurales (TilePattern, apply/line/rect/scatter determinista); falta import TMX",
+      "evidence": "Existing TileMap JSON codec + procedural stamps (TilePattern, deterministic apply/line/rect/scatter); TMX import still missing",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneTilemapsTests.cs",
         "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
@@ -310,7 +310,7 @@
     {
       "id": "ANI-01",
       "status": "DONE",
-      "evidence": "Flipbook con duraciones variables, loop/once/pingpong/reverse",
+      "evidence": "Flipbook with variable durations, loop/once/pingpong/reverse",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneAnimationTimelineTests.cs"
       ]
@@ -318,7 +318,7 @@
     {
       "id": "ANI-03/04/06/07/08",
       "status": "DONE",
-      "evidence": "Timelines de propiedades con step/linear/cubic, eventos por intervalo/loop/pingpong, retarget, mezcla ponderada explícita y física protegida",
+      "evidence": "Property timelines with step/linear/cubic, interval/loop/pingpong events, retarget, explicit weighted blending and protected physics",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneAnimationTimelineTests.cs"
       ]
@@ -326,7 +326,7 @@
     {
       "id": "ANI-02/05",
       "status": "PARTIAL",
-      "evidence": "Modelo de keys/timeline runtime y preview; editor timeline/autokey/undo visual completo pendiente",
+      "evidence": "Runtime keys/timeline model and preview; complete visual timeline editor/autokey/undo pending",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneAnimationTimelineTests.cs"
       ]
@@ -334,7 +334,7 @@
     {
       "id": "NAV-01",
       "status": "DONE",
-      "evidence": "Grid A* 4/8, costes, heurística admisible validada, corner cutting, budgets y ruta parcial determinista",
+      "evidence": "Grid A* 4/8, costs, validated admissible heuristic, corner cutting, budgets and deterministic partial path",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneNavigationTests.cs"
       ]
@@ -342,7 +342,7 @@
     {
       "id": "NAV-02",
       "status": "MISSING",
-      "evidence": "SceneNavMesh con polígonos convexos validados, portales de aristas (incluidas parciales), A* con presupuesto, funnel string-pulling, closest-point/snap, rectángulos y bake desde TileMap; falta triangulación automática de geometría arbitraria",
+      "evidence": "SceneNavMesh with validated convex polygons, edge portals (including partial), budgeted A*, funnel string-pulling, closest-point/snap, rectangles and bake from TileMap; automatic triangulation of arbitrary geometry still missing",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneNavMeshTests.cs"
       ]
@@ -350,7 +350,7 @@
     {
       "id": "NAV-03/04/05/08",
       "status": "DONE",
-      "evidence": "Agente con desired velocity y replan por versión, adapter de tilemap con radio, LOS/radius queries y steering seek/arrival/separation",
+      "evidence": "Agent with desired velocity and per-version replan, tilemap adapter with radius, LOS/radius queries and seek/arrival/separation steering",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneNavigationTests.cs"
       ]
@@ -358,12 +358,12 @@
     {
       "id": "NAV-09/10",
       "status": "PARTIAL",
-      "evidence": "Queries grid básicas y contadores de expansión; quadtree/spatial avanzado y presupuesto multiagente pendiente"
+      "evidence": "Basic grid queries and expansion counters; advanced quadtree/spatial and multi-agent budget pending"
     },
     {
       "id": "RIG-01",
       "status": "DONE",
-      "evidence": "Máquina de estados animator con parámetros bool/int/float/trigger, condiciones, exit time, prioridad y crossfade",
+      "evidence": "Animator state machine with bool/int/float/trigger parameters, conditions, exit time, priority and crossfade",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneAnimatorStateMachineTests.cs"
       ]
@@ -371,7 +371,7 @@
     {
       "id": "RIG-02/03",
       "status": "DONE",
-      "evidence": "Guard de transiciones por tick, AnyState, triggers consumibles y blend spaces 1D/2D normalizados",
+      "evidence": "Per-tick transition guards, AnyState, consumable triggers and normalized 1D/2D blend spaces",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneAnimatorStateMachineTests.cs"
       ]
@@ -379,7 +379,7 @@
     {
       "id": "RIG-04/05/06",
       "status": "DONE",
-      "evidence": "Esqueletos con jerarquía/ciclos/bind pose, skinning CPU normalizado con límite/diagnósticos e IK de dos huesos acotado",
+      "evidence": "Skeletons with hierarchy/cycles/bind pose, normalized CPU skinning with limit/diagnostics and bounded two-bone IK",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneSkeletonTests.cs"
       ]
@@ -387,7 +387,7 @@
     {
       "id": "RIG-07/08/10",
       "status": "PARTIAL",
-      "evidence": "Slots cutout y FK/IK base; constraints avanzados, attachments runtime y profiling LOD pendientes",
+      "evidence": "Cutout slots and base FK/IK; advanced constraints, runtime attachments and LOD profiling pending",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneSkeletonTests.cs"
       ]
@@ -395,7 +395,7 @@
     {
       "id": "VFX-01/02/05/10",
       "status": "DONE",
-      "evidence": "Emisores CPU con rate fraccional/bursts/loop/delay/prewarm, presupuesto global, trails/teleport y render software",
+      "evidence": "CPU emitters with fractional rate/bursts/loop/delay/prewarm, global budget, trails/teleport and software rendering",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneVfxTests.cs"
       ]
@@ -403,7 +403,7 @@
     {
       "id": "VFX-03/04/06/07",
       "status": "PARTIAL",
-      "evidence": "Render CPU circular, subemisores con límite de profundidad y determinismo; colisión/curvas avanzadas/editor VFX pendiente",
+      "evidence": "Circular CPU render, sub-emitters with depth limit and determinism; advanced collision/curves/VFX editor pending",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneVfxTests.cs"
       ]
@@ -411,12 +411,12 @@
     {
       "id": "VFX-08",
       "status": "BLOCKED",
-      "evidence": "Simulación GPU opcional requiere backend compute validado; fallback CPU implementado"
+      "evidence": "Optional GPU simulation requires a validated compute backend; CPU fallback implemented"
     },
     {
       "id": "UIX-01..07/09",
       "status": "DONE",
-      "evidence": "Canvas, anchors/stretch, layout box/grid, clipping, hit testing, foco Tab/direccional/restore, modal, tema/override y bindings con dispose",
+      "evidence": "Canvas, anchors/stretch, box/grid layout, clipping, hit testing, Tab/directional/restore focus, modal, theme/override and bindings with dispose",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneUiRuntimeTests.cs"
       ]
@@ -424,7 +424,7 @@
     {
       "id": "UIX-08/11/12",
       "status": "PARTIAL",
-      "evidence": "Controles básicos/navegación, fallback de texto, widgets runtime (Label/Button/Toggle/Slider/ProgressBar/TextInput/Dropdown/ScrollView), layout RTL horizontal/grid y UI world-space con routing de puntero; faltan listas virtualizadas y shaping RTL avanzado",
+      "evidence": "Basic controls/navigation, text fallback, runtime widgets (Label/Button/Toggle/Slider/ProgressBar/TextInput/Dropdown/ScrollView), horizontal/grid RTL layout and world-space UI with pointer routing; virtualized lists and advanced RTL shaping still missing",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneUiRuntimeTests.cs",
         "2_Application/Alis/test/Engine2D/SceneUiWidgetsTests.cs"
@@ -433,17 +433,17 @@
     {
       "id": "H5 RIG-09/VFX-08/VFX-09",
       "status": "DEFERRED",
-      "evidence": "Diferidos por plan/ADR o bloqueados por capability; no implementados"
+      "evidence": "Deferred per plan/ADR or blocked by capability; not implemented"
     },
     {
       "id": "H6",
       "status": "PARTIAL",
-      "evidence": "Build/test net8/osx-arm64 y netstandard2.0 Core.Graphic verificados; falta matriz nativa 17 TFM/12 RID en runners reales"
+      "evidence": "Build/test net8/osx-arm64 and netstandard2.0 Core.Graphic verified; native 17 TFM/12 RID matrix on real runners still missing"
     },
     {
       "id": "BUILD-DEBUG-GUARD",
       "status": "DONE",
-      "evidence": "EngineBuildInfo (título/CLI/watermark/log), guardas EngineGuard Debug/Release y target MSBuild RejectDebugPublish ALIS001 en el host único Alis.App.Engine",
+      "evidence": "EngineBuildInfo (title/CLI/watermark/log), EngineGuard Debug/Release guards and MSBuild target RejectDebugPublish ALIS001 in the single host Alis.App.Engine",
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineDiagnosticsTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs"
@@ -452,7 +452,7 @@
     {
       "id": "GFX-CONFIG-OPT",
       "status": "DONE",
-      "evidence": "GraphicsRenderOptions con presets, render scale, SSAA, FPS, VSync, modo ventana, resolución, filtro, culling, batching, pixel-perfect y color grading; renderer GL con pools/buffers fijados y renderer software con caché/SSAA/bilinear; UI Settings Graphics y persistencia compatible",
+      "evidence": "GraphicsRenderOptions with presets, render scale, SSAA, FPS, VSync, window mode, resolution, filtering, culling, batching, pixel-perfect and color grading; GL renderer with pinned pools/buffers and software renderer with cache/SSAA/bilinear; Settings Graphics UI and compatible persistence",
       "tests": [
         "2_Application/Alis/test/Engine2D/GraphicsAudioConfigurationTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs"
@@ -461,7 +461,7 @@
     {
       "id": "AUDIO-CONFIG-OPT",
       "status": "DONE",
-      "evidence": "AudioSettings con volúmenes/mutes Master/Music/Ambience/Effects/Voices, máximo de voces, audio espacial, AudioConfiguration y aplicación en vivo a SceneAudioSystem; UI Settings Audio",
+      "evidence": "AudioSettings with Master/Music/Ambience/Effects/Voices volumes/mutes, max voices, spatial audio, AudioConfiguration and live application to SceneAudioSystem; Settings Audio UI",
       "tests": [
         "4_Operation/Audio/test/AudioSettingsTests.cs",
         "2_Application/Alis/test/Engine2D/GraphicsAudioConfigurationTests.cs"
@@ -470,7 +470,7 @@
     {
       "id": "MENU-TOP-UPGRADE",
       "status": "DONE",
-      "evidence": "Menús superiores con acciones reales sin placeholders: multiselección, modales Undo History/Rename/Search/Remove Unused, creación de formas/UI/audio, componentes/behaviors, orden, vista/zoom, opciones gráficas/display, referencias y limpieza segura de assets, resumen/consola y Build Profiles/New Project; Game Window sin botones de reproducción (solo estado/tiempo/FPS) y Reset Play en Edit",
+      "evidence": "Top menus with real actions without placeholders: multi-selection, Undo History/Rename/Search/Remove Unused modals, shape/UI/audio creation, components/behaviors, ordering, view/zoom, graphics/display options, references and safe asset cleanup, summary/console and Build Profiles/New Project; Game Window without playback buttons (only status/time/FPS) and Reset Play in Edit",
       "tests": [
         "1_Presentation/Engine/test/Menus/MenuActionsBehaviorTests.cs",
         "1_Presentation/Engine/test/MenusAndIconsTests.cs",
@@ -480,7 +480,7 @@
     {
       "id": "GIT-GITHUB-INTEGRATION",
       "status": "DONE",
-      "evidence": "GitService CLI seguro (status/stage/unstage/diff/commit/discard/init/branches/merge/fetch/pull/push/sync/history/GitHub URLs); ChangesWindow e HistoryWindow; grupo Git en menú superior, acciones en TopMenuAction, botones en menú inferior/sidebar y rama clicable; tests con repos reales y remoto bare local",
+      "evidence": "Secure GitService CLI (status/stage/unstage/diff/commit/discard/init/branches/merge/fetch/pull/push/sync/history/GitHub URLs); ChangesWindow and HistoryWindow; Git group in top menu, actions in TopMenuAction, buttons in bottom menu/sidebar and clickable branch; tests with real repos and local bare remote",
       "tests": [
         "1_Presentation/Engine/test/Git/GitServiceTests.cs",
         "1_Presentation/Engine/test/Git/GitIntegrationUiTests.cs",
@@ -490,7 +490,7 @@
     {
       "id": "EXPORT-MULTIPLATFORM",
       "status": "DONE",
-      "evidence": "EngineExportService con perfiles Windows x64/x86/ARM64, macOS arm64/x64, Linux x64/arm64/arm y browser-wasm; publish asíncrono, NativeAOT en host, zip y AppBundle web; CLI --list-export-targets/--export; ExportWindow y accesos en menús/barra/sidebar",
+      "evidence": "EngineExportService with Windows x64/x86/ARM64, macOS arm64/x64, Linux x64/arm64/arm and browser-wasm profiles; async publish, NativeAOT on host, zip and web AppBundle; CLI --list-export-targets/--export; ExportWindow and access in menus/bar/sidebar",
       "tests": [
         "1_Presentation/Engine/test/Export/EngineExportTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs"
@@ -499,7 +499,7 @@
     {
       "id": "HOST-UNIFIED-HUB",
       "status": "DONE",
-      "evidence": "Hub como modo del host único Alis.App.Engine: HostMode (--hub/--editor y cambio en caliente), HubWindow/secciones integradas, menú único con acciones de Hub, Project compartido, assets y 66 claves fusionadas en los 6 catálogos (996 claves), proyecto Alis.App.Hub eliminado, tests migrados a Engine.Test y empaquetado dmg/zip desde Engine",
+      "evidence": "Hub as a mode of the single host Alis.App.Engine: HostMode (--hub/--editor and hot switching), integrated HubWindow/sections, single menu with Hub actions, shared Project, assets and 66 keys merged into the 6 catalogs (996 keys), Alis.App.Hub project removed, tests migrated to Engine.Test and dmg/zip packaging from Engine",
       "tests": [
         "1_Presentation/Engine/test/HubMenuTests.cs",
         "1_Presentation/Engine/test/HubLocalizationTests.cs",
@@ -511,7 +511,7 @@
     {
       "id": "INSTALLER-MINIMAL",
       "status": "DONE",
-      "evidence": "Instalador CLI C# sin dependencias de proyecto ni UI/OpenGL/assets: descarga release GitHub y extrae zip/dmg o copia carpeta local a Editor/v<versión> con staging atómico; integración con Hub mediante -installDir; ALIS001 en Debug",
+      "evidence": "C# CLI installer without project dependencies or UI/OpenGL/assets: downloads GitHub release and extracts zip/dmg or copies local folder to Editor/v<version> with atomic staging; Hub integration via -installDir; ALIS001 in Debug",
       "tests": [
         "1_Presentation/Installer/test/InstallerTests.cs"
       ]
@@ -519,7 +519,7 @@
     {
       "id": "CAMERA-ADVANCED",
       "status": "DONE",
-      "evidence": "Cámara 2D con dead-zone, look-ahead por velocidad limitado, shake por trauma determinista con decaimiento, límites de zoom, pixel snapping, get camera view con shake y roundtrip en SceneDocumentCodec",
+      "evidence": "2D camera with dead-zone, bounded velocity look-ahead, deterministic trauma shake with decay, zoom limits, pixel snapping, get camera view with shake and roundtrip in SceneDocumentCodec",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneCameraAdvancedTests.cs"
       ]
@@ -527,7 +527,7 @@
     {
       "id": "PHYSICS-FILTERS",
       "status": "DONE",
-      "evidence": "CollisionCategories/CollisionMask/CollisionGroup en SceneObject aplicados a fixtures de Alis.Core.Physic con LayerBit/AllCollisionCategories y codec; tests de máscaras disjuntas, grupos negativos/positivos y roundtrip",
+      "evidence": "CollisionCategories/CollisionMask/CollisionGroup on SceneObject applied to Alis.Core.Physic fixtures with LayerBit/AllCollisionCategories and codec; tests for disjoint masks, negative/positive groups and roundtrip",
       "tests": [
         "2_Application/Alis/test/Engine2D/ScenePhysicsFilterTests.cs",
         "2_Application/Alis/test/Engine2D/SceneCameraAdvancedTests.cs"
@@ -536,7 +536,7 @@
     {
       "id": "UI-RUNTIME-CONTROLS",
       "status": "DONE",
-      "evidence": "SceneUiWidgets (Label/Button/Toggle/Slider/ProgressBar/TextInput/Dropdown/ScrollView/Container), estado/eventos en SceneUiNode, drag de slider, wheel scroll clamp, RTL horizontal/grid y SceneUiWorldCanvas world-space con pointer routing",
+      "evidence": "SceneUiWidgets (Label/Button/Toggle/Slider/ProgressBar/TextInput/Dropdown/ScrollView/Container), state/events on SceneUiNode, slider drag, wheel scroll clamp, RTL horizontal/grid and world-space SceneUiWorldCanvas with pointer routing",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneUiWidgetsTests.cs"
       ]
@@ -544,7 +544,7 @@
     {
       "id": "NAVMESH-POLYGON",
       "status": "DONE",
-      "evidence": "SceneNavMesh de polígonos convexos con portales de aristas parciales, A* presupuestado, funnel, closest-point/snap, builders rectangulares y bake desde TileMap",
+      "evidence": "SceneNavMesh of convex polygons with partial edge portals, budgeted A*, funnel, closest-point/snap, rectangular builders and bake from TileMap",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneNavMeshTests.cs"
       ]
@@ -552,7 +552,7 @@
     {
       "id": "DEBUG-DRAW",
       "status": "DONE",
-      "evidence": "SceneDebugDraw formal con comandos línea/rect/círculo/texto por frame, descartes invalidados, release-gating con opt-in y frame reset en SceneRuntime.Step",
+      "evidence": "Formal SceneDebugDraw with line/rect/circle/text commands per frame, invalidated discards, release-gating with opt-in and frame reset in SceneRuntime.Step",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
       ]
@@ -560,7 +560,7 @@
     {
       "id": "TILEMAP-STAMPS",
       "status": "DONE",
-      "evidence": "TilePattern y TileMapStamps con apply/eraseEmpty, línea Bresenham, rectángulo relleno/outline y scatter determinista por semilla/densidad",
+      "evidence": "TilePattern and TileMapStamps with apply/eraseEmpty, Bresenham line, filled/outline rectangle and deterministic seed/density scatter",
       "tests": [
         "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
       ]
