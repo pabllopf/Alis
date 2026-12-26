@@ -662,3 +662,30 @@ de 24 efectos, estados/auras adjuntos y efectos sincronizados con ataque/trabajo
 capturas en movimiento.
 Total actualizado: **98 tareas hechas · 3 pendientes post-1.0**, **561/561 pruebas del sample** y **1151/1151 del módulo de red**; ver §0 y `15-lanzamiento-v1.md`. Lo que
 sigue pendiente se lista en `11` §4 y en el backlog de `06`.
+
+## 2026-12-26 — Modo de validación Debug con todas las características
+
+- **`DebugValidation`** (`Game/Core/DebugValidation.cs`): 15 comprobaciones en compilación `Debug`
+  que cubren catálogo de datos, 25 plantillas de misión, rosters de las 3 facciones, recompensas y
+  mapas/unidades especiales, paridad de localización EN/ES/FR (1226 claves), enciclopedia (193
+  entradas), mapas personalizados, campo de pruebas (72×56 con todos los edificios/unidades y
+  desbloqueo total de tecnologías/equipos), determinismo (30 ticks con el mismo `SimHash`),
+  roundtrip de guardado JSON + 10 ticks, catálogo de audio (289 clips y 5 buses), atajos,
+  opciones gráficas, protocolo de red y cinemáticas/diálogos. En `Release` devuelve una lista
+  vacía para no exponer contenido de pruebas.
+- **Panel modal `F4` / botón `DEBUG` del menú principal** (`HudController.Debug.cs`): muestra
+  resumen, lista de comprobaciones con tooltip técnico y acciones rápidas para ejecutar checks,
+  desbloquear contenido + recursos, revelar el mapa, completar la campaña con 3 estrellas, iniciar
+  el campo de pruebas, resolver victoria/derrota, abrir Opciones/Wiki/Partida
+  personalizada/Cargar, alternar F3, ciclar calidad/FPS y cerrar. Bloquea ratón/teclado del mundo
+  mientras está abierto y sustituye la pantalla subyacente para evitar texto/imágenes solapados.
+- **Acciones y utilidades Debug:** `RtsGame.DebugApplyFullContent`, `DebugRevealMap`,
+  `DebugCompleteCampaignProgress`, `DebugStartTestingGrounds`, `DebugFinishBattle(bool)` y
+  `RunDebugValidation`; `SimWorld.RevealMapForTesting`/`ForceFinishForTesting` y
+  `MissionRuntime.ForceFinishForTesting` bajo `#if DEBUG`. Variables
+  `ALIS_RTS_DEBUG_PANEL=1` y `ALIS_RTS_DEBUG_VALIDATE=1` para abrir/ejecutar el panel al
+  arrancar; captura real verificada del panel con 15/15 comprobaciones en verde.
+- **Pruebas:** `test/Core/DebugValidationTests.cs` (4 casos) valida catálogo/resultados en
+  Debug y vacío en Release, render del panel y acciones, cierre por scrim/botón principal y
+  persistencia de la campaña completa; `DebugBuildTests`/`LocTests`/`TestingGroundsTests`
+  siguen en verde. **563/563 pruebas** del sample en `Debug`/`Release` × `net8.0`/`net10.0`.

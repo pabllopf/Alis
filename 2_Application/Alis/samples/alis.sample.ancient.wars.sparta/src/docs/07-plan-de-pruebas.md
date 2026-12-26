@@ -104,6 +104,7 @@ fronteras y estados sin renderizado:
 | Archivo | Qué cubre |
 |---|---|
 | `test/Core/JsonReadTests.cs` | Helpers JSON AOT-safe: búsqueda exacta/case-insensitive y rechazo de no-objetos, lectura de string/bool/int/float con fallback, listas de strings, valores localizados, comentarios/fin de coma y enumeración de propiedades. |
+| `test/Core/DebugValidationTests.cs` | 4 | Panel de validación Debug: 15 comprobaciones (datos, 25 misiones, facciones, recompensas, localización 1226 claves, wiki, mapas, campo de pruebas, determinismo, guardado, audio, entradas, gráficos, red y cinemáticas) en verde solo en Debug, render de panel y acciones rápidas, cierre por scrim y persistencia de campaña completa. |
 | `test/Data/GameDataValidationTests.cs` | Validación de `GameDatabase` y misiones: facciones/equipo/tecnologías, edificios, unidades, mapa/nodos/jugadores/inicio (incluidos barcos solo en agua y unidades terrestres en tierra), objetivos, triggers/clima/IA y edificios de IA; consultas con fallback y errores. |
 | `test/Persistence/PersistenceEdgeTests.cs` | Fronteras de `PersistentStorage` (operaciones vacías y patrones comodín), `ProfileStore` (campos ausentes/heredados) y `SaveStore` (plazas libres, metadatos cacheados/corruptos, versiones inválidas y reconstrucción de escaramuza). |
 | `test/Presentation/LocalLobbyEdgeTests.cs` | 1 | Color/facción de respaldo del cuarto humano, capacidades de mapa 2/8, transiciones crear/browser y reset de sala. |
@@ -282,6 +283,12 @@ dotnet test 2_Application/Alis/test/Alis.Test.csproj -f net8.0 \
 # Captura visual automatizada
 cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
 ALIS_RTS_DEMO=1 ALIS_RTS_SHOT=/tmp/batalla.bmp ALIS_RTS_SHOT_FRAME=230 dotnet bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
+
+# Panel de validación Debug (solo compilación Debug): 15 comprobaciones + captura
+cd 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src
+ALIS_RTS_SCREEN=main ALIS_RTS_DEBUG_VALIDATE=1 ALIS_RTS_NO_AUDIO=1 \
+  ALIS_RTS_SHOT=/tmp/debug_panel.bmp ALIS_RTS_SHOT_FRAME=30 \
+  dotnet bin/Debug/lib/net10.0/Alis.Sample.Ancient.Wars.Sparta.dll
 
 # Publicación AOT nativa y prueba de arranque (macOS Apple Silicon)
 dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Release -f net10.0 -r osx-arm64

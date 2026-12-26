@@ -184,3 +184,19 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
   (AppBundle WebAssembly listo); los perfiles Windows x86/ARM64 y Linux ARM32 usan el mismo pipeline de publish.
 - **Verificación**: `Engine.Test` 308; `Alis.Test` 1114 + 4 omitidos; `Hub.Test` 108; Release `netstandard2.0`
   de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas. Commit: `a2e9b4c88`.
+
+
+## Validación integral del sample en modo Debug (26/12/2026)
+
+- **Panel de validación Debug del sample** (`2_Application/Alis/samples/alis.sample.ancient.wars.sparta`):
+  `DebugValidation` ejecuta 15 comprobaciones sobre catálogo de datos, 25 plantillas de misión,
+  rosters de facciones, recompensas de campaña, localización EN/ES/FR (1226 claves), wiki (193
+  entradas), mapas personalizados, campo de pruebas, determinismo, guardado, audio, atajos,
+  gráficos, red y cinemáticas; el panel modal (F4 / botón DEBUG del menú) muestra los resultados y
+  acciones rápidas (desbloquear todo + recursos, revelar mapa, completar campaña, campo de pruebas,
+  victoria/derrota, navegar a Opciones/Wiki/Partida personalizada/Cargar, ciclar calidad/FPS,
+  alternar F3). `ALIS_RTS_DEBUG_PANEL=1`/`ALIS_RTS_DEBUG_VALIDATE=1` abren/ejecutan al arrancar;
+  en Release todo queda oculto.
+- **Pruebas y verificación:** `DebugValidationTests` (4) y suite del sample **563/563** en
+  `Debug`/`Release` × `net8.0`/`net10.0`; captura real del panel con 15/15 comprobaciones;
+  build Debug sin advertencias nuevas. Commit del sample: `1e6535600`.
