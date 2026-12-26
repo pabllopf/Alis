@@ -211,6 +211,9 @@ namespace Alis.App.Engine.Test
             string gameWindow = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Windows", "GameWindow.cs"));
             Assert.Contains("ResolveRenderSize", gameWindow);
             Assert.Contains("GraphicsRenderConfiguration.CopyCurrentTo", gameWindow);
+            Assert.DoesNotContain("ToolbarButton", gameWindow);
+            Assert.Contains("RenderStatus", gameWindow);
+            Assert.Contains("Playback controls are in the Edit menu.", gameWindow);
             string engine = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Engine.cs"));
             Assert.Contains("EngineRuntimeSettings.TargetFrameTime", engine);
             Assert.Contains("GraphicsDisplaySettings.Apply", engine);

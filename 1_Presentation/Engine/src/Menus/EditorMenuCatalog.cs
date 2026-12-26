@@ -73,6 +73,7 @@ namespace Alis.App.Engine.Menus
             Add(edit, "Pause", "Pause", Shortcuts.Pause);
             Add(edit, "Step", "Step");
             Add(edit, "Stop", "Stop");
+            Add(edit, "Reset Play", "Reset Play");
             Separator(edit);
             Add(edit, "Project Settings...", "Project Settings...");
             Add(edit, "Clear All PlayerPrefs", "Clear All PlayerPrefs");
