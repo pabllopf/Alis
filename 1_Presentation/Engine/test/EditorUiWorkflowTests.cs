@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
@@ -6,6 +7,7 @@ using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Windows;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
+using Alis.Extension.Graphic.Ui.Fonts;
 using Xunit;
 
 namespace Alis.App.Engine.Test
@@ -15,6 +17,116 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class EditorUiWorkflowTests
     {
+        /// <summary>
+        ///     Sidebar buttons start in the expected left/right groups and can move between them.
+        /// </summary>
+        [Fact]
+        public void EditorToolWindowManager_MovesSidebarButtonsBetweenSides()
+        {
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+
+            IReadOnlyList<EditorToolWindowId> left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            IReadOnlyList<EditorToolWindowId> right = manager.GetSidebarItems(EditorToolWindowSidebar.Right);
+
+            Assert.Equal(11, left.Count);
+            Assert.Equal(5, right.Count);
+            Assert.Equal(EditorToolWindowId.Hierarchy, left[0]);
+            Assert.Equal(EditorToolWindowId.Export, left[left.Count - 1]);
+            Assert.Equal(EditorToolWindowId.Settings, right[0]);
+            Assert.Equal(EditorToolWindowId.Scene, right[right.Count - 1]);
+            Assert.Equal(EditorToolWindowSidebar.Left, manager.GetSidebar(EditorToolWindowId.Hierarchy));
+            Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Game));
+
+            manager.MoveToolWindow(EditorToolWindowId.Inspector, EditorToolWindowSidebar.Right, 2);
+            Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Inspector));
+            Assert.DoesNotContain(EditorToolWindowId.Inspector, manager.GetSidebarItems(EditorToolWindowSidebar.Left));
+            IReadOnlyList<EditorToolWindowId> movedRight = manager.GetSidebarItems(EditorToolWindowSidebar.Right);
+            Assert.Equal(EditorToolWindowId.Inspector, movedRight[2]);
+
+            manager.MoveToolWindow(EditorToolWindowId.Game, EditorToolWindowSidebar.Left, -5);
+            IReadOnlyList<EditorToolWindowId> movedLeft = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.Game, movedLeft[0]);
+
+            manager.MoveToolWindow(EditorToolWindowId.Inspector, EditorToolWindowSidebar.Left, 999);
+            IReadOnlyList<EditorToolWindowId> appendedLeft = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.Inspector, appendedLeft[appendedLeft.Count - 1]);
+
+            IReadOnlyList<EditorToolWindowId> snapshot = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.NotSame(snapshot, manager.GetSidebarItems(EditorToolWindowSidebar.Left));
+        }
+
+        /// <summary>
+        ///     Relative sidebar moves place buttons before or after a target in the same or opposite sidebar.
+        /// </summary>
+        [Fact]
+        public void EditorToolWindowManager_MovesSidebarButtonsRelativeToTarget()
+        {
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+
+            manager.MoveToolWindowRelative(EditorToolWindowId.Hierarchy, EditorToolWindowSidebar.Left, EditorToolWindowId.VideoPlayer, true);
+            IReadOnlyList<EditorToolWindowId> left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.VideoPlayer, left[5]);
+            Assert.Equal(EditorToolWindowId.Hierarchy, left[6]);
+
+            manager.MoveToolWindowRelative(EditorToolWindowId.Export, EditorToolWindowSidebar.Left, EditorToolWindowId.Project, false);
+            left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.Export, left[0]);
+
+            manager.MoveToolWindowRelative(EditorToolWindowId.Project, EditorToolWindowSidebar.Left, EditorToolWindowId.Project, true);
+            left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.Export, left[0]);
+            Assert.Equal(EditorToolWindowId.Project, left[1]);
+
+            manager.MoveToolWindowRelative(EditorToolWindowId.Metrics, EditorToolWindowSidebar.Left, EditorToolWindowId.Project, true);
+            left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.Metrics, left[2]);
+
+            manager.MoveToolWindowRelative(EditorToolWindowId.AudioPlayer, EditorToolWindowSidebar.Left, (EditorToolWindowId) 999, false);
+            left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.AudioPlayer, left[left.Count - 1]);
+        }
+
+        /// <summary>
+        ///     Resetting the layout restores sidebar order and side assignments.
+        /// </summary>
+        [Fact]
+        public void EditorToolWindowManager_ResetLayoutRestoresSidebarOrder()
+        {
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+            manager.MoveToolWindow(EditorToolWindowId.Scene, EditorToolWindowSidebar.Left, 0);
+            manager.Toggle(EditorToolWindowId.NodeGraph);
+            Assert.False(manager.IsVisible(EditorToolWindowId.NodeGraph));
+            manager.Toggle(EditorToolWindowId.NodeGraph);
+            Assert.True(manager.IsVisible(EditorToolWindowId.NodeGraph));
+
+            manager.ResetSidebarOrder();
+            Assert.Equal(EditorToolWindowId.Hierarchy, manager.GetSidebarItems(EditorToolWindowSidebar.Left)[0]);
+            Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Scene));
+
+            manager.MoveToolWindow(EditorToolWindowId.Hierarchy, EditorToolWindowSidebar.Right, 0);
+            manager.RequestResetLayout();
+            Assert.True(manager.ConsumeResetLayoutRequest());
+            Assert.Equal(EditorToolWindowId.Hierarchy, manager.GetSidebarItems(EditorToolWindowSidebar.Left)[0]);
+            Assert.Equal(EditorToolWindowSidebar.Left, manager.GetSidebar(EditorToolWindowId.Hierarchy));
+        }
+
+        /// <summary>
+        ///     Every tool window maps to its icon and localized tooltip key, with safe fallbacks.
+        /// </summary>
+        [Fact]
+        public void EditorToolWindowManager_MapsSidebarIconsAndTooltipKeys()
+        {
+            foreach (EditorToolWindowId id in Enum.GetValues(typeof(EditorToolWindowId)))
+            {
+                Assert.False(string.IsNullOrEmpty(Engine.GetSidebarIcon(id)));
+                Assert.False(string.IsNullOrEmpty(Engine.GetSidebarTooltipKey(id)));
+            }
+
+            EditorToolWindowId invalid = (EditorToolWindowId) 999;
+            Assert.Equal(FontAwesome5.InfoCircle, Engine.GetSidebarIcon(invalid));
+            Assert.Equal("Inspector (Shift+click to hide)", Engine.GetSidebarTooltipKey(invalid));
+        }
+
         /// <summary>
         ///     Tool window visibility must toggle, show and reset deterministically.
         /// </summary>

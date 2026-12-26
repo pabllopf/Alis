@@ -542,6 +542,15 @@
       ]
     },
     {
+      "id": "SIDEBAR-DRAG-DROP",
+      "status": "DONE",
+      "evidence": "Rider-style draggable sidebar tool window buttons: ordered left/right sidebar lists, move/reorder relative to target, append on empty zone, drop indicators, payload validation and layout reset restoration; click/Shift+click behavior preserved",
+      "tests": [
+        "1_Presentation/Engine/test/Editor/SidebarDragDropTests.cs",
+        "1_Presentation/Engine/test/EditorUiWorkflowTests.cs"
+      ]
+    },
+    {
       "id": "NAVMESH-POLYGON",
       "status": "DONE",
       "evidence": "SceneNavMesh of convex polygons with partial edge portals, budgeted A*, funnel, closest-point/snap, rectangular builders and bake from TileMap",
