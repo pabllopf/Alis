@@ -393,12 +393,22 @@ namespace Alis.Core.Engine2D
             };
             for (int i = 0; i < Tiles.Count; i++)
             {
-                clone.RegisterTile(Tiles[i], out _);
+                if (Tiles[i] == null)
+                {
+                    continue;
+                }
+
+                TileDefinition copy = Tiles[i].Clone();
+                clone.Tiles.Add(copy);
+                clone._tilesById[copy.Id] = copy;
             }
 
             for (int i = 0; i < TerrainRules.Count; i++)
             {
-                clone.RegisterTerrainRule(TerrainRules[i]);
+                if (TerrainRules[i] != null)
+                {
+                    clone.RegisterTerrainRule(TerrainRules[i]);
+                }
             }
 
             return clone;
@@ -886,15 +896,17 @@ namespace Alis.Core.Engine2D
                 {
                     float roll = (hash & 0xFFFF) / 65536f * totalWeight;
                     float cursor = 0f;
+                    int selectedVariant = definition.Variants.Count - 1;
                     for (int i = 0; i < definition.Variants.Count; i++)
                     {
                         cursor += EngineMathF.Max(0f, definition.Variants[i].Weight);
-                        if (roll <= cursor)
+                        if (roll <= cursor && (i == 0 || selectedVariant == definition.Variants.Count - 1))
                         {
-                            selectedTileId = definition.Variants[i].TileId;
-                            break;
+                            selectedVariant = i;
                         }
                     }
+
+                    selectedTileId = definition.Variants[selectedVariant].TileId;
                 }
             }
 
@@ -2058,7 +2070,11 @@ namespace Alis.Core.Engine2D
         /// <summary>Removes all colliders owned by this adapter from a scene.</summary>
         public void Clear(SceneDocument scene)
         {
-            if (scene != null)
+            if (scene == null)
+            {
+                return;
+            }
+
             {
                 foreach (List<int> ids in _objectsByChunk.Values)
                 {

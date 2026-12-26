@@ -405,12 +405,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             if (!string.IsNullOrEmpty(Context.Setting.General.Icon))
             {
 #if NET8_0_OR_GREATER
-                if (OperatingSystem.IsBrowser())
-                {
-                    // The browser cannot read extracted native temp paths; the host serves the icon file.
-                    platform.SetWindowIcon(Path.GetFileName(Context.Setting.General.Icon));
-                }
-                else
+                if (OperatingSystem.IsBrowser()) { platform.SetWindowIcon(Path.GetFileName(Context.Setting.General.Icon)); } else
 #endif
                 if (AssetRegistry.GetResourcePathByName(Context.Setting.General.Icon) != null)
                 {

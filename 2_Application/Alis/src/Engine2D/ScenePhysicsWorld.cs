@@ -157,12 +157,7 @@ namespace Alis.Core.Engine2D
             Vector2F bestNormal = default;
             _world.RayCast((fixture, point, normal, fraction) =>
             {
-                if (fixture == null || !(fixture.Tag is SceneObject sceneObject) || sceneObject.Id == ignoreObjectId)
-                {
-                    return -1f;
-                }
-
-                if (fraction < 0f || fraction > bestFraction)
+                if (!(fixture.Tag is SceneObject sceneObject) || sceneObject.Id == ignoreObjectId)
                 {
                     return -1f;
                 }
@@ -363,6 +358,7 @@ namespace Alis.Core.Engine2D
             float rotationRadians = rotationDegrees * SceneGeometry.DegreesToRadians;
             binding.Body.Position = ToPhysics(position);
             binding.Body.Rotation = rotationRadians;
+            binding.Body.Awake = true;
             binding.SceneObject.Position = position;
             binding.SceneObject.Rotation = rotationDegrees;
             return true;
@@ -438,7 +434,7 @@ namespace Alis.Core.Engine2D
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = _scene.Objects[i];
-                if (!sceneObject.Active || !sceneObject.PhysicsEnabled)
+                if (sceneObject == null || !sceneObject.Active || !sceneObject.PhysicsEnabled)
                 {
                     continue;
                 }
@@ -467,12 +463,6 @@ namespace Alis.Core.Engine2D
             body.Awake = true;
 
             Fixture fixture = CreateFixture(body, sceneObject);
-            if (fixture == null)
-            {
-                _world.Remove(body);
-                return;
-            }
-
             fixture.Tag = sceneObject;
             fixture.GetFriction = EngineMath.Clamp(Sanitize(sceneObject.Friction, 0.5f), 0f, 10f);
             fixture.GetRestitution = EngineMath.Clamp(Sanitize(sceneObject.Restitution, 0.25f), 0f, 1f);
@@ -524,13 +514,19 @@ namespace Alis.Core.Engine2D
 
                 if (vertices.Count >= 3)
                 {
+                    Fixture polygonFixture = null;
                     try
                     {
-                        return body.CreatePolygon(vertices, density);
+                        polygonFixture = body.CreatePolygon(vertices, density);
                     }
                     catch
                     {
                         // Fall through to a box collider for degenerate hulls.
+                    }
+
+                    if (polygonFixture != null)
+                    {
+                        return polygonFixture;
                     }
                 }
             }
@@ -568,11 +564,6 @@ namespace Alis.Core.Engine2D
                         SceneJointKind.Weld => CreateWeldJoint(sceneJoint, bindingA.Body, bindingB.Body),
                         _ => CreateDistanceJoint(sceneJoint, bindingA.Body, bindingB.Body)
                     };
-                    if (joint == null)
-                    {
-                        continue;
-                    }
-
                     joint.Tag = sceneJoint;
                     joint.Enabled = sceneJoint.Enabled;
                     joint.CollideConnected = sceneJoint.CollideConnected;
@@ -634,11 +625,6 @@ namespace Alis.Core.Engine2D
                 }
 
                 float mass = binding.Body.Mass;
-                if (!(mass > 0f) || float.IsNaN(mass) || float.IsInfinity(mass))
-                {
-                    continue;
-                }
-
                 binding.Body.ApplyForce(new Vector2F(0f, mass * gravity * scale));
             }
         }

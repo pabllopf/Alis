@@ -127,10 +127,6 @@ namespace Alis.Core.Engine2D
                 {
                     result.Lines.Add(line.ToString());
                 }
-                else if (words.Length == 0)
-                {
-                    result.Lines.Add(string.Empty);
-                }
             }
 
             int limit = maxLines > 0 ? maxLines : int.MaxValue;
@@ -147,11 +143,6 @@ namespace Alis.Core.Engine2D
                         while (last.Length > 0 && MeasureWidth(last + ellipsis, font, factor) > maxWidth)
                         {
                             List<string> elements = new List<string>(EnumerateTextElements(last));
-                            if (elements.Count == 0)
-                            {
-                                break;
-                            }
-
                             elements.RemoveAt(elements.Count - 1);
                             last = string.Concat(elements);
                         }
@@ -220,17 +211,18 @@ namespace Alis.Core.Engine2D
             }
 
             List<string> elements = new List<string>(EnumerateTextElements(value));
+            string trimmed = ellipsis;
             while (elements.Count > 0)
             {
                 elements.RemoveAt(elements.Count - 1);
-                string candidate = string.Concat(elements) + ellipsis;
-                if (MeasureWidth(candidate, fontSize) <= maxWidth)
+                trimmed = string.Concat(elements) + ellipsis;
+                if (MeasureWidth(trimmed, fontSize) <= maxWidth)
                 {
-                    return candidate;
+                    break;
                 }
             }
 
-            return ellipsis;
+            return trimmed;
         }
 
         /// <summary>Computes a horizontal line start offset for alignment inside a box width.</summary>

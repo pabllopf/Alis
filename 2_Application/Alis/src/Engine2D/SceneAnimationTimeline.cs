@@ -754,47 +754,6 @@ namespace Alis.Core.Engine2D
             }
         }
 
-        private static void ApplySample(SceneDocument scene, SceneObject target, SceneAnimationPropertyKind property,
-            SceneAnimationKey sample, float weight)
-        {
-            bool weighted = weight < 0.9999f;
-            switch (property)
-            {
-                case SceneAnimationPropertyKind.Position:
-                    target.Position = weighted
-                        ? SceneAnimationMixer.Blend(target.Position, sample.VectorValue, weight)
-                        : sample.VectorValue;
-                    break;
-                case SceneAnimationPropertyKind.Rotation:
-                    target.Rotation = weighted
-                        ? SceneAnimationMixer.Blend(target.Rotation, sample.FloatValue, weight)
-                        : sample.FloatValue;
-                    break;
-                case SceneAnimationPropertyKind.Scale:
-                    target.Scale = weighted
-                        ? SceneAnimationMixer.Blend(target.Scale, sample.VectorValue, weight)
-                        : sample.VectorValue;
-                    break;
-                case SceneAnimationPropertyKind.Color:
-                    target.Color = weighted
-                        ? SceneAnimationMixer.Blend(target.Color, sample.ColorValue, weight)
-                        : sample.ColorValue;
-                    break;
-                case SceneAnimationPropertyKind.SpriteFrame:
-                    target.SpriteFrame = sample.IntValue;
-                    break;
-                case SceneAnimationPropertyKind.FlipX:
-                    target.FlipX = sample.BoolValue;
-                    break;
-                case SceneAnimationPropertyKind.FlipY:
-                    target.FlipY = sample.BoolValue;
-                    break;
-                case SceneAnimationPropertyKind.Active:
-                    target.Active = sample.BoolValue;
-                    break;
-            }
-        }
-
         private static float MapTime(float rawTime, SceneAnimationTimeline timeline)
         {
             float duration = timeline.EffectiveDuration;
@@ -1027,10 +986,10 @@ namespace Alis.Core.Engine2D
             }
 
             float cursor = 0f;
-            for (int i = 0; i < Frames.Count; i++)
+            for (int i = 0; i < Frames.Count - 1; i++)
             {
                 cursor += EngineMathF.Max(0.0001f, Frames[i].Duration);
-                if (mapped < cursor || i == Frames.Count - 1)
+                if (mapped < cursor)
                 {
                     return Frames[i].SpriteFrame;
                 }
