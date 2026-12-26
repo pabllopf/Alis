@@ -216,8 +216,6 @@ The following project files are included in `alis.slnx` and should be referenced
 1_Presentation/Installer/src/Alis.App.Installer.csproj
 1_Presentation/Engine/test/Alis.App.Engine.Test.csproj
 1_Presentation/Engine/src/Alis.App.Engine.csproj
-1_Presentation/Hub/test/Alis.App.Hub.Test.csproj
-1_Presentation/Hub/src/Alis.App.Hub.csproj
 3_Structuration/Core/test/Alis.Core.Test.csproj
 3_Structuration/Core/src/Alis.Core.csproj
 3_Structuration/Core/sample/Alis.Core.Sample.csproj

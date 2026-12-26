@@ -20,6 +20,9 @@ namespace Alis.App.Engine.Menus
             Add(alis, "About Alis", "About Alis", Shortcuts.AboutAlis);
             Add(alis, "Preferences...", "Preferences", Shortcuts.Preferences);
             Separator(alis);
+            Add(alis, "Open Hub", "Open Hub", "Cmd+0");
+            Add(alis, "Open Editor", "Open Editor");
+            Separator(alis);
             Add(alis, "Quit Alis", "Quit Alis", Shortcuts.QuitAlis);
             groups.Add(alis);
 
@@ -104,6 +107,13 @@ namespace Alis.App.Engine.Menus
             Separator(view);
             Add(view, "Scene View", "Scene View");
             Add(view, "Game View", "Game View");
+            Separator(view);
+            Add(view, "Projects", "Hub Projects", "Cmd+1");
+            Add(view, "Installs", "Hub Installs", "Cmd+2");
+            Add(view, "Learn", "Hub Learn", "Cmd+3");
+            Add(view, "Community", "Hub Community", "Cmd+4");
+            Add(view, "Refresh Hub", "Hub Refresh");
+            Add(view, "Install Editor", "Install Editor");
             groups.Add(view);
 
             AppMenuGroup assets = Group("Assets");
@@ -224,7 +234,10 @@ namespace Alis.App.Engine.Menus
             Separator(help);
             Add(help, "Alis Manual", "Alis Manual");
             Add(help, "API Reference", "API Reference");
+            Add(help, "Alis Website", "Alis Website");
+            Add(help, "Documentation", "Documentation");
             Add(help, "Report Bug", "Report Bug");
+            Add(help, "Report a Bug", "Report a Bug");
             Separator(help);
             Add(help, "Quit Alis", "Quit Alis");
             groups.Add(help);

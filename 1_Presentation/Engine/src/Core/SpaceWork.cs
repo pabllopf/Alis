@@ -34,6 +34,8 @@ using System.Runtime.InteropServices;
 using Alis.App.Engine.Demos;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Entity;
+using Alis.App.Engine.Hub;
+using Alis.App.Engine.Hub.Entities;
 using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
@@ -192,6 +194,7 @@ namespace Alis.App.Engine.Core
             ToolWindows.Hide(EditorToolWindowId.Export);
 
             BottomMenu = new BottomMenu(this);
+            HubWindow = new HubWindow(this);
 
             if (OperatingSystem.IsBrowser())
             {
@@ -248,9 +251,59 @@ namespace Alis.App.Engine.Core
         public TopMenuMac TopMenuMac { get; }
 
         /// <summary>
+        ///     Gets or sets the active workspace presented by the host window.
+        /// </summary>
+        public HostMode Mode { get; private set; } = HostMode.Editor;
+
+        /// <summary>
+        ///     Gets whether the unified host is currently presenting the Hub workspace.
+        /// </summary>
+        public bool IsHubMode => Mode == HostMode.Hub;
+
+        /// <summary>
+        ///     Gets the integrated Hub workspace rendered in Hub mode.
+        /// </summary>
+        public HubWindow HubWindow { get; }
+
+        /// <summary>
         ///     Gets or sets whether the host loop should exit after the current frame.
         /// </summary>
         public bool QuitRequested { get; set; }
+
+        /// <summary>
+        ///     Switches the host to the requested workspace.
+        /// </summary>
+        /// <param name="mode">The workspace to present.</param>
+        public void SetMode(HostMode mode)
+        {
+            Mode = mode;
+        }
+
+        /// <summary>
+        ///     Switches the host to the Hub workspace.
+        /// </summary>
+        public void OpenHub()
+        {
+            SetMode(HostMode.Hub);
+        }
+
+        /// <summary>
+        ///     Switches the host to the 2D editor workspace.
+        /// </summary>
+        public void OpenEditor()
+        {
+            SetMode(HostMode.Editor);
+        }
+
+        /// <summary>
+        ///     Activates the supplied Hub project in the shared editor workspace.
+        /// </summary>
+        /// <param name="project">The selected project.</param>
+        public void OpenProjectInEditor(Project project)
+        {
+            Project = project;
+            OpenEditor();
+        }
 
         /// <summary>
         ///     Gets the tool window visibility, focus and dock management state.
@@ -391,6 +444,7 @@ namespace Alis.App.Engine.Core
             HistoryWindow.Initialize();
             ExportWindow.Initialize();
             SettingsWindow.Initialize();
+            HubWindow.OnInit();
         }
         
 
@@ -424,6 +478,7 @@ namespace Alis.App.Engine.Core
             HistoryWindow.Start();
             ExportWindow.Start();
             SettingsWindow.Start();
+            HubWindow.OnStart();
         }
 
         /// <summary>
@@ -449,6 +504,12 @@ namespace Alis.App.Engine.Core
         /// <param name="scaleFactor"></param>
         public void OnRender(float scaleFactor)
         {
+            if (Mode == HostMode.Hub)
+            {
+                HubWindow.OnRender(scaleFactor);
+                return;
+            }
+
             Editor?.SetGameplayInput(ReadGameplayInput());
             Editor?.Tick((float) ImGui.GetIo().DeltaTime);
             try

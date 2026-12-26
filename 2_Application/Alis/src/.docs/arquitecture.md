@@ -94,9 +94,6 @@ Alis
 │   │       ├── sample/Alis.Extension.Updater.Sample.csproj
 │   │       ├── src/Alis.Extension.Updater.csproj
 │   │       └── test/Alis.Extension.Updater.Test.csproj
-│   ├── Hub
-│   │   ├── src/Alis.App.Hub.csproj
-│   │   └── test/Alis.App.Hub.Test.csproj
 │   └── Installer
 │       ├── src/Alis.App.Installer.csproj
 │       └── test/Alis.App.Installer.Test.csproj

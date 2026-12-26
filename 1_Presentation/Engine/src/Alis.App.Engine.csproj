@@ -180,67 +180,37 @@
         <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/Logo/Engine_app.png" TargetPath="app.png" Condition="Exists('$(ProjectDir)Assets/Logo/Engine_app.png')"/>
     </ItemGroup>
 
-    <Target Name="BuildAndCopyEngineOutput" AfterTargets="Build;Publish" Condition="$(AssemblyName.Equals('Alis.App.Hub')) AND '$(RuntimeIdentifier)' != 'browser-wasm'">
-        <MSBuild Projects="$(SolutionDir)1_Presentation/Engine/src/Alis.App.Engine.csproj" Targets="Build" Properties="Configuration=$(Configuration)"/>
-        <PropertyGroup>
-            <EngineOutputDir>$(SolutionDir)1_Presentation/Engine/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</EngineOutputDir>
-            <DestinationDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/Editor/v$(AssemblyVersion)/</DestinationDir>
-        </PropertyGroup>
-        <ItemGroup>
-            <EngineOutputFiles Include="$(EngineOutputDir)**/*"/>
-        </ItemGroup>
-        <!-- No usar RemoveDir: el proyecto puede compilarse varias veces en paralelo dentro de la solución
-             (build directo y vía ProjectReference) y borrar el directorio completo provoca MSB3231. -->
-        <MakeDir Directories="$(DestinationDir)"/>
-        <Copy SourceFiles="@(EngineOutputFiles)"
-              DestinationFiles="@(EngineOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"
-              SkipUnchangedFiles="true"
-              Retries="10"
-              RetryDelayMilliseconds="1000"/>
-        <ItemGroup>
-            <_EngineStaleFiles Include="$(DestinationDir)**/*"
-                               Exclude="@(EngineOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
-        </ItemGroup>
-        <Delete Files="@(_EngineStaleFiles)"/>
-    </Target>
-
-    <Target Name="BuildAndCopyInstallerOutput" AfterTargets="Build;Publish" Condition="$(AssemblyName.Equals('Alis.App.Hub'))">
-        <MSBuild Projects="$(SolutionDir)1_Presentation/Installer/src/Alis.App.Installer.csproj" Targets="Build" Properties="Configuration=$(Configuration)"/>
+    <Target Name="BuildAndCopyInstallerOutput"
+            AfterTargets="Build;Publish"
+            Condition="$(AssemblyName.Equals('Alis.App.Engine')) AND '$(Configuration)' == 'Release' AND '$(RuntimeIdentifier)' != '' AND '$(RuntimeIdentifier)' != 'browser-wasm' AND Exists('$(SolutionDir)1_Presentation/Installer/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/')">
         <PropertyGroup>
             <InstallerOutputDir>$(SolutionDir)1_Presentation/Installer/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</InstallerOutputDir>
-            <DestinationDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/Installer/</DestinationDir>
+            <InstallerDestinationDir>$(OutDir)Installer/</InstallerDestinationDir>
         </PropertyGroup>
         <ItemGroup>
             <InstallerOutputFiles Include="$(InstallerOutputDir)**/*"/>
         </ItemGroup>
-        <!-- No usar RemoveDir: el proyecto puede compilarse varias veces en paralelo dentro de la solución
-             (build directo y vía ProjectReference) y borrar el directorio completo provoca MSB3231. -->
-        <MakeDir Directories="$(DestinationDir)"/>
+        <MakeDir Directories="$(InstallerDestinationDir)"/>
         <Copy SourceFiles="@(InstallerOutputFiles)"
-              DestinationFiles="@(InstallerOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"
+              DestinationFiles="@(InstallerOutputFiles->'$(InstallerDestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"
               SkipUnchangedFiles="true"
               Retries="10"
               RetryDelayMilliseconds="1000"/>
-        <ItemGroup>
-            <_InstallerStaleFiles Include="$(DestinationDir)**/*"
-                                  Exclude="@(InstallerOutputFiles->'$(DestinationDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
-        </ItemGroup>
-        <Delete Files="@(_InstallerStaleFiles)"/>
     </Target>
 
     <Target Name="CreateMacOsBundle"
             AfterTargets="Build;Publish"
-            Condition="$(AssemblyName.Equals('Alis.App.Hub')) 
-                   And '$(IsOSX)' == 'true' 
-                   And $(Configuration) == 'Release'">
+            DependsOnTargets="BuildAndCopyInstallerOutput"
+            Condition="$(AssemblyName.Equals('Alis.App.Engine')) AND '$(IsOSX)' == 'true' AND '$(Configuration)' == 'Release' AND ('$(RuntimeIdentifier)' == 'osx-x64' OR '$(RuntimeIdentifier)' == 'osx-arm64')">
 
         <PropertyGroup>
-            <AppBundleDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/publish/Alis.app/</AppBundleDir>
+            <EngineOutputDir>$(SolutionDir)1_Presentation/Engine/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</EngineOutputDir>
+            <PublishDir>$(EngineOutputDir)publish/</PublishDir>
+            <AppBundleDir>$(PublishDir)Alis.app/</AppBundleDir>
             <ContentsDir>$(AppBundleDir)Contents/</ContentsDir>
             <MacOSDir>$(ContentsDir)MacOS/</MacOSDir>
             <ResourcesDir>$(ContentsDir)Resources/</ResourcesDir>
-            <HubOutputDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</HubOutputDir>
-            <DmgFileName>$(HubOutputDir)publish/Alis_$(RuntimeIdentifier).dmg</DmgFileName>
+            <DmgFileName>$(PublishDir)Alis_$(RuntimeIdentifier).dmg</DmgFileName>
         </PropertyGroup>
 
         <!-- Limpiar bundle anterior -->
@@ -250,28 +220,19 @@
         <MakeDir Directories="$(MacOSDir)"/>
         <MakeDir Directories="$(ResourcesDir)"/>
 
-        <!-- Archivos del Hub (excepto el .app) -->
         <ItemGroup>
-            <HubOutputFiles Include="$(HubOutputDir)**/*" Exclude="$(AppBundleDir)**/*"/>
+            <EngineOutputFiles Include="$(EngineOutputDir)**/*" Exclude="$(PublishDir)**/*;$(EngineOutputDir)**/*.zip"/>
         </ItemGroup>
 
-        <Copy SourceFiles="$(SolutionDir)1_Presentation/Hub/src/Properties/Info.plist"
+        <Copy SourceFiles="$(SolutionDir)1_Presentation/Engine/src/Assets/Logo/Info.plist"
               DestinationFolder="$(ContentsDir)"/>
-        <Copy SourceFiles="$(SolutionDir)1_Presentation/Hub/src/Properties/logo.png"
+        <Copy SourceFiles="$(SolutionDir)1_Presentation/Engine/src/Assets/Logo/logo.png"
               DestinationFolder="$(ResourcesDir)"/>
-        <Copy SourceFiles="$(SolutionDir)1_Presentation/Hub/src/Properties/logo.icns"
-              DestinationFolder="$(ResourcesDir)" Condition="Exists('$(SolutionDir)1_Presentation/Hub/src/Properties/logo.icns')"/>
+        <Copy SourceFiles="$(SolutionDir)1_Presentation/Engine/src/Assets/Logo/logo.icns"
+              DestinationFolder="$(ResourcesDir)" Condition="Exists('$(SolutionDir)1_Presentation/Engine/src/Assets/Logo/logo.icns')"/>
 
-        <Copy SourceFiles="@(HubOutputFiles)"
-              DestinationFiles="@(HubOutputFiles->'$(MacOSDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
-
-        <!-- Copiar Editor si existe -->
-        <ItemGroup>
-            <EditorFiles Include="$(HubOutputDir)Editor/**/*"/>
-        </ItemGroup>
-        <Copy SourceFiles="@(EditorFiles)"
-              DestinationFiles="@(EditorFiles->'$(MacOSDir)Editor/%(RecursiveDir)%(Filename)%(Extension)')"
-              Condition="Exists('$(HubOutputDir)Editor')"/>
+        <Copy SourceFiles="@(EngineOutputFiles)"
+              DestinationFiles="@(EngineOutputFiles->'$(MacOSDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
 
         <!-- Borrar dmg previo -->
         <Delete Files="$(DmgFileName)"/>
@@ -290,67 +251,47 @@
     '"/>
     </Target>
 
-    <Target Name="CreateLinuxBundle" AfterTargets="Build;Publish" Condition="$(AssemblyName.Equals('Alis.App.Hub')) And '$(IsLinux)' == 'true' AND $(Configuration) == 'Release'">
+    <Target Name="CreateLinuxBundle"
+            AfterTargets="Build;Publish"
+            DependsOnTargets="BuildAndCopyInstallerOutput"
+            Condition="$(AssemblyName.Equals('Alis.App.Engine')) AND '$(IsLinux)' == 'true' AND '$(Configuration)' == 'Release' AND '$(RuntimeIdentifier)' != '' AND '$(RuntimeIdentifier)' != 'browser-wasm'">
         <PropertyGroup>
-            <PublishDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/publish/</PublishDir>
-            <HubOutputDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</HubOutputDir>
-            <ZipFileName>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/Alis_$(RuntimeIdentifier).zip</ZipFileName>
+            <EngineOutputDir>$(SolutionDir)1_Presentation/Engine/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</EngineOutputDir>
+            <PublishDir>$(EngineOutputDir)publish/</PublishDir>
+            <ZipFileName>$(EngineOutputDir)Alis_$(RuntimeIdentifier).zip</ZipFileName>
         </PropertyGroup>
         <ItemGroup>
-            <HubOutputFiles Include="$(HubOutputDir)**/*" Exclude="$(PublishDir)**/*;$(HubOutputDir)**/*.zip"/>
+            <EngineOutputFiles Include="$(EngineOutputDir)**/*" Exclude="$(PublishDir)**/*;$(EngineOutputDir)**/*.zip"/>
         </ItemGroup>
         <RemoveDir Directories="$(PublishDir)"/>
         <MakeDir Directories="$(PublishDir)"/>
-        <CreateItem Include="@(EngineOutputFiles)" AdditionalMetadata="MyRecursiveDir=%(RecursiveDir)">
-            <Output TaskParameter="Include" ItemName="EngineOutputFilesWithMyRecursiveDir"/>
-        </CreateItem>
-        <CreateItem Include="@(InstallerOutputFiles)" AdditionalMetadata="MyRecursiveDir=%(RecursiveDir)">
-            <Output TaskParameter="Include" ItemName="InstallerOutputFilesWithMyRecursiveDir"/>
-        </CreateItem>
-        <CreateItem Include="@(HubOutputFiles)" AdditionalMetadata="MyRecursiveDir=%(RecursiveDir)">
-            <Output TaskParameter="Include" ItemName="HubOutputFilesWithMyRecursiveDir"/>
-        </CreateItem>
-        <Copy SourceFiles="@(HubOutputFilesWithMyRecursiveDir)" DestinationFiles="@(HubOutputFilesWithMyRecursiveDir->'$(PublishDir)%(MyRecursiveDir)%(Filename)%(Extension)')"/>
-        <ItemGroup>
-            <EditorFiles Include="$(HubOutputDir)Editor/**/*"/>
-        </ItemGroup>
-        <Copy SourceFiles="@(EditorFiles)" DestinationFiles="@(EditorFiles->'$(PublishDir)Editor/%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('$(HubOutputDir)Editor')"/>
+        <Copy SourceFiles="@(EngineOutputFiles)"
+              DestinationFiles="@(EngineOutputFiles->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
         <Delete Files="$(ZipFileName)"/>
         <ZipDirectory SourceDirectory="$(PublishDir)" DestinationFile="$(ZipFileName)"/>
     </Target>
 
-    <Target Name="CreateWindowsBundle" AfterTargets="Build;Publish" Condition="$(AssemblyName.Equals('Alis.App.Hub')) And '$(IsWindows)' == 'true' AND $(Configuration) == 'Release'">
+    <Target Name="CreateWindowsBundle"
+            AfterTargets="Build;Publish"
+            DependsOnTargets="BuildAndCopyInstallerOutput"
+            Condition="$(AssemblyName.Equals('Alis.App.Engine')) AND '$(IsWindows)' == 'true' AND '$(Configuration)' == 'Release' AND '$(RuntimeIdentifier)' != '' AND '$(RuntimeIdentifier)' != 'browser-wasm'">
         <PropertyGroup>
-            <PublishDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/publish/</PublishDir>
-            <HubOutputDir>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</HubOutputDir>
-            <ZipFileName>$(SolutionDir)1_Presentation/Hub/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/Alis_$(RuntimeIdentifier).zip</ZipFileName>
+            <EngineOutputDir>$(SolutionDir)1_Presentation/Engine/src/bin/$(Configuration)/$(RuntimeIdentifier)/lib/</EngineOutputDir>
+            <PublishDir>$(EngineOutputDir)publish/</PublishDir>
+            <ZipFileName>$(EngineOutputDir)Alis_$(RuntimeIdentifier).zip</ZipFileName>
         </PropertyGroup>
         <ItemGroup>
-            <HubOutputFiles Include="$(HubOutputDir)**/*" Exclude="$(PublishDir)**/*;$(HubOutputDir)**/*.zip"/>
+            <EngineOutputFiles Include="$(EngineOutputDir)**/*" Exclude="$(PublishDir)**/*;$(EngineOutputDir)**/*.zip"/>
         </ItemGroup>
         <RemoveDir Directories="$(PublishDir)"/>
         <MakeDir Directories="$(PublishDir)"/>
-        <CreateItem Include="@(EngineOutputFiles)" AdditionalMetadata="MyRecursiveDir=%(RecursiveDir)">
-            <Output TaskParameter="Include" ItemName="EngineOutputFilesWithMyRecursiveDir"/>
-        </CreateItem>
-        <CreateItem Include="@(InstallerOutputFiles)" AdditionalMetadata="MyRecursiveDir=%(RecursiveDir)">
-            <Output TaskParameter="Include" ItemName="InstallerOutputFilesWithMyRecursiveDir"/>
-        </CreateItem>
-        <CreateItem Include="@(HubOutputFiles)" AdditionalMetadata="MyRecursiveDir=%(RecursiveDir)">
-            <Output TaskParameter="Include" ItemName="HubOutputFilesWithMyRecursiveDir"/>
-        </CreateItem>
-        <Copy SourceFiles="@(HubOutputFilesWithMyRecursiveDir)" DestinationFiles="@(HubOutputFilesWithMyRecursiveDir->'$(PublishDir)%(MyRecursiveDir)%(Filename)%(Extension)')"/>
-        <ItemGroup>
-            <EditorFiles Include="$(HubOutputDir)Editor/**/*"/>
-        </ItemGroup>
-        <Copy SourceFiles="@(EditorFiles)" DestinationFiles="@(EditorFiles->'$(PublishDir)Editor/%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('$(HubOutputDir)Editor')"/>
+        <Copy SourceFiles="@(EngineOutputFiles)"
+              DestinationFiles="@(EngineOutputFiles->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')"/>
         <Delete Files="$(ZipFileName)"/>
         <ZipDirectory SourceDirectory="$(PublishDir)" DestinationFile="$(ZipFileName)"/>
     </Target>
 
-
-
-           <!-- ========== PROPIEDADES DE ASSETS ========== -->
+       <!-- ========== PROPIEDADES DE ASSETS ========== -->
        <PropertyGroup>
            <!-- Carpeta de recursos -->
            <AssetsDir>$(ProjectDir)Assets</AssetsDir>
