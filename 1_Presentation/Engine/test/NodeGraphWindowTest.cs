@@ -71,6 +71,46 @@ namespace Alis.App.Engine.Test
         }
 
         [NativeImGuiFact]
+        public void NodeGraphWindow_DragMovesNodesAtConfiguredSpeedAndUndoRestoresPosition()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            spaceWork.Editor.SelectObject(15);
+            SceneObject owner = spaceWork.Editor.GetSelectedObject();
+            SceneGraphNode node = owner.NodeGraph.Nodes[0];
+            NodeGraphWindow window = new NodeGraphWindow(spaceWork);
+            try
+            {
+                session.RenderWindow(window.Render);
+                session.RenderWindow(window.Render);
+                Vector2F nodeScreen = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.GetNodeScreenSpacePos(node.Id);
+                Vector2F before = node.Position;
+                float x = nodeScreen.X + 15f;
+                float y = nodeScreen.Y + 12f;
+                ImGui.GetIo().AddMousePosEvent(x, y);
+                session.RenderWindow(window.Render);
+                ImGui.GetIo().AddMouseButtonEvent(0, true);
+                session.RenderWindow(window.Render);
+                ImGui.GetIo().AddMousePosEvent(x + 10f, y + 5f);
+                session.RenderWindow(window.Render);
+                ImGui.GetIo().AddMouseButtonEvent(0, false);
+                session.RenderWindow(window.Render);
+
+                Assert.Equal(before.X + 5f, node.Position.X, 2);
+                Assert.Equal(before.Y + 2.5f, node.Position.Y, 2);
+                Assert.True(spaceWork.Editor.Undo());
+                SceneGraphNode restored = spaceWork.Editor.GetSelectedObject()?.NodeGraph?.Nodes[0];
+                Assert.NotNull(restored);
+                Assert.Equal(before.X, restored.Position.X, 2);
+                Assert.Equal(before.Y, restored.Position.Y, 2);
+            }
+            finally
+            {
+                window.Dispose();
+            }
+        }
+
+        [NativeImGuiFact]
         public void TextUnformatted_ContributesLayoutWidthForNodeContent()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();

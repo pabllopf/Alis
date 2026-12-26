@@ -38,6 +38,9 @@ namespace Alis.App.Engine.Windows
         private readonly UiTextBuffer _nodeTitleBuffer = new UiTextBuffer(128);
         private readonly UiTextBuffer _nodeMessageBuffer = new UiTextBuffer(256);
         private readonly HashSet<int> _placedNodes = new HashSet<int>();
+        private readonly Dictionary<int, Vector2F> _nodeRawPositions = new Dictionary<int, Vector2F>();
+        private float _nodeMoveSpeed = 0.5f;
+        private bool _nodeDragHistoryRecorded;
         private string _syncedGraphName;
         private string _syncedNodeTitle;
         private string _syncedNodeMessage;
@@ -163,6 +166,8 @@ namespace Alis.App.Engine.Windows
             _boundOwnerId = ownerId;
             _boundGraph = graph;
             _placedNodes.Clear();
+            _nodeRawPositions.Clear();
+            _nodeDragHistoryRecorded = false;
             _selectedNodeId = 0;
             _selectedLinkId = 0;
             _pendingSelectNodeId = 0;
@@ -259,6 +264,16 @@ namespace Alis.App.Engine.Windows
 
             DrawTooltip(Loc.T("Places all nodes on a tidy grid."));
 
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(96f);
+            float moveSpeed = _nodeMoveSpeed;
+            if (ImGui.DragFloat(Loc.T("Node move speed") + "##nodeMoveSpeed", ref moveSpeed, 0.01f, 0.1f, 1f, "%.2fx"))
+            {
+                _nodeMoveSpeed = Math.Clamp(moveSpeed, 0.1f, 1f);
+            }
+
+            DrawTooltip(Loc.T("Adjusts how quickly nodes follow the mouse. Hold Shift for finer movement."));
+
             if (editor.IsPlaying && editor.Runtime != null)
             {
                 SceneNodeScriptSystem scripts = editor.Runtime.Scripts;
@@ -332,6 +347,8 @@ namespace Alis.App.Engine.Windows
             }
 
             _placedNodes.Clear();
+            _nodeRawPositions.Clear();
+            _nodeDragHistoryRecorded = false;
             _feedback = Loc.T("Arranged nodes.");
             _feedbackIsError = false;
         }
@@ -379,7 +396,7 @@ namespace Alis.App.Engine.Windows
                     _placedNodes.Add(node.Id);
                 }
 
-                RenderNode(editor, node);
+                RenderNode(editor, node, editingEnabled);
             }
 
             for (int i = 0; i < graph.Links.Count; i++)
@@ -400,19 +417,7 @@ namespace Alis.App.Engine.Windows
 
             ProcessCanvasEvents(editor, owner, graph, editingEnabled, canvasHovered);
 
-            if (editingEnabled)
-            {
-                for (int i = 0; i < graph.Nodes.Count; i++)
-                {
-                    SceneGraphNode node = graph.Nodes[i];
-                    if (node == null)
-                    {
-                        continue;
-                    }
-
-                    node.Position = ImNodes.GetNodeEditorSpacePos(node.Id);
-                }
-            }
+            UpdateNodePositions(editor, graph, editingEnabled);
 
             ImNodes.PopColorStyle();
             ImNodes.PopColorStyle();
@@ -425,7 +430,71 @@ namespace Alis.App.Engine.Windows
             ImNodes.PopStyleVar(3);
         }
 
-        private void RenderNode(EditorState editor, SceneGraphNode node)
+        private void UpdateNodePositions(EditorState editor, SceneNodeGraph graph, bool editingEnabled)
+        {
+            bool mouseDown = ImGui.IsMouseDown(ImGuiMouseButton.Left);
+            for (int i = 0; i < graph.Nodes.Count; i++)
+            {
+                SceneGraphNode node = graph.Nodes[i];
+                if (node == null)
+                {
+                    continue;
+                }
+
+                Vector2F rawPosition = ImNodes.GetNodeEditorSpacePos(node.Id);
+                if (!_nodeRawPositions.TryGetValue(node.Id, out Vector2F previousRaw))
+                {
+                    _nodeRawPositions[node.Id] = rawPosition;
+                    if (!editingEnabled)
+                    {
+                        node.Position = rawPosition;
+                    }
+
+                    continue;
+                }
+
+                Vector2F delta = new Vector2F(rawPosition.X - previousRaw.X, rawPosition.Y - previousRaw.Y);
+                if (MathF.Abs(delta.X) <= 0.001f && MathF.Abs(delta.Y) <= 0.001f)
+                {
+                    continue;
+                }
+
+                if (editingEnabled && (mouseDown || _nodeDragHistoryRecorded))
+                {
+                    if (!_nodeDragHistoryRecorded)
+                    {
+                        editor.BeforeChange();
+                        _nodeDragHistoryRecorded = true;
+                    }
+
+                    float sensitivity = _nodeMoveSpeed;
+                    if (ImGui.GetIo().KeyShift)
+                    {
+                        sensitivity *= 0.35f;
+                    }
+
+                    sensitivity = Math.Clamp(sensitivity, 0.05f, 1f);
+                    Vector2F next = new Vector2F(
+                        node.Position.X + (delta.X * sensitivity),
+                        node.Position.Y + (delta.Y * sensitivity));
+                    node.Position = next;
+                    ImNodes.SetNodeEditorSpacePos(node.Id, next);
+                    _nodeRawPositions[node.Id] = next;
+                }
+                else
+                {
+                    node.Position = rawPosition;
+                    _nodeRawPositions[node.Id] = rawPosition;
+                }
+            }
+
+            if (!mouseDown)
+            {
+                _nodeDragHistoryRecorded = false;
+            }
+        }
+
+        private void RenderNode(EditorState editor, SceneGraphNode node, bool editingEnabled)
         {
             bool enabled = node.Enabled;
             Vector4F background;
@@ -463,6 +532,7 @@ namespace Alis.App.Engine.Windows
             nodeWidth = Math.Min(nodeWidth, 200f);
 
             ImNodes.BeginNode(node.Id);
+            ImNodes.SetNodeDraggable(node.Id, editingEnabled);
 
             ImNodes.BeginNodeTitleBar();
             ImGui.TextUnformatted(nodeTitle);
