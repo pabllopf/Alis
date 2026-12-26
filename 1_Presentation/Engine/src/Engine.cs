@@ -44,6 +44,7 @@ using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
+using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Matrix;
 using Alis.Core.Aspect.Math.Vector;
@@ -1016,89 +1017,7 @@ namespace Alis.App.Engine
         /// </summary>
         internal void ProcessKeyWithImgui()
         {
-            ProcessKey(_spaceWork.io, ConsoleKey.Backspace, ImGuiKey.Backspace);
-            ProcessKey(_spaceWork.io, ConsoleKey.Tab, ImGuiKey.Tab);
-            ProcessKey(_spaceWork.io, ConsoleKey.Enter, ImGuiKey.Enter);
-            ProcessKey(_spaceWork.io, ConsoleKey.Pause, ImGuiKey.Pause);
-            ProcessKey(_spaceWork.io, ConsoleKey.PrintScreen, ImGuiKey.PrintScreen);
-            ProcessKey(_spaceWork.io, ConsoleKey.Escape, ImGuiKey.Escape);
-            ProcessKey(_spaceWork.io, ConsoleKey.Spacebar, ImGuiKey.Space);
-            ProcessKey(_spaceWork.io, ConsoleKey.PageUp, ImGuiKey.PageUp);
-            ProcessKey(_spaceWork.io, ConsoleKey.PageDown, ImGuiKey.PageDown);
-            ProcessKey(_spaceWork.io, ConsoleKey.End, ImGuiKey.End);
-            ProcessKey(_spaceWork.io, ConsoleKey.Home, ImGuiKey.Home);
-            ProcessKey(_spaceWork.io, ConsoleKey.Insert, ImGuiKey.Insert);
-            ProcessKey(_spaceWork.io, ConsoleKey.Delete, ImGuiKey.Delete);
-            ProcessKey(_spaceWork.io, ConsoleKey.LeftArrow, ImGuiKey.LeftArrow);
-            ProcessKey(_spaceWork.io, ConsoleKey.UpArrow, ImGuiKey.UpArrow);
-            ProcessKey(_spaceWork.io, ConsoleKey.RightArrow, ImGuiKey.RightArrow);
-            ProcessKey(_spaceWork.io, ConsoleKey.DownArrow, ImGuiKey.DownArrow);
-            ProcessKey(_spaceWork.io, ConsoleKey.D0, ImGuiKey._0);
-            ProcessKey(_spaceWork.io, ConsoleKey.D1, ImGuiKey._1);
-            ProcessKey(_spaceWork.io, ConsoleKey.D2, ImGuiKey._2);
-            ProcessKey(_spaceWork.io, ConsoleKey.D3, ImGuiKey._3);
-            ProcessKey(_spaceWork.io, ConsoleKey.D4, ImGuiKey._4);
-            ProcessKey(_spaceWork.io, ConsoleKey.D5, ImGuiKey._5);
-            ProcessKey(_spaceWork.io, ConsoleKey.D6, ImGuiKey._6);
-            ProcessKey(_spaceWork.io, ConsoleKey.D7, ImGuiKey._7);
-            ProcessKey(_spaceWork.io, ConsoleKey.D8, ImGuiKey._8);
-            ProcessKey(_spaceWork.io, ConsoleKey.D9, ImGuiKey._9);
-            ProcessKey(_spaceWork.io, ConsoleKey.A, ImGuiKey.A);
-            ProcessKey(_spaceWork.io, ConsoleKey.B, ImGuiKey.B);
-            ProcessKey(_spaceWork.io, ConsoleKey.C, ImGuiKey.C);
-            ProcessKey(_spaceWork.io, ConsoleKey.D, ImGuiKey.D);
-            ProcessKey(_spaceWork.io, ConsoleKey.E, ImGuiKey.E);
-            ProcessKey(_spaceWork.io, ConsoleKey.F, ImGuiKey.F);
-            ProcessKey(_spaceWork.io, ConsoleKey.G, ImGuiKey.G);
-            ProcessKey(_spaceWork.io, ConsoleKey.H, ImGuiKey.H);
-            ProcessKey(_spaceWork.io, ConsoleKey.I, ImGuiKey.I);
-            ProcessKey(_spaceWork.io, ConsoleKey.J, ImGuiKey.J);
-            ProcessKey(_spaceWork.io, ConsoleKey.K, ImGuiKey.K);
-            ProcessKey(_spaceWork.io, ConsoleKey.L, ImGuiKey.L);
-            ProcessKey(_spaceWork.io, ConsoleKey.M, ImGuiKey.M);
-            ProcessKey(_spaceWork.io, ConsoleKey.N, ImGuiKey.N);
-            ProcessKey(_spaceWork.io, ConsoleKey.O, ImGuiKey.O);
-            ProcessKey(_spaceWork.io, ConsoleKey.P, ImGuiKey.P);
-            ProcessKey(_spaceWork.io, ConsoleKey.Q, ImGuiKey.Q);
-            ProcessKey(_spaceWork.io, ConsoleKey.R, ImGuiKey.R);
-            ProcessKey(_spaceWork.io, ConsoleKey.S, ImGuiKey.S);
-            ProcessKey(_spaceWork.io, ConsoleKey.T, ImGuiKey.T);
-            ProcessKey(_spaceWork.io, ConsoleKey.U, ImGuiKey.U);
-            ProcessKey(_spaceWork.io, ConsoleKey.V, ImGuiKey.V);
-            ProcessKey(_spaceWork.io, ConsoleKey.W, ImGuiKey.W);
-            ProcessKey(_spaceWork.io, ConsoleKey.X, ImGuiKey.X);
-            ProcessKey(_spaceWork.io, ConsoleKey.Y, ImGuiKey.Y);
-            ProcessKey(_spaceWork.io, ConsoleKey.Z, ImGuiKey.Z);
-            ProcessKey(_spaceWork.io, ConsoleKey.F1, ImGuiKey.F1);
-            ProcessKey(_spaceWork.io, ConsoleKey.F2, ImGuiKey.F2);
-            ProcessKey(_spaceWork.io, ConsoleKey.F3, ImGuiKey.F3);
-            ProcessKey(_spaceWork.io, ConsoleKey.F4, ImGuiKey.F4);
-            ProcessKey(_spaceWork.io, ConsoleKey.F5, ImGuiKey.F5);
-            ProcessKey(_spaceWork.io, ConsoleKey.F6, ImGuiKey.F6);
-            ProcessKey(_spaceWork.io, ConsoleKey.F7, ImGuiKey.F7);
-            ProcessKey(_spaceWork.io, ConsoleKey.F8, ImGuiKey.F8);
-            ProcessKey(_spaceWork.io, ConsoleKey.F9, ImGuiKey.F9);
-            ProcessKey(_spaceWork.io, ConsoleKey.F10, ImGuiKey.F10);
-            ProcessKey(_spaceWork.io, ConsoleKey.F11, ImGuiKey.F11);
-            ProcessKey(_spaceWork.io, ConsoleKey.F12, ImGuiKey.F12);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad0, ImGuiKey.Keypad0);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad1, ImGuiKey.Keypad1);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad2, ImGuiKey.Keypad2);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad3, ImGuiKey.Keypad3);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad4, ImGuiKey.Keypad4);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad5, ImGuiKey.Keypad5);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad6, ImGuiKey.Keypad6);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad7, ImGuiKey.Keypad7);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad8, ImGuiKey.Keypad8);
-            ProcessKey(_spaceWork.io, ConsoleKey.NumPad9, ImGuiKey.Keypad9);
-            ProcessKey(_spaceWork.io, ConsoleKey.Multiply, ImGuiKey.KeypadMultiply);
-            ProcessKey(_spaceWork.io, ConsoleKey.Add, ImGuiKey.KeypadAdd);
-            ProcessKey(_spaceWork.io, ConsoleKey.Subtract, ImGuiKey.KeypadSubtract);
-            ProcessKey(_spaceWork.io, ConsoleKey.Divide, ImGuiKey.KeypadDecimal);
-            ProcessKey(_spaceWork.io, ConsoleKey.Decimal, ImGuiKey.Period);
-            ProcessKey(_spaceWork.io, ConsoleKey.OemPeriod, ImGuiKey.Period);
-            ProcessKey(_spaceWork.io, ConsoleKey.OemPlus, ImGuiKey.Equal);
-            
+            ProcessModifiersWithImgui();
             ProcessKey(_spaceWork.io, ConsoleKey.Backspace, ImGuiKey.Backspace);
             ProcessKey(_spaceWork.io, ConsoleKey.Tab, ImGuiKey.Tab);
             ProcessKey(_spaceWork.io, ConsoleKey.Enter, ImGuiKey.Enter);
@@ -1179,8 +1098,32 @@ namespace Alis.App.Engine
             ProcessKey(_spaceWork.io, ConsoleKey.Subtract, ImGuiKey.KeypadSubtract);
             ProcessKey(_spaceWork.io, ConsoleKey.Divide, ImGuiKey.KeypadDivide);
             ProcessKey(_spaceWork.io, ConsoleKey.Decimal, ImGuiKey.KeypadDecimal);
+            ProcessKey(_spaceWork.io, ConsoleKey.OemMinus, ImGuiKey.Minus);
+            ProcessKey(_spaceWork.io, ConsoleKey.OemComma, ImGuiKey.Comma);
             ProcessKey(_spaceWork.io, ConsoleKey.OemPeriod, ImGuiKey.Period);
             ProcessKey(_spaceWork.io, ConsoleKey.OemPlus, ImGuiKey.Equal);
+            ProcessKey(_spaceWork.io, ConsoleKey.Oem1, ImGuiKey.Semicolon);
+            ProcessKey(_spaceWork.io, ConsoleKey.Oem2, ImGuiKey.Slash);
+            ProcessKey(_spaceWork.io, ConsoleKey.Oem3, ImGuiKey.GraveAccent);
+            ProcessKey(_spaceWork.io, ConsoleKey.Oem4, ImGuiKey.LeftBracket);
+            ProcessKey(_spaceWork.io, ConsoleKey.Oem5, ImGuiKey.Backslash);
+            ProcessKey(_spaceWork.io, ConsoleKey.Oem6, ImGuiKey.RightBracket);
+            ProcessKey(_spaceWork.io, ConsoleKey.Oem7, ImGuiKey.Apostrophe);
+            ProcessKey(_spaceWork.io, ConsoleKey.LeftWindows, ImGuiKey.LeftSuper);
+            ProcessKey(_spaceWork.io, ConsoleKey.RightWindows, ImGuiKey.RightSuper);
+        }
+
+        /// <summary>
+        ///     Sends the held keyboard modifiers to ImGui.
+        /// </summary>
+        private void ProcessModifiersWithImgui()
+        {
+            KeyModifiers modifiers = platform is IModifierKeySource source
+                ? source.GetModifiers()
+                : KeyModifiers.None;
+            _spaceWork.io.AddKeyEvent(ImGuiKey.LeftShift, (modifiers & KeyModifiers.Shift) != 0);
+            _spaceWork.io.AddKeyEvent(ImGuiKey.LeftCtrl, (modifiers & KeyModifiers.Control) != 0);
+            _spaceWork.io.AddKeyEvent(ImGuiKey.LeftAlt, (modifiers & KeyModifiers.Alt) != 0);
         }
 
         /// <summary>

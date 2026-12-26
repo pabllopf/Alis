@@ -28,9 +28,13 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using Alis.App.Engine.Editor;
+using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
 using Xunit;
 
@@ -143,6 +147,162 @@ namespace Alis.App.Engine.Test
             io.AddInputCharactersUtf8("!");
             session.RenderWindow(() => RenderFieldWindow(() => ImGui.InputTextMultiline("##MultiField", ref value, 64, new Vector2F(200, 50))));
             Assert.Equal("line!", value);
+        }
+        private static void SetEnginePlatform(Engine engine, INativePlatform platform)
+        {
+            FieldInfo field = typeof(Engine).GetField("platform", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(field);
+            field.SetValue(engine, platform);
+        }
+
+        [NativeImGuiFact]
+        public void Engine_ProcessKeyWithImgui_SendsCurrentKeysAndModifiers()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            Engine engine = new Engine();
+            engine._spaceWork.io = io;
+            StubPlatform platform = new StubPlatform
+            {
+                Modifiers = KeyModifiers.Shift | KeyModifiers.Control | KeyModifiers.Alt
+            };
+            platform.PressedKeys.Add(ConsoleKey.LeftWindows);
+            platform.PressedKeys.Add(ConsoleKey.Divide);
+            SetEnginePlatform(engine, platform);
+
+            engine.ProcessKeyWithImgui();
+            session.BeginFrame();
+
+            Assert.True(ImGui.IsKeyDown(ImGuiKey.LeftShift));
+            Assert.True(ImGui.IsKeyDown(ImGuiKey.LeftCtrl));
+            Assert.True(ImGui.IsKeyDown(ImGuiKey.LeftAlt));
+            Assert.True(ImGui.IsKeyDown(ImGuiKey.LeftSuper));
+            Assert.True(ImGui.IsKeyDown(ImGuiKey.KeypadDivide));
+            Assert.False(ImGui.IsKeyDown(ImGuiKey.KeypadDecimal));
+            session.RenderFrame();
+        }
+
+        [NativeImGuiFact]
+        public void Engine_ProcessKeyWithImgui_WithoutModifierSource_LeavesModifiersReleased()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            Engine engine = new Engine();
+            engine._spaceWork.io = io;
+            PlainPlatform platform = new PlainPlatform();
+            platform.PressedKeys.Add(ConsoleKey.A);
+            SetEnginePlatform(engine, platform);
+
+            engine.ProcessKeyWithImgui();
+            session.BeginFrame();
+
+            Assert.False(ImGui.IsKeyDown(ImGuiKey.LeftShift));
+            Assert.False(ImGui.IsKeyDown(ImGuiKey.LeftCtrl));
+            Assert.False(ImGui.IsKeyDown(ImGuiKey.LeftAlt));
+            Assert.True(ImGui.IsKeyDown(ImGuiKey.A));
+            session.RenderFrame();
+        }
+
+        [NativeImGuiFact]
+        public void Engine_ProcessPendingInput_SendsCharactersToFocusedField()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            Engine engine = new Engine();
+            engine._spaceWork.io = io;
+            StubPlatform platform = new StubPlatform();
+            SetEnginePlatform(engine, platform);
+            using UiTextBuffer buffer = new UiTextBuffer(64);
+
+            ClickFocusField(session, io, () => buffer.InputText("##EngineField", 64));
+
+            platform.NextInputCharacters = "Hola";
+            engine.ProcessPendingInput();
+            session.RenderWindow(() => RenderFieldWindow(() => buffer.InputText("##EngineField", 64)));
+            Assert.Equal("Hola", buffer.Text);
+
+            engine.ProcessPendingInput();
+            session.RenderWindow(() => RenderFieldWindow(() => buffer.InputText("##EngineField", 64)));
+            Assert.Equal("Hola", buffer.Text);
+        }
+
+        private class PlainPlatform : INativePlatform
+        {
+            public HashSet<ConsoleKey> PressedKeys { get; } = new HashSet<ConsoleKey>();
+
+            public bool Initialize(int width, int height, string title) => true;
+            public bool Initialize(int width, int height, string title, string iconPath) => true;
+            public void ShowWindow() { }
+            public void HideWindow() { }
+            public void SetTitle(string title) { }
+            public void SetSize(int width, int height) { }
+            public void MakeContextCurrent() { }
+            public void SwapBuffers() { }
+            public bool IsWindowVisible() => true;
+            public bool PollEvents() => true;
+            public void Cleanup() { }
+            public int GetWindowWidth() => 800;
+            public int GetWindowHeight() => 600;
+            public IntPtr GetProcAddress(string procName) => IntPtr.Zero;
+            public bool TryGetLastKeyPressed(out ConsoleKey key)
+            {
+                key = default;
+                return false;
+            }
+
+            public bool IsKeyDown(ConsoleKey consoleKey) => PressedKeys.Contains(consoleKey);
+            public void SetWindowIcon(string iconPath) { }
+            public void GetMouseState(out int x, out int y, out bool[] buttons)
+            {
+                x = 0;
+                y = 0;
+                buttons = new bool[5];
+            }
+
+            public float GetMouseWheel() => 0f;
+            public virtual bool TryGetLastInputCharacters(out string chars)
+            {
+                chars = string.Empty;
+                return false;
+            }
+
+            public int GetWindowPositionX() => 0;
+            public int GetWindowPositionY() => 0;
+            public void GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH)
+            {
+                winX = 0;
+                winY = 0;
+                winW = 800;
+                winH = 600;
+                fbW = 800;
+                fbH = 600;
+            }
+
+            public void GetMousePositionInView(out float x, out float y)
+            {
+                x = 0;
+                y = 0;
+            }
+        }
+
+        private sealed class StubPlatform : PlainPlatform, IModifierKeySource
+        {
+            public KeyModifiers Modifiers { get; set; }
+            public string NextInputCharacters { get; set; }
+            public KeyModifiers GetModifiers() => Modifiers;
+
+            public override bool TryGetLastInputCharacters(out string chars)
+            {
+                if (NextInputCharacters != null)
+                {
+                    chars = NextInputCharacters;
+                    NextInputCharacters = null;
+                    return true;
+                }
+
+                chars = string.Empty;
+                return false;
+            }
         }
     }
 }
