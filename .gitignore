@@ -59,6 +59,7 @@ Debug/
 
 
 *.log
+*git-diagnostics*
 *.html
 *.css
 *.js
@@ -112,3 +113,4 @@ Debug/
 !1_Presentation/Hub/src/web/**
 /1_Presentation/Engine/sample/alis.app.engine.sample/Builds
 /compatibility
+
