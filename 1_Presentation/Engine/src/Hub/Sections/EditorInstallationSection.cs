@@ -196,12 +196,13 @@ namespace Alis.App.Engine.Hub
 
             string installerPath = GetInstallerPath();
 
-            if (File.Exists(installerPath))
+            if (!string.IsNullOrEmpty(installerPath) && File.Exists(installerPath))
             {
+                string installRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Editor");
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = installerPath,
-                    Arguments = $"-versionToInstall \"{version}\"",
+                    Arguments = $"-versionToInstall \"{version.Replace("\"", string.Empty)}\" -installDir \"{installRoot.Replace("\"", string.Empty)}\"",
                     UseShellExecute = true
                 });
             }
@@ -214,21 +215,19 @@ namespace Alis.App.Engine.Hub
         /// <summary>
         ///     Gets the installer path
         /// </summary>
-        /// <exception cref="FileNotFoundException">Engine executable not found in {installerPath}</exception>
-        /// <returns>The string</returns>
+        /// <returns>The installer path or null when the optional installer bundle is absent.</returns>
         private static string GetInstallerPath()
         {
             string basePath = AppDomain.CurrentDomain.BaseDirectory;
             string installerPath = Path.Combine(basePath, "Installer");
-            string searchPattern = OperatingSystem.IsWindows() ? "Alis.App.Installer.exe" : "Alis.App.Installer";
-
-            string[] files = Directory.GetFiles(installerPath, searchPattern, SearchOption.AllDirectories);
-            if (files.Length == 0)
+            if (!Directory.Exists(installerPath))
             {
-                throw new FileNotFoundException($"Engine executable not found in {installerPath}");
+                return null;
             }
 
-            return files[0];
+            string searchPattern = OperatingSystem.IsWindows() ? "Alis.App.Installer.exe" : "Alis.App.Installer";
+            string[] files = Directory.GetFiles(installerPath, searchPattern, SearchOption.AllDirectories);
+            return files.Length == 0 ? null : files[0];
         }
 
 

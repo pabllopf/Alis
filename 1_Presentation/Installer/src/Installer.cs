@@ -1,478 +1,541 @@
 // --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
 //  File:Installer.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
 //  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
+using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Threading;
-using Alis.Core.Aspect.Logging;
-using Alis.Core.Aspect.Math.Vector;
-using Alis.Core.Aspect.Memory;
-using Alis.Core.Graphic.OpenGL;
-using Alis.Core.Graphic.OpenGL.Enums;
-using Alis.Core.Graphic.Platforms;
-using Alis.Core.Graphic.Platforms.Osx;
-using Alis.Extension.Graphic.Ui;
-using Alis.Extension.Graphic.Ui.Extras.GuizMo;
-using Alis.Extension.Graphic.Ui.Extras.Node;
-using Alis.Extension.Graphic.Ui.Extras.Plot;
-using Alis.Extension.Graphic.Ui.Fonts;
+using System.Threading.Tasks;
 
 namespace Alis.App.Installer
 {
     /// <summary>
-    ///     Sample host application that creates a native window, initializes OpenGL and ImGui,
-    ///     and runs the selected example. Code is organized for clarity and maintainability.
+    ///     Minimal, dependency-free editor installer. It resolves a release from GitHub, downloads the
+    ///     matching platform asset and extracts it into Editor/v&lt;version&gt;.
     /// </summary>
     public static class Installer
     {
-        /// <summary>
-        ///     Application entry point.
-        /// </summary>
-        public static void Run(string[] args)
-        {
-            const double targetFrameTime = 1.0 / 60.0;
-            Stopwatch frameTimer = Stopwatch.StartNew();
-            double lastTime = frameTimer.Elapsed.TotalSeconds;
+        private const string DefaultReleasesApiUrl = "https://api.github.com/repos/pabllopf/Alis/releases";
+        private const string LatestVersion = "latest";
 
-            INativePlatform platform = GetPlatform();
-if (!InitializePlatform(platform, 800, 600, "C# + OpenGL Platform"))
+        internal sealed class Options
+        {
+            public string Version { get; set; }
+            public string InstallDirectory { get; set; }
+            public string Source { get; set; }
+            public bool Help { get; set; }
+        }
+
+        /// <summary>
+        ///     Runs the installer with the supplied command-line arguments.
+        /// </summary>
+        public static int Run(string[] args) => RunAsync(args).GetAwaiter().GetResult();
+
+        internal static async Task<int> RunAsync(string[] args)
+        {
+            if (!TryParseArgs(args, out Options options, out string parseError))
             {
-                Logger.Info("Failed to initialize platform or OpenGL context. Exiting.");
-                platform.Cleanup();
+                if (!string.IsNullOrEmpty(parseError))
+                {
+                    Console.Error.WriteLine(parseError);
+                }
+
+                PrintUsage();
+                return 2;
+            }
+
+            if (options.Help)
+            {
+                PrintUsage();
+                return 0;
+            }
+
+            string downloadedFile = null;
+            try
+            {
+                string installRoot = string.IsNullOrWhiteSpace(options.InstallDirectory)
+                    ? Path.Combine(AppContext.BaseDirectory, "Editor")
+                    : Path.GetFullPath(options.InstallDirectory);
+                string normalizedVersion = NormalizeVersion(options.Version);
+                string targetDirectory = Path.Combine(installRoot, normalizedVersion);
+                string package = options.Source;
+
+                if (string.IsNullOrWhiteSpace(package))
+                {
+                    using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+                    Console.WriteLine($"Downloading {normalizedVersion}...");
+                    package = await DownloadReleaseAsync(options.Version, timeout.Token);
+                    downloadedFile = package;
+                }
+
+                if (!File.Exists(package) && !Directory.Exists(package))
+                {
+                    throw new FileNotFoundException("Package not found: " + package);
+                }
+
+                Console.WriteLine($"Installing {normalizedVersion} into {targetDirectory}");
+                InstallPackage(package, targetDirectory);
+                Console.WriteLine($"Installed {normalizedVersion}.");
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine("Install failed: " + exception.Message);
+                return 1;
+            }
+            finally
+            {
+                deleteTemporaryFile(downloadedFile);
+            }
+        }
+
+        private static void deleteTemporaryFile(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
                 return;
             }
 
-            InitializeOpenGL(platform);
-            InitializeImGui();
-            IExample example = new ImguiSample(platform);
-            example.Initialize();
-
-            platform.ShowWindow();
-            platform.SetTitle("C# + OpenGL Platform - ImGui");
-
-            ImGuiIoPtr io = ConfigureImGui(platform);
-            Logger.Info($"IMGUI VERSION {ImGui.GetVersion()}");
-
-            LoadFonts();
-            ConfigureStyle();
-
-            RunGameLoop(frameTimer, ref lastTime, targetFrameTime, io, example, platform);
-
-            example.Cleanup();
-            platform.Cleanup();
-        }
-
-        /// <summary>
-        ///     Initializes OpenGL settings and context.
-        /// </summary>
-        private static void InitializeOpenGL(INativePlatform platform)
-        {
-            platform.MakeContextCurrent();
-            Gl.Initialize(platform.GetProcAddress);
-            Gl.GlViewport(0, 0, platform.GetWindowWidth(), platform.GetWindowHeight());
-            Gl.GlEnable(EnableCap.DepthTest);
-        }
-
-        /// <summary>
-        ///     Initializes ImGui context.
-        /// </summary>
-        private static void InitializeImGui()
-        {
-            IntPtr imguiContext = ImGui.CreateContext();
-            ImGui.SetCurrentContext(imguiContext);
-
-            ImNodes.CreateContext();
-            ImPlot.CreateContext();
-            ImGuizMo.SetImGuiContext(imguiContext);
-            ImGui.SetCurrentContext(imguiContext);
-        }
-
-        /// <summary>
-        ///     Configures ImGui IO settings and returns the IO pointer.
-        /// </summary>
-        private static ImGuiIoPtr ConfigureImGui(INativePlatform platform)
-        {
-            ImGuiIoPtr io = ImGui.GetIo();
-            io.DisplaySize = new Vector2F(platform.GetWindowWidth(), platform.GetWindowHeight());
-
-            io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset
-                               | ImGuiBackendFlags.PlatformHasViewports
-                               | ImGuiBackendFlags.HasGamepad
-                               | ImGuiBackendFlags.HasMouseHoveredViewport
-                               | ImGuiBackendFlags.HasMouseCursors;
-
-            io.ConfigFlags |= ImGuiConfigFlags.NavEnableKeyboard
-                              | ImGuiConfigFlags.NavEnableGamepad
-                              | ImGuiConfigFlags.DockingEnable
-                              | ImGuiConfigFlags.ViewportsEnable;
-
-            return io;
-        }
-
-        /// <summary>
-        ///     Loads and configures fonts from resources.
-        /// </summary>
-        private static void LoadFonts()
-        {
-            ImFontAtlasPtr fonts = ImGui.GetIo().Fonts;
-
-            const int fontSize = 14;
-            Stream jetBrainsStream = AssetRegistry.GetResourceMemoryStreamByName("JetBrainsMono-Bold.ttf");
-IntPtr primaryFontPtr = LoadFontFromResource(jetBrainsStream);
-
-            fonts.AddFontFromMemoryTtf(primaryFontPtr, fontSize, fontSize);
-
-            const int iconFontSize = 18;
-            Stream faStream = AssetRegistry.GetResourceMemoryStreamByName(FontAwesome5.NameLight);
-            if ((faStream != null) && (faStream.Length > 0))
+            try
             {
-                IntPtr iconsPtr = LoadFontFromResource(faStream);
-
-                ushort[] iconRanges = new ushort[3];
-                iconRanges[0] = FontAwesome5.IconMin;
-                iconRanges[1] = FontAwesome5.IconMax;
-                iconRanges[2] = 0;
-
-                GCHandle iconRangesHandle = GCHandle.Alloc(iconRanges, GCHandleType.Pinned);
-                IntPtr rangePtr = iconRangesHandle.AddrOfPinnedObject();
-
-                ImFontConfigPtr iconsConfig = ImGui.ImFontConfig();
-                iconsConfig.MergeMode = true;
-                iconsConfig.SnapH = true;
-                iconsConfig.GlyphMinAdvanceX = 18;
-
-                fonts.AddFontFromMemoryTtf(iconsPtr, iconFontSize, iconFontSize, iconsConfig, rangePtr);
-
-                iconRangesHandle.Free();
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
             }
-
-            fonts.GetTexDataAsRgba32(out IntPtr pixelData, out int texWidth, out int texHeight, out int _);
-            uint fontTexId = LoadTexture(pixelData, texWidth, texHeight);
-            fonts.TexId = (IntPtr) fontTexId;
-            fonts.ClearTexData();
-        }
-
-        /// <summary>
-        ///     Configures ImGui styling.
-        /// </summary>
-        private static void ConfigureStyle()
-        {
-            ImGuiStyle style = ImGui.GetStyle();
-            ImGui.StyleColorsDark();
-            style.WindowRounding = 0.0f;
-            style.Colors2 = new Vector4F(0.00f, 0.00f, 0.00f, 1.00f);
-        }
-
-        /// <summary>
-        ///     Processes the key with imgui
-        /// </summary>
-        private static void ProcessKeyWithImgui(ImGuiIoPtr io, INativePlatform platform)
-        {
-            ProcessKey(io, ConsoleKey.Backspace, ImGuiKey.Backspace, platform);
-            ProcessKey(io, ConsoleKey.Tab, ImGuiKey.Tab, platform);
-            ProcessKey(io, ConsoleKey.Enter, ImGuiKey.Enter, platform);
-            ProcessKey(io, ConsoleKey.Pause, ImGuiKey.Pause, platform);
-            ProcessKey(io, ConsoleKey.PrintScreen, ImGuiKey.PrintScreen, platform);
-            ProcessKey(io, ConsoleKey.Escape, ImGuiKey.Escape, platform);
-            ProcessKey(io, ConsoleKey.Spacebar, ImGuiKey.Space, platform);
-            ProcessKey(io, ConsoleKey.PageUp, ImGuiKey.PageUp, platform);
-            ProcessKey(io, ConsoleKey.PageDown, ImGuiKey.PageDown, platform);
-            ProcessKey(io, ConsoleKey.End, ImGuiKey.End, platform);
-            ProcessKey(io, ConsoleKey.Home, ImGuiKey.Home, platform);
-            ProcessKey(io, ConsoleKey.Insert, ImGuiKey.Insert, platform);
-            ProcessKey(io, ConsoleKey.Delete, ImGuiKey.Delete, platform);
-            ProcessKey(io, ConsoleKey.LeftArrow, ImGuiKey.LeftArrow, platform);
-            ProcessKey(io, ConsoleKey.UpArrow, ImGuiKey.UpArrow, platform);
-            ProcessKey(io, ConsoleKey.RightArrow, ImGuiKey.RightArrow, platform);
-            ProcessKey(io, ConsoleKey.DownArrow, ImGuiKey.DownArrow, platform);
-            ProcessKey(io, ConsoleKey.D0, ImGuiKey._0, platform);
-            ProcessKey(io, ConsoleKey.D1, ImGuiKey._1, platform);
-            ProcessKey(io, ConsoleKey.D2, ImGuiKey._2, platform);
-            ProcessKey(io, ConsoleKey.D3, ImGuiKey._3, platform);
-            ProcessKey(io, ConsoleKey.D4, ImGuiKey._4, platform);
-            ProcessKey(io, ConsoleKey.D5, ImGuiKey._5, platform);
-            ProcessKey(io, ConsoleKey.D6, ImGuiKey._6, platform);
-            ProcessKey(io, ConsoleKey.D7, ImGuiKey._7, platform);
-            ProcessKey(io, ConsoleKey.D8, ImGuiKey._8, platform);
-            ProcessKey(io, ConsoleKey.D9, ImGuiKey._9, platform);
-            ProcessKey(io, ConsoleKey.A, ImGuiKey.A, platform);
-            ProcessKey(io, ConsoleKey.B, ImGuiKey.B, platform);
-            ProcessKey(io, ConsoleKey.C, ImGuiKey.C, platform);
-            ProcessKey(io, ConsoleKey.D, ImGuiKey.D, platform);
-            ProcessKey(io, ConsoleKey.E, ImGuiKey.E, platform);
-            ProcessKey(io, ConsoleKey.F, ImGuiKey.F, platform);
-            ProcessKey(io, ConsoleKey.G, ImGuiKey.G, platform);
-            ProcessKey(io, ConsoleKey.H, ImGuiKey.H, platform);
-            ProcessKey(io, ConsoleKey.I, ImGuiKey.I, platform);
-            ProcessKey(io, ConsoleKey.J, ImGuiKey.J, platform);
-            ProcessKey(io, ConsoleKey.K, ImGuiKey.K, platform);
-            ProcessKey(io, ConsoleKey.L, ImGuiKey.L, platform);
-            ProcessKey(io, ConsoleKey.M, ImGuiKey.M, platform);
-            ProcessKey(io, ConsoleKey.N, ImGuiKey.N, platform);
-            ProcessKey(io, ConsoleKey.O, ImGuiKey.O, platform);
-            ProcessKey(io, ConsoleKey.P, ImGuiKey.P, platform);
-            ProcessKey(io, ConsoleKey.Q, ImGuiKey.Q, platform);
-            ProcessKey(io, ConsoleKey.R, ImGuiKey.R, platform);
-            ProcessKey(io, ConsoleKey.S, ImGuiKey.S, platform);
-            ProcessKey(io, ConsoleKey.T, ImGuiKey.T, platform);
-            ProcessKey(io, ConsoleKey.U, ImGuiKey.U, platform);
-            ProcessKey(io, ConsoleKey.V, ImGuiKey.V, platform);
-            ProcessKey(io, ConsoleKey.W, ImGuiKey.W, platform);
-            ProcessKey(io, ConsoleKey.X, ImGuiKey.X, platform);
-            ProcessKey(io, ConsoleKey.Y, ImGuiKey.Y, platform);
-            ProcessKey(io, ConsoleKey.Z, ImGuiKey.Z, platform);
-            ProcessKey(io, ConsoleKey.F1, ImGuiKey.F1, platform);
-            ProcessKey(io, ConsoleKey.F2, ImGuiKey.F2, platform);
-            ProcessKey(io, ConsoleKey.F3, ImGuiKey.F3, platform);
-            ProcessKey(io, ConsoleKey.F4, ImGuiKey.F4, platform);
-            ProcessKey(io, ConsoleKey.F5, ImGuiKey.F5, platform);
-            ProcessKey(io, ConsoleKey.F6, ImGuiKey.F6, platform);
-            ProcessKey(io, ConsoleKey.F7, ImGuiKey.F7, platform);
-            ProcessKey(io, ConsoleKey.F8, ImGuiKey.F8, platform);
-            ProcessKey(io, ConsoleKey.F9, ImGuiKey.F9, platform);
-            ProcessKey(io, ConsoleKey.F10, ImGuiKey.F10, platform);
-            ProcessKey(io, ConsoleKey.F11, ImGuiKey.F11, platform);
-            ProcessKey(io, ConsoleKey.F12, ImGuiKey.F12, platform);
-            ProcessKey(io, ConsoleKey.NumPad0, ImGuiKey.Keypad0, platform);
-            ProcessKey(io, ConsoleKey.NumPad1, ImGuiKey.Keypad1, platform);
-            ProcessKey(io, ConsoleKey.NumPad2, ImGuiKey.Keypad2, platform);
-            ProcessKey(io, ConsoleKey.NumPad3, ImGuiKey.Keypad3, platform);
-            ProcessKey(io, ConsoleKey.NumPad4, ImGuiKey.Keypad4, platform);
-            ProcessKey(io, ConsoleKey.NumPad5, ImGuiKey.Keypad5, platform);
-            ProcessKey(io, ConsoleKey.NumPad6, ImGuiKey.Keypad6, platform);
-            ProcessKey(io, ConsoleKey.NumPad7, ImGuiKey.Keypad7, platform);
-            ProcessKey(io, ConsoleKey.NumPad8, ImGuiKey.Keypad8, platform);
-            ProcessKey(io, ConsoleKey.NumPad9, ImGuiKey.Keypad9, platform);
-            ProcessKey(io, ConsoleKey.Multiply, ImGuiKey.KeypadMultiply, platform);
-            ProcessKey(io, ConsoleKey.Add, ImGuiKey.KeypadAdd, platform);
-            ProcessKey(io, ConsoleKey.Subtract, ImGuiKey.KeypadSubtract, platform);
-            ProcessKey(io, ConsoleKey.Decimal, ImGuiKey.KeypadDecimal, platform);
-            ProcessKey(io, ConsoleKey.Divide, ImGuiKey.KeypadDivide, platform);
-            ProcessKey(io, ConsoleKey.Oem1, ImGuiKey.Semicolon, platform);
-            ProcessKey(io, ConsoleKey.Oem2, ImGuiKey.Slash, platform);
-            ProcessKey(io, ConsoleKey.Oem3, ImGuiKey.GraveAccent, platform);
-            ProcessKey(io, ConsoleKey.Oem4, ImGuiKey.LeftBracket, platform);
-            ProcessKey(io, ConsoleKey.Oem5, ImGuiKey.Backslash, platform);
-            ProcessKey(io, ConsoleKey.Oem6, ImGuiKey.RightBracket, platform);
-            ProcessKey(io, ConsoleKey.Oem7, ImGuiKey.Apostrophe, platform);
-            ProcessKey(io, ConsoleKey.OemComma, ImGuiKey.Comma, platform);
-            ProcessKey(io, ConsoleKey.OemMinus, ImGuiKey.Minus, platform);
-            ProcessKey(io, ConsoleKey.OemPeriod, ImGuiKey.Period, platform);
-            ProcessKey(io, ConsoleKey.OemPlus, ImGuiKey.Equal, platform);
-        }
-
-        /// <summary>
-        ///     Processes a single key event.
-        /// </summary>
-        private static void ProcessKey(ImGuiIoPtr io, ConsoleKey key, ImGuiKey imguiKey, INativePlatform platform)
-        {
-            if (platform.IsKeyDown(key))
+            catch
             {
-                io.AddKeyEvent(imguiKey, true);
-            }
-            else
-            {
-                io.AddKeyEvent(imguiKey, false);
+                // Best-effort cleanup of the temporary download.
             }
         }
 
-        /// <summary>
-        ///     Gets the platform
-        /// </summary>
-        /// <returns>The native platform</returns>
-        private static INativePlatform GetPlatform()
+        internal static bool TryParseArgs(string[] args, out Options options, out string error)
         {
-#if osxarm64 || osxarm || osxx64 || osx || osxarm || osxx64 || osx
-            return new MacNativePlatform();
-#elif winx64 || winx86 || winarm64 || winarm || win
-            return new Alis.Core.Graphic.Platforms.Win.WinNativePlatform();
-#elif linuxx64 || linuxx86 || linuxarm64 || linuxarm || linux
-            return new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
-#else
-            return null;
-#endif
-        }
-
-        /// <summary>
-        ///     Initializes the platform using the specified plat
-        /// </summary>
-        /// <param name="plat">The plat</param>
-        /// <param name="width">The width</param>
-        /// <param name="height">The height</param>
-        /// <param name="title">The title</param>
-        /// <returns>The bool</returns>
-        private static bool InitializePlatform(INativePlatform plat, int width, int height, string title)
-        {
-            if (plat == null)
+            options = new Options();
+            error = null;
+            if (args == null)
             {
+                error = "Missing -versionToInstall <version>.";
                 return false;
             }
 
-            bool ok = plat.Initialize(width, height, title);
-            if (!ok)
+            for (int i = 0; i < args.Length; i++)
             {
-                Logger.Info("Failed to create native window / OpenGL context.");
+                string argument = args[i] ?? string.Empty;
+                string key = argument.ToLowerInvariant();
+                if (key == "-h" || key == "--help" || key == "/?")
+                {
+                    options.Help = true;
+                    continue;
+                }
+
+                if (key == "-versiontoinstall" || key == "--version" || key == "-version")
+                {
+                    if (!TryReadValue(args, ref i, argument, out string version, out error))
+                    {
+                        return false;
+                    }
+
+                    options.Version = version;
+                    continue;
+                }
+
+                if (key == "-installdir" || key == "--install-dir")
+                {
+                    if (!TryReadValue(args, ref i, argument, out string directory, out error))
+                    {
+                        return false;
+                    }
+
+                    options.InstallDirectory = directory;
+                    continue;
+                }
+
+                if (key == "-from" || key == "--from")
+                {
+                    if (!TryReadValue(args, ref i, argument, out string source, out error))
+                    {
+                        return false;
+                    }
+
+                    options.Source = source;
+                    continue;
+                }
+
+                if (argument.StartsWith("-", StringComparison.Ordinal) || options.Version != null)
+                {
+                    error = "Unknown or duplicated argument: " + argument;
+                    return false;
+                }
+
+                options.Version = argument;
+            }
+
+            if (options.Help)
+            {
+                return true;
+            }
+
+            if (string.IsNullOrWhiteSpace(options.Version))
+            {
+                error = "Missing -versionToInstall <version>.";
                 return false;
             }
 
             return true;
         }
 
-        /// <summary>
-        ///     Loads the font from resource using the specified stream
-        /// </summary>
-        /// <param name="stream">The stream</param>
-        /// <returns>The native ptr</returns>
-        private static IntPtr LoadFontFromResource(Stream stream)
+        private static bool TryReadValue(string[] args, ref int index, string option, out string value, out string error)
         {
-byte[] data = new byte[stream.Length];
-            stream.ReadExactly(data, 0, (int) stream.Length);
-            IntPtr nativePtr = Marshal.AllocHGlobal(data.Length);
-            Marshal.Copy(data, 0, nativePtr, data.Length);
-            return nativePtr;
-        }
-
-        /// <summary>
-        ///     Loads the texture using the specified pixel data
-        /// </summary>
-        /// <param name="pixelData">The pixel data</param>
-        /// <param name="width">The width</param>
-        /// <param name="height">The height</param>
-        /// <param name="format">The format</param>
-        /// <param name="internalFormat">The internal format</param>
-        /// <returns>The texture id</returns>
-        private static uint LoadTexture(IntPtr pixelData, int width, int height, PixelFormat format = PixelFormat.Rgba, PixelInternalFormat internalFormat = PixelInternalFormat.Rgba)
-        {
-            uint textureId = Gl.GenTexture();
-            Gl.GlPixelStorei(StoreParameter.UnpackAlignment, 1);
-            Gl.GlBindTexture(TextureTarget.Texture2D, textureId);
-            Gl.GlTexImage2D(TextureTarget.Texture2D, 0, internalFormat, width, height, 0, format, PixelType.UnsignedByte, pixelData);
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, TextureParameter.Linear);
-            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, TextureParameter.Linear);
-            Gl.GlBindTexture(TextureTarget.Texture2D, 0);
-            return textureId;
-        }
-
-        /// <summary>
-        ///     Runs the game loop
-        /// </summary>
-        private static void RunGameLoop(Stopwatch frameTimer, ref double lastTime, double targetFrameTime, ImGuiIoPtr io, IExample example, INativePlatform platform)
-        {
-            bool running = true;
-            while (running)
+            value = null;
+            error = null;
+            if (index + 1 >= args.Length || string.IsNullOrWhiteSpace(args[index + 1]))
             {
-                double now = frameTimer.Elapsed.TotalSeconds;
-                double delta = CalculateDeltaTime(ref lastTime, now, targetFrameTime);
-                io.DeltaTime = (float) delta;
-
-                running = platform.PollEvents();
-
-                ProcessKeyWithImgui(io, platform);
-                ProcessPendingInput(io, platform);
-                example.Draw();
-                platform.SwapBuffers();
-                CheckGlError();
-                ApplyFrameTiming(frameTimer, now, targetFrameTime);
-            }
-        }
-
-        /// <summary>
-        /// Calculates the delta time using the specified last time
-        /// </summary>
-        /// <param name="lastTime">The last time</param>
-        /// <param name="now">The now</param>
-        /// <param name="targetFrameTime">The target frame time</param>
-        /// <returns>The delta</returns>
-        private static double CalculateDeltaTime(ref double lastTime, double now, double targetFrameTime)
-        {
-            double delta = now - lastTime;
-            lastTime = now;
-            if (delta <= 0.0)
-            {
-                delta = targetFrameTime;
-            }
-            else if (delta > 0.25)
-            {
-                delta = 0.25;
+                error = "Missing value for " + option + ".";
+                return false;
             }
 
-            return delta;
+            index++;
+            value = args[index];
+            return true;
         }
 
-        /// <summary>
-        /// Processes the pending input using the specified io
-        /// </summary>
-        /// <param name="io">The io</param>
-        /// <param name="platform">The platform</param>
-        private static void ProcessPendingInput(ImGuiIoPtr io, INativePlatform platform)
+        internal static string NormalizeVersion(string version)
         {
-            if (platform.TryGetLastInputCharacters(out string pendingChars) && !string.IsNullOrEmpty(pendingChars))
+            if (string.IsNullOrWhiteSpace(version))
             {
-                io.AddInputCharactersUtf8(pendingChars);
+                throw new ArgumentException("Version cannot be empty.", nameof(version));
             }
-        }
 
-        /// <summary>
-        /// Checks the gl error
-        /// </summary>
-        private static void CheckGlError()
-        {
-            int glError = Gl.GlGetError();
-            if (glError != 0)
+            string trimmed = version.Trim();
+            string normalized = trimmed.StartsWith("v", StringComparison.OrdinalIgnoreCase)
+                ? "v" + trimmed.Substring(1)
+                : "v" + trimmed;
+            if (normalized.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                normalized.Contains("..", StringComparison.Ordinal) ||
+                normalized.Contains('/') ||
+                normalized.Contains('\\'))
             {
-                Logger.Info($"OpenGL error after SwapBuffers: 0x{glError:X}");
+                throw new ArgumentException("Invalid version name: " + version, nameof(version));
             }
+
+            return normalized;
         }
 
-        /// <summary>
-        ///     Applies frame timing to maintain target frame rate
-        /// </summary>
-        private static void ApplyFrameTiming(Stopwatch frameTimer, double now, double targetFrameTime)
+        internal static string GetPlatformToken()
         {
-            double frameEnd = frameTimer.Elapsed.TotalSeconds;
-            double frameElapsed = frameEnd - now;
-            double sleepTime = targetFrameTime - frameElapsed;
-            if (sleepTime > 0.0)
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
-                int sleepMs = (int) (sleepTime * 1000.0);
-                if (sleepMs > 0)
+                return "win";
+            }
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                return "osx";
+            }
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                return "linux";
+            }
+
+            throw new PlatformNotSupportedException("Platform not supported.");
+        }
+
+        internal static string GetArchitectureToken(Architecture architecture)
+        {
+            return architecture switch
+            {
+                Architecture.X64 => "x64",
+                Architecture.X86 => "x86",
+                Architecture.Arm64 => "arm64",
+                Architecture.Arm => "arm",
+                _ => architecture.ToString().ToLowerInvariant()
+            };
+        }
+
+        internal static async Task<string> DownloadReleaseAsync(string requestedVersion, CancellationToken cancellationToken)
+        {
+            string apiUrl = Environment.GetEnvironmentVariable("GITHUB_RELEASES_API_URL");
+            if (string.IsNullOrWhiteSpace(apiUrl))
+            {
+                apiUrl = DefaultReleasesApiUrl;
+            }
+
+            using HttpClient client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Alis-Installer");
+            string json = await client.GetStringAsync(apiUrl, cancellationToken);
+            using JsonDocument document = JsonDocument.Parse(json);
+            if (!TrySelectRelease(document.RootElement, requestedVersion, out JsonElement release))
+            {
+                throw new InvalidOperationException($"Release '{requestedVersion}' was not found.");
+            }
+
+            string downloadUrl = SelectAssetUrl(
+                release,
+                GetPlatformToken(),
+                GetArchitectureToken(RuntimeInformation.OSArchitecture),
+                RuntimeInformation.IsOSPlatform(OSPlatform.OSX));
+            if (string.IsNullOrWhiteSpace(downloadUrl))
+            {
+                throw new InvalidOperationException($"No compatible asset was found for {requestedVersion}.");
+            }
+
+            string fileName = Path.GetFileName(new Uri(downloadUrl).AbsolutePath);
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                fileName = "package";
+            }
+
+            string destination = Path.Combine(
+                Path.GetTempPath(),
+                "alis-installer-" + Guid.NewGuid().ToString("N") + "-" + fileName);
+            using HttpResponseMessage response = await client.GetAsync(
+                downloadUrl,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+            response.EnsureSuccessStatusCode();
+            await using FileStream file = File.Create(destination);
+            await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            await stream.CopyToAsync(file, cancellationToken);
+            return destination;
+        }
+
+        internal static bool TrySelectRelease(JsonElement root, string requestedVersion, out JsonElement release)
+        {
+            release = default;
+            if (root.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            string wanted = requestedVersion.StartsWith("v", StringComparison.OrdinalIgnoreCase)
+                ? requestedVersion
+                : "v" + requestedVersion;
+            bool latest = string.Equals(requestedVersion, LatestVersion, StringComparison.OrdinalIgnoreCase);
+            bool foundFirst = false;
+            foreach (JsonElement candidate in root.EnumerateArray())
+            {
+                if (candidate.ValueKind != JsonValueKind.Object)
                 {
-                    Thread.Sleep(sleepMs);
+                    continue;
                 }
 
-                while (frameTimer.Elapsed.TotalSeconds - now < targetFrameTime)
+                if (latest && !foundFirst)
                 {
-                    Thread.SpinWait(10);
+                    release = candidate;
+                    foundFirst = true;
+                    continue;
+                }
+
+                if (candidate.TryGetProperty("tag_name", out JsonElement tag) &&
+                    tag.ValueKind == JsonValueKind.String)
+                {
+                    string tagName = tag.GetString();
+                    if (string.Equals(tagName, requestedVersion, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(tagName, wanted, StringComparison.OrdinalIgnoreCase))
+                    {
+                        release = candidate;
+                        return true;
+                    }
                 }
             }
+
+            return foundFirst;
+        }
+
+        internal static string SelectAssetUrl(JsonElement release, string platform, string architecture, bool preferDmg)
+        {
+            if (release.ValueKind != JsonValueKind.Object ||
+                !release.TryGetProperty("assets", out JsonElement assets) ||
+                assets.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            string token = platform + "-" + architecture;
+            string fallback = null;
+            foreach (JsonElement asset in assets.EnumerateArray())
+            {
+                if (asset.ValueKind != JsonValueKind.Object ||
+                    !asset.TryGetProperty("name", out JsonElement nameElement) ||
+                    nameElement.ValueKind != JsonValueKind.String ||
+                    !asset.TryGetProperty("browser_download_url", out JsonElement urlElement) ||
+                    urlElement.ValueKind != JsonValueKind.String)
+                {
+                    continue;
+                }
+
+                string name = nameElement.GetString() ?? string.Empty;
+                string url = urlElement.GetString();
+                if (string.IsNullOrWhiteSpace(url) ||
+                    name.IndexOf(token, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    continue;
+                }
+
+                bool isDmg = name.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase);
+                bool isZip = name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+                if ((preferDmg && isDmg) || (!preferDmg && isZip))
+                {
+                    return url;
+                }
+
+                if (fallback == null && (isDmg || isZip))
+                {
+                    fallback = url;
+                }
+            }
+
+            return fallback;
+        }
+
+        internal static void InstallPackage(string packagePath, string targetDirectory)
+        {
+            string fullTarget = Path.GetFullPath(targetDirectory);
+            string parent = Path.GetDirectoryName(fullTarget);
+            if (string.IsNullOrEmpty(parent))
+            {
+                throw new InvalidOperationException("Invalid target directory: " + targetDirectory);
+            }
+
+            Directory.CreateDirectory(parent);
+            string staging = Path.Combine(parent, ".staging-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(staging);
+                if (Directory.Exists(packagePath))
+                {
+                    CopyDirectory(packagePath, staging);
+                }
+                else if (packagePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    ZipFile.ExtractToDirectory(packagePath, staging, true);
+                }
+                else if (packagePath.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase))
+                {
+                    ExtractDmg(packagePath, staging);
+                }
+                else
+                {
+                    throw new NotSupportedException("Unsupported package (expected .zip, .dmg or directory): " + packagePath);
+                }
+
+                if (Directory.Exists(fullTarget))
+                {
+                    Directory.Delete(fullTarget, true);
+                }
+
+                Directory.Move(staging, fullTarget);
+            }
+            catch
+            {
+                TryDeleteDirectory(staging);
+                throw;
+            }
+        }
+
+        private static void ExtractDmg(string packagePath, string destinationDirectory)
+        {
+            if (!OperatingSystem.IsMacOS())
+            {
+                throw new PlatformNotSupportedException("DMG packages can only be installed on macOS.");
+            }
+
+            string mountPoint = Path.Combine(Path.GetTempPath(), "alis-installer-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(mountPoint);
+            try
+            {
+                RunProcess("hdiutil", "attach", Path.GetFullPath(packagePath), "-nobrowse", "-readonly", "-mountpoint", mountPoint);
+                CopyDirectory(mountPoint, destinationDirectory);
+            }
+            finally
+            {
+                try
+                {
+                    RunProcess("hdiutil", "detach", mountPoint);
+                }
+                catch
+                {
+                    // Best-effort detach; the mount point cleanup below still runs.
+                }
+
+                TryDeleteDirectory(mountPoint);
+            }
+        }
+
+        private static void RunProcess(string fileName, params string[] arguments)
+        {
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = fileName,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            for (int i = 0; i < arguments.Length; i++)
+            {
+                startInfo.ArgumentList.Add(arguments[i]);
+            }
+
+            using Process process = Process.Start(startInfo);
+            if (process == null)
+            {
+                throw new InvalidOperationException("Could not start " + fileName + ".");
+            }
+
+            Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+            Task<string> errorTask = process.StandardError.ReadToEndAsync();
+            process.WaitForExit();
+            errorTask.GetAwaiter().GetResult();
+            outputTask.GetAwaiter().GetResult();
+            if (process.ExitCode != 0)
+            {
+                throw new InvalidOperationException($"{fileName} failed with exit code {process.ExitCode}: {errorTask.Result.Trim()}");
+            }
+        }
+
+        private static void CopyDirectory(string sourceDirectory, string destinationDirectory)
+        {
+            Directory.CreateDirectory(destinationDirectory);
+            foreach (string directory in Directory.EnumerateDirectories(sourceDirectory, "*", SearchOption.AllDirectories))
+            {
+                Directory.CreateDirectory(Path.Combine(destinationDirectory, Path.GetRelativePath(sourceDirectory, directory)));
+            }
+
+            foreach (string file in Directory.EnumerateFiles(sourceDirectory, "*", SearchOption.AllDirectories))
+            {
+                string destination = Path.Combine(destinationDirectory, Path.GetRelativePath(sourceDirectory, file));
+                File.Copy(file, destination, true);
+            }
+        }
+
+        private static void TryDeleteDirectory(string path)
+        {
+            try
+            {
+                if (Directory.Exists(path))
+                {
+                    Directory.Delete(path, true);
+                }
+            }
+            catch
+            {
+                // Best-effort cleanup.
+            }
+        }
+
+        private static void PrintUsage()
+        {
+            Console.WriteLine("Alis Installer");
+            Console.WriteLine("Usage: Alis.App.Installer -versionToInstall <version> [-installDir <directory>] [-from <zip|dmg|directory>]");
         }
     }
 }
