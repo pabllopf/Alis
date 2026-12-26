@@ -32,9 +32,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Security;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Entity;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
@@ -121,6 +121,26 @@ namespace Alis.App.Engine.Hub.Sections
         ///     The empty
         /// </summary>
         internal string searchQuery = string.Empty;
+
+        /// <summary>
+        ///     Search field buffer.
+        /// </summary>
+        private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(256);
+
+        /// <summary>
+        ///     New project name field buffer.
+        /// </summary>
+        private readonly UiTextBuffer _projectNameBuffer = new UiTextBuffer(100);
+
+        /// <summary>
+        ///     New project path field buffer.
+        /// </summary>
+        private readonly UiTextBuffer _projectPathBuffer = new UiTextBuffer(256);
+
+        /// <summary>
+        ///     Editor version field buffer.
+        /// </summary>
+        private readonly UiTextBuffer _editorVersionBuffer = new UiTextBuffer(50);
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="ProjectsSection" /> class
@@ -260,14 +280,16 @@ namespace Alis.App.Engine.Hub.Sections
 
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(5, (elementHeight - iconHeight) / 2));
 
-            IntPtr searchPtr = Marshal.StringToHGlobalAnsi(searchQuery);
-            if (ImGui.InputText("##Search", searchPtr, 256))
+            if (!string.Equals(_searchBuffer.Text, searchQuery, StringComparison.Ordinal))
             {
-                searchQuery = Marshal.PtrToStringAnsi(searchPtr);
-                Logger.Info("Search query: " + searchQuery);
+                _searchBuffer.Write(searchQuery);
             }
 
-            Marshal.FreeHGlobal(searchPtr);
+            if (_searchBuffer.InputText("##Search", 256))
+            {
+                searchQuery = _searchBuffer.Text;
+                Logger.Info("Search query: " + searchQuery);
+            }
 
             ImGui.PopStyleVar(1);
             ImGui.SameLine();
@@ -333,19 +355,27 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 300, ImGui.GetIo().DisplaySize.Y / 2 - 175));
             if (ImGui.BeginPopupModal(Loc.T("New Project"), ref showCreateProjectPopup, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
             {
-                string name = projectName;
-                IntPtr namePtr = Marshal.StringToHGlobalAnsi(name);
-                ImGui.Text(Loc.T("Project Name:"));
-                ImGui.InputText("##ProjectName", namePtr, 100);
-                name = Marshal.PtrToStringAnsi(namePtr) ?? name;
-                Marshal.FreeHGlobal(namePtr);
+                if (!string.Equals(_projectNameBuffer.Text, projectName, StringComparison.Ordinal))
+                {
+                    _projectNameBuffer.Write(projectName);
+                }
 
-                string path = projectPath;
-                IntPtr pathPtr = Marshal.StringToHGlobalAnsi(path);
+                ImGui.Text(Loc.T("Project Name:"));
+                if (_projectNameBuffer.InputText("##ProjectName", 100))
+                {
+                    projectName = _projectNameBuffer.Text;
+                }
+
+                if (!string.Equals(_projectPathBuffer.Text, projectPath, StringComparison.Ordinal))
+                {
+                    _projectPathBuffer.Write(projectPath);
+                }
+
                 ImGui.Text(Loc.T("Project Path:"));
-                ImGui.InputText("##ProjectPath", pathPtr, 256);
-                path = Marshal.PtrToStringAnsi(pathPtr) ?? path;
-                Marshal.FreeHGlobal(pathPtr);
+                if (_projectPathBuffer.InputText("##ProjectPath", 256))
+                {
+                    projectPath = _projectPathBuffer.Text;
+                }
 
                 ImGui.SameLine();
 
@@ -363,25 +393,27 @@ namespace Alis.App.Engine.Hub.Sections
 
                     if (selectedFile.IsSuccess)
                     {
-                        path = selectedFile.SelectedPath;
-                        Logger.Info("Selected project path: " + path);
+                        projectPath = selectedFile.SelectedPath;
+                        _projectPathBuffer.Write(projectPath);
+                        Logger.Info("Selected project path: " + projectPath);
                     }
                 }
 
-                string version = editorVersion;
-                IntPtr versionPtr = Marshal.StringToHGlobalAnsi(version);
+                if (!string.Equals(_editorVersionBuffer.Text, editorVersion, StringComparison.Ordinal))
+                {
+                    _editorVersionBuffer.Write(editorVersion);
+                }
+
                 ImGui.Text(Loc.T("Editor Version:"));
-                ImGui.InputText("##EditorVersion", versionPtr, 50);
-                version = Marshal.PtrToStringAnsi(versionPtr) ?? version;
-                Marshal.FreeHGlobal(versionPtr);
+                if (_editorVersionBuffer.InputText("##EditorVersion", 50))
+                {
+                    editorVersion = _editorVersionBuffer.Text;
+                }
 
                 ImGui.Separator();
 
                 if (ImGui.Button(Loc.T("Create")))
                 {
-                    projectName = name;
-                    projectPath = path;
-                    editorVersion = version;
                     ImGui.CloseCurrentPopup();
                 }
 
