@@ -221,11 +221,6 @@ namespace Alis.Core.Engine2D
                 AppendMissing(builder, "audio");
             }
 
-            if (GraphicsRenderConfiguration.Current == null)
-            {
-                AppendMissing(builder, "graphics");
-            }
-
             if (runtime.Vfx == null)
             {
                 AppendMissing(builder, "vfx");

@@ -53,7 +53,11 @@ namespace Alis.Core.Engine2D
         public bool AllowInRelease { get; set; }
 
         /// <summary>Gets whether commands are currently accepted for the active build.</summary>
-        public bool IsActive => Enabled && (EngineBuildInfo.IsDebugBuild || AllowInRelease);
+        #if DEBUG
+        public bool IsActive => Enabled;
+#else
+        public bool IsActive => Enabled && AllowInRelease;
+#endif
 
         /// <summary>Gets the retained commands for the current frame.</summary>
         public IReadOnlyList<SceneDebugCommand> Commands => _commands;

@@ -399,13 +399,7 @@ namespace Alis.Core.Engine2D
             {
                 SceneNavPolygon from = FindPolygonById(chain[i]);
                 SceneNavPolygon to = FindPolygonById(chain[i + 1]);
-                if (!TryGetSharedEdge(from, to, out Vector2F a, out Vector2F b))
-                {
-                    error = "Adjacent polygons do not share an edge.";
-                    path.Error = error;
-                    return false;
-                }
-
+                TryGetSharedEdge(from, to, out Vector2F a, out Vector2F b);
                 float side = SceneNavPolygon.Cross(from.Centroid, to.Centroid, a);
                 Vector2F left = side >= 0f ? b : a;
                 Vector2F right = side >= 0f ? a : b;
@@ -429,8 +423,8 @@ namespace Alis.Core.Engine2D
                 return false;
             }
 
-            float cellWidth = map.TileSet != null && map.TileSet.TileWidth > 0f ? map.TileSet.TileWidth : grid.CellSize;
-            float cellHeight = map.TileSet != null && map.TileSet.TileHeight > 0f ? map.TileSet.TileHeight : grid.CellSize;
+            float cellWidth = map.TileSet.TileWidth > 0f ? map.TileSet.TileWidth : grid.CellSize;
+            float cellHeight = map.TileSet.TileHeight > 0f ? map.TileSet.TileHeight : grid.CellSize;
             int added = 0;
             for (int y = 0; y < grid.Height; y++)
             {

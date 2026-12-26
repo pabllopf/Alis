@@ -369,7 +369,7 @@ namespace Alis.Core.Engine2D
                     Entries.Add(entry);
                 }
 
-                formatted = Format(entry, true);
+                formatted = Format(entry);
                 WriteSinksLocked(formatted);
             }
         }
@@ -451,7 +451,7 @@ namespace Alis.Core.Engine2D
                 StringBuilder builder = new StringBuilder();
                 for (int i = 0; i < Entries.Count; i++)
                 {
-                    builder.AppendLine(Format(Entries[i], true));
+                    builder.AppendLine(Format(Entries[i]));
                 }
 
                 return builder.ToString();
@@ -495,7 +495,7 @@ namespace Alis.Core.Engine2D
             preferences.StrictValidation = options.StrictValidation;
             preferences.WriteLogsToConsole = options.WriteToConsole;
             preferences.WriteLogsToFile = options.WriteToFile;
-            preferences.LogFilePath = options.LogFilePath ?? string.Empty;
+            preferences.LogFilePath = options.LogFilePath;
         }
 
         private static void WriteSinksLocked(string formatted)
@@ -539,11 +539,8 @@ namespace Alis.Core.Engine2D
                 if (_fileWriter == null || !string.Equals(_fileWriterPath, path, StringComparison.Ordinal))
                 {
                     CloseFileWriter();
-                    string directory = Path.GetDirectoryName(path);
-                    if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-                    {
-                        Directory.CreateDirectory(directory);
-                    }
+                    string directory = Path.GetDirectoryName(Path.GetFullPath(path));
+                    Directory.CreateDirectory(directory);
 
                     _fileWriter = new StreamWriter(
                         new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read),
@@ -571,7 +568,7 @@ namespace Alis.Core.Engine2D
                 return _options.LogFilePath;
             }
 
-            string baseDir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string baseDir = Engine2DPlatform.GetLocalApplicationData();
             if (string.IsNullOrWhiteSpace(baseDir))
             {
                 baseDir = Path.GetTempPath();
@@ -599,7 +596,7 @@ namespace Alis.Core.Engine2D
             }
         }
 
-        private static string Format(EngineLogEntry entry, bool includeException)
+        private static string Format(EngineLogEntry entry)
         {
             StringBuilder builder = new StringBuilder(128);
             builder.Append(entry.TimestampUtc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture));
@@ -620,14 +617,16 @@ namespace Alis.Core.Engine2D
             }
 
             builder.Append(": ").Append(entry.Message);
-            if (includeException && entry.Exception != null)
+            if (entry.Exception != null)
             {
                 builder.Append(" | ").Append(entry.Exception.GetType().Name).Append(": ")
                     .Append(entry.Exception.Message);
-                if (EngineBuildInfo.IsDebugBuild && !string.IsNullOrEmpty(entry.Exception.StackTrace))
+#if DEBUG
+                if (!string.IsNullOrEmpty(entry.Exception.StackTrace))
                 {
                     builder.Append(" | ").Append(entry.Exception.StackTrace);
                 }
+#endif
             }
 
             return builder.ToString();
@@ -660,15 +659,25 @@ namespace Alis.Core.Engine2D
         public static bool IsPublishAllowed => IsReleaseBuild;
 
         /// <summary>Gets the configuration name.</summary>
-        public static string ConfigurationName => IsDebugBuild ? "Debug" : "Release";
+#if DEBUG
+        public static string ConfigurationName => "Debug";
+#else
+        public static string ConfigurationName => "Release";
+#endif
 
         /// <summary>Gets a visible warning label for debug builds.</summary>
-        public static string DistributionLabel => IsDebugBuild
-            ? "DEBUG BUILD - NOT FOR DISTRIBUTION"
-            : "Release Build";
+#if DEBUG
+        public static string DistributionLabel => "DEBUG BUILD - NOT FOR DISTRIBUTION";
+#else
+        public static string DistributionLabel => "Release Build";
+#endif
 
         /// <summary>Gets the suffix appended to native window titles in debug builds.</summary>
-        public static string WindowTitleSuffix => IsDebugBuild ? " [DEBUG BUILD - NOT FOR DISTRIBUTION]" : string.Empty;
+#if DEBUG
+        public static string WindowTitleSuffix => " [DEBUG BUILD - NOT FOR DISTRIBUTION]";
+#else
+        public static string WindowTitleSuffix => string.Empty;
+#endif
 
         /// <summary>Returns a pure description for a build kind (used by tests and tooling).</summary>
         public static string DescribeBuild(bool debug) =>
@@ -687,26 +696,22 @@ namespace Alis.Core.Engine2D
         /// <summary>Throws when attempting to publish/distribute a debug build.</summary>
         public static void EnsurePublishAllowed()
         {
-            if (!IsPublishAllowed)
-            {
-                throw new EngineValidationException("BUILD_DEBUG_PUBLISH_BLOCKED",
-                    "Debug builds cannot be published or distributed; use Release configuration.",
-                    EngineIssueSeverity.Critical, "build");
-            }
+#if DEBUG
+            throw new EngineValidationException("BUILD_DEBUG_PUBLISH_BLOCKED",
+                "Debug builds cannot be published or distributed; use Release configuration.",
+                EngineIssueSeverity.Critical, "build");
+#endif
         }
 
         /// <summary>Logs the build banner at startup.</summary>
         public static void LogBanner()
         {
-            if (IsDebugBuild)
-            {
-                EngineDiagnostics.Warning("Build", "BUILD_DEBUG", "DEBUG BUILD - NOT FOR DISTRIBUTION. "
-                    + "Debug validations are enabled; do not publish this binary.");
-            }
-            else
-            {
-                EngineDiagnostics.Info("Build", "BUILD_RELEASE", "Release build initialized.");
-            }
+#if DEBUG
+            EngineDiagnostics.Warning("Build", "BUILD_DEBUG", "DEBUG BUILD - NOT FOR DISTRIBUTION. "
+                + "Debug validations are enabled; do not publish this binary.");
+#else
+            EngineDiagnostics.Info("Build", "BUILD_RELEASE", "Release build initialized.");
+#endif
         }
     }
 
@@ -745,12 +750,16 @@ namespace Alis.Core.Engine2D
         /// <summary>Runs a debug-only invariant; skipped in Release or when debug validations are disabled.</summary>
         public static bool CheckDebug(bool condition, string code, string message, string context = null)
         {
-            if (!EngineBuildInfo.IsDebugBuild || !EngineDiagnostics.Options.EnableDebugValidation)
+#if DEBUG
+            if (!EngineDiagnostics.Options.EnableDebugValidation)
             {
                 return true;
             }
 
             return CheckMode(true, condition, code, message, EngineIssueSeverity.Error, context);
+#else
+            return true;
+#endif
         }
 
         /// <summary>Reports a diagnostic without throwing (unless severity is critical/fatal? No: logs only).</summary>

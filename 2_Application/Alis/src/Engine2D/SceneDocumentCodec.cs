@@ -316,13 +316,20 @@ namespace Alis.Core.Engine2D
             builder.Append('[');
             if (sceneObject.Behaviors != null)
             {
+                bool firstBehavior = true;
                 for (int i = 0; i < sceneObject.Behaviors.Count; i++)
                 {
-                    if (i > 0)
+                    if (sceneObject.Behaviors[i] == null)
+                    {
+                        continue;
+                    }
+
+                    if (!firstBehavior)
                     {
                         builder.Append(',');
                     }
 
+                    firstBehavior = false;
                     SerializeBehavior(builder, sceneObject.Behaviors[i]);
                 }
             }
@@ -332,13 +339,20 @@ namespace Alis.Core.Engine2D
             builder.Append('[');
             if (sceneObject.Scripts != null)
             {
+                bool firstScript = true;
                 for (int i = 0; i < sceneObject.Scripts.Count; i++)
                 {
-                    if (i > 0)
+                    if (sceneObject.Scripts[i] == null)
+                    {
+                        continue;
+                    }
+
+                    if (!firstScript)
                     {
                         builder.Append(',');
                     }
 
+                    firstScript = false;
                     SerializeScriptAttachment(builder, sceneObject.Scripts[i]);
                 }
             }
@@ -355,11 +369,6 @@ namespace Alis.Core.Engine2D
 
         private static void SerializeScriptAttachment(StringBuilder builder, SceneScriptAttachment attachment)
         {
-            if (attachment == null)
-            {
-                return;
-            }
-
             builder.Append('{');
             bool first = true;
             AppendInt(builder, ref first, "LocalId", attachment.LocalId);
@@ -749,13 +758,20 @@ namespace Alis.Core.Engine2D
             builder.Append('[');
             if (behavior.Actions != null)
             {
+                bool firstAction = true;
                 for (int i = 0; i < behavior.Actions.Count; i++)
                 {
-                    if (i > 0)
+                    if (behavior.Actions[i] == null)
+                    {
+                        continue;
+                    }
+
+                    if (!firstAction)
                     {
                         builder.Append(',');
                     }
 
+                    firstAction = false;
                     SerializeAction(builder, behavior.Actions[i]);
                 }
             }

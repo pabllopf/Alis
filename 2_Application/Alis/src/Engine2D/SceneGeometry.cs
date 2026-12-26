@@ -135,11 +135,6 @@ namespace Alis.Core.Engine2D
             }
 
             Vector2F[] points = GetWorldPolygon(sceneObject);
-            if (points.Length == 0)
-            {
-                return new Bounds2D(sceneObject.Position, sceneObject.Position);
-            }
-
             float minX = points[0].X;
             float minY = points[0].Y;
             float maxX = points[0].X;

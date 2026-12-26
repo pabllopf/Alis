@@ -687,39 +687,6 @@ namespace Alis.Core.Engine2D
             }
         }
 
-        private InputContext GetContextByOrder(int index)
-        {
-            int i = 0;
-            foreach (KeyValuePair<string, InputContext> pair in Contexts)
-            {
-                if (i == index)
-                {
-                    return pair.Value;
-                }
-
-                i++;
-            }
-
-            return null;
-        }
-
-        private static bool HasSameBinding(InputActionMap defaults, InputBinding binding)
-        {
-            for (int i = 0; i < defaults.Bindings.Count; i++)
-            {
-                InputBinding candidate = defaults.Bindings[i];
-                if (string.Equals(candidate.Action, binding.Action, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(candidate.Context, binding.Context, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(candidate.Control, binding.Control, StringComparison.OrdinalIgnoreCase) &&
-                    EngineMathF.Abs(candidate.Scale - binding.Scale) < 0.0001f)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private static void AppendField(StringBuilder builder, string name, string value)
         {
             AppendQuoted(builder, name);

@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using Alis.Core.Graphic.Platforms.Web;
 
 namespace Alis.Core.Engine2D
 {
@@ -520,20 +519,25 @@ namespace Alis.Core.Engine2D
                 error = exception.Message;
                 if (!string.IsNullOrEmpty(temp))
                 {
-                    try
-                    {
-                        if (File.Exists(temp))
-                        {
-                            File.Delete(temp);
-                        }
-                    }
-                    catch
-                    {
-                        // Ignore cleanup failures; the previous committed file is still intact.
-                    }
+                    DeleteFileQuietly(temp);
                 }
 
                 return false;
+            }
+        }
+
+        private static void DeleteFileQuietly(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch
+            {
+                // Ignore cleanup failures; the previous committed file is still intact.
             }
         }
 
@@ -565,7 +569,7 @@ namespace Alis.Core.Engine2D
         /// <inheritdoc />
         public bool TryRead(string key, out string value, out string error)
         {
-            value = EmscriptenWeb.StorageGet(key);
+            value = Engine2DPlatform.StorageGet(key);
             error = value == null ? "Browser storage key not found: " + key : string.Empty;
             return value != null;
         }
@@ -573,7 +577,7 @@ namespace Alis.Core.Engine2D
         /// <inheritdoc />
         public bool TryWrite(string key, string value, out string error)
         {
-            bool saved = EmscriptenWeb.StorageSet(key, value);
+            bool saved = Engine2DPlatform.StorageSet(key, value);
             error = saved ? string.Empty : "Browser storage unavailable or quota exceeded for key: " + key;
             return saved;
         }
@@ -581,7 +585,7 @@ namespace Alis.Core.Engine2D
         /// <inheritdoc />
         public bool TryDelete(string key, out string error)
         {
-            EmscriptenWeb.StorageRemove(key);
+            Engine2DPlatform.StorageRemove(key);
             error = string.Empty;
             return true;
         }
@@ -682,7 +686,7 @@ namespace Alis.Core.Engine2D
                 return new BrowserSaveStorageBackend();
             }
 
-            string baseDir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string baseDir = Engine2DPlatform.GetLocalApplicationData();
             if (string.IsNullOrWhiteSpace(baseDir))
             {
                 baseDir = Path.GetTempPath();
@@ -890,8 +894,7 @@ namespace Alis.Core.Engine2D
                 builder.Append(bad ? '_' : c);
             }
 
-            string clean = builder.ToString().Trim();
-            return clean.Length == 0 ? "slot" : clean;
+            return builder.ToString().Trim();
         }
     }
 
