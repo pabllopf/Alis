@@ -1919,3 +1919,23 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Verificación:** clips fuente capturados de escenas reales, 6 MP4 finales validados con
   `ffprobe` (duraciones 15/30/60 s, 1920×1080, 30 fps, audio estéreo 48 kHz) y muestras de
   fotogramas revisadas; documentación, galería y README actualizados.
+
+## 2026-12-26 — Modo de validación Debug del sample
+
+- **Cobertura total en Debug:** `Game/Core/DebugValidation.cs` ejecuta 15 comprobaciones
+  (datos, 25 plantillas de misión, rosters de facciones, recompensas de campaña, localización
+  EN/ES/FR con 1226 claves, wiki de 193 entradas, mapas personalizados, campo de pruebas,
+  determinismo, roundtrip de guardado, audio de 289 clips, atajos, gráficos, red y
+  cinemáticas/diálogos). En `Release` no se exponen el panel ni las acciones.
+- **Panel modal (F4 / botón DEBUG del menú):** lista las 15 comprobaciones con detalle en tooltip
+  y ofrece acciones reales para desbloquear todo + recursos, revelar el mapa, completar la campaña
+  con 3 estrellas, iniciar el campo de pruebas, resolver victoria/derrota, abrir Opciones, Wiki,
+  Partida personalizada y Cargar, alternar F3, ciclar calidad/FPS y cerrar. Sustituye la pantalla
+  subyacente para evitar solapes de texto/imágenes y bloquea la entrada de mundo.
+- **Acciones Debug:** `SimWorld.RevealMapForTesting`/`ForceFinishForTesting`,
+  `MissionRuntime.ForceFinishForTesting`, `RtsGame.DebugApplyFullContent`/`DebugRevealMap`/
+  `DebugCompleteCampaignProgress`/`DebugStartTestingGrounds`/`DebugFinishBattle(bool)` y
+  `RunDebugValidation`; variables `ALIS_RTS_DEBUG_PANEL=1` y `ALIS_RTS_DEBUG_VALIDATE=1`.
+- **Verificación:** `DebugValidationTests` (4) + suite completa **563/563** en `Debug` y
+  `Release` × `net8.0` y `net10.0`; captura real del panel con `15/15` comprobaciones en verde
+  (`ALIS_RTS_DEBUG_VALIDATE=1 ALIS_RTS_SHOT=...`); build Debug sin advertencias nuevas.
