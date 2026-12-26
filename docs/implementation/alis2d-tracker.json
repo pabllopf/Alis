@@ -1,17 +1,22 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-25",
-  "commit": "ee9f47dd6fc7451eafc1a93462cf7dd188e34813",
+  "updatedDate": "2026-12-26",
+  "commit": "2d1f00ee0",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
   },
   "verification": {
-    "engineTests": 292,
-    "alisTests": 1103,
-    "engineUi": "SettingsWindow añade sección Diagnostics and traces",
+    "engineTests": 293,
+    "alisTests": 1111,
+    "hubTests": 108,
+    "audioTests": 695,
+    "engineUi": "SettingsWindow añade Graphics (calidad, render, display, culling, batching, color grading) y Audio (5 buses, mutes, max voices, spatial) con persistencia y aplicación en vivo",
     "coreGraphicNetstandard20": "Compilación correcta 0 errores",
-    "alisNetstandard20": "Compilación correcta 0 errores"
+    "alisNetstandard20": "Compilación correcta 0 errores",
+    "coreAudioNetstandard20": "Compilación correcta 0 errores",
+    "aotOsxArm64": "Publicación Release correcta",
+    "wasmRelease": "Publicación Release correcta"
   },
   "items": [
     {
@@ -416,6 +421,24 @@
       "tests": [
         "2_Application/Alis/test/Engine2D/EngineDiagnosticsTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs"
+      ]
+    },
+    {
+      "id": "GFX-CONFIG-OPT",
+      "status": "DONE",
+      "evidence": "GraphicsRenderOptions con presets, render scale, SSAA, FPS, VSync, modo ventana, resolución, filtro, culling, batching, pixel-perfect y color grading; renderer GL con pools/buffers fijados y renderer software con caché/SSAA/bilinear; UI Settings Graphics y persistencia compatible",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/GraphicsAudioConfigurationTests.cs",
+        "1_Presentation/Engine/test/PlanProgressTests.cs"
+      ]
+    },
+    {
+      "id": "AUDIO-CONFIG-OPT",
+      "status": "DONE",
+      "evidence": "AudioSettings con volúmenes/mutes Master/Music/Ambience/Effects/Voices, máximo de voces, audio espacial, AudioConfiguration y aplicación en vivo a SceneAudioSystem; UI Settings Audio",
+      "tests": [
+        "4_Operation/Audio/test/AudioSettingsTests.cs",
+        "2_Application/Alis/test/Engine2D/GraphicsAudioConfigurationTests.cs"
       ]
     }
   ]

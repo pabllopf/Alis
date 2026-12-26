@@ -18,6 +18,13 @@ namespace Alis.App.Engine.Windows.Settings
     /// </summary>
     public class SettingsWindow : IWindow
     {
+        private static readonly string[] QualityValues = {"Low", "Medium", "High", "Ultra", "Custom"};
+        private static readonly string[] AntiAliasingValues = {"None", "Ssaa2x", "Ssaa4x"};
+        private static readonly string[] AntiAliasingLabels = {"None", "SSAA 2x", "SSAA 4x"};
+        private static readonly string[] WindowModeValues = {"Windowed", "BorderlessFullscreen", "ExclusiveFullscreen"};
+        private static readonly string[] WindowModeLabels = {"Windowed", "Borderless fullscreen", "Exclusive fullscreen"};
+        private static readonly string[] TextureFilterValues = {"Nearest", "Linear"};
+
         private ScenePreferences _preferences;
         private ScenePreferencesStore _preferenceStore;
         private string _preferenceError = string.Empty;
@@ -249,6 +256,9 @@ namespace Alis.App.Engine.Windows.Settings
                 ApplyAndSaveDiagnostics();
             }
 
+            RenderGraphicsPreferences();
+            RenderAudioPreferences();
+
             if (!string.IsNullOrEmpty(_preferenceError))
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.98f, 0.45f, 0.40f, 1f));
@@ -261,6 +271,299 @@ namespace Alis.App.Engine.Windows.Settings
                 stats.TotalLogged, stats.Warnings, stats.Errors, stats.Dropped));
 
             ImGui.End();
+        }
+
+        private void RenderGraphicsPreferences()
+        {
+            EditorUi.Section(Loc.T("Graphics"));
+            ImGui.TextDisabled(Loc.T("Display & performance"));
+
+            if (DrawChoice("graphicsQuality", "Quality preset", QualityValues, QualityValues,
+                    _preferences.GraphicsQuality, out string quality))
+            {
+                GraphicsQualityPreset preset;
+                if (quality == "Custom" || !Enum.TryParse(quality, true, out preset) ||
+                    preset == GraphicsQualityPreset.Custom)
+                {
+                    _preferences.GraphicsQuality = "Custom";
+                }
+                else
+                {
+                    EngineRuntimeSettings.ApplyGraphicsPreset(_preferences, preset);
+                }
+
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            float renderScale = _preferences.RenderScale;
+            if (ImGui.DragFloat(Loc.T("Render scale") + "##renderScale", ref renderScale, 0.01f, 0.25f, 2f, "%.2f"))
+            {
+                _preferences.RenderScale = renderScale;
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            if (DrawChoice("antiAliasing", "Anti-aliasing", AntiAliasingValues, AntiAliasingLabels,
+                    _preferences.AntiAliasing, out string antiAliasing))
+            {
+                _preferences.AntiAliasing = antiAliasing;
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            int targetFps = _preferences.TargetFps;
+            if (ImGui.DragInt(Loc.T("Target FPS") + "##targetFps", ref targetFps, 1f, 0, 480, "%d"))
+            {
+                _preferences.TargetFps = targetFps;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool vsync = _preferences.VSync;
+            if (ImGui.Checkbox(Loc.T("VSync") + "##vsync", ref vsync))
+            {
+                _preferences.VSync = vsync;
+                ApplyAndSaveDiagnostics(true);
+            }
+
+            if (DrawChoice("windowMode", "Window mode", WindowModeValues, WindowModeLabels,
+                    _preferences.WindowMode, out string windowMode))
+            {
+                _preferences.WindowMode = windowMode;
+                _preferences.Fullscreen = !string.Equals(windowMode, "Windowed", StringComparison.Ordinal);
+                ApplyAndSaveDiagnostics(true);
+            }
+
+            int resolutionWidth = _preferences.ResolutionWidth;
+            if (ImGui.DragInt(Loc.T("Resolution width") + "##resolutionWidth", ref resolutionWidth, 8f, 320, 7680, "%d"))
+            {
+                _preferences.ResolutionWidth = resolutionWidth;
+                ApplyAndSaveDiagnostics(true);
+            }
+
+            int resolutionHeight = _preferences.ResolutionHeight;
+            if (ImGui.DragInt(Loc.T("Resolution height") + "##resolutionHeight", ref resolutionHeight, 8f, 240, 4320, "%d"))
+            {
+                _preferences.ResolutionHeight = resolutionHeight;
+                ApplyAndSaveDiagnostics(true);
+            }
+
+            ImGui.TextDisabled(Loc.T("Resolution and fullscreen are applied immediately on desktop; restart if unsupported."));
+
+            if (DrawChoice("textureFilter", "Texture filtering", TextureFilterValues, TextureFilterValues,
+                    _preferences.TextureFilter, out string textureFilter))
+            {
+                _preferences.TextureFilter = textureFilter;
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool frustumCulling = _preferences.FrustumCulling;
+            if (ImGui.Checkbox(Loc.T("Frustum culling") + "##frustumCulling", ref frustumCulling))
+            {
+                _preferences.FrustumCulling = frustumCulling;
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            int cullMargin = _preferences.CullMargin;
+            if (ImGui.DragInt(Loc.T("Cull margin (px)") + "##cullMargin", ref cullMargin, 1f, 0, 512, "%d"))
+            {
+                _preferences.CullMargin = cullMargin;
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool batchDrawCalls = _preferences.BatchDrawCalls;
+            if (ImGui.Checkbox(Loc.T("Batch draw calls") + "##batchDrawCalls", ref batchDrawCalls))
+            {
+                _preferences.BatchDrawCalls = batchDrawCalls;
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool pixelPerfect = _preferences.PixelPerfect;
+            if (ImGui.Checkbox(Loc.T("Pixel perfect") + "##pixelPerfect", ref pixelPerfect))
+            {
+                _preferences.PixelPerfect = pixelPerfect;
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            ImGui.TextDisabled(Loc.T("Color and post-processing"));
+            bool colorChanged = false;
+            float brightness = _preferences.Brightness;
+            if (ImGui.DragFloat(Loc.T("Brightness") + "##brightness", ref brightness, 0.01f, 0.25f, 2f, "%.2f"))
+            {
+                _preferences.Brightness = brightness;
+                colorChanged = true;
+            }
+
+            float contrast = _preferences.Contrast;
+            if (ImGui.DragFloat(Loc.T("Contrast") + "##contrast", ref contrast, 0.01f, 0.25f, 2f, "%.2f"))
+            {
+                _preferences.Contrast = contrast;
+                colorChanged = true;
+            }
+
+            float saturation = _preferences.Saturation;
+            if (ImGui.DragFloat(Loc.T("Saturation") + "##saturation", ref saturation, 0.01f, 0f, 2f, "%.2f"))
+            {
+                _preferences.Saturation = saturation;
+                colorChanged = true;
+            }
+
+            float gamma = _preferences.Gamma;
+            if (ImGui.DragFloat(Loc.T("Gamma") + "##gamma", ref gamma, 0.01f, 0.25f, 2.5f, "%.2f"))
+            {
+                _preferences.Gamma = gamma;
+                colorChanged = true;
+            }
+
+            float vignette = _preferences.Vignette;
+            if (ImGui.DragFloat(Loc.T("Vignette") + "##vignette", ref vignette, 0.01f, 0f, 1f, "%.2f"))
+            {
+                _preferences.Vignette = vignette;
+                colorChanged = true;
+            }
+
+            if (colorChanged)
+            {
+                MarkGraphicsCustom();
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            if (ImGui.Button(Loc.T("Reset graphics") + "##resetGraphics"))
+            {
+                float uiScale = _preferences.UiScale;
+                _preferences.ResetVideo();
+                _preferences.UiScale = uiScale;
+                ApplyAndSaveDiagnostics(true);
+            }
+        }
+
+        private void RenderAudioPreferences()
+        {
+            EditorUi.Section(Loc.T("Audio"));
+            ImGui.TextDisabled(Loc.T("Audio mixer"));
+            bool changed = false;
+
+            if (DrawMixerBus("master", "Master volume", "Mute master", _preferences.MasterVolume,
+                    _preferences.MasterMuted, out float masterVolume, out bool masterMuted))
+            {
+                _preferences.MasterVolume = masterVolume;
+                _preferences.MasterMuted = masterMuted;
+                changed = true;
+            }
+
+            if (DrawMixerBus("music", "Music volume", "Mute music", _preferences.MusicVolume,
+                    _preferences.MusicMuted, out float musicVolume, out bool musicMuted))
+            {
+                _preferences.MusicVolume = musicVolume;
+                _preferences.MusicMuted = musicMuted;
+                changed = true;
+            }
+
+            if (DrawMixerBus("ambience", "Ambience volume", "Mute ambience", _preferences.AmbienceVolume,
+                    _preferences.AmbienceMuted, out float ambienceVolume, out bool ambienceMuted))
+            {
+                _preferences.AmbienceVolume = ambienceVolume;
+                _preferences.AmbienceMuted = ambienceMuted;
+                changed = true;
+            }
+
+            if (DrawMixerBus("effects", "Effects volume", "Mute effects", _preferences.SfxVolume,
+                    _preferences.EffectsMuted, out float effectsVolume, out bool effectsMuted))
+            {
+                _preferences.SfxVolume = effectsVolume;
+                _preferences.EffectsMuted = effectsMuted;
+                changed = true;
+            }
+
+            if (DrawMixerBus("voices", "Voices volume", "Mute voices", _preferences.VoicesVolume,
+                    _preferences.VoicesMuted, out float voicesVolume, out bool voicesMuted))
+            {
+                _preferences.VoicesVolume = voicesVolume;
+                _preferences.VoicesMuted = voicesMuted;
+                changed = true;
+            }
+
+            if (changed)
+            {
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            int maxVoices = _preferences.MaxAudioVoices;
+            if (ImGui.DragInt(Loc.T("Max voices") + "##maxVoices", ref maxVoices, 1f, 1, 256, "%d"))
+            {
+                _preferences.MaxAudioVoices = maxVoices;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool spatialAudio = _preferences.SpatialAudioEnabled;
+            if (ImGui.Checkbox(Loc.T("Spatial audio") + "##spatialAudio", ref spatialAudio))
+            {
+                _preferences.SpatialAudioEnabled = spatialAudio;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            if (ImGui.Button(Loc.T("Reset audio") + "##resetAudio"))
+            {
+                _preferences.ResetAudio();
+                ApplyAndSaveDiagnostics(false);
+            }
+        }
+
+        private void MarkGraphicsCustom()
+        {
+            _preferences.GraphicsQuality = "Custom";
+        }
+
+        private static bool DrawChoice(string id, string labelKey, string[] values, string[] displayKeys,
+            string current, out string selected)
+        {
+            selected = current;
+            string previewKey = current;
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (string.Equals(values[i], current, StringComparison.OrdinalIgnoreCase))
+                {
+                    previewKey = displayKeys[i];
+                    break;
+                }
+            }
+
+            ImGui.SetNextItemWidth(220f);
+            bool changed = false;
+            if (ImGui.BeginCombo(Loc.T(labelKey) + "##" + id, Loc.T(previewKey)))
+            {
+                for (int i = 0; i < values.Length; i++)
+                {
+                    bool isSelected = string.Equals(values[i], current, StringComparison.OrdinalIgnoreCase);
+                    if (ImGui.Selectable(Loc.T(displayKeys[i]) + "##" + id + i, isSelected))
+                    {
+                        selected = values[i];
+                        changed = true;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            return changed;
+        }
+
+        private static bool DrawMixerBus(string id, string volumeKey, string muteKey, float currentVolume,
+            bool currentMuted, out float newVolume, out bool newMuted)
+        {
+            float volume = currentVolume;
+            bool muted = currentMuted;
+            ImGui.SetNextItemWidth(160f);
+            bool volumeChanged = ImGui.DragFloat(Loc.T(volumeKey) + "##vol" + id, ref volume, 0.01f, 0f, 1f, "%.2f");
+            ImGui.SameLine();
+            bool muteChanged = ImGui.Checkbox(Loc.T(muteKey) + "##mute" + id, ref muted);
+            newVolume = volumeChanged ? volume : currentVolume;
+            newMuted = muteChanged ? muted : currentMuted;
+            return volumeChanged || muteChanged;
         }
 
         private void EnsureDiagnosticsPreferences()
@@ -280,7 +583,6 @@ namespace Alis.App.Engine.Windows.Settings
                     EngineDiagnostics.Warning("Settings", "PREFERENCES_LOAD_FALLBACK", diagnostic);
                 }
 
-                EngineDiagnostics.ApplyPreferences(_preferences);
             }
             catch (Exception exception)
             {
@@ -290,15 +592,33 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
-        private void ApplyAndSaveDiagnostics()
+        private void ApplyAndSaveDiagnostics(bool applyDisplay = false)
         {
             if (_preferences == null)
             {
                 _preferences = new ScenePreferences();
             }
 
-            EngineDiagnostics.CapturePreferences(_preferences);
-            EngineDiagnostics.ApplyPreferences(_preferences);
+            _preferences.Normalize();
+            EngineRuntimeSettings.Apply(_preferences);
+            if (applyDisplay && GraphicsRuntime.Platform != null)
+            {
+                if (EngineRuntimeSettings.ApplyDisplay(out string displayMessage))
+                {
+                    EngineDiagnostics.Info("Settings", "DISPLAY_OPTIONS_APPLIED", displayMessage);
+                }
+                else
+                {
+                    EngineDiagnostics.Warning("Settings", "DISPLAY_OPTIONS_FAILED", displayMessage);
+                }
+            }
+
+            SceneAudioSystem runtimeAudio = SpaceWork?.Editor?.RuntimeAudio;
+            if (runtimeAudio != null)
+            {
+                runtimeAudio.ApplySettings(EngineRuntimeSettings.Audio);
+            }
+
             try
             {
                 _preferenceStore = _preferenceStore ?? new ScenePreferencesStore();

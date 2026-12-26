@@ -175,5 +175,45 @@ namespace Alis.App.Engine.Test
             Assert.Contains("Diagnostics and traces", settings);
             Assert.Contains("TraceLevel", settings);
         }
+
+        [Fact]
+        public void GraphicsAndAudioConfiguration_IsModularOptimizedAndExposedInSettings()
+        {
+            string root = FindRoot();
+            string[] requiredFiles =
+            {
+                Path.Combine("4_Operation", "Graphic", "src", "Backends", "GraphicsRenderSettings.cs"),
+                Path.Combine("4_Operation", "Audio", "src", "AudioSettings.cs"),
+                Path.Combine("2_Application", "Alis", "src", "Engine2D", "EngineRuntimeSettings.cs")
+            };
+            foreach (string relative in requiredFiles)
+            {
+                Assert.True(File.Exists(Path.Combine(root, relative)), "Missing settings module: " + relative);
+            }
+
+            string renderer = File.ReadAllText(Path.Combine(root, "2_Application", "Alis", "src", "Engine2D", "SceneGlRenderer.cs"));
+            Assert.Contains("BatchPool", renderer);
+            Assert.Contains("GraphicsRenderConfiguration.CopyCurrentTo", renderer);
+            Assert.Contains("LastVertices", renderer);
+            Assert.Contains("FillSortedForRendering", renderer);
+            string software = File.ReadAllText(Path.Combine(root, "2_Application", "Alis", "src", "Engine2D", "SoftwareSceneRenderer.cs"));
+            Assert.Contains("TextureCache", software);
+            Assert.Contains("ApplyColorGrading", software);
+            Assert.Contains("AntiAliasingFactor", software);
+            Assert.Contains("FillSortedForRendering", software);
+            string settings = File.ReadAllText(
+                Path.Combine(root, "1_Presentation", "Engine", "src", "Windows", "Settings", "SettingsWindow.cs"));
+            Assert.Contains("RenderGraphicsPreferences", settings);
+            Assert.Contains("RenderAudioPreferences", settings);
+            Assert.Contains("EngineRuntimeSettings.ApplyDisplay", settings);
+            Assert.Contains("Spatial audio", settings);
+            Assert.Contains("Color and post-processing", settings);
+            string gameWindow = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Windows", "GameWindow.cs"));
+            Assert.Contains("ResolveRenderSize", gameWindow);
+            Assert.Contains("GraphicsRenderConfiguration.CopyCurrentTo", gameWindow);
+            string engine = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Engine.cs"));
+            Assert.Contains("EngineRuntimeSettings.TargetFrameTime", engine);
+            Assert.Contains("GraphicsDisplaySettings.Apply", engine);
+        }
     }
 }

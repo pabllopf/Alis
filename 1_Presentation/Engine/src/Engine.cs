@@ -243,11 +243,12 @@ namespace Alis.App.Engine
         /// </summary>
         public void Run()
         {
+            ScenePreferences preferences = new ScenePreferences();
             try
             {
                 ScenePreferencesStore preferencesStore = new ScenePreferencesStore();
-                ScenePreferences preferences = preferencesStore.LoadOrDefault(out string preferenceDiagnostic);
-                EngineDiagnostics.ApplyPreferences(preferences);
+                preferences = preferencesStore.LoadOrDefault(out string preferenceDiagnostic);
+                EngineRuntimeSettings.Apply(preferences);
                 if (!string.IsNullOrEmpty(preferenceDiagnostic) &&
                     preferenceDiagnostic.IndexOf("not found", StringComparison.OrdinalIgnoreCase) < 0)
                 {
@@ -256,22 +257,23 @@ namespace Alis.App.Engine
             }
             catch (Exception exception)
             {
+                EngineRuntimeSettings.Apply(preferences);
                 EngineDiagnostics.Warning("Engine", "PREFERENCES_LOAD_FAILED", exception.Message);
             }
 
             EngineBuildInfo.LogBanner();
             EngineDiagnostics.Info("Engine", "ENGINE_START", "Alis Engine starting.",
-                "build=" + EngineBuildInfo.ConfigurationName);
+                "build=" + EngineBuildInfo.ConfigurationName + " " + EngineRuntimeSettings.Describe());
             Alis.App.Engine.Localization.EngineLocalization.Initialize();
-            const double targetFrameTime = 1.0 / 60.0;
+            double targetFrameTime = EngineRuntimeSettings.TargetFrameTime;
             Stopwatch frameTimer = Stopwatch.StartNew();
             double lastTime = frameTimer.Elapsed.TotalSeconds;
 
 
             graphicsSession = GraphicsBackendSettings.CreatePreferredSession(
-                _spaceWork.WidthMainWindow,
-                _spaceWork.HeightMainWindow,
-                "Alis Hub - by @pabllopf",
+                preferences.ResolutionWidth,
+                preferences.ResolutionHeight,
+                EngineBuildInfo.DecorateTitle("Alis Engine - by @pabllopf"),
                 out string backendMessage);
             if (graphicsSession == null)
             {
@@ -283,8 +285,16 @@ namespace Alis.App.Engine
 
             graphics = graphicsSession.Device;
             platform = graphicsSession.Platform;
-            GraphicsRuntime.SetActive(graphicsSession.Backend, graphics);
+            GraphicsRuntime.SetActive(graphicsSession.Backend, graphics, platform);
             Logger.Info(backendMessage);
+            if (GraphicsDisplaySettings.Apply(platform, EngineRuntimeSettings.Graphics, false, out string displayMessage))
+            {
+                EngineDiagnostics.Info("Graphics", "DISPLAY_OPTIONS_APPLIED", displayMessage);
+            }
+            else
+            {
+                EngineDiagnostics.Warning("Graphics", "DISPLAY_OPTIONS_FAILED", displayMessage);
+            }
             EngineDiagnostics.Info("Engine", "ENGINE_BACKEND_READY", backendMessage,
                 "backend=" + (graphicsSession.Backend != null ? graphicsSession.Backend.Id : "unknown"));
             SceneGlRenderer.Initialize();
@@ -580,8 +590,10 @@ namespace Alis.App.Engine
 
             while (_spaceWork.IsRunning)
             {
+                targetFrameTime = EngineRuntimeSettings.TargetFrameTime;
+                double fallbackFrameTime = targetFrameTime > 0.0 ? targetFrameTime : 1.0 / 60.0;
                 double now = frameTimer.Elapsed.TotalSeconds;
-                double delta = CalculateDeltaTime(ref lastTime, now, targetFrameTime);
+                double delta = CalculateDeltaTime(ref lastTime, now, fallbackFrameTime);
                 io.DeltaTime = (float) delta;
 
                 _spaceWork.IsRunning = platform.PollEvents();
@@ -607,7 +619,10 @@ namespace Alis.App.Engine
                 Draw();
                 graphicsSession?.SwapBuffers();
                 CheckGlError();
-                ApplyFrameTiming(frameTimer, now, targetFrameTime);
+                if (targetFrameTime > 0.0)
+                {
+                    ApplyFrameTiming(frameTimer, now, targetFrameTime);
+                }
             }
         }
 
@@ -671,8 +686,10 @@ namespace Alis.App.Engine
                 return;
             }
 
+            double targetFrameTime = EngineRuntimeSettings.TargetFrameTime;
+            _webTargetFrameTime = targetFrameTime > 0.0 ? targetFrameTime : 0.0;
             long nowTimestamp = Stopwatch.GetTimestamp();
-            if (_webFrameHasRun &&
+            if (_webTargetFrameTime > 0.0 && _webFrameHasRun &&
                 (nowTimestamp - _webLastFrameTimestamp) < (long) (_webTargetFrameTime * Stopwatch.Frequency * 0.85))
             {
                 return;
@@ -682,7 +699,8 @@ namespace Alis.App.Engine
             _webFrameHasRun = true;
 
             double now = _webFrameTimer.Elapsed.TotalSeconds;
-            double delta = CalculateDeltaTime(ref _webLastTime, now, _webTargetFrameTime);
+            double delta = CalculateDeltaTime(ref _webLastTime, now,
+                _webTargetFrameTime > 0.0 ? _webTargetFrameTime : 1.0 / 60.0);
             _webIo.DeltaTime = (float) delta;
 
             _spaceWork.IsRunning = platform.PollEvents();
