@@ -5,7 +5,7 @@ using System.Text;
 using Alis.Core.Aspect.Memory;
 using Alis.Core.Graphic;
 
-namespace Alis.App.Engine.Editor
+namespace Alis.Core.Graphic
 {
     /// <summary>
     ///     Loads BMP images through the existing image module and decodes PNG images with the BCL.
@@ -81,6 +81,30 @@ namespace Alis.App.Engine.Editor
 
             using MemoryStream stream = new MemoryStream(bytes, false);
             return Image.LoadFromStream(stream);
+        }
+
+        private static Stream OpenZlibStream(byte[] data)
+        {
+            if (data == null || data.Length < 6)
+            {
+                throw new InvalidDataException("Invalid zlib stream in PNG image.");
+            }
+
+            int cmf = data[0];
+            int flg = data[1];
+            if ((cmf & 0x0F) != 8 || (((cmf << 8) | flg) % 31) != 0)
+            {
+                throw new InvalidDataException("Unsupported zlib header in PNG image.");
+            }
+
+            int offset = (flg & 0x20) != 0 ? 6 : 2;
+            if (data.Length <= offset + 4)
+            {
+                throw new InvalidDataException("Truncated zlib stream in PNG image.");
+            }
+
+            return new DeflateStream(new MemoryStream(data, offset, data.Length - offset - 4, false),
+                CompressionMode.Decompress);
         }
 
         private static bool IsPng(byte[] header)
@@ -226,7 +250,7 @@ namespace Alis.App.Engine.Editor
             int stride = (width * channels * bitDepth + 7) / 8;
             int expected = height * (stride + 1);
             byte[] raw = new byte[expected];
-            using (ZLibStream zLib = new ZLibStream(new MemoryStream(idat.ToArray()), CompressionMode.Decompress))
+            using (Stream zLib = OpenZlibStream(idat.ToArray()))
             {
                 int readTotal = 0;
                 while (readTotal < expected)

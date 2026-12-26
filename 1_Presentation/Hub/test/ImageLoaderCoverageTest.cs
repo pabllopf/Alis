@@ -5,7 +5,7 @@
 
 using System;
 using System.IO;
-using Alis.App.Hub.Utils;
+using Alis.Core.Graphic;
 using Xunit;
 
 namespace Alis.App.Hub.Test

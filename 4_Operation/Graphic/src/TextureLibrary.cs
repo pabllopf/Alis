@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Backends;
 
-namespace Alis.App.Engine.Editor
+namespace Alis.Core.Graphic
 {
     /// <summary>
     ///     Loads, caches and uploads scene textures for the editor and game renderers.
@@ -159,9 +159,18 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        private static bool IsBrowser()
+        {
+#if NET5_0_OR_GREATER
+            return OperatingSystem.IsBrowser();
+#else
+            return false;
+#endif
+        }
+
         private static Image LoadImage(string texturePath, string projectRoot)
         {
-            if (!OperatingSystem.IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
+            if (!IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
                 !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
             {
                 string relative = texturePath.Replace('/', Path.DirectorySeparatorChar);

@@ -30,7 +30,7 @@
 using System;
 using System.Diagnostics;
 
-namespace Alis.App.Hub.Utils
+namespace Alis.Core.Graphic.Platforms
 {
     /// <summary>
     ///     Opens external resources on desktop hosts and in browser builds.
