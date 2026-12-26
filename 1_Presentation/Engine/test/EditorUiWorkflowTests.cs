@@ -101,6 +101,55 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Preview textures must map the image top row to the top vertex (v=0) so macOS and
+        ///     other OpenGL hosts do not render images or video frames upside down.
+        /// </summary>
+        [NativeImGuiFact]
+        public void PreviewTexture_UsesUprightUvs()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            Vector2F pMin = default;
+            Vector2F pMax = default;
+            ImDrawData drawData = session.RenderWindow(() =>
+            {
+                ImGui.Begin("PreviewUvTest");
+                Vector2F origin = ImGui.GetWindowPos();
+                pMin = new Vector2F(origin.X + 20f, origin.Y + 50f);
+                pMax = new Vector2F(pMin.X + 120f, pMin.Y + 80f);
+                AssetPreviewView.DrawPreviewTexture(ImGui.GetWindowDrawList(), new IntPtr(12345), pMin, pMax);
+                ImGui.Dummy(new Vector2F(200f, 160f));
+                ImGui.End();
+            });
+
+            bool foundTopLeft = false;
+            bool foundBottomRight = false;
+            for (int listIndex = 0; listIndex < drawData.CmdListsCount; listIndex++)
+            {
+                ImDrawListPtr list = drawData.CmdListsRange[listIndex];
+                ImVectorG<ImDrawVert> vertices = list.VtxBuffer;
+                for (int i = 0; i < vertices.Size; i++)
+                {
+                    ImDrawVert vertex = vertices[i];
+                    if (MathF.Abs(vertex.Pos.X - pMin.X) < 0.01f && MathF.Abs(vertex.Pos.Y - pMin.Y) < 0.01f)
+                    {
+                        Assert.Equal(0f, vertex.Uv.X, 3);
+                        Assert.Equal(0f, vertex.Uv.Y, 3);
+                        foundTopLeft = true;
+                    }
+                    else if (MathF.Abs(vertex.Pos.X - pMax.X) < 0.01f && MathF.Abs(vertex.Pos.Y - pMax.Y) < 0.01f)
+                    {
+                        Assert.Equal(1f, vertex.Uv.X, 3);
+                        Assert.Equal(1f, vertex.Uv.Y, 3);
+                        foundBottomRight = true;
+                    }
+                }
+            }
+
+            Assert.True(foundTopLeft);
+            Assert.True(foundBottomRight);
+        }
+
+        /// <summary>
         ///     Git branch resolution must read .git/HEAD, support detached commits and fall back safely.
         /// </summary>
         [Fact]

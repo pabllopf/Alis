@@ -1204,7 +1204,7 @@ namespace Alis.App.Engine.Windows
             Vector2F center = new Vector2F((boxMin.X + boxMax.X) * 0.5f, (boxMin.Y + boxMax.Y) * 0.5f);
             Vector2F drawMin = new Vector2F(center.X - (boxWidth * 0.48f), center.Y - (boxHeight * 0.48f));
             Vector2F drawMax = new Vector2F(center.X + (boxWidth * 0.48f), center.Y + (boxHeight * 0.48f));
-            drawList.AddImage(texture, drawMin, drawMax, new Vector2F(0f, 1f), new Vector2F(1f, 0f));
+            AssetPreviewView.DrawPreviewTexture(drawList, texture, drawMin, drawMax);
         }
 
         private sealed class FolderNode
