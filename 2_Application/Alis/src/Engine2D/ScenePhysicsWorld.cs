@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Physic.Collisions;
 using Alis.Core.Physic.Common;
 using Alis.Core.Physic.Dynamics;
 using Alis.Core.Physic.Dynamics.Contacts;
@@ -8,6 +9,31 @@ using Alis.Core.Physic.Dynamics.Joints;
 
 namespace Alis.Core.Engine2D
 {
+    /// <summary>First object hit by a scene-space physics ray cast.</summary>
+    public readonly struct ScenePhysicsRayHit
+    {
+        /// <summary>Initializes a new ray hit result.</summary>
+        public ScenePhysicsRayHit(int objectId, Vector2F point, Vector2F normal, float fraction)
+        {
+            ObjectId = objectId;
+            Point = point;
+            Normal = normal;
+            Fraction = fraction;
+        }
+
+        /// <summary>Gets the hit scene object identifier.</summary>
+        public int ObjectId { get; }
+
+        /// <summary>Gets the hit position in scene units.</summary>
+        public Vector2F Point { get; }
+
+        /// <summary>Gets the surface normal in scene orientation.</summary>
+        public Vector2F Normal { get; }
+
+        /// <summary>Gets the normalized fraction along the ray in [0, 1].</summary>
+        public float Fraction { get; }
+    }
+
     /// <summary>
     ///     A trigger overlap event recorded during a physics step.
     /// </summary>
@@ -107,6 +133,108 @@ namespace Alis.Core.Engine2D
         ///     Gets the trigger enter/exit events produced by the last step.
         /// </summary>
         public IReadOnlyList<ScenePhysicsTriggerEvent> TriggerEvents => _triggerEvents;
+
+        /// <summary>
+        ///     Casts a scene-space ray through the Alis.Core.Physic world and returns the closest scene
+        ///     object hit, excluding the optional object identifier and world boundary fixtures.
+        /// </summary>
+        /// <param name="from">Ray start in scene units.</param>
+        /// <param name="to">Ray end in scene units.</param>
+        /// <param name="hit">Closest hit result when found.</param>
+        /// <param name="ignoreObjectId">Optional scene object id to ignore.</param>
+        /// <returns>True when a scene object was hit.</returns>
+        public bool RayCast(Vector2F from, Vector2F to, out ScenePhysicsRayHit hit, int ignoreObjectId = 0)
+        {
+            float bestFraction = 1f;
+            int bestId = 0;
+            Vector2F bestPoint = default;
+            Vector2F bestNormal = default;
+            _world.RayCast((fixture, point, normal, fraction) =>
+            {
+                if (fixture == null || !(fixture.Tag is SceneObject sceneObject) || sceneObject.Id == ignoreObjectId)
+                {
+                    return -1f;
+                }
+
+                if (fraction < 0f || fraction > bestFraction)
+                {
+                    return -1f;
+                }
+
+                bestFraction = fraction;
+                bestId = sceneObject.Id;
+                bestPoint = ToScene(point);
+                bestNormal = ToScene(normal);
+                return fraction;
+            }, ToPhysics(from), ToPhysics(to));
+
+            if (bestId == 0)
+            {
+                hit = default;
+                return false;
+            }
+
+            hit = new ScenePhysicsRayHit(bestId, bestPoint, bestNormal, bestFraction);
+            return true;
+        }
+
+        /// <summary>
+        ///     Queries scene objects whose physics fixtures potentially overlap a scene-space AABB using
+        ///     the Alis.Core.Physic broadphase.
+        /// </summary>
+        /// <param name="min">Lower corner in scene units.</param>
+        /// <param name="max">Upper corner in scene units.</param>
+        /// <param name="results">Receives distinct object ids sorted ascending.</param>
+        /// <returns>Number of matching scene objects.</returns>
+        public int QueryAabb(Vector2F min, Vector2F max, List<int> results)
+        {
+            if (results == null)
+            {
+                return 0;
+            }
+
+            results.Clear();
+            Vector2F lower = new Vector2F(EngineMathF.Min(min.X, max.X), EngineMathF.Min(min.Y, max.Y));
+            Vector2F upper = new Vector2F(EngineMathF.Max(min.X, max.X), EngineMathF.Max(min.Y, max.Y));
+            Aabb aabb = new Aabb(ToPhysics(lower), ToPhysics(upper));
+            _world.QueryAabb(fixture =>
+            {
+                if (fixture != null && fixture.Tag is SceneObject sceneObject && !results.Contains(sceneObject.Id))
+                {
+                    results.Add(sceneObject.Id);
+                }
+
+                return true;
+            }, ref aabb);
+            results.Sort();
+            return results.Count;
+        }
+
+        /// <summary>
+        ///     Tests a scene-space point against fixtures using the Alis.Core.Physic world query and
+        ///     returns the first matching scene object.
+        /// </summary>
+        /// <param name="point">Point in scene units.</param>
+        /// <param name="objectId">Matching object id when found.</param>
+        /// <returns>True when a scene object contains the point.</returns>
+        public bool QueryPoint(Vector2F point, out int objectId)
+        {
+            Vector2F physicsPoint = ToPhysics(point);
+            int found = 0;
+            Aabb aabb = new Aabb(physicsPoint, 0.004f, 0.004f);
+            _world.QueryAabb(fixture =>
+            {
+                if (fixture != null && fixture.Tag is SceneObject sceneObject && fixture.TestPoint(ref physicsPoint))
+                {
+                    found = sceneObject.Id;
+                    return false;
+                }
+
+                return true;
+            }, ref aabb);
+            objectId = found;
+            return found != 0;
+        }
 
         /// <summary>
         ///     Tries to get the physics body for a scene object.

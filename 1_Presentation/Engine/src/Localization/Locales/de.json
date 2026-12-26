@@ -150,7 +150,6 @@
   "Color": "Farbe",
   "Color and post-processing": "Farbe und Nachbearbeitung",
   "Columns": "Spalten",
-  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Befehle: Hilfe, Löschen, Abspielen, Pause, Stopp, Schritt, Speichern, Laden, Beispiel, Neu, Szene, <Form> erzeugen, <ID> auswählen, Löschen, Duplizieren, Kopieren, Einfügen, Rahmen, Layout zurücksetzen, Grafiken [ID], Knoten, Knoten neu|löschen|hinzufügen <Art>|entfernen <id>|link <von> <zu>|link <von> <fromPin> <zu> <toPin>|info",
   "Commit": "Übernehmen",
   "Commit All": "Alle übernehmen",
   "Commit message": "Commit-Nachricht",
@@ -921,5 +920,8 @@
   "• Delay resumes the chain after the configured seconds.": "• Verzögerung setzt die Kette nach den konfigurierten Sekunden fort.",
   "• Press Delete over the canvas to remove a selected node or link.": "• Drücken Sie auf der Leinwand die Entf-Taste, um einen ausgewählten Knoten oder Link zu entfernen.",
   "• Target -1 means the object that triggered this event.": "• Ziel -1 bedeutet das Objekt, das dieses Ereignis ausgelöst hat.",
-  "• Wire Then/True/False outputs to Exec inputs.": "• Verknüpfen Sie die Then/True/False-Ausgänge mit den Exec-Eingängen."
+  "• Wire Then/True/False outputs to Exec inputs.": "• Verknüpfen Sie die Then/True/False-Ausgänge mit den Exec-Eingängen.",
+  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Befehle: Hilfe, Löschen, Abspielen, Pause, Stopp, Schritt, Speichern, Laden, Beispiel, Neu, Szene, Module, <Form> erzeugen, <ID> auswählen, Löschen, Duplizieren, Kopieren, Einfügen, Rahmen, Layout zurücksetzen, Grafiken [ID], Knoten, Knoten neu|löschen|hinzufügen <Art>|entfernen <id>|link <von> <zu>|link <von> <fromPin> <zu> <toPin>|info",
+  "Runtime modules: {0}": "Runtime-Module: {0}",
+  "Start Play mode to inspect the active runtime modules.": "Starte den Play-Modus, um die aktiven Runtime-Module zu prüfen."
 }
