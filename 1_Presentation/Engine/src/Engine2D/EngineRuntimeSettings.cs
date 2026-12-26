@@ -3,7 +3,7 @@ using Alis.Core.Audio;
 using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Platforms;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Bridges persisted <see cref="ScenePreferences" /> with the process-wide diagnostics,

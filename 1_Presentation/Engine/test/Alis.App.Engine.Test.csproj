@@ -9,6 +9,7 @@
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
         <SonarQubeExclude>true</SonarQubeExclude>
         <WarningLevel>0</WarningLevel>
+        
     </PropertyGroup>
     
 

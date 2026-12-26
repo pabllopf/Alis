@@ -1,7 +1,7 @@
 using System;
 using Alis.Core.Graphic.Platforms.Web;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     // Compatibility helpers keep the generic 2D module source-compatible with the legacy TFM matrix
     // (netstandard2.0/netcoreapp2.x/.NET Framework) where MathF/global::System.Math.Clamp/HashCode/OperatingSystem helpers

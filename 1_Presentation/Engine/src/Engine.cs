@@ -40,6 +40,7 @@ using Alis.Core.Graphic.Platforms.Web;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Demos;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;

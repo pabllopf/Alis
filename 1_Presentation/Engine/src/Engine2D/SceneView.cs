@@ -1,7 +1,6 @@
-using System;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Maps world space to a screen-space viewport.

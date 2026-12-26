@@ -65,7 +65,7 @@
         <RuntimeIdentifier Condition="'$(Configuration)' == 'Android' AND '$(Platform)' == 'arm64'">android-arm64</RuntimeIdentifier>
         <RuntimeIdentifier Condition="'$(Configuration)' == 'Android' AND '$(Platform)' == 'x64'">android-x64</RuntimeIdentifier>
     </PropertyGroup>
-
+    
     <!--
         The .NET 8 WebAssembly SDK forces OutputType=Exe for every project built with
         RID browser-wasm. Library projects opt out so only the sample generates a bundle.

@@ -6,7 +6,7 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Backends;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     OpenGL batched 2D renderer that draws the runtime Game View into an offscreen framebuffer.

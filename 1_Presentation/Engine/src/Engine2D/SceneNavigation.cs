@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Options controlling deterministic grid A* queries.</summary>
     public sealed class SceneNavPathOptions

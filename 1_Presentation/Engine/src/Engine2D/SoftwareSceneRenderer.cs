@@ -5,7 +5,7 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Backends;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     CPU reference renderer for scenes and editor views backed by the managed

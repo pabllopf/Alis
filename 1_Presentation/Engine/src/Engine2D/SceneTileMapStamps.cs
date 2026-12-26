@@ -1,7 +1,6 @@
 using System;
-using System.Collections.Generic;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Reusable rectangular tile pattern (zero cells are empty).</summary>
     public sealed class TilePattern

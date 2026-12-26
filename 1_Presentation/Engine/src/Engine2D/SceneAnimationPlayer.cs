@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     One animation event fired during a runtime step.

@@ -34,11 +34,8 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security;
-using System.Threading.Tasks;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Entity;
-using Alis.App.Engine.Hub.Entities;
-using Alis.Core.Aspect.Data.Json;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
@@ -46,7 +43,7 @@ using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 using Alis.Extension.Io.FileDialog;
 
-namespace Alis.App.Engine.Hub
+namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
     ///     The projects section class

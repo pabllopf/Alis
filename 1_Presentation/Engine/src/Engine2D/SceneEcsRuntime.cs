@@ -5,7 +5,7 @@ using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 using EcsWorld = Alis.Core.Ecs.Scene;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>ECS link from an entity to its scene object identifier.</summary>
     public struct SceneEcsLink

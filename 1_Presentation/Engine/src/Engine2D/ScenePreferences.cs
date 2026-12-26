@@ -7,7 +7,7 @@ using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging.Abstractions;
 using Alis.Core.Graphic.Backends;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Typed user preferences independent from save games.</summary>
     public sealed class ScenePreferences

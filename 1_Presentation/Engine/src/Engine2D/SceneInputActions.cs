@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Kinds of devices that can provide input controls.</summary>
     public enum InputDeviceKind
