@@ -24,7 +24,6 @@
 ## 📚 Table of Contents
 
 - [Description](#-description)
-- [Sample Game — Ancient Wars: Sparta](#-sample-game--ancient-wars-sparta)
 - [Getting Started](#-getting-started)
 - [Features](#features)
 - [NuGet Packages Overview](#-nuget-packages-overview)
