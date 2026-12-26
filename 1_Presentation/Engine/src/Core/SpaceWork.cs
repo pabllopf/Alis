@@ -169,6 +169,7 @@ namespace Alis.App.Engine.Core
             AssetsWindow = new AssetsWindow(this);
             ChangesWindow = new ChangesWindow(this);
             HistoryWindow = new HistoryWindow(this);
+            ExportWindow = new ExportWindow(this);
 
             ToolWindows.RegisterWindow(EditorToolWindowId.Hierarchy, SolutionWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Project, ProjectWindow.NameWindow);
@@ -184,8 +185,10 @@ namespace Alis.App.Engine.Core
             ToolWindows.RegisterWindow(EditorToolWindowId.Game, GameWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Changes, ChangesWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.History, HistoryWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Export, ExportWindow.WindowName);
             ToolWindows.Hide(EditorToolWindowId.Changes);
             ToolWindows.Hide(EditorToolWindowId.History);
+            ToolWindows.Hide(EditorToolWindowId.Export);
 
             BottomMenu = new BottomMenu(this);
 
@@ -320,6 +323,9 @@ namespace Alis.App.Engine.Core
         /// <summary>Gets the Git history and branches window.</summary>
         internal HistoryWindow HistoryWindow { get; }
 
+        /// <summary>Gets the platform export/build window.</summary>
+        internal ExportWindow ExportWindow { get; }
+
         /// <summary>
         ///     Gets the value of the assets window
         /// </summary>
@@ -377,6 +383,7 @@ namespace Alis.App.Engine.Core
             AssetsWindow.Initialize();
             ChangesWindow.Initialize();
             HistoryWindow.Initialize();
+            ExportWindow.Initialize();
             SettingsWindow.Initialize();
         }
         
@@ -409,6 +416,7 @@ namespace Alis.App.Engine.Core
             AssetsWindow.Start();
             ChangesWindow.Start();
             HistoryWindow.Start();
+            ExportWindow.Start();
             SettingsWindow.Start();
         }
 
@@ -521,6 +529,11 @@ namespace Alis.App.Engine.Core
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.History))
             {
                 HistoryWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Export))
+            {
+                ExportWindow.Render();
             }
 
             BottomMenu.RenderInline();

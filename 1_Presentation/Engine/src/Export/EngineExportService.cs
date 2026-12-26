@@ -1,0 +1,757 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Alis.App.Engine.Export
+{
+    /// <summary>High-level platform family for an engine export target.</summary>
+    public enum EngineExportPlatform
+    {
+        Windows,
+        MacOS,
+        Linux,
+        Web
+    }
+
+    /// <summary>Describes one publishable platform/architecture profile.</summary>
+    public sealed class EngineExportTarget
+    {
+        /// <summary>Gets the stable target id used by CLI, settings and file names.</summary>
+        public string Id { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the user-facing target name.</summary>
+        public string DisplayName { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the target platform family.</summary>
+        public EngineExportPlatform Platform { get; internal set; }
+
+        /// <summary>Gets the target CPU architecture label.</summary>
+        public string Architecture { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the .NET runtime identifier passed to dotnet publish.</summary>
+        public string Rid { get; internal set; } = string.Empty;
+
+        /// <summary>Gets whether this target is the current host and can use NativeAOT by default.</summary>
+        public bool DefaultNativeAot { get; internal set; }
+
+        /// <summary>Gets a short technical description.</summary>
+        public string Description { get; internal set; } = string.Empty;
+    }
+
+    /// <summary>Parameters for exporting the engine (or any supplied executable project).</summary>
+    public sealed class EngineExportRequest
+    {
+        /// <summary>Gets or sets the target id or RID to export.</summary>
+        public string TargetId { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets an optional project file; when empty the Engine project is resolved.</summary>
+        public string ProjectFile { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the output root directory; each target writes into a subfolder.</summary>
+        public string OutputRoot { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets whether to package the publish folder into a zip archive.</summary>
+        public bool CreateArchive { get; set; } = true;
+
+        /// <summary>Gets or sets an optional NativeAOT override.</summary>
+        public bool? NativeAotOverride { get; set; }
+
+        /// <summary>Gets or sets an optional callback receiving dotnet output lines.</summary>
+        public Action<string> OnLog { get; set; }
+
+        /// <summary>Gets or sets a cancellation token that aborts the publish process.</summary>
+        public CancellationToken CancellationToken { get; set; }
+    }
+
+    /// <summary>Result of one engine export job.</summary>
+    public sealed class EngineExportResult
+    {
+        /// <summary>Gets whether the export completed successfully.</summary>
+        public bool Success { get; internal set; }
+
+        /// <summary>Gets whether the export was cancelled by the user.</summary>
+        public bool Cancelled { get; internal set; }
+
+        /// <summary>Gets the exported target id.</summary>
+        public string TargetId { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the exported runtime identifier.</summary>
+        public string Rid { get; internal set; } = string.Empty;
+
+        /// <summary>Gets a concise result message.</summary>
+        public string Message { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the publish directory containing the exported files.</summary>
+        public string PublishDirectory { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the generated archive path, when archiving was requested.</summary>
+        public string ArchivePath { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the log file path.</summary>
+        public string LogFilePath { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the full dotnet command line used for the export.</summary>
+        public string CommandLine { get; internal set; } = string.Empty;
+
+        /// <summary>Gets elapsed export time in seconds.</summary>
+        public double DurationSeconds { get; internal set; }
+
+        /// <summary>Gets the generated output files (publish directory or archive).</summary>
+        public List<string> Artifacts { get; } = new List<string>();
+    }
+
+    /// <summary>
+    ///     Exports the Alis engine (or a custom game project) to Windows, macOS, Linux and Web
+    ///     targets by invoking the installed .NET SDK. Commands use argument lists, write logs,
+    ///     can be cancelled and return structured results without throwing.
+    /// </summary>
+    public static class EngineExportService
+    {
+        private const string EngineProjectRelativePath = "1_Presentation/Engine/src/Alis.App.Engine.csproj";
+        private static readonly List<EngineExportTarget> TargetDefinitions = new List<EngineExportTarget>
+        {
+            new EngineExportTarget
+            {
+                Id = "windows-x64", DisplayName = "Windows x64", Platform = EngineExportPlatform.Windows,
+                Architecture = "x64", Rid = "win-x64",
+                Description = "Self-contained Windows x64 build."
+            },
+            new EngineExportTarget
+            {
+                Id = "windows-x86", DisplayName = "Windows x86", Platform = EngineExportPlatform.Windows,
+                Architecture = "x86", Rid = "win-x86",
+                Description = "Self-contained Windows x86 build."
+            },
+            new EngineExportTarget
+            {
+                Id = "windows-arm64", DisplayName = "Windows ARM64", Platform = EngineExportPlatform.Windows,
+                Architecture = "ARM64", Rid = "win-arm64",
+                Description = "Self-contained Windows on ARM build."
+            },
+            new EngineExportTarget
+            {
+                Id = "macos-arm64", DisplayName = "macOS Apple Silicon", Platform = EngineExportPlatform.MacOS,
+                Architecture = "ARM64", Rid = "osx-arm64",
+                Description = "Self-contained macOS Apple Silicon build (NativeAOT on host)."
+            },
+            new EngineExportTarget
+            {
+                Id = "macos-x64", DisplayName = "macOS Intel", Platform = EngineExportPlatform.MacOS,
+                Architecture = "x64", Rid = "osx-x64",
+                Description = "Self-contained macOS Intel build."
+            },
+            new EngineExportTarget
+            {
+                Id = "linux-x64", DisplayName = "Linux x64", Platform = EngineExportPlatform.Linux,
+                Architecture = "x64", Rid = "linux-x64",
+                Description = "Self-contained Linux x64 build."
+            },
+            new EngineExportTarget
+            {
+                Id = "linux-arm64", DisplayName = "Linux ARM64", Platform = EngineExportPlatform.Linux,
+                Architecture = "ARM64", Rid = "linux-arm64",
+                Description = "Self-contained Linux ARM64 build."
+            },
+            new EngineExportTarget
+            {
+                Id = "linux-arm", DisplayName = "Linux ARM32", Platform = EngineExportPlatform.Linux,
+                Architecture = "ARM32", Rid = "linux-arm",
+                Description = "Self-contained Linux ARM32 build."
+            },
+            new EngineExportTarget
+            {
+                Id = "web", DisplayName = "Web (WebAssembly)", Platform = EngineExportPlatform.Web,
+                Architecture = "WebAssembly", Rid = "browser-wasm",
+                Description = "Browser/WebGL2 bundle ready to serve over HTTP."
+            }
+        };
+
+        /// <summary>Gets available export targets with host-specific NativeAOT preferences resolved.</summary>
+        public static IReadOnlyList<EngineExportTarget> GetTargets()
+        {
+            string hostRid = GetHostRid();
+            List<EngineExportTarget> result = new List<EngineExportTarget>(TargetDefinitions.Count);
+            for (int i = 0; i < TargetDefinitions.Count; i++)
+            {
+                EngineExportTarget definition = TargetDefinitions[i];
+                result.Add(new EngineExportTarget
+                {
+                    Id = definition.Id,
+                    DisplayName = definition.DisplayName,
+                    Platform = definition.Platform,
+                    Architecture = definition.Architecture,
+                    Rid = definition.Rid,
+                    Description = definition.Description,
+                    DefaultNativeAot = !string.Equals(definition.Rid, "browser-wasm", StringComparison.OrdinalIgnoreCase) &&
+                                       string.Equals(definition.Rid, hostRid, StringComparison.OrdinalIgnoreCase)
+                });
+            }
+
+            return result;
+        }
+
+        /// <summary>Finds a target by id or RID (case-insensitive).</summary>
+        public static EngineExportTarget FindTarget(string idOrRid)
+        {
+            if (string.IsNullOrWhiteSpace(idOrRid))
+            {
+                return null;
+            }
+
+            string value = idOrRid.Trim();
+            IReadOnlyList<EngineExportTarget> targets = GetTargets();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                EngineExportTarget target = targets[i];
+                if (string.Equals(target.Id, value, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(target.Rid, value, StringComparison.OrdinalIgnoreCase))
+                {
+                    return target;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Gets the current host RID in the same format used by the target catalog.</summary>
+        public static string GetHostRid()
+        {
+            if (OperatingSystem.IsBrowser())
+            {
+                return "browser-wasm";
+            }
+
+            string prefix = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+            Architecture architecture = RuntimeInformation.ProcessArchitecture;
+            string suffix;
+            switch (architecture)
+            {
+                case Architecture.X64:
+                    suffix = "x64";
+                    break;
+                case Architecture.X86:
+                    suffix = "x86";
+                    break;
+                case Architecture.Arm64:
+                    suffix = "arm64";
+                    break;
+                case Architecture.Arm:
+                    suffix = "arm";
+                    break;
+                default:
+                    suffix = architecture.ToString().ToLowerInvariant();
+                    break;
+            }
+
+            return prefix + "-" + suffix;
+        }
+
+        /// <summary>
+        ///     Resolves the executable project to publish. Explicit paths win, followed by
+        ///     ALIS_EXPORT_PROJECT and the nearest repository checkout containing the Engine project.
+        /// </summary>
+        public static bool ResolveEngineProject(string requestedProject, out string projectFile, out string error)
+        {
+            projectFile = string.Empty;
+            error = string.Empty;
+            if (!string.IsNullOrWhiteSpace(requestedProject))
+            {
+                string requested = (requestedProject ?? string.Empty).Trim();
+                try
+                {
+                    string full = Path.GetFullPath(requested);
+                    if (File.Exists(full))
+                    {
+                        projectFile = full;
+                        return true;
+                    }
+                }
+                catch
+                {
+                    // Fall through to the error below.
+                }
+
+                error = "Project file not found: " + requested;
+                return false;
+            }
+
+            string environmentProject = Environment.GetEnvironmentVariable("ALIS_EXPORT_PROJECT");
+            if (!string.IsNullOrWhiteSpace(environmentProject) && File.Exists(environmentProject))
+            {
+                projectFile = Path.GetFullPath(environmentProject);
+                return true;
+            }
+
+            string[] roots =
+            {
+                Environment.GetEnvironmentVariable("ALIS_REPO_ROOT"),
+                AppContext.BaseDirectory,
+                Environment.CurrentDirectory
+            };
+            for (int r = 0; r < roots.Length; r++)
+            {
+                string root = roots[r];
+                if (string.IsNullOrWhiteSpace(root))
+                {
+                    continue;
+                }
+
+                string directory;
+                try
+                {
+                    directory = Directory.Exists(root) ? Path.GetFullPath(root) : Path.GetFullPath(root);
+                    if (!Directory.Exists(directory))
+                    {
+                        directory = Path.GetDirectoryName(directory) ?? string.Empty;
+                    }
+                }
+                catch
+                {
+                    continue;
+                }
+
+                for (int depth = 0; depth < 12 && !string.IsNullOrEmpty(directory); depth++)
+                {
+                    string candidate = Path.Combine(directory, EngineProjectRelativePath.Replace('/', Path.DirectorySeparatorChar));
+                    if (File.Exists(candidate))
+                    {
+                        projectFile = Path.GetFullPath(candidate);
+                        return true;
+                    }
+
+                    DirectoryInfo parent = Directory.GetParent(directory);
+                    directory = parent != null ? parent.FullName : null;
+                }
+            }
+
+            error = "Engine project not found. Set ALIS_EXPORT_PROJECT to Alis.App.Engine.csproj.";
+            return false;
+        }
+
+        /// <summary>Builds the exact argument list passed to dotnet for a target export.</summary>
+        public static List<string> BuildPublishArguments(string projectFile, EngineExportTarget target, string publishDirectory,
+            bool useNativeAot, string configuration = "Release")
+        {
+            List<string> args = new List<string>
+            {
+                "publish",
+                projectFile,
+                "-c",
+                string.IsNullOrWhiteSpace(configuration) ? "Release" : configuration,
+                "-f",
+                "net8.0",
+                "-r",
+                target.Rid,
+                "--self-contained",
+                "true",
+                "-o",
+                publishDirectory,
+                "--nologo",
+                "-v:quiet"
+            };
+            // Passing PublishAot=true on the command line propagates it to every referenced
+            // multi-target project and breaks legacy TFMs. The Engine project enables AOT for
+            // the executable itself in csproj; only an explicit disable is passed globally.
+            if (!useNativeAot)
+            {
+                args.Insert(args.Count - 2, "-p:PublishAot=false");
+            }
+
+            return args;
+        }
+
+        /// <summary>Returns a shell-like display string for logging/tooltips (arguments are not executed through a shell).</summary>
+        public static string FormatCommand(string executable, IReadOnlyList<string> arguments)
+        {
+            StringBuilder builder = new StringBuilder();
+            builder.Append(executable);
+            for (int i = 0; i < arguments.Count; i++)
+            {
+                builder.Append(' ');
+                string value = arguments[i] ?? string.Empty;
+                if (value.Length == 0 || value.IndexOf(' ') >= 0 || value.IndexOf('"') >= 0)
+                {
+                    builder.Append('"').Append(value.Replace("\"", "\\\"")).Append('"');
+                }
+                else
+                {
+                    builder.Append(value);
+                }
+            }
+
+            return builder.ToString();
+        }
+
+        /// <summary>Runs an export job asynchronously, capturing output, writing a log and packaging artifacts.</summary>
+        public static async Task<EngineExportResult> ExportAsync(EngineExportRequest request)
+        {
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            EngineExportResult result = new EngineExportResult();
+            if (request == null)
+            {
+                result.Message = "Export request is null.";
+                return result;
+            }
+
+            EngineExportTarget target = FindTarget(request.TargetId);
+            if (target == null)
+            {
+                result.TargetId = request.TargetId ?? string.Empty;
+                result.Message = "Unknown export target: " + (request.TargetId ?? string.Empty);
+                return result;
+            }
+
+            result.TargetId = target.Id;
+            result.Rid = target.Rid;
+            if (!ResolveEngineProject(request.ProjectFile, out string projectFile, out string projectError))
+            {
+                result.Message = projectError;
+                return result;
+            }
+
+            if (OperatingSystem.IsBrowser())
+            {
+                result.Message = "Export requires the desktop dotnet SDK and cannot run inside the browser.";
+                return result;
+            }
+
+            string outputRoot = ResolveOutputRoot(request.OutputRoot, projectFile);
+            string targetRoot = Path.Combine(outputRoot, target.Id);
+            string publishDirectory = Path.Combine(targetRoot, "publish");
+            bool isWeb = string.Equals(target.Rid, "browser-wasm", StringComparison.OrdinalIgnoreCase);
+            string dotnetOutputDirectory = isWeb ? Path.Combine(targetRoot, "dotnet-output") : publishDirectory;
+            string logPath = Path.Combine(targetRoot, "export.log");
+            string archivePath = Path.Combine(outputRoot, "Alis-" + target.Id + "-" + Alis.Core.Engine2D.EngineCli.Version + ".zip");
+            result.PublishDirectory = publishDirectory;
+            result.LogFilePath = logPath;
+            bool useNativeAot = request.NativeAotOverride ?? target.DefaultNativeAot;
+            if (isWeb)
+            {
+                useNativeAot = false;
+            }
+
+            List<string> arguments = BuildPublishArguments(projectFile, target, dotnetOutputDirectory, useNativeAot, "Release");
+            string executable = ResolveDotnetExecutable();
+            string commandLine = FormatCommand(executable, arguments);
+            result.CommandLine = commandLine;
+
+            StringBuilder logBuilder = new StringBuilder();
+            object logGate = new object();
+            try
+            {
+                if (Directory.Exists(targetRoot))
+                {
+                    Directory.Delete(targetRoot, true);
+                }
+
+                Directory.CreateDirectory(targetRoot);
+                File.WriteAllText(logPath, "$ " + commandLine + Environment.NewLine, new UTF8Encoding(false));
+            }
+            catch (Exception exception)
+            {
+                result.Message = "Could not prepare output directory: " + exception.Message;
+                result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                return result;
+            }
+
+            void AppendLine(string line)
+            {
+                string safe = line ?? string.Empty;
+                lock (logGate)
+                {
+                    logBuilder.AppendLine(safe);
+                    try
+                    {
+                        File.AppendAllText(logPath, safe + Environment.NewLine, new UTF8Encoding(false));
+                    }
+                    catch
+                    {
+                        // Logging failures must not hide the export result.
+                    }
+                }
+
+                try
+                {
+                    request.OnLog?.Invoke(safe);
+                }
+                catch
+                {
+                    // Consumer callbacks must not crash the export process.
+                }
+            }
+
+            Process process = null;
+            try
+            {
+                ProcessStartInfo startInfo = new ProcessStartInfo
+                {
+                    FileName = executable,
+                    WorkingDirectory = Path.GetDirectoryName(projectFile) ?? Environment.CurrentDirectory,
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                };
+                for (int i = 0; i < arguments.Count; i++)
+                {
+                    startInfo.ArgumentList.Add(arguments[i]);
+                }
+
+                startInfo.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
+                startInfo.Environment["DOTNET_NOLOGO"] = "1";
+
+                process = new Process {StartInfo = startInfo};
+                process.OutputDataReceived += (_, e) =>
+                {
+                    if (e.Data != null)
+                    {
+                        AppendLine(e.Data);
+                    }
+                };
+                process.ErrorDataReceived += (_, e) =>
+                {
+                    if (e.Data != null)
+                    {
+                        AppendLine(e.Data);
+                    }
+                };
+
+                if (!process.Start())
+                {
+                    result.Message = "Could not start dotnet.";
+                    result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                    return result;
+                }
+
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
+
+                using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(request.CancellationToken);
+                timeout.CancelAfter(TimeSpan.FromMinutes(30));
+                try
+                {
+                    await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    TryKill(process);
+                    result.Cancelled = request.CancellationToken.IsCancellationRequested;
+                    result.Message = result.Cancelled
+                        ? "Export cancelled."
+                        : "Export timed out after 30 minutes.";
+                    result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                    return result;
+                }
+
+                process.WaitForExit();
+                if (process.ExitCode != 0)
+                {
+                    result.Message = "dotnet publish failed with exit code " + process.ExitCode +
+                                     ". See " + logPath + " for details.";
+                    result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                    return result;
+                }
+
+                if (isWeb)
+                {
+                    string appBundle = FindWebAppBundle(projectFile);
+                    if (string.IsNullOrEmpty(appBundle) || !File.Exists(Path.Combine(appBundle, "index.html")))
+                    {
+                        result.Message = "dotnet publish succeeded but the WebAssembly AppBundle was not found.";
+                        result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                        return result;
+                    }
+
+                    if (Directory.Exists(publishDirectory))
+                    {
+                        Directory.Delete(publishDirectory, true);
+                    }
+
+                    CopyDirectory(appBundle, publishDirectory);
+                    try
+                    {
+                        if (Directory.Exists(dotnetOutputDirectory))
+                        {
+                            Directory.Delete(dotnetOutputDirectory, true);
+                        }
+                    }
+                    catch
+                    {
+                        // The raw publish directory can remain if a file is still locked.
+                    }
+
+                    AppendLine("[export] Web AppBundle ready at " + publishDirectory);
+                }
+
+                if (!Directory.Exists(publishDirectory))
+                {
+                    result.Message = "dotnet publish succeeded but no output directory was produced.";
+                    result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                    return result;
+                }
+
+                result.Artifacts.Add(publishDirectory);
+                if (request.CreateArchive)
+                {
+                    try
+                    {
+                        if (File.Exists(archivePath))
+                        {
+                            File.Delete(archivePath);
+                        }
+
+                        ZipFile.CreateFromDirectory(publishDirectory, archivePath, CompressionLevel.Optimal, false);
+                        result.ArchivePath = archivePath;
+                        result.Artifacts.Add(archivePath);
+                    }
+                    catch (Exception exception)
+                    {
+                        result.Message = "Publish succeeded but packaging failed: " + exception.Message;
+                        result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                        return result;
+                    }
+                }
+
+                result.Success = true;
+                result.Message = "Exported " + target.DisplayName + " (" + target.Rid + ")" +
+                                 (useNativeAot ? " with NativeAOT" : " as self-contained");
+                result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                AppendLine("[export] " + result.Message + " in " +
+                           result.DurationSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "s");
+                return result;
+            }
+            catch (Exception exception)
+            {
+                result.Message = "Export failed: " + exception.Message;
+                try
+                {
+                    AppendLine("[export] " + result.Message);
+                }
+                catch
+                {
+                    // Ignore logging errors while reporting failures.
+                }
+
+                result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                return result;
+            }
+            finally
+            {
+                process?.Dispose();
+            }
+        }
+
+        /// <summary>Runs a named export synchronously (convenience for CLI/tests).</summary>
+        public static EngineExportResult Export(EngineExportRequest request)
+        {
+            return ExportAsync(request).GetAwaiter().GetResult();
+        }
+
+        private static string FindWebAppBundle(string projectFile)
+        {
+            string projectDirectory = Path.GetDirectoryName(projectFile) ?? string.Empty;
+            string releaseBin = Path.Combine(projectDirectory, "bin", "Release");
+            if (releaseBin.Length == 0 || !Directory.Exists(releaseBin))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                string[] candidates = Directory.GetDirectories(releaseBin, "AppBundle", SearchOption.AllDirectories);
+                string best = string.Empty;
+                DateTime bestTime = DateTime.MinValue;
+                for (int i = 0; i < candidates.Length; i++)
+                {
+                    string candidate = candidates[i];
+                    if (!File.Exists(Path.Combine(candidate, "index.html")))
+                    {
+                        continue;
+                    }
+
+                    DateTime timestamp = Directory.GetLastWriteTimeUtc(candidate);
+                    if (timestamp > bestTime)
+                    {
+                        bestTime = timestamp;
+                        best = candidate;
+                    }
+                }
+
+                return best;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private static void CopyDirectory(string source, string destination)
+        {
+            Directory.CreateDirectory(destination);
+            string[] directories = Directory.GetDirectories(source, "*", SearchOption.AllDirectories);
+            for (int i = 0; i < directories.Length; i++)
+            {
+                string relative = directories[i].Substring(source.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                Directory.CreateDirectory(Path.Combine(destination, relative));
+            }
+
+            string[] files = Directory.GetFiles(source, "*", SearchOption.AllDirectories);
+            for (int i = 0; i < files.Length; i++)
+            {
+                string relative = files[i].Substring(source.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string target = Path.Combine(destination, relative);
+                string targetDirectory = Path.GetDirectoryName(target);
+                if (!string.IsNullOrEmpty(targetDirectory))
+                {
+                    Directory.CreateDirectory(targetDirectory);
+                }
+
+                File.Copy(files[i], target, true);
+            }
+        }
+
+        private static string ResolveOutputRoot(string requested, string projectFile)
+        {
+            if (!string.IsNullOrWhiteSpace(requested))
+            {
+                return Path.GetFullPath(requested.Trim());
+            }
+
+            string projectDirectory = Path.GetDirectoryName(projectFile) ?? Environment.CurrentDirectory;
+            return Path.Combine(projectDirectory, "Builds");
+        }
+
+        private static string ResolveDotnetExecutable()
+        {
+            string hostPath = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+            if (!string.IsNullOrWhiteSpace(hostPath) && File.Exists(hostPath))
+            {
+                return hostPath;
+            }
+
+            return "dotnet";
+        }
+
+        private static void TryKill(Process process)
+        {
+            try
+            {
+                if (process != null && !process.HasExited)
+                {
+                    process.Kill(true);
+                    process.WaitForExit(5000);
+                }
+            }
+            catch
+            {
+                // Process already exited.
+            }
+        }
+    }
+}
