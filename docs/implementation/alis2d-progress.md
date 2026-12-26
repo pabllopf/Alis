@@ -140,3 +140,7 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Verificación**: `Alis.Test` 1114 superados / 4 omitidos; `Engine.Test` 296; `Hub.Test` 108; `Alis.Core.Audio.Test`
   695; Release `netstandard2.0` de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas.
   Commit base: `f65ef15c5`.
+
+- **Game Window**: se retiraron los botones Play/Pause/Step/Stop de la ventana Game; queda solo la barra de estado
+  (modo, tiempo, FPS y aviso) y los controles se usan desde el menú superior Edit, que añade **Reset Play** para
+  reiniciar la simulación desde cero. Commit: `2414d13b3`.
