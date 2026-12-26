@@ -75,7 +75,11 @@ namespace Alis.Core.Engine2D
             output.WriteLine("pointer: " + capabilities.PointerSize * 8 + "-bit");
             output.WriteLine("aot: " + capabilities.Aot);
             output.WriteLine("build: " + EngineBuildInfo.DescribeBuild(EngineBuildInfo.IsDebugBuild));
-            output.WriteLine("publishable: " + (EngineBuildInfo.IsPublishAllowed ? "true" : "false"));
+#if DEBUG
+            output.WriteLine("publishable: false");
+#else
+            output.WriteLine("publishable: true");
+#endif
             output.WriteLine("graphics: " + EngineRuntimeSettings.Graphics.Describe());
             output.WriteLine("commands: help, version, info, validate, export, run, render");
             return 0;

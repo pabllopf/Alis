@@ -332,11 +332,6 @@ namespace Alis.Core.Engine2D
 
         private static double Percentile(List<double> sorted, double percentile)
         {
-            if (sorted.Count == 0)
-            {
-                return 0;
-            }
-
             int rank = (int)EngineMath.Ceiling(percentile * sorted.Count) - 1;
             rank = EngineMath.Clamp(rank, 0, sorted.Count - 1);
             return sorted[rank];

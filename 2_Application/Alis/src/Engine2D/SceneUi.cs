@@ -851,11 +851,6 @@ namespace Alis.Core.Engine2D
 
         private void ActivateNode(SceneUiNode target, SceneUiPointerEvent pointerEvent)
         {
-            if (target == null)
-            {
-                return;
-            }
-
             if (target.Widget == SceneUiWidgetKind.Toggle)
             {
                 target.IsChecked = !target.IsChecked;

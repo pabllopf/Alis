@@ -785,11 +785,6 @@ namespace Alis.Core.Engine2D
             for (int i = 0; i < resolved.Objects.Count; i++)
             {
                 SceneObject spawned = scene.FindObject(instance.LocalToSceneId[resolved.Objects[i].Id]);
-                if (spawned == null)
-                {
-                    continue;
-                }
-
                 RemapReferences(spawned, instance.LocalToSceneId);
                 for (int b = 0; b < spawned.Behaviors.Count; b++)
                 {

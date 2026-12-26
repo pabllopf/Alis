@@ -262,13 +262,6 @@ namespace Alis.Core.Engine2D
                 changed = true;
             }
 
-            bool fullscreen = windowMode != GraphicsWindowMode.Windowed;
-            if (Fullscreen != fullscreen)
-            {
-                Fullscreen = fullscreen;
-                changed = true;
-            }
-
             int width = ClampInt(ResolutionWidth, 320, 7680);
             if (width != ResolutionWidth)
             {
@@ -485,11 +478,6 @@ namespace Alis.Core.Engine2D
         public bool ApplyLocale()
         {
             Normalize();
-            if (!IsKnownLanguage(LanguageCode))
-            {
-                return false;
-            }
-
             return Loc.SetLanguage(LanguageCode);
         }
 
@@ -836,7 +824,7 @@ namespace Alis.Core.Engine2D
                 return new BrowserSaveStorageBackend();
             }
 
-            string baseDir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string baseDir = Engine2DPlatform.GetLocalApplicationData();
             if (string.IsNullOrWhiteSpace(baseDir))
             {
                 baseDir = Path.GetTempPath();
@@ -856,11 +844,6 @@ namespace Alis.Core.Engine2D
             }
 
             string json = ScenePreferencesCodec.Serialize(preferences);
-            if (!ScenePreferencesCodec.TryDeserialize(json, out _, out error))
-            {
-                return false;
-            }
-
             return _backend.TryWrite(Key, json, out error);
         }
 

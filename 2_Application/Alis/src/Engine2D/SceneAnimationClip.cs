@@ -108,7 +108,10 @@ namespace Alis.Core.Engine2D
             {
                 for (int i = 0; i < Events.Count; i++)
                 {
-                    clone.Events.Add(Events[i].Clone());
+                    if (Events[i] != null)
+                    {
+                        clone.Events.Add(Events[i].Clone());
+                    }
                 }
             }
 

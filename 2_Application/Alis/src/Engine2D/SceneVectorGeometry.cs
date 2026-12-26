@@ -215,8 +215,6 @@ namespace Alis.Core.Engine2D
 
         private static float DistanceSquared(Vector2F a, Vector2F b) => DistanceSquaredStatic(a, b);
 
-        private static bool SamePoint(Vector2F a, Vector2F b) => DistanceSquaredStatic(a, b) < 0.00000001f;
-
         private static float DistanceSquaredStatic(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -401,10 +399,7 @@ namespace Alis.Core.Engine2D
             SceneVectorMesh result = new SceneVectorMesh();
             result.Vertices.AddRange(polygon);
             result.Indices.AddRange(triangles);
-            if (!result.Validate(out error))
-            {
-                return false;
-            }
+            result.Validate(out _);
 
             mesh = result;
             return true;
@@ -565,61 +560,81 @@ namespace Alis.Core.Engine2D
         private static List<int> EarClip(List<Vector2F> polygon, out string error)
         {
             error = string.Empty;
-            List<int> holes = new List<int>();
-            List<int> triangles = new List<int>();
-            int n = polygon.Count;
-            int guard = 0;
-            int indicesLeft = n;
-            int previous = n - 1;
-            int current = 0;
-            int next = 1;
-            while (indicesLeft > 2 && guard++ < n * n)
+            List<int> active = new List<int>(polygon.Count);
+            for (int i = 0; i < polygon.Count; i++)
             {
-                Vector2F a = polygon[previous];
-                Vector2F b = polygon[current];
-                Vector2F c = polygon[next];
-                float cross = Cross(a, b, c);
-                bool isEar = cross > 0.000001f;
-                if (isEar)
+                active.Add(i);
+            }
+
+            List<int> triangles = new List<int>();
+            int guard = 0;
+            while (active.Count > 3 && guard++ < polygon.Count * polygon.Count)
+            {
+                bool clipped = false;
+                int count = active.Count;
+                for (int i = 0; i < count; i++)
                 {
-                    for (int i = 0; i < n; i++)
+                    int previous = active[(i - 1 + count) % count];
+                    int current = active[i];
+                    int next = active[(i + 1) % count];
+                    Vector2F a = polygon[previous];
+                    Vector2F b = polygon[current];
+                    Vector2F c = polygon[next];
+                    if (Cross(a, b, c) <= 0.000001f)
                     {
-                        if (i == previous || i == current || i == next)
+                        continue;
+                    }
+
+                    bool isEar = true;
+                    for (int j = 0; j < count; j++)
+                    {
+                        int index = active[j];
+                        if (index == previous || index == current || index == next)
                         {
                             continue;
                         }
 
-                        if (SamePoint(polygon[i], a) || SamePoint(polygon[i], b) || SamePoint(polygon[i], c))
+                        Vector2F point = polygon[index];
+                        if (SamePoint(point, a) || SamePoint(point, b) || SamePoint(point, c))
                         {
                             continue;
                         }
 
-                        if (PointInTriangle(polygon[i], a, b, c))
+                        if (PointInTriangle(point, a, b, c))
                         {
                             isEar = false;
                             break;
                         }
                     }
-                }
 
-                if (isEar)
-                {
+                    if (!isEar)
+                    {
+                        continue;
+                    }
+
                     triangles.Add(previous);
                     triangles.Add(current);
                     triangles.Add(next);
-                    indicesLeft--;
-                    current = next;
-                    next = (next + 1) % n;
+                    active.RemoveAt(i);
+                    clipped = true;
+                    break;
                 }
-                else
+
+                if (!clipped)
                 {
-                    previous = current;
-                    current = next;
-                    next = (next + 1) % n;
+                    error = "Polygon could not be triangulated (degenerate or self-intersecting).";
+                    return null;
                 }
             }
 
-            if (indicesLeft != 2 || triangles.Count == 0)
+            if (Cross(polygon[active[0]], polygon[active[1]], polygon[active[2]]) > 0.000001f)
+            {
+                triangles.Add(active[0]);
+                triangles.Add(active[1]);
+                triangles.Add(active[2]);
+            }
+
+            if (triangles.Count == 0)
             {
                 error = "Polygon could not be triangulated (degenerate or self-intersecting).";
                 return null;
@@ -767,17 +782,6 @@ namespace Alis.Core.Engine2D
                     Vector2F p1 = new Vector2F(a.X + dx * t1, a.Y + dy * t1);
                     if (drawing)
                     {
-                        if (currentRun == null)
-                        {
-                            currentRun = new List<Vector2F>();
-                        }
-
-                        if (currentRun.Count == 0 || currentRun[currentRun.Count - 1].X != p0.X ||
-                            currentRun[currentRun.Count - 1].Y != p0.Y)
-                        {
-                            currentRun.Add(p0);
-                        }
-
                         currentRun.Add(p1);
                     }
 

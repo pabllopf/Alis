@@ -85,7 +85,7 @@ namespace Alis.Core.Engine2D
         {
             for (int i = 0; i < Objects.Count; i++)
             {
-                if (Objects[i].Id == id)
+                if (Objects[i] != null && Objects[i].Id == id)
                 {
                     return Objects[i];
                 }
@@ -101,7 +101,7 @@ namespace Alis.Core.Engine2D
         {
             for (int i = 0; i < Joints.Count; i++)
             {
-                if (Joints[i].Id == id)
+                if (Joints[i] != null && Joints[i].Id == id)
                 {
                     return Joints[i];
                 }
@@ -117,7 +117,7 @@ namespace Alis.Core.Engine2D
         {
             for (int i = 0; i < AnimationClips.Count; i++)
             {
-                if (AnimationClips[i].Id == id)
+                if (AnimationClips[i] != null && AnimationClips[i].Id == id)
                 {
                     return AnimationClips[i];
                 }
@@ -133,7 +133,7 @@ namespace Alis.Core.Engine2D
         {
             for (int i = 0; i < AudioClips.Count; i++)
             {
-                if (AudioClips[i].Id == id)
+                if (AudioClips[i] != null && AudioClips[i].Id == id)
                 {
                     return AudioClips[i];
                 }

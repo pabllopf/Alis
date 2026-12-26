@@ -528,10 +528,6 @@ namespace Alis.Core.Engine2D
                     }
                 }
 
-                if (step <= 0.000001f && !config.Loop)
-                {
-                    break;
-                }
             }
         }
 
@@ -563,10 +559,6 @@ namespace Alis.Core.Engine2D
                     : burst.Time >= oldTime - 0.00001f && burst.Time < newTime - 0.00001f;
                 if (burst.Time >= oldTime - 0.00001f && burst.Time <= newTime + 0.00001f &&
                     (burst.Time > oldTime + 0.00001f || firstCycle || oldTime <= 0.00001f))
-                {
-                    hit = true;
-                }
-                else if (!hit && burst.Time >= oldTime - 0.00001f && burst.Time < newTime - 0.00001f)
                 {
                     hit = true;
                 }

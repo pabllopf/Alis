@@ -596,13 +596,6 @@ namespace Alis.Core.Engine2D
                     total += valid[w].Weight;
                 }
 
-                if (total <= 0.000001f)
-                {
-                    diagnostics?.Add("Skin vertex " + v + " weight sum is zero; bind pose fallback used.");
-                    deformed.Add(vertex.BindPosition);
-                    continue;
-                }
-
                 float x = 0f;
                 float y = 0f;
                 for (int w = 0; w < valid.Count; w++)

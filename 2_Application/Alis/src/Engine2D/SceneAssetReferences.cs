@@ -203,11 +203,6 @@ namespace Alis.Core.Engine2D
                     continue;
                 }
 
-                if (!file.StartsWith(rootPrefix, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
                 string relative = file.Substring(rootPrefix.Length).Replace('\\', '/');
                 if (!IsReferenced(relative, references))
                 {

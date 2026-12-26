@@ -74,7 +74,7 @@ namespace Alis.Core.Engine2D
         public bool SpatialAudioEnabled { get; set; }
 
         /// <summary>Gets a normalized snapshot of the active audio settings.</summary>
-        public AudioSettings Settings => _settings != null ? _settings.Clone() : new AudioSettings();
+        public AudioSettings Settings => _settings.Clone();
 
         /// <summary>
         ///     Applies mixer volumes/mutes and spatial playback mode to this live system.
@@ -358,7 +358,7 @@ namespace Alis.Core.Engine2D
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = _scene.Objects[i];
-                if (!sceneObject.Active || !sceneObject.AudioEnabled || !sceneObject.AudioPlayOnStart || sceneObject.AudioClipId <= 0)
+                if (sceneObject == null || !sceneObject.Active || !sceneObject.AudioEnabled || !sceneObject.AudioPlayOnStart || sceneObject.AudioClipId <= 0)
                 {
                     continue;
                 }

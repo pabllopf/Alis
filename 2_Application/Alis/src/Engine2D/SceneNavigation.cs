@@ -218,12 +218,6 @@ namespace Alis.Core.Engine2D
                 maxY = EngineMath.Max(maxY, chunk.Y * chunkSize + chunkSize - 1);
             }
 
-            if (minX == int.MaxValue)
-            {
-                error = "Tilemap layer has no bounds.";
-                return false;
-            }
-
             int width = maxX - minX + 1;
             int height = maxY - minY + 1;
             SceneNavGrid result = new SceneNavGrid(width, height, map.TileSet.TileWidth > 0 ? map.TileSet.TileWidth : 1f)
@@ -270,13 +264,8 @@ namespace Alis.Core.Engine2D
                             int sy = y + dy;
                             if (sx < 0 || sy < 0 || sx >= width || sy >= height)
                             {
-                                if (radius > 0)
-                                {
-                                    blocked = true;
-                                    break;
-                                }
-
-                                continue;
+                                blocked = radius > 0;
+                                break;
                             }
 
                             if (rawBlocked[sy * width + sx])
@@ -330,13 +319,6 @@ namespace Alis.Core.Engine2D
                     error = !InBounds(goalX, goalY) ? "Goal cell is outside the grid." : "Goal cell is blocked.";
                 }
 
-                path.Error = error;
-                return false;
-            }
-
-            if (!InBounds(startX, startY) || IsBlocked(startX, startY))
-            {
-                error = "Start cell is blocked.";
                 path.Error = error;
                 return false;
             }

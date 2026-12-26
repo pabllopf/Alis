@@ -160,20 +160,11 @@ namespace Alis.Core.Engine2D
 
         private void ProcessDelays(SceneRuntime runtime, SceneObject owner, SceneNodeGraph graph, GraphRuntimeState state, float deltaTime)
         {
-            if (state.PendingDelays.Count == 0)
-            {
-                return;
-            }
-
             List<int> keys = new List<int>(state.PendingDelays.Keys);
             for (int i = 0; i < keys.Count; i++)
             {
                 int nodeId = keys[i];
-                if (!state.PendingDelays.TryGetValue(nodeId, out float remaining))
-                {
-                    continue;
-                }
-
+                float remaining = state.PendingDelays[nodeId];
                 remaining -= deltaTime;
                 if (remaining > 0.0001f)
                 {
@@ -221,11 +212,6 @@ namespace Alis.Core.Engine2D
             for (int i = 0; i < links.Count; i++)
             {
                 SceneGraphLink link = links[i];
-                if (link == null)
-                {
-                    continue;
-                }
-
                 SceneGraphNode next = graph.FindNode(link.ToNodeId);
                 if (next != null)
                 {

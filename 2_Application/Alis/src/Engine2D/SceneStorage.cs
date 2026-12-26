@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Alis.Core.Graphic.Platforms.Web;
 
 namespace Alis.Core.Engine2D
 {
@@ -28,7 +27,7 @@ namespace Alis.Core.Engine2D
             if (Engine2DPlatform.IsBrowser())
             {
                 string key = BrowserPrefix + safeName;
-                bool saved = EmscriptenWeb.StorageSet(key, json);
+                bool saved = Engine2DPlatform.StorageSet(key, json);
                 location = saved ? $"browser storage: alis:{key}" : "browser storage unavailable";
                 return saved;
             }
@@ -62,7 +61,7 @@ namespace Alis.Core.Engine2D
             if (Engine2DPlatform.IsBrowser())
             {
                 string key = BrowserPrefix + safeName;
-                json = EmscriptenWeb.StorageGet(key);
+                json = Engine2DPlatform.StorageGet(key);
                 location = json != null ? $"browser storage: alis:{key}" : "browser storage: not found";
                 return !string.IsNullOrEmpty(json);
             }
@@ -103,12 +102,12 @@ namespace Alis.Core.Engine2D
             if (Engine2DPlatform.IsBrowser())
             {
                 string key = BrowserPrefix + safeName;
-                if (EmscriptenWeb.StorageGet(key) == null)
+                if (Engine2DPlatform.StorageGet(key) == null)
                 {
                     return false;
                 }
 
-                EmscriptenWeb.StorageRemove(key);
+                Engine2DPlatform.StorageRemove(key);
                 return true;
             }
 
@@ -148,7 +147,7 @@ namespace Alis.Core.Engine2D
             List<string> scenes = new List<string>();
             if (Engine2DPlatform.IsBrowser())
             {
-                string[] keys = EmscriptenWeb.StorageKeys("scene.");
+                string[] keys = Engine2DPlatform.StorageKeys("scene.");
                 for (int i = 0; i < keys.Length; i++)
                 {
                     string key = keys[i];

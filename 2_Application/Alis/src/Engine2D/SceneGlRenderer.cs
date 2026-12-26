@@ -348,11 +348,6 @@ namespace Alis.Core.Engine2D
                     }
 
                     Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject);
-                    if (worldPolygon.Length < 3)
-                    {
-                        continue;
-                    }
-
                     Vector2F[] screenPolygon = new Vector2F[worldPolygon.Length];
                     for (int p = 0; p < worldPolygon.Length; p++)
                     {
@@ -390,11 +385,6 @@ namespace Alis.Core.Engine2D
                 for (int i = 0; i < _batchCount; i++)
                 {
                     GlBatch batch = BatchPool[i];
-                    if (batch.Count < FloatsPerVertex * 3)
-                    {
-                        continue;
-                    }
-
                     device.BindTexture((uint) batch.Texture.ToInt64());
                     device.UploadBuffer(GraphicsBufferTarget.ArrayBuffer, batch.GetPointer(), batch.ByteLength,
                         GraphicsBufferUsage.DynamicDraw);
@@ -593,11 +583,6 @@ namespace Alis.Core.Engine2D
 
         private static void AddConvexPolygon(IntPtr texture, Vector2F[] points, Vector4F color)
         {
-            if (points.Length < 3)
-            {
-                return;
-            }
-
             GlBatch batch = GetBatch(texture);
             for (int i = 1; i < points.Length - 1; i++)
             {
@@ -609,11 +594,6 @@ namespace Alis.Core.Engine2D
 
         private static void AddPolygonOutline(IntPtr texture, Vector2F[] points, Vector4F color, float thickness)
         {
-            if (points.Length < 2)
-            {
-                return;
-            }
-
             for (int i = 0; i < points.Length; i++)
             {
                 Vector2F a = points[i];
