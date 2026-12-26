@@ -309,3 +309,35 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
   release/asset por RID, instalación desde carpeta/zip, rechazo de paquetes no soportados y ejecución
   local end-to-end. `Installer.Test` 9/9, `Engine.Test` 422/422, Release `osx-arm64` del instalador
   correcta. Commit del código: `35db605e2`.
+
+
+## Revisión integral 2D y ampliación de capacidades (26/12/2026)
+
+- **Auditoría de cobertura**: se revisaron escenas, render software/GL, física, animación/timelines, VFX,
+  UI, navegación, audio, scripting, save/replay, tilemaps, prefabs, esqueletos, exportación y tooling.
+- **Cámara 2D avanzada** (`SceneCamera2D`/`SceneCameraSystem`/`SceneRuntime`): dead-zone configurable,
+  look-ahead por velocidad con límite, trauma/shake determinista con decaimiento, límites de zoom,
+  pixel snapping y serialización completa en `SceneDocumentCodec`. Tests: `SceneCameraAdvancedTests` (5).
+- **Física con filtros**: `SceneObject` expone `CollisionCategories`, `CollisionMask` y `CollisionGroup`
+  aplicados a los fixtures de `Alis.Core.Physic`; helpers `ScenePhysicsWorld.AllCollisionCategories` y
+  `LayerBit`; roundtrip en codec. Tests: `ScenePhysicsFilterTests` (4).
+- **UI runtime ampliada**: widgets reutilizables (`SceneUiWidgets`: Label, Button, Toggle, Slider,
+  ProgressBar, TextInput, Dropdown, ScrollView, Container), estado y eventos en `SceneUiNode`
+  (toggle/valor/selección/texto/scroll), drag de sliders, rueda/clamp de scroll, layout RTL horizontal y
+  grid, y `SceneUiWorldCanvas` para UI en espacio de mundo con proyección/pointer routing. Tests:
+  `SceneUiWidgetsTests` (6).
+- **Navmesh de polígonos** (`SceneNavMesh`): polígonos convexos validados, portales por aristas
+  compartidas (incluidas parciales), grafo A* con presupuesto, funnel string-pulling, snap a punto más
+  cercano, rectángulos y bake desde `TileMap` con erosión de radio. Tests: `SceneNavMeshTests` (5).
+- **Stamps de tilemap** (`TilePattern`/`TileMapStamps`): patrones, líneas Bresenham, rectángulos
+  relleno/contorno y scatter determinista con semilla/densidad. Tests: `SceneCompletenessExtrasTests`.
+- **Debug draw formal** (`SceneDebugDraw`): comandos línea/rect/círculo/texto por frame con límites de
+  tamaño/NaN, contador de descartes, opt-in de Release y limpieza automática en `SceneRuntime.Step`.
+- **Robustez de tests Release**: `EngineDiagnosticsTests` adapta las expectativas de helpers de guarda al
+  perfil Debug/Release real.
+- **Verificación:** `Alis.Test` **1140** superados + 4 omitidos en Debug y Release (`net8.0`);
+  `Engine.Test` 422/422; `Alis` Release `netstandard2.0` correcta. Commit del código: `492764760`.
+- **Brechas pendientes honestas** para seguir ampliando: pipeline GPU de luces/materiales 2D y normal maps,
+  codecs de assets para prefabs/timelines/esqueletos, import TMX, listas virtualizadas/shaping RTL,
+  constraints/attachments avanzados de esqueleto, navmesh triangulado de geometría arbitraria y
+  certificación nativa en los 17 TFM / 12 RID.

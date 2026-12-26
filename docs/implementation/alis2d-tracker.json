@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "35db605e2",
+  "commit": "492764760",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
   },
   "verification": {
     "engineTests": 422,
-    "alisTests": 1117,
+    "alisTests": 1140,
     "hubTests": 0,
     "audioTests": 695,
     "aspectModules": "EngineAspectRuntime (IAspectCore) integra Aspect.Time.Clock, Aspect.Logging (LoggerFactory/ILogger/MemoryLogOutput/LogLevelFilter), Aspect.Memory.AssetRegistry, Aspect.Data.Localization.Loc, Aspect.Math.Vector2F y Aspect.Fluent.IBuild<ScenePreferences>; comando aspect y estado en GameWindow",
@@ -16,11 +16,12 @@
     "engineUi": "ExportWindow con perfiles Windows/macOS/Linux/Web, cola asíncrona, cancelación, zip y log; accesos en File/Export..., Build Profiles, barra inferior y sidebar",
     "exportVerifiedArtifacts": "win-x64 PE32+, linux-x64 ELF, linux-arm64, osx-x64 Mach-O, osx-arm64 NativeAOT Mach-O, browser-wasm AppBundle",
     "coreGraphicNetstandard20": "Compilación correcta 0 errores",
-    "alisNetstandard20": "Compilación correcta 0 errores",
+    "alisNetstandard20": "Compilación Release netstandard2.0 correcta (0 errores)",
     "coreAudioNetstandard20": "Compilación correcta 0 errores",
     "aotOsxArm64": "Publicación Release correcta",
     "wasmRelease": "Publicación Release correcta",
-    "installerTests": 9
+    "installerTests": 9,
+    "newEngine2DTests": 23
   },
   "items": [
     {
@@ -165,8 +166,11 @@
     },
     {
       "id": "DBG-03",
-      "status": "PARTIAL",
-      "evidence": "Debug overlays existentes del editor; falta capa DebugDraw release-gated formal"
+      "status": "DONE",
+      "evidence": "Debug overlays del editor + capa formal SceneDebugDraw por frame (línea/rect/círculo/texto, límites NaN/NaN-size, contador de descartes, release-gated con opt-in y limpieza en SceneRuntime.Step)",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
+      ]
     },
     {
       "id": "DBG-05",
@@ -243,8 +247,11 @@
     },
     {
       "id": "GEO-09",
-      "status": "PARTIAL",
-      "evidence": "Bakes opcionales a colisión de tiles; bake de paths a navmesh pendiente"
+      "status": "DONE",
+      "evidence": "TileCollisionAdapter y bake SceneNavMesh.TryBuildFromTileMap con erosión por radio de agente sobre capas de tiles",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneNavMeshTests.cs"
+      ]
     },
     {
       "id": "PFB-01/02/03/05/06/07",
@@ -286,8 +293,12 @@
     },
     {
       "id": "TIL-11/12",
-      "status": "MISSING",
-      "evidence": "Import TMX/JSON y stamps procedurales de editor pendientes"
+      "status": "PARTIAL",
+      "evidence": "Codec JSON de TileMap existente + stamps procedurales (TilePattern, apply/line/rect/scatter determinista); falta import TMX",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneTilemapsTests.cs",
+        "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
+      ]
     },
     {
       "id": "ANI-01",
@@ -324,7 +335,10 @@
     {
       "id": "NAV-02",
       "status": "MISSING",
-      "evidence": "Navmesh de polígonos/triangulación/búsqueda por closest point pendiente"
+      "evidence": "SceneNavMesh con polígonos convexos validados, portales de aristas (incluidas parciales), A* con presupuesto, funnel string-pulling, closest-point/snap, rectángulos y bake desde TileMap; falta triangulación automática de geometría arbitraria",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneNavMeshTests.cs"
+      ]
     },
     {
       "id": "NAV-03/04/05/08",
@@ -403,9 +417,10 @@
     {
       "id": "UIX-08/11/12",
       "status": "PARTIAL",
-      "evidence": "Controles básicos/navegación y fallback de texto; listas virtualizadas, controles avanzados/RTL y UI mundo pendientes",
+      "evidence": "Controles básicos/navegación, fallback de texto, widgets runtime (Label/Button/Toggle/Slider/ProgressBar/TextInput/Dropdown/ScrollView), layout RTL horizontal/grid y UI world-space con routing de puntero; faltan listas virtualizadas y shaping RTL avanzado",
       "tests": [
-        "2_Application/Alis/test/Engine2D/SceneUiRuntimeTests.cs"
+        "2_Application/Alis/test/Engine2D/SceneUiRuntimeTests.cs",
+        "2_Application/Alis/test/Engine2D/SceneUiWidgetsTests.cs"
       ]
     },
     {
@@ -492,6 +507,55 @@
       "evidence": "Instalador CLI C# sin dependencias de proyecto ni UI/OpenGL/assets: descarga release GitHub y extrae zip/dmg o copia carpeta local a Editor/v<versión> con staging atómico; integración con Hub mediante -installDir; ALIS001 en Debug",
       "tests": [
         "1_Presentation/Installer/test/InstallerTests.cs"
+      ]
+    },
+    {
+      "id": "CAMERA-ADVANCED",
+      "status": "DONE",
+      "evidence": "Cámara 2D con dead-zone, look-ahead por velocidad limitado, shake por trauma determinista con decaimiento, límites de zoom, pixel snapping, get camera view con shake y roundtrip en SceneDocumentCodec",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneCameraAdvancedTests.cs"
+      ]
+    },
+    {
+      "id": "PHYSICS-FILTERS",
+      "status": "DONE",
+      "evidence": "CollisionCategories/CollisionMask/CollisionGroup en SceneObject aplicados a fixtures de Alis.Core.Physic con LayerBit/AllCollisionCategories y codec; tests de máscaras disjuntas, grupos negativos/positivos y roundtrip",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/ScenePhysicsFilterTests.cs",
+        "2_Application/Alis/test/Engine2D/SceneCameraAdvancedTests.cs"
+      ]
+    },
+    {
+      "id": "UI-RUNTIME-CONTROLS",
+      "status": "DONE",
+      "evidence": "SceneUiWidgets (Label/Button/Toggle/Slider/ProgressBar/TextInput/Dropdown/ScrollView/Container), estado/eventos en SceneUiNode, drag de slider, wheel scroll clamp, RTL horizontal/grid y SceneUiWorldCanvas world-space con pointer routing",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneUiWidgetsTests.cs"
+      ]
+    },
+    {
+      "id": "NAVMESH-POLYGON",
+      "status": "DONE",
+      "evidence": "SceneNavMesh de polígonos convexos con portales de aristas parciales, A* presupuestado, funnel, closest-point/snap, builders rectangulares y bake desde TileMap",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneNavMeshTests.cs"
+      ]
+    },
+    {
+      "id": "DEBUG-DRAW",
+      "status": "DONE",
+      "evidence": "SceneDebugDraw formal con comandos línea/rect/círculo/texto por frame, descartes invalidados, release-gating con opt-in y frame reset en SceneRuntime.Step",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
+      ]
+    },
+    {
+      "id": "TILEMAP-STAMPS",
+      "status": "DONE",
+      "evidence": "TilePattern y TileMapStamps con apply/eraseEmpty, línea Bresenham, rectángulo relleno/outline y scatter determinista por semilla/densidad",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/SceneCompletenessExtrasTests.cs"
       ]
     }
   ]
