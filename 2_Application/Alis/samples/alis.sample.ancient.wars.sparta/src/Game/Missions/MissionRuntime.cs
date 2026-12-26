@@ -606,5 +606,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
                 TotalTasks = Objectives.Count
             });
         }
+
+#if DEBUG
+        /// <summary>Debug/testing helper: marks objectives and resolves the mission immediately.</summary>
+        /// <param name="victory">True for victory, false for defeat.</param>
+        public void ForceFinishForTesting(bool victory)
+        {
+            if (IsFinished)
+            {
+                return;
+            }
+
+            for (int i = 0; i < Objectives.Count; i++)
+            {
+                ObjectiveRuntime objective = Objectives[i];
+                if (victory)
+                {
+                    objective.State = ObjectiveState.Completed;
+                    objective.Progress = objective.Def.Amount;
+                }
+                else if (objective.Def.Primary)
+                {
+                    objective.State = ObjectiveState.Failed;
+                }
+            }
+
+            Finish(victory, victory ? "alert.victory_reason" : "end.defeat_reason");
+        }
+#endif
     }
 }
