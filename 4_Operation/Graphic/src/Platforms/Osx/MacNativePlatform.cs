@@ -33,6 +33,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using System.Text;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Graphic.Platforms.Osx.Native;
 
@@ -62,6 +63,9 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <summary>Bit mask of the current NSEvent modifier flags for Option/Alt.</summary>
         private const ulong NsEventModifierOption = 1UL << 19;
 
+        /// <summary>Bit mask of the current NSEvent modifier flags for Command.</summary>
+        private const ulong NsEventModifierCommand = 1UL << 20;
+
         /// <summary>Currently held keyboard modifiers.</summary>
         private Alis.Core.Aspect.Fluent.KeyModifiers modifiers = Alis.Core.Aspect.Fluent.KeyModifiers.None;
 
@@ -74,6 +78,11 @@ namespace Alis.Core.Graphic.Platforms.Osx
         ///     The pressed keys
         /// </summary>
         internal readonly HashSet<ConsoleKey> pressedKeys = new HashSet<ConsoleKey>();
+
+        /// <summary>
+        ///     Accumulated printable characters captured from native key-down events.
+        /// </summary>
+        internal readonly StringBuilder pendingInputCharacters = new StringBuilder();
 
         /// <summary>
         /// </summary>
@@ -115,6 +124,8 @@ namespace Alis.Core.Graphic.Platforms.Osx
         [ExcludeFromCodeCoverage]
         public bool Initialize(int width, int height, string title)
         {
+            pendingInputCharacters.Clear();
+            pressedKeys.Clear();
             ObjectiveCInterop.NSApplicationLoad();
             pool = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSAutoreleasePool"), ObjectiveCInterop.Sel("new"));
             app = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSApplication"), ObjectiveCInterop.Sel("sharedApplication"));
@@ -293,6 +304,8 @@ namespace Alis.Core.Graphic.Platforms.Osx
                 SetCursorVisible(true);
             }
 
+            pressedKeys.Clear();
+            pendingInputCharacters.Clear();
             ReleaseNativePool(pool);
         }
 
@@ -490,16 +503,59 @@ namespace Alis.Core.Graphic.Platforms.Osx
         internal void HandleKeyDownEvent(IntPtr evt)
         {
             int keyCode = ObjectiveCInterop.objc_msgSend_Int(evt, ObjectiveCInterop.Sel("keyCode"));
-            char c = ExtractCharacterFromEvent(evt);
+            string characters = ExtractCharactersFromEvent(evt);
+            char c = string.IsNullOrEmpty(characters) ? '\0' : characters[0];
 
             if (!TryMapSpecialKey(keyCode, out ConsoleKey mappedKey))
             {
                 MapCharacterKey(c, true);
+                if (!IsControlOrCommandHeld(evt))
+                {
+                    AppendInputCharacters(characters);
+                }
+
                 return;
             }
 
             lastKeyPressed = mappedKey;
             pressedKeys.Add(mappedKey);
+        }
+
+        /// <summary>
+        ///     Determines whether the event carries the Control or Command shortcut modifier.
+        /// </summary>
+        /// <param name="evt">The native NSEvent pointer.</param>
+        /// <returns>True when text input should be suppressed for a shortcut.</returns>
+        private static bool IsControlOrCommandHeld(IntPtr evt)
+        {
+            if (evt == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            ulong flags = ObjectiveCInterop.objc_msgSend_UL(evt, ObjectiveCInterop.Sel("modifierFlags"));
+            return (flags & (NsEventModifierControl | NsEventModifierCommand)) != 0;
+        }
+
+        /// <summary>
+        ///     Appends printable characters to the pending UTF-8 text input buffer.
+        /// </summary>
+        /// <param name="characters">The characters produced by the key event.</param>
+        internal void AppendInputCharacters(string characters)
+        {
+            if (string.IsNullOrEmpty(characters))
+            {
+                return;
+            }
+
+            for (int i = 0; i < characters.Length; i++)
+            {
+                char c = characters[i];
+                if (!char.IsControl(c))
+                {
+                    pendingInputCharacters.Append(c);
+                }
+            }
         }
 
         /// <summary>
@@ -509,7 +565,8 @@ namespace Alis.Core.Graphic.Platforms.Osx
         internal void HandleKeyUpEvent(IntPtr evt)
         {
             int keyCode = ObjectiveCInterop.objc_msgSend_Int(evt, ObjectiveCInterop.Sel("keyCode"));
-            char c = ExtractCharacterFromEvent(evt);
+            string characters = ExtractCharactersFromEvent(evt);
+            char c = string.IsNullOrEmpty(characters) ? '\0' : characters[0];
 
             if (!TryMapSpecialKey(keyCode, out ConsoleKey mappedKey))
             {
@@ -521,32 +578,30 @@ namespace Alis.Core.Graphic.Platforms.Osx
         }
 
         /// <summary>
-        ///     Extracts the first character from a native key event.
+        ///     Extracts the characters from a native key event.
         /// </summary>
         /// <param name="evt">The native event pointer.</param>
-        /// <returns>The character, or '\0' if none.</returns>
-        [ExcludeFromCodeCoverage]
-        private static char ExtractCharacterFromEvent(IntPtr evt)
+        /// <returns>The characters, or an empty string if none.</returns>
+        private static string ExtractCharactersFromEvent(IntPtr evt)
         {
+            if (evt == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+
             IntPtr nsString = ObjectiveCInterop.objc_msgSend(evt, ObjectiveCInterop.Sel("characters"));
             if (nsString == IntPtr.Zero)
             {
-                return '\0';
+                return string.Empty;
             }
 
             IntPtr utf8Ptr = ObjectiveCInterop.objc_msgSend(nsString, ObjectiveCInterop.Sel("UTF8String"));
             if (utf8Ptr == IntPtr.Zero)
             {
-                return '\0';
+                return string.Empty;
             }
 
-            string chars = Marshal.PtrToStringAuto(utf8Ptr);
-            if (string.IsNullOrEmpty(chars))
-            {
-                return '\0';
-            }
-
-            return chars[0];
+            return Marshal.PtrToStringUTF8(utf8Ptr) ?? string.Empty;
         }
 
         /// <summary>
@@ -579,6 +634,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
             { 109, ConsoleKey.F10 },
             { 103, ConsoleKey.F11 },
             { 111, ConsoleKey.F12 },
+            { 54, ConsoleKey.RightWindows },
             { 55, ConsoleKey.LeftWindows }
         };
 
@@ -748,7 +804,14 @@ namespace Alis.Core.Graphic.Platforms.Osx
         /// <returns>true if characters were available; otherwise, false.</returns>
         public bool TryGetLastInputCharacters(out string chars)
         {
-            chars = "";
+            if (pendingInputCharacters.Length > 0)
+            {
+                chars = pendingInputCharacters.ToString();
+                pendingInputCharacters.Clear();
+                return true;
+            }
+
+            chars = string.Empty;
             return false;
         }
 

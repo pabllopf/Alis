@@ -87,6 +87,15 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
         private static extern void CGEventKeyboardSetUnicodeString(IntPtr eventRef, ulong stringLength, IntPtr unicodeString, ulong flags);
 
         /// <summary>
+        ///     Sets the modifier flags on a synthesized CoreGraphics event.
+        /// </summary>
+        /// <param name="eventRef">The event reference.</param>
+        /// <param name="flags">The modifier flags.</param>
+        [ExcludeFromCodeCoverage]
+        [DllImport(CoreGraphicsPath)]
+        private static extern void CGEventSetFlags(IntPtr eventRef, ulong flags);
+
+        /// <summary>
         ///     Verifies that GetMouseState returns a cloned array so callers cannot corrupt the internal state.
         /// </summary>
         [Fact]
@@ -288,13 +297,109 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
         }
 
         /// <summary>
+        ///     Verifies that a synthesized letter key down buffers its printable character.
+        /// </summary>
+        [MacOsOnly]
+        public void HandleKeyDownEvent_LetterKey_BuffersInputCharacters()
+        {
+            IntPtr nsEvent = CreateKeyboardEvent(AnsiAKeyCode, 'a', true);
+
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.HandleKeyDownEvent(nsEvent);
+
+            Assert.True(platform.TryGetLastInputCharacters(out string chars));
+            Assert.Equal("a", chars);
+            Assert.False(platform.TryGetLastInputCharacters(out string empty));
+            Assert.Equal(string.Empty, empty);
+        }
+
+        /// <summary>
+        ///     Verifies that multiple key events accumulate until consumed and support UTF-8 text.
+        /// </summary>
+        [MacOsOnly]
+        public void HandleKeyDownEvent_MultipleCharacters_AccumulatesText()
+        {
+            IntPtr first = CreateKeyboardEvent(AnsiAKeyCode, 'n', true);
+            IntPtr second = CreateKeyboardEvent(1, 'ñ', true);
+
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.HandleKeyDownEvent(first);
+            platform.HandleKeyDownEvent(second);
+
+            Assert.True(platform.TryGetLastInputCharacters(out string chars));
+            Assert.Equal("nñ", chars);
+            Assert.False(platform.TryGetLastInputCharacters(out _));
+        }
+
+        /// <summary>
+        ///     Verifies that the space key maps to the spacebar and buffers a printable space.
+        /// </summary>
+        [MacOsOnly]
+        public void HandleKeyDownEvent_SpaceKey_BuffersSpace()
+        {
+            IntPtr nsEvent = CreateKeyboardEvent(49, ' ', true);
+
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.HandleKeyDownEvent(nsEvent);
+
+            Assert.True(platform.IsKeyDown(ConsoleKey.Spacebar));
+            Assert.True(platform.TryGetLastInputCharacters(out string chars));
+            Assert.Equal(" ", chars);
+        }
+
+        /// <summary>
+        ///     Verifies that special keys such as Backspace never add text characters.
+        /// </summary>
+        [MacOsOnly]
+        public void HandleKeyDownEvent_SpecialKey_DoesNotBufferText()
+        {
+            IntPtr nsEvent = CreateKeyboardEvent(51, '\0', true);
+
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.HandleKeyDownEvent(nsEvent);
+
+            Assert.True(platform.IsKeyDown(ConsoleKey.Backspace));
+            Assert.False(platform.TryGetLastInputCharacters(out string chars));
+            Assert.Equal(string.Empty, chars);
+        }
+
+        /// <summary>
+        ///     Verifies that Control and Command shortcuts suppress printable text.
+        /// </summary>
+        [MacOsOnly]
+        public void HandleKeyDownEvent_CommandModifiedKey_SuppressesText()
+        {
+            const ulong commandFlag = 1UL << 20;
+            IntPtr nsEvent = CreateKeyboardEvent(AnsiAKeyCode, 'c', true, commandFlag);
+
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.HandleKeyDownEvent(nsEvent);
+
+            Assert.True(platform.IsKeyDown(ConsoleKey.C));
+            Assert.False(platform.TryGetLastInputCharacters(out _));
+        }
+
+        /// <summary>
+        ///     Verifies that calling AppendInputCharacters with null or empty input is a no-op.
+        /// </summary>
+        [Fact]
+        public void AppendInputCharacters_NullOrEmpty_DoesNothing()
+        {
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.AppendInputCharacters(null);
+            platform.AppendInputCharacters(string.Empty);
+
+            Assert.False(platform.TryGetLastInputCharacters(out _));
+        }
+
+        /// <summary>
         ///     Creates a native key event without initializing the application
         /// </summary>
         /// <param name="keyCode">The key code</param>
         /// <param name="character">The character</param>
         /// <param name="isKeyDown">The is key down</param>
         /// <returns>The int ptr</returns>
-        private static IntPtr CreateKeyboardEvent(ushort keyCode, char character, bool isKeyDown)
+        private static IntPtr CreateKeyboardEvent(ushort keyCode, char character, bool isKeyDown, ulong flags = 0)
         {
             IntPtr appKit = ObjectiveCInterop.Dlopen(AppKitPath, 1);
             if (appKit == IntPtr.Zero)
@@ -306,6 +411,11 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
             if (cgEvent == IntPtr.Zero)
             {
                 return IntPtr.Zero;
+            }
+
+            if (flags != 0)
+            {
+                CGEventSetFlags(cgEvent, flags);
             }
 
             if (character != '\0')
