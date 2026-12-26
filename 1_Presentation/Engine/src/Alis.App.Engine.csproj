@@ -12,6 +12,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="Alis.App.Engine.Test" />
+    </ItemGroup>
+
+    <ItemGroup>
         <EmbeddedResource Include="Localization/Locales/*.json" />
         <None Update="Localization/Locales/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
