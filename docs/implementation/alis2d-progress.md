@@ -190,7 +190,7 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 
 - **Panel de validación Debug del sample** (`2_Application/Alis/samples/alis.sample.ancient.wars.sparta`):
   `DebugValidation` ejecuta 15 comprobaciones sobre catálogo de datos, 25 plantillas de misión,
-  rosters de facciones, recompensas de campaña, localización EN/ES/FR (1226 claves), wiki (193
+  rosters de facciones, recompensas de campaña, localización EN/ES/FR (1246 claves), wiki (193
   entradas), mapas personalizados, campo de pruebas, determinismo, guardado, audio, atajos,
   gráficos, red y cinemáticas; el panel modal (F4 / botón DEBUG del menú) muestra los resultados y
   acciones rápidas (desbloquear todo + recursos, revelar mapa, completar campaña, campo de pruebas,
@@ -200,3 +200,22 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Pruebas y verificación:** `DebugValidationTests` (4) y suite del sample **563/563** en
   `Debug`/`Release` × `net8.0`/`net10.0`; captura real del panel con 15/15 comprobaciones;
   build Debug sin advertencias nuevas. Commit del sample: `1e6535600`.
+
+
+## Personalización de partículas, sombras y luces en el sample (26/12/2026)
+
+- **`ParticleSystem` (Alis.Core.Graphic)**: estilo global configurable (`Density`, `SizeScale`,
+  `LifeScale`, `SpeedScale`, `OpacityScale`) y presupuesto activo (`ActiveLimit`) con emisión
+  fraccional determinista, tope por debajo de la capacidad fija y alfa escalada; valores inválidos
+  vuelven al neutro.
+- **Sample (pestaña Opciones → Efectos, `OptionsTab = 5`)**: 16 controles persistentes aplicados
+  en vivo: partículas (densidad 0.25–2x, tamaño 0.5–2x, duración 0.5–2x, velocidad 0.5–2x,
+  opacidad 0.2–1.5x, presupuesto 200–5000, viento 0–2x), sombras (opacidad 0.2–2x, suavidad
+  0.25–2x, tamaño 0.5–2x, sol X/Y -1..1) y luces (intensidad 0.25–2.5x, radio 0.5–2x, parpadeo
+  0–2x, oscuridad nocturna 0–2x); presets low/medium/high, normalización JSON, reset y UI
+  localizada EN/ES/FR (1246 claves). `ViewSync`/`ParticleEffects` y las luces/clima del HUD
+  consumen los valores.
+- **Pruebas y verificación:** 6 pruebas nuevas (`EffectsOptionsTests` 3, `GraphicsOptionsTests` 1,
+  `MultiProfileAndOptionsTests` 1, `WorldEffectsTests` 1); suite del sample **568/568** en
+  `Debug`/`Release` × `net8.0`/`net10.0`; `WorldEffectsTests` 10/10; Release `netstandard2.0` de
+  `Alis.Core.Graphic` correcta; captura de la pestaña Efectos revisada. Commit: `1dc0fee1a`.

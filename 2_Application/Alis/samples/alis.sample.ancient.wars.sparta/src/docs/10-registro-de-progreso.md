@@ -1924,7 +1924,7 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 
 - **Cobertura total en Debug:** `Game/Core/DebugValidation.cs` ejecuta 15 comprobaciones
   (datos, 25 plantillas de misión, rosters de facciones, recompensas de campaña, localización
-  EN/ES/FR con 1226 claves, wiki de 193 entradas, mapas personalizados, campo de pruebas,
+  EN/ES/FR con 1246 claves, wiki de 193 entradas, mapas personalizados, campo de pruebas,
   determinismo, roundtrip de guardado, audio de 289 clips, atajos, gráficos, red y
   cinemáticas/diálogos). En `Release` no se exponen el panel ni las acciones.
 - **Panel modal (F4 / botón DEBUG del menú):** lista las 15 comprobaciones con detalle en tooltip
@@ -1939,3 +1939,18 @@ Proyecto entonces en `samples/alis.sample.rts` (hoy renombrado, ver entrada sigu
 - **Verificación:** `DebugValidationTests` (4) + suite completa **563/563** en `Debug` y
   `Release` × `net8.0` y `net10.0`; captura real del panel con `15/15` comprobaciones en verde
   (`ALIS_RTS_DEBUG_VALIDATE=1 ALIS_RTS_SHOT=...`); build Debug sin advertencias nuevas.
+
+## 2026-12-26 — Partículas, sombras y luces totalmente personalizables
+
+- **Pestaña Efectos:** 16 ajustes nuevos persistentes y en vivo (partículas: densidad, tamaño,
+  duración, velocidad, opacidad, presupuesto, viento; sombras: opacidad, suavidad, tamaño,
+  dirección solar X/Y; luces: intensidad, radio, parpadeo, oscuridad nocturna) junto a los
+  interruptores existentes; presets de calidad y reset actualizados.
+- **Render:** `ParticleSystem` gana estilo global y presupuesto activo (emisión fraccional
+  determinista, escalado de tamaño/vida/velocidad/alfa y tope independiente de la capacidad);
+  `ParticleEffects`/`ViewSync` aplican densidad, viento y sombras configurables; las luces HUD y
+  la capa nocturna escalan con intensidad/radio/parpadeo/oscuridad.
+- **Verificación:** `EffectsOptionsTests` (3), `GraphicsOptionsTests` (+1), `MultiProfileAndOptionsTests`
+  (+1), `WorldEffectsTests` (+1); **568/568** pruebas del sample en `Debug`/`Release` × `net8.0`/
+  `net10.0`; `Alis.Core.Graphic` Release `netstandard2.0` correcta; captura de la pestaña Efectos
+  (`ALIS_RTS_SCREEN=options ALIS_RTS_OPTIONS_TAB=5`) revisada; claves EN/ES/FR: 1246.

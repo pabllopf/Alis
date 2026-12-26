@@ -667,7 +667,7 @@ sigue pendiente se lista en `11` §4 y en el backlog de `06`.
 
 - **`DebugValidation`** (`Game/Core/DebugValidation.cs`): 15 comprobaciones en compilación `Debug`
   que cubren catálogo de datos, 25 plantillas de misión, rosters de las 3 facciones, recompensas y
-  mapas/unidades especiales, paridad de localización EN/ES/FR (1226 claves), enciclopedia (193
+  mapas/unidades especiales, paridad de localización EN/ES/FR (1246 claves), enciclopedia (193
   entradas), mapas personalizados, campo de pruebas (72×56 con todos los edificios/unidades y
   desbloqueo total de tecnologías/equipos), determinismo (30 ticks con el mismo `SimHash`),
   roundtrip de guardado JSON + 10 ticks, catálogo de audio (289 clips y 5 buses), atajos,
@@ -689,3 +689,29 @@ sigue pendiente se lista en `11` §4 y en el backlog de `06`.
   Debug y vacío en Release, render del panel y acciones, cierre por scrim/botón principal y
   persistencia de la campaña completa; `DebugBuildTests`/`LocTests`/`TestingGroundsTests`
   siguen en verde. **563/563 pruebas** del sample en `Debug`/`Release` × `net8.0`/`net10.0`.
+
+## 2026-12-26 — Personalización avanzada de partículas, sombras y luces
+
+- **Pestaña Opciones → Efectos:** nueva sexta pestaña (`OptionsTab = 5`, visible también en
+  partida) con **16 controles** aplicados en vivo:
+  - **Partículas:** activar/desactivar, densidad (`0.25–2×`), tamaño (`0.5–2×`), duración
+    (`0.5–2×`), velocidad (`0.5–2×`), opacidad (`0.2–1.5×`), presupuesto activo (`200–5000`,
+    pasos de 100), influencia del viento (`0–2×`) y huellas/estelas.
+  - **Sombras:** calidad (baja/media/alta), opacidad (`0.2–2×`), suavidad (`0.25–2×`), tamaño
+    (`0.5–2×`) y dirección solar X/Y (`-1..1`) que desplaza la sombra proyectada.
+  - **Luces:** activar/desactivar dinámicas, intensidad (`0.25–2.5×`), radio (`0.5–2×`),
+    parpadeo (`0–2×`) y oscuridad nocturna (`0–2×`).
+- **Motor (`ParticleSystem`)**: estilo global configurable (`Density`, `SizeScale`, `LifeScale`,
+  `SpeedScale`, `OpacityScale`, `ActiveLimit`) con emisión fraccional determinista, límite activo
+  además de la capacidad fija y alfa escalada; `ParticleEffects.SetStyle` y `ViewSync` propagan
+  los valores del perfil (incluido el multiplicador de viento) sin limpiar partículas vivas.
+- **Luces y clima:** `DrawDynamicLights` escala tamaño/alfa/pulso con intensidad, radio, parpadeo
+  y noche; la capa nocturna y el multiplicador de oscuridad escalan juntos.
+- **Perfiles:** las 16 opciones se serializan en JSON con compatibilidad hacia atrás, se
+  normalizan a rangos válidos y los presets de calidad (`low`/`medium`/`high`) las configuran
+  coherentemente; `ResetOptions` restaura los valores originales.
+- **Pruebas:** `EffectsOptionsTests` (3: ajuste/límite/persistencia/reset, render completo de la
+  pestaña, estilo de partículas/sombras en `ViewSync`), ampliación de `GraphicsOptionsTests`,
+  `MultiProfileAndOptionsTests` y `WorldEffectsTests` (estilo y presupuesto del `ParticleSystem`);
+  **568/568** pruebas del sample en `Debug`/`Release` × `net8.0`/`net10.0`, 10/10 en
+  `WorldEffectsTests` y build `netstandard2.0` de `Alis.Core.Graphic` correcta.
