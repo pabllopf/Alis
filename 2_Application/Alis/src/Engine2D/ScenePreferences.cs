@@ -65,7 +65,7 @@ namespace Alis.Core.Engine2D
             float master = Clamp01(MasterVolume);
             float music = Clamp01(MusicVolume);
             float sfx = Clamp01(SfxVolume);
-            float ui = Math.Clamp(float.IsNaN(UiScale) ? 1f : UiScale, 0.5f, 2f);
+            float ui = EngineMath.Clamp(float.IsNaN(UiScale) ? 1f : UiScale, 0.5f, 2f);
             if (master != MasterVolume)
             {
                 MasterVolume = master;
@@ -387,7 +387,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Creates the default preferences backend.</summary>
         public static ISaveStorageBackend CreateDefaultBackend()
         {
-            if (OperatingSystem.IsBrowser())
+            if (Engine2DPlatform.IsBrowser())
             {
                 return new BrowserSaveStorageBackend();
             }

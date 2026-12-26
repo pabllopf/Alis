@@ -413,8 +413,8 @@ namespace Alis.Core.Engine2D
             }
 
             Vector2F root = upperPose.Position;
-            float l1 = MathF.Abs(upperBone.Length * upperPose.Scale.X);
-            float l2 = MathF.Abs(lowerBone.Length * lowerPose.Scale.X);
+            float l1 = EngineMathF.Abs(upperBone.Length * upperPose.Scale.X);
+            float l2 = EngineMathF.Abs(lowerBone.Length * lowerPose.Scale.X);
             if (l1 <= 0.0001f || l2 <= 0.0001f)
             {
                 result.EndPosition = pose.TryGetPose(lowerBoneId, out SceneBonePose lp) ? lp.Position : root;
@@ -424,8 +424,8 @@ namespace Alis.Core.Engine2D
 
             float dx = target.X - root.X;
             float dy = target.Y - root.Y;
-            float requestedDistance = MathF.Sqrt(dx * dx + dy * dy);
-            float minDistance = MathF.Abs(l1 - l2) + 0.0001f;
+            float requestedDistance = EngineMathF.Sqrt(dx * dx + dy * dy);
+            float minDistance = EngineMathF.Abs(l1 - l2) + 0.0001f;
             float maxDistance = l1 + l2 - 0.0001f;
             float distance = requestedDistance;
             if (distance < minDistance)
@@ -446,17 +446,17 @@ namespace Alis.Core.Engine2D
             }
 
             float baseAngle = requestedDistance > 0.0001f
-                ? MathF.Atan2(dy, dx) * (180f / MathF.PI)
+                ? EngineMathF.Atan2(dy, dx) * (180f / EngineMathF.PI)
                 : 0f;
             float cosine = (l1 * l1 + distance * distance - l2 * l2) / (2f * l1 * distance);
-            cosine = Math.Clamp(cosine, -1f, 1f);
-            float angleOffset = MathF.Acos(cosine) * (180f / MathF.PI);
+            cosine = EngineMath.Clamp(cosine, -1f, 1f);
+            float angleOffset = EngineMathF.Acos(cosine) * (180f / EngineMathF.PI);
             float sign = bendSign < 0f ? -1f : 1f;
             float upperRotation = baseAngle + sign * angleOffset;
             Vector2F upperDirection = SceneGeometry.RotateVector(new Vector2F(l1, 0f), upperRotation);
             Vector2F mid = new Vector2F(root.X + upperDirection.X, root.Y + upperDirection.Y);
             float lowerRotation = requestedDistance > 0.0001f
-                ? MathF.Atan2(dy - upperDirection.Y, dx - upperDirection.X) * (180f / MathF.PI)
+                ? EngineMathF.Atan2(dy - upperDirection.Y, dx - upperDirection.X) * (180f / EngineMathF.PI)
                 : upperRotation;
             Vector2F lowerDirection = SceneGeometry.RotateVector(new Vector2F(l2, 0f), lowerRotation);
             Vector2F end = new Vector2F(mid.X + lowerDirection.X, mid.Y + lowerDirection.Y);
@@ -480,7 +480,7 @@ namespace Alis.Core.Engine2D
         {
             float dx = a.X - b.X;
             float dy = a.Y - b.Y;
-            return MathF.Sqrt(dx * dx + dy * dy);
+            return EngineMathF.Sqrt(dx * dx + dy * dy);
         }
     }
 
@@ -554,7 +554,7 @@ namespace Alis.Core.Engine2D
                 throw new ArgumentNullException(nameof(pose));
             }
 
-            int maxInfluences = Math.Max(1, MaxInfluences);
+            int maxInfluences = EngineMath.Max(1, MaxInfluences);
             List<Vector2F> deformed = new List<Vector2F>(Vertices.Count);
             for (int v = 0; v < Vertices.Count; v++)
             {
@@ -615,8 +615,8 @@ namespace Alis.Core.Engine2D
                         vertex.BindPosition.X - bind.Position.X,
                         vertex.BindPosition.Y - bind.Position.Y);
                     Vector2F local = SceneGeometry.RotateVector(relative, -bind.Rotation);
-                    float scaleX = MathF.Abs(bind.Scale.X) < 0.0001f ? 1f : bind.Scale.X;
-                    float scaleY = MathF.Abs(bind.Scale.Y) < 0.0001f ? 1f : bind.Scale.Y;
+                    float scaleX = EngineMathF.Abs(bind.Scale.X) < 0.0001f ? 1f : bind.Scale.X;
+                    float scaleY = EngineMathF.Abs(bind.Scale.Y) < 0.0001f ? 1f : bind.Scale.Y;
                     local = new Vector2F(local.X / scaleX * current.Scale.X, local.Y / scaleY * current.Scale.Y);
                     Vector2F transformed = SceneGeometry.RotateVector(local, current.Rotation);
                     x += (current.Position.X + transformed.X) * normalized;

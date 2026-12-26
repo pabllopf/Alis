@@ -59,14 +59,14 @@ namespace Alis.Core.Engine2D
 
             if (follow != null)
             {
-                float smoothing = MathF.Max(0f, float.IsNaN(camera.Smoothing) ? 0f : camera.Smoothing);
+                float smoothing = EngineMathF.Max(0f, float.IsNaN(camera.Smoothing) ? 0f : camera.Smoothing);
                 if (smoothing <= 0f)
                 {
                     _currentCenter = target;
                 }
                 else
                 {
-                    float blend = 1f - MathF.Exp(-smoothing * MathF.Max(0f, deltaTime));
+                    float blend = 1f - EngineMathF.Exp(-smoothing * EngineMathF.Max(0f, deltaTime));
                     _currentCenter = new Vector2F(
                         _currentCenter.X + (target.X - _currentCenter.X) * blend,
                         _currentCenter.Y + (target.Y - _currentCenter.Y) * blend);
@@ -100,12 +100,12 @@ namespace Alis.Core.Engine2D
 
         private static void ClampToWorld(SceneRuntime runtime, SceneCamera2D camera, ref Vector2F center)
         {
-            float zoom = MathF.Max(0.001f, camera.Zoom);
+            float zoom = EngineMathF.Max(0.001f, camera.Zoom);
             Vector2F viewport = runtime.ViewportSize;
-            float viewWidth = MathF.Max(1f, viewport.X) / zoom;
-            float viewHeight = MathF.Max(1f, viewport.Y) / zoom;
-            float worldWidth = MathF.Max(1f, runtime.Scene.WorldSize.X);
-            float worldHeight = MathF.Max(1f, runtime.Scene.WorldSize.Y);
+            float viewWidth = EngineMathF.Max(1f, viewport.X) / zoom;
+            float viewHeight = EngineMathF.Max(1f, viewport.Y) / zoom;
+            float worldWidth = EngineMathF.Max(1f, runtime.Scene.WorldSize.X);
+            float worldHeight = EngineMathF.Max(1f, runtime.Scene.WorldSize.Y);
             float halfWidth = viewWidth * 0.5f;
             float halfHeight = viewHeight * 0.5f;
 
@@ -115,8 +115,8 @@ namespace Alis.Core.Engine2D
             float maxY = worldHeight > viewHeight ? worldHeight - halfHeight : worldHeight * 0.5f;
 
             center = new Vector2F(
-                Math.Clamp(center.X, minX, maxX),
-                Math.Clamp(center.Y, minY, maxY));
+                EngineMath.Clamp(center.X, minX, maxX),
+                EngineMath.Clamp(center.Y, minY, maxY));
         }
     }
 }

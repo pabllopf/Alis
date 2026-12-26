@@ -210,8 +210,8 @@ namespace Alis.Core.Engine2D
             Position = position;
             Depth = depth;
             RootId = rootId;
-            Particles = new ParticleSystem(Math.Max(1, config.MaxParticles), seed);
-            DelayRemaining = MathF.Max(0f, config.StartDelay);
+            Particles = new ParticleSystem(EngineMath.Max(1, config.MaxParticles), seed);
+            DelayRemaining = EngineMathF.Max(0f, config.StartDelay);
             Playing = true;
         }
 
@@ -342,8 +342,8 @@ namespace Alis.Core.Engine2D
             }
 
             SceneVfxEmitter config = emitter.Clone();
-            config.MaxParticles = Math.Max(1, config.MaxParticles);
-            config.Duration = MathF.Max(0.0001f, config.Duration);
+            config.MaxParticles = EngineMath.Max(1, config.MaxParticles);
+            config.Duration = EngineMathF.Max(0.0001f, config.Duration);
             int id = _nextEffectId++;
             SceneVfxEffect effect = new SceneVfxEffect(id, config, position, seedOverride ?? config.Seed, 0, id);
             _effects.Add(effect);
@@ -393,7 +393,7 @@ namespace Alis.Core.Engine2D
 
             effect.Position = position;
             effect.Particles.Clear();
-            effect.DelayRemaining = MathF.Max(0f, effect.Config.StartDelay);
+            effect.DelayRemaining = EngineMathF.Max(0f, effect.Config.StartDelay);
             effect.RateAccumulator = 0f;
             effect.CycleTime = 0f;
             effect.ActiveElapsed = 0f;
@@ -423,7 +423,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            float dt = MathF.Min(deltaTime, 1f);
+            float dt = EngineMathF.Min(deltaTime, 1f);
             List<SceneVfxEffect> snapshot = new List<SceneVfxEffect>(_effects);
             for (int i = 0; i < snapshot.Count; i++)
             {
@@ -431,7 +431,7 @@ namespace Alis.Core.Engine2D
                 float remaining = dt;
                 if (effect.DelayRemaining > 0f)
                 {
-                    float consumed = MathF.Min(remaining, effect.DelayRemaining);
+                    float consumed = EngineMathF.Min(remaining, effect.DelayRemaining);
                     effect.DelayRemaining -= consumed;
                     remaining -= consumed;
                     if (effect.DelayRemaining > 0.00001f || remaining <= 0.00001f)
@@ -458,7 +458,7 @@ namespace Alis.Core.Engine2D
             }
 
             int drawn = 0;
-            float safeZoom = MathF.Max(0.0001f, zoom);
+            float safeZoom = EngineMathF.Max(0.0001f, zoom);
             for (int e = 0; e < _effects.Count; e++)
             {
                 SceneVfxEffect effect = _effects[e];
@@ -467,7 +467,7 @@ namespace Alis.Core.Engine2D
                     Particle particle = effect.Particles.Particles[i];
                     float screenX = framebuffer.Width * 0.5f + (particle.Position.X - cameraCenter.X) * safeZoom;
                     float screenY = framebuffer.Height * 0.5f + (particle.Position.Y - cameraCenter.Y) * safeZoom;
-                    float radius = MathF.Max(0.5f, particle.CurrentSize * safeZoom * 0.5f * MathF.Max(0.05f, particle.Stretch));
+                    float radius = EngineMathF.Max(0.5f, particle.CurrentSize * safeZoom * 0.5f * EngineMathF.Max(0.05f, particle.Stretch));
                     Color color = particle.CurrentColor;
                     Vector4F normalized = new Vector4F(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f);
                     framebuffer.FillCircle(screenX, screenY, radius, normalized);
@@ -489,11 +489,11 @@ namespace Alis.Core.Engine2D
                 float step;
                 if (config.Loop)
                 {
-                    step = MathF.Min(remaining, MathF.Max(0.000001f, duration - effect.CycleTime));
+                    step = EngineMathF.Min(remaining, EngineMathF.Max(0.000001f, duration - effect.CycleTime));
                 }
                 else
                 {
-                    step = MathF.Min(remaining, MathF.Max(0f, duration - effect.CycleTime));
+                    step = EngineMathF.Min(remaining, EngineMathF.Max(0f, duration - effect.CycleTime));
                 }
 
                 float oldTime = effect.CycleTime;
@@ -542,7 +542,7 @@ namespace Alis.Core.Engine2D
             if (config.Rate > 0f)
             {
                 effect.RateAccumulator += config.Rate * span;
-                int count = (int)MathF.Floor(effect.RateAccumulator + 0.00001f);
+                int count = (int)EngineMathF.Floor(effect.RateAccumulator + 0.00001f);
                 if (count > 0)
                 {
                     effect.RateAccumulator -= count;
@@ -581,15 +581,15 @@ namespace Alis.Core.Engine2D
             }
 
             SceneVfxEmitter config = effect.Config;
-            int remainingBudget = Math.Max(0, GlobalParticleBudget - ActiveParticleCount);
-            int capacityRemaining = Math.Max(0, config.MaxParticles - effect.ParticleCount);
-            int capacityAllowed = Math.Min(requested, capacityRemaining);
+            int remainingBudget = EngineMath.Max(0, GlobalParticleBudget - ActiveParticleCount);
+            int capacityRemaining = EngineMath.Max(0, config.MaxParticles - effect.ParticleCount);
+            int capacityAllowed = EngineMath.Min(requested, capacityRemaining);
             if (capacityAllowed < requested)
             {
                 DiscardedByCapacity += requested - capacityAllowed;
             }
 
-            int allowed = Math.Min(capacityAllowed, remainingBudget);
+            int allowed = EngineMath.Min(capacityAllowed, remainingBudget);
             if (allowed < capacityAllowed)
             {
                 DiscardedByBudget += capacityAllowed - allowed;
@@ -604,7 +604,7 @@ namespace Alis.Core.Engine2D
             {
                 Count = allowed,
                 Position = effect.Position,
-                SpawnRadius = config.Shape == SceneVfxShape.Point ? 0f : MathF.Max(0f, config.SpawnRadius),
+                SpawnRadius = config.Shape == SceneVfxShape.Point ? 0f : EngineMathF.Max(0f, config.SpawnRadius),
                 DirectionDegrees = config.DirectionDegrees,
                 SpreadDegrees = config.SpreadDegrees,
                 SpeedMin = config.SpeedMin,
@@ -619,7 +619,7 @@ namespace Alis.Core.Engine2D
                 EndColor = ToColor(config.EndColor),
                 Acceleration = config.Acceleration,
                 Drag = config.Drag,
-                Stretch = MathF.Max(0.05f, config.Stretch),
+                Stretch = EngineMathF.Max(0.05f, config.Stretch),
                 Shape = ParticleShape.Soft,
                 Depth = config.Depth
             };
@@ -630,7 +630,7 @@ namespace Alis.Core.Engine2D
         {
             effect.DelayRemaining = 0f;
             float duration = effect.Config.Duration;
-            int steps = Math.Clamp((int)MathF.Ceiling(duration * 30f), 1, 120);
+            int steps = EngineMath.Clamp((int)EngineMathF.Ceiling(duration * 30f), 1, 120);
             float dt = duration / steps;
             for (int i = 0; i < steps && effect.Playing; i++)
             {
@@ -641,7 +641,7 @@ namespace Alis.Core.Engine2D
 
         private void EmitSubEmitters(SceneVfxEffect parent, SceneVfxSubEmitterTrigger trigger)
         {
-            if (parent.Depth >= Math.Max(0, MaxSubEmitterDepth))
+            if (parent.Depth >= EngineMath.Max(0, MaxSubEmitterDepth))
             {
                 return;
             }
@@ -661,8 +661,8 @@ namespace Alis.Core.Engine2D
 
                 int depth = parent.Depth + 1;
                 SceneVfxEmitter childConfig = sub.Emitter.Clone();
-                childConfig.MaxParticles = Math.Max(1, childConfig.MaxParticles);
-                childConfig.Duration = MathF.Max(0.0001f, childConfig.Duration);
+                childConfig.MaxParticles = EngineMath.Max(1, childConfig.MaxParticles);
+                childConfig.Duration = EngineMathF.Max(0.0001f, childConfig.Duration);
                 int id = _nextEffectId++;
                 SceneVfxEffect child = new SceneVfxEffect(id, childConfig,
                     new Vector2F(parent.Position.X + sub.Offset.X, parent.Position.Y + sub.Offset.Y),
@@ -684,8 +684,8 @@ namespace Alis.Core.Engine2D
 
         private static byte ToByte(float value)
         {
-            float clamped = float.IsNaN(value) ? 0f : Math.Clamp(value, 0f, 1f);
-            return (byte)Math.Round(clamped * 255f);
+            float clamped = float.IsNaN(value) ? 0f : EngineMath.Clamp(value, 0f, 1f);
+            return (byte)EngineMath.Round(clamped * 255f);
         }
     }
 
@@ -742,14 +742,14 @@ namespace Alis.Core.Engine2D
         /// <summary>Adds a world position sample; a teleport distance starts a fresh segment.</summary>
         public bool AddPoint(Vector2F position)
         {
-            MaxPoints = Math.Max(1, MaxPoints);
+            MaxPoints = EngineMath.Max(1, MaxPoints);
             if (_positions.Count > 0)
             {
                 Vector2F last = _positions[_positions.Count - 1];
                 float dx = position.X - last.X;
                 float dy = position.Y - last.Y;
-                float distance = MathF.Sqrt(dx * dx + dy * dy);
-                if (distance > MathF.Max(0.0001f, TeleportDistance))
+                float distance = EngineMathF.Sqrt(dx * dx + dy * dy);
+                if (distance > EngineMathF.Max(0.0001f, TeleportDistance))
                 {
                     Reset(true);
                     _positions.Add(position);
@@ -757,7 +757,7 @@ namespace Alis.Core.Engine2D
                     return true;
                 }
 
-                if (distance < MathF.Max(0f, MinDistance))
+                if (distance < EngineMathF.Max(0f, MinDistance))
                 {
                     return false;
                 }
@@ -787,7 +787,7 @@ namespace Alis.Core.Engine2D
                 _ages[i] += deltaTime;
             }
 
-            while (_positions.Count > 0 && _ages[0] > MathF.Max(0.0001f, MaxAge))
+            while (_positions.Count > 0 && _ages[0] > EngineMathF.Max(0.0001f, MaxAge))
             {
                 _positions.RemoveAt(0);
                 _ages.RemoveAt(0);
@@ -808,7 +808,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Gets the interpolation color for a normalized age in 0..1.</summary>
         public Vector4F GetColor(float normalizedAge)
         {
-            float t = Math.Clamp(normalizedAge, 0f, 1f);
+            float t = EngineMath.Clamp(normalizedAge, 0f, 1f);
             return new Vector4F(
                 StartColor.X + (EndColor.X - StartColor.X) * t,
                 StartColor.Y + (EndColor.Y - StartColor.Y) * t,

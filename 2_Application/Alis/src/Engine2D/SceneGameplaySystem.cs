@@ -179,8 +179,8 @@ namespace Alis.Core.Engine2D
 
         private void UpdatePlayerController(SceneRuntime runtime, SceneObject sceneObject, SceneBehavior behavior, float deltaTime)
         {
-            float speed = MathF.Abs(Sanitize(behavior.Speed, 150f));
-            float jump = MathF.Abs(Sanitize(behavior.JumpSpeed, 420f));
+            float speed = EngineMathF.Abs(Sanitize(behavior.Speed, 150f));
+            float jump = EngineMathF.Abs(Sanitize(behavior.JumpSpeed, 420f));
             SceneInputSystem input = runtime.Input;
             float moveX = input != null ? input.MoveX : 0f;
             float moveY = input != null ? input.MoveY : 0f;
@@ -221,8 +221,8 @@ namespace Alis.Core.Engine2D
                 state.Initialized = true;
             }
 
-            float speed = MathF.Abs(Sanitize(behavior.Speed, 120f));
-            float range = MathF.Max(1f, MathF.Abs(Sanitize(behavior.Range, 100f)));
+            float speed = EngineMathF.Abs(Sanitize(behavior.Speed, 120f));
+            float range = EngineMathF.Max(1f, EngineMathF.Abs(Sanitize(behavior.Range, 100f)));
             if (speed <= 0f)
             {
                 return;
@@ -286,14 +286,14 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            float speed = MathF.Abs(Sanitize(behavior.Speed, 120f));
+            float speed = EngineMathF.Abs(Sanitize(behavior.Speed, 120f));
             if (speed <= 0f)
             {
                 return;
             }
 
             Vector2F delta = new Vector2F(target.Position.X - sceneObject.Position.X, target.Position.Y - sceneObject.Position.Y);
-            float distance = MathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
+            float distance = EngineMathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
             if (distance <= 0.0001f)
             {
                 sceneObject.Velocity = Vector2F.Zero;
@@ -313,7 +313,7 @@ namespace Alis.Core.Engine2D
             }
             else
             {
-                float step = MathF.Min(distance, speed * deltaTime);
+                float step = EngineMathF.Min(distance, speed * deltaTime);
                 sceneObject.Position = new Vector2F(
                     sceneObject.Position.X + direction.X * step,
                     sceneObject.Position.Y + direction.Y * step);
@@ -331,12 +331,12 @@ namespace Alis.Core.Engine2D
             }
 
             state.Elapsed += deltaTime;
-            float frequency = MathF.Abs(Sanitize(behavior.Frequency, 1f));
+            float frequency = EngineMathF.Abs(Sanitize(behavior.Frequency, 1f));
             float range = Sanitize(behavior.Range, 100f);
-            float phase = state.Elapsed * MathF.PI * 2f * frequency;
-            float offsetX = MathF.Sin(phase) * range;
+            float phase = state.Elapsed * EngineMathF.PI * 2f * frequency;
+            float offsetX = EngineMathF.Sin(phase) * range;
             Vector2F position = new Vector2F(state.Origin.X + offsetX, state.Origin.Y);
-            Vector2F velocity = new Vector2F(MathF.Cos(phase) * MathF.PI * 2f * frequency * range, 0f);
+            Vector2F velocity = new Vector2F(EngineMathF.Cos(phase) * EngineMathF.PI * 2f * frequency * range, 0f);
 
             if (runtime.Physics != null && runtime.Physics.TryGetBody(sceneObject.Id, out _))
             {

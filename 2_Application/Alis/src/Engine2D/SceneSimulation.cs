@@ -20,7 +20,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            float dt = System.Math.Clamp(deltaTime, 0f, 0.05f);
+            float dt = EngineMath.Clamp(deltaTime, 0f, 0.05f);
             if (dt <= 0f)
             {
                 return;

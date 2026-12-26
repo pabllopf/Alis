@@ -127,7 +127,7 @@ namespace Alis.Core.Engine2D
                 return false;
             }
 
-            float distanceLimit = MathF.Max(0.001f, maxDistance);
+            float distanceLimit = EngineMathF.Max(0.001f, maxDistance);
             return _engine.PlayAt(
                 ClipKey(clipId),
                 position.X,
@@ -190,8 +190,8 @@ namespace Alis.Core.Engine2D
                 return false;
             }
 
-            float volume = Math.Clamp(float.IsNaN(sceneObject.AudioVolume) ? 0f : sceneObject.AudioVolume, 0f, 1f);
-            float maxDistance = MathF.Max(0.001f, float.IsNaN(sceneObject.AudioMaxDistance) ? 1f : sceneObject.AudioMaxDistance);
+            float volume = EngineMath.Clamp(float.IsNaN(sceneObject.AudioVolume) ? 0f : sceneObject.AudioVolume, 0f, 1f);
+            float maxDistance = EngineMathF.Max(0.001f, float.IsNaN(sceneObject.AudioMaxDistance) ? 1f : sceneObject.AudioMaxDistance);
             Vector2F position = sceneObject.Position;
 
             if (definition.Loop)
@@ -315,7 +315,7 @@ namespace Alis.Core.Engine2D
         {
             float dx = position.X - _listenerPosition.X;
             float dy = position.Y - _listenerPosition.Y;
-            float distance = MathF.Sqrt(dx * dx + dy * dy);
+            float distance = EngineMathF.Sqrt(dx * dx + dy * dy);
             return AudioEngine.Attenuation(distance, maxDistance);
         }
 

@@ -252,7 +252,7 @@ namespace Alis.Core.Engine2D
                 TimelineId = timelineId,
                 IsDefault = isDefault,
                 Speed = speed,
-                Length = MathF.Max(0.0001f, length)
+                Length = EngineMathF.Max(0.0001f, length)
             };
             States.Add(state);
             return state;
@@ -267,7 +267,7 @@ namespace Alis.Core.Engine2D
                 FromState = fromState,
                 ToState = toState,
                 Priority = priority,
-                Duration = MathF.Max(0f, duration),
+                Duration = EngineMathF.Max(0f, duration),
                 ExitTime = exitTime
             };
             if (conditions != null)
@@ -425,7 +425,7 @@ namespace Alis.Core.Engine2D
             PreviousState = string.IsNullOrEmpty(CurrentState) ? string.Empty : CurrentState;
             CurrentState = stateName;
             StateTime = 0f;
-            LastTransitionDuration = MathF.Max(0f, crossFadeDuration);
+            LastTransitionDuration = EngineMathF.Max(0f, crossFadeDuration);
             LastBlendWeight = LastTransitionDuration <= 0.0001f ? 1f : 0f;
             TotalTransitions++;
             return true;
@@ -445,7 +445,7 @@ namespace Alis.Core.Engine2D
                 }
             }
 
-            float dt = MathF.Max(0f, deltaTime);
+            float dt = EngineMathF.Max(0f, deltaTime);
             SceneAnimatorState current = FindState(CurrentState);
             if (current != null)
             {
@@ -453,7 +453,7 @@ namespace Alis.Core.Engine2D
             }
 
             int guard = 0;
-            int maxTransitions = Math.Max(1, MaxTransitionsPerTick);
+            int maxTransitions = EngineMath.Max(1, MaxTransitionsPerTick);
             while (guard++ < maxTransitions)
             {
                 SceneAnimatorTransition chosen = SelectTransition(current);
@@ -491,7 +491,7 @@ namespace Alis.Core.Engine2D
 
             if (LastTransitionDuration > 0.0001f && LastBlendWeight < 1f)
             {
-                LastBlendWeight = Math.Clamp(StateTime / LastTransitionDuration, 0f, 1f);
+                LastBlendWeight = EngineMath.Clamp(StateTime / LastTransitionDuration, 0f, 1f);
             }
             else
             {
@@ -616,7 +616,7 @@ namespace Alis.Core.Engine2D
                         return parameter.TriggerValue == condition.BoolValue;
                     }
 
-                    return MathF.Abs(ReadNumeric(parameter) - condition.Threshold) < 0.0001f;
+                    return EngineMathF.Abs(ReadNumeric(parameter) - condition.Threshold) < 0.0001f;
                 case SceneAnimatorConditionMode.NotEquals:
                     return !EvaluateCondition(new SceneAnimatorCondition
                     {
@@ -758,7 +758,7 @@ namespace Alis.Core.Engine2D
 
             for (int i = 0; i < Samples.Count; i++)
             {
-                if (MathF.Abs(Samples[i].X - x) < 0.00001f && MathF.Abs(Samples[i].Y - y) < 0.00001f)
+                if (EngineMathF.Abs(Samples[i].X - x) < 0.00001f && EngineMathF.Abs(Samples[i].Y - y) < 0.00001f)
                 {
                     result.Add(new SceneAnimatorBlendWeight(Samples[i].TimelineId, 1f));
                     return result;
@@ -772,7 +772,7 @@ namespace Alis.Core.Engine2D
                 float dx = Samples[i].X - x;
                 float dy = Samples[i].Y - y;
                 float distanceSquared = dx * dx + dy * dy;
-                float weight = 1f / MathF.Max(0.0001f, distanceSquared);
+                float weight = 1f / EngineMathF.Max(0.0001f, distanceSquared);
                 rawWeights[i] = weight;
                 total += weight;
             }

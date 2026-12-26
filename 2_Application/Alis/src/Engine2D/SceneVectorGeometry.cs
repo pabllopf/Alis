@@ -94,7 +94,7 @@ namespace Alis.Core.Engine2D
         public SceneVectorPath AddCircle(Vector2F center, float radius)
         {
             const float kappa = 0.5522848f;
-            float r = MathF.Max(0.0001f, radius);
+            float r = EngineMathF.Max(0.0001f, radius);
             float k = r * kappa;
             Vector2F top = new Vector2F(center.X, center.Y - r);
             Vector2F right = new Vector2F(center.X + r, center.Y);
@@ -112,8 +112,8 @@ namespace Alis.Core.Engine2D
         public List<Vector2F> Sample(float tolerance = 0.5f, int maxSegmentsPerCurve = 64)
         {
             List<Vector2F> points = new List<Vector2F>();
-            float tol = MathF.Max(0.0001f, tolerance);
-            int maxDepth = Math.Clamp(maxSegmentsPerCurve, 1, 256);
+            float tol = EngineMathF.Max(0.0001f, tolerance);
+            int maxDepth = EngineMath.Clamp(maxSegmentsPerCurve, 1, 256);
             if (Segments.Count == 0)
             {
                 return points;
@@ -174,7 +174,7 @@ namespace Alis.Core.Engine2D
         private static void SubdivideCubic(List<Vector2F> points, Vector2F p0, Vector2F p1, Vector2F p2, Vector2F p3,
             float tolerance, int maxDepth, int depth)
         {
-            if (depth >= maxDepth || MathF.Max(DistancePointToLine(p1, p0, p3), DistancePointToLine(p2, p0, p3)) <= tolerance)
+            if (depth >= maxDepth || EngineMathF.Max(DistancePointToLine(p1, p0, p3), DistancePointToLine(p2, p0, p3)) <= tolerance)
             {
                 AddIfDistinct(points, p3);
                 return;
@@ -204,13 +204,13 @@ namespace Alis.Core.Engine2D
         {
             float dx = b.X - a.X;
             float dy = b.Y - a.Y;
-            float length = MathF.Sqrt(dx * dx + dy * dy);
+            float length = EngineMathF.Sqrt(dx * dx + dy * dy);
             if (length <= 0.00001f)
             {
-                return MathF.Sqrt(DistanceSquared(point, a));
+                return EngineMathF.Sqrt(DistanceSquared(point, a));
             }
 
-            return MathF.Abs(dy * point.X - dx * point.Y + b.X * a.Y - b.Y * a.X) / length;
+            return EngineMathF.Abs(dy * point.X - dx * point.Y + b.X * a.Y - b.Y * a.X) / length;
         }
 
         private static float DistanceSquared(Vector2F a, Vector2F b) => DistanceSquaredStatic(a, b);
@@ -246,7 +246,7 @@ namespace Alis.Core.Engine2D
                 Vector2F a = Vertices[Indices[i]];
                 Vector2F b = Vertices[Indices[i + 1]];
                 Vector2F c = Vertices[Indices[i + 2]];
-                area += MathF.Abs((b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y)) * 0.5f;
+                area += EngineMathF.Abs((b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y)) * 0.5f;
             }
 
             return area;
@@ -298,10 +298,10 @@ namespace Alis.Core.Engine2D
             float maxY = minY;
             for (int i = 1; i < Vertices.Count; i++)
             {
-                minX = MathF.Min(minX, Vertices[i].X);
-                minY = MathF.Min(minY, Vertices[i].Y);
-                maxX = MathF.Max(maxX, Vertices[i].X);
-                maxY = MathF.Max(maxY, Vertices[i].Y);
+                minX = EngineMathF.Min(minX, Vertices[i].X);
+                minY = EngineMathF.Min(minY, Vertices[i].Y);
+                maxX = EngineMathF.Max(maxX, Vertices[i].X);
+                maxY = EngineMathF.Max(maxY, Vertices[i].Y);
             }
 
             return new Bounds2D(new Vector2F(minX, minY), new Vector2F(maxX, maxY));
@@ -478,7 +478,7 @@ namespace Alis.Core.Engine2D
             float max = points[0].X;
             for (int i = 1; i < points.Count; i++)
             {
-                max = MathF.Max(max, points[i].X);
+                max = EngineMathF.Max(max, points[i].X);
             }
 
             return max;
@@ -491,7 +491,7 @@ namespace Alis.Core.Engine2D
             for (int i = 1; i < hole.Count; i++)
             {
                 if (hole[i].X > hole[holeIndex].X ||
-                    MathF.Abs(hole[i].X - hole[holeIndex].X) < 0.00001f && hole[i].Y < hole[holeIndex].Y)
+                    EngineMathF.Abs(hole[i].X - hole[holeIndex].X) < 0.00001f && hole[i].Y < hole[holeIndex].Y)
                 {
                     holeIndex = i;
                 }
@@ -506,10 +506,10 @@ namespace Alis.Core.Engine2D
             {
                 Vector2F a = outer[i];
                 Vector2F b = outer[(i + 1) % outer.Count];
-                float minY = MathF.Min(a.Y, b.Y);
-                float maxY = MathF.Max(a.Y, b.Y);
+                float minY = EngineMathF.Min(a.Y, b.Y);
+                float maxY = EngineMathF.Max(a.Y, b.Y);
                 if (holePoint.Y < minY - 0.00001f || holePoint.Y > maxY + 0.00001f ||
-                    MathF.Abs(a.Y - b.Y) < 0.00001f)
+                    EngineMathF.Abs(a.Y - b.Y) < 0.00001f)
                 {
                     continue;
                 }
@@ -714,7 +714,7 @@ namespace Alis.Core.Engine2D
             float total = 0f;
             for (int i = 0; i < pattern.Count; i++)
             {
-                float length = MathF.Max(0.0001f, pattern[i]);
+                float length = EngineMathF.Max(0.0001f, pattern[i]);
                 lengths.Add(length);
                 total += length;
             }
@@ -751,7 +751,7 @@ namespace Alis.Core.Engine2D
                 Vector2F b = points[(s + 1) % points.Count];
                 float dx = b.X - a.X;
                 float dy = b.Y - a.Y;
-                float segmentLength = MathF.Sqrt(dx * dx + dy * dy);
+                float segmentLength = EngineMathF.Sqrt(dx * dx + dy * dy);
                 if (segmentLength <= 0.00001f)
                 {
                     continue;
@@ -760,7 +760,7 @@ namespace Alis.Core.Engine2D
                 float traversed = 0f;
                 while (traversed < segmentLength - 0.00001f)
                 {
-                    float step = MathF.Min(patternRemaining, segmentLength - traversed);
+                    float step = EngineMathF.Min(patternRemaining, segmentLength - traversed);
                     float t0 = traversed / segmentLength;
                     float t1 = (traversed + step) / segmentLength;
                     Vector2F p0 = new Vector2F(a.X + dx * t0, a.Y + dy * t0);
@@ -846,7 +846,7 @@ namespace Alis.Core.Engine2D
             Vector2F b = new Vector2F(vertex.X + normalB.X * halfWidth, vertex.Y + normalB.Y * halfWidth);
             // Intersect offset lines a + t*prevDir and b + s*nextDir.
             float det = previousDirection.X * nextDirection.Y - previousDirection.Y * nextDirection.X;
-            if (MathF.Abs(det) < 0.00001f)
+            if (EngineMathF.Abs(det) < 0.00001f)
             {
                 return new Vector2F((a.X + b.X) * 0.5f, (a.Y + b.Y) * 0.5f);
             }
@@ -855,8 +855,8 @@ namespace Alis.Core.Engine2D
             Vector2F miter = new Vector2F(a.X + previousDirection.X * t, a.Y + previousDirection.Y * t);
             float dx = miter.X - vertex.X;
             float dy = miter.Y - vertex.Y;
-            float distance = MathF.Sqrt(dx * dx + dy * dy);
-            float limit = MathF.Max(1f, miterLimit) * halfWidth;
+            float distance = EngineMathF.Sqrt(dx * dx + dy * dy);
+            float limit = EngineMathF.Max(1f, miterLimit) * halfWidth;
             if (distance > limit)
             {
                 usedBevel = true;
@@ -969,7 +969,7 @@ namespace Alis.Core.Engine2D
         {
             float dx = b.X - a.X;
             float dy = b.Y - a.Y;
-            float length = MathF.Sqrt(dx * dx + dy * dy);
+            float length = EngineMathF.Sqrt(dx * dx + dy * dy);
             return length <= 0.00001f ? default : new Vector2F(dx / length, dy / length);
         }
 
@@ -1007,9 +1007,9 @@ namespace Alis.Core.Engine2D
             mesh.Vertices.Add(center);
             for (int i = 0; i <= segments; i++)
             {
-                float angle = i * (MathF.PI * 2f / segments);
-                mesh.Vertices.Add(new Vector2F(center.X + MathF.Cos(angle) * radius,
-                    center.Y + MathF.Sin(angle) * radius));
+                float angle = i * (EngineMathF.PI * 2f / segments);
+                mesh.Vertices.Add(new Vector2F(center.X + EngineMathF.Cos(angle) * radius,
+                    center.Y + EngineMathF.Sin(angle) * radius));
             }
 
             for (int i = 0; i < segments; i++)
@@ -1092,7 +1092,7 @@ namespace Alis.Core.Engine2D
             }
             else
             {
-                d = Math.Clamp(d, 0f, TotalLength);
+                d = EngineMath.Clamp(d, 0f, TotalLength);
             }
 
             int index = 0;
@@ -1103,7 +1103,7 @@ namespace Alis.Core.Engine2D
 
             float segmentStart = _cumulative[index];
             float segmentLength = _cumulative[index + 1] - segmentStart;
-            float t = segmentLength <= 0.00001f ? 0f : Math.Clamp((d - segmentStart) / segmentLength, 0f, 1f);
+            float t = segmentLength <= 0.00001f ? 0f : EngineMath.Clamp((d - segmentStart) / segmentLength, 0f, 1f);
             Vector2F a = _points[index];
             Vector2F b = _points[index + 1];
             position = new Vector2F(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
@@ -1113,7 +1113,7 @@ namespace Alis.Core.Engine2D
 
         private static Vector2F Normalize(Vector2F value)
         {
-            float length = MathF.Sqrt(value.X * value.X + value.Y * value.Y);
+            float length = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);
             return length <= 0.00001f ? default : new Vector2F(value.X / length, value.Y / length);
         }
 
@@ -1121,7 +1121,7 @@ namespace Alis.Core.Engine2D
         {
             float dx = a.X - b.X;
             float dy = a.Y - b.Y;
-            return MathF.Sqrt(dx * dx + dy * dy);
+            return EngineMathF.Sqrt(dx * dx + dy * dy);
         }
     }
 
@@ -1134,7 +1134,7 @@ namespace Alis.Core.Engine2D
         public SceneVectorPathFollower(SceneVectorPathSampler sampler, float speed = 50f)
         {
             _sampler = sampler ?? throw new ArgumentNullException(nameof(sampler));
-            Speed = MathF.Max(0f, speed);
+            Speed = EngineMathF.Max(0f, speed);
         }
 
         /// <summary>Gets or sets the linear speed in world units per second.</summary>
@@ -1166,7 +1166,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            Distance += MathF.Max(0f, Speed) * deltaTime;
+            Distance += EngineMathF.Max(0f, Speed) * deltaTime;
             if (!_sampler.Closed && Distance >= _sampler.TotalLength)
             {
                 Distance = _sampler.TotalLength;

@@ -463,8 +463,8 @@ namespace Alis.Core.Engine2D
                     {
                         SceneGraphNode node = Nodes[i];
                         if (node != null &&
-                            MathF.Abs(node.Position.X - candidate.X) < 180f &&
-                            MathF.Abs(node.Position.Y - candidate.Y) < 90f)
+                            EngineMathF.Abs(node.Position.X - candidate.X) < 180f &&
+                            EngineMathF.Abs(node.Position.Y - candidate.Y) < 90f)
                         {
                             occupied = true;
                             break;

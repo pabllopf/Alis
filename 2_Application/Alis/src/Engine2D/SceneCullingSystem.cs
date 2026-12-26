@@ -30,7 +30,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            Bounds2D cullBounds = viewBounds.Expand(64f / MathF.Max(0.0001f, zoom));
+            Bounds2D cullBounds = viewBounds.Expand(64f / EngineMathF.Max(0.0001f, zoom));
             LastCullBounds = cullBounds;
             GameObjectQueryEnumerator.QueryEnumerable entities =
                 runtime.Ecs.EcsScene.Query<With<SceneEcsRenderableTag>>().EnumerateWithEntities();

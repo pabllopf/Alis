@@ -25,7 +25,7 @@ namespace Alis.Core.Engine2D
             }
 
             string safeName = SanitizeName(sceneName);
-            if (OperatingSystem.IsBrowser())
+            if (Engine2DPlatform.IsBrowser())
             {
                 string key = BrowserPrefix + safeName;
                 bool saved = EmscriptenWeb.StorageSet(key, json);
@@ -58,7 +58,7 @@ namespace Alis.Core.Engine2D
             location = string.Empty;
             string safeName = SanitizeName(sceneName);
 
-            if (OperatingSystem.IsBrowser())
+            if (Engine2DPlatform.IsBrowser())
             {
                 string key = BrowserPrefix + safeName;
                 json = EmscriptenWeb.StorageGet(key);
@@ -98,7 +98,7 @@ namespace Alis.Core.Engine2D
             }
 
             string safeName = SanitizeName(sceneName);
-            if (OperatingSystem.IsBrowser())
+            if (Engine2DPlatform.IsBrowser())
             {
                 string key = BrowserPrefix + safeName;
                 if (EmscriptenWeb.StorageGet(key) == null)
@@ -144,7 +144,7 @@ namespace Alis.Core.Engine2D
         public static List<string> ListScenes(string projectRoot)
         {
             List<string> scenes = new List<string>();
-            if (OperatingSystem.IsBrowser())
+            if (Engine2DPlatform.IsBrowser())
             {
                 string[] keys = EmscriptenWeb.StorageKeys("scene.");
                 for (int i = 0; i < keys.Length; i++)

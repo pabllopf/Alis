@@ -740,7 +740,7 @@ namespace Alis.Core.Engine2D
                     instance.LocalToSceneId[template.Id] = sceneId;
                 }
 
-                maxSceneId = Math.Max(maxSceneId, sceneId);
+                maxSceneId = EngineMath.Max(maxSceneId, sceneId);
                 SceneObject existing = scene.FindObject(sceneId);
                 if (existing != null)
                 {
@@ -774,7 +774,7 @@ namespace Alis.Core.Engine2D
                 instance.LocalToSceneId.Remove(obsoleteLocalIds[i]);
             }
 
-            scene.NextId = Math.Max(scene.NextId, maxSceneId + 1);
+            scene.NextId = EngineMath.Max(scene.NextId, maxSceneId + 1);
             instance.PrefabId = prefabId;
             instance.RootLocalId = resolved.RootLocalId;
             instance.RootObjectId = instance.LocalToSceneId.TryGetValue(resolved.RootLocalId, out int rootId)
@@ -1122,12 +1122,12 @@ namespace Alis.Core.Engine2D
             int nextLocalId = 1;
             for (int i = 0; i < working.Objects.Count; i++)
             {
-                nextLocalId = Math.Max(nextLocalId, working.Objects[i].Id + 1);
+                nextLocalId = EngineMath.Max(nextLocalId, working.Objects[i].Id + 1);
             }
 
             for (int i = 0; i < nestedResolved.Objects.Count; i++)
             {
-                nextLocalId = Math.Max(nextLocalId, nestedResolved.Objects[i].Id + 1);
+                nextLocalId = EngineMath.Max(nextLocalId, nestedResolved.Objects[i].Id + 1);
             }
 
             Dictionary<int, int> map = new Dictionary<int, int>();
@@ -1340,7 +1340,7 @@ namespace Alis.Core.Engine2D
                 foreach (string field in PrefabFieldAccess.FieldNames)
                 {
                     if (!string.IsNullOrEmpty(fields) &&
-                        fields.Contains(field + ",", StringComparison.Ordinal))
+                        fields.IndexOf(field + ",", StringComparison.Ordinal) >= 0)
                     {
                         continue;
                     }

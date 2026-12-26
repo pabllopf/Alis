@@ -239,7 +239,7 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public void Step(float deltaTime)
         {
-            float remaining = Math.Clamp(Sanitize(deltaTime, 0f), 0f, 0.05f);
+            float remaining = EngineMath.Clamp(Sanitize(deltaTime, 0f), 0f, 0.05f);
             if (remaining <= 0f)
             {
                 return;
@@ -248,7 +248,7 @@ namespace Alis.Core.Engine2D
             _triggerEvents.Clear();
             while (remaining > 0.00001f)
             {
-                float step = MathF.Min(remaining, MaxSubStep);
+                float step = EngineMathF.Min(remaining, MaxSubStep);
                 ApplyScaledGravity();
                 _world.Step(step);
                 remaining -= step;
@@ -259,8 +259,8 @@ namespace Alis.Core.Engine2D
 
         private void CreateWorldBounds()
         {
-            float width = MathF.Max(1f, Sanitize(_scene.WorldSize.X, 1280f)) / PhysicsScale;
-            float height = MathF.Max(1f, Sanitize(_scene.WorldSize.Y, 720f)) / PhysicsScale;
+            float width = EngineMathF.Max(1f, Sanitize(_scene.WorldSize.X, 1280f)) / PhysicsScale;
+            float height = EngineMathF.Max(1f, Sanitize(_scene.WorldSize.Y, 720f)) / PhysicsScale;
             const float thickness = 1f;
             Body bounds = _world.CreateBody(new Vector2F(width * 0.5f, height * 0.5f), 0f, BodyType.Static);
             bounds.Tag = null;
@@ -321,8 +321,8 @@ namespace Alis.Core.Engine2D
             }
 
             fixture.Tag = sceneObject;
-            fixture.GetFriction = Math.Clamp(Sanitize(sceneObject.Friction, 0.5f), 0f, 10f);
-            fixture.GetRestitution = Math.Clamp(Sanitize(sceneObject.Restitution, 0.25f), 0f, 1f);
+            fixture.GetFriction = EngineMath.Clamp(Sanitize(sceneObject.Friction, 0.5f), 0f, 10f);
+            fixture.GetRestitution = EngineMath.Clamp(Sanitize(sceneObject.Restitution, 0.25f), 0f, 1f);
             fixture.GetIsSensor = sceneObject.IsTrigger;
             fixture.OnCollision = HandleFixtureCollision;
             fixture.OnSeparation = HandleFixtureSeparation;
@@ -343,15 +343,15 @@ namespace Alis.Core.Engine2D
 
         private static Fixture CreateFixture(Body body, SceneObject sceneObject)
         {
-            float density = MathF.Max(0.0001f, Sanitize(sceneObject.Density, 1f));
-            float scaleX = MathF.Max(0.001f, MathF.Abs(Sanitize(sceneObject.Scale.X, 1f)));
-            float scaleY = MathF.Max(0.001f, MathF.Abs(Sanitize(sceneObject.Scale.Y, 1f)));
+            float density = EngineMathF.Max(0.0001f, Sanitize(sceneObject.Density, 1f));
+            float scaleX = EngineMathF.Max(0.001f, EngineMathF.Abs(Sanitize(sceneObject.Scale.X, 1f)));
+            float scaleY = EngineMathF.Max(0.001f, EngineMathF.Abs(Sanitize(sceneObject.Scale.Y, 1f)));
 
             if (sceneObject.Shape == SceneShapeKind.Circle)
             {
-                float width = MathF.Max(0.5f, Sanitize(sceneObject.Size.X, 10f) * scaleX) / PhysicsScale;
-                float height = MathF.Max(0.5f, Sanitize(sceneObject.Size.Y, 10f) * scaleY) / PhysicsScale;
-                float radius = MathF.Max(0.0025f, MathF.Min(width, height) * 0.5f);
+                float width = EngineMathF.Max(0.5f, Sanitize(sceneObject.Size.X, 10f) * scaleX) / PhysicsScale;
+                float height = EngineMathF.Max(0.5f, Sanitize(sceneObject.Size.Y, 10f) * scaleY) / PhysicsScale;
+                float radius = EngineMathF.Max(0.0025f, EngineMathF.Min(width, height) * 0.5f);
                 return body.CreateCircle(radius, density);
             }
 
@@ -379,13 +379,13 @@ namespace Alis.Core.Engine2D
                 }
             }
 
-            float boxWidth = MathF.Max(0.5f, Sanitize(sceneObject.Size.X, 10f) * scaleX) / PhysicsScale;
-            float boxHeight = MathF.Max(0.5f, Sanitize(sceneObject.Size.Y, 10f) * scaleY) / PhysicsScale;
+            float boxWidth = EngineMathF.Max(0.5f, Sanitize(sceneObject.Size.X, 10f) * scaleX) / PhysicsScale;
+            float boxHeight = EngineMathF.Max(0.5f, Sanitize(sceneObject.Size.Y, 10f) * scaleY) / PhysicsScale;
             if (sceneObject.Shape == SceneShapeKind.Line)
             {
-                float lineHeight = MathF.Max(0.5f, MathF.Max(Sanitize(sceneObject.Size.Y, 4f), Sanitize(sceneObject.LineThickness, 4f)) * scaleY) / PhysicsScale;
-                boxWidth = MathF.Max(0.005f, boxWidth);
-                boxHeight = MathF.Max(0.005f, lineHeight);
+                float lineHeight = EngineMathF.Max(0.5f, EngineMathF.Max(Sanitize(sceneObject.Size.Y, 4f), Sanitize(sceneObject.LineThickness, 4f)) * scaleY) / PhysicsScale;
+                boxWidth = EngineMathF.Max(0.005f, boxWidth);
+                boxHeight = EngineMathF.Max(0.005f, lineHeight);
             }
 
             return body.CreateRectangle(boxWidth, boxHeight, density, Vector2F.Zero);
@@ -432,8 +432,8 @@ namespace Alis.Core.Engine2D
         private DistanceJoint CreateDistanceJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
         {
             DistanceJoint joint = JointFactory.CreateDistanceJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
-            joint.Frequency = MathF.Max(0f, Sanitize(sceneJoint.Frequency, 0f));
-            joint.DampingRatio = Math.Clamp(Sanitize(sceneJoint.DampingRatio, 0.2f), 0f, 1f);
+            joint.Frequency = EngineMathF.Max(0f, Sanitize(sceneJoint.Frequency, 0f));
+            joint.DampingRatio = EngineMath.Clamp(Sanitize(sceneJoint.DampingRatio, 0.2f), 0f, 1f);
             return joint;
         }
 
@@ -442,15 +442,15 @@ namespace Alis.Core.Engine2D
             RevoluteJoint joint = JointFactory.CreateRevoluteJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
             joint.MotorEnabled = sceneJoint.MotorEnabled;
             joint.MotorSpeed = Sanitize(sceneJoint.MotorSpeed, 0f) * SceneGeometry.DegreesToRadians;
-            joint.MaxMotorTorque = MathF.Max(0f, Sanitize(sceneJoint.MaxMotorTorque, 0f));
+            joint.MaxMotorTorque = EngineMathF.Max(0f, Sanitize(sceneJoint.MaxMotorTorque, 0f));
             return joint;
         }
 
         private WeldJoint CreateWeldJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
         {
             WeldJoint joint = JointFactory.CreateWeldJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
-            joint.FrequencyHz = MathF.Max(0f, Sanitize(sceneJoint.Frequency, 0f));
-            joint.DampingRatio = Math.Clamp(Sanitize(sceneJoint.DampingRatio, 0.2f), 0f, 1f);
+            joint.FrequencyHz = EngineMathF.Max(0f, Sanitize(sceneJoint.Frequency, 0f));
+            joint.DampingRatio = EngineMath.Clamp(Sanitize(sceneJoint.DampingRatio, 0.2f), 0f, 1f);
             return joint;
         }
 
@@ -542,8 +542,8 @@ namespace Alis.Core.Engine2D
 
         private static long MakePairKey(int idA, int idB)
         {
-            uint min = (uint) Math.Min(idA, idB);
-            uint max = (uint) Math.Max(idA, idB);
+            uint min = (uint) EngineMath.Min(idA, idB);
+            uint max = (uint) EngineMath.Max(idA, idB);
             return ((long) min << 32) | max;
         }
 

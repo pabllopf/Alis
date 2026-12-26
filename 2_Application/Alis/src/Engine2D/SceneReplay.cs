@@ -478,7 +478,7 @@ namespace Alis.Core.Engine2D
             {
                 SceneReplayTick tick = replay.Ticks[i];
                 runtime.Input.Set(tick.Input);
-                runtime.Step(MathF.Min(tick.DeltaTime, 0.25f));
+                runtime.Step(EngineMathF.Min(tick.DeltaTime, 0.25f));
                 int completedTick = i + 1;
                 if (checkpoints.TryGetValue(completedTick, out string expectedCheckpoint))
                 {

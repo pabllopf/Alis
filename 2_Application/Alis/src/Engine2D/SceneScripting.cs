@@ -718,7 +718,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            float dt = MathF.Max(0f, deltaTime);
+            float dt = EngineMathF.Max(0f, deltaTime);
             SyncLifecycle(runtime, dt);
             if (Stopped)
             {
@@ -1093,7 +1093,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Schedules a callback after the given number of step ticks.</summary>
         public SceneScriptTask AfterTicks(int ownerId, int ticks, Action callback)
         {
-            SceneScriptTask task = new SceneScriptTask(this, ownerId, Math.Max(1, ticks), float.PositiveInfinity,
+            SceneScriptTask task = new SceneScriptTask(this, ownerId, EngineMath.Max(1, ticks), float.PositiveInfinity,
                 callback);
             if (ticks <= 0)
             {
@@ -1109,7 +1109,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Schedules a callback after the given scaled simulation seconds.</summary>
         public SceneScriptTask AfterSeconds(int ownerId, float seconds, Action callback)
         {
-            SceneScriptTask task = new SceneScriptTask(this, ownerId, int.MaxValue, MathF.Max(0f, seconds), callback);
+            SceneScriptTask task = new SceneScriptTask(this, ownerId, int.MaxValue, EngineMathF.Max(0f, seconds), callback);
             if (seconds <= 0f)
             {
                 task.RemainingTicks = 0;
@@ -1169,7 +1169,7 @@ namespace Alis.Core.Engine2D
                 }
                 else if (!float.IsPositiveInfinity(task.RemainingSeconds))
                 {
-                    task.RemainingSeconds -= MathF.Max(0f, deltaTime);
+                    task.RemainingSeconds -= EngineMathF.Max(0f, deltaTime);
                     if (task.RemainingSeconds <= 0.0001f)
                     {
                         task.Completed = true;

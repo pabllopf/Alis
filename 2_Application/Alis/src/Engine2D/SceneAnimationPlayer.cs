@@ -185,7 +185,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            float dt = MathF.Min(deltaTime, 1f);
+            float dt = EngineMathF.Min(deltaTime, 1f);
             _events.Clear();
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
@@ -265,7 +265,7 @@ namespace Alis.Core.Engine2D
 
             state.Elapsed = newElapsed;
             float frameValue = clip.Loop ? newElapsed % cycleDuration : newElapsed;
-            int framePosition = (int) MathF.Floor(frameValue * fps + 0.00001f);
+            int framePosition = (int) EngineMathF.Floor(frameValue * fps + 0.00001f);
             if (framePosition < 0)
             {
                 framePosition = 0;
@@ -305,7 +305,7 @@ namespace Alis.Core.Engine2D
                     continue;
                 }
 
-                int frame = Math.Clamp(animationEvent.Frame, 0, frameCount - 1);
+                int frame = EngineMath.Clamp(animationEvent.Frame, 0, frameCount - 1);
                 float eventTime = frame / fps;
                 if (clip.Loop && cycleDuration > 0.0001f)
                 {
@@ -326,7 +326,7 @@ namespace Alis.Core.Engine2D
             long firstOccurrence;
             if (state.FirstStep)
             {
-                firstOccurrence = (long) MathF.Floor((oldElapsed - eventTime) / cycleDuration);
+                firstOccurrence = (long) EngineMathF.Floor((oldElapsed - eventTime) / cycleDuration);
                 if (firstOccurrence < 0)
                 {
                     firstOccurrence = 0;
@@ -334,7 +334,7 @@ namespace Alis.Core.Engine2D
             }
             else
             {
-                firstOccurrence = (long) MathF.Floor((oldElapsed - eventTime) / cycleDuration) + 1;
+                firstOccurrence = (long) EngineMathF.Floor((oldElapsed - eventTime) / cycleDuration) + 1;
                 if (firstOccurrence < 0)
                 {
                     firstOccurrence = 0;

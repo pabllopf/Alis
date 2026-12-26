@@ -93,19 +93,19 @@ namespace Alis.Core.Engine2D
             if (camera != null && camera.Enabled && camera.Zoom > 0.0001f)
             {
                 center = camera.Position;
-                zoom = Math.Clamp(camera.Zoom, 0.02f, 16f);
+                zoom = EngineMath.Clamp(camera.Zoom, 0.02f, 16f);
                 return true;
             }
 
-            float viewportWidth = MathF.Max(1f, ViewportSize.X);
-            float viewportHeight = MathF.Max(1f, ViewportSize.Y);
-            float worldWidth = MathF.Max(1f, Scene.WorldSize.X);
-            float worldHeight = MathF.Max(1f, Scene.WorldSize.Y);
+            float viewportWidth = EngineMathF.Max(1f, ViewportSize.X);
+            float viewportHeight = EngineMathF.Max(1f, ViewportSize.Y);
+            float worldWidth = EngineMathF.Max(1f, Scene.WorldSize.X);
+            float worldHeight = EngineMathF.Max(1f, Scene.WorldSize.Y);
             center = new Vector2F(worldWidth * 0.5f, worldHeight * 0.5f);
-            zoom = Math.Clamp(
-                MathF.Min(
-                    MathF.Max(1f, viewportWidth - 16f) / worldWidth,
-                    MathF.Max(1f, viewportHeight - 16f) / worldHeight),
+            zoom = EngineMath.Clamp(
+                EngineMathF.Min(
+                    EngineMathF.Max(1f, viewportWidth - 16f) / worldWidth,
+                    EngineMathF.Max(1f, viewportHeight - 16f) / worldHeight),
                 0.02f,
                 16f);
             return false;
@@ -132,7 +132,7 @@ namespace Alis.Core.Engine2D
                 return;
             }
 
-            float dt = MathF.Min(deltaTime, 0.05f);
+            float dt = EngineMathF.Min(deltaTime, 0.05f);
             Input.BeginStep();
             Ecs.SyncFromScene();
             Gameplay.Step(this, dt);
@@ -173,8 +173,8 @@ namespace Alis.Core.Engine2D
         private void UpdateCulling()
         {
             GetCameraView(out Vector2F center, out float zoom);
-            float halfWidth = MathF.Max(1f, ViewportSize.X) / (2f * zoom);
-            float halfHeight = MathF.Max(1f, ViewportSize.Y) / (2f * zoom);
+            float halfWidth = EngineMathF.Max(1f, ViewportSize.X) / (2f * zoom);
+            float halfHeight = EngineMathF.Max(1f, ViewportSize.Y) / (2f * zoom);
             Bounds2D viewBounds = new Bounds2D(
                 new Vector2F(center.X - halfWidth, center.Y - halfHeight),
                 new Vector2F(center.X + halfWidth, center.Y + halfHeight));

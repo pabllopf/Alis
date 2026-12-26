@@ -354,7 +354,7 @@ namespace Alis.Core.Engine2D
 
         internal void RegisterSubscriber() => SubscriberCount++;
 
-        internal void UnregisterSubscriber() => SubscriberCount = Math.Max(0, SubscriberCount - 1);
+        internal void UnregisterSubscriber() => SubscriberCount = EngineMath.Max(0, SubscriberCount - 1);
     }
 
     /// <summary>Lifetime-managed text binding between a node and an observable string.</summary>
@@ -489,8 +489,8 @@ namespace Alis.Core.Engine2D
         /// <summary>Computes layout if canvas size or revision changed.</summary>
         public void Layout(bool force = false)
         {
-            if (!force && _layoutRevision == 0 && MathF.Abs(_layoutSize.X - CanvasSize.X) < 0.0001f &&
-                MathF.Abs(_layoutSize.Y - CanvasSize.Y) < 0.0001f)
+            if (!force && _layoutRevision == 0 && EngineMathF.Abs(_layoutSize.X - CanvasSize.X) < 0.0001f &&
+                EngineMathF.Abs(_layoutSize.Y - CanvasSize.Y) < 0.0001f)
             {
                 return;
             }
@@ -696,10 +696,10 @@ namespace Alis.Core.Engine2D
                 Vector2F delta = new Vector2F(candidate.Bounds.Center.X - origin.X, candidate.Bounds.Center.Y - origin.Y);
                 bool inDirection = direction switch
                 {
-                    SceneUiFocusDirection.Right => delta.X > 0.01f && MathF.Abs(delta.X) >= MathF.Abs(delta.Y),
-                    SceneUiFocusDirection.Left => delta.X < -0.01f && MathF.Abs(delta.X) >= MathF.Abs(delta.Y),
-                    SceneUiFocusDirection.Down => delta.Y > 0.01f && MathF.Abs(delta.Y) > MathF.Abs(delta.X),
-                    SceneUiFocusDirection.Up => delta.Y < -0.01f && MathF.Abs(delta.Y) > MathF.Abs(delta.X),
+                    SceneUiFocusDirection.Right => delta.X > 0.01f && EngineMathF.Abs(delta.X) >= EngineMathF.Abs(delta.Y),
+                    SceneUiFocusDirection.Left => delta.X < -0.01f && EngineMathF.Abs(delta.X) >= EngineMathF.Abs(delta.Y),
+                    SceneUiFocusDirection.Down => delta.Y > 0.01f && EngineMathF.Abs(delta.Y) > EngineMathF.Abs(delta.X),
+                    SceneUiFocusDirection.Up => delta.Y < -0.01f && EngineMathF.Abs(delta.Y) > EngineMathF.Abs(delta.X),
                     _ => true
                 };
                 if (!inDirection)
@@ -995,8 +995,8 @@ namespace Alis.Core.Engine2D
             float height;
             float minX;
             float minY;
-            bool stretchX = MathF.Abs(node.AnchorMax.X - node.AnchorMin.X) > 0.0001f;
-            bool stretchY = MathF.Abs(node.AnchorMax.Y - node.AnchorMin.Y) > 0.0001f;
+            bool stretchX = EngineMathF.Abs(node.AnchorMax.X - node.AnchorMin.X) > 0.0001f;
+            bool stretchY = EngineMathF.Abs(node.AnchorMax.Y - node.AnchorMin.Y) > 0.0001f;
             if (stretchX)
             {
                 width = parentSize.X * (node.AnchorMax.X - node.AnchorMin.X) + node.SizeDelta.X;
@@ -1021,8 +1021,8 @@ namespace Alis.Core.Engine2D
                        height * node.Pivot.Y;
             }
 
-            width = Math.Max(node.MinSize.X, Math.Min(node.MaxSize.X, width));
-            height = Math.Max(node.MinSize.Y, Math.Min(node.MaxSize.Y, height));
+            width = EngineMath.Max(node.MinSize.X, EngineMath.Min(node.MaxSize.X, width));
+            height = EngineMath.Max(node.MinSize.Y, EngineMath.Min(node.MaxSize.Y, height));
             return new Bounds2D(new Vector2F(minX, minY), new Vector2F(minX + width, minY + height));
         }
 
@@ -1030,8 +1030,8 @@ namespace Alis.Core.Engine2D
         {
             float innerMinX = parentBounds.Min.X + parent.Padding;
             float innerMinY = parentBounds.Min.Y + parent.Padding;
-            float innerWidth = MathF.Max(0f, parentBounds.Size.X - parent.Padding * 2f);
-            float innerHeight = MathF.Max(0f, parentBounds.Size.Y - parent.Padding * 2f);
+            float innerWidth = EngineMathF.Max(0f, parentBounds.Size.X - parent.Padding * 2f);
+            float innerHeight = EngineMathF.Max(0f, parentBounds.Size.Y - parent.Padding * 2f);
             Bounds2D inner = new Bounds2D(new Vector2F(innerMinX, innerMinY),
                 new Vector2F(innerMinX + innerWidth, innerMinY + innerHeight));
 
@@ -1054,14 +1054,14 @@ namespace Alis.Core.Engine2D
                     total += MainSize(visibleChildren[i], horizontal);
                 }
 
-                total += MathF.Max(0, visibleChildren.Count - 1) * parent.Spacing;
+                total += EngineMathF.Max(0, visibleChildren.Count - 1) * parent.Spacing;
                 float cursor = horizontal
                     ? innerMinX + AlignmentOffset(parent.MainAlignment, innerWidth, total)
                     : innerMinY + AlignmentOffset(parent.MainAlignment, innerHeight, total);
                 for (int i = 0; i < visibleChildren.Count; i++)
                 {
                     SceneUiNode child = visibleChildren[i];
-                    float main = MathF.Max(0f, MainSize(child, horizontal));
+                    float main = EngineMathF.Max(0f, MainSize(child, horizontal));
                     float cross = horizontal ? innerHeight : innerWidth;
                     Bounds2D childBounds = horizontal
                         ? new Bounds2D(new Vector2F(cursor, innerMinY), new Vector2F(cursor + main, innerMinY + cross))
@@ -1072,11 +1072,11 @@ namespace Alis.Core.Engine2D
             }
             else if (parent.LayoutMode == SceneUiLayoutMode.Grid)
             {
-                int columns = Math.Max(1, parent.GridColumns);
+                int columns = EngineMath.Max(1, parent.GridColumns);
                 int rows = (visibleChildren.Count + columns - 1) / columns;
-                float cellWidth = MathF.Max(0f, (innerWidth - parent.Spacing * (columns - 1)) / columns);
+                float cellWidth = EngineMathF.Max(0f, (innerWidth - parent.Spacing * (columns - 1)) / columns);
                 float cellHeight = rows > 0
-                    ? MathF.Max(0f, (innerHeight - parent.Spacing * (rows - 1)) / Math.Max(1, rows))
+                    ? EngineMathF.Max(0f, (innerHeight - parent.Spacing * (rows - 1)) / EngineMath.Max(1, rows))
                     : 0f;
                 for (int i = 0; i < visibleChildren.Count; i++)
                 {
@@ -1130,12 +1130,12 @@ namespace Alis.Core.Engine2D
             }
 
             float maxPrimary = horizontal ? child.MaxSize.X : child.MaxSize.Y;
-            return MathF.Max(minPrimary, MathF.Min(maxPrimary, primary));
+            return EngineMathF.Max(minPrimary, EngineMathF.Min(maxPrimary, primary));
         }
 
         private static float AlignmentOffset(SceneUiAlign align, float available, float total)
         {
-            float remaining = MathF.Max(0f, available - total);
+            float remaining = EngineMathF.Max(0f, available - total);
             return align == SceneUiAlign.Center ? remaining * 0.5f : align == SceneUiAlign.End ? remaining : 0f;
         }
 
@@ -1203,8 +1203,8 @@ namespace Alis.Core.Engine2D
         private static Bounds2D Intersect(Bounds2D a, Bounds2D b)
         {
             return new Bounds2D(
-                new Vector2F(MathF.Max(a.Min.X, b.Min.X), MathF.Max(a.Min.Y, b.Min.Y)),
-                new Vector2F(MathF.Min(a.Max.X, b.Max.X), MathF.Min(a.Max.Y, b.Max.Y)));
+                new Vector2F(EngineMathF.Max(a.Min.X, b.Min.X), EngineMathF.Max(a.Min.Y, b.Min.Y)),
+                new Vector2F(EngineMathF.Min(a.Max.X, b.Max.X), EngineMathF.Min(a.Max.Y, b.Max.Y)));
         }
     }
 }

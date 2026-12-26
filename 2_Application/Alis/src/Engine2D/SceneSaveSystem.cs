@@ -293,8 +293,17 @@ namespace Alis.Core.Engine2D
         /// <summary>Computes the canonical SHA-256 checksum hex string of a payload.</summary>
         public static string ComputeChecksum(string payload)
         {
-            byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(payload ?? string.Empty));
-            return Convert.ToHexString(hash);
+            using (SHA256 sha = SHA256.Create())
+            {
+                byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(payload ?? string.Empty));
+                System.Text.StringBuilder hex = new System.Text.StringBuilder(hash.Length * 2);
+                for (int i = 0; i < hash.Length; i++)
+                {
+                    hex.Append(hash[i].ToString("X2", CultureInfo.InvariantCulture));
+                }
+
+                return hex.ToString();
+            }
         }
 
         private static void AppendName(StringBuilder builder, ref bool first, string name)
@@ -496,7 +505,14 @@ namespace Alis.Core.Engine2D
                     return false;
                 }
 
-                File.Move(temp, path, true);
+                if (File.Exists(path))
+                {
+                    File.Replace(temp, path, null);
+                }
+                else
+                {
+                    File.Move(temp, path);
+                }
                 return true;
             }
             catch (Exception exception)
@@ -661,7 +677,7 @@ namespace Alis.Core.Engine2D
         /// <summary>Creates the platform-appropriate default backend.</summary>
         public static ISaveStorageBackend CreateDefaultBackend()
         {
-            if (OperatingSystem.IsBrowser())
+            if (Engine2DPlatform.IsBrowser())
             {
                 return new BrowserSaveStorageBackend();
             }
@@ -996,7 +1012,7 @@ namespace Alis.Core.Engine2D
                 SavedAtUtc = string.IsNullOrEmpty(savedAtUtc)
                     ? DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
                     : savedAtUtc,
-                PlaytimeSeconds = MathF.Max(0f, playtimeSeconds),
+                PlaytimeSeconds = EngineMathF.Max(0f, playtimeSeconds),
                 SceneName = runtime.Scene.Name,
                 SceneJson = SceneDocumentCodec.Serialize(runtime.Scene)
             };

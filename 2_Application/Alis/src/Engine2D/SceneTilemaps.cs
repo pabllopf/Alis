@@ -326,8 +326,8 @@ namespace Alis.Core.Engine2D
         public void ReplaceAtlas(string texturePath, int columns, int rows)
         {
             TexturePath = texturePath ?? string.Empty;
-            Columns = Math.Max(1, columns);
-            Rows = Math.Max(1, rows);
+            Columns = EngineMath.Max(1, columns);
+            Rows = EngineMath.Max(1, rows);
         }
 
         /// <summary>Gets the atlas source pixel rectangle for a tile.</summary>
@@ -432,7 +432,7 @@ namespace Alis.Core.Engine2D
             int steps = ((rotation / 90) % 4 + 4) % 4;
             return new TileCell
             {
-                TileId = Math.Max(0, tileId),
+                TileId = EngineMath.Max(0, tileId),
                 FlipX = flipX,
                 FlipY = flipY,
                 Rotation = steps * 90
@@ -595,7 +595,7 @@ namespace Alis.Core.Engine2D
                 Name = string.IsNullOrWhiteSpace(name) ? "Layer" : name,
                 Order = order,
                 Visible = visible,
-                Opacity = Math.Clamp(opacity, 0f, 1f)
+                Opacity = EngineMath.Clamp(opacity, 0f, 1f)
             };
             Layers.Add(layer);
             Revision++;
@@ -692,7 +692,7 @@ namespace Alis.Core.Engine2D
         }
 
         /// <summary>Gets the effective chunk size clamped to 1..256.</summary>
-        public int EffectiveChunkSize => Math.Clamp(ChunkSize, 1, 256);
+        public int EffectiveChunkSize => EngineMath.Clamp(ChunkSize, 1, 256);
 
         /// <summary>Converts a cell coordinate to its chunk coordinate and non-negative local cell.</summary>
         public void CellToChunk(int x, int y, out int chunkX, out int chunkY, out int localX, out int localY)
@@ -828,7 +828,7 @@ namespace Alis.Core.Engine2D
             }
 
             int start = layerIndex < 0 ? 0 : layerIndex;
-            int end = layerIndex < 0 ? Layers.Count : Math.Min(Layers.Count, layerIndex + 1);
+            int end = layerIndex < 0 ? Layers.Count : EngineMath.Min(Layers.Count, layerIndex + 1);
             for (int l = start; l < end && results.Count < maxResults; l++)
             {
                 int size = EffectiveChunkSize;
@@ -879,7 +879,7 @@ namespace Alis.Core.Engine2D
                 float totalWeight = 0f;
                 for (int i = 0; i < definition.Variants.Count; i++)
                 {
-                    totalWeight += MathF.Max(0f, definition.Variants[i].Weight);
+                    totalWeight += EngineMathF.Max(0f, definition.Variants[i].Weight);
                 }
 
                 if (totalWeight > 0f)
@@ -888,7 +888,7 @@ namespace Alis.Core.Engine2D
                     float cursor = 0f;
                     for (int i = 0; i < definition.Variants.Count; i++)
                     {
-                        cursor += MathF.Max(0f, definition.Variants[i].Weight);
+                        cursor += EngineMathF.Max(0f, definition.Variants[i].Weight);
                         if (roll <= cursor)
                         {
                             selectedTileId = definition.Variants[i].TileId;
@@ -904,7 +904,7 @@ namespace Alis.Core.Engine2D
                 float cycle = 0f;
                 for (int i = 0; i < selected.AnimationFrames.Count; i++)
                 {
-                    cycle += MathF.Max(0.001f, selected.AnimationFrames[i].Duration);
+                    cycle += EngineMathF.Max(0.001f, selected.AnimationFrames[i].Duration);
                 }
 
                 float localTime = selected.AnimateSynchronized
@@ -919,7 +919,7 @@ namespace Alis.Core.Engine2D
                 float cursor = 0f;
                 for (int i = 0; i < selected.AnimationFrames.Count; i++)
                 {
-                    cursor += MathF.Max(0.001f, selected.AnimationFrames[i].Duration);
+                    cursor += EngineMathF.Max(0.001f, selected.AnimationFrames[i].Duration);
                     if (phase <= cursor)
                     {
                         selectedTileId = selected.AnimationFrames[i].TileId;
@@ -935,8 +935,8 @@ namespace Alis.Core.Engine2D
         /// <summary>Gets the world-space center of a cell for the configured orientation.</summary>
         public Vector2F CellToWorldCenter(int x, int y)
         {
-            float width = TileSet != null ? Math.Max(1, TileSet.TileWidth) : 32f;
-            float height = TileSet != null ? Math.Max(1, TileSet.TileHeight) : 32f;
+            float width = TileSet != null ? EngineMath.Max(1, TileSet.TileWidth) : 32f;
+            float height = TileSet != null ? EngineMath.Max(1, TileSet.TileHeight) : 32f;
             switch (Orientation)
             {
                 case TileMapOrientation.Isometric:
@@ -957,8 +957,8 @@ namespace Alis.Core.Engine2D
         /// <summary>Converts a world point to a cell deterministically for the configured orientation.</summary>
         public void WorldToCell(Vector2F world, out int x, out int y)
         {
-            float width = TileSet != null ? Math.Max(1, TileSet.TileWidth) : 32f;
-            float height = TileSet != null ? Math.Max(1, TileSet.TileHeight) : 32f;
+            float width = TileSet != null ? EngineMath.Max(1, TileSet.TileWidth) : 32f;
+            float height = TileSet != null ? EngineMath.Max(1, TileSet.TileHeight) : 32f;
             float wx = world.X - Origin.X;
             float wy = world.Y - Origin.Y;
             switch (Orientation)
@@ -967,8 +967,8 @@ namespace Alis.Core.Engine2D
                 {
                     float u = wx / (width * 0.5f);
                     float v = wy / (height * 0.5f);
-                    x = (int)MathF.Floor((u + v) * 0.5f + 0.5f);
-                    y = (int)MathF.Floor((v - u) * 0.5f + 0.5f);
+                    x = (int)EngineMathF.Floor((u + v) * 0.5f + 0.5f);
+                    y = (int)EngineMathF.Floor((v - u) * 0.5f + 0.5f);
                     break;
                 }
                 case TileMapOrientation.Hex:
@@ -979,8 +979,8 @@ namespace Alis.Core.Engine2D
                     break;
                 }
                 default:
-                    x = (int)MathF.Floor(wx / width);
-                    y = (int)MathF.Floor(wy / height);
+                    x = (int)EngineMathF.Floor(wx / width);
+                    y = (int)EngineMathF.Floor(wy / height);
                     break;
             }
         }
@@ -989,8 +989,8 @@ namespace Alis.Core.Engine2D
         public Bounds2D GetCellBounds(int x, int y)
         {
             Vector2F center = CellToWorldCenter(x, y);
-            float width = TileSet != null ? Math.Max(1, TileSet.TileWidth) : 32f;
-            float height = TileSet != null ? Math.Max(1, TileSet.TileHeight) : 32f;
+            float width = TileSet != null ? EngineMath.Max(1, TileSet.TileWidth) : 32f;
+            float height = TileSet != null ? EngineMath.Max(1, TileSet.TileHeight) : 32f;
             switch (Orientation)
             {
                 case TileMapOrientation.Isometric:
@@ -1140,7 +1140,7 @@ namespace Alis.Core.Engine2D
                     TileSet = tileSet ?? new TileSet(),
                     Name = GetString(root, "Name", "TileMap"),
                     Orientation = (TileMapOrientation)GetInt(root, "Orientation", 0),
-                    ChunkSize = Math.Clamp(GetInt(root, "ChunkSize", 16), 1, 256),
+                    ChunkSize = EngineMath.Clamp(GetInt(root, "ChunkSize", 16), 1, 256),
                     Seed = GetInt(root, "Seed", 1337),
                     Origin = new Vector2F(GetFloat(root, "OriginX", 0f), GetFloat(root, "OriginY", 0f))
                 };
@@ -1151,8 +1151,8 @@ namespace Alis.Core.Engine2D
                         result.TileSet.TexturePath = texture;
                     }
 
-                    result.TileSet.TileWidth = Math.Max(1, GetInt(root, "TileWidth", result.TileSet.TileWidth));
-                    result.TileSet.TileHeight = Math.Max(1, GetInt(root, "TileHeight", result.TileSet.TileHeight));
+                    result.TileSet.TileWidth = EngineMath.Max(1, GetInt(root, "TileWidth", result.TileSet.TileWidth));
+                    result.TileSet.TileHeight = EngineMath.Max(1, GetInt(root, "TileHeight", result.TileSet.TileHeight));
                 }
 
                 if (root.TryGetValue("Layers", out string layersRaw))
@@ -1359,12 +1359,12 @@ namespace Alis.Core.Engine2D
         private static void CubeRound(float q, float r, out int outQ, out int outR)
         {
             float s = -q - r;
-            float rq = MathF.Round(q);
-            float rr = MathF.Round(r);
-            float rs = MathF.Round(s);
-            float qDiff = MathF.Abs(rq - q);
-            float rDiff = MathF.Abs(rr - r);
-            float sDiff = MathF.Abs(rs - s);
+            float rq = EngineMathF.Round(q);
+            float rr = EngineMathF.Round(r);
+            float rs = EngineMathF.Round(s);
+            float qDiff = EngineMathF.Abs(rq - q);
+            float rDiff = EngineMathF.Abs(rr - r);
+            float sDiff = EngineMathF.Abs(rs - s);
             if (qDiff > rDiff && qDiff > sDiff)
             {
                 rq = -rr - rs;
@@ -1621,10 +1621,10 @@ namespace Alis.Core.Engine2D
         /// <summary>Paints a rectangular area inclusively, rejecting excessively large regions.</summary>
         public bool PaintRectangle(int x0, int y0, int x1, int y1, int maxCells = 65536)
         {
-            int minX = Math.Min(x0, x1);
-            int maxX = Math.Max(x0, x1);
-            int minY = Math.Min(y0, y1);
-            int maxY = Math.Max(y0, y1);
+            int minX = EngineMath.Min(x0, x1);
+            int maxX = EngineMath.Max(x0, x1);
+            int minY = EngineMath.Min(y0, y1);
+            int maxY = EngineMath.Max(y0, y1);
             long count = (long)(maxX - minX + 1) * (maxY - minY + 1);
             if (count > maxCells)
             {
@@ -1647,14 +1647,14 @@ namespace Alis.Core.Engine2D
         public bool PaintLine(int x0, int y0, int x1, int y1)
         {
             List<TilePaint> paints = new List<TilePaint>();
-            int dx = Math.Abs(x1 - x0);
+            int dx = EngineMath.Abs(x1 - x0);
             int sx = x0 < x1 ? 1 : -1;
-            int dy = -Math.Abs(y1 - y0);
+            int dy = -EngineMath.Abs(y1 - y0);
             int sy = y0 < y1 ? 1 : -1;
             int err = dx + dy;
             int x = x0;
             int y = y0;
-            int guard = Math.Max(Math.Abs(x1 - x0), Math.Abs(y1 - y0)) + 2;
+            int guard = EngineMath.Max(EngineMath.Abs(x1 - x0), EngineMath.Abs(y1 - y0)) + 2;
             while (guard-- > 0)
             {
                 paints.Add(new TilePaint(x, y, Brush));
@@ -1736,8 +1736,8 @@ namespace Alis.Core.Engine2D
         {
             TileClipboard clipboard = new TileClipboard
             {
-                Width = Math.Max(0, width),
-                Height = Math.Max(0, height)
+                Width = EngineMath.Max(0, width),
+                Height = EngineMath.Max(0, height)
             };
             for (int oy = 0; oy < clipboard.Height; oy++)
             {
@@ -1981,8 +1981,8 @@ namespace Alis.Core.Engine2D
             int startY = chunkY * size;
             if (map.Orientation == TileMapOrientation.Orthogonal)
             {
-                int tileWidth = Math.Max(1, map.TileSet.TileWidth);
-                int tileHeight = Math.Max(1, map.TileSet.TileHeight);
+                int tileWidth = EngineMath.Max(1, map.TileSet.TileWidth);
+                int tileHeight = EngineMath.Max(1, map.TileSet.TileHeight);
                 for (int ly = 0; ly < size; ly++)
                 {
                     int runStart = int.MinValue;
@@ -2041,7 +2041,7 @@ namespace Alis.Core.Engine2D
 
                         Vector2F center = map.CellToWorldCenter(x, y);
                         CreateColliderCentered(scene, map, layerIndex, center,
-                            Math.Max(1, map.TileSet.TileWidth), Math.Max(1, map.TileSet.TileHeight), cell.TileId,
+                            EngineMath.Max(1, map.TileSet.TileWidth), EngineMath.Max(1, map.TileSet.TileHeight), cell.TileId,
                             createdIds);
                     }
                 }
@@ -2098,8 +2098,8 @@ namespace Alis.Core.Engine2D
         private static void CreateCollider(SceneDocument scene, TileMap map, int layerIndex, float cellCenterX,
             float cellCenterY, float width, float height, int tileId, List<int> createdIds)
         {
-            float tileWidth = Math.Max(1, map.TileSet.TileWidth);
-            float tileHeight = Math.Max(1, map.TileSet.TileHeight);
+            float tileWidth = EngineMath.Max(1, map.TileSet.TileWidth);
+            float tileHeight = EngineMath.Max(1, map.TileSet.TileHeight);
             Vector2F center = new Vector2F(
                 map.Origin.X + cellCenterX * tileWidth,
                 map.Origin.Y + cellCenterY * tileHeight);

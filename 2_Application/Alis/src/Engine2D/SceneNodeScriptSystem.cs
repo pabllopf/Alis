@@ -101,7 +101,7 @@ namespace Alis.Core.Engine2D
 
                 if (state.PendingDelays.Count > 0)
                 {
-                    ProcessDelays(runtime, owner, graph, state, MathF.Max(0f, deltaTime));
+                    ProcessDelays(runtime, owner, graph, state, EngineMathF.Max(0f, deltaTime));
                 }
             }
         }
@@ -267,7 +267,7 @@ namespace Alis.Core.Engine2D
                     case SceneNodeKind.Delay:
                         if (!state.PendingDelays.ContainsKey(node.Id))
                         {
-                            state.PendingDelays[node.Id] = MathF.Max(0.01f, float.IsNaN(node.DelaySeconds) ? 1f : node.DelaySeconds);
+                            state.PendingDelays[node.Id] = EngineMathF.Max(0.01f, float.IsNaN(node.DelaySeconds) ? 1f : node.DelaySeconds);
                         }
 
                         break;

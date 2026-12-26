@@ -38,10 +38,10 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public static void GetSpriteUV(SceneObject sceneObject, out float u0, out float v0, out float u1, out float v1)
         {
-            int columns = Math.Max(1, sceneObject.SpriteColumns);
-            int rows = Math.Max(1, sceneObject.SpriteRows);
+            int columns = EngineMath.Max(1, sceneObject.SpriteColumns);
+            int rows = EngineMath.Max(1, sceneObject.SpriteRows);
             int total = columns * rows;
-            int frame = Math.Clamp(sceneObject.SpriteFrame, 0, Math.Max(0, total - 1));
+            int frame = EngineMath.Clamp(sceneObject.SpriteFrame, 0, EngineMath.Max(0, total - 1));
             int column = frame % columns;
             int row = frame / columns;
             u0 = column / (float) columns;
