@@ -1,14 +1,14 @@
 # LambdaDialogCondition
 
-## Descripción
+## Description
 
-`LambdaDialogCondition` es una implementación de `IDialogCondition` que permite definir condiciones usando expresiones lambda. Proporciona una forma rápida y flexible de crear condiciones sin crear clases personalizadas.
+`LambdaDialogCondition` is an implementation of `IDialogCondition` that lets you define conditions using lambda expressions. It provides a quick and flexible way to create conditions without creating custom classes.
 
-## Propiedades
+## Properties
 
-- **Evaluación**: Se realiza mediante la función lambda proporcionada
+- **Evaluation**: Performed by the provided lambda function
 
-## Métodos
+## Methods
 
 ### Constructor
 ```csharp
@@ -22,20 +22,20 @@ var condition = new LambdaDialogCondition(ctx =>
 ```
 
 ### Evaluate(DialogContext context)
-Evalúa la condición usando la función lambda.
+Evaluates the condition using the lambda function.
 
-**Parámetros:**
-- `context`: Contexto del diálogo
+**Parameters:**
+- `context`: The dialog context
 
-**Retorna:** Resultado de la función lambda.
+**Returns:** Result of the lambda function.
 
 ```csharp
 bool result = condition.Evaluate(context);
 ```
 
-## Ejemplos
+## Examples
 
-### Condición Simple
+### Simple Condition
 
 ```csharp
 var hasKeyCondition = new LambdaDialogCondition(ctx =>
@@ -43,7 +43,7 @@ var hasKeyCondition = new LambdaDialogCondition(ctx =>
 );
 ```
 
-### Condición Numérica
+### Numeric Condition
 
 ```csharp
 var levelCondition = new LambdaDialogCondition(ctx =>
@@ -53,7 +53,7 @@ var levelCondition = new LambdaDialogCondition(ctx =>
 });
 ```
 
-### Condición de Inventario
+### Inventory Condition
 
 ```csharp
 var hasWeaponCondition = new LambdaDialogCondition(ctx =>
@@ -63,7 +63,7 @@ var hasWeaponCondition = new LambdaDialogCondition(ctx =>
 });
 ```
 
-### Condición Compleja
+### Complex Condition
 
 ```csharp
 var complexCondition = new LambdaDialogCondition(ctx =>
@@ -76,15 +76,15 @@ var complexCondition = new LambdaDialogCondition(ctx =>
 });
 ```
 
-## Uso en Diálogos
+## Usage in Dialogs
 
 ```csharp
 var manager = new DialogManager();
-var dialog = new Dialog("shop", "Tienda de armas");
+var dialog = new Dialog("shop", "Weapon shop");
 
-var buyOption = new DialogOption("Comprar espada", () =>
+var buyOption = new DialogOption("Buy sword", () =>
 {
-    Console.WriteLine("¡Espada comprada!");
+    Console.WriteLine("Sword purchased!");
 });
 buyOption.AddCondition(new LambdaDialogCondition(ctx =>
 {
@@ -99,15 +99,14 @@ manager.StartDialog("shop");
 var available = manager.GetAvailableOptions();
 ```
 
-## Ventajas
+## Advantages
 
-- **Sintaxis clara**: Las condiciones son fáciles de entender
-- **Sin clases adicionales**: No requiere crear nuevas clases
-- **Flexible**: Soporta lógica arbitraria
-- **Conciso**: Código compacto y legible
+- **Clear syntax**: Conditions are easy to understand
+- **No additional classes**: No need to create new classes
+- **Flexible**: Supports arbitrary logic
+- **Concise**: Compact and readable code
 
-## Relaciones
+## Relationships
 
-- Implementa: `IDialogCondition`
-- Utilizada por: `DialogOption`, `DialogConditionEvaluator`
-
+- Implements: `IDialogCondition`
+- Used by: `DialogOption`, `DialogConditionEvaluator`

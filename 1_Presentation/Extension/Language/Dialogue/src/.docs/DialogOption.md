@@ -1,17 +1,17 @@
 # DialogOption
 
-## Descripción
+## Description
 
-`DialogOption` representa una opción seleccionable en un diálogo. Contiene el texto visible, una acción callback, condiciones que deben cumplirse y acciones de diálogo a ejecutar.
+`DialogOption` represents a selectable option in a dialog. It contains the visible text, a callback action, conditions that must be met and dialog actions to execute.
 
-## Propiedades
+## Properties
 
-- **Text** (string): Texto de la opción a mostrar.
-- **Action** (Action): Callback a ejecutar cuando se selecciona la opción.
-- **Conditions** (List<IDialogCondition>): Condiciones que deben cumplirse para mostrar/permitir la opción.
-- **DialogActions** (List<IDialogAction>): Acciones de diálogo a ejecutar cuando se selecciona.
+- **Text** (string): Text of the option to display.
+- **Action** (Action): Callback to execute when the option is selected.
+- **Conditions** (List<IDialogCondition>): Conditions that must be met to show/allow the option.
+- **DialogActions** (List<IDialogAction>): Dialog actions to execute when the option is selected.
 
-## Métodos
+## Methods
 
 ### Constructor
 ```csharp
@@ -19,11 +19,11 @@ public DialogOption(string text, Action action)
 ```
 
 ```csharp
-var option = new DialogOption("Aceptar", () => Console.WriteLine("Aceptado"));
+var option = new DialogOption("Accept", () => Console.WriteLine("Accepted"));
 ```
 
 ### AddCondition(IDialogCondition condition)
-Añade una condición a la opción.
+Adds a condition to the option.
 
 ```csharp
 var condition = new LambdaDialogCondition(ctx => ctx.GetVariable("hasKey") as bool? ?? false);
@@ -31,19 +31,19 @@ option.AddCondition(condition);
 ```
 
 ### AddDialogAction(IDialogAction action)
-Añade una acción de diálogo a ejecutar.
+Adds a dialog action to execute.
 
 ```csharp
-var action = new CallbackDialogAction("action1", () => Console.WriteLine("Acción ejecutada"));
+var action = new CallbackDialogAction("action1", () => Console.WriteLine("Action executed"));
 option.AddDialogAction(action);
 ```
 
-## Ejemplo Completo
+## Complete Example
 
 ```csharp
 var option = new DialogOption(
-    "Usar poción de salud", 
-    () => Console.WriteLine("¡Salud recuperada!")
+    "Use health potion", 
+    () => Console.WriteLine("Health restored!")
 );
 
 option.AddCondition(new LambdaDialogCondition(ctx => 
@@ -55,13 +55,12 @@ option.AddDialogAction(new CallbackDialogAction("reducePotions", () =>
 }));
 ```
 
-## Evaluación de Condiciones
+## Condition Evaluation
 
-Las opciones solo se muestran/permiten si todas sus condiciones se cumplen (lógica AND).
+Options are only shown/allowed if all their conditions are met (AND logic).
 
-## Relaciones
+## Relationships
 
-- Contenida por: `Dialog`
-- Utiliza: `IDialogCondition`, `IDialogAction`
-- Gestionada por: `DialogManager`
-
+- Contained by: `Dialog`
+- Uses: `IDialogCondition`, `IDialogAction`
+- Managed by: `DialogManager`

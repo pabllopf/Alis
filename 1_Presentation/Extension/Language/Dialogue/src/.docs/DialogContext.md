@@ -1,20 +1,20 @@
 # DialogContext
 
-## Descripción
+## Description
 
-`DialogContext` mantiene el estado y contexto de una conversación de diálogo. Almacena variables, historial de diálogos visitados y el estado actual del diálogo.
+`DialogContext` maintains the state and context of a dialog conversation. It stores variables, the history of visited dialogs and the current dialog state.
 
-## Propiedades
+## Properties
 
-- **DialogId** (string, readonly): Identificador del diálogo actual.
-- **State** (DialogStateType): Estado actual del diálogo (Idle, Running, Paused, Completed).
-- **Variables** (Dictionary<string, object>, readonly): Variables almacenadas en el contexto.
-- **VisitedDialogs** (Stack<string>, readonly): Historial de diálogos visitados.
+- **DialogId** (string, readonly): Identifier of the current dialog.
+- **State** (DialogStateType): Current dialog state (Idle, Running, Paused, Completed).
+- **Variables** (Dictionary<string, object>, readonly): Variables stored in the context.
+- **VisitedDialogs** (Stack<string>, readonly): History of visited dialogs.
 
-## Métodos
+## Methods
 
 ### SetVariable(string key, object value)
-Almacena una variable en el contexto.
+Stores a variable in the context.
 
 ```csharp
 context.SetVariable("playerHealth", 100);
@@ -22,14 +22,14 @@ context.SetVariable("hasAmulet", true);
 ```
 
 ### GetVariable(string key)
-Obtiene una variable del contexto.
+Gets a variable from the context.
 
 ```csharp
 var health = context.GetVariable("playerHealth");
 ```
 
 ### GetVariable<T>(string key)
-Obtiene una variable con casting de tipo.
+Gets a variable with type casting.
 
 ```csharp
 int health = context.GetVariable<int>("playerHealth");
@@ -37,17 +37,17 @@ bool hasAmulet = context.GetVariable<bool>("hasAmulet");
 ```
 
 ### HasVariable(string key)
-Verifica si existe una variable.
+Checks whether a variable exists.
 
 ```csharp
 if (context.HasVariable("playerHealth"))
 {
-    Console.WriteLine("Tiene salud registrada");
+    Console.WriteLine("Has recorded health");
 }
 ```
 
 ### RecordVisit(string dialogId)
-Registra un diálogo visitado en el historial.
+Records a visited dialog in the history.
 
 ```csharp
 context.RecordVisit("intro");
@@ -55,27 +55,27 @@ context.RecordVisit("chapter1");
 ```
 
 ### GetLastVisitedDialog()
-Obtiene el último diálogo visitado.
+Gets the last visited dialog.
 
 ```csharp
 var lastDialog = context.GetLastVisitedDialog();
 ```
 
 ### Clear()
-Limpia el contexto (estado, variables, historial).
+Clears the context (state, variables, history).
 
 ```csharp
 context.Clear();
 ```
 
-## Ejemplo Completo
+## Complete Example
 
 ```csharp
 var context = new DialogContext("mainDialog");
 
-context.SetVariable("playerName", "Héroe");
+context.SetVariable("playerName", "Hero");
 context.SetVariable("experience", 100);
-context.SetVariable("inventory", new List<string> { "poción", "antorcha" });
+context.SetVariable("inventory", new List<string> { "potion", "torch" });
 
 var name = context.GetVariable<string>("playerName");
 var exp = context.GetVariable<int>("experience");
@@ -83,17 +83,16 @@ var exp = context.GetVariable<int>("experience");
 context.RecordVisit("intro");
 context.RecordVisit("shop");
 
-Console.WriteLine($"Último diálogo: {context.GetLastVisitedDialog()}");
+Console.WriteLine($"Last dialog: {context.GetLastVisitedDialog()}");
 
 context.State = DialogStateType.Paused;
 ```
 
-## Caso de Uso
+## Use Case
 
-Perfecto para mantener datos persistentes durante una conversación de diálogo, como información del jugador, inventario, decisiones previas, etc.
+Perfect for keeping persistent data during a dialog conversation, such as player information, inventory, previous decisions, etc.
 
-## Relaciones
+## Relationships
 
-- Utilizada por: `DialogManager`
-- Referencia: `DialogStateType`
-
+- Used by: `DialogManager`
+- References: `DialogStateType`

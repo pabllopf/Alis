@@ -1,81 +1,81 @@
 # DialogManager
 
-## Descripción
+## Description
 
-`DialogManager` es la clase principal que gestiona todo el sistema de diálogos. Unifica funcionalidad básica y avanzada para mostrar diálogos, mantener estado, evaluar condiciones, ejecutar acciones y notificar eventos.
+`DialogManager` is the main class that manages the entire dialog system. It unifies basic and advanced functionality to display dialogs, maintain state, evaluate conditions, execute actions and notify events.
 
-## Propiedades
+## Properties
 
-- **CurrentState** (DialogStateType): Estado actual del diálogo en ejecución (Idle, Running, Paused, Completed).
+- **CurrentState** (DialogStateType): Current state of the running dialog (Idle, Running, Paused, Completed).
 
-## Métodos
+## Methods
 
-### Gestión Básica
+### Basic Management
 
 #### AddDialog(Dialog dialog)
-Añade un diálogo al administrador.
+Adds a dialog to the manager.
 
 ```csharp
 var manager = new DialogManager();
-var dialog = new Dialog("intro", "Introducción del juego");
+var dialog = new Dialog("intro", "Game introduction");
 manager.AddDialog(dialog);
 ```
 
 #### GetDialog(string id)
-Obtiene un diálogo por ID.
+Gets a dialog by ID.
 
 ```csharp
 var dialog = manager.GetDialog("intro");
 ```
 
 #### ShowDialog(string id)
-Muestra un diálogo en modo simple (entrada por consola).
+Shows a dialog in simple mode (console input).
 
 ```csharp
 manager.ShowDialog("intro");
 ```
 
-### Gestión Avanzada con Estado
+### Advanced State Management
 
 #### StartDialog(string dialogId)
-Inicia un diálogo en modo avanzado con máquina de estados.
+Starts a dialog in advanced mode with a state machine.
 
 ```csharp
 manager.StartDialog("intro");
 ```
 
 #### PauseDialog()
-Pausa el diálogo actual.
+Pauses the current dialog.
 
 ```csharp
 manager.PauseDialog();
 ```
 
 #### ResumeDialog()
-Reanuda un diálogo pausado.
+Resumes a paused dialog.
 
 ```csharp
 manager.ResumeDialog();
 ```
 
 #### EndDialog()
-Termina el diálogo actual.
+Ends the current dialog.
 
 ```csharp
 manager.EndDialog();
 ```
 
-### Gestión de Opciones
+### Option Management
 
 #### SelectOption(int optionIndex)
-Selecciona una opción del diálogo actual, evaluando condiciones y ejecutando acciones.
+Selects an option from the current dialog, evaluating conditions and executing actions.
 
 ```csharp
 manager.SelectOption(0);
 ```
 
 #### GetAvailableOptions()
-Obtiene las opciones disponibles que cumplen sus condiciones.
+Gets the available options that meet their conditions.
 
 ```csharp
 var options = manager.GetAvailableOptions();
@@ -85,10 +85,10 @@ foreach (var option in options)
 }
 ```
 
-### Gestión de Contexto
+### Context Management
 
 #### SetContextVariable(string key, object value)
-Almacena una variable en el contexto del diálogo.
+Stores a variable in the dialog context.
 
 ```csharp
 manager.SetContextVariable("playerName", "Hero");
@@ -96,23 +96,23 @@ manager.SetContextVariable("level", 5);
 ```
 
 #### GetContextVariable(string key)
-Obtiene una variable del contexto.
+Gets a variable from the context.
 
 ```csharp
 var name = manager.GetContextVariable("playerName");
 ```
 
 #### GetCurrentDialog()
-Obtiene el diálogo actual en ejecución.
+Gets the currently running dialog.
 
 ```csharp
 var current = manager.GetCurrentDialog();
 ```
 
-### Gestión de Observadores
+### Observer Management
 
 #### RegisterObserver(IDialogEventObserver observer)
-Registra un observador para recibir eventos del diálogo.
+Registers an observer to receive dialog events.
 
 ```csharp
 var observer = new MyDialogObserver();
@@ -120,20 +120,20 @@ manager.RegisterObserver(observer);
 ```
 
 #### UnregisterObserver(IDialogEventObserver observer)
-Desregistra un observador.
+Unregisters an observer.
 
 ```csharp
 manager.UnregisterObserver(observer);
 ```
 
-## Ejemplo Completo
+## Complete Example
 
 ```csharp
 var manager = new DialogManager();
 
-var intro = new Dialog("intro", "Bienvenido al juego");
-intro.AddOption(new DialogOption("Jugar", () => Console.WriteLine("¡Jugando!")));
-intro.AddOption(new DialogOption("Salir", () => Console.WriteLine("¡Adiós!")));
+var intro = new Dialog("intro", "Welcome to the game");
+intro.AddOption(new DialogOption("Play", () => Console.WriteLine("Playing!")));
+intro.AddOption(new DialogOption("Quit", () => Console.WriteLine("Goodbye!")));
 
 manager.AddDialog(intro);
 
@@ -146,16 +146,15 @@ manager.SelectOption(0);
 manager.EndDialog();
 ```
 
-## Estados del Diálogo
+## Dialog States
 
-- **Idle**: No hay diálogo activo
-- **Running**: Diálogo activo
-- **Paused**: Diálogo pausado
-- **Completed**: Diálogo finalizado
+- **Idle**: No active dialog
+- **Running**: Active dialog
+- **Paused**: Paused dialog
+- **Completed**: Finished dialog
 
-## Relaciones
+## Relationships
 
-- Gestiona: `Dialog`, `DialogOption`, `DialogContext`
-- Usa: `DialogEventPublisher`, `DialogConditionEvaluator`, `DialogActionExecutor`
-- Notifica: `IDialogEventObserver`
-
+- Manages: `Dialog`, `DialogOption`, `DialogContext`
+- Uses: `DialogEventPublisher`, `DialogConditionEvaluator`, `DialogActionExecutor`
+- Notifies: `IDialogEventObserver`

@@ -1,10 +1,10 @@
 # IDialogEventObserver
 
-## Descripción
+## Description
 
-`IDialogEventObserver` es una interfaz que define el contrato para observadores de eventos de diálogo. Implementa el patrón Observer permitiendo que múltiples componentes reaccionen a eventos de diálogo.
+`IDialogEventObserver` is an interface that defines the contract for dialog event observers. It implements the Observer pattern, allowing multiple components to react to dialog events.
 
-## Interfaz
+## Interface
 
 ```csharp
 public interface IDialogEventObserver
@@ -13,35 +13,35 @@ public interface IDialogEventObserver
 }
 ```
 
-## Métodos
+## Methods
 
 ### OnDialogEvent(DialogEvent dialogEvent)
-Llamado cuando ocurre un evento de diálogo.
+Called when a dialog event occurs.
 
-**Parámetros:**
-- `dialogEvent`: Evento de diálogo que ocurrió
+**Parameters:**
+- `dialogEvent`: Dialog event that occurred
 
 ```csharp
 public void OnDialogEvent(DialogEvent dialogEvent)
 {
     if (dialogEvent.EventType == DialogEventType.OnDialogStart)
     {
-        Console.WriteLine($"Diálogo iniciado: {dialogEvent.DialogId}");
+        Console.WriteLine($"Dialog started: {dialogEvent.DialogId}");
     }
 }
 ```
 
-## Implementación
+## Implementation
 
-### Ejemplo Básico
+### Basic Example
 
 ```csharp
 public class SimpleDialogObserver : IDialogEventObserver
 {
     public void OnDialogEvent(DialogEvent dialogEvent)
     {
-        Console.WriteLine($"Evento: {dialogEvent.EventType}");
-        Console.WriteLine($"Diálogo: {dialogEvent.DialogId}");
+        Console.WriteLine($"Event: {dialogEvent.EventType}");
+        Console.WriteLine($"Dialog: {dialogEvent.DialogId}");
     }
 }
 
@@ -50,7 +50,7 @@ var manager = new DialogManager();
 manager.RegisterObserver(observer);
 ```
 
-### Ejemplo Avanzado
+### Advanced Example
 
 ```csharp
 public class LoggingDialogObserver : IDialogEventObserver
@@ -92,7 +92,7 @@ var observer = new LoggingDialogObserver(logger);
 manager.RegisterObserver(observer);
 ```
 
-### Observador con Estadísticas
+### Observer with Statistics
 
 ```csharp
 public class StatisticsDialogObserver : IDialogEventObserver
@@ -119,9 +119,9 @@ public class StatisticsDialogObserver : IDialogEventObserver
 
     public void PrintStatistics()
     {
-        Console.WriteLine($"Diálogos iniciados: {DialogsStarted}");
-        Console.WriteLine($"Diálogos finalizados: {DialogsEnded}");
-        Console.WriteLine($"Opciones seleccionadas: {OptionsSelected}");
+        Console.WriteLine($"Dialogs started: {DialogsStarted}");
+        Console.WriteLine($"Dialogs ended: {DialogsEnded}");
+        Console.WriteLine($"Options selected: {OptionsSelected}");
     }
 }
 
@@ -130,16 +130,15 @@ manager.RegisterObserver(stats);
 stats.PrintStatistics();
 ```
 
-## Patrón Observer
+## Observer Pattern
 
-Esta interfaz implementa el patrón Observer, permitiendo:
-- **Desacoplamiento**: Los observadores no necesitan conocer el publisher
-- **Flexibilidad**: Múltiples observadores pueden reaccionar al mismo evento
-- **Extensibilidad**: Nuevos observadores pueden añadirse sin cambiar código existente
+This interface implements the Observer pattern, allowing:
+- **Decoupling**: Observers do not need to know the publisher
+- **Flexibility**: Multiple observers can react to the same event
+- **Extensibility**: New observers can be added without changing existing code
 
-## Relaciones
+## Relationships
 
-- Publicada por: `DialogEventPublisher`
-- Notificada por: `DialogManager`
-- Recibe: `DialogEvent`
-
+- Published by: `DialogEventPublisher`
+- Notified by: `DialogManager`
+- Receives: `DialogEvent`

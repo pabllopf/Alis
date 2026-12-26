@@ -1,31 +1,31 @@
 # DialogStateType
 
-## Descripción
+## Description
 
-`DialogStateType` es una enumeración que define los diferentes estados en los que puede estar un diálogo durante su ciclo de vida.
+`DialogStateType` is an enumeration that defines the different states a dialog can be in during its lifecycle.
 
-## Valores
+## Values
 
-| Valor | Código | Descripción |
+| Value | Code | Description |
 |-------|--------|-------------|
-| **Idle** | 0 | No hay diálogo activo |
-| **Running** | 1 | El diálogo está activo y en ejecución |
-| **Paused** | 2 | El diálogo está pausado pero no finalizado |
-| **Completed** | 3 | El diálogo ha finalizado |
+| **Idle** | 0 | No active dialog |
+| **Running** | 1 | The dialog is active and running |
+| **Paused** | 2 | The dialog is paused but not finished |
+| **Completed** | 3 | The dialog has finished |
 
-## Transiciones de Estado
+## State Transitions
 
 ```
 Idle → Running → Paused → Running → Completed
   ↓
-  └─────→ Completed (directo)
+  └─────→ Completed (direct)
 ```
 
-## Ejemplo de Uso
+## Usage Example
 
 ```csharp
 var manager = new DialogManager();
-var dialog = new Dialog("intro", "Introducción");
+var dialog = new Dialog("intro", "Introduction");
 manager.AddDialog(dialog);
 
 Console.WriteLine(manager.CurrentState); // Idle
@@ -43,8 +43,7 @@ manager.EndDialog();
 Console.WriteLine(manager.CurrentState); // Completed
 ```
 
-## Relaciones
+## Relationships
 
-- Utilizada por: `DialogContext`, `DialogManager`
-- Contenida en: `DialogEvent` (como Data)
-
+- Used by: `DialogContext`, `DialogManager`
+- Contained in: `DialogEvent` (as Data)

@@ -1,10 +1,10 @@
 # IDialogCondition
 
-## Descripción
+## Description
 
-`IDialogCondition` es una interfaz que define el contrato para condiciones evaluables en un diálogo. Permite definir lógica condicional flexible para controlar la visibilidad y disponibilidad de opciones de diálogo.
+`IDialogCondition` is an interface that defines the contract for evaluable conditions in a dialog. It allows defining flexible conditional logic to control the visibility and availability of dialog options.
 
-## Interfaz
+## Interface
 
 ```csharp
 public interface IDialogCondition
@@ -13,24 +13,24 @@ public interface IDialogCondition
 }
 ```
 
-## Métodos
+## Methods
 
 ### Evaluate(DialogContext context)
-Evalúa la condición contra el contexto dado.
+Evaluates the condition against the given context.
 
-**Parámetros:**
-- `context`: Contexto del diálogo
+**Parameters:**
+- `context`: The dialog context
 
-**Retorna:** true si la condición se cumple, false en caso contrario.
+**Returns:** true if the condition is met, false otherwise.
 
 ```csharp
 bool result = condition.Evaluate(context);
 ```
 
-## Implementaciones
+## Implementations
 
 ### LambdaDialogCondition
-Condición basada en expresión lambda.
+Condition based on a lambda expression.
 
 ```csharp
 var condition = new LambdaDialogCondition(ctx => 
@@ -38,7 +38,7 @@ var condition = new LambdaDialogCondition(ctx =>
 );
 ```
 
-### Implementación Personalizada
+### Custom Implementation
 
 ```csharp
 public class ItemCondition : IDialogCondition
@@ -67,7 +67,7 @@ var condition = new ItemCondition("sword", 1);
 option.AddCondition(condition);
 ```
 
-### Ejemplo Completo con Múltiples Condiciones
+### Complete Example with Multiple Conditions
 
 ```csharp
 var levelCondition = new LambdaDialogCondition(ctx =>
@@ -81,9 +81,9 @@ var tutorialCondition = new LambdaDialogCondition(ctx =>
     return ctx.GetVariable<bool>("completedTutorial");
 });
 
-var option = new DialogOption("Misión avanzada", () => 
+var option = new DialogOption("Advanced mission", () => 
 {
-    Console.WriteLine("Iniciando misión avanzada");
+    Console.WriteLine("Starting advanced mission");
 });
 
 option.AddCondition(levelCondition);
@@ -91,11 +91,11 @@ option.AddCondition(tutorialCondition);
 
 ```
 
-## Evaluación en DialogManager
+## Evaluation in DialogManager
 
 ```csharp
 var manager = new DialogManager();
-var dialog = new Dialog("quest", "Panel de misiones");
+var dialog = new Dialog("quest", "Quest panel");
 dialog.AddOption(optionWithConditions);
 manager.AddDialog(dialog);
 manager.StartDialog("quest");
@@ -103,12 +103,11 @@ manager.StartDialog("quest");
 var availableOptions = manager.GetAvailableOptions();
 ```
 
-## Patrón Strategy
+## Strategy Pattern
 
-Esta interfaz permite encapsular diferentes estrategias de evaluación de condiciones, haciendo el código más flexible y extensible sin modificar código existente.
+This interface lets you encapsulate different condition evaluation strategies, making the code more flexible and extensible without modifying existing code.
 
-## Relaciones
+## Relationships
 
-- Utilizada por: `DialogOption`, `DialogConditionEvaluator`, `DialogManager`
-- Implementada por: `LambdaDialogCondition` y condiciones personalizadas
-
+- Used by: `DialogOption`, `DialogConditionEvaluator`, `DialogManager`
+- Implemented by: `LambdaDialogCondition` and custom conditions

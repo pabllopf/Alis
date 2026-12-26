@@ -1,16 +1,16 @@
 # DialogEventPublisher
 
-## Descripción
+## Description
 
-`DialogEventPublisher` implementa el patrón Observer para publicar eventos de diálogo a múltiples observadores suscritos. Permite que componentes externos reaccionen a eventos del diálogo sin acoplamiento directo.
+`DialogEventPublisher` implements the Observer pattern to publish dialog events to multiple subscribed observers. It lets external components react to dialog events without direct coupling.
 
-## Métodos
+## Methods
 
 ### Subscribe(IDialogEventObserver observer)
-Suscribe un observador a los eventos del diálogo.
+Subscribes an observer to dialog events.
 
-**Parámetros:**
-- `observer`: Observador a suscribir
+**Parameters:**
+- `observer`: Observer to subscribe
 
 ```csharp
 var publisher = new DialogEventPublisher();
@@ -19,20 +19,20 @@ publisher.Subscribe(observer);
 ```
 
 ### Unsubscribe(IDialogEventObserver observer)
-Desuscribe un observador.
+Unsubscribes an observer.
 
-**Parámetros:**
-- `observer`: Observador a desuscribir
+**Parameters:**
+- `observer`: Observer to unsubscribe
 
 ```csharp
 publisher.Unsubscribe(observer);
 ```
 
 ### Publish(DialogEvent dialogEvent)
-Publica un evento a todos los observadores suscritos.
+Publishes an event to all subscribed observers.
 
-**Parámetros:**
-- `dialogEvent`: Evento a publicar
+**Parameters:**
+- `dialogEvent`: Event to publish
 
 ```csharp
 var dialogEvent = new DialogEvent(DialogEventType.OnDialogStart, "intro");
@@ -40,23 +40,23 @@ publisher.Publish(dialogEvent);
 ```
 
 ### GetObserverCount()
-Obtiene el número de observadores suscritos.
+Gets the number of subscribed observers.
 
-**Retorna:** Número de observadores.
+**Returns:** Number of observers.
 
 ```csharp
 int count = publisher.GetObserverCount();
-Console.WriteLine($"Observadores: {count}");
+Console.WriteLine($"Observers: {count}");
 ```
 
 ### ClearObservers()
-Elimina todos los observadores suscritos.
+Removes all subscribed observers.
 
 ```csharp
 publisher.ClearObservers();
 ```
 
-## Ejemplo Completo
+## Complete Example
 
 ```csharp
 class MyDialogObserver : IDialogEventObserver
@@ -66,13 +66,13 @@ class MyDialogObserver : IDialogEventObserver
         switch (dialogEvent.EventType)
         {
             case DialogEventType.OnDialogStart:
-                Console.WriteLine($"Diálogo iniciado: {dialogEvent.DialogId}");
+                Console.WriteLine($"Dialog started: {dialogEvent.DialogId}");
                 break;
             case DialogEventType.OnDialogEnd:
-                Console.WriteLine($"Diálogo finalizado: {dialogEvent.DialogId}");
+                Console.WriteLine($"Dialog ended: {dialogEvent.DialogId}");
                 break;
             case DialogEventType.OnOptionSelected:
-                Console.WriteLine("Opción seleccionada");
+                Console.WriteLine("Option selected");
                 break;
         }
     }
@@ -86,24 +86,23 @@ publisher.Subscribe(observer1);
 publisher.Subscribe(observer2);
 
 var @event = new DialogEvent(DialogEventType.OnDialogStart, "intro");
-publisher.Publish(@event); // Ambos observadores reciben la notificación
+publisher.Publish(@event); // Both observers receive the notification
 
-Console.WriteLine($"Observadores activos: {publisher.GetObserverCount()}"); // 2
+Console.WriteLine($"Active observers: {publisher.GetObserverCount()}"); // 2
 
 publisher.Unsubscribe(observer1);
-publisher.Publish(@event); // Solo observer2 recibe la notificación
+publisher.Publish(@event); // Only observer2 receives the notification
 ```
 
-## Patrones
+## Patterns
 
-Implementa el patrón **Observer** para desacoplamiento:
-- Los observadores no necesitan conocer al publisher
-- El publisher no necesita conocer los detalles de los observadores
-- Múltiples observadores pueden reaccionar al mismo evento
+Implements the **Observer** pattern for decoupling:
+- Observers do not need to know the publisher
+- The publisher does not need to know the details of the observers
+- Multiple observers can react to the same event
 
-## Relaciones
+## Relationships
 
-- Publica: `DialogEvent`
-- Notifica: `IDialogEventObserver`
-- Utilizada por: `DialogManager`
-
+- Publishes: `DialogEvent`
+- Notifies: `IDialogEventObserver`
+- Used by: `DialogManager`

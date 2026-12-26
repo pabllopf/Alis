@@ -1,50 +1,49 @@
 # Dialog
 
-## Descripción
+## Description
 
-La clase `Dialog` representa un nodo de conversación en un árbol de diálogo. Contiene el texto a mostrar, las opciones disponibles y referencias a diálogos relacionados (ramas y padre).
+The `Dialog` class represents a conversation node in a dialog tree. It contains the text to display, the available options and references to related dialogs (branches and parent).
 
-## Propiedades
+## Properties
 
-- **Id** (string): Identificador único del diálogo.
-- **Text** (string): Texto del diálogo a mostrar.
-- **Options** (List<DialogOption>): Lista de opciones disponibles en este diálogo.
-- **Branches** (Dictionary<string, Dialog>): Diálogos derivados (ramas del árbol).
-- **ParentDialogId** (string): ID del diálogo padre para navegación hacia atrás.
+- **Id** (string): Unique identifier of the dialog.
+- **Text** (string): Dialog text to display.
+- **Options** (List<DialogOption>): List of options available in this dialog.
+- **Branches** (Dictionary<string, Dialog>): Derived dialogs (tree branches).
+- **ParentDialogId** (string): ID of the parent dialog for backward navigation.
 
-## Métodos
+## Methods
 
 ### AddOption(DialogOption option)
-Añade una opción al diálogo.
+Adds an option to the dialog.
 
 ```csharp
-var dialog = new Dialog("greeting", "Hola, ¿cómo estás?");
-var option = new DialogOption("Bien", () => Console.WriteLine("¡Excelente!"));
+var dialog = new Dialog("greeting", "Hello, how are you?");
+var option = new DialogOption("Good", () => Console.WriteLine("Excellent!"));
 dialog.AddOption(option);
 ```
 
 ### AddBranch(string key, Dialog dialog)
-Añade un diálogo derivado con una clave identificadora.
+Adds a derived dialog with an identifying key.
 
 ```csharp
-var mainDialog = new Dialog("main", "Menú principal");
-var optionDialog = new Dialog("option1", "Seleccionaste opción 1");
+var mainDialog = new Dialog("main", "Main menu");
+var optionDialog = new Dialog("option1", "You selected option 1");
 mainDialog.AddBranch("path1", optionDialog);
 ```
 
 ### GetBranch(string key)
-Obtiene un diálogo derivado por clave.
+Gets a derived dialog by key.
 
 ```csharp
 var branch = dialog.GetBranch("path1");
 ```
 
-## Caso de Uso
+## Use Case
 
-Ideal para crear árboles de decisión en juegos, aplicaciones interactivas o sistemas de diálogo basados en opciones.
+Ideal for creating decision trees in games, interactive applications or option-based dialog systems.
 
-## Relaciones
+## Relationships
 
-- Contiene: `DialogOption`
-- Referenciado por: `DialogManager`
-
+- Contains: `DialogOption`
+- Referenced by: `DialogManager`

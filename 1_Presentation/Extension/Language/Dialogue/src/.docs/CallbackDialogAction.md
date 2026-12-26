@@ -1,14 +1,14 @@
 # CallbackDialogAction
 
-## Descripción
+## Description
 
-`CallbackDialogAction` es una implementación de `IDialogAction` que ejecuta una función callback cuando se ejecuta la acción. Permite definir acciones dinámicas sin crear clases personalizadas.
+`CallbackDialogAction` is an implementation of `IDialogAction` that executes a callback function when the action runs. It lets you define dynamic actions without creating custom classes.
 
-## Propiedades
+## Properties
 
-- **Id** (string, readonly): Identificador único de la acción.
+- **Id** (string, readonly): Unique identifier of the action.
 
-## Métodos
+## Methods
 
 ### Constructor
 ```csharp
@@ -20,14 +20,14 @@ var action = new CallbackDialogAction("playSound", () => AudioManager.PlaySound(
 ```
 
 ### Execute(DialogContext context)
-Ejecuta la acción callback.
+Executes the callback action.
 
 ```csharp
 action.Execute(context);
 ```
 
 ### IsValid(DialogContext context)
-Valida si la acción puede ejecutarse (siempre true si el contexto no es null).
+Validates whether the action can run (always true if the context is not null).
 
 ```csharp
 if (action.IsValid(context))
@@ -37,37 +37,36 @@ if (action.IsValid(context))
 ```
 
 ### SetCallback(Action callback)
-Establece o cambia el callback.
+Sets or changes the callback.
 
 ```csharp
-action.SetCallback(() => Console.WriteLine("Nueva acción"));
+action.SetCallback(() => Console.WriteLine("New action"));
 ```
 
-## Ejemplo Completo
+## Complete Example
 
 ```csharp
 var soundAction = new CallbackDialogAction("playSound");
 soundAction.SetCallback(() => 
 {
-    Console.WriteLine("🔊 Sonido reproducido");
+    Console.WriteLine("🔊 Sound played");
 });
 
-var option = new DialogOption("Aceptar", () => Console.WriteLine("Aceptado"));
+var option = new DialogOption("Accept", () => Console.WriteLine("Accepted"));
 option.AddDialogAction(soundAction);
 
 ```
 
-## Caso de Uso
+## Use Case
 
-Ideal para:
-- Reproducir sonidos o música
-- Mostrar animaciones
-- Cambiar variables del juego
-- Teletransportar al jugador
-- Actualizar UI
+Ideal for:
+- Playing sounds or music
+- Showing animations
+- Changing game variables
+- Teleporting the player
+- Updating UI
 
-## Relaciones
+## Relationships
 
-- Implementa: `IDialogAction`, `ICallbackDialogAction`
-- Utilizada por: `DialogOption`, `DialogActionExecutor`
-
+- Implements: `IDialogAction`, `ICallbackDialogAction`
+- Used by: `DialogOption`, `DialogActionExecutor`

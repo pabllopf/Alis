@@ -1,19 +1,19 @@
 # DialogConditionEvaluator
 
-## Descripción
+## Description
 
-`DialogConditionEvaluator` evalúa condiciones de diálogo contra un contexto. Soporta evaluación individual, AND (todas deben cumplirse) y OR (al menos una debe cumplirse).
+`DialogConditionEvaluator` evaluates dialog conditions against a context. It supports individual evaluation, AND (all must be met) and OR (at least one must be met).
 
-## Métodos
+## Methods
 
 ### EvaluateCondition(IDialogCondition condition, DialogContext context)
-Evalúa una única condición.
+Evaluates a single condition.
 
-**Parámetros:**
-- `condition`: Condición a evaluar
-- `context`: Contexto del diálogo
+**Parameters:**
+- `condition`: Condition to evaluate
+- `context`: The dialog context
 
-**Retorna:** true si la condición se cumple, false si no.
+**Returns:** true if the condition is met, false otherwise.
 
 ```csharp
 var evaluator = new DialogConditionEvaluator();
@@ -24,13 +24,13 @@ bool isTrue = evaluator.EvaluateCondition(condition, context);
 ```
 
 ### EvaluateAll(IEnumerable<IDialogCondition> conditions, DialogContext context)
-Evalúa múltiples condiciones con lógica AND (todas deben cumplirse).
+Evaluates multiple conditions with AND logic (all must be met).
 
-**Parámetros:**
-- `conditions`: Colección de condiciones
-- `context`: Contexto del diálogo
+**Parameters:**
+- `conditions`: Collection of conditions
+- `context`: The dialog context
 
-**Retorna:** true si TODAS las condiciones se cumplen.
+**Returns:** true if ALL conditions are met.
 
 ```csharp
 var evaluator = new DialogConditionEvaluator();
@@ -47,13 +47,13 @@ bool allTrue = evaluator.EvaluateAll(conditions, context); // true
 ```
 
 ### EvaluateAny(IEnumerable<IDialogCondition> conditions, DialogContext context)
-Evalúa múltiples condiciones con lógica OR (al menos una debe cumplirse).
+Evaluates multiple conditions with OR logic (at least one must be met).
 
-**Parámetros:**
-- `conditions`: Colección de condiciones
-- `context`: Contexto del diálogo
+**Parameters:**
+- `conditions`: Collection of conditions
+- `context`: The dialog context
 
-**Retorna:** true si AL MENOS UNA condición se cumple.
+**Returns:** true if AT LEAST ONE condition is met.
 
 ```csharp
 var evaluator = new DialogConditionEvaluator();
@@ -69,7 +69,7 @@ context.SetVariable("isPremium", true);
 bool anyTrue = evaluator.EvaluateAny(conditions, context); // true
 ```
 
-## Ejemplo Completo
+## Complete Example
 
 ```csharp
 var evaluator = new DialogConditionEvaluator();
@@ -77,7 +77,7 @@ var context = new DialogContext("mainDialog");
 context.SetVariable("playerLevel", 10);
 context.SetVariable("hasCompletedQuest", true);
 
-var option = new DialogOption("Opción avanzada", () => { });
+var option = new DialogOption("Advanced option", () => { });
 
 var levelCondition = new LambdaDialogCondition(ctx => 
     (ctx.GetVariable<int>("playerLevel") >= 10)
@@ -93,8 +93,7 @@ option.AddCondition(questCondition);
 bool isAvailable = evaluator.EvaluateAll(option.Conditions, context); // true
 ```
 
-## Relaciones
+## Relationships
 
-- Utiliza: `IDialogCondition`
-- Utilizada por: `DialogManager`
-
+- Uses: `IDialogCondition`
+- Used by: `DialogManager`

@@ -1,42 +1,41 @@
 # DialogEventType
 
-## Descripción
+## Description
 
-`DialogEventType` es una enumeración que define los diferentes tipos de eventos que pueden ocurrir durante la ejecución de un diálogo.
+`DialogEventType` is an enumeration that defines the different types of events that can occur during dialog execution.
 
-## Valores
+## Values
 
-| Valor | Código | Descripción |
+| Value | Code | Description |
 |-------|--------|-------------|
-| **OnDialogStart** | 0 | Se dispara cuando comienza un diálogo |
-| **OnDialogEnd** | 1 | Se dispara cuando termina un diálogo |
-| **OnOptionSelected** | 2 | Se dispara cuando se selecciona una opción |
-| **OnOptionValidated** | 3 | Se dispara cuando se valida una opción |
-| **OnStateChanged** | 4 | Se dispara cuando el estado del diálogo cambia |
+| **OnDialogStart** | 0 | Fires when a dialog begins |
+| **OnDialogEnd** | 1 | Fires when a dialog ends |
+| **OnOptionSelected** | 2 | Fires when an option is selected |
+| **OnOptionValidated** | 3 | Fires when an option is validated |
+| **OnStateChanged** | 4 | Fires when the dialog state changes |
 
-## Ejemplo de Uso
+## Usage Example
 
 ```csharp
 switch (dialogEvent.EventType)
 {
     case DialogEventType.OnDialogStart:
-        Console.WriteLine("Diálogo iniciado");
+        Console.WriteLine("Dialog started");
         break;
     case DialogEventType.OnDialogEnd:
-        Console.WriteLine("Diálogo finalizado");
+        Console.WriteLine("Dialog ended");
         break;
     case DialogEventType.OnOptionSelected:
-        Console.WriteLine("Opción seleccionada");
+        Console.WriteLine("Option selected");
         break;
     case DialogEventType.OnStateChanged:
-        Console.WriteLine("Estado cambió");
+        Console.WriteLine("State changed");
         break;
 }
 ```
 
-## Relaciones
+## Relationships
 
-- Utilizada por: `DialogEvent`
-- Observada por: `IDialogEventObserver`
-- Producida por: `DialogManager`
-
+- Used by: `DialogEvent`
+- Observed by: `IDialogEventObserver`
+- Produced by: `DialogManager`
