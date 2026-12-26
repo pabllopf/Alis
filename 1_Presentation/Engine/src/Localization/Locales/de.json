@@ -1004,5 +1004,22 @@
   "No optional components attached.": "Keine optionalen Komponenten angehängt.",
   "All components attached.": "Alle Komponenten sind angehängt.",
   "Node move speed": "Knoten-Bewegungsgeschwindigkeit",
-  "Adjusts how quickly nodes follow the mouse. Hold Shift for finer movement.": "Steuert, wie schnell Knoten der Maus folgen. Umschalttaste für feinere Bewegung gedrückt halten."
+  "Adjusts how quickly nodes follow the mouse. Hold Shift for finer movement.": "Steuert, wie schnell Knoten der Maus folgen. Umschalttaste für feinere Bewegung gedrückt halten.",
+  "Runtime Metrics": "Laufzeitmetriken",
+  "Press Play to record FPS, frame time, CPU, memory and resource usage.": "Drücke Play, um FPS, Bildzeit, CPU, Speicher und Ressourcennutzung aufzuzeichnen.",
+  "Press Play in the Edit menu to start recording runtime metrics.": "Drücke Play im Menü Bearbeiten, um Laufzeitmetriken aufzuzeichnen.",
+  "Recording": "Aufzeichnung",
+  "Last session": "Letzte Sitzung",
+  "Clear samples": "Proben löschen",
+  "Recorded frames: {0}  ·  {1:0.0}s": "Aufgezeichnete Bilder: {0}  ·  {1:0.0}s",
+  "FPS: {0:0.0} (avg {1:0.0})  ·  Frame: {2:0.00} ms (p95 {3:0.00})  ·  Sim: {4:0.00} ms": "FPS: {0:0.0} (Ø {1:0.0})  ·  Bild: {2:0.00} ms (p95 {3:0.00})  ·  Sim: {4:0.00} ms",
+  "CPU {0:0.0}%  ·  Heap {1:0.0} MB  ·  Working set {2:0.0} MB  ·  Alloc {3:0} KB/frame": "CPU {0:0.0}%  ·  Heap {1:0.0} MB  ·  Arbeitsspeicher {2:0.0} MB  ·  Allokation {3:0} KB/Bild",
+  "GC gen0 {0} · gen1 {1} · gen2 {2}  ·  Render {3} objects · {4} draw calls · {5} culled": "GC gen0 {0} · gen1 {1} · gen2 {2}  ·  Render {3} Objekte · {4} Draw Calls · {5} verworfen",
+  "Objects": "Objekte",
+  "Physics bodies": "Physikkörper",
+  "Contacts": "Kontakte",
+  "ECS entities": "ECS-Entitäten",
+  "Audio voices": "Audiostimmen",
+  "VFX particles": "VFX-Partikel",
+  "Executed nodes": "Ausgeführte Knoten"
 }

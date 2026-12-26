@@ -87,6 +87,13 @@ namespace Alis.App.Engine.Windows
                 ImGui.TextDisabled($"Aspect {aspect.SessionSeconds:0}s | logs {aspect.MemoryLogCount}");
             }
 
+            if (editor.IsPlaying && editor.Metrics.History.Count > 0)
+            {
+                RuntimeMetricSample metrics = editor.Metrics.History.Latest;
+                ImGui.SameLine();
+                ImGui.TextDisabled($"| CPU {metrics.CpuPercent:0.0}% | Mem {metrics.WorkingSetBytes / (1024.0 * 1024.0):0.0} MB | Alloc {metrics.AllocatedBytes / 1024.0:0} KB/f");
+            }
+
             ImGui.SameLine();
             ImGui.TextDisabled(Loc.T("Playback controls are in the Edit menu."));
         }

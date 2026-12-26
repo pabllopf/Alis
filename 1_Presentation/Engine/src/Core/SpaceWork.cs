@@ -54,6 +54,7 @@ namespace Alis.App.Engine.Core
         ///     Serialized project configuration used by browser builds (browser hosts have no persistent temp folder).
         /// </summary>
         private static string browserProjectConfig = string.Empty;
+        private bool _wasEditorPlaying;
 
         /// <summary>
         ///     The icon demo
@@ -170,6 +171,7 @@ namespace Alis.App.Engine.Core
             AudioPlayerWindow = new AudioPlayerWindow(this);
             PreviewWindow = new PreviewWindow(this);
             VideoPlayerWindow = new VideoPlayerWindow(this);
+            MetricsWindow = new MetricsWindow(this);
             AssetsWindow = new AssetsWindow(this);
             ChangesWindow = new ChangesWindow(this);
             HistoryWindow = new HistoryWindow(this);
@@ -187,9 +189,11 @@ namespace Alis.App.Engine.Core
             ToolWindows.RegisterWindow(EditorToolWindowId.Settings, SettingsWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Scene, SceneWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Game, GameWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Metrics, MetricsWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Changes, ChangesWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.History, HistoryWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Export, ExportWindow.WindowName);
+            ToolWindows.Hide(EditorToolWindowId.Metrics);
             ToolWindows.Hide(EditorToolWindowId.Changes);
             ToolWindows.Hide(EditorToolWindowId.History);
             ToolWindows.Hide(EditorToolWindowId.Export);
@@ -377,6 +381,11 @@ namespace Alis.App.Engine.Core
         /// </summary>
         internal VideoPlayerWindow VideoPlayerWindow { get; }
 
+        /// <summary>
+        ///     Gets the live runtime metrics dashboard window.
+        /// </summary>
+        internal MetricsWindow MetricsWindow { get; }
+
         /// <summary>Gets the source-control working tree changes window.</summary>
         internal ChangesWindow ChangesWindow { get; }
 
@@ -440,6 +449,7 @@ namespace Alis.App.Engine.Core
             AudioPlayerWindow.Initialize();
             PreviewWindow.Initialize();
             VideoPlayerWindow.Initialize();
+            MetricsWindow.Initialize();
             AssetsWindow.Initialize();
             ChangesWindow.Initialize();
             HistoryWindow.Initialize();
@@ -474,6 +484,7 @@ namespace Alis.App.Engine.Core
             AudioPlayerWindow.Start();
             PreviewWindow.Start();
             VideoPlayerWindow.Start();
+            MetricsWindow.Start();
             AssetsWindow.Start();
             ChangesWindow.Start();
             HistoryWindow.Start();
@@ -513,6 +524,16 @@ namespace Alis.App.Engine.Core
 
             Editor?.SetGameplayInput(ReadGameplayInput());
             Editor?.Tick((float) ImGui.GetIo().DeltaTime);
+            if (Editor != null)
+            {
+                bool playing = Editor.IsPlaying;
+                if (playing && !_wasEditorPlaying)
+                {
+                    ToolWindows?.ShowAndFocus(EditorToolWindowId.Metrics);
+                }
+
+                _wasEditorPlaying = playing;
+            }
             try
             {
                 AssetPreview?.Update((float) ImGui.GetIo().DeltaTime);
@@ -602,6 +623,11 @@ namespace Alis.App.Engine.Core
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Export))
             {
                 ExportWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Metrics))
+            {
+                MetricsWindow.Render();
             }
 
             BottomMenu.RenderInline();
